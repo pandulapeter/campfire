@@ -104,6 +104,13 @@ internal class EditorVisualContentsTest {
     }
 
     @Test
+    fun `lines the pane has no drawing for are shown as written and a text block’s prose is drawn`() = runContentsTest(WRITTEN_SONG) {
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText("# arranged by a friend")).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodes(hasText("{new_page}")).fetchSemanticsNodes().isNotEmpty(), "A directive with no drawing was not shown as written.")
+        assertTrue(onAllNodes(hasText("A quiet word before the song", substring = true)).fetchSemanticsNodes().isNotEmpty(), "The text block's prose was not drawn.")
+    }
+
+    @Test
     fun `a comment is removed from its sheet`() = runContentsTest {
         tap(hasText(COMMENT) and hasClickAction() and !inSheet)
         tap(hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
@@ -218,6 +225,8 @@ internal class EditorVisualContentsTest {
             "{start_of_abc}\nX:1\nT:$TUNE\nM:4/4\nL:1/4\nK:G\n\"G\"GABc|\"D\"d2B2|\n{end_of_abc}\n"
         val LEAD_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{comment: Capo 2}\n\n" +
             "{start_of_verse}\n$VERSE_LINE\n{end_of_verse}\n\n{comment_italic: Let it ring}\n\n{start_of_chorus}\n[D]Sing it loud\n{end_of_chorus}\n"
+        val WRITTEN_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_textblock}\nA quiet word before the song\n{end_of_textblock}\n\n" +
+            "{start_of_verse}\n$VERSE_LINE\n# arranged by a friend\n{end_of_verse}\n\n{new_page}\n\n{start_of_chorus}\n[D]Sing it loud\n{end_of_chorus}\n"
         val TABS_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             listOf("guitar", "ukulele", "mandolin", "banjo", "bass").joinToString("") { "{start_of_tab-$it: Picking pattern}\n$INSTRUMENT_TAB_LINE\n{end_of_tab}\n\n" }
         val SUNG_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +

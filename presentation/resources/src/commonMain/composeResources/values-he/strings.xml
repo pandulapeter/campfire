@@ -967,6 +967,11 @@
     <string name="visual_content_tab_for">טאב · %1$s</string>
     <string name="visual_content_tune_for">לחן · %1$s</string>
     <string name="visual_content_other">שורות אחרות</string>
+    <plurals name="visual_written_more">
+        <item quantity="one">עוד %1$s שורה</item>
+        <item quantity="two">עוד %1$s שורות</item>
+        <item quantity="other">עוד %1$s שורות</item>
+    </plurals>
     <string name="visual_edit_on_text">עריכה בטקסט</string>
     <string name="visual_note">הערה</string>
     <string name="visual_note_plain">רגילה</string>

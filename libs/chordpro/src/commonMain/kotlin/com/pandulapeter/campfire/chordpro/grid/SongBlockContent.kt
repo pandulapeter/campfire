@@ -37,7 +37,8 @@ public sealed interface SongBlockContent {
     ) : SongBlockContent
 
     /**
-     * A run of lines of one [kind] the pane draws as a whole: a tab, notation, a picture, a `{define}`, a `{transpose}`.
+     * A run of lines of one [kind] the pane draws as a whole: a tab, notation, a picture, a `{define}`, a `{transpose}`, a
+     * `#` line.
      *
      * @param selector The instrument selector of a tab or delegated environment's start line, as written (`guitar`,
      *   `piano`, `guitar!`), null where it has none.

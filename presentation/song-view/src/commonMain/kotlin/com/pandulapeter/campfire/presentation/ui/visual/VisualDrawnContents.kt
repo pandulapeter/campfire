@@ -22,7 +22,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 
 /**
  * The text each tab, tune, and picture of the draft is drawn from on the Visual pane ([VisualDrawnContent]), by the written
- * line its run starts at; a run with none stays a quiet row. A tab drawn is named by its environment too
+ * line its run starts at; a run the pane has no drawing for is shown as written ([writtenOf]), one hidden from the reader
+ * stays a quiet row named for what it is. A tab drawn is named by its environment too
  * ([tabEnvironments]), which its row's backing chips stand for and its drawing lights the backing heard in, and an ABC
  * tune by its text and name ([tunes]), which its row's style chip stands for.
  */
@@ -30,9 +31,13 @@ internal class VisualDrawnContents(
     private val texts: Map<Int, String>,
     private val tabEnvironments: Map<Int, Int> = emptyMap(),
     private val tunes: Map<Int, VisualTune> = emptyMap(),
+    private val written: Map<Int, List<String>> = emptyMap(),
 ) {
 
     fun textOf(content: SongBlockContent.Other): String? = texts[content.line]
+
+    /** The lines of [content] as written, where the pane has no drawing for them (other lines, LilyPond, SVG); else null. */
+    fun writtenOf(content: SongBlockContent.Other): List<String>? = written[content.line]
 
     /** The tab environment (`ChordProLine.Tab.environment`) [content] is drawn from, or null for no tab drawn. */
     fun tabEnvironmentOf(content: SongBlockContent.Other): Int? = tabEnvironments[content.line]
@@ -59,7 +64,7 @@ internal fun rememberVisualDrawnContents(text: String, parts: List<SongPart>, ti
 }
 
 /**
- * What the Visual pane draws of the tabs, `abc` tunes, and `{image}` pictures of [blocks], written in [text]: each run as a small song of
+ * What the Visual pane draws of the tabs, `abc` tunes, `{image}` pictures, and text blocks of [blocks], written in [text]: each run as a small song of
  * its own lines, those of the environment it is the inside of (an `abc` block's start and end) around it, and the song's
  * [title] above, which a tune named the same leaves to the page. Of the tabs and tunes written for instruments, only
  * the ones song details shows the reader of [selectors] are drawn, by the answer it reads the song by
@@ -72,7 +77,7 @@ internal fun visualDrawnContentsOf(text: String, blocks: List<SongBlock>, title:
     val texts = buildMap {
         blocks.forEach { block ->
             block.contents.forEach { content ->
-                if (content is SongBlockContent.Other && content.kind in DRAWN_KINDS && content.line !in hidden) {
+                if (content is SongBlockContent.Other && (content.kind in DRAWN_KINDS || block.isTextBlock()) && content.line !in hidden) {
                     drawnTextOf(lines, block, content)?.let { put(content.line, header + it) }
                 }
             }
@@ -82,7 +87,13 @@ internal fun visualDrawnContentsOf(text: String, blocks: List<SongBlock>, title:
         .filter { it.kind == SongBlockContent.Kind.TAB && it.line in texts && lines.getOrNull(it.line)?.isTabStart() == true }
         .mapNotNull { content -> ChordProTabBacking.environmentAt(text, content.line)?.let { content.line to it } }
         .toMap()
-    return VisualDrawnContents(texts, tabEnvironments, tunesOf(text, blocks, texts.keys))
+    val written = blocks.flatMap { block -> block.contents.filterIsInstance<SongBlockContent.Other>().map { block to it } }
+        .filter { (block, content) ->
+            content.line !in texts && content.line !in hidden && content.lastLine < lines.size &&
+                (content.kind in UNDRAWN_KINDS || isUndrawn(lines[content.line]) || block.isOwnEnvironment() && isUndrawn(lines[block.firstLine]))
+        }
+        .associate { (_, content) -> content.line to lines.subList(content.line, content.lastLine + 1) }
+    return VisualDrawnContents(texts, tabEnvironments, tunesOf(text, blocks, texts.keys), written)
 }
 
 /** The ABC tune each drawn run of sheet music among [blocks] (by its first line, among [drawn]) is, read only where one is. */
@@ -112,8 +123,7 @@ private fun drawnTextOf(lines: List<String>, block: SongBlock, content: SongBloc
     val isInside = block.isOwnEnvironment() && content.line > block.firstLine && block.lastLine in content.lastLine + 1 until lines.size
     val drawn = if (isInside) listOf(lines[block.firstLine]) + own + lines[block.lastLine] else own
     // LilyPond and SVG are text to the song view, which would show the source rather than the music or the picture.
-    val start = drawn.first().trimStart().lowercase()
-    if (UNDRAWN_STARTS.any(start::startsWith)) return null
+    if (isUndrawn(drawn.first())) return null
     return drawn.joinToString("\n")
 }
 
@@ -135,6 +145,14 @@ private fun selectorOf(block: SongBlock, content: SongBlockContent.Other) = cont
 /** Whether [SongBlock.environment] is one handed to another program, whose start and end lines are the block's own. */
 private fun SongBlock.isOwnEnvironment() = environment?.substringBefore('-') in DELEGATED_ENVIRONMENTS
 
+/** Whether this is a text block, whose prose the song view draws as it reads it. */
+private fun SongBlock.isTextBlock() = environment?.substringBefore('-') == TEXT_BLOCK
+
+/** Whether [line] starts what the song view shows the source of rather than drawing it: LilyPond, SVG. */
+private fun isUndrawn(line: String) = line.trimStart().lowercase().let { start -> UNDRAWN_STARTS.any(start::startsWith) }
+
+private val UNDRAWN_KINDS = setOf(SongBlockContent.Kind.OTHER, SongBlockContent.Kind.GRID)
 private val DRAWN_KINDS = setOf(SongBlockContent.Kind.TAB, SongBlockContent.Kind.SHEET_MUSIC, SongBlockContent.Kind.PICTURE)
-private val DELEGATED_ENVIRONMENTS = setOf("abc", "ly", "svg")
+private const val TEXT_BLOCK = "textblock"
+private val DELEGATED_ENVIRONMENTS = setOf("abc", "ly", "svg", TEXT_BLOCK)
 private val UNDRAWN_STARTS = listOf("{start_of_ly", "{start_of_svg")

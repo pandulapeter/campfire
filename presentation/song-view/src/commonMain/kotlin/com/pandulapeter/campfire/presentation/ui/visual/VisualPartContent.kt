@@ -41,6 +41,7 @@ internal fun VisualPartContent(content: SongBlockContent, notation: ChordNotatio
                 line = content.line,
                 breadcrumb = content.kind.name.lowercase(),
                 drawn = drawnContents?.textOf(content),
+                written = drawnContents?.writtenOf(content),
                 backingPlace = drawnContents?.tabEnvironmentOf(content)?.let(BackingPlace::Tab) ?: tune?.text?.let(BackingPlace::Tune),
             )
         }

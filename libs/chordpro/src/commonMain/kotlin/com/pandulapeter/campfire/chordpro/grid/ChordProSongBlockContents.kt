@@ -28,8 +28,13 @@ internal object ChordProSongBlockContents {
         for (at in from until scanned.size) {
             val line = scanned[at]
             if (line.index > lastLine) break
-            if (line.index in skipped || line.isSourceComment) continue
+            if (line.index in skipped) continue
             val end = line.index + line.writtenLines.size - 1
+            // A `#` line never reaches the song, but it is the player's own, so it is shown and moved as written.
+            if (line.isSourceComment) {
+                contents.addRun(kind = SongBlockContent.Kind.OTHER, selector = null, isStart = false, line = line.index, end = end)
+                continue
+            }
             val directive = line.directive
             // A comment for some players is theirs to read, so it is shown as one, named for them by its selector.
             val style = directive?.name?.let { COMMENT_STYLES[ChordProConditionals.conditionalBaseOf(it) ?: it] }

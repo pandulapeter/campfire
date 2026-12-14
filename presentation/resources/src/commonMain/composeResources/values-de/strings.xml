@@ -923,6 +923,10 @@
     <string name="visual_content_tab_for">Tab · %1$s</string>
     <string name="visual_content_tune_for">Melodie · %1$s</string>
     <string name="visual_content_other">Weitere Zeilen</string>
+    <plurals name="visual_written_more">
+        <item quantity="one">%1$s weitere Zeile</item>
+        <item quantity="other">%1$s weitere Zeilen</item>
+    </plurals>
     <string name="visual_edit_on_text">Im Text bearbeiten</string>
     <string name="visual_note">Notiz</string>
     <string name="visual_note_plain">Normal</string>

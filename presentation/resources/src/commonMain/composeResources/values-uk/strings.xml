@@ -968,6 +968,11 @@
     <string name="visual_content_tab_for">Табулатура · %1$s</string>
     <string name="visual_content_tune_for">Мелодія · %1$s</string>
     <string name="visual_content_other">Інші рядки</string>
+    <plurals name="visual_written_more">
+        <item quantity="one">ще %1$s рядок</item>
+        <item quantity="few">ще %1$s рядки</item>
+        <item quantity="other">ще %1$s рядків</item>
+    </plurals>
     <string name="visual_edit_on_text">Редагувати в Тексті</string>
     <string name="visual_note">Примітка</string>
     <string name="visual_note_plain">Звичайна</string>

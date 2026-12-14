@@ -965,6 +965,11 @@
     <string name="visual_content_tab_for">Tabulatúra · %1$s</string>
     <string name="visual_content_tune_for">Melódia · %1$s</string>
     <string name="visual_content_other">Ďalšie riadky</string>
+    <plurals name="visual_written_more">
+        <item quantity="one">ešte %1$s riadok</item>
+        <item quantity="few">ešte %1$s riadky</item>
+        <item quantity="other">ešte %1$s riadkov</item>
+    </plurals>
     <string name="visual_edit_on_text">Upraviť v Texte</string>
     <string name="visual_note">Poznámka</string>
     <string name="visual_note_plain">Obyčajná</string>

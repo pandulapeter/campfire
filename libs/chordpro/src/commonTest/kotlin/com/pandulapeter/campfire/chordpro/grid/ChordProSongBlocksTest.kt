@@ -285,4 +285,11 @@ class ChordProSongBlocksTest {
         val moved = ChordProSongBlocks.withBlockMoved(text, 0, 1)
         assertTrue(moved.indexOf("{x_campfire_end_of_style}") < moved.indexOf("{start_of_chorus}"), moved)
     }
+
+    @Test
+    fun `a source comment line is among a block’s contents as other lines`() {
+        val text = "{start_of_verse}\nOne\n# arranged by a friend\nTwo\n{end_of_verse}\n"
+        val contents = ChordProSongBlocks.blocksOf(text).single().contents
+        assertEquals(listOf(SongBlockContent.Other(SongBlockContent.Kind.OTHER, selector = null, line = 2, lastLine = 2)), contents.filterIsInstance<SongBlockContent.Other>())
+    }
 }

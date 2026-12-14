@@ -931,6 +931,10 @@
     <string name="visual_content_tab_for">Tab · %1$s</string>
     <string name="visual_content_tune_for">Tune · %1$s</string>
     <string name="visual_content_other">Other lines</string>
+    <plurals name="visual_written_more">
+        <item quantity="one">%1$s more line</item>
+        <item quantity="other">%1$s more lines</item>
+    </plurals>
     <string name="visual_edit_on_text">Edit in Text</string>
     <string name="visual_note">Note</string>
     <string name="visual_note_plain">Plain</string>

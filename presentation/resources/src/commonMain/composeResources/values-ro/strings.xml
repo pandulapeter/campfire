@@ -968,6 +968,11 @@
     <string name="visual_content_tab_for">Tabulatură · %1$s</string>
     <string name="visual_content_tune_for">Melodie · %1$s</string>
     <string name="visual_content_other">Alte rânduri</string>
+    <plurals name="visual_written_more">
+        <item quantity="one">încă %1$s rând</item>
+        <item quantity="few">încă %1$s rânduri</item>
+        <item quantity="other">încă %1$s de rânduri</item>
+    </plurals>
     <string name="visual_edit_on_text">Editează în Text</string>
     <string name="visual_note">Notă</string>
     <string name="visual_note_plain">Simplă</string>

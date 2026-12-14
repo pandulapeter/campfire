@@ -959,6 +959,11 @@
     <string name="visual_content_tab_for">Tabulatura · %1$s</string>
     <string name="visual_content_tune_for">Melodia · %1$s</string>
     <string name="visual_content_other">Inne wiersze</string>
+    <plurals name="visual_written_more">
+        <item quantity="one">jeszcze %1$s wiersz</item>
+        <item quantity="few">jeszcze %1$s wiersze</item>
+        <item quantity="other">jeszcze %1$s wierszy</item>
+    </plurals>
     <string name="visual_edit_on_text">Edytuj w Tekście</string>
     <string name="visual_note">Uwaga</string>
     <string name="visual_note_plain">Zwykła</string>

@@ -31,6 +31,9 @@ workbench's `VisualSongHost`.
   (`LocalEditOnText`, the editor's) switches to Text with the caret at its first written line. A tab written for one
   instrument is named by it ("Tab · Guitar"), and two written back to back for different ones are two rows. A tab's or
   tune's selector names the instrument its music is written for, so it is changed on Text, never picked on its row.
+  A row with no drawing (other lines, a `#` source comment, a chord grid, a LilyPond or SVG block) shows its first
+  three lines as written, in the monospace font (`WrittenLines`, `VisualDrawnContents.writtenOf`); a `{start_of_textblock}`'s
+  prose is drawn as the song view draws it.
 - **Tabs, `abc` tunes, and `{image}` pictures are drawn under their row** (`VisualDrawnContent`), by song details' own
   song view (`SongLyrics`, one column, no heading: the row names it), as wide as the row, read only: each run's lines as
   a small song of their own (an `abc` block's start and end around them, the song's `{title}` above for a tune named

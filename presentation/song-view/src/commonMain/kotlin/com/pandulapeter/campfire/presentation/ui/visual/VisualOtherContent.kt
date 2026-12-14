@@ -39,7 +39,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBackingControls
  * which takes the editor to that place in the text ([LocalEditOnText], at the written line [line]), so that what a part's
  * Remove or Duplicate takes is seen. The row is as wide as a part's head at most, so that its button stays by its name in
  * a wide window. A tab, a tune, or a picture is drawn under it, as wide as the row ([VisualDrawnContent], from [drawn],
- * its lines as [LocalVisualContentDrawing] reads them); anything else shows nothing of itself. A tab's or a tune's row has
+ * its lines as [LocalVisualContentDrawing] reads them); lines it has no drawing for show themselves as written in its
+ * name's place ([written], [WrittenLines]). A tab's or a tune's row has
  * the backing chips of its [backingPlace] after its name, as a grid's head has: on this pane the style chip alone
  * ([GridBackingControls]), which opens the song's styles for it.
  */
@@ -51,20 +52,22 @@ internal fun VisualOtherContent(
     line: Int,
     breadcrumb: String,
     drawn: String? = null,
+    written: List<String>? = null,
     backingPlace: BackingPlace? = null,
 ) = Column(modifier = modifier.fillMaxWidth()) {
-    OtherContentRow(icon = icon, name = name, line = line, breadcrumb = breadcrumb, backingPlace = backingPlace)
+    OtherContentRow(icon = icon, name = name, line = line, breadcrumb = breadcrumb, written = written, backingPlace = backingPlace)
     val drawing = LocalVisualContentDrawing.current
     if (drawn != null && drawing != null) VisualDrawnContent(drawing = drawing, text = drawn, tab = (backingPlace as? BackingPlace.Tab)?.environment)
 }
 
-/** The row's own line: its icon, its name, and Edit on Text. */
+/** The row's own line: its icon, its name (or its lines as written), and Edit on Text. */
 @Composable
 private fun OtherContentRow(
     icon: Painter?,
     name: String,
     line: Int,
     breadcrumb: String,
+    written: List<String>?,
     backingPlace: BackingPlace?,
 ) = Row(
     modifier = Modifier.widthIn(max = PART_HEAD_MAX_WIDTH).fillMaxWidth().heightIn(min = 48.dp),
@@ -72,7 +75,11 @@ private fun OtherContentRow(
 ) {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     if (icon != null) Icon(modifier = Modifier.padding(end = 8.dp).size(18.dp), painter = icon, contentDescription = null, tint = color)
-    Text(modifier = Modifier.weight(1f, fill = backingPlace == null), text = name, style = MaterialTheme.typography.bodyMedium, color = color)
+    if (written != null) {
+        WrittenLines(modifier = Modifier.weight(1f), lines = written)
+    } else {
+        Text(modifier = Modifier.weight(1f, fill = backingPlace == null), text = name, style = MaterialTheme.typography.bodyMedium, color = color)
+    }
     if (backingPlace != null) {
         GridBackingControls(place = backingPlace, style = MaterialTheme.typography.titleSmall)
         Spacer(modifier = Modifier.weight(1f))
