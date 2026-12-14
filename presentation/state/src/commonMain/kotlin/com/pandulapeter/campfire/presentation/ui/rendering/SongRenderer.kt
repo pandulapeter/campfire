@@ -68,9 +68,8 @@ class SongRenderer(
      * notation, which is what its chords are read from for their diagrams — in a numbering the page names a chord by a
      * step of the key, which says nothing about the notes without the stretch of the song it stands in.
      *
-     * @param tabs Who the song is shown to: the directives and sections written for another instrument are left out
-     *   (`readerTextOf`), of the tabs written for several instruments only theirs are kept, and so is
-     *   the notation written for theirs (`{start_of_abc-piano}`), every tab is moved to their strings along with the
+     * @param tabs Who the song is shown to: the directives, sections, tabs, and notation (`{start_of_abc-piano}`) written
+     *   for another instrument are left out (`readerTextOf`), every tab is moved to their strings along with the
      *   transposition, and what was decided for them is written above it (see `ChordProTabs`). Null leaves every tab and
      *   tune as written and the transposition alone moves them, which is all a reader of the chords alone needs.
      * @param readsKeyOfChords Whether a capo chart's `{key}` is read as the key its chords are in before it is moved
@@ -88,11 +87,10 @@ class SongRenderer(
         capo: Int = 0,
     ): ChordProSong {
         val parsed = ChordProParser.parse(tabs?.readerTextOf(text) ?: text).let { if (readsKeyOfChords) SongKeys.withKeyOfChords(it) else it }
-        val selected = tabs?.let { ChordProTabs.select(parsed, it.player.selectors) } ?: parsed
         // The file's own {transpose} (the one it opens with), the reader's, and the modulations further down: all
         // three are the transposition's to apply, and it leaves a song none of them and no capo move exactly as it is.
         // The tabs of an instrument they are hidden from are not worth moving.
-        val transposed = ChordProTransposer.transpose(selected, parsed.metadata.transpose + transposition, spelling.accidentals.toPreferFlats(), tabs?.player?.takeUnless { it.hidesTabs }, capo)
+        val transposed = ChordProTransposer.transpose(parsed, parsed.metadata.transpose + transposition, spelling.accidentals.toPreferFlats(), tabs?.player?.takeUnless { it.hidesTabs }, capo)
         return tabs?.let { ChordProTabs.withNotices(transposed, it.player, it.labels::describe) } ?: transposed
     }
 

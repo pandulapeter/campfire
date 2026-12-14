@@ -86,7 +86,8 @@ public sealed interface ChordProLine {
         /**
          * The selector of the `{start_of_tab}` the line was written in, on every line of it: the instrument it is
          * for (`guitar` for `{start_of_tab-guitar}`), with a `!` after it where it is for every instrument but that
-         * one, or null for a tab written for everybody. See [com.pandulapeter.campfire.chordpro.tabs.ChordProTabs.select].
+         * one, or null for a tab written for everybody: the staff's instrument to its retuning, and who reads it
+         * ([com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals.holds]).
          */
         val selector: String? = null,
         /**

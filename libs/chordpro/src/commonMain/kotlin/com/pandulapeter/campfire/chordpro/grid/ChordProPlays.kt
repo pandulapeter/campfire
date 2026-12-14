@@ -15,8 +15,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.model.SungOver
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
-import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs
 import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
 
 /**
@@ -72,12 +72,14 @@ public object ChordProPlays {
      *
      * A tab plays at the place of its first line unless its file leaves it out ([PlayableTab.isPlayed]), read for
      * [player] ([ChordProTabPlayback.tabsOf]), where it can: one of its bars sounds ([PlayableTab.hasReadableBar]), so a
-     * sketch or a run no tuning settles takes no time in the order; of a group written for several instruments only the
-     * one [ChordProTabs.select] shows [player], the one its reader looks at. No tab plays without a [player]: a caller asking about the grids alone (a
-     * writer, the chord lane) passes none, and every caller whose plays are matched to another's must pass the same.
+     * sketch or a run no tuning settles takes no time in the order; only one whose selector holds for [player]
+     * ([ChordProConditionals.holds]), the rule [ChordProConditionals.resolved] leaves the others out of the reader's text
+     * by, so a song parsed as written plays what its reader sees. No tab plays without a [player]: a caller asking about
+     * the grids alone (a writer, the chord lane) passes none, and every caller whose plays are matched to another's must
+     * pass the same.
      *
      * A section whose directive names no grid plays a tab of that name ([GridFinder.tabsNamed]), played at its place or
-     * not, of a group the one the reader is shown, its notes under the lyrics as many times through as its chords take
+     * not, one its selector holds for, its notes under the lyrics as many times through as its chords take
      * ([tabTimesOf]), in the section's style, else the tab's own, else none; read only for a [player] too.
      */
     public fun playsOf(song: ChordProSong, player: TabPlayer?): List<SongPlay> {
@@ -125,19 +127,15 @@ public object ChordProPlays {
         return plays
     }
 
-    /** The tabs of [song] played at their places, of each group the one [player] is shown, by their environments. */
+    /** The tabs of [song] played at their places that [player] is shown, by their environments. */
     private fun playedTabsOf(song: ChordProSong, player: TabPlayer): Map<Int, PlayableTab> {
         if (song.blocks.none { block -> block is ChordProBlock.Section && block.lines.any { it is ChordProLine.Tab && it.isPlayed } }) return emptyMap()
         return shownTabsOf(song, player).filterValues { it.isPlayed && it.hasReadableBar }
     }
 
-    /** Every tab of [song], of each group the one [player] is shown, by their environments. */
-    private fun shownTabsOf(song: ChordProSong, player: TabPlayer): Map<Int, PlayableTab> {
-        val shown = ChordProTabs.select(song, player.selectors).blocks.filterIsInstance<ChordProBlock.Section>()
-            .flatMap { section -> section.lines.mapNotNull { (it as? ChordProLine.Tab)?.environment } }
-            .toSet()
-        return ChordProTabPlayback.tabsOf(song, player).filter { it.environment in shown }.associateBy { it.environment }
-    }
+    /** Every tab of [song] that [player] is shown, by their environments. */
+    private fun shownTabsOf(song: ChordProSong, player: TabPlayer): Map<Int, PlayableTab> =
+        ChordProTabPlayback.tabsOf(song, player).filter { ChordProConditionals.holds(it.selector, player.selectors) }.associateBy { it.environment }
 
     /**
      * The fewest times through [tab], 1 to [MatchingGrid.MAX_TIMES], whose chords ([tabBarsPlayed]) the chords of [lines]

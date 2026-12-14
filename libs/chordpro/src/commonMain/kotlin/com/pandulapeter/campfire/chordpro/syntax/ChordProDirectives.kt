@@ -108,8 +108,8 @@ public object ChordProDirectives {
 
     /**
      * `title` for `title-guitar!`: the known directive a negated selector is written on, or null. A tab's selector and a
-     * delegated environment's are the ones Campfire matches (see `ChordProTabs.select`), so `start_of_tab-guitar!` and
-     * `start_of_abc-guitar!` are kept whole for the parser to read.
+     * delegated environment's also name the instrument the music is written for (see `ChordProConditionals`), so
+     * `start_of_tab-guitar!` and `start_of_abc-guitar!` are kept whole for the parser to read.
      */
     private fun negatedSelectorBase(name: String): String? {
         if (!name.endsWith('!') || name.count { it == '!' } != 1) return null

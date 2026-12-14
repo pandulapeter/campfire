@@ -15,7 +15,7 @@ import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.edit.ChordProTabBacking
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
-import com.pandulapeter.campfire.chordpro.tabs.ChordProTabs
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 
 /**
@@ -46,8 +46,8 @@ internal fun rememberVisualDrawnContents(text: String, parts: List<SongPart>, ti
  * What the Visual pane draws of the tabs, `abc` tunes, and `{image}` pictures of [blocks], written in [text]: each run as a small song of
  * its own lines, those of the environment it is the inside of (an `abc` block's start and end) around it, and the song's
  * [title] above, which a tune named the same leaves to the page. Of the tabs and tunes written for instruments, only
- * the ones song details shows the reader of [selectors] are drawn (`ChordProTabs.select`, grouping the runs written one
- * after the other with nothing but blank lines and comments between them); null [selectors] draw every one.
+ * the ones song details shows the reader of [selectors] are drawn, by the answer it reads the song by
+ * (`ChordProConditionals.holds`); null [selectors] draw every one.
  */
 internal fun visualDrawnContentsOf(text: String, blocks: List<SongBlock>, title: String?, selectors: List<String>?): VisualDrawnContents {
     val lines = text.lines()
@@ -88,36 +88,11 @@ private fun drawnTextOf(lines: List<String>, block: SongBlock, content: SongBloc
 }
 
 /** The first lines of the runs of tabs and tunes the reader of [selectors] is not shown, see [visualDrawnContentsOf]. */
-private fun hiddenRunsOf(blocks: List<SongBlock>, selectors: List<String>): Set<Int> {
-    val hidden = mutableSetOf<Int>()
-    val group = mutableListOf<Pair<Int, String>>()
-    fun close() {
-        val shown = ChordProTabs.shownOfGroup(group.map { it.second }, selectors).toSet()
-        group.forEachIndexed { index, (line, _) -> if (index !in shown) hidden += line }
-        group.clear()
-    }
-    blocks.forEach { block ->
-        if (block.recall != null) close()
-        block.contents.forEach { content ->
-            when (content) {
-                is SongBlockContent.Comment -> Unit
-                is SongBlockContent.Line -> if (block.lines.getOrNull(content.index)?.lyrics != null) close()
-                is SongBlockContent.Other -> {
-                    val selector = selectorOf(block, content)
-                    when {
-                        content.kind != SongBlockContent.Kind.TAB && content.kind != SongBlockContent.Kind.SHEET_MUSIC || selector == null -> close()
-                        ChordProTabs.isNegated(selector) -> {
-                            close()
-                            if (ChordProTabs.shownOfGroup(listOf(selector), selectors).isEmpty()) hidden += content.line
-                        }
-                        else -> group += content.line to selector
-                    }
-                }
-            }
-        }
-    }
-    close()
-    return hidden
+private fun hiddenRunsOf(blocks: List<SongBlock>, selectors: List<String>): Set<Int> = blocks.flatMapTo(mutableSetOf()) { block ->
+    block.contents.filterIsInstance<SongBlockContent.Other>()
+        .filter { it.kind == SongBlockContent.Kind.TAB || it.kind == SongBlockContent.Kind.SHEET_MUSIC }
+        .filterNot { content -> ChordProConditionals.holds(selectorOf(block, content), selectors) }
+        .map { it.line }
 }
 
 /**

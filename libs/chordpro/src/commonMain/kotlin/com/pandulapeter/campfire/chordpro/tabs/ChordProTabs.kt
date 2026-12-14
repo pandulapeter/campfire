@@ -19,55 +19,11 @@ import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.model.TabTuning
 
 /**
- * The tabs of a parsed song as one reader is shown them: which of the tabs written for several instruments they see
- * ([select]), and what they are told about the ones that were moved for them or left out ([withNotices]). The moving
- * itself is the transposition's (see `ChordProTransposer.transpose`'s `tabPlayer`), which runs between the two.
+ * The tabs of a parsed song as one reader is shown them: what they are told about the ones that were moved for them or
+ * hidden from them ([withNotices]). The moving itself is the transposition's (see `ChordProTransposer.transpose`'s
+ * `tabPlayer`), which runs first; which tabs the reader sees at all is `ChordProConditionals.resolved`'s, before parsing.
  */
 public object ChordProTabs {
-
-    /**
-     * [song] with only the tabs and the delegated environments (`{start_of_abc-piano}`, the notation of a part) [selectors]
-     * pick out of the ones written for particular instruments.
-     *
-     * A tab or a tune written for an instrument (`{start_of_tab-ukulele}`) is one of the versions of the music around it,
-     * so the ones with selectors written one after the other, with nothing but blank lines and comments between them,
-     * are one group, and of each group only the ones for the first of [selectors] it has are kept. A group with none for the
-     * reader keeps its guitar tab, or its first one where it has none, rather than nothing: the song's author wrote the
-     * music down once for somebody, and a tab moved to the reader's strings, or shown with a notice, is more use than a
-     * gap. A tab with a negated selector (`{start_of_tab-guitar!}`) is for everybody but the players of that instrument,
-     * and a tab without a selector for everybody. A comment written inside a tab or a selected environment goes with it.
-     */
-    public fun select(song: ChordProSong, selectors: List<String>): ChordProSong =
-        song.copy(blocks = selectBlocks(song.blocks, selectors))
-
-    private fun selectBlocks(blocks: List<ChordProBlock>, selectors: List<String>): List<ChordProBlock> {
-        val environments = TabEnvironments(blocks)
-        if (environments.selectors.all { it == null }) return blocks.map { block -> block.withRecallSelected(selectors) }
-        val shown = environments.shown(selectors)
-        // A section whose first piece held nothing but tabs for somebody else goes on in its continuation, which is
-        // then the piece the reader sees first and the one its heading belongs to, and the comments between the two
-        // open it rather than carrying on what is no longer there.
-        var isHeadTakenOut = false
-        val selected = blocks.mapIndexedNotNull { blockIndex, block ->
-            when (block) {
-                is ChordProBlock.Section -> {
-                    val section = block.copy(
-                        lines = block.lines.filterIndexed { lineIndex, _ -> environments.of(blockIndex, lineIndex)?.let { it in shown } ?: true },
-                    ).takeUnless { section -> section.lines.all { it == ChordProLine.Blank } }
-                    val kept = section?.takeIf { it.isContinuation && isHeadTakenOut }?.copy(isContinuation = false) ?: section
-                    isHeadTakenOut = section == null && (!block.isContinuation || isHeadTakenOut)
-                    kept
-                }
-                is ChordProBlock.Comment -> block.takeIf { environments.of(blockIndex)?.let { it in shown } ?: true }
-                    ?.let { comment -> if (isHeadTakenOut && comment.placement == CommentPlacement.IN_SECTION) comment.copy(placement = CommentPlacement.START_OF_SECTION) else comment }
-                else -> block.withRecallSelected(selectors)
-            }
-        }
-        return selected.withPlacementsMended()
-    }
-
-    private fun ChordProBlock.withRecallSelected(selectors: List<String>) =
-        if (this is ChordProBlock.ChorusRecall) copy(blocks = selectBlocks(blocks, selectors)) else this
 
     /**
      * [song] with every notice the transposition left on a run of tablature written above it as a comment, in the words
@@ -183,123 +139,6 @@ public object ChordProTabs {
     }
 
     /**
-     * The tab and delegated environments of a list of blocks, numbered in the order they are written: which one each of
-     * their lines and each comment written inside one belongs to, and the selector of each.
-     */
-    private class TabEnvironments(blocks: List<ChordProBlock>) {
-
-        val selectors = mutableListOf<String?>()
-
-        /** The groups of [select]: environments with a selector written one after the other. */
-        private val groups = mutableListOf<MutableList<Int>>()
-        private val lineEnvironments = mutableMapOf<Pair<Int, Int>, Int>()
-        private val commentEnvironments = mutableMapOf<Int, Int>()
-
-        init {
-            var current = -1
-            var isGroupOpen = false
-            // A delegated environment's lines say nothing of where it began, so one goes on for as long as the lines
-            // after its last one are of the same environment, with the same selector.
-            var previousVerbatim: ChordProLine.Verbatim? = null
-            // A comment written inside a tab before its first line belongs to the environment that line opens.
-            val pendingComments = mutableListOf<Pair<Int, ChordProBlock.Comment>>()
-            fun settlePending(next: Int?) {
-                pendingComments.forEach { (blockIndex, comment) ->
-                    val environment = next?.takeIf { selectors[it] == comment.selector } ?: current.takeIf { it >= 0 } ?: next
-                    environment?.let { commentEnvironments[blockIndex] = it }
-                }
-                pendingComments.clear()
-            }
-            fun open(selector: String?) {
-                val environment = selectors.size
-                selectors += selector
-                settlePending(environment)
-                if (selector != null && !selector.endsWith(NEGATION)) {
-                    if (isGroupOpen) groups.last() += environment else groups += mutableListOf(environment)
-                    isGroupOpen = true
-                } else {
-                    groups += mutableListOf(environment)
-                    isGroupOpen = false
-                }
-                current = environment
-            }
-            blocks.forEachIndexed { blockIndex, block ->
-                when (block) {
-                    is ChordProBlock.Section -> block.lines.forEachIndexed { lineIndex, line ->
-                        when {
-                            line is ChordProLine.Tab -> {
-                                if (!line.continuesEnvironment || current < 0) open(line.selector) else settlePending(current)
-                                lineEnvironments[blockIndex to lineIndex] = current
-                                previousVerbatim = null
-                            }
-                            line is ChordProLine.Verbatim -> {
-                                val previous = previousVerbatim
-                                if (previous == null || previous.environment != line.environment || previous.selector != line.selector) {
-                                    open(line.selector)
-                                } else {
-                                    settlePending(current)
-                                }
-                                lineEnvironments[blockIndex to lineIndex] = current
-                                previousVerbatim = line
-                            }
-                            line == ChordProLine.Blank -> Unit
-                            else -> {
-                                settlePending(null)
-                                isGroupOpen = false
-                                previousVerbatim = null
-                            }
-                        }
-                    }
-                    is ChordProBlock.Comment -> if (block.isInTab || block.selector != null) pendingComments += blockIndex to block
-                    else -> {
-                        settlePending(null)
-                        isGroupOpen = false
-                        previousVerbatim = null
-                    }
-                }
-            }
-            settlePending(null)
-        }
-
-        fun of(blockIndex: Int, lineIndex: Int) = lineEnvironments[blockIndex to lineIndex]
-
-        fun of(blockIndex: Int) = commentEnvironments[blockIndex]
-
-        /** The environments [selectors] see, see [select]. */
-        fun shown(selectors: List<String>): Set<Int> = groups.flatMap { group ->
-            shownOfGroup(group.map { this.selectors[it] }, selectors).map(group::get)
-        }.toSet()
-    }
-
-    /**
-     * Which of one group of [select] the reader [selectors] see, by their places in [written], the selectors of the group's
-     * environments in the order written: a group is either one environment with no selector or a negated one, or
-     * environments with selectors written one after the other.
-     */
-    public fun shownOfGroup(written: List<String?>, selectors: List<String>): List<Int> {
-        val selector = written.firstOrNull()
-        return when {
-            selector == null -> written.indices.toList()
-            selector.endsWith(NEGATION) -> written.indices.takeIf { selector.removeSuffix(NEGATION) !in selectors }?.toList().orEmpty()
-            else -> {
-                val ranks = written.map { selectors.indexOf(it) }
-                val best = ranks.filter { it >= 0 }.minOrNull()
-                when {
-                    best != null -> written.indices.filter { ranks[it] == best }
-                    FALLBACK_SELECTOR in written -> written.indices.filter { written[it] == FALLBACK_SELECTOR }
-                    else -> written.indices.filter { written[it] == selector }
-                }
-            }
-        }
-    }
-
-    /**
-     * Whether a selector written on a tab or a delegated environment's start line is negated (`guitar!`), which keeps it
-     * out of any group of [select].
-     */
-    public fun isNegated(selector: String): Boolean = selector.endsWith(NEGATION)
-
-    /**
      * The lines of an empty staff of one bar for [strings] (as [TabTuning.strings] holds them, the bottom string first),
      * each named the way a tab moved to them is (`e|----------------|`), which is what the editor writes for a new tab:
      * a staff that names its strings says what it is written in to whoever reads it on another tuning.
@@ -310,8 +149,5 @@ public object ChordProTabs {
         return names.map { name -> name.padStart(width) + "|" + "-".repeat(EMPTY_BAR_LENGTH) + "|" }
     }
 
-    /** What a tab with a selector for none of the reader's instruments falls back to: the instrument most tabs are for. */
-    private const val FALLBACK_SELECTOR = "guitar"
     private const val EMPTY_BAR_LENGTH = 16
-    private const val NEGATION = "!"
 }
