@@ -56,7 +56,8 @@ public object ChordProConditionals {
      * that a line of the result is the same line of the file: a directive whose condition holds is written without its
      * selector (but a tab's or a handed-over environment's start, see [ChordProConditionals]), and one whose condition
      * fails is a bare `#` line, as is every line of a section left out. A section with no end of its own ends before the
-     * next section's start or `{new_song}`.
+     * next section's start or `{new_song}`; a tab, a grid, or a handed-over environment, which holds no other, before any
+     * environment's start and at any environment's end, as the parser reads it.
      *
      * With no [selectors] every condition fails and every negated one holds: the reader plays an instrument nothing
      * is written for.
@@ -73,11 +74,11 @@ public object ChordProConditionals {
                 isChanged = true
             }
             leftOut?.let { environment ->
-                if (directive != null && !line.isDelegated && startsSection(directive.name)) {
+                if (directive != null && endsBefore(directive.name, line.isDelegated, environment)) {
                     leftOut = null
                 } else {
                     leaveOut()
-                    if (directive != null && ChordProEnvironments.endOfEnvironment(directive.name)?.lowercase() == environment) leftOut = null
+                    if (directive != null && endsWith(directive.name, environment)) leftOut = null
                     return@forEach
                 }
             }
@@ -230,9 +231,26 @@ public object ChordProConditionals {
     private fun startedEnvironment(base: String) = ChordProEnvironments.startShortNames[base]
         ?: base.takeIf { it.startsWith(ChordProEnvironments.START_OF_PREFIX) }?.substring(ChordProEnvironments.START_OF_PREFIX.length)
 
+    /**
+     * Whether a directive named [name] ends the [environment] left out before it: for one that holds no other (a tab, a
+     * grid, a handed-over environment), any environment's start, which the scanner reads as a directive inside a
+     * handed-over one only where the parser does ([isDelegated]); for a lyric section, which may hold those, the next
+     * section's start.
+     */
+    private fun endsBefore(name: String, isDelegated: Boolean, environment: String) = when {
+        !environment.holdsOthers() -> ChordProEnvironments.startOfEnvironment(name) != null || !isDelegated && (name == NEW_SONG || name == NEW_SONG_SHORT)
+        else -> !isDelegated && startsSection(name)
+    }
+
+    /** Whether a directive named [name] is the last line of the [environment] left out: its own end, or any for one holding none. */
+    private fun endsWith(name: String, environment: String) =
+        ChordProEnvironments.endOfEnvironment(name)?.lowercase()?.let { it == environment || !environment.holdsOthers() } == true
+
+    private fun String.holdsOthers() = this != ChordProVocabulary.TAB && this != ChordProVocabulary.GRID && this !in ChordProEnvironments.delegateEnvironments
+
     /** Whether a directive named [name] starts a section of its own, which ends one left out that has no end line. */
     private fun startsSection(name: String) = name == NEW_SONG || name == NEW_SONG_SHORT ||
-        ChordProEnvironments.startOfEnvironment(name)?.lowercase()?.let { it != ChordProVocabulary.TAB && it != ChordProVocabulary.GRID && it !in ChordProEnvironments.delegateEnvironments } == true
+        ChordProEnvironments.startOfEnvironment(name)?.lowercase()?.holdsOthers() == true
 
     private fun Char.isNamePart() = this in 'a'..'z' || this in 'A'..'Z' || this in '0'..'9' || this == '_' || this == SEPARATOR || this == NEGATION
 

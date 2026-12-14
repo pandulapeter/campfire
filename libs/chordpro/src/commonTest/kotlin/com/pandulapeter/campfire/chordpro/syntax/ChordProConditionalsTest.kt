@@ -75,6 +75,41 @@ class ChordProConditionalsTest {
     }
 
     @Test
+    fun `a tab left out with no end line ends before the grid after it`() {
+        val text = "{start_of_tab-ukulele}\nA|-3-|\nE|-0-|\n{start_of_grid}\n| C . . . |\n{end_of_grid}"
+        val resolved = ChordProConditionals.resolved(text, guitar)
+        assertEquals("#\n#\n#\n{start_of_grid}\n| C . . . |\n{end_of_grid}", resolved)
+        assertEquals(text.lines().size, resolved.lines().size)
+    }
+
+    @Test
+    fun `a tune left out with no end line ends at a start the parser reads but not at one it does not`() {
+        val withColon = "{start_of_abc-piano}\nX:1\n{start_of_grid: Solo}\n| C . . . |\n{end_of_grid}"
+        assertEquals("#\n#\n{start_of_grid: Solo}\n| C . . . |\n{end_of_grid}", ChordProConditionals.resolved(withColon, guitar))
+        val withoutColon = "{start_of_abc-piano}\nX:1\n{start_of_grid}\n| C . . . |\n{end_of_grid}"
+        assertEquals("#\n#\n#\n#\n#", ChordProConditionals.resolved(withoutColon, guitar))
+    }
+
+    @Test
+    fun `a tab left out with no end line ends at the end of the verse around it`() {
+        val text = "{start_of_verse}\n{start_of_tab-ukulele}\nA|-3-|\n{end_of_verse}\nWords"
+        assertEquals("{start_of_verse}\n#\n#\n#\nWords", ChordProConditionals.resolved(text, guitar))
+    }
+
+    @Test
+    fun `of two tab versions with no end line between them each player sees their own`() {
+        val text = "{start_of_tab-guitar}\ne|-0-|\n{start_of_tab-ukulele}\nA|-3-|\n{end_of_tab}"
+        assertEquals(listOf("A|-3-|"), readFor(text, ukulele).tabLines())
+        assertEquals(listOf("e|-0-|"), readFor(text, guitar).tabLines())
+    }
+
+    @Test
+    fun `a verse left out with no end line still holds the grid inside it`() {
+        val text = "{start_of_verse-ukulele}\n[C]Words\n{start_of_grid}\n| C . . . |\n{end_of_grid}\n{start_of_chorus}\nMore\n{end_of_chorus}"
+        assertEquals("#\n#\n#\n#\n#\n{start_of_chorus}\nMore\n{end_of_chorus}", ChordProConditionals.resolved(text, guitar))
+    }
+
+    @Test
     fun `a grid is left out as a section is`() {
         val text = "{start_of_grid-ukulele}\n| C . | F . |\n{end_of_grid}\nWords"
         assertEquals("#\n#\n#\nWords", ChordProConditionals.resolved(text, guitar))
