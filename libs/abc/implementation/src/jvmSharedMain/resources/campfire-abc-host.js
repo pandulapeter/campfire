@@ -86,7 +86,9 @@ var CAMPFIRE_MAX_EVENTS = 50000
 // every pitch heard ("N": when, how long, the voice, the offset, and the MIDI note), a percussion voice's left out.
 function campfirePerform(source) {
 	var errors = [], records = [], lines = [], overflow = false
-	if (typeof ToAudio != "function") abc2svg.loadjs("sndgen-1.js")
+	// Asked of this abc2svg rather than of ToAudio, which is a global of its own: a page's second engine starts with a new
+	// abc2svg object, which the generator read for the first one has given nothing.
+	if (typeof abc2svg.play_next != "function") abc2svg.loadjs("sndgen-1.js")
 	var user = {
 		read_file: function () { return "" },
 		errmsg: function (message, line, column) {
