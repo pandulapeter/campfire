@@ -39,6 +39,8 @@ workbench's `VisualSongHost`.
   A tab's row has song details' chips (`GridBackingControls`: play, the song from it or the tab alone, and its style),
   its drawing lit as heard (`drawnTabBackingOf`, only for a run starting its tab, whose systems are the tab's own):
   the chart's row of a tab, never its bars again in lane form, since the tab is drawn under it and no note is edited.
+  A tune's row is named by it ("Tune · Amazing Grace", `VisualDrawnContents.tuneOf`: its section's label, else its
+  first `T:`) and has the same chips (`BackingPlace.Tune`), its style chip writing the style line of its block.
   LilyPond, SVG, and grids among the words stay rows (the song view shows their source); so does all of it on the
   Backing screen, which provides no drawing.
 - **Every part moves whole** (handle, long press on its name, or its sheet), the `{tempo}` and `{time}` before it too.

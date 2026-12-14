@@ -59,7 +59,9 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   `Accompaniment.pickupBars`), its melody one track on `TONE` after the tabs' (`arrangeTunes`, `BackingLoop.melodyTrack`),
   on the mixer's Melody row at `MELODY_LEVEL`. Song details hears a page's tunes once (`rememberPlayableTunes`, at their
   key change; the loop moves notes and chords to the song's pitch) and hands the one map to its plays and its loop; the
-  song editor's loop and lane play no tune. A tune's heading plays the song from it (`BackingPlace.Tune`, named by its
+  song editor's session hears its settled draft's the same way (`BackingSession.tunes`, for its loop, lane, text
+  playhead, and style sheet), a tune's style picked there written into its block (`BackingSession.pickForTune`,
+  `SongStyleTarget.tune`). A tune's heading plays the song from it (`BackingPlace.Tune`, named by its
   text, `SongGridBacking.tuneWritten`). A tune plays its own style (its block's style line, `ChordProTunes.stylesOf`,
   `SongBackingPlays.tuneStyles`) as a grid does: where it fits its meter, else the song's, else the automatic one. A
   lyric section sung over a tune (`grid/`'s rule) plays its bars and melody again in the section's style, else the

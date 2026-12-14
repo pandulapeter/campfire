@@ -53,7 +53,9 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
   for a grid (`LaneSection`), its drag (`ReorderableSections`), and a lyric section's backing (`SungSectionContent`):
   Played over (No backing, writing `none` where a hidden grid's label would bind the part otherwise, then the grids a
   name finds, matching ones first and marked, then close ones saying how many chords differ, `sungChoicesOf`, then the tabs a label finds, "Tab · Riff", matching ones
-  first, `sungTabChoicesOf`, picked by kind and number, `SungTarget`, a tab never folded), Times and Style while sung over one, Add backing where
+  first, `sungTabChoicesOf`, picked by kind and number, `SungTarget`, a tab never folded), then the ABC tunes a name
+  finds, "Tune · Theme" (`sungTuneChoicesOf`, `ChordProSungSections.tuneNamesOf`, never marked matching: only the
+  tune's performance could tell), Times and Style while sung over one, Add backing where
   it has chords and plays nothing (`ui/visual`'s rules). Its parts are `SongPart`s (`songPartsOf`), named as the song
   view names its sections, numbered whatever the reader's setting (`sungPartTitlesOf`; an unnamed paragraph by its first
   words), lit with the pass heard (`litSungOf`). An edit the chart offers rather than makes is a `SuggestionRow` (a
