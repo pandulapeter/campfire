@@ -73,6 +73,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -502,6 +503,18 @@ class EditorSessionTest {
         assertEquals(CampfireDestination.Songs, backStack.first())
         assertEquals(listOf("song.cho"), (backStack.last() as CampfireDestination.SongDetails).songFileNames)
         assertEquals(2, backStack.size)
+    }
+
+    @Test
+    fun `a new song left after its first save hands its caret line to its details screen`() = runTest {
+        val fixture = fixture()
+        fixture.session.openNewSongEditor("[G]Hello", null)
+        val text = "{title: Song}\n[G]Hello"
+        fixture.session.onEditorTextChanged(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        runCurrent()
+        fixture.session.onBackStackChanged(backStack.removeAt(backStack.lastIndex))
+        assertNotNull(fixture.session.editorReturn.take("song.cho"))
     }
 
     @Test

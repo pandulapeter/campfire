@@ -442,6 +442,7 @@ class EditorSession(
             _editorDraft.update { draft -> if (draft?.fileName == NEW_SONG_FILE_NAME) draft.copy(fileName = fileName) else draft }
             retainedEditorField = retainedEditorField?.let { (name, field) -> (if (name == NEW_SONG_FILE_NAME) fileName else name) to field }
             followNewSongCreated(fileName)
+            editorReturn.onSaved(fileName)
             true
         } catch (exception: CancellationException) {
             throw exception
