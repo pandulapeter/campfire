@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.grid.SongBlockEdit
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
+import com.pandulapeter.campfire.presentation.ui.visual.PartAddition
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 
 /**
@@ -142,6 +143,17 @@ internal fun LaneEdits.noteAddedAfterPart(after: Int?, words: String, style: Com
     changeText { current ->
         ChordProBlockComments.withCommentAfterBlock(current, after, words, style)?.text?.let { ChordProConditionals.withSelectorOnAdded(current, it, selector) } ?: current
     }
+}
+
+/**
+ * What Add puts after the part [after] ([PartAddition]): a note's sheet opened first ([onNote]), bars as Add bars writes
+ * them ([hasGrid] saying whether the song holds a grid yet), or an environment ([itemAdded]), for the players [selector]
+ * names.
+ */
+internal fun LaneEdits.partAdded(after: Int?, addition: PartAddition, hasGrid: Boolean, selector: String?, onNote: (after: Int?) -> Unit) = when (addition) {
+    PartAddition.Note -> onNote(after)
+    is PartAddition.Bars -> barsAdded(addition.label, hasGrid = hasGrid, selector = selector)
+    is PartAddition.Written -> itemAdded(after, addition.lines, selector, "Visual ${addition.kind} added")
 }
 
 /**

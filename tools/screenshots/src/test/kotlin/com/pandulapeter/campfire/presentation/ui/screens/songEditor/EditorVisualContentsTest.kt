@@ -43,6 +43,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_verse
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_abc
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -152,6 +154,17 @@ internal class EditorVisualContentsTest {
         val written = songFile().readText()
         assertTrue(Regex("\\{end_of_chorus\\}\n\n\\{comment: Fade out\\}\n\n\\{start_of_tab\\}\ne\\|-+\\|\n").containsMatchIn(written), written)
         assertTrue(written.trimEnd().endsWith("{end_of_tab}"), written)
+    }
+
+    @Test
+    fun `Add in a part’s sheet writes sheet music right after the part`() = runContentsTest(LEAD_SONG) {
+        tap(hasContentDescription(text(Res.string.backing_section_edit, string(Res.string.song_editor_section_verse))) and hasClickAction())
+        tap(hasText(string(Res.string.visual_add)) and hasClickAction() and inSheet)
+        tap(hasText(string(Res.string.song_editor_section_abc)) and inMenu)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        save()
+        assertTrue("{end_of_verse}\n\n{start_of_abc}\nX:1\n" in songFile().readText(), songFile().readText())
+        assertTrue("{end_of_abc}\n\n{comment_italic: Let it ring}\n" in songFile().readText(), songFile().readText())
     }
 
     @Test

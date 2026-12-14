@@ -113,7 +113,8 @@ workbench's `VisualSongHost`.
 - **Add section** stands at the song's end (`AddPartButtons`): the kinds, Other…, and Repeat chorus where a chorus is
   written out (`LyricSectionKindMenu`), an empty section typed into at once; **Add** beside it (`AddMenu`, `PartAddition`)
   ends the song with a note (its sheet first), a tab (the Shortcuts' empty staff for the instrument the pane reads tabs
-  on), or sheet music (the Shortcuts' `abc` header), after anything following the last part; with the backing, **Add
+  on), or sheet music (the Shortcuts' `abc` header), after anything following the last part; a lyric part's sheet has
+  the same Add beside Add section below, writing right after the part; with the backing, **Add
   bars** adds a grid, a menu of names of its own, so it stays a button beside Add.
   In the editor the Shortcuts' **Who it’s for** button ends the row (`LocalWritingFor`): a section, grid, or note the
   pane adds (here, a sheet's Add section below, a line's Note) is written for its instrument where its start takes a

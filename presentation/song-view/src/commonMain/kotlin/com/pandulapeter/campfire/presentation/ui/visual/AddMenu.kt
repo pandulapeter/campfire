@@ -38,25 +38,19 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * Add, the Visual pane's one menu of what goes after a part but a section: a note (its sheet opened for its words), a
  * tab (the empty staff the Shortcuts' Tab writes, for the instrument the pane's tabs are read on, in the file's standard
- * notation), and sheet music (the Shortcuts' `abc` block, headed in the song's [metadata] key and meter).
+ * notation), and sheet music (the Shortcuts' `abc` block, headed in the song's [metadata] key and meter). Its [button]
+ * is the song end's own, or a part sheet's action.
  */
 @Composable
 internal fun AddMenu(
     metadata: ChordProMetadata,
     onAdded: (PartAddition) -> Unit,
+    button: @Composable (open: () -> Unit) -> Unit = { open -> AddButton(onClick = open) },
 ) {
     val selectors = LocalVisualContentDrawing.current?.tabs?.player?.selectors.orEmpty()
     val instrument = tabInstruments.firstOrNull { it.id in selectors } ?: UserPreferences.Instrument.GUITAR
     val header = rememberSheetMusicHeader(metadata.key, metadata.time)
-    OverflowMenu(
-        button = { open ->
-            FilledTonalButton(onClick = open) {
-                Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(Res.string.visual_add))
-            }
-        },
-    ) { select ->
+    OverflowMenu(button = button) { select ->
         CampfireMenuItem(text = { Text(stringResource(Res.string.visual_note)) }, onClick = { select { onAdded(PartAddition.Note) } })
         CampfireMenuItem(
             text = { Text(stringResource(Res.string.song_editor_section_tab)) },
@@ -72,4 +66,12 @@ internal fun AddMenu(
             onClick = { select { onAdded(PartAddition.Written(listOf("{start_of_abc}") + header + "{end_of_abc}", kind = "sheet music")) } },
         )
     }
+}
+
+/** The button Add stands as at the song's end, as Add section's beside it. */
+@Composable
+private fun AddButton(onClick: () -> Unit) = FilledTonalButton(onClick = onClick) {
+    Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)
+    Spacer(modifier = Modifier.width(8.dp))
+    Text(stringResource(Res.string.visual_add))
 }

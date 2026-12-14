@@ -62,7 +62,6 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualTypedLineActions
-import com.pandulapeter.campfire.presentation.ui.visual.PartAddition
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
 import com.pandulapeter.campfire.presentation.ui.visual.partOfSection
@@ -137,6 +136,7 @@ internal fun VisualSongHost(
         edits = edits,
         onOpened = { sheets.part = it },
         onTypingStarted = editing::startPending,
+        onNoteAdded = { sheets.note = OpenedNote.AfterPart(it) },
         isBackingShown = isBackingShown,
         shownBlocks = shownBlocks,
     )
@@ -156,7 +156,6 @@ internal fun VisualSongHost(
     // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
     val follower = remember(gridBacking) { gridBacking?.let(::BackingFollower) }
     if (follower != null) LaunchedEffect(follower) { follower.follow() }
-    val pickedPlace = remember(sheets.chord) { sheets.pickedPlace() }
     val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, draftMoves = { session.moves.value }, typedLine = { editing.line })
     val jumps = LocalPartJumps.current ?: remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
     val actions = rememberVisualSongActions(
@@ -179,7 +178,7 @@ internal fun VisualSongHost(
         LocalBackingFollower provides follower,
         LocalVisualBackingFollow provides pageFollow,
         LocalPartJumps provides jumps,
-        LocalPickedChordPlace provides pickedPlace,
+        LocalPickedChordPlace provides remember(sheets.chord) { sheets.pickedPlace() },
         LocalIsPageScrolling provides isPageScrolling,
         LocalVisualDrawnContents provides rememberVisualDrawnContents(reading.text, parts.parts, reading.song.metadata.title),
     ) {
@@ -278,11 +277,7 @@ private fun rememberVisualSongActions(
                 }
             },
             onAdded = { after, addition ->
-                when (addition) {
-                    PartAddition.Note -> sheets.note = OpenedNote.AfterPart(after)
-                    is PartAddition.Bars -> edits.barsAdded(addition.label, hasGrid = currentLane != null, selector = writingFor?.selector)
-                    is PartAddition.Written -> edits.itemAdded(after, addition.lines, writingFor?.selector, "Visual ${addition.kind} added")
-                }
+                edits.partAdded(after, addition, hasGrid = currentLane != null, selector = writingFor?.selector) { sheets.note = OpenedNote.AfterPart(it) }
             },
             onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, writingFor?.selector, "Visual section added") },
             onChorusRepeated = edits::chorusRepeated,
@@ -423,7 +418,7 @@ private fun LaneEdits.lineJoined(line: Int) {
 }
 
 /** A grid of bars labelled [label] for the players [selector] names: after the last grid, else above the first section. */
-private fun LaneEdits.barsAdded(label: String?, hasGrid: Boolean, selector: String?) {
+internal fun LaneEdits.barsAdded(label: String?, hasGrid: Boolean, selector: String?) {
     println("Backing section added")
     if (hasGrid) {
         change { current -> ChordProConditionals.withSelectorOnAdded(current, withSectionAdded(current, label), selector) }

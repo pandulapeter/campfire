@@ -52,6 +52,7 @@ internal fun VisualSectionSheetHost(
     edits: LaneEdits,
     onOpened: (Int?) -> Unit,
     onTypingStarted: (PendingLine) -> Unit,
+    onNoteAdded: (after: Int?) -> Unit,
     isBackingShown: Boolean,
     shownBlocks: List<Int>,
 ) {
@@ -122,6 +123,11 @@ internal fun VisualSectionSheetHost(
                         }
                     } else {
                         null
+                    },
+                    metadata = reading.song.metadata,
+                    onAdded = { addition ->
+                        edits.partAdded(part.block, addition, hasGrid = lane != null, selector = writingFor?.selector, onNote = onNoteAdded)
+                        close()
                     },
                     onMerged = if (remember(reading.text, part.block) { ChordProBlockSections.withBlockMerged(reading.text, part.block) != null }) {
                         {
