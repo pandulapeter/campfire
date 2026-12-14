@@ -17,7 +17,8 @@ import com.pandulapeter.campfire.chordpro.grid.LyricSection
  * by, the [title] its row shows (as its head is titled, [sectionTitleOf]), and, where the lyric section's chords match
  * it, the fewest times it must play for that ([matchingTimes]), else where they come close to it
  * ([LyricSection.similarGrids]), how many chords differ ([differences]) over the passes coming closest ([closestTimes]).
- * A tab ([isTab], [sungTabChoicesOf]) has no lane section ([section] -1) and its label for its [title].
+ * A tab ([isTab], [sungTabChoicesOf]) has no lane section ([section] -1) and its label for its [title]; an ABC tune
+ * ([isTune], [sungTuneChoicesOf]) neither, its name for its [title], and no match, which only its performance could tell.
  */
 @Immutable
 data class SungChoice(
@@ -29,15 +30,24 @@ data class SungChoice(
     val differences: Int?,
     val closestTimes: Int?,
     val isTab: Boolean = false,
+    val isTune: Boolean = false,
 ) {
 
-    /** What the sheet marks as picked: the environment and its kind, a tab's counting apart from the grids'. */
-    val target: SungTarget get() = SungTarget(environment, isTab)
+    /** What the sheet marks as picked: the environment and its kind, a tab's and a tune's counting apart from the grids'. */
+    val target: SungTarget get() = SungTarget(environment, isTab, isTune)
 }
 
-/** What a lyric section is sung over: the grid or, where [isTab], the tab of that [environment]. */
+/** What a lyric section is sung over: the grid or, where [isTab], the tab, where [isTune], the ABC tune of that [environment]. */
 @Immutable
-data class SungTarget(val environment: Int, val isTab: Boolean)
+data class SungTarget(val environment: Int, val isTab: Boolean, val isTune: Boolean = false)
+
+/**
+ * The ABC tunes a lyric section can be sung over where neither a grid nor a tab answers to their names ([tuneNames], by
+ * environment, `ChordProSungSections.tuneNamesOf`), in the order the file writes them.
+ */
+fun sungTuneChoicesOf(tuneNames: Map<Int, String>): List<SungChoice> = tuneNames.map { (environment, name) ->
+    SungChoice(-1, environment, name, name, matchingTimes = null, differences = null, closestTimes = null, isTune = true)
+}
 
 /**
  * The tabs [lyric] can be sung over where no grid answers to their labels ([tabNames], by environment,

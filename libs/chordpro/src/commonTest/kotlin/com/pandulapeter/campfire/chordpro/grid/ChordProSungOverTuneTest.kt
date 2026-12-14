@@ -53,6 +53,14 @@ class ChordProSungOverTuneTest {
         assertTrue(ChordProSungSections.problemsOf(TUNE_SONG).findsGrid("amazing grace"))
     }
 
+    @Test
+    fun `a tune is offered by the name a directive finds it by unless a grid of that name shadows it`() {
+        assertEquals(mapOf(0 to "Amazing Grace"), ChordProSungSections.tuneNamesOf(TUNE_SONG))
+        val labelled = TUNE_SONG.replace("{start_of_abc}", "{start_of_abc: label=\"Theme\"}")
+        assertEquals(mapOf(0 to "Theme"), ChordProSungSections.tuneNamesOf(labelled))
+        assertEquals(emptyMap(), ChordProSungSections.tuneNamesOf("{start_of_grid: Amazing Grace}\n| G | D |\n{end_of_grid}\n\n$TUNE_SONG"))
+    }
+
     private companion object {
         val TUNE = PlayableTune(
             environment = 0,

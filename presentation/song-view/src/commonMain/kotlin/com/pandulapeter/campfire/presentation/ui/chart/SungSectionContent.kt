@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_sung_over_title
 import com.pandulapeter.campfire.presentation.resources.backing_sung_similar
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.visual_content_tab_for
+import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
@@ -70,7 +71,7 @@ internal fun SungSectionContent(
     }
 }
 
-/** No backing, then a radio row for each grid or tab it can be sung over, a matching one saying so. */
+/** No backing, then a radio row for each grid, tab, or tune it can be sung over, a matching one saying so. */
 @Composable
 private fun SungOverChoices(
     choices: List<SungChoice>,
@@ -85,7 +86,11 @@ private fun SungOverChoices(
     val matching = stringResource(Res.string.backing_sung_matching)
     choices.forEach { choice ->
         RadioListItem(
-            title = if (choice.isTab) textResource(Res.string.visual_content_tab_for, choice.title) else choice.title,
+            title = when {
+                choice.isTab -> textResource(Res.string.visual_content_tab_for, choice.title)
+                choice.isTune -> textResource(Res.string.visual_content_tune_for, choice.title)
+                else -> choice.title
+            },
             description = if (choice.matchingTimes != null) {
                 matching
             } else {

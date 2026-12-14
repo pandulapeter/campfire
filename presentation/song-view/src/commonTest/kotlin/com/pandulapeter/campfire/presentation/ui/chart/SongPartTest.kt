@@ -85,6 +85,15 @@ class SongPartTest {
     }
 
     @Test
+    fun `a row sung over an ABC tune names the tune and offers it among the choices`() {
+        val text = "{start_of_grid: Riff}\n| G | C |\n{end_of_grid}\n\n{start_of_abc}\nX:1\nT:Theme\nM:4/4\nK:G\nGABc|\n{end_of_abc}\n\n{x_campfire_over: label=\"theme\" times=\"3\"}\n[G]One"
+        val tuneNames = ChordProSungSections.tuneNamesOf(text)
+        val backing = sungBackingOf(ChordProSungSections.sectionsOf(text).single(), chordLaneOf(text)!!, tuneNames)
+        assertEquals(SungBacking(grid = null, times = 3, writtenTimes = 3, ordinal = 0, tune = 0), backing)
+        assertEquals(SungTarget(0, isTab = false, isTune = true), sungTuneChoicesOf(tuneNames).single().target)
+    }
+
+    @Test
     fun `rows are named as the song view numbers its sections and a paragraph by its first words`() {
         val titles = sungPartTitlesOf(ChordProParser.parse(song), lyrics, labels)
         assertEquals(listOf("Verse 1", "Verse 2", null, "Chorus"), listOf(1, 2, 4, 5).map { titles[it]?.name })

@@ -102,7 +102,7 @@ internal fun VisualSongHost(
 ) {
     val labels = rememberDefaultSectionLabels()
     val parts = remember(reading, lane, labels) {
-        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), lane, reading.lyricSections, reading.song, labels, reading.sungSuggestions, reading.gridNames)
+        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), lane, reading.lyricSections, reading.song, labels, reading.sungSuggestions, reading.gridNames, reading.tuneNames)
     }
     val shownBlocks = remember(parts, lane, isBackingShown) { shownBlocksOf(parts.parts, lane, isBackingShown) }
     var openedBar by remember { mutableStateOf<Int?>(null) }

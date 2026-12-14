@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -237,13 +238,14 @@ private fun PartContent(content: SongBlockContent, notation: ChordNotation, acti
         is SongBlockContent.Comment -> VisualComment(comment = content, notation = notation, onClick = { actions.onNoteClicked(content) })
         is SongBlockContent.Other -> {
             val drawnContents = LocalVisualDrawnContents.current
+            val tune = drawnContents?.tuneOf(content)
             VisualOtherContent(
                 icon = otherContentIconOf(content.kind),
-                name = otherContentNameOf(content),
+                name = tune?.name?.let { textResource(Res.string.visual_content_tune_for, it) } ?: otherContentNameOf(content),
                 line = content.line,
                 breadcrumb = content.kind.name.lowercase(),
                 drawn = drawnContents?.textOf(content),
-                backingPlace = drawnContents?.tabEnvironmentOf(content)?.let(BackingPlace::Tab),
+                backingPlace = drawnContents?.tabEnvironmentOf(content)?.let(BackingPlace::Tab) ?: tune?.text?.let(BackingPlace::Tune),
             )
         }
     }

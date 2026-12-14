@@ -39,9 +39,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBackingControls
  * which takes the editor to that place in the text ([LocalEditOnText], at the written line [line]), so that what a part's
  * Remove or Duplicate takes is seen. The row is as wide as a part's head at most, so that its button stays by its name in
  * a wide window. A tab, a tune, or a picture is drawn under it, as wide as the row ([VisualDrawnContent], from [drawn],
- * its lines as [LocalVisualContentDrawing] reads them); anything else shows nothing of itself. A tab's row has the backing
- * chips of its [backingPlace] after its name, as a grid's head has: on this pane the style chip alone
- * ([GridBackingControls]), which opens the song's styles for the tab.
+ * its lines as [LocalVisualContentDrawing] reads them); anything else shows nothing of itself. A tab's or a tune's row has
+ * the backing chips of its [backingPlace] after its name, as a grid's head has: on this pane the style chip alone
+ * ([GridBackingControls]), which opens the song's styles for it.
  */
 @Composable
 internal fun VisualOtherContent(

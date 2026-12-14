@@ -41,7 +41,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_abc
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
@@ -49,6 +48,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_content_other
 import com.pandulapeter.campfire.presentation.resources.visual_content_tab_for
+import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
 import com.pandulapeter.campfire.presentation.resources.visual_edit_on_text
 import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.resources.visual_part_repeated
@@ -112,7 +112,7 @@ internal class EditorVisualContentsTest {
     @Test
     fun `a tab and a tune are drawn under rows whose Edit on Text puts the caret at them on the Text pane`() = runContentsTest {
         assertDrawn(hasText(string(Res.string.song_editor_section_tab)))
-        assertDrawn(hasText(string(Res.string.song_editor_section_abc)))
+        assertDrawn(hasText(text(Res.string.visual_content_tune_for, TUNE)))
         assertDrawn(hasContentDescription(TAB_LINE))
         // An engraved tune is read as its title and chords; its text, drawn until then, as its ABC lines.
         assertDrawn(SemanticsMatcher("an engraved tune") { node -> node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith(TUNE) } })

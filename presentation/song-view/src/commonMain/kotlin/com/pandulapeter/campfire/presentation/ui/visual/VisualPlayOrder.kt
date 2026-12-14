@@ -20,10 +20,17 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
 /**
  * The order song details dims what the backing has played by ([SongPlayOrder]), for the Visual pane's [parts], each
- * named by its block: a block of grids holds the lines of its grids' bars on [lane], and a lyric section sung over a grid
+ * named by its block: a block of grids holds the lines of its grids' bars on [lane], and a lyric section sung over a grid,
+ * a tab, or an ABC tune (found among [tuneNames])
  * its lines as the backing names them (`sungLineIndicesOf`), a recall drawing none. Null where nothing is [heard].
  */
-internal fun visualPlayOrderOf(parts: List<SongPart>, lane: ChordLane?, song: ChordProSong, heard: List<SongHeardBar>): SongPlayOrder? {
+internal fun visualPlayOrderOf(
+    parts: List<SongPart>,
+    lane: ChordLane?,
+    song: ChordProSong,
+    heard: List<SongHeardBar>,
+    tuneNames: Map<Int, String> = emptyMap(),
+): SongPlayOrder? {
     if (lane == null || heard.isEmpty()) return null
     val gridLines = mutableMapOf<GridLineKey, Int>()
     val sungLines = mutableMapOf<SungLine, MutableList<Int>>()
@@ -36,8 +43,8 @@ internal fun visualPlayOrderOf(parts: List<SongPart>, lane: ChordLane?, song: Ch
                 }
             }
             is SongPart.Lyrics -> {
-                val backing = part.lyric?.let { sungBackingOf(it, lane) }
-                val ordinal = backing?.ordinal?.takeIf { backing.grid != null || backing.tab != null } ?: return@forEach
+                val backing = part.lyric?.let { sungBackingOf(it, lane, tuneNames) }
+                val ordinal = backing?.ordinal ?: return@forEach
                 sungLineIndicesOf(part.songBlock, song).filterNotNull().distinct().forEach { line ->
                     sungLines.getOrPut(SungLine(ordinal, line)) { mutableListOf() } += part.block
                 }

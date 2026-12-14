@@ -94,7 +94,7 @@ internal fun VisualSong(
     val typedLines = remember(shown) { typedLinesOf(shown) }
     val follower = LocalBackingFollower.current
     val heard = LocalGridBacking.current?.heardBars.orEmpty()
-    val playOrder = remember(parts, lane, song, heard) { visualPlayOrderOf(parts.parts, lane, song, heard) }
+    val playOrder = remember(parts, lane, song, heard) { visualPlayOrderOf(parts.parts, lane, song, heard, parts.tuneNames) }
     if (follower != null) SideEffect { follower.order = playOrder }
     ReorderableSections(
         items = shown,
@@ -130,17 +130,17 @@ internal fun VisualSong(
             }
             is SongPart.Lyrics -> {
                 // A block handed to another program is sung over nothing the pane can show.
-                val backing = lane?.takeIf { isBackingShown && part.songBlock.isLyricSection }?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it) } }
+                val backing = lane?.takeIf { isBackingShown && part.songBlock.isLyricSection }?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it, parts.tuneNames) } }
                 val isLit = litSung != null && litSung.ordinal == backing?.ordinal
                 val title = visualPartTitleOf(parts, part)
-                val lyric = part.lyric?.takeIf { isBackingShown && part.songBlock.isLyricSection && it.canBeGivenBacking() }
+                val lyric = part.lyric?.takeIf { isBackingShown && part.songBlock.isLyricSection && it.canBeGivenBacking() && backing?.tune == null }
                 VisualLyricPart(
                     part = part,
                     title = title,
                     backing = backing,
-                    // A tab sung over is named by the label the directive finds it by.
+                    // A tab or a tune sung over is named by the name the directive finds it by.
                     gridTitle = lane?.let { backing?.grid?.let { grid -> sectionTitleOf(it.sections[grid], grid, parts.gridTitles) } }
-                        ?: backing?.tab?.let { part.lyric?.sungOver?.name },
+                        ?: (backing?.tab ?: backing?.tune)?.let { part.lyric?.sungOver?.name },
                     sungLines = remember(part, song) { sungLineIndicesOf(part.songBlock, song) },
                     litPass = litSung?.pass?.takeIf { isLit && backing.times > 1 },
                     isLit = isLit,

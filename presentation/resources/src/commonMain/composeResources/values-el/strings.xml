@@ -912,6 +912,7 @@
     <string name="visual_part_text_block">Μπλοκ κειμένου</string>
     <string name="visual_content_grid">Πλέγμα συγχορδιών</string>
     <string name="visual_content_tab_for">Ταμπλατούρα · %1$s</string>
+    <string name="visual_content_tune_for">Μελωδία · %1$s</string>
     <string name="visual_content_other">Άλλες γραμμές</string>
     <string name="visual_edit_on_text">Επεξεργασία στο Κείμενο</string>
     <string name="visual_note">Σημείωση</string>

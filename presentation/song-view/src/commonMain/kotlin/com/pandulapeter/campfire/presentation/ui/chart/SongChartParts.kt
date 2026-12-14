@@ -26,7 +26,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
  * environment, [gridTitlesOf]), the lyric sections sung over each grid ([sungOver], their [LyricSection.section]s in the
  * song's order, by the grid's environment), which a hidden grid's head names, the one-press [suggestions] above the
  * parts, and the name a directive finds each grid by ([gridNames], `ChordProSungSections.gridNamesOf`), which the bars a
- * part's Add backing offers are written by.
+ * part's Add backing offers are written by, and the name each ABC tune is found by ([tuneNames],
+ * `ChordProSungSections.tuneNamesOf`), which a lyric section sung over one names.
  */
 @Immutable
 data class SongChartParts(
@@ -36,6 +37,7 @@ data class SongChartParts(
     val sungOver: Map<Int, List<Int>>,
     val suggestions: List<SungSuggestion>,
     val gridNames: Map<Int, String>,
+    val tuneNames: Map<Int, String> = emptyMap(),
 ) {
 
     /** The place of the lyric section [section] among [parts], counted from 1, which names one the song names nothing. */
@@ -57,6 +59,7 @@ fun songChartPartsOf(
     labels: DefaultSectionLabels,
     suggestions: List<SungSuggestion>,
     gridNames: Map<Int, String>,
+    tuneNames: Map<Int, String> = emptyMap(),
 ) = SongChartParts(
     parts = songPartsOf(blocks, lane, lyrics),
     titles = sungPartTitlesOf(song, lyrics, labels),
@@ -64,6 +67,7 @@ fun songChartPartsOf(
     sungOver = lyrics.filter { it.grid != null }.groupBy({ it.grid!! }, { it.section }).mapValues { (_, sections) -> sections.distinct() },
     suggestions = suggestions,
     gridNames = gridNames,
+    tuneNames = tuneNames,
 )
 
 /** What the row of the lyric section [section] is called: its name, else its first words, else its place. */

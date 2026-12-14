@@ -12,7 +12,9 @@ package com.pandulapeter.campfire.presentation.ui.visual
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.edit.ChordProTabBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
@@ -21,15 +23,29 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 /**
  * The text each tab, tune, and picture of the draft is drawn from on the Visual pane ([VisualDrawnContent]), by the written
  * line its run starts at; a run with none stays a quiet row. A tab drawn is named by its environment too
- * ([tabEnvironments]), which its row's backing chips stand for and its drawing lights the backing heard in.
+ * ([tabEnvironments]), which its row's backing chips stand for and its drawing lights the backing heard in, and an ABC
+ * tune by its text and name ([tunes]), which its row's style chip stands for.
  */
-internal class VisualDrawnContents(private val texts: Map<Int, String>, private val tabEnvironments: Map<Int, Int> = emptyMap()) {
+internal class VisualDrawnContents(
+    private val texts: Map<Int, String>,
+    private val tabEnvironments: Map<Int, Int> = emptyMap(),
+    private val tunes: Map<Int, VisualTune> = emptyMap(),
+) {
 
     fun textOf(content: SongBlockContent.Other): String? = texts[content.line]
 
     /** The tab environment (`ChordProLine.Tab.environment`) [content] is drawn from, or null for no tab drawn. */
     fun tabEnvironmentOf(content: SongBlockContent.Other): Int? = tabEnvironments[content.line]
+
+    /** The ABC tune [content] is drawn from, or null for no tune drawn. */
+    fun tuneOf(content: SongBlockContent.Other): VisualTune? = tunes[content.line]
 }
+
+/**
+ * An ABC tune the Visual pane draws: its [text] as the backing names it (`BackingPlace.Tune`, `WrittenTune.text`), and
+ * the [name] a lyric section's directive finds it by (`ChordProTunes.namesOf`), null where it has none.
+ */
+internal data class VisualTune(val text: String, val name: String?)
 
 /** The draft's [VisualDrawnContents], provided by `VisualSongHost` where the editor draws them ([LocalVisualContentDrawing]). */
 internal val LocalVisualDrawnContents = compositionLocalOf<VisualDrawnContents?> { null }
@@ -66,7 +82,21 @@ internal fun visualDrawnContentsOf(text: String, blocks: List<SongBlock>, title:
         .filter { it.kind == SongBlockContent.Kind.TAB && it.line in texts && lines.getOrNull(it.line)?.isTabStart() == true }
         .mapNotNull { content -> ChordProTabBacking.environmentAt(text, content.line)?.let { content.line to it } }
         .toMap()
-    return VisualDrawnContents(texts, tabEnvironments)
+    return VisualDrawnContents(texts, tabEnvironments, tunesOf(text, blocks, texts.keys))
+}
+
+/** The ABC tune each drawn run of sheet music among [blocks] (by its first line, among [drawn]) is, read only where one is. */
+private fun tunesOf(text: String, blocks: List<SongBlock>, drawn: Set<Int>): Map<Int, VisualTune> {
+    val runs = blocks.flatMap { it.contents }.filterIsInstance<SongBlockContent.Other>()
+        .filter { it.kind == SongBlockContent.Kind.SHEET_MUSIC && it.line in drawn }
+    if (runs.isEmpty()) return emptyMap()
+    val song = ChordProParser.parse(text)
+    val written = ChordProTunes.tunesOf(song)
+    val names = ChordProTunes.namesOf(song)
+    return runs.mapNotNull { content ->
+        val environment = ChordProTunes.environmentAt(text, content.line) ?: return@mapNotNull null
+        written.getOrNull(environment)?.let { content.line to VisualTune(it.text.trim(), names[environment]) }
+    }.toMap()
 }
 
 /**

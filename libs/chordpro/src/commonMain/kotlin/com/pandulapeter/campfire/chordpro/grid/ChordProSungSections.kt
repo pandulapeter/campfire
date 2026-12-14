@@ -277,6 +277,17 @@ public object ChordProSungSections {
     }
 
     /**
+     * The name each ABC tune of [text] is found by where neither a grid nor a tab answers to it ([GridFinder.tunesNamed]),
+     * by its environment ([ChordProTunes.tunesOf]): its section's label, else its first `T:`, only for a tune that name
+     * finds first, so that a directive naming it plays it; a tune named `none`, an unnamed one, and one a grid's or a
+     * tab's name shadows have none.
+     */
+    public fun tuneNamesOf(text: String): Map<Int, String> {
+        val finder = Reading(text).finder
+        return finder.tuneNames.filter { (environment, name) -> finder.tunesNamed(name).firstOrNull() == environment }
+    }
+
+    /**
      * Whether [name] is reserved (`none`, in any case, spaces, hyphens, and underscores ignored): what
      * `{x_campfire_over: none}` sings a section over nothing by, so no grid is found or bound by it, and the app gives no
      * section such a name.

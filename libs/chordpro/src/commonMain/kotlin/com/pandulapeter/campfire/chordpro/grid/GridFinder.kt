@@ -66,9 +66,10 @@ internal class GridFinder(song: ChordProSong) {
     fun tabsNamed(name: String): List<Int> = if (named(name) != null) emptyList() else tabsByName[SungOverDirectives.nameKeyOf(name)].orEmpty()
 
     /** The name of each ABC tune of the song by its environment ([ChordProTunes.namesOf]), reserved ones left out. */
-    private val tunesByName = ChordProTunes.namesOf(song).entries
-        .filter { !SungOverDirectives.isReserved(it.value) }
-        .groupBy({ SungOverDirectives.nameKeyOf(it.value) }, { it.key })
+    val tuneNames: Map<Int, String> = ChordProTunes.namesOf(song).filterValues { !SungOverDirectives.isReserved(it) }
+
+    /** The tunes of each name ([tuneNames]) by [SungOverDirectives.nameKeyOf], in the order the file writes them. */
+    private val tunesByName = tuneNames.entries.groupBy({ SungOverDirectives.nameKeyOf(it.value) }, { it.key })
 
     /**
      * The ABC tunes a directive's [name] finds where it finds neither a grid nor a tab ([named], [tabsNamed]: what the

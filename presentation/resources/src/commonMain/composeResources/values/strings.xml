@@ -920,6 +920,7 @@
     <string name="visual_part_text_block">Text block</string>
     <string name="visual_content_grid">Chord grid</string>
     <string name="visual_content_tab_for">Tab · %1$s</string>
+    <string name="visual_content_tune_for">Tune · %1$s</string>
     <string name="visual_content_other">Other lines</string>
     <string name="visual_edit_on_text">Edit in Text</string>
     <string name="visual_note">Note</string>
