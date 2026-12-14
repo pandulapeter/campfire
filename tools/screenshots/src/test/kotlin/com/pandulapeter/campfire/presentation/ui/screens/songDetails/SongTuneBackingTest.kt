@@ -137,6 +137,27 @@ internal class SongTuneBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
+    @Test
+    fun `a block of two ABC tunes has a play chip and lights the second tune’s notes as it plays`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to TWO_TUNES_SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        val second = hasContentDescription(SECOND_TUNE, substring = true)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().isNotEmpty() && onAllNodes(second).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(playButton()).onFirst().performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.accompaniment() != null }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        mainClock.advanceTimeBy(500)
+        val unlit = pixelsOf(second)
+        metronome.beat(beatIndex = 0, accompanimentBar = 1)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { pixelsOf(second) != unlit }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { pixelsOf(second) == unlit }
+        onAllNodes(stopButton()).onFirst().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+    }
+
     /** Whether the node [matcher] finds is whole within the window, where the reader sees it. */
     private fun AppTestScope.isShown(matcher: SemanticsMatcher): Boolean {
         val window = onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
@@ -183,6 +204,29 @@ internal class SongTuneBackingTest {
             L:1/4
             K:G
             D|"G"G2 B/G/|"C"G2 E|"G"D2|]
+            {end_of_abc}
+        """.trimIndent() + "\n"
+
+        const val SECOND_TUNE = "Second Lantern"
+
+        val TWO_TUNES_SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+
+            {start_of_abc}
+            X:1
+            T:First Lantern
+            M:4/4
+            L:1/4
+            K:G
+            "G"G A B c|]
+
+            X:2
+            T:$SECOND_TUNE
+            M:4/4
+            L:1/4
+            K:D
+            "D"D E F G|]
             {end_of_abc}
         """.trimIndent() + "\n"
 

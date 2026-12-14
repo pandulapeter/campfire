@@ -68,14 +68,15 @@ internal val ChordProLine.environmentLabel
  * their order. Each of the first three is folded as one, and tablature and verbatim text are also measured and wrapped
  * as a block, so the lines of a run have to reach the layout together. A delegated environment outside an explicit
  * section is a section of its own, whose run of verbatim lines folds as the section. Two environments written one after the
- * other are two runs where they were labelled differently, since each is then folded under its own name.
+ * other are two runs where they were labelled differently, since each is then folded under its own name, and two
+ * delegated ones where they differ in environment or tune, so each tune is drawn, named, and lit as itself.
  */
 internal fun List<ChordProLine>.groupIntoRuns(): List<List<ChordProLine>> {
     val groups = mutableListOf<List<ChordProLine>>()
     var group = mutableListOf<ChordProLine>()
     forEach { line ->
         val first = group.firstOrNull()
-        if (first != null && (first.foldableKind() != line.foldableKind() || first.environmentLabel != line.environmentLabel)) {
+        if (first != null && (first.foldableKind() != line.foldableKind() || first.environmentLabel != line.environmentLabel || first.isOtherRun(line))) {
             groups += group
             group = mutableListOf()
         }
@@ -84,6 +85,9 @@ internal fun List<ChordProLine>.groupIntoRuns(): List<List<ChordProLine>> {
     if (group.isNotEmpty()) groups += group
     return groups
 }
+
+private fun ChordProLine.isOtherRun(line: ChordProLine) =
+    this is ChordProLine.Verbatim && line is ChordProLine.Verbatim && (environment != line.environment || tune != line.tune)
 
 private const val MIN_TAB_SLOT_COLUMNS = 12
 /**

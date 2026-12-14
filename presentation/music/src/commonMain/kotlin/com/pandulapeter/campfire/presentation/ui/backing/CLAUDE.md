@@ -62,7 +62,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   song editor's session hears its settled draft's the same way (`BackingSession.tunes`, for its loop, lane, text
   playhead, and style sheet), a tune's style picked there written into its block (`BackingSession.pickForTune`,
   `SongStyleTarget.tune`). A tune's heading plays the song from it (`BackingPlace.Tune`, named by its
-  text, `SongGridBacking.tuneWritten`). A tune plays its own style (its block's style line, `ChordProTunes.stylesOf`,
+  text or any piece the page draws, offsets moved by the piece's start, `SongGridBacking.tuneWritten`). A tune plays its own style (its block's style line, `ChordProTunes.stylesOf`,
   `SongBackingPlays.tuneStyles`) as a grid does: where it fits its meter, else the song's, else the automatic one. A
   lyric section sung over a tune (`grid/`'s rule) plays its bars and melody again in the section's style, else the
   tune's, its chords lit as over a grid (`SungStyle.isTune`, `SungPlayKey.isTune`).

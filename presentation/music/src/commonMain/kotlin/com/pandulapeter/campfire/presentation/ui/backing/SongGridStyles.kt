@@ -40,18 +40,15 @@ data class SongGridBacking(
     val tabStyles: Map<Int, SongGridStyle> = emptyMap(),
     val areTabsHeard: Boolean = false,
     val tunes: Map<Int, PlayableTune> = emptyMap(),
-    val tuneTexts: Map<String, Int> = emptyMap(),
+    val tuneTexts: Map<String, SongBackingPlays.TuneText> = emptyMap(),
     val tuneStyles: Map<Int, SongGridStyle> = emptyMap(),
 ) {
 
     /**
-     * The tune the backing hears written as [text] (`WrittenTune.text`, the lines around it not counted), or null where it
-     * hears none so written. Two tunes written alike are found as the first.
+     * The tune the backing hears written as [text] (`WrittenTune.text` or a piece the page draws it as, the lines around
+     * it not counted), or null where it hears none so written. Two tunes written alike are found as the first.
      */
-    fun tuneWritten(text: String): Int? = tuneTexts[text.trim()]
-
-    /** The text the tune [environment] is written as, found by [tuneWritten]. */
-    fun textOfTune(environment: Int): String? = tuneTexts.entries.firstOrNull { it.value == environment }?.key
+    fun tuneWritten(text: String): Int? = tuneTexts[text.trim()]?.environment
 
     /** The loop's bar the tune written as [text] starts at, or null where the song plays it nowhere. */
     fun firstBarOfTune(text: String): Int? {

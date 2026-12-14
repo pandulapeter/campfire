@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.grid.PlayedTune
+import com.pandulapeter.campfire.chordpro.grid.TunePiece
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
@@ -45,7 +46,9 @@ import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
  *   plays and names the style of, and its light finds the moments of. Read for the reader where [areTabsHeard], else
  *   with no tuning known (the song editor's, whose loop plays no tab): their bars and styles, never a note.
  * @param tunes The song's ABC tunes the backing hears (`BackingSource.tunes`), by their environment.
- * @param tuneTexts Each of [tunes] by its text as written (`WrittenTune.text`), by which a page's section finds it.
+ * @param tuneTexts Each of [tunes] by its text as written (`WrittenTune.text`) and by each piece the page draws it as
+ *   ([ChordProTunes.piecesOf]), by which a page's section finds it.
+ * @param tunePieces The pieces each of [tunes] is drawn as, by its environment.
  * @param tuneStyles The style each of [tunes] names in its own style line (null for none), by its environment.
  */
 @Immutable
@@ -60,9 +63,14 @@ data class SongBackingPlays(
     val tabs: List<PlayableTab> = emptyList(),
     val areTabsHeard: Boolean = false,
     val tunes: Map<Int, PlayableTune> = emptyMap(),
-    val tuneTexts: Map<String, Int> = emptyMap(),
+    val tuneTexts: Map<String, TuneText> = emptyMap(),
+    val tunePieces: Map<Int, List<TunePiece>> = emptyMap(),
     val tuneStyles: Map<Int, String?> = emptyMap(),
 ) {
+
+    /** The tune a drawn text is of, by its [environment], and where in the tune's whole text it starts ([at]). */
+    @Immutable
+    data class TuneText(val environment: Int, val at: Int)
 
     /**
      * The style [styleName] a lyric section sung over a grid, a tab ([isTab]), or a tune ([isTune]) names (null for none;
@@ -90,6 +98,8 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
     if (plays.none { it.isHeard() } && (tabs == null || songTabs.none { it.hasReadableBar })) return null
     val grids = ChordProGrids.gridsOf(read)
     val sectionStyles = ChordProGridSections.stylesOf(text)
+    // The tunes are numbered over the text the tunes were performed from, whatever model the page hands in with it.
+    val written = if (tunes.isEmpty()) null else if (read !== song) read else ChordProParser.parse(text)
     return SongBackingPlays(
         heard = plays.flatMapIndexed { playIndex, play ->
             val occurrence = plays.subList(0, playIndex).count { it.sung != null && it.sung == play.sung }
@@ -106,16 +116,23 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
         tabs = songTabs,
         areTabsHeard = tabs != null,
         tunes = tunes,
-        tuneTexts = if (tunes.isEmpty()) emptyMap() else tuneTextsOf(read, tunes.keys),
+        tuneTexts = written?.let { tuneTextsOf(it, tunes.keys) }.orEmpty(),
+        tunePieces = written?.let(ChordProTunes::piecesOf)?.withIndex()?.filter { it.index in tunes }?.associate { it.index to it.value }.orEmpty(),
         tuneStyles = if (tunes.isEmpty()) emptyMap() else ChordProTunes.stylesOf(text).withIndex().filter { it.index in tunes }.associate { it.index to it.value },
     )
 }
 
-/** The text of each tune of [song] the backing hears ([environments]), first written first where two are written alike. */
-private fun tuneTextsOf(song: ChordProSong, environments: Set<Int>): Map<String, Int> = ChordProTunes.tunesOf(song).withIndex()
-    .filter { it.index in environments }
-    .reversed()
-    .associate { it.value.text.trim() to it.index }
+/**
+ * The whole text of each tune of [song] the backing hears ([environments]), then each piece it is drawn as, first written
+ * first where two are written alike.
+ */
+private fun tuneTextsOf(song: ChordProSong, environments: Set<Int>): Map<String, SongBackingPlays.TuneText> {
+    val heard = ChordProTunes.tunesOf(song).withIndex().filter { it.index in environments }
+    val pieces = ChordProTunes.piecesOf(song)
+    val texts = heard.map { (environment, tune) -> tune.text.trim() to SongBackingPlays.TuneText(environment, at = 0) } +
+        heard.flatMap { (environment, _) -> pieces[environment].map { piece -> piece.text.trim() to SongBackingPlays.TuneText(environment, piece.at) } }
+    return texts.asReversed().toMap()
+}
 
 /**
  * A reader no tuning is known of, for a song read where no tab is heard (the song editor's): its tabs' bars and styles

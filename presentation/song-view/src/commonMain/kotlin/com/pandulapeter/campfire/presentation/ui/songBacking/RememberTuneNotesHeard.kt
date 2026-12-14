@@ -29,9 +29,11 @@ fun rememberTuneNotesHeard(backing: GridBacking?, plays: SongBackingPlays?): ((t
         val notesOf: (String) -> Set<Int> = notes@{ tune ->
             val beat = backing.heardBeat() ?: return@notes emptySet()
             val bar = backing.heardTuneBar() ?: return@notes emptySet()
-            val environment = plays.tuneTexts[tune.trim()]
-            val played = plays.tunes[environment]?.takeIf { bar.environment == environment } ?: return@notes emptySet()
+            val written = plays.tuneTexts[tune.trim()] ?: return@notes emptySet()
+            val played = plays.tunes[written.environment]?.takeIf { bar.environment == written.environment } ?: return@notes emptySet()
+            // The notes are counted in the tune's whole text, the drawn piece starting [SongBackingPlays.TuneText.at] into it.
             tuneNotesHeardAt(played, bar.bar, beat.beatIndex, beat.timeSignature.beats)
+                .mapNotNullTo(mutableSetOf()) { offset -> (offset - written.at).takeIf { it in tune.indices } }
         }
         notesOf
     }

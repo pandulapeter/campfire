@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlays
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
@@ -144,7 +146,21 @@ class SongPlayOrderTest {
         val drawn = sections.indexOfFirst { section -> (section as? RenderSection.Lines)?.sectionItems?.any { (it as? SectionItem.RunSlot)?.tune != null } == true }
         val tune = (sections[drawn] as RenderSection.Lines).sectionItems.firstNotNullOf { (it as? SectionItem.RunSlot)?.tune }
         val bars = listOf(SongHeardBar(environment = 0, line = 0, bar = 0, isTune = true), SongHeardBar(environment = 0, line = 0, bar = 1, isTune = true))
-        val played = SongPlayOrder(sections, bars, tuneTexts = mapOf(tune.text.trim() to 0))
+        val played = SongPlayOrder(sections, bars, tuneTexts = mapOf(tune.text.trim() to SongBackingPlays.TuneText(environment = 0, at = 0)))
+        assertFalse(played.isSectionPlayed(section = drawn, at = 1, sung = null))
+        assertTrue(played.isSectionPlayed(section = drawn, at = 2, sung = null))
+    }
+
+    @Test
+    fun `the second tune of a block of two is followed in the section that draws it`() {
+        val text = listOf("{start_of_verse}", "[C]Words", "{end_of_verse}", "", "{start_of_abc}", "X:1", "K:C", "C4|]", "", "X:2", "K:G", "G4|]", "{end_of_abc}")
+            .joinToString("\n")
+        val song = ChordProParser.parse(text)
+        val sections = prepareSongLyrics(song, shouldShowChords = true, labels = labels).sections
+        val drawn = sections.indexOfFirst { section -> (section as? RenderSection.Lines)?.sectionItems?.any { (it as? SectionItem.RunSlot)?.tune != null } == true }
+        val second = ChordProTunes.piecesOf(song).single().last()
+        val bars = listOf(SongHeardBar(environment = 0, line = 0, bar = 0, isTune = true), SongHeardBar(environment = 0, line = 0, bar = 1, isTune = true))
+        val played = SongPlayOrder(sections, bars, tuneTexts = mapOf(second.text to SongBackingPlays.TuneText(environment = 0, at = second.at)))
         assertFalse(played.isSectionPlayed(section = drawn, at = 1, sung = null))
         assertTrue(played.isSectionPlayed(section = drawn, at = 2, sung = null))
     }

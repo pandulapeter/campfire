@@ -122,4 +122,16 @@ class LineRunsTest {
         assertEquals("LilyPond", labels.labelOf(FoldableKind.VERBATIM, listOf(ChordProLine.Verbatim("c4 d e", "ly"))))
         assertNull(abc().environmentLabel)
     }
+
+    @Test
+    fun `two abc runs written back to back are two runs`() {
+        val runs = listOf(ChordProLine.Verbatim("X:1", "abc", tune = 0), ChordProLine.Verbatim("X:2", "abc", tune = 1)).groupIntoRuns()
+        assertEquals(2, runs.size)
+    }
+
+    @Test
+    fun `an ly run beside an abc run is a run of its own`() {
+        val runs = listOf(ChordProLine.Verbatim("X:1", "abc", tune = 0), ChordProLine.Verbatim("c4", "ly")).groupIntoRuns()
+        assertEquals(2, runs.size)
+    }
 }

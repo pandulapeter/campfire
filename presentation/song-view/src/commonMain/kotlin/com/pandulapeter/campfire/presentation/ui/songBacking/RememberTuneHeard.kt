@@ -24,13 +24,14 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 fun rememberTuneHeard(backing: GridBacking?, plays: SongBackingPlays?): (() -> BackingHeardLine.Tune?)? =
     remember(backing, plays) {
         if (backing == null || plays == null || plays.tunes.isEmpty()) return@remember null
-        // Two tunes written alike are one text, the first written's (`tuneTexts`).
-        val texts = plays.tuneTexts.entries.associate { (text, environment) -> environment to text }
         val barNotes = plays.tunes.mapValues { (_, tune) -> tune.notes.groupBy { it.bar }.mapValues { (_, notes) -> notes.mapTo(mutableSetOf()) { it.offset } } }
         val heard: () -> BackingHeardLine.Tune? = heard@{
             val bar = backing.heardTuneBar()?.takeIf { it.sung == null } ?: return@heard null
-            val text = texts[bar.environment] ?: return@heard null
-            BackingHeardLine.Tune(tune = text, notes = barNotes[bar.environment]?.get(bar.bar).orEmpty())
+            val pieces = plays.tunePieces[bar.environment]?.takeIf { it.isNotEmpty() } ?: return@heard null
+            val notes = barNotes[bar.environment]?.get(bar.bar).orEmpty()
+            // The piece the page draws the bar's first note in, the tune's first for a bar of rests.
+            val piece = notes.minOrNull()?.let { first -> pieces.lastOrNull { it.at <= first } } ?: pieces.first()
+            BackingHeardLine.Tune(tune = piece.text, notes = notes.mapTo(mutableSetOf()) { it - piece.at })
         }
         heard
     }

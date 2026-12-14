@@ -108,7 +108,9 @@ internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {
             val tab = lines.firstNotNullOfOrNull { (it as? ChordProLine.Tab)?.environment }
             return@remember tab?.let(BackingPlace::Tab)?.takeIf { backing.styleOf(it) != null }
         }
-        if (wholeFoldableKind == FoldableKind.VERBATIM) {
+        // A block of tunes parted by blank lines has no one kind, which folding reads, yet is the tunes' own section.
+        val isTunes = lines.all { it is ChordProLine.Verbatim || it is ChordProLine.Blank } && lines.any { it is ChordProLine.Verbatim }
+        if (wholeFoldableKind == FoldableKind.VERBATIM || isTunes) {
             val tune = sectionItems.firstNotNullOfOrNull { (it as? SectionItem.RunSlot)?.tune }
             return@remember tune?.text?.let(BackingPlace::Tune)?.takeIf { backing.styleOf(it) != null }
         }

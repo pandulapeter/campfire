@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import com.pandulapeter.campfire.presentation.ui.backing.SongBackingPlays
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
@@ -39,7 +40,7 @@ internal class SongPlayOrder(
      * drawn in, each sung line in every section that draws it, in order, and each tab and tune in the section it is first
      * drawn in, a tune found by its text among [tuneTexts] (`SongBackingPlays.tuneTexts`).
      */
-    constructor(sections: List<RenderSection>, heard: List<SongHeardBar>, tuneTexts: Map<String, Int> = emptyMap()) : this(
+    constructor(sections: List<RenderSection>, heard: List<SongHeardBar>, tuneTexts: Map<String, SongBackingPlays.TuneText> = emptyMap()) : this(
         gridLineSections = gridLinePlacesOf(sections).mapValues { it.value.section },
         sungLineSections = sungLinePlacesOf(sections).mapValues { (_, places) -> places.map { it.section } },
         heard = heard,
@@ -125,12 +126,12 @@ internal class SongPlayOrder(
 }
 
 /** The section each tune of [sections] is first drawn in, by its environment, found by its text among [tuneTexts]. */
-private fun tuneSectionsOf(sections: List<RenderSection>, tuneTexts: Map<String, Int>): Map<Int, Int> {
+private fun tuneSectionsOf(sections: List<RenderSection>, tuneTexts: Map<String, SongBackingPlays.TuneText>): Map<Int, Int> {
     if (tuneTexts.isEmpty()) return emptyMap()
     val found = mutableMapOf<Int, Int>()
     sections.forEachIndexed { index, section ->
         (section as? RenderSection.Lines)?.sectionItems?.forEach { item ->
-            val environment = (item as? SectionItem.RunSlot)?.tune?.text?.trim()?.let(tuneTexts::get) ?: return@forEach
+            val environment = (item as? SectionItem.RunSlot)?.tune?.text?.trim()?.let(tuneTexts::get)?.environment ?: return@forEach
             if (environment !in found) found[environment] = index
         }
     }

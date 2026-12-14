@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +23,26 @@ class SongSungOverTuneTest {
 
     private val plays = songBackingPlaysOf(ChordProParser.parse(SONG), SONG, tabs = null, tunes = mapOf(0 to TUNE)) ?: error("Nothing played")
     private val grids = songGridBackingOf(plays, builtIns = null)
+
+    @Test
+    fun `a block of two tunes is found by its whole text and by each piece with the second at its offset`() {
+        val text = "{start_of_abc}\nX:1\nK:C\nC4|\n\nX:2\nK:G\nG4|\n{end_of_abc}"
+        val plays = songBackingPlaysOf(ChordProParser.parse(text), text, tabs = null, tunes = mapOf(0 to TUNE)) ?: error("Nothing played")
+        assertEquals(SongBackingPlays.TuneText(environment = 0, at = 0), plays.tuneTexts["X:1\nK:C\nC4|\n\nX:2\nK:G\nG4|"])
+        assertEquals(SongBackingPlays.TuneText(environment = 0, at = 0), plays.tuneTexts["X:1\nK:C\nC4|"])
+        assertEquals(SongBackingPlays.TuneText(environment = 0, at = "X:1\nK:C\nC4|\n\n".length), plays.tuneTexts["X:2\nK:G\nG4|"])
+    }
+
+    @Test
+    fun `a tune after one left out for this player is the first tune of the text its backing is handed`() {
+        val text = ChordProConditionals.resolved(
+            "{start_of_abc-piano}\nX:1\nK:C\nC4|\n{end_of_abc}\n{start_of_abc}\nX:2\nK:G\nG4|\n{end_of_abc}",
+            listOf("guitar"),
+        )
+        val plays = songBackingPlaysOf(ChordProParser.parse(text), text, tabs = null, tunes = mapOf(0 to TUNE)) ?: error("Nothing played")
+        assertEquals(mapOf("X:2\nK:G\nG4|" to SongBackingPlays.TuneText(environment = 0, at = 0)), plays.tuneTexts)
+        assertEquals(setOf(0), plays.heard.filter { it.isTune }.map { it.environment }.toSet())
+    }
 
     @Test
     fun `a verse sung over a tune lights its chords as the tune’s bars are heard`() {

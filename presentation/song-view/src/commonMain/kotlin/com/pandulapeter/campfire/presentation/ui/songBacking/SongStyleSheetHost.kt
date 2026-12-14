@@ -119,6 +119,9 @@ internal fun sectionLabelOf(text: String, place: BackingPlace): String? = when (
         .firstNotNullOfOrNull { line -> (line as? ChordProLine.Tab)?.takeIf { it.environment == place.environment }?.label }
     // A tune is named by its section's label, else its first title, as a lyric section sung over it names it.
     is BackingPlace.Tune -> ChordProParser.parse(text).let { song ->
-        ChordProTunes.tunesOf(song).indexOfFirst { it.text.trim() == place.text }.takeIf { it >= 0 }?.let(ChordProTunes.namesOf(song)::get)
+        val pieces = ChordProTunes.piecesOf(song)
+        ChordProTunes.tunesOf(song).withIndex()
+            .firstOrNull { (environment, tune) -> tune.text.trim() == place.text || pieces[environment].any { it.text.trim() == place.text } }
+            ?.index?.let(ChordProTunes.namesOf(song)::get)
     }
 }?.takeIf { it.isNotBlank() }

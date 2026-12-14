@@ -82,4 +82,21 @@ class ChordProTuneRunsTest {
 
         assertEquals(mapOf(0 to "Inner", 1 to "Jig"), ChordProTunes.namesOf(song))
     }
+
+    @Test
+    fun `a tune separated by blank lines is cut into the pieces the page draws each at its start in the tune`() {
+        val first = "X:1\nM:4/4\nL:1/4\nK:G\nG A B c|"
+        val second = "X:2\nM:4/4\nL:1/4\nK:D\nD E F G|"
+        val song = ChordProParser.parse("{start_of_abc}\n$first\n\n$second\n{end_of_abc}")
+
+        assertEquals(listOf(listOf(TunePiece(first, 0), TunePiece(second, "$first\n\n".length))), ChordProTunes.piecesOf(song))
+        assertEquals("$first\n\n$second", ChordProTunes.tunesOf(song).single().text)
+    }
+
+    @Test
+    fun `a tune cut by a comment is drawn as two pieces with the second where it goes on`() {
+        val song = ChordProParser.parse("{start_of_abc}\nX:1\nK:C\n{comment: Twice}\nC|\n{end_of_abc}")
+
+        assertEquals(listOf(listOf(TunePiece("X:1\nK:C", 0), TunePiece("C|", "X:1\nK:C\n".length))), ChordProTunes.piecesOf(song))
+    }
 }
