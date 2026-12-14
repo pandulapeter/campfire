@@ -19,9 +19,8 @@ The songs screen.
 - **The top left card in sight stays where it is on screen** as the search opens and closes; closing unscrolled over the
   same songs puts it back where it was, a trip to another tab meanwhile included (the opening is held in `SongListState`
   beside the scroll position). A random pick there gives way to the first card after the picks. Cards coming into sight
-  or pushed out of it past the screen's edges travel with their neighbours, as in a list really scrolled, all those past
-  one edge as far as the farthest of them (`farthestShift`), so none runs into another; the ones pushed out are drawn
-  from what they last drew (`AnchorSnapshots`), since the grid no longer has them. A header coming back between cards
+  or pushed out of it past the screen's edges travel with their neighbours, as in a list really scrolled, so none runs
+  into another. A header coming back between cards
   travels with the card after it, fading in.
 
 ## Random picks
@@ -56,10 +55,6 @@ The songs screen.
 - Under three songs in the whole library (the demo library is two) the list ends in a hint: pasting a song copied off
   any web page, and importing another app's export. It continues the onboarding, so it has no dismiss button; the third
   song takes it away. Not under a placeholder, a search, the selection, or performance mode.
-- The paste tip says the song is found on the page, its clutter left behind on the device; where a page's address is
-  read (`CanLoadPagesUseCase` and Pages from links on), a second string adds that the link alone will do and that the
-  page can be shared to Campfire, a third (`isDesktopPlatform`, which has no share sheet naming the app) only the link
-  (`pasteHint`).
 - It is the last grid item, never the first, so the item and section indices need not count it.
 
 ## Selecting songs
