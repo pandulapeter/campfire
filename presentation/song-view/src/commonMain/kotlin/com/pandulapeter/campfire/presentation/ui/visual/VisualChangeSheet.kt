@@ -38,6 +38,8 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_subtract
 import com.pandulapeter.campfire.presentation.resources.library_key_down
 import com.pandulapeter.campfire.presentation.resources.library_key_up
+import com.pandulapeter.campfire.presentation.resources.visual_change_chord_color_ends
+import com.pandulapeter.campfire.presentation.resources.visual_change_text_color_ends
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.CHORDPRO_COLOR_NAMES
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -49,6 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -104,6 +107,10 @@ internal fun VisualChangeSheet(
         )
         Change.Setting.TEXT_COLOR, Change.Setting.CHORD_COLOR -> ChangeColors(
             modifier = Modifier.padding(contentPadding).padding(vertical = 8.dp),
+            endName = when (change.setting) {
+                Change.Setting.TEXT_COLOR -> Res.string.visual_change_text_color_ends
+                else -> Res.string.visual_change_chord_color_ends
+            },
             selected = change.value,
             onSelected = onValue,
         )
@@ -145,15 +152,19 @@ private fun SemitoneStepper(modifier: Modifier, value: String, isDefault: Boolea
     onReset = null,
 )
 
-/** A colour change's colour among the Shortcuts' nine, in one radio group, the one [selected] names marked. */
+/**
+ * A colour change's colour among the Shortcuts' nine, in one radio group, the one [selected] names marked; first among
+ * them the colour's end ([endName], a directive naming none), so that an end opened stays one unless a colour is picked,
+ * and a colour can be made the end of the one before it.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChangeColors(modifier: Modifier, selected: String, onSelected: (String) -> Unit) = FlowRow(
+private fun ChangeColors(modifier: Modifier, endName: StringResource, selected: String, onSelected: (String) -> Unit) = FlowRow(
     modifier = modifier.fillMaxWidth().selectableGroup(),
     horizontalArrangement = Arrangement.spacedBy(8.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
 ) {
-    CHORDPRO_COLOR_NAMES.forEach { (name, color) ->
+    (listOf(endName to "") + CHORDPRO_COLOR_NAMES).forEach { (name, color) ->
         val isSelected = color.equals(selected, ignoreCase = true)
         SelectableChip(isSelected = isSelected, role = Role.RadioButton, onClick = { if (!isSelected) onSelected(color) }) { contentColor ->
             Text(text = stringResource(name), style = MaterialTheme.typography.labelLarge, color = contentColor)
