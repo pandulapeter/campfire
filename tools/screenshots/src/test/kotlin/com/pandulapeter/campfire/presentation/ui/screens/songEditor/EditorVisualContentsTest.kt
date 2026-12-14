@@ -31,6 +31,7 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_editor_format_italic
 import com.pandulapeter.campfire.presentation.resources.instrument_banjo
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
@@ -51,6 +52,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_content_tab_for
 import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
 import com.pandulapeter.campfire.presentation.resources.visual_edit_on_text
 import com.pandulapeter.campfire.presentation.resources.visual_note
+import com.pandulapeter.campfire.presentation.resources.visual_note_boxed
 import com.pandulapeter.campfire.presentation.resources.visual_part_repeated
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -74,16 +76,17 @@ internal class EditorVisualContentsTest {
     private val inMenu = hasAnyAncestor(isPopup())
 
     @Test
-    fun `a comment is drawn and its words are changed through its sheet`() = runContentsTest {
+    fun `a comment is drawn and its words and look are changed through its sheet`() = runContentsTest {
         tap(hasText(COMMENT) and hasClickAction() and !inSheet)
         val field = hasSetTextAction() and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.visual_note_boxed)) and hasClickAction() and inSheet)
         onNode(field).performTextClearance()
         onNode(field).performTextInput("Loudly")
         tap(hasText(string(Res.string.save)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         save()
-        assertTrue("{ci: Loudly}" in songFile().readText(), songFile().readText())
+        assertTrue("{cb: Loudly}" in songFile().readText(), songFile().readText())
     }
 
     @Test
@@ -96,17 +99,18 @@ internal class EditorVisualContentsTest {
     }
 
     @Test
-    fun `Note under a line typed into adds a comment after it`() = runContentsTest {
+    fun `Note under a line typed into adds a comment in the look picked after it`() = runContentsTest {
         onNode(hasContentDescription(VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
         typedLine()
         tap(hasText(string(Res.string.visual_note)) and hasClickAction() and !inSheet and !inMenu)
         val field = hasSetTextAction() and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
         onNode(field).performTextInput("Slowly")
+        tap(hasText(string(Res.string.song_editor_format_italic)) and hasClickAction() and inSheet)
         tap(hasText(string(Res.string.save)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         save()
-        assertTrue("$VERSE_LINE\n{comment: Slowly}\n" in songFile().readText(), songFile().readText())
+        assertTrue("$VERSE_LINE\n{comment_italic: Slowly}\n" in songFile().readText(), songFile().readText())
     }
 
     @Test

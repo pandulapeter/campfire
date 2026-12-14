@@ -79,4 +79,29 @@ class ChordProBlockCommentsTest {
         assertEquals("{comment-guitar: Capo 3}", ChordProBlockComments.withCommentWritten(text, comments[0], "Capo 3")?.lines()?.get(2))
         assertEquals("{ci-ukulele!: Strum}", ChordProBlockComments.withCommentRemoved(text, comments[0])?.lines()?.get(2))
     }
+
+    @Test
+    fun `a comment styled changes only its directive’s name and a short one stays short`() {
+        val boxed = ChordProBlockComments.withCommentStyled(song, commentOf(song), CommentStyle.BOX)!!
+        assertEquals(song.replace("  {ci: Softly}", "  {cb: Softly}"), boxed)
+        assertEquals(CommentStyle.BOX, commentOf(boxed).style)
+        val plain = ChordProBlockComments.withCommentStyled(boxed, commentOf(boxed), CommentStyle.PLAIN)!!
+        assertEquals(CommentStyle.PLAIN, commentOf(plain).style)
+        assertEquals("Softly", commentOf(plain).text)
+    }
+
+    @Test
+    fun `a highlight or a comment for some players styled keeps its words and selector`() {
+        val text = "{start_of_verse}\n[C]Words\n{highlight: Loud}\n{comment-guitar: Capo 2}\n{end_of_verse}"
+        val comments = ChordProSongBlocks.blocksOf(text).single().contents.filterIsInstance<SongBlockContent.Comment>()
+        assertEquals("{comment_italic: Loud}", ChordProBlockComments.withCommentStyled(text, comments[0], CommentStyle.ITALIC)?.lines()?.get(2))
+        assertEquals("{comment_box-guitar: Capo 2}", ChordProBlockComments.withCommentStyled(text, comments[1], CommentStyle.BOX)?.lines()?.get(3))
+        assertNull(ChordProBlockComments.withCommentStyled(text, Comment("Words", CommentStyle.PLAIN, line = 1, lastLine = 1), CommentStyle.BOX))
+    }
+
+    @Test
+    fun `a comment added in a style is written in its directive`() {
+        val added = ChordProBlockComments.withCommentAdded(song, block = 0, after = 0, words = "Slowly", style = CommentStyle.BOX)!!
+        assertEquals("{comment_box: Slowly}", added.text.lines()[added.lines.single()])
+    }
 }

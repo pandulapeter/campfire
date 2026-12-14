@@ -925,6 +925,8 @@
     <string name="visual_content_other">Andere regels</string>
     <string name="visual_edit_on_text">Bewerken in Tekst</string>
     <string name="visual_note">Notitie</string>
+    <string name="visual_note_plain">Normaal</string>
+    <string name="visual_note_boxed">Omkaderd</string>
     <string name="visual_note_edit">Notitie bewerken</string>
     <string name="visual_edit_words">Tekst bewerken</string>
     <string name="visual_chord_change">%1$s wijzigen</string>

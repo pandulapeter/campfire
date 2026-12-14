@@ -933,6 +933,8 @@
     <string name="visual_content_other">Other lines</string>
     <string name="visual_edit_on_text">Edit in Text</string>
     <string name="visual_note">Note</string>
+    <string name="visual_note_plain">Plain</string>
+    <string name="visual_note_boxed">Boxed</string>
     <string name="visual_note_edit">Edit the note</string>
     <string name="visual_edit_words">Edit words</string>
     <string name="visual_chord_change">Change %1$s</string>

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
 /**
@@ -33,6 +34,25 @@ public object ChordProBlockComments {
         return ChordProLines.joinLines(result, text)
     }
 
+    /**
+     * [text] with the comment [comment] written in the directive of [style] (`{comment}`, `{comment_italic}`,
+     * `{comment_box}`), its words, selector (`-guitar`), and indent kept, a short name (`{c}`, `{ci}`, `{cb}`) staying
+     * short; a `{highlight}`, which no style names, becomes the long name. Null where its first written line is no
+     * comment.
+     */
+    public fun withCommentStyled(text: String, comment: SongBlockContent.Comment, style: CommentStyle): String? {
+        val written = ChordProLines.splitLines(text)
+        if (comment.lastLine !in written.indices || comment.line > comment.lastLine) return null
+        val line = written[comment.line]
+        val name = commentNameOf(line) ?: return null
+        val base = name.substringBefore('-')
+        val isShort = base.lowercase() in SHORT_NAMES
+        val styled = nameOf(style, isShort)
+        val at = line.indexOf(name)
+        val result = written.toMutableList().apply { this[comment.line] = line.substring(0, at) + styled + line.substring(at + base.length) }
+        return ChordProLines.joinLines(result, text)
+    }
+
     /** [text] without the comment [comment], every written line of it. Null where its first written line is no comment. */
     public fun withCommentRemoved(text: String, comment: SongBlockContent.Comment): String? {
         val written = ChordProLines.splitLines(text)
@@ -42,18 +62,25 @@ public object ChordProBlockComments {
     }
 
     /**
-     * [text] with a `{comment}` saying [words] (as [withCommentWritten] writes them) right after the line [after] of the
-     * block [block], every written line of it, in a lyric section ([SongBlock.isLyricSection], no recall); the comment's
-     * written line is in [SongBlockEdit.lines]. Null where there is no such line or [words] say nothing.
+     * [text] with a comment of [style] (`{comment}` where plain) saying [words] (as [withCommentWritten] writes them) right
+     * after the line [after] of the block [block], every written line of it, in a lyric section ([SongBlock.isLyricSection],
+     * no recall); the comment's written line is in [SongBlockEdit.lines]. Null where there is no such line or [words] say
+     * nothing.
      */
-    public fun withCommentAdded(text: String, block: Int, after: Int, words: String): SongBlockEdit? {
+    public fun withCommentAdded(text: String, block: Int, after: Int, words: String, style: CommentStyle = CommentStyle.PLAIN): SongBlockEdit? {
         val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
         val line = target.lines.getOrNull(after) ?: return null
         val value = valueOf(words) ?: return null
         val written = ChordProLines.splitLines(text)
         val at = line.lastLine + 1
-        val result = written.subList(0, at) + "{$COMMENT: $value}" + written.subList(at, written.size)
+        val result = written.subList(0, at) + "{${nameOf(style, isShort = false)}: $value}" + written.subList(at, written.size)
         return SongBlockEdit(ChordProLines.joinLines(result, text), lines = listOf(at))
+    }
+
+    private fun nameOf(style: CommentStyle, isShort: Boolean) = when (style) {
+        CommentStyle.PLAIN -> if (isShort) "c" else COMMENT
+        CommentStyle.ITALIC -> if (isShort) "ci" else "comment_italic"
+        CommentStyle.BOX -> if (isShort) "cb" else "comment_box"
     }
 
     /** The name of the comment directive [line] holds, as written; null where it holds none. */
@@ -73,4 +100,6 @@ public object ChordProBlockComments {
 
     /** The directives a [SongBlockContent.Comment] is read from, a selector (`comment-guitar`) aside. */
     private val COMMENT_NAMES = setOf(COMMENT, "c", "highlight", "comment_italic", "ci", "comment_box", "cb")
+
+    private val SHORT_NAMES = setOf("c", "ci", "cb")
 }

@@ -925,6 +925,8 @@
     <string name="visual_content_other">Άλλες γραμμές</string>
     <string name="visual_edit_on_text">Επεξεργασία στο Κείμενο</string>
     <string name="visual_note">Σημείωση</string>
+    <string name="visual_note_plain">Απλή</string>
+    <string name="visual_note_boxed">Σε πλαίσιο</string>
     <string name="visual_note_edit">Επεξεργασία σημείωσης</string>
     <string name="visual_edit_words">Επεξεργασία στίχων</string>
     <string name="visual_chord_change">Αλλαγή %1$s</string>

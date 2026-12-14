@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
+import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.grid.SongBlockEdit
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
@@ -115,17 +116,23 @@ internal fun LaneEdits.noteWritten(comment: SongBlockContent.Comment, words: Str
     changeText { current -> ChordProBlockComments.withCommentWritten(current, comment, words) ?: current }
 }
 
+/** The comment [comment] written in the look [style], one undo step. */
+internal fun LaneEdits.noteStyled(comment: SongBlockContent.Comment, style: CommentStyle) {
+    println("Visual note styled: ${style.name.lowercase()}")
+    changeText { current -> ChordProBlockComments.withCommentStyled(current, comment, style) ?: current }
+}
+
 /** The comment [comment] taken out, one undo step. */
 internal fun LaneEdits.noteRemoved(comment: SongBlockContent.Comment) {
     println("Visual note removed")
     changeText { current -> ChordProBlockComments.withCommentRemoved(current, comment) ?: current }
 }
 
-/** A comment saying [words] after the line at [after], for the players [selector] names, one undo step. */
-internal fun LaneEdits.noteAdded(after: PendingLine, words: String, selector: String?) {
-    println("Visual note added")
+/** A comment of [style] saying [words] after the line at [after], for the players [selector] names, one undo step. */
+internal fun LaneEdits.noteAdded(after: PendingLine, words: String, style: CommentStyle, selector: String?) {
+    println("Visual note added: ${style.name.lowercase()}")
     changeText { current ->
-        ChordProBlockComments.withCommentAdded(current, after.block, after.at, words)?.text?.let { ChordProConditionals.withSelectorOnAdded(current, it, selector) } ?: current
+        ChordProBlockComments.withCommentAdded(current, after.block, after.at, words, style)?.text?.let { ChordProConditionals.withSelectorOnAdded(current, it, selector) } ?: current
     }
 }
 

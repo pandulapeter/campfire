@@ -961,6 +961,8 @@
     <string name="visual_content_other">Inne wiersze</string>
     <string name="visual_edit_on_text">Edytuj w Tekście</string>
     <string name="visual_note">Uwaga</string>
+    <string name="visual_note_plain">Zwykła</string>
+    <string name="visual_note_boxed">W ramce</string>
     <string name="visual_note_edit">Edytuj uwagę</string>
     <string name="visual_edit_words">Edytuj tekst</string>
     <string name="visual_chord_change">Zmień %1$s</string>

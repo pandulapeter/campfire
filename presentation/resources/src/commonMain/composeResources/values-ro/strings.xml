@@ -970,6 +970,8 @@
     <string name="visual_content_other">Alte rânduri</string>
     <string name="visual_edit_on_text">Editează în Text</string>
     <string name="visual_note">Notă</string>
+    <string name="visual_note_plain">Simplă</string>
+    <string name="visual_note_boxed">Încadrată</string>
     <string name="visual_note_edit">Editează nota</string>
     <string name="visual_edit_words">Editează versurile</string>
     <string name="visual_chord_change">Schimbă %1$s</string>

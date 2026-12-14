@@ -928,6 +928,8 @@
     <string name="visual_content_other">Autres lignes</string>
     <string name="visual_edit_on_text">Modifier dans Texte</string>
     <string name="visual_note">Note</string>
+    <string name="visual_note_plain">Normale</string>
+    <string name="visual_note_boxed">Encadrée</string>
     <string name="visual_note_edit">Modifier la note</string>
     <string name="visual_edit_words">Modifier les paroles</string>
     <string name="visual_chord_change">Changer %1$s</string>

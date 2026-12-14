@@ -925,6 +925,8 @@
     <string name="visual_content_other">Otras líneas</string>
     <string name="visual_edit_on_text">Editar en Texto</string>
     <string name="visual_note">Nota</string>
+    <string name="visual_note_plain">Normal</string>
+    <string name="visual_note_boxed">Enmarcada</string>
     <string name="visual_note_edit">Editar la nota</string>
     <string name="visual_edit_words">Editar la letra</string>
     <string name="visual_chord_change">Cambiar %1$s</string>

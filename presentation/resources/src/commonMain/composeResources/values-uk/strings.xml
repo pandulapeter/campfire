@@ -970,6 +970,8 @@
     <string name="visual_content_other">Інші рядки</string>
     <string name="visual_edit_on_text">Редагувати в Тексті</string>
     <string name="visual_note">Примітка</string>
+    <string name="visual_note_plain">Звичайна</string>
+    <string name="visual_note_boxed">У рамці</string>
     <string name="visual_note_edit">Редагувати примітку</string>
     <string name="visual_edit_words">Редагувати слова</string>
     <string name="visual_chord_change">Змінити %1$s</string>

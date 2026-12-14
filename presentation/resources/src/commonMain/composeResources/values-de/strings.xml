@@ -925,6 +925,8 @@
     <string name="visual_content_other">Weitere Zeilen</string>
     <string name="visual_edit_on_text">Im Text bearbeiten</string>
     <string name="visual_note">Notiz</string>
+    <string name="visual_note_plain">Normal</string>
+    <string name="visual_note_boxed">Umrahmt</string>
     <string name="visual_note_edit">Notiz bearbeiten</string>
     <string name="visual_edit_words">Text bearbeiten</string>
     <string name="visual_chord_change">%1$s ändern</string>

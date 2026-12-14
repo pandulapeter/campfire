@@ -28,7 +28,9 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
+import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.save
@@ -44,24 +46,28 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFiel
 /**
  * A note of the song (a comment among its lines) on the Visual pane: one field holding its [words], the caret at their
  * end, Save in the header, disabled while they are blank, and Remove beside it where the note is written already
- * ([onRemove]). The words are written as one line of a directive ([ChordProDirectiveValues.typed]); its style stays the
- * comment's own. Saved, the words are handed over at once ([onSaved]); closed otherwise, nothing is written. Who the
- * note is for ([players], a written one's) stands under the field, written at once as a part sheet's is.
+ * ([onRemove]). The words are written as one line of a directive ([ChordProDirectiveValues.typed]). Saved, the words are
+ * handed over at once with the look picked ([onSaved]); closed otherwise, nothing is written. Under the field its look,
+ * the Shortcuts' Comment menu's three as chips ([NoteStyleChips], [style] marked), a written note's changed at once
+ * ([onStyled]), and who the note is for ([players], a written one's), written at once as a part sheet's is.
  */
 @Composable
 internal fun VisualNoteSheet(
     words: String,
-    onSaved: (String) -> Unit,
+    style: CommentStyle,
+    onSaved: (words: String, style: CommentStyle) -> Unit,
+    onStyled: ((CommentStyle) -> Unit)?,
     onRemove: (() -> Unit)?,
     players: (@Composable () -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     var value by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(text = words, selection = TextRange(words.length))) }
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = true)
+    var picked by rememberSaveable { mutableStateOf(style) }
     val isWritten = value.text.isNotBlank()
     val save = { close: () -> Unit ->
         if (isWritten) {
-            onSaved(value.text.trim())
+            onSaved(value.text.trim(), picked)
             close()
         }
     }
@@ -81,6 +87,14 @@ internal fun VisualNoteSheet(
                     textStyle = LocalTextStyle.current.forSingleLineField(),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { save(sheet::close) }),
+                )
+                NoteStyleChips(
+                    modifier = Modifier.padding(top = 16.dp),
+                    selected = picked,
+                    onSelected = {
+                        picked = it
+                        onStyled?.invoke(it)
+                    },
                 )
                 players?.invoke()
             }

@@ -23,8 +23,9 @@ workbench's `VisualSongHost`.
   and so are a grid (`ui/chart`'s `sectionTitleOf`) and a comment written for one, above its words; a negated or
   unknown selector names nothing.
 - **What a part holds** is drawn in order: lines; comments with `SongComment`'s look (`VisualComment`), pressed to
-  change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start, a written one's Who
-  it’s for under the field, written at once); anything else
+  change or remove in a one-field sheet (`VisualNoteSheet`: Save in the header, Remove at its start; under the field its
+  look, the Comment menu's three as chips (`NoteStyleChips`, `withCommentStyled`: a short name stays short, a
+  `{highlight}` stays as written until one is picked), and a written one's Who it’s for, both written at once; anything else
   (tab, notation, picture, chord grid, other lines, a recall) a quiet row (`VisualOtherContent`) whose **Edit in Text**
   (`LocalEditOnText`, the editor's) switches to Text with the caret at its first written line. A tab written for one
   instrument is named by it ("Tab · Guitar"), and two written back to back for different ones are two rows. A tab's or
@@ -165,5 +166,5 @@ workbench's `VisualSongHost`.
   `added` (each `: suggested`, `: typed`) / `moved` / `removed` (also by a screen reader's action), `Visual line added`,
   `Visual line edited` (once per line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual line moved` /
   `not moved: nowhere to go`, `Visual section split`, `Visual lines joined`, `Visual lyrics pasted` (`: converted`,
-  `: ChordPro`) / `not pasted: nothing to paste` / `refused`, `Visual note edited` / `removed` / `added` / `players set: <instrument>`,
+  `: ChordPro`) / `not pasted: nothing to paste` / `refused`, `Visual note edited` / `styled: <look>` / `removed` / `added: <look>` / `players set: <instrument>`,
   `Visual edit on Text: <kind>`, `Visual part's backing played` / `stopped`.

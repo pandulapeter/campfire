@@ -925,6 +925,8 @@
     <string name="visual_content_other">Egyéb sorok</string>
     <string name="visual_edit_on_text">Szerkesztés a Szövegben</string>
     <string name="visual_note">Megjegyzés</string>
+    <string name="visual_note_plain">Sima</string>
+    <string name="visual_note_boxed">Keretes</string>
     <string name="visual_note_edit">Megjegyzés szerkesztése</string>
     <string name="visual_edit_words">Szöveg szerkesztése</string>
     <string name="visual_chord_change">%1$s módosítása</string>

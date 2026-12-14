@@ -966,6 +966,8 @@
     <string name="visual_content_other">Další řádky</string>
     <string name="visual_edit_on_text">Upravit v Textu</string>
     <string name="visual_note">Poznámka</string>
+    <string name="visual_note_plain">Obyčejná</string>
+    <string name="visual_note_boxed">V rámečku</string>
     <string name="visual_note_edit">Upravit poznámku</string>
     <string name="visual_edit_words">Upravit text</string>
     <string name="visual_chord_change">Změnit %1$s</string>

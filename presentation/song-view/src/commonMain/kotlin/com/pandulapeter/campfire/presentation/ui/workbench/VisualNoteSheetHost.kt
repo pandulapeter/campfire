@@ -11,14 +11,15 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.visual.VisualNoteSheet
 import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
 
 /**
- * The note's sheet ([VisualNoteSheet]) where one is [opened]: a comment's words written over it, or a new comment
- * written after its line for whom the editor writes for ([LocalWritingFor]), through [edits] as one undo step each,
+ * The note's sheet ([VisualNoteSheet]) where one is [opened]: a comment's words written over it and its look changed at
+ * once, or a new comment written in the look picked after its line for whom the editor writes for ([LocalWritingFor]), through [edits] as one undo step each,
  * Remove taking a written one out. A written one's Who it’s for ([VisualPartPlayers], read from the draft's [text]) is
  * written at once, as a part's is.
  */
@@ -33,12 +34,14 @@ internal fun VisualNoteSheetHost(
     val writingFor = LocalWritingFor.current
     VisualNoteSheet(
         words = (note as? OpenedNote.Written)?.comment?.text.orEmpty(),
-        onSaved = { words ->
+        style = (note as? OpenedNote.Written)?.comment?.style ?: CommentStyle.PLAIN,
+        onSaved = { words, style ->
             when (note) {
                 is OpenedNote.Written -> edits.noteWritten(note.comment, words)
-                is OpenedNote.New -> edits.noteAdded(note.after, words, writingFor?.selector)
+                is OpenedNote.New -> edits.noteAdded(note.after, words, style, writingFor?.selector)
             }
         },
+        onStyled = (note as? OpenedNote.Written)?.let { written -> { style -> edits.noteStyled(written.comment, style) } },
         onRemove = (note as? OpenedNote.Written)?.let { written -> { edits.noteRemoved(written.comment) } },
         players = (note as? OpenedNote.Written)?.let { written ->
             {
