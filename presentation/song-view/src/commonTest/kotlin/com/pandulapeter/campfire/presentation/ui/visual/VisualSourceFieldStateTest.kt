@@ -61,6 +61,13 @@ class VisualSourceFieldStateTest {
     }
 
     @Test
+    fun `every letter of an item taken takes the item and its lines out`() {
+        val text = "{start_of_verse}\nOne\n{end_of_verse}\n\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n\n{start_of_chorus}\nTwo\n{end_of_chorus}\n"
+        val item = "{start_of_tab}\ne|--0--|\n{end_of_tab}"
+        assertEquals(text.replace("$item\n\n", ""), withSourceEdited(text, line = 4, previous = item, edit = TypedEdit(0, item.length, "")))
+    }
+
+    @Test
     fun `typing starts on an item’s second line where its first is a start line`() {
         assertEquals(15, startCaretOf("{start_of_tab}\ne|--0--|\n{end_of_tab}"))
         assertEquals(10, startCaretOf("{new_page}"))

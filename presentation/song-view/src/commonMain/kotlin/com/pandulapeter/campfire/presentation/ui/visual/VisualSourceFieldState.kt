@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockItems
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 
 /**
@@ -73,10 +74,15 @@ internal class VisualSourceFieldState(written: String, caret: Int) {
 
 /**
  * [text] with the item typed as written whose first line is [line] edited by [edit], the stretch typed over its lines as
- * they were ([previous]); [text] as it is where those lines are no longer there, as after a change from elsewhere.
+ * they were ([previous]); [text] as it is where those lines are no longer there, as after a change from elsewhere. Every
+ * letter of it taken takes the item out, its lines with it ([ChordProBlockItems.withItemRemoved]), rather than leave a
+ * blank line where it stood.
  */
 internal fun withSourceEdited(text: String, line: Int, previous: String, edit: TypedEdit): String {
     val start = ChordProLineOffsets.lineStartOf(text, line)
     if (!text.startsWith(previous, start) || edit.end > previous.length) return text
+    if (edit.start == 0 && edit.end == previous.length && edit.words.isEmpty()) {
+        return ChordProBlockItems.withItemRemoved(text, line..line + previous.count { it == '\n' }) ?: text
+    }
     return text.replaceRange(start + edit.start, start + edit.end, edit.words)
 }
