@@ -39,6 +39,7 @@ internal data class UserPreferencesDocument(
     val isMetronomeEnabled: Boolean = true,
     val isTunerEnabled: Boolean = true,
     val fontScale: Float = 1f,
+    val lineSpacing: Int = 0,
     val sortingMode: String = "",
     val setlistSortingMode: String = "",
     val uiMode: String = "",

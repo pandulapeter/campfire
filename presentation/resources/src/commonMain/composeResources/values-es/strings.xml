@@ -578,6 +578,8 @@
     <string name="settings_number_sections_description">Distingue las secciones repetidas que no tienen nombre propio, como Estrofa 1 y Estrofa 2</string>
     <string name="settings_song_layout">Disposición</string>
     <string name="settings_song_layout_description">«Páginas» muestra a la vez la mayor parte posible de la canción. «Continua» es una sola columna que puede desplazarse sola al ritmo de la canción.</string>
+    <string name="settings_line_spacing">Interlineado</string>
+    <string name="settings_line_spacing_description">La distancia entre las líneas de una canción. Con un interlineado más estrecho cabe más de la canción en la pantalla.</string>
     <string name="settings_page_turn">Pasar por</string>
     <string name="settings_page_turn_description">Solo importa con varias columnas en pantalla: «Columna» desplaza la canción una columna cada vez, así que la siguiente siempre está a la vista.</string>
     <string name="settings_auto_scroll_lead_in">Pausa antes de desplazar</string>

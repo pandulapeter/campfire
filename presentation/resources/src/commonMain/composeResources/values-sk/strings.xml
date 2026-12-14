@@ -617,6 +617,8 @@
     <string name="settings_number_sections_description">Rozlišuje opakované časti bez vlastného názvu, napríklad Sloha 1 a Sloha 2</string>
     <string name="settings_song_layout">Rozloženie</string>
     <string name="settings_song_layout_description">Strany zobrazia z piesne toľko, koľko sa zmestí na obrazovku. Plynulé je jeden stĺpec, ktorý sa môže sám posúvať v tempe piesne.</string>
+    <string name="settings_line_spacing">Riadkovanie</string>
+    <string name="settings_line_spacing_description">Ako ďaleko od seba sú riadky piesne. Hustejšie riadkovanie zmestí na obrazovku viac z piesne.</string>
     <string name="settings_page_turn">Listovanie</string>
     <string name="settings_page_turn_description">Pri viacerých stĺpcoch na obrazovke posúva Stĺpec pieseň vždy o jeden stĺpec, takže ďalší je stále vidieť.</string>
     <string name="settings_auto_scroll_lead_in">Pauza pred posúvaním</string>

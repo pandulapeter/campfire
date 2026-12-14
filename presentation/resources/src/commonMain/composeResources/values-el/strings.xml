@@ -578,6 +578,8 @@
     <string name="settings_number_sections_description">Ξεχωρίζει τα επαναλαμβανόμενα μέρη που δεν έχουν δικό τους όνομα, όπως Κουπλέ 1 και Κουπλέ 2</string>
     <string name="settings_song_layout">Διάταξη</string>
     <string name="settings_song_layout_description">Οι σελίδες δείχνουν όσο μεγαλύτερο μέρος του τραγουδιού χωρά στην οθόνη. Η συνεχής διάταξη είναι μία στήλη που μπορεί να κυλά μόνη της στον ρυθμό του τραγουδιού.</string>
+    <string name="settings_line_spacing">Διάστιχο</string>
+    <string name="settings_line_spacing_description">Πόσο απέχουν μεταξύ τους οι στίχοι ενός τραγουδιού. Με πιο πυκνό διάστιχο χωράει περισσότερο από το τραγούδι στην οθόνη.</string>
     <string name="settings_page_turn">Αλλαγή ανά</string>
     <string name="settings_page_turn_description">Όταν στην οθόνη υπάρχουν πολλές στήλες, η επιλογή «Στήλη» προχωρά το τραγούδι κατά μία στήλη τη φορά, ώστε η επόμενη να φαίνεται πάντα.</string>
     <string name="settings_auto_scroll_lead_in">Αναμονή πριν την κύλιση</string>

@@ -217,6 +217,8 @@ class PreferencesController(
 
     fun setBackgroundWarmth(value: Int) = changeUserPreferences { copy(backgroundWarmth = value) }
 
+    fun setLineSpacing(value: Int) = changeUserPreferences { copy(lineSpacing = value) }
+
     fun setAppIconThemed(value: Boolean) = changeUserPreferences { copy(isAppIconThemed = value) }
 
     fun setTooltipsEnabled(value: Boolean) = changeUserPreferences { copy(areTooltipsEnabled = value) }

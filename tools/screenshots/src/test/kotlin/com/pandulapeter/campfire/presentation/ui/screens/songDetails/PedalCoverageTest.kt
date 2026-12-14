@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
@@ -38,6 +39,7 @@ import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -47,7 +49,7 @@ import kotlin.test.fail
 
 /**
  * The promise the song details screen is built around: with nothing but a page turner pedal, which sends Up and Down,
- * every line of a song can be read, at any window size and text size. Each test opens a song and walks it with the
+ * every line of a song can be read, at any window size, text size, and line spacing. Each test opens a song and walks it with the
  * pedal to its end and back, at the default and at the largest text size, and asks of every line whether it was on
  * screen whole at a rest, going down and going up, and whether the walks end on the first and the last line.
  *
@@ -77,10 +79,31 @@ internal class PedalCoverageTest {
     @Test
     fun `every line of a long song with tabs and a grid is read with the pedal on a desktop`() = walkAtEveryTextSize(DESKTOP, LONG_SONG)
 
+    @Test
+    fun `every line of House of the Rising Sun is read with the pedal on a phone at the tightest and the widest line spacing`() =
+        walkAtEveryLineSpacing(TestWindow.PHONE, RISING_SUN)
+
+    @Test
+    fun `every line of a long song with tabs and a grid is read with the pedal on a phone at the tightest and the widest line spacing`() =
+        walkAtEveryLineSpacing(TestWindow.PHONE, LONG_SONG)
+
     private fun walkAtEveryTextSize(window: TestWindow, song: TestSong) = listOf(UserPreferences.DEFAULT_FONT_SCALE, UserPreferences.MAX_FONT_SCALE).forEach { fontScale ->
-        runAppTest(window = window, songs = listOfNotNull(song.file), fontScale = fontScale) {
+        walkSong(window, song, fontScale, lineSpacing = 0)
+    }
+
+    private fun walkAtEveryLineSpacing(window: TestWindow, song: TestSong) = listOf(LineSpacing.MIN, LineSpacing.MAX).forEach { lineSpacing ->
+        walkSong(window, song, UserPreferences.DEFAULT_FONT_SCALE, lineSpacing)
+    }
+
+    private fun walkSong(window: TestWindow, song: TestSong, fontScale: Float, lineSpacing: Int) {
+        runAppTest(
+            window = window,
+            songs = listOfNotNull(song.file),
+            fontScale = fontScale,
+            extraPreferences = mapOf("lineSpacing" to JsonPrimitive(lineSpacing)),
+        ) {
             openSong(song.title)
-            val case = "${song.title} in a ${window.width.value.toInt()} x ${window.height.value.toInt()} dp window at text size $fontScale"
+            val case = "${song.title} in a ${window.width.value.toInt()} x ${window.height.value.toInt()} dp window at text size $fontScale, line spacing $lineSpacing"
             val down = walk(Key.DirectionDown, "$case, going down")
             val up = walk(Key.DirectionUp, "$case, going up")
             // Looking closer scrolls the song, so it waits until both walks are over.

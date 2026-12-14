@@ -41,6 +41,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
@@ -79,6 +80,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
  * only rearrange now and then, and travel to their new places as they do.
  * @param fontScale Multiplier applied to the text sizes (and to the column widths, so that larger text does not get
  * squeezed into narrow columns).
+ * @param lineSpacing Multiplier applied to the height of the song's lines of text, the reader's own setting
+ * (`LineSpacing`); 1 elsewhere, so the editor's Visual pane stays level with the lines typed beside it.
  * @param foldedSections The keys of the sections, tabs and grids of this song the reader has folded away (see
  * [SongSectionContent]), which are saved per song, and [onFoldToggled] is handed each key a fold toggles to save it.
  * Null where nothing folds: the editor's Visual pane, there to show what is being written, where a section folded on
@@ -122,6 +125,7 @@ fun SongLyrics(
     sectionMotion: SectionMotion = SectionMotion.SPRING,
     isTextScaling: Boolean = false,
     fontScale: Float = 1f,
+    lineSpacing: Float = 1f,
     foldedSections: Set<String> = emptySet(),
     onFoldToggled: ((key: String) -> Unit)? = null,
     onRowsPlaced: ((SongRows) -> Unit)? = null,
@@ -157,12 +161,7 @@ fun SongLyrics(
     val songLayoutDirection = if (model.textDirection == WritingDirection.RIGHT_TO_LEFT) LayoutDirection.Rtl else LayoutDirection.Ltr
     val localTextStyle = LocalTextStyle.current
     val typography = MaterialTheme.typography
-    val sentenceStyle = remember(localTextStyle, typography, fontScale) {
-        localTextStyle.merge(typography.bodyLarge).scaled(fontScale).copy(
-            color = Color.Unspecified,
-            textDirection = TextDirection.Content,
-        )
-    }
+    val sentenceStyle = remember(localTextStyle, typography, fontScale, lineSpacing) { sentenceStyleOf(localTextStyle.merge(typography.bodyLarge), fontScale, lineSpacing) }
     val lyricsStyle = remember(sentenceStyle, songLayoutDirection) {
         sentenceStyle.copy(textDirection = if (songLayoutDirection == LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr)
     }
@@ -307,3 +306,16 @@ internal val NARROW_COLUMN_WIDTH = 288.dp
 internal val MAX_COLUMN_WIDTH = 560.dp
 
 private val ROW_GAP = 16.dp
+
+/**
+ * The style of the song's lines of text, from [base], at [fontScale] and [lineSpacing]. The line spacing reaches the
+ * chords' row through the lyrics' style, so a chorded line's chords and words move apart or together with its lines; the
+ * headers, the cards, and the gaps between sections keep their room.
+ */
+private fun sentenceStyleOf(base: TextStyle, fontScale: Float, lineSpacing: Float) = base.scaled(fontScale).let { scaled ->
+    scaled.copy(
+        lineHeight = scaled.lineHeight * lineSpacing,
+        color = Color.Unspecified,
+        textDirection = TextDirection.Content,
+    )
+}

@@ -619,6 +619,8 @@
     <string name="settings_number_sections_description">הבחנה בין קטעים חוזרים שאין להם שם משלהם, כמו בית 1 ובית 2</string>
     <string name="settings_song_layout">פריסה</string>
     <string name="settings_song_layout_description">“עמודים” מציג על המסך כמה שיותר מהשיר בבת אחת. “רציף” הוא טור אחד שיכול לגלול מעצמו בקצב של השיר.</string>
+    <string name="settings_line_spacing">ריווח שורות</string>
+    <string name="settings_line_spacing_description">המרחק בין שורות השיר. ריווח צפוף יותר מציג יותר מהשיר על המסך.</string>
     <string name="settings_page_turn">העברה לפי</string>
     <string name="settings_page_turn_description">חשוב רק כשכמה טורים מוצגים על המסך: “טור” מזיז את השיר בטור אחד בכל פעם, כך שהטור הבא תמיד גלוי.</string>
     <string name="settings_auto_scroll_lead_in">המתנה לפני הגלילה</string>

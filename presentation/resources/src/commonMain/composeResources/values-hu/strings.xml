@@ -578,6 +578,8 @@
     <string name="settings_number_sections_description">A saját név nélküli, ismétlődő szakaszok sorszámot kapnak, például Versszak 1 és Versszak 2</string>
     <string name="settings_song_layout">Elrendezés</string>
     <string name="settings_song_layout_description">Az oldalak egyszerre a legtöbbet mutatják a dalból. A folyamatos nézet egy hasáb, amely magától is görgethető a dal tempójában.</string>
+    <string name="settings_line_spacing">Sorköz</string>
+    <string name="settings_line_spacing_description">Milyen távol vannak egymástól a dal sorai. Szorosabb sorközzel több fér el a dalból a képernyőn.</string>
     <string name="settings_page_turn">Lapozás</string>
     <string name="settings_page_turn_description">Csak akkor számít, ha több hasáb látszik: a hasábonkénti lapozás egyszerre egy hasábnyit csúsztat a dalon, így a következő mindig látható.</string>
     <string name="settings_auto_scroll_lead_in">Várakozás görgetés előtt</string>

@@ -60,7 +60,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * The Preferences' Song page, the same in Settings and in the song details screen's sheet, which opens on it: first a
  * song's layout, pages or one column that scrolls by itself, the one choice here that changes how the page is used rather
  * than what is on it, and so a segmented control rather than one more switch, with how pages are turned under it while
- * they are picked, or the lead-in before one column scrolls while that is; then whether a reader sees the chords at all
+ * they are picked, or the lead-in before one column scrolls while that is, and how far apart its lines are; then whether a reader sees the chords at all
  * (how they are drawn and written is the Chords page's), how the song's sections are named; then how a setlist moves on to its next song ([SetlistsSection]); then what the dock
  * beside the song holds ([DockSection]).
  * Each only hides, and each is disabled rather than hidden while another preference takes what it adds, since what it
@@ -83,7 +83,7 @@ fun SongPreferencesPage(
     DockSection(userPreferences = userPreferences, preferencesController = preferencesController)
 }
 
-/** How a song is laid out and turned, whether its chords are shown, and how its sections are named. */
+/** How a song is laid out and turned, how far apart its lines are, whether its chords are shown, and how its sections are named. */
 @Composable
 private fun SongPageSection(
     userPreferences: UserPreferences?,
@@ -135,6 +135,10 @@ private fun SongPageSection(
             onCheckedChange = preferencesController::setAutoScrollLeadInEnabled,
         )
     }
+    LineSpacingSlider(
+        lineSpacing = userPreferences?.lineSpacing ?: 0,
+        onLineSpacingChanged = preferencesController::setLineSpacing,
+    )
     val areChordsEnabled = userPreferences?.areChordsEnabled != false
     SwitchListItem(
         title = stringResource(Res.string.settings_show_chords),

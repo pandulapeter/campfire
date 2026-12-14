@@ -581,6 +581,8 @@
     <string name="settings_number_sections_description">Distingue les sections répétées qui n\'ont pas de nom propre, comme Couplet 1 et Couplet 2</string>
     <string name="settings_song_layout">Mise en page</string>
     <string name="settings_song_layout_description">En pages, l\'écran montre le plus possible d\'une chanson à la fois. En continu, c\'est une seule colonne qui peut défiler toute seule au rythme de la chanson.</string>
+    <string name="settings_line_spacing">Interligne</string>
+    <string name="settings_line_spacing_description">L\'écart entre les lignes d\'une chanson. Un interligne plus serré fait tenir davantage de la chanson à l\'écran.</string>
     <string name="settings_page_turn">Tourner par</string>
     <string name="settings_page_turn_description">Ne compte qu\'avec plusieurs colonnes à l\'écran : par colonne, la chanson glisse d\'une colonne à la fois, et la suivante reste toujours visible.</string>
     <string name="settings_auto_scroll_lead_in">Pause avant le défilement</string>

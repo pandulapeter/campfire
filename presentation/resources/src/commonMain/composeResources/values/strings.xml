@@ -578,6 +578,8 @@
     <string name="settings_number_sections_description">Tell apart repeated sections that have no name of their own, such as Verse 1 and Verse 2</string>
     <string name="settings_song_layout">Layout</string>
     <string name="settings_song_layout_description">Pages show as much of a song as fits on the screen. Continuous is one column that can scroll by itself at the song\'s pace.</string>
+    <string name="settings_line_spacing">Line spacing</string>
+    <string name="settings_line_spacing_description">How far apart a song\'s lines are. Tighter spacing fits more of a song on the screen.</string>
     <string name="settings_page_turn">Turn by</string>
     <string name="settings_page_turn_description">With several columns on the screen, Column moves the song along one column at a time, so the next one is always in view.</string>
     <string name="settings_auto_scroll_lead_in">Lead-in before scrolling</string>

@@ -67,6 +67,8 @@ data class UserPreferences(
     val isTunerEnabled: Boolean = true,
     /** Multiplies song details' text size: [DEFAULT_FONT_SCALE] by default, never outside [MIN_FONT_SCALE] to [MAX_FONT_SCALE]. */
     val fontScale: Float,
+    /** How far apart a song's lines are read, in [LineSpacing]'s steps from its own spacing, 0. */
+    val lineSpacing: Int = 0,
     val sortingMode: SortingMode,
     val setlistSortingMode: SetlistSortingMode,
     val uiMode: UiMode,

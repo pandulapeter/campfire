@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
@@ -48,6 +49,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     // word. Not a number at all is no size, and is the default.
     fontScale = fontScale.takeIf { it.isFinite() }?.coerceIn(UserPreferences.MIN_FONT_SCALE, UserPreferences.MAX_FONT_SCALE)
         ?: UserPreferences.DEFAULT_FONT_SCALE,
+    lineSpacing = lineSpacing.coerceIn(LineSpacing.MIN, LineSpacing.MAX),
     sortingMode = UserPreferences.SortingMode.entries.firstOrNull { it.id == sortingMode } ?: UserPreferences.SortingMode.BY_ARTIST,
     setlistSortingMode = SetlistSortingMode.entries.firstOrNull { it.id == setlistSortingMode } ?: SetlistSortingMode.BY_DATE,
     uiMode = UserPreferences.UiMode.entries.firstOrNull { it.id == uiMode } ?: UserPreferences.UiMode.SYSTEM_DEFAULT,
@@ -135,6 +137,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     isMetronomeEnabled = isMetronomeEnabled,
     isTunerEnabled = isTunerEnabled,
     fontScale = fontScale,
+    lineSpacing = lineSpacing,
     sortingMode = sortingMode.id,
     setlistSortingMode = setlistSortingMode.id,
     uiMode = uiMode.id,

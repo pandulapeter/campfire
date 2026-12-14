@@ -33,9 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Modifier
@@ -43,6 +41,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -160,13 +159,7 @@ internal fun SongPages(
             }
         }
         val text = rememberReaderText(text = importPreview?.texts?.get(song.fileName) ?: songTexts[song.fileName], tabs = tabs)
-        // The first swap of a page from loading to its lyrics lays the whole song out in one frame, so a page
-        // that is neither on screen nor being swiped to is held back from it until the pager has come to rest,
-        // or it would land in the middle of the settle animation. A page shows its lyrics once and keeps them,
-        // a newer text included; only that first swap waits.
-        var hasShownLyrics by remember { mutableStateOf(text != null) }
-        val shownText = if (!hasShownLyrics && !isFollowingGesture && pagerState.isScrollInProgress) null else text
-        if (shownText != null && !hasShownLyrics) SideEffect { hasShownLyrics = true }
+        val shownText = rememberShownText(text = text, isFollowingGesture = isFollowingGesture, isPagerMoving = pagerState.isScrollInProgress)
         val foldedSections = foldedSectionsOf(song.fileName, importPreview, userPreferences, isPerformanceModeEnabled)
         val toggleFold = rememberFoldToggle(song.fileName, importPreview, preferencesController, isPerformanceModeEnabled)
         val playback = songPlaybackOf(song = song, setlistFileName = destination.setlistFileName, overrides = playingOverrides)
@@ -237,6 +230,7 @@ internal fun SongPages(
             shouldShowTempo = isMetronomeEnabled,
             shouldNumberSections = userPreferences?.shouldNumberSections == true,
             fontScale = { if (isFollowingGesture) fontScaleController.fontScale else fontScaleController.settledFontScale },
+            lineSpacing = LineSpacing.scaleOf(userPreferences?.lineSpacing ?: 0),
             // In a setlist the step buttons page to the songs beside every song, whether it scrolls or not.
             keepsStepButtonInset = canPage,
             // One set per song, wherever it is opened from: folding is how this reader reads it, not how the

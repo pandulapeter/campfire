@@ -616,6 +616,8 @@
     <string name="settings_number_sections_description">Rozlišovat opakované části bez vlastního názvu, například Sloka 1 a Sloka 2</string>
     <string name="settings_song_layout">Rozvržení</string>
     <string name="settings_song_layout_description">Stránky zobrazí na obrazovce co nejvíc z písně najednou. Plynulé je jeden sloupec, který se může sám posouvat v tempu písně.</string>
+    <string name="settings_line_spacing">Řádkování</string>
+    <string name="settings_line_spacing_description">Jak daleko od sebe jsou řádky písně. Hustší řádkování vejde na obrazovku víc z písně.</string>
     <string name="settings_page_turn">Listování</string>
     <string name="settings_page_turn_description">Má význam jen při více sloupcích na obrazovce: Sloupec posouvá píseň vždy o jeden sloupec, takže další je pořád vidět.</string>
     <string name="settings_auto_scroll_lead_in">Prodleva před posouváním</string>

@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.model.Metronom
 import com.pandulapeter.campfire.data.source.local.implementation.model.TunerSettingsDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.PrintSettingsDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocumentFormat
+import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocument
 import kotlin.test.Test
@@ -349,6 +350,15 @@ internal class UserPreferencesMappersTest {
         assertEquals(0, UserPreferencesDocumentFormat.decode("{}").document.toModel().backgroundWarmth)
         val saved = UserPreferencesDocumentFormat.encode(UserPreferencesDocument().toModel().copy(backgroundWarmth = 3).toDocument())
         assertEquals(3, UserPreferencesDocumentFormat.decode(saved).document.toModel().backgroundWarmth)
+    }
+
+    @Test
+    fun `a stored line spacing outside the range is clamped to it`() {
+        assertEquals(LineSpacing.MAX, UserPreferencesDocument(lineSpacing = 40).toModel().lineSpacing)
+        assertEquals(LineSpacing.MIN, UserPreferencesDocument(lineSpacing = -40).toModel().lineSpacing)
+        assertEquals(0, UserPreferencesDocumentFormat.decode("{}").document.toModel().lineSpacing)
+        val saved = UserPreferencesDocumentFormat.encode(UserPreferencesDocument().toModel().copy(lineSpacing = -1).toDocument())
+        assertEquals(-1, UserPreferencesDocumentFormat.decode(saved).document.toModel().lineSpacing)
     }
 
     @Test

@@ -620,6 +620,8 @@
     <string name="settings_number_sections_description">Deosebește secțiunile repetate care nu au un nume propriu, de exemplu Strofa 1 și Strofa 2</string>
     <string name="settings_song_layout">Aspect</string>
     <string name="settings_song_layout_description">Paginile arată cât mai mult din cântec pe ecran deodată. Continuu înseamnă o singură coloană care se poate derula singură în ritmul cântecului.</string>
+    <string name="settings_line_spacing">Spațiere între rânduri</string>
+    <string name="settings_line_spacing_description">Cât de departe sunt rândurile unui cântec unele de altele. O spațiere mai strânsă încape mai mult din cântec pe ecran.</string>
     <string name="settings_page_turn">Întoarce câte</string>
     <string name="settings_page_turn_description">Contează doar cu mai multe coloane pe ecran: „O coloană” mută cântecul cu câte o coloană, așa că următoarea se vede mereu.</string>
     <string name="settings_auto_scroll_lead_in">Pauză înainte de derulare</string>
