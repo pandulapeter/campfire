@@ -33,58 +33,36 @@
   date or countdown (parsing gives it today; a replacement keeps the library's), so re-importing the demo setlist finds
   it unchanged. Setlist entries compare as they will be written, resolved first among songs of the same picked file
   (`SongEntry.origin`), since names are unique only within an archive.
-- A setlist from another app's set (OpenSong) names some songs only by title (`ImportedFile.setlistSongTitles`): before
-  planning, `SetlistSongTitles` points each such entry the batch does not resolve at a batch song of that title (its
-  own picked file's first), else a library song's (identity-folded, one not taken by the setlist first), else leaves it
-  missing. The library is read only for such a setlist.
-- An archive (`ImportedFile.isArchive`) reaches the preparation staged (`ImportedFile.staged`): the intake receives it,
-  and `ImportWork` stages one a caller read whole. It goes to the streaming unpack, its song texts within the songs'
-  budget shared by the batch, its pictures and attachments staged within the disk budget; `MAX_IMPORT_IMAGES_SIZE`
-  bounds only the picture links; the phase counts the bytes the unpacks read of the staged archives
-  (`UnpackingProgress`), a nested archive's size joining the total as it is reached. The received archive stays with its
-  request for Try again. An unstaged archive (nothing read under an archive's name) is skipped. An archive that cannot
-  be unpacked is skipped, unless for lack of space (`isOutOfSpace`) or past 4 GB without ZIP64
-  (`WrappedArchiveException`), which end the preparation.
+- A setlist naming songs only by title (OpenSong) points each at a batch song of that title, else a library song's,
+  else leaves it missing. The library is read only for such a setlist.
+- An archive reaches the preparation staged and goes to the streaming unpack; the received archive stays with its
+  request for Try again. An archive that cannot be unpacked is skipped, unless for lack of space or past 4 GB without
+  ZIP64, which end the preparation.
 - **Pictures** (`IncomingImages`): a song's `src` values are rewritten to the library names of the pictures it brings
   when it is planned, so the review, the duplicate check, and the write all see the text the song will have; that is the
   one change an import makes to a song's text. A picture missing, too large, or refused leaves its directive as it
   arrived. A file chosen on its own that is a picture by its bytes is `ImportPlan.imageFiles`, never a song; one left
   unread for its size is oversized.
-- **Attachments** go the same way (`ImportedImage.isAttachment`, `SongImage.isAttachment`): read from the archive only
-  for a song naming them (a content-named attachment is never read as a document of its own, nor is any entry a song
-  takes), judged by size and extension (`libraryNameOfAttachment`), their lines' files rewritten, stored by
-  `addAttachment`. One missing, too large, or of a refused type keeps its line as it arrived, so sync can bring the file
+- **Attachments** go the same way: read from the archive only for a song naming them (never read as a document of its
+  own, nor is any entry a song takes). One missing, too large, or of a refused type keeps its line as it arrived, so sync can bring the file
   later; the review counts brought and left-out attachments apart from pictures. A file a song both shows and attaches
   is read once, as a picture.
-- **Pictures by address** (`IncomingPictureLinks`, only while `isPictureLinkDownloadEnabled`): every `https` `src` of
-  the batch's song files is downloaded once as it is prepared, four at a time, within the picture limit and what is
-  left of the batch's picture budget, never re-encoded, then planned and rewritten as an archive's pictures are;
+- **Pictures by address** (only with their switch on) are downloaded as the batch is prepared, never re-encoded, and
   written only on Import. One that brings nothing is left out unreported, its directive kept.
 - Plain text (a `.txt`, so every paste and share) is first asked `AbcText.isAbc`: ABC is one song per tune, since the
   converter would read its note groups (`[CEG]`) as chords; ChordPro holding an ABC block is no ABC. ChordPro extensions
-  never go through the converter. A page's text (`ImportedFile.isPageText`: a paste, a drop, or a share that is one
-  text; never a file, nor ChordPro, which the converter hands back untouched) is cropped first (`PageTextCrop`, through
-  `:domain:api`'s `PageCropper`, each line with its structure marks where the app read the page itself,
-  `ImportedFile.pageMarks`, and only where they count the text's lines, `pageTextLinesOf`; such a page is read by the
-  model trained with marks, any other by the plain one): only the lines the model keeps, with the blank lines between
-  them; no song, a crop keeping everything, one the converter finds nothing in, or a failure converts the whole text,
-  and so does one leaving out only the one or two lines over the song the whole text's header reads, where it finds no
-  other title (`isOnlyTheHeaderDropped`; so clutter over a song with no title of its own becomes its title). The title
-  and artist lines that head the song (`PageSongLines.headerLines`) are kept for the converter's own header reading,
-  which wins; where it reads no title and the page is one song, the crop is converted again without them and guessing no
-  title (which could then only be a lyric), and their `PageTitle` reading is `SongEntry.pageTitle` / `pageArtist`, which
-  the editor suggests ahead of the share's subject. A cropped page that is one song carries the whole page's conversion
-  (`SongEntry.wholePageText`) for the editor. No readable text is `unreadableDocumentFileNames`, not unsupported.
+  never go through the converter. A page's text (a paste, a drop, or a one-text share; never a file, nor ChordPro) is
+  cropped first by the page model, by the marked model only where the marks count the text's lines. No song, a crop
+  keeping everything, one the converter finds nothing in, or a failure converts the whole text, and so does one leaving
+  out only the lines over the song the whole text's header reads, where it finds no other title. The converter's own
+  header reading wins; where it reads no title, the crop is converted again guessing no title (which could then only be
+  a lyric). No readable text is `unreadableDocumentFileNames`, not unsupported.
 - A PDF or Word document's lines are scored by the same `PageCropper`'s plain model (`PageDocumentCrop`), and the
   converter crops each of its songs by them; no model or a failure converts it whole. Its review offers no whole page.
 - All incoming songs are prettified after conversion, splitting, and notation normalization. No origin info survives in
   the library.
-- **Styles** (`.style`, a library backup's `styles/`): planned by `StylePlanner`, by the style they hold (read as
-  the Backing screen reads it): one the library or an earlier style of the batch holds is identical, a name the library
-  gives another style a conflict, raised once per library file (a later style wanting it is numbered). A file holding
-  no style is kept by its file name where it came from an archive, skipped where it was picked alone; one holding a
-  style without a name is kept by its file name. Two styleless styles are the same where their texts are. `.style`
-  is in `IMPORTABLE_EXTENSIONS`, so an archive's entry is read by its name with the text limit, never sniffed as a song.
+- **Styles** are planned by the style they hold: a name the library gives another style is a conflict, raised once
+  per library file. A `.style` entry is read by its name, never sniffed as a song.
 
 ### Applying
 
@@ -95,11 +73,9 @@
 - Everything is written inside one `ImageRepository.withImagesKept`, each song's pictures just before it and the songs
   adopted before the block ends, so no prune falls between a picture and its song. Inside it, before anything is
   written, every staged file the plan names must still be there whole (`ImportStagingRepository.isIntact`), else
-  `StagedFileMissingException` with nothing written. A staged file is moved in by the first song bringing it; a move
-  that fails is a write failure like any other, the files moved before it left for the prune. Once the staged files
-  moved in pass `MAX_STAGED_BYTES_PER_HOLD` (256 MiB) the block is let go of after the song, the songs written so far
-  adopted first, and taken again: on the web a move writes the file, and
-  sync's deletions and Save wait for the block. An import of files in memory stays one block. A picture whose planned
+  `StagedFileMissingException` with nothing written. Past `MAX_STAGED_BYTES_PER_HOLD` the block is let go of after a
+  song, the songs written so far adopted first, and taken again: on the web a move writes the file, and sync's
+  deletions and Save wait for the block. An import of files in memory stays one block. A picture whose planned
   name a different one took meanwhile is stored under a longer one, which the written text names. An identical song
   stores its pictures too: a library restored without them (Android's backup leaves them out) gets them back.
 - Songs before setlists. A disregarded duplicate maps to the library copy; a renamed collision (`x_2.cho`) makes the

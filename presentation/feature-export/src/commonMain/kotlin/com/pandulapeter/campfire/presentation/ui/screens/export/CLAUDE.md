@@ -20,11 +20,9 @@ exported (Settings' Export library as zip). The code keeps the export names. The
   ticked song is that row's own Export. Several songs are unnumbered and saved as `campfire_songs.zip` / `.pdf`.
 - Settings' Show QR code and a consent answered from Link open the screen on Link for that opening only, the stored
   format untouched; a format picked on the screen is stored, and survives rotation over the opening's own.
-- Formats, in the order offered and recommended: **Link** (for Campfire users, one song or setlist, where the build has
-  sync), the library's own files (for any ChordPro app: **ChordPro** for a song, **Zip** for a setlist with its manifest
-  or for a selection without one; a song naming a library picture is the zip it leaves as, named and described so,
-  `PrintSource.isSongWithPictures`), and **PDF** (for printing). Link is the default; a stored format an export does not
-  offer opens it on PDF, the preference kept. One Share entry per item; no separate file export entry.
+- Formats, in the order offered and recommended: **Link**, the library's own files, and **PDF**. Link is the default; a
+  stored format an export does not offer opens it on PDF, the preference kept. One Share entry per item; no separate
+  file export entry.
 - **The library's own files go out as played** (on by default, remembered): a `.cho` and a selection's zip are rewritten
   into valid ChordPro of what the reader plays (chords, `{key}`, `{define}`s, and tabs as the shapes above the capo
   shown; `{capo}` that capo, else the file's; `{tempo}` the one played, later changes scaled), so any app sounds as
@@ -49,20 +47,14 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 
 ## Link
 
-- States (`linkExportStateOf`, tested): the connection first (Connect saying the whole library syncs, naming every
-  service the build offers: with one, the FAB connects it; with two, a button each in the preview and no FAB, so none
-  reads as the way; Cancel while connecting; a failed first connection, which stored nothing, as that with the reason
-  under it), then a share the account lists (`ui/share/`; one whose copy is gone says so and offers Create link,
-  which replaces it), then how the last Create link went. A share whose copy left attachments out for their size says
-  how many under the link, never refused for them. A failure is shown by what can be done: Connect again (missing
-  scope, refused authorization), Try again (network, anything unforeseen), or nothing. Create link is not held for a
-  sync run.
+- States (`linkExportStateOf`, tested). Connect says the whole library syncs; with two services, a button each and no
+  FAB, so none reads as the way. A share is never refused for attachments left out for their size. A failure is shown
+  by what can be done: Connect again, Try again, or nothing. Create link is not held for a sync run.
 - A creation runs in the view model's scope, one per item (another item's does not hold this one), forgotten when the
   screen goes; a share just made shows before the list catches up and is forgotten once the list names it, so a stop on
   another device clears an open screen. Offered in read only mode.
-- The QR code is a white card with black modules whatever the theme. Copy link is the FAB (a snackbar where the
-  platform says nothing); Save QR code keeps the screen open (also Ctrl / Cmd + S). Stop sharing's confirmation is
-  composed by the screen, not the dialog stack, under which the export would slide away.
+- The QR code is a white card with black modules whatever the theme. Stop sharing's confirmation is composed by the
+  screen, not the dialog stack, under which the export would slide away.
 - Connect from here keeps `SyncConsentOrigin.Export` (`ui/sync/CLAUDE.md`), so a start up answering the consent page
   reopens the screen on Link.
 
@@ -109,14 +101,11 @@ exported (Settings' Export library as zip). The code keeps the export names. The
 - **No floating control ever rests on the page at zoom 1**: the page fits the pane less a clearance band at each end a
   control floats over. In a short window the controls stack at the pane's end beside the page; the page-count pill is
   sized for its widest text so the page doesn't shift as pages turn.
-- The Link preview follows the same rule, its QR code sized to its pane (at most 240dp, scrolling only below 120dp):
-  in a short window beside the options the shared link takes the pane less an end column, Copy link collapsing to its
-  icon; every other state keeps the bottom band, its label saying what a bare icon would not. Each state keeps its own
-  padding while it fades, and a resize animates it.
+- The Link preview follows the same rule. Each state keeps its own padding while it fades.
 - **One FAB for every format**: a change of format or of the link's next step crossfades its icon and label inside it,
-  never a button leaving for another. `FloatingControlVisibility` scales the floating controls, draws the shadow itself
-  fading its colors (a shrinking elevation stays dark on Skia), and fades only the control inside, so no buffer cuts the
-  shadow off (never `ModulateAlpha`, which on Skia skips the layers inside). The opening format's controls appear
+  never a button leaving for another. The floating controls draw their shadow themselves, fading its colors (a
+  shrinking elevation stays dark on Skia), and fade only the control inside, so no buffer cuts the shadow off (never
+  `ModulateAlpha`, which on Skia skips the layers inside). The opening format's controls appear
   without animating: their pages arriving is data, not something the user did.
 - **Beside the options in a window that is not short, the FAB is filled with `primary`**: in the far corner of a large
   window a tonal one goes unnoticed. A resize across the line animates the color; it sits in the body, which knows
@@ -133,5 +122,4 @@ exported (Settings' Export library as zip). The code keeps the export names. The
   the page opens the next one whole.
 - Stacked on a phone, a one-finger drag of a zoomed page that its top or bottom edge stops goes on scrolling the options
   list, and its release flings it; a pinch never scrolls the list.
-- The page and an opened picture share their gestures (`zoomAndPan`): a pinch or Ctrl / Cmd plus wheel zooms, a plain
-  scroll moves what is zoomed, and one that meets the page's edge scrolls the options.
+- The page and an opened picture share their gestures (`zoomAndPan`).
