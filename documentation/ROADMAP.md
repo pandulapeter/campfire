@@ -14,9 +14,11 @@ What's planned for Campfire, grouped by area.
 ## In progress 
 - Update the screenshots
 - Address the points raised [here](https://github.com/pandulapeter/campfire/issues/27)
-- **The song editor's Visual pane at parity with Text**: everything Text can do done on the song as it is drawn,
-  reviewed for what is still Text's alone (lines continued over several, a chord row's marks, a block holding a grid
-  and lyrics, directives, comments, tabs, and pictures).
+- **The song editor's Visual pane at parity with Text**: the pane shows and edits whatever the file holds (nothing
+  hidden, a tab, tune, or line it has no drawing for typed in place as written, no Edit in Text) and makes whatever
+  the Shortcuts make (one Add menu, changes as chips, annotations, a chord row's marks, a note's look, pictures,
+  formatting). Find, selections of several lines, and a tab's notes edited on its staff stay Text's.
+  Plan: [visual-pane-parity.md](plans/visual-pane-parity.md)
 - [Page break on time change](https://github.com/pandulapeter/campfire/issues/26)
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
 - The iOS overscroll effect causes  items to disappear
