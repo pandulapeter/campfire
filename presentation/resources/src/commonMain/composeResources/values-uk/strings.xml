@@ -934,9 +934,9 @@
     <string name="backing_add_everywhere">Додати акомпанемент до кожної частини</string>
     <string name="backing_hidden">Приховати в пісні</string>
     <string name="backing_toggle_hidden">Показати або приховати в пісні</string>
-    <string name="backing_hidden_note">Приховані такти, звучать лише під частинами, що на них граються</string>
-    <string name="backing_hidden_unsung">Поки на них не грається жодна частина</string>
-    <string name="backing_played_under">Звучить під частинами: %1$s</string>
+    <string name="backing_hidden_note">Приховані в пісні</string>
+    <string name="backing_hidden_unsung">Поки не звучать під жодною частиною</string>
+    <string name="backing_played_under">Звучать під: %1$s</string>
     <string name="backing_go_to_part">Перейти до: %1$s</string>
     <string name="style_plays_in">Звучить у частинах: %1$s</string>
     <string name="style_songs_plays_in">Стиль супроводу пісні · звучить у частинах: %1$s</string>

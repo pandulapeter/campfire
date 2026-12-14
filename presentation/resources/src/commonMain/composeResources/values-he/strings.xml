@@ -933,8 +933,8 @@
     <string name="backing_add_everywhere">הוספת ליווי לכל קטע</string>
     <string name="backing_hidden">הסתרה בשיר</string>
     <string name="backing_toggle_hidden">הצגה או הסתרה בשיר</string>
-    <string name="backing_hidden_note">תיבות מוסתרות, נשמעות רק מתחת לחלקים המנוגנים עליהן</string>
-    <string name="backing_hidden_unsung">עדיין אף חלק לא מנוגן עליהן</string>
+    <string name="backing_hidden_note">מוסתרות בשיר</string>
+    <string name="backing_hidden_unsung">עדיין לא נשמעות מתחת לאף חלק</string>
     <string name="backing_played_under">נשמעות מתחת לחלקים: %1$s</string>
     <string name="backing_go_to_part">מעבר אל %1$s</string>
     <string name="style_plays_in">נשמע בחלקים: %1$s</string>

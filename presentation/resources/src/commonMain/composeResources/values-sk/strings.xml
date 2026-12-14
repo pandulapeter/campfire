@@ -931,9 +931,9 @@
     <string name="backing_add_everywhere">Pridať sprievod ku každej časti</string>
     <string name="backing_hidden">Skryť v piesni</string>
     <string name="backing_toggle_hidden">Zobraziť alebo skryť v piesni</string>
-    <string name="backing_hidden_note">Skryté takty, znejú len pod časťami, ktoré sa na ne hrajú</string>
-    <string name="backing_hidden_unsung">Zatiaľ sa na ne nehrá žiadna časť</string>
-    <string name="backing_played_under">Znie pod časťami: %1$s</string>
+    <string name="backing_hidden_note">Skryté v piesni</string>
+    <string name="backing_hidden_unsung">Zatiaľ neznejú pod žiadnou časťou</string>
+    <string name="backing_played_under">Znejú pod: %1$s</string>
     <string name="backing_go_to_part">Prejsť na: %1$s</string>
     <string name="style_plays_in">Znie v častiach: %1$s</string>
     <string name="style_songs_plays_in">Štýl sprievodu piesne · znie v častiach: %1$s</string>

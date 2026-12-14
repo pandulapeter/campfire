@@ -889,9 +889,9 @@
     <string name="backing_add_everywhere">Προσθήκη συνοδείας σε κάθε ενότητα</string>
     <string name="backing_hidden">Απόκρυψη στο τραγούδι</string>
     <string name="backing_toggle_hidden">Εμφάνιση ή απόκρυψη στο τραγούδι</string>
-    <string name="backing_hidden_note">Κρυφά μέτρα, ακούγονται μόνο κάτω από τα μέρη που παίζονται πάνω τους</string>
-    <string name="backing_hidden_unsung">Κανένα μέρος δεν παίζεται ακόμα πάνω τους</string>
-    <string name="backing_played_under">Ακούγεται κάτω από: %1$s</string>
+    <string name="backing_hidden_note">Κρυφά στο τραγούδι</string>
+    <string name="backing_hidden_unsung">Δεν ακούγονται ακόμα κάτω από κανένα μέρος</string>
+    <string name="backing_played_under">Ακούγονται κάτω από: %1$s</string>
     <string name="backing_go_to_part">Μετάβαση σε: %1$s</string>
     <string name="style_plays_in">Παίζει σε: %1$s</string>
     <string name="style_songs_plays_in">Στιλ συνοδείας του τραγουδιού · παίζει σε: %1$s</string>

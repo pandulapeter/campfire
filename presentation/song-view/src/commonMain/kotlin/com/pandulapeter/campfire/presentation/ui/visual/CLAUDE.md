@@ -48,7 +48,7 @@ workbench's `VisualSongHost`.
   before it (lines, a grid's bars, a comment, a quiet row) and a header's gap (`HEADER_GAP`) above its content, as
   `SectionHead` lays it out; Add section stands a section's gap below the last part.
 - **Which parts share a grid's bars is said in words, never by color**: a part played over a grid names it ("Played over
-  the bars of Verse"), and a hidden grid names the parts played over it ("Played under Verse 1, Verse 2",
+  the bars of Verse"), and a hidden grid names the parts played over it ("Heard under Verse 1, Verse 2",
   `SongChartParts.sungOver`, joined by `joinIsolated`). **Each name is a link to that part** (`ui/chart`'s `HeadNote`,
   `HeadNoteText`, `PartJumps`): primary and underlined, a button of its own the name's shape, keyboard-focusable, read
   as "Go to Verse 1"; it moves the page as a pedal's step does (`pedalStepMillisOf`) until the part's head is at the

@@ -892,9 +892,9 @@
     <string name="backing_add_everywhere">Ajouter un accompagnement à chaque section</string>
     <string name="backing_hidden">Masquer dans la chanson</string>
     <string name="backing_toggle_hidden">Afficher ou masquer dans la chanson</string>
-    <string name="backing_hidden_note">Mesures masquées, jouées seulement sous les parties jouées dessus</string>
-    <string name="backing_hidden_unsung">Aucune partie n’est encore jouée dessus</string>
-    <string name="backing_played_under">Jouée sous %1$s</string>
+    <string name="backing_hidden_note">Masquées dans la chanson</string>
+    <string name="backing_hidden_unsung">Encore entendues sous aucune partie</string>
+    <string name="backing_played_under">Entendues sous %1$s</string>
     <string name="backing_go_to_part">Aller à %1$s</string>
     <string name="style_plays_in">Joué dans %1$s</string>
     <string name="style_songs_plays_in">Style d’accompagnement de la chanson · joué dans %1$s</string>

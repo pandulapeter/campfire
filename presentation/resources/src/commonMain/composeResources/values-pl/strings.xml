@@ -925,9 +925,9 @@
     <string name="backing_add_everywhere">Dodaj podkład do każdej sekcji</string>
     <string name="backing_hidden">Ukryj w piosence</string>
     <string name="backing_toggle_hidden">Pokaż lub ukryj w piosence</string>
-    <string name="backing_hidden_note">Ukryte takty, słychać je tylko pod częściami na nich granymi</string>
-    <string name="backing_hidden_unsung">Na razie żadna część nie jest na nich grana</string>
-    <string name="backing_played_under">Grane pod częściami: %1$s</string>
+    <string name="backing_hidden_note">Ukryte w piosence</string>
+    <string name="backing_hidden_unsung">Na razie nie słychać ich pod żadną częścią</string>
+    <string name="backing_played_under">Słychać je pod: %1$s</string>
     <string name="backing_go_to_part">Przejdź do: %1$s</string>
     <string name="style_plays_in">Grany w częściach: %1$s</string>
     <string name="style_songs_plays_in">Styl akompaniamentu piosenki · grany w częściach: %1$s</string>

@@ -934,9 +934,9 @@
     <string name="backing_add_everywhere">Adaugă acompaniament la fiecare secțiune</string>
     <string name="backing_hidden">Ascunde în cântec</string>
     <string name="backing_toggle_hidden">Afișează sau ascunde în cântec</string>
-    <string name="backing_hidden_note">Măsuri ascunse, se aud doar sub părțile acompaniate de ele</string>
-    <string name="backing_hidden_unsung">Încă nicio parte nu e acompaniată de ele</string>
-    <string name="backing_played_under">Se aude sub %1$s</string>
+    <string name="backing_hidden_note">Ascunse în cântec</string>
+    <string name="backing_hidden_unsung">Încă nu se aud sub nicio parte</string>
+    <string name="backing_played_under">Se aud sub %1$s</string>
     <string name="backing_go_to_part">Mergi la %1$s</string>
     <string name="style_plays_in">Se aude în %1$s</string>
     <string name="style_songs_plays_in">Stilul de acompaniament al cântecului · se aude în %1$s</string>

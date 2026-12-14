@@ -889,9 +889,9 @@
     <string name="backing_add_everywhere">Begleitung zu jedem Abschnitt hinzufügen</string>
     <string name="backing_hidden">Im Lied ausblenden</string>
     <string name="backing_toggle_hidden">Im Lied ein- oder ausblenden</string>
-    <string name="backing_hidden_note">Verborgene Takte, nur unter den Teilen zu hören, die darüber gespielt werden</string>
-    <string name="backing_hidden_unsung">Noch wird kein Teil darüber gespielt</string>
-    <string name="backing_played_under">Gespielt unter %1$s</string>
+    <string name="backing_hidden_note">Im Song verborgen</string>
+    <string name="backing_hidden_unsung">Noch unter keinem Teil zu hören</string>
+    <string name="backing_played_under">Zu hören unter %1$s</string>
     <string name="backing_go_to_part">Zu %1$s springen</string>
     <string name="style_plays_in">Spielt in %1$s</string>
     <string name="style_songs_plays_in">Begleitstil des Lieds · spielt in %1$s</string>

@@ -889,9 +889,9 @@
     <string name="backing_add_everywhere">Aggiungi base a ogni sezione</string>
     <string name="backing_hidden">Nascondi nella canzone</string>
     <string name="backing_toggle_hidden">Mostra o nascondi nella canzone</string>
-    <string name="backing_hidden_note">Battute nascoste, suonate solo sotto le parti suonate su di esse</string>
-    <string name="backing_hidden_unsung">Ancora nessuna parte vi è suonata sopra</string>
-    <string name="backing_played_under">Suonata sotto %1$s</string>
+    <string name="backing_hidden_note">Nascoste nella canzone</string>
+    <string name="backing_hidden_unsung">Non ancora sentite sotto nessuna parte</string>
+    <string name="backing_played_under">Sentite sotto %1$s</string>
     <string name="backing_go_to_part">Vai a %1$s</string>
     <string name="style_plays_in">Suona in %1$s</string>
     <string name="style_songs_plays_in">Stile di accompagnamento della canzone · suona in %1$s</string>

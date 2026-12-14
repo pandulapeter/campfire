@@ -889,9 +889,9 @@
     <string name="backing_add_everywhere">Kíséret minden részhez</string>
     <string name="backing_hidden">Elrejtés a dalban</string>
     <string name="backing_toggle_hidden">Megjelenítés vagy elrejtés a dalban</string>
-    <string name="backing_hidden_note">Rejtett ütemek, csak az általuk kísért részek alatt szólnak</string>
-    <string name="backing_hidden_unsung">Még egy részt sem kísérnek</string>
-    <string name="backing_played_under">Ezeket kíséri: %1$s</string>
+    <string name="backing_hidden_note">Rejtve a dalban</string>
+    <string name="backing_hidden_unsung">Még egy rész alatt sem szól</string>
+    <string name="backing_played_under">Ezek alatt szól: %1$s</string>
     <string name="backing_go_to_part">Ugrás ide: %1$s</string>
     <string name="style_plays_in">Ezekben szól: %1$s</string>
     <string name="style_songs_plays_in">A dal kíséretstílusa · ezekben szól: %1$s</string>

@@ -890,9 +890,9 @@
     <string name="backing_add_everywhere">Adicionar base a cada parte</string>
     <string name="backing_hidden">Ocultar na música</string>
     <string name="backing_toggle_hidden">Mostrar ou ocultar na música</string>
-    <string name="backing_hidden_note">Compassos ocultos, tocados só sob as partes tocadas sobre eles</string>
-    <string name="backing_hidden_unsung">Nenhuma parte é tocada sobre eles ainda</string>
-    <string name="backing_played_under">Tocada sob %1$s</string>
+    <string name="backing_hidden_note">Ocultos na música</string>
+    <string name="backing_hidden_unsung">Ainda não soam sob nenhuma parte</string>
+    <string name="backing_played_under">Soam sob %1$s</string>
     <string name="backing_go_to_part">Ir para %1$s</string>
     <string name="style_plays_in">Toca em %1$s</string>
     <string name="style_songs_plays_in">Estilo de acompanhamento da música · toca em %1$s</string>

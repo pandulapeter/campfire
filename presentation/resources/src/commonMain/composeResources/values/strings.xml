@@ -894,9 +894,9 @@
     <string name="backing_add_everywhere">Add backing to every section</string>
     <string name="backing_hidden">Hide in the song</string>
     <string name="backing_toggle_hidden">Show or hide in the song</string>
-    <string name="backing_hidden_note">Hidden bars, heard only under the parts played over them</string>
-    <string name="backing_hidden_unsung">No part is played over them yet</string>
-    <string name="backing_played_under">Played under %1$s</string>
+    <string name="backing_hidden_note">Hidden in the song</string>
+    <string name="backing_hidden_unsung">Not heard under any part yet</string>
+    <string name="backing_played_under">Heard under %1$s</string>
     <string name="backing_go_to_part">Go to %1$s</string>
     <string name="style_plays_in">Plays in %1$s</string>
     <string name="style_songs_plays_in">Song’s backing style · plays in %1$s</string>

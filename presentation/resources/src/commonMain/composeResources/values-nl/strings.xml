@@ -889,9 +889,9 @@
     <string name="backing_add_everywhere">Begeleiding toevoegen aan elke sectie</string>
     <string name="backing_hidden">Verbergen in het lied</string>
     <string name="backing_toggle_hidden">Tonen of verbergen in het lied</string>
-    <string name="backing_hidden_note">Verborgen maten, alleen te horen onder de delen die erover worden gespeeld</string>
-    <string name="backing_hidden_unsung">Er wordt nog geen deel over gespeeld</string>
-    <string name="backing_played_under">Gespeeld onder %1$s</string>
+    <string name="backing_hidden_note">Verborgen in het nummer</string>
+    <string name="backing_hidden_unsung">Nog onder geen enkel deel te horen</string>
+    <string name="backing_played_under">Te horen onder %1$s</string>
     <string name="backing_go_to_part">Ga naar %1$s</string>
     <string name="style_plays_in">Speelt in %1$s</string>
     <string name="style_songs_plays_in">Begeleidingsstijl van het liedje · speelt in %1$s</string>
