@@ -26,8 +26,8 @@ class EditorReturn {
     /** The song the open editor has written since it opened, null where it has written nothing. */
     private var savedFileName: String? = null
 
-    /** The song and the line song details is to show it at, see [take]. */
-    private var line by mutableStateOf<Pair<String, Int>?>(null)
+    /** The song, the line song details is to show it at, and the text it is a line of, see [take]. */
+    private var line by mutableStateOf<Triple<String, Int, String>?>(null)
 
     /** Called as the editor of [fileName] writes its text. */
     fun onSaved(fileName: String) {
@@ -45,7 +45,7 @@ class EditorReturn {
      */
     fun onBackStackChanged(leftFileName: String?, field: TextFieldState?, hasEditor: Boolean) {
         line = if (leftFileName != null && leftFileName == savedFileName && field != null) {
-            leftFileName to ChordProLineOffsets.lineOf(field.text, field.selection.min)
+            Triple(leftFileName, ChordProLineOffsets.lineOf(field.text, field.selection.min), field.text.toString())
         } else {
             null
         }
@@ -55,6 +55,10 @@ class EditorReturn {
     /** Whether there is a line for the song [fileName] to be shown at, read as state so that its details screen hears it. */
     fun isWaitingFor(fileName: String) = line?.first == fileName
 
-    /** The line the song [fileName] is to be shown at, once: null for any other song, and after the first time. */
-    fun take(fileName: String): Int? = line?.takeIf { it.first == fileName }?.second?.also { line = null }
+    /**
+     * The line the song [fileName] is to be shown at and the text written that it is a line of, once: null for any other
+     * song, and after the first time. The page may still show the song as it was before the Save for a while, which the
+     * text tells apart.
+     */
+    fun take(fileName: String): Pair<Int, String>? = line?.takeIf { it.first == fileName }?.let { it.second to it.third }?.also { line = null }
 }

@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.WRITE_TIMEOUT_MILLIS
 import com.pandulapeter.campfire.screenshots.runAppTest
 import java.io.File
 import kotlin.test.Test
@@ -45,13 +46,13 @@ internal class EditorRoundTripTest {
         repeat(STEPS) { pressKey(Key.DirectionDown) }
         pressWithCtrl(Key.E)
         val read = caretLyrics()
-        assertTrue(read.isNotBlank(), "The editor did not open with its caret on a line of lyrics.")
+        assertTrue(read.isNotBlank() && !read.startsWith("{"), "The editor did not open with its caret on a line of lyrics: $read")
         assertTrue(read !in FIRST_VERSE, "The editor opened on the song's first verse rather than the line read further down.")
         onNode(hasSetTextAction()).performTextInput(INSERTED)
         pressWithCtrl(Key.S)
         waitForLibrary { INSERTED in File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() }
         onNodeWithContentDescription(string(Res.string.close)).performClick()
-        waitUntil(timeoutMillis = RETURN_TIMEOUT_MILLIS) { isOnScreen(read) }
+        waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) { isOnScreen(read) }
     }
 
     private fun AppTestScope.pressKey(key: Key) {
@@ -76,13 +77,14 @@ internal class EditorRoundTripTest {
 
     /**
      * Whether a line of the song's lyrics drawn within its viewport is part of [lyrics]: a line is drawn in runs, cut where
-     * its chords stand, so a run of a few letters at least.
+     * its chords stand, so a run of a few letters at least, the zero-width space set where a chord stands in a run taken out.
      */
     private fun AppTestScope.isOnScreen(lyrics: String): Boolean {
         val viewport = songViewport() ?: return false
         val window = viewport.boundsInRoot
         return songPieces(viewport, 0f).any { piece ->
-            piece.text.trim().length >= MIN_RUN && piece.text.trim() in lyrics &&
+            val run = piece.text.replace(ZERO_WIDTH_SPACE, "").trim()
+            run.length >= MIN_RUN && run in lyrics &&
                 piece.bounds.top >= window.top && piece.bounds.bottom <= window.bottom
         }
     }
@@ -93,4 +95,4 @@ private const val STEPS = 3
 private const val FIRST_VERSE = "There is a house in New Orleans You call the Rising Sun"
 private val INSERTED = (1..16).joinToString(separator = "") { "A line written above the one read $it\n" }
 private const val MIN_RUN = 4
-private const val RETURN_TIMEOUT_MILLIS = 5_000L
+private const val ZERO_WIDTH_SPACE = "\u200B"

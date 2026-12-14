@@ -51,7 +51,8 @@ internal fun writtenLineOf(text: String, sections: List<RenderSection>, piece: S
 /**
  * The piece of [rows] that shows the written line [line] of [text]: its line of lyrics, or the last one before it in its
  * block, or the block's first piece where there is none. A line above the song's first block (its header) is the song's
- * first piece. Null where [rows] hold no piece of it.
+ * first piece. Null where [rows] hold no piece of it, and where they are laid out of another text: the lyrics they show at
+ * that place are not the ones [text] writes there (a page still showing the song as it was before a Save).
  */
 internal fun pieceOfWrittenLine(text: String, rows: SongRows, line: Int, showsChords: Boolean): SongPiece? {
     val songBlocks = ChordProSongBlocks.blocksOf(text)
@@ -66,7 +67,10 @@ internal fun pieceOfWrittenLine(text: String, rows: SongRows, line: Int, showsCh
     val item = if (lyric != null && section.block == start) {
         val shown = (checkNotNull(start) until block).sumOf { song.lyricsOf(it).count { lyrics -> lyrics.isShown(showsChords) } } +
             song.lyricsOf(block).take(lyric).count { it.isShown(showsChords) }
-        section.itemOfLyric(shown)
+        val item = section.itemOfLyric(shown)
+        val drawn = item?.let { (section.sectionItems[it] as? SectionItem.Line)?.line as? ChordProLine.Lyrics }
+        if (drawn?.text != song.lyricsOf(block).getOrNull(lyric)?.text) return null
+        item
     } else {
         null
     }

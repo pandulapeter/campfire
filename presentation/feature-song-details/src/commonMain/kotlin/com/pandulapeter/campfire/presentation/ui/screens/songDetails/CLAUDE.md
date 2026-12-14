@@ -211,6 +211,8 @@ details only plays a song's styles: they are picked and edited on the song edito
 
 Edit (menu or Ctrl/Cmd + E) opens the editor on the written line of the first piece on screen (`readingLineOf`; from
 the song's top it opens at its top, as from anywhere else); leaving it after a Save lands on the line its caret was on
-(`EditorReturnEffect`), snapped to where the backing would follow it and kept as the reader's place. Lines match
-through the section's top-level block and its shown lyric (`SongTextLines`, tested): a recall is its `{chorus}` line, a
+(`EditorReturnEffect`), snapped to where the backing would follow it and kept as the reader's place, once the page shows
+the text saved (a layout of the text before shows other lyrics there and is waited past). Lines match through the
+section's top-level block and its shown lyric (`SongTextLines`, tested), in the text as the reader reads it
+(`readerTextOf`: the same lines, but a section for another instrument is no block): a recall is its `{chorus}` line, a
 tab, grid, or notation its block's first line, a piece of no block the next section's.

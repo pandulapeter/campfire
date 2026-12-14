@@ -25,7 +25,7 @@ class EditorReturnTest {
         editorReturn.onSaved("a.cho")
         editorReturn.onBackStackChanged(leftFileName = "a.cho", field = field, hasEditor = false)
         assertNull(editorReturn.take("b.cho"))
-        assertEquals(2, editorReturn.take("a.cho"))
+        assertEquals(2 to "one\ntwo\nthree", editorReturn.take("a.cho"))
         assertNull(editorReturn.take("a.cho"))
     }
 

@@ -66,7 +66,6 @@ import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
 import com.pandulapeter.campfire.presentation.ui.metronome.isSoundPlaying
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
-import com.pandulapeter.campfire.presentation.ui.screens.rememberSongActionHandler
 import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongBackingControls
 
 /**
@@ -168,8 +167,7 @@ fun SongDetailsScreen(
         isBackingPlaying = backingControls?.playback?.song?.collectAsStateWithLifecycle()?.value != null,
         backStop = SongBackStop(playback = holders.navigator.playback, isSoundPlaying = isSoundPlaying(holders.metronomeController), stopSound = holders.metronomeController::stopSound),
     )
-    val songActions = rememberSongActionHandler(holders.editorSession, holders.songFilesController, holders.dialogHost) { song -> steps.current.readingLineOf(songTexts[song.fileName], shouldShowChords) }
-    EditorReturnEffect(holders.editorSession.editorReturn, steps.current, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, shouldShowChords, steps.isContinuous)
+    val songActions = rememberEditorRoundTrip(holders, steps.current, currentSong?.fileName, songTexts, userPreferences, shouldShowChords, steps.isContinuous)
     // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so the pages decide
     // their grid only once it is at rest, see SongDetailsPage's isViewportSettled.
     val isViewportSettled = { dock.isSettled }

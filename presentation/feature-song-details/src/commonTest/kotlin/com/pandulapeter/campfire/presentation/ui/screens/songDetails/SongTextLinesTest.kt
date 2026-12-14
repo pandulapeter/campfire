@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 import com.pandulapeter.campfire.presentation.ui.songView.model.prepareSongLyrics
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class SongTextLinesTest {
 
@@ -66,6 +67,15 @@ class SongTextLinesTest {
             val line = writtenLineOf(SONG, rows.sections, piece, showsChords)
             assertEquals(piece, line?.let { pieceOfWrittenLine(SONG, rows, it, showsChords) }, "${rows.lyricAt(piece)} came back elsewhere")
         }
+    }
+
+    @Test
+    fun `rows still laid out of the text before lines were written above it hold no piece of the line`() {
+        val rows = rowsOf(showsChords = true)
+        val written = SONG.replace("[C]Two line", "Written above\n[C]Two line")
+        val line = written.lines().indexOf("[C]Two line")
+        assertNull(pieceOfWrittenLine(written, rows, line, showsChords = true))
+        assertEquals(rows.pieceOf("Two line"), pieceOfWrittenLine(SONG, rows, SONG.lines().indexOf("[C]Two line"), showsChords = true))
     }
 
     /** The song laid out one piece per item, as a single column cuts it. */
