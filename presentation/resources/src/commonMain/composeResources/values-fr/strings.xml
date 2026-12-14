@@ -960,6 +960,7 @@
     <string name="backing_step_chord">Accord entier</string>
     <string name="backing_step_held_chord">Accord tenu</string>
     <string name="backing_step_hold">Tenir</string>
+    <string name="backing_step_downstroke">Coup vers le bas</string>
     <string name="backing_step_upstroke">Coup vers le haut</string>
     <string name="backing_step_muted_stroke">Coup étouffé</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->

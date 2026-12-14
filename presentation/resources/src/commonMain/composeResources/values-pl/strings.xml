@@ -994,6 +994,7 @@
     <string name="backing_step_chord">Cały akord</string>
     <string name="backing_step_held_chord">Trzymany akord</string>
     <string name="backing_step_hold">Trzymaj</string>
+    <string name="backing_step_downstroke">Uderzenie w dół</string>
     <string name="backing_step_upstroke">Uderzenie w górę</string>
     <string name="backing_step_muted_stroke">Uderzenie tłumione</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->

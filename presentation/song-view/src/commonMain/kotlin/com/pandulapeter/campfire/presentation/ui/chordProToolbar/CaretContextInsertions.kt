@@ -148,10 +148,8 @@ internal fun caretContextInsertions(
  * accent), each named by its word ([stepWordOf]), then Bar line, Add track, and Fill where the track is no fill.
  */
 @Composable
-private fun trackLineInsertions(context: EditorCaretContext.TrackLine, actions: CaretActions): List<List<EditorInsertion>> {
-    val isDrum = context.instrument?.isDrum == true
-    return listOf(
-        stepChoicesOf(context.instrument).map { step -> EditorInsertion.action(stringResource(stepWordOf(step, isDrum))) { actions.onStep(tokenOf(step)) } },
+private fun trackLineInsertions(context: EditorCaretContext.TrackLine, actions: CaretActions): List<List<EditorInsertion>> = listOf(
+        stepChoicesOf(context.instrument).map { step -> EditorInsertion.action(stringResource(stepWordOf(step, context.instrument))) { actions.onStep(tokenOf(step)) } },
         listOfNotNull(
             EditorInsertion.action(stringResource(Res.string.song_editor_insert_bar_line)) { actions.onStep(ChordProCaretTracks.BAR_LINE) },
             addTrackMenu(actions),
@@ -160,7 +158,6 @@ private fun trackLineInsertions(context: EditorCaretContext.TrackLine, actions: 
             },
         ),
     )
-}
 
 /** Add track: every instrument, named as the groovebox names it. */
 @Composable

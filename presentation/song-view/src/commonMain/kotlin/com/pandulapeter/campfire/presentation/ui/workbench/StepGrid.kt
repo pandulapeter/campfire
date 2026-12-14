@@ -137,7 +137,7 @@ internal fun spreadBars(bars: List<List<BackingStep>>, steps: Int, isDrum: Boole
  */
 fun stepChoicesOf(instrument: BackingInstrument?) = when {
     instrument?.isDrum == true -> DRUM_CHOICES
-    instrument in STRUMMED -> STRUMMED_CHOICES
+    instrument.isStrummed -> STRUMMED_CHOICES
     else -> MELODIC_CHOICES
 }
 
@@ -159,7 +159,9 @@ private val STRUMMED_CHOICES = MELODIC_CHOICES.flatMap { choice ->
     if (choice is BackingStep.Hit) listOf(choice, BackingStep.Upstroke, BackingStep.MutedStroke) else listOf(choice)
 }
 
-/** The instruments a player strums, whose cells offer an upstroke and a muted stroke. */
+/** Whether a player strums the instrument, so that its cells offer an upstroke and a muted stroke and draw strokes as arrows. */
+internal val BackingInstrument?.isStrummed get() = this in STRUMMED
+
 private val STRUMMED = setOf(BackingInstrument.GUITAR, BackingInstrument.UKULELE, BackingInstrument.MANDOLIN, BackingInstrument.BANJO)
 
 /**

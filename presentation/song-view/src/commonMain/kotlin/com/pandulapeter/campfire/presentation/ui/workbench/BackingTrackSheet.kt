@@ -122,7 +122,7 @@ internal fun BackingTrackSheet(
         if (stamp != null) {
             TrackStepActions(
                 stamp = stamp,
-                isDrum = instrument?.isDrum == true,
+                instrument = instrument,
                 canStampEveryBeat = canStampEveryBeat,
                 onFilled = { isEveryBeat ->
                     onStepsFilled(isEveryBeat)

@@ -957,6 +957,7 @@
     <string name="backing_step_chord">Heel akkoord</string>
     <string name="backing_step_held_chord">Aangehouden akkoord</string>
     <string name="backing_step_hold">Aanhouden</string>
+    <string name="backing_step_downstroke">Neerwaartse slag</string>
     <string name="backing_step_upstroke">Opwaartse slag</string>
     <string name="backing_step_muted_stroke">Gedempte slag</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->

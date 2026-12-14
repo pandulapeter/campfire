@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -68,7 +69,7 @@ internal fun StepValueStripHost(
 }
 
 /**
- * The tokens [track] can hold, named [label] ([stepChoicesOf]), the cells' own ([stepMarkOf]), with [stamp], what a tap on its cells
+ * The tokens [track] can hold, named [label] ([stepChoicesOf]), the cells' own ([stepCellMarkOf]), with [stamp], what a tap on its cells
  * writes, selected: so that a run of steps takes a tap each, and the strip teaches the tokens a cell shows. A token is
  * one glyph, so its segments, at most [STRIP_SEGMENT_MAX_WIDTH] each, are padded 1 dp at their sides: a strummed
  * track's fourteen share 328 dp on a phone, 23.4 dp each, which holds `m` at the largest text. Each names itself in words, on hover and to a screen reader.
@@ -86,7 +87,7 @@ private fun StepValueStrip(
     // Keyed by the tokens alone, so that a pick, or a track of the same tokens, changes the row in place.
     AnimatedContent(
         modifier = modifier,
-        targetState = StripState(choices = choices, isDrum = track.instrument?.isDrum == true, stamp = stamp),
+        targetState = StripState(choices = choices, instrument = track.instrument, stamp = stamp),
         transitionSpec = { fadeIn(effects) togetherWith fadeOut(effects) },
         contentAlignment = Alignment.CenterStart,
         contentKey = { it.choices },
@@ -95,21 +96,21 @@ private fun StepValueStrip(
             modifier = Modifier
                 .widthIn(max = STRIP_SEGMENT_MAX_WIDTH * state.choices.size)
                 .semantics { contentDescription = label },
-            options = state.choices.map { it to stepMarkOf(it) },
+            options = state.choices.map { it to stepCellMarkOf(it, state.instrument) },
             selected = state.stamp,
             shouldApplyPadding = false,
             isInline = true,
-            describe = { stepChoiceNameOf(it, state.isDrum) },
+            describe = { stepChoiceNameOf(it, state.instrument) },
             labelSidePadding = 1.dp,
             onSelected = onPicked,
         )
     }
 }
 
-/** What the strip's row shows: the tokens of the track it serves, read as a drum's or not, and the one selected. */
+/** What the strip's row shows: the tokens of the track it serves, read as its instrument's, and the one selected. */
 private data class StripState(
     val choices: List<BackingStep>,
-    val isDrum: Boolean,
+    val instrument: BackingInstrument?,
     val stamp: BackingStep,
 )
 

@@ -999,6 +999,7 @@
     <string name="backing_step_chord">Celý akord</string>
     <string name="backing_step_held_chord">Držený akord</string>
     <string name="backing_step_hold">Držet</string>
+    <string name="backing_step_downstroke">Úder dolů</string>
     <string name="backing_step_upstroke">Úder nahoru</string>
     <string name="backing_step_muted_stroke">Tlumený úder</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->

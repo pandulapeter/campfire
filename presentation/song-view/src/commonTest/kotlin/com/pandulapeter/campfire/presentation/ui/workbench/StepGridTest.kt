@@ -77,6 +77,15 @@ class StepGridTest {
     }
 
     @Test
+    fun `a strummed track’s cells draw its strokes as arrows and every other track’s as their tokens`() {
+        val strokes = listOf(BackingStep.Hit(isAccent = false), BackingStep.Hit(isAccent = true), BackingStep.Upstroke, BackingStep.MutedStroke)
+        assertEquals(listOf("↓", "↓", "↑", "×"), strokes.map { stepCellMarkOf(it, BackingInstrument.UKULELE) })
+        assertEquals(listOf("x", "X", "u", "m"), strokes.map { stepCellMarkOf(it, BackingInstrument.KEYS) })
+        assertEquals("x", stepCellMarkOf(BackingStep.Hit(isAccent = false), BackingInstrument.SNARE))
+        assertEquals("R", stepCellMarkOf(BackingStep.Note(BackingRole.ROOT), BackingInstrument.GUITAR))
+    }
+
+    @Test
     fun `a two bar pattern makes a row of two bars and a one bar track comes round on both`() {
         val grid = stepGridOf(style("kick: x . . . x . . . | x . x . x . . .", "bass: R . . . 5 . . .", "theremin: x x"))
         assertEquals(2, grid.bars)

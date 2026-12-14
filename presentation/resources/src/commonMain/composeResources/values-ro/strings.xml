@@ -1003,6 +1003,7 @@
     <string name="backing_step_chord">Acord întreg</string>
     <string name="backing_step_held_chord">Acord ținut</string>
     <string name="backing_step_hold">Ține</string>
+    <string name="backing_step_downstroke">Lovitură în jos</string>
     <string name="backing_step_upstroke">Lovitură în sus</string>
     <string name="backing_step_muted_stroke">Lovitură înăbușită</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->

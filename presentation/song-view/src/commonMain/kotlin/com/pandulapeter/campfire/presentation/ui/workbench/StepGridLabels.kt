@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_snare
 import com.pandulapeter.campfire.presentation.resources.backing_step_accent
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_chord
+import com.pandulapeter.campfire.presentation.resources.backing_step_downstroke
 import com.pandulapeter.campfire.presentation.resources.backing_step_fifth
 import com.pandulapeter.campfire.presentation.resources.backing_step_fourth
 import com.pandulapeter.campfire.presentation.resources.backing_step_held_chord
@@ -63,9 +64,19 @@ import com.pandulapeter.campfire.presentation.resources.metronome_sound_hi_hat
 import org.jetbrains.compose.resources.StringResource
 
 /**
- * What a cell shows: the step's own token from the style line (`x`, `R`, `-`, `~`), since that is what a player who
- * writes styles by hand reads, with a dot for a rest and an accent as a capital, so that the grid and the file agree.
+ * What a cell shows on [instrument]: the step's own token from the style line (`x`, `R`, `-`, `~`), since that is what a
+ * player who writes styles by hand reads, with a dot for a rest and an accent as a capital, so that the grid and the file
+ * agree; but a strummed track's strokes as the song page draws a grid's strum row (↓ ↑ ×), since its player reads a strum.
  */
+fun stepCellMarkOf(step: BackingStep, instrument: BackingInstrument?): String = when {
+    !instrument.isStrummed -> stepMarkOf(step)
+    step is BackingStep.Hit -> "↓"
+    step == BackingStep.Upstroke -> "↑"
+    step == BackingStep.MutedStroke -> "×"
+    else -> stepMarkOf(step)
+}
+
+/** The token [step] is written as in a style line, with a dot for a rest, which the file writes as a full stop. */
 fun stepMarkOf(step: BackingStep): String = when (step) {
     BackingStep.Rest -> "·"
     is BackingStep.Hit -> if (step.isAccent) "X" else "x"
@@ -89,25 +100,26 @@ fun stepMarkOf(step: BackingStep): String = when (step) {
 
 /** What a screen reader says a cell holds: the word its dropdown names its choice by ([stepWordOf]). */
 @Composable
-internal fun stepDescriptionOf(step: BackingStep, isDrum: Boolean): String = stringResource(stepWordOf(step, isDrum))
+internal fun stepDescriptionOf(step: BackingStep, instrument: BackingInstrument?): String = stringResource(stepWordOf(step, instrument))
 
 /**
  * How a cell's dropdown names a choice ([stepChoicesOf]): a word, then the token the cell shows for it, so that the grid
  * reads once the words are learned.
  */
 @Composable
-internal fun stepChoiceNameOf(step: BackingStep, isDrum: Boolean): String =
-    stringResource(Res.string.backing_step_choice, stringResource(stepWordOf(step, isDrum)), stepMarkOf(step))
+internal fun stepChoiceNameOf(step: BackingStep, instrument: BackingInstrument?): String =
+    stringResource(Res.string.backing_step_choice, stringResource(stepWordOf(step, instrument)), stepCellMarkOf(step, instrument))
 
 /**
- * The word for what a step holds, the dropdown's and a screen reader's: a hit is the whole chord on a melodic track, and a
+ * The word for what a step holds, the dropdown's and a screen reader's: a hit is the whole chord on a melodic track and a downstroke on a strummed one, and a
  * step this version cannot read is the rest it is heard as (its track is locked, so no cell shows one).
  */
-fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = when (step) {
+fun stepWordOf(step: BackingStep, instrument: BackingInstrument?): StringResource = when (step) {
     BackingStep.Rest -> Res.string.backing_step_rest
     is BackingStep.Hit -> when {
         step.isAccent -> Res.string.backing_step_accent
-        isDrum -> Res.string.backing_step_hit
+        instrument?.isDrum == true -> Res.string.backing_step_hit
+        instrument.isStrummed -> Res.string.backing_step_downstroke
         else -> Res.string.backing_step_chord
     }
     is BackingStep.Note -> when (step.role) {
@@ -125,7 +137,7 @@ fun stepWordOf(step: BackingStep, isDrum: Boolean): StringResource = when (step)
     BackingStep.Upstroke -> Res.string.backing_step_upstroke
     BackingStep.MutedStroke -> Res.string.backing_step_muted_stroke
     is BackingStep.Unknown -> Res.string.backing_step_rest
-    is BackingStep.Modified -> stepWordOf(step.step, isDrum)
+    is BackingStep.Modified -> stepWordOf(step.step, instrument)
 }
 
 /**

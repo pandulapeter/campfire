@@ -115,10 +115,10 @@ internal class BackingFeelTest {
         onNode(step).performScrollTo()
         onNode(step).performTouchInput { longClick() }
         val upstroke = string(Res.string.backing_step_upstroke)
-        tap(hasText(string(Res.string.backing_step_choice, upstroke, "u")) and hasClickAction())
+        tap(hasText(string(Res.string.backing_step_choice, upstroke, "↑")) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(step).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == upstroke }
         waitForLibrary { storedBackingDraft()?.contains("guitar: x u x . x . x .") == true }
-        // The list's pick was that step's alone: a tap writes the guitar's own current value, the whole chord.
+        // The list's pick was that step's alone: a tap writes the guitar's own current value, a downstroke.
         val fourth = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_guitar), "4")) and hasClickAction()
         onNode(fourth).performTouchInput { click() }
         waitForLibrary { storedBackingDraft()?.contains("guitar: x u x x x . x .") == true }

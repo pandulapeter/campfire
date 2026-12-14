@@ -91,7 +91,8 @@ belongs; one search runs over it too (`BackingWholeDraft.search`, its matches dr
   scrolling sideways together, never paged and with no overscroll (which would pull one row out of line), each row's
   cells fading out beside its head and at the end while steps lie past them (the masked `fadingHorizontalEdges`: the
   grid stands on the Backing screen, a sheet, and the side panel alike). Cells show the style's tokens, an accent `X`, a
-  rest `·`; a screen reader hears the track, the step's number, and the dropdown's word for it (`stepWordOf`).
+  rest `·`, but a strummed track's strokes as the song page's strum row draws them (`↓ ↑ ×`, an accent's `↓` bold), its
+  whole chord named a downstroke (`stepCellMarkOf`, display only: the file keeps `x u m`); a screen reader hears the track, the step's number, and the dropdown's word for it (`stepWordOf`).
 - **One resolution for the whole style** (`BackingStyle.resolution`): quarters, eighths, triplets, or sixteenths of a
   quarter note, the coarsest the most tracks it can edit divide into, so a pick sticks (quarters only where a bar is
   written in them, so Boom-chuck shows as written). A coarser track is spread over it (`spreadBars`: holds after a

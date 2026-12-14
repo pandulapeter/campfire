@@ -1002,6 +1002,7 @@
     <string name="backing_step_chord">אקורד שלם</string>
     <string name="backing_step_held_chord">אקורד מוחזק</string>
     <string name="backing_step_hold">החזקה</string>
+    <string name="backing_step_downstroke">פריטה כלפי מטה</string>
     <string name="backing_step_upstroke">פריטה כלפי מעלה</string>
     <string name="backing_step_muted_stroke">פריטה מושתקת</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->

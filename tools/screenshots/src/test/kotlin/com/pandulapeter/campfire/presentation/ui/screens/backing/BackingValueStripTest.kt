@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_kick
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_chord
+import com.pandulapeter.campfire.presentation.resources.backing_step_downstroke
 import com.pandulapeter.campfire.presentation.resources.backing_step_fifth
 import com.pandulapeter.campfire.presentation.resources.backing_step_fourth
 import com.pandulapeter.campfire.presentation.resources.backing_step_held_chord
@@ -114,10 +115,10 @@ internal class BackingValueStripTest {
         openBacking()
         val guitar = step(string(Res.string.instrument_guitar), 1)
         onNode(guitar).performTouchInput { click() }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(guitar) == string(Res.string.backing_step_chord) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { stateOf(guitar) == string(Res.string.backing_step_downstroke) }
         assertEquals(14, onAllNodes(isSegmentOf(STRUMMED)).fetchSemanticsNodes().size)
-        onNode(segment(Res.string.backing_step_upstroke, "u")).assertExists()
-        onNode(segment(Res.string.backing_step_chord, "x") and isSelected()).assertExists("The strip does not serve the guitar.")
+        onNode(segment(Res.string.backing_step_upstroke, "↑")).assertExists()
+        onNode(segment(Res.string.backing_step_downstroke, "↓") and isSelected()).assertExists("The strip does not serve the guitar.")
     }
 
     @Test
@@ -251,4 +252,9 @@ private val MELODIC = listOf(
     Res.string.backing_step_hold to "-",
 )
 
-private val STRUMMED = MELODIC.take(10) + listOf(Res.string.backing_step_upstroke to "u", Res.string.backing_step_muted_stroke to "m") + MELODIC.drop(10)
+/** A strummed track names its whole chord a downstroke and draws its strokes as the song page draws a strum row. */
+private val STRUMMED = MELODIC.take(9) + listOf(
+    Res.string.backing_step_downstroke to "↓",
+    Res.string.backing_step_upstroke to "↑",
+    Res.string.backing_step_muted_stroke to "×",
+) + MELODIC.drop(10)

@@ -966,6 +966,7 @@
     <string name="backing_step_chord">Whole chord</string>
     <string name="backing_step_held_chord">Held chord</string>
     <string name="backing_step_hold">Hold</string>
+    <string name="backing_step_downstroke">Downstroke</string>
     <string name="backing_step_upstroke">Upstroke</string>
     <string name="backing_step_muted_stroke">Muted stroke</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->

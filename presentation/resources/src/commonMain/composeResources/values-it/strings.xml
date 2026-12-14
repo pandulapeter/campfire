@@ -957,6 +957,7 @@
     <string name="backing_step_chord">Accordo intero</string>
     <string name="backing_step_held_chord">Accordo tenuto</string>
     <string name="backing_step_hold">Tenere</string>
+    <string name="backing_step_downstroke">Pennata in giù</string>
     <string name="backing_step_upstroke">Pennata in su</string>
     <string name="backing_step_muted_stroke">Pennata stoppata</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->

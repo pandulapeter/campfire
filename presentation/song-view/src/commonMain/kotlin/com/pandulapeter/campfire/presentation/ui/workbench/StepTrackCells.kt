@@ -90,9 +90,8 @@ internal fun StepTrackCells(
         }
         return
     }
-    val isDrum = track.instrument?.isDrum == true
     val trackName = trackNameOf(track)
-    val choices = rememberStepChoices(stepChoicesOf(track.instrument), isDrum)
+    val choices = rememberStepChoices(stepChoicesOf(track.instrument), track.instrument)
     Row(modifier = modifier) {
         bars.forEachIndexed { bar, cells ->
             if (bar > 0) BarLine()
@@ -105,7 +104,6 @@ internal fun StepTrackCells(
                         width = stepWidth,
                         isBeatStart = index % stepsPerBeat == 0,
                         isLit = { litStep.value?.lights(track, bar, index) == true },
-                        isDrum = isDrum,
                         instrument = track.instrument,
                         stamp = stamp,
                         choices = choices,
@@ -123,8 +121,8 @@ internal fun StepTrackCells(
  * per row and remembered on the words, so that the cells keep skipping.
  */
 @Composable
-private fun rememberStepChoices(choices: List<BackingStep>, isDrum: Boolean): List<Pair<BackingStep, String>> {
-    val words = choices.map { stepDescriptionOf(it, isDrum) }
+private fun rememberStepChoices(choices: List<BackingStep>, instrument: BackingInstrument?): List<Pair<BackingStep, String>> {
+    val words = choices.map { stepDescriptionOf(it, instrument) }
     return remember(words) { choices.zip(words) }
 }
 
@@ -143,14 +141,13 @@ private fun StepCell(
     width: Dp,
     isBeatStart: Boolean,
     isLit: () -> Boolean,
-    isDrum: Boolean,
     instrument: BackingInstrument?,
     stamp: BackingStep,
     choices: List<Pair<BackingStep, String>>,
     onChanged: (change: (BackingStep) -> BackingStep) -> Unit,
 ) = OverflowMenu(
     button = { open ->
-        val tapLabel = stringResource(Res.string.backing_step_set, stepDescriptionOf(stampedStep(step, stamp, instrument), isDrum))
+        val tapLabel = stringResource(Res.string.backing_step_set, stepDescriptionOf(stampedStep(step, stamp, instrument), instrument))
         CellMark(
             modifier = Modifier
                 .size(width = width, height = CELL_HEIGHT)
@@ -174,7 +171,7 @@ private fun StepCell(
                 },
             step = step,
             name = name,
-            isDrum = isDrum,
+            instrument = instrument,
             isBeatStart = isBeatStart,
             isLit = isLit,
         )
@@ -184,7 +181,7 @@ private fun StepCell(
     stepChoicesOf(instrument).forEach { choice ->
         RadioListItem(
             modifier = Modifier.width(STEP_MENU_WIDTH),
-            title = stepChoiceNameOf(choice, isDrum),
+            title = stepChoiceNameOf(choice, instrument),
             isSelected = choice == current,
             onSelected = {
                 select {
@@ -208,7 +205,7 @@ private fun CellMark(
     modifier: Modifier,
     step: BackingStep,
     name: String,
-    isDrum: Boolean,
+    instrument: BackingInstrument?,
     isBeatStart: Boolean,
     isLit: () -> Boolean,
 ) {
@@ -223,7 +220,7 @@ private fun CellMark(
         isSounding -> colors.onPrimaryContainer
         else -> colors.onSurfaceVariant
     }
-    val description = stepDescriptionOf(step, isDrum)
+    val description = stepDescriptionOf(step, instrument)
     Box(
         modifier = modifier
             .drawBehind {
@@ -238,10 +235,10 @@ private fun CellMark(
             },
         contentAlignment = Alignment.Center,
     ) {
-        // The mark is the file's token; a screen reader hears the track, the step's number, and a word for what it holds instead.
+        // The mark is the file's token or a strum's arrow; a screen reader hears the track, the step's number, and a word for what it holds instead.
         BasicText(
             modifier = Modifier.clearAndSetSemantics {},
-            text = stepMarkOf(step),
+            text = stepCellMarkOf(step, instrument),
             style = MaterialTheme.typography.titleSmall.copy(
                 fontWeight = if (step == BackingStep.Hit(isAccent = true)) FontWeight.Bold else FontWeight.Normal,
             ),

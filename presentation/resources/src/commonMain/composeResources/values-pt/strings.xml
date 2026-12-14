@@ -958,6 +958,7 @@
     <string name="backing_step_chord">Acorde inteiro</string>
     <string name="backing_step_held_chord">Acorde sustentado</string>
     <string name="backing_step_hold">Sustentar</string>
+    <string name="backing_step_downstroke">Batida para baixo</string>
     <string name="backing_step_upstroke">Batida para cima</string>
     <string name="backing_step_muted_stroke">Batida abafada</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->

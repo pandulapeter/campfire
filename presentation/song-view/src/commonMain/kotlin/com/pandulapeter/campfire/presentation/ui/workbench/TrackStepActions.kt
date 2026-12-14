@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.runtime.Composable
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -34,14 +35,14 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun TrackStepActions(
     stamp: BackingStep,
-    isDrum: Boolean,
+    instrument: BackingInstrument?,
     canStampEveryBeat: Boolean,
     onFilled: (isEveryBeat: Boolean) -> Unit,
     onCleared: () -> Unit,
 ) {
     SettingsSectionTitle(text = stringResource(Res.string.backing_track_steps))
     if (stamp != BackingStep.Rest && stamp != BackingStep.Hold) {
-        val name = stepChoiceNameOf(stamp, isDrum)
+        val name = stepChoiceNameOf(stamp, instrument)
         ActionListItem(
             title = stringResource(Res.string.backing_track_every_step, name),
             icon = painterResource(Res.drawable.ic_select_all),

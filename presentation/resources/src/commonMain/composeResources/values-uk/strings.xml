@@ -1003,6 +1003,7 @@
     <string name="backing_step_chord">Повний акорд</string>
     <string name="backing_step_held_chord">Утриманий акорд</string>
     <string name="backing_step_hold">Утримати</string>
+    <string name="backing_step_downstroke">Удар униз</string>
     <string name="backing_step_upstroke">Удар угору</string>
     <string name="backing_step_muted_stroke">Приглушений удар</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->

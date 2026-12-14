@@ -957,6 +957,7 @@
     <string name="backing_step_chord">Teljes akkord</string>
     <string name="backing_step_held_chord">Kitartott akkord</string>
     <string name="backing_step_hold">Kitartás</string>
+    <string name="backing_step_downstroke">Lefelé pengetés</string>
     <string name="backing_step_upstroke">Felfelé pengetés</string>
     <string name="backing_step_muted_stroke">Tompított pengetés</string>
     <!-- A fill of the Backing screen's step grid: the head of its row, naming the track it fills in for, and the switch on that track's sheet. -->
