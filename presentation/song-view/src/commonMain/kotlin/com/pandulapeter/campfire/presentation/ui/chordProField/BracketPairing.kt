@@ -13,6 +13,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 
 /**
  * Pairs the brackets typed into the editor's field, see [pairedBracketEdit]: a chord's `[` and a directive's `{` get their
@@ -52,6 +54,8 @@ internal data class BracketEdit(val start: Int, val end: Int, val replacement: S
  *
  * - An opening bracket typed at a caret gets its closer after it, the caret between the two, whatever follows: a chord
  *   put inside a word is then done once its name is typed, the rest of the word being there already.
+ *   A `[` inside a tune (`{start_of_abc}`) gets none: there it more often opens what has no closer of its own, an
+ *   ending (`[1`) or a bar line (`[|`), and a `]` left behind would be written into the tune.
  * - An opening bracket typed over a selection on one line wraps it, the selection kept inside.
  * - A closer typed right before the same closer steps over it instead, so typing a whole `[Am]` writes it once.
  * - A backspace between an empty pair takes the closer away with the opener.
@@ -78,6 +82,7 @@ internal fun pairedBracketEdit(
         val character = typed[0]
         val closer = CLOSERS[character]
         when {
+            character == '[' && removed.isEmpty() && !wasSelection && isInTune(text, at) -> return null
             closer != null && removed.isEmpty() && !wasSelection ->
                 return BracketEdit(start = at + 1, end = at + 1, replacement = closer.toString(), selection = TextRange(at + 1))
             closer != null && removed.isNotEmpty() && wasSelection && removed.none { it == '\n' || it == '\r' } ->
@@ -97,5 +102,8 @@ internal fun pairedBracketEdit(
     }
     return null
 }
+
+/** Whether the offset [at] of [text] is on a line of a tune's block. */
+private fun isInTune(text: CharSequence, at: Int) = ChordProTunes.environmentAt(text.toString(), ChordProLineOffsets.lineOf(text, at)) != null
 
 private val CLOSERS = mapOf('[' to ']', '{' to '}')

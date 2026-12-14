@@ -47,8 +47,10 @@ here so that every screen typing ChordPro shares it.
 ## Typing brackets
 
 - **A typed `[` or `{` gets its closer** after the caret (`BracketPairing`, tested), one undo step with it, whatever
-  follows (the owner's): a chord put inside a word is done once its name is typed. Typed over a one-line selection it wraps it; a closer typed before the same closer steps over it; a backspace between
-  an empty pair takes both. Narrowed at the caret, since the web reports a typed character as the whole text replaced.
+  follows (the owner's): a chord put inside a word is done once its name is typed. A `[` inside a tune's block gets
+  none: ABC's endings (`[1`) and bar lines (`[|`) have no closer. Typed over a one-line selection it wraps it; a closer
+  typed before the same closer steps over it; a backspace between an empty pair takes both. Narrowed at the caret,
+  since the web reports a typed character as the whole text replaced.
 
 ## Pasting a chord sheet
 

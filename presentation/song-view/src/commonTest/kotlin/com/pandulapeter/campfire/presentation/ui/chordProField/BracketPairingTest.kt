@@ -104,6 +104,23 @@ class BracketPairingTest {
     }
 
     @Test
+    fun `a square bracket typed inside a tune gets no closer while a brace there and a bracket after it do`() {
+        val tune = "{start_of_abc}\nK:C\nCDEF :|[\n{end_of_abc}\n["
+        val inTune = tune.indexOf('[')
+        assertNull(pairedBracketEdit(text = tune, start = inTune, replaced = "", inserted = "[", caret = inTune + 1, wasSelection = false))
+        val afterTune = tune.lastIndexOf('[')
+        assertEquals(
+            BracketEdit(start = afterTune + 1, end = afterTune + 1, replacement = "]", selection = TextRange(afterTune + 1)),
+            pairedBracketEdit(text = tune, start = afterTune, replaced = "", inserted = "[", caret = afterTune + 1, wasSelection = false),
+        )
+        val braced = "{start_of_abc}\n{\n{end_of_abc}"
+        assertEquals(
+            BracketEdit(start = 16, end = 16, replacement = "}", selection = TextRange(16)),
+            pairedBracketEdit(text = braced, start = 15, replaced = "", inserted = "{", caret = 16, wasSelection = false),
+        )
+    }
+
+    @Test
     fun `a paste or a word is left alone`() {
         assertEquals("[Am]|", typed("|", "[Am]"))
         assertEquals("Hello|", typed("|", "Hello"))
