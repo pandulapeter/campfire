@@ -16,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -30,45 +29,34 @@ import com.pandulapeter.campfire.presentation.resources.backing_sung_similar
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
-import com.pandulapeter.campfire.presentation.ui.songView.BarsChip
-import kotlinx.coroutines.launch
+import com.pandulapeter.campfire.presentation.ui.songView.AddBackingChip
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The bars chip on a lyric part's head ([BarsChip]): where the part is played over bars ([playedOver]), their name, a
- * press taking the page to them; where it plays nothing and can be given backing ([offer]), Add backing. That takes the
- * bars the part's chords match where there is one, else new bars where the song holds none to offer; otherwise it opens
- * a dropdown ([BarsMenuEntries]).
+ * Add backing under a part's head ([AddBackingChip]): it takes the bars the part's chords match where there is one, else
+ * new bars where the song holds none to offer; otherwise it opens a dropdown ([BarsMenuEntries]).
  */
 @Composable
-internal fun BarsMenu(
+internal fun AddBackingMenu(
     modifier: Modifier = Modifier,
-    playedOver: PlayedOverBars?,
-    offer: BackingOffer?,
+    offer: BackingOffer,
     title: String,
     style: TextStyle,
-) {
-    val jumps = LocalPartJumps.current
-    val scope = rememberCoroutineScope()
-    OverflowMenu(
-        modifier = modifier,
-        button = { open ->
-            val only = offer?.bars?.singleOrNull { it.isMatching }
-            BarsChip(
-                name = playedOver?.title,
-                title = title,
-                style = style,
-                onClick = when {
-                    playedOver != null -> { { if (jumps != null) scope.launch { jumps.jumpTo(playedOver.grid) } } }
-                    offer == null -> { {} }
-                    offer.bars.isEmpty() -> offer.onNewBars
-                    only != null -> { { offer.onBarsTaken(only.environment) } }
-                    else -> open
-                },
-            )
-        },
-    ) { select -> if (playedOver == null && offer != null) BarsMenuEntries(offer = offer, select = select) }
-}
+) = OverflowMenu(
+    modifier = modifier,
+    button = { open ->
+        val only = offer.bars.singleOrNull { it.isMatching }
+        AddBackingChip(
+            title = title,
+            style = style,
+            onClick = when {
+                offer.bars.isEmpty() -> offer.onNewBars
+                only != null -> { { offer.onBarsTaken(only.environment) } }
+                else -> open
+            },
+        )
+    },
+) { select -> BarsMenuEntries(offer = offer, select = select) }
 
 /**
  * What Add backing offers, said once over each group rather than on every entry: under "Bars with this part’s chords",

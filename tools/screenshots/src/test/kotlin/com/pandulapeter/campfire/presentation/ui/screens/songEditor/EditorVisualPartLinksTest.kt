@@ -19,7 +19,6 @@ import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_go_to_part
-import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.song_editor_redo
@@ -33,9 +32,9 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * On the editor's Visual pane, in a phone's window, parts link to each other: a hidden grid's name of a part played over
- * it, in its head's note, takes the page down to the part, and the part's bars chip, naming the grid it is played over,
- * takes it back up to the grid.
+ * On the editor's Visual pane, in a phone's window, the names of parts in a head's notes are links: a hidden grid's name
+ * of a part heard under it takes the page down to the part, and the part's name of the grid it is played over takes it
+ * back up to the grid.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualPartLinksTest {
@@ -46,7 +45,7 @@ internal class EditorVisualPartLinksTest {
     ) {
         openVisualPane()
         val toPart = hasContentDescription(text(Res.string.backing_go_to_part, PART)) and hasClickAction()
-        val toGrid = hasContentDescription(text(Res.string.backing_sung_over, GRID)) and hasClickAction()
+        val toGrid = hasContentDescription(text(Res.string.backing_go_to_part, GRID)) and hasClickAction()
         val lastLine = hasContentDescription(LAST_LINE)
         assertTrue(!isOnScreen(lastLine), "The part was on the screen from the start.")
         tap(toPart)

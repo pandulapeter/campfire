@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -21,6 +22,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -102,9 +104,10 @@ internal fun DraggedSection(
  * pencil that opens its sheet, the head's only button, so that its ripple is its own and never reaches into the bars, and
  * so that in a window of any width it is found by the name it edits rather than at the far edge. Lit while one of its
  * bars is heard. After the pencil, where the song's backing plays from it ([place], the song editor's Visual pane), song
- * details' play button and style chip ([SectionHeadControls]), the stop mark while the backing plays from it, led on a
- * lyric part by the bars chip naming the bars it is played over ([playedOver]), or saying Add backing where the part
- * plays nothing and can be given backing ([backingOffer]); on a line of their own under the pill in a narrow window.
+ * details' play button and style chip ([SectionHeadControls]), the stop mark while the backing plays from it; on a line
+ * of their own under the pill in a narrow window. Add backing, where the part plays nothing and can be given backing
+ * ([backingOffer], [AddBackingMenu]), stands where its notes do, under the pill: the note naming the bars it is played
+ * over takes its place once it has them.
  */
 @Composable
 internal fun SectionHead(
@@ -122,7 +125,6 @@ internal fun SectionHead(
     progress: State<Float?>?,
     onEdit: () -> Unit,
     place: BackingPlace? = null,
-    playedOver: PlayedOverBars? = null,
     backingOffer: BackingOffer? = null,
 ) = Row(
     // As far from what comes before it as song details keeps its sections apart, and its header from its content, so
@@ -142,7 +144,8 @@ internal fun SectionHead(
         // The gap to the pill is the handle's, so that a lone section's pill starts at its bars' edge.
         DragHandle(modifier = Modifier.padding(end = 8.dp).then(handleModifier), contentDescription = stringResource(Res.string.backing_reorder_sections))
     }
-    val hasControls = place != null && LocalGridBacking.current != null || playedOver != null || place == null && backingOffer != null
+    // Composed for a part that can be given backing too, so that the play and style chips travel in as it lands.
+    val hasControls = LocalGridBacking.current != null && (place != null || backingOffer != null)
     val isNarrow = isSectionHeadNarrow()
     SectionName(
         modifier = modifier.weight(1f),
@@ -155,9 +158,10 @@ internal fun SectionHead(
         isLit = isLit,
         isHidden = isHidden,
         notes = notes,
+        noteAction = backingOffer?.let { offer -> { AddBackingMenu(offer = offer, title = title, style = MaterialTheme.typography.titleSmall) } },
         progress = progress,
         controls = if (hasControls && isNarrow) {
-            { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = true, title = title, playedOver = playedOver, backingOffer = backingOffer) }
+            { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = true) }
         } else {
             null
         },
@@ -165,7 +169,7 @@ internal fun SectionHead(
         // On the pencil's own line rather than after the head's widest line (a note, the style, the timing), so that
         // nothing but a chip's gap stands between the two.
         afterPencil = if (hasControls && !isNarrow) {
-            { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = false, title = title, playedOver = playedOver, backingOffer = backingOffer) }
+            { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = false) }
         } else {
             null
         },
@@ -175,7 +179,8 @@ internal fun SectionHead(
 /**
  * The name and the times it plays in a raised pill, as song details heads a section, filled as far as the section has
  * played ([progress]), then under it the [controls] where they have a line of their own, the [notes] (the names of
- * parts in them links to the parts, [HeadNoteText]), the style, and the [timing] (a tempo and a time signature of its
+ * parts in them links to the parts, [HeadNoteText]) or an action in their place ([noteAction], crossfading into them),
+ * the style, and the [timing] (a tempo and a time signature of its
  * own), read as one heading. It is no button: in a section's head its long
  * press lifts the section (the caller's [modifier]), and the [pencil] right after the pill, a button of its own, opens
  * the sheet, [afterPencil] following it on the head's top line. A row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
@@ -190,6 +195,7 @@ internal fun SectionName(
     isLit: Boolean,
     isHidden: Boolean = false,
     notes: List<HeadNote> = emptyList(),
+    noteAction: (@Composable () -> Unit)? = null,
     timing: String? = null,
     progress: State<Float?>? = null,
     isMerged: Boolean = true,
@@ -224,7 +230,16 @@ internal fun SectionName(
         if (afterPencil != null) Box(modifier = Modifier.align(Alignment.Top)) { afterPencil() }
     }
     controls?.invoke()
-    notes.forEach { HeadNoteText(note = it) }
+    AnimatedContent(
+        targetState = HeadNotes(notes, noteAction),
+        contentKey = { it.action != null },
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+    ) { shown ->
+        Column {
+            shown.action?.let { Box(modifier = Modifier.padding(top = 4.dp)) { it() } }
+            shown.notes.forEach { HeadNoteText(note = it) }
+        }
+    }
     FoldingLine(text = styleName)
     FoldingLine(text = timing)
 }
@@ -303,3 +318,6 @@ internal val SECTION_HEAD_HEIGHT = 48.dp
 
 /** How long a section takes to lift off the lane, and to settle back onto it. */
 private const val LIFT_DURATION_MILLIS = 450
+
+/** What stands under a head's pill: its [notes], or an [action] in their place. */
+private class HeadNotes(val notes: List<HeadNote>, val action: (@Composable () -> Unit)?)

@@ -65,10 +65,10 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
   code and the format keep "sung over" (`x_campfire_over`). No colour links a grid to its sections: text says which.
 - **A grid's title** (`sectionTitleOf`) is its label, else the song section holding it as the song names it (the first
   unlabelled grid there only, `gridTitlesOf`; a draft's grids have none), else "Section N": on its head, its sheet, the
-  suggestion, the bars chip of a part played over it, and the sung-over sheet's rows (`SungChoice.title`; `name` is written)
+  suggestion, the "Played over" note, and the sung-over sheet's rows (`SungChoice.title`; `name` is written)
   alike.
 - **A grid's head names the parts played over it**, shown or hidden ("Heard under Verse 1, Chorus", each a link to the
-  part, `HeadNote`), as a part's bars chip names the grid (`ui/visual`).
+  part, `HeadNote`), as a part's note names the grid it is played over ("Played over Intro", `ui/visual`).
 - **A hidden grid's head** has an eye crossed out, "Hidden in the song" (`backing_hidden_note`; `backing_hidden`
   stays Text's action), and "Not heard under any part yet" where nothing is; its sheet's Show in the song (a
   song only, `isShown`) says when off that it is heard only under the parts played over it. Its play chip plays the song
