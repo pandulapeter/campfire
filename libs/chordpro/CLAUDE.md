@@ -22,9 +22,7 @@ reads.
 
 - **The dialect is defined once, in `syntax/`.** `ChordProLineScanner` is the one walk over lines; only
   `ChordProSummaryCache.safeLineAt` and `ChordProPrettifier` keep their own. A line ending in a backslash goes on in the
-  next (`ChordProContinuations`): what reads a song `read`s joined lines, what edits its text `scan`s them as written,
-  except that an editor of one kind of directive joins that kind's (`withDirectivesJoined`) and `ChordProHeaderLayout`
-  reads a continued directive as one. `MetadataKind` describes every metadata directive once, in header order, for every
+  next: what reads a song reads joined lines, what edits its text scans them as written. `MetadataKind` describes every metadata directive once, in header order, for every
   reader.
 - **Whitespace is `Char.isWhitespace`, never regex `\s`**: the platforms' regex engines disagree, and pasted charts are
   full of non-breaking spaces.
@@ -75,21 +73,15 @@ reads.
   from the one in force, are mid-song changes that cut the section. Recalled choruses leave them out.
 - **A plain `{chord}`** is a `ChordDiagram` block where it stands, cutting its section as a picture does, and defines
   the shape only where no `{define}` does; a name in brackets (`{define: [Am] …}`) is renamed and kept in them.
-- **A grid row opened by `|S` (or `|s`, without bar lines) is a strum pattern** (`GridStrums`): its strokes are never
-  chords, whatever the notation; each stroke is a `GridStroke` (down or up, plain, arpeggio `a`, muted `x`, or
-  staccato `s`, accented `+`; a bare `x` has no direction), what it is rather than how it is drawn;
-  the song view draws the arrows and reads the words. A grid's bars, as written and as heard, are `grid/`'s.
+- **A grid row opened by `|S` (or `|s`) is a strum pattern** (`GridStrums`): its strokes are never chords, whatever the
+  notation; a `GridStroke` is what it is rather than how it is drawn. A grid's bars, as written and as heard, are `grid/`'s.
 - **An environment's start and a `{chorus}` recall read their attributes as ChordPro's `parse_kv` does**
   (`ChordProKeyValues`: quoted or not, `label=Intro` too, a stray word a keyword). Where ChordPro drops the label, it is
   kept: beside a stray word or any attribute but `cc` and `name` on a section's or tab's start, in a quote never closed
   (read to the value's end), and `0`; all but `0` marked (`ChordProProblems`).
 - **A grid's start line is read as ChordPro's `Song.pm` reads it** (`GridShapes`, for every reader: parser, summary,
-  text rewrites, highlighting, importers): a bare value starting with a shape (`2 Chorus`, `1+4x2+4 Intro`) is that
-  shape and the rest its label, any other the label whole; `shape="…"` is read the same way, `label` coming first. A
-  shape of no cells (`0 Chorus`, `noshape`) leaves the grid its label and no shape, marked. A side the shape gives a
-  margin is a label, never drawn, played, or transposed as a bar; a side it gives none, and a grid with no shape, keep
-  `parseGridTokens`' reading of a row without outer bar lines. A label `GridShapes.isPlainLabel` refuses is written
-  `label="…"`.
+  text rewrites, highlighting, importers). A side the shape gives a margin is a label, never drawn, played, or
+  transposed as a bar.
 - **A backing style** (`backing/`) is `x_` directives alone, never an environment: nothing of it is drawn or rewritten.
 - **Markup** (`ChordProMarkup`): `<b>`, `<i>`, `<u>`, `<s>`, `<sup>`, `<sub>`, and a `<span>`'s colour (and their HTML
   and Pango spellings) in a lyrics line move into `Lyrics.formatting`; the other inline tags are dropped from the text,
@@ -106,10 +98,7 @@ reads.
 - **A star after a chord name over a tab marks a second shape** (`G/B*`, `ChordProChordNames.withoutShapeMark`): the row
   reads, transposes, renames, and lists the name before it; `isChordName` stays false for it, and a leading star is an
   annotation (`[*text]`).
-- **`{image}`** is a block where it stands, cutting a section as a break does. Every attribute is kept in
-  `Image.attributes`, only size, scale, alignment, and title are read; any anchor is read as `float`; a backslash in
-  quotes escapes as in ChordPro. An `id` with a `src` and nothing else only defines an asset; one with more also draws.
-  **The files a song names are read generously** (`ChordProImages.referencedSources`, and the same set in
+- **`{image}`** is a block where it stands, cutting a section as a break does; every attribute is kept. **The files a song names are read generously** (`ChordProImages.referencedSources`, and the same set in
   `ChordProSummary.imageSources`): definitions, selectors, delegated environments, `#` lines, and a quoted name read
   without escapes too count, since the set decides which library pictures are kept, exported, and guarded from a sync
   deletion.

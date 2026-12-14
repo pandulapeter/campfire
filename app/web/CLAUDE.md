@@ -26,12 +26,8 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   file first, so a quota refusal comes before any overwrite. **Journaled** (`.campfire-tmp`, then a `.campfire-commit`
   marker, then written in place), so a terminated worker leaves the file old or new; new files are created by the
   worker after the marker, never by the page, so a cut-short first write leaves no empty song. An unrecoverable file is
-  only logged, since failing would lock the user out of the library. An export's `stream` requests (open, append,
-  close, abort) are not journaled: nothing reads the file before it is closed, nor is a `stage` request's copy of a
-  picked `File` into the imports' folder, a slice at a time, removed if it fails (the whole file, earlier ranges
-  included: the page asks for one range of `from` to `to` after another, cutting the file to `from` first, to hear
-  progress and stop between them; `OpfsTake.kt`). Tested by
-  `node --test app/web/tests/opfs-writer.test.cjs`.
+  only logged, since failing would lock the user out of the library. An export's stream and an import's staged copy are
+  not journaled: nothing reads either before it is done, and a staged copy that fails is removed whole.
 
 - **The screen tour** (`ScreenTourStart.kt`, `ScreenTour`) is composed instead of the app when
   `globalThis.campfireScreenTour` is true, which only `start_web_release_build.mjs` sets (through DevTools, before the
@@ -49,9 +45,7 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
 - `canDraw` then asks for a WebGL 2 context (released at once): without one, Compose writes its own line into `#app` and
   returns without an error, so the loading screen would cover it forever. A browser recent enough but without WebGL 2
   (hardware acceleration off, an old phone's blocklisted GPU) gets its own `cannotDraw` texts, not the versions ones.
-  Either failure is explained in blocks (`showUnsupported`): a title, why, the browsers and versions where the
-  version check failed (keep them in step with the probes), what to try (on iOS, every browser is Safari underneath,
-  so it is iOS to update), and the native apps, which need no WebGL. The splash scrolls for a short window.
+  The browser versions named must stay in step with the probes.
 - Compose empties the element it gets, so it gets `#app` and the loading screen is a sibling. `CampfireApp` waits two
   frames before `onAppReady` (`withFrameNanos` resumes while its own frame is still being assembled).
 - `#app` has `touch-action: none`, overriding Compose's `pan-x pan-y`, so the browser never takes a drag still inside
@@ -81,9 +75,7 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   screen is set in Inter through `FontFace`s at the same versioned addresses, so the page and the app hand over in one
   font.
 - `favicon-<color>.png`: every icon, the default too, is named by color, because browsers cache favicons by address —
-  a redrawn set needs new names. The development build's server (`wasmJsBrowserDevelopmentRun`, not
-  `ProductionRun`) answers them (the splash's included) from `debug-favicons/`, the logo drawn with a dashed line under
-  the same names, and marks its page as a debug build (`webpack.config.d/development-build.js`).
+  a redrawn set needs new names.
 - **No web app manifest, deliberately**: the web build is a page; installable platforms get native builds.
 
 ## Offline copy
@@ -118,10 +110,8 @@ failed update, starts the kept build. Downloads give up after 15 s without data,
 
 ## Build (`FinishWebDistribution`)
 
-- Replaces `/*{{BUILD}}*/null` in `index.html` with the build id and a map of every file to size and SHA-256 (first 16
-  hex digits = version), and writes `build.json` and its copy `daily/build.json`, inside the distribution
-  `publish-web.yml` deploys whole. The token is valid JS so the dev server works; the page is written from source, so
-  the task is idempotent.
+- Fills `index.html`'s build token with the build id and every file's size and SHA-256; the page is written from
+  source, so the task is idempotent.
 - `campfire.web.precompress` is **off**: GitHub Pages doesn't serve precompressed files (it gzips on the fly).
 - `settings.gradle.kts` uses `RepositoriesMode.PREFER_SETTINGS`, since the Kotlin/Wasm tooling adds the Node.js, Yarn,
   and Binaryen repositories to the root project.
