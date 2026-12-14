@@ -84,15 +84,21 @@ internal class GridBarLayout(
     val barsStart = lines.mapNotNull { it.margin }.maxOfOrNull { textWidth(it) + metrics.marginGap } ?: 0f
 
     /**
-     * How many bars every row of the run holds at [maxWidth]: the most that fit on every row of every line, so that a
-     * wrapped run keeps its columns; at least one, which a bar wider than the whole width overflows.
+     * How many bars every row of the run holds at [maxWidth], the same on every line, so that a wrapped run keeps its
+     * columns: as few rows as the most bars that fit leave, the bars shared out among them as evenly as fits, so that four
+     * bars slightly too wide are two and two, never three and one; at least one, which a bar wider than the whole width
+     * overflows.
      */
     fun barsPerRow(maxWidth: Float): Int {
         val count = columnWidths.size
         if (count == 0) return 1
-        return (count downTo 1).firstOrNull { perRow ->
-            (0 until count step perRow).all { start -> barsStart + rowWidth(start, minOf(start + perRow, count)) <= maxWidth }
-        } ?: 1
+        val most = (count downTo 1).firstOrNull { fits(it, maxWidth) } ?: return 1
+        val rows = (count + most - 1) / most
+        return ((count + rows - 1) / rows until most).firstOrNull { fits(it, maxWidth) } ?: most
+    }
+
+    private fun fits(perRow: Int, maxWidth: Float) = (0 until columnWidths.size step perRow).all { start ->
+        barsStart + rowWidth(start, minOf(start + perRow, columnWidths.size)) <= maxWidth
     }
 
     /** The widest any line of the run is unbroken, which a right-to-left song moves the run to its line end by. */

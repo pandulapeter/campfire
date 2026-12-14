@@ -178,6 +178,15 @@ class GridBarsTest {
     }
 
     @Test
+    fun `a run slightly too wide for its bars is wrapped into rows as even as fit`() {
+        val layout = layout("| C . . . | D . . . | E . . . | F . . . |")
+        assertEquals(2, layout.barsPerRow(layout.columnWidths.take(3).sum() + layout.metrics.barGap * 2.5f))
+        val five = layout("| C . . . | D . . . | E . . . | F . . . | G . . . |")
+        assertEquals(3, five.barsPerRow(five.columnWidths.take(4).sum() + five.metrics.barGap * 3.5f))
+        assertEquals(4, layout.barsPerRow(Float.POSITIVE_INFINITY))
+    }
+
+    @Test
     fun `a bar wider than the whole width is a row of its own and never cut`() {
         val layout = layout("| C . | Cmaj7#11~Dm7b5 . |")
         val placed = layout.placeLine(0, 4f)
