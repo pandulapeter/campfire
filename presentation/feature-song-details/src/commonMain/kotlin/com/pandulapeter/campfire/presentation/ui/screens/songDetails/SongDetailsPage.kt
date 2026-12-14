@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.Re
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongChange
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.songView.LocalSongTimingPicks
 import com.pandulapeter.campfire.presentation.ui.songView.LocalTuneNotesHeard
 import com.pandulapeter.campfire.presentation.ui.songView.LocalTapsStepSong
 import com.pandulapeter.campfire.presentation.ui.songView.SectionMotion
@@ -266,7 +267,7 @@ internal fun SongDetailsPage(
         val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
         LaunchedEffect(flingBehavior) { flingBehavior.keepReaderInPlace() }
         val isAcross = rememberIsAcross(flingBehavior, turnsByColumn = turnsByColumn)
-        SongTimingEffect(model, flingBehavior, scrollState, isContinuous, timings)
+        val timingPicks = rememberSongTimingPicks(model, flingBehavior, scrollState, isContinuous, timings)
         val gridBacking = rememberGridBacking(backing, model.backingPlays).also { BackingFollowEffect(it, rememberTuneHeard(it, model.backingPlays), scrollState, flingBehavior, isContinuous) }
         val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + if (turnsByColumn) STEP_ROW_HEIGHT else 0.dp
         // The lyrics scroll, so they need to be told from the outside how much room there is for them without
@@ -320,7 +321,7 @@ internal fun SongDetailsPage(
             val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays)) {
+            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalSongTimingPicks provides timingPicks, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays)) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()

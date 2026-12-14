@@ -1543,6 +1543,7 @@
         <item quantity="other">Défini dans cette chanson, décalé de %1$d cases</item>
     </plurals>
     <string name="song_details_timing">À partir d\'ici : %1$s</string>
+    <string name="song_details_timing_pick">Régler le métronome sur ce tempo et cette mesure</string>
     <string name="song_details_composer">Compositeur</string>
     <string name="song_details_lyricist">Parolier</string>
     <string name="song_details_arranger">Arrangeur</string>

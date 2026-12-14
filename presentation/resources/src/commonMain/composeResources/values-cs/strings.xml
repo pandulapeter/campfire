@@ -1588,6 +1588,7 @@
         <item quantity="other">Definováno v této písni, posunuto o %1$d pražců</item>
     </plurals>
     <string name="song_details_timing">Odsud: %1$s</string>
+    <string name="song_details_timing_pick">Nastavit metronom na toto tempo a takt</string>
     <string name="song_details_composer">Skladatel</string>
     <string name="song_details_lyricist">Textař</string>
     <string name="song_details_arranger">Aranžér</string>

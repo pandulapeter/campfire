@@ -1539,6 +1539,7 @@
         <item quantity="other">In diesem Song definiert, um %1$d Bünde verschoben</item>
     </plurals>
     <string name="song_details_timing">Ab hier: %1$s</string>
+    <string name="song_details_timing_pick">Metronom auf dieses Tempo und diese Taktart stellen</string>
     <string name="song_details_composer">Komponist</string>
     <string name="song_details_lyricist">Texter</string>
     <string name="song_details_arranger">Arrangeur</string>

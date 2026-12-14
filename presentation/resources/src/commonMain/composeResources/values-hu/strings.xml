@@ -1538,6 +1538,7 @@
         <item quantity="other">A dal határozza meg, %1$d bunddal eltolva</item>
     </plurals>
     <string name="song_details_timing">Innentől: %1$s</string>
+    <string name="song_details_timing_pick">A metronóm beállítása erre a tempóra és ütemre</string>
     <string name="song_details_composer">Zeneszerző</string>
     <string name="song_details_lyricist">Szövegíró</string>
     <string name="song_details_arranger">Hangszerelő</string>

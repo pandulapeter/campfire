@@ -200,7 +200,9 @@ fun prepareSongLyrics(
     val chords = (if (degreesShown) grouped.withDegrees(keys, notation) else grouped).namedAsShapes(namedSong, notation, nameCapo, namedInferredKey)
     val sectionBlocks = mutableListOf<IntRange>()
     val (fitted, isCut) = LayoutBudget.fit(song.toRenderSections(shouldShowChords, labels, showsTiming, imageSizes, placedChordsOf(standardSong, chords), sectionBlocks))
-    val sections = fitted.withoutEmptyTimings()
+    val shown = fitted.withoutEmptyTimings()
+    val openingIndex = if (showsTiming) shown.openingTimingIndex() else -1
+    val sections = if (openingIndex < 0) shown else shown.toMutableList().apply { add(openingIndex, song.openingTiming()) }
     return SongLyricsModel(
         song = song,
         sections = sections,
@@ -223,7 +225,11 @@ fun prepareSongLyrics(
             nameCapo = nameCapo,
             namedInferredKey = namedInferredKey,
             // The sections are the shown song's and the groups the standard one's, the same blocks written another way.
-            sectionBlocks = if (song.blocks.size == standardSong.blocks.size) shownSectionBlocks(fitted, sections, sectionBlocks) else emptyList(),
+            sectionBlocks = if (song.blocks.size == standardSong.blocks.size) {
+                shownSectionBlocks(fitted, shown, sectionBlocks).let { if (openingIndex < 0) it else it.toMutableList().apply { add(openingIndex, IntRange.EMPTY) } }
+            } else {
+                emptyList()
+            },
         ) else emptyList(),
         notationChords = notationChords,
         capoNaming = CapoNaming(shapesKey = shapesKey, isCapoShown = isCapoShown),
@@ -260,10 +266,23 @@ internal fun List<RenderSection>.withoutEmptyTimings(): List<RenderSection> {
 }
 
 /**
+ * Where [this] takes the line of the song's opening tempo and time signature: in front of its first lines, where a later
+ * change has a line of its own and nothing written before the first line already is that line; -1 elsewhere.
+ */
+internal fun List<RenderSection>.openingTimingIndex(): Int {
+    val first = indexOfFirst { it is RenderSection.Lines }
+    if (first < 0 || take(first).any { it is RenderSection.Timing }) return -1
+    return if (drop(first).any { it is RenderSection.Timing }) first else -1
+}
+
+/** The line of this song's opening tempo and time signature, as its header names them and the click reads them. */
+private fun ChordProSong.openingTiming() = ChordProBlock.Timing(tempo = metadata.tempo, time = metadata.time).toRenderSection().copy(isOpening = true)
+
+/**
  * The section each change of tempo or time signature in [sections] is in force from, one per [RenderSection.Timing] in
  * order: its own section, or 0 for a change written before the song's first line - inside an opening
  * `{start_of_verse}`, or under a comment above it - which stands in place above the first line, as it does in the PDF,
- * and is played from the song's start.
+ * and is played from the song's start. The opening's own line ([RenderSection.Timing.isOpening]) is no change.
  */
 internal fun timingSectionsOf(sections: List<RenderSection>): List<Int> {
     val timingSections = mutableListOf<Int>()
@@ -271,7 +290,7 @@ internal fun timingSectionsOf(sections: List<RenderSection>): List<Int> {
     sections.forEachIndexed { index, section ->
         when (section) {
             is RenderSection.Lines -> hasSeenLines = true
-            is RenderSection.Timing -> timingSections += if (hasSeenLines) index else 0
+            is RenderSection.Timing -> if (!section.isOpening) timingSections += if (hasSeenLines) index else 0
             else -> Unit
         }
     }

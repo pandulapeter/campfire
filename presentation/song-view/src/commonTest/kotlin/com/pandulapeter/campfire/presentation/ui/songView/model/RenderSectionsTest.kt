@@ -184,11 +184,11 @@ class RenderSectionsTest {
     @Test
     fun `a timing change is a line of its own between two sections or where it cuts one`() {
         assertEquals(
-            listOf("Versszak: lines", "timing 90 3/4", "Refrén: lines"),
+            listOf("timing 120 4/4", "Versszak: lines", "timing 90 3/4", "Refrén: lines"),
             shape("{tempo: 120}\n{time: 4/4}\n{sov}\n[G]la\n{eov}\n{tempo: 90}\n{time: 3/4}\n{soc}\n[G]la\n{eoc}"),
         )
         assertEquals(
-            listOf("Versszak: lines", "timing 90 4/4", ": lines"),
+            listOf("timing 120 4/4", "Versszak: lines", "timing 90 4/4", ": lines"),
             shape("{tempo: 120}\n{sov}\n[G]la\n{tempo: 90}\n[G]la\n{eov}"),
         )
     }
@@ -217,11 +217,11 @@ class RenderSectionsTest {
     fun `a timing change with no line after it is dropped`() {
         assertEquals(listOf("Versszak: lines"), shape("{tempo: 120}\n{sov}\n[G]la\n{eov}\n{tempo: 90}"))
         assertEquals(
-            listOf("Versszak: lines", "comment Note", "timing 80 4/4", "Versszak: lines"),
+            listOf("timing 120 4/4", "Versszak: lines", "comment Note", "timing 80 4/4", "Versszak: lines"),
             shape("{tempo: 120}\n{sov}\n[G]la\n{eov}\n{tempo: 90}\n{comment_italic: Note}\n{tempo: 80}\n{sov}\n[G]la\n{eov}"),
         )
         assertEquals(
-            listOf("Versszak: lines", "timing 90 4/4", "Tab: "),
+            listOf("timing 120 4/4", "Versszak: lines", "timing 90 4/4", "Tab: "),
             shape("{tempo: 120}\n{sov}\n[G]la\n{eov}\n{tempo: 90}\n{start_of_tab}\ne|--0--|\n{end_of_tab}", shouldShowChords = false),
         )
     }
@@ -466,14 +466,37 @@ class RenderSectionsTest {
 
     @Test
     fun `a change after a line of the song is in force from its own section`() {
-        val (_, timingSections) = timings("{tempo: 120}\n{sov}\n[G]la\n{tempo: 90}\n[G]la\n{eov}")
-        assertEquals(listOf(1), timingSections)
+        val (shape, timingSections) = timings("{tempo: 120}\n{sov}\n[G]la\n{tempo: 90}\n[G]la\n{eov}")
+        assertEquals(listOf("Timing", "Lines", "Timing", "Lines"), shape)
+        assertEquals(listOf(2), timingSections)
     }
 
     @Test
     fun `a song that changes nothing has no change in force`() {
         val (_, timingSections) = timings("{tempo: 120}\n{sov}\n[G]la\n{eov}")
         assertEquals(emptyList(), timingSections)
+    }
+
+    @Test
+    fun `a song with a later change shows its opening as a line above its first line`() {
+        val text = "{tempo: 120}\n{time: 3/4}\n{c: Gently}\n{sov}\n[G]la\n{eov}\n{time: 4/4}\n{sov}\n[G]la\n{eov}"
+        val sections = prepareSongLyrics(song = ChordProParser.parse(text), shouldShowChords = true, labels = labels).sections
+        assertEquals(listOf("Comment", "Timing", "Lines", "Timing", "Lines"), sections.map { it::class.simpleName })
+        assertEquals(RenderSection.Timing(tempo = "120", time = "3/4", isOpening = true), sections[1])
+        assertEquals(RenderSection.Timing(tempo = "120", time = "4/4"), sections[3])
+    }
+
+    @Test
+    fun `the opening has no line of its own where nothing changes later or the timings are not shown`() {
+        val unchanged = prepareSongLyrics(song = ChordProParser.parse("{tempo: 120}\n{sov}\n[G]la\n{eov}"), shouldShowChords = true, labels = labels)
+        assertTrue(unchanged.sections.none { it is RenderSection.Timing })
+        val hidden = prepareSongLyrics(
+            song = ChordProParser.parse("{tempo: 120}\n{sov}\n[G]la\n{eov}\n{tempo: 90}\n{sov}\n[G]la\n{eov}"),
+            shouldShowChords = true,
+            labels = labels,
+            showsTiming = false,
+        )
+        assertTrue(hidden.sections.none { it is RenderSection.Timing })
     }
 
     private fun firstLyric(text: String) = prepareSongLyrics(

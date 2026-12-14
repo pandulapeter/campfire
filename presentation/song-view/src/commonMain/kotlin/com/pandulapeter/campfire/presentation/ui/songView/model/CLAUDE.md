@@ -44,6 +44,10 @@
   renumber later folds. With the feature off it is joined over like a `{transpose}`, and only remembered beside the
   sections (`SongLyricsModel.joinedTimings`, the section each is in force from), for a song scrolling by itself.
 - A timing line with no song line after it is dropped; a change before the first line is in force from the start.
+- **A song with a later change shows its opening as a timing line** above its first line (`openingTimingIndex`,
+  `Timing.isOpening`): the header's tempo and time, so the opening has a metronome button too. None where something
+  written before the first line already is that line, the song changes nothing, or the Metronome feature is off. It is
+  no change (`timingSectionsOf` skips it).
 
 ### Fold keys
 

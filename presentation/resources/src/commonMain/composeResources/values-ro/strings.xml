@@ -1592,6 +1592,7 @@
         <item quantity="other">Definit în acest cântec, mutat cu %1$d de taste</item>
     </plurals>
     <string name="song_details_timing">De aici: %1$s</string>
+    <string name="song_details_timing_pick">Setează metronomul la acest tempo și această măsură</string>
     <string name="song_details_composer">Compozitor</string>
     <string name="song_details_lyricist">Textier</string>
     <string name="song_details_arranger">Aranjor</string>

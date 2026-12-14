@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.So
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.piecesOnScreen
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.timingIndexOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.timingIndexAtReadingLine
+import com.pandulapeter.campfire.presentation.ui.songView.SongTimingPicks
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -79,45 +80,67 @@ internal fun rememberSongPageTimings(
 
 /**
  * Hands [timings] the stretches of [model], the ones it is laid out without included, and, each time it is another one,
- * the stretch the page is headed for: in pages the one most of the lines on the screen it comes to rest on are under
- * ([timingIndexOf]), in one column ([isContinuous]) the one the line being played is in
- * ([timingIndexAtReadingLine]), a song scrolling by itself included, whose scroll is where the song is at every frame.
+ * the stretch the click follows: in pages the one most of the lines on the screen it comes to rest on are under
+ * ([timingIndexOf]), in one column ([isContinuous]) the one the line being played is in ([timingIndexAtReadingLine]), a
+ * song scrolling by itself included, whose scroll is where the song is at every frame; or the one picked with a timing
+ * line's button for as long as the screen holds it ([TimingPickState]). The opening's own line is no stretch: picked, it
+ * hands null, the song's own tempo with its setlist or library override.
  */
 @Composable
-internal fun SongTimingEffect(
+internal fun rememberSongTimingPicks(
     model: SongLyricsModel,
     flingBehavior: RowSnapFlingBehavior,
     scrollState: ScrollState,
     isContinuous: Boolean,
     timings: SongPageTimings,
-) {
-    val stretches = remember(model.sections) {
-        model.sections.filterIsInstance<RenderSection.Timing>().mapIndexed { index, timing -> timing.toSongTiming(index) }
-    }
+): SongTimingPicks {
+    val changes = remember(model.sections) { model.sections.filterIsInstance<RenderSection.Timing>().filterNot { it.isOpening } }
+    val stretches = remember(changes) { changes.mapIndexed { index, timing -> timing.toSongTiming(index) } }
     // With the metronome off the changes are no lines of the page, and no click follows them, but the song still plays
     // by them, so a song scrolling by itself is paced by those instead.
     val paced = remember(model.sections, model.joinedTimings) {
-        val shown = model.sections.mapIndexedNotNull { section, timing -> (timing as? RenderSection.Timing)?.let { section to it } }
+        val shown = model.sections.mapIndexedNotNull { section, timing -> (timing as? RenderSection.Timing)?.takeUnless { it.isOpening }?.let { section to it } }
         (shown + model.joinedTimings.map { it.section to it.timing }).mapIndexed { index, (section, timing) -> section to timing.toSongTiming(index) }
     }
     val latestTimings by rememberUpdatedState(timings)
     LaunchedEffect(paced) { latestTimings.onStretchesChanged(paced) }
-    LaunchedEffect(stretches, flingBehavior, scrollState, isContinuous) {
+    val state = remember(stretches, isContinuous) { TimingPickState() }
+    LaunchedEffect(state, flingBehavior, scrollState) {
         snapshotFlow {
             latestTimings.headedOffset()?.let { offset ->
                 if (isContinuous) {
-                    timingIndexAtReadingLine(offset, flingBehavior.rows, flingBehavior.readingWindow, scrollState.viewportSize, scrollState.maxValue)
+                    val index = timingIndexAtReadingLine(offset, flingBehavior.rows, flingBehavior.readingWindow, scrollState.viewportSize, scrollState.maxValue)
+                    TimingReading(index = index, anchor = index)
                 } else {
-                    piecesOnScreen(offset, scrollState.viewportSize, flingBehavior.rows, flingBehavior.readingWindow)
-                        ?.let { pieces -> timingIndexOf(pieces, flingBehavior.rows.timingSections) }
+                    // The offset is only an anchor while a pick holds, so that a song nobody picked in is read once per
+                    // change of what it follows rather than once per screen.
+                    piecesOnScreen(offset, scrollState.viewportSize, flingBehavior.rows, flingBehavior.readingWindow)?.let { pieces ->
+                        TimingReading(index = timingIndexOf(pieces, flingBehavior.rows.timingSections), anchor = if (state.isPicked) offset else UNPICKED)
+                    }
                 }
             }
         }
             .filterNotNull()
             .distinctUntilChanged()
-            .collect { index -> latestTimings.onStretchChanged(stretches.getOrNull(index)) }
+            .collect(state::read)
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.followed }.filterNotNull().collect { index -> latestTimings.onStretchChanged(stretches.getOrNull(index)) }
+    }
+    return remember(state, changes) {
+        SongTimingPicks(
+            followed = { state.followed ?: -1 },
+            onPick = { index ->
+                println("Song details: tempo and time picked from a timing line")
+                state.pick(index, anchor = if (isContinuous) null else latestTimings.headedOffset())
+            },
+            indexOf = { timing -> changes.indexOfFirst { it === timing } },
+        )
     }
 }
+
+/** The anchor of a screen of a song read in pages while nothing is picked on it. */
+private const val UNPICKED = Int.MIN_VALUE
 
 /** The stretch after the [index]-th change of a song, as its line on the page reads it and as the click plays it. */
 private fun RenderSection.Timing.toSongTiming(index: Int) = SongTiming(

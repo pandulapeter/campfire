@@ -152,10 +152,13 @@ sealed interface RenderSection {
      * Where a `{tempo}` or a `{time}` further down the song changes how it is played, naming both from there on as the
      * click plays them: the [tempo] held to the click's range, null where the song never names one, and the [time]
      * signature the click counts, the common time where the song names none. Always a unit of its own between two
-     * sections, a line where it stands (see [SongUnits.timingSections]), and never folded or cut.
+     * sections, a line where it stands (see [SongUnits.timingSections]), and never folded or cut. [isOpening] where it
+     * names the song's opening tempo and time signature, which a song with a later change shows above its first line so
+     * that the opening has a line to pick it by too: no change, so the click keeps the opening's own tempo there, with
+     * its setlist or library override.
      */
     @Immutable
-    data class Timing(val tempo: String?, val time: String) : RenderSection
+    data class Timing(val tempo: String?, val time: String, val isOpening: Boolean = false) : RenderSection
 
     /**
      * A picture the song names, a unit of its own between sections, never cut or folded, and kept in lyrics-only mode,

@@ -1539,6 +1539,7 @@
         <item quantity="other">Definido en esta canción, movido %1$d trastes</item>
     </plurals>
     <string name="song_details_timing">Desde aquí: %1$s</string>
+    <string name="song_details_timing_pick">Ajustar el metrónomo a este tempo y compás</string>
     <string name="song_details_composer">Compositor</string>
     <string name="song_details_lyricist">Letrista</string>
     <string name="song_details_arranger">Arreglista</string>

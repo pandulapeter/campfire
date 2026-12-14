@@ -1539,6 +1539,7 @@
         <item quantity="other">Gedefinieerd in dit nummer, %1$d frets verschoven</item>
     </plurals>
     <string name="song_details_timing">Vanaf hier: %1$s</string>
+    <string name="song_details_timing_pick">Metronoom op dit tempo en deze maatsoort zetten</string>
     <string name="song_details_composer">Componist</string>
     <string name="song_details_lyricist">Tekstschrijver</string>
     <string name="song_details_arranger">Arrangeur</string>

@@ -1539,6 +1539,7 @@
         <item quantity="other">Ορίζεται σε αυτό το τραγούδι, μετακινημένο κατά %1$d τάστα</item>
     </plurals>
     <string name="song_details_timing">Από εδώ: %1$s</string>
+    <string name="song_details_timing_pick">Ρύθμιση του μετρονόμου σε αυτό το τέμπο και μέτρο</string>
     <string name="song_details_composer">Συνθέτης</string>
     <string name="song_details_lyricist">Στιχουργός</string>
     <string name="song_details_arranger">Ενορχήστρωση</string>

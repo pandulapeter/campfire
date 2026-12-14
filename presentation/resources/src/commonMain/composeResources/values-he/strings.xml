@@ -1589,6 +1589,7 @@
         <item quantity="other">מוגדר בשיר הזה, הוזז ב־%1$d סריגים</item>
     </plurals>
     <string name="song_details_timing">מכאן: %1$s</string>
+    <string name="song_details_timing_pick">כיוון המטרונום לקצב ולמשקל האלה</string>
     <string name="song_details_composer">מלחין</string>
     <string name="song_details_lyricist">כותב המילים</string>
     <string name="song_details_arranger">מעבד</string>

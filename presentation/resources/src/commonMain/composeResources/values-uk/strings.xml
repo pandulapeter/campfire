@@ -1592,6 +1592,7 @@
         <item quantity="other">Визначено в цій пісні, зсунуто на %1$d ладів</item>
     </plurals>
     <string name="song_details_timing">Звідси: %1$s</string>
+    <string name="song_details_timing_pick">Налаштувати метроном на цей темп і розмір</string>
     <string name="song_details_composer">Композитор</string>
     <string name="song_details_lyricist">Автор слів</string>
     <string name="song_details_arranger">Аранжувальник</string>

@@ -1539,6 +1539,7 @@
         <item quantity="other">Definito in questa canzone, spostato di %1$d tasti</item>
     </plurals>
     <string name="song_details_timing">Da qui: %1$s</string>
+    <string name="song_details_timing_pick">Imposta il metronomo su questo tempo e questa misura</string>
     <string name="song_details_composer">Compositore</string>
     <string name="song_details_lyricist">Paroliere</string>
     <string name="song_details_arranger">Arrangiatore</string>

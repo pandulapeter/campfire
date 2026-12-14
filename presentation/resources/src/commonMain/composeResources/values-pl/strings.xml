@@ -1583,6 +1583,7 @@
         <item quantity="other">Zdefiniowany w tej piosence, przesunięty o %1$d progów</item>
     </plurals>
     <string name="song_details_timing">Od tego miejsca: %1$s</string>
+    <string name="song_details_timing_pick">Ustaw metronom na to tempo i metrum</string>
     <string name="song_details_composer">Kompozytor</string>
     <string name="song_details_lyricist">Autor tekstu</string>
     <string name="song_details_arranger">Aranżer</string>

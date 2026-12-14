@@ -123,6 +123,11 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
   under, an earlier change winning a tie, from beat one of the next bar (`timingIndexOf`, tested): a one-line intro in
   5/4 above two verses is the player's to count, as with any metronome, and a lasting change is followed within half a
   page. The page's top is no signal: it would click the intro's 5/4 through both verses.
+- **A metronome button after every timing line sets the click to it** (`SongTimingLine`, `LocalSongTimingPicks`), the
+  opening's line too, which hands back the opening's own tempo with its overrides; it neither starts nor stops the
+  click. The pick holds for its screen only (`TimingPickState`): in pages until the song settles anywhere else, in one
+  column until the reading line comes under another change. The line the click follows is marked, picked or not: the
+  others and their buttons fade to 60 %.
 - **In one column there is no screen to vote**, so the click follows the line being played, a third down what can be
   read (`timingIndexAtReadingLine`, tested): it changes as the change's line comes to it, by hand or scrolling by
   itself, never only once that line leaves the top. The song's end is under its last change, which the reading line
