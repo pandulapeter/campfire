@@ -134,7 +134,7 @@ public object ChordProSectionTimings {
      * [text] with a header line of [field] where the song names none of it anywhere, reading [songValue]: the first
      * body line of a field the header lacks is read as the whole song's, not as a change.
      */
-    private fun withSongValue(text: String, field: Field, songValue: String): String {
+    internal fun withSongValue(text: String, field: Field, songValue: String): String {
         val metadata = ChordProParser.parse(text).metadata
         val named = if (field == Field.TEMPO) metadata.tempo else metadata.time
         return if (named == null) ChordProMetadataFields.declare(text, mapOf(field.metadataField to songValue)) else text

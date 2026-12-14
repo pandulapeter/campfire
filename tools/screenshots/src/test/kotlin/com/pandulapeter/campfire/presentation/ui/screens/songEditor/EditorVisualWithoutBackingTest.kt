@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
@@ -32,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_bars
@@ -58,7 +60,7 @@ internal class EditorVisualWithoutBackingTest {
     private val inSheet = hasAnyAncestor(isDialog())
 
     @Test
-    fun `the visual pane edits chords with no style or tempo while the backing tracks are off`() = runAppTest(
+    fun `the visual pane edits chords and a part’s tempo with no style while the backing tracks are off`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
@@ -82,9 +84,12 @@ internal class EditorVisualWithoutBackingTest {
         val keySteps = onAllNodes(hasContentDescription(string(Res.string.song_editor_transpose_text_up))).fetchSemanticsNodes()
         assertEquals(1, keySteps.size, "The key was shown twice.")
 
-        // A section's sheet keeps its own editing and offers nothing of what plays under it.
+        // A section's sheet keeps its own editing, its tempo among it, and offers nothing of what plays under it.
         openSectionSheet(VERSE)
         assertNoneShown(hasText(string(Res.string.backing_style)) and inSheet, "The section's sheet offered a style.")
+        val faster = hasContentDescription(string(Res.string.song_details_tempo_increase)) and hasClickAction() and inSheet
+        onNode(faster).performScrollTo()
+        tap(faster)
         closeSheet()
 
         // The chorus moved up once passes the hidden grid as well as the verse, the place it is drawn in.
@@ -107,6 +112,7 @@ internal class EditorVisualWithoutBackingTest {
         assertTrue(saved.indexOf("{start_of_chorus") < saved.indexOf("{start_of_verse"), saved)
         assertTrue(saved.indexOf("{start_of_verse") < saved.indexOf("{start_of_grid"), saved)
         assertEquals(1, saved.split("{start_of_grid").size - 1, saved)
+        assertTrue(Regex("\\{tempo: \\d+\\}").containsMatchIn(saved), saved)
     }
 
     private fun AppTestScope.pencilOf(title: String) = hasContentDescription(text(Res.string.backing_section_edit, title)) and hasClickAction()

@@ -79,11 +79,7 @@ internal fun VisualSectionSheetHost(
         canMoveDown = blockOffsetOf(shownBlocks, part.block, 1) != null,
         canRemove = isGone || parts.parts.size > 1,
         onDuplicate = { edit("duplicated") { ChordProSongBlocks.withBlockDuplicated(it, part.block) } },
-        onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus) {
-            { edit("repeated") { ChordProSongBlocks.withChorusRecalled(it, part.block) } }
-        } else {
-            null
-        },
+        onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus) { { edit("repeated") { ChordProSongBlocks.withChorusRecalled(it, part.block) } } } else null,
         onMoved = { offset ->
             blockOffsetOf(shownBlocks, part.block, offset)?.let { by ->
                 edit("moved") { ChordProSongBlocks.withBlockMoved(it, part.block, by) }
@@ -146,6 +142,7 @@ internal fun VisualSectionSheetHost(
                 )
             }
         },
+        timing = if (isOwnLyrics) { { PartTimingControls(reading = reading, block = part.block, edits = edits, isEnabled = !isGone) } } else null,
         backing = if (isOwnLyrics && lyric != null && isBackingShown) {
             {
                 SungSectionBacking(

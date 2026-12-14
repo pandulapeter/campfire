@@ -168,7 +168,9 @@ workbench's `VisualSongHost`.
   (`BackingSession.moves`) closes the part's, chord's, and note's sheets (`OpenedLyricSheets`). A run of typing is one
   step (`TypingRun`).
 - **With the Backing tracks off** (`isBackingShown`) only the song's own editing stays: no suggestions, Add bars, or
-  anything of styles, timing, or backing on heads and sheets. A grid hidden from the song is not drawn
+  anything of styles, a grid's timing, or backing on heads and sheets; a lyric part's sheet keeps its tempo and time
+  signature (`PartTimingControls`, over `ChordProBlockTimings`, the grid sheet's controls), which the dock and the
+  metronome read without the backing too (breadcrumbs `Visual section tempo set` / `reset`, `time signature set`). A grid hidden from the song is not drawn
   (`shownBlocksOf`): a part moved over one passes it (`blockOffsetOf`), so the text keeps the order shown.
 - Breadcrumbs, never words or chord names: `Visual section renamed` (`: typed`, once per sheet) / `players set: <instrument>` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed` / `added` / `inserted` / `merged`, `Visual chorus repeated`, `Visual chords copied`, `Visual chord picked` /

@@ -40,7 +40,8 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
  * What a part of the song opens on the Visual pane, nothing to save, every press written at once: its name (the
  * kinds' chips and Other, [names], where it can be renamed), who it is for ([players], where its start line can say),
  * Duplicate, Repeat for a chorus ([onRepeat], a `{chorus}` after it), Move up and Move down, a lyric section's own
- * actions ([lyricActions], handed the sheet's close, as each closes it once done), then what plays under it
+ * actions ([lyricActions], handed the sheet's close, as each closes it once done), its tempo and time signature
+ * ([timing], a lyric section's, with or without the backing), then what plays under it
  * ([backing], a lyric section on a song with grids), with Remove in the header while another part is left. Every
  * control is set once, so the whole sheet scrolls.
  */
@@ -59,6 +60,7 @@ internal fun VisualSectionSheet(
     names: (@Composable () -> Unit)?,
     players: (@Composable () -> Unit)?,
     lyricActions: (@Composable (close: () -> Unit) -> Unit)?,
+    timing: (@Composable () -> Unit)?,
     backing: (@Composable () -> Unit)?,
 ) = CampfireBottomSheet(
     title = title,
@@ -96,6 +98,7 @@ internal fun VisualSectionSheet(
             SectionAction(icon = Res.drawable.ic_move_down, label = Res.string.setlists_move_down, isEnabled = canMoveDown, onClick = { onMoved(1) })
             lyricActions?.invoke { sheet.close() }
         }
+        timing?.invoke()
         backing?.invoke()
     }
 }

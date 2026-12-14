@@ -22,16 +22,67 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
  * an edit moving, copying, or removing whole blocks, as [ChordProSectionTimings] keeps a chart's grids: a block's own are
  * the `{tempo}` and `{time}` lines standing directly before it, which go with it, and every other block plays on in the
  * tempo and time signature it played in, a line of its own written before one that would otherwise change. A line holds
- * from where it stands, so what is in force at a block is the last one written before it, else the song's.
+ * from where it stands, so what is in force at a block is the last one written before it, else the song's. A lyric
+ * part's own are read and set here as a grid's are by [ChordProSectionTimings] ([timingOf], [withTempo], [withTime]).
  */
-internal object ChordProBlockTimings {
+public object ChordProBlockTimings {
+
+    /** The tempo and time signature the block [block] of [text] plays in, as [ChordProSectionTimings.timingsOf] reads a grid's. */
+    public fun timingOf(text: String, block: Int): GridSectionTiming? {
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        val target = blocks.getOrNull(block) ?: return null
+        val lines = ChordProLines.splitLines(text)
+        val isOpening = ChordProHeaderLayout.bodyStartIndex(lines) >= target.firstLine
+        val own = if (isOpening) emptyList() else ownLinesOf(lines, target).map { ChordProSectionTimings.kindOf(lines[it]) }
+        val inForce = inForceOf(text, blocks)[block]
+        return GridSectionTiming(inForce.tempo, inForce.time, Field.TEMPO in own, Field.TIME in own, isOpening)
+    }
+
+    /**
+     * [text] with the block [block] played at [tempo], every other block as it was, as [ChordProSectionTimings.withTempo]
+     * sets a grid's: a line of its own before it, or the song's where it opens the body; a null one takes its line away.
+     */
+    public fun withTempo(text: String, block: Int, tempo: String?, songTempo: String): String =
+        withValue(text, block, Field.TEMPO, tempo?.trim()?.takeIf { ChordProTempo.parse(it) != null }, songTempo)
+
+    /** [text] with the block [block] played in [time], as [withTempo] sets a tempo. */
+    public fun withTime(text: String, block: Int, time: String?, songTime: String): String =
+        withValue(text, block, Field.TIME, time?.trim()?.takeIf { ChordProTime.parse(it) != null }, songTime)
+
+    private fun withValue(text: String, block: Int, field: Field, value: String?, songValue: String): String {
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        val target = blocks.getOrNull(block) ?: return text
+        val lines = ChordProLines.splitLines(text)
+        val others = List(blocks.size) { it.takeUnless { it == block } }
+        if (ChordProHeaderLayout.bodyStartIndex(lines) >= target.firstLine) {
+            if (value == null || field.isSame(inForceOf(text, blocks)[block].of(field), value)) return text
+            return withTimingsKept(text, ChordProSectionTimings.withHeaderValue(text, field, value), others)
+        }
+        // A song naming no value of [field] is given [songValue] first, which the blocks after this one then play on in.
+        val before = if (value == null) text else ChordProSectionTimings.withSongValue(text, field, songValue)
+        val written = ChordProLines.splitLines(before)
+        val existing = ownLinesOf(written, ChordProSongBlocks.blocksOf(before)[block]).firstOrNull { ChordProSectionTimings.kindOf(written[it]) == field }
+        val without = if (existing == null) before else ChordProLines.joinLines(written.filterIndexed { index, _ -> index != existing }, before)
+        val edited = when {
+            value == null || field.isSame(inForceOf(without).getOrNull(block)?.of(field), value) -> without
+            else -> withOwnLine(without, ChordProSongBlocks.blocksOf(without)[block], field, value)
+        }
+        return if (edited == text) text else withTimingsKept(before, edited, others)
+    }
+
+    /** The `{tempo}` and `{time}` lines standing before [block]'s first line, after anything else of its lead. */
+    private fun ownLinesOf(lines: List<String>, block: SongBlock): List<Int> {
+        var first = block.firstLine
+        while (first > block.leadLine && ChordProSectionTimings.kindOf(lines[first - 1]) != null) first--
+        return (first until block.firstLine).toList()
+    }
 
     /**
      * [after], a block edit of [before], with every block of it that [origins] names (by its index in [before]'s blocks,
      * null for none to keep) in the tempo and time signature it played in there. A block that comes to open the song
      * brings its own lines into the header as the song's, and sets the header's where it played in another.
      */
-    fun withTimingsKept(before: String, after: String, origins: List<Int?>): String {
+    internal fun withTimingsKept(before: String, after: String, origins: List<Int?>): String {
         val wanted = inForceOf(before)
         var text = ChordProSectionTimings.withOpeningLinesInHeader(after) { ChordProSongBlocks.blocksOf(it).firstOrNull()?.firstLine }
         // Read again only after a line is written, so that a long song's blocks are not parsed again for each of them.

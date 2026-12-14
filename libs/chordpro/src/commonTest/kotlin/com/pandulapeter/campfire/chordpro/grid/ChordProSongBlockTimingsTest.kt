@@ -16,6 +16,28 @@ class ChordProSongBlockTimingsTest {
 
     private val paragraphBeforeTempo = "{title: Song}\n{tempo: 90}\n\nLine one\n{tempo: 120}\n{start_of_chorus}\nChorus\n{end_of_chorus}\n"
 
+    private val twoVerses = "{title: Song}\n{tempo: 90}\n\n{start_of_verse}\nOne\n{end_of_verse}\n\n{start_of_verse}\nTwo\n{end_of_verse}\n\n{start_of_chorus}\nThree\n{end_of_chorus}\n"
+
+    @Test
+    fun `a lyric part’s tempo set is a line of its own before it which the part after it does not take`() {
+        val set = ChordProBlockTimings.withTempo(twoVerses, block = 1, tempo = "120", songTempo = "90")
+        assertEquals(twoVerses.replace("\n\n{start_of_verse}\nTwo", "\n\n{tempo: 120}\n{start_of_verse}\nTwo").replace("\n\n{start_of_chorus}", "\n\n{tempo: 90}\n{start_of_chorus}"), set)
+        assertEquals(GridSectionTiming(tempo = "120", time = null, hasOwnTempo = true, hasOwnTime = false, isOpening = false), ChordProBlockTimings.timingOf(set, block = 1))
+        assertEquals("90", ChordProBlockTimings.timingOf(set, block = 2)?.tempo)
+        assertEquals(twoVerses, ChordProBlockTimings.withTempo(set, block = 1, tempo = null, songTempo = "90").replace("{tempo: 90}\n{start_of_chorus}", "{start_of_chorus}"))
+    }
+
+    @Test
+    fun `the opening part’s time signature is the song’s and a later part’s keeps the rest in theirs`() {
+        val opening = ChordProBlockTimings.withTime(twoVerses, block = 0, time = "3/4", songTime = "4/4")
+        assertEquals(twoVerses.replace("{tempo: 90}\n", "{tempo: 90}\n{time: 3/4}\n"), opening)
+        assertEquals(true, ChordProBlockTimings.timingOf(opening, block = 0)?.isOpening)
+        val later = ChordProBlockTimings.withTime(twoVerses, block = 1, time = "6/8", songTime = "4/4")
+        assertEquals("6/8", ChordProBlockTimings.timingOf(later, block = 1)?.time)
+        assertEquals("4/4", ChordProBlockTimings.timingOf(later, block = 2)?.time)
+        assertEquals("4/4", ChordProBlockTimings.timingOf(later, block = 0)?.time)
+    }
+
     @Test
     fun `a paragraph ends before the tempo line of the block after it`() {
         val blocks = ChordProSongBlocks.blocksOf(paragraphBeforeTempo)
