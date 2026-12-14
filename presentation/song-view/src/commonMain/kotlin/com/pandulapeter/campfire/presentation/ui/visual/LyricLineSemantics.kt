@@ -31,8 +31,8 @@ import com.pandulapeter.campfire.presentation.resources.visual_edit_words
 /**
  * What a screen reader is offered on a lyric line of the Visual pane, which a finger edits by where it lands: the line
  * read as one (its chords where they fall), its press typing into its words ([onEditWords], where they can be), Add
- * chord at its start, and for each chord ([lyrics] as written, [shown] in the reader's notation) Change, Remove, and
- * Move left and right by a word (`ChordProLyricChords.wordStepOf`), left and right as the line is drawn: in the direction
+ * chord at its start, for each chord row's mark Change, and for each chord or annotation ([lyrics] as written, [shown] in
+ * the reader's notation) Change, Remove, and Move left and right by a word (`ChordProLyricChords.wordStepOf`), left and right as the line is drawn: in the direction
  * of the run of words holding the chord ([isRunRightToLeftAt]), decided here from the text, since the drawing is not laid
  * out yet when a line is first composed.
  */
@@ -51,10 +51,11 @@ internal fun Modifier.lyricLineSemantics(
     val actions = buildList {
         add(CustomAccessibilityAction(stringResource(Res.string.visual_add_chord)) { onChordClicked(LyricChordPlace(line, null, 0, null)).let { true } })
         lyrics.chords.forEachIndexed { index, chord ->
-            if (!isEditableChord(lyrics, index)) return@forEachIndexed
-            val bracket = ChordProLyricChords.bracketOf(lyrics, index) ?: return@forEachIndexed
             val name = shown.chords[index].name
-            add(CustomAccessibilityAction(textResource(Res.string.visual_chord_change, name)) { onChordClicked(LyricChordPlace(line, bracket, chord.position, chord.name)).let { true } })
+            val change = CustomAccessibilityAction(textResource(Res.string.visual_chord_change, name)) { onChordClicked(lyricChordPlaceOf(line, lyrics, index)).let { true } }
+            if (chord.isMark) add(change)
+            val bracket = ChordProLyricChords.bracketOf(lyrics, index) ?: return@forEachIndexed
+            add(change)
             add(CustomAccessibilityAction(textResource(Res.string.song_details_attachment_remove, name)) { onChordRemoved(bracket).let { true } })
             val isRightToLeft = isRunRightToLeftAt(lyrics.text, chord.position, isLineRightToLeft)
             for (isForward in listOf(false, true)) {

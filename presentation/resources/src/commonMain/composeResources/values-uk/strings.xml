@@ -962,6 +962,11 @@
     <string name="visual_merge_above">Об’єднати з частиною вище</string>
     <string name="visual_use_chords_of">Узяти акорди з…</string>
     <string name="visual_add_chord">Додати акорд</string>
+    <string name="visual_words">Слова</string>
+    <string name="visual_words_typed">Введіть слова</string>
+    <string name="visual_row_marks">Тактові риски й повтори</string>
+    <string name="visual_repeat_fewer">Менше повторів</string>
+    <string name="visual_repeat_more">Більше повторів</string>
     <string name="visual_new_section_here">Нова частина звідси</string>
     <string name="visual_delete_line">Видалити рядок</string>
     <string name="visual_paste_lyrics">Вставити текст пісні</string>

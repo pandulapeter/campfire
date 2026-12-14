@@ -918,6 +918,11 @@
     <string name="visual_merge_above">Juntar com a de cima</string>
     <string name="visual_use_chords_of">Usar acordes de…</string>
     <string name="visual_add_chord">Adicionar acorde</string>
+    <string name="visual_words">Palavras</string>
+    <string name="visual_words_typed">Escreva palavras</string>
+    <string name="visual_row_marks">Barras de compasso e repetições</string>
+    <string name="visual_repeat_fewer">Menos repetições</string>
+    <string name="visual_repeat_more">Mais repetições</string>
     <string name="visual_new_section_here">Nova parte a partir daqui</string>
     <string name="visual_delete_line">Excluir linha</string>
     <string name="visual_paste_lyrics">Colar letra</string>

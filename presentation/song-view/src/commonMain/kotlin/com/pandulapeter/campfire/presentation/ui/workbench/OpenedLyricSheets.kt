@@ -65,7 +65,7 @@ internal class OpenedLyricSheets {
 
     /** The place the chord sheet is open on, for its line; the place marked only for a chord being added. */
     fun pickedPlace() = chord?.let { place ->
-        PickedChordPlace(line = place.line, position = place.position.takeIf { place.bracket == null }, readSheetTop = { chordSheetTop }, onCovered = { chordSheetCovered = it })
+        PickedChordPlace(line = place.line, position = place.position.takeIf { place.bracket == null && place.mark == null }, readSheetTop = { chordSheetTop }, onCovered = { chordSheetCovered = it })
     }
 
     fun close() {

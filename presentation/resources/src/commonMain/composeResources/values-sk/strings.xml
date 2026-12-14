@@ -959,6 +959,11 @@
     <string name="visual_merge_above">Zlúčiť s časťou nad</string>
     <string name="visual_use_chords_of">Použiť akordy z…</string>
     <string name="visual_add_chord">Pridať akord</string>
+    <string name="visual_words">Slová</string>
+    <string name="visual_words_typed">Napíšte slová</string>
+    <string name="visual_row_marks">Taktové čiary a repetície</string>
+    <string name="visual_repeat_fewer">Menej opakovaní</string>
+    <string name="visual_repeat_more">Viac opakovaní</string>
     <string name="visual_new_section_here">Nová časť odtiaľto</string>
     <string name="visual_delete_line">Odstrániť riadok</string>
     <string name="visual_paste_lyrics">Vložiť text piesne</string>

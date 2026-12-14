@@ -9,11 +9,11 @@
 -->
 # Plan: the song editor's Visual pane at parity with Text
 
-**Status:** in progress. Landed on 2026-12-14: step 1; step 2 but a part of one
-item as its head alone (it waits for step 3, which takes its row's Edit in Text away); of step 4 a note's Move up and Move
-down; of step 5 Add with Note, Tab, and Sheet music at the song's end and in a lyric part's sheet (Add bars stays a
-button: it is a menu of names itself); of step 6 a note's look; of step 8 a lyric part's tempo and time signature in its
-sheet, with the Backing tracks off too (not yet on its head, which wants every part's timing read in one pass:
+**Status:** in progress. Landed on 2026-12-14: step 1; step 2 but a part of one item as its head alone (it waits for
+step 3, which takes its row's Edit in Text away); of step 4 a note's Move up and Move down; of step 5 Add with Note,
+Tab, and Sheet music at the song's end and in a lyric part's sheet (Add bars stays a button: it is a menu of names
+itself); of step 6 a note's look; step 7; of step 8 a lyric part's tempo and time signature in its sheet, with the
+Backing tracks off too (not yet on its head, which wants every part's timing read in one pass:
 `ChordProBlockTimings.timingOf` parses the whole song for one part).
 Written against the code on 2026-12-14 (c2a3c13d58), from a read of the pane's code and
 renders of a song holding every kind of content, at phone width and at the default desktop window. `ui/` is the

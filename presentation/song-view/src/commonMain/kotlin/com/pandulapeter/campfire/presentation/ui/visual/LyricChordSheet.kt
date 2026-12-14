@@ -30,28 +30,42 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomShe
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 
 /**
- * What a chord of a lyric line opens on the Visual pane, or a place between its letters (Add chord): the chord picked as
- * a bar's is ([ChordPicker]: the song's likely chords there first, each written and done with, then the roots,
- * qualities, and bass, and a chord typed by name), with Remove in the header for a chord written. Nothing to save: a pick
- * is written at once, an added chord then being the one the sheet picks for. Where the sheet's top is ([onTopMoved]) is
- * for the pane to keep the line above it.
+ * What a chord, an annotation, or a chord row's mark of a lyric line opens on the Visual pane, or a place between its
+ * letters (Add chord): the chord picked as a bar's is ([ChordPicker]: the song's likely chords there first, each written
+ * and done with, then the roots, qualities, and bass, and a chord typed by name, or words behind its Words chip), with
+ * Remove in the header for one written. On a chord row ([canHoldMarks]) its marks are offered under the picker
+ * ([RowMarkChips]); a mark opens on those alone. Nothing to save: a pick is written at once, an added chord then being
+ * the one the sheet picks for, while a mark or words added are done with. Where the sheet's top is ([onTopMoved]) is for
+ * the pane to keep the line above it.
  *
- * @param chord The chord in the standard notation, null for one being added.
+ * @param chord What its bracket holds (a chord in the standard notation, an annotation's `*` and words) or the mark's
+ *   text ([isMark]), null for one being added.
  * @param onChosen A suggestion or a typed chord, the sheet closing after it.
+ * @param onWords Words typed for an annotation, the sheet closing after them.
+ * @param onMark A mark picked: added, the sheet closing after it, or the one the sheet is open on renamed.
  */
 @Composable
 internal fun LyricChordSheet(
     chord: String?,
+    isMark: Boolean,
+    canHoldMarks: Boolean,
     suggestions: List<String>,
     keys: List<String>,
     notation: ChordNotation,
     onPicked: (String) -> Unit,
     onChosen: (name: String, isTyped: Boolean) -> Unit,
+    onWords: (String) -> Unit,
+    onMark: (String) -> Unit,
     onRemove: () -> Unit,
     onTopMoved: (Float) -> Unit,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
-    title = chord?.let { chordLabelOf(it, notation) } ?: stringResource(Res.string.visual_add_chord),
+    title = when {
+        chord == null -> stringResource(Res.string.visual_add_chord)
+        isMark -> chord
+        chord.startsWith(ANNOTATION_MARK) -> chord.drop(1)
+        else -> chordLabelOf(chord, notation)
+    },
     actions = if (chord != null) {
         { close ->
             SheetRemoveButton(onRemove = onRemove, close = close)
@@ -74,18 +88,35 @@ internal fun LyricChordSheet(
             .padding(contentPadding)
             .padding(bottom = 16.dp),
     ) {
-        ChordPicker(
-            chord = chord,
-            suggestions = suggestions,
-            keys = keys,
-            notation = notation,
-            canHold = false,
-            isHeld = false,
-            onPicked = { picked -> picked?.let(onPicked) },
-            onChosen = { name, isTyped ->
-                onChosen(name, isTyped)
-                sheet.close()
-            },
-        )
+        if (!isMark) {
+            val words = chord?.takeIf { it.startsWith(ANNOTATION_MARK) }?.drop(1)
+            ChordPicker(
+                chord = chord.takeIf { words == null },
+                suggestions = suggestions,
+                keys = keys,
+                notation = notation,
+                canHold = false,
+                isHeld = false,
+                onPicked = { picked -> picked?.let(onPicked) },
+                onChosen = { name, isTyped ->
+                    onChosen(name, isTyped)
+                    sheet.close()
+                },
+                words = words,
+                onWords = { typed ->
+                    onWords(typed)
+                    sheet.close()
+                },
+            )
+        }
+        if (canHoldMarks) {
+            RowMarkChips(
+                mark = chord.takeIf { isMark },
+                onPicked = { mark ->
+                    onMark(mark)
+                    if (!isMark) sheet.close()
+                },
+            )
+        }
     }
 }

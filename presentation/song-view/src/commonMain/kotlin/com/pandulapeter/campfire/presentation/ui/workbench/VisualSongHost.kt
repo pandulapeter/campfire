@@ -241,6 +241,7 @@ private fun rememberVisualSongActions(
             lines = VisualLineActions(
                 onChordClicked = sheets::chordOpened,
                 onChordMoved = edits::chordMoved,
+                onMarkMoved = edits::markMoved,
                 onChordRemoved = edits::chordRemoved,
                 onWordsEdited = edits::wordsEdited,
                 onLineJoined = edits::lineJoined,

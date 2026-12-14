@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
+import com.pandulapeter.campfire.chordpro.edit.ChordProRowTokens
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockComments
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
@@ -189,4 +190,10 @@ internal fun LaneEdits.notePlayersSet(comment: SongBlockContent.Comment, selecto
 internal fun LaneEdits.chordRemoved(line: Int, bracket: Int) {
     println("Visual chord removed")
     changeText { current -> ChordProLyricChords.withChordRemoved(current, line, bracket) }
+}
+
+/** The mark [mark] of the chord row [line] dragged to [position] of its row, landing between two of its tokens. */
+internal fun LaneEdits.markMoved(line: Int, mark: Int, position: Int) {
+    println("Visual mark moved")
+    changeLine { current -> ChordProRowTokens.withMarkMoved(current, line, mark, position) }
 }

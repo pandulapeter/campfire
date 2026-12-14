@@ -9,11 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,7 +41,10 @@ import com.pandulapeter.campfire.presentation.resources.backing_bar_typed
 import com.pandulapeter.campfire.presentation.resources.backing_bar_typed_error
 import com.pandulapeter.campfire.presentation.resources.confirm
 import com.pandulapeter.campfire.presentation.resources.ic_check
+import com.pandulapeter.campfire.presentation.resources.visual_words
+import com.pandulapeter.campfire.presentation.resources.visual_words_typed
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.LocalShowsShortcutHints
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.rememberFirstFieldFocusRequester
@@ -50,14 +56,20 @@ import org.jetbrains.compose.resources.painterResource
  * over nothing. The caret is put in it as the sheet opens only where a hardware keyboard is there to type on, so that a
  * player at a desktop selects a place and types `Am7` and Enter, while a phone's sheet never opens behind its keyboard.
  * There it comes back after each chip picked above it ([picks], their count), so typing goes on in it.
+ *
+ * Where words can stand in a chord's place ([onWords], a lyric line's annotation), a Words chip over the field makes
+ * what is typed words, handed over as typed whatever they read as, the field opening so on an annotation's [words].
  */
 @Composable
 internal fun TypedChordField(
     notation: ChordNotation,
     picks: Int,
+    words: String?,
     onTyped: (String) -> Unit,
-) {
-    var typed by remember { mutableStateOf("") }
+    onWords: ((String) -> Unit)?,
+) = Column {
+    var typed by remember { mutableStateOf(words.orEmpty()) }
+    var isWords by remember { mutableStateOf(words != null) }
     var isWrong by remember { mutableStateOf(false) }
     val showsShortcutHints = LocalShowsShortcutHints.current
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = showsShortcutHints)
@@ -67,8 +79,25 @@ internal fun TypedChordField(
     }
     val submit = {
         val name = typedChordOf(typed, notation)
-        isWrong = name == null
-        if (name != null) onTyped(name) else println("Chord picker typed name refused: no chord")
+        when {
+            isWords && onWords != null -> onWords(typed.trim())
+            name != null -> onTyped(name)
+            else -> println("Chord picker typed name refused: no chord")
+        }
+        isWrong = !isWords && name == null
+    }
+    if (onWords != null) {
+        SelectableChip(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+            isSelected = isWords,
+            role = Role.Checkbox,
+            onClick = {
+                isWords = !isWords
+                isWrong = false
+            },
+        ) { contentColor ->
+            Text(text = stringResource(Res.string.visual_words), style = MaterialTheme.typography.labelLarge, color = contentColor)
+        }
     }
     OutlinedTextField(
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).focusRequester(focusRequester),
@@ -77,7 +106,7 @@ internal fun TypedChordField(
             typed = changed.filterNot { it == '\n' || it == '\r' }
             isWrong = false
         },
-        label = { Text(stringResource(Res.string.backing_bar_typed)) },
+        label = { Text(stringResource(if (isWords) Res.string.visual_words_typed else Res.string.backing_bar_typed)) },
         supportingText = if (isWrong) {
             { Text(stringResource(Res.string.backing_bar_typed_error)) }
         } else {
@@ -93,11 +122,11 @@ internal fun TypedChordField(
         },
         isError = isWrong,
         singleLine = true,
-        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr).forSingleLineField(),
+        textStyle = LocalTextStyle.current.copy(textDirection = if (isWords) TextDirection.Content else TextDirection.Ltr).forSingleLineField(),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
-            autoCorrectEnabled = false,
-            keyboardType = KeyboardType.Ascii,
+            autoCorrectEnabled = isWords,
+            keyboardType = if (isWords) KeyboardType.Text else KeyboardType.Ascii,
             imeAction = ImeAction.Done,
         ),
         keyboardActions = KeyboardActions(onDone = { if (typed.isNotBlank()) submit() }),

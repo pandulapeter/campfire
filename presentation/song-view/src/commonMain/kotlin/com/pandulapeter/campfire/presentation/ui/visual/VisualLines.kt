@@ -20,18 +20,30 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 
 /**
- * A chord of a lyric line of the Visual pane, or a place to add one: the [line] it is written on (its index in the text),
- * its [bracket] there (`ChordProLyricChords`; null for a chord not yet added), its [position] in the line's words, and
- * its [name] in the standard notation (null for none yet).
+ * A chord of a lyric line of the Visual pane, a chord row's mark, or a place to add one: the [line] it is written on (its
+ * index in the text), its [bracket] there (`ChordProLyricChords`; null for a mark or a chord not yet added), a mark's
+ * place among its row's marks ([mark], `ChordProRowTokens`), its [position] in the line's words, and its [name] as its
+ * bracket holds it (a chord in the standard notation, an annotation after its `*`; null for none yet).
  */
 @Immutable
-data class LyricChordPlace(val line: Int, val bracket: Int?, val position: Int, val name: String?)
+data class LyricChordPlace(val line: Int, val bracket: Int?, val position: Int, val name: String?, val mark: Int? = null)
 
-/** Whether the chord at [chord] of [lyrics] is one the Visual pane edits: a chord, never an annotation or a mark. */
-internal fun isEditableChord(lyrics: ChordProLine.Lyrics, chord: Int): Boolean {
-    val named = lyrics.chords.getOrNull(chord) ?: return false
-    return !named.isAnnotation && ChordProLyricChords.bracketOf(lyrics, chord) != null
+/** Whether the chord at [chord] of [lyrics] is one the Visual pane edits as a chord: a chord or an annotation, never a mark. */
+internal fun isEditableChord(lyrics: ChordProLine.Lyrics, chord: Int): Boolean = ChordProLyricChords.bracketOf(lyrics, chord) != null
+
+/** The place among its row's marks of the chord at [chord] of [lyrics], or null where it is no mark. */
+internal fun markIndexOf(lyrics: ChordProLine.Lyrics, chord: Int): Int? =
+    lyrics.chords.takeIf { it.getOrNull(chord)?.isMark == true }?.subList(0, chord)?.count { it.isMark }
+
+/** The place [chord] of [lyrics] opens its sheet on: its bracket for a chord or an annotation (`*` and its words), else a mark's. */
+internal fun lyricChordPlaceOf(line: Int, lyrics: ChordProLine.Lyrics, chord: Int): LyricChordPlace {
+    val written = lyrics.chords[chord]
+    val name = if (written.isAnnotation && !written.isMark) "$ANNOTATION_MARK${written.name}" else written.name
+    return LyricChordPlace(line, ChordProLyricChords.bracketOf(lyrics, chord), written.position, name, markIndexOf(lyrics, chord))
 }
+
+/** What a bracket's name starts with to be an annotation rather than a chord (`[*let ring]`). */
+internal const val ANNOTATION_MARK = '*'
 
 /** The bracket a chord added at [position] of [lyrics] becomes (`ChordProLyricChords.bracketAddedAt`). */
 internal fun bracketAddedAt(lyrics: ChordProLine.Lyrics, position: Int): Int = ChordProLyricChords.bracketAddedAt(lyrics, position)

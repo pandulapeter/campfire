@@ -155,6 +155,7 @@ private fun PartLine(
                 edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines, environment, isSplitOffered) },
                 onChordClicked = actions.onChordClicked,
                 onChordMoved = { bracket, position -> line?.let { actions.onChordMoved(it.line, bracket, position) } },
+                onMarkMoved = { mark, position -> line?.let { actions.onMarkMoved(it.line, mark, position) } },
                 onChordRemoved = { bracket -> line?.let { actions.onChordRemoved(it.line, bracket) } },
             )
         }

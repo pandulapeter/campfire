@@ -917,6 +917,11 @@
     <string name="visual_merge_above">Összevonás a fölötte lévő résszel</string>
     <string name="visual_use_chords_of">Akkordok átvétele innen…</string>
     <string name="visual_add_chord">Akkord hozzáadása</string>
+    <string name="visual_words">Szöveg</string>
+    <string name="visual_words_typed">Írj be szöveget</string>
+    <string name="visual_row_marks">Ütemvonalak és ismétlések</string>
+    <string name="visual_repeat_fewer">Kevesebb ismétlés</string>
+    <string name="visual_repeat_more">Több ismétlés</string>
     <string name="visual_new_section_here">Új rész innen</string>
     <string name="visual_delete_line">Sor törlése</string>
     <string name="visual_paste_lyrics">Dalszöveg beillesztése</string>

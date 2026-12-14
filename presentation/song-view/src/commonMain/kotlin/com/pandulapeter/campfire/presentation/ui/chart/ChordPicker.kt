@@ -59,7 +59,10 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
  *   before it).
  * @param isHeld Whether the place holds the chord before it, Previous chord marked.
  * @param onPicked The chord picked, or null for Previous chord.
+ * @param words An annotation's words, the typed field opening on them; null for a chord or none.
  * @param onChosen A suggestion or a typed chord, after which the caller closes the picker.
+ * @param onWords Words typed in a chord's place ([TypedChordField]), after which the caller closes the picker; null
+ *   where the place takes no words.
  */
 @Composable
 internal fun ChordPicker(
@@ -71,6 +74,8 @@ internal fun ChordPicker(
     isHeld: Boolean,
     onPicked: (String?) -> Unit,
     onChosen: (name: String, isTyped: Boolean) -> Unit,
+    words: String? = null,
+    onWords: ((String) -> Unit)? = null,
 ) = Column(modifier = Modifier.fillMaxWidth()) {
     var picks by remember { mutableIntStateOf(0) }
     val onPicked = { picked: String? ->
@@ -106,7 +111,7 @@ internal fun ChordPicker(
             }
         }
     }
-    TypedChordField(notation = notation, picks = picks, onTyped = { onChosen(it, true) })
+    TypedChordField(notation = notation, picks = picks, words = words, onTyped = { onChosen(it, true) }, onWords = onWords)
 }
 
 /** Previous chord where the place can hold, then the twelve roots: a new chord is a major on the root picked. */

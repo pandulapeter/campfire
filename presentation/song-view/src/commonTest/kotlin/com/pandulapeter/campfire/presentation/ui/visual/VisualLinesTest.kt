@@ -58,10 +58,21 @@ class VisualLinesTest {
     }
 
     @Test
-    fun `an annotation is not edited as a chord`() {
-        assertFalse(isEditableChord(lyricsAt(parts, 5)!!, 0))
-        assertTrue(isEditableChord(lyricsAt(parts, 13)!!, 0))
+    fun `an annotation opens its sheet on its words and a mark on its place among the marks`() {
+        assertTrue(isEditableChord(lyricsAt(parts, 5)!!, 0))
+        assertEquals(LyricChordPlace(5, 0, 6, "*soft"), lyricChordPlaceOf(5, lyricsAt(parts, 5)!!, 0))
+        val row = ChordProLine.Lyrics(
+            text = " ".repeat(12),
+            chords = listOf(mark(0, "|:"), chord(3, "G"), chord(4, "C"), mark(5, ":|"), mark(8, "x2")),
+        )
+        assertFalse(isEditableChord(row, 3))
+        assertEquals(LyricChordPlace(9, null, 5, ":|", mark = 1), lyricChordPlaceOf(9, row, 3))
+        assertEquals(LyricChordPlace(9, 1, 4, "C"), lyricChordPlaceOf(9, row, 2))
     }
+
+    private fun chord(position: Int, name: String) = ChordProLine.Lyrics.Chord(position = position, name = name, isAnnotation = false)
+
+    private fun mark(position: Int, name: String) = ChordProLine.Lyrics.Chord(position = position, name = name, isAnnotation = true, isMark = true)
 
     @Test
     fun `a chord added goes after every bracket standing at or before its place`() {

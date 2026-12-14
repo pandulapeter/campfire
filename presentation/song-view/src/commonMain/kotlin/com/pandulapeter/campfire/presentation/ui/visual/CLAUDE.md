@@ -71,6 +71,11 @@ The song editor's Visual pane: the song drawn as sung and edited in place, wired
 - In the editor a section, grid, or note the pane adds is written for the Shortcuts' **Who it’s for** instrument where
   its start takes a selector; a split, a recall, and Add backing are not.
 - A note's look chips keep a short name short, and a `{highlight}` stays as written until one is picked.
+- **An annotation is a chord made of words**: typed behind the chord sheet's Words chip, written `[*…]`, pressed and
+  dragged as a chord. **A chord row's marks** are offered under the picker only at a place on a row of no words, and a
+  mark opens on them alone, with Remove. Each is a token of the row (`ChordProRowTokens`): a chord or mark added or
+  dragged lands between two, so a marked row is never typed into nor made a lyric line. Words or a mark added close the
+  sheet; a chord added stays picked for.
 
 ## Typing into a line
 
@@ -89,7 +94,7 @@ The song editor's Visual pane: the song drawn as sung and edited in place, wired
 - **Lines pasted** are read as Text reads a paste, one undo step, typing ending, ChordPro kept as written; a paste is
   first cropped to its song by the page model, so it lands a moment after it is made.
 - **A line's gestures are one detector**: a tap and a drag never both take a press, and a press moved more up or down
-  than sideways is the page's scroll. An annotation or a chord row's mark is neither picked nor dragged.
+  than sideways is the page's scroll.
 - **Every edit is one undo step of the editor's field**, written into the draft's text as it is when it runs; a part is
   named by its place among the blocks, a chord by its line and bracket. A draft moved from outside the pane closes the
   part's, chord's, and note's sheets. A run of typing is one step.

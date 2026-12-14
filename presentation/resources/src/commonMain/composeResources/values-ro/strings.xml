@@ -962,6 +962,11 @@
     <string name="visual_merge_above">Unește cu cea de deasupra</string>
     <string name="visual_use_chords_of">Folosește acordurile din…</string>
     <string name="visual_add_chord">Adaugă un acord</string>
+    <string name="visual_words">Cuvinte</string>
+    <string name="visual_words_typed">Scrie cuvinte</string>
+    <string name="visual_row_marks">Bare de măsură și repetiții</string>
+    <string name="visual_repeat_fewer">Mai puține repetiții</string>
+    <string name="visual_repeat_more">Mai multe repetiții</string>
     <string name="visual_new_section_here">Secțiune nouă de aici</string>
     <string name="visual_delete_line">Șterge rândul</string>
     <string name="visual_paste_lyrics">Lipește versurile</string>
