@@ -127,5 +127,7 @@ The Hebrew phone render of song details cuts the title "House of the Rising Sun"
 (`~/Desktop/Campfire Review 79 Renders/hebrew-title-ellipsis-at-start.png`); not traced, and probably older than the
 range.
 
-CI: the macOS UI tests hit `:tools:screenshots:test`'s 20-minute timeout once on 2026-12-14 (`76cc954190`); the same
-job took 14 minutes on `0f0287092b` and 31 on `3104a0b617`, so the limit is close to a slow runner's time.
+CI: the macOS UI tests hit `:tools:screenshots:test`'s 20-minute timeout once on 2026-12-14 (`76cc954190`). It was a
+hang, not a slow runner: nine of the 179 test classes had finished within 100 seconds, and nothing after them for 18
+minutes (the whole task takes 8 to 11 minutes there). The log could not say which test hung, so the task now names
+each test class as it starts; the next hang names its class, and is fixed then.

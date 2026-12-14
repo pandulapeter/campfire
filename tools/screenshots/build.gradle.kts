@@ -136,7 +136,13 @@ tasks.test {
     doFirst { logger.lifecycle("The random walk starts from seed $walkSeed and takes $walkSteps steps.") }
     // The walk's watchdog names a step that never becomes idle on standard error, which reaches the console at once, even
     // when the timeout ends the test JVM before any report is written. No other UI test writes there.
-    testLogging { events(org.gradle.api.tasks.testing.logging.TestLogEvent.STANDARD_ERROR) }
+    // Each test class is named as it starts (the classes alone, granularity 2, run one after the other), so that the last
+    // one named is the one a timeout ended: a test that hangs outside the walk leaves no report either.
+    testLogging {
+        events(org.gradle.api.tasks.testing.logging.TestLogEvent.STARTED, org.gradle.api.tasks.testing.logging.TestLogEvent.STANDARD_ERROR)
+        minGranularity = 2
+        maxGranularity = 2
+    }
     // The app keeps its data in %APPDATA% on Windows, outside the temporary home each start gets; empty, it falls back to the home.
     environment("APPDATA", "")
 }
