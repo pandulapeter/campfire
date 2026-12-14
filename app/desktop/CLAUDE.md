@@ -172,6 +172,7 @@ only.
   distrobox container can lack it with xdg-utils counted as installed. The control file gains `Recommends:` WebKitGTK
   (4.1, else 4.0), which only reading pages from links needs.
 - No file associations (they are keyed by MIME type, which would claim every text file).
-- **AppImage**: the static type-2 runtime (no `libfuse2` needed), credited for `AppBuild.LINUX`.
+- **AppImage**: the static type-2 runtime (no `libfuse2` needed), credited for `AppBuild.LINUX`. Its link scheme and
+  menu entry exist only once an integration tool copies its desktop entry out.
 - Only on Linux does the running window icon follow the theme color: Windows' Store taskbar uses the package logos,
   and a `Taskbar` Dock image misses macOS's tinted/dark styles.
