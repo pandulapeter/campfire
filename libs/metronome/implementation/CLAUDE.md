@@ -29,34 +29,22 @@ virtual time.
 
 ## Phrases
 
-- `PluckSynthesizer` is the plucked string (Karplus–Strong, seeded noise, an all-pass tuning it to a fraction of a
-  sample), its sound a `PluckVoice` of numbers: guitar, ukulele, mandolin, banjo, bass, and pizzicato are sets of them
-  in its companion (the bass's own low-pass in the loop, its delay taken out of the period, is what keeps it from
-  sounding like a guitar played low), plus a course's second string (a hit's `partners`: later, detuned, quieter) and
-  body modes struck with each hit (a guitar's air and top, the banjo's head, the violin's knock).
+- `PluckSynthesizer` is the plucked string (Karplus–Strong); the bass's own low-pass in the loop, its delay taken out
+  of the period, is what keeps it from sounding like a guitar played low.
 - **A hit's strings are struck in its order, a few milliseconds apart** (`PluckVoice.strumSeconds`): the first on the
   hit's frame, so a strum is heard as one and a downstroke differs from an upstroke; bass and pizzicato pluck together.
-- **The bass is heard through an amp** (`PluckAmp`): a compressor (4:1 over a low threshold, started as if the pluck had
-  reached it), a soft clip driven no further than it bends, and a speaker's low-pass. The compressor is why a note held
+- **The bass is heard through an amp** (`PluckAmp`): a compressor, a soft clip, and a speaker's low-pass. The compressor is why a note held
   for a bar is still there at its end, the clip regenerates the harmonics a small speaker needs from whatever still
   rings, and the speaker, with a dark, slow pluck, is why the note starts round: the compressor brings a pluck's noise
   up with the note, and a clip that flattens makes it a click (tested: no jump between two samples). It runs once over
   the rendered hit, and **the hit's release comes after it**, so a hit damped as it is mixed is the hit rendered for its
   duration (tested).
-- `FmSynthesizer` is the electric piano (`FmVoice`: two carrier and modulator pairs, decaying indices),
-  `ToneSynthesizer` the held tone, its harmonics the tuner's reference tone's on purpose, `OrganSynthesizer` the drawbar
-  organ (its drawbars one wavetable, a percussion harmonic, a vibrato that restarts with every hit), and
-  `MalletSynthesizer` the vibraphone and the marimba (`MalletVoice`: modal, the note and its overtones at four and ten
-  times it, each a sine dying at its own rate; the vibraphone's tremolo restarts with every hit). Their numbers are
-  reasoned, not yet judged by ear. `InstrumentSynthesizer` maps an `InstrumentVoice` to one. Sines come from
-  `SineTable`, `sin` being too slow per frame. Every voice has a golden checksum test like the clicks', a peak test on
-  its largest hit, and a pitch test; a low string keeps the upper partials a phone speaker plays (tested).
-  `PadSynthesizer` (PolyBLEP saws, a biquad low-pass) and `DrumSynthesizer` (General MIDI keys; each drum scaled to a
-  peak of its own) are the backing's voices. A drum's seed is its place among the drums, so a new one goes last; each
-  drum has a golden checksum of its own (`DrumSynthesizerTest`).
+- `ToneSynthesizer`'s harmonics are the tuner's reference tone's on purpose. The other voices' numbers are reasoned,
+  not yet judged by ear. Sines come from `SineTable`, `sin` being too slow per frame. Every voice has a golden checksum
+  test like the clicks', a peak test on its largest hit, and a pitch test; a low string keeps the upper partials a
+  phone speaker plays (tested). **A drum's seed is its place among the drums, so a new one goes last.**
 - A phrase is a layer of whichever session is open: mixed into a playing click's stream, else in one opened as a
-  preview's (preview focus) and held 1.5 s after it is heard ending. Its hits are rendered whole on the engine's thread
-  and handed to the stream, which reports each back (`HitEvent`) for the beats' release loop to release when heard.
+  preview's and held 1.5 s after it is heard ending.
 - **`phrase` stops as the last hit is heard, not when it has rung out**: the engine keeps it sounding
   (`isPhraseSounding`) until its end is heard, which is what holds the output (and a stopped click's session) open and
   what `stopPhrase` still fades.
@@ -176,17 +164,10 @@ heard at start and stop); a stop flushes only once its fade has been heard.
   services reset.
 - **Desktop**: `SourceDataLine` from a max-priority daemon thread. No focus, no media keys.
 - **Web**: every sound plays through the session's master gain node, which a stop ramps to zero before the sources are
-  stopped and the context suspended. A phrase's hits are copied into buffers of their own and scheduled 50 ms ahead,
-  each through a gain node a fade ramps on the context's clock. An accompaniment's sounds are copied once (as 16-bit
-  text, 32 K samples a call) as its loop arrives (the first before the session's clock starts, which is when the first
-  beats are scheduled, 50 ms ahead of that moment, so that a long first frame after the start loses no click; every
-  later one before the clock is read for that pull), freed once neither the playing loop nor one coming in uses them,
-  and scheduled as a beat is (up to a beat past the 100 ms); a hit's damping, the cut hi-hat, and the backing's fade are
-  ramps there too, each from the level the others left. A click or a drum hit more than 5 ms past (a stalled tab) is
-  dropped, never played late in a burst; a held sound starts where it would be by now, faded in over 5 ms to its
-  damping's level (`LateStart`). Tested in headless Chrome (`wasmJsBrowserTest`): the ramps rendered on an
-  `OfflineAudioContext`, the scheduling on a real one, which `gradle/karma.config.d/audio.js` launches Chrome without
-  its autoplay policy for; the tests share one page, so each puts back what it set of `window.__campfireMetronome`.
+  stopped and the context suspended. An accompaniment's sounds are copied once as its loop arrives, the first before the
+  session's clock starts, so that a long first frame after the start loses no click. A click or a drum hit more than
+  5 ms past (a stalled tab) is dropped, never played late in a burst; a held sound starts where it would be by now,
+  faded in. The tests in headless Chrome share one page, so each puts back what it set of `window.__campfireMetronome`.
 - **Web clock and gestures**: clicks within the next 100 ms scheduled on the `AudioContext` clock, woken every 25 ms by
   `metronome-timer.js` in `:app:web` (worker timers are not throttled in hidden tabs). A capture-phase listener resumes
   (or creates) the context on every press and key, before Compose sees it, installed only while `Metronome.setStartable`
