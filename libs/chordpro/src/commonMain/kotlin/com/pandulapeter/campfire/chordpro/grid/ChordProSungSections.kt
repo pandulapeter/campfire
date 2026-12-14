@@ -119,6 +119,7 @@ public object ChordProSungSections {
                 block = block,
                 tab = playedTab?.environment,
                 matchingTabs = matchingTabs,
+                isSungOverTune = sungOver != null && played == null && playedTab == null && !sungOver.isImplicit && finder.tunesNamed(sungOver.name).isNotEmpty(),
             )
         }
         song.blocks.forEachIndexed { blockIndex, block ->

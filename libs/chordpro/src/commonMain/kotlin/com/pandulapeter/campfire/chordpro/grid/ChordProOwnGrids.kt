@@ -47,14 +47,14 @@ public object ChordProOwnGrids {
 
     /**
      * The sections Add backing plays over the grid it writes for [section]: the section itself, then every other one
-     * with no backing ([LyricSection.grid] is null) whose chords, line breaks aside, are the same; a recall follows its
+     * with no backing ([LyricSection.isBacked] false) whose chords, line breaks aside, are the same; a recall follows its
      * chorus and is never one of them. Empty where [section] has no chord.
      */
     public fun sharingChordsWith(sections: List<LyricSection>, section: LyricSection): List<Int> {
         if (section.lines.isEmpty()) return emptyList()
         val chords = section.lines.flatten()
         val others = sections.filter { other ->
-            !other.isRecall && other.section != section.section && other.grid == null && other.lines.flatten() == chords
+            !other.isRecall && other.section != section.section && !other.isBacked && other.lines.flatten() == chords
         }
         return (listOf(section.section) + others.map { it.section }).distinct()
     }

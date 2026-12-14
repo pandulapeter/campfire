@@ -43,6 +43,8 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  *   [times] then times through the tab, [isMatched] against its named chords; null where it names none that is there.
  * @param matchingTabs The song's tabs a name finds ([ChordProSungSections.tabNamesOf]) whose named chords, some times
  *   through, are [lines]' chords one to one, each as a [MatchingGrid] naming the tab's environment, fewest times first.
+ * @param isSungOverTune Whether [sungOver] names an ABC tune where it names neither a grid nor a tab
+ *   ([GridFinder.tunesNamed]): its bars are the engine's, so only that it plays something is known here.
  */
 public data class LyricSection(
     val section: Int,
@@ -61,7 +63,12 @@ public data class LyricSection(
     val block: Int,
     val tab: Int? = null,
     val matchingTabs: List<MatchingGrid> = emptyList(),
-)
+    val isSungOverTune: Boolean = false,
+) {
+
+    /** Whether it plays something it is sung over (a grid, a tab, or a tune), which Add backing never writes over. */
+    val isBacked: Boolean get() = grid != null || tab != null || isSungOverTune
+}
 
 /**
  * A grid a lyric section can be sung over with its chords lit ([LyricSection.matchingGrids]): its [environment], played

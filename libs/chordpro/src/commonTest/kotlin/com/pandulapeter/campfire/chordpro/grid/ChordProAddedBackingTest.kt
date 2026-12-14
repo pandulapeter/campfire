@@ -100,6 +100,44 @@ class ChordProAddedBackingTest {
     }
 
     @Test
+    fun `a section sung over a tune or a tab keeps it and is given no other backing`() {
+        val text = text(
+            "{start_of_abc}",
+            "X:1",
+            "T:Theme",
+            "M:4/4",
+            "K:G",
+            "\"G\"G4|\"C\"c4|]",
+            "{end_of_abc}",
+            "",
+            "{start_of_tab: Riff}",
+            "  G       C",
+            "e|-3-3-3-3-|-0-0-0-0-|",
+            "{end_of_tab}",
+            "",
+            "{start_of_verse}",
+            "{x_campfire_over: Theme}",
+            "[G]One [C]two",
+            "{end_of_verse}",
+            "",
+            "{start_of_verse}",
+            "{x_campfire_over: Riff}",
+            "[G]Three [C]four",
+            "{end_of_verse}",
+            "",
+            "{start_of_verse}",
+            "[G]Five [C]six",
+            "{end_of_verse}",
+        )
+        val sections = ChordProSungSections.sectionsOf(text)
+        assertEquals(listOf(true, true, false), sections.map { it.isBacked })
+        assertEquals(BackingAddition.Refused(BackingAddition.Reason.ALREADY_BACKED), ChordProAddedBacking.withBackingAdded(text, sections[0].section, "Verse 1", 4))
+        val added = written(ChordProAddedBacking.withBackingAddedEverywhere(text, { "Verse ${it + 1}" }, beatsPerBar = 4))
+        assertEquals(1, added.parts)
+        assertEquals(listOf("Theme", "Riff", "Verse 3"), sungOver(added.text))
+    }
+
+    @Test
     fun `every section is given backing at once and a recall plays what its chorus plays`() {
         val labels = listOf("Verse 1", "Chorus", "Verse 2")
         val added = written(ChordProAddedBacking.withBackingAddedEverywhere(song, labels::get, beatsPerBar = 4))
