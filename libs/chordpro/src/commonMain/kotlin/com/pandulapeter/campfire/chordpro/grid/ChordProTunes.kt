@@ -34,7 +34,7 @@ public object ChordProTunes {
      * The name each tune of [song] is found by, by its environment ([tunesOf]): its section's label
      * (`{start_of_abc: label="Amazing Grace"}`), else its first `T:` title; a tune with neither has none.
      */
-    internal fun namesOf(song: ChordProSong): Map<Int, String> = song.blocks.filterIsInstance<ChordProBlock.Section>()
+    public fun namesOf(song: ChordProSong): Map<Int, String> = song.blocks.filterIsInstance<ChordProBlock.Section>()
         .mapNotNull { section -> section.abcText()?.let { section to it } }
         .withIndex()
         .mapNotNull { (environment, tune) ->

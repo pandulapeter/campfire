@@ -187,10 +187,16 @@ data class SongGridStyle(
  * The backing of [song] (the parsed [text], its grids as written), or null where no chord sounds in any of its grids,
  * which then has nothing to play. [builtIns] (`BackingStyles.builtIns`) name a built-in by its style's name; until they
  * are read, such a style is named by its id. Its tabs are read for [tabs], the reader its loop is handed
- * (`BackingSource.tabs`), so that the loop's bar names the same bar here; null hears none.
+ * (`BackingSource.tabs`), so that the loop's bar names the same bar here; null hears none. Its ABC tunes are [tunes], the
+ * loop's (`BackingSource.tunes`), for the same reason.
  */
-fun songGridBackingOf(song: ChordProSong, text: String, builtIns: List<Pair<String, BackingStyle>>?, tabs: TabPlayer?): SongGridBacking? =
-    songBackingPlaysOf(song, text, tabs)?.let { songGridBackingOf(it, builtIns) }
+fun songGridBackingOf(
+    song: ChordProSong,
+    text: String,
+    builtIns: List<Pair<String, BackingStyle>>?,
+    tabs: TabPlayer?,
+    tunes: Map<Int, PlayableTune> = emptyMap(),
+): SongGridBacking? = songBackingPlaysOf(song, text, tabs, tunes)?.let { songGridBackingOf(it, builtIns) }
 
 /** The backing [plays] make with [builtIns] (`BackingStyles.builtIns`), see [songGridBackingOf]: only the styles' names resolved. */
 fun songGridBackingOf(plays: SongBackingPlays, builtIns: List<Pair<String, BackingStyle>>?): SongGridBacking {

@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -49,6 +50,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.SongStyleOpener
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongStyleOpening
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongStylePick
 import com.pandulapeter.campfire.presentation.ui.songBacking.pickOf
+import com.pandulapeter.campfire.presentation.ui.songBacking.rememberPlayableTunes
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.workbench.withBackingAddedEverywhere
 
@@ -109,7 +111,7 @@ internal class EditorBacking(
 
     override fun openStyles(place: BackingPlace) {
         val text = styleWrites.fileText()
-        val pick = songGridBackingOf(BackingDraftReading(text).song, text, builtIns, session.tabs)?.pickOf(fileName, text, place, playbackOf(text)) ?: return
+        val pick = songGridBackingOf(BackingDraftReading(text).song, text, builtIns, session.tabs, session.tunes)?.pickOf(fileName, text, place, playbackOf(text)) ?: return
         // Edited in place, the section's style is the one shown as its styles open.
         if (songControls.inPlace != null) session.edit(pick.style.name.takeUnless { it == session.draft.current?.let(session.draft::readingOf)?.style?.name })
         songControls.pick = pick
@@ -189,7 +191,7 @@ internal fun isAddBackingOfferedFor(reading: BackingDraftReading): Boolean =
  * [fileName], as song details names them. The draft follows the field in every pane, typing once it rests on Text
  * ([isFieldShown]), and what it plays stops only as the editor closes or the backing is switched off ([isBackingShown],
  * [FollowFieldAndStopWithEditor]). Its tabs are heard as [tabPlayer] reads them, the reader the editor draws them for
- * (`TabReading.player`), followed as it changes.
+ * (`TabReading.player`), followed as it changes, and its ABC tunes as song details hears them (`rememberPlayableTunes`).
  */
 @Composable
 internal fun rememberEditorBacking(
@@ -209,6 +211,7 @@ internal fun rememberEditorBacking(
 ): EditorBacking? {
     val builtIns by styles.builtIns.collectAsStateWithLifecycle()
     val tabs = rememberUpdatedState(tabPlayer)
+    val tunes = remember { mutableStateOf<Map<Int, PlayableTune>>(emptyMap()) }
     val scope = rememberCoroutineScope()
     val addBackingAsked = rememberSaveable { mutableStateOf(addsBacking) }
     val read = builtIns ?: return null
@@ -224,7 +227,7 @@ internal fun rememberEditorBacking(
             namesKey = false,
             field = field,
         )
-        val session = BackingSession(draft = draft, player = controller.backingPlayer, keepsStyles = true, isClickHeard = false, tabsOf = { tabs.value })
+        val session = BackingSession(draft = draft, player = controller.backingPlayer, keepsStyles = true, isClickHeard = false, tabsOf = { tabs.value }, tunesOf = { tunes.value })
         // The draft is the song's whole text at its own tempo, as Save will write it.
         EditorBacking(
             editorField = editorField,
@@ -253,5 +256,10 @@ internal fun rememberEditorBacking(
             controller = controller,
             text = text,
         )
-    }.also { backing -> FollowFieldAndStopWithEditor(backing = backing, text = text, isFieldShown = isFieldShown, isBackingShown = isBackingShown) }
+    }.also { backing ->
+        FollowFieldAndStopWithEditor(backing = backing, text = text, isFieldShown = isFieldShown, isBackingShown = isBackingShown)
+        // Heard from the draft as it settles, never per key typed: a tune is performed again only once its text rests.
+        val settled by backing.session.draft.settled.collectAsStateWithLifecycle()
+        tunes.value = rememberPlayableTunes(settled.orEmpty())
+    }
 }

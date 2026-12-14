@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -29,7 +30,8 @@ import kotlinx.coroutines.launch
  * (the player's is put back as it closes, so that what the sheet mutes never reaches the Backing screen's or the editor's
  * styles of the same name). It opens editing [styleName], a style of the song by its name, the song's where null, or,
  * where [startingPoint] is given (New style), a new style made from it for [target], the section it was opened for
- * ([create]), as the first step of its history. Its tabs are heard as [tabs] reads them, the editor's reader.
+ * ([create]), as the first step of its history. Its tabs are heard as [tabs] reads them, the editor's reader, and its
+ * ABC tunes as [tunes] heard them (`rememberPlayableTunes`, the editor's).
  *
  * Built in composition and started from an effect ([start]): building it does nothing.
  */
@@ -45,6 +47,7 @@ class SongStyleEditing(
     private val startingPoint: StyleStart?,
     private val names: NewStyleNames,
     private val tabs: TabPlayer?,
+    private val tunes: Map<Int, PlayableTune>,
 ) {
     private val copies = SongBackingText.builtInCopiesOf(fileText, builtIns)
     private val openedText = SongBackingText.openedTextOf(fileText, builtIns)
@@ -69,7 +72,7 @@ class SongStyleEditing(
         sourceOf = { text, edited ->
             // The edited style by the name the loop knows it by: the song's own where none is named, the automatic style
             // where the song has none.
-            SongBackingPlayback.sourceOf(text, playback, tabs).copy(onlyStyle = OnlyStyle(draft.readingOf(text).styleNamed(edited)?.name, over = target.over))
+            SongBackingPlayback.sourceOf(text, playback, tabs, tunes).copy(onlyStyle = OnlyStyle(draft.readingOf(text).styleNamed(edited)?.name, over = target.over))
         },
         keepsStyles = true,
         isClickHeard = false,
@@ -139,14 +142,15 @@ class SongStyleEditing(
 
 /**
  * The section a song's style sheet was opened for, which a style created there is given: its grids' [environments], or
- * the lyric section sung over a grid whose directive is [sung]; it plays in [timeSignature], and the automatic style where
+ * the lyric section sung over a grid whose directive is [sung], or the ABC tune [tune] (`PlayableTune.environment`); it
+ * plays in [timeSignature], and the automatic style where
  * [isAutomatic]. A target naming neither grids nor a lyric section is the song itself ([isSong]): the song editor's
  * style pill opens the sheet on the song's style.
  */
-data class SongStyleTarget(val environments: List<Int>, val sung: Int?, val timeSignature: TimeSignature, val isAutomatic: Boolean) {
+data class SongStyleTarget(val environments: List<Int>, val sung: Int?, val timeSignature: TimeSignature, val isAutomatic: Boolean, val tune: Int? = null) {
 
     /** Whether the sheet was opened for the song rather than a section, so that a style made there names no section. */
-    val isSong get() = environments.isEmpty() && sung == null
+    val isSong get() = environments.isEmpty() && sung == null && tune == null
 
     /** The plays of the section, which a style no section plays is heard over ([OnlyStyle.over]). */
     val over get() = StyleOver(environments = environments, sung = sung)

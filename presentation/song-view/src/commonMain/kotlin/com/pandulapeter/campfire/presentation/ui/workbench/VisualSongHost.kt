@@ -346,7 +346,8 @@ private fun GridSheetHosts(
  * The backing the lines are lit by and the parts' heads played from ([visualGridBackingOf]), reading the beat through
  * the latest [beat], which names the loop playing now: the first would light nothing for good where the pane was opened
  * while stopped. Its style chips open the song's styles ([LocalSongStyleOpener]), a built-in a
- * song names by its id named as [styles] name it. Its tabs are read for the [session]'s reader, and a tab
+ * song names by its id named as [styles] name it. Its tabs are read for the [session]'s reader, its tunes are the
+ * session's, and a tab
  * looping alone (`BackingLoop.onlyTab`) is lit alone, the lane's bars, which are the song's, not at all.
  */
 @Composable
@@ -359,10 +360,11 @@ private fun rememberGridBacking(
 ): GridBacking? {
     val currentBeat by rememberUpdatedState(beat)
     val tabs = session.tabs
+    val tunes = session.tunes
     val opener = LocalSongStyleOpener.current
     val builtIns by styles.builtIns.collectAsStateWithLifecycle()
-    return remember(reading, tabs, play, opener, builtIns) {
-        visualGridBackingOf(reading, beat = { currentBeat() }, play = play, opener = opener, builtIns = builtIns, tabs = tabs, tabAlone = { session.player.loop.value?.onlyTab })
+    return remember(reading, tabs, tunes, play, opener, builtIns) {
+        visualGridBackingOf(reading, beat = { currentBeat() }, play = play, opener = opener, builtIns = builtIns, tabs = tabs, tunes = tunes, tabAlone = { session.player.loop.value?.onlyTab })
     }
 }
 

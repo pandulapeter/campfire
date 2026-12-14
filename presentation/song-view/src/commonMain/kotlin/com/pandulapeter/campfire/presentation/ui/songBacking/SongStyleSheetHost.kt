@@ -18,6 +18,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
@@ -35,7 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.workbench.SongStyleSheet
  * here and started by an effect, gone with the sheet. However the sheet goes (its close button, a swipe, Escape, back, or
  * the screen leaving with it), its loop stops and the styles edited are written once ([SongStyleEditing.close]), as they
  * are when the app is paused meanwhile, through [writes]; the screen then draws the song as after a style picked. Its
- * loop hears the song's tabs as [tabs] reads them.
+ * loop hears the song's tabs as [tabs] reads them, and its ABC tunes as [tunes] heard them.
  */
 @Composable
 fun SongStyleSheetHost(
@@ -44,6 +46,7 @@ fun SongStyleSheetHost(
     writes: SongStyleWrites,
     controller: MetronomeController,
     tabs: TabPlayer?,
+    tunes: Map<Int, PlayableTune>,
 ) {
     val opening = controls?.styleSheet ?: return
     val builtIns by controls.builtIns.collectAsStateWithLifecycle()
@@ -67,6 +70,7 @@ fun SongStyleSheetHost(
                 startingPoint = opening.start,
                 names = names,
                 tabs = tabs,
+                tunes = tunes,
             )
         }
     }
@@ -95,6 +99,7 @@ internal fun songStyleTargetOf(pick: SongStylePick) = SongStyleTarget(
     sung = (pick.place as? BackingPlace.Sung)?.ordinal,
     timeSignature = pick.timeSignature,
     isAutomatic = !pick.style.isOwn && pick.style.name == null,
+    tune = pick.tune,
 )
 
 /**
@@ -111,6 +116,8 @@ internal fun sectionLabelOf(text: String, place: BackingPlace): String? = when (
         .filterIsInstance<ChordProBlock.Section>()
         .flatMap { it.lines }
         .firstNotNullOfOrNull { line -> (line as? ChordProLine.Tab)?.takeIf { it.environment == place.environment }?.label }
-    // A tune's heading names it as its section does, which the page shows beside its chip.
-    is BackingPlace.Tune -> null
+    // A tune is named by its section's label, else its first title, as a lyric section sung over it names it.
+    is BackingPlace.Tune -> ChordProParser.parse(text).let { song ->
+        ChordProTunes.tunesOf(song).indexOfFirst { it.text.trim() == place.text }.takeIf { it >= 0 }?.let(ChordProTunes.namesOf(song)::get)
+    }
 }?.takeIf { it.isNotBlank() }

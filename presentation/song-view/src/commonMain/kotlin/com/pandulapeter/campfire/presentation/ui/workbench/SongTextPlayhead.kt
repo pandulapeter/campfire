@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
@@ -63,10 +64,10 @@ internal class SongTextRanges(
          * The ranges of the field's text [shown], what is played read from [standard], the same text in the standard
          * notation (line for line, chord for chord): the field's chords are no chords to the reader where it is in
          * another, so what plays, and which line is sung over which bar, is read from the file's spelling, and only the
-         * ranges from the field's. Its tabs are heard as [tabs] reads them, the loop's reader. Reads the whole text: called
-         * away from the main thread.
+         * ranges from the field's. Its tabs are heard as [tabs] reads them, the loop's reader, its ABC tunes as the loop's
+         * [tunes]. Reads the whole text: called away from the main thread.
          */
-        fun of(shown: String, standard: String, tabs: TabPlayer?): SongTextRanges {
+        fun of(shown: String, standard: String, tabs: TabPlayer?, tunes: Map<Int, PlayableTune> = emptyMap()): SongTextRanges {
             val reading = BackingDraftReading(standard)
             val song = reading.song
             val grid = reading.style?.let(::stepGridOf)
@@ -86,8 +87,8 @@ internal class SongTextRanges(
             }
             return SongTextRanges(
                 text = shown,
-                heard = TextHeardRanges.of(shown, song, steps, reading.style, tabs),
-                grids = songGridBackingOf(song, standard, builtIns = null, tabs = tabs),
+                heard = TextHeardRanges.of(shown, song, steps, reading.style, tabs, tunes),
+                grids = songGridBackingOf(song, standard, builtIns = null, tabs = tabs, tunes = tunes),
                 sungLines = sungLines,
                 songStyle = reading.style?.name,
                 beats = beats,
@@ -164,13 +165,20 @@ class SongTextPlayhead internal constructor(
 
 /**
  * The [SongTextPlayhead] of the field holding [text] ([standardTextOf] giving it in the standard notation, its tabs read
- * for [tabs], the reader the editor's loop is handed), whatever [player] plays of it: its ranges read off the main thread only while the backing plays, once on the start and then
+ * for [tabs], the reader the editor's loop is handed, its ABC tunes the loop's [tunes]), whatever [player] plays of it: its ranges read off the main thread only while the backing plays, once on the start and then
  * once the typing rests, so that a pane nobody plays under reads nothing and a keystroke never reads the whole song.
  */
 @Composable
-fun rememberSongTextPlayhead(text: State<String>, player: BackingPlayer, standardTextOf: (String) -> String, tabs: TabPlayer?): SongTextPlayhead {
+fun rememberSongTextPlayhead(
+    text: State<String>,
+    player: BackingPlayer,
+    standardTextOf: (String) -> String,
+    tabs: TabPlayer?,
+    tunes: Map<Int, PlayableTune>,
+): SongTextPlayhead {
     val currentStandardTextOf by rememberUpdatedState(standardTextOf)
     val currentTabs by rememberUpdatedState(tabs)
+    val currentTunes by rememberUpdatedState(tunes)
     val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
     val loop = player.loop.collectAsStateWithLifecycle()
     val ranges = produceState<SongTextRanges?>(initialValue = null, isPlaying, text) {
@@ -180,7 +188,7 @@ fun rememberSongTextPlayhead(text: State<String>, player: BackingPlayer, standar
         }
         snapshotFlow { text.value }.collectLatest { typed ->
             if (value != null) delay(BackingDraft.TYPING_REST_MILLIS)
-            value = withContext(Dispatchers.Default) { SongTextRanges.of(shown = typed, standard = currentStandardTextOf(typed), tabs = currentTabs) }
+            value = withContext(Dispatchers.Default) { SongTextRanges.of(shown = typed, standard = currentStandardTextOf(typed), tabs = currentTabs, tunes = currentTunes) }
         }
     }
     val read = ranges.value

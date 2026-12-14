@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -186,6 +187,20 @@ class SongStyleEditingTest {
     }
 
     @Test
+    fun `a new style for an ABC tune is written as the style line of its block`() = runTest(UnconfinedTestDispatcher()) {
+        val tuned = text + "\n\n{start_of_abc}\nX:1\nM:4/4\nK:C\nCDEF|\n{end_of_abc}\n"
+        val preset = ChordProBacking.styleIn(text, "Pad")!!
+        val editing = editing(
+            styleName = null,
+            text = tuned,
+            start = StyleStart.StartingPoint(StyleChoice(preset, origin = null, description = null), StylePickerTab.FROM_SONGS),
+            target = SongStyleTarget(environments = emptyList(), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = false, tune = 0),
+        )
+        assertEquals(listOf("Pad 2"), ChordProTunes.stylesOf(editing.session.draft.current!!))
+        assertEquals("Pad 2", editing.session.editedStyleName.value)
+    }
+
+    @Test
     fun `a starting point poured into a song on the automatic style becomes the song’s main style`() = runTest(UnconfinedTestDispatcher()) {
         val plain = listOf("{title: Plain}", "{start_of_grid: Verse}", "| C . . . |", "{end_of_grid}").joinToString("\n")
         val pad = ChordProBacking.styleIn(text, "Pad")!!
@@ -262,6 +277,7 @@ class SongStyleEditingTest {
         startingPoint = start,
         names = NewStyleNames(main = "Main style", section = sectionStyleName, extra = "Extra style"),
         tabs = null,
+        tunes = emptyMap(),
     ).also {
         writer.scope = backgroundScope
         it.start()

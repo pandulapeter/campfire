@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
@@ -38,7 +39,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.tabHeardOf
  * button that opens the song's styles for it ([opener]): the one place a song's styles are picked, song details only
  * playing them. A tab's head plays the song from it where the song plays it at its place, else loops it alone
  * ([BackingSession.playTab]), its bar and moment heard lit as on song details ([GridBacking.heardTab]); its tabs are read
- * for [tabs], the reader the pane's loop is handed, and [tabAlone] names the tab looping alone (`BackingLoop.onlyTab`).
+ * for [tabs], the reader the pane's loop is handed, its ABC tunes are [tunes], the loop's, and [tabAlone] names the tab
+ * looping alone (`BackingLoop.onlyTab`).
  */
 internal fun visualGridBackingOf(
     reading: BackingDraftReading,
@@ -47,11 +49,13 @@ internal fun visualGridBackingOf(
     opener: SongStyleOpener?,
     builtIns: List<Pair<String, BackingStyle>>?,
     tabs: TabPlayer?,
+    tunes: Map<Int, PlayableTune>,
     tabAlone: () -> Int?,
 ): GridBacking? {
-    val grids = songGridBackingOf(reading.song, reading.text, builtIns, tabs) ?: return null
+    val grids = songGridBackingOf(reading.song, reading.text, builtIns, tabs, tunes) ?: return null
     fun heardBar() = beat()?.accompanimentBar?.let { grids.heardAt(it, tabAlone()) }
-    fun playStateOf(place: BackingPlace) = play?.stateOf(place, beat(), heardBar()?.asHeardBy(place, grids), tabAlone()) ?: BackingPlayState.Stopped
+    fun tuneOf(place: BackingPlace) = (place as? BackingPlace.Tune)?.text?.let(grids::tuneWritten)
+    fun playStateOf(place: BackingPlace) = play?.stateOf(place, beat(), heardBar()?.asHeardBy(place, grids), tabAlone(), tuneOf(place)) ?: BackingPlayState.Stopped
     return GridBacking(
         playStateOf = ::playStateOf,
         heardBars = grids.heard,
@@ -73,6 +77,7 @@ internal fun visualGridBackingOf(
                 sung = (place as? BackingPlace.Sung)?.ordinal,
                 barFraction = barFraction,
                 tab = (place as? BackingPlace.Tab)?.environment,
+                tune = tuneOf(place),
             )
         },
         styleOf = grids::styleAt,
@@ -89,6 +94,7 @@ internal fun visualGridBackingOf(
                     is BackingPlace.Tune -> grids.firstBarOfTune(place.text)
                 },
                 state = playStateOf(place),
+                tune = tuneOf(place),
             )
         },
         onStyleSelected = opener?.let { { place -> it.openStyles(place) } },

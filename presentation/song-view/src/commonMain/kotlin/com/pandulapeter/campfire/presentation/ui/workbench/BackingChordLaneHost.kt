@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
@@ -64,7 +65,7 @@ internal fun BackingChordLaneHost(
     val spelling = preferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
     val notation = spelling.notation.toChordNotation()
     val keys = remember(spelling.accidentals) { libraryKeys(spelling.accidentals) }
-    val lane = rememberLaneOf(reading, session.tabs)
+    val lane = rememberLaneOf(reading, session.tabs, session.tunes)
     val currentReading by rememberUpdatedState(reading)
     val beat = rememberSongBeat(heardBeat.collectAsStateWithLifecycle(), loop)
     val isLooping = loop != null && loop.onlyTab == null
@@ -173,7 +174,7 @@ internal fun BackingChordLaneHost(
  * lane. A plain holder rather than a state, as it is written while composing.
  */
 @Composable
-private fun rememberLaneOf(reading: BackingDraftReading, tabs: TabPlayer?): ChordLane? {
+private fun rememberLaneOf(reading: BackingDraftReading, tabs: TabPlayer?, tunes: Map<Int, PlayableTune>): ChordLane? {
     val lastLane = remember { arrayOfNulls<ChordLane>(1) }
-    return remember(reading, tabs) { chordLaneOf(reading, tabs).let { new -> if (new == lastLane[0]) lastLane[0] else new.also { lastLane[0] = it } } }
+    return remember(reading, tabs, tunes) { chordLaneOf(reading, tabs, tunes).let { new -> if (new == lastLane[0]) lastLane[0] else new.also { lastLane[0] = it } } }
 }

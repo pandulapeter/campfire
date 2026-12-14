@@ -38,6 +38,7 @@ fun BackingSession.createSongStyle(start: StyleStart, target: SongStyleTarget, n
             if (tab == null) newStyle(style.name, merge = merge) else pick(choice, tab, merge = merge)
         }
         target.sung != null -> pickForSung(target.sung, choice, tab, merge = merge)
+        target.tune != null -> pickForTune(target.tune, choice, tab, merge = merge)
         target.isSong -> pickHeld(choice, tab, merge = merge)
         else -> pickForSections(target.environments, choice, tab, merge = merge)
     }

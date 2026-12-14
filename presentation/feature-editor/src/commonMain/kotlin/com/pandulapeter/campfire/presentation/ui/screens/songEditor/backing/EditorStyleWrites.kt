@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 import androidx.compose.foundation.text.input.TextFieldState
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.edit.ChordProTabBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
@@ -50,14 +51,14 @@ internal class EditorStyleWrites(
     override fun textOf(fileName: String) = fileText()
 
     override fun pick(pick: SongStylePick, styleName: String?) {
-        println(if (styleName == null) "Editor section's style cleared" else "Editor section's style picked")
+        val kind = if (pick.place is BackingPlace.Tune) "tune" else "section"
+        println(if (styleName == null) "Editor $kind's style cleared" else "Editor $kind's style picked")
         write { text ->
             when (val place = pick.place) {
                 is BackingPlace.Grids -> place.environments.fold(text) { written, environment -> SongBackingText.withSectionStyle(written, environment, styleName) }
                 is BackingPlace.Sung -> SongBackingText.withSungStyle(text, place.ordinal, styleName)
                 is BackingPlace.Tab -> ChordProTabBacking.withTabStyle(text, place.environment, styleName)
-                // A tune plays the song's style: the format has no style line of a tune's own yet.
-                is BackingPlace.Tune -> text
+                is BackingPlace.Tune -> pick.tune?.let { ChordProTunes.withTuneStyle(text, it, styleName) } ?: text
             }
         }
     }

@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +31,8 @@ import kotlinx.coroutines.flow.asStateFlow
  * @param isClickHeard Whether a click may sound under its backing (`BackingPlayer.start`): never in the song editor.
  * @param tabsOf The reader a text heard as it is has its tabs read for ([BackingSource.tabs]): the song editor's,
  *   `TabReading.player`, read as each loop starts; null for none (the groovebox).
+ * @param tunesOf The ABC tunes a text heard as it is plays ([BackingSource.tunes]): the song editor's, as
+ *   `rememberPlayableTunes` heard them, read as each loop starts; none for the groovebox.
  */
 class BackingSession(
     val draft: BackingDraft,
@@ -37,6 +41,7 @@ class BackingSession(
     private val keepsStyles: Boolean = false,
     private val isClickHeard: Boolean = true,
     private val tabsOf: () -> TabPlayer? = { null },
+    private val tunesOf: () -> Map<Int, PlayableTune> = { emptyMap() },
 ) {
 
     /**
@@ -44,6 +49,9 @@ class BackingSession(
      * the page's backing) reads them for it too. Read in composition, it follows the reader as it changes.
      */
     val tabs: TabPlayer? get() = tabsOf()
+
+    /** The ABC tunes the draft's loop plays ([tunesOf]), which whatever names its bars by the plays is handed too, as [tabs]. */
+    val tunes: Map<Int, PlayableTune> get() = tunesOf()
 
     private val _editedStyleName = MutableStateFlow<String?>(null)
 
@@ -163,6 +171,18 @@ class BackingSession(
     }
 
     /**
+     * Gives the ABC tune [environment] a copy of [choice]'s style (its own style line), or the song's where that is null,
+     * as [pickForSections] gives a grid's section one; only a song's session, which keeps every style, has tunes.
+     */
+    fun pickForTune(environment: Int, choice: StyleChoice?, tab: StylePickerTab?, merge: Any? = null) {
+        println(if (choice == null) "Backing tune's style cleared" else "Backing tune's style picked: ${tab?.name?.lowercase() ?: "blank"}")
+        pickFor(choice, merge) { text ->
+            val style = choice?.style?.normalized()
+            ChordProTunes.withTuneStyle(style?.let { ChordProBacking.withStyle(text, it) } ?: text, environment, style?.name)
+        }
+    }
+
+    /**
      * Adds a copy of [choice]'s style to the draft as a style nothing plays yet, which a song's session keeps
      * ([keepsStyles]) and a section's style chip can then name; its origin the choice's, one undo step; the style
      * edited becomes it. Breadcrumb: the [tab], or blank.
@@ -185,7 +205,7 @@ class BackingSession(
     }
 
     /** What the player hears of [text]: as it is, or only the plays of the style edited ([sourceOf], [isEditedLooped]). */
-    private fun sourceOf(text: String) = sourceOf?.invoke(text, _editedStyleName.value) ?: BackingSource(text = text, onlyStyle = loopedOf(text), tabs = tabsOf())
+    private fun sourceOf(text: String) = sourceOf?.invoke(text, _editedStyleName.value) ?: BackingSource(text = text, onlyStyle = loopedOf(text), tabs = tabsOf(), tunes = tunesOf())
 
     /** The style edited, by the name the loop knows it by, where the backing plays it alone ([isEditedLooped]). */
     private fun loopedOf(text: String) = OnlyStyle(draft.readingOf(text).styleNamed(_editedStyleName.value)?.name).takeIf { _isEditedLooped.value }

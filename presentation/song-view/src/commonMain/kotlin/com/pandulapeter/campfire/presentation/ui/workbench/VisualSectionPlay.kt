@@ -46,9 +46,10 @@ internal class VisualSectionPlay(
 
     /**
      * What the play button of [place] shows, the [beat] heard last naming the count-in, and [heard] the bar it is in; a
-     * tab looping alone ([tabAlone]) counts in and plays with no part pending, its button showing the wait, then stop.
+     * tab looping alone ([tabAlone]) counts in and plays with no part pending, its button showing the wait, then stop. A
+     * tune's place is named by its text, so the caller names its environment ([tune]).
      */
-    fun stateOf(place: BackingPlace, beat: MetronomeBeat?, heard: SongHeardBar?, tabAlone: Int?): BackingPlayState {
+    fun stateOf(place: BackingPlace, beat: MetronomeBeat?, heard: SongHeardBar?, tabAlone: Int?, tune: Int?): BackingPlayState {
         if (place is BackingPlace.Tab && tabAlone == place.environment) return backingPlayStateOf(isPlaying = isPlaying.value, heardBeat = beat)
         return songSectionPlayStateOf(
             environments = (place as? BackingPlace.Grids)?.environments.orEmpty(),
@@ -59,15 +60,16 @@ internal class VisualSectionPlay(
             pending = pending,
             sung = (place as? BackingPlace.Sung)?.ordinal,
             tab = (place as? BackingPlace.Tab)?.environment,
+            tune = tune,
         )
     }
 
     /**
      * Plays the song from [place], from the loop's bar [firstBar], or stops it where the button shows stop ([state]); a
      * tab the song does not play at its place (no [firstBar]) loops alone ([BackingSession.playTab]), anything else with
-     * none plays nothing.
+     * none plays nothing. A tune's environment is [tune], as for [stateOf].
      */
-    fun toggle(place: BackingPlace, firstBar: Int?, state: BackingPlayState) {
+    fun toggle(place: BackingPlace, firstBar: Int?, state: BackingPlayState, tune: Int?) {
         if (state.isStoppable) {
             println("Visual part's backing stopped")
             session.player.stop()
@@ -92,6 +94,7 @@ internal class VisualSectionPlay(
             firstBar = firstBar,
             sung = (place as? BackingPlace.Sung)?.ordinal,
             tab = (place as? BackingPlace.Tab)?.environment,
+            tune = tune,
         )
         session.playFrom(firstBar)
     }

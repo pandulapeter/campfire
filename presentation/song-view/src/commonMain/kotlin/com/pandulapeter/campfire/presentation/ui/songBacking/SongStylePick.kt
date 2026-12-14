@@ -20,7 +20,8 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 /**
  * The styles sheet of the [place] of the song [fileName] (one heading's: a grid, a section's lone rows, a lyric section
  * sung over a grid, or a tab), which plays [styleName] in [timeSignature], the song's [text] being played as [playback] (what
- * its style sheet plays it at); a tab's whether the song plays it at its place ([isTabPlayed]).
+ * its style sheet plays it at); a tab's whether the song plays it at its place ([isTabPlayed]); an ABC tune's environment
+ * ([tune], `PlayableTune.environment`), which its place names by its text alone.
  */
 @Immutable
 data class SongStylePick(
@@ -32,6 +33,7 @@ data class SongStylePick(
     val playback: SongPlayback,
     val gridStyle: SongGridStyle?,
     val isTabPlayed: Boolean = false,
+    val tune: Int? = null,
 )
 
 /**
@@ -65,5 +67,6 @@ fun SongGridBacking.pickOf(fileName: String, text: String, place: BackingPlace, 
     val style = styleAt(place) ?: return null
     val gridStyle = (place as? BackingPlace.Sung)?.let { gridStyleOfSung(it.ordinal) }
     val isTabPlayed = (place as? BackingPlace.Tab)?.let { tabs[it.environment]?.isPlayed } == true
-    return SongStylePick(fileName, text, place, style, timeSignatureAt(place), playback, gridStyle, isTabPlayed)
+    val tune = (place as? BackingPlace.Tune)?.text?.let(::tuneWritten)
+    return SongStylePick(fileName, text, place, style, timeSignatureAt(place), playback, gridStyle, isTabPlayed, tune)
 }
