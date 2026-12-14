@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
@@ -56,6 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.rememberSectionFill
  * @param sungLines Each of its lines' index among its section's as the backing names them (`sungLineIndicesOf`).
  * @param links Its links to the tab or tune it is played over, or from the item it holds to the parts heard over it.
  * @param playOrder The order the pane dims what the backing has played by (`visualPlayOrderOf`), null while it plays nothing.
+ * @param metadata The song's, which heads a tune added under a line.
  */
 @Composable
 internal fun VisualLyricPart(
@@ -78,6 +80,7 @@ internal fun VisualLyricPart(
     playOrder: SongPlayOrder?,
     backingOffer: BackingOffer?,
     links: PlayedOverLinks,
+    metadata: ChordProMetadata,
 ) {
     // What the backing has played of the part is dimmed as song details dims a section: the whole part once it is played,
     // else each line sung.
@@ -107,6 +110,7 @@ internal fun VisualLyricPart(
                 typedLines = typedLines,
                 backingOffer = backingOffer,
                 links = links,
+                metadata = metadata,
             )
         }
     }
@@ -133,6 +137,7 @@ private fun VisualLyricPartContent(
     typedLines: List<Int>,
     backingOffer: BackingOffer?,
     links: PlayedOverLinks,
+    metadata: ChordProMetadata,
 ) {
     val isSungOver = backing != null && gridTitle != null
     // A part that is one tab or tune plays it from its head, which stands for the item as a row of its own would.
@@ -178,6 +183,7 @@ private fun VisualLyricPartContent(
         editing = editing,
         actions = actions,
         typedLines = typedLines,
+        metadata = metadata,
     )
     val block = part.songBlock
     val isPending = editing.pending?.block == part.block

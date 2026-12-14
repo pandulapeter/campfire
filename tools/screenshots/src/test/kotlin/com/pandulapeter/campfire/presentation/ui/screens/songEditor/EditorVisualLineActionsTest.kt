@@ -34,6 +34,7 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_bar_more
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
@@ -56,10 +57,10 @@ import kotlin.test.assertEquals
 
 /**
  * The actions under the line typed into on the editor's Visual pane: Chord adds a chord at the caret, typing going on
- * in the line once its sheet closes (Ctrl + K opens it too); New section from here cuts the part before the line (Ctrl +
- * Enter into one of the part's own kind); Delete line takes the line with its chords, typing going on in the line above;
- * and Move up and Move down (Ctrl + Shift + Up and Down) move the line, into the next part at its part's edge, typing
- * going on in it.
+ * in the line once its sheet closes (Ctrl + K opens it too); More's New section from here cuts the part before the line
+ * (Ctrl + Enter into one of the part's own kind); More's Delete line takes the line with its chords, typing going on in
+ * the line above; Move up and Move down (Ctrl + Shift + Up and Down) move the line, into the next part at its part's
+ * edge, typing going on in it; and a line written over several is typed into as it reads, written on one line.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualLineActionsTest {
@@ -89,7 +90,8 @@ internal class EditorVisualLineActionsTest {
     @Test
     fun `New section from here cuts the part before the line typed into`() = runLineActionsTest {
         startTyping(SECOND_LINE)
-        tap(action(Res.string.visual_new_section_here))
+        tap(action(Res.string.backing_bar_more))
+        tap(hasText(string(Res.string.visual_new_section_here)) and hasClickAction() and inMenu)
         tap(hasText(string(Res.string.song_editor_section_chorus)) and hasClickAction() and inMenu)
         typedLine()
         save()
@@ -101,7 +103,8 @@ internal class EditorVisualLineActionsTest {
     @Test
     fun `Delete line takes the line with its chords and typing goes on above`() = runLineActionsTest {
         startTyping(SECOND_LINE)
-        tap(action(Res.string.visual_delete_line))
+        tap(action(Res.string.backing_bar_more))
+        tap(hasText(string(Res.string.visual_delete_line)) and hasClickAction() and inMenu)
         typedLine()
         save()
         assertEquals(listOf(VERSE_LINE, PLAIN_LINE), linesOf(songFile().readText(), "verse"))
@@ -138,10 +141,19 @@ internal class EditorVisualLineActionsTest {
         assertEquals(listOf(SECOND_LINE, PLAIN_LINE), linesOf(text.substringAfter("{end_of_verse}"), "verse"))
     }
 
+    @Test
+    fun `a line written over several is typed into as it reads and written on one line`() = runLineActionsTest(CONTINUED) {
+        startTyping("[G]Paper boat on the river")
+        typedLine().performTextInput("Now ")
+        save()
+        assertEquals(listOf("Now [G]Paper boat on the river", SECOND_LINE), linesOf(songFile().readText(), "verse"))
+    }
+
     private val typedField = hasSetTextAction() and isFocused() and !inSheet
 
+    /** An action under the line, named in words or, where the row has no room for its name, by its icon. */
     private fun AppTestScope.action(label: StringResource) =
-        hasText(string(label)) and hasClickAction() and !inSheet and !inMenu
+        (hasText(string(label)) or hasContentDescription(string(label))) and hasClickAction() and !inSheet and !inMenu
 
     /** Writes [name] through the chord sheet's typed name, Enter writing it and closing the sheet. */
     private fun AppTestScope.pickTypedChord(name: String) {
@@ -209,5 +221,6 @@ internal class EditorVisualLineActionsTest {
         val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n$PLAIN_LINE\n{end_of_verse}\n"
         const val CHORUS_LINE = "[D]Sing it loud"
         val TWO_PARTS = "$SONG\n{start_of_chorus}\n$CHORUS_LINE\n{end_of_chorus}\n"
+        val CONTINUED = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n[G]Paper boat \\\n    on the river\n$SECOND_LINE\n{end_of_verse}\n"
     }
 }

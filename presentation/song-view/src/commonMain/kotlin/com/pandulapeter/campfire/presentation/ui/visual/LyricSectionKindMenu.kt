@@ -24,6 +24,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_other_na
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chorus_recall
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
+import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
+import com.pandulapeter.campfire.presentation.ui.components.menu.rememberOverflowMenuState
 import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
 import com.pandulapeter.campfire.presentation.ui.sections.SectionPickerSheet
 import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
@@ -33,11 +35,13 @@ import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
  * as its environment with no label of its own so the song view names it in the reader's language, then Other…, the
  * shared picker, a name typed being its label in the kind picked with it, else a verse ([onPicked]). Where a chorus
  * stands before the place ([onChorusRepeated] given), Repeat chorus too, a `{chorus}` there. Not [isFocusable] under
- * a line typed into, as the Text toolbar's menus are not: a menu taking the focus would end its typing.
+ * a line typed into, as the Text toolbar's menus are not: a menu taking the focus would end its typing. Its [state] is
+ * hoisted where another menu's entry opens it.
  */
 @Composable
 internal fun LyricSectionKindMenu(
     modifier: Modifier = Modifier,
+    state: OverflowMenuState = rememberOverflowMenuState(),
     button: @Composable (open: () -> Unit) -> Unit,
     onPicked: (environment: String, label: String?) -> Unit,
     onChorusRepeated: (() -> Unit)?,
@@ -57,7 +61,7 @@ internal fun LyricSectionKindMenu(
         )
     }
     val item = Modifier.focusProperties { canFocus = isFocusable }
-    OverflowMenu(modifier = modifier, isFocusable = isFocusable, button = button) { select ->
+    OverflowMenu(modifier = modifier, state = state, isFocusable = isFocusable, button = button) { select ->
         names.forEach { (kind, name) ->
             CampfireMenuItem(modifier = item, text = { Text(name) }, onClick = { select { onPicked(kind.environment, null) } })
         }

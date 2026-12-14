@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -63,6 +64,7 @@ internal fun PartLines(
     editing: VisualLineEditing,
     actions: VisualSongActions,
     typedLines: List<Int>,
+    metadata: ChordProMetadata,
 ) {
     val lines = songBlock.lines
     val pending = editing.pending?.takeIf { it.block == block }
@@ -84,11 +86,12 @@ internal fun PartLines(
                     notation = notation,
                     styles = styles,
                     editing = editing,
-                    actions = actions.lines,
+                    actions = actions,
                     endTyping = endTyping,
                     typedLines = typedLines,
                     environment = songBlock.environment,
                     isSplitOffered = lines.getOrNull(row.at)?.let { it.line > gridsEnd } == true,
+                    metadata = metadata,
                 )
                 is PartRow.Content -> VisualPartContent(block = songBlock, content = row.content, notation = notation, editing = editing, actions = actions)
             }
@@ -118,12 +121,14 @@ private fun PartLine(
     notation: ChordNotation,
     styles: VisualLineStyles,
     editing: VisualLineEditing,
-    actions: VisualLineActions,
+    actions: VisualSongActions,
     endTyping: () -> Unit,
     typedLines: List<Int>,
     environment: String?,
     isSplitOffered: Boolean,
+    metadata: ChordProMetadata,
 ) {
+    val lineActions = actions.lines
     val line = if (isPending) null else lines[place.at]
     val lyrics = if (line == null) EMPTY_LINE else line.lyrics
     if (lyrics == null) {
@@ -147,16 +152,16 @@ private fun PartLine(
                 editing = editing,
                 typing = { words ->
                     if (line == null) {
-                        PendingLineTyping(editing, actions, endTyping, place, lineAboveOf(lines, place.at), words)
+                        PendingLineTyping(editing, lineActions, endTyping, place, lineAboveOf(lines, place.at), words)
                     } else {
-                        WrittenLineTyping(editing, actions, endTyping, place, line, joinedLineOf(lines, place.at), words)
+                        WrittenLineTyping(editing, lineActions, endTyping, place, line, joinedLineOf(lines, place.at), words)
                     }
                 },
-                edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines, environment, isSplitOffered) },
-                onChordClicked = actions.onChordClicked,
-                onChordMoved = { bracket, position -> line?.let { actions.onChordMoved(it.line, bracket, position) } },
-                onMarkMoved = { mark, position -> line?.let { actions.onMarkMoved(it.line, mark, position) } },
-                onChordRemoved = { bracket -> line?.let { actions.onChordRemoved(it.line, bracket) } },
+                edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines, environment, isSplitOffered, metadata) },
+                onChordClicked = lineActions.onChordClicked,
+                onChordMoved = { bracket, position -> line?.let { lineActions.onChordMoved(it.line, bracket, position) } },
+                onMarkMoved = { mark, position -> line?.let { lineActions.onMarkMoved(it.line, mark, position) } },
+                onChordRemoved = { bracket -> line?.let { lineActions.onChordRemoved(it.line, bracket) } },
             )
         }
     }
@@ -170,28 +175,32 @@ private val EMPTY_LINE = ChordProLine.Lyrics(text = "", chords = emptyList())
 
 /**
  * What the actions under the line at [place] among [lines] do: a chord at the caret, its sheet opened
- * ([VisualTypedLineActions.onChordAdded]); a note after it, typing ending as its sheet opens; its part cut before it, but for its first line and
+ * ([VisualTypedLineActions.onChordAdded]); Add, typing ending: a note after it as its sheet opens, a tab or sheet music
+ * after its part ([VisualSongActions.onAdded]); its part cut before it, but for its first line and
  * where it stands above a grid of the part ([isSplitOffered] false), typing going on in it at the same caret; the line moved up or down where a line typed into stands that way, typing going on in it at the same caret; and
  * the line deleted, typing going on at the end of the line above, else at the start of the one below
  * ([typedAfterDeletionOf]), else ending.
  */
 private fun typedLineEditsOf(
     editing: VisualLineEditing,
-    actions: VisualLineActions,
+    songActions: VisualSongActions,
     endTyping: () -> Unit,
     lines: List<SongBlockLine>,
     place: PendingLine,
     typedLines: List<Int>,
     environment: String?,
     isSplitOffered: Boolean,
+    metadata: ChordProMetadata,
 ): TypedLineEdits {
+    val actions = songActions.lines
     val line = lines[place.at]
     return TypedLineEdits(
+        metadata = metadata,
         onChord = { caret -> actions.typed.onChordAdded(LyricChordPlace(line.line, null, caret, null)) },
-        onNote = {
-            // The note's sheet takes the focus, and the comment it writes moves every written line after it.
+        onAdded = { addition ->
+            // A note's sheet takes the focus, and whatever is written moves the written lines after it.
             endTyping()
-            actions.typed.onNoteAdded(place)
+            if (addition == PartAddition.Note) actions.typed.onNoteAdded(place) else songActions.onAdded(place.block, addition)
         },
         onSectionSplit = if (place.at == 0 || !isSplitOffered) {
             null

@@ -26,8 +26,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 /**
  * What [block] holds but its lines: a comment ([VisualComment]), or a quiet row for anything else ([VisualOtherContent]), a
  * tab, a tune, or a picture drawn under it ([LocalVisualDrawnContents]), typed as written where the pane draws them
- * ([VisualSourceField], while [editing] names its first line). The one item of a part ([onlyItemOf]) has no row of its
- * own: its head names it.
+ * ([VisualSourceField], while [editing] names its first line), and moved and removed beside its field. The one item of
+ * a part ([onlyItemOf]) has no row of its own: its head names it.
  */
 @Composable
 internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, notation: ChordNotation, editing: VisualLineEditing, actions: VisualSongActions) {
@@ -64,7 +64,12 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
                             isRightToLeft = drawnContents.isRightToLeft,
                             drawing = LocalVisualContentDrawing.current,
                             editing = editing,
-                            onEdited = actions.lines.onSourceEdited,
+                            onEdited = actions.lines.items.onEdited,
+                            onMoved = { isUp ->
+                                val count = editing.sourceLineCount
+                                actions.lines.items.onMoved(lines.first until lines.first + count, isUp)?.let { editing.startSource(it, count) }
+                            },
+                            onRemoved = { actions.lines.items.onRemoved(lines.first until lines.first + editing.sourceLineCount) },
                         )
                     }
                 } else {

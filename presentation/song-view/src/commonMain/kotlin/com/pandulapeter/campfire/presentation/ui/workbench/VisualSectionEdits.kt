@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.edit.ChordProRowTokens
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockComments
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockItems
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
@@ -65,12 +67,35 @@ internal fun LaneEdits.lineDeleted(place: PendingLine) {
 internal fun LaneEdits.lineMoved(place: PendingLine, isUp: Boolean): Int? {
     var moved: Int? = null
     changeText { current ->
-        val edit = ChordProBlockLines.withLineMoved(current, place.block, place.at, isUp)
+        // A line written over several moves written on one, as any edit of it writes it.
+        val line = ChordProSongBlocks.blocksOf(current).getOrNull(place.block)?.lines?.getOrNull(place.at)?.line
+        val edit = ChordProBlockLines.withLineMoved(line?.let { ChordProLyricWords.withLineUnbroken(current, it) } ?: current, place.block, place.at, isUp)
         moved = edit?.lines?.firstOrNull()
         edit?.text ?: current
     }
     println(if (moved == null) "Visual line not moved: nowhere to go" else "Visual line moved")
     return moved
+}
+
+/**
+ * The item written on [lines] moved past the line or item above ([isUp]) or below it ([ChordProBlockItems.withItemMoved]),
+ * one undo step: the index of its first line where it moved, null where it could not.
+ */
+internal fun LaneEdits.itemMoved(lines: IntRange, isUp: Boolean): Int? {
+    var moved: Int? = null
+    changeText { current ->
+        val edit = ChordProBlockItems.withItemMoved(current, lines, isUp)
+        moved = edit?.lines?.firstOrNull()
+        edit?.text ?: current
+    }
+    println(if (moved == null) "Visual item not moved: nowhere to go" else "Visual item moved")
+    return moved
+}
+
+/** The item written on [lines] taken out, one undo step. */
+internal fun LaneEdits.itemRemoved(lines: IntRange) {
+    println("Visual item removed")
+    changeText { current -> ChordProBlockItems.withItemRemoved(current, lines) ?: current }
 }
 
 /** The block [block] merged into the one above it. */
@@ -189,11 +214,11 @@ internal fun LaneEdits.notePlayersSet(comment: SongBlockContent.Comment, selecto
 /** The chord [bracket] of the line [line] taken out, as a screen reader's action on the line asks. */
 internal fun LaneEdits.chordRemoved(line: Int, bracket: Int) {
     println("Visual chord removed")
-    changeText { current -> ChordProLyricChords.withChordRemoved(current, line, bracket) }
+    changeText { current -> ChordProLyricChords.withChordRemoved(ChordProLyricWords.withLineUnbroken(current, line), line, bracket) }
 }
 
 /** The mark [mark] of the chord row [line] dragged to [position] of its row, landing between two of its tokens. */
 internal fun LaneEdits.markMoved(line: Int, mark: Int, position: Int) {
     println("Visual mark moved")
-    changeLine { current -> ChordProRowTokens.withMarkMoved(current, line, mark, position) }
+    changeLine { current -> ChordProRowTokens.withMarkMoved(ChordProLyricWords.withLineUnbroken(current, line), line, mark, position) }
 }

@@ -91,14 +91,27 @@ The song editor's Visual pane: the song drawn as sung and edited in place, wired
   at its first line any more (typed into a directive or words). A change from outside within its lines is followed; one
   past them that moves lines ends it (`OutsideLineMoves`).
 - Each edit is written as the stretch that changed over the lines as typed over, a run of typing one undo step; nothing
-  where those lines are no longer at their place.
+  where those lines are no longer at their place. Every letter taken takes the item out, never leaving a blank line.
+- **Move up, Move down, and Remove stand beside the field** (a note's are in its sheet): an item walks past one line or
+  item at a time, across parts, as a note does, typing going on in it; a tab or tune never lands inside a section,
+  passing one whole.
 - Only where the editor draws (`LocalVisualDrawnContents`): the Backing screen types nothing as written.
 
 ## Typing into a line
 
 - **A line's words are typed into in place**, one line at a time, laid out as drawn, the backdrop moving nothing. Each
-  chord stays over its letters; brackets and a zero width space typed are left out. The line's actions are pills that
-  take no focus; moving and cutting go on typing at the caret. Joining is the part sheet's Merge; no right-click menu.
+  chord stays over its letters; brackets and a zero width space typed are left out. Joining is the part sheet's Merge;
+  no right-click menu.
+- **Every line can be selected**: a press anywhere but on a chord or mark. A chord row holding marks is selected with no
+  caret (never typed into), the place pressed where its Chord adds one; Up and Down pass through it.
+- **The selected line's actions are one row, never wrapping** (a wrapped row takes the height a phone's keyboard
+  leaves): Chord, Add, Move up, Move down, More, Chord's and Add's names dropped for their icons where the row has no
+  room. More is a dropdown, never a sheet, and takes every action of the line the row has no place for. Nothing in the
+  row or its menus takes the focus; moving and cutting go on typing at the caret. Add adds a note after the line, and a
+  tab or tune after its part, which no section can hold.
+- **A line written over several** (`\` at a line's end) is typed into, picked, dragged, and moved as it reads, and
+  written on one line by its first edit, in that edit's undo step: every writer edits one written line. A line only
+  looked at keeps its breaks.
 - A line not typed into is one screen reader node, its chords' changes its actions. A press that only stops the page's
   fling does nothing.
 - **An empty line exists only on the screen** (`VisualLineEditing.pending`): a blank line would end a paragraph. Its

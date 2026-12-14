@@ -160,10 +160,9 @@ internal data class PendingLine(val block: Int, val at: Int)
 
 /**
  * The line Backspace at the start of a pending line before line [at] of [lines] goes to: the nearest lyric line above it
- * in its part typed into in place, past stanza gaps, else null.
+ * in its part, past stanza gaps, else null.
  */
 internal fun lineAboveOf(lines: List<SongBlockLine>, at: Int): SongBlockLine? = lines.subList(0, at.coerceIn(0, lines.size)).lastOrNull { it.lyrics != null }
-    ?.takeIf { line -> !line.isContinued && line.lyrics?.chords?.none { it.isMark } == true }
 
 /**
  * How many times the draft's text has changed from outside the Visual pane (an undo or a redo of the editor's field, a

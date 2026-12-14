@@ -61,13 +61,13 @@ internal fun sungLineIndicesOf(block: SongBlock, song: ChordProSong): List<Int?>
 
 /**
  * The line Backspace at the start of the line at [index] of [lines] joins it to: the one right above it in the text,
- * where that is a lyric line of the same part typed into in place, or a stanza gap (a blank line, which the join takes
- * out alone, `ChordProLyricWords.withLineJoined`), else null.
+ * where that is a lyric line of the same part whose words are typed into (a chord row holding marks never is), or a
+ * stanza gap (a blank line, which the join takes out alone, `ChordProLyricWords.withLineJoined`), else null.
  */
 internal fun joinedLineOf(lines: List<SongBlockLine>, index: Int): SongBlockLine? {
-    val above = lines.getOrNull(index - 1)?.takeIf { it.line == lines[index].line - 1 } ?: return null
+    val above = lines.getOrNull(index - 1)?.takeIf { it.lastLine == lines[index].line - 1 } ?: return null
     val lyrics = above.lyrics ?: return above
-    return above.takeIf { !it.isContinued && lyrics.chords.none { chord -> chord.isMark } }
+    return above.takeIf { lyrics.chords.none { chord -> chord.isMark } }
 }
 
 /** The words of the line [line] (its index in the text) among [parts], or null where none of them draws it. */
@@ -93,16 +93,14 @@ internal fun sectionAfterMove(parts: List<SongPart>, section: Int, offset: Int):
 internal fun SongBlock.isChorus(): Boolean = type == SectionType.Chorus && recall == null && isLyricSection
 
 /**
- * Where typing goes on once the line at [index] of [lines] is deleted, as a written line and the caret's place in its
- * words: at the end of the nearest line above it in its part that is typed into in place ([lineAboveOf]), else at the
- * start of the nearest one below it, its index moved up by the written lines taken out; null where there is neither.
+ * Where the selection goes once the line at [index] of [lines] is deleted, as a written line and the caret's place in its
+ * words: at the end of the nearest line above it in its part ([lineAboveOf]), else at the start of the nearest one below
+ * it, its index moved up by the written lines taken out; null where there is neither.
  */
 internal fun typedAfterDeletionOf(lines: List<SongBlockLine>, index: Int): Pair<Int, Int>? {
     lineAboveOf(lines, index)?.let { above -> return above.line to (above.lyrics?.text?.length ?: 0) }
     val deleted = lines.getOrNull(index) ?: return null
-    val below = lines.drop(index + 1).firstOrNull { line ->
-        line.lyrics?.let { !line.isContinued && it.chords.none { chord -> chord.isMark } } == true
-    }
+    val below = lines.drop(index + 1).firstOrNull { it.lyrics != null }
     return below?.let { it.line - (deleted.lastLine - deleted.line + 1) to 0 }
 }
 
@@ -116,12 +114,10 @@ internal fun pasteTargetOf(parts: List<SongPart>): Int? = parts
     ?.block
 
 /**
- * The written lines of [parts] typed into in place, in the song's order: where Up and Down go on from a line's first or
- * last row ([lineAcrossOf]), across stanza gaps and parts.
+ * The written lines of [parts] selected in place, every lyric line, in the song's order: where Up and Down go on from a
+ * line's first or last row ([lineAcrossOf]), across stanza gaps and parts.
  */
-internal fun typedLinesOf(parts: List<SongPart>): List<Int> = parts.flatMap { part ->
-    part.songBlock.lines.filter { line -> !line.isContinued && line.lyrics?.chords?.none { it.isMark } == true }.map { it.line }
-}
+internal fun typedLinesOf(parts: List<SongPart>): List<Int> = parts.flatMap { part -> part.songBlock.lines.filter { it.lyrics != null }.map { it.line } }
 
 /** The line Up ([isUp]) or Down goes on to from the written line [line] among [typedLines], null at the song's edge. */
 internal fun lineAcrossOf(typedLines: List<Int>, line: Int, isUp: Boolean): Int? {

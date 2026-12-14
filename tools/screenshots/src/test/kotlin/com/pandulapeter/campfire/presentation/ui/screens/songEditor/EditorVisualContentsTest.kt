@@ -25,6 +25,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -121,10 +122,13 @@ internal class EditorVisualContentsTest {
     }
 
     @Test
-    fun `Note under a line typed into adds a comment in the look picked after it`() = runContentsTest {
+    fun `Add’s Note under a line typed into adds a comment in the look picked after it`() = runContentsTest {
         onNode(hasContentDescription(VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
         typedLine()
-        tap(hasText(string(Res.string.visual_note)) and hasClickAction() and !inSheet and !inMenu)
+        // The line's Add, named in words or by its icon, stands above the song end's.
+        val add = (hasText(string(Res.string.visual_add)) or hasContentDescription(string(Res.string.visual_add))) and hasClickAction() and !inSheet and !inMenu
+        onAllNodes(add).onFirst().performTouchInput { click() }
+        tap(hasText(string(Res.string.visual_note)) and inMenu)
         val field = hasSetTextAction() and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
         onNode(field).performTextInput("Slowly")

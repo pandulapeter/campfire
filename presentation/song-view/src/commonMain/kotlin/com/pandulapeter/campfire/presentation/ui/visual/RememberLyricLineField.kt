@@ -145,8 +145,8 @@ internal fun rememberLyricLineField(
 }
 
 /** The keys of the actions under a line typed into ([TypedLineActions]). */
-private val LINE_SHORTCUTS = listOf(KeyShortcut.ADD_CHORD, KeyShortcut.MOVE_LINE_UP, KeyShortcut.MOVE_LINE_DOWN, KeyShortcut.NEW_SECTION_HERE)
+internal val LINE_SHORTCUTS = listOf(KeyShortcut.ADD_CHORD, KeyShortcut.MOVE_LINE_UP, KeyShortcut.MOVE_LINE_DOWN, KeyShortcut.NEW_SECTION_HERE)
 
 /** Up or Down with no modifier held, which moves the caret rather than selecting or scrolling. */
-private fun isPlainArrow(keyEvent: KeyEvent) = (keyEvent.key == Key.DirectionUp || keyEvent.key == Key.DirectionDown) &&
+internal fun isPlainArrow(keyEvent: KeyEvent) = (keyEvent.key == Key.DirectionUp || keyEvent.key == Key.DirectionDown) &&
     !keyEvent.isShiftPressed && !keyEvent.isCtrlPressed && !keyEvent.isAltPressed && !keyEvent.isMetaPressed

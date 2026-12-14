@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.language.textDirection
+import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
@@ -125,6 +126,7 @@ internal fun VisualSong(
                     editing = editing,
                     actions = actions,
                     typedLines = typedLines,
+                    metadata = song.metadata,
                 )
             }
             is SongPart.Lyrics -> {
@@ -155,6 +157,7 @@ internal fun VisualSong(
                     playOrder = playOrder,
                     backingOffer = lyric?.let { rememberBackingOffer(actions, part.block, it, title, lane, parts.gridNames, parts.gridTitles) },
                     links = playedOverLinksOf(playedOver, parts, part.block),
+                    metadata = song.metadata,
                 )
             }
         }
@@ -191,6 +194,7 @@ private fun VisualGridPart(
     editing: VisualLineEditing,
     actions: VisualSongActions,
     typedLines: List<Int>,
+    metadata: ChordProMetadata,
 ) {
     shownSectionsOf(part, lane, isBackingShown).forEachIndexed { place, section ->
         // The block moves whole, by the head of its first grid.
@@ -223,6 +227,7 @@ private fun VisualGridPart(
         editing = editing,
         actions = actions,
         typedLines = typedLines,
+        metadata = metadata,
     )
     PartTail(block = part.songBlock, notation = notation, editing = editing, actions = actions)
 }

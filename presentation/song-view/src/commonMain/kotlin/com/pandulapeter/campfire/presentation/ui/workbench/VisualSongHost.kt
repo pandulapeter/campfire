@@ -65,6 +65,7 @@ import androidx.compose.runtime.DisposableEffect
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
+import com.pandulapeter.campfire.presentation.ui.visual.VisualItemActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
@@ -261,7 +262,11 @@ private fun rememberVisualSongActions(
                 ),
                 // The page model runs off the main thread, so the paste lands a moment later, in the part it was made in.
                 onLyricsPasted = { place, text -> scope.launch { edits.lyricsPasted(place, cropPasted?.invoke(text) ?: text) } },
-                onSourceEdited = { line, previous, edit, run -> edits.changeTextMerged(run) { current -> withSourceEdited(current, line, previous, edit) } },
+                items = VisualItemActions(
+                    onEdited = { line, previous, edit, run -> edits.changeTextMerged(run) { current -> withSourceEdited(current, line, previous, edit) } },
+                    onMoved = edits::itemMoved,
+                    onRemoved = edits::itemRemoved,
+                ),
             ),
             onBarClicked = { currentOnBarOpened(it) },
             onBarAdded = edits::barAdded,
@@ -412,12 +417,12 @@ private fun LaneEdits.partDragged(block: Int, offset: Int) {
 
 private fun LaneEdits.chordMoved(line: Int, bracket: Int, position: Int) {
     println("Visual chord moved")
-    changeLine { current -> ChordProLyricChords.withChordMoved(current, line, bracket, position) }
+    changeLine { current -> ChordProLyricChords.withChordMoved(ChordProLyricWords.withLineUnbroken(current, line), line, bracket, position) }
 }
 
 private fun LaneEdits.wordsEdited(line: Int, start: Int, end: Int, words: String, merge: Any?) {
     if ('\n' in words) println("Visual line split")
-    changeLineMerged(merge) { current -> ChordProLyricWords.withWordsEdited(current, line, start, end, words) }
+    changeLineMerged(merge) { current -> ChordProLyricWords.withWordsEdited(ChordProLyricWords.withLineUnbroken(current, line), line, start, end, words) }
 }
 
 /** The first words typed into the pending line at [place] written as its [lines]: the index of the last one written, if any. */
@@ -449,7 +454,7 @@ private fun LaneEdits.lineEmptied(place: PendingLine, merge: Any?): Boolean {
 
 private fun LaneEdits.lineJoined(line: Int) {
     println("Visual lines joined")
-    changeLine { current -> ChordProLyricWords.withLineJoined(current, line) }
+    changeLine { current -> ChordProLyricWords.withLineJoined(ChordProLyricWords.withLineUnbroken(current, line), line) }
 }
 
 /** A grid of bars labelled [label] for the players [selector] names: after the last grid, else above the first section. */

@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.field_problem_notation
 import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -66,6 +67,15 @@ internal class EditorVisualAsWrittenTest {
         waitUntilRested { onAllNodes(hasContentDescription(TYPED_TAB_LINE) and !inSheet).fetchSemanticsNodes().isNotEmpty() }
         save()
         assertTrue(TAB.replace(TAB_LINE, TYPED_TAB_LINE) in songFile().readText(), songFile().readText())
+    }
+
+    @Test
+    fun `Move up beside a tab typed as written walks it past the part above whole`() = runAsWrittenTest {
+        startTyping(TAB_LINE)
+        tap(hasContentDescription(string(Res.string.setlists_move_up)) and hasClickAction() and !inSheet)
+        typedField()
+        save()
+        assertTrue("{artist: Campfire Tests}\n\n$TAB\n\n{start_of_verse}" in songFile().readText(), songFile().readText())
     }
 
     @Test

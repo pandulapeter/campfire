@@ -9,9 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -22,8 +26,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.FocusState
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
@@ -37,6 +44,11 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.ic_delete
+import com.pandulapeter.campfire.presentation.resources.song_file_remove
+import com.pandulapeter.campfire.presentation.ui.chart.SectionAction
 import com.pandulapeter.campfire.presentation.ui.chordProField.ChordProLinesField
 import com.pandulapeter.campfire.presentation.ui.chordProField.rememberFieldProblems
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
@@ -47,7 +59,9 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlaySta
  * highlighted, its problems in the error colour as the Text pane draws them, the tabs read for [drawing]'s reader. It
  * opens focused with the keyboard up, kept above the keyboard, and its typing ends as a line's does
  * ([rememberLyricLineField]): a press outside it, Escape, the touch keyboard put away, the focus going to the editor's own
- * target. What is typed goes to [onEdited] as the stretch that changed, a run of typing one undo step.
+ * target. What is typed goes to [onEdited] as the stretch that changed, a run of typing one undo step. Under the field
+ * the item's Move up and Move down ([onMoved], walking it past the line or item beside it, across parts, typing going on
+ * in it) and Remove ([onRemoved], typing ending), which take no focus and count as the field for a press.
  */
 @Composable
 internal fun VisualSourceField(
@@ -58,6 +72,8 @@ internal fun VisualSourceField(
     drawing: VisualContentDrawing?,
     editing: VisualLineEditing,
     onEdited: (line: Int, previous: String, edit: TypedEdit, run: TypingRun) -> Unit,
+    onMoved: (isUp: Boolean) -> Unit,
+    onRemoved: () -> Unit,
 ) {
     val session = remember { editing.session }
     val state = remember { VisualSourceFieldState(written, caret = startCaretOf(written)) }
@@ -98,14 +114,41 @@ internal fun VisualSourceField(
     LaunchedEffect(isImeVisible) {
         if (isImeVisible) hasImeBeenVisible = true else if (hasImeBeenVisible) endTyping()
     }
-    ChordProLinesField(
-        modifier = modifier
+    Column(
+        modifier = Modifier
             .fillMaxWidth()
             .then(rememberKeptAboveKeyboard(isBelowShown = false, below = { null }))
             .onGloballyPositioned { coordinates = it },
+    ) {
+        SourceField(modifier = modifier, state = state, focusRequester = focusRequester, isRightToLeft = isRightToLeft, drawing = drawing) {
+            if (it.isFocused) hasBeenFocused = true else if (hasBeenFocused) editing.end(session)
+        }
+        ItemActions(
+            onMoved = onMoved,
+            onRemoved = {
+                endTyping()
+                onRemoved()
+            },
+        )
+    }
+}
+
+/** The field over the item's lines, ending typing at Escape and telling [onFocusChanged] of its focus. */
+@Composable
+private fun SourceField(
+    modifier: Modifier,
+    state: VisualSourceFieldState,
+    focusRequester: FocusRequester,
+    isRightToLeft: Boolean,
+    drawing: VisualContentDrawing?,
+    onFocusChanged: (FocusState) -> Unit,
+) {
+    val endTyping = rememberTypingEnd()
+    ChordProLinesField(
+        modifier = modifier.fillMaxWidth(),
         fieldModifier = Modifier
             .focusRequester(focusRequester)
-            .onFocusChanged { if (it.isFocused) hasBeenFocused = true else if (hasBeenFocused) editing.end(session) }
+            .onFocusChanged(onFocusChanged)
             // On its release, and the press swallowed too: Compose turns an Escape nobody consumed into a back, which would
             // leave the editor rather than the item.
             .onPreviewKeyEvent { keyEvent ->
@@ -118,6 +161,20 @@ internal fun VisualSourceField(
         isRightToLeft = isRightToLeft,
         problems = rememberFieldProblems(state.typed, drawing?.tabs?.player),
     )
+}
+
+/** The item's Move up, Move down, and Remove, on one line under its field. */
+@Composable
+private fun ItemActions(onMoved: (isUp: Boolean) -> Unit, onRemoved: () -> Unit) = Row(
+    modifier = Modifier.padding(vertical = 4.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    // None takes the focus, which would end the typing they go on with.
+    val unfocused = Modifier.focusProperties { canFocus = false }
+    LineMoveButton(modifier = unfocused, isUp = true, isEnabled = true, shortcut = null, onClick = { onMoved(true) })
+    LineMoveButton(modifier = unfocused, isUp = false, isEnabled = true, shortcut = null, onClick = { onMoved(false) })
+    SectionAction(modifier = unfocused, icon = Res.drawable.ic_delete, label = Res.string.song_file_remove, onClick = onRemoved)
 }
 
 /**

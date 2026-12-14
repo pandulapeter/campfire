@@ -54,6 +54,7 @@ class VisualTypingTest {
         assertEquals(lines[0], joinedLineOf(lines, 1))
         assertEquals(lines[2], joinedLineOf(lines, 3))
         assertNull(joinedLineOf(lines, 4))
-        assertNull(joinedLineOf(listOf(SongBlockLine(3, words, isContinued = true), SongBlockLine(4, words)), 1))
+        val continued = SongBlockLine(2, words, isContinued = true, lastLine = 3)
+        assertEquals(continued, joinedLineOf(listOf(continued, SongBlockLine(4, words)), 1))
     }
 }

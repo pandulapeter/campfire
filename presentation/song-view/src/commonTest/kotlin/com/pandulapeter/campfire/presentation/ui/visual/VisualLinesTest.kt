@@ -43,6 +43,13 @@ class VisualLinesTest {
     }
 
     @Test
+    fun `Up and Down go on through a chord row holding marks and a line written over several`() {
+        val marked = "{start_of_verse}\n[G] [C] x2\nOne \\\n  two\nThree\n{end_of_verse}\n"
+        val markedParts = songPartsOf(ChordProSongBlocks.blocksOf(marked), chordLaneOf(marked), ChordProSungSections.sectionsOf(marked))
+        assertEquals(listOf(1, 2, 4), typedLinesOf(markedParts))
+    }
+
+    @Test
     fun `Up and Down go on into the lines of a part holding a grid`() {
         val gridded = "{start_of_verse}\nOne\n{end_of_verse}\n\n{start_of_grid: Solo}\n| G |\n{end_of_grid}\nSung over\n"
         val griddedParts = songPartsOf(ChordProSongBlocks.blocksOf(gridded), chordLaneOf(gridded), ChordProSungSections.sectionsOf(gridded))

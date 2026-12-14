@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
@@ -39,20 +40,24 @@ import org.jetbrains.compose.resources.painterResource
  * Add, the Visual pane's one menu of what goes after a part but a section: a note (its sheet opened for its words), a
  * tab (the empty staff the Shortcuts' Tab writes, for the instrument the pane's tabs are read on, in the file's standard
  * notation), and sheet music (the Shortcuts' `abc` block, headed in the song's [metadata] key and meter). Its [button]
- * is the song end's own, or a part sheet's action.
+ * is the song end's own, a part sheet's action, or a line's ([TypedLineActions]), where it is not [isFocusable], so that
+ * the line's typing goes on under it.
  */
 @Composable
 internal fun AddMenu(
     metadata: ChordProMetadata,
     onAdded: (PartAddition) -> Unit,
+    isFocusable: Boolean = true,
     button: @Composable (open: () -> Unit) -> Unit = { open -> AddButton(onClick = open) },
 ) {
     val selectors = LocalVisualContentDrawing.current?.tabs?.player?.selectors.orEmpty()
     val instrument = tabInstruments.firstOrNull { it.id in selectors } ?: UserPreferences.Instrument.GUITAR
     val header = rememberSheetMusicHeader(metadata.key, metadata.time)
-    OverflowMenu(button = button) { select ->
-        CampfireMenuItem(text = { Text(stringResource(Res.string.visual_note)) }, onClick = { select { onAdded(PartAddition.Note) } })
+    val item = Modifier.focusProperties { canFocus = isFocusable }
+    OverflowMenu(isFocusable = isFocusable, button = button) { select ->
+        CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.visual_note)) }, onClick = { select { onAdded(PartAddition.Note) } })
         CampfireMenuItem(
+            modifier = item,
             text = { Text(stringResource(Res.string.song_editor_section_tab)) },
             onClick = {
                 select {
@@ -62,6 +67,7 @@ internal fun AddMenu(
             },
         )
         CampfireMenuItem(
+            modifier = item,
             text = { Text(stringResource(Res.string.song_editor_section_abc)) },
             onClick = { select { onAdded(PartAddition.Written(listOf("{start_of_abc}") + header + "{end_of_abc}", kind = "sheet music")) } },
         )

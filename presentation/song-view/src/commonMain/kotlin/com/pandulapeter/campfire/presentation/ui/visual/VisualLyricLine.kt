@@ -49,9 +49,11 @@ import kotlin.math.roundToInt
  * anywhere else a place to add one there (its bracket null), and a chord or mark dragged sideways ([lyricLineGestures])
  * leaves its place, following the finger, and is dropped where its first character then stands ([onChordMoved],
  * [onMarkMoved]), so it keeps its column over the syllable it lands on (between two tokens, on a chord row holding
- * marks); a screen reader is offered the same ([lyricLineSemantics], [onChordRemoved]). While typed into, its actions
- * stand under it ([TypedLineActions], [edits]). A line the text continues over several ([SongBlockLine.isContinued]) is
- * drawn alone.
+ * marks); a screen reader is offered the same ([lyricLineSemantics], [onChordRemoved]). A chord row holding marks,
+ * whose words are never typed into, is selected with no caret by a press anywhere but on a chord or mark
+ * ([rememberLineSelection]), the place pressed being where its Chord adds one. While typed into or selected, its
+ * actions stand under it ([TypedLineActions], [edits]). A line the text continues over several
+ * ([SongBlockLine.isContinued]) is drawn and typed into as it reads, and written on one line by its first edit.
  *
  * With no [line] it is a line not yet written ([VisualLineEditing.pending]): drawn with no words and no chord, its field
  * focused, no action under it and no gesture, until its first character writes it. Its field stays the line's as long as
@@ -73,15 +75,16 @@ internal fun VisualLyricLine(
     onMarkMoved: (mark: Int, position: Int) -> Unit,
     onChordRemoved: (bracket: Int) -> Unit,
 ) {
-    val isEditable = line != null && !line.isContinued
-    val areWordsEditable = line == null || isEditable && lyrics.chords.none { it.isMark }
+    val areWordsEditable = line == null || lyrics.chords.none { it.isMark }
+    val isSelected = line != null && !areWordsEditable && editing.line == line.line
     val fieldState = if (areWordsEditable && (line == null || editing.line == line.line)) {
         remember(editing.session) { VisualLineFieldState(lyrics, editing.caret) }
     } else {
         null
     }
     val placement = remember { LyricLinePlacement() }
-    val row = remember(fieldState) { fieldState?.let { TypedLineRow() } }
+    val row = remember(fieldState, isSelected) { if (fieldState != null || isSelected) TypedLineRow() else null }
+    val selection = if (isSelected && row != null && edits != null) rememberLineSelection(editing = editing, row = row, edits = edits) else Modifier
     val field = fieldState?.let { state ->
         rememberLyricLineField(
             state = state,
@@ -116,17 +119,11 @@ internal fun VisualLyricLine(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (line != null) Modifier.pickedChordPlace(line.line, placement) else Modifier)
-                .typedLineBackdrop(isTypedInto = field != null)
+                .typedLineBackdrop(isTypedInto = field != null || isSelected)
+                .then(selection)
+                .then(if (field != null || line == null) Modifier else lineSemantics(line.line, drawn, shown, styles, editing.takeIf { areWordsEditable }, onChordClicked, onChordMoved, onChordRemoved))
                 .then(
-                    if (field != null || line == null || !isEditable) {
-                        Modifier
-                    } else {
-                        val onEditWords = { editing.start(line.line, 0) }.takeIf { areWordsEditable }
-                        Modifier.lyricLineSemantics(drawn, shown, line.line, styles.lyrics.textDirection == TextDirection.Rtl, onEditWords, onChordClicked, onChordMoved, onChordRemoved)
-                    },
-                )
-                .then(
-                    if (isEditable) {
+                    if (line != null) {
                         Modifier.lyricLineGestures(
                             placement = placement,
                             isPageScrolling = isPageScrolling,
@@ -135,13 +132,14 @@ internal fun VisualLyricLine(
                             onTap = onTap@{ point ->
                                 // A line not yet written has no gestures, so there is always a line here.
                                 val currentLine = currentLine ?: return@onTap
+                                val position = placement.positionAt(point)
                                 val chord = chordAt(point)
-                                if (currentAreWordsEditable && isOverWords(point)) {
-                                    placement.positionAt(point)?.let { editing.start(currentLine, it) }
-                                } else if (chord != null) {
-                                    currentOnChordClicked(lyricChordPlaceOf(currentLine, currentLyrics, chord))
-                                } else {
-                                    placement.positionAt(point)?.let { currentOnChordClicked(LyricChordPlace(currentLine, null, it, null)) }
+                                when {
+                                    currentAreWordsEditable && isOverWords(point) -> position?.let { editing.start(currentLine, it) }
+                                    chord != null -> currentOnChordClicked(lyricChordPlaceOf(currentLine, currentLyrics, chord))
+                                    currentAreWordsEditable -> position?.let { currentOnChordClicked(LyricChordPlace(currentLine, null, it, null)) }
+                                    // A row of marks is selected, the place pressed where its Chord adds one.
+                                    else -> editing.start(currentLine, position ?: currentLyrics.text.length)
                                 }
                             },
                             onDragStarted = { chord ->
@@ -175,21 +173,41 @@ internal fun VisualLyricLine(
             )
             lifted?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
         }
-        if (fieldState != null && row != null && edits != null) TypedLineActionsAtCaret(fieldState = fieldState, row = row, edits = edits)
+        if (row != null && edits != null) TypedLineActionsAtCaret(caret = { fieldState?.caret ?: editing.caret }, row = row, edits = edits)
     }
 }
 
-/** The actions under a line typed into ([TypedLineActions]), each acting at the caret of [fieldState] where it needs one. */
+/**
+ * What a screen reader is offered of the written line [line] ([lyricLineSemantics]): its words typed into through
+ * [editing] where they can be.
+ */
 @Composable
-private fun TypedLineActionsAtCaret(fieldState: VisualLineFieldState, row: TypedLineRow, edits: TypedLineEdits) = TypedLineActions(
+private fun lineSemantics(
+    line: Int,
+    drawn: ChordProLine.Lyrics,
+    shown: ChordProLine.Lyrics,
+    styles: VisualLineStyles,
+    editing: VisualLineEditing?,
+    onChordClicked: (LyricChordPlace) -> Unit,
+    onChordMoved: (bracket: Int, position: Int) -> Unit,
+    onChordRemoved: (bracket: Int) -> Unit,
+): Modifier {
+    val onEditWords = editing?.let { { it.start(line, 0) } }
+    return Modifier.lyricLineSemantics(drawn, shown, line, styles.lyrics.textDirection == TextDirection.Rtl, onEditWords, onChordClicked, onChordMoved, onChordRemoved)
+}
+
+/** The actions under a line typed into or selected ([TypedLineActions]), each acting at the [caret] where it needs one. */
+@Composable
+private fun TypedLineActionsAtCaret(caret: () -> Int, row: TypedLineRow, edits: TypedLineEdits) = TypedLineActions(
     modifier = row.modifier,
-    onChord = { edits.onChord(fieldState.caret) },
-    onNote = edits.onNote,
-    onSectionSplit = edits.onSectionSplit?.let { split -> { environment, label -> split(fieldState.caret, environment, label) } },
-    onDeleted = edits.onDeleted,
+    metadata = edits.metadata,
+    onChord = { edits.onChord(caret()) },
+    onAdded = edits.onAdded,
     canMoveUp = edits.canMoveUp,
     canMoveDown = edits.canMoveDown,
-    onMoved = { isUp -> edits.onMoved(isUp, fieldState.caret) },
+    onMoved = { isUp -> edits.onMoved(isUp, caret()) },
+    onSectionSplit = edits.onSectionSplit?.let { split -> { environment, label -> split(caret(), environment, label) } },
+    onDeleted = edits.onDeleted,
 )
 
 /** [lyrics] with its chords in [notation], an annotation's and a mark's words as written. */
