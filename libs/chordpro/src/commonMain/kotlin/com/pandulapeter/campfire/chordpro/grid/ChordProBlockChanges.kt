@@ -1,0 +1,130 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.ChordProTempo
+import com.pandulapeter.campfire.chordpro.ChordProTime
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent.Change.Setting
+import com.pandulapeter.campfire.chordpro.syntax.ChordProColors
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
+
+/**
+ * The changes among a song's lines ([SongBlockContent.Change]: a tempo, a time signature, a key change, a key, or a
+ * colour from there on) read, written, and added, as the editor's Visual pane does: a change named by its written lines.
+ * Every other line is kept; an edit naming no such change, block, or line gives null.
+ */
+public object ChordProBlockChanges {
+
+    /** The change the directive [name] (lowercase, as read) saying [value] is on the written lines [line] to [lastLine], or null where it is none or its value cannot be read. */
+    internal fun changeOf(name: String, value: String?, raw: String, line: Int, lastLine: Int): SongBlockContent.Change? {
+        val setting = settingOf(name) ?: return null
+        val written = value.orEmpty().trim()
+        if (!isReadable(setting, written)) return null
+        return SongBlockContent.Change(setting, written, line, lastLine, ChordProConditionals.selectorOn(raw))
+    }
+
+    /**
+     * [text] with the change [change] setting [value] instead (empty for a colour's end), on one line in its own directive
+     * as written (its selector too) and indent. Null where its first written line is no such change, or [value] is one the
+     * change cannot take.
+     */
+    public fun withChangeWritten(text: String, change: SongBlockContent.Change, value: String): String? {
+        val written = ChordProLines.splitLines(text)
+        if (change.lastLine !in written.indices || change.line > change.lastLine) return null
+        val name = nameOf(written[change.line])?.takeIf { settingOf(it.lowercase().replace("color", "colour")) == change.setting } ?: return null
+        val trimmed = value.filterNot { it == '{' || it == '}' || it == '\n' || it == '\r' }.trim()
+        if (!isReadable(change.setting, trimmed)) return null
+        val indent = written[change.line].takeWhile { it == ' ' || it == '\t' }
+        val line = if (trimmed.isEmpty()) "$indent{$name}" else "$indent{$name: $trimmed}"
+        return ChordProLines.joinLines(written.subList(0, change.line) + line + written.subList(change.lastLine + 1, written.size), text)
+    }
+
+    /**
+     * [text] with a change of [setting] (a tempo, a time signature, or a key change, as the Shortcuts write them) right
+     * after the line [after] of the block [block], in a lyric section ([SongBlock.isLyricSection], no recall): the tempo
+     * or time signature in force there, else [songValue], for a player to step from; a key change a semitone up from the
+     * one in force. Its written line is in [SongBlockEdit.lines]. Null where there is no such line, or [setting] is one
+     * the pane adds none of.
+     */
+    public fun withChangeAdded(text: String, block: Int, after: Int, setting: Setting, songValue: String): SongBlockEdit? {
+        val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
+        val at = (target.lines.getOrNull(after) ?: return null).lastLine + 1
+        val inForce = valueInForce(text, before = at, setting)
+        val value = when (setting) {
+            Setting.TEMPO, Setting.TIME -> inForce ?: songValue
+            Setting.KEY_CHANGE -> semitonesValueOf((inForce?.let(::semitonesOf) ?: 0) + 1)
+            else -> return null
+        }
+        val name = when (setting) {
+            Setting.TEMPO -> ChordProVocabulary.TEMPO
+            Setting.TIME -> ChordProVocabulary.TIME
+            else -> ChordProVocabulary.TRANSPOSE
+        }
+        val written = ChordProLines.splitLines(text)
+        return SongBlockEdit(ChordProLines.joinLines(written.subList(0, at) + "{$name: $value}" + written.subList(at, written.size), text), lines = listOf(at))
+    }
+
+    /** The semitones a key change's [value] moves the chords by (`+2`, `-3`), or null where it names none. */
+    public fun semitonesOf(value: String): Int? = value.trim().toIntOrNull()
+
+    /** How a key change by [semitones] is written: signed, `+2` or `-3`, `0` for none. */
+    public fun semitonesValueOf(semitones: Int): String = if (semitones > 0) "+$semitones" else semitones.toString()
+
+    /** The key [key] moved by [semitones] as the transposer moves a `{key}`, or [key] itself where it reads none. */
+    public fun keyStepped(key: String, semitones: Int): String {
+        val line = "{${ChordProVocabulary.KEY}: $key}"
+        val moved = ChordProTransposer.transposeText(line, semitones)
+        return moved.substringAfter(':').substringBeforeLast('}').trim().ifEmpty { key }
+    }
+
+    private fun isReadable(setting: Setting, value: String) = when (setting) {
+        Setting.TEMPO -> ChordProTempo.parse(value) != null
+        Setting.TIME -> ChordProTime.parse(value) != null
+        Setting.KEY_CHANGE -> semitonesOf(value) != null
+        Setting.KEY -> ChordProTransposer.isKey(value)
+        Setting.TEXT_COLOR, Setting.CHORD_COLOR -> value.isEmpty() || ChordProColors.parse(value) != null
+    }
+
+    /** The value of the last readable directive of [setting] written before the line [before], or null where none is. */
+    private fun valueInForce(text: String, before: Int, setting: Setting): String? {
+        var value: String? = null
+        for (line in ChordProLineScanner.read(text)) {
+            if (line.index >= before) break
+            if (line.isSourceComment || line.isDelegated) continue
+            val directive = line.directive ?: continue
+            if (SETTINGS[directive.name] != setting) continue
+            directive.value?.trim()?.takeIf { isReadable(setting, it) }?.let { value = it }
+        }
+        return value
+    }
+
+    /** What the lowercase directive [name] sets, a selector (`tempo-guitar`) aside, or null where it is no change. */
+    private fun settingOf(name: String) = SETTINGS[ChordProConditionals.conditionalBaseOf(name) ?: name]
+
+    /** The name of the directive [line] holds, as written (its selector too); null where it holds none. */
+    private fun nameOf(line: String): String? {
+        val trimmed = line.trim()
+        if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return null
+        return trimmed.drop(1).trimStart().takeWhile { it != ':' && it != '}' && !it.isWhitespace() }.takeIf { it.isNotEmpty() }
+    }
+
+    private val SETTINGS = mapOf(
+        ChordProVocabulary.TEMPO to Setting.TEMPO,
+        ChordProVocabulary.TIME to Setting.TIME,
+        ChordProVocabulary.TRANSPOSE to Setting.KEY_CHANGE,
+        ChordProVocabulary.KEY to Setting.KEY,
+        ChordProVocabulary.TEXT_COLOUR to Setting.TEXT_COLOR,
+        ChordProVocabulary.CHORD_COLOUR to Setting.CHORD_COLOR,
+    )
+}

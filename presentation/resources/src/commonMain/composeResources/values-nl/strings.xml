@@ -941,6 +941,14 @@
     <string name="visual_note_plain">Normaal</string>
     <string name="visual_note_boxed">Omkaderd</string>
     <string name="visual_note_edit">Notitie bewerken</string>
+    <string name="visual_add_tempo_change">Tempowissel</string>
+    <string name="visual_add_time_change">Maatsoortwissel</string>
+    <string name="visual_change_key_change">Toonsoortwissel · %1$s</string>
+    <string name="visual_change_text_color">Tekstkleur: %1$s</string>
+    <string name="visual_change_text_color_ends">Einde tekstkleur</string>
+    <string name="visual_change_chord_color">Akkoordkleur: %1$s</string>
+    <string name="visual_change_chord_color_ends">Einde akkoordkleur</string>
+    <string name="visual_change_edit">Wissel bewerken</string>
     <string name="visual_edit_words">Tekst bewerken</string>
     <string name="visual_chord_change">%1$s wijzigen</string>
     <string name="visual_chord_move_left">%1$s naar links verplaatsen</string>

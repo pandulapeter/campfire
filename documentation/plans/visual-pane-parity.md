@@ -11,9 +11,8 @@
 
 **Status:** in progress. Landed on 2026-12-14: steps 1 to 4 and 7; of step 5 Add with Note, Tab, and Sheet music at
 the song's end, in a lyric part's sheet, and under a selected line (Add bars stays a button: it is a menu of names
-itself); of step 6 a note's look; of step 8 a lyric part's tempo and time signature in its sheet, with the
-Backing tracks off too (not yet on its head, which wants every part's timing read in one pass:
-`ChordProBlockTimings.timingOf` parses the whole song for one part).
+itself); of step 6 a note's look; step 8 (changes are offered under a selected line alone: a part's own tempo and
+time signature are its sheet's, and a change at the song's end would change nothing).
 Written against the code on 2026-12-14 (c2a3c13d58), from a read of the pane's code and
 renders of a song holding every kind of content, at phone width and at the default desktop window. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it; `chordpro/` is

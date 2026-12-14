@@ -20,12 +20,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.PickedChordPlace
 
 /**
  * The sheets of the Visual pane that name what they edit by its place in the text: a part's ([part], its block), a
- * note's ([note]), and a lyric chord's ([chord]), with where the chord sheet's top stands on the screen ([chordSheetTop]) for the line it is
+ * note's ([note]), a change's ([change], its written line), and a lyric chord's ([chord]), with where the chord sheet's top stands on the screen ([chordSheetTop]) for the line it is
  * open on to stay above it ([pickedPlace]), and how much of the window's bottom it covers ([chordSheetCovered], in
  * pixels, 0 while it is closed), which the pane makes room for under its content.
  */
@@ -33,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.PickedChordPlace
 internal class OpenedLyricSheets {
     var part by mutableStateOf<Int?>(null)
     var note by mutableStateOf<OpenedNote?>(null)
+    var change by mutableStateOf<Int?>(null)
     var chord by mutableStateOf<LyricChordPlace?>(null)
         private set
     var chordSheetTop by mutableStateOf<Float?>(null)
@@ -68,9 +70,19 @@ internal class OpenedLyricSheets {
         PickedChordPlace(line = place.line, position = place.position.takeIf { place.bracket == null && place.mark == null }, readSheetTop = { chordSheetTop }, onCovered = { chordSheetCovered = it })
     }
 
+    /** The sheet of [item] opened: a note's on a comment, a change's on a change. */
+    fun itemOpened(item: SongBlockContent) {
+        when (item) {
+            is SongBlockContent.Comment -> note = OpenedNote.Written(item)
+            is SongBlockContent.Change -> change = item.line
+            else -> Unit
+        }
+    }
+
     fun close() {
         part = null
         note = null
+        change = null
         typedAt = null
         chordOpened(null)
     }

@@ -983,6 +983,14 @@
     <string name="visual_note_plain">Obyčejná</string>
     <string name="visual_note_boxed">V rámečku</string>
     <string name="visual_note_edit">Upravit poznámku</string>
+    <string name="visual_add_tempo_change">Změna tempa</string>
+    <string name="visual_add_time_change">Změna taktu</string>
+    <string name="visual_change_key_change">Změna tóniny · %1$s</string>
+    <string name="visual_change_text_color">Barva textu: %1$s</string>
+    <string name="visual_change_text_color_ends">Konec barvy textu</string>
+    <string name="visual_change_chord_color">Barva akordů: %1$s</string>
+    <string name="visual_change_chord_color_ends">Konec barvy akordů</string>
+    <string name="visual_change_edit">Upravit změnu</string>
     <string name="visual_edit_words">Upravit text</string>
     <string name="visual_chord_change">Změnit %1$s</string>
     <string name="visual_chord_move_left">Posunout %1$s doleva</string>

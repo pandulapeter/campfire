@@ -978,6 +978,14 @@
     <string name="visual_note_plain">Zwykła</string>
     <string name="visual_note_boxed">W ramce</string>
     <string name="visual_note_edit">Edytuj uwagę</string>
+    <string name="visual_add_tempo_change">Zmiana tempa</string>
+    <string name="visual_add_time_change">Zmiana metrum</string>
+    <string name="visual_change_key_change">Zmiana tonacji · %1$s</string>
+    <string name="visual_change_text_color">Kolor tekstu: %1$s</string>
+    <string name="visual_change_text_color_ends">Koniec koloru tekstu</string>
+    <string name="visual_change_chord_color">Kolor akordów: %1$s</string>
+    <string name="visual_change_chord_color_ends">Koniec koloru akordów</string>
+    <string name="visual_change_edit">Edytuj zmianę</string>
     <string name="visual_edit_words">Edytuj tekst</string>
     <string name="visual_chord_change">Zmień %1$s</string>
     <string name="visual_chord_move_left">Przesuń %1$s w lewo</string>

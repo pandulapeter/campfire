@@ -941,6 +941,14 @@
     <string name="visual_note_plain">Απλή</string>
     <string name="visual_note_boxed">Σε πλαίσιο</string>
     <string name="visual_note_edit">Επεξεργασία σημείωσης</string>
+    <string name="visual_add_tempo_change">Αλλαγή τέμπο</string>
+    <string name="visual_add_time_change">Αλλαγή μέτρου</string>
+    <string name="visual_change_key_change">Νέος τόνος · %1$s</string>
+    <string name="visual_change_text_color">Χρώμα κειμένου: %1$s</string>
+    <string name="visual_change_text_color_ends">Τέλος χρώματος κειμένου</string>
+    <string name="visual_change_chord_color">Χρώμα συγχορδιών: %1$s</string>
+    <string name="visual_change_chord_color_ends">Τέλος χρώματος συγχορδιών</string>
+    <string name="visual_change_edit">Επεξεργασία αλλαγής</string>
     <string name="visual_edit_words">Επεξεργασία στίχων</string>
     <string name="visual_chord_change">Αλλαγή %1$s</string>
     <string name="visual_chord_move_left">Μετακίνηση %1$s αριστερά</string>

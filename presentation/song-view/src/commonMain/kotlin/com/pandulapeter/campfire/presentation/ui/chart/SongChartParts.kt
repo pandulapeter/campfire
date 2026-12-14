@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SungSuggestion
@@ -27,7 +28,9 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
  * song's order, by the grid's environment), which a hidden grid's head names, the one-press [suggestions] above the
  * parts, and the name a directive finds each grid by ([gridNames], `ChordProSungSections.gridNamesOf`), which the bars a
  * part's Add backing offers are written by, and the name each ABC tune is found by ([tuneNames],
- * `ChordProSungSections.tuneNamesOf`), which a lyric section sung over one names.
+ * `ChordProSungSections.tuneNamesOf`), which a lyric section sung over one names, and the tempo and time signature each
+ * block plays in ([blockTimings], by its index, `ChordProBlockTimings.timingsOf`), which a lyric part's head names; empty
+ * where no head names them.
  */
 @Immutable
 data class SongChartParts(
@@ -38,6 +41,7 @@ data class SongChartParts(
     val suggestions: List<SungSuggestion>,
     val gridNames: Map<Int, String>,
     val tuneNames: Map<Int, String> = emptyMap(),
+    val blockTimings: List<GridSectionTiming> = emptyList(),
 ) {
 
     /** The place of the lyric section [section] among [parts], counted from 1, which names one the song names nothing. */

@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 
 /**
- * What [block] holds but its lines: a comment ([VisualComment]), or a quiet row for anything else ([VisualOtherContent]), a
+ * What [block] holds but its lines: a comment ([VisualComment]), a change ([VisualChange]), or a quiet row for anything else ([VisualOtherContent]), a
  * tab, a tune, or a picture drawn under it ([LocalVisualDrawnContents]), typed as written where the pane draws them
  * ([VisualSourceField], while [editing] names its first line), and moved and removed beside its field. The one item of
  * a part ([onlyItemOf]) has no row of its own: its head names it.
@@ -33,7 +33,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, notation: ChordNotation, editing: VisualLineEditing, actions: VisualSongActions) {
     when (content) {
         is SongBlockContent.Line -> Unit
-        is SongBlockContent.Comment -> VisualComment(comment = content, notation = notation, onClick = { actions.onNoteClicked(content) })
+        is SongBlockContent.Comment -> VisualComment(comment = content, notation = notation, onClick = { actions.onItemClicked(content) })
+        is SongBlockContent.Change -> VisualChange(change = content, notation = notation, onClick = { actions.onItemClicked(content) })
         is SongBlockContent.Other -> {
             val drawnContents = LocalVisualDrawnContents.current
             val tune = drawnContents?.tuneOf(content)

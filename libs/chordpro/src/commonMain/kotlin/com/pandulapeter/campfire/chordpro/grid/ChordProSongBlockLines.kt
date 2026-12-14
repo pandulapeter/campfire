@@ -19,8 +19,11 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
  */
 internal object ChordProSongBlockLines {
 
-    /** The lines of a block among [scanned] (in order of their lines) from the one at [from] until the written line [lastLine]. */
-    fun linesOf(scanned: List<ChordProLineScanner.ScannedLine>, from: Int, lastLine: Int): List<SongBlockLine> {
+    /**
+     * The lines of a block among [scanned] (in order of their lines) from the one at [from] until the written line
+     * [lastLine], each in the [colors] in force where it stands.
+     */
+    fun linesOf(scanned: List<ChordProLineScanner.ScannedLine>, from: Int, lastLine: Int, colors: ColorsInForce): List<SongBlockLine> {
         val lines = mutableListOf<SongBlockLine>()
         var blank: Int? = null
         var read = 0
@@ -39,7 +42,7 @@ internal object ChordProSongBlockLines {
             blank = null
             lines += SongBlockLine(
                 line = line.index,
-                lyrics = ChordProParser.parseLyrics(line.raw),
+                lyrics = colors.colored(ChordProParser.parseLyrics(line.raw), line.index),
                 isContinued = line.writtenLines.size > 1,
                 lastLine = line.index + line.writtenLines.size - 1,
                 lyricIndex = read++,

@@ -38,8 +38,16 @@ internal object ChordProSongBlockContents {
             val directive = line.directive
             // A comment for some players is theirs to read, so it is shown as one, named for them by its selector.
             val style = directive?.name?.let { COMMENT_STYLES[ChordProConditionals.conditionalBaseOf(it) ?: it] }
-            val kind = kindOf(line) ?: SongBlockContent.Kind.OTHER.takeIf { directive != null && style == null }
+            val ownKind = kindOf(line)
+            // A change the pane can read is a chip of its own; one it cannot is shown as written with the rest.
+            val change = if (ownKind == null && directive != null && style == null) {
+                ChordProBlockChanges.changeOf(directive.name, directive.value, line.raw, line.index, end)
+            } else {
+                null
+            }
+            val kind = ownKind ?: SongBlockContent.Kind.OTHER.takeIf { directive != null && style == null && change == null }
             when {
+                change != null -> contents += change
                 kind != null -> contents.addRun(
                     kind = kind,
                     selector = directive?.name?.let(ChordProEnvironments::selectorOf),

@@ -950,6 +950,14 @@
     <string name="visual_note_plain">Plain</string>
     <string name="visual_note_boxed">Boxed</string>
     <string name="visual_note_edit">Edit the note</string>
+    <string name="visual_add_tempo_change">Tempo change</string>
+    <string name="visual_add_time_change">Time signature change</string>
+    <string name="visual_change_key_change">Key change · %1$s</string>
+    <string name="visual_change_text_color">Text color: %1$s</string>
+    <string name="visual_change_text_color_ends">Text color ends</string>
+    <string name="visual_change_chord_color">Chord color: %1$s</string>
+    <string name="visual_change_chord_color_ends">Chord color ends</string>
+    <string name="visual_change_edit">Edit the change</string>
     <string name="visual_edit_words">Edit words</string>
     <string name="visual_chord_change">Change %1$s</string>
     <string name="visual_chord_move_left">Move %1$s left</string>

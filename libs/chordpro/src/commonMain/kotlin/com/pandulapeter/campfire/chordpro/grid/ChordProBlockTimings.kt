@@ -28,14 +28,19 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 public object ChordProBlockTimings {
 
     /** The tempo and time signature the block [block] of [text] plays in, as [ChordProSectionTimings.timingsOf] reads a grid's. */
-    public fun timingOf(text: String, block: Int): GridSectionTiming? {
+    public fun timingOf(text: String, block: Int): GridSectionTiming? = timingsOf(text).getOrNull(block)
+
+    /** The tempo and time signature every block of [text] plays in, by its index, read in one pass ([timingOf]'s each). */
+    public fun timingsOf(text: String): List<GridSectionTiming> {
         val blocks = ChordProSongBlocks.blocksOf(text)
-        val target = blocks.getOrNull(block) ?: return null
         val lines = ChordProLines.splitLines(text)
-        val isOpening = ChordProHeaderLayout.bodyStartIndex(lines) >= target.firstLine
-        val own = if (isOpening) emptyList() else ownLinesOf(lines, target).map { ChordProSectionTimings.kindOf(lines[it]) }
-        val inForce = inForceOf(text, blocks)[block]
-        return GridSectionTiming(inForce.tempo, inForce.time, Field.TEMPO in own, Field.TIME in own, isOpening)
+        val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
+        val inForce = inForceOf(text, blocks)
+        return blocks.mapIndexed { index, target ->
+            val isOpening = bodyStart >= target.firstLine
+            val own = if (isOpening) emptyList() else ownLinesOf(lines, target).map { ChordProSectionTimings.kindOf(lines[it]) }
+            GridSectionTiming(inForce[index].tempo, inForce[index].time, Field.TEMPO in own, Field.TIME in own, isOpening)
+        }
     }
 
     /**

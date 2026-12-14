@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.edit.ChordProRowTokens
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockChords
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockChanges
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockComments
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockItems
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
@@ -24,6 +25,7 @@ import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.grid.SongBlockEdit
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.visual.PartAddition
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.onlyItemOf
@@ -203,6 +205,31 @@ internal fun LaneEdits.partAdded(after: Int?, addition: PartAddition, selector: 
         null
     }
     is PartAddition.Written -> itemAdded(after, addition.lines, selector, "Visual ${addition.kind} added")
+    // A change is added after a line alone ([changeAdded]), never offered after a part.
+    is PartAddition.Change -> null
+}
+
+/**
+ * A change of [setting] after the line at [after], at the value in force there (else the song's, as [reading] plays it),
+ * one undo step, as the Shortcuts write one at the caret, never for the players Who it’s for names: the written line it
+ * stands on.
+ */
+internal fun LaneEdits.changeAdded(after: PendingLine, setting: SongBlockContent.Change.Setting, reading: BackingDraftReading): Int? {
+    val songValue = (if (setting == SongBlockContent.Change.Setting.TIME) reading.timeSignature else reading.tempo).toString()
+    var line: Int? = null
+    changeText { current ->
+        val edit = ChordProBlockChanges.withChangeAdded(current, after.block, after.at, setting, songValue)
+        line = edit?.lines?.firstOrNull()
+        edit?.text ?: current
+    }
+    println(if (line == null) "Visual change not added: no such line" else "Visual ${setting.name.lowercase()} change added")
+    return line
+}
+
+/** The change [change] set to [value], merged into one undo step with the edits before it naming the same [run]. */
+internal fun LaneEdits.changeWritten(change: SongBlockContent.Change, value: String, run: Any) {
+    println("Visual ${change.setting.name.lowercase()} change set")
+    changeTextMerged(run) { current -> ChordProBlockChanges.withChangeWritten(current, change, value) ?: current }
 }
 
 /**

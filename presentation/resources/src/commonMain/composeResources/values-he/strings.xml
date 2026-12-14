@@ -986,6 +986,14 @@
     <string name="visual_note_plain">רגילה</string>
     <string name="visual_note_boxed">במסגרת</string>
     <string name="visual_note_edit">עריכת ההערה</string>
+    <string name="visual_add_tempo_change">שינוי טמפו</string>
+    <string name="visual_add_time_change">שינוי משקל</string>
+    <string name="visual_change_key_change">שינוי טונליות · %1$s</string>
+    <string name="visual_change_text_color">צבע טקסט: %1$s</string>
+    <string name="visual_change_text_color_ends">סוף צבע הטקסט</string>
+    <string name="visual_change_chord_color">צבע אקורדים: %1$s</string>
+    <string name="visual_change_chord_color_ends">סוף צבע האקורדים</string>
+    <string name="visual_change_edit">עריכת השינוי</string>
     <string name="visual_edit_words">עריכת המילים</string>
     <string name="visual_chord_change">שינוי %1$s</string>
     <string name="visual_chord_move_left">הזזת %1$s שמאלה</string>

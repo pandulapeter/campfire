@@ -21,16 +21,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_format_itali
 import com.pandulapeter.campfire.presentation.resources.song_editor_format_underline
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_annotation
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_blue
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_green
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_orange
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_pink
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_purple
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_red
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_yellow
-import com.pandulapeter.campfire.presentation.resources.song_editor_chord_color_magenta
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord_color
-import com.pandulapeter.campfire.presentation.resources.song_details_tag_color_cyan
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord_shape
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chorus_recall
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_named_section
@@ -114,19 +105,6 @@ private fun chordShapeInsertion() = EditorInsertion.menu(
     },
 )
 
-/**
- * The colours the Chord color and Text color menus offer, as ChordPro names them for [directive]: the pure ones too, since
- * the reader moves each to a shade that reads on the theme.
- */
+/** The Chord color or Text color menu's colours ([CHORDPRO_COLOR_NAMES]) for [directive]. */
 @Composable
-private fun colorInsertions(directive: String) = listOf(
-    Res.string.settings_user_interface_theme_color_red to "red",
-    Res.string.settings_user_interface_theme_color_orange to "darkorange",
-    Res.string.settings_user_interface_theme_color_yellow to "yellow",
-    Res.string.settings_user_interface_theme_color_green to "green",
-    Res.string.song_details_tag_color_cyan to "cyan",
-    Res.string.settings_user_interface_theme_color_blue to "blue",
-    Res.string.settings_user_interface_theme_color_purple to "purple",
-    Res.string.song_editor_chord_color_magenta to "magenta",
-    Res.string.settings_user_interface_theme_color_pink to "deeppink",
-).map { (label, color) -> EditorInsertion.color(stringResource(label), directive = directive, color = color) }
+private fun colorInsertions(directive: String) = CHORDPRO_COLOR_NAMES.map { (label, color) -> EditorInsertion.color(stringResource(label), directive = directive, color = color) }

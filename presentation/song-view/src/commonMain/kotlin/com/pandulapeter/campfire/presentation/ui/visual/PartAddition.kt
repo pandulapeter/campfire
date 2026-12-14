@@ -10,8 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.runtime.Immutable
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 
-/** What the Visual pane adds after a part ([VisualSongActions.onAdded]). */
+/** What the Visual pane adds after a part ([VisualSongActions.onAdded]), or after a line ([TypedLineEdits.onAdded]). */
 @Immutable
 internal sealed interface PartAddition {
 
@@ -20,6 +21,9 @@ internal sealed interface PartAddition {
 
     /** A grid of a chart's starting bars, labelled [label]. */
     data class Bars(val label: String?) : PartAddition
+
+    /** A change of [setting] (a tempo, a time signature, a key change) after a line, its sheet opened at once. */
+    data class Change(val setting: SongBlockContent.Change.Setting) : PartAddition
 
     /** The environment [lines] write (a tab's empty staff, a tune's header), [kind] naming it in the breadcrumb. */
     data class Written(val lines: List<String>, val kind: String) : PartAddition

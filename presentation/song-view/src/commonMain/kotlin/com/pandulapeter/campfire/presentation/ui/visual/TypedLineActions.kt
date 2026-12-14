@@ -88,7 +88,7 @@ internal fun TypedLineActions(
         CampfireTooltip(label = chordLabel.takeUnless { isLabelled }, shortcut = KeyShortcut.ADD_CHORD) {
             LineActionPill(modifier = unfocused, icon = Res.drawable.ic_chords, label = chordLabel, isLabelled = isLabelled, onClick = onChord)
         }
-        AddMenu(metadata = metadata, onAdded = onAdded, isFocusable = false) { open ->
+        AddMenu(metadata = metadata, onAdded = onAdded, isFocusable = false, isChangeOffered = true) { open ->
             CampfireTooltip(label = addLabel.takeUnless { isLabelled }) {
                 LineActionPill(modifier = unfocused, icon = Res.drawable.ic_add, label = addLabel, isLabelled = isLabelled, onClick = open)
             }

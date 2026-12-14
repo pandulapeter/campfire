@@ -21,16 +21,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_add
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_key_change
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_abc
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.visual_add
 import com.pandulapeter.campfire.presentation.resources.visual_add_bars
 import com.pandulapeter.campfire.presentation.resources.visual_bars
+import com.pandulapeter.campfire.presentation.resources.visual_add_tempo_change
+import com.pandulapeter.campfire.presentation.resources.visual_add_time_change
 import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.ui.chart.SectionNameMenu
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.rememberSheetMusicHeader
@@ -45,15 +49,19 @@ import org.jetbrains.compose.resources.painterResource
  * Add, the Visual pane's one menu of what goes after a part but a section, the same wherever it stands: a note (its
  * sheet opened for its words), a tab (the empty staff the Shortcuts' Tab writes, for the instrument the pane's tabs are
  * read on, in the file's standard notation), sheet music (the Shortcuts' `abc` block, headed in the song's [metadata]
- * key and meter), and with the backing ([LocalIsBarsOffered]) bars, named from the dropdown Add bars had
- * ([SectionNameMenu]), which opens where Add's did. Its [button] is the song end's own, a part sheet's action, an empty
- * part's, or a line's ([TypedLineActions]), where it is not [isFocusable], so that the line's typing goes on under it.
+ * key and meter), with the backing ([LocalIsBarsOffered]) bars, named from the dropdown Add bars had
+ * ([SectionNameMenu]), which opens where Add's did, and under a line ([isChangeOffered]) a tempo, time signature, or key
+ * change, as the Shortcuts write one at the caret: only a line is a place in the song's flow, a part's own tempo and
+ * time signature are its sheet's, and a change at the song's end would change nothing. Its [button] is the song end's
+ * own, a part sheet's action, an empty part's, or a line's ([TypedLineActions]), where it is not [isFocusable], so that
+ * the line's typing goes on under it.
  */
 @Composable
 internal fun AddMenu(
     metadata: ChordProMetadata,
     onAdded: (PartAddition) -> Unit,
     isFocusable: Boolean = true,
+    isChangeOffered: Boolean = false,
     button: @Composable (open: () -> Unit) -> Unit = { open -> AddButton(onClick = open) },
 ) {
     if (LocalIsBarsOffered.current) {
@@ -62,11 +70,11 @@ internal fun AddMenu(
             state = bars,
             isFocusable = isFocusable,
             title = stringResource(Res.string.visual_add_bars),
-            button = { AddEntries(metadata = metadata, onAdded = onAdded, onBars = bars::open, isFocusable = isFocusable, button = button) },
+            button = { AddEntries(metadata = metadata, onAdded = onAdded, onBars = bars::open, isChangeOffered = isChangeOffered, isFocusable = isFocusable, button = button) },
             onPicked = { onAdded(PartAddition.Bars(it)) },
         )
     } else {
-        AddEntries(metadata = metadata, onAdded = onAdded, onBars = null, isFocusable = isFocusable, button = button)
+        AddEntries(metadata = metadata, onAdded = onAdded, onBars = null, isChangeOffered = isChangeOffered, isFocusable = isFocusable, button = button)
     }
 }
 
@@ -79,6 +87,7 @@ private fun AddEntries(
     metadata: ChordProMetadata,
     onAdded: (PartAddition) -> Unit,
     onBars: (() -> Unit)?,
+    isChangeOffered: Boolean,
     isFocusable: Boolean,
     button: @Composable (open: () -> Unit) -> Unit,
 ) {
@@ -104,8 +113,20 @@ private fun AddEntries(
             onClick = { select { onAdded(PartAddition.Written(listOf("{start_of_abc}") + header + "{end_of_abc}", kind = "sheet music")) } },
         )
         if (onBars != null) CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.visual_bars)) }, onClick = { select(onBars) })
+        if (isChangeOffered) {
+            CHANGES.forEach { (label, setting) ->
+                CampfireMenuItem(modifier = item, text = { Text(stringResource(label)) }, onClick = { select { onAdded(PartAddition.Change(setting)) } })
+            }
+        }
     }
 }
+
+/** The changes Add offers under a line, as the Shortcuts name them. */
+private val CHANGES = listOf(
+    Res.string.visual_add_tempo_change to SongBlockContent.Change.Setting.TEMPO,
+    Res.string.visual_add_time_change to SongBlockContent.Change.Setting.TIME,
+    Res.string.song_editor_insert_key_change to SongBlockContent.Change.Setting.KEY_CHANGE,
+)
 
 /** The button Add stands as at the song's end, as Add section's beside it. */
 @Composable

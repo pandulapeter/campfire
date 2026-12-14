@@ -30,9 +30,9 @@ to Text or is transposed.
   new hidden grid every like part is played over too. Nothing plays, and the part holds still as the grid comes in.
 - **The backing is followed as song details follows it**, suspended by the reader's scroll and while typing; a part
   played over a grid by its own lines, a grid only where it plays at its place (`ChordLane.isFollowedAt`).
-- **With the Backing tracks off** only the song's editing stays: no suggestions, Add's Bars, styles, a grid's timing,
-  or backing; a lyric part keeps its tempo and time signature, which the dock and metronome read anyway. A hidden grid is
-  not drawn, and a part moved passes it, so the text keeps the order shown.
+- **With the Backing tracks off** only the song's editing stays: no suggestions, Add's Bars, styles, or backing;
+  every part keeps its tempo and time signature on its head and in its sheet, which the dock and metronome read anyway.
+  A hidden grid is not drawn, and a part moved passes it, so the text keeps the order shown.
 
 ## Sheets and adding
 
@@ -43,6 +43,9 @@ to Text or is transposed.
   selected at once (a note's sheet, a tab or tune typed as written). It takes **Who it’s for** where its start line
   takes a selector; a split, a recall, and Add backing do not.
 - A note's `{highlight}` stays as written until a look is picked.
+- **A change is a chip where it takes effect** (one the app reads; any other is typed as written), its sheet the app's
+  control for the value. Add offers changes under a line alone: a part's own timing is its sheet's, and one at the
+  song's end changes nothing.
 - **An annotation is a chord of words** (`[*…]`); **a chord row's marks** are tokens of a row of no words
   (`ChordProRowTokens`), so a marked row is never typed into nor made a lyric line.
 

@@ -33,8 +33,8 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
  * sheet follow it) as far as [canMove] lets it, and its
  * style picker: on the Backing screen the library's ([SectionStylePicker]), on a song the song's own styles, their sheets
  * ([LocalSongStyleOpener]), and on a song who the grid is for ([VisualPartPlayers], written at once on its start line);
- * its timing, style, and Show in the song only with the backing
- * ([isBackingShown]). Once Remove is pressed it shows the section as it was until it
+ * its timing whatever the Backing tracks switch says, which the dock and the metronome read without the backing too, and
+ * its style and Show in the song only with the backing ([isBackingShown]). Once Remove is pressed it shows the section as it was until it
  * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none. It is titled
  * as the section's head is ([sectionTitleOf] with [gridTitles]).
  */
@@ -80,7 +80,7 @@ internal fun SectionSheetHost(
         isSongStyleHeard = reading.style?.fits(reading.timeSignatureOf(section.environment)) != false,
         passes = section.passes,
         isShown = (!section.isHidden).takeIf { isSong && isBackingShown },
-        timing = sectionTimingOf(reading, section.environment).takeIf { isBackingShown },
+        timing = sectionTimingOf(reading, section.environment),
         canMoveUp = canMove(index, -1),
         canMoveDown = canMove(index, 1),
         canRemove = isRemoved || lane.sections.size > 1,

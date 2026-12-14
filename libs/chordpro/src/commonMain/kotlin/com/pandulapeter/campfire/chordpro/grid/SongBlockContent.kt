@@ -37,8 +37,25 @@ public sealed interface SongBlockContent {
     ) : SongBlockContent
 
     /**
-     * A run of lines of one [kind] the pane draws as a whole: a tab, notation, a picture, a `{define}`, a `{transpose}`, a
-     * `#` line.
+     * A directive changing how the song goes on from where it stands ([setting]), on a line of its own: its [value] as
+     * written, trimmed, read by the app (a tempo, a time signature, a count of semitones, a key, a colour), empty only for
+     * a colour's end (`{textcolour}`, the reader's colour again). One whose value the app cannot read is an [Other].
+     * [selector] as a [Comment]'s. A `{tempo}` or `{time}` before a block is its timing ([ChordProBlockTimings]), never one.
+     */
+    public data class Change(
+        val setting: Setting,
+        val value: String,
+        override val line: Int,
+        override val lastLine: Int,
+        val selector: String? = null,
+    ) : SongBlockContent {
+
+        /** What a [Change] sets: `{tempo}`, `{time}`, `{transpose}` (a key change), `{key}`, `{textcolour}`, `{chordcolour}`. */
+        public enum class Setting { TEMPO, TIME, KEY_CHANGE, KEY, TEXT_COLOR, CHORD_COLOR }
+    }
+
+    /**
+     * A run of lines of one [kind] the pane draws as a whole: a tab, notation, a picture, a `{define}`, a `#` line.
      *
      * @param selector The instrument selector of a tab or delegated environment's start line, as written (`guitar`,
      *   `piano`, `guitar!`), null where it has none.

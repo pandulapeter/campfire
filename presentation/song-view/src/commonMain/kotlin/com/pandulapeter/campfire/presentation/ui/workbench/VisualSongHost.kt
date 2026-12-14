@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
@@ -77,14 +78,14 @@ import kotlinx.coroutines.launch
 /**
  * The song of the editor's Visual pane ([VisualSong]) and every sheet it opens: a grid's bar and section sheets, as the
  * chord lane's ([BarSheetHost], [SectionSheetHost], a section moving with the part holding it), a part's
- * ([VisualSectionSheetHost]), a note's ([VisualNoteSheetHost]), and a chord's ([LyricChordSheetHost]). Every edit is written
+ * ([VisualSectionSheetHost]), a note's ([VisualNoteSheetHost]), a change's ([VisualChangeSheetHost]), and a chord's ([LyricChordSheetHost]). Every edit is written
  * into the draft's text as it is when it runs ([edits], one undo step), a part found by its place among the song's
  * blocks (`ChordProSongBlocks`) and a chord by its line and bracket (`ChordProLyricChords`). The chord heard over a
  * sung syllable is lit, the part heard filled, and what was played dimmed as on song details, the page following the
  * backing once ([BackingFollower], over [visualGridBackingOf]); a part's name in another's head takes the page to it
  * ([PartJumps]: the workbench's where it provides them, so that the side panel's notes link to the song too). Without the
- * backing ([isBackingShown] false) only the song's own editing is offered: no suggestions, Add section, styles, or
- * timings, no sheet's backing controls, and no grid hidden from the song, a move passing one ([shownBlocksOf]).
+ * backing ([isBackingShown] false) only the song's own editing is offered, the parts' timings kept: no suggestions, Add
+ * section, or styles, no sheet's backing controls, and no grid hidden from the song, a move passing one ([shownBlocksOf]).
  */
 @Composable
 internal fun VisualSongHost(
@@ -108,6 +109,7 @@ internal fun VisualSongHost(
     val labels = rememberDefaultSectionLabels()
     val parts = remember(reading, lane, labels) {
         songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), lane, reading.lyricSections, reading.song, labels, reading.sungSuggestions, reading.gridNames, reading.tuneNames)
+            .copy(blockTimings = ChordProBlockTimings.timingsOf(reading.text))
     }
     val shownBlocks = remember(parts, lane, isBackingShown) { shownBlocksOf(parts.parts, lane, isBackingShown) }
     var openedBar by remember { mutableStateOf<Int?>(null) }
@@ -232,7 +234,7 @@ private fun rememberVisualSongActions(
                 session.edit(lyric?.sungOver?.styleName?.takeUnless { it == currentReading.style?.name })
             },
             onPartDragged = edits::partDragged,
-            onNoteClicked = { sheets.note = OpenedNote.Written(it) },
+            onItemClicked = sheets::itemOpened,
             lines = VisualLineActions(
                 onChordClicked = sheets::chordOpened,
                 onChordMoved = edits::chordMoved,
@@ -246,6 +248,7 @@ private fun rememberVisualSongActions(
                     onChordAdded = sheets::chordOpenedWhileTyping,
                     onSectionSplit = { place, environment, label -> edits.sectionSplit(place.block, place.at, environment, label) },
                     onNoteAdded = { sheets.note = OpenedNote.New(it) },
+                    onChangeAdded = { after, setting -> edits.changeAdded(after, setting, currentReading)?.let { sheets.change = it } },
                     onLineDeleted = edits::lineDeleted,
                     onLineMoved = edits::lineMoved,
                 ),
@@ -315,7 +318,8 @@ private fun KeepPagePlace(jumps: PartJumps, parts: SongChartParts) {
     }
 }
 
-/** The sheets of what is no grid: a part's ([VisualSectionSheetHost]), a chord's ([LyricChordSheetHost]), and a note's ([VisualNoteSheetHost]). */
+/** The sheets of what is no grid: a part's ([VisualSectionSheetHost]), a chord's ([LyricChordSheetHost]), a note's ([VisualNoteSheetHost]),
+ * and a change's ([VisualChangeSheetHost]). */
 @Composable
 private fun LyricSheetHosts(
     parts: SongChartParts,
@@ -353,6 +357,7 @@ private fun LyricSheetHosts(
         onTopMoved = { sheets.chordSheetTop = it },
     )
     VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onMoved = { sheets.note = it }, onDismiss = { sheets.note = null })
+    VisualChangeSheetHost(line = sheets.change, blocks = remember(parts) { parts.parts.map { it.songBlock } }, notation = notation, edits = edits, onDismiss = { sheets.change = null })
 }
 
 /** A grid's bar and section sheets, as the chord lane's, a section moving with the part holding it. */

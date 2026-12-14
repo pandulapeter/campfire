@@ -944,6 +944,14 @@
     <string name="visual_note_plain">Normale</string>
     <string name="visual_note_boxed">Encadrée</string>
     <string name="visual_note_edit">Modifier la note</string>
+    <string name="visual_add_tempo_change">Changement de tempo</string>
+    <string name="visual_add_time_change">Changement de mesure</string>
+    <string name="visual_change_key_change">Changement de tonalité · %1$s</string>
+    <string name="visual_change_text_color">Couleur du texte : %1$s</string>
+    <string name="visual_change_text_color_ends">Fin de la couleur du texte</string>
+    <string name="visual_change_chord_color">Couleur des accords : %1$s</string>
+    <string name="visual_change_chord_color_ends">Fin de la couleur des accords</string>
+    <string name="visual_change_edit">Modifier le changement</string>
     <string name="visual_edit_words">Modifier les paroles</string>
     <string name="visual_chord_change">Changer %1$s</string>
     <string name="visual_chord_move_left">Déplacer %1$s vers la gauche</string>

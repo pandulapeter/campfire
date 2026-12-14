@@ -20,7 +20,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -29,7 +28,6 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_unsung
 import com.pandulapeter.campfire.presentation.resources.backing_played_under
-import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.ui.songView.GridBarProgress
 import com.pandulapeter.campfire.presentation.ui.songView.dimmedOncePlayed
 
@@ -90,7 +88,7 @@ internal fun LaneSection(
             title = sectionTitleOf(section, index, songParts?.gridTitles.orEmpty()),
             passes = section.passes,
             styleName = section.styleName?.takeUnless { it == songStyle || !isBackingShown },
-            timing = sectionTimingOf(lane.timings.getOrNull(section.environment)).takeIf { isBackingShown },
+            timing = sectionTimingTextOf(lane.timings.getOrNull(section.environment)),
             litPass = litPass,
             isLit = isLit,
             isReorderable = isReorderable,
@@ -138,18 +136,6 @@ private fun sectionNotesOf(isHidden: Boolean, playedUnder: List<Pair<String, Par
         )
     },
 )
-
-/**
- * What a section's head says of its own tempo and time signature (`{tempo}` and `{time}` lines standing before it), as
- * the dock names a tempo: "90 BPM · 3/4"; null where it has neither, playing on in the one before it.
- */
-@Composable
-private fun sectionTimingOf(timing: GridSectionTiming?): String? {
-    if (timing == null) return null
-    val tempo = timing.tempo?.takeIf { timing.hasOwnTempo }?.let { stringResource(Res.string.song_details_tempo, it) }
-    val time = timing.time?.takeIf { timing.hasOwnTime }
-    return listOfNotNull(tempo, time).takeIf { it.isNotEmpty() }?.joinIsolated(" · ")
-}
 
 /** The key a grid section of the lane is followed by ([followedWhileHeard]), apart from a lyric part's block. */
 private data class LanePart(val index: Int)

@@ -941,6 +941,14 @@
     <string name="visual_note_plain">Sima</string>
     <string name="visual_note_boxed">Keretes</string>
     <string name="visual_note_edit">Megjegyzés szerkesztése</string>
+    <string name="visual_add_tempo_change">Tempóváltás</string>
+    <string name="visual_add_time_change">Ütemmutató-váltás</string>
+    <string name="visual_change_key_change">Hangnemváltás · %1$s</string>
+    <string name="visual_change_text_color">Szövegszín: %1$s</string>
+    <string name="visual_change_text_color_ends">Szövegszín vége</string>
+    <string name="visual_change_chord_color">Akkordszín: %1$s</string>
+    <string name="visual_change_chord_color_ends">Akkordszín vége</string>
+    <string name="visual_change_edit">Váltás szerkesztése</string>
     <string name="visual_edit_words">Szöveg szerkesztése</string>
     <string name="visual_chord_change">%1$s módosítása</string>
     <string name="visual_chord_move_left">%1$s mozgatása balra</string>

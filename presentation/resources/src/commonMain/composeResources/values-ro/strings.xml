@@ -987,6 +987,14 @@
     <string name="visual_note_plain">Simplă</string>
     <string name="visual_note_boxed">Încadrată</string>
     <string name="visual_note_edit">Editează nota</string>
+    <string name="visual_add_tempo_change">Schimbare de tempo</string>
+    <string name="visual_add_time_change">Schimbare de măsură</string>
+    <string name="visual_change_key_change">Schimbare de tonalitate · %1$s</string>
+    <string name="visual_change_text_color">Culoarea textului: %1$s</string>
+    <string name="visual_change_text_color_ends">Sfârșitul culorii textului</string>
+    <string name="visual_change_chord_color">Culoarea acordurilor: %1$s</string>
+    <string name="visual_change_chord_color_ends">Sfârșitul culorii acordurilor</string>
+    <string name="visual_change_edit">Editează schimbarea</string>
     <string name="visual_edit_words">Editează versurile</string>
     <string name="visual_chord_change">Schimbă %1$s</string>
     <string name="visual_chord_move_left">Mută %1$s la stânga</string>

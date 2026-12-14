@@ -44,11 +44,12 @@ public object ChordProSongBlocks {
         val spans = GridEnvironmentSpan.spansOf(text)
         val lines = ChordProLines.splitLines(text)
         val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
+        val colors = ColorsInForce(scanned)
         val sections = groups.mapIndexed { index, group ->
             val first = song.blocks[group.blocks.first()] as ChordProBlock.Section
             val environment = if (group.isExplicit) scanned.getOrNull(scannedAt(scanned, group.startLine))?.takeIf { it.index == group.startLine }?.directive?.name?.let(ChordProEnvironments::startOfEnvironment)?.lowercase() else null
             val from = scannedAt(scanned, group.firstLine)
-            val blockLines = ChordProSongBlockLines.linesOf(scanned, from, group.endLine)
+            val blockLines = ChordProSongBlockLines.linesOf(scanned, from, group.endLine, colors)
             val lastLine = lastLineOf(lines, group.firstLine, group.endLine)
             SongBlock(
                 section = index,
