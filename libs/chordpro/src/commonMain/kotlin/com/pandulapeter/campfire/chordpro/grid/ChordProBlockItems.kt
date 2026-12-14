@@ -24,7 +24,8 @@ public object ChordProBlockItems {
      * anything else ([SongBlock.contents]), or any other line (a section's start or end line, a directive), blank lines
      * staying where they stand. It so walks out of a section into the space between two (the lead of the one after), and
      * into the next. An item that is an environment of its own (a tab, a tune), which no section can hold, passes a
-     * section with an environment whole instead. A blank line is kept between it and a section's end line above it or
+     * section with an environment whole instead, and every item so passes an environment handed to another program (a
+     * tune, a text block), where it would be read as that program's text. A blank line is kept between it and a section's end line above it or
      * start line below it, and a gap it leaves is not doubled. Its first written line is named in [SongBlockEdit.lines].
      * Null where its lines are not in [text], they hold only blank lines, or there is nowhere to go.
      */
@@ -38,7 +39,10 @@ public object ChordProBlockItems {
         }
         val isEnvironment = ChordProSongBlocks.isStartLine(written[lines.first])
         val unitOf = { line: Int ->
-            blocks.firstOrNull { block -> isEnvironment && block.environment != null && line in block.firstLine..block.lastLine && lines.first !in block.firstLine..block.lastLine }
+            blocks.firstOrNull { block ->
+                (isEnvironment || !block.isLyricSection) && block.environment != null && line in block.firstLine..block.lastLine &&
+                    lines.first !in block.firstLine..block.lastLine
+            }
                 ?.let { it.firstLine..it.lastLine }
                 ?: units.firstOrNull { line in it }
                 ?: line..line

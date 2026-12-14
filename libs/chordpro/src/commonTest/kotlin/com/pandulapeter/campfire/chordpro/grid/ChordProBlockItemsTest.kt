@@ -51,6 +51,15 @@ class ChordProBlockItemsTest {
     }
 
     @Test
+    fun `a page break passes a tune whole and never lands inside one`() {
+        val tune = arrayOf("{start_of_abc}", "X:1", "K:C", "CDEF|", "{end_of_abc}")
+        val above = text("{title: Song}", "", "First", "", "{new_page}", "", *tune, "", "Last")
+        val below = text("{title: Song}", "", "First", "", *tune, "", "{new_page}", "", "Last")
+        assertEquals(below, ChordProBlockItems.withItemMoved(above, 4..4, isUp = false)?.text)
+        assertEquals(above, ChordProBlockItems.withItemMoved(below, 10..10, isUp = true)?.text)
+    }
+
+    @Test
     fun `an item removed takes its lines and the gap it stood alone in`() {
         assertEquals(text("{title: Song}", "", "{start_of_verse}", "[G]First", "{image: src=boat.png}", "Second", "{end_of_verse}"), ChordProBlockItems.withItemRemoved(song, 8..10))
         assertEquals(song.replace("{image: src=boat.png}\n", ""), ChordProBlockItems.withItemRemoved(song, 4..4))
