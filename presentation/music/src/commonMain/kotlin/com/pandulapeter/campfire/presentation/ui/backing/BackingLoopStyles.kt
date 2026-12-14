@@ -34,6 +34,7 @@ data class BackingLoopStyle(
  *
  * @param isTab Whether [environment] is a tab's (`PlayableTab.environment`, counted apart from the grids, so tab 0 and
  *   grid 0 are two plays): the loop's bar `firstBar + k` then plays the tab's heard bar `k` (`PlayableTab.bars`).
+ * @param isTune Whether [environment] is an ABC tune's (`PlayableTune.environment`, counted apart likewise).
  */
 data class BackingLoopSpan(
     val environment: Int,
@@ -42,6 +43,7 @@ data class BackingLoopSpan(
     val styleIndex: Int,
     val sung: Int? = null,
     val isTab: Boolean = false,
+    val isTune: Boolean = false,
 )
 
 /** A style a name resolved to, and what the breadcrumbs and the mix call it. */

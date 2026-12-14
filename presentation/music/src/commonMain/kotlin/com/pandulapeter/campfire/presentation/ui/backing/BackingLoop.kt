@@ -19,7 +19,9 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.grid.PlayedTab
+import com.pandulapeter.campfire.chordpro.grid.PlayedTune
 import com.pandulapeter.campfire.chordpro.grid.SongPlay
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
@@ -55,6 +57,8 @@ import kotlinx.coroutines.ensureActive
  *   loop's bar and the drawn one part at the first tab.
  * @param onlyTab The tab (its `PlayableTab.environment`) the loop plays alone, round and round, in its own style or none,
  *   in place of the text's plays: a tab's chip off the song's order. Read for [tabs], so nothing plays without one.
+ * @param tunes The text's ABC tunes as heard (`playableTuneOf`), by `PlayableTune.environment`, each played at its place;
+ *   a tune left out plays nothing. Whatever names this loop's bars by the plays must be handed the same, as with [tabs].
  */
 data class BackingSource(
     val text: String,
@@ -63,6 +67,7 @@ data class BackingSource(
     val onlyStyle: OnlyStyle? = null,
     val tabs: TabPlayer? = null,
     val onlyTab: Int? = null,
+    val tunes: Map<Int, PlayableTune> = emptyMap(),
 )
 
 /**
@@ -112,6 +117,9 @@ enum class BackingStyleKind {
  *   [BackingMixKind.TAB] (its entry of [instruments] null), or null where the loop plays no tab.
  * @param onlyTab The tab the loop plays alone ([BackingSource.onlyTab]), whose bars are its own and none of the song's
  *   order: what lights the song by the loop's bar lights nothing then but that tab.
+ * @param melodyTrack The accompaniment's track playing the tunes' melodies ([arrangeTunes]), after the tabs' where there
+ *   is one, mixed on [BackingMixKind.MELODY] at [MELODY_LEVEL] (its entry of [instruments] null), or null where the loop
+ *   plays no tune.
  */
 data class BackingLoop(
     val accompaniment: Accompaniment,
@@ -124,6 +132,7 @@ data class BackingLoop(
     val songBars: List<Int> = emptyList(),
     val tabTrack: Int? = null,
     val onlyTab: Int? = null,
+    val melodyTrack: Int? = null,
 ) {
 
     /** The bar of the whole song's loop that the loop's bar [loopBar] (round the loop) plays ([songBars]). */
@@ -151,6 +160,7 @@ data class BackingLoop(
     fun mixedBy(mixer: BackingMixer, trackMixes: BackingTrackMixes = BackingTrackMixes()) = accompaniment.copy(
         tracks = accompaniment.tracks.mapIndexed { index, track ->
             if (index == tabTrack) return@mapIndexed track.copy(level = mixer.levelOf(BackingMixKind.TAB))
+            if (index == melodyTrack) return@mapIndexed track.copy(level = mixer.levelOf(BackingMixKind.MELODY) * MELODY_LEVEL)
             val style = styles.firstOrNull { index >= it.firstTrack && index < it.firstTrack + it.trackCount }
             val ownLevel = if (style == null || style.kind == BackingStyleKind.AUTOMATIC) 1f else trackMixes.of(style.name).levelOf(index - style.firstTrack)
             track.copy(level = instruments.getOrNull(index)?.let { mixer.levelOf(BackingMixKind.of(it)) * ownLevel } ?: 0f)
@@ -178,7 +188,8 @@ data class BackingLoop(
  * its notes one track after the styles' ([arrangeTabs], [BackingLoop.tabTrack]), the band under it the chords named over
  * its staff in the style its own style line names where that fits its meter, else none at all
  * ([StyleResolver.none]): never the song's, which would double a riff or a picking pattern. A source of one tab alone
- * ([BackingSource.onlyTab]) loops that tab.
+ * ([BackingSource.onlyTab]) loops that tab. An ABC tune ([BackingSource.tunes]) plays as a grid does, in its own meter,
+ * its melody one more track ([arrangeTunes], [BackingLoop.melodyTrack]).
  */
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
     // A newer edit's arrangement cancels this one, which then stops at its next stage rather than finishing for nothing.
@@ -253,6 +264,9 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val tabTrack = accompaniment.tracks.size.takeIf { tabs.any { it != null } }
     val tabSwings = plays.indices.map { BackingSwing(styles[styleOfSection[it]]) }
     val tabHits = tabTrack?.let { arrangeTabs(sections, tabs, tabSwings, timings, pitchShift = shapes + source.pitch.capo, track = it) }
+    val tunes = plays.map { (it.source as? PlayedTune)?.tune }
+    val melodyTrack = (accompaniment.tracks.size + listOfNotNull(tabTrack).size).takeIf { tunes.any { it != null } }
+    val melodyHits = melodyTrack?.let { arrangeTunes(sections, tunes, timings, pitchShift = shapes + source.pitch.capo, track = it) }
     var firstTrack = 0
     val loopStyles = loopedStyles.mapIndexed { index, looped ->
         val kind = looped.resolved?.kind ?: BackingStyleKind.AUTOMATIC
@@ -260,9 +274,9 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
             .also { firstTrack += it.trackCount }
     }
     return BackingLoop(
-        accompaniment = tabHits?.let { accompaniment.copy(tracks = accompaniment.tracks + it) } ?: accompaniment,
+        accompaniment = accompaniment.copy(tracks = accompaniment.tracks + listOfNotNull(tabHits, melodyHits)),
         styleKind = loopStyles.first().kind,
-        instruments = styles.flatMap { style -> style.tracks.map { it.kind } } + listOfNotNull(tabTrack).map { null },
+        instruments = styles.flatMap { style -> style.tracks.map { it.kind } } + listOfNotNull(tabTrack, melodyTrack).map { null },
         barsIntoSection = barsIntoSectionOf(sections, accompaniment.bars),
         styles = loopStyles,
         spans = spansOf(plays, styleOfSection, accompaniment.bars),
@@ -270,6 +284,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
         songBars = if (kept.size == allPlays.size) emptyList() else songBarsOf(allPlays, kept, accompaniment.bars),
         tabTrack = tabTrack,
         onlyTab = source.onlyTab,
+        melodyTrack = melodyTrack,
     )
 }
 
@@ -278,7 +293,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
  * the one tab [BackingSource.onlyTab] names alone, in its own style, none where it is not there or no reader is given.
  */
 private fun playsOf(song: ChordProSong, source: BackingSource): List<SongPlay> {
-    val onlyTab = source.onlyTab ?: return ChordProPlays.playsOf(song, source.tabs)
+    val onlyTab = source.onlyTab ?: return ChordProPlays.playsOf(song, source.tabs, source.tunes)
     val tab = source.tabs?.let { ChordProTabPlayback.tabsOf(song, it) }?.firstOrNull { it.environment == onlyTab } ?: return emptyList()
     return listOf(SongPlay(PlayedTab(tab), sung = null, styleName = tab.style))
 }
@@ -303,10 +318,11 @@ internal fun playsKeptFor(onlyStyle: OnlyStyle?, styleNames: List<String?>, soun
 }
 
 /**
- * Whether anything but drums sounds in this play: a chord anywhere, or a note of a tab, in a bar its columns read and of
- * an instrument with a voice.
+ * Whether anything but drums sounds in this play: a chord anywhere, a note of a tune, or a note of a tab, in a bar its
+ * columns read and of an instrument with a voice.
  */
 internal fun SongPlay.isHeard() = bars.any { bar -> bar.chords.any { it.name != null } } ||
+    (source as? PlayedTune)?.tune?.notes?.isNotEmpty() == true ||
     (source as? PlayedTab)?.tab?.bars?.any { it.isReadable && it.moments.isNotEmpty() && tabVoiceOf(it.tuning?.instrument) != null } == true
 
 /** Each play's heard bars in a loop of [loopBars], a play past its end left out and the last one cut there. */
@@ -322,6 +338,7 @@ private fun spansOf(plays: List<SongPlay>, styleOfSection: List<Int>, loopBars: 
             styleIndex = styleOfSection[index],
             sung = plays[index].sung,
             isTab = plays[index].source is PlayedTab,
+            isTune = plays[index].source is PlayedTune,
         ).also { firstBar += bars }
     }
 }

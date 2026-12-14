@@ -777,6 +777,7 @@
     <string name="backing_marimba">Μαρίμπα</string>
     <string name="backing_plucked_strings">Νυκτά έγχορδα</string>
     <string name="backing_tabs">Ταμπλατούρες</string>
+    <string name="backing_melody">Μελωδία</string>
     <string name="backing">Συνοδεία</string>
     <string name="backing_style_none_for_meter">Κανένα ενσωματωμένο στιλ δεν είναι γραμμένο σε %1$s.</string>
     <string name="backing_kick">Μπότα</string>

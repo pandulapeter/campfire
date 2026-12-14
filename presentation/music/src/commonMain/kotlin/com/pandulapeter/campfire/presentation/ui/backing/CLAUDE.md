@@ -54,6 +54,10 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   (`BackingSource.onlyTab`, `SongBackingPlayback.playTab`, `BackingSession.playTab`; its bars `heardOfTab`), lighting
   nothing of the song; a song with nothing else to play keeps a backing of no heard bars for it, which the dock offers
   no play for. Breadcrumbs: a tab started, alone or in the song, with its readable and unreadable bar counts.
+- **An ABC tune played at its place** (`BackingSource.tunes`, `playableTuneOf` over abc2svg's performance) is a play like
+  a grid's in its own meter (`BackingLoopSpan.isTune`), its pickup and short last bar named (`GridPlayedBar.beats`,
+  `Accompaniment.pickupBars`), its melody one track on `TONE` after the tabs' (`arrangeTunes`, `BackingLoop.melodyTrack`),
+  on the mixer's Melody row at `MELODY_LEVEL`.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`, a tab's notes on
   `tab`. A fader sets track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing

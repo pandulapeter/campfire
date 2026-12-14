@@ -819,6 +819,7 @@
     <string name="backing_marimba">Марімба</string>
     <string name="backing_plucked_strings">Щипкові інструменти</string>
     <string name="backing_tabs">Табулатури</string>
+    <string name="backing_melody">Мелодія</string>
     <string name="backing">Акомпанемент</string>
     <string name="backing_style_none_for_meter">Жоден вбудований стиль не написаний у розмірі %1$s.</string>
     <string name="backing_kick">Бочка</string>

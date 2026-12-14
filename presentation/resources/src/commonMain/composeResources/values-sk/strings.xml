@@ -816,6 +816,7 @@
     <string name="backing_marimba">Marimba</string>
     <string name="backing_plucked_strings">Brnkacie nástroje</string>
     <string name="backing_tabs">Tabulatúry</string>
+    <string name="backing_melody">Melódia</string>
     <string name="backing">Sprievod</string>
     <string name="backing_style_none_for_meter">Žiadny vstavaný štýl nie je napísaný v takte %1$s.</string>
     <string name="backing_kick">Kopák</string>
