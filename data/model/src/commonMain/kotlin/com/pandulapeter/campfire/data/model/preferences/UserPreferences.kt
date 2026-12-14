@@ -487,14 +487,6 @@ data class UserPreferences(
 
         companion object {
             fun fromId(id: String) = entries.firstOrNull { it.id == id }
-
-            /**
-             * The instrument a tuning id belongs to: the one whose id it is, or the one with the longest id it starts with
-             * followed by `_`, so that `guitar_seven_string_drop_a` is the seven-string guitar rather than the guitar.
-             */
-            fun ofTuningId(tuningId: String) = entries
-                .filter { tuningId == it.id || tuningId.startsWith(it.id + "_") }
-                .maxByOrNull { it.id.length }
         }
     }
 }
