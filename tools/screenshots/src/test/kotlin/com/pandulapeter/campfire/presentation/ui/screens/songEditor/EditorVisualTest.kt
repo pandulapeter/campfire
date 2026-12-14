@@ -32,6 +32,7 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
@@ -42,7 +43,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.duplicate
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -147,9 +147,9 @@ internal class EditorVisualTest {
     @Test
     fun `a section is renamed duplicated recalled and removed in place and each is undone`() = runVisualTest {
         openSectionSheet(VERSE)
-        tap(hasText(string(Res.string.song_editor_section_bridge)) and hasClickAction() and inSheet)
+        onNode(hasSetTextAction() and hasText(VERSE) and inSheet).performTextReplacement(RENAMED_VERSE)
         closeSheet()
-        assertDrawn(pencilOf(string(Res.string.song_editor_section_bridge)))
+        assertDrawn(pencilOf(RENAMED_VERSE))
         undo()
         assertDrawn(pencilOf(VERSE))
 
@@ -282,6 +282,7 @@ internal class EditorVisualTest {
         const val TITLE = "Campfire visual test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual.cho"
         const val VERSE = "Paper"
+        const val RENAMED_VERSE = "Harbour"
         const val CHORUS = "Ember"
         const val VERSE_WORDS = "Paper boat on the river"
         const val VERSE_LINE = "[G]$VERSE_WORDS"

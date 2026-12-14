@@ -99,15 +99,10 @@ internal fun VisualSectionSheetHost(
             typedAfterClose?.let(onTypingStarted)
             typedAfterClose = null
         },
-        names = if (isOwnLyrics) {
-            {
-                VisualSectionNames(block = block) { environment, label ->
-                    edit("renamed") { ChordProSongBlocks.withBlockRenamed(it, part.block, environment, label) }
-                }
-            }
-        } else {
-            null
-        },
+        names = if (isOwnLyrics) partNamesOf(block, rename = { environment, label -> edit("renamed") { ChordProSongBlocks.withBlockRenamed(it, part.block, environment, label) } }) { environment, label ->
+            // A run of typing into the name is one undo step, as a typed line is.
+            if (!isGone) edits.changeTextMerged(PartNameEdit(part.block)) { ChordProSongBlocks.withBlockRenamed(it, part.block, environment, label) }
+        } else null,
         players = playersOf(reading.text, block, isOwnLyrics && !isGone) { selector ->
             edit("players set: ${selector ?: "any instrument"}") { ChordProConditionals.withSelectorOnLine(it, block.firstLine, selector) }
         },
@@ -187,3 +182,13 @@ private fun chordSourcesOf(parts: SongChartParts, part: SongPart.Lyrics): List<S
             other.songBlock.lines.any { line -> line.lyrics?.chords?.any { !it.isAnnotation } == true }
     }.sortedBy { if (it.songBlock.type == part.songBlock.type) 0 else 1 }
 }
+
+/** The name of [block] on its sheet ([VisualSectionNames]): a kind picked handed to [rename], a name typed to [type]. */
+private fun partNamesOf(
+    block: SongBlock,
+    rename: (environment: String, label: String?) -> Unit,
+    type: (environment: String, label: String?) -> Unit,
+): @Composable () -> Unit = { VisualSectionNames(block = block, onRenamed = rename, onTyped = type) }
+
+/** What merges the names typed into one part's field into one undo step. */
+private data class PartNameEdit(val block: Int)

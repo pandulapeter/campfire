@@ -890,9 +890,7 @@
     <string name="backing_section_edit">Upravit %1$s</string>
     <string name="backing_section_name">Název</string>
     <string name="backing_section_name_reserved">„none“ znamená bez doprovodu, zvolte proto jiný název.</string>
-    <string name="backing_section_name_title">Název části</string>
     <string name="backing_section_other_name">Jiný…</string>
-    <string name="backing_section_rename">Přejmenovat</string>
     <string name="backing_section_times">Kolikrát zazní</string>
     <string name="backing_section_times_automatic">Auto (%1$d)</string>
     <string name="backing_section_repeats_written">Opakování této části jsou zapsána v jejích taktech a zůstávají, jak jsou.</string>

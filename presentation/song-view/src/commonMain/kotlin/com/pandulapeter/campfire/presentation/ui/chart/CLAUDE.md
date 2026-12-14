@@ -23,11 +23,12 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
   plays, the pass heard while it plays; under the pill a style it plays other than the song's, and its own tempo and
   time signature, "90 BPM · 3/4", starting on the bars' keyline, under the drag handle) is no button: its pencil, right after the pill in a window of any width, opens its
   sheet.
-- **A section's sheet** (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`'
-  `SectionKindChips`), the kind's name written as the label in the reader's language, since a label is the player's
-  words, and Other, the shared picker (`SectionPickerSheet`, which refuses the reserved `none`) on a name of the
-  player's own; Rename under them opens it on the label as it reads, and every part keeps playing what it did
-  (`:libs:chordpro`'s `withPlaysKept`). **A grid has no kind**: its label is the name where one is typed, else the kind's, and a kind is read
+- **A section's sheet** (`BackingSectionSheet`, nothing to save): its name first, a field typed into in place
+  (`SectionNameField`: written as typed, a run of typing one undo step, the reserved `none` marked and never written),
+  then the section kinds as chips under it (`ui/sections`' `SectionKindChips`), quick fills writing the kind's name as
+  the label in the reader's language, since a label is the player's words; every part keeps playing what it did
+  (`:libs:chordpro`'s `withPlaysKept`). The shared picker (`SectionPickerSheet`) stays only where a name is asked before
+  anything is written (Add section's Other, Add bars, Add backing's `NewBarsNameSheet`). **A grid has no kind**: its label is the name where one is typed, else the kind's, and a kind is read
   back from a label that is a kind's name, localized or English (`sectionKindOf`); Who it’s for (a song only:
   `ui/visual`'s `VisualPartPlayers` on its start line, at once, `Backing section players set`, and the head named for
   the instrument, `sectionTitleOf`); Show in the song (a song only); its

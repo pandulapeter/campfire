@@ -95,9 +95,10 @@ workbench's `VisualSongHost`.
   suspended by the reader's own scroll until another part is heard, and never while a line is typed into. A part played
   over a grid is followed by its lines alone: the grid's bars, written elsewhere (a hidden grid's lit and filling under
   it), never pull the page to them; a grid is followed only where it plays at its own place (`ChordLane.isFollowedAt`).
-- **A part's sheet** (`VisualSectionSheet`, nothing to save): for a lyric section its name (the kinds' chips, written as
-  the environment with no label so the song view names it in the reader's language, Other, and Rename, opening the
-  picker on its name as it reads, every part keeping what it plays), Repeat for a chorus, Add
+- **A part's sheet** (`VisualSectionSheet`, nothing to save): for a lyric section its name (`VisualSectionNames`: the
+  label typed into `ui/chart`'s `SectionNameField`, its placeholder the kind's name; the kinds' chips under it set the
+  environment, clearing a label that only repeats a kind, so the song view names it in the reader's language; every part
+  keeping what it plays), Repeat for a chorus, Add
   section below, Who it’s for (`VisualPartPlayers`, the Shortcuts' choices, only where its own start line takes a
   selector), Merge with the one above (where `withBlockMerged` can), Use chords of… (lyric sections holding chords,
   its own kind first), and what plays under it (`ui/chart`'s `SungSectionContent`); for every part Duplicate, Move up,
@@ -159,7 +160,7 @@ workbench's `VisualSongHost`.
 - **With the Backing tracks off** (`isBackingShown`) only the song's own editing stays: no suggestions, Add bars, or
   anything of styles, timing, or backing on heads and sheets. A grid hidden from the song is not drawn
   (`shownBlocksOf`): a part moved over one passes it (`blockOffsetOf`), so the text keeps the order shown.
-- Breadcrumbs, never words or chord names: `Visual section renamed` / `players set: <instrument>` / `duplicated` / `repeated` / `moved` / `dragged` /
+- Breadcrumbs, never words or chord names: `Visual section renamed` (`: typed`, once per sheet) / `players set: <instrument>` / `duplicated` / `repeated` / `moved` / `dragged` /
   `removed` / `added` / `inserted` / `merged`, `Visual chorus repeated`, `Visual chords copied`, `Visual chord picked` /
   `added` (each `: suggested`, `: typed`) / `moved` / `removed` (also by a screen reader's action), `Visual line added`,
   `Visual line edited` (once per line typed into) / `split`, `Visual line removed` (`: emptied`), `Visual line moved` /

@@ -28,7 +28,6 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
-import com.pandulapeter.campfire.presentation.resources.backing_section_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_written
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
@@ -49,8 +48,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * What a section's head opens: its name (a kind, or Other, its own), who it is for ([players], a song's grid's), whether
- * the song shows it where that can be chosen,
+ * What a section's head opens: its name (typed in place, a kind's chip filling it, [SectionNames]), who it is for
+ * ([players], a song's grid's), whether the song shows it where that can be chosen,
  * its tempo and time signature (the song's own stepper and picker, [SectionTiming]), the style it plays (a pill naming
  * its [styleName], or the song's, that opens the caller's style picker, offering the styles of its meter, which is why it
  * comes after the time signature), its chords made half or twice as long ([SectionLengthControls]), how many times it plays (where its repeats are not written in its
@@ -86,6 +85,7 @@ fun BackingSectionSheet(
     shorterRefusal: Refusal?,
     longerRefusal: Refusal?,
     onLabelChanged: (String?) -> Unit,
+    onLabelTyped: (String?) -> Unit,
     onStyleClicked: (() -> Unit)?,
     onPassesChanged: (Int) -> Unit,
     onShownChanged: (Boolean) -> Unit,
@@ -120,8 +120,7 @@ fun BackingSectionSheet(
             .padding(contentPadding)
             .padding(bottom = 16.dp),
     ) {
-        SettingsSectionTitle(text = stringResource(Res.string.backing_section_name))
-        SectionNames(label = label, onLabelChanged = onLabelChanged)
+        SectionNames(label = label, onLabelChanged = onLabelChanged, onLabelTyped = onLabelTyped)
         players?.invoke()
         if (isShown != null) {
             SwitchListItem(

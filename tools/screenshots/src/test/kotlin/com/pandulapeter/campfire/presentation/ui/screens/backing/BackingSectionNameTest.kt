@@ -9,21 +9,18 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.backing
 
-import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
-import com.pandulapeter.campfire.presentation.resources.backing_section_rename
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
-import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
@@ -32,34 +29,25 @@ import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 
 /**
- * A chart's section named through the shared section picker: a kind picked writes its name as the grid's label and is
- * marked as that kind, Rename changes the name it reads, and a name of the player's own, typed under Other, is the label
- * alone.
+ * A chart's section named at the top of its sheet: a kind's chip writes its name as the grid's label, into the field too,
+ * and is marked as that kind; a name typed into the field is the label alone, written as it is typed.
  */
 internal class BackingSectionNameTest {
 
     @Test
-    fun `a section takes a kind’s name and then is renamed and given a name of its own`() = runAppTest {
+    fun `a section takes a kind’s name and then a name typed into its field`() = runAppTest {
         openBacking()
         val inSheet = hasAnyAncestor(isDialog())
         val chorus = string(Res.string.song_editor_section_chorus)
         tap(hasContentDescription(text(Res.string.backing_section_edit, string(Res.string.backing_section_untitled, 1))) and hasClickAction())
-        tap(hasText(chorus) and hasClickAction() and inSheet)
+        tap(hasText(chorus) and hasClickAction() and !hasSetTextAction() and inSheet)
         waitForLibrary { draft()?.contains("{start_of_grid: $chorus}") == true }
-        onNode(hasText(chorus) and hasClickAction() and inSheet).assertIsSelected()
+        onNode(hasText(chorus) and hasClickAction() and !hasSetTextAction() and inSheet).assertIsSelected()
 
-        // Rename opens on the name as it reads, selected, so that what is typed replaces it.
-        tap(hasText(string(Res.string.backing_section_rename)) and hasClickAction() and inSheet)
-        onNode(hasSetTextAction() and isFocused() and inSheet).assert(hasText(chorus)).performTextInput("Refrain")
-        tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
-        waitForLibrary { draft()?.contains("{start_of_grid: Refrain}") == true }
-
-        tap(hasText("Refrain") and hasClickAction() and inSheet)
-        // The name picker opens over the section's sheet, whose tempo is typed into too: its field is the one focused.
-        onNode(hasSetTextAction() and isFocused() and inSheet).performTextInput("Last chorus, loud")
-        tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
+        // The field holds the name the chip wrote, and what is typed there is the label.
+        onNode(hasSetTextAction() and hasText(chorus) and inSheet).performTextReplacement("Last chorus, loud")
         waitForLibrary { draft()?.contains("{start_of_grid: Last chorus, loud}") == true }
-        onNode(hasText("Last chorus, loud") and hasClickAction() and inSheet).assertIsSelected()
+        onNode(hasText(chorus) and hasClickAction() and !hasSetTextAction() and inSheet).assertIsNotSelected()
     }
 
     private fun AppTestScope.draft() = storedBackingDraft()

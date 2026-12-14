@@ -25,6 +25,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
@@ -50,6 +51,7 @@ import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Lyric sections made on the editor's Visual pane: Add section at the song's end and Add section below on a part's sheet
@@ -95,6 +97,23 @@ internal class EditorVisualSectionsTest {
         save()
         assertEquals(listOf("verse", "bridge", "verse"), environmentsOf(songFile().readText()))
     }
+
+    @Test
+    fun `a grid’s and a part’s names typed at the top of their sheets land in the file with the part still played over the grid`() =
+        runSectionsTest(PLAYED_OVER) {
+            val gridPencil = hasContentDescription(text(Res.string.backing_section_edit, GRID)) and hasClickAction() and !inSheet
+            onNode(gridPencil).performScrollTo().performTouchInput { click() }
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and hasText(GRID) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+            onNode(hasSetTextAction() and hasText(GRID) and inSheet).performTextReplacement(RENAMED_GRID)
+            closeSheet()
+            openSheetOf(FIRST)
+            onNode(hasSetTextAction() and hasText(FIRST) and inSheet).performTextReplacement(RENAMED_PART)
+            closeSheet()
+            save()
+            val text = songFile().readText()
+            assertEquals(listOf(RENAMED_GRID, RENAMED_PART), ChordProSongBlocks.blocksOf(text).map { it.label }, text)
+            assertTrue("{x_campfire_over: $RENAMED_GRID}" in text, text)
+        }
 
     @Test
     fun `a part merged into the one above it takes its lines`() = runSectionsTest {
@@ -151,6 +170,11 @@ internal class EditorVisualSectionsTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_section_below)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    private fun AppTestScope.closeSheet() {
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+    }
+
     private fun AppTestScope.save() {
         val before = songFile().readText()
         tap(hasContentDescription(string(Res.string.save)) and hasClickAction() and isEnabled() and !inSheet)
@@ -187,6 +211,12 @@ internal class EditorVisualSectionsTest {
             "{start_of_verse: label=\"$FIRST\"}\n$FIRST_LINE\n{end_of_verse}\n\n" +
             "{start_of_verse: label=\"$SECOND\"}\n$SECOND_WORDS\n{end_of_verse}\n"
         const val THIRD = "Third"
+        const val GRID = "Riff"
+        const val RENAMED_GRID = "Groundwork"
+        const val RENAMED_PART = "Opening"
+        val PLAYED_OVER = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
+            "{start_of_grid: label=\"$GRID\"}\n| G . . . | C . . . |\n{end_of_grid}\n\n" +
+            "{start_of_verse: label=\"$FIRST\"}\n{x_campfire_over: $GRID}\n$FIRST_LINE\n{end_of_verse}\n"
 
         /** More frames than a sheet takes to slide out. */
         const val SLIDE_FRAMES = 60

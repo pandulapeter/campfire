@@ -90,6 +90,8 @@ internal fun SectionSheetHost(
             println("Backing section renamed")
             edit { current -> withLabel(current, index, label) }
         },
+        // A run of typing into one section's name is one undo step, as a typed line is.
+        onLabelTyped = { label -> editMerged(SectionNameEdit(section.environment)) { current -> withLabel(current, index, label) } },
         // A song's part picks its style from the style chip on its head alone.
         onStyleClicked = if (isBackingShown && !isSong) {
             { if (!isRemoved) isPickingStyle = true }
@@ -160,6 +162,9 @@ internal fun SectionSheetHost(
 
 /** What a section's tempo edits merge by: its grid, so a run of them on one section is undone as one. */
 private data class SectionTempoEdit(val environment: Int)
+
+/** What merges the names typed into one section's field into one undo step. */
+private data class SectionNameEdit(val environment: Int)
 
 /** The tempo and time signature of the grid [environment] as its sheet shows them. */
 private fun sectionTimingOf(reading: BackingDraftReading, environment: Int): SectionTiming {

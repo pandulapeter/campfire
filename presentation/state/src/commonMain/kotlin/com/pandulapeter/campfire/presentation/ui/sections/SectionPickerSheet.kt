@@ -105,7 +105,7 @@ fun SectionPickerSheet(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = value,
                     onValueChange = { changed ->
-                        value = changed.copy(text = ChordProDirectiveValues.typed(changed.text).take(MAX_NAME_LENGTH))
+                        value = changed.copy(text = ChordProDirectiveValues.typed(changed.text).take(SECTION_NAME_MAX_LENGTH))
                         if (isKindTheName) pickedKind = sectionKindOf(value.text, names)
                     },
                     label = { Text(stringResource(Res.string.optional_field_label, stringResource(Res.string.backing_section_name))) },
@@ -139,5 +139,5 @@ fun SectionPickerSheet(
     )
 }
 
-/** As long as a section's name may be: a heading, not a sentence. */
-private const val MAX_NAME_LENGTH = 40
+/** As long as a section's name may be: a heading, not a sentence, wherever it is typed. */
+const val SECTION_NAME_MAX_LENGTH = 40
