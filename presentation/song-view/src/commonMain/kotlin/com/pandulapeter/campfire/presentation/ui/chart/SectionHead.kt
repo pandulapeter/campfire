@@ -126,29 +126,14 @@ internal fun SectionHead(
     onEdit: () -> Unit,
     place: BackingPlace? = null,
     backingOffer: BackingOffer? = null,
-) = Row(
-    // As far from what comes before it as song details keeps its sections apart, and its header from its content, so
-    // that a part's head never crowds the lines, grid, or comment above it, nor the bars under it.
-    modifier = Modifier.fillMaxWidth().padding(top = SECTION_GAP, bottom = HEADER_GAP),
-    // The handle, the pill, and the pencil share the height of a touch target at the head's top, so the three stay
-    // level whatever lines follow the pill, or a name wrapping at a large text size.
-    verticalAlignment = Alignment.Top,
 ) {
-    // The handle leads the head, as a setlist row's does at its edge, and its width comes and goes with it so the name
-    // slides over rather than jumping when the last but one section is removed.
-    AnimatedVisibility(
-        visible = isReorderable,
-        enter = fadeIn() + expandHorizontally(),
-        exit = fadeOut() + shrinkHorizontally(),
-    ) {
-        // The gap to the pill is the handle's, so that a lone section's pill starts at its bars' edge.
-        DragHandle(modifier = Modifier.padding(end = 8.dp).then(handleModifier), contentDescription = stringResource(Res.string.backing_reorder_sections))
-    }
     // Composed for a part that can be given backing too, so that the play and style chips travel in as it lands.
     val hasControls = LocalGridBacking.current != null && (place != null || backingOffer != null)
     val isNarrow = isSectionHeadNarrow()
     SectionName(
-        modifier = modifier.weight(1f),
+        // As far from what comes before it as song details keeps its sections apart, and its header from its content, so
+        // that a part's head never crowds the lines, grid, or comment above it, nor the bars under it.
+        modifier = Modifier.fillMaxWidth().padding(top = SECTION_GAP, bottom = HEADER_GAP).then(modifier),
         title = title,
         passes = passes,
         // The style chip names it, and a hidden grid's is named by the chips of the parts played over it.
@@ -164,6 +149,22 @@ internal fun SectionHead(
             { SectionHeadControls(place = place, isHidden = isHidden, isOnOwnLine = true) }
         } else {
             null
+        },
+        handle = {
+            // The handle leads the head, as a setlist row's does at its edge, and its width comes and goes with it so the
+            // name slides over rather than jumping when the last but one section is removed. A node of its own, so that
+            // the heading is not read with it.
+            AnimatedVisibility(
+                visible = isReorderable,
+                enter = fadeIn() + expandHorizontally(),
+                exit = fadeOut() + shrinkHorizontally(),
+            ) {
+                // The gap to the pill is the handle's, so that a lone section's pill starts at its bars' edge.
+                DragHandle(
+                    modifier = Modifier.padding(end = 8.dp).semantics(mergeDescendants = true) {}.then(handleModifier),
+                    contentDescription = stringResource(Res.string.backing_reorder_sections),
+                )
+            }
         },
         pencil = { EditPencil(label = textResource(Res.string.backing_section_edit, title), onClick = onEdit) },
         // On the pencil's own line rather than after the head's widest line (a note, the style, the timing), so that
@@ -183,7 +184,8 @@ internal fun SectionHead(
  * the style, and the [timing] (a tempo and a time signature of its
  * own), read as one heading. It is no button: in a section's head its long
  * press lifts the section (the caller's [modifier]), and the [pencil] right after the pill, a button of its own, opens
- * the sheet, [afterPencil] following it on the head's top line. A row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
+ * the sheet, [afterPencil] following it on the head's top line, which the [handle] leads. The lines under that one start
+ * at the head's edge, under the handle rather than the pill, on the keyline the bars and the lyrics start on. A row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
  */
 @Composable
 internal fun SectionName(
@@ -200,6 +202,7 @@ internal fun SectionName(
     progress: State<Float?>? = null,
     isMerged: Boolean = true,
     controls: (@Composable () -> Unit)? = null,
+    handle: (@Composable () -> Unit)? = null,
     pencil: (@Composable () -> Unit)? = null,
     afterPencil: (@Composable () -> Unit)? = null,
 ) = Column(
@@ -208,6 +211,7 @@ internal fun SectionName(
     val colors = MaterialTheme.colorScheme
     // The pill is centred on the head's top line, where the handle and the pencil are, whatever lines follow it.
     Row(modifier = Modifier.heightIn(min = SECTION_HEAD_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+        if (handle != null) Box(modifier = Modifier.align(Alignment.Top)) { handle() }
         Surface(
             // The pill gives way to the pencil, so that a long name wraps inside it rather than pushing the pencil out.
             modifier = Modifier.weight(1f, fill = false),

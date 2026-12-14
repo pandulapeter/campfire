@@ -21,7 +21,7 @@ its draft and player) and the song editor's Visual pane (`ui/visual`).
   in the standard one.
 - **A section's head** (in the raised pill song details heads a section by: its label, else "Section 2"; the times it
   plays, the pass heard while it plays; under the pill a style it plays other than the song's, and its own tempo and
-  time signature, "90 BPM · 3/4") is no button: its pencil, right after the pill in a window of any width, opens its
+  time signature, "90 BPM · 3/4", starting on the bars' keyline, under the drag handle) is no button: its pencil, right after the pill in a window of any width, opens its
   sheet.
 - **A section's sheet** (`BackingSectionSheet`, nothing to save): the section kinds as chips (`ui/sections`'
   `SectionKindChips`), the kind's name written as the label in the reader's language, since a label is the player's
