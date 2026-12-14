@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 
@@ -180,6 +181,16 @@ class SetlistsController(
             )
         }
     }.flowOn(Dispatchers.Default).asState(scope, ListedSetlists.Empty)
+
+    init {
+        // A search narrowed to one setlist opens it as the one listed alone, and it is kept the open one once the search
+        // is closed or widened: it is the setlist the user went looking for.
+        scope.launch {
+            setlistsWithSongs.collect { listed ->
+                if (listed.filterKey.isNotEmpty()) listed.setlists.singleOrNull()?.let { setlistExpansion = SetlistExpansion.Chosen(it.setlist.fileName) }
+            }
+        }
+    }
 
     /**
      * What the setlists screen shows instead of setlists, null while it has some. Same reasoning as

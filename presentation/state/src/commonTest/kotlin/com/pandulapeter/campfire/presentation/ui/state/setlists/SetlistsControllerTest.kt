@@ -160,6 +160,22 @@ class SetlistsControllerTest {
     }
 
     @Test
+    fun `the setlist a search narrows to stays open once the search is closed`() = runTest {
+        val controller = controller()
+        controller.setlistsWithSongs.first { it.setlists.isNotEmpty() }
+        controller.setlistExpansion = SetlistExpansion.Chosen(gig.fileName)
+        controller.setlistsSearch.open()
+        controller.setlistsSearch.textFieldState.setTextAndPlaceCursorAtEnd("rehearsal")
+        Snapshot.sendApplyNotifications()
+        controller.setlistsWithSongs.first { it.filterKey == "rehearsal" }
+        runCurrent()
+        controller.setlistsSearch.close()
+        Snapshot.sendApplyNotifications()
+        val unnarrowed = controller.setlistsWithSongs.first { it.filterKey.isEmpty() }
+        assertEquals(rehearsal.fileName, unnarrowed.openSetlistFileName(controller.setlistExpansion, reorderingFileName = null))
+    }
+
+    @Test
     fun `the search keeps whether the library has been read`() = runTest {
         indexedSongs.value = indexedSongs.value.copy(isLibraryRead = false)
         val controller = controller()

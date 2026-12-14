@@ -44,8 +44,9 @@
   guess, and is open again once listed (`ListedSetlists.openSetlistFileName`).
 - Always open, with no chevron and the click scrolling to it: a setlist listed alone, the one being reordered (open after
   Done too), and every setlist in read only mode, which folds nothing.
-- Opened for the user: a new setlist (behind its song picker), one revealed by a shared link, and one entering reorder
-  mode; an edit renaming the open one keeps it open.
+- Opened for the user: a new setlist (behind its song picker), one revealed by a shared link, one entering reorder
+  mode, and one a search narrows the list to, which stays open once the search is closed or widened; an edit renaming
+  the open one keeps it open.
 
 ## Rows are dragged only in reorder mode
 
