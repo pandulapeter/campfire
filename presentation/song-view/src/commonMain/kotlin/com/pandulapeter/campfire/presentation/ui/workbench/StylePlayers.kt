@@ -50,7 +50,8 @@ internal fun stylePlayersOf(
     parts: SongChartParts,
 ): List<StylePlayer> {
     val backing = songGridBackingOf(reading.song, reading.text, builtIns, tabs = null) ?: return emptyList()
-    val grids = ChordProGridSections.sectionsOf(reading.text).withIndex().associate { (index, section) ->
+    // Counted as the page counts them (`chordLaneOf`): a grid with no bar is no part of it.
+    val grids = ChordProGridSections.sectionsOf(reading.text).filter { it.bars.isNotEmpty() }.withIndex().associate { (index, section) ->
         section.environment to StylePlayer(
             name = section.label ?: parts.gridTitles[section.environment],
             number = index + 1,

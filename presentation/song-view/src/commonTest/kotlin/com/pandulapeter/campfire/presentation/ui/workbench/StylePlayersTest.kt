@@ -31,6 +31,25 @@ class StylePlayersTest {
     }
 
     @Test
+    fun `a grid with no bars is not counted so that a later grid is numbered and linked as the page has it`() {
+        val text = """
+            {title: Empty}
+            {x_campfire_style: Song style}
+            {x_campfire_start_of_style: label="Song style"}
+            {x_campfire_track: bass: R . . .}
+            {x_campfire_end_of_style}
+
+            {start_of_grid}
+            {end_of_grid}
+
+            {start_of_grid}
+            | D . . . |
+            {end_of_grid}
+        """.trimIndent() + "\n"
+        assertEquals(listOf(StylePlayer(null, 1, PartJump.Grid(0))), playersOf(text, styleName = "Song style"))
+    }
+
+    @Test
     fun `a style no part plays names none`() {
         assertEquals(emptyList(), playersOf(SONG, styleName = "Unplayed"))
     }
