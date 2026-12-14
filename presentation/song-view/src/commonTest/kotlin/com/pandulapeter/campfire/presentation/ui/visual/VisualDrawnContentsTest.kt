@@ -37,9 +37,10 @@ class VisualDrawnContentsTest {
     }
 
     @Test
-    fun `tabs with words between them are not one group`() {
+    fun `a tab written for another instrument is not drawn - wherever it stands`() {
         val text = "{start_of_tab-guitar}\ne|--0--|\n{end_of_tab}\n\nSome words\n\n{start_of_tab-ukulele}\nA|--0--|\n{end_of_tab}\n"
-        assertEquals(2, textsOf(text, selectors = listOf("ukulele"), title = null).size)
+        assertEquals(1, textsOf(text, selectors = listOf("ukulele"), title = null).size)
+        assertEquals(0, textsOf(text, selectors = listOf("mandolin"), title = null).size)
     }
 
     @Test

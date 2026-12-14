@@ -66,11 +66,11 @@ class DemoSongTabsTest {
     }
 
     @Test
-    fun `a keyboard is told the guitar's tab is hidden, and nothing about picking strings`() {
+    fun `a keyboard is shown none of the tabs written for other instruments and told nothing of them`() {
         val song = rendered(Instrument.KEYBOARD)
 
         assertEquals(emptyList(), song.tabLines())
-        assertEquals(listOf("guitar hidden"), song.notices())
+        assertEquals(emptyList(), song.notices())
     }
 
     private fun rendered(instrument: Instrument, tuning: InstrumentTuning? = instrument.tunings.firstOrNull()): ChordProSong =

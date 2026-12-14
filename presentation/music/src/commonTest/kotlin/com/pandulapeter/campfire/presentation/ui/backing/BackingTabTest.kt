@@ -191,8 +191,8 @@ class BackingTabTest {
         val expected = { tab: Int -> listOf(listOf("tab", tab, null, 0, 2), listOf("grid", 0, null, 2, 2), listOf("grid", 1, 0, 4, 2), listOf("grid", 1, 1, 6, 2)) }
         assertEquals(expected(0), spansOf("guitar"))
         assertEquals(expected(1), spansOf("ukulele"))
-        // A keyboard is shown no tab, and hears the guitar's, which the page falls back to.
-        assertEquals(expected(0), spansOf("keyboard"))
+        // Every tab of the song is written for some other instrument, so a keyboard is shown none and hears none.
+        assertEquals(listOf(listOf("grid", 0, null, 0, 2), listOf("grid", 1, 0, 2, 2), listOf("grid", 1, 1, 4, 2)), spansOf("keyboard"))
         val loop = loopOf(RISING_SUN)
         assertEquals(8, loop.accompaniment.bars)
         assertEquals(0, loop.styleAt(0)?.trackCount ?: 0, "The picking pattern names no style, so no band plays under it.")
