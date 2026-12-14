@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.state.SongSections
@@ -257,7 +258,7 @@ internal fun SongPages(
             turnsByColumn = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
             missingImageActions = rememberMissingImageActions(songTextStore, dialogHost, song, isWritable = !isReadOnly && importPreview == null),
             scaleSuggestions = remember(scaleSuggestions, shapeCapo) { scaleSuggestions?.copy(capo = shapeCapo) },
-            backing = text?.takeIf { importPreview == null }?.let { SongPageBacking(song.fileName, it, playback, tabs?.player, rememberPlayableTunes(it)) },
+            backing = text?.takeIf { importPreview == null }?.let { rememberPageBacking(song.fileName, it, playback, tabs?.player, userPreferences) },
             onDockContent = { content -> if (dock.contents[page] != content) dock.contents[page] = content },
         )
     }
@@ -396,6 +397,16 @@ private fun rememberPageChordDiagrams(
         onTuningClicked = { dialogHost.showDialog(DialogType.Tuning) },
     )
 }
+
+/** A page's backing over its [text]: its ABC tunes are performed only where the Backing tracks switch has a backing play at all. */
+@Composable
+private fun rememberPageBacking(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, userPreferences: UserPreferences?) = SongPageBacking(
+    fileName = fileName,
+    text = text,
+    playback = playback,
+    tabs = tabs,
+    tunes = rememberPlayableTunes(text, isPlayed = userPreferences?.areBackingTracksEnabled != false),
+)
 
 /**
  * What the scale suggestions of every page are drawn with, null where they are off: with the chords, since the scales

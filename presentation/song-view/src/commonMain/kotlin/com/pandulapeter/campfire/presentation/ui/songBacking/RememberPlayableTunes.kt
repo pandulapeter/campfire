@@ -27,13 +27,16 @@ import kotlinx.coroutines.withContext
  * The ABC tunes of the song [text] as its backing plays them, by `PlayableTune.environment`: each performed by the app's
  * renderer at its key change (`WrittenTune.transpose`), the backing moving it to the song's pitch. Empty until they are
  * heard, as a tune's drawing arrives, and for a tune the backing cannot play (no meter, refused), which then plays
- * nothing; the page's plays and its backing are both handed this one map.
+ * nothing; the page's plays and its backing are both handed this one map. None is performed where the song's backing
+ * is not [isPlayed] at all (the Backing tracks switch off).
  */
 @Composable
-fun rememberPlayableTunes(text: String): Map<Int, PlayableTune> {
+fun rememberPlayableTunes(text: String, isPlayed: Boolean = true): Map<Int, PlayableTune> {
     val renderer = LocalAbcRenderer.current
-    val tunes by produceState(initialValue = emptyMap(), text, renderer) {
-        if (renderer != null && text.contains(ABC, ignoreCase = true)) value = playableTunesOf(text, renderer)
+    val tunes by produceState(initialValue = emptyMap(), text, renderer, isPlayed) {
+        // The tunes of the text before stay until these are heard, so a tune being edited keeps playing; a text with none
+        // left has none at once, or its page would go on naming tunes it no longer holds.
+        value = if (isPlayed && renderer != null && text.contains(ABC, ignoreCase = true)) playableTunesOf(text, renderer) else emptyMap()
     }
     return tunes
 }
