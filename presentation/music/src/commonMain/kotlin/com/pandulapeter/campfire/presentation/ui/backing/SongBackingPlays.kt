@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
+import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.grid.PlayedTune
@@ -43,6 +44,8 @@ import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
  * @param tabs Every tab of the song as written ([ChordProTabPlayback.tabsOf]), played at its place or not: what its chip
  *   plays and names the style of, and its light finds the moments of. Read for the reader where [areTabsHeard], else
  *   with no tuning known (the song editor's, whose loop plays no tab): their bars and styles, never a note.
+ * @param tunes The song's ABC tunes the backing hears (`BackingSource.tunes`), by their environment.
+ * @param tuneTexts Each of [tunes] by its text as written (`WrittenTune.text`), by which a page's section finds it.
  */
 @Immutable
 data class SongBackingPlays(
@@ -55,6 +58,8 @@ data class SongBackingPlays(
     val styles: Map<String, BackingStyle>,
     val tabs: List<PlayableTab> = emptyList(),
     val areTabsHeard: Boolean = false,
+    val tunes: Map<Int, PlayableTune> = emptyMap(),
+    val tuneTexts: Map<String, Int> = emptyMap(),
 ) {
 
     /**
@@ -97,8 +102,16 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
         styles = ChordProBacking.stylesByNameIn(text),
         tabs = songTabs,
         areTabsHeard = tabs != null,
+        tunes = tunes,
+        tuneTexts = if (tunes.isEmpty()) emptyMap() else tuneTextsOf(read, tunes.keys),
     )
 }
+
+/** The text of each tune of [song] the backing hears ([environments]), first written first where two are written alike. */
+private fun tuneTextsOf(song: ChordProSong, environments: Set<Int>): Map<String, Int> = ChordProTunes.tunesOf(song).withIndex()
+    .filter { it.index in environments }
+    .reversed()
+    .associate { it.value.text.trim() to it.index }
 
 /**
  * A reader no tuning is known of, for a song read where no tab is heard (the song editor's): its tabs' bars and styles

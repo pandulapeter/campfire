@@ -97,7 +97,8 @@ internal fun List<ChordProLine>.backedTabEnvironment(): Int? {
  * false), which has no heading of its own and would otherwise have no play button, else the grid the section is sung
  * over ([RenderSection.Lines.sung]); null for none. The heading is the section's, so a verse written as a grid row over
  * each of its lines plays and styles as one verse. A run of a grid with a heading of its own is not the section's: its
- * heading plays it. A section of one tab alone (a paragraph headed "Tab", an intro holding a riff) plays that tab.
+ * heading plays it. A section of one tab alone (a paragraph headed "Tab", an intro holding a riff) plays that tab, and an
+ * ABC tune's the tune ([BackingPlace.Tune]).
  */
 @Composable
 internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {
@@ -107,6 +108,10 @@ internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {
             val tab = lines.firstNotNullOfOrNull { (it as? ChordProLine.Tab)?.environment }
             return@remember tab?.let(BackingPlace::Tab)?.takeIf { backing.styleOf(it) != null }
         }
+        if (wholeFoldableKind == FoldableKind.VERBATIM) {
+            val tune = sectionItems.firstNotNullOfOrNull { (it as? SectionItem.RunSlot)?.tune }
+            return@remember tune?.text?.let(BackingPlace::Tune)?.takeIf { backing.styleOf(it) != null }
+        }
         val environments = when (wholeFoldableKind) {
             FoldableKind.GRID -> lines.mapNotNull { (it as? ChordProLine.Grid)?.environment }.distinct()
             null -> sectionItems.asSequence()
@@ -115,7 +120,6 @@ internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {
                 .mapNotNull { slot -> slot.run.firstNotNullOfOrNull { (it as? ChordProLine.Grid)?.environment } }
                 .distinct()
                 .toList()
-            else -> emptyList()
         }.filter { backing.styleOf(BackingPlace.Grids(listOf(it))) != null }
         when {
             environments.isNotEmpty() -> BackingPlace.Grids(environments)

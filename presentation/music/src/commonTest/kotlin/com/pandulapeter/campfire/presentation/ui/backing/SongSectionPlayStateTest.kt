@@ -82,4 +82,21 @@ class SongSectionPlayStateTest {
         assertEquals(BackingPlayState.Starting, stateOf(emptyList(), pending = pending, sung = 0))
         assertEquals(BackingPlayState.Stopped, stateOf(emptyList(), pending = pending, sung = 1))
     }
+
+    @Test
+    fun `a tune’s chip stops only its own tune and never a grid counted alike`() {
+        val heardTune = SongHeardBar(environment = 0, line = 0, bar = 0, isTune = true)
+        fun stateOf(environments: List<Int>, tune: Int?) = songSectionPlayStateOf(
+            environments = environments,
+            isThisSong = true,
+            isPlaying = true,
+            heardBeat = beat(bar = 3),
+            heard = heardTune,
+            pending = null,
+            tune = tune,
+        )
+        assertEquals(BackingPlayState.Playing, stateOf(emptyList(), tune = 0))
+        assertEquals(BackingPlayState.Stopped, stateOf(emptyList(), tune = 1))
+        assertEquals(BackingPlayState.Stopped, stateOf(listOf(0), tune = null))
+    }
 }

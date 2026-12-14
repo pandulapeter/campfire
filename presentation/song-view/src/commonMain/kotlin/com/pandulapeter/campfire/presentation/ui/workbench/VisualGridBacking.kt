@@ -86,6 +86,7 @@ internal fun visualGridBackingOf(
                     is BackingPlace.Grids -> grids.firstBarOf(place.environments) ?: grids.heard.indexOfFirst { !it.isTab && it.environment in place.environments }.takeIf { it >= 0 }
                     is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)
                     is BackingPlace.Tab -> grids.firstBarOfTab(place.environment)
+                    is BackingPlace.Tune -> grids.firstBarOfTune(place.text)
                 },
                 state = playStateOf(place),
             )

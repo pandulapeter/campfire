@@ -45,7 +45,7 @@ internal fun songStyleRowsOf(pick: SongStylePick, builtIns: List<Pair<String, Ba
         // A lyric section's default is its grid's style: the grid's own, else the song's.
         is BackingPlace.Sung -> pick.gridStyle?.takeIf { it.isOwn }?.let { grid -> titleOf(pick.text, grid, builtIns) } ?: songs
         // A section playing the song's style plays nothing where the song plays the automatic style.
-        is BackingPlace.Grids -> if (pick.style.isOwn) songs else pick.style.name?.let { songs ?: it }
+        is BackingPlace.Grids, is BackingPlace.Tune -> if (pick.style.isOwn) songs else pick.style.name?.let { songs ?: it }
         // A tab's default is no style at all: the song's never plays under it.
         is BackingPlace.Tab -> null
     }

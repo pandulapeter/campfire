@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
@@ -38,7 +39,31 @@ data class SongGridBacking(
     val tabs: Map<Int, PlayableTab> = emptyMap(),
     val tabStyles: Map<Int, SongGridStyle> = emptyMap(),
     val areTabsHeard: Boolean = false,
+    val tunes: Map<Int, PlayableTune> = emptyMap(),
+    val tuneTexts: Map<String, Int> = emptyMap(),
+    val tuneStyles: Map<Int, SongGridStyle> = emptyMap(),
 ) {
+
+    /**
+     * The tune the backing hears written as [text] (`WrittenTune.text`, the lines around it not counted), or null where it
+     * hears none so written. Two tunes written alike are found as the first.
+     */
+    fun tuneWritten(text: String): Int? = tuneTexts[text.trim()]
+
+    /** The text the tune [environment] is written as, found by [tuneWritten]. */
+    fun textOfTune(environment: Int): String? = tuneTexts.entries.firstOrNull { it.value == environment }?.key
+
+    /** The loop's bar the tune written as [text] starts at, or null where the song plays it nowhere. */
+    fun firstBarOfTune(text: String): Int? {
+        val environment = tuneWritten(text) ?: return null
+        return heard.indexOfFirst { it.isTune && it.environment == environment }.takeIf { it >= 0 }
+    }
+
+    /** The meter the tune written as [text] plays in: its own. */
+    fun timeSignatureOfTune(text: String): TimeSignature = timeSignatureOf(tuneWritten(text)?.let(tunes::get)?.time) ?: TimeSignature.COMMON_TIME
+
+    /** The style the tune written as [text] plays (the song's where it fits, as a grid naming none), or null where it plays nothing. */
+    fun styleOfTune(text: String): SongGridStyle? = tuneWritten(text)?.let(tuneStyles::get)?.takeIf { firstBarOfTune(text) != null }
 
     /** The meter the grid [environment] plays in, 4/4 where the song names none. */
     fun timeSignatureOf(environment: Int?): TimeSignature = environment?.let(timeSignatures::get) ?: TimeSignature.COMMON_TIME
@@ -199,5 +224,8 @@ fun songGridBackingOf(plays: SongBackingPlays, builtIns: List<Pair<String, Backi
             tab.environment to (resolved(tab.style, timeSignatureOf(tab.time) ?: TimeSignature.COMMON_TIME) ?: SongGridStyle(name = null, isOwn = false, style = null, origin = null))
         },
         areTabsHeard = plays.areTabsHeard,
+        tunes = plays.tunes,
+        tuneTexts = plays.tuneTexts,
+        tuneStyles = plays.tunes.mapValues { (_, tune) -> songsIn(timeSignatureOf(tune.time) ?: TimeSignature.COMMON_TIME) },
     )
 }

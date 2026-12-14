@@ -33,7 +33,8 @@ import kotlin.test.assertEquals
 
 /**
  * An ABC tune in a song's backing: the grid's play chip plays the song, and the tune after the grid is heard at its place,
- * its chords on the band and its notes on a melody of their own, its pickup and short last bar as written.
+ * its chords on the band and its notes on a melody of their own, its pickup and short last bar as written; the tune's own
+ * heading plays the song from it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongTuneBackingTest {
@@ -53,6 +54,21 @@ internal class SongTuneBackingTest {
         assertEquals(listOf(62, 67, 71, 67, 67, 64, 62), melody.map { it.hit.notes.single() })
         assertEquals(setOf(GRID_BARS), accompaniment.pickupBars)
         assertEquals(mapOf(GRID_BARS to 1, GRID_BARS + TUNE_BARS - 1 to 2), accompaniment.shortBars)
+        onAllNodes(stopButton()).onLast().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+    }
+
+    @Test
+    fun `a tune’s heading plays the song from the tune`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        // The tune's chip shows once the backing has heard it, beside the grid's.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size == 2 }
+        onAllNodes(playButton()).onLast().performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.accompaniment() != null }
+        assertEquals(GRID_BARS, metronome.accompaniment()!!.startBar)
         onAllNodes(stopButton()).onLast().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }

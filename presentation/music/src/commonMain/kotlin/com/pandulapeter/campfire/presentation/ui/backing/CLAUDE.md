@@ -59,7 +59,8 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   `Accompaniment.pickupBars`), its melody one track on `TONE` after the tabs' (`arrangeTunes`, `BackingLoop.melodyTrack`),
   on the mixer's Melody row at `MELODY_LEVEL`. Song details hears a page's tunes once (`rememberPlayableTunes`, at their
   key change; the loop moves notes and chords to the song's pitch) and hands the one map to its plays and its loop; the
-  song editor's loop and lane play no tune, and a tune's heading has no chip yet.
+  song editor's loop and lane play no tune. A tune's heading plays the song from it (`BackingPlace.Tune`, named by its
+  text, `SongGridBacking.tuneWritten`), in the song's style of the tune's meter; it has no style of its own.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`, a tab's notes on
   `tab`. A fader sets track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing

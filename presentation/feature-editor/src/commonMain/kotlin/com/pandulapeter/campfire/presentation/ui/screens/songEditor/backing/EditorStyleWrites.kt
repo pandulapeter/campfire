@@ -56,6 +56,8 @@ internal class EditorStyleWrites(
                 is BackingPlace.Grids -> place.environments.fold(text) { written, environment -> SongBackingText.withSectionStyle(written, environment, styleName) }
                 is BackingPlace.Sung -> SongBackingText.withSungStyle(text, place.ordinal, styleName)
                 is BackingPlace.Tab -> ChordProTabBacking.withTabStyle(text, place.environment, styleName)
+                // A tune plays the song's style: the format has no style line of a tune's own yet.
+                is BackingPlace.Tune -> text
             }
         }
     }

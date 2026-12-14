@@ -33,4 +33,11 @@ sealed interface BackingPlace {
      */
     @Immutable
     data class Tab(val environment: Int) : BackingPlace
+
+    /**
+     * The ABC tune written as [text] (`SongGridBacking.tuneWritten`): its section's heading plays the song from it. Named
+     * by its text, which the page's run holds, rather than by its count, which only the backing knows.
+     */
+    @Immutable
+    data class Tune(val text: String) : BackingPlace
 }

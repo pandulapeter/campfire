@@ -111,4 +111,6 @@ internal fun sectionLabelOf(text: String, place: BackingPlace): String? = when (
         .filterIsInstance<ChordProBlock.Section>()
         .flatMap { it.lines }
         .firstNotNullOfOrNull { line -> (line as? ChordProLine.Tab)?.takeIf { it.environment == place.environment }?.label }
+    // A tune's heading names it as its section does, which the page shows beside its chip.
+    is BackingPlace.Tune -> null
 }?.takeIf { it.isNotBlank() }

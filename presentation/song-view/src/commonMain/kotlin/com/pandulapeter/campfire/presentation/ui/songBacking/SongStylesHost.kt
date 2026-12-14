@@ -79,6 +79,7 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
             is BackingPlace.Sung -> "lyric section"
             is BackingPlace.Tab -> "tab"
             is BackingPlace.Grids -> "grid"
+            is BackingPlace.Tune -> "tune"
         }
         println("Song styles sheet opened: $kind")
     }
@@ -116,7 +117,7 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
                     when (pick.place) {
                         is BackingPlace.Sung -> Res.string.backing_bars_style
                         is BackingPlace.Tab -> Res.string.backing_style_none
-                        is BackingPlace.Grids -> Res.string.backing_songs_style
+                        is BackingPlace.Grids, is BackingPlace.Tune -> Res.string.backing_songs_style
                     },
                 ),
                 // A tab's first row plays nothing under it, which has nothing to describe or edit.

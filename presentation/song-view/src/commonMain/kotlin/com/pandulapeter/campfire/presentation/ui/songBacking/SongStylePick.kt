@@ -46,6 +46,7 @@ fun SongGridBacking.styleAt(place: BackingPlace): SongGridStyle? = when (place) 
     is BackingPlace.Grids -> place.environments.firstOrNull()?.let(styles::get)
     is BackingPlace.Sung -> styleOfSung(place.ordinal)
     is BackingPlace.Tab -> styleOfTab(place.environment)
+    is BackingPlace.Tune -> styleOfTune(place.text)
 }
 
 /** The meter the section at [place] plays in, which its styles are offered in. */
@@ -53,6 +54,7 @@ private fun SongGridBacking.timeSignatureAt(place: BackingPlace): TimeSignature 
     is BackingPlace.Grids -> timeSignatureOf(place.environments.firstOrNull())
     is BackingPlace.Sung -> timeSignatureOfSung(place.ordinal)
     is BackingPlace.Tab -> timeSignatureOfTab(place.environment)
+    is BackingPlace.Tune -> timeSignatureOfTune(place.text)
 }
 
 /**
