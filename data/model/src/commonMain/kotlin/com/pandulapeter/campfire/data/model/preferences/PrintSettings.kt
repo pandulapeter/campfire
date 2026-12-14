@@ -20,6 +20,8 @@ data class PrintSettings(
     val paper: Paper = Paper.A4,
     val isLandscape: Boolean = false,
     val fontSize: Int = 12,
+    /** How far apart the lines of a song's sheet are set, in [LineSpacing]'s steps, apart from the reader's own. */
+    val lineSpacing: Int = 0,
     val marginMm: Int = 15,
     val columns: Int = 1,
     /** The chords over the lyrics and the chord grids. */
@@ -67,6 +69,7 @@ data class PrintSettings(
 ) {
     fun normalized() = copy(
         fontSize = fontSize.coerceIn(8, 20),
+        lineSpacing = lineSpacing.coerceIn(LineSpacing.MIN, LineSpacing.MAX),
         marginMm = marginMm.coerceIn(10, 25),
         columns = columns.coerceIn(1, MAX_COLUMNS),
         overviewColumns = overviewColumns.coerceIn(1, MAX_COLUMNS),

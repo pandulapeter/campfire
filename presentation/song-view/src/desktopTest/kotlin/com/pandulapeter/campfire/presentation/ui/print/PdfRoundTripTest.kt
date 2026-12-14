@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
+import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -76,10 +77,19 @@ class PdfRoundTripTest {
         .replace("[x]", "")
 
     @Test
-    fun `a song printed to a PDF in one column and imported back keeps its title, its lyrics in order, and every chord on its word`() = runBlocking {
+    fun `a song printed to a PDF in one column and imported back keeps its title, its lyrics in order, and every chord on its word`() =
+        assertRoundTrips(PrintSettings())
+
+    @Test
+    fun `a song printed at the tightest and the widest line spacing and imported back keeps its lyrics and every chord on its word`() {
+        assertRoundTrips(PrintSettings(lineSpacing = LineSpacing.MIN))
+        assertRoundTrips(PrintSettings(lineSpacing = LineSpacing.MAX))
+    }
+
+    private fun assertRoundTrips(settings: PrintSettings) = runBlocking {
         val failures = corpus.mapNotNull { (name, text) ->
             val original = songRenderer.transposedSong(text, transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
-            val imported = roundTrip(original, PrintSettings())
+            val imported = roundTrip(original, settings)
             val expected = lyricsOf(original)
             val actual = lyricsOf(imported)
             if (titleOf(original) == titleOf(imported) && isInOrder(expected, actual)) null else "$name:\n  expected ${titleOf(original)} $expected\n  actual   ${titleOf(imported)} $actual"

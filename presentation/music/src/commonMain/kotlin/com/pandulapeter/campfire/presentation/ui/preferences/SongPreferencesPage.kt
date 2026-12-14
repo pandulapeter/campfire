@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.resources.page_turn_page
 import com.pandulapeter.campfire.presentation.resources.settings_group_song_page
 import com.pandulapeter.campfire.presentation.resources.settings_fold_buttons
 import com.pandulapeter.campfire.presentation.resources.settings_fold_buttons_description
+import com.pandulapeter.campfire.presentation.resources.settings_line_spacing_description
 import com.pandulapeter.campfire.presentation.resources.settings_number_sections
 import com.pandulapeter.campfire.presentation.resources.settings_number_sections_description
 import com.pandulapeter.campfire.presentation.resources.settings_page_turn
@@ -53,6 +54,7 @@ import com.pandulapeter.campfire.presentation.resources.song_layout_pages
 import com.pandulapeter.campfire.presentation.resources.tuner
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
+import com.pandulapeter.campfire.presentation.ui.components.preferences.LineSpacingSlider
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
@@ -142,6 +144,7 @@ private fun SongPageSection(
     }
     LineSpacingSlider(
         lineSpacing = userPreferences?.lineSpacing ?: 0,
+        description = stringResource(Res.string.settings_line_spacing_description),
         onLineSpacingChanged = preferencesController::setLineSpacing,
     )
     val areChordsEnabled = userPreferences?.areChordsEnabled != false

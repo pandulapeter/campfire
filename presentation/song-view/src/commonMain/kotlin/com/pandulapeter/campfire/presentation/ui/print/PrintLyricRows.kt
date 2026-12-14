@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.print
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
@@ -96,7 +97,9 @@ internal class PrintLyricRows(
         missingPadding: MutableMap<Int, Int>?,
     ): List<Row> {
         val isRightToLeft = lyricStyle.isRightToLeft
-        val chordLineHeight = options.fontSize * 1.3f
+        // The line spacing moves the chords' lines and the lyrics' alike, as on screen, so a chord keeps its place over its word.
+        val spacing = LineSpacing.scaleOf(options.lineSpacing)
+        val chordLineHeight = options.fontSize * 1.3f * spacing
         val wrappingStyle = lyrics.formatting.wrappingStyle(lyricStyle)
         val fragments = wrapPrintText(lyrics.text, lineWidth) { measure(it, wrappingStyle) }
         var start = 0
@@ -157,7 +160,7 @@ internal class PrintLyricRows(
                 }
                 val lyricY = if (parts.isEmpty()) 0f else chordY + chordLineHeight
                 if (!isChordsOnly) parts += Part(fragment, x = lyricX, y = lyricY, style = lyricStyle, formatting = formatting)
-                val rowHeight = (if (isChordsOnly) chordY else lyricY) + options.fontSize * 1.45f
+                val rowHeight = (if (isChordsOnly) chordY else lyricY) + options.fontSize * 1.45f * spacing
                 if (rowHeight <= capacity) {
                     add(Row(parts, rowHeight))
                 } else {
@@ -167,7 +170,7 @@ internal class PrintLyricRows(
                     byLine.dropLast(2).forEach { (_, values) -> add(Row(values.map { it.copy(y = 0f) }, chordLineHeight)) }
                     val last = byLine.takeLast(2)
                     val top = last.first().key
-                    add(Row(last.flatMap { it.value }.map { it.copy(y = it.y - top) }, options.fontSize * 2.75f))
+                    add(Row(last.flatMap { it.value }.map { it.copy(y = it.y - top) }, options.fontSize * 2.75f * spacing))
                 }
                 start = end
             }

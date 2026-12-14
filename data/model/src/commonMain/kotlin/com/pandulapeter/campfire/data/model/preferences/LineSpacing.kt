@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.data.model.preferences
 
 /**
- * The steps of [UserPreferences.lineSpacing], each a tenth of a song's own line height. Stored as a step rather than a
- * factor, so that the settings slider stops on the same few layouts the reader is ever laid out at.
+ * The steps of [UserPreferences.lineSpacing] and [PrintSettings.lineSpacing], each a tenth of a song's own line height.
+ * Stored as a step rather than a factor, so that the sliders stop on the same few layouts a song is ever laid out at.
  *
  * The range leans towards tighter, which is what a reader scrolling through a long song asks for. [MIN] is the tightest
  * at which a line still keeps the full height of its text, so a chord never touches the descenders of the lyrics above

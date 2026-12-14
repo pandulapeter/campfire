@@ -66,6 +66,7 @@ import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxLi
 import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.Stepper
+import com.pandulapeter.campfire.presentation.ui.components.preferences.LineSpacingSlider
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import org.jetbrains.compose.resources.painterResource
@@ -99,7 +100,7 @@ internal fun PdfOptions(
     )
 }
 
-/** The page every sheet is printed on: the paper and its orientation, the text size and the margins, and its numbers. */
+/** The page every sheet is printed on: the paper and its orientation, the text size, the line spacing, the margins, and its numbers. */
 @Composable
 private fun PageOptions(
     settings: PrintSettings,
@@ -136,6 +137,10 @@ private fun PageOptions(
             onReset = null,
         )
     }
+    LineSpacingSlider(
+        lineSpacing = settings.lineSpacing,
+        onLineSpacingChanged = { onSettings(settings.copy(lineSpacing = it)) },
+    )
     PrintStepperRow(stringResource(Res.string.print_margins)) {
         Stepper(
             value = stringResource(Res.string.print_margin, settings.marginMm),

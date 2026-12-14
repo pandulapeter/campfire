@@ -124,6 +124,7 @@ internal data class PrintSettingsDocument(
     val paper: String = "a4",
     val isLandscape: Boolean = false,
     val fontSize: Int = 12,
+    val lineSpacing: Int = 0,
     val marginMm: Int = 15,
     val columns: Int = 1,
     val showChords: Boolean = true,

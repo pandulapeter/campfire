@@ -42,6 +42,9 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
 - A row with markup prints as one text with spans, laid out once so right-to-left lines keep their order. A line with
   any bold wraps measured in bold, so no bold word passes the column. **Bold is written into the text layer regular**:
   read back, a bold chord-name word would become a chord. Likewise a tab run's bold chord line.
+- **Line spacing** (`PrintSettings.lineSpacing`, the export screen's own, never the reader's) scales a lyric row's chord
+  and lyric lines alike, never the gaps between sections; the import reads its tightest and widest back
+  (`PdfRoundTripTest`).
 - A chorus bar is a rule per row, so it continues across columns and pages. Wrapping never breaks inside a grapheme
   cluster.
 - **Not `isSelectable`**, since read back they'd be chords or a lyric: diagram names, the instrument/tuning line above
