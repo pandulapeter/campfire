@@ -144,7 +144,9 @@ the notes), and `screenshots` (below).
 - `tests.yml`'s `compile-ios` runs no link of its own: its tests compile every module's iOS code, and `ios-release`
   links the framework the store gets.
 - Claude Code, on the Anthropic credits: `fix-issues.yml` (by hand) lands the plans in `documentation/issues/` in the
-  README's merge order (or `EXECUTION.md`'s), skipping one needing iOS or `.github/workflows/`; `ui-test-gaps.yml`
+  README's merge order (or `EXECUTION.md`'s), skipping one needing iOS or `.github/workflows/`; `roadmap-item.yml` (by
+  hand) works on the one `ROADMAP.md` entry its `item` words match, with its plan and the issues it links (read with
+  the token before the agent starts), and removes or trims the entry as it lands; `ui-test-gaps.yml`
   (daily) writes UI tests for `presentation` code none runs (`ui_test_gaps.py`): what changed since the tag
   `ui-tests-covered` first, then a different slice of the older gaps each run. Each rebases onto main and pushes it (a
   branch on a conflict) and dispatches `tests.yml`; a bug `ui-test-gaps.yml` leaves unfixed goes in a file of its own,

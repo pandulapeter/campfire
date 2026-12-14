@@ -1,0 +1,221 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# An unattended run of Claude Code on one entry of documentation/ROADMAP.md, named by a few words of it: the entry, its
+# plan, and the GitHub issues it links are the brief. It works alone in the checkout, a commit per step, takes the
+# recommended choice wherever the owner's rulings let it decide, and leaves out (and reports) what needs the owner, iOS,
+# or .github/workflows. A finished entry is removed from the roadmap, a partly done one rewritten to what is left. The
+# workflow pushes the result onto main (a branch on a conflict) and dispatches tests.yml on it. Runs on different
+# entries may run at once. Dispatched by hand only.
+
+name: 'Work on a roadmap item'
+
+on:
+  workflow_dispatch:
+    inputs:
+      item:
+        description: 'A few words of the roadmap entry, matching it alone (case ignored)'
+        required: true
+      budget:
+        description: 'The most the run may spend on the Anthropic API, in US dollars'
+        default: '20'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: roadmap-item-${{ inputs.item }}
+  cancel-in-progress: false
+
+jobs:
+  work:
+    name: Work on the item
+    # What it makes is pushed onto main, so a run dispatched from another branch would push that branch's commits there.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    env:
+      BUDGET: ${{ inputs.budget }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          # The agent runs with every permission granted, so the token that can push and dispatch is handed to git
+          # only in the step that pushes, and to gh only in the step that reads the issues.
+          persist-credentials: false
+      - name: Find the entry and its issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ITEM: ${{ inputs.item }}
+          OUT: ${{ runner.temp }}/item.md
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          words = os.environ["ITEM"].strip().lower()
+          entries, current = [], None
+          for line in open("documentation/ROADMAP.md", encoding="utf-8"):
+              if line.startswith("- "):
+                  current = [line]
+                  entries.append(current)
+              elif current is not None and line.startswith("  ") and line.strip():
+                  current.append(line)
+              else:
+                  current = None
+          found = ["".join(entry) for entry in entries if words and words in " ".join("".join(entry).split()).lower()]
+          if len(found) != 1:
+              print(f"::error::{len(found)} roadmap entries match {os.environ['ITEM']!r}; give words that match one alone.")
+              sys.exit(1)
+          open(os.environ["OUT"], "w", encoding="utf-8").write(found[0])
+          PY
+          cat "$OUT" >> "$GITHUB_STEP_SUMMARY"
+          # The issues an entry links are its brief: read here, so the agent's steps never hold a token.
+          for number in $(grep -oE 'github\.com/pandulapeter/campfire/issues/[0-9]+' "$OUT" | grep -oE '[0-9]+$' | sort -u); do
+            printf '\n\n## Issue %s\n\n' "$number" >> "$OUT"
+            gh issue view "$number" --comments >> "$OUT"
+          done
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+      - name: Set up git and the pre-commit hook
+        run: |
+          git config user.name 'Pandula Péter'
+          git config user.email 'pandulapeter@gmail.com'
+          git config core.hooksPath .githooks
+          echo "START=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/renders"
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code
+      - name: Work on the item
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ITEM: ${{ runner.temp }}/item.md
+          SUMMARY: ${{ runner.temp }}/summary.md
+          RENDERS: ${{ runner.temp }}/renders
+        run: |
+          cat > "$RUNNER_TEMP/prompt.md" <<'PROMPT'
+          Work on the entry of `documentation/ROADMAP.md` in the file named by the ITEM environment variable: the entry
+          first, then the GitHub issues it links, with their comments. Where it links a plan in `documentation/plans/`,
+          follow the plan. Do as much of it as the budget allows, as the owner would want it done.
+
+          - Read the root `CLAUDE.md`, `.claude/working-style.md`, and the `CLAUDE.md` of each area before changing it.
+            Decide design choices yourself, as the working style says. A real product choice (a stored or synced
+            format, sync behaviour, anything destructive or outward-facing) takes the option that needs none of those,
+            or that part is left out. A point of an issue that a recorded ruling or a "Settled" line rejects is left
+            out, and so is a question an issue asks rather than a change it wants. Name each part left out, and why, in
+            the report.
+          - An entry with several points (an issue's list of requests) is done a point at a time, a commit each, the
+            cheapest and clearest first.
+          - Verify by risk, as the working style says: logic with its unit tests, behaviour a user meets with a step in
+            the `*FlowTest` of its screen (`tools/screenshots/CLAUDE.md`). A change to how something looks is rendered
+            offscreen (`tools/screenshots/CLAUDE.md`) and looked at; a change to how a song is laid out is judged as the
+            working style says. Copy the renders that show the result, a few, named by what they show, into the folder
+            named by the RENDERS environment variable, which the owner gets.
+          - A new string goes into every language's `strings.xml`.
+
+          You are running unattended in a GitHub Actions job (Ubuntu, 4 cores, 16 GB, no display, no device, no Xcode,
+          no Dropbox or Google Drive account, no GitHub token). Nobody can answer a question until the run is over: never
+          use AskUserQuestion and never wait for an answer.
+          - There is no memory directory here; skip memory reads and writes.
+          - Hard cap: $BUDGET US dollars for this whole run (enforced by --max-budget-usd; past it the run stops
+            mid-work). Work alone in this checkout: no worktrees, no subagents. Read what the change needs, not more.
+            Commit each step as soon as it is verified, so a run cut short keeps it.
+          - You run in print mode: ending your turn ends the run. Never end it before the report is written.
+          - Gradle: one build at a time. While iterating, run only the touched modules' tests
+            (`:<module>:desktopTest --tests ...`, `:tools:screenshots:test --tests '*XFlowTest'`); before each commit,
+            every touched module's full desktopTest and a compile of each platform the change touches. After the last
+            commit, run `./gradlew desktopTest` and, if `presentation` changed, `./gradlew :tools:screenshots:test`.
+          - iOS cannot be compiled here: skip `:app:ios:linkDebugFrameworkIosSimulatorArm64`; the workflow runs tests.yml
+            on main afterwards, which compiles iOS. Text resources under `app/ios` may change; Kotlin in an `iosMain`
+            source set or Swift beyond a few obvious lines is left out and named in the report. What only iOS shows
+            cannot be verified here: leave such a part out.
+          - Never commit anything under `.github/workflows/`, which this job's token cannot push.
+          - Do not comment on, close, or edit any GitHub issue.
+          - The pre-commit hook is installed and must pass; never bypass it with --no-verify.
+          - Load the `code-style` skill before the first edit and the `commit-messages` skill before the first commit.
+            Take only its message format from it: its worktree, branch, `.githooks/verify` and deferral, and landing
+            rules do not apply here. Commit with a plain `git commit` on HEAD in this checkout. Do not branch or push;
+            the workflow pushes main after you finish.
+          - The roadmap, in the last commit: an entry done in full is removed (with `git rm` of its plan, checking that
+            nothing else links to it); an entry done in part is rewritten to say only what is left, the parts left out
+            for the owner named there in a few words.
+
+          Finally, write a short Markdown report to the file named by the SUMMARY environment variable: the commits
+          (short hash and message each), the parts left out with why, the renders copied, and the final test results.
+          Use the Oxford comma in every list of three or more.
+          PROMPT
+          prompt="$(sed "s/\$BUDGET/$BUDGET/g" "$RUNNER_TEMP/prompt.md")"
+          claude -p "$prompt" \
+            --model claude-opus-5-5 \
+            --dangerously-skip-permissions \
+            --max-budget-usd "$BUDGET" \
+            --output-format stream-json \
+            --verbose \
+            | tee "$RUNNER_TEMP/work.jsonl" \
+            | jq -r --unbuffered 'select(.type == "assistant") | .message.content[]? | select(.type == "text") | .text' || true
+          # The pipe only shows the text as it comes; the transcript's last result says whether the run itself worked
+          # (a refused key, an unknown model, or the budget running out are an error result, a crash none at all).
+          jq -Rne '[inputs | fromjson? | select(.type == "result")] | last | . != null and .is_error != true' \
+            "$RUNNER_TEMP/work.jsonl" > /dev/null \
+            || { echo "::error::Claude Code ended without a successful result; see the transcript."; exit 1; }
+      # The commits, before any push, so nothing is lost if the push is refused.
+      - name: Bundle the commits
+        if: ${{ always() }}
+        run: |
+          if [ "$(git rev-list --count "$START..HEAD")" != "0" ]; then
+            git branch --force work HEAD
+            git bundle create "$RUNNER_TEMP/work.bundle" "$START..work"
+          fi
+      # The repository is public and so are its artifacts, which GitHub's masking of secrets does not reach: a command the
+      # agent ran that printed its environment would otherwise publish the key.
+      - name: Take the API key out of the transcript
+        if: ${{ always() }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -f "$RUNNER_TEMP/work.jsonl" ]; then
+            python3 -c 'import os, sys; key = os.environ["ANTHROPIC_API_KEY"]; path = sys.argv[1]; text = open(path).read(); key and open(path, "w").write(text.replace(key, "***"))' "$RUNNER_TEMP/work.jsonl"
+          fi
+      - name: Keep the transcript, the report, the renders, and the commits
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: roadmap-item
+          path: |
+            ${{ runner.temp }}/work.jsonl
+            ${{ runner.temp }}/item.md
+            ${{ runner.temp }}/summary.md
+            ${{ runner.temp }}/renders
+            ${{ runner.temp }}/work.bundle
+          if-no-files-found: ignore
+          retention-days: 30
+      # Even after a failure or the budget running out: every commit is worth keeping. If main moved meanwhile, the
+      # commits are rebased onto it; only a conflict sends them to a branch instead, never forced over main.
+      - name: Push to main and run the tests
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s "$RUNNER_TEMP/summary.md" ]; then
+            cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ "$(git rev-list --count "$START..HEAD")" = "0" ]; then
+            echo "The run committed nothing."
+            exit 0
+          fi
+          gh auth setup-git
+          git fetch origin main
+          if git rebase origin/main && git push origin HEAD:main; then
+            gh workflow run tests.yml --ref main
+          else
+            git rebase --abort || true
+            branch="roadmap-item-${{ github.run_id }}"
+            git push origin "HEAD:refs/heads/$branch"
+            echo "::warning::The commits could not be put on main; they are on $branch instead."
+            gh workflow run tests.yml --ref "$branch"
+          fi
