@@ -99,11 +99,9 @@ internal fun VisualSong(
     ReorderableSections(
         items = shown,
         sectionDragScroll = sectionDragScroll,
-        onMoved = { place, offset ->
-            val block = shown[place].block
-            blockOffsetOf(shownBlocks, block, offset)?.let { actions.onPartDragged(block, it) }
-        },
+        onMoved = { place, offset -> shown[place].block.let { block -> blockOffsetOf(shownBlocks, block, offset)?.let { actions.onPartDragged(block, it) } } },
     ) { _, part, head, handle, isReorderable ->
+        PartLead(block = part.songBlock, notation = notation, actions = actions)
         when (part) {
             is SongPart.Grids -> if (lane != null) {
                 shownSectionsOf(part, lane, isBackingShown).forEachIndexed { place, section ->
@@ -127,6 +125,7 @@ internal fun VisualSong(
                         onSectionClicked = actions.onSectionClicked,
                     )
                 }
+                PartTail(block = part.songBlock, notation = notation, actions = actions)
             }
             is SongPart.Lyrics -> {
                 // A block handed to another program is sung over nothing the pane can show.

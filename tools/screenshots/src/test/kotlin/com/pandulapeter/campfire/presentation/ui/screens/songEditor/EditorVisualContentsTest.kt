@@ -90,6 +90,20 @@ internal class EditorVisualContentsTest {
     }
 
     @Test
+    fun `a note under the header and one between two parts are drawn and changed in place`() = runContentsTest(LEAD_SONG) {
+        tap(hasText("Capo 2") and hasClickAction() and !inSheet)
+        val field = hasSetTextAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
+        onNode(field).performTextClearance()
+        onNode(field).performTextInput("Capo 3")
+        tap(hasText(string(Res.string.save)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertTrue(onAllNodes(hasText("Let it ring") and hasClickAction() and !inSheet).fetchSemanticsNodes().isNotEmpty(), "The note between two parts was not drawn.")
+        save()
+        assertTrue("{comment: Capo 3}\n" in songFile().readText(), songFile().readText())
+    }
+
+    @Test
     fun `a comment is removed from its sheet`() = runContentsTest {
         tap(hasText(COMMENT) and hasClickAction() and !inSheet)
         tap(hasContentDescription(string(Res.string.song_file_remove)) and hasClickAction() and inSheet)
@@ -202,6 +216,8 @@ internal class EditorVisualContentsTest {
             "{chorus}\n\n" +
             "Just some words\nwith no section\n\n" +
             "{start_of_abc}\nX:1\nT:$TUNE\nM:4/4\nL:1/4\nK:G\n\"G\"GABc|\"D\"d2B2|\n{end_of_abc}\n"
+        val LEAD_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{comment: Capo 2}\n\n" +
+            "{start_of_verse}\n$VERSE_LINE\n{end_of_verse}\n\n{comment_italic: Let it ring}\n\n{start_of_chorus}\n[D]Sing it loud\n{end_of_chorus}\n"
         val TABS_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             listOf("guitar", "ukulele", "mandolin", "banjo", "bass").joinToString("") { "{start_of_tab-$it: Picking pattern}\n$INSTRUMENT_TAB_LINE\n{end_of_tab}\n\n" }
         val SUNG_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +

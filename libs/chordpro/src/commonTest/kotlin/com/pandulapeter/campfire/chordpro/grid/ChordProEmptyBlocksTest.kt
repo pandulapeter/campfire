@@ -106,4 +106,11 @@ class ChordProEmptyBlocksTest {
         assertEquals(emptyList(), ChordProSongBlocks.blocksOf(""))
         assertEquals(emptyList(), ChordProSongBlocks.blocksOf("{title: Song}\n"))
     }
+
+    @Test
+    fun `a note in an environment with no lyric line is among its contents`() {
+        val text = "{start_of_verse}\nOne\n{end_of_verse}\n\n{start_of_chorus}\n{comment: Sing it twice}\n{end_of_chorus}\n"
+        val chorus = ChordProSongBlocks.blocksOf(text).last()
+        assertEquals(listOf("Sing it twice"), chorus.contents.filterIsInstance<SongBlockContent.Comment>().map { it.text })
+    }
 }

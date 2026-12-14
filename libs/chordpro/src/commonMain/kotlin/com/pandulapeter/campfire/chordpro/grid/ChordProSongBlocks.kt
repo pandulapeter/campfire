@@ -31,6 +31,7 @@ import kotlin.math.abs
 public object ChordProSongBlocks {
 
     private const val CHORUS = "{chorus}"
+    private const val CAMPFIRE_PREFIX = "x_campfire_"
 
     /**
      * Every section of [text] the file writes once, every explicit lyric environment holding no line (a block of none,
@@ -67,6 +68,7 @@ public object ChordProSongBlocks {
             )
         }
         val empty = EmptyLyricEnvironments.spansOf(scanned, groups.mapTo(HashSet()) { it.startLine }).map { span ->
+            val ownLines = setOfNotNull(span.start, span.lastLine.takeIf { isEndLine(lines[it]) })
             SongBlock(
                 section = null,
                 recall = null,
@@ -79,6 +81,8 @@ public object ChordProSongBlocks {
                 environment = span.environment,
                 grids = emptyList(),
                 lines = emptyList(),
+                // A comment in an environment with no lyric line is still the player's to read and change.
+                contents = ChordProSongBlockContents.contentsOf(scanned, scannedAt(scanned, span.start), span.lastLine, emptyList(), ownLines),
                 selector = ChordProConditionals.selectorOn(lines[span.start]),
             )
         }
@@ -103,8 +107,43 @@ public object ChordProSongBlocks {
                 isLyricSection = false,
             )
         }
-        return (written + recalls).sortedBy { it.firstLine }
+        return withLeadsAndTail((written + recalls).sortedBy { it.firstLine }, scanned, lines, bodyStart)
     }
+
+    /**
+     * [blocks] (in order of their lines) each taking what stands between it and the block before it (the header, for the
+     * first) as its lead: its [SongBlock.leadLine] the first line there that is not blank, and what is there its first
+     * [SongBlock.contents]; the last block takes what follows it as its contents' tail. So every line of the body a player
+     * wrote belongs to a block, and a block moved, copied, or removed takes the note or picture standing before it. A
+     * `{tempo}` or `{time}` line there is the block's timing, shown on its head, never among its contents. A line of
+     * Campfire's own (a backing style's, `{x_campfire_…}`) belongs to no block: a lead never reaches past one, so that a
+     * part moved never takes the song's styles with it.
+     */
+    private fun withLeadsAndTail(blocks: List<SongBlock>, scanned: List<ChordProLineScanner.ScannedLine>, lines: List<String>, bodyStart: Int): List<SongBlock> {
+        val ownLines = scanned.filter(::isCampfireOwn).flatMapTo(HashSet()) { line -> line.index until line.index + line.writtenLines.size }
+        fun contentsBetween(from: Int, to: Int): List<SongBlockContent> {
+            if (from > to) return emptyList()
+            val left = (from..to).filterTo(HashSet()) { it in ownLines || ChordProSectionTimings.kindOf(lines[it]) != null }
+            return ChordProSongBlockContents.contentsOf(scanned, scannedAt(scanned, from), to, emptyList(), left)
+        }
+        return blocks.mapIndexed { index, block ->
+            val after = blocks.getOrNull(index - 1)?.let { it.lastLine + 1 } ?: bodyStart
+            var lead = block.leadLine
+            var at = block.leadLine - 1
+            while (at >= after && at !in ownLines) {
+                if (lines[at].isNotBlank()) lead = at
+                at--
+            }
+            val tailEnd = if (index == blocks.lastIndex) lines.indexOfLast { it.isNotBlank() } else -1
+            val leading = contentsBetween(lead, block.leadLine - 1)
+            val trailing = contentsBetween(block.lastLine + 1, tailEnd)
+            if (leading.isEmpty() && trailing.isEmpty() && lead == block.leadLine) block else block.copy(leadLine = lead, contents = leading + block.contents + trailing)
+        }
+    }
+
+    /** Whether [line] is one of Campfire's own, a backing style's: an `{x_campfire_…}` directive or a line inside one. */
+    private fun isCampfireOwn(line: ChordProLineScanner.ScannedLine) = line.directive?.name?.startsWith(CAMPFIRE_PREFIX) == true ||
+        line.environment?.startsWith(CAMPFIRE_PREFIX) == true
 
     /** [text] with the block [block] moved [offset] places (-1 before the one before it, 2 after the two after it). */
     public fun withBlockMoved(text: String, block: Int, offset: Int): String {

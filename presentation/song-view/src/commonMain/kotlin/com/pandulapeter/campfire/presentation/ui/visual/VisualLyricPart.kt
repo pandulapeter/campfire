@@ -37,7 +37,6 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -201,7 +200,7 @@ private fun VisualLyricPartContent(
                     typedLines = typedLines,
                     environment = part.songBlock.environment,
                 )
-                is PartRow.Content -> PartContent(content = row.content, notation = notation, actions = actions)
+                is PartRow.Content -> VisualPartContent(content = row.content, notation = notation, actions = actions)
             }
         }
     }
@@ -215,7 +214,7 @@ private fun VisualLyricPartContent(
         )
     }
     val isTypedInto = block.isLyricSection && block.recall == null
-    if (pending == null && isTypedInto && block.contents.isEmpty()) {
+    if (pending == null && isTypedInto && block.contents.none { it.line in block.firstLine..block.lastLine }) {
         EmptyPartLine(styles = styles, onStart = { editing.startPending(PendingLine(part.block, 0)) })
     }
     if (isPasteOffered) PasteLyricsButton(onPasted = { text -> actions.lines.onLyricsPasted(PendingLine(part.block, 0), text) })
@@ -226,30 +225,7 @@ private fun VisualLyricPartContent(
             Text(stringResource(Res.string.visual_add_line))
         }
     }
-}
-
-/**
- * What a part holds but its lines: a comment ([VisualComment]), or a quiet row for anything else ([VisualOtherContent]), a
- * tab, a tune, or a picture drawn under it ([LocalVisualDrawnContents]).
- */
-@Composable
-private fun PartContent(content: SongBlockContent, notation: ChordNotation, actions: VisualSongActions) {
-    when (content) {
-        is SongBlockContent.Line -> Unit
-        is SongBlockContent.Comment -> VisualComment(comment = content, notation = notation, onClick = { actions.onNoteClicked(content) })
-        is SongBlockContent.Other -> {
-            val drawnContents = LocalVisualDrawnContents.current
-            val tune = drawnContents?.tuneOf(content)
-            VisualOtherContent(
-                icon = otherContentIconOf(content.kind),
-                name = tune?.name?.let { textResource(Res.string.visual_content_tune_for, it) } ?: otherContentNameOf(content),
-                line = content.line,
-                breadcrumb = content.kind.name.lowercase(),
-                drawn = drawnContents?.textOf(content),
-                backingPlace = drawnContents?.tabEnvironmentOf(content)?.let(BackingPlace::Tab) ?: tune?.text?.let(BackingPlace::Tune),
-            )
-        }
-    }
+    PartTail(block = block, notation = notation, actions = actions)
 }
 
 /**
@@ -360,9 +336,10 @@ private fun typedLineEditsOf(
 }
 
 /**
- * What [block] holds in order ([SongBlock.contents]): its lines, comments, and runs of what the pane does not edit; its
- * lines alone where it names no contents.
+ * What [block] holds in order ([SongBlock.contents], its lead drawn above its head by [PartLead] and the song's tail under
+ * its Add line by [PartTail]): its lines, comments, and runs of what the pane does not edit; its lines alone where it
+ * names no contents.
  */
 private fun partContentsOf(block: SongBlock): List<SongBlockContent> = block.contents.ifEmpty {
     block.lines.mapIndexed { index, line -> SongBlockContent.Line(index, line.line, line.lastLine) }
-}
+}.filter { it.line in block.firstLine..block.lastLine }

@@ -23,8 +23,8 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  *   section's every piece, a recall itself.
  * @param recall Where a recall stands among the top-level blocks of the song `ChordProParser.parse` reads (as
  *   [LyricSection.block] names it); null for a section.
- * @param leadLine Its first written line, the `{tempo}` and `{time}` lines standing directly before it included, never the
- *   header's (the song's own).
+ * @param leadLine Its first written line: the first line that is not blank of what stands between it and the block before
+ *   it (its lead: a note, a picture, a `{tempo}` or `{time}`), never the header's (the song's own).
  * @param firstLine Its own first written line: its start line, a directive heading it, or a paragraph's first line.
  * @param lastLine Its last written line: its `{end_of_…}`, else the last line of it that is neither blank nor a `{tempo}`
  *   or `{time}` line (one of those is the next block's).
@@ -34,8 +34,9 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  * @param lines Its lyric lines, and the blank lines between them, in order.
  * @param isLyricSection Whether it is a section of lyrics a player may rename, type into, and add lines to: never a recall
  *   or an environment handed to another program (`abc`, `ly`, `svg`, `textblock`), which is never renamed.
- * @param contents Everything it holds, in order: its [lines] and, kept apart so that a line's place among [lines] stays what
- *   it is, its comments and runs of anything else (tabs, notation, pictures); empty for a recall and an empty environment.
+ * @param contents Everything it holds, in order: its lead's (those before [firstLine]), then its [lines] and, kept apart so
+ *   that a line's place among [lines] stays what it is, its comments and runs of anything else (tabs, notation, pictures),
+ *   then, for the song's last block, what follows it (those after [lastLine]); a `{tempo}` or `{time}` line is never one.
  * @param selector The selector written on its start line, as written (`guitar`, `guitar!`): the players a section is for
  *   (ChordPro's conditional directives) or what a tab or a delegated environment is written for; null where it has none.
  */

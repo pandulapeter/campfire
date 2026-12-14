@@ -65,6 +65,7 @@ private fun ownTitleOf(parts: SongChartParts, part: SongPart): String {
 
 /** The one kind of content [block] holds where it has no line of words and nothing else, as a tab outside a section. */
 private fun onlyContentKindOf(block: SongBlock) = block.contents
+    .filter { it.line in block.firstLine..block.lastLine }
     .takeIf { block.lines.isEmpty() && block.recall == null && it.isNotEmpty() }
     ?.map { (it as? SongBlockContent.Other)?.kind }
     ?.distinct()

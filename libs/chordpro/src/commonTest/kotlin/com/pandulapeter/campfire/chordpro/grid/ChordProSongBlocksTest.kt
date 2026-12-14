@@ -257,4 +257,32 @@ class ChordProSongBlocksTest {
         assertEquals(listOf("guitar", "ukulele!", null), ChordProSongBlocks.blocksOf(text).map { it.selector })
         assertEquals("{start_of_chorus-guitar}", ChordProSongBlocks.withBlockRenamed(text, block = 0, environment = "chorus", label = null).lines()[0])
     }
+
+    @Test
+    fun `a note between two sections is the lead of the one after it which moves and is removed with it`() {
+        val text = "{title: Song}\n{comment: Capo 2}\n\n{start_of_verse}\nOne\n{end_of_verse}\n\n{comment: Softly}\n{image: src=\"a.png\"}\n\n" +
+            "{start_of_chorus}\nTwo\n{end_of_chorus}\n\n{comment: Fade out}\n"
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        assertEquals(listOf(1, 7), blocks.map { it.leadLine })
+        assertEquals("Capo 2", (blocks[0].contents.first() as SongBlockContent.Comment).text)
+        assertEquals(listOf("Softly", "Fade out"), blocks[1].contents.filterIsInstance<SongBlockContent.Comment>().map { it.text })
+        assertEquals(SongBlockContent.Kind.PICTURE, blocks[1].contents.filterIsInstance<SongBlockContent.Other>().single().kind)
+        val moved = ChordProSongBlocks.withBlockMoved(text, 1, -1)
+        assertTrue(moved.indexOf("{comment: Softly}") < moved.indexOf("{start_of_chorus}"), moved)
+        assertTrue(moved.indexOf("{start_of_chorus}") < moved.indexOf("{start_of_verse}"), moved)
+        assertTrue(moved.indexOf("{comment: Capo 2}") < moved.indexOf("{start_of_verse}"), moved)
+        val removed = ChordProSongBlocks.withBlockRemoved(text, 1)
+        assertTrue("Softly" !in removed && "a.png" !in removed, removed)
+    }
+
+    @Test
+    fun `a backing style at the top of the body is no part’s lead and never moves with one`() {
+        val text = "{title: Song}\n\n{x_campfire_start_of_style: label=\"Kick\"}\n{x_campfire_track: kick: x . x .}\n{x_campfire_end_of_style}\n\n" +
+            "{start_of_verse}\nOne\n{end_of_verse}\n\n{start_of_chorus}\nTwo\n{end_of_chorus}\n"
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        assertEquals(6, blocks[0].leadLine)
+        assertTrue(blocks[0].contents.none { it.line < blocks[0].firstLine }, blocks[0].contents.toString())
+        val moved = ChordProSongBlocks.withBlockMoved(text, 0, 1)
+        assertTrue(moved.indexOf("{x_campfire_end_of_style}") < moved.indexOf("{start_of_chorus}"), moved)
+    }
 }

@@ -176,8 +176,9 @@ left open getting its end line, and one with no end line a blank line before a l
 would run on); a copy or a recall goes after it with a blank line between; a removed one takes one blank line; Rename
 rewrites an environment's start and end lines, a Campfire 3 heading's line, or puts a paragraph in an environment, and
 leaves an environment handed to another program as it is (`isLyricSection`), every section playing what it did. A
-recall's label is its display alone (a recall repeats the last chorus), so nothing names a section by it. The `{tempo}` and `{time}` lines directly
-before a block (never the header's) go with it, and every other block keeps what was in force at it, as the grids are
+recall's label is its display alone (a recall repeats the last chorus), so nothing names a section by it. A block's lead (all between it and
+the block before, never the header's nor a backing style's: its `{tempo}` and `{time}`, a note, a picture) goes with
+it, and every other block keeps what was in force at it, as the grids are
 kept (`ChordProBlockTimings`, in force read line by line from the song's own).
 
 ## Writing: a song's sections and lines
@@ -199,7 +200,7 @@ returning a `SongBlockEdit` (the text, and the blocks or lines it added, for the
   with its run of blank lines; a paragraph's or heading's only line with its block.
 
 `SongBlock.contents` (`ChordProSongBlockContents`) names everything a block holds in order, its own start, end, heading,
-sung-over, and style lines aside: each of its `lines`, each comment, and a run of one kind of anything else, so the
+sung-over, and style lines and any timing line aside: its lead's first, the last block's tail after, each of its `lines`, each comment, and a run of one kind of anything else, so the
 pane draws what it cannot edit; `lines` stays as it is, its indices what every caller means by a line.
 `ChordProBlockComments` writes, adds, and removes those comments, each on one line in its own directive, so its style
 stays. A comment for some players (`{comment-guitar: …}`, dropped as written) is one too, its selector carried and kept
