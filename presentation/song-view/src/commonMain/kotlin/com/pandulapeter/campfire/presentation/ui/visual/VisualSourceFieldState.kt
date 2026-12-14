@@ -87,9 +87,23 @@ internal fun withSourceEdited(text: String, line: Int, previous: String, edit: T
     if (edit.start == 0 && edit.end == previous.length && edit.words.isEmpty()) {
         return ChordProBlockItems.withItemRemoved(text, line..lastLine) ?: text
     }
-    val firstBreak = ChordProLineOffsets.lineEndOf(text, 0)
-    val lineBreak = text.substring(firstBreak, firstBreak + ChordProLineOffsets.lineBreakLengthAt(text, firstBreak)).ifEmpty { "\n" }
-    return text.replaceRange(start, end, previous.replaceRange(edit.start, edit.end, edit.words.withPlainLineBreaks()).replace("\n", lineBreak))
+    // Only the stretch typed over is written, so that every line break of the item stays as its file wrote it.
+    val from = start + offsetAsWritten(text, start, previous, edit.start)
+    val to = start + offsetAsWritten(text, start, previous, edit.end)
+    return text.replaceRange(from, to, edit.words.withPlainLineBreaks().replace("\n", lineBreakNear(text, start)))
 }
+
+/** Where [offset] of [plain], the lines written from [start] of [text] with one `\n` between each, stands among them as written. */
+private fun offsetAsWritten(text: String, start: Int, plain: String, offset: Int): Int {
+    var written = 0
+    repeat(offset) { written += if (plain[it] == '\n') ChordProLineOffsets.lineBreakLengthAt(text, start + written) else 1 }
+    return written
+}
+
+/** The line break that ends the line of [text] starting at [start]; for its last line the one ending its first, `\n` for a text of one. */
+private fun lineBreakNear(text: String, start: Int): String = listOf(start, 0).firstNotNullOfOrNull { line ->
+    val end = ChordProLineOffsets.lineEndOf(text, line)
+    text.substring(end, end + ChordProLineOffsets.lineBreakLengthAt(text, end)).ifEmpty { null }
+} ?: "\n"
 
 private fun String.withPlainLineBreaks() = replace("\r\n", "\n").replace('\r', '\n')

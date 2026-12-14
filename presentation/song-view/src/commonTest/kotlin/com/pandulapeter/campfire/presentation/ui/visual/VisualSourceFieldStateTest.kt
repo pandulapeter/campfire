@@ -39,6 +39,15 @@ class VisualSourceFieldStateTest {
     }
 
     @Test
+    fun `a fret typed into a text of mixed line breaks leaves every line break as it was written`() {
+        val text = "{title: A}\n\n{start_of_tab}\r\ne|--0--|\r\n{end_of_tab}\nLast\n"
+        val written = "{start_of_tab}\ne|--0--|\n{end_of_tab}"
+        assertEquals(text.replace("--0--", "--03--"), withSourceEdited(text, line = 2, previous = written, edit = TypedEdit(20, 20, "3")))
+        val line = withSourceEdited(text, line = 2, previous = written, edit = TypedEdit(23, 23, "\nB|-----|"))
+        assertEquals(text.replace("e|--0--|\r\n", "e|--0--|\r\nB|-----|\r\n"), line)
+    }
+
+    @Test
     fun `letters typed one after another are one run and a caret moved writes nothing`() {
         val state = VisualSourceFieldState("ab", caret = 2)
         val runs = mutableListOf<TypingRun>()
