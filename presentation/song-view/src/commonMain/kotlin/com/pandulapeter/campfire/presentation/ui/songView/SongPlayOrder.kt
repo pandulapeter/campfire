@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
 /**
@@ -20,23 +21,30 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
  * the loop is past its last bar ([heard], in the order the loop hears them), so a part played again later (a grid a
  * section repeats, a chorus recalled and sung again) is not played while it is still ahead. A grid line is heard only at
  * its first place (on song details [gridLinePlacesOf]; the song editor's Visual pane names its parts' own), and a line
- * sung over a grid at the place of its play ([sungLinePlacesOf], the n-th place its n-th play); what the backing plays
- * nowhere (plain lyrics, tabs, a recalled grid) is never played by itself, but a section of nothing else is skipped, and
- * so played with the section before it ([isSectionPlayed]).
+ * sung over a grid at the place of its play ([sungLinePlacesOf], the n-th place its n-th play). A tab or an ABC tune
+ * played at its place ([tabSections], [tuneSections], by their environments: the section first drawing it) is played
+ * once the loop is past its last bar there, as a grid line is, so its section is not dimmed while it is still heard;
+ * what the backing plays nowhere (plain lyrics, a tab its file leaves out, a recalled grid) is never played by itself,
+ * but a section of nothing else is skipped, and so played with the section before it ([isSectionPlayed]).
  */
 internal class SongPlayOrder(
     private val gridLineSections: Map<GridLineKey, Int>,
     private val sungLineSections: Map<SungLine, List<Int>>,
     heard: List<SongHeardBar>,
+    tabSections: Map<Int, Int> = emptyMap(),
+    tuneSections: Map<Int, Int> = emptyMap(),
 ) {
     /**
      * The order of the song as a page lays it out, its sections by their index: each grid line in the section it is first
-     * drawn in, and each sung line in every section that draws it, in order.
+     * drawn in, each sung line in every section that draws it, in order, and each tab and tune in the section it is first
+     * drawn in, a tune found by its text among [tuneTexts] (`SongBackingPlays.tuneTexts`).
      */
-    constructor(sections: List<RenderSection>, heard: List<SongHeardBar>) : this(
+    constructor(sections: List<RenderSection>, heard: List<SongHeardBar>, tuneTexts: Map<String, Int> = emptyMap()) : this(
         gridLineSections = gridLinePlacesOf(sections).mapValues { it.value.section },
         sungLineSections = sungLinePlacesOf(sections).mapValues { (_, places) -> places.map { it.section } },
         heard = heard,
+        tabSections = tabRunPlacesOf(sections).systems.entries.groupBy({ it.key.environment }, { it.value.section }).mapValues { it.value.min() },
+        tuneSections = tuneSectionsOf(sections, tuneTexts),
     )
 
     private val loopLength = heard.size
@@ -46,8 +54,12 @@ internal class SongPlayOrder(
         .mapNotNull { (index, bar) -> bar.sung?.let { (it to bar.occurrence) to index } }
         .groupBy({ it.first }, { it.second })
         .mapValues { (_, indices) -> indices.min()..indices.max() }
+    private val lastOfTab = heard.withIndex().filter { it.value.isTab && it.value.sung == null }.associate { (index, bar) -> bar.environment to index }
+    private val lastOfTune = heard.withIndex().filter { it.value.isTune && it.value.sung == null }.associate { (index, bar) -> bar.environment to index }
     private val sectionLines: Map<Int, List<PlayedLine>> = buildMap<Int, MutableList<PlayedLine>> {
         gridLineSections.forEach { (key, section) -> if (key in lastOfGridLine) getOrPut(section) { mutableListOf() } += PlayedLine.Grid(key) }
+        tabSections.forEach { (environment, section) -> lastOfTab[environment]?.let { getOrPut(section) { mutableListOf() } += PlayedLine.Run(it) } }
+        tuneSections.forEach { (environment, section) -> lastOfTune[environment]?.let { getOrPut(section) { mutableListOf() } += PlayedLine.Run(it) } }
         sungLineSections.forEach { (line, places) ->
             places.forEach { section -> if (playOf(line, section) != null) getOrPut(section) { mutableListOf() } += PlayedLine.Sung(line) }
         }
@@ -92,6 +104,7 @@ internal class SongPlayOrder(
             when (line) {
                 is PlayedLine.Grid -> isGridLinePlayed(section, line.key, at)
                 is PlayedLine.Sung -> isSungLinePlayed(section, line.line, at, sung)
+                is PlayedLine.Run -> line.lastBar < at
             }
         }
     }
@@ -105,5 +118,21 @@ internal class SongPlayOrder(
     private sealed interface PlayedLine {
         data class Grid(val key: GridLineKey) : PlayedLine
         data class Sung(val line: SungLine) : PlayedLine
+
+        /** A tab or a tune played at its place, whose last bar there is the loop's bar of index [lastBar]. */
+        data class Run(val lastBar: Int) : PlayedLine
     }
+}
+
+/** The section each tune of [sections] is first drawn in, by its environment, found by its text among [tuneTexts]. */
+private fun tuneSectionsOf(sections: List<RenderSection>, tuneTexts: Map<String, Int>): Map<Int, Int> {
+    if (tuneTexts.isEmpty()) return emptyMap()
+    val found = mutableMapOf<Int, Int>()
+    sections.forEachIndexed { index, section ->
+        (section as? RenderSection.Lines)?.sectionItems?.forEach { item ->
+            val environment = (item as? SectionItem.RunSlot)?.tune?.text?.trim()?.let(tuneTexts::get) ?: return@forEach
+            if (environment !in found) found[environment] = index
+        }
+    }
+    return found
 }

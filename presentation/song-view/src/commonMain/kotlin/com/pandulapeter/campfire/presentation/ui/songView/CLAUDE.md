@@ -80,8 +80,9 @@ The song renderer, drawn by song details and in pieces by the editor's Visual pa
   `GridBacking.progressOf`), so a folded one can be followed; empty while another plays, it glides as the lit bar's own
   fill does, so a tempo change is never glided past.
 - **What the backing has played is dimmed** while it plays (`SongPlayOrder`, `PlayedDimming`): a grid line once the loop
-  is past its last bar, a line sung over a grid once its play is over or a later line is followed, a chunk whose every
-  played line is (its heading with it), each faded and read only by its layer. By the loop's order, not the page's: a
+  is past its last bar, a line sung over a grid once its play is over or a later line is followed, a tab or a tune at
+  its place once the loop is past its last bar there (never while it is heard), a chunk whose every played line is (its
+  heading with it), each faded and read only by its layer. By the loop's order, not the page's: a
   grid line is heard at its first place, a sung line's n-th place at its n-th play, so a part played again is not dimmed
   while that play is ahead. A chunk the backing plays nothing of is skipped, so it is dimmed the moment it is: with the
   played chunk before it, from the first bar where none is. Stopping fades everything back. A part has a layer only

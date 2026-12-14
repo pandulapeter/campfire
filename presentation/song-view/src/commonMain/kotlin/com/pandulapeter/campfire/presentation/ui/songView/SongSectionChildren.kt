@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.CardKey
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.FoldedRuns
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
 import com.pandulapeter.campfire.presentation.ui.songView.model.UnitKey
 import androidx.compose.runtime.Composable
@@ -27,7 +28,6 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
-import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 
 /**
@@ -54,7 +54,7 @@ internal fun SongSectionChildren(
     sectionMotion: SectionMotion,
     placesAtOnce: Boolean,
     isTextScaling: Boolean,
-    notation: ChordNotation,
+    model: SongLyricsModel,
     chordDiagrams: ChordDiagrams?,
     chordLayouts: Map<RenderSection.Chords, ChordCellLayouts>,
     headerStyle: TextStyle,
@@ -72,7 +72,8 @@ internal fun SongSectionChildren(
     val change = LocalSongChange.current
     val leaving = change.leaving
     val backing = LocalGridBacking.current
-    val playOrder = remember(sections, backing) { backing?.heardBars?.takeIf { it.isNotEmpty() }?.let { SongPlayOrder(sections, it) } }
+    val tuneTexts = model.backingPlays?.tuneTexts.orEmpty()
+    val playOrder = remember(sections, backing, tuneTexts) { backing?.heardBars?.takeIf { it.isNotEmpty() }?.let { SongPlayOrder(sections, it, tuneTexts) } }
     val follower = remember(backing) { backing?.let(::BackingFollower) }
     val tabPlaces = remember(sections, follower) { follower?.let { tabRunPlacesOf(sections) } }
     if (follower != null) {
@@ -111,7 +112,7 @@ internal fun SongSectionChildren(
                     modifier = if (dimming == null) unitModifier else unitModifier.dimmedBy(dimming),
                     section = section,
                     items = items,
-                    notation = notation,
+                    notation = model.notation,
                     animatesRows = !placesAtOnce && (sectionMotion == SectionMotion.SPRING || sectionMotion == SectionMotion.GLIDE && !isTextScaling),
                     chordDiagrams = chordDiagrams,
                     chordLayouts = chordLayouts,

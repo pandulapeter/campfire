@@ -273,7 +273,7 @@ fun SongLyrics(
                         sectionMotion = sectionMotion,
                         placesAtOnce = isResizing || isNotationArriving,
                         isTextScaling = isTextScaling,
-                        notation = model.notation,
+                        model = model,
                         chordDiagrams = chordDiagrams,
                         chordLayouts = chordLayouts,
                         headerStyle = headerStyle,

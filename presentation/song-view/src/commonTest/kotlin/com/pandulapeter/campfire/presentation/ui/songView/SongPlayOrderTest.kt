@@ -10,9 +10,12 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import com.pandulapeter.campfire.presentation.ui.songView.model.prepareSongLyrics
 import kotlin.test.Test
@@ -112,5 +115,37 @@ class SongPlayOrderTest {
         assertEquals(null, order.playedTo(3, alone))
         assertEquals(order.indexOf(3), order.playedTo(3, alone.copy(isAlone = false)))
         assertEquals(order.indexOf(3), order.playedTo(3, heardTab = null))
+    }
+
+    @Test
+    fun `a tab or a tune at its place is not dimmed while its bars are heard and is once the loop is past them`() {
+        // A grid (section 0) of two bars, then a tab (section 1) of three, then a tune (section 2) of two.
+        val bars = List(2) { SongHeardBar(environment = 0, line = 0, bar = it) } +
+            List(3) { SongHeardBar(environment = 0, line = 0, bar = it, isTab = true) } +
+            List(2) { SongHeardBar(environment = 0, line = 0, bar = it, isTune = true) }
+        val played = SongPlayOrder(
+            gridLineSections = mapOf(GridLineKey(0, 0) to 0),
+            sungLineSections = emptyMap(),
+            heard = bars,
+            tabSections = mapOf(0 to 1),
+            tuneSections = mapOf(0 to 2),
+        )
+        assertTrue(played.isSectionPlayed(section = 0, at = 2, sung = null))
+        assertFalse(played.isSectionPlayed(section = 1, at = 2, sung = null))
+        assertFalse(played.isSectionPlayed(section = 1, at = 4, sung = null))
+        assertTrue(played.isSectionPlayed(section = 1, at = 5, sung = null))
+        assertFalse(played.isSectionPlayed(section = 2, at = 6, sung = null))
+    }
+
+    @Test
+    fun `a tune is found in the section drawing it by its text`() {
+        val tuneText = listOf("{start_of_verse}", "[C]Words", "{end_of_verse}", "", "{start_of_abc}", "X:1", "T:Theme", "M:4/4", "K:C", "C4|]", "{end_of_abc}").joinToString("\n")
+        val sections = prepareSongLyrics(ChordProParser.parse(tuneText), shouldShowChords = true, labels = labels).sections
+        val drawn = sections.indexOfFirst { section -> (section as? RenderSection.Lines)?.sectionItems?.any { (it as? SectionItem.RunSlot)?.tune != null } == true }
+        val tune = (sections[drawn] as RenderSection.Lines).sectionItems.firstNotNullOf { (it as? SectionItem.RunSlot)?.tune }
+        val bars = listOf(SongHeardBar(environment = 0, line = 0, bar = 0, isTune = true), SongHeardBar(environment = 0, line = 0, bar = 1, isTune = true))
+        val played = SongPlayOrder(sections, bars, tuneTexts = mapOf(tune.text.trim() to 0))
+        assertFalse(played.isSectionPlayed(section = drawn, at = 1, sung = null))
+        assertTrue(played.isSectionPlayed(section = drawn, at = 2, sung = null))
     }
 }
