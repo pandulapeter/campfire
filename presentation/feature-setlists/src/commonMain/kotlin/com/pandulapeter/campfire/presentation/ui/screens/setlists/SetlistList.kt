@@ -219,7 +219,7 @@ internal fun SetlistList(
                 columns = ListColumns(columnCount),
                 modifier = Modifier.fillMaxSize().bounceScrollableContent(listState, pull = topFade.overscrollPull).listTopFadeViewport(topFade)
                     .measuresFastScrollerColumn(column = scrollerColumn, gridState = listState, isAnimated = hasLoadedLibrary),
-                state = listState,
+                state = listState, overscrollEffect = topFade.overscrollEffect,
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true, extraBottom = (if (isReordering) 88.dp else 8.dp) + bringToTopPadding + with(density) { folding.roomPx.toDp() }, deferredExtraEnd = scrollerColumn.width)
                     .withSectionStartRoom(appBarOverlap),
             ) {

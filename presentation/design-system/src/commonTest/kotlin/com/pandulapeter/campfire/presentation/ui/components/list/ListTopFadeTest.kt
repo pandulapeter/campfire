@@ -63,4 +63,23 @@ class ListTopFadeTest {
         fadeHeightPx = 24f,
         overscrollPullPx = pull,
     )
+
+    @Test
+    fun `a header far below the pinned row stays whole until a pull brings it within the fade`() {
+        assertEquals(1f, pulledHeaderOpacity(laidOutTop = 200f, carried = 100f, coveredHeightPx = 56f, fadeHeightPx = 24f))
+        assertEquals(0.5f, pulledHeaderOpacity(laidOutTop = 200f, carried = 132f, coveredHeightPx = 56f, fadeHeightPx = 24f))
+        assertEquals(0f, pulledHeaderOpacity(laidOutTop = 200f, carried = 144f, coveredHeightPx = 56f, fadeHeightPx = 24f))
+    }
+
+    @Test
+    fun `a header resting near the pinned row starts whole and fades over the room it has`() {
+        assertEquals(1f, pulledHeaderOpacity(laidOutTop = 66f, carried = 0f, coveredHeightPx = 56f, fadeHeightPx = 24f))
+        assertEquals(0.5f, pulledHeaderOpacity(laidOutTop = 66f, carried = 5f, coveredHeightPx = 56f, fadeHeightPx = 24f))
+        assertEquals(0f, pulledHeaderOpacity(laidOutTop = 66f, carried = 10f, coveredHeightPx = 56f, fadeHeightPx = 24f))
+    }
+
+    @Test
+    fun `a header already at the pinned row fades over the first part of the pull`() {
+        assertEquals(0.5f, pulledHeaderOpacity(laidOutTop = 40f, carried = 12f, coveredHeightPx = 56f, fadeHeightPx = 24f))
+    }
 }

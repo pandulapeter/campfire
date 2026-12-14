@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_HEIGHT
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.OverscrollEffect
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.MaterialTheme
@@ -41,10 +42,9 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
-import kotlin.math.roundToInt
 import com.pandulapeter.campfire.presentation.ui.components.OverscrollPull
-import com.pandulapeter.campfire.presentation.ui.platform.OverscrollMotion
-import com.pandulapeter.campfire.presentation.ui.platform.overscrollMotion
+import com.pandulapeter.campfire.presentation.ui.components.BounceOverscrollEffect
+import com.pandulapeter.campfire.presentation.ui.components.rememberContentOverscrollEffect
 
 /**
  * The fade the two list screens' cards go out in towards the top of the list, where the pinned section header and the
@@ -74,35 +74,53 @@ import com.pandulapeter.campfire.presentation.ui.platform.overscrollMotion
  * tap on a header takes it - shows that section's first card whole, as it shows the first section's at the top.
  */
 @Stable
-class ListTopFade(
+class ListTopFade internal constructor(
     private val listState: LazyGridState,
     private val coveredHeight: () -> Float,
     val fadeHeightPx: Float,
     private val firstCardIndex: Int,
     private val sectionHeaderContentType: Any?,
+    private val bounce: BounceOverscrollEffect?,
+    platformOverscrollEffect: OverscrollEffect?,
 ) {
 
-    val overscrollPull = OverscrollPull()
+    /**
+     * The list's grid's `overscrollEffect`: on iOS the app's own bounce, which the grid applies to drags past its ends
+     * and `bounceScrollableContent` hands a list that fits its drags to, so that one offset says where the cards are
+     * drawn whether the list scrolls or not; elsewhere the platform's own.
+     */
+    val overscrollEffect: OverscrollEffect? = bounce ?: platformOverscrollEffect
+
+    val overscrollPull = OverscrollPull(listBounce = bounce)
 
     /**
-     * How far the cards are drawn above where they are laid out. Only a list that cannot scroll is pulled, and a pull
-     * left over by a list that has grown scrollable meanwhile, whose release was cut short with it, counts for
-     * nothing. Followed however far it goes, since the cards of a list that cannot scroll record their whole places
-     * ([recordedTopOf]).
+     * How far the cards are drawn above where they are laid out. Under Android's stretch only a list that cannot scroll
+     * is followed, and a pull left over by a list that has grown scrollable meanwhile, whose release was cut short with
+     * it, counts for nothing; iOS's bounce says where it carries the list either way.
      */
     val pullPx: Float
-        get() = if (listState.canScrollBackward || listState.canScrollForward) 0f else overscrollPull.towardsStart
+        get() = if (bounce == null && (listState.canScrollBackward || listState.canScrollForward)) 0f else overscrollPull.towardsStart
 
     /**
      * How far the sticky item at [index] is placed down to stay where it is pinned ([heldAtTopWhilePulled]): as far as
-     * iOS's bounce carries a list that fits up past its end, rounded as the effect rounds it, while the item is the one
-     * pinned at the top; nothing otherwise. Android's stretch distorts the content rather than moving it, so nothing is
-     * held there.
+     * iOS's bounce carries the list up past its end, while the item is the one pinned at the top; nothing otherwise.
+     * Android's stretch distorts the content rather than moving it, so nothing is held there.
      */
     fun heldDistance(index: Int): Int {
-        if (overscrollMotion != OverscrollMotion.Bounce || listState.canScrollBackward || listState.canScrollForward) return 0
+        if (bounce == null) return 0
         val carried = overscrollPull.towardsStart
-        return if (carried > 0f && index <= listState.firstVisibleItemIndex) -(-carried).roundToInt() else 0
+        return if (carried > 0f && index <= listState.firstVisibleItemIndex) carried.toInt() else 0
+    }
+
+    /**
+     * How much of a sticky item at [index] laid out [laidOutTop] below the top of the list is left while iOS's bounce
+     * carries the list up: a header below the pinned one fades out as it comes up under the pinned one's row, as the cards
+     * do, since a pull pushes no header out of its place the way a scroll does.
+     */
+    fun headerOpacity(index: Int, laidOutTop: Float): Float {
+        val carried = if (bounce == null) 0f else overscrollPull.towardsStart
+        if (carried == 0f || index <= listState.firstVisibleItemIndex) return 1f
+        return pulledHeaderOpacity(laidOutTop = laidOutTop, carried = carried, coveredHeightPx = coveredHeightPx, fadeHeightPx = fadeHeightPx)
     }
 
     /** How far down from the top of the list the fade reaches. */
@@ -112,26 +130,18 @@ class ListTopFade(
     val heightPx: Float
         get() = coveredHeightPx + fadeHeightPx
 
-    /** The list as its overscroll effect draws it ([listTopFadeViewport]), which the cards measure their places from. */
+    /** The list ([listTopFadeViewport]), which the cards measure their places from. */
     internal var viewport: LayoutCoordinates? = null
 
     /**
-     * Where [card] is laid out below the top of the list. Measured inside the list's overscroll effect, so that a card
-     * placed again while the list is pulled (anything laying the list out anew) does not count the pull, which the fade
-     * already moves itself down by ([pullPx]): counted twice, the card would vanish under the fade at once.
+     * Where [card] is laid out below the top of the list, however far a pull draws it moved: a card placed again while
+     * the list is pulled (anything laying the list out anew) must not count the pull, which the fade already moves itself
+     * down by ([pullPx]), or it vanishes under the fade at once. Under Android's stretch the list is measured inside the
+     * effect, which moves nothing it places; iOS's bounce, which the grid applies inside the list, is taken back out.
      */
-    internal fun recordedTopOf(card: LayoutCoordinates): Float {
-        val top = topOf(card)
-        // A list that scrolls clamps its cards' places to where the fade ends, so that a card below it writes the same
-        // value on every frame of a scroll and its drawing is left alone: only the one or two cards under the fade are
-        // drawn again as the list moves. One that cannot scroll never moves its cards that way, and is the one a pull
-        // carries, as far as its container's height, so its cards keep their whole places for the fade to follow.
-        return if (listState.canScrollBackward || listState.canScrollForward) minOf(top, 2 * heightPx) else top
-    }
-
-    private fun topOf(card: LayoutCoordinates): Float {
+    internal fun topOf(card: LayoutCoordinates): Float {
         val list = viewport?.takeIf { it.isAttached } ?: return card.positionInWindow().y
-        return list.localPositionOf(card, Offset.Zero).y
+        return list.localPositionOf(card, Offset.Zero).y - (bounce?.carried?.y ?: 0)
     }
 
     /** The fade of the frame being drawn, worked out once for the whole list rather than again by every card under it. */
@@ -182,6 +192,18 @@ class ListTopFade(
 }
 
 /**
+ * How much is left of a header laid out [laidOutTop] below the top of the list while a pull carries it up by [carried]:
+ * gone as it reaches the pinned row, [coveredHeightPx] deep, over [fadeHeightPx] or over less where it rests nearer than
+ * that, so that it starts whole; a header resting right under the row (about to push the pinned one) fades over the
+ * first [fadeHeightPx] of the pull instead.
+ */
+internal fun pulledHeaderOpacity(laidOutTop: Float, carried: Float, coveredHeightPx: Float, fadeHeightPx: Float): Float {
+    val room = (laidOutTop - coveredHeightPx).coerceAtLeast(0f)
+    val span = if (room > 0f) minOf(room, fadeHeightPx) else fadeHeightPx
+    return (1f - (carried - (room - span).coerceAtLeast(0f)) / span).coerceIn(0f, 1f)
+}
+
+/**
  * [ListTopFade.strengthAt] for one frame: [strength] over a card above [sectionCardTop], the top of the section being
  * read, and [sectionStrength] over the cards of that section.
  */
@@ -196,7 +218,8 @@ fun rememberListTopFade(
     sectionHeaderContentType: Any? = null,
 ): ListTopFade {
     val density = LocalDensity.current
-    return remember(listState, density, coveredHeightFraction, firstCardIndex, sectionHeaderContentType) {
+    val overscrollEffect = rememberContentOverscrollEffect()
+    return remember(listState, density, coveredHeightFraction, firstCardIndex, sectionHeaderContentType, overscrollEffect) {
         with(density) {
             ListTopFade(
                 listState = listState,
@@ -204,6 +227,8 @@ fun rememberListTopFade(
                 fadeHeightPx = EDGE_FADE_SIZE.toPx(),
                 firstCardIndex = firstCardIndex,
                 sectionHeaderContentType = sectionHeaderContentType,
+                bounce = overscrollEffect as? BounceOverscrollEffect,
+                platformOverscrollEffect = overscrollEffect,
             )
         }
     }
@@ -278,7 +303,10 @@ fun Modifier.fadingUnderListTop(
     // composing the card again.
     val background by rememberUpdatedState(MaterialTheme.colorScheme.background)
     return this
-        .onPlaced { position.top = fade.recordedTopOf(it) }
+        .onPlaced {
+            position.exactTop = fade.topOf(it)
+            position.top = minOf(position.exactTop, 2 * fade.heightPx)
+        }
         .drawWithCache {
             // Keep the shader in viewport coordinates and move the canvas beneath it. Rebuilding the gradient
             // with the card's new offset allocated a brush and shader on every frame of a scroll.
@@ -302,11 +330,14 @@ fun Modifier.fadingUnderListTop(
             }
             onDrawWithContent {
                 drawContent()
-                // A pulled list draws its cards higher than they are laid out, so the gradient is drawn as much lower.
-                val top = position.top - fade.pullPx
+                // A pulled list draws its cards higher than they are laid out, so the gradient is drawn as much lower; a pull
+                // can carry a card from anywhere in the list, so its exact place is taken, the clamped one read only for its
+                // changes.
+                val laidOutTop = maxOf(position.top, position.exactTop)
+                val top = laidOutTop - fade.pullPx
                 // The card's own position is read first, so that only a card under the fade reads the scroll offset at all.
                 if (top < fade.heightPx) {
-                    val strength = fade.strengthAt(position.top)
+                    val strength = fade.strengthAt(laidOutTop)
                     if (strength > 0f) {
                         val drawFade = {
                             translate(top = -top) {
@@ -345,6 +376,12 @@ fun Modifier.fadingUnderListTop(
 private class CardPosition {
 
     var top by mutableFloatStateOf(0f)
+
+    /**
+     * The card's place unclamped, which a pull follows however far it carries the list; not observed, since a card
+     * below the fade is drawn again by the pull itself, never by a scroll.
+     */
+    var exactTop = 0f
 }
 
 private val NO_PADDING = PaddingValues()

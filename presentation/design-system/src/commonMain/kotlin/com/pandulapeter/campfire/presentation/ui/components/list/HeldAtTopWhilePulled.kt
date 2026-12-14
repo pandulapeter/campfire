@@ -10,22 +10,33 @@
 package com.pandulapeter.campfire.presentation.ui.components.list
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.layout.onPlaced
 
 /** The [ListTopFade] of the list around, for its sticky items ([heldAtTopWhilePulled]); none outside a list that has one. */
 val LocalListTopFade = staticCompositionLocalOf<ListTopFade?> { null }
 
 /**
- * Keeps the list's sticky item at [index] where it is pinned while iOS's bounce carries a list that fits up past its
- * end, as a list that scrolls keeps it while its cards go on under it: carried away, it would leave its row empty, with
- * the cards still fading out under the place it left. Only the pinned one is held; the headers below travel with their
- * sections. Placed down rather than drawn so, so that the offset is read while placing and composes nothing.
+ * Keeps the list's sticky item at [index] where it is pinned while iOS's bounce carries the list up past its end, as a
+ * list that scrolls keeps it while its cards go on under it: carried away, it would leave its row empty, with the cards
+ * still fading out under the place it left. A header below it travels with its section and fades out as it comes up
+ * under the pinned one's row ([ListTopFade.headerOpacity]), since a pull pushes no header away. Read while placing
+ * ([placedLayer]), so that the pull composes nothing.
  */
 @Composable
 fun Modifier.heldAtTopWhilePulled(index: Int): Modifier {
     val fade = LocalListTopFade.current ?: return this
-    return offset { IntOffset(0, fade.heldDistance(index)) }
+    val laidOut = remember { LaidOutTop() }
+    return onPlaced { laidOut.top = fade.topOf(it) }
+        .placedLayer(read = { fade.heldDistance(index) to fade.headerOpacity(index, laidOut.top) }) { (held, opacity) ->
+            translationY = held.toFloat()
+            alpha = opacity
+        }
+}
+
+/** Where a sticky item is laid out below the top of its list, written as it is placed and read as it is placed again. */
+private class LaidOutTop {
+    var top = 0f
 }

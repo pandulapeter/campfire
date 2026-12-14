@@ -245,7 +245,7 @@ internal fun SongList(
                 columns = ListColumns(columnCount),
                 modifier = gridModifier.bounceScrollableContent(listState, pull = topFade.overscrollPull).listTopFadeViewport(topFade)
                     .measuresFastScrollerColumn(column = scrollerColumn, gridState = listState, isAnimated = hasLoadedLibrary),
-                state = listState,
+                state = listState, overscrollEffect = topFade.overscrollEffect,
                 contentPadding = contentPadding.only(
                     start = true,
                     end = true,

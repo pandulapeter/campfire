@@ -22,7 +22,6 @@ import com.pandulapeter.campfire.presentation.ui.platform.OverscrollMotion
 import kotlinx.coroutines.test.TestScope
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class ShortContentOverscrollTest {
 
@@ -45,16 +44,6 @@ class ShortContentOverscrollTest {
     }
 
     @Test
-    fun `content a bounce carries records where the rubber band draws it short of the finger`() {
-        val pull = OverscrollPull()
-        val effect = RecordingEffect()
-        connection(effect, pull, OverscrollMotion.Bounce).apply { containerHeight = 800f }.pullUpBy(400f)
-        assertEquals(bouncedOffset(-400f, 800f), -pull.towardsStart)
-        assertTrue(pull.towardsStart in 100f..200f)
-        assertEquals(Offset(0f, -400f), effect.applied)
-    }
-
-    @Test
     fun `a pull down at the top is undone before the content is pulled up`() {
         val pull = OverscrollPull()
         connection(RecordingEffect(), pull, OverscrollMotion.Stretch).apply {
@@ -72,7 +61,6 @@ class ShortContentOverscrollTest {
         scope = TestScope(),
         overscrollPull = pull,
         motion = motion,
-        density = 2f,
     )
 
     private fun ShortContentOverscroll.pullUpBy(distance: Float) {

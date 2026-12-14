@@ -70,16 +70,17 @@ The shared building blocks of the screens; subpackages with something to say hav
 - **`animatePlacement`**: a wrapping row's child travels to its new place instead of jumping; only moves inside the
   parent travel (so a dragged window edge is followed frame by frame), a new layout direction places at once. First in
   the child's modifiers; never in lazy list items, whose reused nodes would travel from the previous item's places.
-- **Overscroll** is Compose's own (none on desktop/web), which Foundation skips when content fits, so short containers
+- **Overscroll** is Compose's own (none on desktop/web) but iOS's bounce, the app's own (`BounceOverscrollEffect`, a port
+  of `CupertinoOverscrollEffect` that says how far it carries the content). Foundation skips it when content fits, so short containers
   use the `bounce…` modifiers (`ContentOverscroll.kt`), offering drags to parents first so a fitting sheet still drags
   down, and taking only what the content inside left over (a pager holding one song still lets its strip scroll).
   Installed whether or not the content fits (deciding while composing would compose every row twice); the clip is drawn
   only while it fits (a scrolling container must not clip its cross axis), and never as a layer's clip, which on Android
   can keep the layer's first size. The vertical form draws its own top fade while pulled (`fadingTopEdge` is off at
-  scroll zero); list screens pass their `ListTopFade`'s `OverscrollPull`. The pull is where the effect draws the
-  content (`overscrollMotion`), never the finger: iOS's bounce carries it by Compose's rubber band and settles it on
-  its curves (`BounceOverscroll.kt`, mirroring `CupertinoOverscrollEffect`), else the fade covers cards still in
-  sight; none is recorded where the content stays (Android's glow before 12).
+  scroll zero); list screens pass their `ListTopFade`'s `OverscrollPull`, whose bounce their grid applies too
+  (`overscrollEffect`), so one offset covers drags past a scrolling list's ends and a short list's. The pull is where
+  the effect draws the content, never the finger (else the fade covers cards still in sight): the bounce's own
+  `carried`, the finger's travel under Android's stretch, nothing under the glow before 12.
 - **A list's cards compose an animation only once its value first changes** (`ChangeAnimations.kt`:
   `AnimatedContentOnChange`, `AnimatedVisibilityOnChange`, the star's own gate), since a pop or a tab switch composes
   every card at once; `AnimatedContentOnChange`'s resting content is movable, so the arming frame keeps its state (a

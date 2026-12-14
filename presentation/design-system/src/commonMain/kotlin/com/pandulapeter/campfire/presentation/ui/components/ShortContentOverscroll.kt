@@ -26,10 +26,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * Hands the drags content that fits cannot scroll by to [effect] (`bounceScrollableContent`), and records in
- * [overscrollPull] how far the effect draws the content up for them, by its [motion]: as far as the finger under
- * Android's stretch, by the rubber band under iOS's bounce, and not at all under Android's glow before 12, where the
- * content stays put and a fade following the finger would fade cards that never moved.
+ * Hands the drags content that fits cannot scroll by to [effect] (`bounceScrollableContent`). Under Android's stretch,
+ * which does not say how far it has gone, it records in [overscrollPull] how far the finger has pulled the content up
+ * ([motion]); iOS's bounce is the app's own and says it itself ([BounceOverscrollEffect.carried]), and under Android's
+ * glow before 12 the content stays put, so a fade following the finger would fade cards that never moved.
  */
 internal class ShortContentOverscroll(
     private val state: ScrollableState,
@@ -39,19 +39,15 @@ internal class ShortContentOverscroll(
     private val scope: CoroutineScope,
     private val overscrollPull: OverscrollPull,
     private val motion: OverscrollMotion,
-    private val density: Float,
 ) : NestedScrollConnection {
     private var hasPulled = false
     private var releaseJob: Job? = null
 
     /**
-     * The vertical drag the effect holds, as it keeps it: the finger's travel past the content's end, negative upwards,
-     * each move added whichever way it goes, so a pull down at the top is undone before the content is pulled up.
+     * The vertical drag the stretch holds: the finger's travel past the content's end, negative upwards, each move added
+     * whichever way it goes, so a pull down at the top is undone before the content is pulled up.
      */
     private var offset = 0f
-
-    /** The container's height, which iOS's rubber band is measured against, as the effect measures it. */
-    var containerHeight = 0f
 
     // Only what the content left over is taken, never a drag before the content has seen it: a scrollable inside the
     // container (a song's strip of columns inside a pager holding that one song) would otherwise never move.
@@ -79,15 +75,11 @@ internal class ShortContentOverscroll(
         if (offset != 0f) {
             val from = offset
             releaseJob = scope.launch {
-                if (motion == OverscrollMotion.Bounce) {
-                    settleBounce(offset = from, velocity = velocity.y, density = density, onOffset = ::follow)
-                } else {
-                    animate(
-                        initialValue = from,
-                        targetValue = 0f,
-                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    ) { value, _ -> follow(value) }
-                }
+                animate(
+                    initialValue = from,
+                    targetValue = 0f,
+                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                ) { value, _ -> follow(value) }
             }
         }
         effect.applyToFling(velocity) { Velocity.Zero }
@@ -96,10 +88,6 @@ internal class ShortContentOverscroll(
 
     private fun follow(newOffset: Float) {
         offset = newOffset
-        overscrollPull.towardsStart = when (motion) {
-            OverscrollMotion.None -> 0f
-            OverscrollMotion.Stretch -> -newOffset
-            OverscrollMotion.Bounce -> -bouncedOffset(newOffset, containerHeight)
-        }.coerceAtLeast(0f)
+        if (motion == OverscrollMotion.Stretch) overscrollPull.stretched = (-newOffset).coerceAtLeast(0f)
     }
 }
