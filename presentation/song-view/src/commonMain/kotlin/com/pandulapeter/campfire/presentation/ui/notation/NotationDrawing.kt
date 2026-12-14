@@ -25,7 +25,8 @@ class NotationDrawing(val systems: List<NotationSystem>, val chordNames: List<St
 
 /**
  * One staff system (or the tune's header), [width] by [height] units, playing [bars] bars (none for a system without
- * music, see [barCountOf]), which is what a song that scrolls by itself spends its time on.
+ * music, see [barCountOf]), which is what a song that scrolls by itself spends its time on. [notes] are where its notes
+ * stand, never drawn: what lights the one heard.
  */
 class NotationSystem(
     val width: Float,
@@ -34,7 +35,14 @@ class NotationSystem(
     val glyphs: List<NotationGlyph>,
     val texts: List<NotationText>,
     val bars: Int,
+    val notes: List<NotationNoteBox> = emptyList(),
 )
+
+/**
+ * The box of a note drawn, in its system's units, the note written at [offset] in the tune (`AbcSystem.NOTE_CLASS`,
+ * moved to the tune the page holds by [withNoteOffsetsMoved]).
+ */
+data class NotationNoteBox(val offset: Int, val left: Float, val top: Float, val right: Float, val bottom: Float)
 
 /** SVG path data ([path]) in its own units, placed by [transform], filled where it has no [stroke]. */
 class NotationShape(

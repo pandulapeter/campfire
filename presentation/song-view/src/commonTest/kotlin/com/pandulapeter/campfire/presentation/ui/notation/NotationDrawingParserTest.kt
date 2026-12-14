@@ -244,4 +244,29 @@ class NotationDrawingParserTest {
         assertNull(parseNotationDrawing(listOf(HEADER, system("""<style>.f3{font:12.0px sans-serif}</style><text class="f3" transform="rotate(90)">Fine</text>"""))))
         assertNull(parseNotationDrawing(listOf(AbcSystem(svg = "<svg", height = 1f))))
     }
+
+    @Test
+    fun `a note’s box is kept where its group places it and never drawn`() {
+        val box = system(
+            """
+            <g transform="translate(10,20) scale(2)">
+            <rect class="${AbcSystem.NOTE_CLASS}" ${AbcSystem.NOTE_START_ATTRIBUTE}="42" x="1.0" y="2.0" width="3.0" height="4.0"/>
+            <path d="m134.3 59.4l37.3 4.3v-3.2l-37.3 -4.3z"/>
+            </g>
+            """,
+        )
+        val system = parseNotationDrawing(listOf(HEADER, box))!!.systems.last()
+        assertEquals(listOf(NotationNoteBox(offset = 42, left = 12f, top = 24f, right = 18f, bottom = 32f)), system.notes)
+        assertEquals(1, system.shapes.size)
+    }
+
+    @Test
+    fun `a note box is moved from the text engraved to the tune it was cut from`() {
+        val original = "X:1\nV:1 nm=\"A\"\nabc|\nV:2\ndef|\nV:1\ncba|"
+        val engraved = "X:1\n%%writefields T 0\nV:1\nabc|\nV:1\ncba|"
+        val moved = offsetMoverOf(engraved, original)
+        assertEquals(original.indexOf("bc|"), moved(engraved.indexOf("bc|")))
+        assertEquals(original.indexOf("ba|"), moved(engraved.indexOf("ba|")))
+        assertEquals(null, moved(engraved.indexOf("%%")))
+    }
 }

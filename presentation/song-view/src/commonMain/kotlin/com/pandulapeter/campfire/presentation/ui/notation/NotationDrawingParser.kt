@@ -57,6 +57,7 @@ private class NotationSystemReader {
     private var glyphs = mutableListOf<NotationGlyph>()
     private var texts = mutableListOf<NotationText>()
     private var barStrokes = mutableListOf<NotationBarStroke>()
+    private var notes = mutableListOf<NotationNoteBox>()
     private var firstMusicX: Float? = null
 
     fun read(root: SvgElement): NotationSystem? = try {
@@ -64,6 +65,7 @@ private class NotationSystemReader {
         glyphs = mutableListOf()
         texts = mutableListOf()
         barStrokes = mutableListOf()
+        notes = mutableListOf()
         firstMusicX = null
         // Read first wherever they stand, since an element may come before the <style> that names its class.
         root.elements.filter { it.name == "style" }.forEach { classes += parseNotationCss(it.text) }
@@ -85,6 +87,7 @@ private class NotationSystemReader {
             glyphs = glyphs,
             texts = texts,
             bars = barCountOf(barStrokes, firstMusicX),
+            notes = notes,
         )
     } catch (_: NotationUnsupportedException) {
         null
@@ -195,6 +198,7 @@ private class NotationSystemReader {
      * background, which the page draws itself, as it gives every colour.
      */
     private fun readRect(element: SvgElement, context: NotationContext) {
+        if (AbcSystem.NOTE_CLASS in element.classNames) return readNoteBox(element, context)
         val width = element.attributes["width"] ?: throw NotationUnsupportedException()
         val height = element.attributes["height"] ?: throw NotationUnsupportedException()
         if (width.endsWith('%') || height.endsWith('%')) return
@@ -203,6 +207,23 @@ private class NotationSystemReader {
         val right = left + (parseSvgLength(width) ?: throw NotationUnsupportedException())
         val bottom = top + (parseSvgLength(height) ?: throw NotationUnsupportedException())
         addShape(element, context, path = "M$left ${top}H${right}V${bottom}H${left}Z")
+    }
+
+    /** A note's box ([AbcSystem.NOTE_CLASS]), kept apart from what is drawn; one naming no place in the tune is dropped. */
+    private fun readNoteBox(element: SvgElement, context: NotationContext) {
+        val offset = element.attributes[AbcSystem.NOTE_START_ATTRIBUTE]?.toIntOrNull() ?: return
+        val left = element.number("x")
+        val top = element.number("y")
+        val right = left + (element.attributes["width"]?.let(::parseSvgLength) ?: return)
+        val bottom = top + (element.attributes["height"]?.let(::parseSvgLength) ?: return)
+        val transform = context.transform
+        notes += NotationNoteBox(
+            offset = offset,
+            left = minOf(transform.mapX(left, top), transform.mapX(right, bottom)),
+            top = minOf(transform.mapY(left, top), transform.mapY(right, bottom)),
+            right = maxOf(transform.mapX(left, top), transform.mapX(right, bottom)),
+            bottom = maxOf(transform.mapY(left, top), transform.mapY(right, bottom)),
+        )
     }
 
     private fun addShape(element: SvgElement, context: NotationContext, path: String) {

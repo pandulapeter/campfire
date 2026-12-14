@@ -23,6 +23,10 @@ package com.pandulapeter.campfire.abc.api
  * Lyrics carry the class [LYRICS_CLASS], and their font is [LYRICS_ROOM] times the size they are meant to be drawn
  * at: the renderer spaces the notes for the words as its own width tables measure them, which are narrower than the
  * app's typeface, so a lyric drawn at its font's size could run into the next one.
+ *
+ * Each note is boxed by a `<rect>` of the class [NOTE_CLASS], never drawn, whose [NOTE_START_ATTRIBUTE] is where the
+ * note is written in the tune as it was handed to [AbcRenderer.render], as [AbcHeardNote.offset] is in a performance:
+ * what lights the note heard. A note written in a line the renderer rewrites has none.
  */
 public data class AbcSystem(
     val svg: String,
@@ -33,5 +37,7 @@ public data class AbcSystem(
         public const val LYRICS_CLASS: String = "lyr"
         public const val LYRICS_ROOM: Float = 1.1f
         public const val TEXT_SIZE: Float = 16f
+        public const val NOTE_CLASS: String = "campfire-note"
+        public const val NOTE_START_ATTRIBUTE: String = "data-start"
     }
 }

@@ -26,3 +26,6 @@ The contract of the staff notation engraver: depends on nothing, so no app type 
   engine and the song page (keying a plain staff without the reader's tab fretting) share it.
 - `AbcRenderer.perform` is the tune as it is heard, from the same renderer, so what sounds is what the staff shows; times
   are positions in the tune (`AbcPerformedTune.UNITS_PER_WHOLE_NOTE`), the caller choosing the tempo.
+- Every note drawn is boxed by an invisible `<rect>` (`AbcSystem.NOTE_CLASS`) whose `NOTE_START_ATTRIBUTE` is the
+  note's offset in the tune as passed, as `AbcHeardNote.offset` is: a reader of the SVG keeps it apart and draws nothing
+  of it.

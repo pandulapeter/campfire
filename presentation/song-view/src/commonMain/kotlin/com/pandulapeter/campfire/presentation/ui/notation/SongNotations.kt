@@ -368,7 +368,7 @@ internal suspend fun renderNotationPartOrScore(
     partText: String? = null,
 ): Pair<String, NotationDrawing>? = withContext(Dispatchers.Default) {
     val engraved = partText ?: engravedTextOf(tune, part)
-    renderNotationDrawing(renderer, engraved, width, chords, songTitle)?.let { engraved to it }
+    renderNotationDrawing(renderer, engraved, width, chords, songTitle)?.let { engraved to it.withNoteOffsetsMoved(engraved, original = tune) }
         ?: tune.takeIf { it != engraved }?.let { renderNotationDrawing(renderer, it, width, chords, songTitle)?.let { drawing -> tune to drawing } }
 }
 
@@ -389,7 +389,7 @@ internal suspend fun renderNotationDrawing(
             // abc2svg adds the tune's own %%transpose to the reader's, so the names are moved by both.
             val named = chords.movedBy(AbcTranspositions.of(tune))
             val symbols = abcChordSymbols(tune)
-            drawing.withChordNames(symbols, abcChordNames(tune, symbols, named), named.semitones)
+            drawing.withChordNames(symbols, abcChordNames(tune, symbols, named), named.semitones).withNoteOffsetsMoved(abcTuneWithoutSongTitle(tune, songTitle), original = tune)
         }
     }
 

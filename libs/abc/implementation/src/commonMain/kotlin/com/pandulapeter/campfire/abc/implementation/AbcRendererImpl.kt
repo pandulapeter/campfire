@@ -58,7 +58,8 @@ internal class AbcRendererImpl : AbcRenderer {
         val header = headerOf(width, transposition, hasStringTablature = AbcTablature.isReadBy(tune), tablature = tablature)
         // A percussion map and the tune's own page format are rewritten within their own lines, so the lines abc2svg counts
         // are still the tune's.
-        val result = engine.render(source = header + withAbc2svgPercussionMaps(withoutOwnPageFormat(tune)))
+        val source = header + withAbc2svgPercussionMaps(withoutOwnPageFormat(tune))
+        val result = engine.render(source = source)
         val output = result.substringBefore(RECORD_SEPARATOR)
         val messages = abcMessagesOf(records = result.substringAfter(RECORD_SEPARATOR, missingDelimiterValue = ""), headerLines = header.count { it == '\n' }, tune = tune)
         if (output.startsWith(SEPARATOR)) {
@@ -66,7 +67,10 @@ internal class AbcRendererImpl : AbcRenderer {
         } else if (output.count { it == SEPARATOR } + 1 > MAX_SYSTEMS) {
             AbcRendering.Failed("A rendering of more than $MAX_SYSTEMS systems", messages)
         } else {
-            val systems = output.split(SEPARATOR).map { svg -> AbcSystem(svg = svg, height = heightOf(svg) ?: return AbcRendering.Failed("An SVG with no height", messages)) }
+            val offsets = AbcNoteOffsets(source = source, headerLength = header.length, tune = tune)
+            val systems = output.split(SEPARATOR).map { svg ->
+                AbcSystem(svg = offsets.inTune(svg), height = heightOf(svg) ?: return AbcRendering.Failed("An SVG with no height", messages))
+            }
             AbcRendering.Systems(systems, messages)
         }
     } catch (exception: CancellationException) {

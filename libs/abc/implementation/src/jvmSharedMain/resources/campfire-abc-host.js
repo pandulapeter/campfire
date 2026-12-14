@@ -40,7 +40,15 @@ function campfireRender() {
 			errors.push(message)
 			records.push(campfireMessagePosition(line) + "\u0002" + campfireMessagePosition(column) + "\u0002" + String(message).replace(/[\u0000-\u0002]/g, " "))
 		},
-		img_out: function (svg) { systems.push(svg) }
+		img_out: function (svg) { systems.push(svg) },
+		// Each note drawn is boxed by an invisible rectangle naming where it is written, as abc2svg's own editor boxes
+		// them, so that a note heard can be lit (CAMPFIRE_NOTE_CLASS, AbcSystem.NOTE_CLASS on the host's side).
+		anno_stop: function (type, start, stop, x, y, w, h) {
+			if (type != "note") return
+			abc.out_svg('<rect class="' + CAMPFIRE_NOTE_CLASS + '" data-start="' + start + '" x="')
+			abc.out_sxsy(x, '" y="', y)
+			abc.out_svg('" width="' + w.toFixed(1) + '" height="' + abc.sh(h).toFixed(1) + '"/>\n')
+		}
 	}
 	// loadjs is synchronous here, so every module the text asks for has been evaluated once this returns.
 	abc2svg.modules.load(source, null, function (message) { errors.push(message) })
@@ -58,6 +66,9 @@ function campfireRender() {
 	abc.tosvg("tune", source)
 	return (systems.length > 0 ? systems.join("\u0000") : "\u0000" + errors.join("\n")) + "\u0001" + records.join("\u0001")
 }
+
+// The class of a note's box in a rendering, which the host reads apart from what is drawn.
+var CAMPFIRE_NOTE_CLASS = "campfire-note"
 
 // The first line of a source that is to be performed rather than drawn: one call serves both, so no engine changes.
 var CAMPFIRE_PERFORM = "%campfire-perform\n"

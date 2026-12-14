@@ -100,6 +100,7 @@ fun NotationDrawing.withChordNames(symbols: List<String>, names: List<String>, s
                 shapes = system.shapes,
                 glyphs = system.glyphs,
                 bars = system.bars,
+                notes = system.notes,
                 texts = system.texts.map { text ->
                     val chordRuns = text.runs.filterIsInstance<NotationTextRun.Words>().filter { it.role == NotationTextRole.CHORD }
                     val drawn = chordRuns.joinToString(separator = "") { it.text }
