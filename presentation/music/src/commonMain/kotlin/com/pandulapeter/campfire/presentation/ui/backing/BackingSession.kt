@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.edit.ChordProTabBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
@@ -179,6 +180,18 @@ class BackingSession(
         pickFor(choice, merge) { text ->
             val style = choice?.style?.normalized()
             ChordProTunes.withTuneStyle(style?.let { ChordProBacking.withStyle(text, it) } ?: text, environment, style?.name)
+        }
+    }
+
+    /**
+     * Gives the tab [environment] a copy of [choice]'s style (its own style line), or none where that is null: a tab naming
+     * no style plays nothing under it. Only a song's session, which keeps every style, has tabs.
+     */
+    fun pickForTab(environment: Int, choice: StyleChoice?, tab: StylePickerTab?, merge: Any? = null) {
+        println(if (choice == null) "Backing tab's style cleared" else "Backing tab's style picked: ${tab?.name?.lowercase() ?: "blank"}")
+        pickFor(choice, merge) { text ->
+            val style = choice?.style?.normalized()
+            ChordProTabBacking.withTabStyle(style?.let { ChordProBacking.withStyle(text, it) } ?: text, environment, style?.name)
         }
     }
 

@@ -100,6 +100,7 @@ internal fun songStyleTargetOf(pick: SongStylePick) = SongStyleTarget(
     timeSignature = pick.timeSignature,
     isAutomatic = !pick.style.isOwn && pick.style.name == null,
     tune = pick.tune,
+    tab = (pick.place as? BackingPlace.Tab)?.environment,
 )
 
 /**

@@ -61,7 +61,7 @@ import org.jetbrains.compose.resources.painterResource
  * Choose instead of its Edit ([SongsStyleChoice]: a style the song holds made its own, [SongStyleWrites.pickSongs]).
  * All wait, disabled, for the built-ins, which the style sheet reads the song with. The title names the part
  * by its label in the text ([sectionLabelOf]: "Style for Verse 1"). A tab's lists No style first (what it plays where it
- * names none) and offers no New style, and its header says whether the song plays it at its place ([TabPlayedChoice],
+ * names none), and its header says whether the song plays it at its place ([TabPlayedChoice],
  * [SongStyleWrites.playTab]).
  */
 @Composable
@@ -156,8 +156,7 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
                     isEditable = isRead,
                 )
             }
-            // A new style is made for a grid or a lyric section, never yet for a tab: a tab picks among the song's.
-            if (!isTab) ActionListItem(
+            ActionListItem(
                 modifier = Modifier.padding(horizontal = DIALOG_CHECKLIST_ROW_INSET),
                 title = stringResource(Res.string.backing_new_style),
                 icon = painterResource(Res.drawable.ic_add),

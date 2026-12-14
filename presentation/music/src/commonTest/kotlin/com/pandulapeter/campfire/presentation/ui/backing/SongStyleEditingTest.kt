@@ -9,10 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -29,6 +32,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class SongStyleEditingTest {
 
@@ -198,6 +202,23 @@ class SongStyleEditingTest {
         )
         assertEquals(listOf("Pad 2"), ChordProTunes.stylesOf(editing.session.draft.current!!))
         assertEquals("Pad 2", editing.session.editedStyleName.value)
+    }
+
+    @Test
+    fun `a new style for a tab is written as the style line of its block and never becomes the song’s`() = runTest(UnconfinedTestDispatcher()) {
+        val plain = listOf("{title: Plain}", "{start_of_tab: Riff}", "e|-0-|", "{end_of_tab}").joinToString("\n")
+        val editing = editing(
+            styleName = null,
+            text = plain,
+            start = StyleStart.Blank,
+            target = SongStyleTarget(environments = emptyList(), sung = null, timeSignature = TimeSignature.COMMON_TIME, isAutomatic = true, tab = 0),
+            sectionStyleName = "Riff style",
+        )
+        val written = editing.session.draft.current!!
+        val tab = ChordProParser.parse(written).blocks.flatMap { (it as? ChordProBlock.Section)?.lines.orEmpty() }.filterIsInstance<ChordProLine.Tab>().first()
+        assertEquals("Riff style", tab.style)
+        assertNull(BackingDraftReading(written).style)
+        assertEquals("Riff style", editing.session.editedStyleName.value)
     }
 
     @Test

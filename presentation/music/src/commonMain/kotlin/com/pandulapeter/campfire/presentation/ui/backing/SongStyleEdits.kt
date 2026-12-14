@@ -25,7 +25,8 @@ fun BackingSession.createSongStyle(start: StyleStart, target: SongStyleTarget, n
     val taken = reading.heldStyles.map { it.name } + reading.referencedStyles
     val tab = (start as? StyleStart.StartingPoint)?.tab
     println("Song style created: ${tab?.name?.lowercase() ?: "blank"}")
-    val isSongs = reading.style == null && target.isAutomatic && reading.timeSignature == target.timeSignature
+    // A tab naming no style plays none, never the song's, so a style made for it is its own.
+    val isSongs = target.tab == null && reading.style == null && target.isAutomatic && reading.timeSignature == target.timeSignature
     val name = numberedStyleName(names.of(start, isSongs), taken)
     val style = when (start) {
         is StyleStart.Blank -> BackingStyle(name = name, tracks = emptyList(), beats = target.timeSignature.beats, unit = target.timeSignature.unit)
@@ -39,6 +40,7 @@ fun BackingSession.createSongStyle(start: StyleStart, target: SongStyleTarget, n
         }
         target.sung != null -> pickForSung(target.sung, choice, tab, merge = merge)
         target.tune != null -> pickForTune(target.tune, choice, tab, merge = merge)
+        target.tab != null -> pickForTab(target.tab, choice, tab, merge = merge)
         target.isSong -> pickHeld(choice, tab, merge = merge)
         else -> pickForSections(target.environments, choice, tab, merge = merge)
     }
