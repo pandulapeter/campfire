@@ -70,13 +70,10 @@
     nothing remembers the question about this device but its proportion, which the files moved would dilute until a later
     run deleted the rest unasked.
   - Remote deletions go to `SyncProvider.delete` in one call, so the folder is half deleted (what another device's guard
-    sees) as briefly as possible. The count moves as the provider reports deletions finished (`onFinished`: Drive per
-    file, Dropbox per job), though each is recorded only once the call answers.
+    sees) as briefly as possible.
   - **The deleting device asks; a device syncing meanwhile may follow the first pieces unasked** (owner's ruling):
-    Dropbox carries a batch out at a few files a second, so such a device sees pieces, each judged alone against an
-    index the earlier ones shrank, until it is asked about the rest (its writes refused as busy until the batch ends).
-    Not worth a guard over several runs: a person already confirmed the deletion, and nothing saved is lost (an edit
-    still beats a deletion).
+    such a device sees pieces of a batch, each judged alone. Not worth a guard over several runs: a person already
+    confirmed the deletion, and nothing saved is lost (an edit still beats a deletion).
 - **What the service does, as the tests' `FakeSyncProvider` answers it** (Dropbox's behaviour): an upload
   expecting the revision of a file deleted since writes it again (its folder too), and only one written or re-added
   since is a `Conflict`, so an edit uploaded over another device's deletion simply wins; a listing taken right after
@@ -85,9 +82,8 @@
 - **A listing that is wrong** (partial, or older than the folder), which Dropbox's has not been seen to be: before the
   deletion guard counts, every deletion here is asked of the folder by the revision the index knows
   (`SyncFolder.stillHolds`, `AbsenceCheck.kt`), and what it still holds leaves the plan, its index entry kept, so a
-  wrong listing asks nothing and deletes nothing; a refusal to answer keeps them all. A provider that confirms absences
-  is counted as it answers (`SyncProgress.isChecking`: Drive ~15 files a second), and asked again by the run an answer
-  to the guard's question starts, never answered from the run that asked: the answer may come hours later, and a file
+  wrong listing asks nothing and deletes nothing; a refusal to answer keeps them all. They are asked again by the run an
+  answer to the guard's question starts, never answered from the run that asked: the answer may come hours later, and a file
   re-created meanwhile that a lagging listing leaves out would be deleted here. Dropbox answers none without a
   request, so there a file a listing left out would be deleted here, within the guard: a song comes back from the folder
   at the next run, but a picture only this device held is lost. So a provider whose listings may leave files out must
@@ -112,25 +108,21 @@
 - **Pictures** (a `CONTENT_FILE` collection, named by content, attachments included: every "a song names" below is
   what a referencing collection's `SyncReferences` answers, Campfire's songs through `libraryFilesNamedBy` in
   `LibrarySyncRules`; `run/` reads no document format): never a conflict and never renamed.
-  - Not read by the listing: the size stands for the hash (`localImageHash`), so a same-size damage goes unnoticed. Every
-    transfer checks the bytes against the name (`ImageTransfers`): a damaged copy is never uploaded or written, and is
-    replaced from the other side where that side's copy is intact; two intact copies of one name need only the index. A
-    damaged folder copy is not fetched again while listed unchanged. One no device holds intact stays (another device's
-    song may name it), a failure only where a song here or the editor's draft names it.
+  - Not read by the listing: the size stands for the hash, so a same-size damage goes unnoticed. Every transfer checks
+    the bytes against the name: a damaged copy is never uploaded or written, and is replaced from the other side where
+    that side's copy is intact. A damaged folder copy is not fetched again while listed unchanged. One no device holds
+    intact stays (another device's song may name it).
   - **A reference beats a deletion** (`SyncPlanner.withImagesKept`): a picture a song here names is uploaded or
     downloaded again instead of deleted. A pass that brings a song down, deletes one on either side, or follows an
     unreadable song deletes no picture on either side; the next run does (an older version's edit may beat a song's
     deletion in the folder, and it never puts a picture back), which the run that held them back asks for
     (`SyncPlan.holdsDeletionsBack`, see `scheduling/`). The deletion guard counts documents only.
   - **A file nothing holds comes back from the folder's history** (`LostFileRestorer`, `SyncFolder.restoreDeleted`):
-    such an edit may name a picture already gone everywhere. A completed run asks back what songs here name and no side
-    or index holds (20 a run, each name once per process); the follow-up downloads it. Dropbox keeps ~30 days; older
-    ones stay lost.
+    such an edit may name a picture already gone everywhere. Bounded per run and per process; Dropbox keeps ~30 days.
   - A pass's local picture deletions run as one batch inside `ImageRepository.withImagesKept` and `LibraryFileLock`,
     after reading what every song names *now*, plus what the editor's unsaved text names (`LibraryImageWriter.heldNames`):
     either sends the picture back up instead.
   - Every file is held whole while it moves; one over 8 MiB on either side (`SyncPass.largeFiles`) moves alone, beside
     the other transfers, since six attachments at once are more than a phone's heap.
-- **Transfers go six at a time, downloads twelve** (`SyncEngine.CONCURRENT_DOWNLOADS`): twelve halves a large download
-  with no rate limiting from Dropbox, while uploads at six already draw it. A large file takes its own single permit
-  before either.
+- **Transfers go six at a time, downloads twelve**: twelve halves a large download with no rate limiting from Dropbox,
+  while uploads at six already draw it.
