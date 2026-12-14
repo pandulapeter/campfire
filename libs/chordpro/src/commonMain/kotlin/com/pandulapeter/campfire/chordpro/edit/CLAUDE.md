@@ -33,7 +33,10 @@
   field's: a tab is one, a cluster its letters' (`Graphemes`: a mark none, a wide character or an emoji two). A chord is
   never inserted inside a markup tag, a character reference, or a cluster; one before a word goes before the tags that
   open it.
-- `ChordProLyricChords`: a chord is the line's n-th bracket holding something (a chord row's marks are none).
+- `ChordProLyricChords`: a chord is the line's n-th bracket holding something (a chord row's marks are none). **A chord
+  row holding marks is edited as tokens** (`ChordProRowTokens`): a chord or mark is set between two, never inside a
+  mark's word, and an edit that would make the row a lyric line, or a lyric line a row, gives the text back. A marked
+  row's last chord taken out takes the row.
 - `ChordProLyricWords` types a lyric line's words where the line is written (the Visual pane): a range of the parsed
   text replaced, a line break typed splitting the line, a line joined to the one above. Each chord stays over its
   letters (`positionAfterEdit`, words typed where it stands going before it); a tag is taken out only with all it writes

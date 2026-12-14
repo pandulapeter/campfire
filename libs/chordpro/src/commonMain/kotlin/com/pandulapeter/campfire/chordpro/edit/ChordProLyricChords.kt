@@ -21,7 +21,9 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
  * line's chords as [ChordProLine.Lyrics.chords] lists them, a chord row's marks left out ([bracketOf]); a place in the
  * line by its offset into [ChordProLine.Lyrics.text], markup taken out. A chord is set before the character at that
  * place, outside the markup tags that open it, never inside a tag, a character reference, or a cluster. Every other
- * character of the text is kept; an edit naming no such line or chord gives the text back.
+ * character of the text is kept; an edit naming no such line or chord gives the text back. A chord row holding marks is
+ * edited as a row of tokens ([ChordProRowTokens]), so that a chord never lands inside a mark, and its last chord taken
+ * out takes the row.
  */
 public object ChordProLyricChords {
 
@@ -56,22 +58,29 @@ public object ChordProLyricChords {
     }
 
     /** [text] without the chord [bracket] of the line [line]. */
-    public fun withChordRemoved(text: String, line: Int, bracket: Int): String = withLine(text, line) { raw ->
-        val found = chordBracketsOf(raw).getOrNull(bracket) ?: return@withLine raw
-        raw.removeRange(found.range)
+    public fun withChordRemoved(text: String, line: Int, bracket: Int): String {
+        if (isMarkedRowAt(text, line)) return ChordProRowTokens.withChordRemoved(text, line, bracket)
+        return withLine(text, line) { raw ->
+            val found = chordBracketsOf(raw).getOrNull(bracket) ?: return@withLine raw
+            raw.removeRange(found.range)
+        }
     }
 
     /** [text] with the chord [bracket] of the line [line] moved before the character at [position] of the line's lyrics. */
-    public fun withChordMoved(text: String, line: Int, bracket: Int, position: Int): String = withLine(text, line) { raw ->
-        val found = chordBracketsOf(raw).getOrNull(bracket) ?: return@withLine raw
-        val without = raw.removeRange(found.range)
-        insertedAt(without, position, raw.substring(found.range))
+    public fun withChordMoved(text: String, line: Int, bracket: Int, position: Int): String {
+        if (isMarkedRowAt(text, line)) return ChordProRowTokens.withChordMoved(text, line, bracket, position)
+        return withLine(text, line) { raw ->
+            val found = chordBracketsOf(raw).getOrNull(bracket) ?: return@withLine raw
+            val without = raw.removeRange(found.range)
+            insertedAt(without, position, raw.substring(found.range))
+        }
     }
 
     /** [text] with the chord [name] set before the character at [position] of the line [line]'s lyrics. */
-    public fun withChordAdded(text: String, line: Int, position: Int, name: String): String = withLine(text, line) { raw ->
-        val written = nameOf(name) ?: return@withLine raw
-        insertedAt(raw, position, "[$written]")
+    public fun withChordAdded(text: String, line: Int, position: Int, name: String): String {
+        val written = nameOf(name) ?: return text
+        if (isMarkedRowAt(text, line)) return ChordProRowTokens.withChordAdded(text, line, position, "[$written]")
+        return withLine(text, line) { raw -> insertedAt(raw, position, "[$written]") }
     }
 
     /**
@@ -86,6 +95,8 @@ public object ChordProLyricChords {
         if (line.isBlank()) return text
         return ChordProLines.joinLines(lines.subList(0, after + 1) + line + lines.subList(after + 1, lines.size), text)
     }
+
+    private fun isMarkedRowAt(text: String, line: Int) = ChordProLines.splitLines(text).getOrNull(line)?.let(ChordProRowTokens::isMarkedRow) == true
 
     private fun withLine(text: String, line: Int, edit: (String) -> String): String {
         val lines = ChordProLines.splitLines(text)
