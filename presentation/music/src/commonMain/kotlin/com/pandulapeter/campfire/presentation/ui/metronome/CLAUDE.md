@@ -118,10 +118,12 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
 
 ### Tempo and time changes inside a song
 
-- **A later `{tempo}` or `{time}` is a change from where it stands**, and the page says where the band is: each change
-  starts a page under a read-only line, and a playing click follows the page being read from beat one of the next bar
-  (layout: `songView/model/CLAUDE.md`).
-- **In one column there is no page to say it**, so the click follows the line being played, a third down what can be
+- **A later `{tempo}` or `{time}` is a change from where it stands**, a read-only line of the page forcing no page or
+  column (layout: `songView/model/CLAUDE.md`). In pages a playing click plays what most of the screen's played lines are
+  under, an earlier change winning a tie, from beat one of the next bar (`timingIndexOf`, tested): a one-line intro in
+  5/4 above two verses is the player's to count, as with any metronome, and a lasting change is followed within half a
+  page. The page's top is no signal: it would click the intro's 5/4 through both verses.
+- **In one column there is no screen to vote**, so the click follows the line being played, a third down what can be
   read (`timingIndexAtReadingLine`, tested): it changes as the change's line comes to it, by hand or scrolling by
   itself, never only once that line leaves the top. The song's end is under its last change, which the reading line
   never reaches; a song that fits the screen stays in its opening. Auto scroll paces each stretch by its own bars
@@ -130,5 +132,5 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
   its signature differs, and ignores taps, since the accents would be written for the wrong song.
 - Stepper, setlist entry, and library override still hold one number, the opening tempo; a later tempo keeps its ratio
   to the file's opening one (120 → 60 played at 110 is 55), so nothing new is stored.
-- **With the Metronome feature off none of it is on the page**: no line, no forced page; only auto scroll's pace still
+- **With the Metronome feature off none of it is on the page**: no line; only auto scroll's pace still
   follows the changes (`autoScroll/CLAUDE.md`). A later `{key}` is only read past.

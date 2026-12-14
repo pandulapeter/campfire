@@ -1,0 +1,16 @@
+{title: A Change of Time}
+{artist: Campfire Tests}
+{key: G}
+{tempo: 100}
+{time: 4/4}
+
+{start_of_verse}
+[G]The first verse walks in [C]four
+[D]Steady on the open [G]road
+{end_of_verse}
+
+{time: 3/4}
+{start_of_chorus}
+[G]Then the chorus turns to [C]three
+[D]Waltzing back to [G]me
+{end_of_chorus}

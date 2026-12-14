@@ -9,27 +9,31 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
+import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.first
 
 /**
- * Which change of tempo or time signature ([SongRows.timingSections]) a scroll at [offset] reads the song under: the
- * last one at or before the section the stop at or above it starts with, -1 before the first, which is the song's
- * opening. A scroll at the end of the song, [maxValue], is at its last stop, which the end of a song stepped by its
- * sections may never bring to the top of the screen.
+ * Which change of tempo or time signature ([SongRows.timingSections]) a song read in pages is played under while
+ * [pieces] are on the screen: the one most of their played lines ([SongPiece.playedLines]) are under, the earlier of
+ * equals, -1 being the song's opening. A short odd stretch, a one-line intro in 5/4 above two verses in 4/4, is the
+ * player's to count, as with any metronome, while a lasting change is followed once it fills half the screen. Where
+ * nothing on the screen is played (a picture, folded sections), the change the first piece is under; -1 where there
+ * are no pieces or no changes.
  */
-internal fun timingIndexAt(offset: Int, rows: SongRows, maxValue: Int = Int.MAX_VALUE): Int {
-    if (rows.timingSections.isEmpty() || rows.stepOffsets.isEmpty() || rows.stepSections.size != rows.stepOffsets.size) return -1
-    val reach = if (offset >= maxValue - POSITION_TOLERANCE) Float.MAX_VALUE else offset + POSITION_TOLERANCE
-    val stop = rows.stepOffsets.indexOfLast { it <= reach }.coerceAtLeast(0)
-    val section = rows.stepSections[stop]
-    return rows.timingSections.indexOfLast { it <= section }
+internal fun timingIndexOf(pieces: List<SongPiece>, timingSections: List<Int>): Int {
+    if (pieces.isEmpty() || timingSections.isEmpty()) return -1
+    fun changeOf(piece: SongPiece) = timingSections.indexOfLast { it <= piece.section }
+    val lines = mutableMapOf<Int, Int>()
+    pieces.forEach { piece -> if (piece.playedLines > 0) lines[changeOf(piece)] = (lines[changeOf(piece)] ?: 0) + piece.playedLines }
+    val most = lines.values.maxOrNull() ?: return changeOf(pieces.first())
+    return lines.filterValues { it == most }.keys.min()
 }
 
 /**
- * [timingIndexAt] for a song in one column, which has no pages to say where the band is: the change in force at the line
+ * [timingIndexOf] for a song in one column, which has no pages to say where the band is: the change in force at the line
  * being played ([ReadingWindow.readingLine]) with the song scrolled to [offset], so the click changes as the change's
  * line is played rather than once it leaves the top of the screen. A scroll at the end of the song, [maxValue], is under
  * its last change, since the reading line never comes to the last screen's lower lines; a song that fits the screen

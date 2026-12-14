@@ -26,7 +26,8 @@ import com.pandulapeter.campfire.presentation.ui.metronome.SongTiming
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongAutoScroller
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.timingIndexAt
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.piecesOnScreen
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.timingIndexOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.timingIndexAtReadingLine
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
@@ -36,7 +37,7 @@ import kotlinx.coroutines.flow.filterNotNull
 /**
  * How a page follows its song's changes of tempo and time signature: [headedOffset] is where the reader is headed in the
  * song ([SongStepper.headedOffset]), [onStretchChanged] is told the stretch of the song that is in whenever it changes,
- * null for its opening (the page being headed for, rather than the one a finger is still dragging past, is what the
+ * null for its opening (the screen being headed for, rather than the one a finger is still dragging past, is what the
  * click follows), and [onStretchesChanged] every stretch the song has with the section it starts at, in order, which a
  * song scrolling by itself is paced by, whether its changes are lines of the page or not.
  */
@@ -77,8 +78,9 @@ internal fun rememberSongPageTimings(
 }
 
 /**
- * Hands [timings] the stretches of [model], the ones it is laid out without included, and, each time it is another one, the stretch the page is headed for: in
- * pages the one its stop is in ([timingIndexAt]), in one column ([isContinuous]) the one the line being played is in
+ * Hands [timings] the stretches of [model], the ones it is laid out without included, and, each time it is another one,
+ * the stretch the page is headed for: in pages the one most of the lines on the screen it comes to rest on are under
+ * ([timingIndexOf]), in one column ([isContinuous]) the one the line being played is in
  * ([timingIndexAtReadingLine]), a song scrolling by itself included, whose scroll is where the song is at every frame.
  */
 @Composable
@@ -106,7 +108,8 @@ internal fun SongTimingEffect(
                 if (isContinuous) {
                     timingIndexAtReadingLine(offset, flingBehavior.rows, flingBehavior.readingWindow, scrollState.viewportSize, scrollState.maxValue)
                 } else {
-                    timingIndexAt(offset, flingBehavior.rows, scrollState.maxValue)
+                    piecesOnScreen(offset, scrollState.viewportSize, flingBehavior.rows, flingBehavior.readingWindow)
+                        ?.let { pieces -> timingIndexOf(pieces, flingBehavior.rows.timingSections) }
                 }
             }
         }

@@ -106,6 +106,12 @@ internal fun stripRowsOf(grid: SectionGrid, units: SongUnits, placement: Section
     isAcross = true,
     readsLeftwards = readsLeftwards,
     pieces = placement.stripSpans.mapIndexed { unit, span ->
-        SongPiece(start = span.first, end = span.last + 1, section = units.unitSections[unit], items = units.itemRanges[unit])
+        SongPiece(
+            start = span.first,
+            end = span.last + 1,
+            section = units.unitSections[unit],
+            items = units.itemRanges[unit],
+            playedLines = units.playedLineCount[unit],
+        )
     },
 )

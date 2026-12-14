@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
+import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,50 +17,50 @@ import kotlin.test.assertTrue
 
 class RowSnappingTest {
 
+    /** A piece of [section] playing [lines] lines; where it stands does not decide the change it is under. */
+    private fun piece(section: Int, lines: Int = 1) = SongPiece(start = 0, end = 1, section = section, items = 0..0, playedLines = lines)
+
     @Test
-    fun `the stretch a page is in is the last change at or before it`() {
-        val rows = SongRows(
-            restingOffsets = listOf(0, 1000, 2000, 3500),
-            stepOffsets = listOf(0, 1000, 2000, 3500),
-            stepSections = listOf(0, 3, 5, 8),
-            isSteppedByRow = true,
-            timingSections = listOf(3, 8),
-        )
-        assertEquals(-1, timingIndexAt(0, rows))
-        assertEquals(-1, timingIndexAt(990, rows))
-        assertEquals(0, timingIndexAt(1000, rows))
-        // A page taller than the screen, paged through.
-        assertEquals(0, timingIndexAt(1500, rows))
-        assertEquals(0, timingIndexAt(2000, rows))
-        assertEquals(1, timingIndexAt(3500, rows))
-        assertEquals(-1, timingIndexAt(1000, rows.copy(timingSections = emptyList())))
+    fun `a screen before every change is in the song’s opening`() {
+        assertEquals(-1, timingIndexOf(listOf(piece(0, 4), piece(1, 4)), timingSections = listOf(3)))
     }
 
     @Test
-    fun `a change written before the first line is in force from the first page`() {
-        val rows = SongRows(
-            restingOffsets = listOf(0, 1000),
-            stepOffsets = listOf(0, 1000),
-            stepSections = listOf(0, 4),
-            isSteppedByRow = true,
-            timingSections = listOf(0, 4),
-        )
-        assertEquals(0, timingIndexAt(0, rows))
-        assertEquals(1, timingIndexAt(1000, rows))
+    fun `a one-line change is outvoted by the verses under the opening on its screen`() {
+        // The intro in 5/4 (section 1, its timing line section 0), then the opening's 4/4 again for two verses.
+        val pieces = listOf(piece(0, 0), piece(1, 1), piece(2, 0), piece(3, 4), piece(4, 4))
+        assertEquals(1, timingIndexOf(pieces, timingSections = listOf(0, 2)))
+        // A one-line bar in 5/4 between two verses in the opening's time.
+        assertEquals(-1, timingIndexOf(listOf(piece(0, 4), piece(1, 0), piece(2, 1), piece(3, 0), piece(4, 3)), timingSections = listOf(1, 3)))
     }
 
     @Test
-    fun `a songbook stepped by sections follows the change scrolled past`() {
-        val rows = SongRows(
-            stepOffsets = listOf(-24, 100, 300, 500),
-            stepSections = listOf(0, 1, 2, 3),
-            timingSections = listOf(2),
+    fun `a lasting change is taken once most of the screen is under it`() {
+        assertEquals(-1, timingIndexOf(listOf(piece(0, 4), piece(1, 0), piece(2, 3)), timingSections = listOf(1)))
+        assertEquals(0, timingIndexOf(listOf(piece(0, 2), piece(1, 0), piece(2, 3)), timingSections = listOf(1)))
+    }
+
+    @Test
+    fun `a tie goes to the earlier change`() {
+        assertEquals(0, timingIndexOf(listOf(piece(1, 3), piece(2, 0), piece(3, 3)), timingSections = listOf(1, 2)))
+    }
+
+    @Test
+    fun `a screen with nothing played follows the change its first piece is under`() {
+        assertEquals(0, timingIndexOf(listOf(piece(2, 0), piece(5, 0)), timingSections = listOf(1, 4)))
+        assertEquals(-1, timingIndexOf(emptyList(), timingSections = listOf(1)))
+        assertEquals(-1, timingIndexOf(listOf(piece(2, 3)), timingSections = emptyList()))
+    }
+
+    @Test
+    fun `the columns of a strip on the screen vote together`() {
+        // Two columns side by side: the first ends the opening's verse, the second holds the change and a chorus under it.
+        val pieces = listOf(
+            SongPiece(start = 0, end = 400, section = 0, items = 0..1, playedLines = 2),
+            SongPiece(start = 400, end = 440, section = 1, items = 0..0, playedLines = 0),
+            SongPiece(start = 440, end = 800, section = 2, items = 0..4, playedLines = 5),
         )
-        assertEquals(-1, timingIndexAt(290, rows, maxValue = 400))
-        assertEquals(0, timingIndexAt(300, rows, maxValue = 400))
-        // The end of the song is its last stop, which it never brings to the top of the screen.
-        assertEquals(0, timingIndexAt(400, rows.copy(timingSections = listOf(3)), maxValue = 400))
-        assertEquals(-1, timingIndexAt(399, rows.copy(timingSections = listOf(3)), maxValue = 450))
+        assertEquals(0, timingIndexOf(pieces, timingSections = listOf(1)))
     }
 
     @Test

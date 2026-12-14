@@ -397,6 +397,7 @@ internal fun songRowsOf(
                 end = arrangement.tops[unit] + unitHeights[unit],
                 section = units.unitSections[unit],
                 items = units.itemRanges[unit],
+                playedLines = units.playedLineCount[unit],
             )
         },
     )
