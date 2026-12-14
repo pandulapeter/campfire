@@ -10,8 +10,12 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.ReadingWindow
+import com.pandulapeter.campfire.presentation.ui.songView.BackingHeardLine
+import com.pandulapeter.campfire.presentation.ui.songView.GridLinePlace
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
+import com.pandulapeter.campfire.presentation.ui.songView.TunePlaces
+import com.pandulapeter.campfire.presentation.ui.songView.pieceOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -101,4 +105,16 @@ internal class BackingFollowTest {
 
     @Test
     fun `in one column the song’s top is never scrolled past`() = assertNull(continuous(line(20), scroll = 0))
+
+    @Test
+    fun `a tune’s later staff system out of view is followed by the rules of a line and back`() {
+        // A tune taller than the screen, a system to a slot of its section; the bar heard is written in its third system.
+        val systems = List(4) { item -> SongPiece(start = item * 300, end = item * 300 + 300, section = 0, items = item..item) }
+        val places = TunePlaces(first = GridLinePlace(0, 0), notes = mapOf(10 to GridLinePlace(0, 1), 20 to GridLinePlace(0, 3)))
+        val rows = SongRows(stepOffsets = listOf(0), pieces = systems, tunes = mapOf("X:1" to places))
+        val heard = rows.pieceOf(BackingHeardLine.Tune(tune = "X:1", notes = setOf(20)))!!
+        assertEquals(860, paged(heard, scroll = 0, rows = rows))
+        assertEquals(700, continuous(heard, scroll = 0))
+        assertEquals(260, paged(rows.pieceOf(BackingHeardLine.Tune(tune = "X:1", notes = setOf(10)))!!, scroll = 860, rows = rows))
+    }
 }

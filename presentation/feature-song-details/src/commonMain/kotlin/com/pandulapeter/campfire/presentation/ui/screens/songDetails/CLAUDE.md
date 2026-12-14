@@ -155,8 +155,9 @@ details only plays a song's styles: they are picked and edited on the song edito
   scrolling by itself given back), never round to its start. Pressed while the song plays, another section's chip moves
   it there at the next bar line, with no count-in (the player is in time); only the chip of the section heard shows
   stop, the one pressed the wait until its first bar is heard (`songSectionPlayStateOf`, tested).
-- **The page follows the line heard** (`BackingFollowEffect`; a grid line or a sung one, found by `SongRows.pieceOf`; a
-  sung section whose chords do not match its grid's is followed from its first line): only once it is out of view, as
+- **The page follows the line heard** (`BackingFollowEffect`; a grid line, a sung one, a tab's system, or the staff
+  system of a tune's bar heard at its place, `rememberTuneHeard`, found by `SongRows.pieceOf`; a sung section whose
+  chords do not match its grid's is followed from its first line, a tune drawn as its text from its first): only once it is out of view, as
   `backingFollowTargetOf` decides (tested): in pages the page turns to the stop holding it (or, in a stop taller than
   the screen, to the line under the top fade), a strip turned by column the moment a column is played (the next one
   heard becomes the first in view, the dimmed one leaving), in one column the line is kept between the top fade and three quarters

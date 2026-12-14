@@ -10,8 +10,8 @@
 # Plan: ABC tunes in the backing
 
 **Status:** built on 2026-12-14 but for the roadmap entry's list: steps 1 to 5 and 7 (a tune's style chip and the
-Visual pane's parts aside), and of step 6 the note lit, by the beat (not the page following it). Written against the code on 2026-12-09 (66f589c9c), after the backing's
-lyric sections sung over a grid and their `times`. A song's `{start_of_abc}` tune plays at its place in the
+Visual pane's parts aside), and step 6 (the note lit by the beat, the page following its staff system). Written
+against the code on 2026-12-09 (66f589c9c), after the backing's lyric sections sung over a grid and their `times`. A song's `{start_of_abc}` tune plays at its place in the
 backing, as a grid does: the band on its chord symbols, and its notes on a melody voice of their own. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it, as in the root
 `CLAUDE.md`.

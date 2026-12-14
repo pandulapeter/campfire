@@ -88,6 +88,7 @@ import com.pandulapeter.campfire.presentation.ui.tabs.abcTablature
 import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongPageBacking
 import com.pandulapeter.campfire.presentation.ui.songBacking.rememberGridBacking
+import com.pandulapeter.campfire.presentation.ui.songBacking.rememberTuneHeard
 import com.pandulapeter.campfire.presentation.ui.songBacking.rememberTuneNotesHeard
 
 /**
@@ -266,7 +267,7 @@ internal fun SongDetailsPage(
         LaunchedEffect(flingBehavior) { flingBehavior.keepReaderInPlace() }
         val isAcross = rememberIsAcross(flingBehavior, turnsByColumn = turnsByColumn)
         SongTimingEffect(model, flingBehavior, scrollState, isContinuous, timings)
-        val gridBacking = rememberGridBacking(backing, model.backingPlays).also { BackingFollowEffect(it, scrollState, flingBehavior, isContinuous) }
+        val gridBacking = rememberGridBacking(backing, model.backingPlays).also { BackingFollowEffect(it, rememberTuneHeard(it, model.backingPlays), scrollState, flingBehavior, isContinuous) }
         val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + if (turnsByColumn) STEP_ROW_HEIGHT else 0.dp
         // The lyrics scroll, so they need to be told from the outside how much room there is for them without
         // scrolling: that is what decides how many columns they are flowed into.

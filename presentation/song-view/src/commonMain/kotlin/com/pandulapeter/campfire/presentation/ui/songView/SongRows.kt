@@ -43,7 +43,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStar
  * the screen apart from the rest (see `stepping.piecesOnScreen`). [gridLines] say which of the song's sections and items
  * draws each grid line ([gridLinePlacesOf]), by which the line a backing plays is found among them ([pieceOfGridLine]), and
  * [sungLines] each line of a lyric section sung over a grid ([sungLinePlacesOf], [pieceOfSungLine]), and [tabSystems] each
- * system of a tab ([tabRunPlacesOf], [pieceOfTabSystem]). [sections] are the
+ * system of a tab ([tabRunPlacesOf], [pieceOfTabSystem]), and [tunes] each ABC tune's staff systems ([tunePlacesOf],
+ * [pieceOfTuneNotes]). [sections] are the
  * sections laid out, which a piece's [SongPiece.section] counts, and which name the song's text each was read from.
  */
 data class SongRows(
@@ -63,6 +64,7 @@ data class SongRows(
     val gridLines: Map<GridLineKey, GridLinePlace> = emptyMap(),
     val sungLines: Map<SungLine, List<GridLinePlace>> = emptyMap(),
     val tabSystems: Map<TabSystemKey, GridLinePlace> = emptyMap(),
+    val tunes: Map<String, TunePlaces> = emptyMap(),
     val sections: List<RenderSection> = emptyList(),
 ) {
     /**
@@ -107,6 +109,17 @@ data class SongRows(
 
     /** The piece drawing the system [key] of a tab, or its section's first where no piece holds it; null where none draws it. */
     fun pieceOfTabSystem(key: TabSystemKey): SongPiece? = tabSystems[key]?.let(::pieceAt)
+
+    /**
+     * The piece drawing the staff system of the tune written as [tune] (trimmed) that holds the first of [notes] it draws,
+     * or the tune's first while it is drawn as its text; null where no section draws the tune, or its staff none of
+     * [notes] (a part not drawn, a bar of rests).
+     */
+    fun pieceOfTuneNotes(tune: String, notes: Set<Int>): SongPiece? {
+        val places = tunes[tune] ?: return null
+        if (places.notes.isEmpty()) return pieceAt(places.first)
+        return notes.sorted().firstNotNullOfOrNull(places.notes::get)?.let(::pieceAt)
+    }
 
     /** The piece drawing the item of [place], or its section's first where no piece holds the item (a folded run). */
     private fun pieceAt(place: GridLinePlace) =

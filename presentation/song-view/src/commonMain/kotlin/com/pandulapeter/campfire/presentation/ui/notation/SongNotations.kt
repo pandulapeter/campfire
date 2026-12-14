@@ -65,6 +65,12 @@ internal class SongNotations(
      */
     val systemLines: Map<AbcTune, List<Int>> = rendered.systemLines
 
+    /**
+     * Where each system of each tune writes its notes (`NotationNoteBox.offset`), in the systems the slots draw, by which
+     * the page follows the system heard (`songView.tunePlacesOf`). Made once per rendering, as [systemLines] is.
+     */
+    val systemNotes: Map<AbcTune, List<Set<Int>>> = rendered.systemNotes
+
     /** What the run of [tune] (null for a run that is no tune) is drawn as, or null where it is drawn as text. */
     fun of(tune: AbcTune?): NotationRun? {
         val abcTune = tune ?: return null
@@ -210,6 +216,11 @@ class RenderedNotations(
 ) {
     /** The lines each system of each tune plays (see [SongNotations.systemLines]). */
     val systemLines: Map<AbcTune, List<Int>> = renderings.mapValues { (_, rendering) -> rendering.drawing.systems.map { playedLinesOf(it.bars) } }
+
+    /** Where each system of each tune writes its notes (see [SongNotations.systemNotes]). */
+    val systemNotes: Map<AbcTune, List<Set<Int>>> = renderings.mapValues { (_, rendering) ->
+        rendering.drawing.systems.map { system -> system.notes.mapTo(mutableSetOf()) { it.offset } }
+    }
 
     companion object {
         val NONE = RenderedNotations(request = null, renderings = emptyMap(), rerenderedTunes = emptySet(), arrivingTunes = emptySet())

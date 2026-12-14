@@ -15,6 +15,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
@@ -32,11 +33,12 @@ import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * An ABC tune in a song's backing: the grid's play chip plays the song, and the tune after the grid is heard at its place,
  * its chords on the band and its notes on a melody of their own, its pickup and short last bar as written; the tune's own
- * heading plays the song from it, and the note heard is lit in its staff.
+ * heading plays the song from it, the note heard is lit in its staff, and the page follows the staff system heard.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongTuneBackingTest {
@@ -114,6 +116,35 @@ internal class SongTuneBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { pixelsOf(tune) == unlit }
     }
 
+    @Test
+    fun `the page follows the staff system of the bar heard in a tune taller than the screen`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to LONG_SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        val title = hasContentDescription(LONG_TUNE, substring = true)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().isNotEmpty() && onAllNodes(title).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(playButton()).onFirst().performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.accompaniment() != null }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitForIdle()
+        assertTrue(isShown(title), "The tune's first system was not in view as its first bar played.")
+        metronome.beat(beatIndex = 0, accompanimentBar = LONG_TUNE_BARS - 1)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { !isShown(title) }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(title) }
+        onAllNodes(stopButton()).onFirst().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+    }
+
+    /** Whether the node [matcher] finds is whole within the window, where the reader sees it. */
+    private fun AppTestScope.isShown(matcher: SemanticsMatcher): Boolean {
+        val window = onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
+        val bounds = onAllNodes(matcher).fetchSemanticsNodes().firstOrNull()?.boundsInRoot ?: return false
+        // A node scrolled out of the window is clipped to nothing.
+        return !bounds.isEmpty && bounds.top >= window.top && bounds.bottom <= window.bottom
+    }
+
     /** The pixels of the staff under the tune's title, whose node is the title's slot alone. */
     private fun AppTestScope.pixelsOf(title: SemanticsMatcher): List<Int> {
         val bounds = onNode(title).fetchSemanticsNode().boundsInRoot
@@ -154,6 +185,21 @@ internal class SongTuneBackingTest {
             D|"G"G2 B/G/|"C"G2 E|"G"D2|]
             {end_of_abc}
         """.trimIndent() + "\n"
+
+        const val LONG_TUNE = "Long Lantern Reel"
+        const val LONG_TUNE_BARS = 24
+
+        val LONG_SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+
+            {start_of_abc}
+            X:1
+            T:$LONG_TUNE
+            M:4/4
+            L:1/4
+            K:G
+        """.trimIndent() + "\n" + List(LONG_TUNE_BARS) { "\"G\"GABc|" }.joinToString("\n") + "\n{end_of_abc}\n"
 
         val SUNG_SONG = """
             {title: $TITLE}

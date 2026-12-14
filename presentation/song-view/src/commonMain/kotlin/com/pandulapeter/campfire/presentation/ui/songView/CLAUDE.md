@@ -111,7 +111,9 @@ The song renderer, drawn by song details and in pieces by the editor's Visual pa
   `SongGridBacking.sungHeardAt`): its loop counts bars of its own.
 - **An ABC tune's notes heard are lit** behind their heads (`LocalTuneNotesHeard`, `rememberTuneNoteLight`, the
   boxes `NotationSystem.notes` moved to the run's text by `withNoteOffsetsMoved`), at its place and under a section sung
-  over it, by the beat (`tuneNotesHeardAt`); a tune is not followed.
+  over it, by the beat (`tuneNotesHeardAt`). Followed as one more play at its place (`BackingHeardLine.Tune`: the bar's
+  notes, `SongRows.tunes` placing each note at the slot drawing its system, `tunePlacesOf` over
+  `SongNotations.systemNotes`, the last slot for a system past them); sung over, the sung line is followed.
 - **A hidden grid is never drawn** (`songLayout/HiddenGrids.kt`; the screen, the PDF), and a section of
   nothing else goes with its heading; the backing reads it from the song as built.
 - **A picture** (`SongImageBlock`, `ui/pictures`) answers its height at any width from its header's size, so it is

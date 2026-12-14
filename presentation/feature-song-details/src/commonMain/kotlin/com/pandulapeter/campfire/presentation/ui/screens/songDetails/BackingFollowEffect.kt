@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
+import com.pandulapeter.campfire.presentation.ui.songView.BackingHeardLine
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.heardLine
 import com.pandulapeter.campfire.presentation.ui.songView.pedalStepMillisOf
@@ -32,9 +33,11 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Keeps the line the song's [backing] plays in view while it plays (a grid line, or a lyric line sung over a grid), as [BackingFollow] and [backingFollowTargetOf]
+ * Keeps the line the song's [backing] plays in view while it plays (a grid line, a lyric line sung over a grid, a tab's
+ * system, or the staff system of an ABC tune's bar heard, [heardTune]), as [BackingFollow] and [backingFollowTargetOf]
  * decide: the page turned to it in pages, the column moved calmly in one column ([isContinuous]), each move animated as a
- * pedal's step is, and again where the song is laid out anew under the line heard (another text size).
+ * pedal's step is, and again where the song is laid out anew under the line heard (another text size, a tune's staff
+ * replacing its text).
  * The reader moving the song themselves (a drag, a fling, a wheel, a pedal or a key's step: any scroll
  * of [scrollState] but this one's own and a new layout being followed) suspends it until another section is heard; the
  * scroll's gestures are never taken or swallowed, only noticed, so a reader can always look ahead.
@@ -42,15 +45,17 @@ import kotlin.coroutines.cancellation.CancellationException
 @Composable
 internal fun BackingFollowEffect(
     backing: GridBacking?,
+    heardTune: (() -> BackingHeardLine.Tune?)?,
     scrollState: ScrollState,
     flingBehavior: RowSnapFlingBehavior,
     isContinuous: Boolean,
 ) {
     if (backing == null) return
-    LaunchedEffect(backing, scrollState, flingBehavior, isContinuous) {
+    LaunchedEffect(backing, heardTune, scrollState, flingBehavior, isContinuous) {
         var follow = BackingFollow()
         var isMoving by mutableStateOf(false)
-        fun heardSection() = backing.heardLine()?.let(flingBehavior.rows::pieceOf)?.section
+        fun heardLine() = backing.heardLine() ?: heardTune?.invoke()
+        fun heardSection() = heardLine()?.let(flingBehavior.rows::pieceOf)?.section
         launch {
             snapshotFlow { scrollState.isScrollInProgress && !isMoving && !flingBehavior.isFollowingLayout }
                 .distinctUntilChanged()
@@ -63,7 +68,7 @@ internal fun BackingFollowEffect(
         }
         // The rows too, so that a new layout of the line still heard (another text size, a fold, a turned device) is
         // followed like a new line: the place the layout kept is the reader's, which may no longer hold what plays.
-        snapshotFlow { backing.heardLine() to flingBehavior.rows }.collect { (line, _) ->
+        snapshotFlow { heardLine() to flingBehavior.rows }.collect { (line, _) ->
             line ?: return@collect
             snapshotFlow { flingBehavior.isFollowingLayout }.first { !it }
             val played = flingBehavior.rows.pieceOf(line) ?: return@collect

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.notation.AbcTune
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
@@ -60,13 +61,19 @@ internal fun sungLinePlacesOf(sections: List<RenderSection>): Map<SungLine, List
 
 /**
  * [onRowsPlaced] handed the rows with the [sections] laid out in them and where their grid lines, lines sung over a grid,
- * and tab systems are drawn ([SongRows.sections], [SongRows.gridLines], [SongRows.sungLines], [SongRows.tabSystems]),
- * worked out once per sections.
+ * tab systems, and tunes' staff systems are drawn ([SongRows.sections], [SongRows.gridLines], [SongRows.sungLines],
+ * [SongRows.tabSystems], [SongRows.tunes], the last by the notes each of their systems writes, [systemNotes]), worked
+ * out once per sections and rendering.
  */
 @Composable
-internal fun rememberRowsWithSections(sections: List<RenderSection>, onRowsPlaced: ((SongRows) -> Unit)?): (SongRows) -> Unit {
+internal fun rememberRowsWithSections(
+    sections: List<RenderSection>,
+    systemNotes: Map<AbcTune, List<Set<Int>>>,
+    onRowsPlaced: ((SongRows) -> Unit)?,
+): (SongRows) -> Unit {
     val gridLines = remember(sections) { gridLinePlacesOf(sections) }
     val sungLines = remember(sections) { sungLinePlacesOf(sections) }
     val tabSystems = remember(sections) { tabRunPlacesOf(sections).systems }
-    return { rows -> onRowsPlaced?.invoke(rows.copy(gridLines = gridLines, sungLines = sungLines, tabSystems = tabSystems, sections = sections)) }
+    val tunes = remember(sections, systemNotes) { tunePlacesOf(sections, systemNotes) }
+    return { rows -> onRowsPlaced?.invoke(rows.copy(gridLines = gridLines, sungLines = sungLines, tabSystems = tabSystems, tunes = tunes, sections = sections)) }
 }
