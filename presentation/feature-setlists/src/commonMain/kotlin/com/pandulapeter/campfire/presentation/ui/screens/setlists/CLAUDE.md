@@ -35,9 +35,10 @@
 - The rest fold to their header, countdown, and running time (the description folds with the songs). A header's click
   opens its setlist and folds the open one, or folds its own, leaving none open (`SetlistFolding`). Staged so that
   nothing moves over a song still drawn (the headers and summaries are transparent): the songs fade where they stand,
-  then leave as the rest glides, headers too; the new ones take their room invisibly, then fade in as the header
-  scrolls up. One folded from inside has its header put at the top in the same frame, where its pinned copy stood, and
-  room held after the list's end is let down by a scroll, never clamped away.
+  then leave as the new ones take their room invisibly, in one glide of everything else, headers too; then the new ones
+  fade in as the header scrolls up. One folded from inside has its header put at the top in the same frame, where its
+  pinned copy stood. A fold that would clamp a scrolled list holds room after its end, only as much as it needs (so the
+  fast scroller holds still), let down by a scroll at the end.
 - Which is open is one device's view: `SetlistsController.setlistExpansion`, kept while the app runs, never in the file.
   Until one is chosen the first listed is. A chosen one the search or the archive filter hides leaves none open, never a
   guess, and is open again once listed (`ListedSetlists.openSetlistFileName`).

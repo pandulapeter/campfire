@@ -112,23 +112,25 @@ internal class SetlistFolding(
         heldOpen = HeldOpen(shownOpenFileName)
         arrivingFileName = null
         isStaging = true
-        roomPx = listState.layoutInfo.viewportSize.height
         job = coroutineScope.launch {
             try {
                 if (shownOpenFileName != null) {
                     if (leavingFileName != shownOpenFileName) leavingAlpha.snapTo(1f)
                     leavingFileName = shownOpenFileName
                     leavingAlpha.animateTo(0f, tween(FADE_MILLIS.toInt()))
-                    heldOpen = HeldOpen(null)
-                    keepFoldedHeaderInPlace(shownOpenFileName, nextOpenFileName = null, setlists, isPerformanceModeEnabled)
-                    // The songs that left are still drawn by the grid as they fade out, held invisible until it is done.
-                    delay(if (opened == null) GLIDE_MILLIS + FADE_MILLIS else GLIDE_MILLIS)
                 }
+                // The folded songs leave and the opened ones take their room, still invisible, in one glide.
                 if (opened != null) {
                     arrivingAlpha.snapTo(0f)
                     arrivingFileName = opened
-                    heldOpen = null
-                    delay(GLIDE_MILLIS)
+                }
+                if (shownOpenFileName != null) {
+                    val isKeptInPlace = keepFoldedHeaderInPlace(shownOpenFileName, nextOpenFileName = opened, setlists, isPerformanceModeEnabled)
+                    roomPx = if (isKeptInPlace) listState.layoutInfo.viewportSize.height else roomForFolding(shownOpenFileName)
+                }
+                heldOpen = null
+                delay(GLIDE_MILLIS)
+                if (opened != null) {
                     coroutineScope {
                         launch { arrivingAlpha.animateTo(1f, tween(FADE_MILLIS.toInt())) }
                         withFrameNanos { }
@@ -136,6 +138,8 @@ internal class SetlistFolding(
                     }
                 }
                 settleRoom()
+                // The songs that left are still drawn by the grid as they fade out, held invisible until it is done.
+                delay(DEPARTURE_TAIL_MILLIS)
             } finally {
                 if (job == currentCoroutineContext()[Job]) reset()
             }
@@ -149,6 +153,27 @@ internal class SetlistFolding(
         arrivingFileName = null
         isStaging = false
         roomPx = 0
+    }
+
+    /**
+     * How much room the list needs after its end for the songs of [foldedFileName] to leave without the list being
+     * clamped: what of them and its summary is on screen, less what the list can still scroll on by. None for a list at
+     * its top, which is never clamped and would otherwise gain a fast scroller for the length of the change.
+     */
+    private fun roomForFolding(foldedFileName: String): Int {
+        val layoutInfo = listState.layoutInfo
+        val visible = layoutInfo.visibleItemsInfo.takeIf { it.isNotEmpty() } ?: return 0
+        val last = visible.maxBy { it.index }
+        // The items past the end of the screen counted at the height of the smallest on it, so that the room is never short.
+        val unseen = (layoutInfo.totalItemsCount - 1 - last.index) * visible.minOf { it.size.height }
+        val scrollable = last.offset.y + last.size.height + unseen - (layoutInfo.viewportEndOffset - layoutInfo.afterContentPadding)
+        val leaving = layoutInfo.visibleItemsInfo
+            // The summary is counted whole, though only its description leaves: room to spare is scrolled back anyway.
+            .filter { item -> SetlistItemKey.setlistFileNameOf(item.key) == foldedFileName && item.key != SetlistItemKey.header(foldedFileName) }
+            .groupBy { it.offset.y }
+            .values.sumOf { row -> row.maxOf { it.size.height } }
+        val isScrolled = listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0
+        return if (isScrolled) (leaving - scrollable).coerceAtLeast(0) else 0
     }
 
     /** Scrolls back by as much of [roomPx] as the list's end has come into, so that taking the room away moves nothing. */
@@ -171,23 +196,31 @@ internal class SetlistFolding(
         currentCoroutineContext().ensureActive()
     }
 
-    /** Puts the header of [foldedFileName] at the top, counted as the next frame lists it, where its songs held the place. */
+    /**
+     * Puts the header of [foldedFileName] at the top, counted as the next frame lists it, where its songs held the place.
+     * Answers whether it had to.
+     */
     private fun keepFoldedHeaderInPlace(
         foldedFileName: String,
         nextOpenFileName: String?,
         setlists: List<SetlistWithSongs>,
         isPerformanceModeEnabled: Boolean,
-    ) {
+    ): Boolean {
         val firstKey = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == listState.firstVisibleItemIndex }?.key
-        if (SetlistItemKey.setlistFileNameOf(firstKey) != foldedFileName || firstKey == SetlistItemKey.header(foldedFileName)) return
-        setlists.headerIndexOf(foldedFileName, openFileName = nextOpenFileName, isPerformanceModeEnabled = isPerformanceModeEnabled)?.let { listState.requestScrollToItem(it) }
+        if (SetlistItemKey.setlistFileNameOf(firstKey) != foldedFileName || firstKey == SetlistItemKey.header(foldedFileName)) return false
+        val headerIndex = setlists.headerIndexOf(foldedFileName, openFileName = nextOpenFileName, isPerformanceModeEnabled = isPerformanceModeEnabled) ?: return false
+        listState.requestScrollToItem(headerIndex)
+        return true
     }
 
     private class HeldOpen(val fileName: String?)
 }
 
 /** How long the songs take to fade out or in. */
-private const val FADE_MILLIS = 150L
+private const val FADE_MILLIS = 100L
 
-/** About as long as the items take to glide into their new places ([listItemAnimation]'s placement spring). */
-private const val GLIDE_MILLIS = 300L
+/** Most of the items' glide into their new places ([listItemAnimation]'s placement spring), which ends slowly. */
+private const val GLIDE_MILLIS = 220L
+
+/** What is left of the grid's own fade-out of the songs that left, which runs on a spring of its own after the glide. */
+private const val DEPARTURE_TAIL_MILLIS = 250L
