@@ -15,11 +15,8 @@ as each platform's listing shows it, at its device's own pixels, then framed. A 
 publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`); the `store-screenshots` and
 `website-screenshots` skills drive it locally, to look at a change. Its test source set holds the app's UI tests.
 
-- `./gradlew :tools:screenshots:run` writes `renders/<row label>/<NN-id>.png` (gitignored, replaced every run);
-  `--args="--out <folder> --only <names>"`; `--apple-chrome true|false` and `--shard <index>/<count>` render a part, as
-  the release's jobs do (a device whose chrome is set in Apple's fonts needs a Mac), and `--languages <codes>` only those
-  languages (`--frame` takes it too). `--semantics true` writes each screen's pruned semantics beside its render
-  (`SemanticsSnapshot.kt`), to check a state without reading the picture.
+- `./gradlew :tools:screenshots:run` writes `renders/<row label>/<NN-id>.png` (gitignored, replaced every run); its
+  options are `Main.kt`'s. A device whose chrome is set in Apple's fonts needs a Mac.
 - **Every framed file is named by `.github/scripts/store_images.py`** (`SETS`, what a store's API takes; `MANUAL`, what
   stays by hand): a new device or image fails the release's check until it is named there, with its store's rules.
 - **A run is split across processes** (`ParallelRun.kt`), since one process holds one app start at a time.
@@ -31,10 +28,8 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
   page count and the dock's chords and scales are worked out from the whole song. Its covers are only the songs
   whose rows show. Every render copies it into its own temporary `user.home`, with the shot's theme and language, the
   current version marked introduced, and the song layout and chord names chosen. Nothing reaches the user's library.
-- **One app start per image** (`withCampfireApp`; UI tests start hosts inside `withCampfireHome`): home,
-  `PlatformImpersonation`, and Koin are set up before the scene, Koin stopped after. The scene runs on
-  `Dispatchers.Main` (Swing), which the view model dispatches to, pumped a frame at a time with a real `delay` so IO
-  lands.
+- **One app start per image** (`withCampfireApp`); the scene runs on `Dispatchers.Main` (Swing), which the view model
+  dispatches to, pumped a frame at a time with a real `delay` so IO lands.
 - **`settle()` waits until the screen has settled** (`Settling.kt`). `settle(milliseconds)` is only for a shot that
   times something (a beat, a press). A shot whose state comes from the view model waits for that state.
 - **Looking like the platform**: `PlatformImpersonation` (`:presentation:foundation`'s desktop source set) supplies the
@@ -48,12 +43,7 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
   its layout: every element is placed by its offset from the left, and only a chip's own row is mirrored.
 - **Nothing reaches outside** (`Fakes.kt`): sync shows a connected account and runs nothing, the metronome is silent,
   the tuner hears only scripted readings, the file picker writes nothing. Covers come from the copied cache.
-- **Framing** renders nothing. `--frame store` writes into a new `~/Desktop/Campfire store images <version>/`, each
-  listing on its store's canvas with no alpha channel (Apple refuses screenshots that have one), and the stores' other
-  images (`Compositions.kt`). The texts are `documentation/store-listings/screenshot-texts/<language>.md`. `--frame
-  readme` composes the README's banners straight into `documentation/screenshots` as WebP and the website's link
-  preview into the renders folder.
-- **The banners** (`Banners.kt`) are two sets, `store-banners` and `readme-banners`, one per skill.
+- **Framing** renders nothing. A store image has no alpha channel (Apple refuses screenshots that have one).
 - **The shots** are `shots` in `Shot.kt`, each with a `drive` block that brings the app to its state through
   `CampfireViewModel`; keep their rules there so a retake is the same picture. Headlines and chips are drawn by the
   framing, never into the renders.
@@ -64,11 +54,8 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
 
 ## Benchmark
 
-`./gradlew :tools:screenshots:benchmark` (Windows: `gradlew.bat`), `--args="--suite library|transitions|all"`, is the
-owner's only: its numbers are the machine's, comparable only with its own earlier runs.
-`-Pcampfire.benchmark.jvmArgs="…"` adds JVM options (another collector) to a run. The suites and their options are
-`Benchmark.kt`'s and `TransitionBenchmark.kt`'s; sync is not measured (its fake is `:data:sync:implementation`'s test
-code). The transitions suite runs over the committed `library/` (real covers, labels, and tags
+`./gradlew :tools:screenshots:benchmark` is the owner's only: its numbers are the machine's, comparable only with its
+own earlier runs. The transitions suite runs over the committed `library/` (real covers, labels, and tags
 cost more than generated ones); its frame phases (`PhasedFrame.kt`) are private fields of `ImageComposeScene`: re-check
 after every Compose update (a failed lookup times `render` whole and says so).
 
