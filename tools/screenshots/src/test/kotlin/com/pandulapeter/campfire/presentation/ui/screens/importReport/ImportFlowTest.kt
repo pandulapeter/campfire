@@ -26,8 +26,10 @@ import com.pandulapeter.campfire.presentation.resources.import_result_songs
 import com.pandulapeter.campfire.presentation.resources.import_result_styles
 import com.pandulapeter.campfire.presentation.resources.import_review_already_there
 import com.pandulapeter.campfire.presentation.resources.import_review_confirm
+import com.pandulapeter.campfire.presentation.resources.import_review_skipped
 import com.pandulapeter.campfire.presentation.resources.import_review_styles
 import com.pandulapeter.campfire.presentation.resources.import_review_title_empty
+import com.pandulapeter.campfire.presentation.resources.import_status_skipped
 import com.pandulapeter.campfire.presentation.resources.settings_library
 import com.pandulapeter.campfire.presentation.resources.settings_library_summary_with_styles
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
@@ -90,6 +92,18 @@ internal class ImportFlowTest {
             waitForText(string(Res.string.settings_library_summary_with_styles, songFileNames().size, setlistCount, 1))
         }
 
+    @Test
+    fun `a damaged archive is listed as a file that cannot be imported, with nothing to import`() = runAppTest(pickedFiles = listOf(damagedArchive)) {
+        val before = songFileNames()
+        pickFromNewMenu()
+        waitForText(string(Res.string.import_review_title_empty))
+        waitForText(pluralString(Res.plurals.import_review_skipped, 1))
+        waitForText(pluralString(Res.plurals.import_status_skipped, 1))
+        onAllNodesWithText(DAMAGED_ARCHIVE).assertCountEquals(1)
+        onAllNodesWithContentDescription(pluralString(Res.plurals.import_review_confirm, 1)).assertCountEquals(0)
+        assertEquals(before, songFileNames())
+    }
+
     private fun AppTestScope.pickFromNewMenu() {
         onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
         // In the menu's popup: the demo library is two songs, so the list under it ends in a hint with the same button.
@@ -110,6 +124,9 @@ internal class ImportFlowTest {
             .encodeToByteArray(),
     )
 
+    /** An archive's signature followed by what no archive holds, so that its entries cannot be found. */
+    private val damagedArchive get() = ImportedFile(name = DAMAGED_ARCHIVE, bytes = byteArrayOf(0x50, 0x4B, 0x03, 0x04) + ByteArray(64) { 0x7F })
+
     private val secondSong get() = ImportedFile(name = SECOND_NAME, bytes = resourceText("songs/$SECOND_NAME").encodeToByteArray())
 }
 
@@ -117,5 +134,6 @@ private const val FIRST_NAME = "campfire_tests-a_new_song.cho"
 private const val SECOND_NAME = "campfire_tests-the_long_road_north.cho"
 private const val FIRST_TITLE = "A New Song"
 private const val SECOND_TITLE = "The Long Road North"
+private const val DAMAGED_ARCHIVE = "damaged.zip"
 private const val STYLE_NAME = "folk_strum.style"
 private const val TIMEOUT_MILLIS = 10_000L
