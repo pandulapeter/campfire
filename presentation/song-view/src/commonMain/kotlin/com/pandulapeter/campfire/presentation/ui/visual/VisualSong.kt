@@ -94,6 +94,7 @@ internal fun VisualSong(
     val typedLines = remember(shown) { typedLinesOf(shown) }
     val follower = LocalBackingFollower.current
     val heard = LocalGridBacking.current?.heardBars.orEmpty()
+    val playedOver = rememberPlayedOverItems(parts, lane.takeIf { isBackingShown })
     val playOrder = remember(parts, lane, song, heard) { visualPlayOrderOf(parts.parts, lane, song, heard, parts.tuneNames) }
     if (follower != null) SideEffect { follower.order = playOrder }
     ReorderableSections(
@@ -154,6 +155,7 @@ internal fun VisualSong(
                     typedLines = typedLines,
                     playOrder = playOrder,
                     backingOffer = lyric?.let { rememberBackingOffer(actions, part.block, it, title, lane, parts.gridNames, parts.gridTitles) },
+                    links = playedOverLinksOf(playedOver, parts, part.block),
                 )
             }
         }

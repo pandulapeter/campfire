@@ -37,7 +37,9 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
+import com.pandulapeter.campfire.presentation.resources.backing_played_under
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_redo
@@ -77,6 +79,7 @@ import org.jetbrains.compose.resources.painterResource
  *   no grid to sing over, which leaves it no note.
  * @param backingOffer Add backing on its head, where it holds chords and plays nothing; null for none.
  * @param sungLines Each of its lines' index among its section's as the backing names them (`sungLineIndicesOf`).
+ * @param links Its links to the tab or tune it is played over, or from the item it holds to the parts heard over it.
  * @param playOrder The order the pane dims what the backing has played by (`visualPlayOrderOf`), null while it plays nothing.
  */
 @Composable
@@ -99,6 +102,7 @@ internal fun VisualLyricPart(
     typedLines: List<Int>,
     playOrder: SongPlayOrder?,
     backingOffer: BackingOffer?,
+    links: PlayedOverLinks,
 ) {
     // What the backing has played of the part is dimmed as song details dims a section: the whole part once it is played,
     // else each line sung.
@@ -127,6 +131,7 @@ internal fun VisualLyricPart(
                 isPasteOffered = isPasteOffered,
                 typedLines = typedLines,
                 backingOffer = backingOffer,
+                links = links,
             )
         }
     }
@@ -152,6 +157,7 @@ private fun VisualLyricPartContent(
     isPasteOffered: Boolean,
     typedLines: List<Int>,
     backingOffer: BackingOffer?,
+    links: PlayedOverLinks,
 ) {
     val isSungOver = backing != null && gridTitle != null
     val place = backing?.ordinal?.takeIf { isSungOver }?.let(BackingPlace::Sung)
@@ -168,9 +174,17 @@ private fun VisualLyricPartContent(
         isReorderable = isReorderable,
         isHidden = false,
         notes = when {
+            links.heardUnder != null -> listOf(
+                headNoteOf(
+                    text = textResource(Res.string.backing_played_under, links.heardUnder.map { it.first }.joinIsolated(", ")),
+                    named = links.heardUnder.mapNotNull { (name, target) -> target?.let { name to it } },
+                ),
+            )
             backing == null || part.lyric == null || backingOffer != null -> emptyList()
             gridTitle == null -> listOf(HeadNote(stringResource(Res.string.backing_no_backing)))
-            else -> listOf(headNoteOf(textResource(Res.string.backing_sung_over, gridTitle), listOfNotNull(backing.grid?.let { gridTitle to PartJump.Grid(it) })))
+            else -> listOf(
+                headNoteOf(textResource(Res.string.backing_sung_over, gridTitle), listOfNotNull((backing.grid?.let(PartJump::Grid) ?: links.sungOver)?.let { gridTitle to it })),
+            )
         },
         progress = rememberSectionFill(place),
         place = place,

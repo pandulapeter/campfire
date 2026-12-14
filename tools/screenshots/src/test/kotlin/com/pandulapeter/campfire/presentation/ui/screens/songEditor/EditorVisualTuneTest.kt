@@ -20,6 +20,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_played_under
+import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
@@ -32,6 +34,7 @@ import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 /**
  * An ABC tune on the song editor's Visual pane: its row is named by the tune, and its style chip opens the song's styles
@@ -54,6 +57,17 @@ internal class EditorVisualTuneTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(text(Res.string.song_details_backing_style, KICK))).fetchSemanticsNodes().isNotEmpty() }
         tap(hasContentDescription(string(Res.string.save)) and hasClickAction())
         waitForLibrary { File(library, SONG_PATH).readText().contains("{start_of_abc}\n{x_campfire_style: $KICK}\nX:1\n") }
+    }
+
+    @Test
+    fun `a part played over a tune and the tune’s head name each other on the Visual pane`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to (SONG + SUNG_VERSE).encodeToByteArray()),
+    ) {
+        openVisualPane()
+        // The note names each part isolated, in a sentence that isolates the list again.
+        val heardUnder = text(Res.string.backing_played_under, "\u2068$SUNG_VERSE_NAME\u2069")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(heardUnder), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodes(hasText(text(Res.string.backing_sung_over, TUNE)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
     }
 
     private fun AppTestScope.songStyleChip() = hasContentDescription(text(Res.string.song_details_backing_style, PAD)) and hasClickAction()
@@ -107,5 +121,7 @@ internal class EditorVisualTuneTest {
             "G"GABc|"D"d2B2|
             {end_of_abc}
         """.trimIndent() + "\n"
+        const val SUNG_VERSE_NAME = "Harbour"
+        val SUNG_VERSE = "\n{start_of_verse: $SUNG_VERSE_NAME}\n{x_campfire_over: $TUNE}\n[G]Paper boat on the [D]river\n{end_of_verse}\n"
     }
 }

@@ -54,7 +54,8 @@ workbench's `VisualSongHost`.
   `SectionHead` lays it out; Add section stands a section's gap below the last part.
 - **Which parts share a grid's bars is said in words, never by color**: a part played over a grid names it ("Played over
   the bars of Verse"), and a hidden grid names the parts played over it ("Heard under Verse 1, Verse 2",
-  `SongChartParts.sungOver`, joined by `joinIsolated`). **Each name is a link to that part** (`ui/chart`'s `HeadNote`,
+  `SongChartParts.sungOver`, joined by `joinIsolated`); a tab or a tune does the same, its part's head saying "Heard under"
+  whenever the backing is shown (`PlayedOverItems`, the tune found by its name). **Each name is a link to that part** (`ui/chart`'s `HeadNote`,
   `HeadNoteText`, `PartJumps`): primary and underlined, a button of its own the name's shape, keyboard-focusable, read
   as "Go to Verse 1"; it moves the page as a pedal's step does (`pedalStepMillisOf`) until the part's head is at the
   top, which the backing follow takes as the reader's own scroll. On arrival the part flashes a tint behind it (primary,
