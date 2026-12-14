@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
@@ -95,8 +96,18 @@ class ListTopFade(
     val heightPx: Float
         get() = coveredHeightPx + fadeHeightPx
 
-    /** Where the top of the list is in the window, which the cards place themselves against. */
-    var viewportTop by mutableFloatStateOf(0f)
+    /** The list as its overscroll effect draws it ([listTopFadeViewport]), which the cards measure their places from. */
+    internal var viewport: LayoutCoordinates? = null
+
+    /**
+     * Where [card] is laid out below the top of the list. Measured inside the list's overscroll effect, so that a card
+     * placed again while the list is pulled (anything laying the list out anew) does not count the pull, which the fade
+     * already moves itself down by ([pullPx]): counted twice, the card would vanish under the fade at once.
+     */
+    internal fun topOf(card: LayoutCoordinates): Float {
+        val list = viewport?.takeIf { it.isAttached } ?: return card.positionInWindow().y
+        return list.localPositionOf(card, Offset.Zero).y
+    }
 
     /** The fade of the frame being drawn, worked out once for the whole list rather than again by every card under it. */
     private val frame by derivedStateOf(structuralEqualityPolicy()) { frameStrength() }
@@ -138,7 +149,9 @@ class ListTopFade(
             strength = strength,
             // Item offsets start below the content padding, and the cards' tops below the top of the list.
             sectionCardTop = (sectionStart.top + layoutInfo.beforeContentPadding).toFloat(),
-            sectionStrength = minOf(strength, (sectionStart.distance / fadeHeightPx).coerceIn(0f, 1f)),
+            // A pull carries the section's cards up under its header's row as far as a scroll would, so it counts too:
+            // without it the first section's cards would pass under the app bar's buttons unfaded.
+            sectionStrength = minOf(strength, ((sectionStart.distance + pullPx) / fadeHeightPx).coerceIn(0f, 1f)),
         )
     }
 }
@@ -214,8 +227,11 @@ internal fun sectionStart(
 /** How far the list is from the start of a section ([sectionStart]), and where that section's header is laid out. */
 internal data class SectionStart(val distance: Int, val top: Int)
 
-/** Marks the list whose top [fade] is measured from. */
-fun Modifier.listTopFadeViewport(fade: ListTopFade) = onPlaced { fade.viewportTop = it.positionInWindow().y }
+/**
+ * Marks the list whose top [fade] is measured from. Goes after the list's `bounceScrollableContent`, inside its effect,
+ * so that the cards' places are measured as laid out, never as a pull carries them ([ListTopFade.topOf]).
+ */
+fun Modifier.listTopFadeViewport(fade: ListTopFade) = onPlaced { fade.viewport = it }
 
 /**
  * Fades a card of the list out as it passes under the top of it, and keeps presses there from reaching it.
@@ -240,7 +256,7 @@ fun Modifier.fadingUnderListTop(
         // Clamped to where the fade ends once moved down by the most a pull moves it, so that a card below it writes the
         // same value on every frame of a scroll and its drawing is left alone: only the one or two cards under the fade
         // are drawn again as the list moves.
-        .onPlaced { position.top = minOf(it.positionInWindow().y - fade.viewportTop, 2 * fade.heightPx) }
+        .onPlaced { position.top = minOf(fade.topOf(it), 2 * fade.heightPx) }
         .drawWithCache {
             // Keep the shader in viewport coordinates and move the canvas beneath it. Rebuilding the gradient
             // with the card's new offset allocated a brush and shader on every frame of a scroll.

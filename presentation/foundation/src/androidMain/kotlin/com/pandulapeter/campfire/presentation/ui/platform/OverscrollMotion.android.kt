@@ -11,4 +11,4 @@ package com.pandulapeter.campfire.presentation.ui.platform
 
 import android.os.Build
 
-actual val isContentCarriedByOverscroll = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+actual val overscrollMotion = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) OverscrollMotion.Stretch else OverscrollMotion.None

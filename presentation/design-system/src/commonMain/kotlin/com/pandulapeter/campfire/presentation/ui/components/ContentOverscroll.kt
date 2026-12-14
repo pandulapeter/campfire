@@ -31,7 +31,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.pandulapeter.campfire.presentation.ui.platform.isContentCarriedByOverscroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import com.pandulapeter.campfire.presentation.ui.platform.overscrollMotion
 
 /**
  * Lets content that fits its container stretch or bounce under a drag the way content that scrolls does. Foundation
@@ -41,8 +43,8 @@ import com.pandulapeter.campfire.presentation.ui.platform.isContentCarriedByOver
  * desktop and the web, where it does nothing); content that does scroll is left to Foundation's own.
  *
  * Content pulled up this way is carried to the top edge of its viewport, where a sheet's header or an app bar sits, and
- * fades out there as it would scrolled under them, as strong as it has been pulled (not under the glow, which carries
- * nothing: `isContentCarriedByOverscroll`): a container's own top fade follows
+ * fades out there as it would scrolled under them, as strong as it has been carried (not under the glow, which carries
+ * nothing: `overscrollMotion`): a container's own top fade follows
  * its scroll position, which content that fits never leaves. A container whose content fades somewhere other than its
  * viewport's top edge (the list screens' cards, under the pinned header) passes a [pull] of its own and fades by it
  * instead.
@@ -59,13 +61,14 @@ fun Modifier.bounceScrollableContent(
     // every drag instead, and leaves content that scrolls to Foundation.
     val dispatcher = remember { NestedScrollDispatcher() }
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current.density
     val ownPull = remember { OverscrollPull() }
     val usedPull = pull ?: ownPull
     // A pull handed in outlives this modifier, and the screen holding it may take it away mid-drag or mid-release, with
     // the spring cancelled with the scope: the cards would be left carried up.
     DisposableEffect(usedPull) { onDispose { usedPull.towardsStart = 0f } }
-    val connection = remember(state, effect, orientation, dispatcher, scope, usedPull) {
-        ShortContentOverscroll(state, effect, orientation, dispatcher, scope, usedPull, isContentCarriedByOverscroll)
+    val connection = remember(state, effect, orientation, dispatcher, scope, usedPull, density) {
+        ShortContentOverscroll(state, effect, orientation, dispatcher, scope, usedPull, overscrollMotion, density)
     }
     // Content that fits is clipped to keep its stretch inside the container. Content that scrolls is clipped along its
     // main axis by its own container and not across it, where the chips' ripples and focus rings and a sheet's sideways
@@ -77,14 +80,16 @@ fun Modifier.bounceScrollableContent(
         if (state.canScrollForward || state.canScrollBackward) drawContent() else clipRect { this@drawWithContent.drawContent() }
     }
         .then(if (orientation == Orientation.Vertical && pull == null) Modifier.fadingTopEdge { ownPull.towardsStart.toInt() } else Modifier)
+        .onSizeChanged { connection.containerHeight = it.height.toFloat() }
         .overscroll(effect)
         .nestedScroll(connection, dispatcher)
 }
 
 /**
- * How far the finger has pulled content that fits up past its end, which is how far the overscroll effect carries its
- * top under whatever sits above the container. The effect does not say how far it has moved the content, so this
- * follows the finger while it is down and settles back to nothing alongside the effect once it lets go.
+ * How far the overscroll effect draws content that fits up past its end, carrying its top under whatever sits above the
+ * container. The effect does not say how far it has moved the content, so this is worked out from the finger's travel
+ * the way the effect works it out (iOS's bounce by its rubber band, which follows the finger by ever less) while the
+ * finger is down, and settles back to nothing on the effect's own curves once it lets go.
  */
 @Stable
 class OverscrollPull {

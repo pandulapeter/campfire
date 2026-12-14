@@ -9,4 +9,4 @@
  */
 package com.pandulapeter.campfire.presentation.ui.platform
 
-actual val isContentCarriedByOverscroll = true
+actual val overscrollMotion = OverscrollMotion.Bounce

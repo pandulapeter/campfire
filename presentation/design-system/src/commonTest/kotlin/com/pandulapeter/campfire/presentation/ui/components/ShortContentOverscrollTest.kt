@@ -18,17 +18,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
+import com.pandulapeter.campfire.presentation.ui.platform.OverscrollMotion
 import kotlinx.coroutines.test.TestScope
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ShortContentOverscrollTest {
 
     @Test
-    fun `content an effect carries records how far it is pulled up`() {
+    fun `content a stretch carries records how far it is pulled up`() {
         val pull = OverscrollPull()
         val effect = RecordingEffect()
-        connection(effect, pull, isContentCarried = true).pullUpBy(40f)
+        connection(effect, pull, OverscrollMotion.Stretch).pullUpBy(40f)
         assertEquals(40f, pull.towardsStart)
         assertEquals(Offset(0f, -40f), effect.applied)
     }
@@ -37,19 +39,40 @@ class ShortContentOverscrollTest {
     fun `content an effect leaves in place records no pull but still reaches the effect`() {
         val pull = OverscrollPull()
         val effect = RecordingEffect()
-        connection(effect, pull, isContentCarried = false).pullUpBy(40f)
+        connection(effect, pull, OverscrollMotion.None).pullUpBy(40f)
         assertEquals(0f, pull.towardsStart)
         assertEquals(Offset(0f, -40f), effect.applied)
     }
 
-    private fun connection(effect: OverscrollEffect, pull: OverscrollPull, isContentCarried: Boolean) = ShortContentOverscroll(
+    @Test
+    fun `content a bounce carries records where the rubber band draws it short of the finger`() {
+        val pull = OverscrollPull()
+        val effect = RecordingEffect()
+        connection(effect, pull, OverscrollMotion.Bounce).apply { containerHeight = 800f }.pullUpBy(400f)
+        assertEquals(bouncedOffset(-400f, 800f), -pull.towardsStart)
+        assertTrue(pull.towardsStart in 100f..200f)
+        assertEquals(Offset(0f, -400f), effect.applied)
+    }
+
+    @Test
+    fun `a pull down at the top is undone before the content is pulled up`() {
+        val pull = OverscrollPull()
+        connection(RecordingEffect(), pull, OverscrollMotion.Stretch).apply {
+            pullUpBy(-30f)
+            pullUpBy(50f)
+        }
+        assertEquals(20f, pull.towardsStart)
+    }
+
+    private fun connection(effect: OverscrollEffect, pull: OverscrollPull, motion: OverscrollMotion) = ShortContentOverscroll(
         state = FittingContent,
         effect = effect,
         orientation = Orientation.Vertical,
         dispatcher = NestedScrollDispatcher(),
         scope = TestScope(),
         overscrollPull = pull,
-        isContentCarried = isContentCarried,
+        motion = motion,
+        density = 2f,
     )
 
     private fun ShortContentOverscroll.pullUpBy(distance: Float) {

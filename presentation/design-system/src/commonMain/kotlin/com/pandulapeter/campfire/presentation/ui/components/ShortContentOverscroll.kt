@@ -20,14 +20,16 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
+import com.pandulapeter.campfire.presentation.ui.platform.OverscrollMotion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * Hands the drags content that fits cannot scroll by to [effect] (`bounceScrollableContent`), and records them in
- * [overscrollPull] only where the effect carries the content with them ([isContentCarried]): under Android's glow
- * before 12 the content stays put, and a fade following the finger would fade cards that never moved.
+ * Hands the drags content that fits cannot scroll by to [effect] (`bounceScrollableContent`), and records in
+ * [overscrollPull] how far the effect draws the content up for them, by its [motion]: as far as the finger under
+ * Android's stretch, by the rubber band under iOS's bounce, and not at all under Android's glow before 12, where the
+ * content stays put and a fade following the finger would fade cards that never moved.
  */
 internal class ShortContentOverscroll(
     private val state: ScrollableState,
@@ -36,10 +38,20 @@ internal class ShortContentOverscroll(
     private val dispatcher: NestedScrollDispatcher,
     private val scope: CoroutineScope,
     private val overscrollPull: OverscrollPull,
-    private val isContentCarried: Boolean,
+    private val motion: OverscrollMotion,
+    private val density: Float,
 ) : NestedScrollConnection {
     private var hasPulled = false
     private var releaseJob: Job? = null
+
+    /**
+     * The vertical drag the effect holds, as it keeps it: the finger's travel past the content's end, negative upwards,
+     * each move added whichever way it goes, so a pull down at the top is undone before the content is pulled up.
+     */
+    private var offset = 0f
+
+    /** The container's height, which iOS's rubber band is measured against, as the effect measures it. */
+    var containerHeight = 0f
 
     // Only what the content left over is taken, never a drag before the content has seen it: a scrollable inside the
     // container (a song's strip of columns inside a pager holding that one song) would otherwise never move.
@@ -52,7 +64,7 @@ internal class ShortContentOverscroll(
         if (pull != Offset.Zero) {
             hasPulled = true
             releaseJob?.cancel()
-            if (isContentCarried) overscrollPull.towardsStart = (overscrollPull.towardsStart - pull.y).coerceAtLeast(0f)
+            follow(offset + pull.y)
             effect.applyToScroll(pull, source) { Offset.Zero }
         }
         return delta
@@ -63,17 +75,31 @@ internal class ShortContentOverscroll(
         if (!hasPulled && !effect.isInProgress) return Velocity.Zero
         hasPulled = false
         releaseJob?.cancel()
-        if (overscrollPull.towardsStart > 0f) {
+        val velocity = if (orientation == Orientation.Vertical) Velocity(0f, available.y) else Velocity(available.x, 0f)
+        if (offset != 0f) {
+            val from = offset
             releaseJob = scope.launch {
-                animate(
-                    initialValue = overscrollPull.towardsStart,
-                    targetValue = 0f,
-                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                ) { value, _ -> overscrollPull.towardsStart = value }
+                if (motion == OverscrollMotion.Bounce) {
+                    settleBounce(offset = from, velocity = velocity.y, density = density, onOffset = ::follow)
+                } else {
+                    animate(
+                        initialValue = from,
+                        targetValue = 0f,
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    ) { value, _ -> follow(value) }
+                }
             }
         }
-        val velocity = if (orientation == Orientation.Vertical) Velocity(0f, available.y) else Velocity(available.x, 0f)
         effect.applyToFling(velocity) { Velocity.Zero }
         return velocity
+    }
+
+    private fun follow(newOffset: Float) {
+        offset = newOffset
+        overscrollPull.towardsStart = when (motion) {
+            OverscrollMotion.None -> 0f
+            OverscrollMotion.Stretch -> -newOffset
+            OverscrollMotion.Bounce -> -bouncedOffset(newOffset, containerHeight)
+        }.coerceAtLeast(0f)
     }
 }

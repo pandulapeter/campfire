@@ -167,7 +167,6 @@ internal fun SetlistList(
     val hasLoadedLibrary = rememberHasLoadedLibrary(isLoading = !listedSetlists.isLibraryRead)
     val topFade = rememberListTopFade(listState, sectionHeaderContentType = SetlistItemKey.HEADER_CONTENT_TYPE)
     // Remembered, since a new modifier every time the list recomposes would recompose the grid with it.
-    val gridModifier = remember(topFade) { Modifier.fillMaxSize().listTopFadeViewport(topFade) }
     val isPerformanceModeEnabled by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     // Read by the summaries alone, so midnight recomposes the ones counting down and not the list around them.
     val today by rememberToday()
@@ -217,7 +216,7 @@ internal fun SetlistList(
         Box(modifier = modifier) {
             LazyVerticalGrid(
                 columns = ListColumns(columnCount),
-                modifier = gridModifier.bounceScrollableContent(listState, pull = topFade.overscrollPull)
+                modifier = Modifier.fillMaxSize().bounceScrollableContent(listState, pull = topFade.overscrollPull).listTopFadeViewport(topFade)
                     .measuresFastScrollerColumn(column = scrollerColumn, gridState = listState, isAnimated = hasLoadedLibrary),
                 state = listState,
                 contentPadding = contentPadding.only(start = true, end = true, bottom = true, extraBottom = (if (isReordering) 88.dp else 8.dp) + bringToTopPadding + with(density) { folding.roomPx.toDp() }, deferredExtraEnd = scrollerColumn.width)
