@@ -557,7 +557,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/../../..\"\n./gradlew :app:ios:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "# Runs Gradle even when the IDE sets $OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED: see app/ios/CLAUDE.md.\ncd \"$SRCROOT/../../..\"\n./gradlew :app:ios:embedAndSignAppleFrameworkForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

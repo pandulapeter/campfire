@@ -240,7 +240,9 @@ executable to spot a new category (NSUserDefaults is the likely one).
   app's); MARKETING_VERSION and CURRENT_PROJECT_VERSION are deliberately unset in `project.pbxproj`. The "Compile
   Kotlin Framework" phase is the app target's alone, and it always runs Gradle, without the KMP template's
   skip for builds started from the IDE: the plugin's own framework build did not run, so the IDE's iOS runs failed
-  on `import ComposeApp`.
+  on `import ComposeApp`. Its script names `$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED` in a comment, which is all Android
+  Studio's KMP plugin looks for: without it the plugin warns of a missing build guard, and its "Apply fix" writes the
+  skip back (re-sorting the whole file).
 - `.run/iOS Release.run.xml` (the Release configuration, over the store app's ID) and `.run/iOS Debug.run.xml` (Debug,
   the app of its own; the one for a physical iPhone, picked in the IDE's device list, whose first run lets automatic
   signing register the debug App IDs) make the KMP plugin write shared schemes, which are gitignored: a shared scheme
