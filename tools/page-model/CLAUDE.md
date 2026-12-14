@@ -57,16 +57,11 @@ Two folders feed it, both named in `local.properties`:
    lines: the gate and the export refuse to start until it has.
 6. **Gate** (`gate.py <corpus> --synthetic <import corpus>`): five-fold cross-validation grouped by song, for pages
    only, documents only, and both, with each fold's training widened by `synthetic.py`'s made-up pages. A staff string
-   after a song's first line labelled clutter trains as `IGNORE`, since the crop keeps it anyway (`tab_lines`). Each
-   fold trains `--models` models (2) from consecutive seeds and scores their averaged softmax, as the app does
-   (`training.ensemble`). Writes `.runs/gate.txt` (with a row per language), `gate.tsv`, `lost.txt` (each song line a
-   crop lost), and `predictions.json`, which `--rescore` scores again without training. A variant takes the GPU
-   about seven hours; run one at a time.
+   after a song's first line labelled clutter trains as `IGNORE`, since the crop keeps it anyway (`tab_lines`). A
+   variant takes the GPU about seven hours; run one at a time.
 7. **Export**, twice: `export.py <corpus> --synthetic <import corpus> --weights
    presentation/resources/src/commonMain/composeResources/files/page-model.bin --no-marks`, the plain model, and the
-   same with `--weights …/files/page-model-marked.bin` and no `--no-marks`, the marked one: the gate's recipe, its
-   `--models` trained on every labelled page and document, quantized into one file where the app reads it
-   (`PageCropperImpl`). The app crops a page read with marks by the marked model, and pastes and documents by the plain
+   same with `--weights …/files/page-model-marked.bin` and no `--no-marks`, the marked one. The app crops a page read with marks by the marked model, and pastes and documents by the plain
    one, which crops those better. The plain model is gated with `--no-marks`.
 8. **Check the shipped weights** (`./gradlew :domain:implementation:desktopTest --tests '*PageCorpusTest'`, also part of
    `desktopTest` while the property is set): the import's own crop (`PageTextCrop`), over the labelled pages, against
