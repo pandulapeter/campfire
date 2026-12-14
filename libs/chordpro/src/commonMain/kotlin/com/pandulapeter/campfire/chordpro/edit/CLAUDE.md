@@ -31,12 +31,9 @@
   (indented, or two chords two spaces apart): an unindented `[Am] [G]` is an instrumental bar. A chord goes before the
   character its name starts over, or before the word whose first letter its bracket stands over. Columns are the
   field's: a tab is one, a cluster its letters' (`Graphemes`: a mark none, a wide character or an emoji two). A chord is
-  never inserted inside a markup tag, a character reference, or a cluster (`ChordProLyricColumns`); one before a word
-  goes before the tags that open it.
-- `ChordProLyricChords` edits a lyric line's chords where the line is written (the Visual pane): a chord is the line's
-  n-th bracket holding something (a chord row's marks are none), a place an offset into the parsed text; a chord is set
-  right after the last bracket already standing at that place (inside a tag or not), else before the cluster there,
-  outside the tags opening it, so `bracketAddedAt` says which bracket it became.
+  never inserted inside a markup tag, a character reference, or a cluster; one before a word goes before the tags that
+  open it.
+- `ChordProLyricChords`: a chord is the line's n-th bracket holding something (a chord row's marks are none).
 - `ChordProLyricWords` types a lyric line's words where the line is written (the Visual pane): a range of the parsed
   text replaced, a line break typed splitting the line, a line joined to the one above. Each chord stays over its
   letters (`positionAfterEdit`, words typed where it stands going before it); a tag is taken out only with all it writes
@@ -49,15 +46,10 @@
 - Markup is read line by line in one walk, by the parser's rule (`ChordProMarkupLines`), which the editor's line
   directions share. `ChordProFormattingTags` takes a style off keeping every other byte: a span keeps its other
   attributes, and goes only once it has none.
-- `ChordProCaret*` read and write a backing directive at a caret for the editor's Shortcuts: its parts (`Directives`, a
-  line's written name kept), a part's value or an attribute selected, added, or taken off (`Writes`), a track's steps,
-  tracks, and fills (`Tracks`: a new track goes after the block's last track line, so before its end line), a style line, the song's or the section's (after its start or over line),
-  a sung-over line, the grid, and a meter (`Sections`), and a chord in brackets (`Chords`). New lines are written as the readers read them, never through a model.
-- `ChordProTabBacking` writes a tab's `{x_campfire_tab: play="false"}` (left out of the song's order) as its first line and its style line after it,
-  each only where it says something (an attribute a later version wrote kept), a tab named by the parser's count
-  (`tabs/`'s `TabEnvironmentSpan`). A style renamed or removed reaches a tab's style line through `StyleLines` as any
-  other. Tabs have no relabel path (`withBlockRenamed` takes lyric sections only), so nothing carries an
-  `{x_campfire_over}` for one yet.
+- `ChordProCaret*` (the editor's Shortcuts at a caret) keep a line's written name, and write new lines as the readers
+  read them, never through a model.
+- `ChordProTabBacking` writes a tab's lines only where they say something, an attribute a later version wrote kept.
+  Tabs have no relabel path, so nothing carries an `{x_campfire_over}` for one yet.
 
 ### `ChordProHighlighter`
 
@@ -74,10 +66,8 @@ Chords without brackets are `CHORD` too, each as its reader decides: a grid's ce
 transposition renames (`ChordProTabTransposer.chordWords`), and an `abc` tune's quoted chord symbols (`AbcBars.chordSymbols`;
 a `%%begintext` block is skipped, so it is part of the state).
 
-Grids and backing tracks are read in the kinds there are, so the editor's colours need nothing new (`GridLineHighlights`,
-`BackingTrackHighlights`): what sounds (a chord, a stroke, a struck step) is `CHORD`; bar lines, repeat signs, voltas,
-beats, `%`, `/`, `~`, a count the playback reads, rests, holds, and a track's `|` are `ANNOTATION`; a track's
-instrument and colon are `DIRECTIVE_NAME`. A track is laid out by `BackingTrackLayout`, the reader's own walk.
+Grids and backing tracks are read in the kinds there are, so the editor's colours need nothing new: what sounds is
+`CHORD`, the rest `ANNOTATION`. A track is laid out by `BackingTrackLayout`, the reader's own walk.
 
 A style's name is `STYLE_NAME` wherever a line names one (`StyleNameHighlights`: every `{x_campfire_style}` line,
 and a style's start line's label), whether or not a style answers to it; a section's or a grid's name (`{x_campfire_over: Riff}`) never is.
@@ -106,15 +96,9 @@ line), the first being the one played. A style is the text's own, defined anywhe
 hidden grid's label. `none` (an over line's or a style line's), a directive naming nothing, and a section bound by no label are no
 problem; a style's start line labelled `none` is (`RESERVED_STYLE_LABEL`).
 
-**Tabs** (`TabProblems`, only where the caller gives a `TabPlayer`): an unreadable bar (`UNREADABLE_TAB_BAR`, its
-columns on every staff line), a system no instrument's string count settles (`UNSETTLED_TAB_TUNING`, its first staff
-line), and a repeat sign played plainly (`PLAIN_TAB_REPEAT`: a `|:` or `:|` unpaired in its system, a volta's number
-over the staff). **Only a tab that plays speaks**: one its file styles, or one with a bar that plays notes; a tab that
+**Tabs** (only where the caller gives a `TabPlayer`): **only a tab that plays speaks**: one its file styles, or one with a bar that plays notes; a tab that
 would play nothing anyway is a picture and is never marked, so sketches and bar-less runs do not nag.
 
-`ChordProHeardRanges` places what a backing plays on the text, for an editor to light: each grid bar keyed as the
-playback names it (environment, line, bar; found as the grid writer finds bars) and each step of the named style's
-tracks (`BackingTrackLayout`). Linear, a time-proportion test pinning it; a continued line has no range.
+`ChordProHeardRanges` keys each grid bar as the playback names it; linear, a time-proportion test pinning it.
 
-`ChordProAbcTunes` cuts the `abc` blocks into tunes as the song view does (at a blank line or a directive) and places a
-renderer's line and column back on the text, on the token `AbcTokens.around` finds there.
+`ChordProAbcTunes` cuts the `abc` blocks into tunes as the song view does.
