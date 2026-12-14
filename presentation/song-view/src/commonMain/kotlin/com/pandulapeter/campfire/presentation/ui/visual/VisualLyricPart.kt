@@ -141,7 +141,7 @@ private fun VisualLyricPartContent(
     SectionHead(
         modifier = head,
         handleModifier = handle,
-        title = item?.tuneName?.takeIf { part.songBlock.label == null }?.let { textResource(Res.string.visual_content_tune_for, it) } ?: title,
+        title = item?.tuneName?.takeIf { part.songBlock.label == null }?.let { withInstrumentOf(part.songBlock, textResource(Res.string.visual_content_tune_for, it)) } ?: title,
         passes = backing?.times?.takeIf { isSungOver },
         // Its style chip names its style.
         styleName = null,

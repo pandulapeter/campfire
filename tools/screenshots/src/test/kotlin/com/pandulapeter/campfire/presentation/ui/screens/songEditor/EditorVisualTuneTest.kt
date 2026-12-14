@@ -9,7 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -23,6 +26,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_played_under
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -68,6 +72,18 @@ internal class EditorVisualTuneTest {
         val heardUnder = text(Res.string.backing_played_under, "\u2068$SUNG_VERSE_NAME\u2069")
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(heardUnder), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodes(hasText(text(Res.string.backing_sung_over, TUNE)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
+    fun `a tune written for one instrument is named for it on its head beside its name`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.replace("{start_of_abc}", "{start_of_abc-ukulele}").encodeToByteArray()),
+    ) {
+        openVisualPane()
+        val ukulele = string(Res.string.instrument_ukulele)
+        val head = SemanticsMatcher("a head naming $TUNE and $ukulele") { node ->
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { TUNE in it.text && ukulele in it.text }
+        }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(head, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun AppTestScope.songStyleChip() = hasContentDescription(text(Res.string.song_details_backing_style, PAD)) and hasClickAction()

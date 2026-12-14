@@ -39,11 +39,15 @@ import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
  * too; a negated or unknown selector names nothing.
  */
 @Composable
-fun visualPartTitleOf(parts: SongChartParts, part: SongPart): String {
-    val title = ownTitleOf(parts, part)
-    // A part written for one instrument's players is named for them, as a tab written for one is ("Verse 1 · Guitar"), and
-    // so is a part that is one such tab, whose head names it.
-    val instrument = instrumentWrittenFor(part.songBlock.selector ?: onlyItemOf(part.songBlock)?.selector) ?: return title
+fun visualPartTitleOf(parts: SongChartParts, part: SongPart): String = withInstrumentOf(part.songBlock, ownTitleOf(parts, part))
+
+/**
+ * [title] of [block], named for the instrument its start line, or the start line of the one item it is, is written for
+ * ("Verse 1 · Guitar", "Tune · Reel · Piano"), as a tab written for one is; [title] alone for any other.
+ */
+@Composable
+internal fun withInstrumentOf(block: SongBlock, title: String): String {
+    val instrument = instrumentWrittenFor(block.selector ?: onlyItemOf(block)?.selector) ?: return title
     return listOf(title, instrumentLabel(instrument)).joinIsolated(" · ")
 }
 
