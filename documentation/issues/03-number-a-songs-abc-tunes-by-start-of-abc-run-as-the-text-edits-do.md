@@ -202,8 +202,8 @@ Callers that need no change but must be re-run (their behaviour follows the numb
 style writes, `pickForTune`), `presentation/song-view`'s `rememberPlayableTunes` (`ChordProTunes.tunesOf(ChordProParser.parse(text))`),
 `SongStyleSheetHost.sectionLabelOf`, `VisualDrawnContents.tunesOf`, `BracketPairing.isInTune`, and
 `presentation/feature-editor`'s `EditorStyleWrites`. A `{start_of_abc-piano}` left out by `ChordProConditionals.resolved`
-renumbers the tunes after it in the resolved text against the raw text's; that predates this plan and is not changed
-by it.
+is no tune of the resolved text, whose tunes are numbered without it; song details reads that one text for the page,
+the performance, and the loop alike, so nothing numbers a tune two ways there.
 
 ## Tests
 

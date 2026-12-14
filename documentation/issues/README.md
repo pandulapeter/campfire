@@ -20,8 +20,6 @@ commit was looked at as well.
   of a bar, as a song's ABC tune arriving after Play does (`d62874e929`).
 - **Unwanted files on every device, planned (01)**: a first sync cut short uploads the untouched demo library into a
   folder whose owner had deleted it.
-- **The roadmap workflow, planned (02)**: anybody's issue comment reaches an unattended agent whose commits are pushed
-  to `main`.
 - **CI, fixed**: the ABC performance tests failed in headless Chrome on every push since they were added
   (`078ab7a77e`); the app itself was not affected.
 
@@ -51,7 +49,6 @@ A regression read of the first ten found them sound; its one remark is `a6f9df78
 | No. | Plan | Severity | Lane |
 |---|---|---|---|
 | 01 | Leave the untouched demo library behind on a first sync that was cut short, too | medium | S |
-| 02 | Keep strangers' comments out of the roadmap run's brief, and push its commits from a job the agent never ran in | medium | G |
 | 03 | Number a song's ABC tunes by `{start_of_abc}` run, so a tune inside a section plays and styles as itself | medium | T |
 | 04 | Name each drawn piece of an ABC tune as the backing names the tune | low | T |
 | 05 | End a left-out tab, grid, or tune that has no end line at the next environment's start | low | T |
@@ -61,10 +58,9 @@ A regression read of the first ten found them sound; its one remark is `a6f9df78
 | Lane | Area | Plans, in order | Files owned |
 |---|---|---|---|
 | S | Sync | 01 | `data/sync/implementation` |
-| G | The roadmap workflow | 02 | `.github/` |
 | T | Tunes and conditionals | 03, 04, 05 | `libs/chordpro`, `presentation/music`, `presentation/song-view`, and what 04 names in `presentation/feature-*` |
 
-**Merge order: S, G, T.** No lane builds on another; T touches the most shared UI files and lands last. 04 builds on
+**Merge order: S, T.** Neither lane builds on the other; T touches the most shared UI files and lands last. 04 builds on
 03 (it is dropped if 03 is), and 05 edits `ChordProConditionals` in the module 03 changes, so the three share a lane.
 
 **Shared files:** none between lanes. Every `CLAUDE.md` the plans touch is past its word budget, so their edits reword
@@ -72,35 +68,24 @@ and never add (plan 03 says so).
 
 ## The challenge
 
-Two challengers that wrote none of the plans read all five; all five were amended, none dropped.
+Two challengers that wrote none of the plans read all five written; all five were amended. Plan 02 was dropped
+afterwards by the owner's decision (below).
 
 - **01**: the check also requires the stored index to be this account's (an index unreadable at connect time is not
   reset); where a connection's index starts was traced and recorded, so the plan no longer has a drop condition.
-- **02**: the push moves to a job of its own on a fresh runner with the work job's token read-only (a fresh clone in
-  the agent's own job protects nothing); the paths are read from the commits; build files are held to a branch too.
 - **03**: the parser already cuts a tune's section at a `{comment}`, `{tempo}`, `{transpose}`, or `{chorus}` inside
   it, which the first draft miscounted; the number now survives the cut, and a section is "its tune's own" by its type.
-- **04**: the tune numbers are read from the text as written, not from the page's song as its reader sees it.
+- **04**: the tune numbers are read from the parse of the text the backing is handed; a probe afterwards showed the
+  page and its backing always share one text, so the step is harmless and its test was replaced.
 - **05**: the left-out environment also ends at any end line, and the guard that never fired after a tune is gone.
 
 ## Decisions
 
-| Plan | Question | Recommended | Answer |
-|---|---|---|---|
-| 02 | Does an issue's body written by somebody outside the repository stay in the roadmap run's brief? | Yes | awaiting the owner |
-| 02 | Do commits touching `gradle/`, `*.gradle.kts`, `gradle.properties`, or the wrapper land on a branch, as those touching `.github/` and `.githooks/` do? | Yes | awaiting the owner |
-
-## Found by the challenge, not planned
-
-A song with a tune written for another instrument (`{start_of_abc-piano}`) is numbered two ways for a guitarist: the
-loop parses the text as written, while `songBackingPlaysOf` and `ChordProPlays.playsOf` run over the page's resolved
-song and look its tunes up in the map keyed by the text as written, so the wrong tune plays at a place. Traced by the
-challenger of 03 and 04, not proven with a probe, and no plan was written: the proposed direction is to perform the
-tunes from the reader's text in both `rememberPlayableTunes` callers and hand the loop that same text. Awaiting the
-owner's word on planning it.
-
-`fix-issues.yml` and `ui-test-gaps.yml` push from the agent's own checkout as `roadmap-item.yml` does; they read no
-outsider's text, so plan 02 leaves them alone.
+- **Plan 02 dropped** (the owner, 2026-12-14): the roadmap runs are temporary and are being removed, so
+  `roadmap-item.yml` is not hardened. The finding stands while the workflow exists: an outsider's issue comment reaches
+  an unattended agent whose commits are pushed to `main`.
+- **The tune written for another instrument** (the challenge's extra finding, which the owner asked to have planned):
+  disproven, see below; no plan 06.
 
 ## Checked and found solid
 
@@ -125,6 +110,11 @@ outsider's text, so plan 02 leaves them alone.
   nor lit, consistently (plan 04 keeps the two-tunes-in-one-block half).
 - **A second Visual pane chip on "Home on the Range" starting a section early**: the live run's own labelling of the
   chips was ambiguous, and `5448db5c86` fixes the one cause found; not seen again in its test.
+
+- **A tune written for another instrument numbered two ways** (traced by the challenger of 03 and 04): song details
+  hands the page, `rememberPlayableTunes`, and the loop the one text its player reads (`rememberReaderText`), and the
+  editor reads the draft as written everywhere; a probe with a `{start_of_abc-piano}` tune before a plain one, read for
+  a guitarist, numbered and played the plain tune as 0 throughout.
 
 ## Measurements
 

@@ -29,10 +29,12 @@
 `presentation/song-view/src/commonTest/kotlin/com/pandulapeter/campfire/presentation/ui/songView/TunePlacesTest.kt`,
 `presentation/music/src/commonTest/kotlin/com/pandulapeter/campfire/presentation/ui/backing/SongSungOverTuneTest.kt`,
 `tools/screenshots/src/test/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songDetails/SongTuneBackingTest.kt`
-**Challenged:** amended — the tune texts and pieces are read from the text as written, as `rememberPlayableTunes`
-numbers the tunes, not from the page's song, which song details reads for the player (`readerTextOf`) and which
-renumbers the tunes after a left-out `{start_of_abc-piano}`; `SongGridBacking.tuneTexts` and `RememberTuneHeard`'s
-inverted map are named as changing with the type; the layout effect of the new run cut is bounded.
+**Challenged:** amended — the tune texts and pieces are read from the parse of the text `songBackingPlaysOf` is handed,
+the one `rememberPlayableTunes` numbers the tunes by; `SongGridBacking.tuneTexts` and `RememberTuneHeard`'s inverted map
+are named as changing with the type; the layout effect of the new run cut is bounded. A probe afterwards showed that
+song details hands every reader of the tunes the same text, the player's (`rememberReaderText` in `SongPages.kt`), and
+the editor the draft as written, so the page never numbers a tune apart from its backing: the challenge's reason for
+that step was wrong, the step harmless, and its test is replaced.
 
 **Land after plan 03** (`03-number-a-songs-abc-tunes-by-start-of-abc-run-as-the-text-edits-do.md`): this plan uses its
 `ChordProLine.Verbatim.tune` number and its rule for a tune's text (its lines from the first to the last, joined with
@@ -81,14 +83,12 @@ line) is two tunes to the backing, but `groupIntoRuns` keeps them one drawn run 
 
 ## Fix
 
-Keep naming drawn tunes by text (a drawn tune's text is the same in the text as written and in the page's song, which
-song details reads for the player's instrument, `TabReading.readerTextOf`, and in which `ChordProConditionals.resolved`
-renumbers the tunes after one left out), but let the backing's map know every piece the page draws and where it starts
-in its tune. The map's numbers must be `rememberPlayableTunes`' (`ChordProTunes.tunesOf(ChordProParser.parse(text))`
-over the text as written), which `PlayableTune.environment`, every `SongHeardBar.environment` of a tune, and
-`SongBackingPlays.tunes` carry; today's `tuneTextsOf(read, tunes.keys)` numbers by `read`, which is the page's song
-wherever no tab is heard, so a guitarist's page of a song opening with a piano-only tune names the next tune by the
-piano one's number.
+Keep naming drawn tunes by text, but let the backing's map know every piece the page draws and where it starts in
+its tune. The map's numbers must be `rememberPlayableTunes`' (`ChordProTunes.tunesOf(ChordProParser.parse(text))` over
+the text it is handed), which `PlayableTune.environment`, every `SongHeardBar.environment` of a tune, and
+`SongBackingPlays.tunes` carry. Song details hands that text, the page's song, and the loop the one text its player
+reads (`rememberReaderText`), and the editor the draft as written, so one numbering holds in each; reading the map from
+the parse of that same `text` keeps it so whatever `song` a caller passes.
 
 1. **`:libs:chordpro`, `ChordProTunes`.** Add `public data class TunePiece(val text: String, val at: Int)` and
    `public fun piecesOf(song: ChordProSong): List<List<TunePiece>>`, by tune number as `tunesOf`: each tune's lines cut
@@ -101,7 +101,7 @@ piano one's number.
    `tuneTexts: Map<String, SongBackingPlays.TuneText>`, a new `@Immutable data class TuneText(val environment: Int, val
    at: Int)`, keyed by text trimmed: each heard tune's whole text at 0 (what the Visual pane's `VisualTune` and a
    `BackingPlace.Tune` built from it name), then each of its pieces, the first written first where two texts are alike
-   (as now). Add `tunePieces: Map<Int, List<TunePiece>>` for the heard tunes. Read both from the text as written: in
+   (as now). Add `tunePieces: Map<Int, List<TunePiece>>` for the heard tunes. Read both from the parse of `text`: in
    `songBackingPlaysOf`, only where `tunes` is not empty, `ChordProParser.parse(text)` (reusing `read` where it already
    is that parse, `tabs != null && hasTab`), never from `song`; it runs off the main thread already, with the song's
    model. `SongGridBacking.tuneTexts` (`SongGridStyles.kt`, copied from `plays.tuneTexts`) takes the new type, and
@@ -147,10 +147,10 @@ entry. A tune cut across two section blocks is drawn as two pieces, which `piece
   `` `the second tune of a block of two is followed in the section that draws it` ``.
 - `TunePlacesTest` is unchanged; add to the music module's `SongSungOverTuneTest`:
   `` `a block of two tunes is found by its whole text and by each piece, the second at its offset` ``, and
-  `` `a tune after one written for another instrument is found by the number the backing hears it by` ``: a
-  `{start_of_abc-piano}` tune then a plain one, `songBackingPlaysOf` handed the song parsed from
-  `ChordProConditionals.resolved(text, listOf("guitar"))`, the text as written, no tabs, and tunes 0 and 1: the plain
-  tune's text names environment 1.
+  `` `a tune after one left out for this player is the first tune of the text its backing is handed` ``: a
+  `{start_of_abc-piano}` tune then a plain one, read with `ChordProConditionals.resolved(text, listOf("guitar"))`,
+  `songBackingPlaysOf` handed the song parsed from that text, that text, no tabs, and tune 0: the plain tune's text
+  names environment 0 and is the one played.
 - The notes lit and the play chip are composition: cover them with one UI test in `tools/screenshots`
   (`tools/screenshots/src/test/kotlin/com/pandulapeter/campfire/presentation/ui/screens/songDetails/SongTuneBackingTest.kt`,
   which already plays a song's tune; `tools/screenshots/CLAUDE.md` says how a song is planted and the backing driven): `` `a block of two ABC tunes has a play chip and lights the second tune's notes as it plays` ``.

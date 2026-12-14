@@ -17,8 +17,7 @@ section 4 of the `codebase-review` skill for this sweep; read that section and t
 Stop and tell the owner if any fails:
 
 - `git status` is clean on `main` and this folder is committed.
-- Every plan has its `**Challenged:**` line (all five do).
-- Both decisions in `README.md` have an answer; plan 02 is carried out as the answers say.
+- Every plan has its `**Challenged:**` line.
 - `./gradlew desktopTest` passes.
 
 Then `START=$(git rev-parse HEAD)`.
@@ -28,12 +27,11 @@ Then `START=$(git rev-parse HEAD)`.
 | Lane | Worktree and branch | Plans, in order | Model |
 |---|---|---|---|
 | S | `.claude/worktrees/lane-s`, `lane-s` | 01 | opus |
-| G | `.claude/worktrees/lane-g`, `lane-g` | 02 | opus |
 | T | `.claude/worktrees/lane-t`, `lane-t` | 03, 04, 05 | opus |
 
 `git worktree add .claude/worktrees/lane-<x> -b lane-<x> $START` for each, and one `general-purpose` subagent per lane,
-all three spawned in one message. Lane G runs no Gradle build of its own beyond the hook's, so the three stay within
-the two build slots the hooks queue for; a lane that runs `./gradlew` directly does so one build at a time.
+both spawned in one message, which keeps them within the two build slots the hooks queue for; a lane that runs
+`./gradlew` directly does so one build at a time.
 
 ## The lane prompt
 
@@ -52,8 +50,7 @@ the two build slots the hooks queue for; a lane that runs `./gradlew` directly d
 > their budgets. No file, function, or constructor already past its size limit may end a commit longer than it began.
 > Verify with the tests of the touched modules (`./gradlew :<module>:desktopTest`) and a compile of every platform the
 > change touches (`:app:desktop:compileKotlin`, `:app:android:compileDebugKotlin`,
-> `:app:ios:linkDebugFrameworkIosSimulatorArm64`, `:app:web:compileKotlinWasmJs`); plan 02 is checked as its Tests
-> section says. `git rm` the plan file in the same commit as its fix. Load the `commit-messages` skill and commit
+> `:app:ios:linkDebugFrameworkIosSimulatorArm64`, `:app:web:compileKotlinWasmJs`). `git rm` the plan file in the same commit as its fix. Load the `commit-messages` skill and commit
 > with `CAMPFIRE_DEFER_GRADLE=1 git commit -m "<one sentence>"`, then check:
 >
 > ```
@@ -70,7 +67,7 @@ the two build slots the hooks queue for; a lane that runs `./gradlew` directly d
 
 ## Landing
 
-In the order **S, G, T**, as lanes report: list the paths each lane's commits touched
+In the order **S, T**, as lanes report: list the paths each lane's commits touched
 (`git -C <worktree> log --stat --format=%s main..lane-<x>`) and stop on any outside the lane's files in `README.md`;
 `git rebase main` in the lane's worktree; if it replayed onto anything new, `.githooks/verify --branch` again; then
 `git -C <main checkout> merge --ff-only lane-<x>`.
