@@ -88,6 +88,21 @@ public object ChordProLyricWords {
         return ChordProLines.joinLines(lines.subList(0, line - 1) + (lines[line - 1] + lines[line]) + lines.subList(line + 1, lines.size), text)
     }
 
+    /**
+     * [text] with the lyric line written from the line [line] over several (each but the last ending in a backslash)
+     * written on that one line, as it reads: so an edit of its words or chords, which every writer makes on one written
+     * line, starts from the line it edits. The text given back where the line is written on one, or is no lyric line.
+     */
+    public fun withLineUnbroken(text: String, line: Int): String {
+        val lines = ChordProLines.splitLines(text)
+        if (lines.getOrNull(line)?.endsWith(ChordProContinuations.MARKER) != true) return text
+        val read = ChordProLineScanner.read(text).firstOrNull { it.index >= line }?.takeIf { it.index == line && it.writtenLines.size > 1 } ?: return text
+        if (read.isSourceComment || read.directive != null || read.isDelegated) return text
+        val mode = read.environment?.substringBefore('-')
+        if (mode == ChordProVocabulary.TAB || mode == ChordProVocabulary.GRID) return text
+        return ChordProLines.joinLines(lines.subList(0, line) + read.raw + lines.subList(line + read.writtenLines.size, lines.size), text)
+    }
+
     /** Whether [line] is a line of lyrics (or a blank one) written on one line, as the parser reads it. */
     private fun isLyricLine(line: ChordProLineScanner.ScannedLine): Boolean {
         val mode = line.environment?.substringBefore('-')

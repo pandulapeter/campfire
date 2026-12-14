@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -129,5 +130,27 @@ class ChordProLyricWordsTest {
             "{start_of_tab}\ne|---|\nOne\n{end_of_tab}\n" to 2,
             "{start_of_verse}\nOne\n{comment: Soft}\n{end_of_verse}\n" to 2,
         ).forEach { (text, line) -> assertEquals(text, ChordProLyricWords.withLineJoined(text, line), text) }
+    }
+
+    private val continued = "{start_of_verse}\n[G]Paper boat \\\n    on the [C]river\nNext\n{end_of_verse}\n"
+
+    @Test
+    fun `a line written over several is written on one as it reads and any other text is given back`() {
+        assertEquals("{start_of_verse}\n[G]Paper boat on the [C]river\nNext\n{end_of_verse}\n", ChordProLyricWords.withLineUnbroken(continued, 1))
+        assertEquals(continued, ChordProLyricWords.withLineUnbroken(continued, 3))
+        val tab = "{start_of_tab}\ne|---| \\\nB|---|\n{end_of_tab}\n"
+        assertEquals(tab, ChordProLyricWords.withLineUnbroken(tab, 1))
+    }
+
+    @Test
+    fun `a line written over several takes words typed chords added and moved and a move on one written line`() {
+        val unbroken = ChordProLyricWords.withLineUnbroken(continued, 1)
+        assertEquals("[G]Paper boat on the [C]river now", ChordProLyricWords.withWordsEdited(unbroken, 1, 23, 23, " now").lines()[1])
+        assertEquals("[G]Paper [D]boat on the [C]river", ChordProLyricChords.withChordAdded(unbroken, 1, 6, "D").lines()[1])
+        assertEquals("[G]Paper boat on [C]the river", ChordProLyricChords.withChordMoved(unbroken, 1, 1, 14).lines()[1])
+        assertEquals(
+            "{start_of_verse}\nNext\n[G]Paper boat on the [C]river\n{end_of_verse}\n",
+            ChordProBlockLines.withLineMoved(unbroken, block = 0, line = 0, isUp = false)?.text,
+        )
     }
 }

@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
-import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
 /**
@@ -110,29 +109,7 @@ public object ChordProBlockComments {
     public fun withCommentMoved(text: String, comment: SongBlockContent.Comment, isUp: Boolean): SongBlockEdit? {
         val written = ChordProLines.splitLines(text)
         if (comment.lastLine !in written.indices || commentNameOf(written[comment.line]) == null) return null
-        val bodyStart = ChordProHeaderLayout.bodyStartIndex(written)
-        val units = ChordProSongBlocks.blocksOf(text).flatMap { block ->
-            block.lines.filter { it.lyrics != null }.map { it.line..it.lastLine } + block.contents.map { it.line..it.lastLine }
-        }
-        val unitOf = { line: Int -> units.firstOrNull { line in it } ?: line..line }
-        val neighbourLine = if (isUp) {
-            (comment.line - 1 downTo bodyStart).firstOrNull { written[it].isNotBlank() }
-        } else {
-            (comment.lastLine + 1 until written.size).firstOrNull { written[it].isNotBlank() }
-        } ?: return null
-        val neighbour = unitOf(neighbourLine)
-        val moved = written.subList(comment.line, comment.lastLine + 1)
-        val before = written.subList(0, comment.line)
-        val after = written.subList(comment.lastLine + 1, written.size)
-        // A gap the comment stood alone in closes behind it.
-        val closed = if (before.lastOrNull()?.isBlank() == true && after.firstOrNull()?.isBlank() == true) 1 else 0
-        val rest = before + after.drop(closed)
-        val at = if (isUp) neighbour.first else neighbour.last + 1 - moved.size - closed
-        val aboveIsEnd = rest.getOrNull(at - 1)?.let(ChordProSongBlocks::isEndLine) == true
-        val belowIsStart = rest.getOrNull(at)?.let { ChordProSongBlocks.isStartLine(it) } == true
-        val inserted = (if (aboveIsEnd) listOf("") else emptyList()) + moved + (if (belowIsStart) listOf("") else emptyList())
-        val result = rest.subList(0, at) + inserted + rest.subList(at, rest.size)
-        return SongBlockEdit(ChordProLines.joinLines(result, text), lines = listOf(at + if (aboveIsEnd) 1 else 0))
+        return ChordProBlockItems.withItemMoved(text, comment.line..comment.lastLine, isUp)
     }
 
     private fun nameOf(style: CommentStyle, isShort: Boolean) = when (style) {

@@ -1,0 +1,80 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.grid
+
+import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+
+/**
+ * An item among a song's blocks moved and removed by its written lines, as the editor's Visual pane walks a note, a
+ * picture, a tab, or a tune to its place: whatever its lines hold, they are moved and removed whole, and every other line
+ * is kept. A comment is named as [ChordProBlockComments] names it; any other item by the lines the pane types it as.
+ */
+public object ChordProBlockItems {
+
+    /**
+     * [text] with the item written on [lines] moved past the item beside it, up ([isUp]) or down: a lyric line, a run of
+     * anything else ([SongBlock.contents]), or any other line (a section's start or end line, a directive), blank lines
+     * staying where they stand. It so walks out of a section into the space between two (the lead of the one after), and
+     * into the next. An item that is an environment of its own (a tab, a tune), which no section can hold, passes a
+     * section with an environment whole instead. A blank line is kept between it and a section's end line above it or
+     * start line below it, and a gap it leaves is not doubled. Its first written line is named in [SongBlockEdit.lines].
+     * Null where its lines are not in [text], they hold only blank lines, or there is nowhere to go.
+     */
+    public fun withItemMoved(text: String, lines: IntRange, isUp: Boolean): SongBlockEdit? {
+        val written = ChordProLines.splitLines(text)
+        if (lines.isEmpty() || lines.last !in written.indices || written.subList(lines.first, lines.last + 1).all { it.isBlank() }) return null
+        val bodyStart = ChordProHeaderLayout.bodyStartIndex(written)
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        val units = blocks.flatMap { block ->
+            block.lines.filter { it.lyrics != null }.map { it.line..it.lastLine } + block.contents.map { it.line..it.lastLine }
+        }
+        val isEnvironment = ChordProSongBlocks.isStartLine(written[lines.first])
+        val unitOf = { line: Int ->
+            blocks.firstOrNull { block -> isEnvironment && block.environment != null && line in block.firstLine..block.lastLine && lines.first !in block.firstLine..block.lastLine }
+                ?.let { it.firstLine..it.lastLine }
+                ?: units.firstOrNull { line in it }
+                ?: line..line
+        }
+        val neighbourLine = if (isUp) {
+            (lines.first - 1 downTo bodyStart).firstOrNull { written[it].isNotBlank() }
+        } else {
+            (lines.last + 1 until written.size).firstOrNull { written[it].isNotBlank() }
+        } ?: return null
+        val neighbour = unitOf(neighbourLine)
+        val moved = written.subList(lines.first, lines.last + 1)
+        val before = written.subList(0, lines.first)
+        val after = written.subList(lines.last + 1, written.size)
+        // A gap the item stood alone in closes behind it, and one it leaves at the song's end goes.
+        val closed = if (before.lastOrNull()?.isBlank() == true && after.firstOrNull()?.isBlank() == true) 1 else 0
+        val rest = if (after.isEmpty()) before.dropLastWhile { it.isBlank() } else before + after.drop(closed)
+        val at = if (isUp) neighbour.first else neighbour.last + 1 - moved.size - closed
+        val aboveIsEnd = rest.getOrNull(at - 1)?.let(ChordProSongBlocks::isEndLine) == true
+        val belowIsStart = rest.getOrNull(at)?.let { ChordProSongBlocks.isStartLine(it) } == true
+        val inserted = (if (aboveIsEnd) listOf("") else emptyList()) + moved + (if (belowIsStart) listOf("") else emptyList())
+        val result = rest.subList(0, at) + inserted + rest.subList(at, rest.size)
+        return SongBlockEdit(ChordProLines.joinLines(result, text), lines = listOf(at + if (aboveIsEnd) 1 else 0))
+    }
+
+    /**
+     * [text] without the item written on [lines], a gap it stood alone in not doubled, nor left at the song's end. Null
+     * where its lines are not in [text].
+     */
+    public fun withItemRemoved(text: String, lines: IntRange): String? {
+        val written = ChordProLines.splitLines(text)
+        if (lines.isEmpty() || lines.first < 0 || lines.last !in written.indices) return null
+        val before = written.subList(0, lines.first)
+        val after = written.subList(lines.last + 1, written.size)
+        // At the song's end the gap before it goes too, the file ending where it ended.
+        if (after.isEmpty()) return ChordProLines.joinLines(before.dropLastWhile { it.isBlank() }, text)
+        val closed = if (before.lastOrNull()?.isBlank() == true && after.first().isBlank()) 1 else 0
+        return ChordProLines.joinLines(before + after.drop(closed), text)
+    }
+}
