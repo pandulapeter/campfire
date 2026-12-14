@@ -70,4 +70,4 @@ internal fun chordChangeLineCenter(anchor: Float, lineWidth: Float, isRunRightTo
 internal fun chordStandsAtItsChange(chordLeft: Float, wantedLeft: Float) = abs(chordLeft - wantedLeft) < 0.5f
 
 /** How wide a change line is, and so how far past the row's edges the chords' clip reaches to leave room for one. */
-internal val CHANGE_LINE_WIDTH = 2.dp
+internal val CHANGE_LINE_WIDTH = 1.5.dp
