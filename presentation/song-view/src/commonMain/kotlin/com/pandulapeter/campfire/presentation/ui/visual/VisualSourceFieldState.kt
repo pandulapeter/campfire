@@ -74,15 +74,22 @@ internal class VisualSourceFieldState(written: String, caret: Int) {
 
 /**
  * [text] with the item typed as written whose first line is [line] edited by [edit], the stretch typed over its lines as
- * they were ([previous]); [text] as it is where those lines are no longer there, as after a change from elsewhere. Every
- * letter of it taken takes the item out, its lines with it ([ChordProBlockItems.withItemRemoved]), rather than leave a
- * blank line where it stood.
+ * they were ([previous], one `\n` between each, whatever line breaks [text] is written with); [text] as it is where those
+ * lines are no longer there, as after a change from elsewhere. A line break typed is written as the text writes its own.
+ * Every letter of it taken takes the item out, its lines with it ([ChordProBlockItems.withItemRemoved]), rather than
+ * leave a blank line where it stood.
  */
 internal fun withSourceEdited(text: String, line: Int, previous: String, edit: TypedEdit): String {
+    val lastLine = line + previous.count { it == '\n' }
     val start = ChordProLineOffsets.lineStartOf(text, line)
-    if (!text.startsWith(previous, start) || edit.end > previous.length) return text
+    val end = ChordProLineOffsets.lineEndOf(text, ChordProLineOffsets.lineStartOf(text, lastLine))
+    if (start > end || text.substring(start, end).withPlainLineBreaks() != previous || edit.end > previous.length) return text
     if (edit.start == 0 && edit.end == previous.length && edit.words.isEmpty()) {
-        return ChordProBlockItems.withItemRemoved(text, line..line + previous.count { it == '\n' }) ?: text
+        return ChordProBlockItems.withItemRemoved(text, line..lastLine) ?: text
     }
-    return text.replaceRange(start + edit.start, start + edit.end, edit.words)
+    val firstBreak = ChordProLineOffsets.lineEndOf(text, 0)
+    val lineBreak = text.substring(firstBreak, firstBreak + ChordProLineOffsets.lineBreakLengthAt(text, firstBreak)).ifEmpty { "\n" }
+    return text.replaceRange(start, end, previous.replaceRange(edit.start, edit.end, edit.words.withPlainLineBreaks()).replace("\n", lineBreak))
 }
+
+private fun String.withPlainLineBreaks() = replace("\r\n", "\n").replace('\r', '\n')
