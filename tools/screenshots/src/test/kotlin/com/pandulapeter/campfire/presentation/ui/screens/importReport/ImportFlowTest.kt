@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.importReport
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -19,6 +20,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.importing.LoadedPage
+import com.pandulapeter.campfire.data.repository.api.PageRepository
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
@@ -30,6 +33,9 @@ import com.pandulapeter.campfire.presentation.resources.import_review_skipped
 import com.pandulapeter.campfire.presentation.resources.import_review_styles
 import com.pandulapeter.campfire.presentation.resources.import_review_title_empty
 import com.pandulapeter.campfire.presentation.resources.import_status_skipped
+import com.pandulapeter.campfire.presentation.resources.page_link_intro
+import com.pandulapeter.campfire.presentation.resources.page_link_title
+import com.pandulapeter.campfire.presentation.resources.page_not_read
 import com.pandulapeter.campfire.presentation.resources.settings_library
 import com.pandulapeter.campfire.presentation.resources.settings_library_summary_with_styles
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
@@ -37,9 +43,17 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
+import org.koin.dsl.module
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+
+/** A system web view that reaches every page and finds no song text on any, as on a bot check. */
+private object UnreadablePages : PageRepository {
+    override val canLoadPages = true
+
+    override suspend fun load(address: String) = LoadedPage.NotRead(LoadedPage.NotRead.Reason.UNREADABLE)
+}
 
 @OptIn(ExperimentalTestApi::class)
 internal class ImportFlowTest {
@@ -104,6 +118,18 @@ internal class ImportFlowTest {
         assertEquals(before, songFileNames())
     }
 
+    @Test
+    fun `a shared page the system cannot read ends the import offering to copy the page in the browser`() =
+        runAppTest(extraFakes = listOf(module { single<PageRepository> { UnreadablePages } })) {
+            val before = songFileNames()
+            // The address arrives as a platform hands over a shared link.
+            runOnIdle { viewModel.pastedSongController.newSongFromText(PAGE_ADDRESS) }
+            waitForText(string(Res.string.page_not_read))
+            onNode(hasText(string(Res.string.page_link_title)) and hasClickAction()).performClick()
+            waitForText(string(Res.string.page_link_intro))
+            assertEquals(before, songFileNames())
+        }
+
     private fun AppTestScope.pickFromNewMenu() {
         onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
         // In the menu's popup: the demo library is two songs, so the list under it ends in a hint with the same button.
@@ -134,6 +160,7 @@ private const val FIRST_NAME = "campfire_tests-a_new_song.cho"
 private const val SECOND_NAME = "campfire_tests-the_long_road_north.cho"
 private const val FIRST_TITLE = "A New Song"
 private const val SECOND_TITLE = "The Long Road North"
+private const val PAGE_ADDRESS = "https://example.com/songs/a-new-song"
 private const val DAMAGED_ARCHIVE = "damaged.zip"
 private const val STYLE_NAME = "folk_strum.style"
 private const val TIMEOUT_MILLIS = 10_000L
