@@ -14,6 +14,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -33,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.deselect_all
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_keep_both
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.import_files
+import com.pandulapeter.campfire.presentation.resources.import_files_empty
 import com.pandulapeter.campfire.presentation.resources.import_review_already_there
 import com.pandulapeter.campfire.presentation.resources.import_review_confirm
 import com.pandulapeter.campfire.presentation.resources.import_review_conflicts
@@ -41,6 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.import_review_summary_co
 import com.pandulapeter.campfire.presentation.resources.import_review_tags
 import com.pandulapeter.campfire.presentation.resources.import_review_title
 import com.pandulapeter.campfire.presentation.resources.import_replace_title
+import com.pandulapeter.campfire.presentation.resources.import_warning_setlists_off
 import com.pandulapeter.campfire.presentation.resources.import_review_songs
 import com.pandulapeter.campfire.presentation.resources.select_all
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
@@ -56,6 +60,7 @@ import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.textLayout
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipEntry
@@ -220,6 +225,22 @@ internal class ImportReviewTest {
     }
 
     /** Picks [archive] from the Songs screen's New menu, and waits for its review. */
+    @Test
+    fun `the review warns that setlists are switched off and says when a search matches no file`() = runAppTest(
+        pickedFiles = listOf(setlistArchive),
+        extraPreferences = mapOf("areSetlistsEnabled" to JsonPrimitive(false)),
+    ) {
+        onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
+        onNode(hasText(string(Res.string.import_files)) and hasAnyAncestor(isPopup())).performClick()
+        waitUntil(timeoutMillis = REVIEW_TIMEOUT_MILLIS) {
+            onAllNodesWithText(string(Res.string.import_warning_setlists_off)).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrue(onAllNodesWithText(NEW_SONG_TITLE, substring = true).fetchSemanticsNodes().isNotEmpty(), "The new song is not listed.")
+        onNode(hasSetTextAction()).performTextInput(NO_MATCH)
+        waitUntil(timeoutMillis = REVIEW_TIMEOUT_MILLIS) { onAllNodesWithText(string(Res.string.import_files_empty)).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(onAllNodesWithText(NEW_SONG_TITLE, substring = true).fetchSemanticsNodes().isEmpty(), "A song the search leaves out is still listed.")
+    }
+
     private fun AppTestScope.startImport() {
         onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
         // In the menu's popup: the demo library is two songs, so the list under it ends in a hint with the same button.
@@ -239,6 +260,16 @@ internal class ImportReviewTest {
                 "new.cho" to resourceText("songs/$NEW_SONG"),
                 "identical.cho" to demoSongText(HOME_ON_THE_RANGE),
                 "colliding.cho" to resourceText("songs/$COLLISION"),
+            ),
+        )
+
+    /** A song no library has and a setlist, which a library with its setlists switched off is warned about. */
+    private val setlistArchive
+        get() = ImportedFile(
+            name = "evening.zip",
+            bytes = zipOf(
+                "new.cho" to resourceText("songs/$NEW_SONG"),
+                "two_songs.setlist.json" to resourceText("setlists/campfire_tests-two_songs.setlist.json"),
             ),
         )
 
@@ -269,6 +300,8 @@ private const val NEW_SONG = "campfire_tests-a_new_song.cho"
 /** A song whose header names it after a demo song it does not match. */
 private const val COLLISION = "house_of_the_rising_sun_rewritten.cho"
 private val NUMBERED_COLLISION = File(HOUSE_OF_THE_RISING_SUN).nameWithoutExtension + "_2.cho"
+private const val NO_MATCH = "Nothing is named like this"
+private const val NEW_SONG_TITLE = "A New Song"
 private const val REVIEW_TIMEOUT_MILLIS = 10_000L
 
 /** The languages whose title for the review was cut short at a large text size, shortened since. */
