@@ -18,14 +18,17 @@ to Text or is transposed.
   title is a section's name, else its place ("Section 2", never its first words). A tab's or tune's selector is typed
   as written, never picked.
 - **Tabs, tunes, and pictures are drawn by song details' song view**; LilyPond, SVG, and grids among the words stay
-  rows, as all of it does on the Backing screen, which provides no drawing.
+  rows, as all of it does on the Backing screen, which provides no drawing. A tab's row is the chart's row of a tab,
+  never its bars again in lane form, since no note is edited on a staff.
 - **A part holding a grid draws its bars first, then all else as a lyric part**: no line is written inside a grid, no
   part cut above one. A part that is one item is its head alone with the item under it.
 
 ## Backing
 
 - **Which parts share bars is said in words, never by color**, each name a link stepping the page to that part as a
-  pedal does. A part's style is picked only in the song's styles sheet (`ui/songBacking`), never on heads or in sheets.
+  pedal does (the app has no reduced motion setting to follow). A hidden grid is drawn whenever a link to it is (both
+  need the backing), so a link never has to reveal one. A part's style is picked only in the song's styles sheet
+  (`ui/songBacking`), never on heads or in sheets.
 - **Add backing** (a lyric section of chords playing nothing) is one undo step, reusing bars holding its chords, else a
   new hidden grid every like part is played over too. Nothing plays, and the part holds still as the grid comes in.
 - **The backing is followed as song details follows it**, suspended by the reader's scroll and while typing; a part
