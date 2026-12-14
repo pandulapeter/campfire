@@ -21,7 +21,8 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
   struck). `N.C.` and anything before the first chord is silence; a grid where no chord sounds plays its bars, silent
   (whoever plays them decides whether a text with no chord at all plays anything).
 - An empty bar, `%`, and `%%` count the run's most common bar length. `%` plays the last heard bar again, `%%` the last
-  two; both are lit where the sign is.
+  two; both are lit where the sign is. The song view reads `%%` after a blank line, and an empty bar's width, per
+  run; playing reads them per environment.
 - `:|` goes back to the last `|:`, else to just after the last repeat, else to the start, and repeats once. A last
   ending, which closes nothing, is its own bar, so an outer repeat's ending can follow an inner one's last. A repeat
   followed by endings goes round until its highest one has played. `>` is layout only.
