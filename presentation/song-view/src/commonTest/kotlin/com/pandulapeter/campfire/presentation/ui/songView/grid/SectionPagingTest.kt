@@ -56,6 +56,17 @@ class SectionPagingTest {
     }
 
     @Test
+    fun `a change of tempo that would end a page moves to the next one with what it heads`() {
+        // A verse, the change's line, and a verse: the line fits under the first verse, and both pages hold as much either way.
+        val sections = listOf(listOf(100, 100, 100), listOf(40), listOf(100, 100, 100))
+        assertEquals(listOf(0, 0, 0, 0, 1, 1, 1), page(sections, maxRowHeight = 400, isCuttableBefore = { false }).pageOfEveryUnit())
+        assertEquals(
+            listOf(0, 0, 0, 1, 1, 1, 1),
+            page(sections, maxRowHeight = 400, isCuttableBefore = { false }, isKeptWithNext = { it == 1 }).pageOfEveryUnit(),
+        )
+    }
+
+    @Test
     fun `two narrow sections are set side by side on the page`() {
         val grid = page(listOf(listOf(100), listOf(80), listOf(60), listOf(100)), maxRowHeight = 1000, narrow = setOf(1, 2))
         assertEquals(1, grid.pageCount)
@@ -155,6 +166,7 @@ class SectionPagingTest {
         narrow: Set<Int> = emptySet(),
         isCuttableBefore: (Int) -> Boolean = { true },
         isStanzaBreakBefore: (Int) -> Boolean = { false },
+        isKeptWithNext: (Int) -> Boolean = { false },
     ): SectionGrid {
         val heights = sectionUnits.flatten()
         val sectionStarts = IntArray(sectionUnits.size + 1).also { starts ->
@@ -171,6 +183,7 @@ class SectionPagingTest {
             lineHeight = LINE_HEIGHT,
             lineCount = { 1 },
             isStanzaBreakBefore = isStanzaBreakBefore,
+            isKeptWithNext = isKeptWithNext,
         )
     }
 

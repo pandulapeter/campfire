@@ -48,7 +48,9 @@ the step keys, fewest pages first.
   comments, key changes, tabs, grids, headings, and timing lines. Never a chunk holding a tune, nor the Chords, Scales,
   or first sections; a kind is added only with its probe.
 - **Tempo and time changes** are lines where they stand, laid out as any section is (the click follows what most of the
-  screen plays, `ui/metronome`), but never half of a side-by-side pair: a timing line says how what is under it is played.
+  screen plays, `ui/metronome`), but never half of a side-by-side pair: a timing line says how what is under it is played. Left at a page's or
+  column's foot it costs a stub (`LayoutScoring.isKeptWithNext`), so it moves on with what it heads wherever as few pages
+  allow.
 
 ### Turned by column (`PageTurn.COLUMN`)
 

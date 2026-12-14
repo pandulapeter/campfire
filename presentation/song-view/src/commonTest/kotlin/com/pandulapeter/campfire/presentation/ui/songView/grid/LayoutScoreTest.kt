@@ -44,6 +44,30 @@ class LayoutScoreTest {
     }
 
     @Test
+    fun `a column ending with a change of tempo costs a stub unless the song ends there`() {
+        val sections = listOf(listOf(100), listOf(100), listOf(100))
+        val kept = LayoutScoring(sectionStarts = sectionStartsOf(sections), lineHeight = LINE_HEIGHT, lineCount = { 1 }, isStanzaBreakBefore = { false }) {
+            it == 1
+        }
+        assertEquals(0.0, kept.columnCost(0, 1))
+        assertTrue(kept.columnCost(0, 2) > 0.0)
+        assertEquals(0.0, kept.columnCost(2, 3))
+        assertEquals(0.0, scoring(sections).columnCost(0, 2))
+    }
+
+    @Test
+    fun `a grid leaving a change of tempo at a column’s foot scores worse than one stacking it over what it heads`() {
+        val sections = listOf(listOf(100), listOf(100), listOf(100))
+        val scoring = LayoutScoring(sectionStarts = sectionStartsOf(sections), lineHeight = LINE_HEIGHT, lineCount = { 1 }, isStanzaBreakBefore = { false }) {
+            it == 1
+        }
+        val stranded = SectionGrid(rows = IntArray(3), columns = intArrayOf(0, 0, 1), columnCounts = intArrayOf(2))
+        val headed = SectionGrid(rows = IntArray(3), columns = intArrayOf(0, 1, 1), columnCounts = intArrayOf(2))
+        fun SectionGrid.scored() = score(intArrayOf(100, 100, 100), scoring, IntArray(3), SECTION_GAP, maxRowHeight = 1000) { 0 }
+        assertTrue(headed.scored() < stranded.scored())
+    }
+
+    @Test
     fun `only the pages before the last pay for the space they leave`() {
         val sections = listOf(listOf(100), listOf(100), listOf(100))
         val scoring = scoring(sections)

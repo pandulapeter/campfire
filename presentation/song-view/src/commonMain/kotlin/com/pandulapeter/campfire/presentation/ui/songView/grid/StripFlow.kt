@@ -35,9 +35,10 @@ internal fun flowIntoStrip(
     lineHeight: Int,
     lineCount: (unit: Int) -> Int,
     isStanzaBreakBefore: (unit: Int) -> Boolean,
+    isKeptWithNext: (section: Int) -> Boolean = { false },
 ): StripLayout? {
     if (sectionStarts.size < 2) return null
-    val scoring = LayoutScoring(sectionStarts, lineHeight, lineCount, isStanzaBreakBefore)
+    val scoring = LayoutScoring(sectionStarts, lineHeight, lineCount, isStanzaBreakBefore, isKeptWithNext)
     val unitCount = scoring.unitCount
     val flow = ColumnFlow(
         scoring = scoring,

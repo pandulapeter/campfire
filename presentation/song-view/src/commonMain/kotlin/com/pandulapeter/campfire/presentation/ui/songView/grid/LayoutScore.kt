@@ -23,13 +23,15 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
  * [lineCount] is how many lines of lyrics a unit is and [isStanzaBreakBefore] whether a cut in front of it falls where
  * the song's writer already marked a boundary. Only lines of lyrics count towards a stub: a row of chord diagrams, a
  * system of tablature, a comment or the song's own first section is no stranded line, and a section of them pays for
- * its cuts and nothing else.
+ * its cuts and nothing else. A section [isKeptWithNext] says so of - a change of tempo or time, which says how what is
+ * under it is played - costs a stub where a column ends with it, as a header stranded at a column's foot would.
  */
 class LayoutScoring(
     val sectionStarts: IntArray,
     lineHeight: Int,
     lineCount: (unit: Int) -> Int,
     private val isStanzaBreakBefore: (unit: Int) -> Boolean,
+    private val isKeptWithNext: (section: Int) -> Boolean = { false },
 ) {
 
     val unitCount = sectionStarts.last()
@@ -70,7 +72,8 @@ class LayoutScoring(
     fun columnCost(from: Int, end: Int): Double {
         val startsInside = !isSectionStart(from)
         val endsInside = !isSectionStart(end)
-        if (!startsInside && !endsInside) return 0.0
+        val stranded = if (end < unitCount && !endsInside && isStrandedBefore(end)) STUB_PENALTY else 0.0
+        if (!startsInside && !endsInside) return stranded
         val firstSection = unitSections[from]
         val lastSection = unitSections[end - 1]
         var cost = 0.0
@@ -80,8 +83,11 @@ class LayoutScoring(
             if (!startsInside || firstSection != lastSection) cost += pieceCost(linesOf(sectionStarts[lastSection], end))
             cost += cutCost(end)
         }
-        return cost
+        return cost + stranded
     }
+
+    /** Whether a column ending in front of [unit], which starts a section, leaves a section kept with its next at its foot. */
+    fun isStrandedBefore(unit: Int) = unit in 1 until unitCount && isKeptWithNext(unitSections[unit - 1])
 
     /**
      * What a column of a page that is not the song's last costs for ending [empty] pixels short of the screen: by the
@@ -135,13 +141,21 @@ fun SectionGrid.score(
         pieceStart = unit
     }
     for (unit in 0 until unitCount) score += scoring.wrapCost(wrappedLines(unit))
+    // A row joined under the one before it continues its page's column, so only a cell boundary that is no such seam
+    // leaves the section before it at a column's foot.
+    var rowPage = -1
+    val pageOfRows = IntArray(columnCounts.size) { row -> if (startsPage(row)) ++rowPage else rowPage }
+    for (unit in 1 until unitCount) {
+        if (unitSections[unit] == unitSections[unit - 1] || isInSameCell(unit, unit - 1) || !scoring.isStrandedBefore(unit)) continue
+        val isStacked = rows[unit] != rows[unit - 1] && pageOfRows[rows[unit]] == pageOfRows[rows[unit - 1]]
+        if (!isStacked) score += STUB_PENALTY
+    }
 
     val arrangement = arrange(heights, sectionGap, rowGap = 0, unitSections = unitSections, piecePadding = piecePadding)
     val pageCount = arrangement.pageBottoms.size
     if (pageCount < 2) return score
     // With no gap between them, every page starts where the one before it ends.
-    var page = -1
-    val pageOfRow = IntArray(columnCounts.size) { row -> if (startsPage(row)) ++page else page }
+    val pageOfRow = pageOfRows
     val rowsOfPage = IntArray(pageCount)
     pageOfRow.forEach { rowsOfPage[it]++ }
     val columnBottoms = Array(pageCount) { IntArray(columnCounts[pageOfRow.indexOf(it)]) }

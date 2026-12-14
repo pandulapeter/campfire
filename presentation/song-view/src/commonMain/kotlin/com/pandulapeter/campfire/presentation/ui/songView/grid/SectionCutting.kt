@@ -47,9 +47,10 @@ internal fun flowLikeAMagazine(
     lineHeight: Int,
     lineCount: (unit: Int) -> Int,
     isStanzaBreakBefore: (unit: Int) -> Boolean,
+    isKeptWithNext: (section: Int) -> Boolean = { false },
 ): SectionGrid {
     if (sectionStarts.size < 2) return emptyGrid()
-    val scoring = LayoutScoring(sectionStarts, lineHeight, lineCount, isStanzaBreakBefore)
+    val scoring = LayoutScoring(sectionStarts, lineHeight, lineCount, isStanzaBreakBefore, isKeptWithNext)
     val unitCount = scoring.unitCount
     // Measured only for the column counts a row is actually tried in, since every width is a pass over the song.
     val flows = arrayOfNulls<ColumnFlow>(columnCount)
@@ -151,21 +152,16 @@ internal fun flowIntoPages(
     lineCount: (unit: Int) -> Int,
     isStanzaBreakBefore: (unit: Int) -> Boolean,
     isKeptWhole: (unit: Int) -> Boolean = { false },
+    isKeptWithNext: (section: Int) -> Boolean = { false },
 ): SectionGrid {
     val sectionCount = sectionStarts.size - 1
     if (sectionCount <= 0) return emptyGrid()
-    val scoring = LayoutScoring(sectionStarts, lineHeight, lineCount, isStanzaBreakBefore)
+    val scoring = LayoutScoring(sectionStarts, lineHeight, lineCount, isStanzaBreakBefore, isKeptWithNext)
     val unitCount = scoring.unitCount
     val unitSections = scoring.unitSections
     val heights = IntArray(unitCount) { heightAt(it, 1) }
     fun isBreak(unit: Int) = scoring.isSectionStart(unit) || isCuttableBefore(unit) && heights[unit] > 0
-    val nextBreaks = IntArray(unitCount).also { table ->
-        var next = unitCount
-        for (unit in unitCount - 1 downTo 0) {
-            table[unit] = next
-            if (isBreak(unit)) next = unit
-        }
-    }
+    val nextBreaks = nextBreaksOf(unitCount, ::isBreak)
     fun sectionHeight(section: Int, columnCount: Int) =
         (sectionStarts[section] until sectionStarts[section + 1]).sumOf { if (columnCount == 1) heights[it].toLong() else heightAt(it, columnCount).toLong() }
     val pairHeights = pairHeightsOf(sectionCount, isNarrow, sectionGap, maxRowHeight, ::sectionHeight)
@@ -297,6 +293,15 @@ internal fun flowIntoPages(
         joinsPrevious = joinsPrevious.toBooleanArray(),
         sharesKeyline = true,
     )
+}
+
+/** The first unit after every one of [unitCount] that [isBreak] says a page may end in front of, else [unitCount]. */
+private fun nextBreaksOf(unitCount: Int, isBreak: (unit: Int) -> Boolean) = IntArray(unitCount).also { table ->
+    var next = unitCount
+    for (unit in unitCount - 1 downTo 0) {
+        table[unit] = next
+        if (isBreak(unit)) next = unit
+    }
 }
 
 /**

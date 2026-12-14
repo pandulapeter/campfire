@@ -248,6 +248,7 @@ internal class SongGridSearch(
             lineHeight = lineHeightPx,
             lineCount = { units.lineCount[it] },
             isStanzaBreakBefore = { units.isStanzaBreakBefore[it] },
+            isKeptWithNext = units::isTiming,
         )
 
         fun SectionGrid.scored(): ScoredGrid {
@@ -307,6 +308,7 @@ internal class SongGridSearch(
             lineHeight = lineHeightPx,
             lineCount = { unit -> units.lineCount[unit] },
             isStanzaBreakBefore = { unit -> units.isStanzaBreakBefore[unit] },
+            isKeptWithNext = units::isTiming,
         )
 
         // A song set in readable columns but still stepped through may be set in narrower ones that its lines fit, where
@@ -345,7 +347,8 @@ internal class SongGridSearch(
                 lineCount = { unit -> units.lineCount[unit] },
                 isStanzaBreakBefore = { unit -> units.isStanzaBreakBefore[unit] },
                 isKeptWhole = { unit -> units.isKeptWhole(units.unitSections[unit]) },
-                )
+                isKeptWithNext = units::isTiming,
+            )
             return withNarrowColumns(paged.scored())
         }
 
@@ -425,6 +428,7 @@ internal class SongGridSearch(
             lineHeight = lineHeightPx,
             lineCount = { units.lineCount[it] },
             isStanzaBreakBefore = { units.isStanzaBreakBefore[it] },
+            isKeptWithNext = units::isTiming,
         ) ?: return null
         return SectionGrid(rows = IntArray(unitCount), columns = strip.columns, columnCounts = intArrayOf(strip.columnCount), stripColumns = columnCount)
     }
