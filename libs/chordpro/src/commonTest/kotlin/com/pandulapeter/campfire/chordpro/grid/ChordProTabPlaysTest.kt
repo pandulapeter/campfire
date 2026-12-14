@@ -18,7 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** A tab among a song's plays: at its place unless its file leaves it out, and of a group the one its reader is shown. */
+/** A tab among a song's plays: at its place unless its file leaves it out, and only where its selector holds for its reader. */
 class ChordProTabPlaysTest {
 
     @Test
@@ -43,11 +43,11 @@ class ChordProTabPlaysTest {
     }
 
     @Test
-    fun `of a selector group only the version the reader is shown plays - and none without a reader`() {
+    fun `only a tab written for the reader plays - and none without a reader`() {
         val text = RealTabs.HOUSE_OF_THE_RISING_SUN
         assertEquals(listOf(Triple("tab", 0, null)), playsOf(text, listOf("guitar")).named())
         assertEquals(listOf(Triple("tab", 4, null)), playsOf(text, listOf("bass")).named())
-        assertEquals(listOf(Triple("tab", 0, null)), playsOf(text, listOf("keyboard", "piano")).named())
+        assertEquals(emptyList(), playsOf(text, listOf("keyboard", "piano")).named())
         assertTrue(ChordProPlays.playsOf(ChordProParser.parse(text), player = null).isEmpty())
     }
 
@@ -57,6 +57,14 @@ class ChordProTabPlaysTest {
         assertEquals(listOf(Triple("tab", 0, null), Triple("grid", 0, null), Triple("grid", 1, 0), Triple("grid", 1, 1)), plays.named())
         assertEquals(listOf(5, 4, 4, 4), plays.map { it.bars.size })
         assertEquals(listOf(Triple("tab", 1, null), Triple("grid", 0, null), Triple("grid", 1, 0), Triple("grid", 1, 1)), playsOf(HOUSE_OF_THE_RISING_SUN, listOf("ukulele")).named())
+    }
+
+    @Test
+    fun `a song whose only tab is another instrument’s plays its grids alone - and sings a section over that tab as over nothing`() {
+        val text = "{start_of_tab-ukulele: Riff}\nA|-0-0-0-0-|\nE|---------|\nC|---------|\nG|---------|\n{end_of_tab}\n\n" +
+            "{start_of_grid: Intro}\n| C | G |\n{end_of_grid}\n\n{start_of_verse}\n{x_campfire_over: Riff}\n[C]Words\n{end_of_verse}"
+        assertEquals(listOf(Triple("grid", 0, null)), playsOf(text, listOf("guitar")).named())
+        assertEquals(listOf(Triple("tab", 0, null), Triple("grid", 0, null), Triple("tab", 0, 0)), playsOf(text, listOf("ukulele")).named())
     }
 
     @Test

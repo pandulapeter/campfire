@@ -27,20 +27,6 @@ import kotlin.test.assertTrue
 class ChordProTabsTest {
 
     @Test
-    fun `of a group the reader sees theirs else the guitar’s else the first one’s instrument`() {
-        assertEquals(listOf(1), ChordProTabs.shownOfGroup(listOf("guitar", "ukulele"), listOf("ukulele", "guitar")))
-        assertEquals(listOf(0, 2), ChordProTabs.shownOfGroup(listOf("guitar", "ukulele", "guitar"), listOf("piano")))
-        assertEquals(listOf(0), ChordProTabs.shownOfGroup(listOf("mandolin", "ukulele"), listOf("piano")))
-    }
-
-    @Test
-    fun `a negated selector hides its tab from that instrument alone and none hides nothing`() {
-        assertEquals(emptyList(), ChordProTabs.shownOfGroup(listOf("guitar!"), listOf("guitar")))
-        assertEquals(listOf(0), ChordProTabs.shownOfGroup(listOf("guitar!"), listOf("ukulele")))
-        assertEquals(listOf(0), ChordProTabs.shownOfGroup(listOf(null), listOf("ukulele")))
-    }
-
-    @Test
     fun `a tab written a half step down is moved a fret down and renamed for a guitar in standard tuning`() {
         val song = tab(
             "Eb|-----------------|",
@@ -209,77 +195,6 @@ class ChordProTabsTest {
     }
 
     @Test
-    fun `of the tabs written for several instruments the reader sees the ones for theirs`() {
-        val song = ChordProParser.parse(SELECTED)
-
-        assertEquals(listOf("A|--3--|"), ChordProTabs.select(song, listOf("ukulele")).tabLines())
-        assertEquals(listOf("e|--0--|"), ChordProTabs.select(song, listOf("guitar_twelve_string", "guitar")).tabLines())
-    }
-
-    @Test
-    fun `a reader with no tab of their own sees the guitar one with the comments written in it`() {
-        val selected = ChordProTabs.select(ChordProParser.parse(SELECTED), listOf("mandolin"))
-
-        assertEquals(listOf("e|--0--|"), selected.tabLines())
-        assertTrue(selected.blocks.any { it is ChordProBlock.Comment && it.text == "Let it ring" })
-    }
-
-    @Test
-    fun `a comment written in a tab that is not shown goes with it`() {
-        val selected = ChordProTabs.select(ChordProParser.parse(SELECTED), listOf("ukulele"))
-
-        assertTrue(selected.blocks.none { it is ChordProBlock.Comment })
-    }
-
-    @Test
-    fun `a section whose first piece was all somebody else’s tab keeps its heading on the piece that is left`() {
-        val song = ChordProParser.parse(
-            "{start_of_verse: Solo}\n{start_of_tab-guitar}\ne|--0--|\n{comment: again}\ne|--2--|\n{end_of_tab}\n{comment: For the ukulele}\n{start_of_tab-ukulele}\nA|--3--|\n{end_of_tab}\n{end_of_verse}",
-        )
-
-        val selected = ChordProTabs.select(song, listOf("ukulele"))
-
-        val comment = selected.blocks[0] as ChordProBlock.Comment
-        val section = selected.blocks[1] as ChordProBlock.Section
-        assertEquals("For the ukulele", comment.text)
-        assertEquals(CommentPlacement.START_OF_SECTION, comment.placement)
-        assertEquals("Solo", section.label)
-        assertTrue(!section.isContinuation)
-        assertEquals(listOf("A|--3--|"), selected.tabLines())
-    }
-
-    @Test
-    fun `of the tunes written for several instruments the reader sees the one for theirs with its comments`() {
-        val song = ChordProParser.parse(
-            "{start_of_abc-piano}\nX:1\n{comment: Left hand}\nCDEF|\n{end_of_abc}\n\n{start_of_abc-bass}\nX:1\nC,,4|\n{end_of_abc}\n\n{start_of_abc}\nX:2\n{end_of_abc}",
-        )
-
-        val piano = ChordProTabs.select(song, listOf("keyboard", "piano"))
-        val bass = ChordProTabs.select(song, listOf("bass"))
-
-        assertEquals(listOf("X:1", "CDEF|", "X:2"), piano.verbatimLines())
-        assertEquals(listOf("Left hand"), piano.comments().map { it.text })
-        assertEquals(listOf("X:1", "C,,4|", "X:2"), bass.verbatimLines())
-        assertEquals(emptyList(), bass.comments())
-    }
-
-    @Test
-    fun `a tune with a negated selector is hidden from the players of that instrument only`() {
-        val song = ChordProParser.parse("{start_of_verse}\n[C]La la\n{start_of_abc-guitar!}\nX:1\nCDEF|\n{end_of_abc}\n{end_of_verse}")
-
-        assertEquals(emptyList(), ChordProTabs.select(song, listOf("guitar")).verbatimLines())
-        assertEquals(listOf("X:1", "CDEF|"), ChordProTabs.select(song, listOf("violin")).verbatimLines())
-    }
-
-    @Test
-    fun `a tab with a negated selector is shown to everybody but the players of that instrument`() {
-        val song = ChordProParser.parse("{start_of_tab-guitar!}\nA|--3--|\n{end_of_tab}")
-
-        assertEquals(emptyList(), ChordProTabs.select(song, listOf("guitar")).tabLines())
-        assertEquals(listOf("A|--3--|"), ChordProTabs.select(song, listOf("ukulele")).tabLines())
-    }
-
-    @Test
     fun `a notice is written above the run it is about - in the section it is in`() {
         val song = ChordProParser.parse("{start_of_verse}\nLa la la\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n{end_of_verse}")
 
@@ -314,8 +229,6 @@ class ChordProTabsTest {
 
     private fun ChordProSong.comments() = blocks.filterIsInstance<ChordProBlock.Comment>()
 
-    private fun ChordProSong.verbatimLines() = blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }.filterIsInstance<ChordProLine.Verbatim>().map { it.text }
-
     /** [this] with a notice on the first line of its every run, whatever moving it said, so that one is written. */
     private fun ChordProSong.withTopLineNotice() = copy(
         blocks = blocks.map { block ->
@@ -346,14 +259,5 @@ class ChordProTabsTest {
         /** The guitar's before the bass's, as the app has a staff of six strings: the first of as many strings is the likely one. */
         val STANDARD_TUNINGS = listOf(GUITAR, BASS, UKULELE)
         val NOTE_NAMES = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
-
-        const val SELECTED = """{start_of_tab-guitar: Riff}
-{comment: Let it ring}
-e|--0--|
-{end_of_tab}
-
-{start_of_tab-ukulele: Riff}
-A|--3--|
-{end_of_tab}"""
     }
 }

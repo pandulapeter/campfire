@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.chordpro.syntax
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -79,9 +81,84 @@ class ChordProConditionalsTest {
     }
 
     @Test
-    fun `tabs and delegated environments and definitions keep their selectors`() {
+    fun `a tab or a tune for the reader keeps its selector and a definition keeps one for anybody`() {
         val text = "{define-ukulele: C frets 0 0 0 3}\n{start_of_tab-ukulele}\nA|-3-|\n{end_of_tab}\n{start_of_abc-piano}\nX:1\n{end_of_abc}"
-        assertSame(text, ChordProConditionals.resolved(text, guitar))
+        assertSame(text, ChordProConditionals.resolved(text, listOf("ukulele", "piano")))
+        assertEquals("{define-ukulele: C frets 0 0 0 3}\n#\n#\n#\n#\n#\n#", ChordProConditionals.resolved(text, guitar))
+    }
+
+    @Test
+    fun `the issue’s intro is a tab for the ukulele and chords for the guitar and neither for anybody else`() {
+        val text = "{start_of_tab-ukulele: Intro}\nA|--3--|\n{end_of_tab}\n\n{start_of_verse-guitar: Intro}\n[C]  [F] [G] [C]\n{end_of_verse}"
+        val asGuitarist = readFor(text, guitar)
+        val asUkulelePlayer = readFor(text, ukulele)
+        val asNobody = readFor(text, emptyList())
+
+        assertEquals(emptyList(), asGuitarist.tabLines())
+        assertEquals(listOf("Intro"), asGuitarist.sections().map { it.label })
+        assertEquals(listOf("A|--3--|"), asUkulelePlayer.tabLines())
+        assertEquals(listOf("ukulele"), asUkulelePlayer.tabSelectors())
+        assertTrue(asUkulelePlayer.sections().none { section -> section.lines.any { it is ChordProLine.Lyrics } })
+        assertEquals(emptyList(), asNobody.sections())
+    }
+
+    @Test
+    fun `of the tabs written side by side the reader sees every one written for them and no other`() {
+        val text = "{start_of_tab-guitar: Riff}\n{comment: Let it ring}\ne|--0--|\n{end_of_tab}\n\n{start_of_tab-ukulele: Riff}\nA|--3--|\n{end_of_tab}"
+        val asUkulelePlayer = readFor(text, ukulele)
+
+        assertEquals(listOf("A|--3--|"), asUkulelePlayer.tabLines())
+        assertTrue(asUkulelePlayer.blocks.none { it is ChordProBlock.Comment })
+        assertEquals(listOf("e|--0--|"), readFor(text, listOf("guitar_twelve_string", "guitar")).tabLines())
+        assertEquals(emptyList(), readFor(text, listOf("mandolin")).tabLines())
+    }
+
+    @Test
+    fun `a section keeps its heading where the tab it opened with is somebody else’s`() {
+        val text = "{start_of_verse: Solo}\n{start_of_tab-guitar}\ne|--0--|\n{end_of_tab}\n{comment: For the ukulele}\n{start_of_tab-ukulele}\nA|--3--|\n{end_of_tab}\n{end_of_verse}"
+        val asUkulelePlayer = readFor(text, ukulele)
+
+        assertEquals("For the ukulele", asUkulelePlayer.blocks.filterIsInstance<ChordProBlock.Comment>().single().text)
+        assertEquals(listOf("Solo"), asUkulelePlayer.sections().filterNot { it.isContinuation }.map { it.label })
+        assertEquals(listOf("A|--3--|"), asUkulelePlayer.tabLines())
+    }
+
+    @Test
+    fun `a tune for another instrument is left out and one for nobody in particular is kept`() {
+        val text = "{start_of_abc-piano}\nX:1\n{comment: Left hand}\nCDEF|\n{end_of_abc}\n\n{start_of_abc-bass}\nX:1\nC,,4|\n{end_of_abc}\n\n{start_of_abc}\nX:2\n{end_of_abc}"
+
+        assertEquals(listOf("X:1", "CDEF|", "X:2"), readFor(text, listOf("keyboard", "piano")).verbatimLines())
+        assertEquals(listOf("X:1", "C,,4|", "X:2"), readFor(text, listOf("bass")).verbatimLines())
+        assertEquals(listOf("X:2"), readFor(text, guitar).verbatimLines())
+    }
+
+    @Test
+    fun `a tab or a tune with a negated selector is left out for the players it names alone`() {
+        val tune = "{start_of_verse}\n[C]La la\n{start_of_abc-guitar!}\nX:1\nCDEF|\n{end_of_abc}\n{end_of_verse}"
+        val tab = "{start_of_tab-guitar!}\nA|--3--|\n{end_of_tab}"
+
+        assertEquals(emptyList(), readFor(tune, guitar).verbatimLines())
+        assertEquals(listOf("X:1", "CDEF|"), readFor(tune, listOf("violin")).verbatimLines())
+        assertEquals(emptyList(), readFor(tab, guitar).tabLines())
+        assertEquals(listOf("A|--3--|"), readFor(tab, ukulele).tabLines())
+    }
+
+    @Test
+    fun `a definition reaches the players of the instrument it names and a negated one everybody else`() {
+        val text = "{define-ukulele: C frets 0 0 0 3}\n{chord-ukulele: F frets 2 0 1 0}\n{define-ukulele!: G frets 3 2 0 0 0 3}\n{define-guitar!: D frets 2 2 2 0}\n[C]Words"
+        fun definitionsFor(selectors: List<String>) = readFor(text, selectors).metadata.definitions.map { it.name to it.instrument.id }
+
+        assertEquals(listOf("C" to "ukulele", "F" to "ukulele", "D" to "ukulele"), definitionsFor(ukulele))
+        assertEquals(listOf("C" to "ukulele", "F" to "ukulele", "G" to "guitar"), definitionsFor(listOf("guitar-7", "guitar")))
+    }
+
+    @Test
+    fun `a selector holds for the readers it names and a negated one for everybody else`() {
+        assertTrue(ChordProConditionals.holds(null, emptyList()))
+        assertTrue(ChordProConditionals.holds("guitar", listOf("guitar-7", "guitar")))
+        assertFalse(ChordProConditionals.holds("guitar", ukulele))
+        assertFalse(ChordProConditionals.holds("guitar!", guitar))
+        assertTrue(ChordProConditionals.holds("guitar!", emptyList()))
     }
 
     @Test
@@ -176,8 +253,19 @@ class ChordProConditionalsTest {
         assertEquals("comment", ChordProConditionals.conditionalBaseOf("comment-guitar!"))
         assertEquals("start_of_verse", ChordProConditionals.conditionalBaseOf("start_of_verse-guitar"))
         assertNull(ChordProConditionals.conditionalBaseOf("comment"))
-        assertNull(ChordProConditionals.conditionalBaseOf("start_of_tab-guitar"))
+        assertEquals("start_of_tab", ChordProConditionals.conditionalBaseOf("start_of_tab-guitar"))
+        assertEquals("define", ChordProConditionals.conditionalBaseOf("define-guitar!"))
         assertNull(ChordProConditionals.conditionalBaseOf("define-guitar"))
         assertNull(ChordProConditionals.conditionalBaseOf("start_of_pre-chorus"))
     }
+
+    private fun readFor(text: String, selectors: List<String>) = ChordProParser.parse(ChordProConditionals.resolved(text, selectors))
+
+    private fun ChordProSong.sections() = blocks.filterIsInstance<ChordProBlock.Section>()
+
+    private fun ChordProSong.tabLines() = sections().flatMap { it.lines }.filterIsInstance<ChordProLine.Tab>().map { it.text }
+
+    private fun ChordProSong.tabSelectors() = sections().flatMap { it.lines }.filterIsInstance<ChordProLine.Tab>().map { it.selector }.distinct()
+
+    private fun ChordProSong.verbatimLines() = sections().flatMap { it.lines }.filterIsInstance<ChordProLine.Verbatim>().map { it.text }
 }
