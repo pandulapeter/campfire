@@ -19,7 +19,7 @@ on:
     inputs:
       budget:
         description: 'The most the run may spend on the Anthropic API, in US dollars'
-        default: '20'
+        default: '40'
 
 permissions:
   contents: write
