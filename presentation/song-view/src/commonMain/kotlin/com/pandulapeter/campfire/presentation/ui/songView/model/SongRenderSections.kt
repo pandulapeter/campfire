@@ -46,7 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.withNumberedSections
  * A change of tempo or time signature ([ChordProBlock.Timing]) is joined over the same way where [showsTiming] is
  * false, leaving nothing behind. Otherwise it is the one cut besides a recall that is not: the section ends before it,
  * the change is a line of its own ([RenderSection.Timing]), and the rest of the section after it is headed by its fold
- * toggle alone, since it starts a page of its own (see [SongUnits.timingStarts]).
+ * toggle alone, so that a fold below it keeps its key whether the Metronome feature shows the change or not.
  *
  * A `{chorus}` recall repeats the chorus the parser found for it (`ChordProBlock.ChorusRecall.blocks`), every piece of
  * it and the comments inside it, headed once. In lyrics-only mode the chords go away with the lines that consist of

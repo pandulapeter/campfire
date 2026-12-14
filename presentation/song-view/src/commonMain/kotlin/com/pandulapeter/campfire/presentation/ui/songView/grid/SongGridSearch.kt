@@ -108,10 +108,7 @@ internal class SongGridSearch(
     private val endInsetPx = spec.endInset
     val piecePadding = IntArray(sectionCount) { if (units.cardStarts[it] >= 0) spec.cardPadding else 0 }
     private val lineHeightPx = 2 * spec.lyricsLineHeight
-    private val isPagedBySections = spec.isSingleColumn || (sectionCount > MAX_CUT_SECTION_COUNT && units.timingStarts.size > 1)
-    // A songbook too long to be cut into pages is stepped by rows where it has columns, each named by its first section,
-    // so a change of tempo or time in a row's second column would only be heard on the next row: one that changes is a
-    // single column, stepped by its sections, which the click follows past every change.
+    private val isPagedBySections = spec.isSingleColumn
     private fun widthColumnCountFor(totalWidth: Int) = if (isPagedBySections) {
         1
     } else {
@@ -146,7 +143,8 @@ internal class SongGridSearch(
         ?.let { minOf(it, totalWidth) }
 
     // A section is narrow where every line of it fits half the column without wrapping, so that setting it beside
-    // another costs it nothing. A change of tempo or time is never one, since it heads its page rather than sharing a row.
+    // another costs it nothing. A change of tempo or time is never one: it says how what is under it is played, so
+    // nothing stands beside it.
     private fun isNarrowSection(section: Int, halfColumnWidth: Int) = !units.isTiming(section) &&
         unitsOf(section).all { maxWidthOf(it) <= halfColumnWidth }
 
@@ -188,32 +186,25 @@ internal class SongGridSearch(
         turnsByColumn = spec.turnsByColumn,
     )
 
-    // The grid of the sections of [segment], the units of a stretch of the song that starts at [sectionOffset], every
-    // index in it counted from the stretch's first section: the whole song where it is one stretch.
-    private fun searchSegment(totalWidth: Int, segment: SongUnits, sectionOffset: Int, availableHeightPx: Int): SegmentLayout {
-        val unitOffset = units.sectionStarts[sectionOffset]
-        val sectionCount = segment.sectionStarts.size - 1
-        val unitCount = segment.unitSections.size
+    // The grid of the whole song, [totalWidth] wide. A change of tempo or time is a line where it stands, laid out as any
+    // other section is, since the click follows what most of the screen is played in rather than the page.
+    private fun searchGrid(totalWidth: Int): SegmentLayout {
         val readableColumnCount = widthColumnCountFor(totalWidth)
         val maxColumnCount = readableColumnCount.coerceAtMost(maxOf(1, sectionCount))
-        val piecePadding = piecePadding.copyOfRange(sectionOffset, sectionOffset + sectionCount)
 
-        fun unitHeightAt(unit: Int, columnWidth: Int): Int {
-            val index = unit + unitOffset
-            return metrics.height(index, unitWidthFor(index, columnWidth))
-        }
+        fun unitHeightAt(unit: Int, columnWidth: Int) = metrics.height(unit, unitWidthFor(unit, columnWidth))
 
-        fun wrappedLinesAt(unit: Int, columnWidth: Int) = wrappedLinesOf(unit + unitOffset, columnWidth)
+        fun wrappedLinesAt(unit: Int, columnWidth: Int) = wrappedLinesOf(unit, columnWidth)
 
         fun sectionHeightAt(section: Int, columnWidth: Int) =
-            (segment.sectionStarts[section] until segment.sectionStarts[section + 1]).sumOf { unitHeightAt(it, columnWidth) }
+            (units.sectionStarts[section] until units.sectionStarts[section + 1]).sumOf { unitHeightAt(it, columnWidth) }
 
         fun heightAt(section: Int, columnCount: Int) = sectionHeightAt(section, columnWidthFor(totalWidth, columnCount))
 
-        fun wideHeightAt(section: Int) = wideWidthFor(section + sectionOffset, totalWidth)?.let { sectionHeightAt(section, it) }
+        fun wideHeightAt(section: Int) = wideWidthFor(section, totalWidth)?.let { sectionHeightAt(section, it) }
 
         fun SectionGrid.unitColumnWidth(unit: Int) = if (wideRows[rows[unit]]) {
-            wideWidthFor(segment.unitSections[unit] + sectionOffset, totalWidth) ?: columnWidthFor(totalWidth, 1)
+            wideWidthFor(units.unitSections[unit], totalWidth) ?: columnWidthFor(totalWidth, 1)
         } else {
             columnWidthFor(totalWidth, columnCounts[rows[unit]])
         }
@@ -232,7 +223,7 @@ internal class SongGridSearch(
                 sectionGap = sectionGapPx,
                 maxRowHeight = maxRowHeightPx,
             )
-        }.expandedTo(segment.unitSections)
+        }.expandedTo(units.unitSections)
 
         fun SectionGrid.unitHeights() = IntArray(unitCount) { unitHeightAt(it, unitColumnWidth(it)) }
 
@@ -240,7 +231,7 @@ internal class SongGridSearch(
             heights = unitHeights(),
             sectionGap = sectionGapPx,
             rowGap = rowGapPx,
-            unitSections = segment.unitSections,
+            unitSections = units.unitSections,
             piecePadding = piecePadding,
         ).height
 
@@ -248,15 +239,15 @@ internal class SongGridSearch(
             heights = heights,
             sectionGap = sectionGapPx,
             maxRowHeight = maxRowHeightPx,
-            unitSections = segment.unitSections,
+            unitSections = units.unitSections,
             piecePadding = piecePadding,
         )
 
         val scoring = LayoutScoring(
-            sectionStarts = segment.sectionStarts,
+            sectionStarts = units.sectionStarts,
             lineHeight = lineHeightPx,
-            lineCount = { segment.lineCount[it] },
-            isStanzaBreakBefore = { segment.isStanzaBreakBefore[it] },
+            lineCount = { units.lineCount[it] },
+            isStanzaBreakBefore = { units.isStanzaBreakBefore[it] },
         )
 
         fun SectionGrid.scored(): ScoredGrid {
@@ -291,8 +282,7 @@ internal class SongGridSearch(
             if (this !== fewest && wrappedLines() > fewest.wrappedLinesOnce()) return null
             val cellWidths = Array(columnCounts.size) { row -> IntArray(columnCounts[row]) }
             for (unit in 0 until unitCount) {
-                val index = unit + unitOffset
-                val contentWidth = minOf(unitColumnWidth(unit), unitWidthFor(index, unitColumnWidth(unit)), maxWidthOf(index))
+                val contentWidth = minOf(unitColumnWidth(unit), unitWidthFor(unit, unitColumnWidth(unit)), maxWidthOf(unit))
                 cellWidths[rows[unit]][columns[unit]] = maxOf(cellWidths[rows[unit]][columns[unit]], contentWidth)
             }
             // The gaps between the columns are filled as much as the columns are: what the eye sees is the block they make.
@@ -307,16 +297,16 @@ internal class SongGridSearch(
         }
 
         fun magazine(columnCount: Int) = flowLikeAMagazine(
-            sectionStarts = segment.sectionStarts,
+            sectionStarts = units.sectionStarts,
             columnCount = columnCount,
             heightAt = { unit, columns -> unitHeightAt(unit, columnWidthFor(totalWidth, columns)) },
-            isCuttableBefore = { unit -> segment.isCuttableBefore[unit] },
+            isCuttableBefore = { unit -> units.isCuttableBefore[unit] },
             piecePadding = piecePadding,
             sectionGap = sectionGapPx,
             maxRowHeight = maxRowHeightPx,
             lineHeight = lineHeightPx,
-            lineCount = { unit -> segment.lineCount[unit] },
-            isStanzaBreakBefore = { unit -> segment.isStanzaBreakBefore[unit] },
+            lineCount = { unit -> units.lineCount[unit] },
+            isStanzaBreakBefore = { unit -> units.isStanzaBreakBefore[unit] },
         )
 
         // A song set in readable columns but still stepped through may be set in narrower ones that its lines fit, where
@@ -327,7 +317,7 @@ internal class SongGridSearch(
             if (narrowColumnCount <= readableColumnCount || readable.pageCount <= 1) return readable.laidOut()
             val fittingCounts = (readableColumnCount + 1..narrowColumnCount).filter { columnCount ->
                 val columnWidth = columnWidthFor(totalWidth, columnCount)
-                fitsNarrowColumns(segment.lineCount) { wrappedLinesAt(it, columnWidth) }
+                fitsNarrowColumns(units.lineCount) { wrappedLinesAt(it, columnWidth) }
             }
             fittingCounts.filter { it <= sectionCount }.forEach { columnCount ->
                 val grid = gridFor(columnCount)
@@ -344,18 +334,18 @@ internal class SongGridSearch(
         if (spec.canCutSections && availableHeightPx > 0 && readableColumnCount == 1 && sectionCount <= MAX_CUT_SECTION_COUNT) {
             val halfColumnWidth = columnWidthFor(totalWidth, 2)
             val paged = flowIntoPages(
-                sectionStarts = segment.sectionStarts,
+                sectionStarts = units.sectionStarts,
                 heightAt = { unit, columns -> unitHeightAt(unit, columnWidthFor(totalWidth, columns)) },
-                isNarrow = { section -> isNarrowSection(section + sectionOffset, halfColumnWidth) },
-                isCuttableBefore = { unit -> segment.isCuttableBefore[unit] },
+                isNarrow = { section -> isNarrowSection(section, halfColumnWidth) },
+                isCuttableBefore = { unit -> units.isCuttableBefore[unit] },
                 piecePadding = piecePadding,
                 sectionGap = sectionGapPx,
                 maxRowHeight = maxRowHeightPx,
                 lineHeight = lineHeightPx,
-                lineCount = { unit -> segment.lineCount[unit] },
-                isStanzaBreakBefore = { unit -> segment.isStanzaBreakBefore[unit] },
-                isKeptWhole = { unit -> units.isKeptWhole(segment.unitSections[unit] + sectionOffset) },
-            )
+                lineCount = { unit -> units.lineCount[unit] },
+                isStanzaBreakBefore = { unit -> units.isStanzaBreakBefore[unit] },
+                isKeptWhole = { unit -> units.isKeptWhole(units.unitSections[unit]) },
+                )
             return withNarrowColumns(paged.scored())
         }
 
@@ -387,26 +377,6 @@ internal class SongGridSearch(
             if (candidate.isBetterThan(best)) best = candidate
         }
         return withNarrowColumns(best)
-    }
-
-    // A song that changes its tempo or time signature is laid out a stretch at a time, each searched for as a song of
-    // its own against the height of a page, and the grids put end to end, so that every stretch starts a page: the page
-    // being read is what the click follows. Such a song is always stepped through, whatever its stretches fit. Where
-    // nothing is paged anyway the changes are lines of the one column.
-    private fun searchGrid(totalWidth: Int): SegmentLayout {
-        val timingStarts = units.timingStarts
-        if (timingStarts.size < 2 || !spec.canCutSections || availableHeightPx <= 0 || sectionCount > MAX_CUT_SECTION_COUNT) {
-            return searchSegment(totalWidth, units, sectionOffset = 0, availableHeightPx = availableHeightPx)
-        }
-        val segments = timingStarts.indices.map { index ->
-            val from = timingStarts[index]
-            val until = timingStarts.getOrElse(index + 1) { sectionCount }
-            searchSegment(totalWidth, units.slice(from, until), sectionOffset = from, availableHeightPx = maxRowHeightPx)
-        }
-        return SegmentLayout(
-            searched = SearchedGrid(segments.map { it.searched.grid }.concatenated(), fits = false, height = Int.MAX_VALUE),
-            pageCount = segments.sumOf { it.pageCount },
-        )
     }
 
     fun decide(settledWidth: Int): DecidedGrid {
@@ -447,7 +417,6 @@ internal class SongGridSearch(
     private fun stripOf(totalWidth: Int, columnCount: Int): SectionGrid? {
         val strip = flowIntoStrip(
             sectionStarts = units.sectionStarts,
-            timingStarts = units.timingStarts,
             heights = IntArray(unitCount) { metrics.height(it, unitWidthFor(it, stripColumnWidthOf(it, totalWidth, columnCount))) },
             isCuttableBefore = { units.isCuttableBefore[it] },
             piecePadding = piecePadding,
@@ -462,7 +431,7 @@ internal class SongGridSearch(
 }
 
 /**
- * What a stretch of the song, or the whole of it, was set as: its grid, and how many pages it takes as [pageCount]
+ * What the song was set as: its grid, and how many pages it takes as [pageCount]
  * counts them.
  */
 private class SegmentLayout(

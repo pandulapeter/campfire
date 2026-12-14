@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songView.grid
 
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -22,10 +23,10 @@ class SongGridSearchTest {
     private fun search(
         sections: List<List<List<Int>>>,
         spec: SongGridSpec,
-        timingStarts: IntArray = intArrayOf(0),
+        timingSections: Set<Int> = emptySet(),
         tabUnits: Set<Int> = emptySet(),
         metrics: FakeSectionMetrics = FakeSectionMetrics(unitLinesOf(sections), tabUnits),
-    ) = SongGridSearch(songUnitsOf(sections, timingStarts), metrics, spec)
+    ) = SongGridSearch(songUnitsOf(sections, timingSections = timingSections), metrics, spec)
 
     private fun SectionGrid.cellOf(unit: Int) = rows[unit] to columns[unit]
 
@@ -78,18 +79,13 @@ class SongGridSearchTest {
     }
 
     @Test
-    fun `every stretch of a song that changes its tempo starts a page`() {
-        val sections = song(count = 6, lines = 3, lineWidth = 300)
-        val grid = search(sections, spec(availableHeight = 2_000), timingStarts = intArrayOf(0, 3)).decide(settledWidth = 1_200).grid
-        assertTrue(grid.startsPage(grid.rows[3]))
-        assertTrue(grid.rows[3] != grid.rows[2])
-    }
-
-    @Test
-    fun `a songbook with tempo changes is one column`() {
-        val sections = song(count = 210, lines = 2, lineWidth = 300)
-        val grid = search(sections, spec(availableHeight = 800), timingStarts = intArrayOf(0, 100)).decide(settledWidth = 1_600).grid
-        assertTrue(grid.columnCounts.all { it == 1 })
+    fun `a song that changes its tempo and fits the screen is read whole - laid out as if the change were any line`() {
+        val sections = song(count = 2, lines = 3, lineWidth = 300) + listOf(listOf(listOf(300))) + song(count = 3, lines = 3, lineWidth = 300)
+        val changing = search(sections, spec(availableHeight = 2_000), timingSections = setOf(2)).decide(settledWidth = 1_200).grid
+        val plain = search(sections, spec(availableHeight = 2_000)).decide(settledWidth = 1_200).grid
+        assertEquals(1, changing.pageCount)
+        assertContentEquals(plain.rows, changing.rows)
+        assertContentEquals(plain.columnCounts, changing.columnCounts)
     }
 
     @Test

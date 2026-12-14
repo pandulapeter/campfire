@@ -245,7 +245,7 @@ private fun shownSectionBlocks(sections: List<RenderSection>, shown: List<Render
 /**
  * [this] without the changes of tempo or time signature that no line of the song follows before the next one or the
  * end: one after the last line, one whose stretch lyrics-only mode emptied, or one [LayoutBudget] cut off from what it
- * was written above. Each would start a page with nothing on it but itself.
+ * was written above. Each changes nothing that is played.
  */
 internal fun List<RenderSection>.withoutEmptyTimings(): List<RenderSection> {
     if (none { it is RenderSection.Timing }) return this
@@ -260,36 +260,22 @@ internal fun List<RenderSection>.withoutEmptyTimings(): List<RenderSection> {
 }
 
 /**
- * Where the stretches of a song's sections start ([starts], 0 and every change some line of the song comes before) and
- * the section each change is in force from ([timingSections], one per [RenderSection.Timing] in order: its own section,
- * or 0 for a change written before the song's first line, which is played from the first page).
+ * The section each change of tempo or time signature in [sections] is in force from, one per [RenderSection.Timing] in
+ * order: its own section, or 0 for a change written before the song's first line - inside an opening
+ * `{start_of_verse}`, or under a comment above it - which stands in place above the first line, as it does in the PDF,
+ * and is played from the song's start.
  */
-internal class TimingStretches(val starts: IntArray, val timingSections: List<Int>)
-
-/**
- * The stretches of [sections]: 0, and every change some line of the song comes before, each of which starts a page and is
- * in force from its own section. A change written before the song's first line - inside an opening `{start_of_verse}`,
- * or under a comment above it - starts none, since its stretch would hold none of the song's lines: it stands in place
- * on the first page, as it does in the PDF, and is in force from section 0, so the click plays it from
- * the song's first page.
- */
-internal fun timingStretchesOf(sections: List<RenderSection>): TimingStretches {
-    val starts = mutableListOf(0)
+internal fun timingSectionsOf(sections: List<RenderSection>): List<Int> {
     val timingSections = mutableListOf<Int>()
     var hasSeenLines = false
     sections.forEachIndexed { index, section ->
         when (section) {
             is RenderSection.Lines -> hasSeenLines = true
-            is RenderSection.Timing -> if (hasSeenLines) {
-                timingSections += index
-                if (index > 0) starts += index
-            } else {
-                timingSections += 0
-            }
+            is RenderSection.Timing -> timingSections += if (hasSeenLines) index else 0
             else -> Unit
         }
     }
-    return TimingStretches(starts = starts.toIntArray(), timingSections = timingSections)
+    return timingSections
 }
 
 /** Everything a [SongLyricsModel] is built from, see [rememberSongLyricsModel]. */

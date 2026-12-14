@@ -22,10 +22,8 @@ class StripFlowTest {
     private fun strip(
         maxColumnHeight: Int,
         heights: IntArray = IntArray(12) { 10 },
-        timingStarts: IntArray = intArrayOf(0),
     ) = flowIntoStrip(
         sectionStarts = sectionStarts,
-        timingStarts = timingStarts,
         heights = heights,
         isCuttableBefore = { it !in sectionStarts },
         piecePadding = IntArray(3),
@@ -49,13 +47,6 @@ class StripFlowTest {
         assertEquals(2, strip.columnCount)
         // The second section is cut, its first half under the first section and the rest over the third.
         assertEquals(listOf(0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1), strip.columns.toList())
-    }
-
-    @Test
-    fun `a change of tempo or time starts a column of its own`() {
-        val strip = assertNotNull(strip(maxColumnHeight = 1_000, timingStarts = intArrayOf(0, 1)))
-        assertEquals(2, strip.columnCount)
-        assertEquals(listOf(0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1), strip.columns.toList())
     }
 
     @Test

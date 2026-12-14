@@ -36,11 +36,11 @@ internal class FakeSectionMetrics(
 
 /**
  * The units of a song of the sections of [sections], each a list of its units, each unit a list of its line widths,
- * a stretch of the song starting at every section of [timingStarts]; a section of [cardSections] is drawn on a card.
+ * a section of [timingSections] being a change of tempo or time; a section of [cardSections] is drawn on a card.
  */
 internal fun songUnitsOf(
     sections: List<List<List<Int>>>,
-    timingStarts: IntArray = intArrayOf(0),
+    timingSections: Set<Int> = emptySet(),
     cardSections: Set<Int> = emptySet(),
 ): SongUnits {
     val units = sections.flatten()
@@ -59,7 +59,8 @@ internal fun songUnitsOf(
         isStanzaBreakBefore = BooleanArray(units.size),
         cardStarts = cardStarts,
         cardCount = cardCount,
-        timingStarts = timingStarts,
+        timingSections = timingSections.sorted(),
+        isTimingSection = BooleanArray(sections.size) { it in timingSections },
     )
 }
 

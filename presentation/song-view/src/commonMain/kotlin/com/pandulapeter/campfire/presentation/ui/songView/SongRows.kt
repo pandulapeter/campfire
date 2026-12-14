@@ -33,8 +33,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.sectionChunkStar
  * (see `SongUnits.playedLineCount`), which is what a song that scrolls by itself is timed by (see `autoScroll.AutoScrollTrack`).
  *
  * [timingSections] are the sections that change the tempo or the time signature the song is played in from there on,
- * ascending, each of which starts a stop of its own wherever the song is stepped by rows (see `stepping.timingIndexAt`). A change
- * written before the song's first line is reported at section 0 and starts no stop, since it is in force from the first.
+ * ascending, each a line where it stands. A change written before the song's first line is reported at section 0, since
+ * it is in force from the start.
  *
  * A song turned a column at a time is scrolled sideways ([isAcross]): its stops are where its columns start, counted
  * from the song's start edge, which is the right one where it [readsLeftwards], and it has no rows and no lines.

@@ -152,9 +152,7 @@ sealed interface RenderSection {
      * Where a `{tempo}` or a `{time}` further down the song changes how it is played, naming both from there on as the
      * click plays them: the [tempo] held to the click's range, null where the song never names one, and the [time]
      * signature the click counts, the common time where the song names none. Always a unit of its own between two
-     * sections, since it starts a page of its own where some line of the song comes before it (see
-     * [SongUnits.timingStarts]; one written before the first line stands in place on the first page), and never folded
-     * or cut.
+     * sections, a line where it stands (see [SongUnits.timingSections]), and never folded or cut.
      */
     @Immutable
     data class Timing(val tempo: String?, val time: String) : RenderSection

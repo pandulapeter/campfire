@@ -47,8 +47,8 @@ the step keys, fewest pages first.
   there, where its kind is proven as tall at all of them (`flatPastWidestOf`, each kind probed by a test): lines,
   comments, key changes, tabs, grids, headings, and timing lines. Never a chunk holding a tune, nor the Chords, Scales,
   or first sections; a kind is added only with its probe.
-- **Tempo and time changes**: each stretch between them is searched as a song of its own, each starting a page, never
-  half of a side-by-side pair.
+- **Tempo and time changes** are lines where they stand, laid out as any section is (the click follows what most of the
+  screen plays, `ui/metronome`), but never half of a side-by-side pair: a timing line says how what is under it is played.
 
 ### Turned by column (`PageTurn.COLUMN`)
 
@@ -56,7 +56,7 @@ the step keys, fewest pages first.
   for the width less a gap the screen fades it over, every column filled to the screen by `ColumnFlow`'s priced cuts,
   fewest columns first, never evened out. A song read whole keeps its ordinary grid.
 - Gone in a strip: a section taller than the screen getting a row of its own (it is cut across columns), side-by-side
-  pairs, centering and gap spreading. A tempo or time change starts a column. Narrow columns only for fewer steps, under
+  pairs, centering and gap spreading. Narrow columns only for fewer steps, under
   the quarter-of-lines rule.
 - A section that does not wrap (a tab staff) widens its column up to the view less a gap, taking whole slots (centered
   in them, so the columns in view still fill it); an engraved tune is not one: it asks the narrowest page as its least

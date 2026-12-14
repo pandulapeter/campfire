@@ -68,11 +68,9 @@ internal data class UnitContent(
  * A section on a card is drawn on as many cards as it has chunks, since no more pieces of it can ever be placed than
  * that: its first is [cardStarts]`[s]` of the [cardCount] the layout is handed, -1 for a section drawn without a card.
  *
- * [timingStarts] are where the stretches of the song a change of tempo or time signature starts begin: 0, and the
- * section of every [RenderSection.Timing] some line of the song comes before. Each stretch is laid out as a song of its
- * own and starts a page, since the page being read is what tells the click how the song is played there (see
- * `SongSectionsLayout`). [timingSections] are the sections each change is in force from, and [isTimingSection] says of
- * every section whether it is one (see [timingStretchesOf]).
+ * [timingSections] are the sections each change of tempo or time signature is in force from, and [isTimingSection] says
+ * of every section whether it is one (see [timingSectionsOf]). A change is a line where it stands, laid out as any other
+ * section is: the click follows what most of the screen is played in, not the page.
  */
 internal class SongUnits(
     val sectionStarts: IntArray,
@@ -84,7 +82,6 @@ internal class SongUnits(
     val isStanzaBreakBefore: BooleanArray,
     val cardStarts: IntArray,
     val cardCount: Int,
-    val timingStarts: IntArray = intArrayOf(0),
     val timingSections: List<Int> = emptyList(),
     val isTimingSection: BooleanArray = BooleanArray(0),
 ) {
@@ -99,30 +96,10 @@ internal class SongUnits(
     fun isKeptWhole(section: Int) = isKeptWholeSection.getOrElse(section) { false }
 
     /**
-     * Whether the section at [section] is a change of tempo or time signature, which never shares a row: one that heads
-     * the stretch it starts, and one written before the song's first line, which stands in place on the first page.
+     * Whether the section at [section] is a change of tempo or time signature, which never shares a row: it says how
+     * what is under it is played.
      */
     fun isTiming(section: Int) = isTimingSection.getOrElse(section) { false }
-
-    /**
-     * The sections from [from] until [until] as the units of a song of their own, every index counted from their first:
-     * what a stretch of [timingStarts] is laid out as. The cards keep the numbers they have in the whole song.
-     */
-    fun slice(from: Int, until: Int): SongUnits {
-        val unitFrom = sectionStarts[from]
-        val unitUntil = sectionStarts[until]
-        return SongUnits(
-            sectionStarts = IntArray(until - from + 1) { sectionStarts[from + it] - unitFrom },
-            unitSections = IntArray(unitUntil - unitFrom) { unitSections[unitFrom + it] - from },
-            itemRanges = itemRanges.subList(unitFrom, unitUntil),
-            isCuttableBefore = isCuttableBefore.copyOfRange(unitFrom, unitUntil),
-            lineCount = lineCount.copyOfRange(unitFrom, unitUntil),
-            playedLineCount = playedLineCount.copyOfRange(unitFrom, unitUntil),
-            isStanzaBreakBefore = isStanzaBreakBefore.copyOfRange(unitFrom, unitUntil),
-            cardStarts = cardStarts.copyOfRange(from, until),
-            cardCount = cardCount,
-        )
-    }
 
     companion object {
 
@@ -183,7 +160,6 @@ internal class SongUnits(
                     cardCount += ranges.size
                 }
             }
-            val stretches = timingStretchesOf(sections)
             return SongUnits(
                 sectionStarts = sectionStarts,
                 unitSections = unitSections.toIntArray(),
@@ -194,8 +170,7 @@ internal class SongUnits(
                 isStanzaBreakBefore = isStanzaBreakBefore.toBooleanArray(),
                 cardStarts = cardStarts,
                 cardCount = cardCount,
-                timingStarts = stretches.starts,
-                timingSections = stretches.timingSections,
+                timingSections = timingSectionsOf(sections),
                 isTimingSection = BooleanArray(sections.size) { sections[it] is RenderSection.Timing },
             ).apply {
                 if (sections.any { it is RenderSection.Image }) isKeptWholeSection = BooleanArray(sections.size) { sections[it] is RenderSection.Image }

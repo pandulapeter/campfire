@@ -444,40 +444,36 @@ class RenderSectionsTest {
         )
     }
 
-    /** The stretches of [text] as a song with every chord shown lays them out. */
-    private fun stretches(text: String): Pair<List<String>, TimingStretches> {
+    /** The shape of [text] as a song with every chord shown lays it out, and the section each of its changes is in force from. */
+    private fun timings(text: String): Pair<List<String>, List<Int>> {
         val sections = prepareSongLyrics(song = ChordProParser.parse(text), shouldShowChords = true, labels = labels).sections
-        return sections.map { it::class.simpleName.orEmpty() } to timingStretchesOf(sections)
+        return sections.map { it::class.simpleName.orEmpty() } to timingSectionsOf(sections)
     }
 
     @Test
-    fun `a change written before the first line starts no stretch and is in force from the first page`() {
-        val (shape, stretches) = stretches("{tempo: 120}\n{c: Slowly}\n{tempo: 60}\n{sov}\n[G]la\n{eov}\n{tempo: 90}\n{sov}\n[G]la\n{eov}")
+    fun `a change written before the first line is in force from the start`() {
+        val (shape, timingSections) = timings("{tempo: 120}\n{c: Slowly}\n{tempo: 60}\n{sov}\n[G]la\n{eov}\n{tempo: 90}\n{sov}\n[G]la\n{eov}")
         assertEquals(listOf("Comment", "Timing", "Lines", "Timing", "Lines"), shape)
-        assertEquals(listOf(0, 3), stretches.starts.toList())
-        assertEquals(listOf(0, 3), stretches.timingSections)
+        assertEquals(listOf(0, 3), timingSections)
     }
 
     @Test
-    fun `a change at the start of the first section starts no stretch`() {
-        val (shape, stretches) = stretches("{tempo: 120}\n{sov}\n{tempo: 60}\n[G]la\n{eov}")
+    fun `a change at the start of the first section is in force from the start`() {
+        val (shape, timingSections) = timings("{tempo: 120}\n{sov}\n{tempo: 60}\n[G]la\n{eov}")
         assertEquals(listOf("Timing", "Lines"), shape)
-        assertEquals(listOf(0), stretches.starts.toList())
-        assertEquals(listOf(0), stretches.timingSections)
+        assertEquals(listOf(0), timingSections)
     }
 
     @Test
-    fun `a change after a line of the song starts a stretch of its own`() {
-        val (_, stretches) = stretches("{tempo: 120}\n{sov}\n[G]la\n{tempo: 90}\n[G]la\n{eov}")
-        assertEquals(listOf(0, 1), stretches.starts.toList())
-        assertEquals(listOf(1), stretches.timingSections)
+    fun `a change after a line of the song is in force from its own section`() {
+        val (_, timingSections) = timings("{tempo: 120}\n{sov}\n[G]la\n{tempo: 90}\n[G]la\n{eov}")
+        assertEquals(listOf(1), timingSections)
     }
 
     @Test
-    fun `a song that changes nothing is one stretch`() {
-        val (_, stretches) = stretches("{tempo: 120}\n{sov}\n[G]la\n{eov}")
-        assertEquals(listOf(0), stretches.starts.toList())
-        assertEquals(emptyList(), stretches.timingSections)
+    fun `a song that changes nothing has no change in force`() {
+        val (_, timingSections) = timings("{tempo: 120}\n{sov}\n[G]la\n{eov}")
+        assertEquals(emptyList(), timingSections)
     }
 
     private fun firstLyric(text: String) = prepareSongLyrics(

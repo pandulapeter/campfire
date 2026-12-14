@@ -76,10 +76,10 @@ class SongUnitsTest {
     }
 
     @Test
-    fun `a slice keeps the lines and the stanza breaks of its units`() {
-        val units = SongUnits.of(listOf(lines(SectionPart.Lines(listOf(lyrics("Intro")))), verseWithStanzas())) { true }.slice(1, 2)
-        assertContentEquals(intArrayOf(1, 0, 1, 1, 0, 1, 1), units.lineCount)
-        assertContentEquals(booleanArrayOf(false, false, true, false, true, false, false), units.isStanzaBreakBefore)
+    fun `every unit keeps its lines and the stanza break in front of it`() {
+        val units = SongUnits.of(listOf(lines(SectionPart.Lines(listOf(lyrics("Intro")))), verseWithStanzas())) { true }
+        assertContentEquals(intArrayOf(1, 1, 0, 1, 1, 0, 1, 1), units.lineCount)
+        assertContentEquals(booleanArrayOf(false, false, false, true, false, true, false, false), units.isStanzaBreakBefore)
     }
 
     @Test
