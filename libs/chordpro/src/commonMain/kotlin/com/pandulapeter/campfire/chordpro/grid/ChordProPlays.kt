@@ -100,7 +100,7 @@ public object ChordProPlays {
         val seen = mutableSetOf<Int>()
         val seenTabs = mutableSetOf<Int>()
         var tempo = song.metadata.tempo
-        var tuneEnvironment = 0
+        val seenTunes = mutableSetOf<Int>()
         fun sung(section: ChordProBlock.Section?) {
             val sungOver = section?.sungOver ?: return
             val lines = sungLines[sungOver.ordinal].orEmpty()
@@ -124,17 +124,18 @@ public object ChordProPlays {
         song.blocks.forEach { block ->
             when (block) {
                 is ChordProBlock.Section -> {
-                    if (block.abcText() != null) {
-                        tunes[tuneEnvironment++]?.let { tune -> plays += SongPlay(PlayedTune(tune), sung = null, styleName = null, tempo = tempo ?: tune.tempo) }
-                        return@forEach
-                    }
-                    if (!block.isContinuation) sung(block)
+                    // A tune's own section plays its tune alone; one holding a tune among its lines is sung as any other.
+                    if (!block.isContinuation && !block.isTuneOwn) sung(block)
                     block.lines.forEach { line ->
                         if (line is ChordProLine.Grid && seen.add(line.environment)) {
                             finder.byEnvironment[line.environment]?.takeUnless { it.isHidden }?.let { plays += SongPlay(PlayedGrid(it), sung = null, styleName = null) }
                         }
                         if (line is ChordProLine.Tab && seenTabs.add(line.environment)) {
                             tabs[line.environment]?.let { plays += SongPlay(PlayedTab(it), sung = null, styleName = it.style) }
+                        }
+                        val written = (line as? ChordProLine.Verbatim)?.tune
+                        if (written != null && seenTunes.add(written)) {
+                            tunes[written]?.let { tune -> plays += SongPlay(PlayedTune(tune), sung = null, styleName = null, tempo = tempo ?: tune.tempo) }
                         }
                     }
                 }

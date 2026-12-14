@@ -113,7 +113,7 @@ internal class SectionBuilder(
     private val openingComments = mutableListOf<Int>()
 
     /**
-     * Whether the tab or grid environment that is open has had a line that is not blank, and where in [blocks] the
+     * Whether the environment that is open has had a line that is not blank, and where in [blocks] the
      * comments written inside it are. These outlive the cut [addBlock] makes, since the environment does, and only
      * the end of the environment reads them ([finishLineMode]).
      */
@@ -128,6 +128,9 @@ internal class SectionBuilder(
      */
     private var gridEnvironments = 0
     private var gridLines = 0
+
+    /** The `{start_of_abc}`s read so far that hold a line, which number the tunes as the grids are numbered. */
+    private var abcEnvironments = 0
     private val lineModeComments = mutableListOf<Int>()
 
     /**
@@ -447,7 +450,6 @@ internal class SectionBuilder(
         if (type == null) {
             open(SectionType.Paragraph, label = null, isExplicit = false)
         }
-        if (lineMode == LineMode.TAB || lineMode == LineMode.GRID) hasLineModeLine = true
         lines += when (lineMode) {
             LineMode.TAB -> ChordProLine.Tab(
                 text = rawLine,
@@ -466,6 +468,7 @@ internal class SectionBuilder(
             LineMode.VERBATIM -> verbatimLine(rawLine)
             null -> ChordProParser.parseLyrics(rawLine).withChordColor(chordColor).copy(color = textColor)
         }
+        if (lineMode != null) hasLineModeLine = true
         hasContentLine = true
     }
 
@@ -475,7 +478,8 @@ internal class SectionBuilder(
         return if (environment == null || environment == TEXTBLOCK) {
             ChordProLine.Lyrics(text = rawLine, chords = emptyList())
         } else {
-            ChordProLine.Verbatim(text = rawLine, environment = environment, selector = lineModeSelector)
+            val tune = if (environment != ABC) null else if (hasLineModeLine) abcEnvironments - 1 else abcEnvironments++
+            ChordProLine.Verbatim(text = rawLine, environment = environment, selector = lineModeSelector, tune = tune)
         }
     }
 
@@ -487,6 +491,7 @@ internal class SectionBuilder(
 
     private companion object {
         const val TEXTBLOCK = "textblock"
+        const val ABC = "abc"
     }
 }
 

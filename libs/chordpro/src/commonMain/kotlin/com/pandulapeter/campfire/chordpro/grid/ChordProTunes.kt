@@ -14,33 +14,29 @@ import com.pandulapeter.campfire.chordpro.backing.StyleLines
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.model.SectionType
 
 /** The ABC tunes of a song, numbered as [ChordProPlays.playsOf] finds them. */
 public object ChordProTunes {
 
     /**
-     * Every `{start_of_abc}` environment of [song], in order, by [PlayableTune.environment]: each section of the song's
-     * own blocks holding its lines (an environment is always a section of its own), a recalled chorus none.
+     * Every `{start_of_abc}` run of [song] holding a line, in order, by [PlayableTune.environment] (the parser's
+     * [ChordProLine.Verbatim.tune], as the text edits count them): read from the song's own blocks, a recalled chorus
+     * none, one tune however many blocks a `{comment}` or a `{tempo}` inside it cuts it into.
      */
-    public fun tunesOf(song: ChordProSong): List<WrittenTune> {
-        var transpose = 0
-        return song.blocks.mapNotNull { block ->
-            if (block is ChordProBlock.Transpose) transpose = block.semitones
-            (block as? ChordProBlock.Section)?.abcText()?.let { WrittenTune(it, transpose) }
-        }
-    }
+    public fun tunesOf(song: ChordProSong): List<WrittenTune> = runsOf(song).map { WrittenTune(it.text, it.transpose) }
 
     /**
-     * The name each tune of [song] is found by, by its environment ([tunesOf]): its section's label
-     * (`{start_of_abc: label="Amazing Grace"}`), else its first `T:` title; a tune with neither has none.
+     * The name each tune of [song] is found by, by its environment ([tunesOf]): a tune that is its section's own is named
+     * by the section's label (`{start_of_abc: label="Amazing Grace"}`), else by its first `T:` title, and one inside a
+     * larger section by its title alone, since that section's label names the section; a tune with neither has none.
      */
-    public fun namesOf(song: ChordProSong): Map<Int, String> = song.blocks.filterIsInstance<ChordProBlock.Section>()
-        .mapNotNull { section -> section.abcText()?.let { section to it } }
+    public fun namesOf(song: ChordProSong): Map<Int, String> = runsOf(song)
         .withIndex()
-        .mapNotNull { (environment, tune) ->
-            val (section, text) = tune
-            val title = text.lineSequence().firstOrNull { it.startsWith(TITLE_FIELD) }?.removePrefix(TITLE_FIELD)
-            (section.label ?: title)?.trim()?.takeIf { it.isNotEmpty() }?.let { environment to it }
+        .mapNotNull { (environment, run) ->
+            val title = run.text.lineSequence().firstOrNull { it.startsWith(TITLE_FIELD) }?.removePrefix(TITLE_FIELD)
+            val label = run.section.label.takeIf { run.section.isTuneOwn }
+            (label ?: title)?.trim()?.takeIf { it.isNotEmpty() }?.let { environment to it }
         }
         .toMap()
 
@@ -70,16 +66,46 @@ public object ChordProTunes {
 }
 
 /**
- * A tune as the song writes it: its ABC [text], its lines joined, and the semitones of the last `{transpose}` before it
+ * A tune as the song writes it: its ABC [text], its lines from its first to its last joined, and the semitones of the last `{transpose}` before it
  * ([transpose], 0 before the first), which move it as they move the chords around it.
  */
 public data class WrittenTune(val text: String, val transpose: Int)
 
-/** The tune a section holds, its lines joined, or null where it is no `{start_of_abc}` environment. */
-internal fun ChordProBlock.Section.abcText(): String? {
-    val tune = lines.filter { it is ChordProLine.Verbatim || it is ChordProLine.Blank }
-    if (tune.none { it is ChordProLine.Verbatim && it.environment == ABC_ENVIRONMENT }) return null
-    return tune.joinToString("\n") { (it as? ChordProLine.Verbatim)?.text.orEmpty() }
+/** Whether this section is the one its `{start_of_abc}` opened, rather than a section that holds a tune among its lines. */
+internal val ChordProBlock.Section.isTuneOwn get() = type == SectionType.Custom(ABC_ENVIRONMENT)
+
+/** A tune as the song's own blocks hold it: its [text], the [transpose] in force at its first line, and that line's [section]. */
+private class TuneRun(val text: String, val transpose: Int, val section: ChordProBlock.Section)
+
+/**
+ * The tunes of [song] in number order, each from its first line to its last: the blank lines between them kept, any
+ * before or after dropped, and every line of another environment or outside the tune left out.
+ */
+private fun runsOf(song: ChordProSong): List<TuneRun> {
+    var transpose = 0
+    val starts = mutableMapOf<Int, Pair<Int, ChordProBlock.Section>>()
+    val lines = mutableMapOf<Int, MutableList<String>>()
+    song.blocks.forEach { block ->
+        if (block is ChordProBlock.Transpose) transpose = block.semitones
+        if (block !is ChordProBlock.Section) return@forEach
+        var current: Int? = null
+        block.lines.forEach { line ->
+            val tune = (line as? ChordProLine.Verbatim)?.tune
+            when {
+                tune != null -> {
+                    if (tune !in starts) starts[tune] = transpose to block
+                    lines.getOrPut(tune) { mutableListOf() } += line.text
+                    current = tune
+                }
+                line is ChordProLine.Blank -> current?.let { lines.getValue(it) += "" }
+                else -> current = null
+            }
+        }
+    }
+    return lines.keys.sorted().map { tune ->
+        val (transposeAtStart, section) = starts.getValue(tune)
+        TuneRun(lines.getValue(tune).dropWhile { it.isEmpty() }.dropLastWhile { it.isEmpty() }.joinToString("\n"), transposeAtStart, section)
+    }
 }
 
 private const val ABC_ENVIRONMENT = "abc"

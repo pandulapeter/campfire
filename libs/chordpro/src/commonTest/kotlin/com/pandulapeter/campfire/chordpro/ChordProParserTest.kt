@@ -1276,7 +1276,7 @@ class ChordProParserTest {
         val section = ChordProParser.parse("{start_of_abc}\nX:1\n[CEG]2 [A2B] |\n{end_of_abc}").blocks.single() as ChordProBlock.Section
 
         assertEquals(SectionType.Custom("abc"), section.type)
-        assertEquals(listOf(ChordProLine.Verbatim("X:1", "abc"), ChordProLine.Verbatim("[CEG]2 [A2B] |", "abc")), section.lines)
+        assertEquals(listOf(ChordProLine.Verbatim("X:1", "abc", tune = 0), ChordProLine.Verbatim("[CEG]2 [A2B] |", "abc", tune = 0)), section.lines)
         assertFalse(ChordProParser.summarize("{start_of_ly}\n[c e g]\n{end_of_ly}").hasChords)
         val textBlock = ChordProParser.parse("{start_of_textblock}\nfirst\n{comment: Chorus}\nsecond\n{end_of_textblock}").blocks
         assertEquals(ChordProBlock.Comment("Chorus", CommentStyle.PLAIN, CommentPlacement.IN_SECTION), textBlock[1])
@@ -1307,17 +1307,17 @@ class ChordProParserTest {
     fun `an abc block written for an instrument carries its selector on every line and comment`() {
         val blocks = ChordProParser.parse("{start_of_abc-piano}\nX:1\n{comment: Left hand}\nCDEF|\n{end_of_abc}").blocks
 
-        assertEquals(listOf(ChordProLine.Verbatim("X:1", "abc", selector = "piano")), (blocks[0] as ChordProBlock.Section).lines)
+        assertEquals(listOf(ChordProLine.Verbatim("X:1", "abc", selector = "piano", tune = 0)), (blocks[0] as ChordProBlock.Section).lines)
         assertEquals("piano", (blocks[1] as ChordProBlock.Comment).selector)
-        assertEquals(listOf(ChordProLine.Verbatim("CDEF|", "abc", selector = "piano")), (blocks[2] as ChordProBlock.Section).lines)
+        assertEquals(listOf(ChordProLine.Verbatim("CDEF|", "abc", selector = "piano", tune = 0)), (blocks[2] as ChordProBlock.Section).lines)
     }
 
     @Test
     fun `an abc block cut by a comment keeps its lines verbatim on both sides`() {
         val blocks = ChordProParser.parse("{start_of_abc}\nX:1\n{comment: Second part}\n|:GABc:|\n{end_of_abc}").blocks
 
-        assertEquals(listOf(ChordProLine.Verbatim("X:1", "abc")), (blocks[0] as ChordProBlock.Section).lines)
-        assertEquals(listOf(ChordProLine.Verbatim("|:GABc:|", "abc")), (blocks[2] as ChordProBlock.Section).lines)
+        assertEquals(listOf(ChordProLine.Verbatim("X:1", "abc", tune = 0)), (blocks[0] as ChordProBlock.Section).lines)
+        assertEquals(listOf(ChordProLine.Verbatim("|:GABc:|", "abc", tune = 0)), (blocks[2] as ChordProBlock.Section).lines)
     }
 
     @Test
@@ -1328,7 +1328,7 @@ class ChordProParserTest {
         val verse = blocks[0] as ChordProBlock.Section
         assertEquals(SectionType.Verse, verse.type)
         assertEquals("Intro", verse.label)
-        assertEquals(listOf(ChordProLine.Verbatim("X:1", "abc"), ChordProLine.Verbatim("CDEF|", "abc")), verse.lines.filterIsInstance<ChordProLine.Verbatim>())
+        assertEquals(listOf(ChordProLine.Verbatim("X:1", "abc", tune = 0), ChordProLine.Verbatim("CDEF|", "abc", tune = 0)), verse.lines.filterIsInstance<ChordProLine.Verbatim>())
         assertEquals(listOf("C", "G"), verse.lines.filterIsInstance<ChordProLine.Lyrics>().flatMap { line -> line.chords.map { it.name } })
         assertEquals(SectionType.Paragraph, (blocks[1] as ChordProBlock.Section).type)
     }
@@ -1340,7 +1340,7 @@ class ChordProParserTest {
 
         assertEquals(blocks.dropLast(1), recall.blocks)
         assertEquals(
-            listOf(ChordProLine.Verbatim("X:1", "abc"), ChordProLine.Verbatim("CDEF|", "abc")),
+            listOf(ChordProLine.Verbatim("X:1", "abc", tune = 0), ChordProLine.Verbatim("CDEF|", "abc", tune = 0)),
             recall.blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }.filterIsInstance<ChordProLine.Verbatim>(),
         )
     }

@@ -61,6 +61,52 @@ class ChordProTunePlaysTest {
         assertEquals(1, ChordProPlays.playsOf(song, player = null).size)
     }
 
+    @Test
+    fun `a verse holding a tune is sung over its grid and plays its own grids and tune in line order`() {
+        val sungOver = ChordProParser.parse(
+            """
+            {start_of_grid: Solo}
+            {x_campfire_hidden}
+            | C . . . |
+            {end_of_grid}
+            {start_of_verse}
+            {x_campfire_over: Solo}
+            [C]Sung line
+            {start_of_abc}
+            X:1
+            K:G
+            G4|
+            {end_of_abc}
+            {end_of_verse}
+            """.trimIndent(),
+        )
+        val sungPlays = ChordProPlays.playsOf(sungOver, player = null, tunes = mapOf(0 to tune(0)))
+        assertEquals(listOf(PlayedGrid::class, PlayedTune::class), sungPlays.map { it.source::class })
+        assertEquals(listOf(true, false), sungPlays.map { it.sung != null })
+        val withGrid = ChordProParser.parse("{start_of_verse}\n[C]la\n{start_of_abc}\nX:1\nK:G\nG4|\n{end_of_abc}\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n{end_of_verse}")
+        val plays = ChordProPlays.playsOf(withGrid, player = null, tunes = mapOf(0 to tune(0)))
+        assertEquals(listOf(PlayedTune::class, PlayedGrid::class), plays.map { it.source::class })
+    }
+
+    @Test
+    fun `a section that is wholly a tune plays only its tune`() {
+        val song = ChordProParser.parse(
+            "{start_of_grid: Solo}\n| C . . . |\n{end_of_grid}\n{start_of_abc}\n{x_campfire_over: Solo}\nX:1\nK:G\nG4|\n{end_of_abc}",
+        )
+        val plays = ChordProPlays.playsOf(song, player = null, tunes = mapOf(0 to tune(0)))
+        assertEquals(listOf(PlayedGrid::class, PlayedTune::class), plays.map { it.source::class })
+        assertEquals(listOf(null, null), plays.map { it.sung })
+    }
+
+    @Test
+    fun `a tune cut by a comment plays once`() {
+        val song = ChordProParser.parse(
+            "{start_of_abc}\nX:1\n{comment: Twice}\nK:G\nG4|\n{end_of_abc}\n{start_of_abc}\nX:2\nK:D\nD4|\n{end_of_abc}",
+        )
+        val plays = ChordProPlays.playsOf(song, player = null, tunes = mapOf(0 to tune(0), 1 to tune(1)))
+        assertEquals(listOf(0, 1), plays.map { it.source.environment })
+    }
+
     private fun tune(environment: Int) = PlayableTune(
         environment = environment,
         time = "4/4",

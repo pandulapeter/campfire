@@ -73,8 +73,8 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   own, else the song's; no `LyricSection` field: its bars need the engine); none plays nothing.
 - **A tune's own style** is a `{x_campfire_style}` line inside its `{start_of_abc}` block (`ChordProTunes.stylesOf`,
   `withTuneStyle`, written first after the start line as a grid's, `GridSectionStyles.withStyle`), found by
-  `TuneEnvironmentSpan`, numbered as `tunesOf` numbers the tunes. The parser reads a directive with a colon as one inside
-  the block, so the line is never the tune's text, nor the song's style.
+  `TuneEnvironmentSpan`, numbered as the parser numbers each run (`Verbatim.tune`); a section holding a tune plays its
+  sung play, grids, tabs, and tunes in line order. A directive with a colon is read inside the block, never the tune.
 - **`none` is reserved** (`SungOverDirectives.isReserved`: any case, spaces, `-`, and `_` ignored). A directive naming
   it (`Value.isNone`) is readable, so it counts as the section's and blocks the binding by label below, but gives no
   `SungOver` and no ordinal. No grid is found (`gridNamesOf`, `matches`) or bound by that name, though one labelled so

@@ -136,9 +136,9 @@ public sealed interface ChordProLine {
     /**
      * One line inside an environment ChordPro hands to another program (`{start_of_abc}`, `{start_of_ly}`,
      * `{start_of_svg}`), kept exactly as written: that program's notation, which has no chords, markup, or definitions
-     * to this module however much of it looks like them (ABC's `"G"` and `[CEG]`). Such an environment is always a
-     * section of its own, so a run of these lines is the whole section. `{start_of_textblock}` is prose and gives
-     * [Lyrics] instead.
+     * to this module however much of it looks like them (ABC's `"G"` and `[CEG]`). Inside an explicit section such an
+     * environment is a run of that section's lines, anywhere else a section of its own. `{start_of_textblock}` is prose
+     * and gives [Lyrics] instead.
      */
     public data class Verbatim(
         val text: String,
@@ -149,6 +149,11 @@ public sealed interface ChordProLine {
          * of it, read as a tab's is ([Tab.selector]).
          */
         val selector: String? = null,
+        /**
+         * For a line of an `abc` run, which `{start_of_abc}` of the song holding a line it was written in, counted from 0
+         * in file order ([com.pandulapeter.campfire.chordpro.grid.PlayableTune.environment]); null for `ly` and `svg`.
+         */
+        val tune: Int? = null,
     ) : ChordProLine
 
     /** An empty line inside an environment. */
