@@ -58,12 +58,9 @@ only.
 - `campfire://s/` links arrive the same ways (macOS: `Desktop.setOpenURIHandler`). Only a `campfire:`/`https:` scheme
   marks a link, since a bare payload looks like `2.cho`; the hand-over makes only paths absolute. Try it:
   `run --args="campfire://s/<payload>"`.
-- The app's own links (`campfire://tuner`, `campfire://song/<file>`: `ui/navigation`'s `AppLinks`) take the same
-  scheme and ways (`OpenedAppLinks`, `openLink`) and open as on Android and iOS (`AppLinksEffect`), but
-  `campfire://paste` is ignored, since any web page could send it. The release start check walks the app through them
-  (`.github/scripts/start_release_build.sh`), and so does the screen tour (`ScreenTour`), which `--campfire-screen-tour`
-  as the only argument starts instead of the app's own content, offline, ending the process when done; it is taken out
-  before the single-instance hand-over, so it never reaches another instance as a file or a link.
+- The app's own links open as on Android and iOS, but `campfire://paste` is ignored, since any web page could send it.
+  `--campfire-screen-tour` is taken out before the single-instance hand-over, so it never reaches another instance as a
+  file or a link.
 - Sync authorization: the browser tab can't be closed by script, so the window comes forward once the sync state
   leaves `Connecting` (the rest: `data/source/remote/implementation/CLAUDE.md`).
 
@@ -97,11 +94,9 @@ only.
   JDK takes `user.home` from the container, so nothing in the code changes; `network.server` covers the two loopback
   sockets.
 - **A `run` is a debug build** (`-Dcampfire.debug=true`, set by the `run` task alone): its data is the sibling
-  `Campfire Debug` (`campfire-debug` on Linux), with its own guard and log, so it runs beside an installed build. It
-  registers no `campfire://` scheme, so a link reaches it as `--args` or pasted. `runRelease` (the Desktop
-  Release run configuration) is the release build as it ships, and `runDistributable` starts the image's launcher, which
-  no property reaches: both share the installed build's folder, library, sync, and guard, so with the installed app open
-  they hand over to it and exit.
+  `Campfire Debug`, with its own guard and log, so it runs beside an installed build. `runRelease` and
+  `runDistributable` share the installed build's folder and guard, so with the installed app open they hand over to it
+  and exit.
 
 ## Packaging
 
@@ -112,10 +107,8 @@ only.
 - After every jlink, `-Xshare:dump` restores the JDK's CDS archive.
 - `-XX:-DontCompileHugeMethods`: a composable is one method, and HotSpot otherwise never compiles one past 8,000 bytes
   of bytecode.
-- Windows/Linux: `recordClassDataArchive` trains `campfire.jsa` by starting the release image once
-  (`-Dcampfire.trainingRun=true` leaves the onboarding, opens and closes a demo song and the Preferences sheet, then
-  exits itself, all within 15 s, so the first song and sheet of a real process find their classes archived; a killed
-  JVM writes no archive). Linux needs a display (`xvfb-run` in CI).
+- Windows/Linux: `recordClassDataArchive` trains `campfire.jsa` by starting the release image once; the training run
+  exits itself, since a killed JVM writes no archive. Linux needs a display (`xvfb-run` in CI).
 - Windows: ANGLE's DLLs are copied into `$APPDIR` from `angleRuntime` (its `skiko` version must equal Compose's), not
   the classpath, where ProGuard would join them into the jar. `SKIKO_RENDER_API=DIRECT3D` is the user's escape hatch.
 - The app resources' `common/` folder holds the native libraries for the host (`collectNativeLibraries`), so each is
@@ -124,10 +117,8 @@ only.
     build as `campfire.quickJsLibraryName`), and the release jar's `jni/` is
     stripped: otherwise the loader unpacks it into the temporary folder on every launch (left behind on Windows,
     outside the signed bundle on the Mac App Store).
-  - The web view helper pages are read in (`compileWebViewHelper`; how it works: `data/source/remote/implementation`),
-    compiled for the host: the Xcode Command Line Tools' clang (host architecture, macOS 12), MSVC found by vswhere
-    with the WebView2 SDK of `libs.versions.webview2` (x64 only), or `cc`. Without the toolchain it is left out with a
-    warning and that build cannot read pages; with `CI` set (every workflow) that fails the build instead.
+  - The web view helper, compiled for the host. Without the toolchain it is left out with a warning and that build
+    cannot read pages; with `CI` set (every workflow) that fails the build instead.
 
 ### ProGuard (`proguard-rules.pro`)
 
@@ -181,9 +172,6 @@ only.
   distrobox container can lack it with xdg-utils counted as installed. The control file gains `Recommends:` WebKitGTK
   (4.1, else 4.0), which only reading pages from links needs.
 - No file associations (they are keyed by MIME type, which would claim every text file).
-- **AppImage** (`packageReleaseAppImage`, Linux host only): the `.deb`'s app image behind the static type-2 runtime (no
-  `libfuse2` needed), its desktop entry carrying the same keys. The scheme and menu entry exist only once an
-  integration tool copies the entry out. The runtime's libraries are credited for `AppBuild.LINUX`.
+- **AppImage**: the static type-2 runtime (no `libfuse2` needed), credited for `AppBuild.LINUX`.
 - Only on Linux does the running window icon follow the theme color: Windows' Store taskbar uses the package logos,
-  and a `Taskbar` Dock image misses macOS's tinted/dark styles. A debug `run` shows `app_icon_debug*.png` (the logo
-  drawn with a dashed line, its long shadow cast again by the dashes, made from `app_icon*.png`), the Dock's too.
+  and a `Taskbar` Dock image misses macOS's tinted/dark styles.
