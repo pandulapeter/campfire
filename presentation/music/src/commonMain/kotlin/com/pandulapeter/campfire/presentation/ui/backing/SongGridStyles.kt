@@ -115,6 +115,7 @@ data class SongGridBacking(
  * @param isTab Whether it is a tab's bar, [environment] then counting the tabs (`PlayableTab.environment`), apart from
  *   the grids, and [line] being its first staff line among its tab's lines (`TabPlayedBar.lines`), [bar] its index in its
  *   system.
+ * @param isTune Whether it is an ABC tune's bar, [environment] then counting the tunes (`PlayableTune.environment`).
  */
 @Immutable
 data class SongHeardBar(
@@ -125,10 +126,11 @@ data class SongHeardBar(
     val index: Int = 0,
     val occurrence: Int = 0,
     val isTab: Boolean = false,
+    val isTune: Boolean = false,
 ) {
 
-    /** Whether it is heard where its grid is written: neither sung over nor a tab's. What lights a grid's bar. */
-    val isGridAtPlace: Boolean get() = sung == null && !isTab
+    /** Whether it is heard where its grid is written: neither sung over nor a tab's or a tune's. What lights a grid's bar. */
+    val isGridAtPlace: Boolean get() = sung == null && !isTab && !isTune
 }
 
 /**

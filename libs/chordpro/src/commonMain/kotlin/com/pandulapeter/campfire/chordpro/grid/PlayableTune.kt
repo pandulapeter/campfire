@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+
 /**
  * An `{start_of_abc}` environment of a song as one tune to play. This module reads no note lengths (an ABC renderer
  * decides how a tune is heard, and the one that draws it is the one that must), so the caller builds it from what the
@@ -26,7 +28,22 @@ public data class PlayableTune(
     val tempo: String?,
     val bars: List<GridPlayedBar>,
     val notes: List<TuneNote>,
-)
+) {
+
+    /**
+     * This tune with its chords moved by [semitones], as [com.pandulapeter.campfire.chordpro.chords.ChordProTransposer]
+     * moves a song's for the shapes it is played with; its notes are moved by whoever plays them.
+     */
+    public fun withChordsMovedBy(semitones: Int): PlayableTune = if (semitones == 0) {
+        this
+    } else {
+        copy(
+            bars = bars.map { bar ->
+                bar.copy(chords = bar.chords.map { chord -> chord.copy(name = chord.name?.let { ChordProTransposer.transposeChord(it, semitones, preferFlats = false) }) })
+            },
+        )
+    }
+}
 
 /**
  * A note of a [PlayableTune]: in its [bar] (an index of [PlayableTune.bars]), [beat] beats of its meter from the bar's

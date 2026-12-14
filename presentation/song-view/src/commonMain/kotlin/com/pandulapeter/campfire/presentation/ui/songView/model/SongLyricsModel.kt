@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView.model
 
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
 import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSongLyricsModel
@@ -158,6 +159,7 @@ class SongLyricsModel(
  * @param backingText The file [song] was read from, where the page plays its backing: what the backing plays of it is
  * worked out here too ([SongLyricsModel.backingPlays]), matching its sung sections to their bars being a pass of its own.
  * @param backingTabs The reader its tabs are read for there (`TabReading.player`), as the backing's loop reads them.
+ * @param backingTunes Its ABC tunes as the backing's loop hears them (`BackingSource.tunes`).
  */
 fun prepareSongLyrics(
     song: ChordProSong,
@@ -181,6 +183,7 @@ fun prepareSongLyrics(
     imageSizes: Map<String, SongImageSize> = emptyMap(),
     backingText: String? = null,
     backingTabs: TabPlayer? = null,
+    backingTunes: Map<Int, PlayableTune> = emptyMap(),
 ): SongLyricsModel {
     val collected = if (shouldShowChords && chordTuning != null) {
         songChordsOf(standardSong, notation, chordTuning, searchesShapes = searchesShapes, capo = shapeCapo, inferredKey = inferredKey)
@@ -226,7 +229,7 @@ fun prepareSongLyrics(
         capoNaming = CapoNaming(shapesKey = shapesKey, isCapoShown = isCapoShown),
         // The budget only ever cuts the song's end off, so the sections left are still counted as the ranges are.
         joinedTimings = if (showsTiming) emptyList() else joinedTimingsOf(song.blocks, sectionBlocks).filter { it.section < sections.size },
-        backingPlays = backingText?.let { songBackingPlaysOf(song, it, backingTabs) },
+        backingPlays = backingText?.let { songBackingPlaysOf(song, it, backingTabs, backingTunes) },
     )
 }
 
@@ -311,6 +314,8 @@ data class SongLyricsInputs(
     val showsDegrees: Boolean = false,
     /** What each picture [text] names was read as ([imageSizesOf]), only those, so that a picture read for another song builds nothing again. */
     val imageSizes: Map<String, SongImageSize> = emptyMap(),
+    /** The song's ABC tunes as heard (`rememberPlayableTunes`), which its backing plays: what its plays are read with. */
+    val tunes: Map<Int, PlayableTune> = emptyMap(),
 )
 
 /**

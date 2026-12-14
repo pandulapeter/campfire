@@ -57,8 +57,9 @@ import kotlinx.coroutines.ensureActive
  *   loop's bar and the drawn one part at the first tab.
  * @param onlyTab The tab (its `PlayableTab.environment`) the loop plays alone, round and round, in its own style or none,
  *   in place of the text's plays: a tab's chip off the song's order. Read for [tabs], so nothing plays without one.
- * @param tunes The text's ABC tunes as heard (`playableTuneOf`), by `PlayableTune.environment`, each played at its place;
- *   a tune left out plays nothing. Whatever names this loop's bars by the plays must be handed the same, as with [tabs].
+ * @param tunes The text's ABC tunes as heard (`playableTuneOf`), by `PlayableTune.environment`, each played at its place:
+ *   performed at its key change (`WrittenTune.transpose`), never at [pitch], which moves it here. A tune left out plays
+ *   nothing. Whatever names this loop's bars by the plays must be handed the same, as with [tabs].
  */
 data class BackingSource(
     val text: String,
@@ -198,7 +199,8 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     // semitones): its notes are moved by the whole pitch as they are arranged, in the octave the tab writes.
     val shapes = source.pitch.shapeTransposition
     val song = ChordProTransposer.transpose(ChordProParser.parse(source.text).withTempo(source.tempo), shapes, capo = shapes)
-    val allPlays = playsOf(song, source)
+    // A tune's chords are as abc2svg heard them, moved by its key change alone: the shapes move them as they move the song's.
+    val allPlays = playsOf(song, source, tunes = source.tunes.mapValues { it.value.withChordsMovedBy(shapes) })
     if (allPlays.none(SongPlay::isHeard)) return null
     context.ensureActive()
     val allTimings = allPlays.map { play ->
@@ -292,8 +294,8 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
  * The plays [source] loops of [song]: the song's ([ChordProPlays.playsOf], its tabs read for [BackingSource.tabs]), or
  * the one tab [BackingSource.onlyTab] names alone, in its own style, none where it is not there or no reader is given.
  */
-private fun playsOf(song: ChordProSong, source: BackingSource): List<SongPlay> {
-    val onlyTab = source.onlyTab ?: return ChordProPlays.playsOf(song, source.tabs, source.tunes)
+private fun playsOf(song: ChordProSong, source: BackingSource, tunes: Map<Int, PlayableTune>): List<SongPlay> {
+    val onlyTab = source.onlyTab ?: return ChordProPlays.playsOf(song, source.tabs, tunes)
     val tab = source.tabs?.let { ChordProTabPlayback.tabsOf(song, it) }?.firstOrNull { it.environment == onlyTab } ?: return emptyList()
     return listOf(SongPlay(PlayedTab(tab), sung = null, styleName = tab.style))
 }

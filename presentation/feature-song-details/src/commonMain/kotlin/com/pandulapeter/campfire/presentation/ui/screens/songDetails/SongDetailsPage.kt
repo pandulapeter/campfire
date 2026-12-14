@@ -192,18 +192,7 @@ internal fun SongDetailsPage(
     contentKey = { it != null },
 ) { songText ->
     if (songText == null) {
-        CenteredInPage(contentPadding) {
-            if (hasFailed) {
-                EmptyState(
-                    icon = painterResource(Res.drawable.ic_error),
-                    title = stringResource(Res.string.song_details_no_data),
-                    hint = stringResource(Res.string.song_details_no_data_hint),
-                    actions = listOf(EmptyStateAction(text = stringResource(Res.string.retry), onClick = onRetry)),
-                )
-            } else {
-                DelayedLoadingIndicator()
-            }
-        }
+        SongTextMissing(hasFailed = hasFailed, contentPadding = contentPadding, onRetry = onRetry)
     } else {
         val layoutDirection = LocalLayoutDirection.current
         val labels = rememberDefaultSectionLabels(shouldNumberSections)
@@ -227,6 +216,7 @@ internal fun SongDetailsPage(
             suggestsScales = scaleSuggestions != null,
             showsDegrees = showsDegrees,
             imageSizes = rememberSongImageSizes(songText),
+            tunes = backing?.tunes.orEmpty(),
         )
         val built = rememberSongLyricsModel(inputs = lyricsInputs, buildsInPlace = buildsModelInPlace, build = modelBuild) { inputs, searchesShapes ->
             buildSongLyrics(songRenderer, inputs, searchesShapes)
@@ -380,6 +370,21 @@ private fun SongFrame.dockContent(metronomeTool: SongMetronomeTool?) = DockConte
     scaleSuggestions = scaleSuggestions,
 )
 
+/** A page whose song is not read yet: loading, or, where reading it has [hasFailed], an error offering to try again. */
+@Composable
+private fun SongTextMissing(hasFailed: Boolean, contentPadding: PaddingValues, onRetry: () -> Unit) = CenteredInPage(contentPadding) {
+    if (hasFailed) {
+        EmptyState(
+            icon = painterResource(Res.drawable.ic_error),
+            title = stringResource(Res.string.song_details_no_data),
+            hint = stringResource(Res.string.song_details_no_data_hint),
+            actions = listOf(EmptyStateAction(text = stringResource(Res.string.retry), onClick = onRetry)),
+        )
+    } else {
+        DelayedLoadingIndicator()
+    }
+}
+
 /** The model of the song [inputs] give, as [SongDetailsPage] builds it, see [rememberSongLyricsModel]. */
 private fun buildSongLyrics(songRenderer: SongRenderer, inputs: SongLyricsInputs, searchesShapes: Boolean): SongLyricsModel {
     // The scales are read from the song as its file capos it, the capo saying only which shapes the file is written
@@ -407,6 +412,7 @@ private fun buildSongLyrics(songRenderer: SongRenderer, inputs: SongLyricsInputs
         imageSizes = inputs.imageSizes,
         backingText = inputs.text,
         backingTabs = inputs.tabs?.player,
+        backingTunes = inputs.tunes,
     )
 }
 

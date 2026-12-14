@@ -1,0 +1,92 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.Accompaniment
+import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import org.koin.mp.KoinPlatform
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * An ABC tune in a song's backing: the grid's play chip plays the song, and the tune after the grid is heard at its place,
+ * its chords on the band and its notes on a melody of their own, its pickup and short last bar as written.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class SongTuneBackingTest {
+
+    @Test
+    fun `a tune after a grid is heard in the song’s backing with its melody`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(playButton()).onFirst().performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        // The tune is heard as its drawing is, a moment after the page opens: a backing already playing takes it in then.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.accompaniment()?.bars == GRID_BARS + TUNE_BARS }
+        val accompaniment = metronome.accompaniment()!!
+        val melody = accompaniment.tracks.flatMap { it.hits }.filter { it.hit.voice == InstrumentVoice.TONE }
+        assertEquals(listOf(62, 67, 71, 67, 67, 64, 62), melody.map { it.hit.notes.single() })
+        assertEquals(setOf(GRID_BARS), accompaniment.pickupBars)
+        assertEquals(mapOf(GRID_BARS to 1, GRID_BARS + TUNE_BARS - 1 to 2), accompaniment.shortBars)
+        onAllNodes(stopButton()).onLast().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+    }
+
+    private fun SilentMetronome.accompaniment(): Accompaniment? = (playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment
+
+    private fun AppTestScope.stopButton() = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
+
+    private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        const val TITLE = "Campfire tune test"
+        const val SONG_PATH = "songs/campfire_tests-tune.cho"
+        const val GRID_BARS = 2
+        const val TUNE_BARS = 4
+
+        val SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+            {time: 4/4}
+
+            {start_of_grid: label="Intro"}
+            | G . . . | C . . . |
+            {end_of_grid}
+
+            {start_of_abc}
+            X:1
+            T:Amazing Grace
+            M:3/4
+            L:1/4
+            K:G
+            D|"G"G2 B/G/|"C"G2 E|"G"D2|]
+            {end_of_abc}
+        """.trimIndent() + "\n"
+    }
+}

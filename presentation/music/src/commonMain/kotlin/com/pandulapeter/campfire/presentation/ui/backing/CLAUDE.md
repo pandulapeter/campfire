@@ -57,7 +57,9 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 - **An ABC tune played at its place** (`BackingSource.tunes`, `playableTuneOf` over abc2svg's performance) is a play like
   a grid's in its own meter (`BackingLoopSpan.isTune`), its pickup and short last bar named (`GridPlayedBar.beats`,
   `Accompaniment.pickupBars`), its melody one track on `TONE` after the tabs' (`arrangeTunes`, `BackingLoop.melodyTrack`),
-  on the mixer's Melody row at `MELODY_LEVEL`.
+  on the mixer's Melody row at `MELODY_LEVEL`. Song details hears a page's tunes once (`rememberPlayableTunes`, at their
+  key change; the loop moves notes and chords to the song's pitch) and hands the one map to its plays and its loop; the
+  song editor's loop and lane play no tune, and a tune's heading has no chip yet.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): a volume and a mute per
   `BackingMixKind`, whose ids are stored; the plucked strings are on the row whose id is still `guitar`, a tab's notes on
   `tab`. A fader sets track levels only, arranging nothing again. Drawn by `BackingSection` on the Preferences' Backing

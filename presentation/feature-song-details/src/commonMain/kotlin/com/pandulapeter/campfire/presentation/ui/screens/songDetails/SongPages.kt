@@ -70,6 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.playing.tabCapoFor
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberReaderText
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongPageBacking
+import com.pandulapeter.campfire.presentation.ui.songBacking.rememberPlayableTunes
 
 /**
  * The pages of [SongDetailsPager], one song each, with the one beside the current page on either side composed ahead of
@@ -262,7 +263,7 @@ internal fun SongPages(
             turnsByColumn = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
             missingImageActions = rememberMissingImageActions(songTextStore, dialogHost, song, isWritable = !isReadOnly && importPreview == null),
             scaleSuggestions = remember(scaleSuggestions, shapeCapo) { scaleSuggestions?.copy(capo = shapeCapo) },
-            backing = text?.takeIf { importPreview == null }?.let { SongPageBacking(song.fileName, it, playback, tabs?.player) },
+            backing = text?.takeIf { importPreview == null }?.let { SongPageBacking(song.fileName, it, playback, tabs?.player, rememberPlayableTunes(it)) },
             onDockContent = { content -> if (dock.contents[page] != content) dock.contents[page] = content },
         )
     }

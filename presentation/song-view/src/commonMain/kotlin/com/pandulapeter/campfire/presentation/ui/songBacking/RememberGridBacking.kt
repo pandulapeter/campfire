@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
@@ -40,7 +41,8 @@ import kotlinx.coroutines.flow.drop
 
 /**
  * A page's song as its backing plays it: its file's [text], at the pitch and tempo of its [playback], its tabs read for
- * [tabs], the reader the page draws them for (`TabReading.player`), as its model's plays were (`songBackingPlaysOf`).
+ * [tabs], the reader the page draws them for (`TabReading.player`), and its ABC tunes as [tunes] heard them
+ * ([rememberPlayableTunes]), as its model's plays were (`songBackingPlaysOf`).
  */
 @Immutable
 data class SongPageBacking(
@@ -48,6 +50,7 @@ data class SongPageBacking(
     val text: String,
     val playback: SongPlayback,
     val tabs: TabPlayer?,
+    val tunes: Map<Int, PlayableTune> = emptyMap(),
 )
 
 /**
@@ -64,7 +67,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
     val grids = remember(plays, builtIns) { songGridBackingOf(plays, builtIns) }
     val currentPage by rememberUpdatedState(page)
     LaunchedEffect(controls, page.fileName) {
-        snapshotFlow { currentPage }.drop(1).collect { controls.playback.update(it.fileName, it.text, it.playback, it.tabs) }
+        snapshotFlow { currentPage }.drop(1).collect { controls.playback.update(it.fileName, it.text, it.playback, it.tabs, it.tunes) }
     }
     val playingSong = controls.playback.song.collectAsStateWithLifecycle()
     val isPlaying = controls.player.isPlaying.collectAsStateWithLifecycle()
@@ -81,7 +84,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
             sung = first.sung,
             tab = first.environment.takeIf { first.isTab && first.sung == null },
         )
-        val start = { currentPage.let { controls.playback.play(it.fileName, it.text, it.playback, it.tabs, section) } }
+        val start = { currentPage.let { controls.playback.play(it.fileName, it.text, it.playback, it.tabs, section, tunes = it.tunes) } }
         start
     }
     DisposableEffect(controls, page.fileName, startFromTop) {
@@ -167,9 +170,9 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
                 val reader = current.tabs
                 when {
                     playStateOf(place).isStoppable -> if (playingSong.value == current.fileName) controls.playback.stop(current.fileName) else controls.player.stop()
-                    section != null -> controls.playback.play(current.fileName, current.text, current.playback, reader, section, tab)
+                    section != null -> controls.playback.play(current.fileName, current.text, current.playback, reader, section, tab, current.tunes)
                     // A tab its file leaves out of the song's order loops alone: a learner's loop of its pattern or riff.
-                    tab != null && reader != null -> controls.playback.playTab(current.fileName, current.text, current.playback, reader, tab)
+                    tab != null && reader != null -> controls.playback.playTab(current.fileName, current.text, current.playback, reader, tab, current.tunes)
                 }
             },
             // Song details only plays the song's styles: the editor's Visual pane picks them.
@@ -193,7 +196,7 @@ private class HeardPartName(private val heardBar: () -> SongHeardBar?, private v
     private var named: Triple<BackingPlace, String, String?>? = null
 
     override fun invoke(): String? {
-        val bar = heardBar() ?: return null
+        val bar = heardBar()?.takeUnless { it.isTune } ?: return null
         val place = bar.sung?.let(BackingPlace::Sung) ?: if (bar.isTab) BackingPlace.Tab(bar.environment) else BackingPlace.Grids(listOf(bar.environment))
         val text = text()
         named?.takeIf { it.first == place && it.second === text }?.let { return it.third }

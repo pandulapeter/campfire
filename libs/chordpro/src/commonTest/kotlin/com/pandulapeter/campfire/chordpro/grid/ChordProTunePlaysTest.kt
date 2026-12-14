@@ -27,6 +27,7 @@ class ChordProTunePlaysTest {
         K:G
         G4|
         {end_of_abc}
+        {transpose: 2}
         {start_of_abc}
         X:1
         K:D
@@ -36,8 +37,8 @@ class ChordProTunePlaysTest {
     )
 
     @Test
-    fun `the song’s tunes are numbered in order`() {
-        assertEquals(listOf("X:1\nK:G\nG4|", "X:1\nK:D\nD4|"), ChordProTunes.tunesOf(song))
+    fun `the song’s tunes are numbered in order with the key change each stands after`() {
+        assertEquals(listOf(WrittenTune("X:1\nK:G\nG4|", 0), WrittenTune("X:1\nK:D\nD4|", 2)), ChordProTunes.tunesOf(song))
     }
 
     @Test
