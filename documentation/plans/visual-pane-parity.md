@@ -188,8 +188,9 @@ strings in every language, and its breadcrumbs (`Visual … added`, never words 
    `#` lines too. Tested in `:libs:chordpro`: every body line of a song belongs to exactly one block's lead, contents,
    or tail, over the demo library and the parser's fixtures; a part moved, duplicated, or removed takes its lead.
 2. **Heads that say a thing once.** A part that is one item (a tab, a tune, a picture, a text block, a recall) is its
-   head alone, the item under it, no second row; a chord row's marks
-   are drawn upright; a tab playing the song's style says what a grid says; a tab's play follows the Backing tracks.
+   head alone, the item under it, no second row; a chord row's marks are drawn upright; a tab playing the song's style
+   says what a grid says; a tab's play follows the Backing tracks. A tab or a tune a part is played over links both
+   ways as a grid does: the part's "Played over Riff" a link to it, its head "Heard under Verse 1" (`HeadNote`).
 3. **Typed as written.** `VisualSourceField` (rule 2) for tabs, tunes, text blocks, and lines with no drawing; Edit in
    Text removed; the toggle keeps the place. UI tests: a fret typed into a tab on Visual is in the file and on the
    staff; an unreadable ABC line is marked; undo takes a run back.
