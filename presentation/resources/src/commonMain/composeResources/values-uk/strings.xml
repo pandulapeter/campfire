@@ -1476,6 +1476,9 @@
     <string name="song_details_grid_stroke_down">вниз</string>
     <string name="song_details_grid_stroke_up">вгору</string>
     <string name="song_details_grid_stroke_muted">приглушено</string>
+    <string name="song_details_grid_stroke_arpeggio">арпеджіо</string>
+    <string name="song_details_grid_stroke_staccato">стакато</string>
+    <string name="song_details_grid_stroke_accented">з акцентом</string>
     <string name="song_details_sheet_music_parts">Партії</string>
     <string name="song_details_sheet_music_part_unnamed">Голос %1$s</string>
     <string name="song_details_sheet_music_part_choose">Вибрати показану партію</string>

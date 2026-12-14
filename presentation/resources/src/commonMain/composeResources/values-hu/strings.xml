@@ -1423,6 +1423,9 @@
     <string name="song_details_grid_stroke_down">le</string>
     <string name="song_details_grid_stroke_up">fel</string>
     <string name="song_details_grid_stroke_muted">tompítva</string>
+    <string name="song_details_grid_stroke_arpeggio">arpeggio</string>
+    <string name="song_details_grid_stroke_staccato">staccato</string>
+    <string name="song_details_grid_stroke_accented">hangsúlyos</string>
     <string name="song_details_sheet_music_parts">Szólamok</string>
     <string name="song_details_sheet_music_part_unnamed">%1$s szólam</string>
     <string name="song_details_sheet_music_part_choose">Válaszd ki a megjelenített szólamot</string>

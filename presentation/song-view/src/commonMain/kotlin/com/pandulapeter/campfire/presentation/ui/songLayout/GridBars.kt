@@ -118,13 +118,26 @@ private fun List<GridToken>.segments(): List<GridSegment> = buildList {
     }
 }
 
-/** The character a stroke is drawn as, which the app's fonts have. */
-private val GridStroke?.arrow
-    get() = when (this) {
-        GridStroke.DOWN -> "↓"
-        GridStroke.UP -> "↑"
-        GridStroke.MUTED -> "×"
-        null -> ""
+/**
+ * The characters a stroke is drawn as, all of which the app's fonts have (Inter lacks the dedicated arrows): its
+ * direction's arrow, then a mark as notation writes one beside a note, a wavy line for an arpeggio, a cross for a muted
+ * stroke, a dot for staccato, and `>` for an accent; a bare `x`, which strums nothing, is its cross alone.
+ */
+private val GridStroke?.arrow: String
+    get() {
+        if (this == null) return ""
+        val arrow = when (direction) {
+            GridStroke.Direction.DOWN -> "↓"
+            GridStroke.Direction.UP -> "↑"
+            null -> ""
+        }
+        val mark = when (kind) {
+            GridStroke.Kind.PLAIN -> ""
+            GridStroke.Kind.ARPEGGIO -> "~"
+            GridStroke.Kind.MUTED -> "×"
+            GridStroke.Kind.STACCATO -> "·"
+        }
+        return arrow + mark + if (isAccent) ">" else ""
     }
 
 private const val CHORD_SEPARATOR = "~"

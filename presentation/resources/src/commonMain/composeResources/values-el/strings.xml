@@ -1424,6 +1424,9 @@
     <string name="song_details_grid_stroke_down">κάτω</string>
     <string name="song_details_grid_stroke_up">πάνω</string>
     <string name="song_details_grid_stroke_muted">σίγαση</string>
+    <string name="song_details_grid_stroke_arpeggio">αρπέζ</string>
+    <string name="song_details_grid_stroke_staccato">στακάτο</string>
+    <string name="song_details_grid_stroke_accented">τονισμένο</string>
     <string name="song_details_sheet_music_parts">Φωνές</string>
     <string name="song_details_sheet_music_part_unnamed">Φωνή %1$s</string>
     <string name="song_details_sheet_music_part_choose">Επιλογή φωνής για εμφάνιση</string>

@@ -114,6 +114,12 @@ class GridBarsTest {
     }
 
     @Test
+    fun `a stroke is drawn as its arrow - then how it is struck - then its accent`() {
+        val strums = grid("|S da+ ux ds u+ | x . . . |").single()
+        assertEquals(listOf("↓~>", "↑×", "↓·", "↑>", "×"), strums.bars.flatMap { bar -> bar.segments.filterIsInstance<GridSegment.Chord>().flatMap { it.names } })
+    }
+
+    @Test
     fun `a margin label and a trailing count stay text`() {
         val line = grid("Intro | C . | G . | x2").single()
         assertEquals("Intro", line.margin)

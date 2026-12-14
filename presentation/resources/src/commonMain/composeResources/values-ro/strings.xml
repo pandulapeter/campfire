@@ -1476,6 +1476,9 @@
     <string name="song_details_grid_stroke_down">în jos</string>
     <string name="song_details_grid_stroke_up">în sus</string>
     <string name="song_details_grid_stroke_muted">înăbușit</string>
+    <string name="song_details_grid_stroke_arpeggio">arpegiat</string>
+    <string name="song_details_grid_stroke_staccato">staccato</string>
+    <string name="song_details_grid_stroke_accented">accentuat</string>
     <string name="song_details_sheet_music_parts">Partide</string>
     <string name="song_details_sheet_music_part_unnamed">Vocea %1$s</string>
     <string name="song_details_sheet_music_part_choose">Alege partida afișată</string>

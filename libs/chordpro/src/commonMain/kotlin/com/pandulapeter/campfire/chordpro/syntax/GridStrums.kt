@@ -45,11 +45,21 @@ internal object GridStrums {
         return GridToken.Strum(text = cell, strokes = strokes.map(::strokeOf))
     }
 
-    private fun strokeOf(stroke: String) = when (stroke.firstOrNull()) {
-        'u' -> GridStroke.UP
-        'd' -> GridStroke.DOWN
-        'x' -> GridStroke.MUTED
-        else -> null
+    /** [stroke], which [strokeRegex] matches, read; null for an empty part. A muted stroke also written `a` or `s` is muted. */
+    private fun strokeOf(stroke: String): GridStroke? {
+        if (stroke.isEmpty()) return null
+        if (stroke == "x") return GridStroke.MUTED
+        val modifiers = stroke.drop(if (stroke.getOrNull(1) == 'p' || stroke.getOrNull(1) == 'n') 2 else 1)
+        return GridStroke(
+            direction = if (stroke.first() == 'u') GridStroke.Direction.UP else GridStroke.Direction.DOWN,
+            kind = when {
+                'x' in modifiers -> GridStroke.Kind.MUTED
+                'a' in modifiers -> GridStroke.Kind.ARPEGGIO
+                's' in modifiers -> GridStroke.Kind.STACCATO
+                else -> GridStroke.Kind.PLAIN
+            },
+            isAccent = modifiers.endsWith('+'),
+        )
     }
 
     private const val BEAT = "."

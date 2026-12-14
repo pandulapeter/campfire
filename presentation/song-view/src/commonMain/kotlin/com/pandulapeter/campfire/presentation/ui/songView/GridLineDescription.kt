@@ -21,8 +21,11 @@ import com.pandulapeter.campfire.presentation.resources.song_details_grid_beats
 import com.pandulapeter.campfire.presentation.resources.song_details_grid_held
 import com.pandulapeter.campfire.presentation.resources.song_details_grid_repeat_bar
 import com.pandulapeter.campfire.presentation.resources.song_details_grid_repeat_two_bars
+import com.pandulapeter.campfire.presentation.resources.song_details_grid_stroke_accented
+import com.pandulapeter.campfire.presentation.resources.song_details_grid_stroke_arpeggio
 import com.pandulapeter.campfire.presentation.resources.song_details_grid_stroke_down
 import com.pandulapeter.campfire.presentation.resources.song_details_grid_stroke_muted
+import com.pandulapeter.campfire.presentation.resources.song_details_grid_stroke_staccato
 import com.pandulapeter.campfire.presentation.resources.song_details_grid_stroke_up
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridBarLine
 import com.pandulapeter.campfire.presentation.ui.songLayout.GridSegment
@@ -35,6 +38,9 @@ internal class GridLineWords(
     val down: String,
     val up: String,
     val muted: String,
+    val arpeggio: String,
+    val staccato: String,
+    val accented: String,
     val beats: (Int) -> String,
 )
 
@@ -47,8 +53,21 @@ internal fun rememberGridLineWords(): GridLineWords {
     val down = stringResource(Res.string.song_details_grid_stroke_down)
     val up = stringResource(Res.string.song_details_grid_stroke_up)
     val muted = stringResource(Res.string.song_details_grid_stroke_muted)
-    return remember(language, held, repeatBar, repeatTwoBars, down, up, muted) {
-        GridLineWords(held = held, repeatBar = repeatBar, repeatTwoBars = repeatTwoBars, down = down, up = up, muted = muted) { count ->
+    val arpeggio = stringResource(Res.string.song_details_grid_stroke_arpeggio)
+    val staccato = stringResource(Res.string.song_details_grid_stroke_staccato)
+    val accented = stringResource(Res.string.song_details_grid_stroke_accented)
+    return remember(language, held, repeatBar, repeatTwoBars, down, up, muted, arpeggio, staccato, accented) {
+        GridLineWords(
+            held = held,
+            repeatBar = repeatBar,
+            repeatTwoBars = repeatTwoBars,
+            down = down,
+            up = up,
+            muted = muted,
+            arpeggio = arpeggio,
+            staccato = staccato,
+            accented = accented,
+        ) { count ->
             pluralTemplate(Res.plurals.song_details_grid_beats, count, language).withTexts(count.toString())
         }
     }
@@ -56,7 +75,8 @@ internal fun rememberGridLineWords(): GridLineWords {
 
 /**
  * A grid line as a screen reader reads it: chords and beats rather than bar characters, a bar being "C, 4 beats" or
- * "Dm, 2 beats, Am, 2 beats", a held stretch "held", a repeat sign "repeat bar", and a strum row's strokes "down up, 1 beat",
+ * "Dm, 2 beats, Am, 2 beats", a held stretch "held", a repeat sign "repeat bar", and a strum row's strokes "down up, 1 beat" (each
+ * stroke its direction, then how it is struck and whether it is accented: "down arpeggio accented"),
  * with the margin label first and the trailing text last.
  */
 internal fun gridLineDescription(line: GridBarLine, words: GridLineWords) = buildList {
@@ -75,9 +95,18 @@ internal fun gridLineDescription(line: GridBarLine, words: GridLineWords) = buil
 }.joinToString("; ")
 
 private fun strokesDescription(strokes: List<GridStroke?>, words: GridLineWords) = strokes.filterNotNull().joinToString(" ") { stroke ->
-    when (stroke) {
-        GridStroke.DOWN -> words.down
-        GridStroke.UP -> words.up
-        GridStroke.MUTED -> words.muted
-    }
+    listOfNotNull(
+        when (stroke.direction) {
+            GridStroke.Direction.DOWN -> words.down
+            GridStroke.Direction.UP -> words.up
+            null -> null
+        },
+        when (stroke.kind) {
+            GridStroke.Kind.PLAIN -> null
+            GridStroke.Kind.ARPEGGIO -> words.arpeggio
+            GridStroke.Kind.MUTED -> words.muted
+            GridStroke.Kind.STACCATO -> words.staccato
+        },
+        words.accented.takeIf { stroke.isAccent },
+    ).joinToString(" ")
 }.ifEmpty { words.held }

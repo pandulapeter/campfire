@@ -16,8 +16,9 @@ import com.pandulapeter.campfire.chordpro.model.GridStroke
 
 /**
  * One sound of a track in one bar, before it has notes: from [start] to [end] (fractions of the bar), struck as [strike]
- * over the chord named [chord] (null where nothing sounds), with [emphasis]; [isSustained] where a held chord (`~`)
- * sounds it, which [heldOverBarLines] may hold on into the next bar.
+ * over the chord named [chord] (null where nothing sounds), with [emphasis], harder where [isAccent], and as
+ * [articulation] says; [isSustained] where a held chord (`~`) sounds it, which [heldOverBarLines] may hold on into the
+ * next bar.
  */
 internal data class BackingSound(
     val start: Double,
@@ -26,6 +27,8 @@ internal data class BackingSound(
     val chord: String?,
     val emphasis: Emphasis,
     val isSustained: Boolean = false,
+    val isAccent: Boolean = false,
+    val articulation: Articulation = Articulation.PLAIN,
 ) {
 
     sealed interface Strike {
@@ -37,7 +40,10 @@ internal data class BackingSound(
     }
 
     /** How a sound is struck: [LEGATO] is a tab's hammer-on, pull-off, or slide's or bend's target, sounded without a pick. */
-    enum class Emphasis { NORMAL, ACCENT, UP, MUTED, LEGATO }
+    enum class Emphasis { NORMAL, UP, MUTED, LEGATO }
+
+    /** How a strum row's stroke lets its strings sound: together, rolled one by one (`a`), or damped at once (`s`). */
+    enum class Articulation { PLAIN, ARPEGGIO, STACCATO }
 }
 
 /**
@@ -70,20 +76,20 @@ internal fun stepSoundsOf(
     val changes = bar.chordSpans.map { it.start }
     val unanswered = if (isRootOnChange) bar.chordChangesAfter(previousChord).toMutableList() else mutableListOf()
     val sounds = mutableListOf<BackingSound>()
-    fun add(start: Double, stop: Double, strike: BackingSound.Strike, emphasis: BackingSound.Emphasis, isSustained: Boolean, isHeld: Boolean) {
+    fun add(start: Double, stop: Double, strike: BackingSound.Strike, emphasis: BackingSound.Emphasis, isAccent: Boolean, isSustained: Boolean, isHeld: Boolean) {
         val cuts = if (isHeld) changes.filter { it > start + EPSILON && it < stop - EPSILON } else emptyList()
         val bounds = listOf(start) + cuts + stop
         bounds.zipWithNext().forEach { (from, to) ->
             val isFirstOnChange = unanswered.removeAll { it <= from + EPSILON }
             val played = if (isFirstOnChange && strike is BackingSound.Strike.Role) BackingSound.Strike.Role(BackingRole.ROOT) else strike
-            sounds += BackingSound(start = from, end = to, strike = played, chord = bar.chordAt(from), emphasis = emphasis, isSustained = isSustained)
+            sounds += BackingSound(start = from, end = to, strike = played, chord = bar.chordAt(from), emphasis = emphasis, isSustained = isSustained, isAccent = isAccent)
         }
     }
     var index = 0
     if (tie != null && steps.firstOrNull() is BackingStep.Hold) {
         while (index < count && steps[index] is BackingStep.Hold) index++
         if (isRootOnChange && tie.chord != bar.chordAt(0.0) && unanswered.none { it <= EPSILON }) unanswered.add(0, 0.0)
-        add(0.0, index.toDouble() / count, tie.strike, tie.emphasis, tie.isSustained, isHeld = true)
+        add(0.0, index.toDouble() / count, tie.strike, tie.emphasis, tie.isAccent, tie.isSustained, isHeld = true)
     }
     while (index < count) {
         val step = steps[index]
@@ -95,7 +101,7 @@ internal fun stepSoundsOf(
         var end = index + 1
         while (end < count && (steps[end] is BackingStep.Hold || (step is BackingStep.Sustain && steps[end].isRest))) end++
         val isHeld = step is BackingStep.Sustain || end > index + 1
-        add(index.toDouble() / count, end.toDouble() / count, strike, emphasisOf(step), isSustained = step is BackingStep.Sustain, isHeld = isHeld)
+        add(index.toDouble() / count, end.toDouble() / count, strike, emphasisOf(step), isAccent = step is BackingStep.Hit && step.isAccent, isSustained = step is BackingStep.Sustain, isHeld = isHeld)
         index = end
     }
     return sounds
@@ -115,12 +121,24 @@ internal fun strumSoundsOf(bar: GridPlayedBar, beats: Int): List<BackingSound> {
         }
     }
     return strokes.zip(spans) { stroke, span ->
-        val emphasis = when (stroke.stroke) {
-            GridStroke.DOWN -> BackingSound.Emphasis.NORMAL
-            GridStroke.UP -> BackingSound.Emphasis.UP
-            GridStroke.MUTED -> BackingSound.Emphasis.MUTED
-        }
-        BackingSound(span.start, span.start + span.length, BackingSound.Strike.Chord, bar.chordAt(span.start), emphasis)
+        val played = stroke.stroke
+        BackingSound(
+            start = span.start,
+            end = span.start + span.length,
+            strike = BackingSound.Strike.Chord,
+            chord = bar.chordAt(span.start),
+            emphasis = when {
+                played.kind == GridStroke.Kind.MUTED -> BackingSound.Emphasis.MUTED
+                played.direction == GridStroke.Direction.UP -> BackingSound.Emphasis.UP
+                else -> BackingSound.Emphasis.NORMAL
+            },
+            isAccent = played.isAccent,
+            articulation = when (played.kind) {
+                GridStroke.Kind.ARPEGGIO -> BackingSound.Articulation.ARPEGGIO
+                GridStroke.Kind.STACCATO -> BackingSound.Articulation.STACCATO
+                GridStroke.Kind.PLAIN, GridStroke.Kind.MUTED -> BackingSound.Articulation.PLAIN
+            },
+        )
     }
 }
 
@@ -133,7 +151,6 @@ internal fun strikeOf(step: BackingStep): BackingSound.Strike? = when (step) {
 
 /** How a struck [step] is played: an upstroke and a muted stroke as a strum row's `u` and `x` are ([strumSoundsOf]). */
 private fun emphasisOf(step: BackingStep) = when {
-    step is BackingStep.Hit && step.isAccent -> BackingSound.Emphasis.ACCENT
     step is BackingStep.Upstroke -> BackingSound.Emphasis.UP
     step is BackingStep.MutedStroke -> BackingSound.Emphasis.MUTED
     else -> BackingSound.Emphasis.NORMAL

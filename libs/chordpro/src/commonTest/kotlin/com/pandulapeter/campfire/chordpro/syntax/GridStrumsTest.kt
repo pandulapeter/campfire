@@ -12,9 +12,12 @@ package com.pandulapeter.campfire.chordpro.syntax
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
-import com.pandulapeter.campfire.chordpro.model.GridStroke.DOWN
-import com.pandulapeter.campfire.chordpro.model.GridStroke.MUTED
-import com.pandulapeter.campfire.chordpro.model.GridStroke.UP
+import com.pandulapeter.campfire.chordpro.model.GridStroke
+import com.pandulapeter.campfire.chordpro.model.GridStroke.Companion.DOWN
+import com.pandulapeter.campfire.chordpro.model.GridStroke.Companion.MUTED
+import com.pandulapeter.campfire.chordpro.model.GridStroke.Companion.UP
+import com.pandulapeter.campfire.chordpro.model.GridStroke.Direction
+import com.pandulapeter.campfire.chordpro.model.GridStroke.Kind
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,12 +30,12 @@ class GridStrumsTest {
             listOf(
                 GridToken.Bar("|S"),
                 GridToken.Strum("dn~up", listOf(DOWN, UP)),
-                GridToken.Strum("~u+", listOf(null, UP)),
+                GridToken.Strum("~u+", listOf(null, UP.copy(isAccent = true))),
                 GridToken.Beat,
                 GridToken.Strum("x", listOf(MUTED)),
                 GridToken.Bar("|"),
                 GridToken.Chord("Am"),
-                GridToken.Strum("dxs+", listOf(DOWN)),
+                GridToken.Strum("dxs+", listOf(GridStroke(Direction.DOWN, Kind.MUTED, isAccent = true))),
                 GridToken.Bar("|"),
             ),
             ChordProTokens.parseGridTokens("|S dn~up ~u+ . x | Am dxs+ |"),
@@ -42,10 +45,17 @@ class GridStrumsTest {
     }
 
     @Test
-    fun `a strum row’s strokes are down or up or muted`() {
+    fun `a strum row’s strokes keep their direction - how they are struck - and their accent`() {
         assertEquals(
-            listOf(listOf(DOWN), listOf(UP, null), listOf(MUTED)),
-            ChordProTokens.parseGridTokens("|S dn+ ux~. x |").filterIsInstance<GridToken.Strum>().map { it.strokes },
+            listOf(
+                listOf(DOWN.copy(isAccent = true)),
+                listOf(GridStroke(Direction.UP, Kind.MUTED), null),
+                listOf(MUTED),
+                listOf(GridStroke(Direction.DOWN, Kind.ARPEGGIO), GridStroke(Direction.UP, Kind.ARPEGGIO, isAccent = true)),
+                listOf(GridStroke(Direction.DOWN, Kind.STACCATO), GridStroke(Direction.UP, Kind.STACCATO, isAccent = true)),
+                listOf(DOWN, UP),
+            ),
+            ChordProTokens.parseGridTokens("|S dn+ ux~. x | da~ua+ ds~us+ | d~up |").filterIsInstance<GridToken.Strum>().map { it.strokes },
         )
     }
 

@@ -173,6 +173,3 @@ public sealed interface GridToken {
 
     public data class Text(val text: String) : GridToken // a margin label before the first bar, a comment after the last one, or a "/" chord position
 }
-
-/** What a stroke of a strum row is: the direction the strings are struck in, or a stroke on muted strings. */
-public enum class GridStroke { DOWN, UP, MUTED }

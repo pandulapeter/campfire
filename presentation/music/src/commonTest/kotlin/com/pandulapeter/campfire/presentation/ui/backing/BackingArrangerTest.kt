@@ -310,6 +310,20 @@ class BackingArrangerTest {
     }
 
     @Test
+    fun `an arpeggio rolls its strings one by one - a staccato stroke is cut short - and an accent is louder`() {
+        val hits = arrange(bars("| C . . . |", "|S da ua ds d+ |"), "ukulele: strum").hits
+        val (down, up, rest) = Triple(hits.take(3), hits.drop(3).take(3), hits.drop(6))
+        listOf(down to 0, up to 480).forEach { (strings, beat) ->
+            assertTrue(strings.all { it.hit.notes.size == 1 } && strings.first().tick - beat in 0..HUMANIZING_TICKS, "${strings.map { it.tick }}")
+            assertTrue(strings.zipWithNext().all { (first, next) -> next.tick - first.tick in 40..80 }, "${strings.map { it.tick }}")
+        }
+        assertEquals(down.map { it.hit.notes.single() }, up.map { it.hit.notes.single() }.reversed())
+        val (staccato, accent) = rest
+        assertTrue(staccato.hit.durationMillis <= 120, "${staccato.hit.durationMillis}")
+        assertTrue(accent.hit.durationMillis > 400 && accent.hit.level > staccato.hit.level * 1.1f, "${accent.hit.level} ${staccato.hit.level}")
+    }
+
+    @Test
     fun `a mandolin strikes every note on a unison pair and the other strings strike one string a note`() {
         val mandolin = arrange(bars("| G |"), "mandolin: x R").hits
         assertTrue(mandolin.all { it.hit.partners == it.hit.notes })

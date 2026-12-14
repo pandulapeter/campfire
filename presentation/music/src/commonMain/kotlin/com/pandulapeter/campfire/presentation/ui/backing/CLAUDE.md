@@ -260,7 +260,10 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   from the bar before too) and a held chord (`~`, over rests to the next sounding step) end at each change they reach,
   the new chord struck on the change. A bass's first note on or after a chord change, inside a bar or at its bar line
   (the bar opening on another chord than the loop's bar before it ends on), is the new chord's root. A muted stroke is a
-  soft 40 ms chuck, an upstroke softer than a downstroke, whether the strum row's or a step's (`u`, `m`).
+  soft 40 ms chuck, an upstroke softer than a downstroke, whether the strum row's or a step's (`u`, `m`); an accent
+  louder (a step's `X`, a stroke's `+`). A strum row's arpeggio (`da`, `ua`) rolls its strings one by one, a hit each,
+  60 ms apart or closer to fit half the stroke (`BackingTiming.hitsOf`); a staccato stroke (`ds`) is damped at half its
+  length, by 120 ms at most; a muted one keeps no direction, which a chuck does not let be heard.
 - **Fills** (`fillBarsOf`, `isHeardIn`): the last bar of each play heard (before another section or style, or the
   loop's wrap) plays its style's fills, each its first bar, in place of the track it fills; the other tracks play on. A
   play of one bar plays none. A song played once ends on its last play's fill, as a drummer's ending. The UI reads which

@@ -34,6 +34,20 @@ internal class BackingTiming(private val bars: List<BackingSectionTiming>) {
     /** How long the loop's bar [loopBar] lasts. */
     fun barMillisOf(loopBar: Int) = millisOf(ticksOfBar(bars[loopBar]), bpmOf(loopBar))
 
+    /**
+     * The hits of [sound]: one, but an arpeggio's notes one after another, in the order struck, each a string of its own
+     * ringing to the sound's end, [ARPEGGIO_GAP_MILLIS] apart, or closer where the roll would last past half the sound.
+     */
+    fun hitsOf(track: Int, loopBar: Int, sound: BackingSound, notes: List<Int>, partners: List<Int?>, voice: InstrumentVoice): List<AccompanimentHit> {
+        if (sound.articulation != BackingSound.Articulation.ARPEGGIO || notes.size < 2) return listOf(hitOf(track, loopBar, sound, notes, partners, voice))
+        val barMillis = barMillisOf(loopBar).coerceAtLeast(1)
+        val gap = minOf(ARPEGGIO_GAP_MILLIS.toDouble() / barMillis, (sound.end - sound.start) / 2 / notes.size)
+        return notes.mapIndexed { index, note ->
+            val string = sound.copy(start = sound.start + index * gap)
+            hitOf(track, loopBar, string, listOf(note), partners.getOrNull(index)?.let(::listOf).orEmpty(), voice)
+        }
+    }
+
     fun hitOf(track: Int, loopBar: Int, sound: BackingSound, notes: List<Int>, partners: List<Int?>, voice: InstrumentVoice): AccompanimentHit {
         val bpm = bpmOf(loopBar)
         val barTicks = ticksOfBar(bars[loopBar])
@@ -42,8 +56,14 @@ internal class BackingTiming(private val bars: List<BackingSectionTiming>) {
         val random = Random(track * TRACK_SEED + tick)
         val latestDelay = minOf(ticksOf(maxDelayMillisOf(voice), bpm), (endTick - tick) / 4, loopTicks - 1 - tick).coerceAtLeast(0)
         val delay = (random.nextDouble() * (latestDelay + 1)).toInt().coerceAtMost(latestDelay)
-        val level = levelOf(sound.emphasis) * (1f - random.nextFloat() * LEVEL_VARIATION)
-        val duration = millisOf(endTick - tick - delay, bpm).let { if (sound.emphasis == BackingSound.Emphasis.MUTED) minOf(it, MUTED_MILLIS) else it }
+        val level = (levelOf(sound.emphasis) * if (sound.isAccent) ACCENT_GAIN else 1f).coerceAtMost(1f) * (1f - random.nextFloat() * LEVEL_VARIATION)
+        val duration = millisOf(endTick - tick - delay, bpm).let {
+            when {
+                sound.emphasis == BackingSound.Emphasis.MUTED -> minOf(it, MUTED_MILLIS)
+                sound.articulation == BackingSound.Articulation.STACCATO -> minOf(it / 2, STACCATO_MILLIS)
+                else -> it
+            }
+        }
         return AccompanimentHit(
             tick = tick + delay,
             hit = InstrumentHit(notes = notes, durationMillis = duration.coerceAtLeast(1), level = level, voice = voice, partners = partners),
@@ -62,7 +82,6 @@ internal class BackingTiming(private val bars: List<BackingSectionTiming>) {
 
     private fun levelOf(emphasis: BackingSound.Emphasis) = when (emphasis) {
         BackingSound.Emphasis.NORMAL -> NORMAL_LEVEL
-        BackingSound.Emphasis.ACCENT -> 1f
         BackingSound.Emphasis.UP -> UP_LEVEL
         BackingSound.Emphasis.MUTED -> MUTED_LEVEL
         BackingSound.Emphasis.LEGATO -> LEGATO_LEVEL
@@ -78,12 +97,21 @@ private const val DELAY_MILLIS = 10
 private const val LEVEL_VARIATION = 0.08f
 private const val NORMAL_LEVEL = 0.8f
 
+/** An accent strikes harder than the stroke it marks: a downstroke at full level, as a step's `X` is. */
+private const val ACCENT_GAIN = 1.25f
+
 /** An upstroke catches fewer strings, more lightly, than the downstroke before it. */
 private const val UP_LEVEL = 0.65f
 
 /** A muted stroke (`x` in a strum row) is the strings struck under a damping hand: a short, soft chuck. */
 private const val MUTED_LEVEL = 0.5f
 private const val MUTED_MILLIS = 40
+
+/** A staccato stroke is damped soon after it is struck: at half its length, and never later than this. */
+private const val STACCATO_MILLIS = 120
+
+/** A rolled chord's strings are heard one by one, slower than a strum's few milliseconds between them. */
+private const val ARPEGGIO_GAP_MILLIS = 60
 
 /** A note a tab sounds by the fretting hand alone (a hammer-on, a pull-off, a slide's target) rings softer than one picked. */
 private const val LEGATO_LEVEL = 0.55f

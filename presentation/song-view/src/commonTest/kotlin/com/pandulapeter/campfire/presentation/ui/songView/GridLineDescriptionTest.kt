@@ -25,6 +25,9 @@ class GridLineDescriptionTest {
         down = "down",
         up = "up",
         muted = "muted",
+        arpeggio = "arpeggio",
+        staccato = "staccato",
+        accented = "accented",
     ) { if (it == 1) "1 beat" else "$it beats" }
 
     private fun described(line: String) = gridLineDescription(
@@ -46,6 +49,11 @@ class GridLineDescriptionTest {
     @Test
     fun `a strum row is read as strokes in words`() {
         assertEquals("down, 1 beat, up down, 1 beat, muted, 2 beats", described("|S dn up~dn x . |"))
+    }
+
+    @Test
+    fun `a stroke is read with how it is struck and its accent`() {
+        assertEquals("down arpeggio accented, 1 beat, up muted, 1 beat, down staccato, 1 beat, up accented, 1 beat", described("|S da+ ux ds u+ |"))
     }
 
     @Test

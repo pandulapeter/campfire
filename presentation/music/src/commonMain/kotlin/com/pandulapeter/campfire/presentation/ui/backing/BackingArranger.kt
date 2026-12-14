@@ -106,10 +106,10 @@ fun arrangeBacking(
         }
         val sounds = if (notes.voice.isHeld) heldOverBarLines(written, timingOfBar, timing::barMillisOf) else written
         val hits = sounds.flatMapIndexed { loopBar, barSounds ->
-            barSounds.mapNotNull { sound ->
+            barSounds.flatMap { sound ->
                 notes.notesOf(sound)?.let {
-                    timing.hitOf(track = index, loopBar = loopBar, sound = sound, notes = it, partners = notes.partnersOf(it), voice = notes.voice)
-                }
+                    timing.hitsOf(track = index, loopBar = loopBar, sound = sound, notes = it, partners = notes.partnersOf(it), voice = notes.voice)
+                }.orEmpty()
             }
         }
         AccompanimentTrack(hits = hits.sortedBy { it.tick })

@@ -1473,6 +1473,9 @@
     <string name="song_details_grid_stroke_down">nadol</string>
     <string name="song_details_grid_stroke_up">nahor</string>
     <string name="song_details_grid_stroke_muted">tlmene</string>
+    <string name="song_details_grid_stroke_arpeggio">arpeggio</string>
+    <string name="song_details_grid_stroke_staccato">staccato</string>
+    <string name="song_details_grid_stroke_accented">s akcentom</string>
     <string name="song_details_sheet_music_parts">Hlasy</string>
     <string name="song_details_sheet_music_part_unnamed">Hlas %1$s</string>
     <string name="song_details_sheet_music_part_choose">Vybrať zobrazený hlas</string>

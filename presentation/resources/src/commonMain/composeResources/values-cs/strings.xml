@@ -1472,6 +1472,9 @@
     <string name="song_details_grid_stroke_down">dolů</string>
     <string name="song_details_grid_stroke_up">nahoru</string>
     <string name="song_details_grid_stroke_muted">tlumeně</string>
+    <string name="song_details_grid_stroke_arpeggio">arpeggio</string>
+    <string name="song_details_grid_stroke_staccato">staccato</string>
+    <string name="song_details_grid_stroke_accented">s akcentem</string>
     <string name="song_details_sheet_music_parts">Hlasy</string>
     <string name="song_details_sheet_music_part_unnamed">Hlas %1$s</string>
     <string name="song_details_sheet_music_part_choose">Vybrat zobrazený hlas</string>

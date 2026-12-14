@@ -76,7 +76,8 @@ reads.
 - **A plain `{chord}`** is a `ChordDiagram` block where it stands, cutting its section as a picture does, and defines
   the shape only where no `{define}` does; a name in brackets (`{define: [Am] …}`) is renamed and kept in them.
 - **A grid row opened by `|S` (or `|s`, without bar lines) is a strum pattern** (`GridStrums`): its strokes are never
-  chords, whatever the notation; each stroke is a `GridStroke` (down, up, muted), what it is rather than how it is drawn;
+  chords, whatever the notation; each stroke is a `GridStroke` (down or up, plain, arpeggio `a`, muted `x`, or
+  staccato `s`, accented `+`; a bare `x` has no direction), what it is rather than how it is drawn;
   the song view draws the arrows and reads the words. A grid's bars, as written and as heard, are `grid/`'s.
 - **An environment's start and a `{chorus}` recall read their attributes as ChordPro's `parse_kv` does**
   (`ChordProKeyValues`: quoted or not, `label=Intro` too, a stray word a keyword). Where ChordPro drops the label, it is

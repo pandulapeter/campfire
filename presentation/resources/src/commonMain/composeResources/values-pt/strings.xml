@@ -1425,6 +1425,9 @@
     <string name="song_details_grid_stroke_down">para baixo</string>
     <string name="song_details_grid_stroke_up">para cima</string>
     <string name="song_details_grid_stroke_muted">abafado</string>
+    <string name="song_details_grid_stroke_arpeggio">arpejado</string>
+    <string name="song_details_grid_stroke_staccato">staccato</string>
+    <string name="song_details_grid_stroke_accented">acentuado</string>
     <string name="song_details_sheet_music_parts">Partes</string>
     <string name="song_details_sheet_music_part_unnamed">Voz %1$s</string>
     <string name="song_details_sheet_music_part_choose">Escolher a parte exibida</string>
