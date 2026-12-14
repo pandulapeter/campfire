@@ -13,7 +13,12 @@ What's planned for Campfire, grouped by area.
 
 ## In progress 
 - Update the screenshots
-- Address the points raised [here](https://github.com/pandulapeter/campfire/issues/27)
+- **Chord change lines**: a line marking each chord change in the lyrics, as in the screenshot of
+  [#27](https://github.com/pandulapeter/campfire/issues/27) (most useful in songs written from the right), behind a
+  switch in the Song preferences.
+- **A better place for the backing's play button**: with every Dock switch off, the backing's play / pause button is
+  all that keeps the dock on screen; move it so the dock can go entirely
+  ([#27](https://github.com/pandulapeter/campfire/issues/27)).
 - **The song editor's Visual pane at parity with Text**: the pane shows and edits whatever the file holds (nothing
   hidden, a tab, tune, or line it has no drawing for typed in place as written, no Edit in Text) and makes whatever
   the Shortcuts make (one Add menu, changes as chips, annotations, a chord row's marks, a note's look, pictures,
