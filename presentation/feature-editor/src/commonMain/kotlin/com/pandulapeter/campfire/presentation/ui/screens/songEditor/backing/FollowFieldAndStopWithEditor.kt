@@ -16,7 +16,10 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
+import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
+import com.pandulapeter.campfire.presentation.ui.navigation.StopPlaybackOnBack
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 
@@ -24,7 +27,9 @@ import kotlinx.coroutines.flow.collectLatest
  * Keeps [backing]'s draft following the field's [text] in every pane, so that what plays goes on with what is typed on
  * Text as it does with the Visual pane's edits, and stops whatever plays as the editor closes or the Backing tracks are
  * switched off ([isBackingShown]): never as the panes change places, every pane's play and stop being the one
- * [EditorPlayFab] on the one player.
+ * [EditorPlayFab] on the one player. While it plays, or is being arranged to, the first step back stops it
+ * ([StopPlaybackOnBack]: the back gesture, the desktop's Escape, the web's Back), as on song details, before a second
+ * one asks about what is unsaved or leaves.
  *
  * Typed text ([isFieldShown]) reaches the draft only once typing rests for [BackingDraft.TYPING_REST_MILLIS], as on the
  * Backing screen's Text side, so that a chord or a bar half typed is neither read nor heard; an undo or a redo of the
@@ -44,6 +49,17 @@ internal fun FollowFieldAndStopWithEditor(
             backing.follow(typed)
         }
     }
+    val controls = backing.songControls
+    val isPlaying by controls.player.isPlaying.collectAsStateWithLifecycle()
+    val song by controls.playback.song.collectAsStateWithLifecycle()
+    StopPlaybackOnBack(
+        playback = LocalScreenPlayback.current,
+        isPlaying = isPlaying || song == backing.fileName,
+        stop = {
+            controls.playback.stop(backing.fileName)
+            if (controls.player.isPlaying.value) controls.player.stop()
+        },
+    )
     DisposableEffect(backing, isBackingShown) {
         onDispose {
             val controls = backing.songControls

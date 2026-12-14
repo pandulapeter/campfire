@@ -58,8 +58,9 @@ class ScreenPlayback {
 val LocalScreenPlayback = staticCompositionLocalOf { ScreenPlayback() }
 
 /**
- * Whether this is a screen whose first step back stops what plays on it: a song, the Metronome tab, or the Backing screen.
- * The song editor's Backing page is not one, a step back from it being the question about what is unsaved.
+ * Whether this is a screen whose first step back stops what plays on it: a song, the song editor (before the question
+ * about what is unsaved), the Metronome tab, or the Backing screen.
  */
 internal val CampfireDestination?.stopsPlaybackOnBack
-    get() = this is CampfireDestination.SongDetails || this == CampfireDestination.Metronome || this == CampfireDestination.Backing
+    get() = this is CampfireDestination.SongDetails || this is CampfireDestination.SongEditor ||
+        this == CampfireDestination.Metronome || this == CampfireDestination.Backing

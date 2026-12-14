@@ -121,7 +121,7 @@ class BrowserRoutesTest {
         val song = home.copy(backStack = listOf(CampfireDestination.Songs, songDetails("a.cho")))
         assertEquals(listOf("songs", "song/a", "song/a"), BrowserRoutes.paths(inputs(song, isPlaying = true)))
         assertEquals(listOf("songs", "song/a", "song/a", "song/a"), BrowserRoutes.paths(inputs(song, isPlaying = true, hasOverlay = true)))
-        assertEquals(listOf("songs", "song/a", "song/a/edit"), BrowserRoutes.paths(inputs(home.copy(backStack = song.backStack + CampfireDestination.SongEditor(fileName = "a.cho")), isPlaying = true)))
+        assertEquals(listOf("songs", "song/a", "song/a/edit", "song/a/edit"), BrowserRoutes.paths(inputs(home.copy(backStack = song.backStack + CampfireDestination.SongEditor(fileName = "a.cho")), isPlaying = true)))
         assertEquals(listOf("songs", "metronome", "metronome"), BrowserRoutes.paths(inputs(home.copy(backStack = listOf(CampfireDestination.Songs, CampfireDestination.Metronome)), isPlaying = true)))
         assertEquals(listOf("backing", "backing"), BrowserRoutes.paths(inputs(home.copy(backStack = listOf(CampfireDestination.Backing)), isPlaying = true)))
     }

@@ -477,8 +477,8 @@ class Navigator(
         }
         val question = unsavedChangesQuestion(backStack.lastOrNull())
         when {
-            question != null -> dialogHost.showDialog(question)
             playback.isPlaying -> playback.stop()
+            question != null -> dialogHost.showDialog(question)
             isSettingsBackToHome -> settingsTab = SettingsTab.HOME
             isOnboardingBackToPreviousStep -> previousOnboardingStep(onboardingStep, onboardingSteps())?.let { showOnboardingStep(it) }
             else -> popBackStack(isPredictiveBackCompleted)
