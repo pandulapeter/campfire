@@ -26,10 +26,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Brings the setlist [SetlistsController.revealedSetlist] names to the top of the list, once [listedSetlists] (the list
- * as composed, not as the view model last worked it out) holds it unsearched: the search the reveal closed sends the list
- * to its top in the composition its unsearched list arrives in, and the list measures that a frame later, so the scroll
- * waits that frame out rather than being undone by it. A setlist the list never comes to hold (synced away meanwhile) is
+ * Brings the setlist [SetlistsController.revealedSetlist] names, which the reveal opened, to the top of the list, once
+ * [listedSetlists] (the list as composed, not as the view model last worked it out) holds it unsearched: the search the
+ * reveal closed sends the list to its top in the composition its unsearched list arrives in, and the list measures that
+ * a frame later, so the scroll waits that frame out rather than being undone by it. A setlist the list never comes to hold (synced away meanwhile) is
  * given up on, leaving the list where it is.
  *
  * A screen only now arriving moves in whole, so it is not scrolled but started on the setlist where the list already
@@ -46,7 +46,7 @@ internal fun SetlistRevealEffect(
     val reveal = setlistsController.revealedSetlist
     val currentSetlists by rememberUpdatedState(listedSetlists)
     val initialIndex = remember(reveal) {
-        listedSetlists.takeIf { reveal?.isAnimated == false && it.filterKey.isEmpty() }?.setlists?.headerIndexOf(reveal?.fileName, isPerformanceModeEnabled)
+        listedSetlists.takeIf { reveal?.isAnimated == false && it.filterKey.isEmpty() }?.setlists?.headerIndexOf(reveal?.fileName, openFileName = reveal?.fileName, isPerformanceModeEnabled = isPerformanceModeEnabled)
     }
     SideEffect {
         if (initialIndex != null && listState.firstVisibleItemIndex != initialIndex) listState.requestScrollToItem(initialIndex)
@@ -56,7 +56,7 @@ internal fun SetlistRevealEffect(
         try {
             val headerIndex = withTimeoutOrNull(REVEAL_TIMEOUT) {
                 snapshotFlow {
-                    currentSetlists.takeIf { it.filterKey.isEmpty() }?.setlists?.headerIndexOf(reveal.fileName, isPerformanceModeEnabled)
+                    currentSetlists.takeIf { it.filterKey.isEmpty() }?.setlists?.headerIndexOf(reveal.fileName, openFileName = reveal.fileName, isPerformanceModeEnabled = isPerformanceModeEnabled)
                 }.filterNotNull().first()
             } ?: return@LaunchedEffect
             withFrameNanos { }

@@ -497,6 +497,8 @@
     <string name="setlists_archive">Архівувати сетлист</string>
     <string name="setlists_unarchive">Розархівувати сетлист</string>
     <string name="setlists_archived">В архіві</string>
+    <string name="section_header_expanded">Розгорнуто</string>
+    <string name="section_header_collapsed">Згорнуто</string>
     <string name="setlists_share">Поділитися сетлистом</string>
     <string name="setlists_missing_song">Файл не знайдено</string>
     <string name="setlists_delete_setlist">Видалити сетлист</string>

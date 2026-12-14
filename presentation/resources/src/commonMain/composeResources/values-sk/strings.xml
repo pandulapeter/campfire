@@ -494,6 +494,8 @@
     <string name="setlists_archive">Archivovať setlist</string>
     <string name="setlists_unarchive">Obnoviť z archívu</string>
     <string name="setlists_archived">Archivovaný</string>
+    <string name="section_header_expanded">Rozbalené</string>
+    <string name="section_header_collapsed">Zbalené</string>
     <string name="setlists_share">Zdieľať setlist</string>
     <string name="setlists_missing_song">Súbor sa nenašiel</string>
     <string name="setlists_delete_setlist">Odstrániť setlist</string>

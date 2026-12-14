@@ -1,0 +1,101 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.setlists
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.ic_add
+import com.pandulapeter.campfire.presentation.resources.setlists_choose_songs
+import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
+import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
+import com.pandulapeter.campfire.presentation.ui.components.list.ListTopFade
+import com.pandulapeter.campfire.presentation.ui.components.list.fadingUnderListTop
+import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
+import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.painterResource
+
+/**
+ * Under the header of [setlistWithSongs] in [SetlistList]: the row names the setlist, then this is the first thing to
+ * read about it. A folded setlist keeps its countdown and running time, the facts a list of setlists is scanned for,
+ * and its description folds away with its songs.
+ *
+ * @param today Read in the item alone, so that midnight recomposes the summaries counting down and not the list.
+ */
+internal fun LazyGridScope.setlistSummary(
+    setlistWithSongs: SetlistWithSongs,
+    isOpen: Boolean,
+    listState: LazyGridState,
+    hasLoadedLibrary: Boolean,
+    topFade: ListTopFade,
+    today: () -> LocalDate,
+    isPerformanceModeEnabled: Boolean,
+    dialogHost: DialogHost,
+    contentPadding: PaddingValues,
+    scrollerColumn: FastScrollerColumn,
+) {
+    if (!setlistWithSongs.hasSummary(isOpen)) return
+    item(
+        key = SetlistItemKey.summary(setlistWithSongs.setlist.fileName),
+        span = { GridItemSpan(maxLineSpan) },
+        contentType = "setlist_summary",
+    ) {
+        SetlistSummary(
+            modifier = listItemAnimation(listState, hasLoadedLibrary).fadingUnderListTop(topFade),
+            countdown = setlistWithSongs.setlist.countdownText(today()),
+            // An archived setlist is not edited, as its menu offers no Edit either.
+            onCountdownClick = if (isPerformanceModeEnabled || setlistWithSongs.setlist.isArchived) null else {
+                { dialogHost.showDialog(DialogType.SetlistDate(setlistWithSongs.setlist)) }
+            },
+            runningTime = setlistWithSongs.runningTimeText(),
+            description = if (isOpen) setlistWithSongs.setlist.description else "",
+            contentPadding = contentPadding,
+            isSizeAnimated = scrollerColumn.hasMeasuredWidth,
+        )
+    }
+}
+
+/**
+ * Every open setlist ends in the way to more songs, which for an empty one is also all there is under its header, so
+ * the way to them is where the songs will be rather than behind the header's menu.
+ */
+internal fun LazyGridScope.chooseSongsItem(
+    setlistWithSongs: SetlistWithSongs,
+    listState: LazyGridState,
+    hasLoadedLibrary: Boolean,
+    topFade: ListTopFade,
+    dialogHost: DialogHost,
+) = item(
+    key = SetlistItemKey.chooseSongs(setlistWithSongs.setlist.fileName),
+    span = { GridItemSpan(maxLineSpan) },
+    contentType = "setlist_action",
+) {
+    // The item animation goes on the item's root layout, the only one the grid animates, which is the visibility
+    // wrapper here rather than the row inside it.
+    AnimatedVisibility(
+        modifier = listItemAnimation(listState, hasLoadedLibrary),
+        visible = !setlistWithSongs.setlist.isArchived,
+    ) {
+        ActionListItem(
+            modifier = Modifier.fadingUnderListTop(topFade),
+            title = stringResource(Res.string.setlists_choose_songs),
+            icon = painterResource(Res.drawable.ic_add),
+            onClick = { dialogHost.showDialog(DialogType.SongPicker(setlistWithSongs.setlist)) },
+        )
+    }
+}

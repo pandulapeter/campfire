@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.setlists
 import androidx.compose.runtime.CompositionLocalProvider
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemTrailingKeylineAdjustment
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalListItemTrailingKeylineAdjustment
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
@@ -44,9 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_reorder_songs_done
-import com.pandulapeter.campfire.presentation.resources.setlists_choose_songs
 import com.pandulapeter.campfire.presentation.resources.setlists_done_reordering
 import com.pandulapeter.campfire.presentation.resources.setlists_show_archived
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -61,7 +58,6 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportControlle
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistsController
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
 import kotlinx.coroutines.flow.StateFlow
-import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
 import com.pandulapeter.campfire.presentation.ui.components.list.FastScroller
@@ -145,7 +141,7 @@ internal fun SetlistList(
             return SetlistItemKey.setlistFileNameOf(key) == reorderingSetlistFileName
         }
         if (!isSetlistAtTop()) {
-            val headerIndex = setlistsWithSongs.headerIndexOf(reorderingSetlistFileName)
+            val headerIndex = setlistsWithSongs.headerIndexOf(reorderingSetlistFileName, openFileName = reorderingSetlistFileName)
             if (headerIndex != null) {
                 val viewportHeight = listState.layoutInfo.viewportSize.height
                 bringToTopPadding = with(density) { viewportHeight.toDp() }
@@ -173,7 +169,7 @@ internal fun SetlistList(
     // Remembered, since a new modifier every time the list recomposes would recompose the grid with it.
     val gridModifier = remember(topFade) { Modifier.fillMaxSize().listTopFadeViewport(topFade) }
     val isPerformanceModeEnabled by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
-    // Read by the headers alone, so midnight recomposes the ones counting down and not the list around them.
+    // Read by the summaries alone, so midnight recomposes the ones counting down and not the list around them.
     val today by rememberToday()
     // Read once each, so that the branches below and the placeholders they render can never disagree about them.
     val setlistsPlaceholder = setlistsController.setlistsPlaceholder.collectAsStateWithLifecycle().value
@@ -189,6 +185,11 @@ internal fun SetlistList(
     val filePicker = LocalFilePicker.current
     val coroutineScope = rememberCoroutineScope()
     val rowsCache = rememberSetlistRowsCache(setlistsWithSongs)
+    val folding = rememberSetlistFolding(listState, setlistsController)
+    val shownOpenFileName = folding.shownOpenFileName(
+        openFileName = listedSetlists.openSetlistFileName(setlistsController.setlistExpansion, reorderingSetlistFileName.takeIf { isReordering }),
+        isReordering = isReordering,
+    )
 
     ScrollToTopWhenChanged(
         listState = listState,
@@ -259,31 +260,35 @@ internal fun SetlistList(
                             isPerformanceModeEnabled = isPerformanceModeEnabled,
                             setlistActions = setlistActions,
                             reorderingSetlistFileName = reorderingSetlistFileName,
-                            exportShortcutFileName = listedSetlists.shortcutSetlist(reorderingSetlistFileName.takeIf { isReordering })?.fileName,
+                            exportShortcutFileName = listedSetlists.shortcutSetlist(setlistsController.setlistExpansion, reorderingSetlistFileName.takeIf { isReordering })?.fileName,
+                            isExpanded = (setlistWithSongs.setlist.fileName == shownOpenFileName).takeIf { shownSetlists.size > 1 && !isReordering && !isPerformanceModeEnabled },
+                            onToggle = {
+                                folding.toggle(
+                                    fileName = setlistWithSongs.setlist.fileName,
+                                    shownOpenFileName = shownOpenFileName,
+                                    setlists = setlistsWithSongs,
+                                    isPerformanceModeEnabled = isPerformanceModeEnabled,
+                                    isAnimated = hasLoadedLibrary,
+                                )
+                            },
                             onReorderingSetlistChanged = onReorderingSetlistChanged,
                             appBarOverlap = appBarOverlap,
                         )
-                        // Under the header: the row names the setlist, then this is the first thing to read about it.
-                        if (setlistWithSongs.hasSummary) {
-                            item(
-                                key = SetlistItemKey.summary(setlistWithSongs.setlist.fileName),
-                                span = { GridItemSpan(maxLineSpan) },
-                                contentType = "setlist_summary",
-                            ) {
-                                SetlistSummary(
-                                    modifier = listItemAnimation(listState, hasLoadedLibrary).fadingUnderListTop(topFade),
-                                    countdown = setlistWithSongs.setlist.countdownText(today),
-                                    // An archived setlist is not edited, as its menu offers no Edit either.
-                                    onCountdownClick = if (isPerformanceModeEnabled || setlistWithSongs.setlist.isArchived) null else {
-                                        { dialogHost.showDialog(DialogType.SetlistDate(setlistWithSongs.setlist)) }
-                                    },
-                                    runningTime = setlistWithSongs.runningTimeText(),
-                                    description = setlistWithSongs.setlist.description,
-                                    contentPadding = contentPadding,
-                                    isSizeAnimated = scrollerColumn.hasMeasuredWidth,
-                                )
-                            }
-                        }
+                        // Read only mode folds nothing, so that nothing goes missing on stage.
+                        val isOpen = isPerformanceModeEnabled || setlistWithSongs.setlist.fileName == shownOpenFileName
+                        setlistSummary(
+                            setlistWithSongs = setlistWithSongs,
+                            isOpen = isOpen,
+                            listState = listState,
+                            hasLoadedLibrary = hasLoadedLibrary,
+                            topFade = topFade,
+                            today = { today },
+                            isPerformanceModeEnabled = isPerformanceModeEnabled,
+                            dialogHost = dialogHost,
+                            contentPadding = contentPadding,
+                            scrollerColumn = scrollerColumn,
+                        )
+                        if (!isOpen) return@forEach
                         val setlistRows = rowsCache.rowsFor(setlistWithSongs, reorder.draggedSetlist)
                         val rows = setlistRows.rows
                         itemsIndexed(
@@ -318,28 +323,8 @@ internal fun SetlistList(
                                 reorder = reorder,
                             )
                         }
-                        // Every setlist ends in the way to more songs, which for an empty one is also all there is under its
-                        // header, so the way to them is where the songs will be rather than behind the header's menu.
                         if (!isPerformanceModeEnabled) {
-                            item(
-                                key = SetlistItemKey.chooseSongs(setlistWithSongs.setlist.fileName),
-                                span = { GridItemSpan(maxLineSpan) },
-                                contentType = "setlist_action",
-                            ) {
-                                // The item animation goes on the item's root layout, the only one the grid animates, which
-                                // is the visibility wrapper here rather than the row inside it.
-                                AnimatedVisibility(
-                                    modifier = listItemAnimation(listState, hasLoadedLibrary),
-                                    visible = !setlistWithSongs.setlist.isArchived,
-                                ) {
-                                    ActionListItem(
-                                        modifier = Modifier.fadingUnderListTop(topFade),
-                                        title = stringResource(Res.string.setlists_choose_songs),
-                                        icon = painterResource(Res.drawable.ic_add),
-                                        onClick = { dialogHost.showDialog(DialogType.SongPicker(setlistWithSongs.setlist)) },
-                                    )
-                                }
-                            }
+                            chooseSongsItem(setlistWithSongs, listState = listState, hasLoadedLibrary = hasLoadedLibrary, topFade = topFade, dialogHost = dialogHost)
                         }
                     }
                 }
@@ -363,6 +348,7 @@ internal fun SetlistList(
                 setlistActions = setlistActions,
                 listState = listState,
                 setlistsWithSongs = shownSetlists,
+                shownOpenFileName = shownOpenFileName,
                 contentPadding = contentPadding,
                 endPadding = headerEndPadding,
                 isPerformanceModeEnabled = isPerformanceModeEnabled,

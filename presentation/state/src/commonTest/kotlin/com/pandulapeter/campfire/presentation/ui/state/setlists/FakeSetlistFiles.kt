@@ -20,7 +20,7 @@ import kotlinx.datetime.LocalDate
 
 /**
  * The setlist files the use cases read and write, by name, published on [setlists] the way the library state follows
- * the repository. A created setlist is named after its title, as an empty file.
+ * the repository. A created setlist is named after its title, as an empty file, and an edited one renamed after it.
  */
 internal class FakeSetlistFiles(vararg initial: Setlist) :
     CreateSetlistUseCase,
@@ -47,8 +47,13 @@ internal class FakeSetlistFiles(vararg initial: Setlist) :
 
     override suspend fun invoke(setlist: Setlist) = write(setlist)
 
+    /** A new title renames the file, as it does in the library: the old one is gone and the setlist is under the new name. */
     override suspend fun invoke(fileName: String, title: String, description: String, date: LocalDate, isCountdownShown: Boolean) =
-        get(fileName)?.copy(title = title, description = description, date = date, isCountdownShown = isCountdownShown)?.also(::write)
+        get(fileName)?.let { setlist ->
+            val newFileName = if (title == setlist.title) fileName else "${title.lowercase()}.setlist.json"
+            setlists.value = setlists.value.filterNot { it.fileName == fileName }
+            setlist.copy(fileName = newFileName, title = title, description = description, date = date, isCountdownShown = isCountdownShown).also(::write)
+        }
 
     override suspend fun invoke(fileName: String, transform: (Setlist) -> Setlist) = get(fileName)?.let(transform)?.also(::write)
 

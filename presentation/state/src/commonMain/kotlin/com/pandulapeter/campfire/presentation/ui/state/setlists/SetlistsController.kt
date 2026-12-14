@@ -89,8 +89,21 @@ class SetlistsController(
 
     val setlistsSearch = savedStateStore.restoreSearch(SETLISTS_SEARCH_KEY)
 
-    /** Transient mode shared with desktop Escape and browser history; never restored after leaving the screen. */
-    var reorderingSetlistFileName by mutableStateOf<String?>(null)
+    /** Which setlist the screen holds open, kept while the app runs; see [ListedSetlists.openSetlistFileName]. */
+    var setlistExpansion by mutableStateOf<SetlistExpansion>(SetlistExpansion.Unchosen)
+
+    private var reorderingFileName by mutableStateOf<String?>(null)
+
+    /**
+     * Transient mode shared with desktop Escape and browser history; never restored after leaving the screen. The
+     * setlist being reordered is the open one, and stays open once the mode ends.
+     */
+    var reorderingSetlistFileName: String?
+        get() = reorderingFileName
+        set(value) {
+            reorderingFileName = value
+            if (value != null) setlistExpansion = SetlistExpansion.Chosen(value)
+        }
 
     val isSetlistReordering: Boolean
         get() = backStack.lastOrNull() == CampfireDestination.Setlists && reorderingSetlistFileName != null
@@ -107,6 +120,7 @@ class SetlistsController(
         reorderingSetlistFileName = null
         setlistsSearch.close()
         if (setlists.value.any { it.fileName == fileName && it.isArchived }) setShouldShowArchivedSetlists(true)
+        setlistExpansion = SetlistExpansion.Chosen(fileName)
         revealedSetlist = SetlistReveal(fileName = fileName, isAnimated = isAnimated)
     }
 
@@ -192,6 +206,8 @@ class SetlistsController(
      */
     fun createSetlist(title: String, description: String, date: LocalDate, isCountdownShown: Boolean) = messageSink.launchLibraryChange("create a setlist") {
         val setlist = createSetlist.invoke(title = title, description = description, date = date, isCountdownShown = isCountdownShown)
+        // Open before the picker comes up over it, so the list behind the sheet is the one being filled.
+        setlistExpansion = SetlistExpansion.Chosen(setlist.fileName)
         if (allSongs.value.isNotEmpty()) {
             dialogHost.showIfNoneIsShown(DialogType.SongPicker(setlist))
         }
@@ -271,13 +287,15 @@ class SetlistsController(
             current = current.details,
         )
         if (details == current.details) return@launchLibraryChange
-        editSetlist.invoke(
+        val edited = editSetlist.invoke(
             fileName = offered.fileName,
             title = details.title,
             description = details.description,
             date = details.date,
             isCountdownShown = details.isCountdownShown,
-        ) ?: messageSink.sendMessage(Message.OperationFailed)
+        ) ?: return@launchLibraryChange messageSink.sendMessage(Message.OperationFailed)
+        // A new title renames the file, which the open setlist is known by.
+        if (setlistExpansion == SetlistExpansion.Chosen(offered.fileName)) setlistExpansion = SetlistExpansion.Chosen(edited.fileName)
     }
 
     /**

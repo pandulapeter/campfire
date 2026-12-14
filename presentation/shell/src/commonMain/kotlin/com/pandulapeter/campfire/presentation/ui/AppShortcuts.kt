@@ -254,7 +254,7 @@ internal fun CampfireViewModel.selectAllSongsByKey(): Boolean {
 private fun CampfireViewModel.exportSetlistByKey(): Boolean {
     if (top != CampfireDestination.Setlists || !isUncovered || preferencesController.isPerformanceModeEnabled.value) return false
     val reordering = setlistsController.reorderingSetlistFileName?.takeIf { setlistsController.isSetlistReordering }
-    val setlist = setlistsController.setlistsWithSongs.value.shortcutSetlist(reordering) ?: return false
+    val setlist = setlistsController.setlistsWithSongs.value.shortcutSetlist(setlistsController.setlistExpansion, reordering) ?: return false
     dialogHost.showDialog(DialogType.Export(setlist = setlist))
     return true
 }

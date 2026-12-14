@@ -496,6 +496,8 @@
     <string name="setlists_archive">העברה לארכיון</string>
     <string name="setlists_unarchive">הוצאה מהארכיון</string>
     <string name="setlists_archived">בארכיון</string>
+    <string name="section_header_expanded">מורחב</string>
+    <string name="section_header_collapsed">מכווץ</string>
     <string name="setlists_share">שיתוף הסט־ליסט</string>
     <string name="setlists_missing_song">הקובץ לא נמצא</string>
     <string name="setlists_delete_setlist">מחיקת הסט־ליסט</string>

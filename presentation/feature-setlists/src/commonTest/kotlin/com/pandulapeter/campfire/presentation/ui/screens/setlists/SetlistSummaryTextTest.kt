@@ -23,17 +23,24 @@ class SetlistSummaryTextTest {
 
     @Test
     fun `a setlist with nothing to say about it has no summary`() {
-        assertFalse(setlistWithSongs().hasSummary)
-        assertFalse(setlistWithSongs(description = "  ").hasSummary)
-        assertFalse(setlistWithSongs(missing = 2).hasSummary)
-        assertFalse(setlistWithSongs(durations = listOf(null, null)).hasSummary)
+        assertFalse(setlistWithSongs().hasSummary(isOpen = true))
+        assertFalse(setlistWithSongs(description = "  ").hasSummary(isOpen = true))
+        assertFalse(setlistWithSongs(missing = 2).hasSummary(isOpen = true))
+        assertFalse(setlistWithSongs(durations = listOf(null, null)).hasSummary(isOpen = true))
     }
 
     @Test
     fun `a description - a countdown or a single song’s duration is a summary`() {
-        assertTrue(setlistWithSongs(description = "For the encore").hasSummary)
-        assertTrue(setlistWithSongs(isCountdownShown = true).hasSummary)
-        assertTrue(setlistWithSongs(durations = listOf(null, 3.minutes), missing = 1).hasSummary)
+        assertTrue(setlistWithSongs(description = "For the encore").hasSummary(isOpen = true))
+        assertTrue(setlistWithSongs(isCountdownShown = true).hasSummary(isOpen = true))
+        assertTrue(setlistWithSongs(durations = listOf(null, 3.minutes), missing = 1).hasSummary(isOpen = true))
+    }
+
+    @Test
+    fun `a folded setlist keeps its countdown and running time but not its description`() {
+        assertFalse(setlistWithSongs(description = "For the encore").hasSummary(isOpen = false))
+        assertTrue(setlistWithSongs(description = "For the encore", isCountdownShown = true).hasSummary(isOpen = false))
+        assertTrue(setlistWithSongs(durations = listOf(3.minutes)).hasSummary(isOpen = false))
     }
 
     private fun setlistWithSongs(

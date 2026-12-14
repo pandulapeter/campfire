@@ -31,7 +31,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 
-/** The pinned header of a setlist in [SetlistList], with the setlist's menu outside performance mode. */
+/**
+ * The pinned header of a setlist in [SetlistList], with the setlist's menu outside performance mode.
+ *
+ * @param isExpanded Whether the setlist is the open one, where a click opens or folds it ([onToggle]); null where it is
+ *   always open (listed alone, reordered, or in read only mode) and a click scrolls to it.
+ */
 internal fun LazyGridScope.setlistHeader(
     setlistWithSongs: SetlistWithSongs,
     listState: LazyGridState,
@@ -43,6 +48,8 @@ internal fun LazyGridScope.setlistHeader(
     setlistActions: SetlistActionHandler,
     reorderingSetlistFileName: String?,
     exportShortcutFileName: String?,
+    isExpanded: Boolean?,
+    onToggle: () -> Unit,
     onReorderingSetlistChanged: (String?) -> Unit,
     appBarOverlap: () -> AppBarOverlap,
 ) = stickyHeader(
@@ -50,6 +57,7 @@ internal fun LazyGridScope.setlistHeader(
     contentType = SetlistItemKey.HEADER_CONTENT_TYPE,
 ) { headerIndex ->
     val headerState = rememberSectionHeaderState(listState, headerIndex)
+    val scrollToHeader: () -> Unit = { coroutineScope.launch { listState.animateScrollToItem(headerIndex) } }
     SectionHeader(
         modifier = Modifier.pinnedOverList().then(pinnedItemAnimation(listState, hasLoadedLibrary)),
         state = { headerState.value },
@@ -62,7 +70,8 @@ internal fun LazyGridScope.setlistHeader(
         // so the mark is what tells it from the ones still in use.
         icon = if (setlistWithSongs.setlist.isArchived) painterResource(Res.drawable.ic_archive) else null,
         iconContentDescription = stringResource(Res.string.setlists_archived),
-        onClick = { coroutineScope.launch { listState.animateScrollToItem(headerIndex) } },
+        onClick = if (isExpanded == null) scrollToHeader else onToggle,
+        isExpanded = isExpanded,
         action = if (isPerformanceModeEnabled) null else {
             { actionModifier, buttonModifier ->
                 SetlistActions(

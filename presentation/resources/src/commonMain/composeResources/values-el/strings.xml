@@ -455,6 +455,8 @@
     <string name="setlists_archive">Αρχειοθέτηση setlist</string>
     <string name="setlists_unarchive">Αναίρεση αρχειοθέτησης</string>
     <string name="setlists_archived">Αρχειοθετημένη</string>
+    <string name="section_header_expanded">Αναπτυγμένο</string>
+    <string name="section_header_collapsed">Συμπτυγμένο</string>
     <string name="setlists_share">Κοινοποίηση setlist</string>
     <string name="setlists_missing_song">Το αρχείο δεν βρέθηκε</string>
     <string name="setlists_delete_setlist">Διαγραφή setlist</string>

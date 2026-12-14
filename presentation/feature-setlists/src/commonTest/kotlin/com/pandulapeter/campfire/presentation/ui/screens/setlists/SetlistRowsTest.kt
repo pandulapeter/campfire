@@ -41,23 +41,30 @@ class SetlistRowsTest {
         assertEquals(listOf("c", "a"), first.rows(dragOrder = listOf("c", "gone", "a")).map { it.entry.songFileName })
 
     @Test
-    fun `a header counts the headers entries and summaries before it`() {
+    fun `a header counts the headers and summaries before it and the open setlist’s entries`() {
         val setlists = listOf(second, first)
-        assertEquals(0, setlists.headerIndexOf("second.setlist.json"))
-        assertEquals(4, setlists.headerIndexOf("first.setlist.json"))
-        assertEquals(5, listOf(first, second).headerIndexOf("second.setlist.json"))
-        assertNull(setlists.headerIndexOf("third.setlist.json"))
-        assertNull(setlists.headerIndexOf(null))
+        assertEquals(0, setlists.headerIndexOf("second.setlist.json", openFileName = "second.setlist.json"))
+        assertEquals(4, setlists.headerIndexOf("first.setlist.json", openFileName = "second.setlist.json"))
+        assertEquals(5, listOf(first, second).headerIndexOf("second.setlist.json", openFileName = "first.setlist.json"))
+        assertNull(setlists.headerIndexOf("third.setlist.json", openFileName = null))
+        assertNull(setlists.headerIndexOf(null, openFileName = null))
     }
 
     @Test
-    fun `a header in read only mode counts no button for adding songs before it`() =
-        assertEquals(3, listOf(second, first).headerIndexOf("first.setlist.json", isPerformanceModeEnabled = true))
+    fun `a folded setlist counts its header alone and no description`() {
+        assertEquals(1, listOf(second, first).headerIndexOf("first.setlist.json", openFileName = "first.setlist.json"))
+        assertEquals(1, listOf(first, second).headerIndexOf("second.setlist.json", openFileName = null))
+    }
 
     @Test
-    fun `a countdown counts as a summary before a header even without a description`() {
+    fun `a header in read only mode counts every setlist open but no button for adding songs before it`() =
+        assertEquals(3, listOf(second, first).headerIndexOf("first.setlist.json", openFileName = null, isPerformanceModeEnabled = true))
+
+    @Test
+    fun `a countdown counts as a summary before a header even without a description or folded`() {
         val counted = setlistWithSongs("counted", description = "", "a", "b", "c", isCountdownShown = true)
-        assertEquals(6, listOf(counted, second).headerIndexOf("second.setlist.json"))
+        assertEquals(6, listOf(counted, second).headerIndexOf("second.setlist.json", openFileName = "counted.setlist.json"))
+        assertEquals(2, listOf(counted, second).headerIndexOf("second.setlist.json", openFileName = null))
     }
 
     @Test

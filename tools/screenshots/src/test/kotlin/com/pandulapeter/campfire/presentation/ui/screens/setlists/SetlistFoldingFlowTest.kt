@@ -1,0 +1,74 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.setlists
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.section_header_collapsed
+import com.pandulapeter.campfire.presentation.resources.section_header_expanded
+import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.DATED_SETLIST
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import kotlin.test.Test
+
+/**
+ * The setlists fold to their headers with one open at a time: the first listed is open on arrival, a header opens its
+ * setlist and folds the open one away, and the open one's header folds it too, leaving none open.
+ */
+@OptIn(ExperimentalTestApi::class)
+internal class SetlistFoldingFlowTest {
+
+    @Test
+    fun `one setlist is open at a time and its header folds it away`() = runAppTest(setlists = listOf(TWO_SONGS_SETLIST, DATED_SETLIST)) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        awaitHeader(TWO_SONGS_TITLE)
+        awaitHeader(EVENING_TITLE)
+        val open = if (onAllNodes(header(TWO_SONGS_TITLE, isExpanded = true)).fetchSemanticsNodes().isNotEmpty()) TWO_SONGS_TITLE else EVENING_TITLE
+        val folded = if (open == TWO_SONGS_TITLE) EVENING_TITLE else TWO_SONGS_TITLE
+        awaitHeader(open, isExpanded = true)
+        awaitHeader(folded, isExpanded = false)
+
+        tap(header(folded, isExpanded = false))
+        awaitHeader(folded, isExpanded = true)
+        awaitHeader(open, isExpanded = false)
+        // Home on the Range is in Two Songs alone, so its card is listed only while that setlist is open.
+        awaitCount(hasText(HOME_ON_THE_RANGE_TITLE, substring = true), if (folded == TWO_SONGS_TITLE) 1 else 0)
+
+        tap(header(folded, isExpanded = true))
+        awaitHeader(folded, isExpanded = false)
+        awaitHeader(open, isExpanded = false)
+        awaitCount(hasText(HOME_ON_THE_RANGE_TITLE, substring = true), 0)
+    }
+
+    private fun AppTestScope.header(title: String, isExpanded: Boolean? = null) = (hasText(title) and hasClickAction()).let { matcher ->
+        if (isExpanded == null) matcher else matcher and SemanticsMatcher.expectValue(
+            SemanticsProperties.StateDescription,
+            string(if (isExpanded) Res.string.section_header_expanded else Res.string.section_header_collapsed),
+        )
+    }
+
+    private fun AppTestScope.awaitHeader(title: String, isExpanded: Boolean? = null) = awaitCount(header(title, isExpanded), 1)
+
+    private fun AppTestScope.awaitCount(matcher: SemanticsMatcher, count: Int) =
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(matcher).fetchSemanticsNodes().size == count }
+
+    private companion object {
+        const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
+        const val TWO_SONGS_TITLE = "Two Songs"
+        const val EVENING_TITLE = "An Evening by the Fire"
+        const val HOME_ON_THE_RANGE_TITLE = "Home on the Range"
+    }
+}

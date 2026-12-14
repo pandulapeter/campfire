@@ -497,6 +497,8 @@
     <string name="setlists_archive">Arhivează lista</string>
     <string name="setlists_unarchive">Dezarhivează lista</string>
     <string name="setlists_archived">Arhivate</string>
+    <string name="section_header_expanded">Extins</string>
+    <string name="section_header_collapsed">Restrâns</string>
     <string name="setlists_share">Partajează lista</string>
     <string name="setlists_missing_song">Fișier negăsit</string>
     <string name="setlists_delete_setlist">Șterge lista</string>

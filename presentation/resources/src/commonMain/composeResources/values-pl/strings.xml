@@ -488,6 +488,8 @@
     <string name="setlists_archive">Archiwizuj setlistę</string>
     <string name="setlists_unarchive">Przywróć z archiwum</string>
     <string name="setlists_archived">Zarchiwizowana</string>
+    <string name="section_header_expanded">Rozwinięte</string>
+    <string name="section_header_collapsed">Zwinięte</string>
     <string name="setlists_share">Udostępnij setlistę</string>
     <string name="setlists_missing_song">Nie znaleziono pliku</string>
     <string name="setlists_delete_setlist">Usuń setlistę</string>

@@ -493,6 +493,8 @@
     <string name="setlists_archive">Archivovat setlist</string>
     <string name="setlists_unarchive">Obnovit z archivu</string>
     <string name="setlists_archived">Archivovaný</string>
+    <string name="section_header_expanded">Rozbaleno</string>
+    <string name="section_header_collapsed">Sbaleno</string>
     <string name="setlists_share">Sdílet setlist</string>
     <string name="setlists_missing_song">Soubor nenalezen</string>
     <string name="setlists_delete_setlist">Smazat setlist</string>

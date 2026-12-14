@@ -113,6 +113,29 @@ class SetlistsControllerTest {
     }
 
     @Test
+    fun `a new setlist a reordered one and a revealed one are opened`() = runTest {
+        val controller = controller()
+        assertEquals(SetlistExpansion.Unchosen, controller.setlistExpansion)
+        controller.createSetlist(title = "Encore", description = "", date = LocalDate(2026, 5, 1), isCountdownShown = false)
+        runCurrent()
+        assertEquals(SetlistExpansion.Chosen("encore.setlist.json"), controller.setlistExpansion)
+        controller.reorderingSetlistFileName = gig.fileName
+        controller.reorderingSetlistFileName = null
+        assertEquals(SetlistExpansion.Chosen(gig.fileName), controller.setlistExpansion)
+        controller.revealSetlist(rehearsal.fileName, isAnimated = false)
+        assertEquals(SetlistExpansion.Chosen(rehearsal.fileName), controller.setlistExpansion)
+    }
+
+    @Test
+    fun `an edit that renames the open setlist keeps it open`() = runTest {
+        val controller = controller()
+        controller.setlistExpansion = SetlistExpansion.Chosen(gig.fileName)
+        controller.editSetlist(gig, title = "Renamed", description = "", date = gig.date, isCountdownShown = false)
+        runCurrent()
+        assertEquals(SetlistExpansion.Chosen("renamed.setlist.json"), controller.setlistExpansion)
+    }
+
+    @Test
     fun `the listed setlists carry the query they were narrowed by not the text of a closed search`() = runTest {
         val controller = controller()
         // The listing is combined on another thread, so a query typed before the setlists are read would narrow the empty

@@ -17,14 +17,38 @@ import kotlin.test.assertNull
 
 class ListedSetlistsTest {
 
+    private val first = setlist("first.setlist.json")
+    private val second = setlist("second.setlist.json")
+    private val third = setlist("third.setlist.json")
+
     @Test
-    fun `the shortcut’s setlist is the only one listed or the one being reordered never a guess among several`() {
-        val first = setlist("first.setlist.json")
-        val second = setlist("second.setlist.json")
-        assertEquals(first, listed(first).shortcutSetlist(reorderingFileName = null))
-        assertNull(listed(first, second).shortcutSetlist(reorderingFileName = null))
-        assertEquals(second, listed(first, second).shortcutSetlist(reorderingFileName = second.fileName))
-        assertNull(listed().shortcutSetlist(reorderingFileName = null))
+    fun `the first setlist listed is open until one is chosen`() {
+        assertEquals(first.fileName, listed(first, second).openSetlistFileName(SetlistExpansion.Unchosen, reorderingFileName = null))
+        assertNull(listed().openSetlistFileName(SetlistExpansion.Unchosen, reorderingFileName = null))
+    }
+
+    @Test
+    fun `the chosen setlist is open and choosing none folds them all`() {
+        assertEquals(second.fileName, listed(first, second).openSetlistFileName(SetlistExpansion.Chosen(second.fileName), reorderingFileName = null))
+        assertNull(listed(first, second).openSetlistFileName(SetlistExpansion.Chosen(null), reorderingFileName = null))
+    }
+
+    @Test
+    fun `a chosen setlist not listed leaves none open rather than a guess among several`() =
+        assertNull(listed(first, second).openSetlistFileName(SetlistExpansion.Chosen(third.fileName), reorderingFileName = null))
+
+    @Test
+    fun `a setlist listed alone and the one being reordered are always open`() {
+        assertEquals(first.fileName, listed(first).openSetlistFileName(SetlistExpansion.Chosen(null), reorderingFileName = null))
+        assertEquals(first.fileName, listed(first, second).openSetlistFileName(SetlistExpansion.Chosen(second.fileName), reorderingFileName = first.fileName))
+    }
+
+    @Test
+    fun `the shortcut’s setlist is the open one and nothing while none is`() {
+        assertEquals(second, listed(first, second).shortcutSetlist(SetlistExpansion.Chosen(second.fileName), reorderingFileName = null))
+        assertEquals(first, listed(first, second).shortcutSetlist(SetlistExpansion.Chosen(second.fileName), reorderingFileName = first.fileName))
+        assertNull(listed(first, second).shortcutSetlist(SetlistExpansion.Chosen(null), reorderingFileName = null))
+        assertNull(listed().shortcutSetlist(SetlistExpansion.Unchosen, reorderingFileName = null))
     }
 
     private fun listed(vararg setlists: Setlist) = ListedSetlists.Empty.copy(setlists = setlists.map { SetlistWithSongs(setlist = it, entries = emptyList()) })

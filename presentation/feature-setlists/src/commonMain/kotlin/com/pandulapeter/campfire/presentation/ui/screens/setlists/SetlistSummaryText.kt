@@ -28,9 +28,12 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlinx.datetime.LocalDate
 
-/** Whether [SetlistSummary] has anything to show: a countdown, a running time, or a description. */
-internal val SetlistWithSongs.hasSummary
-    get() = setlist.description.isNotBlank() || setlist.isCountdownShown || totalDuration != null
+/**
+ * Whether [SetlistSummary] has anything to show: a countdown, a running time, or a description, which a folded setlist
+ * ([isOpen] false) keeps to itself, leaving its header and the facts a list of setlists is scanned for.
+ */
+internal fun SetlistWithSongs.hasSummary(isOpen: Boolean) =
+    (isOpen && setlist.description.isNotBlank()) || setlist.isCountdownShown || totalDuration != null
 
 /**
  * How long a setlist's songs take to play, where any of them says, with a `+` where some do not

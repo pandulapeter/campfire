@@ -455,6 +455,8 @@
     <string name="setlists_archive">Lista archiválása</string>
     <string name="setlists_unarchive">Lista kivétele az archívumból</string>
     <string name="setlists_archived">Archivált</string>
+    <string name="section_header_expanded">Kibontva</string>
+    <string name="section_header_collapsed">Összecsukva</string>
     <string name="setlists_share">Lista megosztása</string>
     <string name="setlists_missing_song">A fájl nem található</string>
     <string name="setlists_delete_setlist">Lista törlése</string>

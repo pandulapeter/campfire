@@ -458,6 +458,8 @@
     <string name="setlists_archive">Archiver la setlist</string>
     <string name="setlists_unarchive">Désarchiver la setlist</string>
     <string name="setlists_archived">Archivée</string>
+    <string name="section_header_expanded">Développé</string>
+    <string name="section_header_collapsed">Réduit</string>
     <string name="setlists_share">Partager la setlist</string>
     <string name="setlists_missing_song">Fichier introuvable</string>
     <string name="setlists_delete_setlist">Supprimer la setlist</string>

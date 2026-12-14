@@ -40,6 +40,7 @@ internal fun PushedSetlistHeader(
     setlistActions: SetlistActionHandler,
     listState: LazyGridState,
     setlistsWithSongs: List<SetlistWithSongs>,
+    shownOpenFileName: String?,
     contentPadding: PaddingValues,
     endPadding: () -> Dp,
     isPerformanceModeEnabled: Boolean,
@@ -60,6 +61,8 @@ internal fun PushedSetlistHeader(
         endPadding = endPadding,
         icon = if (setlist.isArchived) painterResource(Res.drawable.ic_archive) else null,
         onClick = null,
+        // The header it copies, chevron included, as [setlistHeader] decides it.
+        isExpanded = (setlist.fileName == shownOpenFileName).takeIf { setlistsWithSongs.size > 1 && reorderingSetlistFileName == null && !isPerformanceModeEnabled },
         action = if (isPerformanceModeEnabled) null else {
             { actionModifier, _ ->
                 SetlistActions(

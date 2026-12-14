@@ -455,6 +455,8 @@
     <string name="setlists_archive">Setlist archiveren</string>
     <string name="setlists_unarchive">Uit archief halen</string>
     <string name="setlists_archived">Gearchiveerd</string>
+    <string name="section_header_expanded">Uitgevouwen</string>
+    <string name="section_header_collapsed">Samengevouwen</string>
     <string name="setlists_share">Setlist delen</string>
     <string name="setlists_missing_song">Bestand niet gevonden</string>
     <string name="setlists_delete_setlist">Setlist verwijderen</string>

@@ -15,14 +15,8 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActions
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_OUTER_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_CONTENT_PADDING
-import com.pandulapeter.campfire.presentation.ui.components.readAs
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -34,16 +28,12 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -96,6 +86,8 @@ import kotlin.math.roundToInt
  * Everything that follows the scroll position is handed over as a function and read only while the row is laid out
  * ([state]) or drawn ([opacity], [contentOpacity]), so that a scroll moving it recomposes nothing.
  *
+ * @param isExpanded Whether the section's content is shown under it, for a header whose click folds it away or opens it
+ *   ([SectionHeaderChevron]); null for one whose content is always shown.
  * @param backgroundColor Optional backing for transitions in which cards' placement and fades can settle separately.
  * @param action The buttons at the end of the pill, a setlist's [SetlistActions]: handed the modifier that decides how
  *   much of the pill they may take, and the one that keeps each of them from taking the focus ([unfocusable]). The room
@@ -114,6 +106,7 @@ fun SectionHeader(
     icon: Painter? = null,
     iconContentDescription: String? = null,
     onClick: (() -> Unit)?,
+    isExpanded: Boolean? = null,
     action: (@Composable (modifier: Modifier, buttonModifier: Modifier) -> Unit)? = null,
     opacity: () -> Float = { 1f },
     contentOpacity: () -> Float = { 1f },
@@ -169,29 +162,14 @@ fun SectionHeader(
                                 .unfocusable()
                                 .pointerHoverIcon(PointerIcon.Hand)
                                 .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)
+                                .stateDescriptionOf(expansionStateDescription(isExpanded))
                         },
                     )
                     .graphicsLayer { alpha = nameAlpha }
                     .padding(start = SONG_CARD_CONTENT_PADDING, end = if (hasAction) SECTION_HEADER_TEXT_GAP else SONG_CARD_CONTENT_PADDING),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Keep the painter through its exit animation when a setlist is archived from this row's own menu.
-                var lastIcon by remember { mutableStateOf(icon) }
-                icon?.let { lastIcon = it }
-                AnimatedVisibility(
-                    visible = icon != null,
-                    enter = fadeIn() + expandHorizontally(),
-                    exit = fadeOut() + shrinkHorizontally(),
-                ) {
-                    lastIcon?.let { painter ->
-                        Icon(
-                            modifier = Modifier.padding(end = 8.dp).size(20.dp).readAs(iconContentDescription),
-                            painter = painter,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                SectionHeaderIcon(icon = icon, contentDescription = iconContentDescription)
                 Column(
                     modifier = Modifier.weight(1f, fill = false),
                 ) {
@@ -207,6 +185,7 @@ fun SectionHeader(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                isExpanded?.let { SectionHeaderChevron(isExpanded = it) }
             }
             action?.invoke(
                 Modifier.layout { measurable, constraints ->

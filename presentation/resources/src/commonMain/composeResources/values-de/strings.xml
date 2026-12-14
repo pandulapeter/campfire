@@ -455,6 +455,8 @@
     <string name="setlists_archive">Setlist archivieren</string>
     <string name="setlists_unarchive">Aus Archiv holen</string>
     <string name="setlists_archived">Archiviert</string>
+    <string name="section_header_expanded">Ausgeklappt</string>
+    <string name="section_header_collapsed">Eingeklappt</string>
     <string name="setlists_share">Setlist teilen</string>
     <string name="setlists_missing_song">Datei nicht gefunden</string>
     <string name="setlists_delete_setlist">Setlist löschen</string>

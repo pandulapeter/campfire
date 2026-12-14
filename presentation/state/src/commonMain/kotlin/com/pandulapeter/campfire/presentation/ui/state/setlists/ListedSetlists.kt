@@ -31,12 +31,24 @@ data class ListedSetlists(
 ) {
 
     /**
-     * The setlist Ctrl / Cmd + S shares or exports, as its menu's Share or export does: the one being reordered, which
-     * the screen shows alone, else the only one listed. With several on screen the key would have to guess, so it does
-     * nothing.
+     * The setlist the screen shows open ([SetlistExpansion]): the one being reordered, then one listed alone (a library of
+     * one, a search narrowed to one), then the one chosen, while it is listed. A chosen one the search or the archive
+     * filter hides leaves none open rather than a guess among the rest, and is open again once it is listed.
      */
-    fun shortcutSetlist(reorderingFileName: String?) =
-        (reorderingFileName?.let { fileName -> setlists.firstOrNull { it.setlist.fileName == fileName } } ?: setlists.singleOrNull())?.setlist
+    fun openSetlistFileName(expansion: SetlistExpansion, reorderingFileName: String?) =
+        reorderingFileName?.takeIf { fileName -> setlists.any { it.setlist.fileName == fileName } }
+            ?: setlists.singleOrNull()?.setlist?.fileName
+            ?: when (expansion) {
+                SetlistExpansion.Unchosen -> setlists.firstOrNull()?.setlist?.fileName
+                is SetlistExpansion.Chosen -> expansion.fileName?.takeIf { fileName -> setlists.any { it.setlist.fileName == fileName } }
+            }
+
+    /**
+     * The setlist Ctrl / Cmd + S shares or exports, as its menu's Share or export does: the open one
+     * ([openSetlistFileName]). With none open the key would have to guess, so it does nothing.
+     */
+    fun shortcutSetlist(expansion: SetlistExpansion, reorderingFileName: String?) =
+        openSetlistFileName(expansion, reorderingFileName)?.let { fileName -> setlists.first { it.setlist.fileName == fileName }.setlist }
 
     companion object {
         val Empty = ListedSetlists(setlists = emptyList(), isLibraryRead = false, filterKey = "", libraryCount = 0, unsearchedCount = 0)

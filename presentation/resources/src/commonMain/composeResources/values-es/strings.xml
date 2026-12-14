@@ -455,6 +455,8 @@
     <string name="setlists_archive">Archivar repertorio</string>
     <string name="setlists_unarchive">Desarchivar repertorio</string>
     <string name="setlists_archived">Archivado</string>
+    <string name="section_header_expanded">Expandido</string>
+    <string name="section_header_collapsed">Contraído</string>
     <string name="setlists_share">Compartir repertorio</string>
     <string name="setlists_missing_song">Archivo no encontrado</string>
     <string name="setlists_delete_setlist">Eliminar repertorio</string>

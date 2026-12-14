@@ -455,6 +455,8 @@
     <string name="setlists_archive">Archivia scaletta</string>
     <string name="setlists_unarchive">Ripristina scaletta</string>
     <string name="setlists_archived">Archiviata</string>
+    <string name="section_header_expanded">Espanso</string>
+    <string name="section_header_collapsed">Compresso</string>
     <string name="setlists_share">Condividi scaletta</string>
     <string name="setlists_missing_song">File non trovato</string>
     <string name="setlists_delete_setlist">Elimina scaletta</string>
