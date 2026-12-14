@@ -109,7 +109,8 @@ public object ChordProGridRowBreaks {
     private fun reflowed(segment: List<PlainLine>, perRow: Int): Replacement? {
         val sizes = segment.map { it.bodies.size }
         val total = sizes.sum()
-        val wanted = List((total + perRow - 1) / perRow) { minOf(perRow, total - it * perRow) }
+        // Counted from the bars rather than by rounding up, which overflows for a shape naming more measures than an Int holds.
+        val wanted = (0 until total step perRow).map { minOf(perRow, total - it) }
         if (sizes == wanted) return null
         val barLines = mutableListOf(segment.first().barLines.first())
         val bodies = mutableListOf<String>()

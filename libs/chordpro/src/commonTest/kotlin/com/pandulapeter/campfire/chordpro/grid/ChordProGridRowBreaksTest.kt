@@ -116,6 +116,13 @@ class ChordProGridRowBreaksTest {
     }
 
     @Test
+    fun `a shape naming more measures than a number holds puts every bar on one line`() {
+        val huge = "{start_of_grid: 99999999999x4}"
+        assertEquals(grid("| C | D | E | F |", start = huge), broken("| C | D |", "| E | F |", start = huge))
+        assertKept("| C | D |", start = "{start_of_grid: 2147483647x4}")
+    }
+
+    @Test
     fun `a bar added or removed breaks the lines from its own to the end of its run and none above`() {
         val before = grid("| A | B |", "| C | D | E | F |", "| G |")
         val added = ChordProGridWriter.withBarAdded(before, environment = 0, line = 1, bar = 4, cells = listOf(listOf("X")))
