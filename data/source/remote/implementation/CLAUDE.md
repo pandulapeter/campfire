@@ -24,23 +24,17 @@
 
 - **`auth/`, `network/`, and `crypto/` are the provider core**, for any provider and any app: they import nothing of
   `dropbox/`, the catalogues, or the module root, which `.github/scripts/check_sync_seams.py` checks (main sources
-  only). A provider is a package beside `dropbox/` built from its own configuration; Campfire's values are the root's:
-  `CAMPFIRE_OAUTH_REDIRECT` (`OAuthRedirectConfiguration`: scheme, host, desktop port; the shells' `isSyncRedirect`
-  read it directly, since an iOS cold start asks before the Koin graph exists; the manifest and `Info.plist` repeat it),
-  `USER_AGENT`, and the generated `RemoteConfiguration.kt` (`DROPBOX_APP_KEY`, `CAMPFIRE_VERSION`).
+  only). Campfire's values are the module root's; the shells read `CAMPFIRE_OAUTH_REDIRECT` directly, since an iOS cold
+  start asks before the Koin graph exists, and the manifest and `Info.plist` repeat it.
 - **Google Drive's client is generated per platform** (`GOOGLE_DRIVE_KEYS`, an `expect` in `GoogleDriveKeys.kt`), so a
   binary carries only its own client and never another platform's secret; the secret and the key are written encoded
   (`decodeBuildKey`), only so that public repositories' secret scanners do not report them.
 - **A provider without credentials in the build is left out of `SyncProviders`**, so Settings says sync is not
-  configured instead of offering a dead button. `DataRemoteSourceModule.syncProviders` hands Dropbox a
-  `DropboxConfiguration` (`campfireDropboxConfiguration`): `campfire.dropbox.appKey`, the redirect on the build's
-  `SyncRedirectScheme`, the collections, and the folder document cap. The provider exposes its redirect, and the
-  connection hands it to the platform's authenticator, which owns none.
+  configured instead of offering a dead button. The provider exposes its redirect, and the connection hands it to the
+  platform's authenticator, which owns none.
 - **Google Drive joins after Dropbox** where the platform's keys are complete and, on Android, Play services answer
   (`isGoogleDriveOffered`); a build without them offers Dropbox alone, as one without Dropbox's key offers Drive alone,
-  and one with neither says sync is not configured. Its redirect (`googleDriveRedirect`): the reversed client id with
-  `/oauth2redirect` on iOS, any loopback port on the desktop, the page on the web, none on Android (Identity Services,
-  `PlayServicesAuthorization`).
+  and one with neither says sync is not configured.
 - Dropbox app setup: *scoped access*, **App folder**; scopes files.content.read, files.content.write, account_info.read,
   sharing.read, and sharing.write. The authorization URL names no scopes, so a token granted before a scope was ticked
   lacks it (`missing_scope`, below). Redirect URIs `campfire://oauth` (Android, iOS), `campfire-debug://oauth`
@@ -74,7 +68,7 @@ Its own `CLAUDE.md`.
   it. A listing right after another client's upload, rename, or deletion shows it.
 - Errors (`DropboxErrors`): 409 `too_many_write_operations` is retried, any other 409 but `insufficient_space` fails
   that one file. Every call is safe to resend but the longpoll, sent once; the watcher decides what its failure means.
-- `DropboxModels`: the fields a decision rests on are required, and an answer without them is the network failing.
+- The fields a decision rests on are required, and an answer without them is the network failing.
 
 ### Shared copies (`DropboxSharing`)
 
@@ -95,11 +89,10 @@ Shared by every provider; service specifics come from its `SyncHttpErrorMapper`.
 - Inactivity is bounded, never the whole call (a listing page or a large file on 2G takes minutes while data arrives),
   except in the browser, whose `fetch` has no inactivity timeout (`HttpClientConfiguration`).
 - A first sync *will* be rate limited; it must not fail for it: 408, 429, 5xx, and what the mapper says asks to slow
-  down are waited out and retried, with the counts and waits in `SyncHttpTransport`; a call rate limited for five
-  minutes of waits in all, or a requested wait over 120 s, ends the run as `SyncNetworkException`. A rate limit holds
-  back every call of that provider's transport until its wait is over (the other transfers would only keep it hit), and
-  `SyncCallAdmission` then lets fewer go at once: halved by a rate limit, raised by one after as many clean answers, so
-  a first upload settles at the service's pace; nothing is held before the first limit. A 5xx or a failure without an
+  down are waited out and retried; a call rate limited for five minutes of waits in all, or a requested wait over
+  120 s, ends the run. A rate limit holds back every call of that provider's transport until its wait is over (the
+  other transfers would only keep it hit), and fewer then go at once, so a first upload settles at the service's pace;
+  nothing is held before the first limit. A 5xx or a failure without an
   answer is waited alone, and the Dropbox long poll, sent around the transport, is never held.
 - The browser reports a failed `fetch` as a `kotlin.Error`, so any non-cancellation `Throwable` is unreachable; so is an
   undecodable answer (`decodeSyncAnswer`).
@@ -107,12 +100,9 @@ Shared by every provider; service specifics come from its `SyncHttpErrorMapper`.
 ## OAuth
 
 - PKCE, no server of the app's own; Dropbox takes no client secret (`OAuthTokens` sends one only when configured).
-- A token reaches `SyncHttpTransport` through `AccessTokens`: `OAuthTokens` for a connection holding a refresh token,
-  `PlatformTokens` for one the platform's own accounts hold (`PlatformAuthorization`: Identity Services on Android, none
-  elsewhere), in memory only, renewed at 45 minutes or once after a 401 (`clearToken` first, never a revocation); a grant
-  gone is a refusal (an account removed from the device too, which Play services answer as `CANCELED`, believed only
-  when an immediate second ask answers it again), Play services otherwise unable to answer, or silent for 30 s, the
-  network.
+- A platform-held token (Identity Services on Android) is in memory only, renewed at 45 minutes or once after a 401
+  (never a revocation). Play services' `CANCELED` (an account removed) is believed only when an immediate second ask
+  answers it again; Play services otherwise unable to answer, or silent for 30 s, is the network.
 - Every provider's rules, in `OAuthTokens` and, for the 401, `SyncHttpTransport`:
   - Tokens renew inside one `SyncCredentialsStore.update`, one refresh shared by concurrent requests (bounded at 30 s,
     retried like any call when unreachable). Keep a new refresh token the service hands out, or the connection ends
@@ -170,34 +160,14 @@ shared link's address is its own `downloadUrl`, Drive's with the generated API k
 
 ## Pages (`page/`)
 
-- `OffscreenPageSource` is the common loop over a platform's `OffscreenBrowser`: a look every 500 ms, taken once
-  loaded and its text, title, and address unchanged for 1.5 s (a style changing alone changes only the marks), else the
-  last readable look at 20 s; a bot check (`PageSnapshot.isBotCheck`, short pages only) is waited past, never taken. The
-  view is let go of however the read ends. Nothing read is `UNREACHABLE` where the load failed for the network
-  (`PageLook.isUnreachable`) or the page was still loading with nothing readable at 20 s; else `UNREADABLE` (a bot
-  check, an error page, a page loaded with no text). An `http` address is read by its `https` form.
-- A look (`PAGE_SNAPSHOT_SCRIPT`) is the text, title, and address, and per line the marks:
-  - `innerText` with `content-visibility` forced visible for the read, since a page never scrolled would leave out what
-    it skips; a chord drawn above its syllable (or only colored in the word) written as a chord row over its line, not
-    glued into the word (raised inline, between spaced words, or over a zero-width anchor, a count after its name left
-    out), left out (drawn as raised generated content), or left a chunk a line (stacked over a block or flex item of its
-    own, or its name set in flex items of its own in a row), its column counted as `Graphemes` counts a display's; chords
-    drawn apart in boxes of their own over no lyric spaced instead of glued into one word (`PageSnapshotScript.kt`); a
-    character reference printed as text decoded.
-  - A right-to-left sheet `innerText` reads out of its drawn order (a flush-right `<pre>`, a grid of one character a
-    box) read again from where its characters are drawn and written as `:libs:chord-sheet` reads a right-to-left plain
-    text, and a grid of one character a box whose chords stand only over their letters written as chord rows over the
-    lyric (`PageDrawnLinesScript.kt`).
-  - Per line, the structure marks the page model can read, found by aligning the visible text nodes with `innerText`
-    (`PageLineMarksScript.kt`), decoded only for the look taken into `LoadedPage.Read.marks`, none where any is
-    malformed.
-- The script is built of nine parts (`$PAGE_BUILTINS_SCRIPT`, `$PAGE_MODALS_SCRIPT`, `$PAGE_GENERATED_CHORDS_SCRIPT`,
-  `$PAGE_CHORD_ROWS_SCRIPT`, `$PAGE_STACKED_RUNS_SCRIPT`, `$PAGE_COLUMNS_SCRIPT`, `$PAGE_LINE_MARKS_SCRIPT`, and
-  `$PAGE_DRAWN_LINES_SCRIPT` written into `PAGE_SNAPSHOT_SCRIPT`, for the files' size), and is a value, not a constant,
-  being past the 64 KB the JVM allows a constant string: `tools/page-model/collect.py` writes them in the same way, and
-  the iOS share extension's `PageText.js` holds them all as one function. It runs on the browser's own builtins for the
-  read, whatever library the page loads replaces (Prototype.js's), taken from a blank frame only where one is replaced
-  (`PageBuiltinsScript.kt`).
+- A look is taken once loaded and unchanged for 1.5 s, else the last readable one at 20 s; a bot check is waited past,
+  never taken. The view is let go of however the read ends. An `http` address is read by its `https` form.
+- The snapshot script reads `innerText` with `content-visibility` forced visible, since a page never scrolled would
+  leave out what it skips, and writes a chord drawn above its syllable as a chord row, never glued into the word. Its
+  marks are none where any is malformed.
+- **The script is a value, not a constant**, being past the 64 KB the JVM allows a constant string; it is assembled from
+  parts that `tools/page-model/collect.py` and the iOS share extension's `PageText.js` assemble the same way. It runs on
+  the browser's own builtins, whatever library the page loads replaces (Prototype.js's).
 - Android: a `WebView` attached to no window, laid out at the screen's size, scripts on, no file or content access,
   pictures not loaded, third-party cookies refused; navigations and every subresource (a service worker's too, through
   the process-wide `ServiceWorkerClient` set with the first view) refused off a public `https` host (`data:` and
@@ -221,10 +191,8 @@ shared link's address is its own `downloadUrl`, Drive's with the generated API k
   method names are the C side's contract (`proguard-rules.pro` keeps them); the helper hands an error's domain and
   code over raw and `NativeLoadFailure` reads them (tested). Strings cross as UTF-16, since `NewStringUTF`'s modified
   UTF-8 mangles a page's emoji. Laid out at 1280 × 800.
-- **macOS**: a `WKWebView` in no window, non-persistent data store, built and touched on the AppKit main thread (AWT's
-  first thread, not Compose's event thread) by `dispatch_async`, never waited for, so nothing deadlocks with AWT. A
-  content rule list (compiled once into a store in the temporary folder) refuses pictures, media, `http:`, and `ws:`;
-  navigations as on iOS. Works under the Mac App Store sandbox (`network.client`).
+- **macOS**: built and touched on the AppKit main thread (AWT's first thread, not Compose's event thread) by
+  `dispatch_async`, never waited for, so nothing deadlocks with AWT. Works under the Mac App Store sandbox.
 - **Windows**: WebView2, InPrivate, in a never-shown window, on a thread of the helper's own (an STA with a message-only
   window and its loop) for the life of the process; the loader linked in statically from the pinned SDK (NuGet, checked
   by SHA-256; credited). Every request, frames' and workers' included, goes through `WebResourceRequested`: pictures
