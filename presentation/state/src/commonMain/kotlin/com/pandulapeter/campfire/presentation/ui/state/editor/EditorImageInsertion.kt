@@ -9,5 +9,5 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.editor
 
-/** Draft pictures [names], in order, to be inserted at the caret of the editor of [fileName], see [EditorImages.insertions]. */
-class EditorImageInsertion(val fileName: String, val names: List<String>)
+/** Draft pictures [names], in order, to be written at [place] in the editor of [fileName], see [EditorImages.insertions]. */
+class EditorImageInsertion(val fileName: String, val names: List<String>, val place: EditorImagePlace)

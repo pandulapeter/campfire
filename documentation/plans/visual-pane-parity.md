@@ -9,10 +9,9 @@
 -->
 # Plan: the song editor's Visual pane at parity with Text
 
-**Status:** in progress. Landed on 2026-12-14: steps 1 to 4 and 7; of step 5 Add with Note, Tab, and Sheet music at
-the song's end, in a lyric part's sheet, and under a selected line (Add bars stays a button: it is a menu of names
-itself); of step 6 a note's look; step 8 (changes are offered under a selected line alone: a part's own tempo and
-time signature are its sheet's, and a change at the song's end would change nothing).
+**Status:** in progress. Landed on 2026-12-14: steps 1 to 8 (Bars is Add's entry, its names a dropdown of its own;
+changes are offered under a selected line alone: a part's own tempo and time signature are its sheet's, and a change
+at the song's end would change nothing). Left: step 9.
 Written against the code on 2026-12-14 (c2a3c13d58), from a read of the pane's code and
 renders of a song holding every kind of content, at phone width and at the default desktop window. `ui/` is the
 `com.pandulapeter.campfire.presentation.ui` package, in whichever `:presentation` module holds it; `chordpro/` is

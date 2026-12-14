@@ -941,6 +941,16 @@
     <string name="visual_note_plain">Απλή</string>
     <string name="visual_note_boxed">Σε πλαίσιο</string>
     <string name="visual_note_edit">Επεξεργασία σημείωσης</string>
+    <string name="visual_picture_replace">Αντικατάσταση</string>
+    <string name="visual_picture_size">Μέγεθος</string>
+    <string name="visual_picture_automatic">Αυτόματο</string>
+    <string name="visual_picture_small">Μικρό</string>
+    <string name="visual_picture_medium">Μεσαίο</string>
+    <string name="visual_picture_large">Μεγάλο</string>
+    <string name="visual_picture_alignment">Στοίχιση</string>
+    <string name="visual_picture_left">Αριστερά</string>
+    <string name="visual_picture_center">Κέντρο</string>
+    <string name="visual_picture_right">Δεξιά</string>
     <string name="visual_add_tempo_change">Αλλαγή τέμπο</string>
     <string name="visual_add_time_change">Αλλαγή μέτρου</string>
     <string name="visual_change_key_change">Νέος τόνος · %1$s</string>

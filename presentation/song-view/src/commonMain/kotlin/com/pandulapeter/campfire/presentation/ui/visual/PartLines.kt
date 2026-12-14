@@ -223,6 +223,8 @@ private fun typedLineEditsOf(
         canMoveDown = lineAcrossOf(typedLines, line.line, isUp = false) != null,
         onMoved = { isUp, caret -> actions.typed.onLineMoved(place, isUp)?.let { editing.start(it, caret) } },
         onArrow = { isUp, caret -> lineAcrossOf(typedLines, line.line, isUp)?.let { editing.start(it, caret) } != null },
+        pictureAfter = line.lastLine,
+        pictures = editing.pictures,
     )
 }
 

@@ -11,11 +11,12 @@ package com.pandulapeter.campfire.presentation.ui.chordProToolbar
 
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
 import com.pandulapeter.campfire.presentation.ui.platform.PictureSource
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 
 /**
  * What the editor's Image button does: asks in a menu hanging from it ([menuState]) where from, then picks pictures, or
- * asks for one's address, whose directives arrive at the caret once they are kept as draft pictures
- * (`EditorImages.pickImages`, `EditorImages.downloadImage`). It also holds the Attach button's pick ([onAttach]), the
+ * asks for one's address, whose directives arrive at the place handed (the caret, for the button; a line, for the
+ * Visual pane) once they are kept as draft pictures (`EditorImages.pickImages`, `EditorImages.downloadImage`). It also holds the Attach button's pick ([onAttach]), the
  * other button that keeps a file on the draft shelf, which goes where the Image button goes (not in read only mode).
  *
  * @param canPickPhotos Whether the menu offers Photos, the platform having a photo library apart from its files.
@@ -23,14 +24,17 @@ import com.pandulapeter.campfire.presentation.ui.platform.PictureSource
  *   ([onShortcut]) from wherever the focus is.
  * @param onPick Picks from the source handed.
  * @param onLink Asks for the address of a picture to download.
+ * @param onDownload Downloads the picture at the address handed, as the Visual pane's picture sheet does for one a song
+ *   names by its address and does not keep yet.
  * @param onAttach Picks a file to attach to the song (`EditorImages.attach`); null where attachments are switched off,
  *   which leaves the Attach button out.
  */
 class EditorImagePick(
     val canPickPhotos: Boolean,
     val menuState: OverflowMenuState,
-    val onPick: (PictureSource) -> Unit,
-    val onLink: () -> Unit,
+    val onPick: (PictureSource, EditorImagePlace) -> Unit,
+    val onLink: (EditorImagePlace) -> Unit,
+    val onDownload: (url: String, EditorImagePlace) -> Unit,
     val onAttach: (() -> Unit)?,
 ) {
 

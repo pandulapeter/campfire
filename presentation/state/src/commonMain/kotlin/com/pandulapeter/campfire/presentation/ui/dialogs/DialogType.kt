@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import com.pandulapeter.campfire.presentation.ui.state.online.CoverArtSearchController
 import com.pandulapeter.campfire.presentation.ui.state.online.SongDetailsLookupController
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
@@ -300,10 +301,10 @@ sealed interface DialogType {
     data object RevertChanges : DialogType
 
     /**
-     * The editor's Image menu's From a link: the address of a picture to download and insert into the editor of
-     * [editorFileName], as a picked one is (`EditorImages.downloadImage`).
+     * The editor's Image menu's From a link: the address of a picture to download and write into the editor of
+     * [editorFileName] at [place], as a picked one is (`EditorImages.downloadImage`).
      */
-    data class PictureLink(val editorFileName: String) : DialogType
+    data class PictureLink(val editorFileName: String, val place: EditorImagePlace) : DialogType
 
     /**
      * A web page's [address] that Campfire cannot read itself (no web view on the platform, or the page not read), with

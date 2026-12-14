@@ -944,6 +944,16 @@
     <string name="visual_note_plain">Normale</string>
     <string name="visual_note_boxed">Encadrée</string>
     <string name="visual_note_edit">Modifier la note</string>
+    <string name="visual_picture_replace">Remplacer</string>
+    <string name="visual_picture_size">Taille</string>
+    <string name="visual_picture_automatic">Automatique</string>
+    <string name="visual_picture_small">Petite</string>
+    <string name="visual_picture_medium">Moyenne</string>
+    <string name="visual_picture_large">Grande</string>
+    <string name="visual_picture_alignment">Alignement</string>
+    <string name="visual_picture_left">Gauche</string>
+    <string name="visual_picture_center">Centre</string>
+    <string name="visual_picture_right">Droite</string>
     <string name="visual_add_tempo_change">Changement de tempo</string>
     <string name="visual_add_time_change">Changement de mesure</string>
     <string name="visual_change_key_change">Changement de tonalité · %1$s</string>

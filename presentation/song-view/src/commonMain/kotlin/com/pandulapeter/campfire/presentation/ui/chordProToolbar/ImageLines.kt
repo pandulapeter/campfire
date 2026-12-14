@@ -13,6 +13,8 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.edit.ChordProImages
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 
 /** What [imageLinesInsertion] writes: [text] at [offset], the caret then at [caret]. */
 internal data class ImageLines(val offset: Int, val text: String, val caret: Int)
@@ -31,9 +33,36 @@ internal fun imageLinesInsertion(text: String, offset: Int, names: List<String>)
     return ImageLines(offset = lineEnd, text = inserted, caret = lineEnd + inserted.length)
 }
 
-/** Writes the directives of [names] at the caret through the field's own editing, so that it is one undo step, see [imageLinesInsertion]. */
-fun TextFieldState.insertImageLines(names: List<String>) = edit {
-    val insertion = imageLinesInsertion(originalText.toString(), maxOf(selection.start, selection.end), names)
-    insert(insertion.offset, insertion.text)
-    selection = TextRange(insertion.caret)
+/** [imageLinesInsertion] after the line [line] of [text]: the directives on lines of their own right below it. */
+internal fun imageLinesAfter(text: String, line: Int, names: List<String>): ImageLines =
+    imageLinesInsertion(text, ChordProLineOffsets.lineEndOf(text, ChordProLineOffsets.lineStartOf(text, line)), names)
+
+/** The line [line] of [text] (from [first] until [last]) drawing the picture [name] instead, its other attributes kept. */
+internal data class ImageLineReplacement(val first: Int, val last: Int, val line: String)
+
+/** What [ImageLineReplacement] writes; null where the line names no picture of its own. */
+internal fun imageLineReplacement(text: String, line: Int, name: String): ImageLineReplacement? {
+    val start = ChordProLineOffsets.lineStartOf(text, line)
+    val end = ChordProLineOffsets.lineEndOf(text, start)
+    val written = text.substring(start, end)
+    val replaced = ChordProImages.withSourceOn(written, 0, name)
+    return if (replaced == written) null else ImageLineReplacement(start, end, replaced)
+}
+
+/**
+ * Writes the directives of [names] at [place] through the field's own editing, so that it is one undo step: at the caret
+ * ([imageLinesInsertion], the caret then after them), after a line ([imageLinesAfter]), or as the picture a line draws
+ * ([imageLineReplacement], the first of them), the caret staying with its text.
+ */
+fun TextFieldState.insertImageLines(names: List<String>, place: EditorImagePlace) = edit {
+    val text = originalText.toString()
+    when (place) {
+        EditorImagePlace.Caret -> {
+            val insertion = imageLinesInsertion(text, maxOf(selection.start, selection.end), names)
+            insert(insertion.offset, insertion.text)
+            selection = TextRange(insertion.caret)
+        }
+        is EditorImagePlace.After -> imageLinesAfter(text, place.line, names).let { insert(it.offset, it.text) }
+        is EditorImagePlace.Replacing -> names.firstOrNull()?.let { imageLineReplacement(text, place.line, it) }?.let { replace(it.first, it.last, it.line) }
+    }
 }

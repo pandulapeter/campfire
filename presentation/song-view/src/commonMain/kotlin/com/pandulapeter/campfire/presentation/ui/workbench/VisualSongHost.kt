@@ -12,8 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -316,48 +316,6 @@ private fun KeepPagePlace(jumps: PartJumps, parts: SongChartParts) {
         }
         onDispose { place.readTopBlock = { null } }
     }
-}
-
-/** The sheets of what is no grid: a part's ([VisualSectionSheetHost]), a chord's ([LyricChordSheetHost]), a note's ([VisualNoteSheetHost]),
- * and a change's ([VisualChangeSheetHost]). */
-@Composable
-private fun LyricSheetHosts(
-    parts: SongChartParts,
-    reading: BackingDraftReading,
-    lane: ChordLane?,
-    keys: List<String>,
-    notation: ChordNotation,
-    edits: LaneEdits,
-    sheets: OpenedLyricSheets,
-    editing: VisualLineEditing,
-    isBackingShown: Boolean,
-    shownBlocks: List<Int>,
-) {
-    VisualSectionSheetHost(
-        parts = parts,
-        opened = sheets.part,
-        lane = lane,
-        reading = reading,
-        edits = edits,
-        onOpened = { sheets.part = it },
-        editing = editing,
-        onNoteAdded = { sheets.note = OpenedNote.AfterPart(it) },
-        isBackingShown = isBackingShown,
-        shownBlocks = shownBlocks,
-    )
-    LyricChordSheetHost(
-        opened = sheets.chord,
-        parts = parts.parts,
-        grids = lane?.sections.orEmpty(),
-        key = reading.key,
-        keys = keys,
-        notation = notation,
-        changeText = edits::changeLine,
-        onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.let { editing.start(it.line, it.position) } },
-        onTopMoved = { sheets.chordSheetTop = it },
-    )
-    VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onMoved = { sheets.note = it }, onDismiss = { sheets.note = null })
-    VisualChangeSheetHost(line = sheets.change, blocks = remember(parts) { parts.parts.map { it.songBlock } }, notation = notation, edits = edits, onDismiss = { sheets.change = null })
 }
 
 /** A grid's bar and section sheets, as the chord lane's, a section moving with the part holding it. */

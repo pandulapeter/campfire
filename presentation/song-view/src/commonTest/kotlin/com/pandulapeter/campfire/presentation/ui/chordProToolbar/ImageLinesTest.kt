@@ -45,4 +45,17 @@ class ImageLinesTest {
     fun `a name that needs quoting is quoted`() {
         assertEquals("{image: src=\"my photo.jpg\"}", inserted("", 0, "my photo.jpg").first)
     }
+
+    @Test
+    fun `pictures after a line go right below it whatever the caret`() {
+        val insertion = imageLinesAfter("[G]One\n[C]Two", line = 0, names = listOf("a.png", "b.png"))
+        assertEquals("[G]One\n{image: src=a.png}\n{image: src=b.png}\n[C]Two", "[G]One\n[C]Two".let { it.substring(0, insertion.offset) + insertion.text + it.substring(insertion.offset) })
+    }
+
+    @Test
+    fun `a picture replaced on its line keeps its size and a line naming none is left alone`() {
+        val text = "[G]One\n{image: src=a.png width=50%}\n"
+        assertEquals(ImageLineReplacement(first = 7, last = 35, line = "{image: src=b.png width=50%}"), imageLineReplacement(text, line = 1, name = "b.png"))
+        assertEquals(null, imageLineReplacement(text, line = 0, name = "b.png"))
+    }
 }

@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
+import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
 
 /**
  * Which line of the Visual pane has its words typed into, if any: a written one ([line], its index in the text) or one
@@ -57,6 +58,9 @@ internal class VisualLineEditing {
 
     var session by mutableIntStateOf(0)
         private set
+
+    /** The picture menu of the Add under the line typed into or selected, one at a time, which its keys open too. */
+    val pictures = OverflowMenuState()
 
     var caret = 0
         private set

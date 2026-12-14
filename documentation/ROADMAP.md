@@ -13,8 +13,7 @@ What's planned for Campfire, grouped by area.
 
 ## In progress 
 - Update the screenshots
-- **The song editor's Visual pane at parity with Text**, what is left: pictures (Add → Picture, their sheet) and
-  formatting.
+- **The song editor's Visual pane at parity with Text**, what is left: formatting.
   Plan: [visual-pane-parity.md](plans/visual-pane-parity.md)
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
 

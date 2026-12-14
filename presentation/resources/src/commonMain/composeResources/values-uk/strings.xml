@@ -987,6 +987,16 @@
     <string name="visual_note_plain">Звичайна</string>
     <string name="visual_note_boxed">У рамці</string>
     <string name="visual_note_edit">Редагувати примітку</string>
+    <string name="visual_picture_replace">Замінити</string>
+    <string name="visual_picture_size">Розмір</string>
+    <string name="visual_picture_automatic">Автоматичний</string>
+    <string name="visual_picture_small">Малий</string>
+    <string name="visual_picture_medium">Середній</string>
+    <string name="visual_picture_large">Великий</string>
+    <string name="visual_picture_alignment">Вирівнювання</string>
+    <string name="visual_picture_left">Ліворуч</string>
+    <string name="visual_picture_center">По центру</string>
+    <string name="visual_picture_right">Праворуч</string>
     <string name="visual_add_tempo_change">Зміна темпу</string>
     <string name="visual_add_time_change">Зміна розміру</string>
     <string name="visual_change_key_change">Зміна тональності · %1$s</string>

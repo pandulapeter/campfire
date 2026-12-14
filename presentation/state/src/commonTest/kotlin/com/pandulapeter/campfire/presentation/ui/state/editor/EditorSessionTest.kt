@@ -554,7 +554,7 @@ class EditorSessionTest {
         fixture.openEditor("a.cho")
         val insertions = mutableListOf<EditorImageInsertion>()
         backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.pickImages("a.cho") { listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))) }
+        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))) }
         runCurrent()
         assertEquals(listOf(listOf("draft-7.png")), insertions.map { it.names })
         assertEquals(setOf("draft-7.png"), draftImages)
@@ -579,7 +579,7 @@ class EditorSessionTest {
         files["a.cho"] = "{title: A}"
         val fixture = fixture()
         fixture.openEditor("a.cho")
-        fixture.session.images.pickImages("a.cho") { listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))) }
+        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))) }
         runCurrent()
         fixture.session.onEditorTextChanged("a.cho", "{title: A}\n{image: src=draft-7.png}")
         fixture.session.leaveEditorWithoutSaving()
@@ -591,17 +591,18 @@ class EditorSessionTest {
     }
 
     @Test
-    fun `a picture from a link is kept as a draft picture and inserted and one that does not arrive is said why`() = runTest {
+    fun `a picture from a link is kept as a draft picture and written where it was asked for and one that does not arrive is said why`() = runTest {
         files["a.cho"] = "{title: A}"
         linkedPictures["https://example.com/chart.png"] = PictureDownload.Picture(byteArrayOf(7))
         val fixture = fixture()
         fixture.openEditor("a.cho")
         val insertions = mutableListOf<EditorImageInsertion>()
         backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.downloadImage("a.cho", "https://example.com/chart.png")
-        fixture.session.images.downloadImage("a.cho", "https://example.com/gone.png")
+        fixture.session.images.downloadImage("a.cho", "https://example.com/chart.png", EditorImagePlace.Replacing(3))
+        fixture.session.images.downloadImage("a.cho", "https://example.com/gone.png", EditorImagePlace.Caret)
         runCurrent()
         assertEquals(listOf(listOf("draft-7.png")), insertions.map { it.names })
+        assertEquals(listOf<EditorImagePlace>(EditorImagePlace.Replacing(3)), insertions.map { it.place })
         assertEquals(setOf("draft-7.png"), draftImages)
         assertEquals(listOf<Message>(Message.PictureLinkUnreachable), fixture.messages)
     }
@@ -614,8 +615,8 @@ class EditorSessionTest {
         fixture.openEditor("a.cho")
         val insertions = mutableListOf<EditorImageInsertion>()
         backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.pickImages("a.cho") { listOf(ImportedFile(name = "photo.jpg", bytes = PHOTO_WITH_PLACE)) }
-        fixture.session.images.downloadImage("a.cho", "https://example.com/photo.jpg")
+        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = PHOTO_WITH_PLACE)) }
+        fixture.session.images.downloadImage("a.cho", "https://example.com/photo.jpg", EditorImagePlace.Caret)
         runCurrent()
         // Both are too large for this test's library, and named by their last byte, which is the place's closing quote.
         assertEquals(listOf(listOf("draft-${' '.code}.png"), listOf("draft-${'"'.code}.png")), insertions.map { it.names })
@@ -632,11 +633,11 @@ class EditorSessionTest {
         val fixture = fixture()
         fixture.openEditor("a.cho")
         backgroundScope.launch { fixture.session.images.insertions.collect {} }
-        fixture.session.images.downloadImage("a.cho", "https://example.com/chart.png")
+        fixture.session.images.downloadImage("a.cho", "https://example.com/chart.png", EditorImagePlace.Caret)
         runCurrent()
         assertEquals("https://example.com/chart.png", fixture.session.images.failedLinkAddress)
         linkedPictures["https://example.com/chart.png"] = PictureDownload.Picture(byteArrayOf(7))
-        fixture.session.images.downloadImage("a.cho", "https://example.com/chart.png")
+        fixture.session.images.downloadImage("a.cho", "https://example.com/chart.png", EditorImagePlace.Caret)
         runCurrent()
         assertEquals(null, fixture.session.images.failedLinkAddress)
     }
@@ -648,8 +649,8 @@ class EditorSessionTest {
         fixture.openEditor("a.cho")
         val insertions = mutableListOf<EditorImageInsertion>()
         backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.pickImages("a.cho") { listOf(ImportedFile(name = "photo.heic", bytes = byteArrayOf(HEIC))) }
-        fixture.session.images.pickImages("a.cho") { listOf(ImportedFile.unread("huge.jpg", isTooLarge = true)) }
+        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.heic", bytes = byteArrayOf(HEIC))) }
+        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile.unread("huge.jpg", isTooLarge = true)) }
         runCurrent()
         assertTrue(insertions.isEmpty())
         assertEquals(
@@ -696,7 +697,7 @@ class EditorSessionTest {
         fixture.openEditor("a.cho")
         val insertions = mutableListOf<EditorImageInsertion>()
         backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.pickImages("a.cho") { listOf(ImportedFile(name = "photo.jpg", bytes = LARGE_PHOTO)) }
+        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = LARGE_PHOTO)) }
         runCurrent()
         assertEquals(listOf(listOf("draft-5.png")), insertions.map { it.names })
         assertEquals(listOf<Message>(Message.ImageShrunk), fixture.messages)
@@ -709,7 +710,7 @@ class EditorSessionTest {
         fixture.openEditor("a.cho")
         val insertions = mutableListOf<EditorImageInsertion>()
         backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.pickImages("a.cho") {
+        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) {
             listOf(ImportedFile(name = "photo.jpg", bytes = LARGE_PHOTO), ImportedFile(name = "photo.heic", bytes = byteArrayOf(HEIC)))
         }
         runCurrent()
@@ -723,7 +724,7 @@ class EditorSessionTest {
         val fixture = fixture()
         fixture.openEditor("a.cho")
         val picked = CompletableDeferred<List<ImportedFile>>()
-        fixture.session.images.pickImages("a.cho") { picked.await() }
+        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { picked.await() }
         runCurrent()
         fixture.session.leaveEditorWithoutSaving()
         runCurrent()

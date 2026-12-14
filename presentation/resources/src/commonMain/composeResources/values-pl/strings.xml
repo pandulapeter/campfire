@@ -978,6 +978,16 @@
     <string name="visual_note_plain">Zwykła</string>
     <string name="visual_note_boxed">W ramce</string>
     <string name="visual_note_edit">Edytuj uwagę</string>
+    <string name="visual_picture_replace">Zastąp</string>
+    <string name="visual_picture_size">Rozmiar</string>
+    <string name="visual_picture_automatic">Automatyczny</string>
+    <string name="visual_picture_small">Mały</string>
+    <string name="visual_picture_medium">Średni</string>
+    <string name="visual_picture_large">Duży</string>
+    <string name="visual_picture_alignment">Wyrównanie</string>
+    <string name="visual_picture_left">Do lewej</string>
+    <string name="visual_picture_center">Do środka</string>
+    <string name="visual_picture_right">Do prawej</string>
     <string name="visual_add_tempo_change">Zmiana tempa</string>
     <string name="visual_add_time_change">Zmiana metrum</string>
     <string name="visual_change_key_change">Zmiana tonacji · %1$s</string>

@@ -1,0 +1,63 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
+import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
+import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
+
+/**
+ * The sheets of what is no grid: a part's ([VisualSectionSheetHost]), a chord's ([LyricChordSheetHost]), a note's
+ * ([VisualNoteSheetHost]), a change's ([VisualChangeSheetHost]), and a picture's ([VisualPictureSheetHost]).
+ */
+@Composable
+internal fun LyricSheetHosts(
+    parts: SongChartParts,
+    reading: BackingDraftReading,
+    lane: ChordLane?,
+    keys: List<String>,
+    notation: ChordNotation,
+    edits: LaneEdits,
+    sheets: OpenedLyricSheets,
+    editing: VisualLineEditing,
+    isBackingShown: Boolean,
+    shownBlocks: List<Int>,
+) {
+    VisualSectionSheetHost(
+        parts = parts,
+        opened = sheets.part,
+        lane = lane,
+        reading = reading,
+        edits = edits,
+        onOpened = { sheets.part = it },
+        editing = editing,
+        onNoteAdded = { sheets.note = OpenedNote.AfterPart(it) },
+        isBackingShown = isBackingShown,
+        shownBlocks = shownBlocks,
+    )
+    LyricChordSheetHost(
+        opened = sheets.chord,
+        parts = parts.parts,
+        grids = lane?.sections.orEmpty(),
+        key = reading.key,
+        keys = keys,
+        notation = notation,
+        changeText = edits::changeLine,
+        onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.let { editing.start(it.line, it.position) } },
+        onTopMoved = { sheets.chordSheetTop = it },
+    )
+    VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onMoved = { sheets.note = it }, onDismiss = { sheets.note = null })
+    VisualPictureSheetHost(line = sheets.picture, text = reading.text, edits = edits, onMoved = { sheets.picture = it }, onDismiss = { sheets.picture = null })
+    VisualChangeSheetHost(line = sheets.change, blocks = remember(parts) { parts.parts.map { it.songBlock } }, notation = notation, edits = edits, onDismiss = { sheets.change = null })
+}

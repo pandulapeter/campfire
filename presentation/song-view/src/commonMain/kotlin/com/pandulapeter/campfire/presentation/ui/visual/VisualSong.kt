@@ -166,6 +166,7 @@ internal fun VisualSong(
     val last = parts.parts.lastIndex.takeIf { it >= 0 }
     AddPartButtons(
         metadata = song.metadata,
+        pictureAfter = pictureLineAfter(parts.parts.lastOrNull()?.songBlock),
         onSectionAdded = { environment, label -> actions.onSectionAdded(last, environment, label)?.let { editing.startPending(PendingLine(block = it, at = 0)) } },
         onChorusRepeated = last?.takeIf { parts.parts.any { it.songBlock.isChorus() } }?.let { after -> { actions.onChorusRepeated(after) } },
         onAdded = { actions.onAdded(last, it) },

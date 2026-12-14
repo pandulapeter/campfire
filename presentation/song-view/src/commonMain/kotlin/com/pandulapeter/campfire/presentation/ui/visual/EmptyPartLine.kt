@@ -40,12 +40,13 @@ import org.jetbrains.compose.resources.painterResource
  * The row of a part of the Visual pane with no line yet (a new song's verse, a section added, one emptied): "Type the
  * words", drawn where its first line will stand and as tall, in the muted colour of a hint rather than as words of the
  * song, a press starting a pending line there ([onStart]), and Add beside it ([AddMenu], [onAdded]), so that a note, a
- * tab, a tune, or bars can open a part as well as words.
+ * picture (after [pictureAfter], its start line), a tab, a tune, or bars can open a part as well as words.
  */
 @Composable
 internal fun EmptyPartLine(
     styles: VisualLineStyles,
     metadata: ChordProMetadata,
+    pictureAfter: Int,
     onStart: () -> Unit,
     onAdded: (PartAddition) -> Unit,
 ) = Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -64,7 +65,7 @@ internal fun EmptyPartLine(
             )
         }
     }
-    AddMenu(metadata = metadata, onAdded = onAdded) { open ->
+    AddMenu(metadata = metadata, pictureAfter = pictureAfter, onAdded = onAdded) { open ->
         TextButton(onClick = open) {
             Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))

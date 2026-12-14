@@ -941,6 +941,16 @@
     <string name="visual_note_plain">Normaal</string>
     <string name="visual_note_boxed">Omkaderd</string>
     <string name="visual_note_edit">Notitie bewerken</string>
+    <string name="visual_picture_replace">Vervangen</string>
+    <string name="visual_picture_size">Grootte</string>
+    <string name="visual_picture_automatic">Automatisch</string>
+    <string name="visual_picture_small">Klein</string>
+    <string name="visual_picture_medium">Middel</string>
+    <string name="visual_picture_large">Groot</string>
+    <string name="visual_picture_alignment">Uitlijning</string>
+    <string name="visual_picture_left">Links</string>
+    <string name="visual_picture_center">Midden</string>
+    <string name="visual_picture_right">Rechts</string>
     <string name="visual_add_tempo_change">Tempowissel</string>
     <string name="visual_add_time_change">Maatsoortwissel</string>
     <string name="visual_change_key_change">Toonsoortwissel · %1$s</string>

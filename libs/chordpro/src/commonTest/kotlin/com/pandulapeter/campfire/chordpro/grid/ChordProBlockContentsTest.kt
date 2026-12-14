@@ -122,4 +122,10 @@ class ChordProBlockContentsTest {
         ).single().contents
         assertEquals(listOf(Other(Kind.TAB, "guitar", 1, 6)), contents)
     }
+
+    @Test
+    fun `pictures written back to back are an item each`() {
+        val contents = ChordProSongBlocks.blocksOf(text("{start_of_verse}", "[G]First", "{image: a.png}", "{image: b.png}", "{end_of_verse}")).single().contents
+        assertEquals(listOf(Other(Kind.PICTURE, null, 2, 2), Other(Kind.PICTURE, null, 3, 3)), contents.filterIsInstance<Other>())
+    }
 }

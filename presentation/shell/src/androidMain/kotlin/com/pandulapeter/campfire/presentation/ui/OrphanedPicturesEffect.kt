@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui
 
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import com.pandulapeter.campfire.presentation.ui.pictures.OrphanedPicturesPlace
@@ -30,7 +31,7 @@ internal fun OrphanedPicturesEffect(filePicker: AndroidFilePicker, viewModel: Ca
             isReadOnly = viewModel.preferencesController.isPerformanceModeEnabled.value,
         )
         when (place) {
-            is OrphanedPicturesPlace.Editor -> viewModel.editorSession.images.pickImages(place.fileName) { pictures }
+            is OrphanedPicturesPlace.Editor -> viewModel.editorSession.images.pickImages(place.fileName, EditorImagePlace.Caret) { pictures }
             is OrphanedPicturesPlace.MissingImage -> viewModel.songTextStore.addOrphanedMissingImage(place.pick, pictures)
             OrphanedPicturesPlace.Nowhere -> println("Let go of ${pictures.size} picture(s) picked for a screen that is gone.")
         }

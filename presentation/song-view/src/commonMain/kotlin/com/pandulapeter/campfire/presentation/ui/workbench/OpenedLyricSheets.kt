@@ -26,7 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.PickedChordPlace
 
 /**
  * The sheets of the Visual pane that name what they edit by its place in the text: a part's ([part], its block), a
- * note's ([note]), a change's ([change], its written line), and a lyric chord's ([chord]), with where the chord sheet's top stands on the screen ([chordSheetTop]) for the line it is
+ * note's ([note]), a change's ([change], its written line), a picture's ([picture], its `{image}` line), and a lyric chord's ([chord]), with where the chord sheet's top stands on the screen ([chordSheetTop]) for the line it is
  * open on to stay above it ([pickedPlace]), and how much of the window's bottom it covers ([chordSheetCovered], in
  * pixels, 0 while it is closed), which the pane makes room for under its content.
  */
@@ -35,6 +35,7 @@ internal class OpenedLyricSheets {
     var part by mutableStateOf<Int?>(null)
     var note by mutableStateOf<OpenedNote?>(null)
     var change by mutableStateOf<Int?>(null)
+    var picture by mutableStateOf<Int?>(null)
     var chord by mutableStateOf<LyricChordPlace?>(null)
         private set
     var chordSheetTop by mutableStateOf<Float?>(null)
@@ -70,11 +71,12 @@ internal class OpenedLyricSheets {
         PickedChordPlace(line = place.line, position = place.position.takeIf { place.bracket == null && place.mark == null }, readSheetTop = { chordSheetTop }, onCovered = { chordSheetCovered = it })
     }
 
-    /** The sheet of [item] opened: a note's on a comment, a change's on a change. */
+    /** The sheet of [item] opened: a note's on a comment, a change's on a change, a picture's on an `{image}` line. */
     fun itemOpened(item: SongBlockContent) {
         when (item) {
             is SongBlockContent.Comment -> note = OpenedNote.Written(item)
             is SongBlockContent.Change -> change = item.line
+            is SongBlockContent.Other -> if (item.kind == SongBlockContent.Kind.PICTURE) picture = item.line
             else -> Unit
         }
     }
@@ -83,6 +85,7 @@ internal class OpenedLyricSheets {
         part = null
         note = null
         change = null
+        picture = null
         typedAt = null
         chordOpened(null)
     }

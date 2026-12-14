@@ -198,6 +198,7 @@ private fun VisualLyricPartContent(
         EmptyPartLine(
             styles = styles,
             metadata = metadata,
+            pictureAfter = block.firstLine,
             onStart = { editing.startPending(PendingLine(part.block, 0)) },
             // A note opens the part right after its start line, anything else follows the part.
             onAdded = { addition -> if (addition == PartAddition.Note) actions.lines.typed.onNoteAdded(PendingLine(part.block, -1)) else actions.onAdded(part.block, addition) },

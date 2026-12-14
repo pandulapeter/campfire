@@ -39,10 +39,15 @@ to Text or is transposed.
 - **A part's sheet has nothing to save.** Kind chips clear a label that only repeats a kind; a part removed or merged
   is drawn inert until the sheet has slid out.
 - **Add is one menu wherever it stands** (`AddMenu`: a selected line's, a part sheet's, an empty part's, the song
-  end's): a note goes after the line (an empty part's after its start), all else after the part, and what is added is
-  selected at once (a note's sheet, a tab or tune typed as written). It takes **Who it’s for** where its start line
+  end's): a note and a picture go after the line (an empty part's after its start), all else after the part, and what
+  is added is selected at once (a note's sheet, a tab or tune typed as written; a picture lands once the editor keeps
+  it, so it is not). It takes **Who it’s for** where its start line
   takes a selector; a split, a recall, and Add backing do not.
 - A note's `{highlight}` stays as written until a look is picked.
+- **Each `{image}` is an item and opens its sheet**, never typed as written (an SVG is): only what the song view honours
+  (`width` as a share of the column, `align`), written over what it replaces and keeping every other attribute. Pictures
+  come only through the editor's pick (`LocalVisualPicturePick`, none in read only mode or on the Backing screen),
+  written at a draft line the editor maps onto its field's; Replace and Download hand over and close the sheet.
 - **A change is a chip where it takes effect** (one the app reads; any other is typed as written), its sheet the app's
   control for the value. Add offers changes under a line alone: a part's own timing is its sheet's, and one at the
   song's end changes nothing.

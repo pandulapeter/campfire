@@ -941,6 +941,16 @@
     <string name="visual_note_plain">Normal</string>
     <string name="visual_note_boxed">Umrahmt</string>
     <string name="visual_note_edit">Notiz bearbeiten</string>
+    <string name="visual_picture_replace">Ersetzen</string>
+    <string name="visual_picture_size">Größe</string>
+    <string name="visual_picture_automatic">Automatisch</string>
+    <string name="visual_picture_small">Klein</string>
+    <string name="visual_picture_medium">Mittel</string>
+    <string name="visual_picture_large">Groß</string>
+    <string name="visual_picture_alignment">Ausrichtung</string>
+    <string name="visual_picture_left">Links</string>
+    <string name="visual_picture_center">Mitte</string>
+    <string name="visual_picture_right">Rechts</string>
     <string name="visual_add_tempo_change">Tempowechsel</string>
     <string name="visual_add_time_change">Taktwechsel</string>
     <string name="visual_change_key_change">Tonartwechsel · %1$s</string>

@@ -208,6 +208,8 @@ private fun TypedLineActionsAtCaret(caret: () -> Int, row: TypedLineRow, edits: 
     onMoved = { isUp -> edits.onMoved(isUp, caret()) },
     onSectionSplit = edits.onSectionSplit?.let { split -> { environment, label -> split(caret(), environment, label) } },
     onDeleted = edits.onDeleted,
+    pictureAfter = edits.pictureAfter,
+    pictures = edits.pictures,
 )
 
 /** [lyrics] with its chords in [notation], an annotation's and a mark's words as written. */

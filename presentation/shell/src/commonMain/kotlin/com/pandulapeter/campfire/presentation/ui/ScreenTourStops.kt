@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui
 
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
@@ -101,7 +102,7 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.ConfirmImportReplace(count = 2) to listOf(CampfireDestination.ImportReport),
         DialogType.ImportTags to listOf(CampfireDestination.ImportReport),
         DialogType.RevertChanges to editor,
-        DialogType.PictureLink(editorFileName = song.fileName) to editor,
+        DialogType.PictureLink(editorFileName = song.fileName, place = EditorImagePlace.Caret) to editor,
         DialogType.PageLink(address = TOUR_PAGE_ADDRESS) to emptyList(),
         DialogType.WhatsNew to emptyList(),
         DialogType.SpreadTheWord to emptyList(),

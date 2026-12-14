@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_chords
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
 import com.pandulapeter.campfire.presentation.resources.visual_add
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -54,7 +55,8 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * The actions of the line typed into or selected on the Visual pane, drawn right under it, where the eyes and the thumb
  * already are, on one line in every window, never wrapping (a wrapped row would take the height a phone's keyboard
- * leaves): Chord, a chord at the caret ([onChord]); Add ([AddMenu], [onAdded], the song's [metadata] heading a tune);
+ * leaves): Chord, a chord at the caret ([onChord]); Add ([AddMenu], [onAdded], the song's [metadata] heading a tune, a
+ * picture written after [pictureAfter] from its [pictures] menu);
  * Move up and Move down, the line past the one beside it, into the next part at its part's edge ([onMoved], each enabled
  * where it can go); and More ([LineMoreMenu]: New section from here, [onSectionSplit], and Delete line, [onDeleted]).
  * Chord and Add are named in words where the row has room for both names, else by their icons and tooltips, the names
@@ -71,6 +73,8 @@ internal fun TypedLineActions(
     onMoved: (isUp: Boolean) -> Unit,
     onSectionSplit: ((environment: String, label: String?) -> Unit)?,
     onDeleted: () -> Unit,
+    pictureAfter: Int,
+    pictures: OverflowMenuState,
 ) = BoxWithConstraints(modifier = modifier.fillMaxWidth().padding(vertical = 4.dp)) {
     // No action takes the focus, as the Text toolbar's buttons take none: the line's field keeps it, and with it the caret
     // the action works at and the touch keyboard, which would otherwise close under the row on every press.
@@ -88,7 +92,7 @@ internal fun TypedLineActions(
         CampfireTooltip(label = chordLabel.takeUnless { isLabelled }, shortcut = KeyShortcut.ADD_CHORD) {
             LineActionPill(modifier = unfocused, icon = Res.drawable.ic_chords, label = chordLabel, isLabelled = isLabelled, onClick = onChord)
         }
-        AddMenu(metadata = metadata, onAdded = onAdded, isFocusable = false, isChangeOffered = true) { open ->
+        AddMenu(metadata = metadata, pictureAfter = pictureAfter, onAdded = onAdded, isFocusable = false, isChangeOffered = true, pictures = pictures) { open ->
             CampfireTooltip(label = addLabel.takeUnless { isLabelled }) {
                 LineActionPill(modifier = unfocused, icon = Res.drawable.ic_add, label = addLabel, isLabelled = isLabelled, onClick = open)
             }

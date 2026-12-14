@@ -941,6 +941,16 @@
     <string name="visual_note_plain">Sima</string>
     <string name="visual_note_boxed">Keretes</string>
     <string name="visual_note_edit">Megjegyzés szerkesztése</string>
+    <string name="visual_picture_replace">Csere</string>
+    <string name="visual_picture_size">Méret</string>
+    <string name="visual_picture_automatic">Automatikus</string>
+    <string name="visual_picture_small">Kicsi</string>
+    <string name="visual_picture_medium">Közepes</string>
+    <string name="visual_picture_large">Nagy</string>
+    <string name="visual_picture_alignment">Igazítás</string>
+    <string name="visual_picture_left">Balra</string>
+    <string name="visual_picture_center">Középre</string>
+    <string name="visual_picture_right">Jobbra</string>
     <string name="visual_add_tempo_change">Tempóváltás</string>
     <string name="visual_add_time_change">Ütemmutató-váltás</string>
     <string name="visual_change_key_change">Hangnemváltás · %1$s</string>

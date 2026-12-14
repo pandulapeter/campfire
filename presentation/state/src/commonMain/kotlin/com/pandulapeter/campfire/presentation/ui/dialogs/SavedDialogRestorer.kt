@@ -145,7 +145,7 @@ class SavedDialogRestorer(
                 DialogType.SetlistPicker(song = songOf(saved.songFileName) ?: return false, setlistFileName = saved.setlistFileName),
             )
             is SavedDialog.SongEdit -> showSavedSongEdit(saved, songOf(saved.songFileName) ?: return false)
-            is SavedDialog.PictureLink -> dialogHost.showDialog(DialogType.PictureLink(saved.editorFileName))
+            is SavedDialog.PictureLink -> dialogHost.showDialog(DialogType.PictureLink(saved.editorFileName, saved.place))
         }
         // An opener that found nothing to open on puts nothing up.
         return dialogHost.visibleDialog.value != null

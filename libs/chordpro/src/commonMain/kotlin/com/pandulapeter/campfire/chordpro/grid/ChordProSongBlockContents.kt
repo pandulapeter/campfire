@@ -48,6 +48,9 @@ internal object ChordProSongBlockContents {
             val kind = ownKind ?: SongBlockContent.Kind.OTHER.takeIf { directive != null && style == null && change == null }
             when {
                 change != null -> contents += change
+                // Each picture is an item of its own, with its own sheet, however many stand in a row.
+                kind == SongBlockContent.Kind.PICTURE && directive?.name == ChordProImageDirectives.IMAGE ->
+                    contents += SongBlockContent.Other(kind = kind, selector = null, line = line.index, lastLine = end)
                 kind != null -> contents.addRun(
                     kind = kind,
                     selector = directive?.name?.let(ChordProEnvironments::selectorOf),

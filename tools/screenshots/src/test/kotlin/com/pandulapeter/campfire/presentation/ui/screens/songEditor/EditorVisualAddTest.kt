@@ -9,6 +9,16 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import com.pandulapeter.campfire.presentation.resources.picture_source_files
+import com.pandulapeter.campfire.presentation.resources.song_details_attachment_picture
+import com.pandulapeter.campfire.presentation.resources.song_image
+import com.pandulapeter.campfire.presentation.resources.visual_picture_medium
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -39,7 +49,8 @@ import kotlin.test.assertTrue
 
 /**
  * Add on the editor's Visual pane, one menu wherever it stands: Bars opens the dropdown of names Add bars had and writes
- * the bars named after the part it stands under, and a tab added is typed into as written at once.
+ * the bars named after the part it stands under, a tab added is typed into as written at once, and a picture added from
+ * a line goes right after it, sized in its own sheet.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualAddTest {
@@ -63,6 +74,26 @@ internal class EditorVisualAddTest {
         waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and isFocused() and !hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
         save()
         assertEquals(1, songFile().readText().lines().count { it == "{start_of_tab}" })
+    }
+
+    @Test
+    fun `a picture added from a line goes after it and its sheet sizes it`() = runAddTest {
+        pickedFiles = listOf(ImportedFile(name = "chart.png", bytes = png()))
+        onNode(hasContentDescription(LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        // The line's own Add, above the song end's.
+        onAllNodes((hasText(string(Res.string.visual_add)) or hasContentDescription(string(Res.string.visual_add))) and hasClickAction() and !inMenu)
+            .onFirst().performClick()
+        tap(hasText(string(Res.string.song_image)) and hasClickAction() and inMenu)
+        pickFrom(Res.string.picture_source_files)
+        val picture = hasText(string(Res.string.song_details_attachment_picture)) and hasClickAction() and !hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(picture).fetchSemanticsNodes().isNotEmpty() }
+        tap(picture)
+        tap(hasText(string(Res.string.visual_picture_medium)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        pressBack()
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
+        save()
+        val lines = songFile().readText().lines()
+        assertEquals("{image: src=${libraryName(png())} width=50%}", lines[lines.indexOf(LINE) + 1], lines.joinToString("\n"))
     }
 
     private fun AppTestScope.openSongEndAdd() {
@@ -91,6 +122,8 @@ internal class EditorVisualAddTest {
     private companion object {
         const val TITLE = "Campfire add test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_add.cho"
-        const val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n[G]Paper boat on the river\n{end_of_verse}\n"
+        const val LINE = "[G]Paper boat on the river"
+        const val CHORD_INSET = 4f
+        const val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n$LINE\n{end_of_verse}\n"
     }
 }

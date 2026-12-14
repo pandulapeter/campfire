@@ -950,6 +950,16 @@
     <string name="visual_note_plain">Plain</string>
     <string name="visual_note_boxed">Boxed</string>
     <string name="visual_note_edit">Edit the note</string>
+    <string name="visual_picture_replace">Replace</string>
+    <string name="visual_picture_size">Size</string>
+    <string name="visual_picture_automatic">Automatic</string>
+    <string name="visual_picture_small">Small</string>
+    <string name="visual_picture_medium">Medium</string>
+    <string name="visual_picture_large">Large</string>
+    <string name="visual_picture_alignment">Alignment</string>
+    <string name="visual_picture_left">Left</string>
+    <string name="visual_picture_center">Center</string>
+    <string name="visual_picture_right">Right</string>
     <string name="visual_add_tempo_change">Tempo change</string>
     <string name="visual_add_time_change">Time signature change</string>
     <string name="visual_change_key_change">Key change · %1$s</string>

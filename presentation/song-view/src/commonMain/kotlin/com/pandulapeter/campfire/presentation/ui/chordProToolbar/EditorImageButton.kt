@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProToolbar
 
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
@@ -50,7 +51,7 @@ internal fun EditorImageButton(
                 onClick = open,
             )
         },
-        onPick = imagePick.onPick,
-        onLink = imagePick.onLink,
+        onPick = { imagePick.onPick(it, EditorImagePlace.Caret) },
+        onLink = { imagePick.onLink(EditorImagePlace.Caret) },
     )
 }

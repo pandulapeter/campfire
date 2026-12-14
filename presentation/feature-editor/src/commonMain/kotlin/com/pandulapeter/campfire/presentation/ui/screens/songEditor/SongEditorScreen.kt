@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -121,10 +122,12 @@ fun SongEditorScreen(
             EditorImagePick(
                 canPickPhotos = filePicker.canPickPhotos,
                 menuState = imageMenuState,
-                onPick = { source ->
-                    holders.editorSession.images.pickImages(destination.fileName) { filePicker.pickPictures(source, isMultiple = true) }
+                onPick = { source, place ->
+                    // Replacing a picture takes one; anywhere else as many as are picked, a line each.
+                    holders.editorSession.images.pickImages(destination.fileName, place) { filePicker.pickPictures(source, isMultiple = place !is EditorImagePlace.Replacing) }
                 },
-                onLink = { holders.dialogHost.showDialog(DialogType.PictureLink(destination.fileName)) },
+                onLink = { place -> holders.dialogHost.showDialog(DialogType.PictureLink(destination.fileName, place)) },
+                onDownload = { url, place -> holders.editorSession.images.downloadImage(destination.fileName, url, place) },
                 onAttach = if (isAttachmentsEnabled) ({ holders.editorSession.images.attach(destination.fileName, filePicker::pickAttachment) }) else null,
             )
         }

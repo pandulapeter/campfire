@@ -37,6 +37,9 @@ import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.players.WritingFor
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPagePlace
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualContentDrawing
+import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPicturePick
+import com.pandulapeter.campfire.presentation.ui.visual.VisualPicturePick
+import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
 import com.pandulapeter.campfire.presentation.ui.visual.rememberVisualContentDrawing
 import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
@@ -56,7 +59,8 @@ import kotlinx.coroutines.flow.first
  * on the line song details was reading, or Visual shown in Text's place, opens the page on the part holding the caret
  * ([EditorBacking.takeStartPart]), and the part at its top is where Text takes the caret in its place
  * ([EditorBacking.pagePlace]). Its tabs, tunes, and pictures are drawn for the reader ([LocalVisualContentDrawing]) and
- * typed as written. What it adds is written for whom the editor writes
+ * typed as written, but for its pictures, which it adds and replaces through the editor's [imagePick]
+ * ([visualPicturePickOf]). What it adds is written for whom the editor writes
  * for ([writingFor], the Text pane's too, shown and set at the song's end).
  *
  * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no style,
@@ -67,6 +71,7 @@ import kotlinx.coroutines.flow.first
 internal fun EditorBackingPage(
     modifier: Modifier = Modifier,
     backing: EditorBacking,
+    imagePick: EditorImagePick?,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
     isBackingShown: Boolean,
@@ -86,6 +91,7 @@ internal fun EditorBackingPage(
         LocalVisualContentDrawing provides rememberVisualContentDrawing(backing.field.songRenderer, preferences),
         LocalSongStyleOpener provides backing.takeIf { isBackingShown },
         LocalWritingFor provides writingFor,
+        LocalVisualPicturePick provides remember(imagePick, backing) { imagePick?.let { visualPicturePickOf(it, backing) } },
     ) {
         BackingWorkbench(
             modifier = modifier,
@@ -103,6 +109,14 @@ internal fun EditorBackingPage(
         )
     }
 }
+
+/** [pick] for the Visual pane, each place it names by the draft's lines written at the field's ([EditorBacking.fieldPlaceOf]). */
+private fun visualPicturePickOf(pick: EditorImagePick, backing: EditorBacking) = VisualPicturePick(
+    canPickPhotos = pick.canPickPhotos,
+    onPick = { source, place -> pick.onPick(source, backing.fieldPlaceOf(place)) },
+    onLink = { place -> pick.onLink(backing.fieldPlaceOf(place)) },
+    onDownload = { url, place -> pick.onDownload(url, backing.fieldPlaceOf(place)) },
+)
 
 /**
  * What only the backing needs: the controller's keys while the pane is shown, and the sheets of the

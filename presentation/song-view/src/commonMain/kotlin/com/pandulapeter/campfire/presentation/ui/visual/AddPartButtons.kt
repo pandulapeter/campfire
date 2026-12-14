@@ -37,7 +37,8 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * What stands at the end of the Visual pane's song: Add section, a lyric section of the kind picked
  * ([LyricSectionKindMenu], [onSectionAdded], Repeat chorus where [onChorusRepeated] is given), whatever the Backing
- * tracks switch says, and Add beside it ([AddMenu]: a note, a tab, sheet music, or bars, each after the last part). In
+ * tracks switch says, and Add beside it ([AddMenu]: a note, a picture, a tab, sheet music, or bars, each after the last
+ * part, a picture after [pictureAfter]). In
  * the song editor ([LocalWritingFor]) its Shortcuts' Who it’s for ends the row, the same
  * button, since the Visual pane has no Shortcuts: who the parts added (here, in a part's sheet, a note) are written for.
  */
@@ -45,6 +46,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun AddPartButtons(
     metadata: ChordProMetadata,
+    pictureAfter: Int,
     onSectionAdded: (environment: String, label: String?) -> Unit,
     onChorusRepeated: (() -> Unit)?,
     onAdded: (PartAddition) -> Unit,
@@ -64,6 +66,6 @@ internal fun AddPartButtons(
         onPicked = onSectionAdded,
         onChorusRepeated = onChorusRepeated,
     )
-    AddMenu(metadata = metadata, onAdded = onAdded)
+    AddMenu(metadata = metadata, pictureAfter = pictureAfter, onAdded = onAdded)
     LocalWritingFor.current?.let { EditorPlayersButton(modifier = Modifier.align(Alignment.CenterVertically), writingFor = it) }
 }

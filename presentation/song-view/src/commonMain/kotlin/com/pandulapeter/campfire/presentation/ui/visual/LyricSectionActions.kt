@@ -28,15 +28,17 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
 /**
  * A part's own actions on its Visual sheet, beside Duplicate and the moves, in their style: Add section below (the popup
  * of kinds, [onSectionAdded], Repeat chorus where [onChorusRepeated] is given), Add ([AddMenu], [onAdded]: a note, a
- * tab, sheet music, or bars after it, the bars only where [isBarsOffered]), Merge with the one above where it can be
- * merged ([onMerged]), and Use chords of… where another lyric section holds chords ([chordSources], each a block and its
- * title, the same kind first), copying them word by word ([onChordsCopied]).
+ * picture, a tab, sheet music, or bars after it, the picture after [pictureAfter], the bars only where
+ * [isBarsOffered]), Merge with the one above where it can be merged ([onMerged]), and Use chords of… where another lyric
+ * section holds chords ([chordSources], each a block and its title, the same kind first), copying them word by word
+ * ([onChordsCopied]).
  */
 @Composable
 internal fun LyricSectionActions(
     onSectionAdded: (environment: String, label: String?) -> Unit,
     onChorusRepeated: (() -> Unit)?,
     metadata: ChordProMetadata,
+    pictureAfter: Int,
     isBarsOffered: Boolean,
     onAdded: (PartAddition) -> Unit,
     onMerged: (() -> Unit)?,
@@ -49,7 +51,7 @@ internal fun LyricSectionActions(
         onChorusRepeated = onChorusRepeated,
     )
     CompositionLocalProvider(LocalIsBarsOffered provides isBarsOffered) {
-        AddMenu(metadata = metadata, onAdded = onAdded) { open -> SectionAction(icon = Res.drawable.ic_add, label = Res.string.visual_add, onClick = open) }
+        AddMenu(metadata = metadata, pictureAfter = pictureAfter, onAdded = onAdded) { open -> SectionAction(icon = Res.drawable.ic_add, label = Res.string.visual_add, onClick = open) }
     }
     if (onMerged != null) SectionAction(icon = Res.drawable.ic_merge, label = Res.string.visual_merge_above, onClick = onMerged)
     if (chordSources.isNotEmpty()) {

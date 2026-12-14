@@ -278,6 +278,7 @@ internal fun LoadedSongEditor(
         // weighs nothing against an unbounded height, and a long song then lays the field out past the window's bottom edge.
         EditorPaneArea(
             modifier = Modifier.weight(1f).fillMaxWidth(),
+            imagePick = imagePick,
             panes = panes,
             editor = editor,
             backing = backing,
@@ -290,8 +291,7 @@ internal fun LoadedSongEditor(
     if (search.mode != null) {
         EditorSearchSheet(
             search = search,
-            // The match the search was at is selected in the field by now, and the caret goes back to it, so that what
-            // was looked for is what is typed over next.
+            // The caret goes back to the match the search was at, selected by now, so what was looked for is typed over next.
             onDismiss = {
                 search.close()
                 focus.field.requestFocus()

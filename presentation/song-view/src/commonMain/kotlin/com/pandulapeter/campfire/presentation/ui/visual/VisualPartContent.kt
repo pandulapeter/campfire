@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.edit.ChordProImages
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -26,7 +27,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 /**
  * What [block] holds but its lines: a comment ([VisualComment]), a change ([VisualChange]), or a quiet row for anything else ([VisualOtherContent]), a
  * tab, a tune, or a picture drawn under it ([LocalVisualDrawnContents]), typed as written where the pane draws them
- * ([VisualSourceField], while [editing] names its first line), and moved and removed beside its field. The one item of
+ * ([VisualSourceField], while [editing] names its first line), but for a picture, which opens its sheet, and moved and removed beside its field. The one item of
  * a part ([onlyItemOf]) has no row of its own: its head names it.
  */
 @Composable
@@ -42,6 +43,8 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
             val isTyped = drawnContents != null && editing.source == lines.first
             val isNamedByHead = remember(block, content) { onlyItemOf(block) == content }
             val drawn = drawnContents?.textOf(content)
+            // A picture written as an `{image}` line opens its sheet; one drawn otherwise (SVG) is typed as written.
+            val isPicture = content.kind == SongBlockContent.Kind.PICTURE && drawnContents?.sourceOf(lines)?.let(ChordProImages::attributesOn) != null
             VisualOtherContent(
                 icon = otherContentIconOf(content.kind),
                 name = tune?.name?.let { textResource(Res.string.visual_content_tune_for, it) } ?: otherContentNameOf(content),
@@ -51,9 +54,13 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
                 backingPlace = drawnContents?.tabEnvironmentOf(content)?.let(BackingPlace::Tab) ?: tune?.text?.let(BackingPlace::Tune),
                 isNamedByHead = isNamedByHead,
                 onType = drawnContents?.let {
-                    {
-                        println("Visual item typed as written: ${content.kind.name.lowercase()}")
-                        editing.startSource(lines.first, lines.count())
+                    if (isPicture) {
+                        { actions.onItemClicked(content) }
+                    } else {
+                        {
+                            println("Visual item typed as written: ${content.kind.name.lowercase()}")
+                            editing.startSource(lines.first, lines.count())
+                        }
                     }
                 },
                 source = if (isTyped) {

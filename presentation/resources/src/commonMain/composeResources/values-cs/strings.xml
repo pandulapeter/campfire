@@ -983,6 +983,16 @@
     <string name="visual_note_plain">Obyčejná</string>
     <string name="visual_note_boxed">V rámečku</string>
     <string name="visual_note_edit">Upravit poznámku</string>
+    <string name="visual_picture_replace">Nahradit</string>
+    <string name="visual_picture_size">Velikost</string>
+    <string name="visual_picture_automatic">Automatická</string>
+    <string name="visual_picture_small">Malá</string>
+    <string name="visual_picture_medium">Střední</string>
+    <string name="visual_picture_large">Velká</string>
+    <string name="visual_picture_alignment">Zarovnání</string>
+    <string name="visual_picture_left">Vlevo</string>
+    <string name="visual_picture_center">Na střed</string>
+    <string name="visual_picture_right">Vpravo</string>
     <string name="visual_add_tempo_change">Změna tempa</string>
     <string name="visual_add_time_change">Změna taktu</string>
     <string name="visual_change_key_change">Změna tóniny · %1$s</string>

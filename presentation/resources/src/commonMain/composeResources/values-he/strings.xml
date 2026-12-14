@@ -986,6 +986,16 @@
     <string name="visual_note_plain">רגילה</string>
     <string name="visual_note_boxed">במסגרת</string>
     <string name="visual_note_edit">עריכת ההערה</string>
+    <string name="visual_picture_replace">החלפה</string>
+    <string name="visual_picture_size">גודל</string>
+    <string name="visual_picture_automatic">אוטומטי</string>
+    <string name="visual_picture_small">קטן</string>
+    <string name="visual_picture_medium">בינוני</string>
+    <string name="visual_picture_large">גדול</string>
+    <string name="visual_picture_alignment">יישור</string>
+    <string name="visual_picture_left">שמאל</string>
+    <string name="visual_picture_center">מרכז</string>
+    <string name="visual_picture_right">ימין</string>
     <string name="visual_add_tempo_change">שינוי טמפו</string>
     <string name="visual_add_time_change">שינוי משקל</string>
     <string name="visual_change_key_change">שינוי טונליות · %1$s</string>

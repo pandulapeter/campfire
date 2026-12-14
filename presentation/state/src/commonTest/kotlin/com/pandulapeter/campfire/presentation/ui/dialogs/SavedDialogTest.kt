@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import com.pandulapeter.campfire.presentation.ui.dialogs.pickers.SetlistPicker
 import com.pandulapeter.campfire.presentation.ui.dialogs.pickers.SongPicker
 import androidx.lifecycle.SavedStateHandle
@@ -50,7 +51,7 @@ class SavedDialogTest {
             SavedDialog.SetlistPicker(songFileName = "a.cho", setlistFileName = "s.setlist.json"),
             DialogType.SetlistPicker(song, "s.setlist.json").toSavedDialog(),
         )
-        assertEquals(SavedDialog.PictureLink("a.cho"), DialogType.PictureLink("a.cho").toSavedDialog())
+        assertEquals(SavedDialog.PictureLink("a.cho", EditorImagePlace.Replacing(2)), DialogType.PictureLink("a.cho", EditorImagePlace.Replacing(2)).toSavedDialog())
     }
 
     @Test
@@ -106,6 +107,7 @@ class SavedDialogTest {
             SavedDialog.SongPicker("s.setlist.json"),
             SavedDialog.SetlistPicker(songFileName = "a.cho", setlistFileName = null),
             SavedDialog.PictureLink("a.cho"),
+            SavedDialog.PictureLink("a.cho", EditorImagePlace.After(3)),
             SavedDialog.SongEdit(SavedDialog.SongEdit.Kind.PLAYING, songFileName = "a.cho", isEditorDraft = false, setlistFileName = "s.setlist.json"),
         ).forEach { saved ->
             store.persist<SavedDialog?>(SavedStateStore.VISIBLE_DIALOG_KEY, saved)

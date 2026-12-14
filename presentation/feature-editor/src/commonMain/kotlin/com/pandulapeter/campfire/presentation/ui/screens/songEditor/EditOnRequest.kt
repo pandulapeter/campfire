@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.filter
 
 /**
  * Applies what the metadata dialogs opened from the editor's menu change, the pictures its Image button kept
- * (`EditorImages.insertions`, written at the caret), and the files its Attach button kept (`EditorImages.attachmentInsertions`,
+ * (`EditorImages.insertions`, written at the caret, after a line, or in place of a picture), and the files its Attach button kept (`EditorImages.attachmentInsertions`,
  * an attachment line in the header, where Link writes its own), to the text being typed rather than to the file. It goes through the
  * field's own editing, as a revert does, so that the change is one more step of the undo history and is written by Save
  * together with everything else typed.
@@ -49,7 +49,7 @@ internal fun EditOnRequest(
         editorSession.images.insertions.collect { insertion ->
             if (insertion.fileName == fileName) {
                 summaryCache.clear()
-                textFieldState.insertImageLines(insertion.names)
+                textFieldState.insertImageLines(insertion.names, insertion.place)
             }
         }
     }

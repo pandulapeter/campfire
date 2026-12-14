@@ -73,7 +73,7 @@ class EditorImages(
     private var generation = 0
 
     /**
-     * Pictures kept for an open editor, for it to insert at its caret through its field's own editing (one undo step). A
+     * Pictures kept for an open editor, for it to write where it asked for them through its field's own editing (one undo step). A
      * channel rather than a shared flow, so that an insertion arriving while the editor is being composed again (the
      * picker answering across a rotation) waits for it rather than being lost.
      */
@@ -104,19 +104,19 @@ class EditorImages(
     }
 
     /**
-     * The Image button: [pickImages] asks the user for pictures, each kept as a draft picture and inserted into the editor
-     * of [fileName], in the order picked; one refused is said why. Runs in [scope], so the picker may outlive the screen
-     * that opened it.
+     * The Image button: [pickImages] asks the user for pictures, each kept as a draft picture and written into the editor
+     * of [fileName] at [place], in the order picked; one refused is said why. Runs in [scope], so the picker may outlive the
+     * screen that opened it.
      */
-    fun pickImages(fileName: String, pickImages: suspend () -> List<ImportedFile>) = insertImages(fileName) { pickImages().map { it.withoutLocation() } }
+    fun pickImages(fileName: String, place: EditorImagePlace, pickImages: suspend () -> List<ImportedFile>) = insertImages(fileName, place) { pickImages().map { it.withoutLocation() } }
 
-    private fun insertImages(fileName: String, bringImages: suspend () -> List<ImportedFile>) {
+    private fun insertImages(fileName: String, place: EditorImagePlace, bringImages: suspend () -> List<ImportedFile>) {
         scope.launch {
             val pickedFor = generation
             val files = bringImages()
             if (files.isEmpty()) return@launch
             val names = keep(files) { generation == pickedFor }
-            if (names.isNotEmpty()) _insertions.send(EditorImageInsertion(fileName = fileName, names = names))
+            if (names.isNotEmpty()) _insertions.send(EditorImageInsertion(fileName = fileName, names = names, place = place))
         }
     }
 
@@ -143,10 +143,11 @@ class EditorImages(
         private set
 
     /**
-     * The Image menu's From a link: the picture at [url], downloaded and then kept and inserted into the editor of
-     * [fileName] as a picked one is; one that does not arrive is said why, and its address kept in [failedLinkAddress].
+     * The Image menu's From a link: the picture at [url], downloaded and then kept and written into the editor of
+     * [fileName] at [place] as a picked one is; one that does not arrive is said why, and its address kept in
+     * [failedLinkAddress].
      */
-    fun downloadImage(fileName: String, url: String) = insertImages(fileName) {
+    fun downloadImage(fileName: String, url: String, place: EditorImagePlace) = insertImages(fileName, place) {
         listOfNotNull(linkDownloader.picture(url)).also { failedLinkAddress = if (it.isEmpty()) url else null }
     }
 

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProImageDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
@@ -84,6 +85,76 @@ public object ChordProImages {
     public fun directive(src: String): String {
         val value = ChordProImageDirectives.written(src.map { if (isLineBreak(it)) ' ' else it }.joinToString(""))
         return "{${ChordProImageDirectives.IMAGE}: ${ChordProImageDirectives.SRC}=$value}"
+    }
+
+    /**
+     * The attributes of the `{image}` directive written on [line] alone, as the song view reads them (keys lowercase, the
+     * short form's file as `src`, a flag with an empty value), or null where [line] is no image directive.
+     */
+    public fun attributesOn(line: String): Map<String, String>? =
+        imageValueOf(line)?.let { (_, value) -> ChordProImageDirectives.attributeMap(ChordProImageDirectives.attributes(value)) }
+
+    /**
+     * [text] with the `{image}` directive on its line [line] given the attributes [changes] names: each written where it
+     * stands (the first of a repeated key), quoted only where it needs to be, added at the directive's end where it is not
+     * there, or taken out where its value is null. Everything else on the line stays as written; a line that is no image
+     * directive is left alone.
+     */
+    public fun withAttributes(text: String, line: Int, changes: Map<String, String?>): String {
+        val lines = ChordProLines.splitLines(text)
+        val written = lines.getOrNull(line) ?: return text
+        val (start, value) = imageValueOf(written) ?: return text
+        val attributes = ChordProImageDirectives.attributes(value)
+        val edits = mutableListOf<Pair<IntRange, String>>()
+        val end = value.trimEnd().length
+        val added = StringBuilder()
+        changes.forEach { (key, changed) ->
+            val attribute = attributes.firstOrNull { it.key == key }
+            when {
+                attribute != null && changed != null -> edits += attribute.writtenRange to ChordProImageDirectives.written(changed)
+                attribute != null -> edits += removalOf(value, attribute.writtenRange.first - key.length - 1, attribute.writtenRange.last + 1) to ""
+                changed != null -> added.append(" $key=${ChordProImageDirectives.written(changed)}")
+            }
+        }
+        if (added.isNotEmpty()) edits += end until end to added.toString()
+        if (edits.isEmpty()) return text
+        val edited = StringBuilder(value)
+        edits.sortedByDescending { it.first.first }.forEach { (range, replacement) -> edited.setRange(range.first, range.last + 1, replacement) }
+        val rewritten = written.substring(0, start) + edited + written.substring(start + value.length)
+        return ChordProLines.joinLines(lines.toMutableList().also { it[line] = rewritten }, text)
+    }
+
+    /**
+     * [text] with the `{image}` directive on its line [line] drawing the picture in [src] instead, every other attribute
+     * kept as written, as [withSourcesRewritten] rewrites one.
+     */
+    public fun withSourceOn(text: String, line: Int, src: String): String {
+        val lines = ChordProLines.splitLines(text)
+        val written = lines.getOrNull(line) ?: return text
+        val rewritten = withSourcesRewritten(written) { src }
+        return if (rewritten == written) text else ChordProLines.joinLines(lines.toMutableList().also { it[line] = rewritten }, text)
+    }
+
+    /**
+     * What of [value] goes with the attribute written from [start] (its key, which its `=` and value follow) until [end]:
+     * the space before it, or where nothing stands before it, the space after it, so that the rest keeps its spacing.
+     */
+    private fun removalOf(value: String, start: Int, end: Int): IntRange {
+        val before = (start downTo 1).firstOrNull { !value[it - 1].isWhitespace() } ?: 0
+        if (before > 0) return before until end
+        val after = (end until value.length).firstOrNull { !value[it].isWhitespace() } ?: value.length
+        return start until after
+    }
+
+    /** Where the value of the `{image}` directive on [line] starts in it, and the value; null for any other line. */
+    private fun imageValueOf(line: String): Pair<Int, String>? {
+        val start = line.indexOfFirst { !it.isWhitespace() }.takeIf { it >= 0 } ?: return null
+        val directiveLine = line.substring(start).trimEnd()
+        if (!directiveLine.startsWith('{') || !directiveLine.endsWith('}')) return null
+        val directive = ChordProDirectives.matchDirective(directiveLine) ?: return null
+        if (!ChordProImageDirectives.isImageName(directive.name)) return null
+        val valueStart = ChordProDirectives.directiveValueStart(directiveLine) ?: return null
+        return start + valueStart to directiveLine.substring(valueStart, directiveLine.length - 1)
     }
 
     private fun isLineBreak(character: Char) = character == '\n' || character == '\r'

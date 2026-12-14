@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import kotlinx.serialization.Serializable
 
 /**
@@ -46,8 +47,9 @@ sealed interface SavedDialog {
     @Serializable
     data class SetlistPicker(val songFileName: String, val setlistFileName: String?) : SavedDialog
 
+    /** A link's [place] defaults to the caret, as one saved before pictures were added after a line names none. */
     @Serializable
-    data class PictureLink(val editorFileName: String) : SavedDialog
+    data class PictureLink(val editorFileName: String, val place: EditorImagePlace = EditorImagePlace.Caret) : SavedDialog
 
     /**
      * One of the [DialogType.SongEdit] sheets.
@@ -85,7 +87,7 @@ internal fun DialogType.toSavedDialog(): SavedDialog? = when (this) {
     is DialogType.DuplicateSetlist -> SavedDialog.DuplicateSetlist(setlist.fileName)
     is DialogType.SongPicker -> SavedDialog.SongPicker(setlist.fileName)
     is DialogType.SetlistPicker -> SavedDialog.SetlistPicker(songFileName = song.fileName, setlistFileName = setlistFileName)
-    is DialogType.PictureLink -> SavedDialog.PictureLink(editorFileName)
+    is DialogType.PictureLink -> SavedDialog.PictureLink(editorFileName, place)
     is DialogType.SongTags -> savedSongEdit(SavedDialog.SongEdit.Kind.TAGS)
     is DialogType.SongLanguages -> savedSongEdit(SavedDialog.SongEdit.Kind.LANGUAGES)
     is DialogType.SongMetadata -> savedSongEdit(SavedDialog.SongEdit.Kind.METADATA)

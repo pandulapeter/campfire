@@ -987,6 +987,16 @@
     <string name="visual_note_plain">Simplă</string>
     <string name="visual_note_boxed">Încadrată</string>
     <string name="visual_note_edit">Editează nota</string>
+    <string name="visual_picture_replace">Înlocuiește</string>
+    <string name="visual_picture_size">Dimensiune</string>
+    <string name="visual_picture_automatic">Automată</string>
+    <string name="visual_picture_small">Mică</string>
+    <string name="visual_picture_medium">Medie</string>
+    <string name="visual_picture_large">Mare</string>
+    <string name="visual_picture_alignment">Aliniere</string>
+    <string name="visual_picture_left">Stânga</string>
+    <string name="visual_picture_center">Centru</string>
+    <string name="visual_picture_right">Dreapta</string>
     <string name="visual_add_tempo_change">Schimbare de tempo</string>
     <string name="visual_add_time_change">Schimbare de măsură</string>
     <string name="visual_change_key_change">Schimbare de tonalitate · %1$s</string>

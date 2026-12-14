@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import androidx.compose.foundation.ScrollState
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.EditorField
 import androidx.compose.runtime.Composable
@@ -192,6 +193,21 @@ internal class EditorBacking(
         val offset = line?.let { ChordProLineOffsets.lineStartOf(field.text, fieldLineOf(draft = draft, field = field.text, line = it)) } ?: 0
         field.edit { selection = TextRange(offset) }
         editorField.revealCaretWhenShown()
+    }
+
+    /**
+     * [place], named by the Visual pane's draft's lines, named by the field's ([fieldLineOf]), where the pictures the pane
+     * asks for are written; the text's end (`Int.MAX_VALUE`) stays its end.
+     */
+    fun fieldPlaceOf(place: EditorImagePlace): EditorImagePlace {
+        val draft = session.draft.current ?: return place
+        val field = editorField.textFieldState.text
+        fun lineOf(line: Int) = if (line == Int.MAX_VALUE) line else fieldLineOf(draft = draft, field = field, line = line)
+        return when (place) {
+            EditorImagePlace.Caret -> place
+            is EditorImagePlace.After -> EditorImagePlace.After(lineOf(place.line))
+            is EditorImagePlace.Replacing -> EditorImagePlace.Replacing(lineOf(place.line))
+        }
     }
 
     /**

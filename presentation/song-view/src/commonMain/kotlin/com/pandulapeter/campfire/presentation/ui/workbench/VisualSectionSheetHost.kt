@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.visual.LyricSectionActions
+import com.pandulapeter.campfire.presentation.ui.visual.pictureLineAfter
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionNames
@@ -123,6 +124,7 @@ internal fun VisualSectionSheetHost(
                         null
                     },
                     metadata = reading.song.metadata,
+                    pictureAfter = pictureLineAfter(block),
                     isBarsOffered = isBackingShown,
                     onAdded = { addition ->
                         typedAfterClose = edits.partAdded(part.block, addition, selector = writingFor?.selector, onNote = onNoteAdded)?.let { { editing.startSource(it.first, it.count()) } }

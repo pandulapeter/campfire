@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.edit
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ImageLength
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -166,5 +167,30 @@ class ChordProImagesTest {
         val texts = listOf("[C]La", "[C]La\n{image: src=a.png}", "[C]La\n# {image: src=a.png}", "[C]La\n# {image: src=ab.png}", "[C]Lab\n# {image: src=ab.png}")
 
         texts.forEach { text -> assertEquals(ChordProImages.referencedSources(text), cache.summaryOf(text).imageSources, text) }
+    }
+
+    @Test
+    fun `a picture’s attributes are read from its line alone`() {
+        assertEquals(mapOf("src" to "a b.png", "width" to "50%", "align" to "left"), ChordProImages.attributesOn("  {image: src=\"a b.png\" width=50% align=left}"))
+        assertEquals(mapOf("src" to "x.png", "scale" to "2"), ChordProImages.attributesOn("{image: x.png scale=2}"))
+        assertEquals(null, ChordProImages.attributesOn("{comment: x.png}"))
+        assertEquals(null, ChordProImages.attributesOn("[C]Words"))
+    }
+
+    @Test
+    fun `a picture’s attributes are set where they stand - added at its end - and taken out with their space`() {
+        val text = "{title: Song}\n{image: src=a.png width=200 align=right}\n[C]Words\n"
+        val set = ChordProImages.withAttributes(text, line = 1, changes = mapOf("width" to "50%", "scale" to null, "align" to null, "title" to "My chart"))
+        assertEquals("{title: Song}\n{image: src=a.png width=50% title=\"My chart\"}\n[C]Words\n", set)
+        val first = ChordProImages.withAttributes("{image: width=200 src=a.png}", line = 0, changes = mapOf("width" to null))
+        assertEquals("{image: src=a.png}", first)
+        assertEquals(text, ChordProImages.withAttributes(text, line = 2, changes = mapOf("width" to "50%")))
+        assertEquals(listOf(50.0), ChordProParser.parse(set).blocks.filterIsInstance<ChordProBlock.Image>().map { (it.width as ImageLength.Percent).percent })
+    }
+
+    @Test
+    fun `a picture replaced on its line keeps its other attributes`() {
+        val text = "{image: src=a.png width=50%}\n{image: src=a.png}\n"
+        assertEquals("{image: src=b.png width=50%}\n{image: src=a.png}\n", ChordProImages.withSourceOn(text, line = 0, src = "b.png"))
     }
 }

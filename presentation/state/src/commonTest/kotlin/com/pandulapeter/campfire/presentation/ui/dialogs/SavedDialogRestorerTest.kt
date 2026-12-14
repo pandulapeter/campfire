@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs
 
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.SavedStateHandle
@@ -98,10 +99,10 @@ class SavedDialogRestorerTest {
     @Test
     fun `a saved picture link sheet is reopened over its own editor only`() = runTest {
         backStack.add(CampfireDestination.SongEditor("a.cho"))
-        restorer(SavedDialog.PictureLink("a.cho")).start()
+        restorer(SavedDialog.PictureLink("a.cho", EditorImagePlace.After(4))).start()
         readLibrary()
         runCurrent()
-        assertEquals(DialogType.PictureLink("a.cho"), dialogHost.visibleDialog.value)
+        assertEquals(DialogType.PictureLink("a.cho", EditorImagePlace.After(4)), dialogHost.visibleDialog.value)
 
         restorer(SavedDialog.PictureLink("b.cho")).start()
         runCurrent()
