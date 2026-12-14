@@ -1973,7 +1973,6 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">A dal kíséretstílusa</string>
     <string name="backing_style_automatic">Automatikus</string>
-    <string name="backing_style_none">Nincs stílus</string>
     <string name="backing_tab_played">Lejátszás a dalban</string>
     <string name="backing_tab_not_played">Nem szól a dalban</string>
     <string name="backing_tab_played_choose">Válaszd ki, szóljon-e ez a tab a dalban</string>

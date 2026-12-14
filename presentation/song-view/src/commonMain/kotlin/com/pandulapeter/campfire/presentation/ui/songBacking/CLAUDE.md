@@ -32,9 +32,9 @@ a style or a style of the library.
   New style, always last, the Starting point picker (`SongStyleStartHost`, `StyleStartSheet`: From scratch first on
   every tab, then the starting points, none marked, browsed with no caret in the search); a start picked opens the
   style sheet on a copy that is the song's own (below). Both are disabled, not left out, until the built-ins are read.
-  A tab's sheet lists No style first, its header saying whether the song plays the tab (`TabPlayedChoice`,
-  `SongStyleWrites.playTab`, `withTabPlayed`); its New style is the tab's own, never the song's, since a tab naming
-  none plays nothing under it.
+  A tab's sheet lists the song's style first, as a grid's does (a tab naming none plays it, as a tune does), its header
+  saying whether the song plays the tab (`TabPlayedChoice`, `SongStyleWrites.playTab`, `withTabPlayed`); its New style
+  is the tab's own, never the song's.
 - **Opening the style sheet stops whatever plays** (`SongBackingControls.openStyleSheet`: the Visual pane's transport,
   a click), whose controls it covers. In a wide window the Visual pane edits the style in its side panel instead, which
   plays on (`SongBackingControls.inPlace`, `ui/workbench`'s `SongStylePanel`). Breadcrumbs: `Song styles sheet opened`

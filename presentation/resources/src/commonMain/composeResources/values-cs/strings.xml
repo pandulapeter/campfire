@@ -2032,7 +2032,6 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Styl doprovodu písně</string>
     <string name="backing_style_automatic">Automatický</string>
-    <string name="backing_style_none">Bez stylu</string>
     <string name="backing_tab_played">Hrát v písni</string>
     <string name="backing_tab_not_played">Nehraje se v písni</string>
     <string name="backing_tab_played_choose">Vyber, zda píseň tuto tabulaturu hraje</string>

@@ -1974,7 +1974,6 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Begleitstil des Lieds</string>
     <string name="backing_style_automatic">Automatisch</string>
-    <string name="backing_style_none">Kein Stil</string>
     <string name="backing_tab_played">Im Lied spielen</string>
     <string name="backing_tab_not_played">Nicht im Lied gespielt</string>
     <string name="backing_tab_played_choose">Wähle, ob das Lied diese Tabulatur spielt</string>

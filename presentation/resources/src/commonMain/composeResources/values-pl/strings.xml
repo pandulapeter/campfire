@@ -2026,7 +2026,6 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Styl akompaniamentu piosenki</string>
     <string name="backing_style_automatic">Automatyczny</string>
-    <string name="backing_style_none">Bez stylu</string>
     <string name="backing_tab_played">Graj w piosence</string>
     <string name="backing_tab_not_played">Nie grana w piosence</string>
     <string name="backing_tab_played_choose">Wybierz, czy piosenka gra tę tabulaturę</string>

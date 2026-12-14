@@ -1980,7 +1980,6 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Style d’accompagnement de la chanson</string>
     <string name="backing_style_automatic">Automatique</string>
-    <string name="backing_style_none">Aucun style</string>
     <string name="backing_tab_played">Jouer dans la chanson</string>
     <string name="backing_tab_not_played">Pas joué dans la chanson</string>
     <string name="backing_tab_played_choose">Choisir si la chanson joue cette tablature</string>

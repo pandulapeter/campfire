@@ -2039,7 +2039,6 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Stilul de acompaniament al cântecului</string>
     <string name="backing_style_automatic">Automat</string>
-    <string name="backing_style_none">Fără stil</string>
     <string name="backing_tab_played">Cântă în cântec</string>
     <string name="backing_tab_not_played">Nu se cântă în cântec</string>
     <string name="backing_tab_played_choose">Alege dacă acest tab se cântă în cântec</string>

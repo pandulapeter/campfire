@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -24,7 +25,7 @@ import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
-import com.pandulapeter.campfire.presentation.resources.backing_style_none
+import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_tab_not_played
 import com.pandulapeter.campfire.presentation.resources.backing_tab_played
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -64,8 +65,10 @@ internal class EditorVisualTabTest {
         assertEquals(VERSE_BARS to VERSE_BARS + TAB_BARS, song.startBar to song.bars, "The chip did not play the song from the tab.")
         stop(metronome)
 
-        val styleChip = hasContentDescription(text(Res.string.song_details_backing_style, string(Res.string.backing_style_none))) and hasClickAction()
-        tap(styleChip)
+        // The verse's grid plays the song's automatic style too: the tab's chip is the one on its row.
+        onTabRow(hasContentDescription(text(Res.string.song_details_backing_style, string(Res.string.backing_style_automatic))) and hasClickAction())
+            .performScrollTo().performClick()
+        waitForIdle()
         tap(hasText(PAD) and hasAnyAncestor(isDialog()))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(text(Res.string.song_details_backing_style, PAD))).fetchSemanticsNodes().isNotEmpty() }
         tap(hasContentDescription(text(Res.string.song_details_backing_style, PAD)) and hasClickAction())
@@ -97,10 +100,13 @@ internal class EditorVisualTabTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
     }
 
-    /** The play chip on the tab's row: the one level with its label. */
-    private fun AppTestScope.tabPlayChip(): SemanticsNodeInteraction {
+    /** The play chip on the tab's row. */
+    private fun AppTestScope.tabPlayChip() = onTabRow(hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction())
+
+    /** The node [matcher] finds on the tab's row: the one level with its label. */
+    private fun AppTestScope.onTabRow(matcher: SemanticsMatcher): SemanticsNodeInteraction {
         val label = onAllNodes(hasText(TAB_LABEL, substring = true), useUnmergedTree = true).fetchSemanticsNodes().first { it.boundsInRoot.width > 0f }.boundsInRoot
-        val chips = onAllNodes(hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction())
+        val chips = onAllNodes(matcher)
         val index = chips.fetchSemanticsNodes().indices.minBy { abs(chips[it].fetchSemanticsNode().boundsInRoot.center.y - label.center.y) }
         return chips[index]
     }

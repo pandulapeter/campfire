@@ -2039,7 +2039,6 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Стиль супроводу пісні</string>
     <string name="backing_style_automatic">Автоматичний</string>
-    <string name="backing_style_none">Без стилю</string>
     <string name="backing_tab_played">Грати в пісні</string>
     <string name="backing_tab_not_played">Не грається в пісні</string>
     <string name="backing_tab_played_choose">Вибери, чи пісня грає цю табулатуру</string>

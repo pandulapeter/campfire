@@ -1974,7 +1974,6 @@
     <string name="backing_style_name_edited">%1$s *</string>
     <string name="backing_songs_style">Στιλ συνοδείας του τραγουδιού</string>
     <string name="backing_style_automatic">Αυτόματος</string>
-    <string name="backing_style_none">Χωρίς στιλ</string>
     <string name="backing_tab_played">Παίξιμο στο τραγούδι</string>
     <string name="backing_tab_not_played">Δεν παίζεται στο τραγούδι</string>
     <string name="backing_tab_played_choose">Επίλεξε αν το τραγούδι παίζει αυτή την ταμπλατούρα</string>

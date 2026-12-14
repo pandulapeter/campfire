@@ -32,7 +32,6 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
-import com.pandulapeter.campfire.presentation.resources.backing_style_none
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style_choose
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridStyle
@@ -84,7 +83,6 @@ internal fun GridBackingControls(
             ) {
                 StyleChip(
                     gridStyle = shownStyle,
-                    isTab = shownPlace is BackingPlace.Tab,
                     style = style,
                     onClick = { onStyleSelected?.invoke(shownPlace) },
                 )
@@ -94,18 +92,16 @@ internal fun GridBackingControls(
 }
 
 /**
- * The style a grid's section plays, by name ("Automatic" where neither it nor the song names one that plays), drawn
- * alike whether the section names it or plays the song's; a tab's ([isTab]) "No style" where it names none, since the
- * song's never plays under it.
+ * The style a grid's, a tab's, or a tune's section plays, by name ("Automatic" where neither it nor the song names one
+ * that plays), drawn alike whether the section names it or plays the song's.
  */
 @Composable
 private fun StyleChip(
     gridStyle: SongGridStyle,
-    isTab: Boolean,
     style: TextStyle,
     onClick: () -> Unit,
 ) {
-    val name = gridStyle.name ?: stringResource(if (isTab) Res.string.backing_style_none else Res.string.backing_style_automatic)
+    val name = gridStyle.name ?: stringResource(Res.string.backing_style_automatic)
     StyleNameChip(
         name = name,
         style = style,

@@ -31,7 +31,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_bars_style
 import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_style_for_part
-import com.pandulapeter.campfire.presentation.resources.backing_style_none
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style
 import com.pandulapeter.campfire.presentation.resources.edit_style
@@ -60,8 +59,8 @@ import org.jetbrains.compose.resources.painterResource
  * start-from picker ([SongBackingControls.startFrom]); where the song plays the automatic style, the song's row offers
  * Choose instead of its Edit ([SongsStyleChoice]: a style the song holds made its own, [SongStyleWrites.pickSongs]).
  * All wait, disabled, for the built-ins, which the style sheet reads the song with. The title names the part
- * by its label in the text ([sectionLabelOf]: "Style for Verse 1"). A tab's lists No style first (what it plays where it
- * names none), and its header says whether the song plays it at its place ([TabPlayedChoice],
+ * by its label in the text ([sectionLabelOf]: "Style for Verse 1"). A tab's lists the song's style first, as a grid's does,
+ * and its header says whether the song plays it at its place ([TabPlayedChoice],
  * [SongStyleWrites.playTab]).
  */
 @Composable
@@ -73,7 +72,6 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
     val isRead = builtIns != null
     val partName = remember(pick) { sectionLabelOf(pick) }
     val title = partName?.let { textResource(Res.string.backing_style_for_part, it) } ?: stringResource(Res.string.backing_style)
-    val isTab = pick.place is BackingPlace.Tab
     LaunchedEffect(pick) {
         val kind = when (pick.place) {
             is BackingPlace.Sung -> "lyric section"
@@ -116,21 +114,19 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
                 title = stringResource(
                     when (pick.place) {
                         is BackingPlace.Sung -> Res.string.backing_bars_style
-                        is BackingPlace.Tab -> Res.string.backing_style_none
-                        is BackingPlace.Grids, is BackingPlace.Tune -> Res.string.backing_songs_style
+                        is BackingPlace.Grids, is BackingPlace.Tab, is BackingPlace.Tune -> Res.string.backing_songs_style
                     },
                 ),
-                // A tab's first row plays nothing under it, which has nothing to describe or edit.
-                description = rows.defaultDescription.takeUnless { isTab },
+                description = rows.defaultDescription,
                 isSelected = rows.isDefaultPlayed,
                 onPicked = {
                     writes.pick(pick, styleName = null)
                     sheet.close()
                 },
-                onEdit = rows.defaultEdited?.takeUnless { isTab }?.let(::edit),
+                onEdit = rows.defaultEdited?.let(::edit),
                 isEditable = isRead,
                 // A song on the automatic style is given a style of its own here, one its sections play already.
-                choice = rows.songChoices?.takeIf { it.isNotEmpty() && !isTab }?.let { choices ->
+                choice = rows.songChoices?.takeIf { it.isNotEmpty() }?.let { choices ->
                     {
                         SongsStyleChoice(
                             choices = choices,

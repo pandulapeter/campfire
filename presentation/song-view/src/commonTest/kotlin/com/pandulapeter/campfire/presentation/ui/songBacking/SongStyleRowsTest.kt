@@ -80,6 +80,14 @@ class SongStyleRowsTest {
     }
 
     @Test
+    fun `a tab naming no style describes and edits the song’s as a grid does`() {
+        val rows = songStyleRowsOf(pick(SongGridStyle(name = "Kick", isOwn = false, style = null, origin = null), place = BackingPlace.Tab(0)), builtIns, AUTOMATIC)
+        assertEquals(true, rows.isDefaultPlayed)
+        assertEquals("Kick", rows.defaultDescription)
+        assertEquals("Kick", rows.defaultEdited)
+    }
+
+    @Test
     fun `a song on the automatic style offers the styles it holds to become its own with a built-in by its name`() {
         val automatic = text.replace("{x_campfire_style: Kick}\n", "")
         val rows = songStyleRowsOf(pick(SongGridStyle(name = "Folk", isOwn = true, style = folk, origin = StyleOrigin.BuiltIn("folk")), text = automatic), builtIns, AUTOMATIC)
