@@ -54,6 +54,7 @@ internal fun SectionNames(
             kind = kind,
             name = name,
             isNameFocused = true,
+            isKindTheName = true,
             onPicked = { picked, typed -> onLabelChanged(sectionLabelOf(picked, typed, names)) },
             onDismiss = { naming = null },
         )

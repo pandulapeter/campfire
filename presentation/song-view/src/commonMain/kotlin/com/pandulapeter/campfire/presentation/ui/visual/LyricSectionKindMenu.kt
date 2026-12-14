@@ -51,6 +51,7 @@ internal fun LyricSectionKindMenu(
             kind = null,
             name = "",
             isNameFocused = true,
+            isKindTheName = false,
             onPicked = { kind, name -> onPicked((kind ?: SectionKind.VERSE).environment, name) },
             onDismiss = { isNaming = false },
         )

@@ -56,7 +56,9 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
  * kinds as chips ([SectionKindChips]), then a name of the player's own ("Verse 2, quiet"), optional, its placeholder the
  * kind's name, which is what a section with none is headed by. Done (or the keyboard's) hands both over, a blank name as
  * null; the caller decides what they write (a song's environment and label, a grid's label alone). A reserved name
- * (`none`, [ChordProSungSections.isReservedName]) is marked and not handed over.
+ * (`none`, [ChordProSungSections.isReservedName]) is marked and not handed over. For a grid, which has no kind of its own
+ * ([isKindTheName]), a kind picked is its name written into the field, and the kind marked is the one the field names,
+ * since a kind picked behind a name typed would change nothing.
  *
  * A sheet the screen hosts itself, as local state of what opened it ([CountAsOverlay]). The kinds are picked once and
  * scroll with the field rather than being pinned, since nothing is typed into throughout.
@@ -64,6 +66,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
  * @param kind The kind picked as it opens, or null for none (a chart's section named by the player alone).
  * @param name The section's own name as it opens, selected so that a key typed replaces it.
  * @param isNameFocused Whether the name has the caret as it opens: a name asked for (Other…) does, a kind to pick does not.
+ * @param isKindTheName Whether the section is a grid's, named by its label alone.
  */
 @Composable
 fun SectionPickerSheet(
@@ -71,6 +74,7 @@ fun SectionPickerSheet(
     kind: SectionKind?,
     name: String,
     isNameFocused: Boolean,
+    isKindTheName: Boolean,
     onPicked: (kind: SectionKind?, name: String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -88,12 +92,22 @@ fun SectionPickerSheet(
         text = { contentPadding ->
             val sheet = this
             Column(modifier = Modifier.fadingTopEdge(scrollState, sheetContainerColor()).bounceVerticalScroll(scrollState).padding(contentPadding)) {
-                SectionKindChips(selected = pickedKind, names = names, onSelected = { pickedKind = it })
+                SectionKindChips(
+                    selected = pickedKind,
+                    names = names,
+                    onSelected = { picked ->
+                        pickedKind = picked
+                        if (isKindTheName) names[picked]?.let { value = TextFieldValue(text = it, selection = TextRange(it.length)) }
+                    },
+                )
                 Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
                     value = value,
-                    onValueChange = { changed -> value = changed.copy(text = ChordProDirectiveValues.typed(changed.text).take(MAX_NAME_LENGTH)) },
+                    onValueChange = { changed ->
+                        value = changed.copy(text = ChordProDirectiveValues.typed(changed.text).take(MAX_NAME_LENGTH))
+                        if (isKindTheName) pickedKind = sectionKindOf(value.text, names)
+                    },
                     label = { Text(stringResource(Res.string.optional_field_label, stringResource(Res.string.backing_section_name))) },
                     placeholder = pickedKind?.let { { Text(names[it].orEmpty()) } },
                     trailingIcon = rememberClearTextButton(isVisible = value.text.isNotEmpty(), focusRequester = focusRequester, onClear = { value = TextFieldValue() }),

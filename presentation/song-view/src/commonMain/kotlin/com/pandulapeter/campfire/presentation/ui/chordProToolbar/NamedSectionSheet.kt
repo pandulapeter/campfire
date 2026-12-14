@@ -31,6 +31,7 @@ internal fun NamedSectionSheet(
         kind = SectionKind.VERSE,
         name = "",
         isNameFocused = false,
+        isKindTheName = false,
         onPicked = { kind, name ->
             val picked = kind ?: SectionKind.VERSE
             println("Editor: section inserted: ${picked.environment}, ${if (name == null) "unnamed" else "named"}")

@@ -54,6 +54,7 @@ internal fun AddSectionButton(
             kind = null,
             name = "",
             isNameFocused = true,
+            isKindTheName = true,
             onPicked = { kind, name -> onSectionAdded(sectionLabelOf(kind, name, names)) },
             onDismiss = { isNaming = false },
         )

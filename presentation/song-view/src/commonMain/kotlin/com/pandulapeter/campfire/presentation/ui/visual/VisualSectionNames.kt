@@ -59,6 +59,7 @@ internal fun VisualSectionNames(
             kind = kind,
             name = name,
             isNameFocused = true,
+            isKindTheName = false,
             onPicked = { picked, typed ->
                 val label = typed?.takeUnless { picked != null && sectionKindOf(it, names) == picked }
                 onRenamed(picked?.environment ?: block.environment ?: SectionKind.VERSE.environment, label)
