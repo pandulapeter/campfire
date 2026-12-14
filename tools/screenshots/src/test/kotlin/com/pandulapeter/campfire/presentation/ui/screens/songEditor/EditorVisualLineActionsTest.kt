@@ -38,7 +38,10 @@ import com.pandulapeter.campfire.presentation.resources.backing_bar_more
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
+import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_red
+import com.pandulapeter.campfire.presentation.resources.song_editor_format_bold
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_text_color
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -60,7 +63,8 @@ import kotlin.test.assertEquals
  * in the line once its sheet closes (Ctrl + K opens it too); More's New section from here cuts the part before the line
  * (Ctrl + Enter into one of the part's own kind); More's Delete line takes the line with its chords, typing going on in
  * the line above; Move up and Move down (Ctrl + Shift + Up and Down) move the line, into the next part at its part's
- * edge, typing going on in it; and a line written over several is typed into as it reads, written on one line.
+ * edge, typing going on in it; a line written over several is typed into as it reads, written on one line; and More's
+ * Bold (Ctrl + B, I, and U too) sets the words selected, else the line, and its Text color wraps the line in a colour.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualLineActionsTest {
@@ -147,6 +151,29 @@ internal class EditorVisualLineActionsTest {
         typedLine().performTextInput("Now ")
         save()
         assertEquals(listOf("Now [G]Paper boat on the river", SECOND_LINE), linesOf(songFile().readText(), "verse"))
+    }
+
+    @Test
+    fun `More’s Bold sets the words selected and Ctrl + I with nothing selected the whole line`() = runLineActionsTest {
+        startTyping(PLAIN_LINE)
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + "Plain ".length, FIELD_WORDS_START + PLAIN_LINE.length))
+        tap(action(Res.string.backing_bar_more))
+        tap(hasText(string(Res.string.song_editor_format_bold)) and hasClickAction() and inMenu)
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START))
+        typedLine().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.I) } }
+        save()
+        assertEquals(listOf(VERSE_LINE, SECOND_LINE, "<i>Plain <b>words</b></i>"), linesOf(songFile().readText(), "verse"))
+    }
+
+    @Test
+    fun `More’s Text color wraps the line in the colour picked`() = runLineActionsTest {
+        startTyping(SECOND_LINE)
+        tap(action(Res.string.backing_bar_more))
+        tap(hasText(string(Res.string.song_editor_insert_text_color)) and hasClickAction() and inMenu)
+        tap(hasText(string(Res.string.settings_user_interface_theme_color_red)) and hasClickAction() and inMenu)
+        typedLine()
+        save()
+        assertEquals(listOf(VERSE_LINE, "{textcolour: red}", SECOND_LINE, "{textcolour}", PLAIN_LINE), linesOf(songFile().readText(), "verse"))
     }
 
     private val typedField = hasSetTextAction() and isFocused() and !inSheet

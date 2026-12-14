@@ -58,7 +58,8 @@ import org.jetbrains.compose.resources.painterResource
  * leaves): Chord, a chord at the caret ([onChord]); Add ([AddMenu], [onAdded], the song's [metadata] heading a tune, a
  * picture written after [pictureAfter] from its [pictures] menu);
  * Move up and Move down, the line past the one beside it, into the next part at its part's edge ([onMoved], each enabled
- * where it can go); and More ([LineMoreMenu]: New section from here, [onSectionSplit], and Delete line, [onDeleted]).
+ * where it can go); and More ([LineMoreMenu]: Bold, Italic, and Underline where the words are typed into, [isStyled], Text
+ * color and Chord color, [onFormatted], New section from here, [onSectionSplit], and Delete line, [onDeleted]).
  * Chord and Add are named in words where the row has room for both names, else by their icons and tooltips, the names
  * sliding in and out as the window's width changes. Each names its keys where there is a keyboard ([KeyShortcut]).
  */
@@ -72,6 +73,8 @@ internal fun TypedLineActions(
     canMoveDown: Boolean,
     onMoved: (isUp: Boolean) -> Unit,
     onSectionSplit: ((environment: String, label: String?) -> Unit)?,
+    onFormatted: (LineFormat) -> Unit,
+    isStyled: Boolean,
     onDeleted: () -> Unit,
     pictureAfter: Int,
     pictures: OverflowMenuState,
@@ -99,7 +102,7 @@ internal fun TypedLineActions(
         }
         LineMoveButton(modifier = unfocused, isUp = true, isEnabled = canMoveUp, shortcut = KeyShortcut.MOVE_LINE_UP, onClick = { onMoved(true) })
         LineMoveButton(modifier = unfocused, isUp = false, isEnabled = canMoveDown, shortcut = KeyShortcut.MOVE_LINE_DOWN, onClick = { onMoved(false) })
-        LineMoreMenu(modifier = unfocused, onSectionSplit = onSectionSplit, onDeleted = onDeleted)
+        LineMoreMenu(modifier = unfocused, onFormatted = onFormatted, isStyled = isStyled, onSectionSplit = onSectionSplit, onDeleted = onDeleted)
     }
 }
 

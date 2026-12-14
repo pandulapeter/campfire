@@ -251,6 +251,7 @@ private fun rememberVisualSongActions(
                     onChangeAdded = { after, setting -> edits.changeAdded(after, setting, currentReading)?.let { sheets.change = it } },
                     onLineDeleted = edits::lineDeleted,
                     onLineMoved = edits::lineMoved,
+                    onLineFormatted = edits::lineFormatted,
                 ),
                 // The page model runs off the main thread, so the paste lands a moment later, in the part it was made in.
                 onLyricsPasted = { place, text -> scope.launch { edits.lyricsPasted(place, cropPasted?.invoke(text) ?: text) } },

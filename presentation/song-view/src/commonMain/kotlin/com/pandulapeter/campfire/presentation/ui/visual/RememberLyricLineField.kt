@@ -54,7 +54,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
  * to type with would keep its caret. The focus goes to the editor's own target ([rememberTypingEnd]), so its keys are
  * heard again. What is typed goes to [typing]. The line's actions under it ([row], null while none stand there) count
  * as the line for both the press and the keyboard; their keys ([LINE_SHORTCUTS]: Chord, Move up and down, a new section
- * from here) go to [onShortcut], press and release both taken, so that the field never also selects by them. Up or Down is
+ * from here, Bold, Italic, and Underline) go to [onShortcut], press and release both taken, so that the field never also selects by them. Up or Down is
  * offered to [onArrow] first, which takes it where the caret stands on the field's first or last row and typing goes on
  * in the line above or below.
  */
@@ -145,7 +145,16 @@ internal fun rememberLyricLineField(
 }
 
 /** The keys of the actions under a line typed into ([TypedLineActions]). */
-internal val LINE_SHORTCUTS = listOf(KeyShortcut.ADD_CHORD, KeyShortcut.MOVE_LINE_UP, KeyShortcut.MOVE_LINE_DOWN, KeyShortcut.NEW_SECTION_HERE, KeyShortcut.INSERT_IMAGE)
+internal val LINE_SHORTCUTS = listOf(
+    KeyShortcut.ADD_CHORD,
+    KeyShortcut.MOVE_LINE_UP,
+    KeyShortcut.MOVE_LINE_DOWN,
+    KeyShortcut.NEW_SECTION_HERE,
+    KeyShortcut.INSERT_IMAGE,
+    KeyShortcut.BOLD,
+    KeyShortcut.ITALIC,
+    KeyShortcut.UNDERLINE,
+)
 
 /** Up or Down with no modifier held, which moves the caret rather than selecting or scrolling. */
 internal fun isPlainArrow(keyEvent: KeyEvent) = (keyEvent.key == Key.DirectionUp || keyEvent.key == Key.DirectionDown) &&

@@ -53,6 +53,7 @@ to Text or is transposed.
   song's end changes nothing.
 - **An annotation is a chord of words** (`[*…]`); **a chord row's marks** are tokens of a row of no words
   (`ChordProRowTokens`), so a marked row is never typed into nor made a lyric line.
+- **A chord's shape stays Text's** (Chord shape): `ui/chords` holds no fingering picker to reuse whole.
 
 ## Typed as written
 
@@ -76,6 +77,6 @@ to Text or is transposed.
   its written line are one field in one place of the composition (`PartRows`), so a touch keyboard keeps its word.
 - A change from elsewhere moving the lines ends the typing, a line being named by its index.
 - **A line's gestures are one detector**: a tap and a drag never share a press; one moved more up than sideways scrolls.
-- **Every edit is one undo step** (a run of typing one), written into the text as it is when it runs; a draft moved
-  from outside closes the sheets.
+- **Every edit is one undo step** (a run of typing one), written into the text as it runs; a draft moved from outside
+  closes the sheets.
 - Breadcrumbs name kinds, never words or chord names.

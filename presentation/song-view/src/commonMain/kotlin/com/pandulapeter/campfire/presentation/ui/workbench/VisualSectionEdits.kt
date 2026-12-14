@@ -26,10 +26,12 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockEdit
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.visual.LineFormat
 import com.pandulapeter.campfire.presentation.ui.visual.PartAddition
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.onlyItemOf
 import com.pandulapeter.campfire.presentation.ui.visual.sourceLinesOf
+import com.pandulapeter.campfire.presentation.ui.visual.withLineFormatted
 
 /**
  * An empty lyric section of [environment] labelled [label] after the block [after] (null: before the first), where it
@@ -81,6 +83,23 @@ internal fun LaneEdits.lineMoved(place: PendingLine, isUp: Boolean): Int? {
     }
     println(if (moved == null) "Visual line not moved: nowhere to go" else "Visual line moved")
     return moved
+}
+
+/**
+ * The lyric line [line] given [format] over its words from [start] to [end] ([withLineFormatted]), one undo step: the index
+ * of the line where it then stands, null where nothing was written.
+ */
+internal fun LaneEdits.lineFormatted(line: Int, format: LineFormat, start: Int, end: Int): Int? {
+    var formatted: Int? = null
+    changeLine { current -> withLineFormatted(current, line, format, start, end)?.also { formatted = it.second }?.first ?: current }
+    println(
+        when {
+            formatted == null -> "Visual line not formatted: no words"
+            format is LineFormat.Styled -> "Visual line formatted: ${format.style.name.lowercase()}"
+            else -> "Visual line coloured: ${(format as LineFormat.Colored).setting.name.lowercase()}"
+        },
+    )
+    return formatted
 }
 
 /**

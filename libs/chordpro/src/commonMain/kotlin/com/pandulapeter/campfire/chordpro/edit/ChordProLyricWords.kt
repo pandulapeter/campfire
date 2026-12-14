@@ -103,6 +103,66 @@ public object ChordProLyricWords {
         return ChordProLines.joinLines(lines.subList(0, line) + read.raw + lines.subList(line + read.writtenLines.size, lines.size), text)
     }
 
+    /**
+     * Where the words from [start] until [end] of the lyric line [line] of [text] are written, as offsets into [text]: from
+     * the first of their characters (or character references) that is no space to the last one's end, brackets and tags
+     * among them included, those before the first and after the last left out but for tags closing or opening a run
+     * the stretch would otherwise cut, so that markup written around it nests with every tag in the line. So markup
+     * written over that stretch sets just those words, and tags set right around it are found there by whoever takes them
+     * off. Null where the range holds no such character, or the line is no lyric line written on one line.
+     */
+    public fun writtenRangeOf(text: String, line: Int, start: Int, end: Int): IntRange? {
+        val scanned = ChordProLineScanner.scan(ChordProLines.splitLines(text)).drop(line).firstOrNull() ?: return null
+        if (!isLyricLine(scanned)) return null
+        val raw = scanned.raw
+        val lineStart = ChordProLines.lineStartOffsets(text).getOrNull(line) ?: return null
+        val lyric = StringBuilder()
+        val rawIndices = mutableListOf<Int>()
+        var consumed = 0
+        (ChordProDirectives.brackets(raw).map { it.range } + listOf(raw.length..<raw.length)).forEach { bracket ->
+            for (index in consumed until bracket.first) {
+                lyric.append(raw[index])
+                rawIndices += index
+            }
+            consumed = bracket.last + 1
+        }
+        val written = lyric.toString()
+        val stripped = ChordProMarkup.strip(written)
+        val pieces = mutableListOf<WrittenPiece>()
+        var index = 0
+        while (index < written.length) {
+            val entity = if (written[index] == '&') MarkupSymbols.entityAt(written, index) else null
+            val tag = if (entity == null && written[index] == '<') ChordProMarkup.tagAt(written, index) else null
+            val length = entity?.second ?: tag?.length ?: 1
+            val isWord = tag == null && (entity != null || !written[index].isWhitespace()) && stripped.offsetOf(index) in start until end
+            pieces += WrittenPiece(index, length, tag, isWord)
+            index += length
+        }
+        var first = pieces.indexOfFirst { it.isWord }.takeIf { it >= 0 } ?: return null
+        var last = pieces.indexOfLast { it.isWord }
+        // A run opened inside the stretch and closed right after it (or closed inside and opened right before) is taken
+        // whole, or markup around the stretch would cross its tags.
+        val open = mutableListOf<String>()
+        val unopened = mutableListOf<String>()
+        for (piece in pieces.subList(first, last + 1)) {
+            val tag = piece.tag?.takeUnless { it.isSelfClosing } ?: continue
+            if (!tag.isClosing) open += tag.name else if (!open.remove(tag.name)) unopened += tag.name
+        }
+        while (open.isNotEmpty() && pieces.getOrNull(last + 1)?.tag != null) {
+            val tag = pieces[++last].tag!!
+            if (tag.isClosing) open.remove(tag.name) else if (!tag.isSelfClosing) open += tag.name
+        }
+        while (unopened.isNotEmpty() && pieces.getOrNull(first - 1)?.tag != null) {
+            val tag = pieces[--first].tag!!
+            if (!tag.isClosing && !tag.isSelfClosing) unopened.remove(tag.name) else if (tag.isClosing) unopened += tag.name
+        }
+        val lastPiece = pieces[last]
+        return lineStart + rawIndices[pieces[first].index]..lineStart + rawIndices[lastPiece.index + lastPiece.length - 1]
+    }
+
+    /** A character, character reference, or [tag] of a lyric line with its brackets taken out, at [index]; [isWord] where it is one of the words asked for. */
+    private class WrittenPiece(val index: Int, val length: Int, val tag: ChordProMarkup.Tag?, val isWord: Boolean)
+
     /** Whether [line] is a line of lyrics (or a blank one) written on one line, as the parser reads it. */
     private fun isLyricLine(line: ChordProLineScanner.ScannedLine): Boolean {
         val mode = line.environment?.substringBefore('-')

@@ -219,9 +219,12 @@ private fun typedLineEditsOf(
             actions.typed.onLineDeleted(place)
             next?.let { (written, caret) -> editing.start(written, caret) }
         },
-        canMoveUp = lineAcrossOf(typedLines, line.line, isUp = true) != null,
-        canMoveDown = lineAcrossOf(typedLines, line.line, isUp = false) != null,
+        canMove = { isUp -> lineAcrossOf(typedLines, line.line, isUp) != null },
         onMoved = { isUp, caret -> actions.typed.onLineMoved(place, isUp)?.let { editing.start(it, caret) } },
+        // A colour written around the line moves it a line down, where typing goes on; a style moves no line, so it goes on.
+        onFormatted = { format, selection ->
+            actions.typed.onLineFormatted(line.line, format, selection.min, selection.max)?.takeIf { it != line.line }?.let { editing.start(it, selection.start) }
+        },
         onArrow = { isUp, caret -> lineAcrossOf(typedLines, line.line, isUp)?.let { editing.start(it, caret) } != null },
         pictureAfter = line.lastLine,
         pictures = editing.pictures,

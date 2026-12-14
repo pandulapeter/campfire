@@ -124,4 +124,27 @@ class ChordProBlockChangesTest {
         assertEquals(listOf("100", "80", "80"), all.map { it.tempo })
         assertEquals(listOf(false, true, false), all.map { it.hasOwnTempo && it.hasOwnTime })
     }
+
+    @Test
+    fun `lines coloured are wrapped in the colour and its end as the Shortcuts write them`() {
+        val edit = ChordProBlockChanges.withLinesColored(text("A", "B", "C"), 1..1, Setting.TEXT_COLOR, "red")
+        assertEquals(text("A", "{textcolour: red}", "B", "{textcolour}", "C"), edit?.text)
+        assertEquals(listOf(2), edit?.lines)
+        assertEquals(text("{chordcolour: blue}", "A", "{chordcolour}"), ChordProBlockChanges.withLinesColored(text("A"), 0..0, Setting.CHORD_COLOR, "blue")?.text)
+    }
+
+    @Test
+    fun `a line already between a colour and its end takes the new colour in place`() {
+        val edit = ChordProBlockChanges.withLinesColored(text("{textcolor: red}", "B", "{textcolour}"), 1..1, Setting.TEXT_COLOR, "blue")
+        assertEquals(text("{textcolor: blue}", "B", "{textcolour}"), edit?.text)
+        assertEquals(listOf(1), edit?.lines)
+    }
+
+    @Test
+    fun `a line between another colour pair is wrapped in its own`() {
+        val colored = ChordProBlockChanges.withLinesColored(text("{chordcolour: red}", "B", "{chordcolour}"), 1..1, Setting.TEXT_COLOR, "blue")?.text
+        assertEquals(text("{chordcolour: red}", "{textcolour: blue}", "B", "{textcolour}", "{chordcolour}"), colored)
+        assertNull(ChordProBlockChanges.withLinesColored(text("A"), 0..0, Setting.TEMPO, "red"))
+        assertNull(ChordProBlockChanges.withLinesColored(text("A"), 3..3, Setting.TEXT_COLOR, "red"))
+    }
 }

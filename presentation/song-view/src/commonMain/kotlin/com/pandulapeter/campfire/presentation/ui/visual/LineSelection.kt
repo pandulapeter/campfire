@@ -29,6 +29,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 
 /**
@@ -70,7 +71,7 @@ internal fun rememberLineSelection(
             .onPreviewKeyEvent { keyEvent ->
                 val shortcut = LINE_SHORTCUTS.firstOrNull { it.matches(keyEvent) }
                 when {
-                    shortcut != null -> if (keyEvent.type == KeyEventType.KeyDown) currentEdits.onShortcut(shortcut, editing.caret)
+                    shortcut != null -> if (keyEvent.type == KeyEventType.KeyDown) currentEdits.onShortcut(shortcut, TextRange(editing.caret))
                     isPlainArrow(keyEvent) -> return@onPreviewKeyEvent keyEvent.type == KeyEventType.KeyDown && currentEdits.onArrow(keyEvent.key == Key.DirectionUp, editing.caret)
                     // On its release, and the press swallowed too: Compose turns an Escape nobody consumed into a back,
                     // which would leave the editor rather than the line.

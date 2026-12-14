@@ -42,6 +42,12 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
     /** Where the caret stands in the words as typed: the start of the selection, [WORDS_START] left out. */
     val caret get() = (text.selection.start - WORDS_START.length).coerceIn(0, lyrics.text.length)
 
+    /** What is selected of the words as typed, [WORDS_START] left out: collapsed at the [caret] where nothing is. */
+    val selection get() = TextRange(
+        (text.selection.min - WORDS_START.length).coerceIn(0, lyrics.text.length),
+        (text.selection.max - WORDS_START.length).coerceIn(0, lyrics.text.length),
+    )
+
     /** Whether the field holds no words and its caret stands after [WORDS_START], where Backspace joins the line. */
     val isEmptyAtStart get() = lyrics.text.isEmpty() && text.selection == TextRange(WORDS_START.length)
 

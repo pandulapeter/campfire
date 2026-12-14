@@ -153,4 +153,29 @@ class ChordProLyricWordsTest {
             ChordProBlockLines.withLineMoved(unbroken, block = 0, line = 0, isUp = false)?.text,
         )
     }
+
+    @Test
+    fun `the words of a range are found where they are written with the chords and tags among them`() {
+        val text = "{title: Song}\r\n[G]Paper <i>boat</i> on the [C]river\r\n"
+        val written = { start: Int, end: Int -> ChordProLyricWords.writtenRangeOf(text, line = 1, start, end)?.let { text.substring(it) } }
+        assertEquals("Paper", written(0, 5))
+        assertEquals("boat", written(6, 10))
+        assertEquals("Paper <i>boat</i> on the [C]river", written(0, 100))
+        assertEquals("<i>boat</i> on", written(5, 14))
+    }
+
+    @Test
+    fun `a run the words cut at their edge is taken whole so that tags around them nest`() {
+        val text = "Plain <b>words</b>\n"
+        assertEquals("Plain <b>words</b>", ChordProLyricWords.writtenRangeOf(text, line = 0, start = 0, end = 100)?.let { text.substring(it) })
+        assertEquals("<b>words</b> end", "Plain <b>words</b> end\n".let { t -> ChordProLyricWords.writtenRangeOf(t, 0, 6, 100)?.let { t.substring(it) } })
+        assertEquals("words", ChordProLyricWords.writtenRangeOf(text, line = 0, start = 6, end = 11)?.let { text.substring(it) })
+    }
+
+    @Test
+    fun `a range of spaces alone and a directive line have no written words`() {
+        val text = "{title: Song}\nPaper boat\n"
+        assertEquals(null, ChordProLyricWords.writtenRangeOf(text, line = 1, start = 5, end = 6))
+        assertEquals(null, ChordProLyricWords.writtenRangeOf(text, line = 0, start = 0, end = 4))
+    }
 }

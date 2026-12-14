@@ -75,6 +75,37 @@ public object ChordProBlockChanges {
         return SongBlockEdit(ChordProLines.joinLines(written.subList(0, at) + "{$name: $value}" + written.subList(at, written.size), text), lines = listOf(at))
     }
 
+    /**
+     * [text] with the written lines [lines] in the colour [color] (a ChordPro colour name) of [setting] (a text or chord
+     * colour), as the Shortcuts' Text color and Chord color write it around a selection: the directive naming it on a line
+     * before them, and a bare one giving back the reader's colour after them. Where the lines already stand right between
+     * such a pair of [setting], the first is written [color] instead. Its edit's [SongBlockEdit.lines] holds the index of
+     * the first of [lines] where it now stands. Null where there are no such lines, or [setting] is no colour.
+     */
+    public fun withLinesColored(text: String, lines: IntRange, setting: Setting, color: String): SongBlockEdit? {
+        val name = when (setting) {
+            Setting.TEXT_COLOR -> ChordProVocabulary.TEXT_COLOUR
+            Setting.CHORD_COLOR -> ChordProVocabulary.CHORD_COLOUR
+            else -> return null
+        }
+        val written = ChordProLines.splitLines(text)
+        if (lines.isEmpty() || lines.first < 0 || lines.last > written.lastIndex) return null
+        val before = written.getOrNull(lines.first - 1)
+        val after = written.getOrNull(lines.last + 1)
+        val isWrapped = before != null && after != null && setting == nameOf(before)?.let(::settingOfWritten) &&
+            setting == nameOf(after)?.let(::settingOfWritten) && after.trim().drop(1).dropLast(1).trim().none { it == ':' }
+        if (isWrapped) {
+            val change = SongBlockContent.Change(setting, "", lines.first - 1, lines.first - 1)
+            return withChangeWritten(text, change, color)?.let { SongBlockEdit(it, lines = listOf(lines.first)) }
+        }
+        val colored = written.subList(0, lines.first) + "{$name: $color}" + written.subList(lines.first, lines.last + 1) + "{$name}" +
+            written.subList(lines.last + 1, written.size)
+        return SongBlockEdit(ChordProLines.joinLines(colored, text), lines = listOf(lines.first + 1))
+    }
+
+    /** What the directive written as [name] sets (any case, either spelling of colour, a selector aside), or null. */
+    private fun settingOfWritten(name: String) = settingOf(name.lowercase().replace("color", "colour"))
+
     /** The semitones a key change's [value] moves the chords by (`+2`, `-3`), or null where it names none. */
     public fun semitonesOf(value: String): Int? = value.trim().toIntOrNull()
 

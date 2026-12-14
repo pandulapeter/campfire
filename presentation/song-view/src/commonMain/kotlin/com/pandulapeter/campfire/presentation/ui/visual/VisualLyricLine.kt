@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -92,7 +93,7 @@ internal fun VisualLyricLine(
             editing = editing,
             typing = typing { state.lyrics.text },
             row = row.takeIf { edits != null },
-            onShortcut = edits?.let { { shortcut -> it.onShortcut(shortcut, state.caret) } },
+            onShortcut = edits?.let { { shortcut -> it.onShortcut(shortcut, state.selection) } },
             onArrow = edits?.let { { isUp -> placement.isOnEdgeRow(state.caret, isLast = !isUp) == true && it.onArrow(isUp, state.caret) } },
         )
     }
@@ -173,7 +174,9 @@ internal fun VisualLyricLine(
             )
             lifted?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
         }
-        if (row != null && edits != null) TypedLineActionsAtCaret(caret = { fieldState?.caret ?: editing.caret }, row = row, edits = edits)
+        if (row != null && edits != null) {
+            TypedLineActionsAtCaret(selection = { fieldState?.selection ?: TextRange(editing.caret) }, isStyled = fieldState != null, row = row, edits = edits)
+        }
     }
 }
 
@@ -196,17 +199,22 @@ private fun lineSemantics(
     return Modifier.lyricLineSemantics(drawn, shown, line, styles.lyrics.textDirection == TextDirection.Rtl, onEditWords, onChordClicked, onChordMoved, onChordRemoved)
 }
 
-/** The actions under a line typed into or selected ([TypedLineActions]), each acting at the [caret] where it needs one. */
+/**
+ * The actions under a line typed into or selected ([TypedLineActions]), each acting at the caret, the [selection]'s start,
+ * where it needs one; a style over the selection, offered where the line's words are typed into ([isStyled]).
+ */
 @Composable
-private fun TypedLineActionsAtCaret(caret: () -> Int, row: TypedLineRow, edits: TypedLineEdits) = TypedLineActions(
+private fun TypedLineActionsAtCaret(selection: () -> TextRange, isStyled: Boolean, row: TypedLineRow, edits: TypedLineEdits) = TypedLineActions(
     modifier = row.modifier,
     metadata = edits.metadata,
-    onChord = { edits.onChord(caret()) },
+    onChord = { edits.onChord(selection().start) },
     onAdded = edits.onAdded,
-    canMoveUp = edits.canMoveUp,
-    canMoveDown = edits.canMoveDown,
-    onMoved = { isUp -> edits.onMoved(isUp, caret()) },
-    onSectionSplit = edits.onSectionSplit?.let { split -> { environment, label -> split(caret(), environment, label) } },
+    canMoveUp = edits.canMove(true),
+    canMoveDown = edits.canMove(false),
+    onMoved = { isUp -> edits.onMoved(isUp, selection().start) },
+    onSectionSplit = edits.onSectionSplit?.let { split -> { environment, label -> split(selection().start, environment, label) } },
+    onFormatted = { format -> edits.onFormatted(format, selection()) },
+    isStyled = isStyled,
     onDeleted = edits.onDeleted,
     pictureAfter = edits.pictureAfter,
     pictures = edits.pictures,

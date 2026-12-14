@@ -17,7 +17,8 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
  * its caret ([onChordAdded], typing going on there once the chord's sheet closes), its part cut before it into a section
  * of its own ([onSectionSplit], answering the line's index in the text written, null where nothing was cut), a note after
  * it ([onNoteAdded], its sheet opened), a change after it ([onChangeAdded], its sheet opened), the line deleted ([onLineDeleted]), and the line moved up or down ([onLineMoved],
- * answering the index of its first written line where it moved, null where it could not).
+ * answering the index of its first written line where it moved, null where it could not), and a style or colour set on
+ * its words from start to end ([onLineFormatted], answering where the line then stands, null where nothing was written).
  */
 @Stable
 internal class VisualTypedLineActions(
@@ -27,4 +28,5 @@ internal class VisualTypedLineActions(
     val onChangeAdded: (after: PendingLine, setting: SongBlockContent.Change.Setting) -> Unit,
     val onLineDeleted: (place: PendingLine) -> Unit,
     val onLineMoved: (place: PendingLine, isUp: Boolean) -> Int?,
+    val onLineFormatted: (line: Int, format: LineFormat, start: Int, end: Int) -> Int?,
 )
