@@ -39,6 +39,7 @@ internal fun VisualNoteSheetHost(
             when (note) {
                 is OpenedNote.Written -> edits.noteWritten(note.comment, words)
                 is OpenedNote.New -> edits.noteAdded(note.after, words, style, writingFor?.selector)
+                is OpenedNote.AfterPart -> edits.noteAddedAfterPart(note.after, words, style, writingFor?.selector)
             }
         },
         onStyled = (note as? OpenedNote.Written)?.let { written -> { style -> edits.noteStyled(written.comment, style) } },

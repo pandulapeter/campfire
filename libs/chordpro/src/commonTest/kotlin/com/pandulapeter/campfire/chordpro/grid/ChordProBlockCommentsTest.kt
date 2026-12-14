@@ -65,6 +65,25 @@ class ChordProBlockCommentsTest {
     }
 
     @Test
+    fun `a comment added after the last block ends the song as its tail`() {
+        val plain = song.replace("  {ci: Softly}\n", "")
+        val added = ChordProBlockComments.withCommentAfterBlock(plain, block = 0, words = "Fade out", style = CommentStyle.BOX)!!
+        assertEquals(plain + "\n{comment_box: Fade out}\n", added.text)
+        assertEquals(listOf(7), added.lines)
+        assertEquals("Fade out", ChordProSongBlocks.blocksOf(added.text).single().contents.filterIsInstance<Comment>().single().text)
+    }
+
+    @Test
+    fun `a comment added after a block stands before the next one and with no block after the header`() {
+        val two = song + "\n{start_of_chorus}\nThird\n{end_of_chorus}\n"
+        val added = ChordProBlockComments.withCommentAfterBlock(two, block = 0, words = "Slowly")!!
+        assertEquals(two.replace("{end_of_verse}\n\n", "{end_of_verse}\n\n{comment: Slowly}\n\n"), added.text)
+        assertEquals(ChordProSongBlocks.blocksOf(added.text)[1].leadLine, added.lines.single())
+        assertEquals(text("{title: Song}", "", "{comment: Slowly}"), ChordProBlockComments.withCommentAfterBlock(text("{title: Song}"), block = null, words = "Slowly")?.text)
+        assertNull(ChordProBlockComments.withCommentAfterBlock(two, block = 2, words = "Slowly"))
+    }
+
+    @Test
     fun `a comment is added to no line that is not there`() {
         assertNull(ChordProBlockComments.withCommentAdded(song, block = 0, after = 5, words = "Slowly"))
         assertNull(ChordProBlockComments.withCommentAdded(song, block = 3, after = 0, words = "Slowly"))

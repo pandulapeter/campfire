@@ -20,4 +20,7 @@ internal sealed interface OpenedNote {
 
     /** A new comment after the line at [after] (its block, and its place among the block's lines). */
     data class New(val after: PendingLine) : OpenedNote
+
+    /** A new comment on a line of its own after the part at [after] (null: before the first, after the header). */
+    data class AfterPart(val after: Int?) : OpenedNote
 }

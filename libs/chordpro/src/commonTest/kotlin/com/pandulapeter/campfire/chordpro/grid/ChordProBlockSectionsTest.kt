@@ -69,6 +69,16 @@ class ChordProBlockSectionsTest {
     }
 
     @Test
+    fun `an environment added after the last block ends the song after what follows it as written`() {
+        val ending = song + text("", "{comment: Fade out}")
+        val tab = listOf("{start_of_tab}", "e|---|", "{end_of_tab}")
+        val added = ChordProBlockSections.withEnvironmentAdded(ending, after = 1, lines = tab)!!
+        assertEquals(ending + text("", *tab.toTypedArray()), added.text)
+        assertEquals(listOf(2), added.blocks)
+        assertEquals(SongBlockContent.Kind.TAB, ChordProSongBlocks.blocksOf(added.text)[2].contents.filterIsInstance<SongBlockContent.Other>().single().kind)
+    }
+
+    @Test
     fun `a section inserted first opens the song’s body`() {
         val inserted = ChordProBlockSections.withSectionInserted(song, after = null, environment = "intro", label = null)!!
         assertEquals(text("{title: Song}", "{tempo: 100}", "", "{start_of_intro}", "{end_of_intro}", "", "{start_of_verse}", "[G]One", "{end_of_verse}", "", "{tempo: 80}", "{start_of_chorus}", "[C]Two", "{end_of_chorus}"), inserted.text)

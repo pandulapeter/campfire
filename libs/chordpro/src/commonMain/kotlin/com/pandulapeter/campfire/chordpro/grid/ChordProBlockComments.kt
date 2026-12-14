@@ -77,6 +77,27 @@ public object ChordProBlockComments {
         return SongBlockEdit(ChordProLines.joinLines(result, text), lines = listOf(at))
     }
 
+    /**
+     * [text] with a comment of [style] saying [words] (as [withCommentWritten] writes them) on a line of its own after the
+     * block [block], a blank line either side, where it stands before the next block (its lead) or ends the song (the last
+     * block's tail); after the header where [block] is null. Its written line is in [SongBlockEdit.lines]. Null where
+     * there is no such block or [words] say nothing.
+     */
+    public fun withCommentAfterBlock(text: String, block: Int?, words: String, style: CommentStyle = CommentStyle.PLAIN): SongBlockEdit? {
+        val value = valueOf(words) ?: return null
+        val comment = "{${nameOf(style, isShort = false)}: $value}"
+        val lines = if (text.isEmpty()) emptyList() else ChordProLines.splitLines(text)
+        if (block == null) {
+            val header = lines.dropLastWhile { it.isBlank() }
+            val written = if (header.isEmpty()) listOf(comment) else header + "" + comment
+            return SongBlockEdit(ChordProLines.joinLines(written + lines.drop(header.size), text), lines = listOf(written.lastIndex))
+        }
+        val blocks = ChordProSongBlocks.blocksOf(text)
+        if (block !in blocks.indices) return null
+        val anchor = ChordProSongBlocks.lineEndingBlock(lines, blocks, block)
+        return SongBlockEdit(ChordProLines.joinLines(ChordProSongBlocks.withLinesAfter(lines, anchor, listOf(comment)), text), lines = listOf(anchor + 2))
+    }
+
     private fun nameOf(style: CommentStyle, isShort: Boolean) = when (style) {
         CommentStyle.PLAIN -> if (isShort) "c" else COMMENT
         CommentStyle.ITALIC -> if (isShort) "ci" else "comment_italic"

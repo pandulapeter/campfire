@@ -275,6 +275,14 @@ public object ChordProSongBlocks {
         return lines.subList(0, after + 1) + listOf("") + added + trailing + lines.subList(after + 1, lines.size)
     }
 
+    /**
+     * The written line of [lines] what is added after the block [after] of [blocks] follows ([withLinesAfter]): its last
+     * line, else (the song's last block) the last line holding anything, so that what is added after the last part ends
+     * the song, after its tail.
+     */
+    internal fun lineEndingBlock(lines: List<String>, blocks: List<SongBlock>, after: Int): Int =
+        if (after == blocks.lastIndex) lines.indexOfLast { it.isNotBlank() } else blocks[after].lastLine
+
     /** Where the first of [scanned] (in order of their lines) at or after the written line [line] stands among them. */
     private fun scannedAt(scanned: List<ChordProLineScanner.ScannedLine>, line: Int) = scanned.binarySearchBy(line) { it.index }.let { if (it >= 0) it else -it - 1 }
 

@@ -62,6 +62,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualTypedLineActions
+import com.pandulapeter.campfire.presentation.ui.visual.PartAddition
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
 import com.pandulapeter.campfire.presentation.ui.visual.partOfSection
@@ -276,7 +277,13 @@ private fun rememberVisualSongActions(
                     if (top != null && inserted != 0) scope.launch { jumps.holdStill(PartJump.Lyrics(block + inserted), top) }
                 }
             },
-            onBarsAdded = { label -> edits.barsAdded(label, hasGrid = currentLane != null, selector = writingFor?.selector) },
+            onAdded = { after, addition ->
+                when (addition) {
+                    PartAddition.Note -> sheets.note = OpenedNote.AfterPart(after)
+                    is PartAddition.Bars -> edits.barsAdded(addition.label, hasGrid = currentLane != null, selector = writingFor?.selector)
+                    is PartAddition.Written -> edits.itemAdded(after, addition.lines, writingFor?.selector, "Visual ${addition.kind} added")
+                }
+            },
             onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, writingFor?.selector, "Visual section added") },
             onChorusRepeated = edits::chorusRepeated,
         )

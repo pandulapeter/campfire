@@ -111,7 +111,10 @@ workbench's `VisualSongHost`.
   Move down, and Remove in the header while another part is left. A recall or any other part gets those four only. A
   part removed or merged is drawn as it was, title too, inert, until the sheet has slid out.
 - **Add section** stands at the song's end (`AddPartButtons`): the kinds, Other…, and Repeat chorus where a chorus is
-  written out (`LyricSectionKindMenu`), an empty section typed into at once; with the backing, **Add bars** adds a grid.
+  written out (`LyricSectionKindMenu`), an empty section typed into at once; **Add** beside it (`AddMenu`, `PartAddition`)
+  ends the song with a note (its sheet first), a tab (the Shortcuts' empty staff for the instrument the pane reads tabs
+  on), or sheet music (the Shortcuts' `abc` header), after anything following the last part; with the backing, **Add
+  bars** adds a grid, a menu of names of its own, so it stays a button beside Add.
   In the editor the Shortcuts' **Who it’s for** button ends the row (`LocalWritingFor`): a section, grid, or note the
   pane adds (here, a sheet's Add section below, a line's Note) is written for its instrument where its start takes a
   selector (`ChordProConditionals.withSelectorOnAdded`); a split, a recall, and Add backing are not.

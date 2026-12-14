@@ -57,13 +57,22 @@ public object ChordProBlockSections {
         return withBlocksAdded(text, after, added)
     }
 
-    /** [text] with [added] (lines holding whole sections) put right after the block [after], else before the first. */
-    private fun withBlocksAdded(text: String, after: Int?, added: List<String>): SongBlockEdit? {
+    /**
+     * [text] with the environment [lines] write (a tab's staff, a tune's header, as written) after the block [after], else
+     * (null) before the first; after the song's last block it goes after everything that follows it, ending the song.
+     */
+    public fun withEnvironmentAdded(text: String, after: Int?, lines: List<String>): SongBlockEdit? = withBlocksAdded(text, after, lines, isAtEnd = true)
+
+    /**
+     * [text] with [added] (lines holding whole sections) put right after the block [after], else before the first; with
+     * [isAtEnd], after everything following the song's last block where [after] is that one.
+     */
+    private fun withBlocksAdded(text: String, after: Int?, added: List<String>, isAtEnd: Boolean = false): SongBlockEdit? {
         val blocks = ChordProSongBlocks.blocksOf(text)
         if (after != null && after !in blocks.indices) return null
         val lines = ChordProLines.splitLines(text).let { if (text.isEmpty()) emptyList() else it }
         val written = when {
-            after != null -> ChordProSongBlocks.withLinesAfter(lines, blocks[after].lastLine, added)
+            after != null -> ChordProSongBlocks.withLinesAfter(lines, if (isAtEnd) ChordProSongBlocks.lineEndingBlock(lines, blocks, after) else blocks[after].lastLine, added)
             blocks.isNotEmpty() -> withLinesBefore(lines, blocks.first().leadLine, added)
             else -> lines.dropLastWhile { it.isBlank() }.let { header -> if (header.isEmpty()) added else header + "" + added }
         }

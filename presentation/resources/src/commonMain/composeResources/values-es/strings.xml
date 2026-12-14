@@ -910,6 +910,7 @@
     <string name="visual_add_line">Añadir línea</string>
     <string name="visual_type_the_words">Escribe la letra</string>
     <string name="visual_add_bars">Añadir compases</string>
+    <string name="visual_add">Añadir</string>
     <string name="visual_add_section_below">Añadir sección debajo</string>
     <string name="visual_merge_above">Unir con la de arriba</string>
     <string name="visual_use_chords_of">Usar acordes de…</string>

@@ -136,6 +136,24 @@ internal fun LaneEdits.noteAdded(after: PendingLine, words: String, style: Comme
     }
 }
 
+/** A comment of [style] saying [words] on a line of its own after the part [after], for the players [selector] names. */
+internal fun LaneEdits.noteAddedAfterPart(after: Int?, words: String, style: CommentStyle, selector: String?) {
+    println("Visual note added: ${style.name.lowercase()}")
+    changeText { current ->
+        ChordProBlockComments.withCommentAfterBlock(current, after, words, style)?.text?.let { ChordProConditionals.withSelectorOnAdded(current, it, selector) } ?: current
+    }
+}
+
+/**
+ * The environment [lines] write (a tab's empty staff, a tune's header) after the part [after], for the players [selector]
+ * names, logging [breadcrumb].
+ */
+internal fun LaneEdits.itemAdded(after: Int?, lines: List<String>, selector: String?, breadcrumb: String) {
+    blocksAdded(breadcrumb) { current ->
+        ChordProBlockSections.withEnvironmentAdded(current, after, lines)?.let { it.copy(text = ChordProConditionals.withSelectorOnAdded(current, it.text, selector)) }
+    }
+}
+
 /** The comment [comment] written for the players [selector] names (null: any instrument), one undo step. */
 internal fun LaneEdits.notePlayersSet(comment: SongBlockContent.Comment, selector: String?) {
     println("Visual note players set: ${selector ?: "any instrument"}")

@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add
 import com.pandulapeter.campfire.presentation.resources.visual_content_other
 import com.pandulapeter.campfire.presentation.resources.visual_content_tab_for
 import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
@@ -104,10 +105,11 @@ internal class EditorVisualContentsTest {
     }
 
     @Test
-    fun `lines the pane has no drawing for are shown as written and a text block’s prose is drawn`() = runContentsTest(WRITTEN_SONG) {
+    fun `lines the pane has no drawing for are shown as written with a text block’s prose and a missing picture drawn`() = runContentsTest(WRITTEN_SONG) {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText("# arranged by a friend")).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodes(hasText("{new_page}")).fetchSemanticsNodes().isNotEmpty(), "A directive with no drawing was not shown as written.")
         assertTrue(onAllNodes(hasText("A quiet word before the song", substring = true)).fetchSemanticsNodes().isNotEmpty(), "The text block's prose was not drawn.")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText("lost-photo.jpg", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -132,6 +134,24 @@ internal class EditorVisualContentsTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         save()
         assertTrue("$VERSE_LINE\n{comment_italic: Slowly}\n" in songFile().readText(), songFile().readText())
+    }
+
+    @Test
+    fun `Add at the song’s end writes a note after the last part then a tab after it`() = runContentsTest(LEAD_SONG) {
+        val add = hasText(string(Res.string.visual_add)) and hasClickAction() and !inMenu
+        tap(add)
+        tap(hasText(string(Res.string.visual_note)) and inMenu)
+        val field = hasSetTextAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
+        onNode(field).performTextInput("Fade out")
+        tap(hasText(string(Res.string.save)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        tap(add)
+        tap(hasText(string(Res.string.song_editor_section_tab)) and inMenu)
+        save()
+        val written = songFile().readText()
+        assertTrue(Regex("\\{end_of_chorus\\}\n\n\\{comment: Fade out\\}\n\n\\{start_of_tab\\}\ne\\|-+\\|\n").containsMatchIn(written), written)
+        assertTrue(written.trimEnd().endsWith("{end_of_tab}"), written)
     }
 
     @Test
@@ -226,7 +246,7 @@ internal class EditorVisualContentsTest {
         val LEAD_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{comment: Capo 2}\n\n" +
             "{start_of_verse}\n$VERSE_LINE\n{end_of_verse}\n\n{comment_italic: Let it ring}\n\n{start_of_chorus}\n[D]Sing it loud\n{end_of_chorus}\n"
         val WRITTEN_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_textblock}\nA quiet word before the song\n{end_of_textblock}\n\n" +
-            "{start_of_verse}\n$VERSE_LINE\n# arranged by a friend\n{end_of_verse}\n\n{new_page}\n\n{start_of_chorus}\n[D]Sing it loud\n{end_of_chorus}\n"
+            "{start_of_verse}\n$VERSE_LINE\n# arranged by a friend\n{end_of_verse}\n\n{new_page}\n\n{start_of_chorus}\n[D]Sing it loud\n{image: src=\"lost-photo.jpg\"}\n{end_of_chorus}\n"
         val TABS_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             listOf("guitar", "ukulele", "mandolin", "banjo", "bass").joinToString("") { "{start_of_tab-$it: Picking pattern}\n$INSTRUMENT_TAB_LINE\n{end_of_tab}\n\n" }
         val SUNG_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
