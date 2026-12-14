@@ -25,6 +25,9 @@ The song editor's Visual pane: the song drawn as sung and edited in place, wired
   chips and its drawing lit as heard: the chart's row of a tab, never its bars again in lane form, since no note is
   edited. LilyPond, SVG, and grids among the words stay rows; so does all of it on the Backing screen, which provides
   no drawing.
+- **A part holding a grid draws its bars first, then all else it holds as a lyric part draws its own** (its lines typed
+  into, notes, tabs, pictures, lines as written), whatever their order in the file: a line is never written inside a
+  grid, the part is never cut above one, and its only line taken out leaves the grid.
 - **Every part moves whole**, the `{tempo}` and `{time}` before it too.
 - **The pane's rhythm is the song view's** (`SECTION_GAP` before a head, `HEADER_GAP` after it, as `SectionHead` lays
   it out).

@@ -13,11 +13,11 @@ What's planned for Campfire, grouped by area.
 
 ## In progress 
 - Update the screenshots
-- **The song editor's Visual pane at parity with Text**, what is left: a section holding a grid drawing and editing its
-  other contents, a part of one item as its head alone, tabs, tunes, and lines with no drawing typed in place as written
-  (Edit in Text gone, the toggle keeping the place), every line selected with the one-line row and More, Add under a
-  selected line, pictures (Add → Picture, their sheet), annotations and a chord row's marks, changes as
-  chips (Add → Tempo, Time signature, and Key change, colours drawn), a lyric part's timing on its head, and formatting.
+- **The song editor's Visual pane at parity with Text**, what is left: a part of one item as its head alone, tabs,
+  tunes, and lines with no drawing typed in place as written (Edit in Text gone, the toggle keeping the place), every
+  line selected with the one-line row and More, Add under a selected line, pictures (Add → Picture, their sheet),
+  annotations and a chord row's marks, changes as chips (Add → Tempo, Time signature, and Key change, colours drawn), a
+  lyric part's timing on its head, and formatting.
   Plan: [visual-pane-parity.md](plans/visual-pane-parity.md)
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
 

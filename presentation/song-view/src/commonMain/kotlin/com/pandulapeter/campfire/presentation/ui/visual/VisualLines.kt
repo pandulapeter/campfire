@@ -107,7 +107,7 @@ internal fun pasteTargetOf(parts: List<SongPart>): Int? = parts
  * The written lines of [parts] typed into in place, in the song's order: where Up and Down go on from a line's first or
  * last row ([lineAcrossOf]), across stanza gaps and parts.
  */
-internal fun typedLinesOf(parts: List<SongPart>): List<Int> = parts.filterIsInstance<SongPart.Lyrics>().flatMap { part ->
+internal fun typedLinesOf(parts: List<SongPart>): List<Int> = parts.flatMap { part ->
     part.songBlock.lines.filter { line -> !line.isContinued && line.lyrics?.chords?.none { it.isMark } == true }.map { it.line }
 }
 

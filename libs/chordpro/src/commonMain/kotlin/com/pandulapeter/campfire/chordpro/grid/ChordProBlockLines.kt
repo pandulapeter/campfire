@@ -16,13 +16,15 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
  * Lyric lines added to and removed from a song's blocks ([ChordProSongBlocks.blocksOf]), as the editor's Visual pane adds
  * and removes them: a block named by its place among the blocks, a line by its place among the block's [SongBlock.lines].
  * Every other line is kept; an edit naming no such block or line, or one that is no lyric section
- * ([SongBlock.isLyricSection]), gives null.
+ * ([SongBlock.isLyricSection]), gives null. A block holding a grid is a lyric section like any other, its lines drawn
+ * under its bars: a line never goes inside a grid, and no edit of its lines takes the grid with it.
  */
 public object ChordProBlockLines {
 
     /**
      * [text] with [lines] added to the block [block] before its line [at] (0 until its lines' count, which adds them after
-     * the last): at 0 right after its start line or Campfire 3 heading, else before a paragraph's first line, otherwise
+     * the last): at 0 right after its start line or Campfire 3 heading, else before a paragraph's first line (in a block
+     * holding a grid, before its first line, else right after its last grid: the pane draws its lines under its bars), otherwise
      * right after every written line of the line before. A line break in a line starts another, blank lines are kept
      * only between lines of an environment (a stanza gap; a paragraph would end there), one for a run, and never first or
      * last. [isChordPro] lines are ChordPro (a converted chord sheet): their brackets are chords, kept; any other is
@@ -35,7 +37,7 @@ public object ChordProBlockLines {
         if (at !in 0..target.lines.size) return null
         val added = writtenLinesOf(lines, isChordPro, keepsGaps = target.environment != null).ifEmpty { return null }
         val written = ChordProLines.splitLines(text).let { if (text.isEmpty()) emptyList() else it }
-        val before = if (at == 0) ChordProSongBlocks.openingLineOf(text, target) else target.lines[at - 1].lastLine + 1
+        val before = if (at == 0) firstLineOf(text, target) else target.lines[at - 1].lastLine + 1
         var after = before
         if (target.lines.isEmpty() && target.environment != null) {
             while (after < target.lastLine && written[after].isBlank()) after++
@@ -50,12 +52,13 @@ public object ChordProBlockLines {
     /**
      * [text] without the line [line] of the block [block]: a lyric line with its chords and every written line of it, or
      * a blank line between stanzas with the blank lines beside it, joining the stanzas. A paragraph's or a Campfire 3
-     * heading's only line takes the block with it ([ChordProSongBlocks.withBlockRemoved]), unless it is the song's last.
+     * heading's only line takes the block with it ([ChordProSongBlocks.withBlockRemoved]), unless it is the song's last or
+     * the block holds a grid, which stays.
      */
     public fun withLineRemoved(text: String, block: Int, line: Int): SongBlockEdit? {
         val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
         val removed = target.lines.getOrNull(line) ?: return null
-        if (target.environment == null && target.lines.size == 1) {
+        if (target.environment == null && target.lines.size == 1 && target.grids.isEmpty()) {
             ChordProSongBlocks.withBlockRemoved(text, block).takeIf { it != text }?.let { return SongBlockEdit(it) }
         }
         val written = ChordProLines.splitLines(text)
@@ -73,7 +76,8 @@ public object ChordProBlockLines {
      * lines, as the Visual pane moves the line typed into, every written line of it with it and its chords over the same
      * syllables: past the line beside it in its stanza; from a stanza's edge across the stanza gap to the near edge of the
      * stanza beyond; and from the block's edge into the nearest block that way the pane types into (a lyric section, no
-     * recall, holding no grid), at its end going up and its start going down. A line that was its stanza's only one takes
+     * recall, and where it holds a grid, a line of its own: a grid of nothing else draws no line to land beside), at its
+     * end going up and its start going down. A line that was its stanza's only one takes
      * the gap it leaves with it, so that no stanza gap ends a block or doubles; a paragraph's only line leaves no blank
      * line behind. Comments, tabs, and everything else the blocks hold stay where they stand. The moved line's first
      * written line is named in [SongBlockEdit.lines]. Null where [line] is no lyric line or there is nowhere to go.
@@ -100,8 +104,9 @@ public object ChordProBlockLines {
                 if (source.environment == null && source.lines.size == 1 && source.contents.size <= 1) {
                     listOf(moved.lastLine + 1, moved.line - 1).firstOrNull { it in written.indices && written[it].isBlank() }?.let { removed += it }
                 }
-                val target = (if (isUp) (block - 1 downTo 0) else (block + 1 until blocks.size)).map { blocks[it] }.firstOrNull { it.isTypedInto } ?: return null
-                val opening = ChordProSongBlocks.openingLineOf(text, target)
+                val target = (if (isUp) (block - 1 downTo 0) else (block + 1 until blocks.size)).map { blocks[it] }
+                    .firstOrNull { it.isTypedInto && (it.grids.isEmpty() || it.lines.isNotEmpty()) } ?: return null
+                val opening = firstLineOf(text, target)
                 if (target.lines.isEmpty() && target.environment != null) {
                     var blank = opening
                     while (blank < target.lastLine && written[blank].isBlank()) removed += blank++
@@ -121,8 +126,20 @@ public object ChordProBlockLines {
         return SongBlockEdit(text = ChordProLines.joinLines(result, text), lines = listOf(first))
     }
 
-    /** Whether the Visual pane types into this block's lines: a lyric section, no recall, holding no grid. */
-    private val SongBlock.isTypedInto get() = isLyricSection && recall == null && grids.isEmpty()
+    /** Whether the Visual pane types into this block's lines: a lyric section, no recall. */
+    private val SongBlock.isTypedInto get() = isLyricSection && recall == null
+
+    /**
+     * Where a line put first among [block]'s goes (before the written line returned): its opening line
+     * ([ChordProSongBlocks.openingLineOf]), but in a block holding a grid before its first line, else right after its last
+     * grid, never inside one.
+     */
+    private fun firstLineOf(text: String, block: SongBlock): Int = when {
+        block.grids.isEmpty() -> ChordProSongBlocks.openingLineOf(text, block)
+        block.lines.isNotEmpty() -> block.lines.first().line
+        else -> block.contents.lastOrNull { it is SongBlockContent.Other && it.kind == SongBlockContent.Kind.GRID }?.let { it.lastLine + 1 }
+            ?: ChordProSongBlocks.openingLineOf(text, block)
+    }
 
     /** How many blank lines (a stanza gap) stand in a run from the line [from] on, going [direction]. */
     private fun List<SongBlockLine>.gapCount(from: Int, direction: Int): Int {

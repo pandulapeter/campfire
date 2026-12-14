@@ -259,7 +259,7 @@ class ChordProSongBlocksTest {
     }
 
     @Test
-    fun `a note between two sections is the lead of the one after it which moves and is removed with it`() {
+    fun `a note between two sections is the lead of the one after it which moves and is copied and removed with it`() {
         val text = "{title: Song}\n{comment: Capo 2}\n\n{start_of_verse}\nOne\n{end_of_verse}\n\n{comment: Softly}\n{image: src=\"a.png\"}\n\n" +
             "{start_of_chorus}\nTwo\n{end_of_chorus}\n\n{comment: Fade out}\n"
         val blocks = ChordProSongBlocks.blocksOf(text)
@@ -273,6 +273,8 @@ class ChordProSongBlocksTest {
         assertTrue(moved.indexOf("{comment: Capo 2}") < moved.indexOf("{start_of_verse}"), moved)
         val removed = ChordProSongBlocks.withBlockRemoved(text, 1)
         assertTrue("Softly" !in removed && "a.png" !in removed, removed)
+        val duplicated = ChordProSongBlocks.withBlockDuplicated(text, 1)
+        assertEquals(2, duplicated.split("{comment: Softly}").size - 1, duplicated)
     }
 
     @Test

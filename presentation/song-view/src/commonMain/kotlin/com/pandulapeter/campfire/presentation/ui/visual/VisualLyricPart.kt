@@ -9,31 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import com.pandulapeter.campfire.chordpro.grid.SongBlock
-import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
-import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
-import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -41,10 +24,7 @@ import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_played_under
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over
-import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_redo
-import com.pandulapeter.campfire.presentation.resources.visual_add_line
-import com.pandulapeter.campfire.presentation.ui.chart.followedWhileHeard
 import com.pandulapeter.campfire.presentation.ui.chart.BackingOffer
 import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
@@ -61,7 +41,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.SectionPlays
 import com.pandulapeter.campfire.presentation.ui.songView.SongPlayOrder
 import com.pandulapeter.campfire.presentation.ui.songView.dimmedBy
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSectionFill
-import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -69,9 +48,7 @@ import org.jetbrains.compose.resources.painterResource
  * on a song with grids what plays under it, in a note as a grid names the parts heard under it: "Played over Intro", the
  * grid's name a link to it, its times and style on the head's line; else Add backing in the note's place where it can
  * be given backing, else "No backing"; lit while heard,
- * its pencil opening its sheet), then its lines drawn and edited in place ([VisualLyricLine]), a line not yet written
- * where [editing] has one pending in it ([PartRow.Line.isPending]), then Add line, which starts one at its end, where it is a
- * lyric section of its own (never a recall or another program's block, `SongBlock.isLyricSection`). A part with no line
+ * its pencil opening its sheet), then what it holds ([PartLines]). A part with no line
  * yet shows where its first will stand instead ([EmptyPartLine]), and Paste lyrics where the song has none at all
  * ([isPasteOffered], [PasteLyricsButton]).
  *
@@ -191,33 +168,17 @@ private fun VisualLyricPartContent(
         backingOffer = backingOffer,
         onEdit = { actions.onPartClicked(part.block) },
     )
-    val ordinal = backing?.ordinal
-    val lines = part.songBlock.lines
-    val pending = editing.pending?.takeIf { it.block == part.block }
-    val endTyping = rememberTypingEnd()
-    partRowsOf(partContentsOf(part.songBlock), lines, pending?.at, editing.line).forEachIndexed { index, row ->
-        // The line typed into keeps one place in the composition, pending or written, so that its field and the text
-        // input session go on as its first character writes it or its last takes it out of the text: a new session
-        // would make a touch keyboard drop the word or syllable it is composing.
-        key(if (row is PartRow.Line && row.isTyped) TypedRow(editing.session) else index) {
-            when (row) {
-                is PartRow.Line -> PartLine(
-                    place = PendingLine(part.block, row.at),
-                    isPending = row.isPending,
-                    lines = lines,
-                    sung = ordinal?.takeUnless { row.isPending }?.let { sung -> sungLines.getOrNull(row.at)?.let { SungLine(sung, it) } },
-                    notation = notation,
-                    styles = styles,
-                    editing = editing,
-                    actions = actions.lines,
-                    endTyping = endTyping,
-                    typedLines = typedLines,
-                    environment = part.songBlock.environment,
-                )
-                is PartRow.Content -> VisualPartContent(content = row.content, notation = notation, actions = actions)
-            }
-        }
-    }
+    PartLines(
+        block = part.block,
+        songBlock = part.songBlock,
+        sungOrdinal = backing?.ordinal,
+        sungLines = sungLines,
+        notation = notation,
+        styles = styles,
+        editing = editing,
+        actions = actions,
+        typedLines = typedLines,
+    )
     val block = part.songBlock
     if (block.recall != null) {
         VisualOtherContent(
@@ -227,133 +188,10 @@ private fun VisualLyricPartContent(
             breadcrumb = "repeat",
         )
     }
-    val isTypedInto = block.isLyricSection && block.recall == null
-    if (pending == null && isTypedInto && block.contents.none { it.line in block.firstLine..block.lastLine }) {
+    val isPending = editing.pending?.block == part.block
+    if (!isPending && block.isLyricSection && block.recall == null && block.contents.none { it.line in block.firstLine..block.lastLine }) {
         EmptyPartLine(styles = styles, onStart = { editing.startPending(PendingLine(part.block, 0)) })
     }
     if (isPasteOffered) PasteLyricsButton(onPasted = { text -> actions.lines.onLyricsPasted(PendingLine(part.block, 0), text) })
-    if (isTypedInto && lines.isNotEmpty()) {
-        TextButton(modifier = Modifier.padding(top = 4.dp), onClick = { editing.startPending(PendingLine(part.block, lines.size)) }) {
-            Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(Res.string.visual_add_line))
-        }
-    }
     PartTail(block = block, notation = notation, actions = actions)
 }
-
-/**
- * The line at [place] among its part's [lines], or, where [isPending], a line not yet written there: a lyric line drawn
- * and edited in place ([VisualLyricLine], the pending one with no words, its typing [PendingLineTyping]), its typing and
- * its actions wired to [actions]; a blank line between stanzas as the room of a line. Both kinds of lyric line are the
- * one call, so that the pending line and the line it is written as are one field.
- */
-@Composable
-private fun PartLine(
-    place: PendingLine,
-    isPending: Boolean,
-    lines: List<SongBlockLine>,
-    sung: SungLine?,
-    notation: ChordNotation,
-    styles: VisualLineStyles,
-    editing: VisualLineEditing,
-    actions: VisualLineActions,
-    endTyping: () -> Unit,
-    typedLines: List<Int>,
-    environment: String?,
-) {
-    val line = if (isPending) null else lines[place.at]
-    val lyrics = if (line == null) EMPTY_LINE else line.lyrics
-    if (lyrics == null) {
-        Spacer(modifier = Modifier.height(with(LocalDensity.current) { styles.measurements.lyricsLineHeight.toDp() }))
-    } else {
-        // Always in this box, dimmed or not, so that a pending line written (and sung from then on) keeps its place in the
-        // composition, and its field the text input session.
-        val plays = LocalSectionPlays.current
-        val dimming = remember(plays, sung) { sung?.let { plays?.sungLineDimming(it) } }
-        val backing = LocalGridBacking.current
-        val followed = Modifier.followedWhileHeard(part = place.block) {
-            sung != null && backing?.heardSung?.invoke()?.let { it.sung == sung.ordinal && it.line == sung.line } == true
-        }
-        Box(modifier = if (dimming == null) followed else followed.dimmedBy(dimming)) {
-            VisualLyricLine(
-                line = line,
-                lyrics = lyrics,
-                sung = sung,
-                notation = notation,
-                styles = styles,
-                editing = editing,
-                typing = { words ->
-                    if (line == null) {
-                        PendingLineTyping(editing, actions, endTyping, place, lineAboveOf(lines, place.at), words)
-                    } else {
-                        WrittenLineTyping(editing, actions, endTyping, place, line, joinedLineOf(lines, place.at), words)
-                    }
-                },
-                edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines, environment) },
-                onChordClicked = actions.onChordClicked,
-                onChordMoved = { bracket, position -> line?.let { actions.onChordMoved(it.line, bracket, position) } },
-                onChordRemoved = { bracket -> line?.let { actions.onChordRemoved(it.line, bracket) } },
-            )
-        }
-    }
-}
-
-/** The key of the row of the line typed into ([PartRow.Line.isTyped]) in its [session]. */
-private data class TypedRow(val session: Int)
-
-/** The words of a line not yet written. */
-private val EMPTY_LINE = ChordProLine.Lyrics(text = "", chords = emptyList())
-
-/**
- * What the actions under the line at [place] among [lines] do: a chord at the caret, its sheet opened
- * ([VisualTypedLineActions.onChordAdded]); a note after it, typing ending as its sheet opens; its part cut before it, but for its first line, typing going on in it at the same
- * caret; the line moved up or down where a line typed into stands that way, typing going on in it at the same caret; and
- * the line deleted, typing going on at the end of the line above, else at the start of the one below
- * ([typedAfterDeletionOf]), else ending.
- */
-private fun typedLineEditsOf(
-    editing: VisualLineEditing,
-    actions: VisualLineActions,
-    endTyping: () -> Unit,
-    lines: List<SongBlockLine>,
-    place: PendingLine,
-    typedLines: List<Int>,
-    environment: String?,
-): TypedLineEdits {
-    val line = lines[place.at]
-    return TypedLineEdits(
-        onChord = { caret -> actions.typed.onChordAdded(LyricChordPlace(line.line, null, caret, null)) },
-        onNote = {
-            // The note's sheet takes the focus, and the comment it writes moves every written line after it.
-            endTyping()
-            actions.typed.onNoteAdded(place)
-        },
-        onSectionSplit = if (place.at == 0) {
-            null
-        } else {
-            { caret, environment, label -> actions.typed.onSectionSplit(place, environment, label)?.let { editing.start(it, caret) } }
-        },
-        // A paragraph has no kind to keep, so its keys cut it into a verse, as a name typed with no kind picked is.
-        ownEnvironment = environment ?: SectionKind.VERSE.environment,
-        onDeleted = {
-            val next = typedAfterDeletionOf(lines, place.at)
-            if (next == null) endTyping()
-            actions.typed.onLineDeleted(place)
-            next?.let { (written, caret) -> editing.start(written, caret) }
-        },
-        canMoveUp = lineAcrossOf(typedLines, line.line, isUp = true) != null,
-        canMoveDown = lineAcrossOf(typedLines, line.line, isUp = false) != null,
-        onMoved = { isUp, caret -> actions.typed.onLineMoved(place, isUp)?.let { editing.start(it, caret) } },
-        onArrow = { isUp, caret -> lineAcrossOf(typedLines, line.line, isUp)?.let { editing.start(it, caret) } != null },
-    )
-}
-
-/**
- * What [block] holds in order ([SongBlock.contents], its lead drawn above its head by [PartLead] and the song's tail under
- * its Add line by [PartTail]): its lines, comments, and runs of what the pane does not edit; its lines alone where it
- * names no contents.
- */
-private fun partContentsOf(block: SongBlock): List<SongBlockContent> = block.contents.ifEmpty {
-    block.lines.mapIndexed { index, line -> SongBlockContent.Line(index, line.line, line.lastLine) }
-}.filter { it.line in block.firstLine..block.lastLine }

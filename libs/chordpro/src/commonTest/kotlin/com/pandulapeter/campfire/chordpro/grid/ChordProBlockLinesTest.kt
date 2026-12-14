@@ -216,4 +216,47 @@ class ChordProBlockLinesTest {
         assertNull(moved(stanzas, block = 1, line = 0, isUp = false))
         assertNull(moved(stanzas, block = 0, line = 2, isUp = true))
     }
+
+    private val gridded = text(
+        "{start_of_verse}", // 0
+        "[G]One", // 1
+        "{end_of_verse}", // 2
+        "", // 3
+        "{start_of_grid: Solo}", // 4
+        "| G | C |", // 5
+        "{end_of_grid}", // 6
+        "[G]Sung over", // 7
+        "{comment: Softly}", // 8
+        "", // 9
+        "{start_of_chorus}", // 10
+        "[A]Two", // 11
+        "{end_of_chorus}", // 12
+    )
+
+    @Test
+    fun `a line added to a part holding a grid goes under its bars and never inside them`() {
+        assertEquals(listOf("[G]Sung over", "Under"), added(gridded, block = 1, at = 1, "Under")!!.text.lines().subList(7, 9))
+        assertEquals(listOf("{end_of_grid}", "First", "[G]Sung over"), added(gridded, block = 1, at = 0, "First")!!.text.lines().subList(6, 9))
+        val bare = text("{start_of_grid}", "| G |", "{end_of_grid}")
+        val edit = added(bare, block = 0, at = 0, "Words")!!
+        assertEquals(text("{start_of_grid}", "| G |", "{end_of_grid}", "Words"), edit.text)
+        assertEquals(listOf("Words"), ChordProSongBlocks.blocksOf(edit.text).single().lines.map { it.lyrics?.text })
+    }
+
+    @Test
+    fun `the only line of a part holding a grid removed leaves the grid`() {
+        val edit = removed(gridded, block = 1, line = 0)!!
+        assertEquals(gridded.replace("[G]Sung over\n", ""), edit)
+        assertEquals(listOf(0), ChordProSongBlocks.blocksOf(edit)[1].grids)
+    }
+
+    @Test
+    fun `a line moves into and out of a part holding a grid under its bars`() {
+        val down = moved(gridded, block = 0, line = 0, isUp = false)!!
+        assertEquals(listOf("{end_of_grid}", "[G]One", "[G]Sung over"), down.text.lines().subList(5, 8))
+        assertEquals(listOf(6), down.lines)
+        assertEquals(gridded, moved(down.text, block = 1, line = 0, isUp = true)!!.text)
+        val up = moved(gridded, block = 2, line = 0, isUp = true)!!
+        assertEquals(listOf("[G]Sung over", "[A]Two", "{comment: Softly}"), up.text.lines().subList(7, 10))
+    }
 }

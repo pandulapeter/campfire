@@ -38,7 +38,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
 /**
  * The song of the editor's Visual pane, drawn as it is sung and edited in place: under the suggestions to sing
  * sections over a grid they match, its parts in the order the text writes them ([SongChartParts.parts]), a block of
- * grids as the chord lane's sections ([LaneSection]), any other its head and lines ([VisualLyricPart]), every part
+ * grids as the chord lane's sections ([LaneSection]) with all else it holds under them ([PartLines]), any other its
+ * head and lines ([VisualLyricPart]), every part
  * dragged by its head's handle or a long press on its name, then Add section ([AddPartButtons]), the section added typed
  * into at once ([editing]: a pending line in it). The bar heard is lit, read by each grid's section ([readLitBar],
  * [readLitPass]; its fill and what is played dimmed by the beat, [readBeat]) so that a beat recomposes only the section
@@ -105,28 +106,24 @@ internal fun VisualSong(
         PartLead(block = part.songBlock, notation = notation, actions = actions)
         when (part) {
             is SongPart.Grids -> if (lane != null) {
-                shownSectionsOf(part, lane, isBackingShown).forEachIndexed { place, section ->
-                    // The block moves whole, by the head of its first grid.
-                    val isFirst = place == 0
-                    LaneSection(
-                        lane = lane,
-                        index = section,
-                        songParts = parts,
-                        songStyle = songStyle,
-                        isBackingShown = isBackingShown,
-                        readLitBar = readLitBar,
-                        readLitPass = readLitPass,
-                        readBeat = readBeat,
-                        headModifier = if (isFirst) head else Modifier,
-                        handleModifier = if (isFirst) handle else Modifier,
-                        isReorderable = isReorderable && isFirst,
-                        notation = notation,
-                        onBarClicked = actions.onBarClicked,
-                        onBarAdded = actions.onBarAdded,
-                        onSectionClicked = actions.onSectionClicked,
-                    )
-                }
-                PartTail(block = part.songBlock, notation = notation, actions = actions)
+                VisualGridPart(
+                    part = part,
+                    lane = lane,
+                    parts = parts,
+                    songStyle = songStyle,
+                    isBackingShown = isBackingShown,
+                    readLitBar = readLitBar,
+                    readLitPass = readLitPass,
+                    readBeat = readBeat,
+                    head = head,
+                    handle = handle,
+                    isReorderable = isReorderable,
+                    notation = notation,
+                    styles = styles,
+                    editing = editing,
+                    actions = actions,
+                    typedLines = typedLines,
+                )
             }
             is SongPart.Lyrics -> {
                 // A block handed to another program is sung over nothing the pane can show.
@@ -168,4 +165,62 @@ internal fun VisualSong(
         onAdded = { actions.onAdded(last, it) },
         isBarsOffered = isBackingShown,
     )
+}
+
+/**
+ * A block of grids on the Visual pane: the chord lane's sections it draws ([LaneSection]), the block moving whole by the
+ * head of its first, then all else it holds ([PartLines]) and, for the song's last part, its tail.
+ */
+@Composable
+private fun VisualGridPart(
+    part: SongPart.Grids,
+    lane: ChordLane,
+    parts: SongChartParts,
+    songStyle: String?,
+    isBackingShown: Boolean,
+    readLitBar: () -> Int?,
+    readLitPass: () -> Int?,
+    readBeat: () -> MetronomeBeat?,
+    head: Modifier,
+    handle: Modifier,
+    isReorderable: Boolean,
+    notation: ChordNotation,
+    styles: VisualLineStyles,
+    editing: VisualLineEditing,
+    actions: VisualSongActions,
+    typedLines: List<Int>,
+) {
+    shownSectionsOf(part, lane, isBackingShown).forEachIndexed { place, section ->
+        // The block moves whole, by the head of its first grid.
+        val isFirst = place == 0
+        LaneSection(
+            lane = lane,
+            index = section,
+            songParts = parts,
+            songStyle = songStyle,
+            isBackingShown = isBackingShown,
+            readLitBar = readLitBar,
+            readLitPass = readLitPass,
+            readBeat = readBeat,
+            headModifier = if (isFirst) head else Modifier,
+            handleModifier = if (isFirst) handle else Modifier,
+            isReorderable = isReorderable && isFirst,
+            notation = notation,
+            onBarClicked = actions.onBarClicked,
+            onBarAdded = actions.onBarAdded,
+            onSectionClicked = actions.onSectionClicked,
+        )
+    }
+    PartLines(
+        block = part.block,
+        songBlock = part.songBlock,
+        sungOrdinal = null,
+        sungLines = emptyList(),
+        notation = notation,
+        styles = styles,
+        editing = editing,
+        actions = actions,
+        typedLines = typedLines,
+    )
+    PartTail(block = part.songBlock, notation = notation, actions = actions)
 }

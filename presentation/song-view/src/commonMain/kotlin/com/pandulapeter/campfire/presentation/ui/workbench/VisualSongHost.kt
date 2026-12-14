@@ -399,13 +399,13 @@ private fun LaneEdits.linesAdded(place: PendingLine, lines: List<String>, merge:
 
 /**
  * The line at [place], every word and chord of it taken by typing, taken out of the text, one undo step with the typing
- * before it: whether its part stays, which a paragraph's only line does not.
+ * before it: whether its part stays, which a paragraph's only line does not, unless the paragraph holds a grid.
  */
 private fun LaneEdits.lineEmptied(place: PendingLine, merge: Any?): Boolean {
     var isPartKept = false
     changeLineMerged(merge) { current ->
         val block = ChordProSongBlocks.blocksOf(current).getOrNull(place.block)
-        isPartKept = block != null && (block.environment != null || block.lines.size > 1)
+        isPartKept = block != null && (block.environment != null || block.lines.size > 1 || block.grids.isNotEmpty())
         ChordProBlockLines.withLineRemoved(current, place.block, place.at)?.text ?: current
     }
     println("Visual line removed: emptied")
