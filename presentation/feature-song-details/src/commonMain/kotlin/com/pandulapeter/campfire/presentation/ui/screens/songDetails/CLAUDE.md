@@ -81,7 +81,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 - First the layout (`autoScroll/`), then the chord names: the first time a song with chords is opened or paged to with a
   capo on, or its capo stepped while read (asked once the stepper has rested 1.5 s, so a capo stepped through to the
   third fret is not asked about at the first). Not where the answer changes nothing (chords off, the keyboard) or the
-  reader is playing (performance mode), never in an import preview or the editor.
+  reader is playing (read only mode's performance mode; an archived setlist's song still asks), never in an import
+  preview or the editor.
 - A capo just stepped to none is exemplified by the one it was stepped from, so the two cards never read alike.
 - Both have no close button, swipe, or scrim, so a stray tap never puts them away. Only Confirm (or a pick in
   Preferences) marks them answered; one put away without it asks again the next time it matters (once per song, or
