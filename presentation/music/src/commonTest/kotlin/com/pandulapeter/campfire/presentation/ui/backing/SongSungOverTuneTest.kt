@@ -46,6 +46,15 @@ class SongSungOverTuneTest {
         assertEquals(false, grids.styleOfSung(0)?.isOwn)
     }
 
+    @Test
+    fun `a hidden grid is first heard under the verse sung over it and not at the tune numbered as it is`() {
+        val song = "{title: Hidden}\n{start_of_abc}\n$TEXT\n{end_of_abc}\n\n{start_of_grid: label=\"Verse\"}\n{x_campfire_hidden}\n| G . . . |\n{end_of_grid}\n\n" +
+            "{start_of_verse}\n{x_campfire_over: Verse}\n[G]Sing it now\n{end_of_verse}"
+        val grids = songGridBackingOf(songBackingPlaysOf(ChordProParser.parse(song), song, tabs = null, tunes = mapOf(0 to TUNE)) ?: error("Nothing played"), builtIns = null)
+        assertNull(grids.firstBarOf(listOf(0)))
+        assertEquals(2, grids.firstBarHeardOf(listOf(0)))
+    }
+
     private companion object {
         const val TEXT = "X:1\nT:Theme\nK:G\nG3|D3|]"
         const val SONG = "{title: Sung}\n{start_of_abc}\n$TEXT\n{end_of_abc}\n\n{start_of_verse}\n{x_campfire_over: Theme}\n[G]Sing it [D]now\n{end_of_verse}"

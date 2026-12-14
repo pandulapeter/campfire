@@ -88,7 +88,7 @@ internal fun visualGridBackingOf(
                 place = place,
                 firstBar = when (place) {
                     // A hidden grid plays at no place of its own: from the first bar it is heard under a part played over it.
-                    is BackingPlace.Grids -> grids.firstBarOf(place.environments) ?: grids.heard.indexOfFirst { !it.isTab && it.environment in place.environments }.takeIf { it >= 0 }
+                    is BackingPlace.Grids -> grids.firstBarOf(place.environments) ?: grids.firstBarHeardOf(place.environments)
                     is BackingPlace.Sung -> grids.firstBarOfSung(place.ordinal)
                     is BackingPlace.Tab -> grids.firstBarOfTab(place.environment)
                     is BackingPlace.Tune -> grids.firstBarOfTune(place.text)
@@ -106,4 +106,4 @@ internal fun visualGridBackingOf(
  * parts played over it, so its button shows stop while they play its bars as a grid's shows stop at its own place.
  */
 private fun SongHeardBar.asHeardBy(place: BackingPlace, grids: SongGridBacking) =
-    if (place is BackingPlace.Grids && !isTab && environment in place.environments && grids.firstBarOf(place.environments) == null) copy(sung = null) else this
+    if (place is BackingPlace.Grids && isGrid && environment in place.environments && grids.firstBarOf(place.environments) == null) copy(sung = null) else this

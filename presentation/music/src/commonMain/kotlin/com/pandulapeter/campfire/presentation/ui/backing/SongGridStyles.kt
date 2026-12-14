@@ -98,6 +98,12 @@ data class SongGridBacking(
     fun firstBarOf(environments: List<Int>): Int? = heard.indexOfFirst { it.isGridAtPlace && it.environment in environments }.takeIf { it >= 0 }
 
     /**
+     * The loop's bar the first of the grids [environments] is heard at, wherever that is: where it is written, or under a
+     * section sung over it, which is the only place a hidden grid is heard.
+     */
+    fun firstBarHeardOf(environments: List<Int>): Int? = heard.indexOfFirst { it.isGrid && it.environment in environments }.takeIf { it >= 0 }
+
+    /**
      * The loop's bar the section whose directive is [sung] starts at, its play [occurrence] (a recall's) where given, else
      * its first; null where it plays nothing.
      */
@@ -169,7 +175,10 @@ data class SongHeardBar(
 ) {
 
     /** Whether it is heard where its grid is written: neither sung over nor a tab's or a tune's. What lights a grid's bar. */
-    val isGridAtPlace: Boolean get() = sung == null && !isTab && !isTune
+    val isGridAtPlace: Boolean get() = sung == null && isGrid
+
+    /** Whether it is a grid's bar, wherever it is heard: tabs and tunes count their environments apart from the grids. */
+    val isGrid: Boolean get() = !isTab && !isTune
 }
 
 /**
