@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.Re
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.RowSnapFlingBehavior
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSongChange
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.songView.LocalTuneNotesHeard
 import com.pandulapeter.campfire.presentation.ui.songView.LocalTapsStepSong
 import com.pandulapeter.campfire.presentation.ui.songView.SectionMotion
 import com.pandulapeter.campfire.presentation.ui.songView.SongChange
@@ -87,6 +88,7 @@ import com.pandulapeter.campfire.presentation.ui.tabs.abcTablature
 import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongPageBacking
 import com.pandulapeter.campfire.presentation.ui.songBacking.rememberGridBacking
+import com.pandulapeter.campfire.presentation.ui.songBacking.rememberTuneNotesHeard
 
 /**
  * @param text The ChordPro text of the song, null while it is still being read.
@@ -317,7 +319,7 @@ internal fun SongDetailsPage(
             val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking) {
+            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays)) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()

@@ -77,6 +77,7 @@ internal class SongNotations(
             minWidth = minWidth,
             isRerendered = abcTune in rendered.rerenderedTunes,
             reading = rendering.reading,
+            tune = abcTune.text,
             onPlaced = { widthPx -> placement?.place(abcTune, widthPx, engravedFor = rendered.request?.width) },
         )
     }
@@ -120,7 +121,8 @@ internal class SongNotations(
  * have here would show it, which is what it asks its column for whatever page it was engraved for, so that a column is
  * never narrowed to the engraving it holds; [minWidth], the narrowest page, is the least it asks for, since it is
  * engraved again for any column, so that no column is widened for it either. Its first system tells [onPlaced] how wide
- * a column it was given, which the tunes are then engraved for ([NotationPlacement]).
+ * a column it was given, which the tunes are then engraved for ([NotationPlacement]). [tune] is the run's text, by
+ * which the note heard is found (`LocalTuneNotesHeard`).
  */
 internal class NotationRun(
     val systems: List<NotationSystemPaint>,
@@ -130,6 +132,7 @@ internal class NotationRun(
     val minWidth: Float,
     val isRerendered: Boolean,
     val reading: NotationReading,
+    val tune: String,
     val onPlaced: (widthPx: Int) -> Unit,
 )
 

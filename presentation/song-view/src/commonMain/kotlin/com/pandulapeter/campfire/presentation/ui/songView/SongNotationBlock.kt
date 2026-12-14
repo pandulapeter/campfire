@@ -74,6 +74,8 @@ internal fun SongNotationBlock(
     val shown = run.systems.inSlot(slot, isLastSlot)
     val unitSize = run.unitSize
     val pageWidth = run.systems.pageWidth()
+    val noteLight = rememberTuneNoteLight(run.tune)
+    val litColor = MaterialTheme.colorScheme.secondaryContainer
     Layout(
         // The notation is drawn, so a screen reader is told what it says instead, by the run's first piece.
         modifier = modifier
@@ -83,7 +85,7 @@ internal fun SongNotationBlock(
                 crossfade.leaving?.let { leaving ->
                     drawSystems(leaving.systems.inSlot(slot, isLastSlot), leaving.systems.pageWidth(), unitSize, leaving.measuredUnitSize, colors.faded(1f - progress), isAtEnd)
                 }
-                drawSystems(shown, pageWidth, unitSize, run.measuredUnitSize, colors.faded(progress), isAtEnd)
+                drawSystems(shown, pageWidth, unitSize, run.measuredUnitSize, colors.faded(progress), isAtEnd, noteLight?.let { it to litColor })
             },
         measurePolicy = notationSlotMeasurePolicy(run, shown, pageWidth),
     )
@@ -123,11 +125,13 @@ private fun DrawScope.drawSystems(
     measuredUnitSize: Float,
     colors: NotationColors,
     isAtEnd: Boolean,
+    noteLight: Pair<GridBarLight<Set<Int>>, Color>? = null,
 ) {
     val scale = scaleAt(size.width.roundToInt(), pageWidth, unitSize)
     translate(left = runShiftAtLineEnd(isAtEnd, size.width, pageWidth * scale)) {
         var top = 0f
         systems.forEach { system ->
+            noteLight?.let { (light, color) -> drawLitNotes(system, top, scale, light, color) }
             drawNotationSystem(
                 system = system,
                 top = top,

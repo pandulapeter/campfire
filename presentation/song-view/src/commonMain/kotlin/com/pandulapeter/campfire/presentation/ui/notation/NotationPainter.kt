@@ -138,7 +138,7 @@ class NotationPainter(
                 x += widths[index]
             }
         }
-        return NotationSystemPaint(width = system.width, height = system.height, fills = fills, strokes = strokes, knockouts = knockouts, texts = texts)
+        return NotationSystemPaint(width = system.width, height = system.height, fills = fills, strokes = strokes, knockouts = knockouts, texts = texts, notes = system.notes)
     }
 
     private fun layout(text: String, font: NotationFont, unitSize: Float): TextLayoutResult = textMeasurer.measure(
@@ -195,7 +195,8 @@ class NotationPainter(
 
 /**
  * One system of a [NotationDrawing] ready to draw (see [drawNotationSystem]), in its SVG units: [knockouts] are the boxes
- * filled in the page's colour between the lines and the words, behind the texts abc2svg floods the background of.
+ * filled in the page's colour between the lines and the words, behind the texts abc2svg floods the background of;
+ * [notes] are its notes' boxes ([NotationSystem.notes]), which only a light on the note heard draws.
  */
 class NotationSystemPaint(
     val width: Float,
@@ -204,6 +205,7 @@ class NotationSystemPaint(
     val strokes: List<NotationStrokePaint>,
     val knockouts: Path,
     val texts: List<NotationTextPaint>,
+    val notes: List<NotationNoteBox> = emptyList(),
 )
 
 class NotationStrokePaint(val path: Path, val width: Float, val dashes: List<Float>?)

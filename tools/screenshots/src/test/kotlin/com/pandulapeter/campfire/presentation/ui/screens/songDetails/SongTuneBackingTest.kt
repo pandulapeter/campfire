@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -34,7 +36,7 @@ import kotlin.test.assertEquals
 /**
  * An ABC tune in a song's backing: the grid's play chip plays the song, and the tune after the grid is heard at its place,
  * its chords on the band and its notes on a melody of their own, its pickup and short last bar as written; the tune's own
- * heading plays the song from it.
+ * heading plays the song from it, and the note heard is lit in its staff.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongTuneBackingTest {
@@ -91,6 +93,35 @@ internal class SongTuneBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
+    @Test
+    fun `the note heard is lit in the engraved tune`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size == 2 }
+        val tune = hasContentDescription("Amazing Grace", substring = true)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(tune).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(playButton()).onLast().performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.accompaniment() != null }
+        // The pickup's first beat plays no note of it, so nothing is lit; the next bar opens on its G.
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
+        mainClock.advanceTimeBy(500)
+        val unlit = pixelsOf(tune)
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS + 1)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { pixelsOf(tune) != unlit }
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { pixelsOf(tune) == unlit }
+    }
+
+    /** The pixels of the staff under the tune's title, whose node is the title's slot alone. */
+    private fun AppTestScope.pixelsOf(title: SemanticsMatcher): List<Int> {
+        val bounds = onNode(title).fetchSemanticsNode().boundsInRoot
+        val window = captureWindow().toPixelMap()
+        val top = bounds.bottom.toInt()
+        return (top until minOf(top + STAFF_HEIGHT, window.height)).flatMap { y -> (bounds.left.toInt() until bounds.right.toInt()).map { x -> window[x, y].hashCode() } }
+    }
+
     private fun SilentMetronome.accompaniment(): Accompaniment? = (playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment
 
     private fun AppTestScope.stopButton() = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
@@ -102,6 +133,7 @@ internal class SongTuneBackingTest {
         const val TITLE = "Campfire tune test"
         const val SONG_PATH = "songs/campfire_tests-tune.cho"
         const val GRID_BARS = 2
+        const val STAFF_HEIGHT = 80
         const val TUNE_BARS = 4
 
         val SONG = """

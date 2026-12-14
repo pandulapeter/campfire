@@ -103,13 +103,15 @@ The song renderer, drawn by song details and in pieces by the editor's Visual pa
 - **A tab's backing** (`BackingPlace.Tab`): its label's fold row, or the heading of a section holding it alone (an
   intro of a riff, or a paragraph's "Tab"), has a grid's chips (`GridBackingControls`) where one of its bars sounds; its chip plays the song from it unless its file
   leaves it out (`play="false"`), else loops it alone (`SongBackingPlayback.playTab`). The bar heard is lit from bar line to bar
-  line, and the frets of the moment heard drawn in the chord colour (`TabMomentLight`, the moment worked out from the
-  beat and the tempo, `TabHeard.momentAt`, never one past the beat heard, which waits for the next beat), found in the drawn rows by reading the drawn run as the playback reads the
+  line, and the frets of the moment heard drawn in the chord colour (`TabMomentLight`, `TabHeard.momentAt`, never one past the beat heard), found in the drawn rows by reading the drawn run as the playback reads the
   written one (`TabDrawnBars`, `TabRunLight`; `tabRunPlacesOf` counts a tab's systems over its runs); a moment the move
   to the reader's strings dropped is not lit. Followed as one more play (`BackingHeardLine.Tab`, `SongRows.tabSystems`).
   A section sung over a tab lights its own chords, as over a grid, and never the tab (`tabHeardOf`).
   A tab looping alone dims nothing and lights no section's words (`TabHeard.isAlone`, `SongPlayOrder.playedTo`,
   `SongGridBacking.sungHeardAt`): its loop counts bars of its own.
+- **An ABC tune's notes heard are lit** behind their heads (`LocalTuneNotesHeard`, `rememberTuneNoteLight`, the
+  boxes `NotationSystem.notes` moved to the run's text by `withNoteOffsetsMoved`), at its place and under a section sung
+  over it, by the beat (`tuneNotesHeardAt`); a tune is not followed.
 - **A hidden grid is never drawn** (`songLayout/HiddenGrids.kt`; the screen, the PDF), and a section of
   nothing else goes with its heading; the backing reads it from the song as built.
 - **A picture** (`SongImageBlock`, `ui/pictures`) answers its height at any width from its header's size, so it is
