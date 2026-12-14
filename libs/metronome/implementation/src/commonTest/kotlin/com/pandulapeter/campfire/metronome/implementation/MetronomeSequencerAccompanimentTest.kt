@@ -258,6 +258,18 @@ class MetronomeSequencerAccompanimentTest {
         assertEquals(listOf(0, 1, 1, 0, 1, 1), ticks.map { it.accompanimentBar })
     }
 
+    @Test
+    fun `a loop taking over mid-bar whose bar is a pickup stays silent until the pickup’s own beats`() {
+        val pattern = MetronomePattern(bpm = 120, accompaniment = hiHats(0, bars = 2))
+        val sequencer = sequencer(pattern)
+        sequencer.ticksUntil(SAMPLE_RATE / 2L)
+        sequencer.change(pattern.copy(accompaniment = hiHats(0, bars = 2).copy(shortBars = mapOf(0 to 1), pickupBars = setOf(0))), barChangeId = null)
+        val ticks = sequencer.ticksUntil(SAMPLE_RATE * 2L + SAMPLE_RATE / 2L)
+        assertEquals(listOf(1, 2, 3, 0), ticks.map { it.beatIndex })
+        assertEquals(listOf(0, 0, 0, 1), ticks.map { it.accompanimentBar })
+        assertEquals(listOf(72_000L), ticks.hitFrames())
+    }
+
     private companion object {
         const val SAMPLE_RATE = 48_000
     }

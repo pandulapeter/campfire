@@ -51,8 +51,11 @@ internal class AccompanimentLoop(
     /** The beat of its signature the loop's [bar] starts at: a pickup's are the signature's last, any other's its first. */
     fun firstBeatOfBar(bar: Int) = if (bar in pickupBars) spanAt(bar).timeSignature.beats - beatsOfBar(bar) else 0
 
-    /** The hits of the [beat]th beat the loop's [bar] lasts, counted from the bar's own first beat. */
-    fun hitsOfBeat(bar: Int, beat: Int) = if (beat < barStarts[bar + 1] - barStarts[bar]) beats[barStarts[bar] + beat] else emptyList()
+    /**
+     * The hits of the [beat]th beat the loop's [bar] lasts, counted from the bar's own first beat: none before it, where a
+     * loop taking over in the middle of a bar finds a pickup's beats still ahead.
+     */
+    fun hitsOfBeat(bar: Int, beat: Int) = if (beat in 0 until barStarts[bar + 1] - barStarts[bar]) beats[barStarts[bar] + beat] else emptyList()
 
     /**
      * A hit of the loop, [offsetTicks] into its beat (of `Accompaniment.TICKS_PER_BEAT`), at a [gain] of its own, damped
