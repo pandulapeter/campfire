@@ -26,7 +26,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 /**
  * What [block] holds but its lines: a comment ([VisualComment]), or a quiet row for anything else ([VisualOtherContent]), a
  * tab, a tune, or a picture drawn under it ([LocalVisualDrawnContents]), typed as written where the pane draws them
- * ([VisualSourceField], while [editing] names its first line).
+ * ([VisualSourceField], while [editing] names its first line). The one item of a part ([onlyItemOf]) has no row of its
+ * own: its head names it.
  */
 @Composable
 internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, notation: ChordNotation, editing: VisualLineEditing, actions: VisualSongActions) {
@@ -38,12 +39,16 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
             val tune = drawnContents?.tuneOf(content)
             val lines = remember(block, content) { sourceLinesOf(block, content) }
             val isTyped = drawnContents != null && editing.source == lines.first
+            val isNamedByHead = remember(block, content) { onlyItemOf(block) == content }
+            val drawn = drawnContents?.textOf(content)
             VisualOtherContent(
                 icon = otherContentIconOf(content.kind),
                 name = tune?.name?.let { textResource(Res.string.visual_content_tune_for, it) } ?: otherContentNameOf(content),
-                drawn = drawnContents?.textOf(content),
-                written = drawnContents?.writtenOf(content),
+                drawn = drawn,
+                // Under a head naming it, what is not drawn shows its lines as written, so that nothing names it twice.
+                written = drawnContents?.writtenOf(content) ?: drawnContents?.sourceOf(lines)?.takeIf { isNamedByHead && drawn == null }?.lines(),
                 backingPlace = drawnContents?.tabEnvironmentOf(content)?.let(BackingPlace::Tab) ?: tune?.text?.let(BackingPlace::Tune),
+                isNamedByHead = isNamedByHead,
                 onType = drawnContents?.let {
                     {
                         println("Visual item typed as written: ${content.kind.name.lowercase()}")

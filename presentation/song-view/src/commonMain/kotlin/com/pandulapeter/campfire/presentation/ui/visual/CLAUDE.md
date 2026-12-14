@@ -28,6 +28,9 @@ The song editor's Visual pane: the song drawn as sung and edited in place, wired
 - **A part holding a grid draws its bars first, then all else it holds as a lyric part draws its own** (its lines typed
   into, notes, tabs, pictures, lines as written), whatever their order in the file: a line is never written inside a
   grid, the part is never cut above one, and its only line taken out leaves the grid.
+- **A part that is one item** (a tab, a tune, a picture, a text block, a recall) **is its head alone with the item under
+  it**: the head names it (a tab's instrument, a tune's name) and holds a tab's or tune's chips, and no row names it
+  again; what has no drawing shows its lines as written.
 - **Every part moves whole**, the `{tempo}` and `{time}` before it too.
 - **The pane's rhythm is the song view's** (`SECTION_GAP` before a head, `HEADER_GAP` after it, as `SectionHead` lays
   it out).

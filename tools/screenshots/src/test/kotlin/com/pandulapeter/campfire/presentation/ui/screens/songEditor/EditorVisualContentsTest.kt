@@ -50,7 +50,6 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add
 import com.pandulapeter.campfire.presentation.resources.visual_content_other
-import com.pandulapeter.campfire.presentation.resources.visual_content_tab_for
 import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
 import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.resources.visual_note_boxed
@@ -67,8 +66,8 @@ import kotlin.test.assertTrue
 
 /**
  * What a song holds besides its lines, on the editor's Visual pane: a comment drawn where it stands, changed or taken
- * out through its sheet, and added under a line typed into (Note); a tab and sheet music drawn under their rows, of tabs
- * for several instruments only the reader's; a recall and an unnamed paragraph titled as what they are.
+ * out through its sheet, and added under a line typed into (Note); a tab and sheet music drawn under their heads, of
+ * tabs for several instruments only the reader's; a recall and an unnamed paragraph titled as what they are.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualContentsTest {
@@ -179,7 +178,7 @@ internal class EditorVisualContentsTest {
     }
 
     @Test
-    fun `a tab and a tune are drawn under their rows`() = runContentsTest {
+    fun `a tab and a tune are drawn under their heads`() = runContentsTest {
         assertDrawn(hasText(string(Res.string.song_editor_section_tab)))
         assertDrawn(hasText(text(Res.string.visual_content_tune_for, TUNE)))
         assertDrawn(hasContentDescription(TAB_LINE))
@@ -190,9 +189,9 @@ internal class EditorVisualContentsTest {
     @Test
     fun `tabs written for instruments are each named by theirs`() = runContentsTest(TABS_SONG) {
         listOf(Res.string.instrument_guitar, Res.string.instrument_ukulele, Res.string.instrument_mandolin, Res.string.instrument_banjo, Res.string.instrument_bass).forEach {
-            assertDrawn(hasText(string(Res.string.visual_content_tab_for, string(it))))
+            assertDrawn(hasContentDescription(string(it), substring = true) and hasClickAction())
         }
-        // The group is the guitar player's, as on song details: their tab is drawn, the others stay rows.
+        // The group is the guitar player's, as on song details: their tab is drawn, the others shown as written.
         assertDrawn(hasContentDescription(INSTRUMENT_TAB_LINE))
         assertEquals(1, onAllNodes(hasContentDescription(INSTRUMENT_TAB_LINE)).fetchSemanticsNodes().size)
     }

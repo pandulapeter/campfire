@@ -35,13 +35,15 @@ import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
  * "Text block"), by its environment or else by the one kind of content it holds; a lyric section by its name, else its
  * place ("Section 2", never its first words, which stand right under the head; `sungPartLabelOf`); a recall by what it
  * repeats ("Chorus (repeated)"); any other block by its label, else its kind's name, else its place. A part whose start
- * line names an instrument (`{start_of_verse-guitar}`) is named for it too; a negated or unknown selector names nothing.
+ * line names an instrument (`{start_of_verse-guitar}`), or that is one item whose own start line does, is named for it
+ * too; a negated or unknown selector names nothing.
  */
 @Composable
 fun visualPartTitleOf(parts: SongChartParts, part: SongPart): String {
     val title = ownTitleOf(parts, part)
-    // A part written for one instrument's players is named for them, as a tab written for one is ("Verse 1 · Guitar").
-    val instrument = instrumentWrittenFor(part.songBlock.selector) ?: return title
+    // A part written for one instrument's players is named for them, as a tab written for one is ("Verse 1 · Guitar"), and
+    // so is a part that is one such tab, whose head names it.
+    val instrument = instrumentWrittenFor(part.songBlock.selector ?: onlyItemOf(part.songBlock)?.selector) ?: return title
     return listOf(title, instrumentLabel(instrument)).joinIsolated(" · ")
 }
 
@@ -80,3 +82,12 @@ private fun environmentNameOf(environment: String?) = when (environment) {
     "textblock" -> stringResource(Res.string.visual_part_text_block)
     else -> null
 }
+
+/**
+ * The one item [block] holds where it holds nothing else, no line of words and no recall (a tab, a tune, a picture, or a
+ * text block of its own): its head names it, so it stands under the head with no row naming it again.
+ */
+internal fun onlyItemOf(block: SongBlock): SongBlockContent.Other? = block.contents
+    .filter { it.line in block.firstLine..block.lastLine }
+    .takeIf { block.lines.isEmpty() && block.recall == null }
+    ?.singleOrNull() as? SongBlockContent.Other

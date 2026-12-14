@@ -42,7 +42,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBackingControls
  * the row ([VisualDrawnContent], from [drawn], its lines as [LocalVisualContentDrawing] reads them), and under the field
  * too, following the typing once it rests. A tab's or a tune's row has the backing chips of its [backingPlace] after its
  * name, as a grid's head has: on this pane the style chip alone ([GridBackingControls]), which opens the song's styles
- * for it.
+ * for it. Where the part's head names it and stands for its chips ([isNamedByHead]), there is no row but its lines as
+ * written.
  */
 @Composable
 internal fun VisualOtherContent(
@@ -52,6 +53,7 @@ internal fun VisualOtherContent(
     drawn: String? = null,
     written: List<String>? = null,
     backingPlace: BackingPlace? = null,
+    isNamedByHead: Boolean = false,
     onType: (() -> Unit)? = null,
     source: (@Composable () -> Unit)? = null,
 ) = Column(
@@ -63,7 +65,11 @@ internal fun VisualOtherContent(
         },
     ),
 ) {
-    if (source != null) source() else OtherContentRow(icon = icon, name = name, written = written, backingPlace = backingPlace)
+    when {
+        source != null -> source()
+        !isNamedByHead -> OtherContentRow(icon = icon, name = name, written = written, backingPlace = backingPlace)
+        written != null -> OtherContentRow(icon = null, name = name, written = written, backingPlace = null)
+    }
     val drawing = LocalVisualContentDrawing.current
     val shown = rememberRested(drawn, isTyping = source != null)
     if (shown != null && drawing != null) VisualDrawnContent(drawing = drawing, text = shown, tab = (backingPlace as? BackingPlace.Tab)?.environment)

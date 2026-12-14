@@ -18,6 +18,16 @@ import kotlin.test.assertNull
 class VisualDrawnContentsTest {
 
     @Test
+    fun `a part holding one item and nothing else is that item and one holding words or a recall is none`() {
+        val blocks = ChordProSongBlocks.blocksOf(
+            "{start_of_tab}\ne|--0--|\n{end_of_tab}\n\n{start_of_verse}\nWords\n{image: src=\"a.png\"}\n{end_of_verse}\n\n{chorus}\n",
+        )
+        assertEquals(SongBlockContent.Kind.TAB, onlyItemOf(blocks[0])?.kind)
+        assertNull(onlyItemOf(blocks[1]))
+        assertNull(onlyItemOf(blocks[2]))
+    }
+
+    @Test
     fun `a tab is drawn from its own lines under the song’s title`() {
         val text = "{title: Song}\n\n{start_of_tab}\ne|--0--|\n{end_of_tab}\n"
         assertEquals("{title: Song}\n{start_of_tab}\ne|--0--|\n{end_of_tab}", textsOf(text, selectors = null).single())

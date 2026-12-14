@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -19,12 +20,12 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_played_under
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over
-import com.pandulapeter.campfire.presentation.resources.ic_redo
 import com.pandulapeter.campfire.presentation.ui.chart.BackingOffer
 import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
@@ -33,15 +34,12 @@ import com.pandulapeter.campfire.presentation.ui.chart.SectionHead
 import com.pandulapeter.campfire.presentation.ui.chart.jumpTarget
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.SungBacking
-import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
-import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSectionPlays
 import com.pandulapeter.campfire.presentation.ui.songView.SectionPlays
 import com.pandulapeter.campfire.presentation.ui.songView.SongPlayOrder
 import com.pandulapeter.campfire.presentation.ui.songView.dimmedBy
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSectionFill
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * A part of a song that is no grid on the Visual pane: its head, as a grid section's (its title, and for a lyric section
@@ -137,11 +135,13 @@ private fun VisualLyricPartContent(
     links: PlayedOverLinks,
 ) {
     val isSungOver = backing != null && gridTitle != null
-    val place = backing?.ordinal?.takeIf { isSungOver }?.let(BackingPlace::Sung)
+    // A part that is one tab or tune plays it from its head, which stands for the item as a row of its own would.
+    val item = rememberOnlyItemHead(part.songBlock)
+    val place = backing?.ordinal?.takeIf { isSungOver }?.let(BackingPlace::Sung) ?: item?.place
     SectionHead(
         modifier = head,
         handleModifier = handle,
-        title = title,
+        title = item?.tuneName?.takeIf { part.songBlock.label == null }?.let { textResource(Res.string.visual_content_tune_for, it) } ?: title,
         passes = backing?.times?.takeIf { isSungOver },
         // Its style chip names its style.
         styleName = null,
@@ -180,12 +180,6 @@ private fun VisualLyricPartContent(
         typedLines = typedLines,
     )
     val block = part.songBlock
-    if (block.recall != null) {
-        VisualOtherContent(
-            icon = painterResource(Res.drawable.ic_redo),
-            name = block.label ?: sectionKindNames().getValue(SectionKind.CHORUS),
-        )
-    }
     val isPending = editing.pending?.block == part.block
     if (!isPending && block.isLyricSection && block.recall == null && block.contents.none { it.line in block.firstLine..block.lastLine }) {
         EmptyPartLine(styles = styles, onStart = { editing.startPending(PendingLine(part.block, 0)) })
@@ -193,3 +187,19 @@ private fun VisualLyricPartContent(
     if (isPasteOffered) PasteLyricsButton(onPasted = { text -> actions.lines.onLyricsPasted(PendingLine(part.block, 0), text) })
     PartTail(block = block, notation = notation, editing = editing, actions = actions)
 }
+
+/**
+ * The head of a part that is one item and nothing else ([onlyItemOf]), which stands for the item: where the backing plays
+ * the tab or tune from ([place], for its chips), and the name a tune is found by ([tuneName], which its head takes, as
+ * the links of the parts played over it name it). Null for any other part, and where the pane draws nothing.
+ */
+@Composable
+private fun rememberOnlyItemHead(block: SongBlock): OnlyItemHead? {
+    val drawnContents = LocalVisualDrawnContents.current ?: return null
+    val item = remember(block) { onlyItemOf(block) } ?: return null
+    val tune = drawnContents.tuneOf(item)
+    return OnlyItemHead(place = drawnContents.tabEnvironmentOf(item)?.let(BackingPlace::Tab) ?: tune?.text?.let(BackingPlace::Tune), tuneName = tune?.name)
+}
+
+/** What [rememberOnlyItemHead] finds. */
+private data class OnlyItemHead(val place: BackingPlace?, val tuneName: String?)
