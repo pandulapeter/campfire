@@ -131,7 +131,8 @@ Note · Picture · Tab · Sheet music · Bars (with the Backing tracks) · Tempo
   app already has for that value (`TempoStepper`, `TimeSignaturePicker`, a semitone `Stepper`, the nine colour names)
   and Remove. A colour's line is drawn in its colour.
 - **A part's own tempo and time signature** stay on its head as a grid's do, and a lyric part's sheet gets the grid
-  sheet's Tempo and time signature (`SectionTimingControls`, over `ChordProBlockTimings`): one control for both.
+  sheet's Tempo and time signature (`SectionTimingControls`, over `ChordProBlockTimings`): one control for both,
+  shown with the Backing tracks off too.
 - **An annotation** is a chord made of words: the lyric chord sheet's typed field takes one behind a Words chip, written
   `[*…]`; drawn ones are pressed and dragged as chords are.
 - **A chord row's marks** are picked from the same sheet, on a row that has no words: a row of chips under the picker
@@ -158,20 +159,20 @@ Note · Picture · Tab · Sheet music · Bars (with the Backing tracks) · Tempo
   a roadmap entry of its own once this plan is done, not proposed here.
 - **Making** what only typing makes on Text (above).
 
-## Owner's calls
+## Decided by the owner
 
-Each has a recommendation the steps assume; none blocks the first three steps.
+On 2026-12-14, each as recommended:
 
-1. **A part's tempo and time signature with the Backing tracks off.** `ui/visual` rules them off the heads and sheets
-   then. Recommended: show them whatever the switch says, since the dock's tempo and the metronome read them without
-   the backing, and hiding them is the pane's one remaining silent hide. Kept as ruled, a mid-part change is still a
-   chip and a part's own is simply not shown.
-2. **A continued line written as one line when edited on Visual** (rule 3). The alternative is writers that edit
-   across the breaks, which every lyric writer would have to learn (`ChordProLyricWords`, `ChordProLyricChords`,
-   `withLineJoined`), for a layout of the source that no reader sees.
-3. **What stands between sections moves with the part after it** (rule 1), rather than being a part of its own with a
-   handle. A whole-song note under the header then moves with the first part when that is dragged down; its own Move up
-   takes it back. Parts of their own would give every stray note a head and a handle.
+1. **A part's tempo and time signature are shown whatever the Backing tracks switch says**, on its head and in its
+   sheet: the dock's tempo and the metronome read them without the backing, and hiding them would be the pane's one
+   remaining silent hide. This replaces `ui/visual`'s rule that takes timing off the heads and sheets with the backing
+   off (rewritten in step 8); styles and everything else of the backing stay hidden then.
+2. **A continued line is written as one line when edited on Visual** (rule 3), rather than every lyric writer
+   (`ChordProLyricWords`, `ChordProLyricChords`, `withLineJoined`) learning to edit across the breaks, for a layout of
+   the source that no reader sees.
+3. **What stands between sections moves with the part after it** (rule 1), never a part of its own with a head and a
+   handle. A whole-song note under the header moves with the first part when that is dragged down; its own Move up
+   takes it back.
 
 ## Steps
 
@@ -201,8 +202,8 @@ strings in every language, and its breadcrumbs (`Visual … added`, never words 
    line; Ctrl / Cmd + Shift + I on Visual adding after the selected line.
 7. **Annotations and marks** in the lyric chord sheet, with the row's token writer in `:libs:chordpro` (tested: a mark
    added, moved, and removed never turns the row into a lyric line or back).
-8. **Changes.** The chips and their sheets, the lyric part's timing in its sheet, Add → Tempo, Time signature, and
-   Key change, colours drawn.
+8. **Changes.** The chips and their sheets, the lyric part's timing on its head and in its sheet, a part's timing kept
+   with the Backing tracks off, Add → Tempo, Time signature, and Key change, colours drawn.
 9. **Formatting.** Bold, Italic, and Underline over the typed line's selection (the Text pane's toggle on the written
    stretch `ChordProLyricWords` maps the selection to), Text color and Chord color from More, and the chord's Shape if
    its picker exists.
