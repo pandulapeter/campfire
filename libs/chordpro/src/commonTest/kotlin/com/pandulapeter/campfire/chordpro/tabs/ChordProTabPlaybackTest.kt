@@ -171,7 +171,6 @@ class ChordProTabPlaybackTest {
         assertEquals(listOf(0..0, 1..1, 2..2), tab.bars.map { it.lines })
     }
 
-    /** A guitar's staff of one bar, [bar] on its top string. */
     @Test
     fun `a system of thousands of bars is read in time in proportion to its width`() {
         assertTakesTimeInProportion(
@@ -181,6 +180,7 @@ class ChordProTabPlaybackTest {
         )
     }
 
+    /** A guitar's staff of one bar, [bar] on its top string. */
     private fun guitarStaff(bar: String) = "e|$bar|\n" + listOf("B", "G", "D", "A", "E").joinToString("\n") { "$it|${"-".repeat(bar.length)}|" }
 
     private fun tabsOf(text: String) = ChordProTabPlayback.tabsOf(ChordProParser.parse(text), PLAYER)
