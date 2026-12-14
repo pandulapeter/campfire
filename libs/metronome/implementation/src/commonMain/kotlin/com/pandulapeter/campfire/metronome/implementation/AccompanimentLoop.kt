@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.metronome.api.model.AccompanimentSpan
  *   offset into the beat.
  * @param sounds Every sound the loop plays, once each, and those of its muted hits already rendered, which it keeps.
  * @param shortBars The bars lasting fewer beats than their span's signature, with their beats (`Accompaniment.shortBars`).
+ * @param pickupBars The short bars that are the end of a bar (`Accompaniment.pickupBars`).
  * @param startBar The bar the loop starts at wherever it starts, within [bars] (`Accompaniment.startBar`).
  * @param isPlayedOnce Whether it ends after its last bar rather than going round (`Accompaniment.isPlayedOnce`).
  */
@@ -31,6 +32,7 @@ internal class AccompanimentLoop(
     private val beats: List<List<Hit>>,
     val sounds: Collection<RenderedSound>,
     private val shortBars: Map<Int, Int> = emptyMap(),
+    private val pickupBars: Set<Int> = emptySet(),
     val startBar: Int = 0,
     val isPlayedOnce: Boolean = false,
 ) {
@@ -46,6 +48,10 @@ internal class AccompanimentLoop(
         return shortBars[bar]?.takeIf { it in 1 until whole } ?: whole
     }
 
+    /** The beat of its signature the loop's [bar] starts at: a pickup's are the signature's last, any other's its first. */
+    fun firstBeatOfBar(bar: Int) = if (bar in pickupBars) spanAt(bar).timeSignature.beats - beatsOfBar(bar) else 0
+
+    /** The hits of the [beat]th beat the loop's [bar] lasts, counted from the bar's own first beat. */
     fun hitsOfBeat(bar: Int, beat: Int) = if (beat < barStarts[bar + 1] - barStarts[bar]) beats[barStarts[bar] + beat] else emptyList()
 
     /**

@@ -32,6 +32,9 @@ package com.pandulapeter.campfire.metronome.api.model
  *   its beats (at least one): a chart's two-beat bar in 4/4. Such a bar ends after its beats, the click's next bar line
  *   coming with it, its hits placed from its start as in any bar; one not named, and any of the count-in, lasts a
  *   whole bar. A value outside 1 until the signature's beats is a whole bar too.
+ * @param pickupBars The short bars ([shortBars]) that are the end of a bar rather than its start: a tune's pickup. Their
+ *   beats are the signature's last, clicked and accented as those, so a pickup and the short last bar before it read as
+ *   one bar; a count-in before a loop starting on one is as many beats shorter, the pickup coming in on its last beats.
  * @param isPlayedOnce Whether the loop ends at the end of its last bar rather than going round to bar zero (a song played
  *   to its end, not a style repeated): no hit of a bar after it is placed, its last hits ring on as under a stop made as
  *   that bar line is heard, and the click with it is stopped as `Metronome.stop` stops it, unless its clicks sound
@@ -52,6 +55,7 @@ public data class Accompaniment(
     val referencePitch: Int = 440,
     val countInBars: Int = 0,
     val shortBars: Map<Int, Int> = emptyMap(),
+    val pickupBars: Set<Int> = emptySet(),
     val startBar: Int = 0,
     val isPlayedOnce: Boolean = false,
     val spans: List<AccompanimentSpan> = emptyList(),

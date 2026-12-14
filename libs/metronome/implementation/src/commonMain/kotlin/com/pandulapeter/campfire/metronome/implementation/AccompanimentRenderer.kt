@@ -137,6 +137,7 @@ internal open class AccompanimentRenderer(
             beats = beats.map { hits -> hits.sortedBy { it.offsetTicks } },
             sounds = used.values.filter { it.samples.isNotEmpty() },
             shortBars = accompaniment.shortBars,
+            pickupBars = accompaniment.pickupBars,
             startBar = accompaniment.startBar.mod(plan.bars),
             isPlayedOnce = accompaniment.isPlayedOnce,
         )

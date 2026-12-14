@@ -106,7 +106,9 @@ virtual time.
   there, passing a bar line where the new meter is shorter than the beat reached.
 - **A short bar** (`Accompaniment.shortBars`, a chart's two-beat bar in 4/4) ends after its beats, and the click's bar
   line with it (beat one accented again), so clicks and loop never part; a count-in's bars are whole. Its hits are
-  placed from its bar's start in the loop's whole-bar ticks; one past its beats is never heard.
+  placed from its bar's start in the loop's whole-bar ticks; one past its beats is never heard. A pickup
+  (`Accompaniment.pickupBars`) is a short bar that starts late instead: its beats are the signature's last, so the bar's
+  hits still start at its own first beat, and the last count-in bar before one ends where it starts.
 - **The reverb is per hit** (Freeverb): it is linear and time-invariant, so a hit rendered with its own tail is the
   shared reverb on the mix (tested), costs nothing per frame played, and needs no mixing on the web. A drum's is in its
   sound (`Reverb.withTail`); a damped voice's is a sound of its own (`Reverb.tailOf`), never cut by the damping but

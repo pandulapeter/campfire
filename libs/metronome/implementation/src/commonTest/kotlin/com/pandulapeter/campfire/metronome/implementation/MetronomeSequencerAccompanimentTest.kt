@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.metronome.implementation
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.Subdivision
+import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -235,6 +236,26 @@ class MetronomeSequencerAccompanimentTest {
         val ticks = sequencer(MetronomePattern(bpm = 120, accompaniment = accompaniment)).ticksUntil(SAMPLE_RATE * 4L)
         assertEquals(listOf(null, null, null, null, 0, 0, 0, 0), ticks.map { it.accompanimentBar })
         assertEquals(listOf(96_000L, 144_000L), ticks.hitFrames())
+    }
+
+    @Test
+    fun `a pickup is clicked as the signature’s last beats after a count-in shortened by them`() {
+        val waltz = MetronomePattern(bpm = 120, timeSignature = TimeSignature(beats = 3, unit = 4))
+        val accompaniment = hiHats(0, 3 * 480, bars = 2, countInBars = 1).copy(shortBars = mapOf(0 to 1), pickupBars = setOf(0))
+        val ticks = sequencer(waltz.copy(accompaniment = accompaniment)).ticksUntil(SAMPLE_RATE * 3L)
+        assertEquals(listOf(0, 1, 2, 0, 1, 2), ticks.map { it.beatIndex })
+        assertEquals(listOf(null, null, 0, 1, 1, 1), ticks.map { it.accompanimentBar })
+        assertEquals(BeatLevel.NORMAL, ticks[2].level)
+        assertEquals(listOf(48_000L, 72_000L), ticks.hitFrames())
+    }
+
+    @Test
+    fun `a short last bar and the pickup after it are clicked as one bar`() {
+        val waltz = MetronomePattern(bpm = 120, timeSignature = TimeSignature(beats = 3, unit = 4))
+        val loop = hiHats(bars = 2).copy(shortBars = mapOf(0 to 1, 1 to 2), pickupBars = setOf(0))
+        val ticks = sequencer(waltz.copy(accompaniment = loop)).ticksUntil(SAMPLE_RATE * 3L)
+        assertEquals(listOf(2, 0, 1, 2, 0, 1), ticks.map { it.beatIndex })
+        assertEquals(listOf(0, 1, 1, 0, 1, 1), ticks.map { it.accompanimentBar })
     }
 
     private companion object {

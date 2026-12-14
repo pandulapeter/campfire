@@ -82,6 +82,10 @@ internal class MetronomeSequencer(
     private var subdivisionIndex = 0
     private var barIndex = 0L
 
+    init {
+        beatIndex = firstBeat()
+    }
+
     /**
      * @param barChangeId Set for a change made from the next bar, null for one made from the next beat.
      * @param loop [pattern]'s accompaniment, rendered.
@@ -147,24 +151,34 @@ internal class MetronomeSequencer(
             if (subdivisionIndex >= timing.subdivision.clicksPerBeat) {
                 subdivisionIndex = 0
                 beatIndex++
-                if (beatIndex >= beatsOfBar()) {
-                    beatIndex = 0
-                    nextBar()
-                }
+                if (beatIndex >= beatsOfBar()) startNextBar()
             }
         }
         return ticks
     }
 
     /**
-     * How many beats the bar being played lasts: a loop's short bar ends early (`Accompaniment.shortBars`), the click's
-     * bar line with it, so that the clicks and the loop never part; a count-in's bars, and every bar without a loop, are
-     * the signature's.
+     * The beat of the signature the bar being played ends at: a loop's short bar ends early (`Accompaniment.shortBars`),
+     * the click's bar line with it, so that the clicks and the loop never part, and a pickup starts late instead
+     * ([firstBeat]); the last bar of a count-in before a pickup ends where the pickup starts, and every other bar of a
+     * count-in, and every bar without a loop, are the signature's.
      */
     private fun beatsOfBar(): Int {
         val beats = timeSignature().beats
-        val loop = loop?.takeIf { countInBarsLeft == 0 && !isLoopOver } ?: return beats
-        return minOf(beats, loop.beatsOfBar(loopBar))
+        val loop = loop?.takeIf { !isLoopOver } ?: return beats
+        if (countInBarsLeft > 0) return if (countInBarsLeft == 1) loop.firstBeatOfBar(loopBar).takeIf { it > 0 } ?: beats else beats
+        return minOf(beats, loop.firstBeatOfBar(loopBar) + loop.beatsOfBar(loopBar))
+    }
+
+    /** The beat of the signature the bar being played starts at: a pickup's first beat is the signature's last ones. */
+    private fun firstBeat(): Int {
+        val loop = loop?.takeIf { countInBarsLeft == 0 && !isLoopOver } ?: return 0
+        return loop.firstBeatOfBar(loopBar)
+    }
+
+    private fun startNextBar() {
+        nextBar()
+        beatIndex = firstBeat()
     }
 
     private fun nextBar() {
@@ -206,7 +220,7 @@ internal class MetronomeSequencer(
     }
 
     /** The hits of the beat starting at [beatFrame], each placed in this beat's tempo, which the timing keeps for it. */
-    private fun placeHits(loop: AccompanimentLoop, loopBar: Int, beatFrame: Long) = loop.hitsOfBeat(loopBar, beatIndex).map { hit ->
+    private fun placeHits(loop: AccompanimentLoop, loopBar: Int, beatFrame: Long) = loop.hitsOfBeat(loopBar, beatIndex - loop.firstBeatOfBar(loopBar)).map { hit ->
         PlacedHit(
             frame = beatFrame + hit.offsetTicks * sampleRate * SECONDS_PER_MINUTE / (bpm().toLong() * Accompaniment.TICKS_PER_BEAT),
             sound = hit.sound,
@@ -227,10 +241,7 @@ internal class MetronomeSequencer(
         pendingTiming = null
         // A signature that got shorter can put the beat past its bar: that is a bar line, passed in the loop playing
         // until now, before a loop coming in here starts.
-        if (barChangeId == null && beatIndex >= beatsOfBar()) {
-            beatIndex = 0
-            nextBar()
-        }
+        if (barChangeId == null && beatIndex >= beatsOfBar()) startNextBar()
         val previousLoop = loop
         val nextLoop = pendingLoop
         if (previousLoop != null && nextLoop == null) hasLoopEnded = true
@@ -259,7 +270,7 @@ internal class MetronomeSequencer(
         // pressed in its last bar), and is then no end.
         if (!isLoopOver) hasLoopJustEnded = false
         if (barChangeId != null) {
-            beatIndex = 0
+            beatIndex = firstBeat()
             barIndex = 0
             appliedBarChangeId = barChangeId
             pendingBarChangeId = null
@@ -268,10 +279,7 @@ internal class MetronomeSequencer(
         followSpan()
         // The loop keeping its place may play the bar in a shorter meter than the one it took over from: that is a bar
         // line too, passed in the loop coming in.
-        if (barChangeId == null && beatIndex >= beatsOfBar()) {
-            beatIndex = 0
-            nextBar()
-        }
+        if (barChangeId == null && beatIndex >= beatsOfBar()) startNextBar()
     }
 
     /**
