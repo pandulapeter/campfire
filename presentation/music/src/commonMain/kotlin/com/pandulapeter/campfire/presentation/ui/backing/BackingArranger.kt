@@ -120,6 +120,7 @@ fun arrangeBacking(
         referencePitch = setting.referencePitch,
         countInBars = setting.countInBars,
         shortBars = shortBars,
+        pickupBars = shortBars.keys.filterTo(mutableSetOf()) { heard[it].isPickup },
         spans = spansOf(timingOfBar),
     )
 }

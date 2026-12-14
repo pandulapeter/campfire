@@ -54,13 +54,14 @@ public data class SongPlay(
     public val bars: List<GridPlayedBar> = when (source) {
         is PlayedGrid -> if (sung == null) source.grid.barsPlayed(times) else source.grid.passesPlayed(times)
         is PlayedTab -> ChordProPlays.tabBarsPlayed(source.tab, times)
+        is PlayedTune -> List(times.coerceAtLeast(1)) { source.tune.bars }.flatten()
     }
 
     /** The grid played, or null where the play is a tab's. */
     public val grid: PlayableGrid? get() = (source as? PlayedGrid)?.grid
 }
 
-/** The one order a song's grids and tabs are heard in, which the backing's loop, the song's screen, and the chord lane all read. */
+/** The one order a song's grids, tabs, and tunes are heard in, which the backing's loop, the song's screen, and the chord lane all read. */
 public object ChordProPlays {
 
     /**
@@ -81,17 +82,22 @@ public object ChordProPlays {
      * A section whose directive names no grid plays a tab of that name ([GridFinder.tabsNamed]), played at its place or
      * not, one its selector holds for, its notes under the lyrics as many times through as its chords take
      * ([tabTimesOf]), in the section's style, else the tab's own, else none; read only for a [player] too.
+     *
+     * An ABC tune plays at its place where [tunes] holds it, by its [PlayableTune.environment] ([ChordProTunes.tunesOf]):
+     * the caller hears it, and leaves out a tune it cannot play or does not show. It plays at the `{tempo}` in force
+     * there, its own only where none is. Every caller whose plays are matched to another's must pass the same [tunes].
      */
-    public fun playsOf(song: ChordProSong, player: TabPlayer?): List<SongPlay> {
+    public fun playsOf(song: ChordProSong, player: TabPlayer?, tunes: Map<Int, PlayableTune> = emptyMap()): List<SongPlay> {
         val finder = GridFinder(song)
         val tabs = player?.let { playedTabsOf(song, it) }.orEmpty()
         val sungTabs = player?.takeIf { finder.tabNames.isNotEmpty() }?.let { reader -> lazy { shownTabsOf(song, reader) } }
-        if (finder.grids.isEmpty() && tabs.isEmpty() && sungTabs == null) return emptyList()
+        if (finder.grids.isEmpty() && tabs.isEmpty() && sungTabs == null && tunes.isEmpty()) return emptyList()
         val sungLines = sungLinesOf(song)
         val plays = mutableListOf<SongPlay>()
         val seen = mutableSetOf<Int>()
         val seenTabs = mutableSetOf<Int>()
         var tempo = song.metadata.tempo
+        var tuneEnvironment = 0
         fun sung(section: ChordProBlock.Section?) {
             val sungOver = section?.sungOver ?: return
             val lines = sungLines[sungOver.ordinal].orEmpty()
@@ -109,6 +115,10 @@ public object ChordProPlays {
         song.blocks.forEach { block ->
             when (block) {
                 is ChordProBlock.Section -> {
+                    if (block.abcText() != null) {
+                        tunes[tuneEnvironment++]?.let { tune -> plays += SongPlay(PlayedTune(tune), sung = null, styleName = null, tempo = tempo ?: tune.tempo) }
+                        return@forEach
+                    }
                     if (!block.isContinuation) sung(block)
                     block.lines.forEach { line ->
                         if (line is ChordProLine.Grid && seen.add(line.environment)) {

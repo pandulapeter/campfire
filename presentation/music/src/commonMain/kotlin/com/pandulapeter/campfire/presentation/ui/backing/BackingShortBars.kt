@@ -22,14 +22,15 @@ import com.pandulapeter.campfire.chordpro.grid.GridPlayedChord
  * cell), is that many beats, the way such a chart writes a bar of 2/4 in a song of 4/4 without a `{time}`. A bar of fewer
  * cells that holds nothing on (`| C G |`, `| G |`) still lasts a whole bar, so a chart that halves its bars that way plays
  * as it always has. A tab's bar ([GridPlayedBar.isTab]) counts its columns' steps, never beats: it neither votes nor is
- * ever short.
+ * ever short. A bar naming its beats (a tune's pickup or last bar, [GridPlayedBar.beats]) is that short, and does not vote.
  */
 internal fun shortBarsOf(heard: List<GridPlayedBar>, beats: List<Int>): Map<Int, Int> {
-    val counted = heard.indices.filter { !heard[it].isTab }
+    val named = heard.indices.mapNotNull { index -> heard[index].beats?.takeIf { it in 1 until beats[index] }?.let { index to it } }.toMap()
+    val counted = heard.indices.filter { !heard[it].isTab && heard[it].beats == null }
     // How many cells a bar holds past its meter's beats, most often: none in a chart counted a cell to the beat.
     val commonExcess = counted.groupingBy { heard[it].cells - beats[it] }.eachCount().maxByOrNull { it.value }?.key
-    if (commonExcess != 0) return emptyMap()
-    return counted.map { IndexedValue(it, heard[it]) }
+    if (commonExcess != 0) return named
+    return named + counted.map { IndexedValue(it, heard[it]) }
         .filter { (index, bar) -> bar.cells in 1 until beats[index] && bar.chords.any { it.cells > 1.0 + EPSILON } }
         .associate { (index, bar) -> index to bar.cells }
 }

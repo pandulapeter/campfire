@@ -35,6 +35,13 @@ public data class GridPlayedBar(
      * columns are read in, never a count of beats, so it always lasts a whole bar.
      */
     val isTab: Boolean = false,
+    /**
+     * The beats it lasts where it is heard shorter than its meter whatever its cells (a tune's pickup or short last bar,
+     * [PlayableTune]), its [cells] then being those beats; null where its cells and its meter decide.
+     */
+    val beats: Int? = null,
+    /** Whether it is a pickup: its beats are the end of a bar, not its start ([beats]). */
+    val isPickup: Boolean = false,
 ) {
 
     /** Where each of [chords] starts and how long it lasts, as fractions of the bar, in the same order. */

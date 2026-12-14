@@ -18,6 +18,8 @@ kotlin {
             // The click the metronome panels start and stop, and the readings the tuner shows.
             implementation(project(":libs:metronome:api"))
             implementation(project(":libs:tuner:api"))
+            // A song's ABC tunes are heard as abc2svg plays them, and played by the backing.
+            api(project(":libs:abc:api"))
         }
     }
 }

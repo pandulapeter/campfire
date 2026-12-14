@@ -12,11 +12,11 @@ package com.pandulapeter.campfire.chordpro.grid
 import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
 
 /**
- * What a [SongPlay] plays: a grid ([PlayedGrid]) or a tab ([PlayedTab]). Either way the play's bars are the band's chords;
- * a tab's notes are its own, beside them.
+ * What a [SongPlay] plays: a grid ([PlayedGrid]), a tab ([PlayedTab]), or an ABC tune ([PlayedTune]). Either way the
+ * play's bars are the band's chords; a tab's or a tune's notes are its own, beside them.
  *
  * [environment] counts the environments of its own kind only (a grid's [PlayableGrid.environment], a tab's
- * [PlayableTab.environment]), so grid 0 and tab 0 are two plays: whoever names a play by it names its kind too.
+ * [PlayableTab.environment], a tune's [PlayableTune.environment]), so grid 0 and tab 0 are two plays: whoever names a play by it names its kind too.
  */
 public sealed interface PlaySource {
 
@@ -42,4 +42,11 @@ public data class PlayedTab(val tab: PlayableTab) : PlaySource {
     override val environment: Int get() = tab.environment
     override val tempo: String? get() = tab.tempo
     override val time: String? get() = tab.time
+}
+
+/** An ABC tune played at its place, as the caller heard it ([PlayableTune]). */
+public data class PlayedTune(val tune: PlayableTune) : PlaySource {
+    override val environment: Int get() = tune.environment
+    override val tempo: String? get() = tune.tempo
+    override val time: String get() = tune.time
 }
