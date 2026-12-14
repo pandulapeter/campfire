@@ -82,9 +82,6 @@ internal class StyleResolver(
         return found?.takeIf { it.style.fits(timeSignature) }
     }
 
-    /** No band at all in [timeSignature]'s meter: what a tab naming no style, or none that fits, is heard over. */
-    fun none(timeSignature: TimeSignature) = silenceNamed(NONE, timeSignature)
-
     /** A style of no track named [name]: custom, as it is what the text names; with no track nothing is mixed or lit. */
     private fun silenceNamed(name: String, timeSignature: TimeSignature) = ResolvedStyle(
         name = name,
@@ -92,6 +89,3 @@ internal class StyleResolver(
         kind = BackingStyleKind.CUSTOM,
     )
 }
-
-/** The name `ChordProBacking.isReservedName` keeps for no style, so no style of a text is ever named so. */
-private const val NONE = "none"

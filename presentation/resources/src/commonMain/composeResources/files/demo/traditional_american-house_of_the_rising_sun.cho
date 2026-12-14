@@ -36,6 +36,7 @@
 {x_campfire_end_of_style}
 
 {start_of_tab-guitar: Picking pattern}
+{x_campfire_style: none}
 {comment_box: Pick the strings one at a time, six notes to the bar, and let every chord ring.}
   Am            C             D             F             E7
 e|-------------|-------------|-------2-----|-------1-----|-------------|
@@ -47,6 +48,7 @@ E|-------------|-------------|-------------|-------------|-0-----------|
 {end_of_tab}
 
 {start_of_tab-ukulele: Picking pattern}
+{x_campfire_style: none}
 {comment_box: Pick the strings one at a time, six notes to the bar, and let every chord ring.}
   Am            C             D             F             E7
 A|-------0-----|-------3-----|-------0-----|-------0-----|-------2-----|
@@ -56,6 +58,7 @@ G|-2-----------|---0-------0-|---2-------2-|---2-------2-|---1-------1-|
 {end_of_tab}
 
 {start_of_tab-mandolin: Picking pattern}
+{x_campfire_style: none}
 {comment_box: Pick the strings one at a time, six notes to the bar, and let every chord ring.}
   Am            C             D             F             E7
 E|-------0-----|-------0-----|-------2-----|-------1-----|-------0-----|
@@ -65,6 +68,7 @@ G|-2-----------|-0-----------|-2-----------|-5-----------|-1-----------|
 {end_of_tab}
 
 {start_of_tab-banjo: Picking pattern}
+{x_campfire_style: none}
 {comment_box: Pick the strings one at a time, six notes to the bar, and let every chord ring.}
   Am            C             D             F             E7
 d|-------2-----|-------2-----|-------4-----|-------3-----|-------0-----|
@@ -75,6 +79,7 @@ g|-------------|-------------|-------------|-------------|-------------|
 {end_of_tab}
 
 {start_of_tab-bass: Picking pattern}
+{x_campfire_style: none}
 {comment_box: The root on the first beat of the bar and the fifth on the fourth, under the picking.}
   Am            C             D             F             E7
 G|-------------|-------------|-------------|-------------|-------------|

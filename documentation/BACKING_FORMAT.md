@@ -55,8 +55,8 @@ Names a style to play: a style of the file's own by its name, or a built-in by i
   that section's too. One after an over line that heads no section names nothing.
   The section plays it instead of the song's style (a grid's), or of its grid's (a lyric section's).
 - **A tab's**, inside its `{start_of_tab}` … `{end_of_tab}`, on any line of it: the band plays it under the tab, the
-  chords named over its staff, and plays nothing there without one (never the song's style, which would double its
-  notes). A section sung over the tab plays it too, unless it names its own.
+  chords named over its staff, and the song's style there without one; `none` leaves the tab alone, where the band
+  would double its notes. A section sung over the tab plays it too, unless it names its own.
 - **The song's** anywhere else: in the header, or between sections. A section with no style line plays the song's
   style.
 

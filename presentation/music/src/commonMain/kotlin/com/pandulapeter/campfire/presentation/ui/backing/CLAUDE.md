@@ -48,7 +48,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   one track after the styles' (`arrangeTabs`, round its bars when sung over, `BackingLoop.tabTrack`, the mixer's Tabs
   row): each at its moment, ringing to the next note on its string or the bar's end, legato softer, swung with the
   style under it, on its system's instrument (`tabVoiceOf`). The band plays its named chords in its own style where
-  that fits, else none (`StyleResolver.none`), never the song's. `songBackingPlaysOf` reads the tabs from the parsed
+  that fits, else the song's, as under a tune; a style line naming `none` leaves the tab alone. `songBackingPlaysOf` reads the tabs from the parsed
   file, as the loop does, never the page's moved ones: both are handed the same reader, the song editor's too
   (`BackingSession.tabs`, for its loop, lane, text playhead, and style sheet). A tab alone loops
   (`BackingSource.onlyTab`, `SongBackingPlayback.playTab`, `BackingSession.playTab`; its bars `heardOfTab`), lighting

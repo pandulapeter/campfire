@@ -68,7 +68,7 @@ song view's `GridBars` draws from it and `ChordProGridPlayback` plays from it, s
   grid's label, else for an unlabelled one its section's label, else its kind (`intro`); first match, any case, trimmed;
   else, by a directive only (never a label alone), a tab's label (`GridFinder.tabsNamed`, one written for the reader,
   `LyricSection.tab`, `tabNamesOf`; `times` rounds of its heard bars, its named chords matched as a grid's, its style
-  the section's, else its own, else none; only for a `TabPlayer`); else an ABC tune's section label or first `T:`
+  the section's, else its own, else the song's; only for a `TabPlayer`); else an ABC tune's section label or first `T:`
   (`GridFinder.tunesNamed`, only one the caller heard, `times` as a tab's, its style the section's, else the song's;
   no `LyricSection` field: its bars need the engine); none plays nothing.
 - **`none` is reserved** (`SungOverDirectives.isReserved`: any case, spaces, `-`, and `_` ignored). A directive naming

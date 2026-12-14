@@ -187,8 +187,8 @@ data class BackingLoop(
  *
  * A tab played at its place (`ChordProPlays.playsOf`), read for [BackingSource.tabs], is a play like a grid's, its own meter and tempo a span of the map,
  * its notes one track after the styles' ([arrangeTabs], [BackingLoop.tabTrack]), the band under it the chords named over
- * its staff in the style its own style line names where that fits its meter, else none at all
- * ([StyleResolver.none]): never the song's, which would double a riff or a picking pattern. A source of one tab alone
+ * its staff in the style its own style line names where that fits its meter, else the song's, as an ABC tune's band (a
+ * style line naming `none` leaves the tab alone, where the band would double its riff). A source of one tab alone
  * ([BackingSource.onlyTab]) loops that tab. An ABC tune ([BackingSource.tunes]) plays as a grid does, in its own meter,
  * its melody one more track ([arrangeTunes], [BackingLoop.melodyTrack]).
  */
@@ -215,7 +215,6 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val onlyStyle = source.onlyStyle
     val heardStyles = allPlays.mapIndexed { index, play ->
         val meter = allTimings[index].timeSignature
-        if (play.source is PlayedTab) return@mapIndexed LoopStyle(resolver.resolve(play.styleName, meter) ?: resolver.none(meter), meter)
         val resolved = play.styleName?.let { resolver.resolve(it, meter) }
             ?: resolver.resolve(play.grid?.let { sectionStyles.getOrNull(it.environment) }, meter)
             ?: resolver.resolve(songStyleName, meter)

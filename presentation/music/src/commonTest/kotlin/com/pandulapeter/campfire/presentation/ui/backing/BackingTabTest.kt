@@ -87,11 +87,18 @@ class BackingTabTest {
     }
 
     @Test
-    fun `a tab naming no style plays no band`() = runTest {
-        val loop = loopOf("{x_campfire_style: rock}\n" + (AMAZING_GRACE))
-        assertEquals(0, loop.styles.sumOf { it.trackCount })
-        assertEquals(listOf(null), loop.instruments)
-        assertEquals(0, loop.tabTrack)
+    fun `a tab naming no style plays over the song’s band`() = runTest {
+        val loop = loopOf("{x_campfire_style: Band}\n" + STYLE + AMAZING_GRACE)
+        assertEquals(listOf(BackingInstrument.KICK, BackingInstrument.GUITAR, null), loop.instruments)
+        assertTrue(loop.accompaniment.tracks[1].hits.isNotEmpty())
+        assertEquals(2, loop.tabTrack)
+    }
+
+    @Test
+    fun `a tab whose style line names none plays no band under it`() = runTest {
+        val loop = loopOf("{x_campfire_style: Band}\n" + STYLE + AMAZING_GRACE.replace("Picking pattern}\n", "Picking pattern}\n{x_campfire_style: none}\n"))
+        assertEquals(0, loop.styleAt(0)?.trackCount ?: 0)
+        assertTrue(loop.tabHits().isNotEmpty())
     }
 
     @Test
@@ -195,7 +202,7 @@ class BackingTabTest {
         assertEquals(listOf(listOf("grid", 0, null, 0, 2), listOf("grid", 1, 0, 2, 2), listOf("grid", 1, 1, 4, 2)), spansOf("keyboard"))
         val loop = loopOf(RISING_SUN)
         assertEquals(8, loop.accompaniment.bars)
-        assertEquals(0, loop.styleAt(0)?.trackCount ?: 0, "The picking pattern names no style, so no band plays under it.")
+        assertEquals(0, loop.styleAt(0)?.trackCount ?: 0, "The picking pattern names none, so no band plays under it.")
         assertTrue(loop.styleAt(2)!!.trackCount > 0)
     }
 
@@ -262,7 +269,7 @@ class BackingTabTest {
 
         /**
          * The shape of a House of the Rising Sun as a player writes it: its picking pattern for the guitar and the ukulele,
-         * naming no style, before an intro holding a grid, then two verses sung over a hidden grid, in the song's style.
+         * naming none for its style, before an intro holding a grid, then two verses sung over a hidden grid, in the song's style.
          */
         val RISING_SUN = """
             {time: 6/8}
@@ -272,6 +279,7 @@ class BackingTabTest {
             {x_campfire_end_of_style}
 
             {start_of_tab-guitar: Picking pattern}
+            {x_campfire_style: none}
               Am            C
             e|-------------|-------------|
             B|-------1-----|-------1-----|
@@ -282,6 +290,7 @@ class BackingTabTest {
             {end_of_tab}
 
             {start_of_tab-ukulele: Picking pattern}
+            {x_campfire_style: none}
               Am            C
             A|-------0-----|-------3-----|
             E|-----0---0---|-----0---0---|
