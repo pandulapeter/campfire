@@ -161,6 +161,49 @@ class SyncEnginePlantedDemoTest {
     }
 
     @Test
+    fun `an untouched demo library is still left behind when the first run was cut short after its downloads`() = runTest {
+        val plantedSong = "Demo song, as planted".encodeToByteArray()
+        val plantedSetlist = "Gig;date:2026-10-07;songs:song_1".encodeToByteArray()
+        val theirs = "A song of the folder's".encodeToByteArray()
+        val another = "Another song of the folder's".encodeToByteArray()
+        val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to plantedSong, GIG to plantedSetlist, song(2) to theirs))
+        var uploads = 0
+        val provider = FakeSyncProvider(files = mapOf(song(2) to theirs, song(3) to another), onUpload = { uploads++ })
+
+        synchronize(
+            local = local,
+            provider = provider,
+            document = indexOf(song(2) to theirs).copy(lastSyncedAt = 0),
+            plantedContentHash = { key -> mapOf(song(1) to plantedSong, GIG to plantedSetlist)[key]?.let(::localContentHash) },
+        )
+
+        assertEquals(0, uploads)
+        assertEquals(setOf(song(2), song(3)), provider.files.keys)
+        assertEquals(setOf(song(2), song(3)), local.files.keys)
+    }
+
+    @Test
+    fun `an untouched demo library is left behind in a folder joined after another account’s`() = runTest {
+        val plantedSong = "Demo song, as planted".encodeToByteArray()
+        val plantedSetlist = "Gig;date:2026-10-07;songs:song_1".encodeToByteArray()
+        val theirs = "A song of the folder's".encodeToByteArray()
+        val local = FakeLibraryFileLocalSource(files = mapOf(song(1) to plantedSong, GIG to plantedSetlist))
+        var uploads = 0
+        val provider = FakeSyncProvider(files = mapOf(song(2) to theirs), onUpload = { uploads++ })
+
+        synchronize(
+            local = local,
+            provider = provider,
+            document = indexOf(song(2) to theirs).copy(accountId = "another"),
+            plantedContentHash = { key -> mapOf(song(1) to plantedSong, GIG to plantedSetlist)[key]?.let(::localContentHash) },
+        )
+
+        assertEquals(0, uploads)
+        assertEquals(setOf(song(2)), provider.files.keys)
+        assertEquals(setOf(song(2)), local.files.keys)
+    }
+
+    @Test
     fun `an untouched demo library added back on a device that has synced with the folder is uploaded`() = runTest {
         val plantedSong = "Demo song, as planted".encodeToByteArray()
         val plantedSetlist = "Gig;date:2026-10-07;songs:song_1".encodeToByteArray()

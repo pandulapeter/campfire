@@ -30,8 +30,8 @@
     (`LibrarySyncRules` over `SetlistComparison`, so the engine never sees the setlist format);
   - a demo file this device planted that still hashes to `UserPreferences.demoLibraryContentHashes` and has no index
     entry. With an index entry it was changed back on purpose and keeps its copy.
-- **An untouched demo file joins a folder in use by leaving**: on a device whose index is still empty, one at its
-  planted hash that the folder lacks while it holds any document is deleted here instead of uploaded
+- **An untouched demo file joins a folder in use by leaving**: on a device no run of which has got to its end with this
+  folder (`lastSyncedAt` still 0, so a first run cut short after its downloads is still joining), one at its planted hash that the folder lacks while it holds any document is deleted here instead of uploaded
   (`PlantedFiles.kt`), checked again under the lock against the planted bytes and not counted by the deletion guard.
   Into an empty folder it uploads, and so do all of them where one planted file was edited here (the demo setlist names
   the demo songs). One a local document that was not planted names goes up too (`DocumentReferences`: Campfire's

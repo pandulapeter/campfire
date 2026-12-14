@@ -203,7 +203,7 @@ internal class SyncEngine(
                 index = planningIndex,
                 logger = logger,
                 onProgress = onProgress,
-            ).withUntouchedPlantedFilesLeftBehind(local, remote, knownKeys = prepared.knownKeys, plantedContentHash = plantedContentHash) { planted ->
+            ).withUntouchedPlantedFilesLeftBehind(local, remote, hasSynced = document.accountId == accountId && document.lastSyncedAt > 0, plantedContentHash = plantedContentHash) { planted ->
                 documentReferences.namedByUnplanted(planted, localListing, libraryFileLocalSource, logger)
             }
             if (planned.holdsDeletionsBack) asksForFollowUp = true
