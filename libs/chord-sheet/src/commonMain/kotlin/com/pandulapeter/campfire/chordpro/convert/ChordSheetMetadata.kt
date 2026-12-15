@@ -44,7 +44,7 @@ internal object ChordSheetMetadata {
             val name = when (label) {
                 in keyLabels -> "key"
                 in capoLabels -> "capo"
-                "temp\u00f3", "bpm", "\u05d8\u05de\u05e4\u05d5" -> "tempo"
+                "temp\u00f3", "bpm", "\u05d8\u05de\u05e4\u05d5", "\u062a\u0645\u067e\u0648" -> "tempo"
                 "\u00fctemmutat\u00f3", in foreignTimeLabels -> "time"
                 "el\u0151ad\u00f3", "band" -> "artist"
                 "by", "words and music by", "words and music", in foreignCreditLabels -> CREDIT
@@ -69,7 +69,8 @@ internal object ChordSheetMetadata {
                 "time" -> value.takeIf { label !in foreignTimeLabels || timeSignature.matches(value) }.orEmpty()
                 // The labels the sites outside the English-speaking world write are read with a value of a key only,
                 // since a line such as "Tom: here we go" is as likely a cue in the lyrics.
-                "key" -> value.takeIf { label in setOf("key", "hangnem") || isChordOrLatinName(ascii(value)) }.orEmpty()
+                // A Persian page names its key in its own script (`لا مینور`), which the file keeps as the chord it is.
+                "key" -> (ChordSheetPersianKeys.standard(value) ?: value).takeIf { label in setOf("key", "hangnem") || isChordOrLatinName(ascii(it)) }.orEmpty()
                 else -> value
             }
         }
@@ -138,10 +139,10 @@ internal object ChordSheetMetadata {
 
     private val keyLabels = setOf(
         "key", "key of", "hangnem", "t\u00f3nina", "tom", "tono", "tonalidad", "tonart", "tonalit\u00e9", "tonalit\u00e0", "tonacja", "toonsoort",
-        "tonalitate", "\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea",
+        "tonalitate", "\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea", "\u06af\u0627\u0645",
     )
     internal val capoLabels = setOf(
-        "capo", "capotraste", "cejilla", "kapodaster", "kapodastr", "capodastre", "kapo", "capodastru", "capotasto", "\u05e7\u05d0\u05e4\u05d5",
+        "capo", "capotraste", "cejilla", "kapodaster", "kapodastr", "capodastre", "kapo", "capodastru", "capotasto", "\u05e7\u05d0\u05e4\u05d5", "\u06a9\u0627\u067e\u0648",
     )
 
     /**
@@ -183,19 +184,19 @@ internal object ChordSheetMetadata {
     /** The composer and lyricist labels of the app's languages besides English, which `{composer}` and `{lyricist}` hold. */
     private val composerLabels = setOf(
         "composi\u00e7\u00e3o", "composici\u00f3n", "compositor", "komponist", "compositeur", "compositore", "zeneszerz\u0151", "compozitor", "kompozytor",
-        "skladatel", "\u05dc\u05d7\u05df",
+        "skladatel", "\u05dc\u05d7\u05df", "\u0622\u0647\u0646\u06af\u0633\u0627\u0632",
     )
     private val lyricistLabels = setOf(
         "letrista", "textdichter", "parolier", "paroliere", "sz\u00f6veg\u00edr\u00f3", "textier", "autor tekstu", "texta\u0159",
-        "\u05de\u05d9\u05dc\u05d9\u05dd",
+        "\u05de\u05d9\u05dc\u05d9\u05dd", "\u062a\u0631\u0627\u0646\u0647\u200c\u0633\u0631\u0627", "\u062a\u0631\u0627\u0646\u0647 \u0633\u0631\u0627",
     )
 
     /** The time signature labels of the app's languages besides English and Hungarian, all words a lyric may open with too. */
-    private val foreignTimeLabels = setOf("m\u0103sur\u0103", "taktart", "comp\u00e1s", "mesure", "metro", "\u05de\u05e9\u05e7\u05dc")
+    private val foreignTimeLabels = setOf("m\u0103sur\u0103", "taktart", "comp\u00e1s", "mesure", "metro", "\u05de\u05e9\u05e7\u05dc", "\u0631\u06cc\u062a\u0645", "\u0645\u06cc\u0632\u0627\u0646")
     private val metadata = Regex(
-        "^(Capo|Capotraste|Cejilla|Kapodaster|Kapodastr|Capodastre|Kapo|Capodastru|Capotasto|\u05e7\u05d0\u05e4\u05d5|" +
-            "Key|Hangnem|T\u00f3nina|Tom|Tono|Tonalidad|Tonart|Tonalit\u00e9|Tonalit\u00e0|Tonacja|Toonsoort|Tonalitate|\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea|" +
-            "Tempo|Temp\u00f3|BPM|\u05d8\u05de\u05e4\u05d5|Time signature|Time|\u00dctemmutat\u00f3|M\u0103sur\u0103|Taktart|Comp\u00e1s|Mesure|Metro|\u05de\u05e9\u05e7\u05dc|" +
+        "^(Capo|Capotraste|Cejilla|Kapodaster|Kapodastr|Capodastre|Kapo|Capodastru|Capotasto|\u05e7\u05d0\u05e4\u05d5|\u06a9\u0627\u067e\u0648|" +
+            "Key|Hangnem|T\u00f3nina|Tom|Tono|Tonalidad|Tonart|Tonalit\u00e9|Tonalit\u00e0|Tonacja|Toonsoort|Tonalitate|\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea|\u06af\u0627\u0645|" +
+            "Tempo|Temp\u00f3|BPM|\u05d8\u05de\u05e4\u05d5|\u062a\u0645\u067e\u0648|Time signature|Time|\u00dctemmutat\u00f3|M\u0103sur\u0103|Taktart|Comp\u00e1s|Mesure|Metro|\u05de\u05e9\u05e7\u05dc|\u0631\u06cc\u062a\u0645|\u0645\u06cc\u0632\u0627\u0646|" +
             "Artist|Band|El\u0151ad\u00f3|Song|Title|Album|Year|Composer|Lyricist|words (?:and|&) music by|words (?:and|&) music|by|" +
             (foreignCreditLabels + composerLabels + lyricistLabels).sortedByDescending { it.length }.joinToString("|") + ")" +
             "\\s*[:;]\\s*(.+)$",

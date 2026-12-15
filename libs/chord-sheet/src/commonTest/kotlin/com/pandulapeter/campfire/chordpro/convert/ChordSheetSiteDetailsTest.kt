@@ -93,6 +93,22 @@ class ChordSheetSiteDetailsTest {
     }
 
     @Test
+    fun `a Persian page’s details become the header with the value on its label’s line or the next`() {
+        val song = "\n\nG      C\nHello world"
+        // "Key: F sharp minor", "Tempo", "Meter", "Composer", and "Lyricist".
+        val result = convert("گام: فا دیز مینور\nتمپو: 96\nمیزان: 6/8\nآهنگساز: Another\nترانه‌سرا: Someone$song")
+        assertTrue(result.startsWith("{key: F#m}\n{tempo: 96}\n{time: 6/8}\n{composer: Another}\n{lyricist: Someone}\n"), result)
+        for ((label, value) in listOf("گام:" to "سی بمل ماژور", "تمپو:" to "120", "ریتم:" to "3/4")) {
+            val split = convert("Riverlight\n$label\n$value$song")
+            assertFalse(value in split.substringAfter("}\n\n"), split)
+        }
+        assertTrue(convert("Riverlight\nگام:\nسی بمل ماژور$song").contains("{key: Bb}"))
+        assertTrue(convert("گام: لا مینور\nکاپو: 2$song").startsWith("{key: Am}\n{capo: 2}\n"))
+        // A rhythm or a bar named with no time signature is as likely sung.
+        assertTrue(convert("ریتم: دل من$song").contains("ریتم: دل من"))
+    }
+
+    @Test
     fun `a capo of none is written as nothing`() {
         for (line in listOf("Capo: No capo", "Capo: none", "Capo: 0", "Capo: -", "Capotraste: Sem capotraste", "Kapodaster: ohne", "Sem capotraste")) {
             assertEquals("[G]Hello [C]world\n", convert("$line\nG      C\nHello world"), line)

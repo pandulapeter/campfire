@@ -163,9 +163,10 @@ internal object ChordSheetSiteDetails {
         val trimmed = row.trim()
         val label = emptyLabel.find(trimmed)?.groupValues?.get(1)?.takeIf { rowStart.containsMatchIn(trimmed) } ?: return false
         val candidate = value.trim()
-        val isValue = when (ChordSheetMetadata.metadata("$label: $candidate")?.first) {
+        val read = ChordSheetMetadata.metadata("$label: $candidate")
+        val isValue = when (read?.first) {
             "capo", ChordSheetMetadata.NO_CAPO -> isCapoValue(candidate) && after?.trim()?.let { isCapoValue(it) } != true
-            "key" -> isChordOrLatinName(ascii(candidate))
+            "key" -> isChordOrLatinName(ascii(read.second))
             "tempo" -> tempoValue.matches(candidate)
             "time" -> timeValue.matches(candidate)
             else -> false
@@ -210,6 +211,7 @@ internal object ChordSheetSiteDetails {
         "Difficulté", "Difficoltà", "Nehézség", "Dificultate", "Trudność", "Obtížnost", "Author", "Autor", "Auteur", "Autore",
         "Szerző",
         "קאפו", "טונליות", "טמפו", "משקל",
+        "کاپو", "گام", "تمپو", "ریتم", "میزان",
         "כיוונון",
     ).sortedByDescending { it.length }.joinToString("|")
     private val rowLabel = Regex("(?:$rowLabels)\\s*:")
