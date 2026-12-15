@@ -209,4 +209,55 @@ class ChordProSungSectionsTest {
             ChordProSungSections.withSungTimes(text, ordinal = 0, times = 2),
         )
     }
+
+    private val hiddenBridge = "{start_of_grid: Bridge}\n{x_campfire_hidden}\n| G | C |\n{end_of_grid}\n\n"
+
+    private fun gridsOf(text: String) = ChordProSungSections.sectionsOf(text).map { it.grid }
+
+    private fun verseRenamed(text: String, label: String?) = ChordProSongBlocks.withBlockRenamed(text, block = 1, environment = "verse", label = label)
+
+    /** What [rename] makes of [text] with each longer start of [name] given in turn, every section playing what it did. */
+    private fun typed(text: String, name: String, rename: (String, String) -> String) = name.indices.fold(text) { written, last ->
+        rename(written, name.take(last + 1)).also { assertEquals(gridsOf(text), gridsOf(it)) }
+    }
+
+    @Test
+    fun `a name typed letter by letter past a hidden grid’s label leaves what it leaves written at once`() {
+        listOf("{start_of_verse}\n[G]One [C]two\n{end_of_verse}", "[G]One [C]two").forEach { section ->
+            val text = hiddenBridge + section
+            val atOnce = verseRenamed(text, "Bridge 2")
+            assertEquals("$hiddenBridge{start_of_verse: Bridge 2}\n[G]One [C]two\n{end_of_verse}", atOnce)
+            assertEquals(atOnce, typed(text, "Bridge 2", ::verseRenamed))
+        }
+    }
+
+    @Test
+    fun `a none a name needed is taken out once the name binds nothing`() {
+        val text = "$hiddenBridge{start_of_verse}\n[G]One [C]two\n{end_of_verse}"
+        val bound = verseRenamed(text, "Bridge")
+        assertEquals("$hiddenBridge{start_of_verse: Bridge}\n{x_campfire_over: none}\n[G]One [C]two\n{end_of_verse}", bound)
+        val free = verseRenamed(bound, "Bridge 2")
+        assertEquals("$hiddenBridge{start_of_verse: Bridge 2}\n[G]One [C]two\n{end_of_verse}", free)
+        assertEquals(listOf(listOf(null), listOf(null), listOf(null)), listOf(text, bound, free).map(::gridsOf))
+    }
+
+    @Test
+    fun `a none no name needed is kept by a rename`() {
+        val text = "$hiddenBridge{start_of_verse: First}\n{x_campfire_over: none}\n[G]One [C]two\n{end_of_verse}"
+        assertEquals(text.replace("First", "Second"), verseRenamed(text, "Second"))
+    }
+
+    @Test
+    fun `a none beside a style line is kept by a rename`() {
+        val text = "$hiddenBridge{start_of_verse: Bridge}\n{x_campfire_over: none}\n{x_campfire_style: folk}\n[G]One [C]two\n{end_of_verse}"
+        assertEquals(text.replace("verse: Bridge", "verse: Second"), verseRenamed(text, "Second"))
+    }
+
+    @Test
+    fun `a hidden grid relabelled letter by letter past a section’s kind leaves what it leaves written at once`() {
+        val text = "$hiddenBridge{start_of_verse}\n[G]One [C]two\n{end_of_verse}"
+        fun relabelled(text: String, label: String) = ChordProGridSections.withLabel(text, environment = 0, label = label)
+        assertEquals(text.replace("Bridge", "Verse 2"), relabelled(text, "Verse 2"))
+        assertEquals(relabelled(text, "Verse 2"), typed(text, "Verse 2", ::relabelled))
+    }
 }

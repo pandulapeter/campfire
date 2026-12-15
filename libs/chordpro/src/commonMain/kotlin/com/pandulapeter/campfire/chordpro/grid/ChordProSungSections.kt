@@ -320,19 +320,30 @@ public object ChordProSungSections {
      * another section or lets one go ([com.pandulapeter.campfire.chordpro.model.SungOver.isImplicit]). A section that
      * played a grid names it as it is found now, in a directive of its own (one bound by a label gets one, since the
      * label no longer binds it), its style and times kept; one a new label would bind that played nothing says so
-     * ([SungOverDirectives.NONE]). A directive naming a grid the text does not hold is left alone, and so is a section
-     * whose grid no name finds any longer (a name an earlier grid answers to).
+     * ([SungOverDirectives.NONE]), and one whose `none` only its old name needed has it taken out again, so that a name
+     * typed letter by letter leaves no more behind than one written at once. A directive naming a grid the text does not
+     * hold is left alone, and so is a section whose grid no name finds any longer (a name an earlier grid answers to).
      */
     internal fun withPlaysKept(text: String, renamed: String): String {
         val before = Reading(text)
         val after = Reading(renamed)
         if (before.groups.size != after.groups.size) return renamed
-        fun Reading.played(index: Int) = groups[index].sungOver?.let { finder.of(it) }?.environment
+        val lines by lazy { ChordProLineScanner.read(text).associateBy { it.index } }
+        fun isBoundWithoutDirective(text: String, index: Int) =
+            Reading(withSungOver(text, index, name = null, styleName = null, times = null)).played(index) != null
+        // Only the line written below: one saying more, or a style beside it, is the user's own.
+        fun isNoneNoLongerNeeded(index: Int): Boolean {
+            val group = before.groups[index]
+            if (group.directive?.isNone != true || group.directiveLines.size > 1 || group.styleLines.isNotEmpty()) return false
+            return lines[group.directiveLine]?.raw?.trim() == SungOverDirectives.lineOf(SungOverDirectives.NONE, times = null) &&
+                isBoundWithoutDirective(text, index) && !isBoundWithoutDirective(renamed, index)
+        }
         return before.groups.indices.fold(renamed) { written, index ->
             val was = before.played(index)
             val sungOver = after.groups[index].sungOver
             when {
-                was == after.played(index) -> written
+                was == after.played(index) ->
+                    if (was == null && isNoneNoLongerNeeded(index)) withSungOver(written, index, name = null, styleName = null, times = null) else written
                 was == null -> if (sungOver?.isImplicit == true) withSungOver(written, index, SungOverDirectives.NONE, styleName = null, times = null) else written
                 else -> {
                     val name = after.finder.names[was]?.takeIf { after.finder.named(it)?.environment == was } ?: return@fold written
@@ -351,6 +362,9 @@ public object ChordProSungSections {
         /** The first section of the chorus each recall repeats, by block index ([SongReading.recalledFrom]). */
         val recalledFrom: Map<Int, Int>
         val finder by lazy { GridFinder(song) }
+
+        /** The grid the section [index] of [groups] plays, by its environment, or null where it plays none. */
+        fun played(index: Int) = groups[index].sungOver?.let { finder.of(it) }?.environment
 
         /** Every tab of the song, its bars and named chords read with no tuning (never its notes), by its environment. */
         val tabsByEnvironment by lazy {

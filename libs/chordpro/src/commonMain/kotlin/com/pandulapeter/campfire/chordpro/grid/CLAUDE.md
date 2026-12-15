@@ -70,8 +70,9 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
   matches a part playing it fewer times, and every writer taking such a match folds it into `|: … :|` first, each other
   part keeping its bars. Never a reader's rule: a pass stays a round of the repeat.
 - Sections are found by the parser's own `SectionGroup`s, never by a second walk. **A rename keeps what every section
-  plays** (`withPlaysKept`): one a new label would bind that played nothing says `none`. Removing a grid removes the
-  directives finding it. Every lookup by name is a map's (`GridFinder`, built once per reading).
+  plays** (`withPlaysKept`): one a new label would bind that played nothing says `none`, and says it no longer once the
+  label binds nothing. Removing a grid removes the directives finding it. Every lookup by name is a map's
+  (`GridFinder`, built once per reading).
 - Hidden grids are written directives first, then grids bottom up, as a grid inserted shifts the indices after it.
   Suggestions put the fewest passes first, since a grid played through once is the section's own part and one going
   round is a fragment of it.
