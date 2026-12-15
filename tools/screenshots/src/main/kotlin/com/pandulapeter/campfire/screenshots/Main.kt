@@ -18,7 +18,7 @@ import java.io.File
 import kotlin.system.exitProcess
 
 /**
- * Renders the store screenshots - every [Shot] on every [Device] - and the [banners] the composed images show, into a
+ * Renders the screens of the store screenshots - every one of [listingScreens] - and the [banners] the composed images show, into a
  * folder per device or banner.
  *
  * `./gradlew :tools:screenshots:run` writes them to `tools/screenshots/renders` (gitignored), replacing what an earlier
@@ -89,10 +89,8 @@ fun main(args: Array<String>) {
     // The listing, and the banners the stores show in every language, are taken in every language of the app, each in a
     // folder of its own, which the framing reads.
     val languages = AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT && (onlyLanguages == null || it.id in onlyLanguages) }
-    val listing = Device.entries.filter { it.isInListing }.flatMap { device ->
-        languages.flatMap { language ->
-            device.listingShots.map { shot -> Job("listing", "${device.folder}/${language.id}", shot.id, device, shot.inTheme(shot.uiMode, language)) }
-        }
+    val listingJobs = listingScreens.flatMap { (device, shot) ->
+        languages.map { language -> Job("listing", "${device.folder}/${language.id}", shot.id, device, shot.inTheme(shot.uiMode, language)) }
     }
     val bannerJobs = banners.flatMap { banner ->
         (if (banner.isForStores) languages else listOf(null)).flatMap { language ->
@@ -113,7 +111,7 @@ fun main(args: Array<String>) {
     // The promotional video's footage is a minute of frames, so a run renders it only when its set is asked for by name,
     // never along with its device.
     val byNameOnly = setOf("promo")
-    val renders = (listing + bannerJobs + websiteJobs + promoJobs)
+    val renders = (listingJobs + bannerJobs + websiteJobs + promoJobs)
         .filter { if (only == null) it.set !in byNameOnly else it.set in only || (it.set !in byNameOnly && (it.device.name in only || it.shot.id in only)) }
         .filter { appleChrome == null || it.device.hasAppleChrome == appleChrome }
         .filterIndexed { index, _ -> index % shard.count == shard.index }

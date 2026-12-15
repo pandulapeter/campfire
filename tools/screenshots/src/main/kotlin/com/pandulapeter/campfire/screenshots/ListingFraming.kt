@@ -13,17 +13,16 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.Density
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.theme.ProvideScriptFaces
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.skia.Image
 import java.io.File
 
 /**
- * Frames the listing's renders in [renders] (`<device folder>/<language>/<shot id>.png`) into [output]: every listing
- * image of every store, in every language whose texts are in [texts] (`documentation/store-listings/screenshot-texts`),
- * as `<store>/<language>/<device>-<n>.png`, numbered by the shot's place in the listing, or only those of [stores].
- * Returns how many images were missing their render or their text.
+ * Frames the listing's renders in [renders] (`<device folder>/<language>/<shot id>.png`) into [output]: every image of
+ * the [listing] on every listing device, in every language whose texts are in [texts]
+ * (`documentation/store-listings/screenshot-texts`), as `<store>/<language>/<device>-<n>.png`, numbered by its place in
+ * the listing, or only those of [stores]. Returns how many images were missing a render or their text.
  */
 internal suspend fun frameListing(renders: File, texts: File, output: File, stores: Set<String>?, languages: Set<String>?): Int {
     val byLanguage = readAllListingTexts(texts).filterKeys { languages == null || it in languages }
@@ -31,18 +30,25 @@ internal suspend fun frameListing(renders: File, texts: File, output: File, stor
     var missing = 0
     devices.forEach { device ->
         val canvas = checkNotNull(device.listingCanvas)
-        byLanguage.forEach { (language, byShot) ->
-            for (shot in device.listingShots) {
-                val source = File(renders, "${device.folder}/$language/${shot.id}.png")
-                val text = byShot[shot.id]
-                if (!source.isFile || text == null) {
+        byLanguage.forEach { (language, byEntry) ->
+            for (entry in device.listingEntries) {
+                val sources = entry.screens(device).map { it to File(renders, "${it.device.folder}/$language/${it.shot.id}.png") }
+                val text = byEntry[entry.id]
+                val unrendered = sources.map { it.second }.filterNot(File::isFile)
+                if (unrendered.isNotEmpty() || text == null) {
                     missing++
-                    println("missing: ${source.relativeTo(renders)}${if (text == null) " (no text)" else ""}")
+                    println("missing: ${device.folder}/$language/${entry.id}${unrendered.joinToString("") { " (no ${it.relativeTo(renders)})" }}${if (text == null) " (no text)" else ""}")
                     continue
                 }
-                val file = File(output, "${canvas.store}/$language/${canvas.name}-${shots.indexOf(shot) + 1}.png")
+                val file = File(output, "${canvas.store}/$language/${canvas.name}-${listing.indexOf(entry) + 1}.png")
                 file.parentFile.mkdirs()
-                val framed = Image.makeFromEncoded(source.readBytes()).use { screen -> frame(canvas = canvas, shot = shot, text = text, language = language, screen = screen) }
+                val screens = sources.map { (screen, source) ->
+                    FramedScreen(
+                        bitmap = Image.makeFromEncoded(source.readBytes()).use { it.toComposeImageBitmap() },
+                        kind = checkNotNull(screen.device.listingCanvas).frame,
+                    )
+                }
+                val framed = frame(canvas = canvas, entry = entry, text = text, language = language, screens = screens, isLight = entry.isLight(device))
                 file.writeBytes(framed.use { encodeImage(image = it, extension = "png") })
             }
             println("framed ${device.folder} / $language")
@@ -52,13 +58,19 @@ internal suspend fun frameListing(renders: File, texts: File, output: File, stor
 }
 
 /**
- * One listing image of [shot] on [canvas], with [text]'s headline and chips around [screen], in [language] (its id). The
+ * The image of [entry] on [canvas], with [text]'s headline and chips over [screens], in [language] (its id). The
  * bundled script faces are registered as the app's own renders register them, since Inter has no Hebrew.
  */
-private suspend fun frame(canvas: ListingCanvas, shot: Shot, text: ListingText, language: String, screen: Image): Image {
-    val styles = listingChipStyles[shot.id].orEmpty()
-    require(styles.size == text.chips.size) { "${shot.id} has ${text.chips.size} chip texts for ${styles.size} chips." }
-    val bitmap = screen.toComposeImageBitmap()
+private suspend fun frame(
+    canvas: ListingCanvas,
+    entry: ListingEntry,
+    text: ListingText,
+    language: String,
+    screens: List<FramedScreen>,
+    isLight: Boolean,
+): Image {
+    val icons = listingChipIcons[entry.id].orEmpty()
+    require(icons.size == text.chips.size) { "${entry.id} has ${text.chips.size} chip texts for ${icons.size} chips." }
     val isRightToLeft = isRightToLeft(language)
     val scene = ImageComposeScene(
         width = canvas.widthPx,
@@ -69,10 +81,9 @@ private suspend fun frame(canvas: ListingCanvas, shot: Shot, text: ListingText, 
         ProvideScriptFaces {
             ListingImage(
                 headline = if (canvas.isLandscape) text.headline.replace('\n', ' ') else text.headline,
-                frame = canvas.frame,
-                screen = bitmap,
-                isLight = shot.uiMode == UserPreferences.UiMode.LIGHT,
-                chips = text.chips.zip(styles) { chip, style -> ListingChip(chip, style.icon, style.accent, style.corner) },
+                screens = screens,
+                isLight = isLight,
+                chips = text.chips.zip(icons, ::ListingChip),
                 isRightToLeft = isRightToLeft,
             )
         }

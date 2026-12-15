@@ -19,8 +19,9 @@ import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
  *
  * The pixel sizes are real devices' screens: the iPhone 17 Pro Max, the iPhone Duo's inner display unfolded and on its
  * side, the 13" iPad Pro, the Pixel 9, and the 14" and 16" MacBook Pros, and for the Android tablets a screen a little
- * narrower than 16:10. The densities are the platforms' own for those screens (2x on a Retina display, which is also
- * Windows at 200%), which decides how much of the app fits, so the shots show as much of a song as the device would.
+ * narrower than 16:10. The densities are the platforms' own for those screens, which decides how much of the app fits, so
+ * the shots show as much of a song as the device would; but the Mac and the PC are drawn larger than their own 2x, since a
+ * store shows a computer's screenshot so small that nothing in it could be read otherwise.
  *
  * @property folder The name of the folder the shots are written to.
  */
@@ -139,7 +140,7 @@ internal enum class Device(
         platform = ImpersonatedPlatform.MACOS,
         widthPx = 3456,
         heightPx = 2234,
-        density = 2f,
+        density = 2.7f,
         chrome = SystemChrome.MacOs,
     ),
     WINDOWS(
@@ -147,7 +148,7 @@ internal enum class Device(
         platform = ImpersonatedPlatform.WINDOWS,
         widthPx = 3456,
         heightPx = 2234,
-        density = 2f,
+        density = 2.7f,
         chrome = SystemChrome.Windows,
     ),
 
@@ -167,6 +168,9 @@ internal enum class Device(
     );
 
     val isPhone get() = this == ANDROID_PHONE || this == ANDROID_FOLDABLE_FOLDED || this == IPHONE
+
+    /** Whether the app has an upright screen too narrow for what a wide one shows side by side. */
+    val isUpright get() = widthPx < heightPx
 
     /** Whether the system chrome drawn around the app is set in Apple's own fonts ([Fonts]), which only a Mac has. */
     val hasAppleChrome get() = chrome != SystemChrome.None && (platform == ImpersonatedPlatform.IOS || platform == ImpersonatedPlatform.MACOS)

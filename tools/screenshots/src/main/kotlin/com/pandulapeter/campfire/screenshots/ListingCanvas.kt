@@ -44,7 +44,7 @@ internal val Device.listingCanvas
     }
 
 /**
- * The device each of [shots] is taken on for Google Play's foldable screenshots, which are one row of three devices'
+ * The device each image of the [listing] is of for Google Play's foldable screenshots, which are one row of three devices'
  * images, since it asks for at least one in each of their shapes: the folded one takes the shots that leave its short
  * screen room for their chips.
  */
@@ -59,12 +59,12 @@ private val foldableRow = listOf(
     Device.ANDROID_FOLDABLE_LANDSCAPE,
 )
 
-/** The listing's shots taken on this device: all of them, or a foldable's share of [foldableRow]. */
-internal val Device.listingShots
+/** The listing's images of this device: all of them, or a foldable's share of [foldableRow]. */
+internal val Device.listingEntries
     get() = when {
         !isInListing -> emptyList()
-        this in foldableRow -> shots.filterIndexed { index, _ -> foldableRow[index] == this }
-        else -> shots
+        this in foldableRow -> listing.filterIndexed { index, _ -> foldableRow[index] == this }
+        else -> listing
     }
 
 private const val GOOGLE_PLAY = "google-play"

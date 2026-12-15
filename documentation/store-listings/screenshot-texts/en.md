@@ -11,161 +11,122 @@
 
 The headline and the feature chips of every store screenshot, read by `tools/screenshots`, which draws them on
 every device's images; a file per language of the app. A headline breaks its lines where its block does on a
-phone or a tablet held upright and is one line elsewhere. A chip names what its shot shows but its headline does
-not, in the app's own words for it, and keeps to a few words: it wraps on a phone, and German and Hungarian run
-long. The chips' icons and places are the shot's, in `ListingChipStyles.kt`, in this file's order. The last headline
+phone or a tablet held upright and is one line elsewhere. A chip names what its image shows but its headline does
+not, in the app's own words for it. The chips stand in one row, and a headline or a row too long for its image is set
+smaller, so a translation keeps both about as long as the English. The chips' icons are in `ListingChipIcons.kt`, in
+this file's order. The last headline
 is the caption of Apple's search results image, one line over its devices.
 
-## 01-songs headline (50 characters max)
+## song headline (50 characters max)
 
 ```
-Your songbook,
-synced to every screen
+Lyrics and chords,
+ready to play
 ```
 
-## 01-songs chips (3 max, 44 characters each)
+## song chips (2 max, 44 characters each)
 
 ```
-Import from other apps, PDF, and Word
+Page turns, pedals, and auto scroll
 ```
 
-```
-Syncs through Dropbox or Google Drive
-```
-
-## 02-song headline (50 characters max)
+## backing headline (50 characters max)
 
 ```
-Laid out for
-the way you play
+A band that plays
+your chords
 ```
 
-## 02-song chips (3 max, 44 characters each)
+## backing chips (2 max, 44 characters each)
 
 ```
-Turn pages by tap, pedal, or auto scroll
+Drums, bass, guitar, and more
 ```
 
-```
-Every chord, with diagrams
-```
-
-```
-Tabs and sheet music
-```
-
-## 03-metronome-tuner headline (50 characters max)
-
-```
-A metronome and tuner
-in every song
-```
-
-## 03-metronome-tuner chips (3 max, 44 characters each)
-
-```
-Tap tempo
-```
-
-```
-Any instrument & tuning
-```
-
-## 04-setlists headline (50 characters max)
+## setlists headline (50 characters max)
 
 ```
 Setlists
 ready for the gig
 ```
 
-## 04-setlists chips (3 max, 44 characters each)
+## setlists chips (2 max, 44 characters each)
 
 ```
-Adds up the running time
-```
-
-```
-Counts down to the gig
+Running time
 ```
 
 ```
-Share as a link
+Countdown to the gig
 ```
 
-## 05-editor headline (50 characters max)
+## chords-scales headline (50 characters max)
 
 ```
-ChordPro editor
-with live preview
+Chords and scales
+for your instrument
 ```
 
-## 05-editor chips (3 max, 44 characters each)
+## chords-scales chips (2 max, 44 characters each)
 
 ```
-Paste from any website
+Guitar, ukulele, banjo, piano, and more
 ```
 
-```
-Syntax highlighting
-```
+## editor headline (50 characters max)
 
 ```
-Prettify in one go
+Edit the song
+right on the page
 ```
 
-## 06-scales headline (50 characters max)
+## editor chips (2 max, 44 characters each)
 
 ```
-Every scale and mode,
-on your instrument
+Drag a chord onto its syllable
 ```
 
-## 06-scales chips (3 max, 44 characters each)
+## metronome-tuner headline (50 characters max)
 
 ```
-Scale suggestions for each song
+Metronome and tuner
+in every song
 ```
 
-```
-Hear any scale played
-```
+## metronome-tuner chips (2 max, 44 characters each)
 
 ```
-Notes & intervals
-```
-
-## 07-chords headline (50 characters max)
-
-```
-Chords for guitar,
-ukulele, and more
-```
-
-## 07-chords chips (3 max, 44 characters each)
-
-```
-Pick your own shapes
+Tap tempo
 ```
 
 ```
-German, Latin, and Nashville names
+Any tuning
 ```
 
-## 08-export headline (50 characters max)
+## import-export headline (50 characters max)
 
 ```
-Print a song
-or the whole set
+Import anything,
+print or share it
 ```
 
-## 08-export chips (3 max, 44 characters each)
+## import-export chips (2 max, 44 characters each)
 
 ```
-Chord diagrams on paper
+PDF, Word, web pages, and backups
 ```
 
+## library headline (50 characters max)
+
 ```
-Share as PDF
+One library
+on all your screens
+```
+
+## library chips (2 max, 44 characters each)
+
+```
+Sync with Dropbox or Google Drive
 ```
 
 ## search-results headline (60 characters max)

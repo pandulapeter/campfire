@@ -398,7 +398,7 @@ all of them are always written:
   `values-*` folder the previous tag lacks: `git ls-tree -d --name-only <previous tag>:presentation/resources/src/commonMain/composeResources`, or
   `presentation/src/commonMain/composeResources` for a tag from before `:presentation` was split)
   — **`false` then stops the release before any build** — or when the release changes what any shot shows (a screen,
-  a string on one, the library in `tools/screenshots/library/`, `Shot.kt`, `Website.kt`, `Banners.kt`,
+  a string on one, the library in `tools/screenshots/library/`, `ListingShots.kt`, `Website.kt`, `Banners.kt`,
   `Compositions.kt`, or the `screenshot-texts`); else **`false`**. Say which and why when reporting back. With a new
   language, every store's `listings` must stay `true` too, or the release stops.
 - **Nothing misspelt is taken as absent** (see `.github/CLAUDE.md`): a misspelt store name or comment stops

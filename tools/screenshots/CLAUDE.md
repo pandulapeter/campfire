@@ -15,7 +15,7 @@ as each platform's listing shows it, at its device's own pixels, then framed. A 
 publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`); the `store-screenshots` and
 `website-screenshots` skills drive it locally, to look at a change. Its test source set holds the app's UI tests.
 
-- `./gradlew :tools:screenshots:run` writes `renders/<row label>/<NN-id>.png` (gitignored, replaced every run); its
+- `./gradlew :tools:screenshots:run` writes `renders/<row label>/<language>/<id>.png` (gitignored, replaced every run); its
   options are `Main.kt`'s. A device whose chrome is set in Apple's fonts needs a Mac.
 - **Every framed file is named by `.github/scripts/store_images.py`** (`SETS`, what a store's API takes; `MANUAL`, what
   stays by hand): a new device or image fails the release's check until it is named there, with its store's rules.
@@ -44,7 +44,7 @@ publishes them on CI (`.github/workflows/screenshots.yml`, `.github/CLAUDE.md`);
 - **Nothing reaches outside** (`Fakes.kt`): sync shows a connected account and runs nothing, the metronome is silent,
   the tuner hears only scripted readings, the file picker writes nothing. Covers come from the copied cache.
 - **Framing** renders nothing. A store image has no alpha channel (Apple refuses screenshots that have one).
-- **The shots** are `shots` in `Shot.kt`, each with a `drive` block that brings the app to its state through
+- **The shots** are `shots` in `ListingShots.kt`, each with a `drive` block that brings the app to its state through
   `CampfireViewModel`; keep their rules there so a retake is the same picture. Headlines and chips are drawn by the
   framing, never into the renders.
 - **Promo video footage** (`Promo.kt`, `--only promo`): `record` draws a frame every 1/60 s of the scene's clock, so

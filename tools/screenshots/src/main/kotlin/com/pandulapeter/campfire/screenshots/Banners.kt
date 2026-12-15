@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.screenshots
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 
 /**
- * A set of the listing's shots that one image shows at once, each on another device, which a [Composition] lays out: the
+ * A set of the [shots] that one image shows at once, each on another device, which a [Composition] lays out: the
  * README's banners, the Play Store's feature graphic, Apple's header and search results images, and the website's link
  * preview.
  *
@@ -33,16 +33,16 @@ internal class Banner(
 /**
  * The two banners at the top of the README - the same five shots, in the dark theme from the phone to the Mac and in
  * the light one from the Mac back to the phone - Apple's product page header and search results images, the Play
- * Store's feature graphic, which is the Android phone's first
- * two shots, and the website's link preview, the song on the Mac with the library on the iPhone in front of it.
+ * Store's feature graphic, which is the Android phone's library
+ * and song, and the website's link preview, the song on the Mac with the library on the iPhone in front of it.
  */
 internal val banners: List<Banner> by lazy {
     val slots = listOf(
-        Device.ANDROID_PHONE to "01-songs",
-        Device.IPHONE to "03-metronome-tuner",
-        Device.IPAD to "02-song",
-        Device.ANDROID_SMALL_TABLET to "04-setlists",
-        Device.MAC to "05-editor",
+        Device.ANDROID_PHONE to "songs",
+        Device.IPHONE to "tuner",
+        Device.IPAD to "song",
+        Device.ANDROID_SMALL_TABLET to "setlists",
+        Device.MAC to "editor",
     ).map { (device, id) -> device to shot(id) }
     listOf(
         Banner(
@@ -55,7 +55,7 @@ internal val banners: List<Banner> by lazy {
         ),
         Banner(
             folder = "Play Store - Banner",
-            slots = listOf(Device.ANDROID_PHONE to shot("01-songs"), Device.ANDROID_PHONE to shot("02-song")),
+            slots = listOf(Device.ANDROID_PHONE to shot("songs").inTheme(UserPreferences.UiMode.DARK), Device.ANDROID_PHONE to shot("song")),
             isForStores = true,
         ),
         // Apple's product page header (21:9) and search results image (3:2): every Apple device at once on the first,
@@ -63,28 +63,26 @@ internal val banners: List<Banner> by lazy {
         Banner(
             folder = "App Store - Header",
             slots = listOf(
-                Device.IPAD to shot("04-setlists").inTheme(UserPreferences.UiMode.DARK),
-                Device.MAC to shot("02-song"),
-                Device.IPHONE to shot("01-songs"),
+                Device.IPAD to shot("setlists").inTheme(UserPreferences.UiMode.DARK),
+                Device.MAC to shot("song"),
+                Device.IPHONE to shot("songs").inTheme(UserPreferences.UiMode.DARK),
             ),
             isForStores = true,
         ),
         Banner(
             folder = "App Store - Search results",
             slots = listOf(
-                Device.IPAD to shot("02-song"),
-                Device.IPHONE to shot("03-metronome-tuner").inTheme(UserPreferences.UiMode.DARK),
+                Device.IPAD to shot("song"),
+                Device.IPHONE to shot("tuner").inTheme(UserPreferences.UiMode.DARK),
             ),
             isForStores = true,
         ),
         Banner(
             folder = "Website - Link preview",
-            slots = listOf(Device.MAC to shot("02-song"), Device.IPHONE to shot("01-songs")),
+            slots = listOf(Device.MAC to shot("song"), Device.IPHONE to shot("songs").inTheme(UserPreferences.UiMode.DARK)),
         ),
     )
 }
-
-private fun shot(id: String) = shots.first { it.id == id }
 
 /** The banner rendered into [folder]. */
 internal fun banner(folder: String) = banners.first { it.folder == folder }

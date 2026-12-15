@@ -19,8 +19,6 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
-import com.pandulapeter.campfire.data.model.preferences.SongLayout
-import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.presentation.localization.StringsCs
@@ -39,27 +37,22 @@ import com.pandulapeter.campfire.presentation.localization.StringsRo
 import com.pandulapeter.campfire.presentation.localization.StringsSk
 import com.pandulapeter.campfire.presentation.localization.StringsUk
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
-import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroupHeader
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroups
-import com.pandulapeter.campfire.tuner.api.Tuner
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
-import org.koin.mp.KoinPlatform
 
 /**
- * One screenshot of the store listing, taken the same way on every [Device]. The rules each one follows are kept with
- * it, here, so that a retake is the same picture.
+ * One screen of the app, taken the same way on every [Device]. The rules each one follows are kept with it, so that a
+ * retake is the same picture.
  *
- * @property id The file name the shot is written under in each device's folder, after its place in the listing.
+ * @property id The file name the shot is written under in each device's folder.
  * @property preferences Stored preferences the shot needs on a device whatever the library's own say, by their key in
  *   `preferences.json`; the theme and the language are written from [uiMode] and [language].
+ * @property files Files written into the app's data folder before it starts, by their path in it, for what the library does
+ *   not hold (the Backing screen's draft); null deletes the library's own, for songs a shot has the app meet as new.
  * @property prepare Runs once the library has been read and before the app is composed, which is where a state that a
  *   screen only reads as it is first composed has to be set (a list's scroll position), so that the screen opens on it
  *   rather than being moved there.
@@ -73,6 +66,7 @@ internal class Shot(
     val uiMode: UserPreferences.UiMode,
     val language: AppLanguage = AppLanguage.ENGLISH,
     val preferences: (Device) -> Map<String, JsonElement> = { emptyMap() },
+    val files: (Device) -> Map<String, String?> = { emptyMap() },
     val prepare: suspend PrepareScope.() -> Unit = {},
     val drive: suspend ShotScope.() -> Unit = {},
     val beat: Int? = null,
@@ -87,6 +81,7 @@ internal class Shot(
         uiMode = uiMode,
         language = language,
         preferences = preferences,
+        files = files,
         prepare = prepare,
         drive = drive,
         beat = beat,
@@ -216,6 +211,12 @@ internal class ShotScope(
         drag(from, Offset(from.x, device.heightPx * y))
     }
 
+    /** Drags the list under the middle of the screen up by [fraction] of the screen's height, the way [scrollTo] does. */
+    suspend fun scrollUp(fraction: Float) {
+        val from = Offset(device.widthPx * 0.5f, device.heightPx * 0.75f)
+        drag(from, Offset(from.x, from.y - device.heightPx * fraction))
+    }
+
     /** Scrolls the text field on screen the way [scrollTo] scrolls a list, its text moved up by [fraction] of the screen's height. */
     @OptIn(ExperimentalComposeUiApi::class)
     suspend fun scrollTextField(fraction: Float) {
@@ -262,6 +263,14 @@ internal class ShotScope(
         .map { it.boundsInRoot.center.onScreen() }
         .sortedWith(compareBy({ it.y }, { it.x }))
 
+    /** Where what is labelled with a text holding [words] starts on screen, for touching a place within it. */
+    @OptIn(ExperimentalComposeUiApi::class)
+    fun topLeftOf(words: String): Offset? = scene.semanticsOwners
+        .firstNotNullOfOrNull { owner -> owner.unmergedRootSemanticsNode.find { node -> node.labels().any { words in it } } }
+        ?.boundsInRoot
+        ?.topLeft
+        ?.onScreen()
+
     private fun Offset.onScreen() = this + Offset(0f, windowTop)
 
     private fun SemanticsNode.find(predicate: (SemanticsNode) -> Boolean): SemanticsNode? =
@@ -277,140 +286,6 @@ internal class ShotScope(
         config.getOrNull(SemanticsProperties.ContentDescription)?.contains(label) == true ||
             config.getOrNull(SemanticsProperties.Text)?.any { it.text == label } == true
 }
-
-/** The listing, in the order the stores show it. */
-internal val shots = listOf(
-    // The library: the songs in English only, sorted by artist, from the top of the list.
-    Shot(
-        id = "01-songs",
-        uiMode = UserPreferences.UiMode.DARK,
-        preferences = { mapOf("sortingMode" to JsonPrimitive(UserPreferences.SortingMode.BY_ARTIST.id)) },
-        prepare = {
-            val unfiltered = awaitSongGroups { it.groups.isNotEmpty() }.filterKey
-            viewModel.songListState.toggleLanguageFilter("en")
-            awaitSongGroups { it.filterKey != unfiltered }
-        },
-    ),
-    // A song as it is played: the public domain House of the Rising Sun, opened from the library, its first section of
-    // controls and its chord diagrams followed by the start of the lyrics. At least the first verse has to be in view,
-    // so on a phone the picking pattern, which is a whole screen of tablature, is folded.
-    Shot(
-        id = "02-song",
-        uiMode = UserPreferences.UiMode.DARK,
-        preferences = { device ->
-            buildMap {
-                // The library's own text size takes the first verse off a phone, and on the Chromebook it breaks the
-                // picking pattern across two columns instead of keeping it whole in the first, as the iPad does. A
-                // phone's first page ends after the first verse whatever the text size, the room it leaves spread
-                // between its sections, so the phones take the largest text that still keeps the whole verse on it
-                // (one step more and the chord diagrams take two rows and push the verse off), which leaves the least
-                // room: 110% on the iPhone, 100% on the narrower Android phone.
-                when (device) {
-                    Device.IPHONE -> put("fontScale", JsonPrimitive(1.1f))
-                    Device.ANDROID_PHONE, Device.CHROMEBOOK -> put("fontScale", JsonPrimitive(1f))
-                    else -> Unit
-                }
-                put(
-                    "foldedSections",
-                    buildJsonObject {
-                        putJsonArray(HOUSE_OF_THE_RISING_SUN) {
-                            if (device.isPhone) add("Picking pattern#1")
-                        }
-                    },
-                )
-            }
-        },
-        drive = { openSong(HOUSE_OF_THE_RISING_SUN) },
-    ),
-    // The tools a song is played with: the public domain Amazing Grace on a guitar, its dock's tempo chip at the song's
-    // 80 BPM in 3/4, and the tuner sheet over it, the A string heard a little flat. The click is not
-    // playing, since opening the tuner sheet stops it. The sheet covers most of the screen, so what is left of the song
-    // shows what the other shots do not: a phone, whose first page would
-    // be nothing but the song's controls above the sheet, reads the song as one scrolling column moved on so that its
-    // intro, a chord grid, and the start of its sheet music show above the sheet.
-    Shot(
-        id = "03-metronome-tuner",
-        uiMode = UserPreferences.UiMode.LIGHT,
-        preferences = { device ->
-            buildMap {
-                put("instrument", JsonPrimitive(UserPreferences.Instrument.GUITAR.id))
-                put(
-                    "tunerSettings",
-                    buildJsonObject {
-                        put("referencePitch", 440)
-                        put("hasTurnedOnMicrophone", true)
-                    },
-                )
-                if (device.isPhone) put("songLayout", JsonPrimitive(SongLayout.CONTINUOUS.id))
-            }
-        },
-        drive = {
-            openSong(AMAZING_GRACE)
-            if (device.isPhone) scrollTo(string("song_details_section_abc"), SHEET_MUSIC_Y)
-            viewModel.dialogHost.showDialog(DialogType.Tuner)
-            settle()
-            (KoinPlatform.getKoin().get<Tuner>() as ScriptedTuner).hear(reading(note = 45, cents = -12f))
-            settle()
-        },
-    ),
-    // The setlists, latest day first: the Frey-Tully Nuptials in two days and Friday Night by the Lake tomorrow, each
-    // counting down under its header next to its running time, and the rest of the gigs below.
-    Shot(
-        id = "04-setlists",
-        uiMode = UserPreferences.UiMode.LIGHT,
-        preferences = { mapOf("setlistSortingMode" to JsonPrimitive(SetlistSortingMode.BY_DATE.id)) },
-        drive = { viewModel.selectTopLevelDestination(CampfireDestination.Setlists) },
-    ),
-    // The ChordPro editor on the public domain Home on the Range: its Text pane with the Shortcuts always unfolded, the text
-    // scrolled past the directives the file starts with, so that the page shows the song being written. The foldables draw
-    // the text largest, so theirs goes furthest. The editor opens on Visual until a player picks Text, so this one has.
-    Shot(
-        id = "05-editor",
-        uiMode = UserPreferences.UiMode.DARK,
-        preferences = { mapOf("isEditorVisualShown" to JsonPrimitive(false)) },
-        drive = {
-            viewModel.editorSession.openEditor(HOME_ON_THE_RANGE)
-            settle()
-            tapIfPresent(string("song_editor_show_shortcuts"))
-            scrollTextField(if (device == Device.IPHONE_DUO || device == Device.ANDROID_FOLDABLE_LANDSCAPE) EDITOR_SCROLL_LARGE_TEXT else EDITOR_SCROLL)
-        },
-    ),
-    // The scales: the Scales tab on a guitar in its standard tuning, in the key of A, with the sheet of A minor
-    // pentatonic open over it, its shapes along the neck and the chords it stacks into.
-    Shot(
-        id = "06-scales",
-        uiMode = UserPreferences.UiMode.DARK,
-        preferences = { mapOf("instrument" to JsonPrimitive(UserPreferences.Instrument.GUITAR.id)) },
-        prepare = { viewModel.chordTools.scales.keyIndex = KEY_A },
-        drive = {
-            viewModel.selectTopLevelDestination(CampfireDestination.Scales)
-            settle()
-            viewModel.dialogHost.showDialog(DialogType.Scale(scaleId = "minor_pentatonic", rootName = "A"))
-        },
-    ),
-    // The chord diagrams: the Chords tab on a ukulele in its standard tuning, so that the listing shows the app drawing
-    // more than the guitar the other shots play, with the chords of C in the shapes the songs would draw them with.
-    Shot(
-        id = "07-chords",
-        uiMode = UserPreferences.UiMode.LIGHT,
-        preferences = { mapOf("instrument" to JsonPrimitive(UserPreferences.Instrument.UKULELE.id)) },
-        drive = { viewModel.selectTopLevelDestination(CampfireDestination.Chords) },
-    ),
-    // Amazing Grace exported as a PDF, from the library's own song menu: A4 in landscape (in portrait on the small
-    // Android tablet, whose upright window shows a portrait page larger), two columns and every option ticked, so the
-    // preview shows the chord diagrams, the key, the tempo, the comments and the details. Share stands next to Save on
-    // the phones and tablets, as the platforms' file pickers offer it there and not on a desktop.
-    Shot(
-        id = "08-export",
-        uiMode = UserPreferences.UiMode.LIGHT,
-        preferences = { device ->
-            mapOf(
-                "printSettings" to printSettings(isLandscape = device != Device.ANDROID_SMALL_TABLET),
-            )
-        },
-        drive = { viewModel.dialogHost.showDialog(DialogType.Export(song = song(AMAZING_GRACE))) },
-    ),
-)
 
 /** Every export option on, in the PDF format: A4, two columns, in portrait or [isLandscape]. */
 internal fun printSettings(isLandscape: Boolean) = buildJsonObject {
@@ -435,15 +310,6 @@ internal fun printSettings(isLandscape: Boolean) = buildJsonObject {
 }
 
 internal const val HOUSE_OF_THE_RISING_SUN = "traditional_american-house_of_the_rising_sun.cho"
-private const val AMAZING_GRACE = "john_newton-amazing_grace.cho"
-private const val HOME_ON_THE_RANGE = "traditional_american-home_on_the_range_my_western_home.cho"
-
-/** How far the editor's text is scrolled, as a fraction of the screen's height: past Home on the Range's directives. */
-private const val EDITOR_SCROLL = 0.35f
-private const val EDITOR_SCROLL_LARGE_TEXT = 0.55f
-
-/** Where a phone's tuner shot scrolls the Sheet music heading to, as a fraction of the screen's height: the intro above it. */
-private const val SHEET_MUSIC_Y = 0.34f
 
 internal const val FRAME_MILLIS = 16L
 private const val SCROLL_FRAMES = 24

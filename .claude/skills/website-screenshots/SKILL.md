@@ -65,9 +65,9 @@ An edit to the shots or the tools is code, committed as the `commit-messages` sk
 ## The shots and their rules
 
 The README banners and the link preview show the store listing's shots, under its rules (the `store-screenshots`
-skill's "The shots and their rules"): the README banners are shots 1, 3, 2, 4, 5 on the Android phone, iPhone, iPad,
-small Android tablet, and Mac — dark in banner 1, light and in reverse order in banner 2; the link preview is the Mac's
-2 and the iPhone's 1, dark.
+skill's "The shots and their rules"): the README banners are `songs`, `tuner`, `song`, `setlists`, and `editor` on the
+Android phone, iPhone, iPad, small Android tablet, and Mac — dark in banner 1, light and in reverse order in banner 2; the link preview is the
+Mac's `song` and the iPhone's `songs`, dark.
 
 The website's shots are in `Website.kt`, every one in every language of the app: the three devices of the home page's
 hero (the setlists on the Mac, Amazing Grace on the iPad, the song list on the iPhone) and the PDF export its tour

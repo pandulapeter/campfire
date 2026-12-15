@@ -22,17 +22,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
 
 /**
  * [screen] in a device frame of [kind], its screen [screenWidth] wide. Every measurement is a share of the screen's
  * longer side, as in the promotional video's frames, so a frame looks the same at any size: a phone's bezel is 1.8% of
  * its height, a tablet's 3%, and a foldable opened flat is a phone held on its side, as thin all round. [isLight] draws the light frame, which a shot in the light theme takes so that the frame
- * does not outweigh the screen.
+ * does not outweigh the screen. A [shadow] sets it apart from a frame behind it.
  */
 @Composable
 internal fun DeviceFrame(
@@ -41,6 +45,7 @@ internal fun DeviceFrame(
     screen: ImageBitmap,
     screenWidth: Dp,
     isLight: Boolean,
+    shadow: Dp = 0.dp,
 ) {
     val screenHeight = screenWidth * screen.height / screen.width
     val long = maxOf(screenWidth, screenHeight)
@@ -54,6 +59,7 @@ internal fun DeviceFrame(
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
+                .dropShadow(outer, Shadow(radius = shadow, color = Color.Black, offset = DpOffset(0.dp, shadow / 4), alpha = 0.45f))
                 .background(rim, outer)
                 .padding(long * RIM)
                 .background(body, outer)

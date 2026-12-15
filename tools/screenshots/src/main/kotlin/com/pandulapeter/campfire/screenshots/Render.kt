@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import kotlinx.coroutines.delay
@@ -63,6 +64,7 @@ internal suspend fun render(
             source = environment.library,
             target = dataDirectory,
             preferences = shot.preferences(device),
+            files = shot.files(device),
             shot = shot,
             versionName = environment.versionName,
         )
@@ -145,7 +147,9 @@ internal suspend fun render(
             .apply { shot.drive(this) }
         detector.awaitSettled()
         shot.beat?.let { beat ->
-            (host.koin.get<Metronome>() as SilentMetronome).beat(beat)
+            val metronome = host.koin.get<Metronome>() as SilentMetronome
+            val isBacking = (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null
+            metronome.beat(beatIndex = beat, accompanimentBar = if (isBacking) 0 else null)
             settle(FRAME_MILLIS * 3)
         }
         output.parentFile.mkdirs()
@@ -159,13 +163,14 @@ internal suspend fun render(
 
 /**
  * Copies the library, its covers and its preferences into [target], the data directory of a desktop install, with the
- * preferences changed to what [shot] asks for. The current version is marked as introduced, so that its What's new
+ * preferences changed to what [shot] asks for and its own [files] written over them. The current version is marked as introduced, so that its What's new
  * dialog does not open over the shot.
  */
 private fun prepareLibrary(
     source: File,
     target: File,
     preferences: Map<String, JsonElement>,
+    files: Map<String, String?>,
     shot: Shot,
     versionName: String,
 ) {
@@ -192,6 +197,7 @@ private fun prepareLibrary(
     )
     File(target, "preferences").mkdirs()
     File(target, "preferences/preferences.json").writeText(patched.toString())
+    files.forEach { (path, text) -> if (text == null) File(target, path).delete() else File(target, path).writeText(text) }
 }
 
 /**
