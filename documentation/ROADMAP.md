@@ -32,3 +32,8 @@ What's planned for Campfire, grouped by area.
   app-agnostic `:libs:sync:*` modules, so later apps (a diary, a notes app) could share it and a new provider would be
   one library module. Parked until a second app is being built.
   Plan: [sync-library-extraction.md](plans/sync-library-extraction.md)
+- **An MCP server for a song's backing** (desktop only, off until switched on): the user's own assistant lists and
+  reads songs, checks a text with the app's reader, and writes a backing, never a lyric line; what the `song-backing`
+  skill does, without the repository. The running app serves it over the single-instance channel, and its own
+  executable started with `--mcp` relays stdio to it. Starts with a spike answering `initialize` from Claude Desktop
+  in the Mac App Store sandbox and from the MSIX: where the sandboxed one fails, it is not worth building.
