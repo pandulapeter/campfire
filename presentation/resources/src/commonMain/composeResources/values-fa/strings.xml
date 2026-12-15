@@ -389,7 +389,7 @@
     <string name="songs_lyrics_only">فقط متن</string>
     <string name="songs_key">گام: %1$s</string>
     <!-- A song card's tempo and the time signature it is counted in, which the metronome mark in front of them stands for. -->
-    <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
+    <string name="songs_tempo_and_time">&#x2066;%1$s BPM %2$s&#x2069;</string>
     <string name="songs_tags">برچسب‌ها</string>
     <string name="songs_filters_show_all">نمایش همهٔ %1$d</string>
     <string name="songs_filters_show_less">نمایش کمتر</string>
@@ -1555,7 +1555,7 @@
     <string name="song_details_lookup_attribution">داده‌ها از MusicBrainz و iTunes.</string>
     <string name="song_details_capo">کاپو %1$d</string>
     <string name="song_details_capo_short">کاپو %1$d</string>
-    <string name="song_details_tempo">%1$s BPM</string>
+    <string name="song_details_tempo">&#x2066;%1$s BPM&#x2069;</string>
     <string name="song_details_time">%1$s</string>
     <string name="song_details_key_change">گام: %1$s</string>
     <string name="tab_notice_octave_up">یک اکتاو بالا برده شد تا روی دسته بماند</string>
