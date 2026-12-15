@@ -17,15 +17,15 @@ import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion
 import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion_action
 
 /**
- * A quiet line above the chart's parts where some lyric sections with no backing have a grid's chords: how many, and
+ * A hint card above the chart's parts where some lyric sections with no backing have a grid's chords: how many, and
  * the one press that sings them all over it ([onTake]), one edit.
  */
 @Composable
-internal fun SungSuggestionRow(
+internal fun SungSuggestionCard(
     count: Int,
     gridTitle: String,
     onTake: () -> Unit,
-) = SuggestionRow(
+) = SuggestionCard(
     text = pluralTextResource(Res.plurals.backing_sung_suggestion, count, count.toString(), gridTitle),
     action = textResource(Res.string.backing_sung_suggestion_action, gridTitle),
     onAction = onTake,

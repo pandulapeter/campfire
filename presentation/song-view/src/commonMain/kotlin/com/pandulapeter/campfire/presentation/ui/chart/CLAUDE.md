@@ -27,7 +27,8 @@ screen's chart part and the song editor's Visual pane (`ui/visual`).
 - **A section is dragged** as a setlist's row is but slower; the move is written on the drop, one edit.
 - **A lyric section's backing** (on the Visual pane): No backing writes `none` only where a hidden grid's label would
   bind the part otherwise. A tab offered is never folded. A tune is never marked matching: only the tune's performance could tell. Parts are numbered
-  whatever the reader's setting. An edit the chart offers rather than makes is a `SuggestionRow`.
+  whatever the reader's setting. An edit the chart offers rather than makes is a
+  `SuggestionCard`.
 - **Words**: here, on the Visual pane, and in their sheets a chart is made of bars, and a part is "played over the bars
   of" one, never "sung" (not every part is sung); "grid" is left to Text's Shortcuts, the reader, and the format. The
   code and the format keep "sung over" (`x_campfire_over`). No colour links a grid to its sections: text says which.

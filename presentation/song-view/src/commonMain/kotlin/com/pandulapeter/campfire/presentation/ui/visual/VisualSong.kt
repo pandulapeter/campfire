@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.ReorderableSections
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
-import com.pandulapeter.campfire.presentation.ui.chart.SungSuggestionRow
+import com.pandulapeter.campfire.presentation.ui.chart.SungSuggestionCard
 import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
 import com.pandulapeter.campfire.presentation.ui.chart.canBeGivenBacking
 import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
@@ -85,7 +85,7 @@ internal fun VisualSong(
     if (lane != null && isBackingShown) {
         parts.suggestions.forEach { suggestion ->
             val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }
-            SungSuggestionRow(
+            SungSuggestionCard(
                 count = suggestion.sections.size,
                 gridTitle = lane.sections.getOrNull(index)?.let { sectionTitleOf(it, index, parts.gridTitles) } ?: suggestion.name,
                 onTake = { actions.onSuggestionTaken(suggestion.environment) },

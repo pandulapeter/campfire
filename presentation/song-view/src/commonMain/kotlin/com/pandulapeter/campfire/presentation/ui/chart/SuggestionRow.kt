@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 
@@ -32,14 +33,30 @@ fun SuggestionRow(
     text: String,
     action: String,
     onAction: () -> Unit,
-) = LabeledControlRow(
+) = SuggestionContent(
     modifier = modifier.padding(top = 8.dp).widthIn(max = SUGGESTION_MAX_WIDTH).fillMaxWidth(),
+    text = text,
+    textColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    action = action,
+    onAction = onAction,
+)
+
+/** What a suggestion says and its press, on a sheet ([SuggestionRow]) or a card ([SuggestionCard]). */
+@Composable
+internal fun SuggestionContent(
+    modifier: Modifier,
+    text: String,
+    textColor: Color,
+    action: String,
+    onAction: () -> Unit,
+) = LabeledControlRow(
+    modifier = modifier,
     label = {
         Text(
             modifier = Modifier.padding(horizontal = 8.dp),
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = textColor,
         )
     },
 ) {
@@ -48,4 +65,4 @@ fun SuggestionRow(
     }
 }
 
-private val SUGGESTION_MAX_WIDTH = 640.dp
+internal val SUGGESTION_MAX_WIDTH = 640.dp

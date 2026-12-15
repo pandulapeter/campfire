@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_suggestion
-import com.pandulapeter.campfire.presentation.ui.chart.SuggestionRow
+import com.pandulapeter.campfire.presentation.ui.chart.SuggestionCard
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.players.WritingFor
@@ -175,7 +175,7 @@ private fun AddBackingOffer(
         exit = fadeOut() + shrinkVertically(),
     ) {
         LaunchedEffect(Unit) { backing.noteAddBackingOffered() }
-        SuggestionRow(
+        SuggestionCard(
             text = stringResource(Res.string.backing_add_everywhere_suggestion),
             action = stringResource(Res.string.backing_add_everywhere),
             onAction = { backing.addBackingEverywhere(labels) },
