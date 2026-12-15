@@ -914,6 +914,8 @@
     <string name="visual_add_bars">Añadir compases</string>
     <string name="visual_bars">Compases</string>
     <string name="visual_add">Añadir</string>
+    <string name="visual_add_here">Añadir aquí</string>
+    <string name="visual_section">Sección</string>
     <string name="visual_add_section_below">Añadir sección debajo</string>
     <string name="visual_merge_above">Unir con la de arriba</string>
     <string name="visual_use_chords_of">Usar acordes de…</string>

@@ -42,7 +42,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
  * sections over a grid they match, its parts in the order the text writes them ([SongChartParts.parts]), a block of
  * grids as the chord lane's sections ([LaneSection]) with all else it holds under them ([PartLines]), any other its
  * head and lines ([VisualLyricPart]), every part
- * dragged by its head's handle or a long press on its name, then Add section ([AddPartButtons]), the section added typed
+ * dragged by its head's handle or a long press on its name and under a gap to add in ([SongGap]), then Add section ([AddPartButtons]), the section added typed
  * into at once ([editing]: a pending line in it). The bar heard is lit, read by each grid's section ([readLitBar],
  * [readLitPass]; its fill and what is played dimmed by the beat, [readBeat]) so that a beat recomposes only the section
  * it lights and the one it leaves, and the lyric section sung over a grid, read here ([readLitSung], derived by the
@@ -82,16 +82,7 @@ internal fun VisualSong(
         editing.stop()
     }
     EndTypingOfItemGone(parts = parts, editing = editing)
-    if (lane != null && isBackingShown) {
-        parts.suggestions.forEach { suggestion ->
-            val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }
-            SungSuggestionCard(
-                count = suggestion.sections.size,
-                gridTitle = lane.sections.getOrNull(index)?.let { sectionTitleOf(it, index, parts.gridTitles) } ?: suggestion.name,
-                onTake = { actions.onSuggestionTaken(suggestion.environment) },
-            )
-        }
-    }
+    if (lane != null && isBackingShown) SungSuggestions(parts = parts, lane = lane, onTake = actions.onSuggestionTaken)
     val litSung = readLitSung()
     val shown = remember(parts, shownBlocks) { shownBlocks.map(parts.parts::get) }
     val pasteTarget = remember(parts) { pasteTargetOf(parts.parts) }
@@ -106,6 +97,7 @@ internal fun VisualSong(
         sectionDragScroll = sectionDragScroll,
         onMoved = { place, offset -> shown[place].block.let { block -> blockOffsetOf(shownBlocks, block, offset)?.let { actions.onPartDragged(block, it) } } },
     ) { _, part, head, handle, isReorderable ->
+        SongGap(parts = parts, block = part.block, metadata = song.metadata, editing = editing, actions = actions)
         PartLead(block = part.songBlock, notation = notation, editing = editing, actions = actions)
         when (part) {
             is SongPart.Grids -> if (lane != null) {
@@ -167,9 +159,36 @@ internal fun VisualSong(
     AddPartButtons(
         metadata = song.metadata,
         pictureAfter = pictureLineAfter(parts.parts.lastOrNull()?.songBlock),
-        onSectionAdded = { environment, label -> actions.onSectionAdded(last, environment, label)?.let { editing.startPending(PendingLine(block = it, at = 0)) } },
-        onChorusRepeated = last?.takeIf { parts.parts.any { it.songBlock.isChorus() } }?.let { after -> { actions.onChorusRepeated(after) } },
-        onAdded = { actions.onAdded(last, it) },
+        onSectionAdded = { environment, label -> actions.adding.onSectionAdded(last, environment, label)?.let { editing.startPending(PendingLine(block = it, at = 0)) } },
+        onChorusRepeated = last?.takeIf { parts.parts.any { it.songBlock.isChorus() } }?.let { after -> { actions.adding.onChorusRepeated(after) } },
+        onAdded = { actions.adding.onAdded(last, it) },
+    )
+}
+
+/** The suggestions to sing sections over a grid they match, a card each. */
+@Composable
+private fun SungSuggestions(parts: SongChartParts, lane: ChordLane, onTake: (environment: Int) -> Unit) {
+    parts.suggestions.forEach { suggestion ->
+        val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }
+        SungSuggestionCard(
+            count = suggestion.sections.size,
+            gridTitle = lane.sections.getOrNull(index)?.let { sectionTitleOf(it, index, parts.gridTitles) } ?: suggestion.name,
+            onTake = { onTake(suggestion.environment) },
+        )
+    }
+}
+
+/** The gap over the part at [block] ([AddBetweenParts]): what is picked goes after the part before it, else opens the song. */
+@Composable
+private fun SongGap(parts: SongChartParts, block: Int, metadata: ChordProMetadata, editing: VisualLineEditing, actions: VisualSongActions) {
+    val after = (block - 1).takeIf { it >= 0 }
+    AddBetweenParts(
+        metadata = metadata,
+        pictureAfter = after?.let { pictureLineAfter(parts.parts[it].songBlock) } ?: (parts.parts[block].songBlock.leadLine - 1).coerceAtLeast(0),
+        isChangeOffered = after != null && parts.blockTimings.getOrNull(block)?.isOpening != true,
+        onSectionAdded = { environment, label -> actions.adding.onSectionAdded(after, environment, label)?.let { editing.startPending(PendingLine(block = it, at = 0)) } },
+        onChorusRepeated = after?.takeIf { parts.parts.take(block).any { it.songBlock.isChorus() } }?.let { { actions.adding.onChorusRepeated(it) } },
+        onAdded = { addition -> if (addition is PartAddition.Change) actions.adding.onChangeAddedBefore(block, addition.setting) else actions.adding.onAdded(after, addition) },
     )
 }
 

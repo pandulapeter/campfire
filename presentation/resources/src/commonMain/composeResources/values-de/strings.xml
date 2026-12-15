@@ -914,6 +914,8 @@
     <string name="visual_add_bars">Takte hinzufügen</string>
     <string name="visual_bars">Takte</string>
     <string name="visual_add">Hinzufügen</string>
+    <string name="visual_add_here">Hier hinzufügen</string>
+    <string name="visual_section">Abschnitt</string>
     <string name="visual_add_section_below">Abschnitt darunter hinzufügen</string>
     <string name="visual_merge_above">Mit dem Abschnitt darüber zusammenführen</string>
     <string name="visual_use_chords_of">Akkorde übernehmen von…</string>

@@ -914,6 +914,8 @@
     <string name="visual_add_bars">Maten toevoegen</string>
     <string name="visual_bars">Maten</string>
     <string name="visual_add">Toevoegen</string>
+    <string name="visual_add_here">Hier toevoegen</string>
+    <string name="visual_section">Sectie</string>
     <string name="visual_add_section_below">Sectie eronder toevoegen</string>
     <string name="visual_merge_above">Samenvoegen met de sectie erboven</string>
     <string name="visual_use_chords_of">Akkoorden overnemen van…</string>

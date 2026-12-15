@@ -959,6 +959,8 @@
     <string name="visual_add_bars">Adaugă măsuri</string>
     <string name="visual_bars">Măsuri</string>
     <string name="visual_add">Adaugă</string>
+    <string name="visual_add_here">Adaugă aici</string>
+    <string name="visual_section">Secțiune</string>
     <string name="visual_add_section_below">Adaugă o secțiune dedesubt</string>
     <string name="visual_merge_above">Unește cu cea de deasupra</string>
     <string name="visual_use_chords_of">Folosește acordurile din…</string>

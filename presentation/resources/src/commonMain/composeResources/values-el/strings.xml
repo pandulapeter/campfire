@@ -914,6 +914,8 @@
     <string name="visual_add_bars">Προσθήκη μέτρων</string>
     <string name="visual_bars">Μέτρα</string>
     <string name="visual_add">Προσθήκη</string>
+    <string name="visual_add_here">Προσθήκη εδώ</string>
+    <string name="visual_section">Ενότητα</string>
     <string name="visual_add_section_below">Προσθήκη ενότητας από κάτω</string>
     <string name="visual_merge_above">Συγχώνευση με την από πάνω</string>
     <string name="visual_use_chords_of">Συγχορδίες από…</string>

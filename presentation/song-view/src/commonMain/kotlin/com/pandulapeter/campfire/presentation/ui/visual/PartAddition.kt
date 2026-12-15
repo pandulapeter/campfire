@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.visual
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 
-/** What the Visual pane adds after a part ([VisualSongActions.onAdded]), or after a line ([TypedLineEdits.onAdded]). */
+/** What the Visual pane adds after a part ([VisualAddActions.onAdded]), or after a line ([TypedLineEdits.onAdded]). */
 @Immutable
 internal sealed interface PartAddition {
 

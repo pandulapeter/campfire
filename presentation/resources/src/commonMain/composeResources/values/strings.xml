@@ -923,6 +923,8 @@
     <string name="visual_add_bars">Add bars</string>
     <string name="visual_bars">Bars</string>
     <string name="visual_add">Add</string>
+    <string name="visual_add_here">Add here</string>
+    <string name="visual_section">Section</string>
     <string name="visual_add_section_below">Add section below</string>
     <string name="visual_merge_above">Merge with the one above</string>
     <string name="visual_use_chords_of">Use chords of…</string>

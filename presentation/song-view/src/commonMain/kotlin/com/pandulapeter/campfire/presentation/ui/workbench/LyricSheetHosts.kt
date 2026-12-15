@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
@@ -59,5 +58,5 @@ internal fun LyricSheetHosts(
     )
     VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onMoved = { sheets.note = it }, onDismiss = { sheets.note = null })
     VisualPictureSheetHost(line = sheets.picture, text = reading.text, edits = edits, onMoved = { sheets.picture = it }, onDismiss = { sheets.picture = null })
-    VisualChangeSheetHost(line = sheets.change, blocks = remember(parts) { parts.parts.map { it.songBlock } }, notation = notation, edits = edits, onDismiss = { sheets.change = null })
+    VisualChangeSheetHost(line = sheets.change, text = reading.text, notation = notation, edits = edits, onDismiss = { sheets.change = null })
 }

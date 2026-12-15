@@ -950,6 +950,8 @@
     <string name="visual_add_bars">Dodaj takty</string>
     <string name="visual_bars">Takty</string>
     <string name="visual_add">Dodaj</string>
+    <string name="visual_add_here">Dodaj tutaj</string>
+    <string name="visual_section">Sekcja</string>
     <string name="visual_add_section_below">Dodaj sekcję poniżej</string>
     <string name="visual_merge_above">Połącz z sekcją powyżej</string>
     <string name="visual_use_chords_of">Użyj akordów z…</string>

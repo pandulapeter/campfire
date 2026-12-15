@@ -21,6 +21,7 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -142,11 +143,11 @@ internal class EditorBackingTest {
 
     /** Adds a Bridge of bars after the chorus from its line's Add, which the editor's text holds once it is written. */
     private fun AppTestScope.addBridge() {
-        onNode(hasContentDescription(CHORUS_LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        onNode(hasContentDescription(CHORUS_LINE)).performScrollTo().performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
         val inMenu = hasAnyAncestor(isPopup())
         val add = string(Res.string.visual_add)
         // The line's own Add, above the song end's.
-        onAllNodes((hasText(add) or hasContentDescription(add)) and hasClickAction() and !inMenu).onFirst().performClick()
+        onAllNodes((hasText(add) or hasContentDescription(add)) and hasClickAction() and !inMenu).onFirst().performScrollTo().performClick()
         waitForIdle()
         tap(hasText(string(Res.string.visual_bars)) and hasClickAction() and inMenu)
         tap(hasText(bridge) and hasClickAction() and inMenu)

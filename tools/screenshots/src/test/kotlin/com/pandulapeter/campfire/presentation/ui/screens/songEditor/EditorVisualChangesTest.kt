@@ -43,6 +43,15 @@ import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
+import com.pandulapeter.campfire.presentation.resources.visual_section
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
+import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_capo
+import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performClick
+import kotlin.test.assertEquals
 
 /**
  * The changes on the editor's Visual pane: Add's Tempo change under a selected line writes the tempo in force after it
@@ -76,6 +85,56 @@ internal class EditorVisualChangesTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_change_key_change, "+3")) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
         save()
         assertTrue("$SECOND_LINE\n{transpose: +3}\n" in songFile().readText(), songFile().readText())
+    }
+
+    @Test
+    fun `the song’s tempo is set from the row over the song`() = runChangesTest {
+        val name = onNode(hasText(string(Res.string.song_details_tempo, "100")) and !hasClickAction(), useUnmergedTree = true).fetchSemanticsNode()
+        assertTrue(name.size.width > 0, "The tempo's chip is drawn empty.")
+        tap(hasText(string(Res.string.song_details_tempo, "100")) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.song_details_tempo_increase)) and hasClickAction() and inSheet)
+        closeSheet()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.song_details_tempo, "101")) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        save()
+        assertEquals(SONG.replace("{tempo: 100}", "{tempo: 101}"), songFile().readText())
+    }
+
+    @Test
+    fun `the time signature and the capo open their sheets from the row over the song`() = runChangesTest {
+        tap(hasText(string(Res.string.metronome_time_signature)) and hasClickAction())
+        closeSheet()
+        tap(hasText(string(Res.string.song_editor_insert_capo)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.song_details_playing_edit)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `a tempo change is added in the gap between two parts`() = runChangesTest {
+        openGap(1)
+        tap(hasText(string(Res.string.visual_add_tempo_change)) and inMenu)
+        tap(hasContentDescription(string(Res.string.song_details_tempo_increase)) and hasClickAction() and inSheet)
+        closeSheet()
+        save()
+        assertEquals(SONG.replace("{start_of_chorus}", "{tempo: 101}\n{start_of_chorus}"), songFile().readText())
+    }
+
+    @Test
+    fun `a section is added in the gap between two parts and no change over the first one`() = runChangesTest {
+        openGap(0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_section)) and inMenu).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(0, onAllNodes(hasText(string(Res.string.visual_add_tempo_change)) and inMenu).fetchSemanticsNodes().size)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inMenu).fetchSemanticsNodes().isEmpty() }
+        openGap(1)
+        tap(hasText(string(Res.string.visual_section)) and inMenu)
+        tap(hasText(string(Res.string.song_editor_section_bridge)) and hasClickAction() and inMenu)
+        save()
+        val text = songFile().readText()
+        assertTrue(text.indexOf("{start_of_bridge}") in text.indexOf("{end_of_verse}")..text.indexOf("{start_of_chorus}"), text)
+    }
+
+    /** Opens Add in the gap over the part at [index]. */
+    private fun AppTestScope.openGap(index: Int) {
+        onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction())[index].performScrollTo().performClick()
     }
 
     private fun AppTestScope.closeSheet() {
@@ -114,6 +173,6 @@ internal class EditorVisualChangesTest {
         const val SONG_PATH = "songs/campfire_tests-editor_visual_changes.cho"
         const val VERSE_LINE = "[G]Paper boat on the river"
         const val SECOND_LINE = "[C]Drifting down to the sea"
-        val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{tempo: 100}\n\n{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n{transpose: +2}\nPlain words\n{end_of_verse}\n"
+        val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{tempo: 100}\n\n{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n{transpose: +2}\nPlain words\n{end_of_verse}\n\n{start_of_chorus}\n[F]Home again\n{end_of_chorus}\n"
     }
 }

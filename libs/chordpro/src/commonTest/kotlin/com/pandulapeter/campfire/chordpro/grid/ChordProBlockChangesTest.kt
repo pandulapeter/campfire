@@ -178,4 +178,33 @@ class ChordProBlockChangesTest {
         assertNull(ChordProBlockChanges.withLinesColored(text("A"), 0..0, Setting.TEMPO, "red"))
         assertNull(ChordProBlockChanges.withLinesColored(text("A"), 3..3, Setting.TEXT_COLOR, "red"))
     }
+
+    private val threeParts = text(
+        "{title: Song}", "{tempo: 100}", "", "{start_of_verse}", "[G]First", "{end_of_verse}", "",
+        "{start_of_chorus}", "[C]Second", "{end_of_chorus}", "", "{start_of_verse}", "Third", "{end_of_verse}",
+    )
+
+    @Test
+    fun `a tempo change between two parts holds for every part after it`() {
+        val added = ChordProBlockChanges.withChangeBefore(threeParts, block = 1, Setting.TEMPO, songValue = "120")!!
+        val change = ChordProBlockChanges.changeAt(added.text, added.lines.single())!!
+        assertEquals("100", change.value)
+        val set = ChordProBlockChanges.withChangeWritten(added.text, change, "140")!!
+        assertEquals(threeParts.replace("{start_of_chorus}", "{tempo: 140}\n{start_of_chorus}"), set)
+        assertEquals(listOf("100", "140", "140"), ChordProBlockTimings.timingsOf(set).map { it.tempo })
+        assertEquals(threeParts, ChordProBlockChanges.withChangeRemoved(added.text, change))
+    }
+
+    @Test
+    fun `a change asked for where one stands between two parts is that one`() {
+        val added = ChordProBlockChanges.withChangeBefore(threeParts, block = 2, Setting.KEY_CHANGE, songValue = "0")!!
+        assertEquals("+1", ChordProBlockChanges.changeAt(added.text, added.lines.single())!!.value)
+        assertEquals(added, ChordProBlockChanges.withChangeBefore(added.text, block = 2, Setting.KEY_CHANGE, songValue = "0"))
+    }
+
+    @Test
+    fun `no change is added before the part opening the song`() {
+        assertNull(ChordProBlockChanges.withChangeBefore(threeParts, block = 0, Setting.TEMPO, songValue = "120"))
+        assertNull(ChordProBlockChanges.withChangeBefore(threeParts, block = 3, Setting.TEMPO, songValue = "120"))
+    }
 }

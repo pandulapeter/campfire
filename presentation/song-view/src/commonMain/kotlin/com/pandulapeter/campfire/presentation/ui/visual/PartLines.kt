@@ -176,7 +176,7 @@ private val EMPTY_LINE = ChordProLine.Lyrics(text = "", chords = emptyList())
 /**
  * What the actions under the line at [place] among [lines] do: a chord at the caret, its sheet opened
  * ([VisualTypedLineActions.onChordAdded]); Add: a note or a change after it, typing ending as its sheet opens, a tab or
- * sheet music after its part ([VisualSongActions.onAdded]), typing going on in it; its part cut before it, but for its first line and
+ * sheet music after its part ([VisualAddActions.onAdded]), typing going on in it; its part cut before it, but for its first line and
  * where it stands above a grid of the part ([isSplitOffered] false), typing going on in it at the same caret; the line moved up or down where a line typed into stands that way, typing going on in it at the same caret; and
  * the line deleted, typing going on at the end of the line above, else at the start of the one below
  * ([typedAfterDeletionOf]), else ending.
@@ -206,7 +206,7 @@ private fun typedLineEditsOf(
             when (addition) {
                 PartAddition.Note -> actions.typed.onNoteAdded(place)
                 is PartAddition.Change -> actions.typed.onChangeAdded(place, addition.setting)
-                else -> songActions.onAdded(place.block, addition)
+                else -> songActions.adding.onAdded(place.block, addition)
             }
             if (addition is PartAddition.Written && editing.source == null) endTyping()
         },

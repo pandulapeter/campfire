@@ -67,6 +67,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
 import com.pandulapeter.campfire.presentation.ui.visual.VisualItemActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
+import com.pandulapeter.campfire.presentation.ui.visual.VisualAddActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualTypedLineActions
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
@@ -281,12 +282,15 @@ private fun rememberVisualSongActions(
                     if (top != null && inserted != 0) scope.launch { jumps.holdStill(PartJump.Lyrics(block + inserted), top) }
                 }
             },
-            onAdded = { after, addition ->
-                // What is added is selected at once: a tab or a tune is typed as written.
-                edits.partAdded(after, addition, selector = writingFor?.selector) { sheets.note = OpenedNote.AfterPart(it) }?.let { editing.startSource(it.first, it.count()) }
-            },
-            onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, writingFor?.selector, "Visual section added") },
-            onChorusRepeated = edits::chorusRepeated,
+            adding = VisualAddActions(
+                onAdded = { after, addition ->
+                    // What is added is selected at once: a tab or a tune is typed as written.
+                    edits.partAdded(after, addition, selector = writingFor?.selector) { sheets.note = OpenedNote.AfterPart(it) }?.let { editing.startSource(it.first, it.count()) }
+                },
+                onChangeAddedBefore = { block, setting -> edits.changeAddedBefore(block, setting, currentReading)?.let { sheets.change = it } },
+                onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, writingFor?.selector, "Visual section added") },
+                onChorusRepeated = edits::chorusRepeated,
+            ),
         )
     }
 }

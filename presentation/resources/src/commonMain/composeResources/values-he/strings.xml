@@ -958,6 +958,8 @@
     <string name="visual_add_bars">הוספת תיבות</string>
     <string name="visual_bars">תיבות</string>
     <string name="visual_add">הוספה</string>
+    <string name="visual_add_here">הוספה כאן</string>
+    <string name="visual_section">קטע</string>
     <string name="visual_add_section_below">הוספת קטע מתחת</string>
     <string name="visual_merge_above">מיזוג עם הקטע שמעל</string>
     <string name="visual_use_chords_of">אקורדים מתוך…</string>

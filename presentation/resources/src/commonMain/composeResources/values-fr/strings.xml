@@ -917,6 +917,8 @@
     <string name="visual_add_bars">Ajouter des mesures</string>
     <string name="visual_bars">Mesures</string>
     <string name="visual_add">Ajouter</string>
+    <string name="visual_add_here">Ajouter ici</string>
+    <string name="visual_section">Section</string>
     <string name="visual_add_section_below">Ajouter une section en dessous</string>
     <string name="visual_merge_above">Fusionner avec celle du dessus</string>
     <string name="visual_use_chords_of">Reprendre les accords de…</string>

@@ -14,9 +14,9 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 
 /**
  * What the Visual pane's song asks of its host ([VisualSong]): a part's sheet opened ([onPartClicked], by its block) or
- * the part dragged ([onPartDragged]); an item's sheet opened ([onItemClicked]: a note's on a comment, a change's on a change, a picture's on a picture); its lines' edits ([lines]); a lyric section added after a block ([onSectionAdded], null
- * for before the first, answering where the section added stands among the blocks) or a `{chorus}` ([onChorusRepeated]);
- * what Add and Add bars put after a block ([onAdded], [PartAddition]), and the grids' own, as the chord lane asks them; a lyric section that plays
+ * the part dragged ([onPartDragged]); an item's sheet opened ([onItemClicked]: a note's on a comment, a change's on a
+ * change, a picture's on a picture); its lines' edits ([lines]); what is added between and after the parts ([adding]);
+ * and the grids' own, as the chord lane asks them; a lyric section that plays
  * nothing given backing ([onBackingAdded]: its block, its section, the label a grid made for it takes, and the environment
  * of bars the song holds that its chords match or come close to that it is played over instead, null for new bars).
  */
@@ -31,9 +31,7 @@ internal class VisualSongActions(
     val onSectionClicked: (Int) -> Unit,
     val onSuggestionTaken: (environment: Int) -> Unit,
     val onBackingAdded: (block: Int, section: Int, label: String, bars: Int?) -> Unit,
-    val onAdded: (after: Int?, addition: PartAddition) -> Unit,
-    val onSectionAdded: (after: Int?, environment: String, label: String?) -> Int?,
-    val onChorusRepeated: (after: Int) -> Unit,
+    val adding: VisualAddActions,
 )
 
 /**

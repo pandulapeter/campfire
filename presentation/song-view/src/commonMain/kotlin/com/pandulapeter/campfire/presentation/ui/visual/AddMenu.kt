@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import com.pandulapeter.campfire.presentation.ui.tabs.emptyTabStaffFor
 import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.resources.visual_section
 
 /**
  * Add, the Visual pane's one menu of what goes after a part but a section, the same wherever it stands: a note (its
@@ -58,8 +59,10 @@ import org.jetbrains.compose.resources.painterResource
  * notation), sheet music (the Shortcuts' `abc` block, headed in the song's [metadata] key and meter), with the backing
  * ([LocalIsBarsOffered]) bars, named from the dropdown Add bars had ([SectionNameMenu]), which opens where Add's did
  * too, and under a line ([isChangeOffered]) a tempo, time signature, or key change, as the Shortcuts write one at the
- * caret: only a line is a place in the song's flow, a part's own tempo and time signature are its sheet's, and a change
- * at the song's end would change nothing. Its [button] is the song end's own, a part sheet's action, an empty part's, or
+ * caret: a line is a place in the song's flow, a part's own tempo and time signature are its sheet's, and a change
+ * at the song's end would change nothing. Between two parts ([AddBetweenParts]) changes are offered too, holding from the
+ * part under it on, and so is a section ([onSectionAdded]), its kinds' popup ([LyricSectionKindMenu], with Repeat chorus
+ * where [onChorusRepeated] is given) opening in Add's place; elsewhere Add section is a button of its own. Its [button] is the song end's own, a part sheet's action, an empty part's, or
  * a line's ([TypedLineActions]), where it is not [isFocusable], so that the line's typing goes on under it; a line's
  * holds the picture menu's [pictures] state, which Ctrl / Cmd + Shift + I opens.
  */
@@ -70,11 +73,15 @@ internal fun AddMenu(
     onAdded: (PartAddition) -> Unit,
     isFocusable: Boolean = true,
     isChangeOffered: Boolean = false,
+    onSectionAdded: ((environment: String, label: String?) -> Unit)? = null,
+    onChorusRepeated: (() -> Unit)? = null,
     pictures: OverflowMenuState = rememberOverflowMenuState(),
     button: @Composable (open: () -> Unit) -> Unit = { open -> AddButton(onClick = open) },
 ) {
     val pick = LocalVisualPicturePick.current
     val onPicture = pick?.let { pictures::open }
+    val sections = rememberOverflowMenuState()
+    val onSection = onSectionAdded?.let { sections::open }
     val withBars = @Composable { anchor: @Composable (open: () -> Unit) -> Unit ->
         if (LocalIsBarsOffered.current) {
             val bars = rememberOverflowMenuState()
@@ -82,22 +89,29 @@ internal fun AddMenu(
                 state = bars,
                 isFocusable = isFocusable,
                 title = stringResource(Res.string.visual_add_bars),
-                button = { AddEntries(metadata, onAdded, onPicture = onPicture, onBars = bars::open, isChangeOffered = isChangeOffered, isFocusable = isFocusable, button = anchor) },
+                button = { AddEntries(metadata, onAdded, onSection = onSection, onPicture = onPicture, onBars = bars::open, isChangeOffered = isChangeOffered, isFocusable = isFocusable, button = anchor) },
                 onPicked = { onAdded(PartAddition.Bars(it)) },
             )
         } else {
-            AddEntries(metadata, onAdded, onPicture = onPicture, onBars = null, isChangeOffered = isChangeOffered, isFocusable = isFocusable, button = anchor)
+            AddEntries(metadata, onAdded, onSection = onSection, onPicture = onPicture, onBars = null, isChangeOffered = isChangeOffered, isFocusable = isFocusable, button = anchor)
+        }
+    }
+    val withSections = @Composable {
+        if (onSectionAdded == null) {
+            withBars(button)
+        } else {
+            LyricSectionKindMenu(state = sections, button = { withBars(button) }, onPicked = onSectionAdded, onChorusRepeated = onChorusRepeated, isFocusable = isFocusable)
         }
     }
     if (pick == null) {
-        withBars(button)
+        withSections()
     } else {
         PictureSourceMenu(
             state = pictures,
             isFocusable = isFocusable,
             isMultiple = true,
             hasPhotos = pick.canPickPhotos,
-            button = { withBars(button) },
+            button = { withSections() },
             onPick = { source ->
                 println("Visual picture added: ${source.name.lowercase()}")
                 pick.onPick(source, EditorImagePlace.After(pictureAfter))
@@ -120,11 +134,12 @@ internal fun pictureLineAfter(block: SongBlock?): Int =
 /** Whether the Visual pane's Add offers bars: only with the Backing tracks on, as everything of the backing. */
 internal val LocalIsBarsOffered = staticCompositionLocalOf { false }
 
-/** Add's own entries; Picture ([onPicture]) and Bars ([onBars]) open the menus hanging from the same place. */
+/** Add's own entries; Section ([onSection]), Picture ([onPicture]), and Bars ([onBars]) open the menus hanging from the same place. */
 @Composable
 private fun AddEntries(
     metadata: ChordProMetadata,
     onAdded: (PartAddition) -> Unit,
+    onSection: (() -> Unit)?,
     onPicture: (() -> Unit)?,
     onBars: (() -> Unit)?,
     isChangeOffered: Boolean,
@@ -136,6 +151,7 @@ private fun AddEntries(
     val header = rememberSheetMusicHeader(metadata.key, metadata.time)
     val item = Modifier.focusProperties { canFocus = isFocusable }
     OverflowMenu(isFocusable = isFocusable, button = button) { select ->
+        if (onSection != null) CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.visual_section)) }, onClick = { select(onSection) })
         CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.visual_note)) }, onClick = { select { onAdded(PartAddition.Note) } })
         if (onPicture != null) CampfireMenuItem(modifier = item, text = { Text(stringResource(Res.string.song_image)) }, onClick = { select(onPicture) })
         CampfireMenuItem(

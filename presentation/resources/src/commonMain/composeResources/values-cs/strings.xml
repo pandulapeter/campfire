@@ -955,6 +955,8 @@
     <string name="visual_add_bars">Přidat takty</string>
     <string name="visual_bars">Takty</string>
     <string name="visual_add">Přidat</string>
+    <string name="visual_add_here">Přidat sem</string>
+    <string name="visual_section">Část</string>
     <string name="visual_add_section_below">Přidat část pod</string>
     <string name="visual_merge_above">Sloučit s částí nad</string>
     <string name="visual_use_chords_of">Použít akordy z…</string>

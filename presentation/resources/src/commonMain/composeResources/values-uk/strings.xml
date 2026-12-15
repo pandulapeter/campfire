@@ -959,6 +959,8 @@
     <string name="visual_add_bars">Додати такти</string>
     <string name="visual_bars">Такти</string>
     <string name="visual_add">Додати</string>
+    <string name="visual_add_here">Додати сюди</string>
+    <string name="visual_section">Частина</string>
     <string name="visual_add_section_below">Додати частину нижче</string>
     <string name="visual_merge_above">Об’єднати з частиною вище</string>
     <string name="visual_use_chords_of">Узяти акорди з…</string>

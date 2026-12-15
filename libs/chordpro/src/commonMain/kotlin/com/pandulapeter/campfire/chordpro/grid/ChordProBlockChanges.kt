@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent.Change.Setting
 import com.pandulapeter.campfire.chordpro.syntax.ChordProColors
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
+import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
@@ -60,19 +61,45 @@ public object ChordProBlockChanges {
     public fun withChangeAdded(text: String, block: Int, after: Int, setting: Setting, songValue: String): SongBlockEdit? {
         val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
         val at = (target.lines.getOrNull(after) ?: return null).lastLine + 1
-        val inForce = valueInForce(text, before = at, setting)
-        val value = when (setting) {
-            Setting.TEMPO, Setting.TIME -> inForce ?: songValue
-            Setting.KEY_CHANGE -> semitonesValueOf((inForce?.let(::semitonesOf) ?: 0) + 1)
-            else -> return null
-        }
-        val name = when (setting) {
-            Setting.TEMPO -> ChordProVocabulary.TEMPO
-            Setting.TIME -> ChordProVocabulary.TIME
-            else -> ChordProVocabulary.TRANSPOSE
-        }
+        val added = addedLineOf(text, at, setting, songValue) ?: return null
         val written = ChordProLines.splitLines(text)
-        return SongBlockEdit(ChordProLines.joinLines(written.subList(0, at) + "{$name: $value}" + written.subList(at, written.size), text), lines = listOf(at))
+        return SongBlockEdit(ChordProLines.joinLines(written.subList(0, at) + added + written.subList(at, written.size), text), lines = listOf(at))
+    }
+
+    /**
+     * [text] with a change of [setting] (a tempo, a time signature, or a key change) between the block [block] and the one
+     * before it, holding from there on: a line right before the block, at the value [withChangeAdded] starts one from, or
+     * the one already standing there, the text then as it was. Its written line is in [SongBlockEdit.lines]. Null for the
+     * block opening the body, whose values are the header's, and where [setting] is one the pane adds none of.
+     */
+    public fun withChangeBefore(text: String, block: Int, setting: Setting, songValue: String): SongBlockEdit? {
+        val target = ChordProSongBlocks.blocksOf(text).getOrNull(block) ?: return null
+        val written = ChordProLines.splitLines(text)
+        if (ChordProHeaderLayout.bodyStartIndex(written) >= target.firstLine) return null
+        val own = ChordProLineScanner.read(text).filter { it.index in target.leadLine until target.firstLine }.mapNotNull(::changeOn).lastOrNull { it.setting == setting && it.selector == null }
+        if (own != null) return SongBlockEdit(text, lines = listOf(own.line))
+        val added = addedLineOf(text, at = target.firstLine, setting, songValue) ?: return null
+        return SongBlockEdit(ChordProLines.joinLines(written.subList(0, target.firstLine) + added + written.subList(target.firstLine, written.size), text), lines = listOf(target.firstLine))
+    }
+
+    /** The change whose first written line is [line], a `{tempo}` or `{time}` before a block included, or null where there is none. */
+    public fun changeAt(text: String, line: Int): SongBlockContent.Change? = ChordProLineScanner.read(text).firstOrNull { it.index == line }?.let(::changeOn)
+
+    private fun changeOn(line: ChordProLineScanner.ScannedLine): SongBlockContent.Change? {
+        if (line.isSourceComment || line.isDelegated) return null
+        val directive = line.directive ?: return null
+        return changeOf(directive.name, directive.value, line.raw, line.index, line.index + line.writtenLines.size - 1)
+    }
+
+    /** The line a change of [setting] added at the written line [at] is, or null where [setting] is one the pane adds none of. */
+    private fun addedLineOf(text: String, at: Int, setting: Setting, songValue: String): String? {
+        val inForce = valueInForce(text, before = at, setting)
+        return when (setting) {
+            Setting.TEMPO -> "{${ChordProVocabulary.TEMPO}: ${inForce ?: songValue}}"
+            Setting.TIME -> "{${ChordProVocabulary.TIME}: ${inForce ?: songValue}}"
+            Setting.KEY_CHANGE -> "{${ChordProVocabulary.TRANSPOSE}: ${semitonesValueOf((inForce?.let(::semitonesOf) ?: 0) + 1)}}"
+            else -> null
+        }
     }
 
     /**
