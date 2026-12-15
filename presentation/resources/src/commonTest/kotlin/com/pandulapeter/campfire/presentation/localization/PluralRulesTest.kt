@@ -29,6 +29,12 @@ class PluralRulesTest {
     }
 
     @Test
+    fun `persian reads 0 and 1 as one and every other count as other`() {
+        listOf(0, 1).forEach { assertEquals(PluralCategory.ONE, pluralCategoryOf("fa", it), it.toString()) }
+        listOf(2, 10, 21, 101, 1_000_000).forEach { assertEquals(PluralCategory.OTHER, pluralCategoryOf("fa", it), it.toString()) }
+    }
+
+    @Test
     fun `french reads 0 and 1 as one`() {
         assertEquals(PluralCategory.ONE, pluralCategoryOf("fr", 0))
         assertEquals(PluralCategory.ONE, pluralCategoryOf("fr", 1))
