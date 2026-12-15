@@ -43,7 +43,9 @@ Two folders feed it, both named in `local.properties`:
 2. **Label the pages** (`teacher.py prepare <corpus>`, then Claude, then `teacher.py merge <corpus>`): `prepare` writes
    each page as numbered lines and `teacher/INSTRUCTIONS.md`; Claude labels every page twice, independently, by those
    instructions, answering line numbers only (`teacher/<id>.run1.json` and `.run2.json`); `merge` keeps a page whose
-   runs agree on 95% of its printed lines as `labels/<id>.json`, the lines they disagree on `IGNORE`.
+   runs agree on 95% of its printed lines as `labels/<id>.json`, the lines they disagree on `IGNORE`. After collecting
+   a page again, run `prepare` again: one whose text changed loses its answers, which name the old text's lines, and is
+   labelled anew; `merge` refuses it until then.
 3. **Make up documents** (`synthetic_documents.py <corpus> <import corpus> [--per-song N]`): each song of the import
    corpus laid out several ways, wrapped in clutter, and printed offline into `synthetic/`. Its clutter comes from the
    agreed pages' `JUNK` lines, so it runs after step 2.

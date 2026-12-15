@@ -14,11 +14,13 @@ numbers and labels, never text.
     .venv/bin/python -I tools/page-model/teacher.py merge <corpus folder>
 
 `prepare` writes each page as numbered lines into `teacher/<id>.txt` (long lines cut, so a page stays small), and the
-instructions the labeller follows into `teacher/INSTRUCTIONS.md`. The labeller writes `teacher/<id>.run1.json` and
+instructions the labeller follows into `teacher/INSTRUCTIONS.md`; where a page collected again reads differently, its
+old answers, whose line numbers no longer fit, are moved to `teacher/outdated/`, so it counts as unlabelled. The labeller writes `teacher/<id>.run1.json` and
 `teacher/<id>.run2.json`, each `{"TITLE": [n], "ARTIST": [n], "METADATA": [ranges], "SONG": [ranges], "noSong": bool}`,
 a range being `n` or `[first, last]`, every other line `JUNK`. `merge` keeps a page whose two runs agree on nearly every
 line (`labels/<id>.json`), the lines they disagree on left out of training (`IGNORE`), and drops the rest; a chord
-diagram drawn as characters is `JUNK` whatever the runs said.
+diagram drawn as characters is `JUNK` whatever the runs said. A page that changed since its last `prepare` is refused,
+and a page not kept loses the labels an earlier merge gave it, so that no training reads them.
 """
 
 import glob
@@ -86,31 +88,74 @@ def labels_of(answer, count):
     return labels
 
 
+def numbered_lines(page):
+    """The page's lines as the labeller reads them, whose numbers its answers name."""
+    rows = []
+    for number, line in enumerate(page["lines"][:MAX_LINES]):
+        text = line if len(line) <= MAX_WIDTH else line[:MAX_WIDTH] + " …"
+        rows.append(f"{number}| {text}")
+    return "\n".join(rows) + "\n"
+
+
+def prepared_lines(corpus, identity):
+    """The numbered lines the last `prepare` wrote for the page, without the title and address above them, or None."""
+    path = os.path.join(corpus, "teacher", identity + ".txt")
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8", newline="") as file:
+        return file.read().split("\n", 2)[2]
+
+
+def set_aside_answers(corpus, identity):
+    """Moves the page's answers to `teacher/outdated/`, returning whether it had any."""
+    outdated = os.path.join(corpus, "teacher", "outdated")
+    moved = False
+    for run in ("run1", "run2"):
+        name = f"{identity}.{run}.json"
+        path = os.path.join(corpus, "teacher", name)
+        if os.path.isfile(path):
+            os.makedirs(outdated, exist_ok=True)
+            os.replace(path, os.path.join(outdated, name))
+            moved = True
+    return moved
+
+
 def prepare(corpus):
     folder = os.path.join(corpus, "teacher")
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "INSTRUCTIONS.md"), "w", encoding="utf-8") as file:
         file.write(INSTRUCTIONS)
-    count = 0
+    count, outdated = 0, 0
     for path in sorted(glob.glob(os.path.join(corpus, "pages", "*.json"))):
         with open(path, encoding="utf-8") as file:
             page = json.load(file)
-        rows = [f"# title: {page['title']}", f"# address: {page['finalUrl']}"]
-        for number, line in enumerate(page["lines"][:MAX_LINES]):
-            text = line if len(line) <= MAX_WIDTH else line[:MAX_WIDTH] + " …"
-            rows.append(f"{number}| {text}")
-        with open(os.path.join(folder, page["id"] + ".txt"), "w", encoding="utf-8") as file:
-            file.write("\n".join(rows) + "\n")
+        lines = numbered_lines(page)
+        if prepared_lines(corpus, page["id"]) not in (None, lines) and set_aside_answers(corpus, page["id"]):
+            print(f"changed {page['id']}: label it again")
+            outdated += 1
+        title = " ".join(page["title"].split())
+        with open(os.path.join(folder, page["id"] + ".txt"), "w", encoding="utf-8", newline="") as file:
+            file.write(f"# title: {title}\n# address: {page['finalUrl']}\n{lines}")
         count += 1
-    print(f"prepared {count} pages")
+    print(f"prepared {count} pages, {outdated} of them to label again")
+
+
+def remove_labels(path):
+    if os.path.isfile(path):
+        os.remove(path)
 
 
 def merge(corpus):
-    kept, dropped, missing = 0, [], 0
+    kept, dropped, missing, changed = 0, [], 0, []
     os.makedirs(os.path.join(corpus, "labels"), exist_ok=True)
     for path in sorted(glob.glob(os.path.join(corpus, "pages", "*.json"))):
         with open(path, encoding="utf-8") as file:
             page = json.load(file)
+        labels_path = os.path.join(corpus, "labels", page["id"] + ".json")
+        if prepared_lines(corpus, page["id"]) not in (None, numbered_lines(page)):
+            changed.append(page["id"])
+            remove_labels(labels_path)
+            continue
         runs = []
         for run in ("run1", "run2"):
             answer_path = os.path.join(corpus, "teacher", f"{page['id']}.{run}.json")
@@ -119,6 +164,7 @@ def merge(corpus):
                     runs.append(json.load(file))
         if len(runs) < 2:
             missing += 1
+            remove_labels(labels_path)
             continue
         count = min(len(page["lines"]), MAX_LINES)
         first, second = (labels_of(run, count) for run in runs)
@@ -127,6 +173,7 @@ def merge(corpus):
         agreement = agreed / max(len(printed), 1)
         if agreement < MIN_AGREEMENT or bool(runs[0].get("noSong")) != bool(runs[1].get("noSong")):
             dropped.append((page["id"], round(agreement, 3)))
+            remove_labels(labels_path)
             continue
         diagrams = diagram_runs(page["lines"][:count])
         labels = []
@@ -139,12 +186,14 @@ def merge(corpus):
                 labels.append(first[index])
             else:
                 labels.append("IGNORE")
-        with open(os.path.join(corpus, "labels", page["id"] + ".json"), "w", encoding="utf-8") as file:
+        with open(labels_path, "w", encoding="utf-8") as file:
             json.dump({"id": page["id"], "source": "page", "group": "page:" + page["id"], "labels": labels, "agreement": round(agreement, 3), "noSong": bool(runs[0].get("noSong"))}, file)
         kept += 1
     for identity, agreement in dropped:
         print(f"dropped {identity}: agreement {agreement}")
-    print(f"kept {kept} pages, dropped {len(dropped)}, unlabelled {missing}")
+    for identity in changed:
+        print(f"refused {identity}: its text changed since it was prepared, so prepare and label it again")
+    print(f"kept {kept} pages, dropped {len(dropped)}, unlabelled {missing}, refused {len(changed)}")
 
 
 if __name__ == "__main__":

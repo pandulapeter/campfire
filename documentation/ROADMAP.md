@@ -17,10 +17,6 @@ What's planned for Campfire, grouped by area.
 ## Short-term
 
 - Add ability to make notes / markups on music
-- **Page corpus labels fitted to their pages again**: pages collected again after their labelling runs kept the old
-  answers on new lines (TITLE on "♪", the song span on a site's toolbar, on acordesweb.com, accordiespartiti.it,
-  azchords.com, and classic-country-song-lyrics.com among others). Find the pages whose text changed since their runs,
-  label them again (`teacher.py`), and have `merge` refuse answers older than their page, before the next retrain.
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 
