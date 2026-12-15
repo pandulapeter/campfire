@@ -26,7 +26,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
  * played at its place ([tabSections], [tuneSections], by their environments: the section first drawing it) is played
  * once the loop is past its last bar there, as a grid line is, so its section is not dimmed while it is still heard;
  * what the backing plays nowhere (plain lyrics, a tab its file leaves out, a recalled grid) is never played by itself,
- * but a section of nothing else is skipped, and so played with the section before it ([isSectionPlayed]).
+ * but a section of nothing else is skipped, and so played with the section before it ([isSectionPlayed]). A change of
+ * tempo or time signature is played with the last section it is in force for instead ([timingStretchEnds], each change's
+ * section to that one), so its line is not dimmed while the song is played by it.
  */
 internal class SongPlayOrder(
     private val gridLineSections: Map<GridLineKey, Int>,
@@ -34,6 +36,7 @@ internal class SongPlayOrder(
     heard: List<SongHeardBar>,
     tabSections: Map<Int, Int> = emptyMap(),
     tuneSections: Map<Int, Int> = emptyMap(),
+    private val timingStretchEnds: Map<Int, Int> = emptyMap(),
 ) {
     /**
      * The order of the song as a page lays it out, its sections by their index: each grid line in the section it is first
@@ -46,6 +49,7 @@ internal class SongPlayOrder(
         heard = heard,
         tabSections = tabRunPlacesOf(sections).systems.entries.groupBy({ it.key.environment }, { it.value.section }).mapValues { it.value.min() },
         tuneSections = tuneSectionsOf(sections, tuneTexts),
+        timingStretchEnds = timingStretchEndsOf(sections),
     )
 
     private val loopLength = heard.size
@@ -96,10 +100,12 @@ internal class SongPlayOrder(
     /**
      * Whether every line of [section] the backing plays has been played. A section of none is skipped by the backing, so
      * it is played the moment the loop passes it: once the nearest section before it that the backing plays is, and from
-     * the first bar heard where there is none.
+     * the first bar heard where there is none; a change of tempo or time signature only once the last section played by
+     * it is.
      */
     fun isSectionPlayed(section: Int, at: Int, sung: SungHeard?): Boolean {
         val lines = sectionLines[section]
+            ?: return timingStretchEnds[section]?.let { isSectionPlayed(it, at, sung) }
             ?: return (section - 1 downTo 0).firstOrNull { it in sectionLines }?.let { isSectionPlayed(it, at, sung) } != false
         return lines.all { line ->
             when (line) {
@@ -123,6 +129,18 @@ internal class SongPlayOrder(
         /** A tab or a tune played at its place, whose last bar there is the loop's bar of index [lastBar]. */
         data class Run(val lastBar: Int) : PlayedLine
     }
+}
+
+/**
+ * The last section each change of tempo or time signature in [sections] is in force for, by the change's own section: the
+ * one before the next change, or the song's last. A change with no section after it has none.
+ */
+internal fun timingStretchEndsOf(sections: List<RenderSection>): Map<Int, Int> {
+    val changes = sections.indices.filter { sections[it] is RenderSection.Timing }
+    return changes.mapIndexedNotNull { index, section ->
+        val end = (changes.getOrNull(index + 1) ?: sections.size) - 1
+        if (end > section) section to end else null
+    }.toMap()
 }
 
 /** The section each tune of [sections] is first drawn in, by its environment, found by its text among [tuneTexts]. */

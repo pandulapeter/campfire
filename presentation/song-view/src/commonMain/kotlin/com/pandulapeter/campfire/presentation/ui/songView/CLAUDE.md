@@ -60,8 +60,8 @@ it draws, `grid/` places it.
   it glides as the lit bar does, so a tempo change is never glided past. A recalled section fills and stops only on the
   drawing of the play heard.
 - **What the backing has played is dimmed by the loop's order, not the page's**, so a part played again is not dimmed
-  while that play is ahead; never a tab or tune while it is heard. A part has a layer only while it is dimmed or
-  fading, so a page that has played nothing draws none.
+  while that play is ahead; never a tab or tune while it is heard, nor a change of tempo or time while the song is
+  played by it. A part has a layer only while it is dimmed or fading, so a page that has played nothing draws none.
 - **The page follows the backing once** (`BackingFollower`), never a collector per line: each line reads it only in its
   drawing, so a page with a backing does no work per frame while nothing plays, and a bar heard redraws only the lines
   it moves between. A line's light moves one crossfade at a time.

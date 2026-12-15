@@ -106,6 +106,25 @@ class SongPlayOrderTest {
     }
 
     @Test
+    fun `a change of time is played only once the last section played by it is`() {
+        // Laid out as the change to 5/4 (0), the Intro grid (1), the change to 4/4 (2), and the Outro grid (3).
+        val changingText = listOf(
+            "{time: 4/4}", "",
+            "{time: 5/4}", "{start_of_grid: label=\"Intro\"}", "| C . . . . | G . . . . |", "{end_of_grid}", "",
+            "{time: 4/4}", "{start_of_grid: label=\"Outro\"}", "| C . . . | G . . . |", "{end_of_grid}",
+        ).joinToString("\n")
+        val changingSong = ChordProParser.parse(changingText)
+        val changingHeard = songGridBackingOf(changingSong, changingText, builtIns = null, tabs = null)!!.heard
+        val changing = SongPlayOrder(prepareSongLyrics(changingSong, shouldShowChords = true, labels = labels).sections, changingHeard)
+        assertEquals(4, changingHeard.size)
+        assertFalse(changing.isSectionPlayed(section = 0, at = 0, sung = null))
+        assertFalse(changing.isSectionPlayed(section = 0, at = 1, sung = null))
+        assertTrue(changing.isSectionPlayed(section = 0, at = 2, sung = null))
+        assertFalse(changing.isSectionPlayed(section = 2, at = 2, sung = null))
+        assertFalse(changing.isSectionPlayed(section = 2, at = 3, sung = null))
+    }
+
+    @Test
     fun `the bar heard is counted round the loop`() {
         assertEquals(0, order.indexOf(heard.size))
         assertEquals(null, order.indexOf(null))
