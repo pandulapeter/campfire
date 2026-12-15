@@ -179,7 +179,7 @@ internal fun VisualSongHost(
         LocalVisualDrawnContents provides rememberVisualDrawnContents(reading.text, parts.parts, reading.song.metadata.title, reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT),
     ) {
         VisualSong(
-            modifier = modifier.padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
+            modifier = modifier.placeKeptAcrossWidths(jumps, sectionDragScroll, parts).padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
             song = reading.song,
             parts = parts,
             lane = lane,
