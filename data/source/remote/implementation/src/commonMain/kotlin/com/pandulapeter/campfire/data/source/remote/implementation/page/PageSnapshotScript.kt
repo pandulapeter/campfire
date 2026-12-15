@@ -93,9 +93,11 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
     (document.head || document.documentElement).appendChild(shown);
     const sentinels = [];
     const lifted = [];
+    let silenced = [];
     const builtins = nativeBuiltins();
     try {
         hideModals(shown);
+        silenced = hideSpokenTwins();
         const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|mi|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const block = (element) => { let at = element; while (at.parentElement && isInline(at)) at = at.parentElement; return at; };
@@ -403,6 +405,7 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
     } finally {
         for (const sentinel of sentinels) sentinel.remove();
         restore(lifted);
+        restore(silenced);
         // Not remove(), which a library may replace on the page's elements (Prototype.js's, which throws).
         if (shown.parentNode) shown.parentNode.removeChild(shown);
         restoreBuiltins(builtins);
@@ -423,6 +426,7 @@ internal val PAGE_SNAPSHOT_SCRIPT = """
 $PAGE_BUILTINS_SCRIPT
 $PAGE_GENERATED_CHORDS_SCRIPT
 $PAGE_MODALS_SCRIPT
+$PAGE_SPOKEN_TWINS_SCRIPT
 $PAGE_CHORD_ROWS_SCRIPT
 $PAGE_STACKED_RUNS_SCRIPT
 $PAGE_COLUMNS_SCRIPT

@@ -28,9 +28,11 @@ function readPage() {
     (document.head || document.documentElement).appendChild(shown);
     const sentinels = [];
     const lifted = [];
+    let silenced = [];
     const builtins = nativeBuiltins();
     try {
         hideModals(shown);
+        silenced = hideSpokenTwins();
         const chord = /^(?:[A-Ha-h]|Do|Re|Mi|Fa|Sol|La|Si)(?:#|b|\u266F|\u266D|is|es|s(?!us))?(?:maj|min|mi|dim|aug|sus|add|m|M|\+|\u00B0|\u00F8|\d|\(|\)|\/|[A-H]|#|b|\u266F|\u266D)*/;
         const isInline = (element) => { const display = getComputedStyle(element).display; return display.startsWith('inline') || display === 'contents'; };
         const block = (element) => { let at = element; while (at.parentElement && isInline(at)) at = at.parentElement; return at; };
@@ -338,6 +340,7 @@ function readPage() {
     } finally {
         for (const sentinel of sentinels) sentinel.remove();
         restore(lifted);
+        restore(silenced);
         // Not remove(), which a library may replace on the page's elements (Prototype.js's, which throws).
         if (shown.parentNode) shown.parentNode.removeChild(shown);
         restoreBuiltins(builtins);
@@ -436,6 +439,25 @@ function readPage() {
             for (const element of modals) if (element.getClientRects().length) modalText += (element.innerText || '').trim().length;
             if (modalText * 2 < document.body.innerText.trim().length) shown.textContent += ' [aria-modal="true"] { display: none !important; } :modal { display: none !important; }';
         }
+    }
+
+    function hideSpokenTwins() {
+        // Text drawn on the page but kept from screen readers (`aria-hidden`) with another wording beside it for them alone,
+        // in a box no larger than a dot: the reader sees only the first, and a chord of it would be glued to the second.
+        const hidden = [];
+        document.querySelectorAll('[aria-hidden="true"]').forEach((drawn) => {
+            if (!drawn.parentElement || !drawn.textContent.trim()) return;
+            const box = drawn.getBoundingClientRect();
+            if (box.width <= 2 || box.height <= 2) return;
+            for (const twin of Array.from(drawn.parentElement.children)) {
+                if (twin === drawn || !twin.style || !twin.textContent.trim() || !/^(absolute|fixed)$/.test(getComputedStyle(twin).position)) continue;
+                const dot = twin.getBoundingClientRect();
+                if (dot.width > 2 || dot.height > 2 || getComputedStyle(twin).overflow === 'visible') continue;
+                hidden.push({element: twin, style: twin.getAttribute('style')});
+                twin.style.setProperty('display', 'none', 'important');
+            }
+        });
+        return hidden;
     }
 
     function chordRowsOf(lines, lineMarks) {

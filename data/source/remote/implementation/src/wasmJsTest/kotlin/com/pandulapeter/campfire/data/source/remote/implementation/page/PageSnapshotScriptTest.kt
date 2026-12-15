@@ -292,6 +292,22 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `a wording for screen readers beside the drawn text it stands for is left out - one alone is read`() {
+        val text = snapshotTextOf(
+            """
+            <style>.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }</style>
+            <h1 class="spoken">The title</h1>
+            <div dir="rtl" style="white-space: pre"><span class="spoken">آکوردها: Am، F، Am</span><span aria-hidden="true"><strong>Am</strong>      <strong>F</strong>      <strong>Am</strong></span></div>
+            <div dir="rtl">تو هر شب واسه من</div>
+            """.trimIndent(),
+        )
+
+        assertTrue("The title" in text, text)
+        assertTrue("Am      F      Am\nتو هر شب واسه من" in text, text)
+        assertFalse("آکوردها" in text, text)
+    }
+
+    @Test
     fun `a line of many raised chords is read in time in proportion to their number`() {
         // Chords raised inline over their syllables, as Polish and Czech songbooks set them: the columns and the glued-chord loop.
         fun page(chords: Int) = "$RAISED_STYLE<div><span class=\"line\">" + (0 until chords).joinToString("") { "<span class=\"up\">C</span>la " } + "</span></div>"
