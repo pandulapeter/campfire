@@ -48,4 +48,11 @@ class SongPlayingDraftTest {
         assertEquals("12", capoValueOf(fret = 13, offeredValue = ""))
         assertEquals("", capoValueOf(fret = -1, offeredValue = "14"))
     }
+
+    @Test
+    fun `a tempo stepped back to the default of a song declaring none declares nothing`() {
+        assertEquals("", tempoValueOf(bpm = 120, offeredValue = ""))
+        assertEquals("121", tempoValueOf(bpm = 121, offeredValue = ""))
+        assertEquals("120", tempoValueOf(bpm = 120, offeredValue = "100"))
+    }
 }

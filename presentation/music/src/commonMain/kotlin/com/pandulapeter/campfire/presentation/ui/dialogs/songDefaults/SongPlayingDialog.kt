@@ -237,7 +237,7 @@ private fun SongDefaultSteppers(
         }
     }
     if (isTempoShown) {
-        val setTempo = { bpm: Int -> onValueChange(Field.TEMPO, MetronomePattern.coerceBpm(bpm).toString()) }
+        val setTempo = { bpm: Int -> onValueChange(Field.TEMPO, tempoValueOf(bpm = bpm, offeredValue = offeredValueOf(Field.TEMPO))) }
         SongDefaultStepper(modifier = placement, field = Field.TEMPO) {
             TempoStepper(
                 bpm = tempoOf(valueOf(Field.TEMPO)),

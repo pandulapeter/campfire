@@ -26,3 +26,12 @@ internal fun capoValueOf(fret: Int, offeredValue: String): String {
 
 /** The tempo a draft's value is shown at: the click's default where it declares none, the nearest end for one outside the range. */
 internal fun tempoOf(value: String?) = MetronomePattern.coerceBpm(value?.trim()?.toIntOrNull() ?: MetronomePattern.DEFAULT_BPM)
+
+/**
+ * The draft's tempo for [bpm]. The click's default declares nothing where the file ([offeredValue]) declares none either:
+ * stepped back to, that is the draft unchanged, as fret zero is for a capo.
+ */
+internal fun tempoValueOf(bpm: Int, offeredValue: String): String {
+    val tempo = MetronomePattern.coerceBpm(bpm)
+    return if (tempo == MetronomePattern.DEFAULT_BPM && offeredValue.isBlank()) "" else tempo.toString()
+}
