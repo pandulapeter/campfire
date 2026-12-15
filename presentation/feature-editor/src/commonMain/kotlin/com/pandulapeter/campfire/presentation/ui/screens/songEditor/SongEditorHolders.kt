@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import kotlinx.coroutines.flow.StateFlow
+import com.pandulapeter.campfire.presentation.ui.state.songText.SongMetadataEditing
 
 /**
  * What the song editor uses of the view model, which the shell hands it so that no file of the screen takes the view
@@ -32,6 +33,7 @@ data class SongEditorHolders(
     val editorSession: EditorSession,
     val metronomeController: MetronomeController,
     val preferencesController: PreferencesController,
+    val songMetadataEditing: SongMetadataEditing,
     val songRenderer: SongRenderer,
     val songTextStore: SongTextStore,
     val userPreferences: StateFlow<UserPreferences?>,

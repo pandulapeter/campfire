@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_suggestion
 import com.pandulapeter.campfire.presentation.ui.chart.SuggestionCard
+import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.players.WritingFor
@@ -47,12 +48,14 @@ import com.pandulapeter.campfire.presentation.ui.workbench.addedBackingLabelsOf
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import androidx.compose.foundation.layout.Column
+import com.pandulapeter.campfire.presentation.ui.workbench.SongValuesRow
 
 /**
  * The editor's Visual pane: the Backing screen's Visual page (the styles and the chart, `ui/workbench`), on the
  * field's text, every edit written into the field as one step of its history ([EditorBackingField]) and handed
- * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Nothing
- * is pinned over it: each part's head plays the song from there, and the style sheet and the side panel keep a style
+ * to the player from the next beat, and whatever else the field comes to hold (an undo from the bar) followed. Only the
+ * song's own values are pinned over it ([SongValuesRow]): each part's head plays the song from there, and the style sheet and the side panel keep a style
  * as a library style; the song itself is saved by the editor's Save. Its keys (M, Ctrl / Cmd + Shift + S) reach it
  * through the controller while it is shown, and the backing plays on in the other panes ([FollowFieldAndStopWithEditor]). A line typed into hands the focus
  * back to the editor's ([EditorBacking.typingEndFocus]) as its typing ends, so the editor's keys are heard again. An editor opened
@@ -71,6 +74,7 @@ import kotlinx.coroutines.flow.first
 internal fun EditorBackingPage(
     modifier: Modifier = Modifier,
     backing: EditorBacking,
+    onOpenSongDefaults: () -> Unit,
     imagePick: EditorImagePick?,
     userPreferences: StateFlow<UserPreferences?>,
     contentPadding: PaddingValues,
@@ -93,20 +97,29 @@ internal fun EditorBackingPage(
         LocalWritingFor provides writingFor,
         LocalVisualPicturePick provides remember(imagePick, backing) { imagePick?.let { visualPicturePickOf(it, backing) } },
     ) {
-        BackingWorkbench(
-            modifier = modifier,
-            session = session,
-            styles = styles,
-            controller = controller,
-            userPreferences = userPreferences,
-            scrollState = backing.scrollState,
-            isSong = true,
-            isBackingShown = isBackingShown,
-            tempo = null,
-            contentPadding = contentPadding,
-            chartLead = { if (isBackingShown) AddBackingOffer(backing = backing) },
-            takeStartPart = backing::takeStartPart,
-        )
+        Column(modifier = modifier) {
+            SongValuesRow(
+                session = session,
+                isTimingShown = preferences?.isMetronomeEnabled != false,
+                isCapoShown = preferences?.areChordsEnabled != false,
+                contentPadding = contentPadding.only(start = true, end = true),
+                onOpenSongDefaults = onOpenSongDefaults,
+            )
+            BackingWorkbench(
+                modifier = Modifier.weight(1f),
+                session = session,
+                styles = styles,
+                controller = controller,
+                userPreferences = userPreferences,
+                scrollState = backing.scrollState,
+                isSong = true,
+                isBackingShown = isBackingShown,
+                tempo = null,
+                contentPadding = contentPadding,
+                chartLead = { if (isBackingShown) AddBackingOffer(backing = backing) },
+                takeStartPart = backing::takeStartPart,
+            )
+        }
     }
 }
 

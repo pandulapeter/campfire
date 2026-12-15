@@ -74,13 +74,15 @@ key leaves numbers nothing to count from.
 
 ## Visual (`backing/`)
 
-- The Backing screen's workbench over the field's own text, its Song defaults edited nowhere on the pane. **A song's
+- The Backing screen's workbench over the field's own text. **A song's
   styles are picked and edited here alone**, song details only playing them. Each edit is written into the field as
   the stretch that changed, keeping the caret and, in a long song, the history, so the bar's Undo, Save, and the
   unsaved question are the editor's; nothing while paused, the field being the draft. A style made in the song is
   written in full; a built-in the song names by its id stays so while unchanged (`ui/backing`).
 - **From `WindowSize.EXPANDED` the side panel is the style sheet**: no style sheet opens over the pane.
-- **Nothing is pinned at its top** (song details has the click). No New style, which would replace the song's style,
+- **Only the song's own tempo, time signature, and capo are pinned at its top, in one row** (the owner's: the About the
+  song sheet alone was too far for a tempo), folded while a touch keyboard is up. The capo opens Song defaults, since it
+  can move the key with it. No New style, which would replace the song's style,
   only Remove taking one out. No key pill of the chart's: the control row's stepper is the song's key, never shown
   twice. The retired Edit backing's address opens Visual without being remembered as the player's pick.
 - **The Visual / Text toggle keeps the place**: Text opens with the caret on the first line of the part at Visual's top

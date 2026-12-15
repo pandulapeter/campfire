@@ -76,6 +76,7 @@ import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabReading
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.data.model.song.Song
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -95,13 +96,12 @@ internal fun LoadedSongEditor(
     backingStyles: BackingStyles,
     metronomeController: MetronomeController,
     onEditorPicked: (isVisual: Boolean) -> Unit,
+    onOpenSongDefaults: (Song) -> Unit,
     onClose: () -> Unit,
 ) {
     val editorField = rememberEditorField(editorSession = editorSession, destination = destination, initialText = initialText)
     val textFieldState = editorField.textFieldState
-    // Owned here rather than by the panes, because a pane is composed again from scratch whenever the layout changes -
-    // the panes are one AnimatedContent - and a scroll position kept inside it would go back to the first line on every
-    // switch.
+    // Owned here rather than by the panes, one AnimatedContent that composes a pane again from scratch on every switch.
     val fieldScrollState = rememberScrollState()
     val fieldHorizontalScrollState = rememberScrollState()
     LaunchedEffect(editorField) {
@@ -282,6 +282,7 @@ internal fun LoadedSongEditor(
             panes = panes,
             editor = editor,
             backing = backing,
+            onOpenSongDefaults = { onOpenSongDefaults(latestEditorSong) },
             userPreferences = userPreferencesFlow,
             contentPadding = contentPadding,
             isBackingShown = isBackingShown,

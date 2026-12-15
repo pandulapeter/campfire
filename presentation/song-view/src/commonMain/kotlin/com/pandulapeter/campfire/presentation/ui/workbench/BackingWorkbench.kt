@@ -67,8 +67,8 @@ import kotlinx.coroutines.flow.StateFlow
  * (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping its place.
  *
  * The tempo is the [tempo]'s, given the reading of the text (the Backing screen's alone), beside the chart's key. On a song ([isSong]) the
- * page is Visual alone, headed by its styles (its key, capo, tempo, and time signature being the About the song sheet's,
- * which the song editor's title opens, so that the page edits none of them a second time), with nothing pinned over it
+ * page is Visual alone, headed by its styles (its key being the editor's stepper, its capo, tempo, and time signature the
+ * row the song editor pins over the page, [SongValuesRow], so that the page edits none of them a second time)
  * and no [menu] given, its play and stop the editor's floating button at the song's bottom end ([BackingPlayFab]): the editor's bar
  * has its text's history and Save, and the style's own Save as new… is the style sheet's and the side panel's. The chart has no key (the editor's
  * stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song

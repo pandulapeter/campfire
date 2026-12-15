@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 
 /**
  * The raw ChordPro text of one song, with what it will look like next to it. Wide windows show both at once, narrow
@@ -164,6 +165,7 @@ fun SongEditorScreen(
                 onEditorPicked = { isVisual ->
                     holders.preferencesController.changeUserPreferences { if (isEditorVisualShown == isVisual) this else copy(isEditorVisualShown = isVisual) }
                 },
+                onOpenSongDefaults = { song -> holders.songMetadataEditing.showSongPlayingDialog(song, setlistFileName = null, target = SongEditTarget.EditorDraft(song.fileName)) },
                 onClose = onClose,
             )
         }

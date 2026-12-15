@@ -13,7 +13,7 @@ The Backing screen's workbench and its parts (the step grid and its tracks, the 
 editor's Visual pane and a song's style sheet; the screens' own rules are in `ui/screens/backing/CLAUDE.md` and
 `ui/screens/songEditor/CLAUDE.md`.
 
-On the Visual pane nothing is pinned: play and stop are the editor's floating button, the editor's bar holds the text's
+On the Visual pane only the song's own values are pinned: play and stop are the editor's floating button, the editor's bar holds the text's
 history, and the editor's own stepper is the song's key. With the Backing tracks off: the chart part alone, nothing
 lit, no style, tempo, or Chart heading.
 
@@ -27,8 +27,8 @@ whatever they write split back into the fields, so a header line or a style land
   every style it holds (`LaneEdits.keepsStyles`), so its chips list the styles nothing plays too. The sheet's Undo and
   Redo keys are not heard, the sheet taking one key of its own.
 - **A song's style is edited in one way, on the song editor's Visual pane alone** (song details only plays it): the
-  pane opens the song's style sheets rather than editing a style on the page. The key, capo, tempo, and time signature
-  are the About the song sheet's Song defaults, so the page has no Tempo part or time signature pill of its own. The
+  pane opens the song's style sheets rather than editing a style on the page. The capo, tempo, and time signature are
+  the pane's pinned row (`SongValuesRow`), so the page has no Tempo part or time signature pill of its own. The
   Styles part is always shown whole (nothing folds).
 - **From `WindowSize.EXPANDED`, with the backing shown**, the Styles part is a pinned side panel at the end edge, the
   song scrolling beside it on its own; crossing the width travels in stages (`SongPanelMotion`). A song's part picks its
