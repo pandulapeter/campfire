@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
@@ -195,15 +196,19 @@ public object ChordProBlockChanges {
             val directive = line.directive ?: continue
             if (SETTINGS[directive.name] != setting) continue
             val written = directive.value?.trim().orEmpty()
-            val read = written.takeIf { isReadable(setting, it) }
-            when {
-                setting == Setting.KEY_CHANGE && written.isEmpty() -> value = restorable.removeLastOrNull()
-                read != null -> {
-                    if (setting == Setting.KEY_CHANGE) restorable += value
-                    value = read
+            if (setting == Setting.KEY_CHANGE) {
+                // Read as the parser reads it, a value spelled with a suffix (`3f`) too, so that both give back the same one.
+                if (written.isEmpty()) {
+                    value = restorable.removeLastOrNull()
+                } else {
+                    val semitones = ChordProParser.transposeSemitones(written) ?: continue
+                    restorable += value
+                    value = semitonesValueOf(semitones)
                 }
-                setting == Setting.TEXT_COLOR || setting == Setting.CHORD_COLOR -> value = ""
+                continue
             }
+            val read = written.takeIf { isReadable(setting, it) }
+            if (read != null) value = read else if (setting == Setting.TEXT_COLOR || setting == Setting.CHORD_COLOR) value = ""
         }
         return value
     }

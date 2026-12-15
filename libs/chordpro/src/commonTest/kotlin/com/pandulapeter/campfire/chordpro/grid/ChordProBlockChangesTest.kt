@@ -207,6 +207,9 @@ class ChordProBlockChangesTest {
         val restored = threeParts.replace("[C]Second", "{transpose: +2}\n[C]Second\n{transpose}")
         val added = ChordProBlockChanges.withChangeBefore(restored, block = 2, Setting.KEY_CHANGE, songValue = "0")!!
         assertEquals("+1", ChordProBlockChanges.changeAt(added.text, added.lines.single())!!.value)
+        val spelled = threeParts.replace("[C]Second", "{transpose: +2}\n{transpose: 3f}\n[C]Second\n{transpose}")
+        val afterSpelled = ChordProBlockChanges.withChangeBefore(spelled, block = 2, Setting.KEY_CHANGE, songValue = "0")!!
+        assertEquals("+3", ChordProBlockChanges.changeAt(afterSpelled.text, afterSpelled.lines.single())!!.value)
     }
 
     @Test
