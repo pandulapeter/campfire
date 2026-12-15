@@ -56,12 +56,15 @@ class ArchiveCopyTest {
     private val deleted = mutableListOf<StagedFile>()
     private var room = Long.MAX_VALUE
 
+    /** Numbers the staged archives: two files received at once on the receiver's threads must never share one. */
+    private val sessions = AtomicInteger()
+
     private val receiver = ArchiveReceiver(
         scope = ApplicationScope(CoroutineScope(SupervisorJob() + Dispatchers.Default)),
         receiveImportArchive = object : ReceiveImportArchiveUseCase {
             override suspend fun invoke(announcedSize: Long?): ReceivedArchive {
                 if (announcedSize != null && announcedSize > room) throw StagingRefusedException.NoSpace(announcedSize)
-                return MemoryArchive("session-${staged.size + deleted.size + 1}-1.zip")
+                return MemoryArchive("session-${sessions.incrementAndGet()}-1.zip")
             }
         },
         deleteImportStaging = object : DeleteImportStagingUseCase {
