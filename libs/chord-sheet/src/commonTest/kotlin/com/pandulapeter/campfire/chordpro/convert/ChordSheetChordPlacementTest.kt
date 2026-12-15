@@ -76,6 +76,14 @@ class ChordSheetChordPlacementTest {
     }
 
     @Test
+    fun `a chord right of a right-to-left lyric’s first letter hangs from that letter`() {
+        val sheet = "Em   F#m\n سلام ای دوست من"
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
+
+        assertEquals("[F#m]سلام [Em]ای دوست من", result.trim())
+    }
+
+    @Test
     fun `a gap a layout opens in a word for a chord is no word break - a word space with no glyph drawn is`() {
         // Each part starts where its chord does, a little past where the part before ends; "nem" and "hat" stand a space apart.
         val parts = listOf("Ma ", "nem", "hat rám a ", "józan", "ság sza", "va.")

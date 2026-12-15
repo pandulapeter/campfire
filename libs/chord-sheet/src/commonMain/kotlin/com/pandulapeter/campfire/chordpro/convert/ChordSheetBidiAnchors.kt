@@ -43,6 +43,7 @@ internal class ChordSheetBidiAnchors private constructor(
     inner class Lookup internal constructor(private val length: Int, private val slack: Double, private val rounding: Double) {
         private val drawn = (0 until minOf(length, classes.size)).filterNot { left[it].isNaN() }
         private val rowStart = drawn.minOfOrNull { left[it] }
+        private val rightmost = drawn.maxByOrNull { right[it] }?.takeIf { classes[it] == RIGHT_TO_LEFT }
         private val letterRights = edges(right, RIGHT_TO_LEFT)
         private val letterLefts = edges(left, LEFT_TO_RIGHT)
         private val spaceRights = edges(right, NEUTRAL)
@@ -54,13 +55,15 @@ internal class ChordSheetBidiAnchors private constructor(
          * The character a chord whose left edge is at [chordStart] and whose right edge is at [chordEnd] hangs from, the
          * row's length (its end) for a chord right after its last one, which in a right-to-left row ends where its
          * characters start on the left, and one more for one further left, over the spaces and padding the export draws
-         * past the end, which is sung after the line and a space; null where no character is within the tolerance. A
+         * past the end, which is sung after the line and a space. A chord past the right end of a row starting with a
+         * right-to-left letter hangs from that letter. Null where no character is within the tolerance. A
          * chord's right edge is allowed a point more ([ROUNDING]) for a PDF of 5.2 or older.
          * A space is taken only where no letter is: a chord hanging leftwards from a word's first letter often ends right
          * where a space after the word starts.
          */
         fun indexOf(chordStart: Double, chordEnd: Double): Int? {
             val nearest = nearest(letterRights, letterLefts, chordStart, chordEnd) ?: nearest(spaceRights, spaceLefts, chordStart, chordEnd)
+            if (nearest == null && rightmost != null && chordEnd > right[rightmost]) return rightmost
             if (nearest == null && rowStart != null && chordEnd <= rowStart + slack + rounding) {
                 return if (rowStart - chordEnd <= slack + rounding) length else length + 1
             }
