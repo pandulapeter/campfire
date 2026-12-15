@@ -79,8 +79,7 @@ beside the selected page; the layouts crossfade across the breakpoint.
   *rate*, never *install*: a second copy would have its own library.
 - "Share Campfire" sends the website's address, never a listing, only where the platform shares. Never rewarded (Apple
   3.2.2, Play's incentivized installs).
-- **Check for updates** never sends a second request on a day that had an answer (the owner's ruling: one request per
-  installation and day), saying that answer instead.
+- **Update** shows only while a newer version is known, and opens the store; no row checks by hand (`ui/update`).
 - Every About row has a description and a leading icon, none a trailing mark.
 - The log row is named for what it does here and opens the confirmation that carries the privacy warning.
 

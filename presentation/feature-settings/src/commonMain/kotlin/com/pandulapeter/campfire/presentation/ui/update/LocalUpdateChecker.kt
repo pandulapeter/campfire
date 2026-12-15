@@ -11,5 +11,5 @@ package com.pandulapeter.campfire.presentation.ui.update
 
 import androidx.compose.runtime.staticCompositionLocalOf
 
-/** The process's [UpdateChecker], provided by [AppUpdateGate] for Settings' Check for updates row; null in previews. */
+/** The process's [UpdateChecker], provided by [AppUpdateGate] for Settings' Update row; null in previews. */
 val LocalUpdateChecker = staticCompositionLocalOf<UpdateChecker?> { null }

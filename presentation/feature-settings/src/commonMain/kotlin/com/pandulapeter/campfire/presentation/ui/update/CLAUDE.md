@@ -48,9 +48,9 @@ The web build sends none and has no switch: it updates itself from its own deplo
   version before its `latest/` file exists, a 5xx, a body that does not parse), since the website counted it; only a
   request no answer reached (a transport failure, a timeout) does not, and the next foreground asks again. Each case is
   a breadcrumb of its own; never retried by itself, never two in flight.
-- **Settings' Check for updates** (`UpdateChecker.checkNow`, `updateCheckRowOf`, tested) sends that same request now
-  instead of at the next foreground, or waits for the one in flight; on a day already answered it sends nothing and the
-  row says what the answer was. `LocalUpdateChecker`, provided by `AppUpdateGate`, is how Settings reaches the checker.
+- **Nothing asks by hand**: the day's request is spent before anyone reaches Settings, so a button could only say so.
+  About's Update row is there only while a newer version is known, Later or not (the way back to the store while the
+  prompt rests); `LocalUpdateChecker`, provided by `AppUpdateGate`, tells it whether this launch checks at all.
 - `GET https://campfire-songbook.com/latest/<platform>/<versionName>.json` (`latestVersionUrl`, the one place the path
   is built), the client's defaults only; `{"version": "…"}`, other keys ignored.
 - Never from a debug build (`isDebugBuild`), and not while Settings → Features → Update check

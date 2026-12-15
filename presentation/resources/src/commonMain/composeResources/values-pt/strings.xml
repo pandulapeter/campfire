@@ -555,11 +555,6 @@
     <string name="settings_update_check">Verificar atualizações</string>
     <string name="settings_update_check_description">Pergunta uma vez por dia ao campfire-songbook.com se saiu uma versão mais nova, enviando só a plataforma e a versão</string>
     <string name="settings_update_check_description_android">Pergunta todo dia ao campfire-songbook.com se há uma versão mais nova, enviando só a plataforma e a versão; o Google Play continua oferecendo as próprias atualizações</string>
-    <string name="settings_check_for_updates">Procurar atualizações</string>
-    <string name="settings_check_for_updates_daily">O Campfire também verifica sozinho uma vez por dia</string>
-    <string name="settings_check_for_updates_checking">Verificando…</string>
-    <string name="settings_check_for_updates_latest">Você tem a versão mais recente</string>
-    <string name="settings_check_for_updates_unanswered">campfire-songbook.com não respondeu, tente de novo mais tarde</string>
     <string name="settings_attachments_description">Anexa arquivos às músicas, como um PDF da partitura ou uma gravação, e os abre a partir da música</string>
     <string name="settings_group_song_page">Leitura</string>
     <string name="preferences_page_song">Música</string>

@@ -169,7 +169,7 @@ private fun AppSection(
         icon = painterResource(Res.drawable.ic_campfire),
         onClick = { urlOpener("https://pandulapeter.com/") },
     )
-    UpdateCheckListItem(userPreferences = userPreferences, urlOpener = urlOpener)
+    UpdateListItem(userPreferences = userPreferences, urlOpener = urlOpener)
 }
 
 @Composable

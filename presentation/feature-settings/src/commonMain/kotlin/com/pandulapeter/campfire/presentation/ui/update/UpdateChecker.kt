@@ -56,20 +56,11 @@ class UpdateChecker(
      */
     private val hiddenVersion = MutableStateFlow<String?>(null)
 
-    private val isCheckingNowState = MutableStateFlow(false)
-    private val wasUnansweredState = MutableStateFlow(false)
-
-    /** Whether Settings' Check for updates waits for the request it sent, see [checkNow]. */
-    val isCheckingNow: StateFlow<Boolean> = isCheckingNowState
-
-    /** Whether the last request this process sent got no answer, so the day's request is still owed. */
-    val wasUnanswered: StateFlow<Boolean> = wasUnansweredState
-
     /** Whether a request can be sent at all: a release build of a native platform, its launch not marked as automated. */
     val canCheck get() = !isOffForThisRun && platform() != null
 
     /** The UTC date a request is owed for, in days since 1970-01-01. */
-    val todayEpochDay get() = clock.now().toEpochMilliseconds().floorDiv(MILLIS_PER_DAY)
+    private val todayEpochDay get() = clock.now().toEpochMilliseconds().floorDiv(MILLIS_PER_DAY)
 
     /**
      * The version the prompt offers, or null. Gone at once when the switch is turned off, which hides the prompt as
@@ -111,37 +102,14 @@ class UpdateChecker(
         job = scope.launch {
             when (val outcome = checkForUpdate(platform = platform, versionName = versionName, todayEpochDay = todayEpochDay)) {
                 UpdateCheckOutcome.SwitchedOff, UpdateCheckOutcome.CheckedToday -> Unit
-                UpdateCheckOutcome.Unanswered -> {
-                    println("Update check: no answer")
-                    wasUnansweredState.value = true
-                }
-                UpdateCheckOutcome.NoVersion -> {
-                    println("Update check: answered without a version")
-                    wasUnansweredState.value = false
-                }
+                UpdateCheckOutcome.Unanswered -> println("Update check: no answer")
+                UpdateCheckOutcome.NoVersion -> println("Update check: answered without a version")
                 is UpdateCheckOutcome.Answered -> {
-                    wasUnansweredState.value = false
                     val isNewer = isNewerVersion(outcome.version, versionName)
                     println(if (isNewer) "Update check: a newer version is out" else "Update check: up to date")
                     remember("the version found") { it.copy(latestVersion = outcome.version) }
                 }
             }
-        }
-    }
-
-    /**
-     * Settings' Check for updates: the day's request sent now rather than at the next return to the foreground, or the
-     * one in flight waited for. Never a second request on a day that already had an answer, which is what the row then
-     * shows ([updateCheckRowOf]): the check stays one request per installation and day.
-     */
-    fun checkNow() {
-        println("Update check: asked from Settings")
-        check()
-        val running = job?.takeIf { it.isActive } ?: return
-        isCheckingNowState.value = true
-        scope.launch {
-            running.join()
-            isCheckingNowState.value = false
         }
     }
 

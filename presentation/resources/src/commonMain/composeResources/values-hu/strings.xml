@@ -554,11 +554,6 @@
     <string name="settings_update_check">Frissítések keresése</string>
     <string name="settings_update_check_description">Naponta egyszer rákérdez a campfire-songbook.com-on, hogy megjelent-e újabb verzió, és csak a platformot és a verziót küldi el</string>
     <string name="settings_update_check_description_android">Naponta rákérdez a campfire-songbook.com-on az újabb verzióra, csak a platformot és a verziót küldve; a Google Play saját frissítései továbbra is megjelennek</string>
-    <string name="settings_check_for_updates">Frissítések keresése</string>
-    <string name="settings_check_for_updates_daily">A Campfire naponta egyszer magától is megnézi</string>
-    <string name="settings_check_for_updates_checking">Keresés…</string>
-    <string name="settings_check_for_updates_latest">A legújabb verzió van fent</string>
-    <string name="settings_check_for_updates_unanswered">A campfire-songbook.com nem válaszolt, próbáld újra később</string>
     <string name="settings_attachments_description">Fájlok csatolása a dalokhoz, például a kotta PDF-je vagy egy felvétel, és megnyitásuk a dalból</string>
     <string name="settings_group_song_page">Olvasás</string>
     <string name="preferences_page_song">Dal</string>

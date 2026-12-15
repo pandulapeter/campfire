@@ -554,11 +554,6 @@
     <string name="settings_update_check">Controleren op updates</string>
     <string name="settings_update_check_description">Vraag één keer per dag aan campfire-songbook.com of er een nieuwere versie is, en stuur daarbij alleen het platform en de versie mee</string>
     <string name="settings_update_check_description_android">Vraag dagelijks aan campfire-songbook.com of er een nieuwere versie is en stuur alleen het platform en de versie mee; Google Play biedt zijn eigen updates nog steeds aan</string>
-    <string name="settings_check_for_updates">Controleren op updates</string>
-    <string name="settings_check_for_updates_daily">Campfire controleert ook zelf één keer per dag</string>
-    <string name="settings_check_for_updates_checking">Bezig met controleren…</string>
-    <string name="settings_check_for_updates_latest">Je hebt de nieuwste versie</string>
-    <string name="settings_check_for_updates_unanswered">campfire-songbook.com gaf geen antwoord, probeer het later opnieuw</string>
     <string name="settings_attachments_description">Voeg bestanden toe aan nummers, zoals een PDF van de bladmuziek of een opname, en open ze vanuit het nummer</string>
     <string name="settings_group_song_page">Lezen</string>
     <string name="preferences_page_song">Nummer</string>

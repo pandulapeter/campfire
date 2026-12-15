@@ -554,11 +554,6 @@
     <string name="settings_update_check">بررسی به‌روزرسانی</string>
     <string name="settings_update_check_description">پرسیدن از campfire-songbook.com روزی یک بار که آیا نسخهٔ جدیدتری آمده است، فقط با فرستادن سکو و نسخه</string>
     <string name="settings_update_check_description_android">پرسیدن روزانه از campfire-songbook.com برای نسخهٔ جدیدتر، فقط با فرستادن سکو و نسخه؛ Google Play همچنان به‌روزرسانی‌های خودش را پیشنهاد می‌دهد</string>
-    <string name="settings_check_for_updates">بررسی به‌روزرسانی‌ها</string>
-    <string name="settings_check_for_updates_daily">Campfire خودش هم روزی یک بار بررسی می‌کند</string>
-    <string name="settings_check_for_updates_checking">در حال بررسی…</string>
-    <string name="settings_check_for_updates_latest">تازه‌ترین نسخه را دارید</string>
-    <string name="settings_check_for_updates_unanswered">campfire-songbook.com پاسخ نداد، بعداً دوباره امتحان کنید</string>
     <string name="settings_attachments_description">پیوست کردن فایل به آهنگ‌ها، مثل PDF نت یا یک ضبط، و باز کردنشان از آهنگ</string>
     <string name="settings_group_song_page">خواندن</string>
     <string name="preferences_page_song">آهنگ</string>
