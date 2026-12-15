@@ -10,7 +10,7 @@
 # Plan: retrain the page model with Persian songs
 
 **Status (2026-12-15):** the corpus is ready and nothing is trained. The owner starts the training. The interface in
-Persian, and the import work that needs no training, are [persian-interface.md](persian-interface.md).
+Persian, and the import work that needs no training, are in.
 
 ## Why
 
