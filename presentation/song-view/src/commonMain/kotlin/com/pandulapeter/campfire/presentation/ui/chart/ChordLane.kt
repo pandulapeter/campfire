@@ -229,9 +229,18 @@ data class ChordLane(
     fun withTimeSignature(text: String, section: Int, timeSignature: TimeSignature, builtInOf: (id: String) -> BackingStyle?) =
         sections.getOrNull(section)?.let {
             val timed = ChordProSectionTimings.withTime(text, it.environment, timeSignature.toString(), songTime = TimeSignature.COMMON_TIME.toString())
-            val style = it.styleName?.let { name -> ChordProBacking.styleIn(text, name) ?: builtInOf(name) }
-            if (style == null || style.fits(timeSignature)) timed else ChordProGridSections.withSectionStyle(timed, it.environment, null)
+            withStyleFitting(text, timed, section, timeSignature, builtInOf)
         } ?: text
+
+    /**
+     * [timed], which is [before] with its section at [section] now in [timeSignature], without the style that section names
+     * where it is not of that meter, as [withTimeSignature] takes it away.
+     */
+    fun withStyleFitting(before: String, timed: String, section: Int, timeSignature: TimeSignature, builtInOf: (id: String) -> BackingStyle?): String {
+        val named = sections.getOrNull(section) ?: return timed
+        val style = named.styleName?.let { name -> ChordProBacking.styleIn(before, name) ?: builtInOf(name) }
+        return if (style == null || style.fits(timeSignature)) timed else ChordProGridSections.withSectionStyle(timed, named.environment, null)
+    }
 
     /** The text without the section at [section]; the writer keeps the last one. */
     fun withSectionRemoved(text: String, section: Int) =

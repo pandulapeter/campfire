@@ -147,6 +147,7 @@ internal fun VisualSongHost(
         editing = editing,
         isBackingShown = isBackingShown,
         shownBlocks = shownBlocks,
+        builtInOf = { id -> styles.builtIns.value?.firstOrNull { it.first == id }?.second },
     )
     val gridBacking = rememberGridBacking(reading, beat, session, rememberVisualSectionPlay(session).takeIf { isBackingShown }, styles)
     // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
