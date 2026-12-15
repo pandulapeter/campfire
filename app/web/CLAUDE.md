@@ -88,8 +88,8 @@ and fetches `build.json` (`no-store`; `navigator.onLine` is not trusted), waitin
 when the kept build is whole. A late answer naming another build is noted (`campfire-update-waiting`) so the next
 launch waits the full 3 s. Another build is downloaded and the page reloads once per build id per tab; no answer, or a
 failed update, starts the kept build. Downloads give up after 15 s without data **of any file** (one may be queued
-behind the binaries), never on a total time; a broken connection or a 429/5xx is retried twice, anything else is final,
-and a failure lets the files on their way finish.
+behind the binaries), never on a total time; such a silence is retried once, at once, a broken connection or a 429/5xx
+twice, anything else is final, and a failure lets the files on their way finish.
 
 - **The first ask of each UTC day per browser profile goes to `daily/build.json`** (`deploymentPath`, the same file
   under an address of its own, written beside `build.json`), so the website's request counts tell browsers from

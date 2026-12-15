@@ -84,10 +84,15 @@
 
             /**
              * How many milliseconds to wait before asking again for a file that failed [failures] times, or null to give
-             * it up. [status] is what the host answered, 0 for a connection that broke, and null for everything that
-             * would only fail the same way again: silence, or content that is not the build's.
+             * it up. [status] is what the host answered, 0 for a connection that broke, -1 for a download that went silent,
+             * and null for everything that would only fail the same way again, such as content that is not the build's.
+             * Silence has already cost its whole time limit and is mostly cured by a new connection, so it is asked again
+             * at once, but only as the first failure: a launch waits for no more than one such limit on top.
              */
             function retryDelay(failures, status) {
+                if (status === -1) {
+                    return failures === 1 ? 0 : null;
+                }
                 var isPassing = status === 0 || status === 429 || status >= 500;
                 return isPassing && failures <= RETRY_DELAYS.length ? RETRY_DELAYS[failures - 1] : null;
             }
@@ -1559,14 +1564,14 @@
             });
         }
 
-        /** [fetchOnce], asked again a moment later where the connection broke or the host was the one to fail. */
+        /** [fetchOnce], asked again where the connection broke or went silent, or the host was the one to fail. */
         function fetchChecked(address, digest, type) {
             var failures = 0;
             return (function attempt() {
                 return fetchOnce(address, digest, type).catch(function (error) {
                     failures++;
                     // fetch() and a body cut short report a broken connection as a TypeError, and an abort as another error.
-                    var status = error.status || (error instanceof TypeError ? 0 : null);
+                    var status = error.isStalled ? -1 : error.status || (error instanceof TypeError ? 0 : null);
                     var delay = window.campfireLaunch.retryDelay(failures, status);
                     if (delay === null) {
                         throw error;
@@ -1587,6 +1592,7 @@
             var controller = new AbortController();
             var askedAt = Date.now();
             var length = 0;
+            var isStalled = false;
             var stall = setTimeout(giveUpWhenStalled, STALL_TIMEOUT);
 
             function giveUpWhenStalled() {
@@ -1594,6 +1600,7 @@
                 if (remaining > 0) {
                     stall = setTimeout(giveUpWhenStalled, remaining);
                 } else {
+                    isStalled = true;
                     controller.abort();
                 }
             }
@@ -1643,6 +1650,7 @@
                 clearTimeout(stall);
                 // Taken back, since the file is asked for again or not at all.
                 received -= length;
+                error.isStalled = isStalled;
                 throw error;
             });
         }

@@ -158,6 +158,12 @@ test('a file is asked for again only after a failure that may pass, and only twi
     }
 });
 
+test('a download that went silent is asked for again at once, and only once', () => {
+    assert.equal(launch.retryDelay(1, -1), 0);
+    assert.equal(launch.retryDelay(2, -1), null);
+    assert.equal(launch.retryDelay(3, -1), null);
+});
+
 test('the bar goes on after an update only on the page of the build it downloaded', () => {
     const note = launch.progressNote('b2', 0.85);
     assert.equal(launch.resumedShare(note, 'b2', 0.92), 0.85);
