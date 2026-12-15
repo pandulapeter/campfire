@@ -229,7 +229,7 @@ internal fun LaneEdits.partAdded(after: Int?, addition: PartAddition, selector: 
 }
 
 /**
- * A change of [setting] after the line at [after], at the value in force there (else the song's, as [reading] plays it),
+ * A change of [setting] after the line at [after], at the value in force there (else the song's own, its header's in [reading]),
  * one undo step, as the Shortcuts write one at the caret, never for the players Who it’s for names: the written line it
  * stands on.
  */
@@ -240,13 +240,13 @@ internal fun LaneEdits.changeAdded(after: PendingLine, setting: SongBlockContent
 internal fun LaneEdits.changeAddedBefore(block: Int, setting: SongBlockContent.Change.Setting, reading: BackingDraftReading): Int? =
     changeWrittenBy(setting, reading) { current, songValue -> ChordProBlockChanges.withChangeBefore(current, block, setting, songValue) }
 
-/** The written line of the change of [setting] that [add] adds, handed the value the song plays in, as [reading] has it. */
+/** The written line of the change of [setting] that [add] adds, handed the song's own value, as the header of [reading] has it. */
 private fun LaneEdits.changeWrittenBy(
     setting: SongBlockContent.Change.Setting,
     reading: BackingDraftReading,
     add: (text: String, songValue: String) -> SongBlockEdit?,
 ): Int? {
-    val songValue = (if (setting == SongBlockContent.Change.Setting.TIME) reading.timeSignature else reading.tempo).toString()
+    val songValue = (if (setting == SongBlockContent.Change.Setting.TIME) reading.songTimeSignature else reading.songTempo).toString()
     var line: Int? = null
     changeText { current ->
         val edit = add(current, songValue)

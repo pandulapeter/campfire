@@ -33,8 +33,8 @@ internal fun PartTimingControls(reading: BackingDraftReading, block: Int, edits:
     val timing = remember(reading, block) { ChordProBlockTimings.timingOf(reading.text, block) } ?: return
     SectionTimingControls(
         timing = SectionTiming(
-            bpm = timing.tempo?.let(ChordProTempo::parse)?.let(MetronomePattern::coerceBpm) ?: reading.tempo,
-            timeSignature = timeSignatureOf(timing.time) ?: reading.timeSignature,
+            bpm = timing.tempo?.let(ChordProTempo::parse)?.let(MetronomePattern::coerceBpm) ?: reading.songTempo,
+            timeSignature = timeSignatureOf(timing.time) ?: reading.songTimeSignature,
             isOwnTempo = timing.hasOwnTempo,
             isOwnTime = timing.hasOwnTime,
             isOpening = timing.isOpening,
@@ -42,7 +42,7 @@ internal fun PartTimingControls(reading: BackingDraftReading, block: Int, edits:
         onTempoChanged = { bpm ->
             if (isEnabled) {
                 println(if (bpm == null) "Visual section tempo reset" else "Visual section tempo set")
-                edits.changeTextMerged(PartTempoEdit(block)) { ChordProBlockTimings.withTempo(it, block, bpm?.toString(), songTempo = reading.tempo.toString()) }
+                edits.changeTextMerged(PartTempoEdit(block)) { ChordProBlockTimings.withTempo(it, block, bpm?.toString(), songTempo = reading.songTempo.toString()) }
             }
         },
         onTimeSignatureChanged = { picked, sheet ->
@@ -51,9 +51,9 @@ internal fun PartTimingControls(reading: BackingDraftReading, block: Int, edits:
                 edits.changeTextMerged(sheet) { current ->
                     if (timing.isOpening) {
                         val opened = BackingDraftReading(current)
-                        BackingDraftText.withTimeSignature(current, picked, opened.styles.filter { it.fits(opened.timeSignature) })
+                        BackingDraftText.withTimeSignature(current, picked, opened.styles.filter { it.fits(opened.songTimeSignature) })
                     } else {
-                        ChordProBlockTimings.withTime(current, block, picked.toString(), songTime = reading.timeSignature.toString())
+                        ChordProBlockTimings.withTime(current, block, picked.toString(), songTime = reading.songTimeSignature.toString())
                     }
                 }
             }

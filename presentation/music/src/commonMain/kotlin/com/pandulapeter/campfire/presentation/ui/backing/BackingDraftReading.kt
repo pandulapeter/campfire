@@ -109,6 +109,18 @@ class BackingDraftReading(val text: String) {
         timeSignatureOf(if (firstGrid == null) song.metadata.time else firstGrid?.time) ?: TimeSignature.COMMON_TIME
     }
 
+    /**
+     * The song's own tempo: the header's, whatever a change before the first grid has it play at ([tempo]), so that what
+     * writes the header starts from what it says. A header with no line of it takes the body's first, as the parser and
+     * `ChordProMetadataFields.set` do; 120 where the song names none.
+     */
+    val songTempo: Int by lazy {
+        MetronomePattern.coerceBpm(song.metadata.tempo?.let(ChordProTempo::parse) ?: MetronomePattern.DEFAULT_BPM)
+    }
+
+    /** The song's own time signature: the header's, whatever a grid plays in ([timeSignature]), read as [songTempo] is: 4/4 where none. */
+    val songTimeSignature: TimeSignature by lazy { timeSignatureOf(song.metadata.time) ?: TimeSignature.COMMON_TIME }
+
     /** The tempo and time signature each grid plays in, by its environment ([ChordProSectionTimings.timingsOf]). */
     val sectionTimings: List<GridSectionTiming> by lazy { ChordProSectionTimings.timingsOf(text) }
 

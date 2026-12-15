@@ -80,7 +80,14 @@ fun SongValuesRow(
     var timeOpening by remember { mutableStateOf<TimeSignatureSheetOpening?>(null) }
     tempoOpening?.let { opening ->
         SongTempoSheet(
-            bpm = reading.tempo,
+            bpm = reading.songTempo,
+            onStep = { delta ->
+                if (!session.draft.continues(opening)) println("Visual song tempo set")
+                // From the text's own tempo, not the one drawn: a held stepper steps again before the screen draws.
+                edits.change(merge = opening) { current ->
+                    BackingDraftText.withTempo(current, MetronomePattern.coerceBpm(session.draft.readingOf(current).songTempo + delta))
+                }
+            },
             onSet = { bpm ->
                 if (!session.draft.continues(opening)) println("Visual song tempo set")
                 edits.change(merge = opening) { current -> BackingDraftText.withTempo(current, bpm) }
@@ -90,8 +97,8 @@ fun SongValuesRow(
     }
     timeOpening?.let { opening ->
         BackingTimeSignatureSheet(
-            timeSignature = reading.timeSignature,
-            onChange = { picked -> edits.changeTimeSignature(reading.timeSignature, picked, opening) },
+            timeSignature = reading.songTimeSignature,
+            onChange = { picked -> edits.changeTimeSignature(reading.songTimeSignature, picked, opening) },
             onDismiss = { timeOpening = null },
         )
     }
@@ -120,15 +127,15 @@ fun SongValuesRow(
                 val time = stringResource(Res.string.metronome_time_signature)
                 PickerChip(
                     modifier = chip,
-                    text = if (metadata.tempo.isNullOrBlank()) tempo else stringResource(Res.string.song_details_tempo, reading.tempo.toString()),
+                    text = if (metadata.tempo.isNullOrBlank()) tempo else stringResource(Res.string.song_details_tempo, reading.songTempo.toString()),
                     onClickLabel = tempo,
                     onClick = { tempoOpening = Any() },
                 )
                 PickerChip(
                     modifier = chip,
-                    text = if (metadata.time.isNullOrBlank()) time else reading.timeSignature.toString(),
+                    text = if (metadata.time.isNullOrBlank()) time else reading.songTimeSignature.toString(),
                     onClickLabel = time,
-                    onClick = { timeOpening = TimeSignatureSheetOpening(reading.styles.filter { it.fits(reading.timeSignature) }) },
+                    onClick = { timeOpening = TimeSignatureSheetOpening(reading.styles.filter { it.fits(reading.songTimeSignature) }) },
                 )
             }
             if (isCapoShown) {
@@ -147,6 +154,7 @@ fun SongValuesRow(
 @Composable
 private fun SongTempoSheet(
     bpm: Int,
+    onStep: (delta: Int) -> Unit,
     onSet: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
@@ -158,7 +166,7 @@ private fun SongTempoSheet(
         modifier = Modifier.padding(contentPadding).padding(horizontal = 16.dp, vertical = 8.dp),
         bpm = bpm,
         isDefault = true,
-        onStep = { delta -> onSet(MetronomePattern.coerceBpm(bpm + delta)) },
+        onStep = onStep,
         onSet = { onSet(MetronomePattern.coerceBpm(it)) },
         onReset = null,
     )

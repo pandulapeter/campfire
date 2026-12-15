@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.library_key_up
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_decrease
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -100,6 +101,15 @@ internal class EditorVisualChangesTest {
     }
 
     @Test
+    fun `the row over the song steps the header’s tempo whatever the first grid plays at`() = runChangesTest(GRID_CHANGE_SONG) {
+        tap(hasText(string(Res.string.song_details_tempo, "100")) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.song_details_tempo_decrease)) and hasClickAction() and inSheet)
+        closeSheet()
+        save()
+        assertEquals(GRID_CHANGE_SONG.replace("{tempo: 100}", "{tempo: 99}"), songFile().readText())
+    }
+
+    @Test
     fun `the time signature and the capo open their sheets from the row over the song`() = runChangesTest {
         tap(hasText(string(Res.string.metronome_time_signature)) and hasClickAction())
         closeSheet()
@@ -159,8 +169,8 @@ internal class EditorVisualChangesTest {
 
     private fun AppTestScope.songFile() = File(library, SONG_PATH)
 
-    private fun runChangesTest(block: AppTestScope.() -> Unit) = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    private fun runChangesTest(song: String = SONG, block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
@@ -181,5 +191,6 @@ internal class EditorVisualChangesTest {
         const val VERSE_LINE = "[G]Paper boat on the river"
         const val SECOND_LINE = "[C]Drifting down to the sea"
         val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{tempo: 100}\n\n{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n{transpose: +2}\nPlain words\n{end_of_verse}\n\n{start_of_chorus}\n[F]Home again\n{end_of_chorus}\n"
+        val GRID_CHANGE_SONG = "$SONG\n{tempo: 140}\n{start_of_grid}\n| G . . . | C . . . |\n{end_of_grid}\n"
     }
 }

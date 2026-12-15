@@ -69,6 +69,25 @@ class BackingDraftTextTest {
     }
 
     @Test
+    fun `the song’s own tempo and time signature are the header’s whatever its first grid plays at`() {
+        val changed = "{tempo: 140}\n{time: 4/4}\n{start_of_grid}\n| G . . . |\n{end_of_grid}\n"
+        val reading = BackingDraftReading("{title: Lantern Road}\n{tempo: 100}\n{time: 3/4}\n\n{start_of_verse}\n[G]Words\n{end_of_verse}\n\n$changed")
+        assertEquals(140, reading.tempo)
+        assertEquals(100, reading.songTempo)
+        assertEquals(TimeSignature.COMMON_TIME, reading.timeSignature)
+        assertEquals(TimeSignature(3, 4), reading.songTimeSignature)
+    }
+
+    @Test
+    fun `a header left with an empty tempo and time signature leaves the song at 120 in 4 4 whatever its first grid plays at`() {
+        val reading = BackingDraftReading("{title: Lantern Road}\n{tempo: }\n{time: }\n\n{start_of_verse}\n[G]Words\n{end_of_verse}\n\n{tempo: 140}\n{time: 3/4}\n{start_of_grid}\n| G . . |\n{end_of_grid}\n")
+        assertEquals(140, reading.tempo)
+        assertEquals(120, reading.songTempo)
+        assertEquals(TimeSignature(3, 4), reading.timeSignature)
+        assertEquals(TimeSignature.COMMON_TIME, reading.songTimeSignature)
+    }
+
+    @Test
     fun `a song with no grid reads the tempo and time signature its header names`() {
         val reading = BackingDraftReading("{title: Lantern Road}\n{tempo: 96}\n{time: 3/4}\n\n{start_of_verse}\n[G]Words\n{end_of_verse}\n")
         assertEquals(96, reading.tempo)
