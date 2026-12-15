@@ -934,6 +934,20 @@ internal class PrintLayoutTest {
         assertTrue(page.diagrams.all { diagram -> diagram.y + diagram.height <= page.texts.first { it.text == "Line 1" }.y })
     }
 
+    @Test fun `each labelled value of a right-to-left app language is set apart in a left-to-right song`() = runTest {
+        val persian = labels.copy(key = "گام", capo = "کاپو", time = "میزان\u200cنما", scales = "گام\u200cها", isRightToLeft = true)
+        val sung = ChordProSong(ChordProMetadata(key = "D", capo = 2, time = "6/8"), listOf(ChordProBlock.Section(SectionType.Verse, "Verse", lyrics(1))))
+        val entry = PrintSong("song.cho", "A song", "Artist", song = sung, chords = listOf(guitarChord("D")), scales = listOf(PrintScaleRow(title = "روی E7", text = "A مینور")))
+        val settings = PrintSettings(showChordDiagrams = true, showScales = true)
+        val texts = layoutPrintDocument(source(entry), settings, persian, ::measure).pages.single().texts.map { it.text }
+        val details = listOf("گام: D", "کاپو: 2", "میزان\u200cنما: 6/8").joinToString(METADATA_SEPARATOR) { "\u2067$it\u2069" }
+
+        assertTrue(details in texts, texts.toString())
+        assertTrue("\u2067روی E7: A مینور\u2069" in texts, texts.toString())
+        val english = layoutPrintDocument(source(entry), settings, labels, ::measure).pages.single().texts.map { it.text }
+        assertTrue(english.none { text -> text.any { it in '\u2066'..'\u2069' } }, english.toString())
+    }
+
     @Test fun `suggested scales are printed under the diagrams only when asked for and with or without the chords and are not selectable`() = runTest {
         val scales = listOf(PrintScaleRow(title = null, text = "D major · B minor"), PrintScaleRow(title = "Over E7", text = "E Mixolydian"))
         val entry = song(lyrics(1)).copy(chords = listOf(guitarChord("D")), scales = scales)

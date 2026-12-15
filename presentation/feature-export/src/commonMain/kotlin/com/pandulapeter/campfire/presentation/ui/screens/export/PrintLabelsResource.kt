@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.export
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -71,7 +73,8 @@ internal fun rememberPrintLabels(preferences: UserPreferences?): PrintLabels {
             ).joinToString(" · ").ifEmpty { null }
         }
     }
-    return remember(key, transposition, capo, tempo, tempoValue, time, missing, sections, chordTuning, scales, labelledValue, capoWithShapes, capoSounding, imageNotFound) {
+    val isRightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
+    return remember(key, transposition, capo, tempo, tempoValue, time, missing, sections, chordTuning, scales, labelledValue, capoWithShapes, capoSounding, imageNotFound, isRightToLeft) {
         PrintLabels(
             key = key,
             transposition = transposition,
@@ -87,6 +90,7 @@ internal fun rememberPrintLabels(preferences: UserPreferences?): PrintLabels {
             capoWithShapes = capoWithShapes,
             capoSounding = capoSounding,
             imageNotFound = imageNotFound,
+            isRightToLeft = isRightToLeft,
         )
     }
 }

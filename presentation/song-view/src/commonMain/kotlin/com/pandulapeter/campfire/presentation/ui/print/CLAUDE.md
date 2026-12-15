@@ -80,7 +80,9 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
 - A right-to-left row is laid out again while a chord would land off its edge (past the margin or into the chord
   before), the missing room added as marked padding on the chord's side: the import reads chords by the exact edge
   they hang from, and a moved one lands a letter or a word off.
-- "Key: Am" is put together by a string (`print_label_value`), which a language may space or order otherwise.
+- "Key: Am" is put together by a string (`print_label_value`), which a language may space or order otherwise. In a
+  right-to-left app language each is wrapped in a right-to-left isolate, so it reads in its language's order inside a row
+  set in the song's direction; the three spaces stay outside, and the isolates never reach the text layer.
 
 ### Renderer
 

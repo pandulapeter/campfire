@@ -358,9 +358,15 @@ data class PrintLabels(
     val capoSounding: String = "$LABELLED_VALUE (chords as they sound)",
     /** What a picture the library lacks prints as ("Image not found: photo.jpg"), [LABELLED_VALUE] standing for its name. */
     val imageNotFound: String = "Image not found: $LABELLED_VALUE",
+    /** Whether the app's language, which these words are read in whatever the song's, is written from the right. */
+    val isRightToLeft: Boolean = false,
 ) {
-    /** [value] after [label], as [labelledValue] puts it. */
+    /**
+     * [value] after [label], as [labelledValue] puts it: set apart in a right-to-left language, since in a row set in a
+     * left-to-right song's direction the colon would otherwise join the Latin value and the two would swap places.
+     */
     fun labelled(label: String, value: String) = labelledValue.replace(LABELLED_LABEL, label).replace(LABELLED_VALUE, value)
+        .let { if (isRightToLeft) RIGHT_TO_LEFT_ISOLATE + it + POP_DIRECTIONAL_ISOLATE else it }
 
     /** [capo] followed by the key of the shapes played above it, as [capoWithShapes] puts it. */
     fun capoWithShapes(capo: String, key: String) = capoWithShapes.replace(LABELLED_VALUE, capo).replace(SHAPES_KEY, key)
@@ -380,6 +386,9 @@ const val LABELLED_LABEL = "\u0002"
 
 /** What [PrintLabels.labelledValue] holds in place of the value. */
 const val LABELLED_VALUE = "\u0003"
+
+private const val RIGHT_TO_LEFT_ISOLATE = "\u2067"
+private const val POP_DIRECTIONAL_ISOLATE = "\u2069"
 
 /** What [PrintLabels.capoWithShapes] holds in place of the key of the shapes. */
 const val SHAPES_KEY = "\u0004"

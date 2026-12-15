@@ -135,6 +135,19 @@ class PdfRoundTripTest {
         }
     }
 
+    @Test
+    fun `the marks setting a right-to-left language’s details apart stay out of the PDF’s text`() = runBlocking {
+        val text = "{title: River song}\n{key: Bm}\n{tempo: 96}\n{time: 3/4}\n\n{start_of_verse}\n[Bm]Hello [A]river\n{end_of_verse}\n"
+        val song = songRenderer.transposedSong(text, transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
+        for (language in listOf(AppLanguage.HEBREW, AppLanguage.PERSIAN)) {
+            val sheet = extracted(song, PrintSettings(), labelsIn(language))
+            val printed = sheet.pages.flatMap { it.lines }.joinToString("\n") { line -> line.spans.joinToString("") { it.text } }
+            assertFalse(printed.any { it in '\u2066'..'\u2069' }, "$language:\n$printed")
+            val details = ChordProParser.parse(ChordSheetConverter.convert(sheet).single()).metadata
+            assertEquals(listOf("Bm", "96", "3/4"), listOf(details.key, details.tempo, details.time), "$language:\n$printed")
+        }
+    }
+
     /** The labels the export screen resolves in [language], from the strings themselves. */
     private fun labelsIn(language: AppLanguage): PrintLabels {
         val locale = AppLocale.findByCode(language.id)
@@ -148,6 +161,7 @@ class PdfRoundTripTest {
             labelledValue = LocalizedStrings.getFormatted(Res.string.print_label_value, LABELLED_LABEL, LABELLED_VALUE, locale = locale),
             capoWithShapes = LocalizedStrings.getFormatted(Res.string.song_details_capo_shapes, LABELLED_VALUE, SHAPES_KEY, locale = locale),
             capoSounding = LocalizedStrings.getFormatted(Res.string.print_capo_sounding, LABELLED_VALUE, locale = locale),
+            isRightToLeft = language.layoutDirection == AppLanguage.Direction.RIGHT_TO_LEFT,
         )
     }
 
