@@ -127,6 +127,15 @@ class ChordSheetSiteDetailsTest {
     }
 
     @Test
+    fun `a Persian detail is read from the line under its label with either keyboard’s digits and letters`() {
+        val song = "\n\nG      C\nHello world"
+        for ((lines, directive) in listOf("تمپو:\n۱۲۰" to "{tempo: 120}", "ر\u064aتم:\u200f\n۳/۴" to "{time: 3/4}", "کاپو:\n۲" to "{capo: 2}")) {
+            val result = convert("Riverlight\n$lines$song")
+            assertTrue(directive in result, "$lines\n---\n$result")
+        }
+    }
+
+    @Test
     fun `a direction mark beside a label’s colon is no part of its value`() {
         for (line in listOf("گام:\u200f لا مینور", "گام\u200f: لا مینور", "\u200fگام: لا مینور\u200f", "טונליות:\u200f Am", "טונליות: Am")) {
             assertEquals("key" to "Am", ChordSheetMetadata.metadata(line), line)

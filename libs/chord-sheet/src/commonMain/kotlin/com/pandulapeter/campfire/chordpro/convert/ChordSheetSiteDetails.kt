@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.chordpro.convert
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.chordTokens
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordOrLatinName
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetPersianText.folded
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetPersianText.isSpaceOrMark
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 
 /**
@@ -160,9 +162,9 @@ internal object ChordSheetSiteDetails {
      * one is the first option of a site's capo picker (`Capo:` over `nincs`, `1. bund`, …), not the song's capo.
      */
     private fun isValueOfLastLabel(row: String, value: String, after: String?): Boolean {
-        val trimmed = row.trim()
+        val trimmed = folded(row.trim(::isSpaceOrMark))
         val label = emptyLabel.find(trimmed)?.groupValues?.get(1)?.takeIf { rowStart.containsMatchIn(trimmed) } ?: return false
-        val candidate = value.trim()
+        val candidate = folded(value.trim(::isSpaceOrMark))
         val read = ChordSheetMetadata.metadata("$label: $candidate")
         val isValue = when (read?.first) {
             "capo", ChordSheetMetadata.NO_CAPO -> isCapoValue(candidate) && after?.trim()?.let { isCapoValue(it) } != true
