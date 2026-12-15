@@ -55,6 +55,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 internal class EditorSaveTest {
@@ -97,7 +98,8 @@ internal class EditorSaveTest {
     @Test
     fun `Prettify picked from the menu closes the gaps of blank lines, which Save writes`() = runAppTest {
         openEditor()
-        onNode(hasSetTextAction()).performTextInput(GAPPED_LINE)
+        // A grid whose shape names more bars to a line than a number holds is put on one line rather than crashing.
+        onNode(hasSetTextAction()).performTextInput(GAPPED_LINE + HUGE_GRID)
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)) and hasClickAction() and !hasAnyAncestor(isPopup()))
         tap(hasText(string(Res.string.song_editor_prettify)) and hasClickAction() and hasAnyAncestor(isPopup()))
@@ -105,6 +107,7 @@ internal class EditorSaveTest {
         onNodeWithContentDescription(string(Res.string.save)).performClick()
         waitForLibrary { GAPPED_LINE.trim() in houseSong() }
         assertFalse("\n\n\n" in houseSong(), houseSong())
+        assertTrue("| C | D | E | F |" in houseSong(), houseSong())
     }
 
     @Test
@@ -172,4 +175,5 @@ private const val WRITTEN_FLAT_LINE = "[Bb]A flat typed by a test"
 private const val ATTACHMENT_NAME = "Chart for the band.pdf"
 private val ATTACHMENT_BYTES = "%PDF-1.4 a chart attached by a test".encodeToByteArray()
 private const val GAPPED_LINE = "\n\n\n\n\nA line typed after a gap"
+private const val HUGE_GRID = "\n{start_of_grid: 2147483647x4}\n| C | D |\n| E | F |\n{end_of_grid}\n"
 private const val NEW_SONG_TITLE = "Song from an Editor Test"
