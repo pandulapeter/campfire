@@ -13,10 +13,12 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -32,6 +34,7 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
 import com.pandulapeter.campfire.presentation.resources.deselect_all
+import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_keep_both
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
 import com.pandulapeter.campfire.presentation.resources.import_files
@@ -222,6 +225,25 @@ internal class ImportReviewTest {
             val node = onNode(hasText(subtitle) and hasAnyAncestor(isDialog()), useUnmergedTree = true).fetchSemanticsNode()
             assertTrue(node.textLayout.isWhole, "${language.id}: \"$subtitle\" is cut short.")
         }
+    }
+
+    @Test
+    fun `a tag picked in the review is shown on its tile and written onto every song imported`() = runAppTest(pickedFiles = listOf(newSongsArchive)) {
+        val before = songFileNames()
+        startImport()
+        val row = string(Res.string.import_review_tags)
+        onNode(hasScrollToIndexAction()).performScrollToNode(hasText(row))
+        onNode(hasText(row) and hasClickAction()).performClick()
+        waitForIdle()
+        onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).onLast().performTextInput("Sing")
+        onNode(hasText("Singalong") and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        onAllNodes(hasContentDescription(string(Res.string.close)) and hasAnyAncestor(isDialog())).onLast().performClick()
+        waitUntil(timeoutMillis = REVIEW_TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
+        assertTrue(onAllNodesWithText("Singalong", substring = true).fetchSemanticsNodes().isNotEmpty(), "The tag picked is not on the tile.")
+        onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
+        waitForLibrary { (songFileNames() - before).size == 2 }
+        val imported = (songFileNames() - before).map { File(songsFolder, it).readText() }
+        assertTrue(imported.all { "{tag: Singalong}" in it }, imported.joinToString("\n---\n"))
     }
 
     /** Picks [archive] from the Songs screen's New menu, and waits for its review. */
