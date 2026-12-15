@@ -13,16 +13,20 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.LoadedPage
 import com.pandulapeter.campfire.data.repository.api.PageRepository
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.import_details
+import com.pandulapeter.campfire.presentation.resources.import_status_title
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
 import com.pandulapeter.campfire.presentation.resources.import_result_songs
@@ -82,6 +86,13 @@ internal class ImportFlowTest {
             onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
             waitForLibrary { songFileNames() == before + FIRST_NAME + SECOND_NAME }
             waitForText(pluralString(Res.plurals.import_result_songs, 2))
+            // The snackbar's Details lists what arrived, which the report's search narrows.
+            onNode(hasText(string(Res.string.import_details)) and hasClickAction()).performClick()
+            waitForText(string(Res.string.import_status_title))
+            waitForText(FIRST_TITLE)
+            onNode(hasSetTextAction()).performTextInput(SECOND_TITLE)
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(FIRST_TITLE).fetchSemanticsNodes().isEmpty() }
+            onAllNodes(hasText(SECOND_TITLE) and !hasSetTextAction()).assertCountEquals(1)
 
             restart()
             waitForText(FIRST_TITLE)
