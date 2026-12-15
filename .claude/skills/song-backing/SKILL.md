@@ -66,6 +66,12 @@ A grid may be rewritten where the record says otherwise; the chords inside it ke
 progression elsewhere. A new style copies the one its part played and changes only what must differ (an ending's last
 bars).
 
+- **An instrumental section is read from a transcription, never guessed**: under a solo the bars and the accents are
+  the rhythm guitar's and the bass's lines in a full tab (the staff under the lead's), and a solo often changes feel
+  halfway (a tight half of stabs and rests, then the chorus's all out): one grid a part, each naming its style. Where
+  the user says a section's bars are right, only its style changes. A site refusing automated reading (Songsterr says
+  so) is left alone; plain-text tab archives and Ultimate Guitar mirrors can be read.
+
 ## Writing it
 
 - **The header**: `{tempo}`, `{time}` (the meter most of the song is in), and the song's `{x_campfire_style}` line.
