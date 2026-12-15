@@ -23,13 +23,15 @@ import kotlin.test.assertTrue
 class UnitIsolationTest {
 
     @Test
-    fun `every number with a Latin unit is isolated in the Hebrew strings`() {
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/commonMain/composeResources/values-he/strings.xml"))
-        val texts = listOf("string", "item").flatMap { tag ->
-            document.getElementsByTagName(tag).let { nodes -> (0 until nodes.length).map { nodes.item(it) as Element } }
-        }.map { it.textContent }
-        assertTrue(texts.any { NUMBER_WITH_UNIT in it })
-        assertEquals(emptyList(), texts.filter { NUMBER_WITH_UNIT in ISOLATE.replace(it, "") })
+    fun `every number with a Latin unit is isolated in the strings of the languages read from the right`() {
+        for (language in listOf("he", "fa")) {
+            val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/commonMain/composeResources/values-$language/strings.xml"))
+            val texts = listOf("string", "item").flatMap { tag ->
+                document.getElementsByTagName(tag).let { nodes -> (0 until nodes.length).map { nodes.item(it) as Element } }
+            }.map { it.textContent }
+            assertTrue(texts.any { NUMBER_WITH_UNIT in it }, language)
+            assertEquals(emptyList(), texts.filter { NUMBER_WITH_UNIT in ISOLATE.replace(it, "") }, language)
+        }
     }
 }
 

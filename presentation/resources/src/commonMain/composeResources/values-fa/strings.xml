@@ -1795,7 +1795,7 @@
     <string name="print_letter">Letter</string>
     <string name="print_portrait">عمودی</string>
     <string name="print_landscape">افقی</string>
-    <string name="print_font_size">%1$d pt</string>
+    <string name="print_font_size">&#x2066;%1$d pt&#x2069;</string>
     <string name="print_margins">حاشیه‌ها</string>
     <string name="print_margin">%1$d میلی‌متر</string>
     <string name="print_margin_decrease">کاهش حاشیه‌ها</string>
