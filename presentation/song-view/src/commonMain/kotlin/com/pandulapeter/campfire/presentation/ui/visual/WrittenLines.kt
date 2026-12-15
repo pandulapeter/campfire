@@ -10,11 +10,14 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
@@ -33,9 +36,15 @@ internal fun WrittenLines(
     lines: List<String>,
 ) = Column(modifier = modifier.padding(vertical = 4.dp)) {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
-    val style = MaterialTheme.typography.bodyMedium.copy(fontFamily = LocalMonospaceFontFamily.current)
+    // Written lines are code whatever the app's language: read from the left and starting at one edge, so that a brace stays
+    // the one typed and the columns of a tab stay over each other.
+    val style = MaterialTheme.typography.bodyMedium.copy(
+        fontFamily = LocalMonospaceFontFamily.current,
+        textDirection = TextDirection.Ltr,
+        textAlign = TextAlign.Left,
+    )
     lines.take(MAX_SHOWN).forEach { line ->
-        Text(text = line.trimEnd(), style = style, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(modifier = Modifier.fillMaxWidth(), text = line.trimEnd(), style = style, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
     val more = lines.size - MAX_SHOWN
     if (more > 0) Text(text = pluralTextResource(Res.plurals.visual_written_more, more, more.toString()), style = MaterialTheme.typography.bodySmall, color = color)
