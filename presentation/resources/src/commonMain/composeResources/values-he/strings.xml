@@ -1470,8 +1470,8 @@
     <string name="song_details_capo_increase">העלאת הקאפו</string>
     <string name="song_details_capo_reset">איפוס הקאפו</string>
     <string name="song_details_playing_edit">עריכת ברירות המחדל של השיר</string>
-    <string name="song_details_playing_description_setlist">הערכים האלה נשמרים בקובץ השיר, ומהם השיר מתחיל בכל מקום. הפקדים שעל השיר משנים אותם לסט־ליסט הזה בלבד, בלי לשנות את הקובץ. טונליות ריקה או ערך שאופס משתמשים בברירת המחדל.</string>
-    <string name="song_details_playing_description_library">הערכים האלה נשמרים בקובץ השיר, ומהם השיר מתחיל בכל מקום. הפקדים שעל השיר משנים אותם כשהוא נפתח מהספרייה, בלי לשנות את הקובץ או סט־ליסט כלשהו. טונליות ריקה או ערך שאופס משתמשים בברירת המחדל.</string>
+    <string name="song_details_playing_description_setlist">הערכים האלה נשמרים בקובץ השיר, ומהם השיר מתחיל בכל מקום. הפקדים שעל השיר משנים אותם לסט־ליסט הזה בלבד, בלי לשנות את הקובץ.</string>
+    <string name="song_details_playing_description_library">הערכים האלה נשמרים בקובץ השיר, ומהם השיר מתחיל בכל מקום. הפקדים שעל השיר משנים אותם כשהוא נפתח מהספרייה, בלי לשנות את הקובץ או סט־ליסט כלשהו.</string>
     <string name="song_details_playing_override_setlist">מותאם לסט־ליסט הזה</string>
     <string name="song_details_playing_override_library">מותאם בספרייה</string>
     <string name="song_details_playing_override_transposition">טרנספוזיציה %1$s</string>

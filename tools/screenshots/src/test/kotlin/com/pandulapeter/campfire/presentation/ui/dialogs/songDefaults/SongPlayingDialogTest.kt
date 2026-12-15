@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.songDefaults
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -26,16 +28,20 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_decrease
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_increase
+import com.pandulapeter.campfire.presentation.resources.song_details_capo_reset
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_decrease
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.demoSongText
+import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.openAboutTheSongTile
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -64,19 +70,32 @@ internal class SongPlayingDialogTest {
     }
 
     @Test
-    fun `a capo past its range steps down from the last fret and a tempo reset leaves the file`() = runHostileSongTest {
-        tap(hasContentDescription(string(Res.string.song_details_capo_decrease)) and hasAnyAncestor(isDialog()))
-        tap(hasContentDescription(string(Res.string.song_details_tempo_reset)) and hasAnyAncestor(isDialog()))
+    fun `a capo past its range steps down from the last fret`() = runHostileSongTest {
+        tap(control(Res.string.song_details_capo_decrease))
         tap(saveButton())
         waitForLibrary { metadata().capo == 11 }
-        assertEquals(null, metadata().tempo)
+    }
+
+    @Test
+    fun `only a value changed in the sheet can be reset and goes back to the file’s`() = runHostileSongTest {
+        onNode(control(Res.string.song_details_tempo_reset)).assertDoesNotExist()
+        onNode(capoReset()).assertIsNotEnabled()
+        onNode(saveButton()).assertIsNotEnabled()
+        tap(control(Res.string.song_details_tempo_decrease))
+        tap(control(Res.string.song_details_capo_decrease))
+        onNode(saveButton()).assertIsEnabled()
+        tap(control(Res.string.song_details_tempo_reset))
+        onNode(capoReset()).assertIsEnabled()
+        tap(capoReset())
+        onNode(saveButton()).assertIsNotEnabled()
+        onNode(control(Res.string.song_details_tempo_reset)).assertDoesNotExist()
     }
 
     @Test
     fun `the capo and the tempo stand side by side on the smallest phone`() = runAppTest {
         openAboutTheSongTile(Res.string.song_details_playing_edit)
         val tops = listOf(Res.string.song_details_capo_increase, Res.string.song_details_tempo_increase).map {
-            onNode(hasContentDescription(string(it)) and hasAnyAncestor(isDialog())).fetchSemanticsNode().boundsInRoot.top
+            onNode(control(it)).fetchSemanticsNode().boundsInRoot.top
         }
         assertEquals(tops.first(), tops.last())
     }
@@ -88,6 +107,11 @@ internal class SongPlayingDialogTest {
         openAboutTheSongTile(Res.string.song_details_playing_edit)
         test()
     }
+
+    private fun AppTestScope.control(description: StringResource) = hasContentDescription(string(description)) and hasAnyAncestor(isDialog())
+
+    /** The capo is not typed into, so a press on its value resets it. */
+    private fun AppTestScope.capoReset() = hasClickLabel(string(Res.string.song_details_capo_reset)) and hasAnyAncestor(isDialog())
 
     private fun tempoField() =
         hasSetTextAction() and hasContentDescription(" BPM", substring = true) and hasAnyAncestor(isDialog())

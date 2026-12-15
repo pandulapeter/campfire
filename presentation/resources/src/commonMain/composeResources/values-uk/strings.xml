@@ -1472,8 +1472,8 @@
     <string name="song_details_capo_increase">Каподастр вище</string>
     <string name="song_details_capo_reset">Скинути каподастр</string>
     <string name="song_details_playing_edit">Змінити типові значення пісні</string>
-    <string name="song_details_playing_description_setlist">Ці значення збережено у файлі пісні, і з них пісня скрізь починається. Елементи керування на пісні змінюють їх лише для цього сетлиста, не змінюючи файл. Залиш тональність порожньою або скинь значення, щоб використати типове.</string>
-    <string name="song_details_playing_description_library">Ці значення збережено у файлі пісні, і з них пісня скрізь починається. Елементи керування на пісні змінюють їх, коли пісню відкрито з бібліотеки, не змінюючи ні файл, ні жоден сетлист. Залиш тональність порожньою або скинь значення, щоб використати типове.</string>
+    <string name="song_details_playing_description_setlist">Ці значення збережено у файлі пісні, і з них пісня скрізь починається. Елементи керування на пісні змінюють їх лише для цього сетлиста, не змінюючи файл.</string>
+    <string name="song_details_playing_description_library">Ці значення збережено у файлі пісні, і з них пісня скрізь починається. Елементи керування на пісні змінюють їх, коли пісню відкрито з бібліотеки, не змінюючи ні файл, ні жоден сетлист.</string>
     <string name="song_details_playing_override_setlist">Змінено для цього сетлиста</string>
     <string name="song_details_playing_override_library">Змінено в бібліотеці</string>
     <string name="song_details_playing_override_transposition">Транспонування %1$s</string>

@@ -92,8 +92,8 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * Every value may be left undeclared, which lets the default stand — no key, no capo, the click's
  * [MetronomePattern.DEFAULT_BPM] and [TimeSignature.COMMON_TIME]. The capo and the tempo are set with the steppers the
- * song itself is played with, which show that default plainly and a value the file declares highlighted, their reset
- * taking it out of the file. A number the file holds outside the range is shown as its nearest end, which is what the app
+ * song itself is played with, which show the file's value, or that default, plainly and one changed here highlighted,
+ * their reset going back to it: a saved value is the song's own, with nothing to reset it to. A number the file holds outside the range is shown as its nearest end, which is what the app
  * plays it as, and stays in the file until it is changed here.
  * Each field goes with its feature: the key and the capo with the chords, the tempo and the time signature with the
  * metronome, so a reader who switched one off is not asked about it here either. The key is typed in the reader's
@@ -171,7 +171,7 @@ fun SongPlayingDialog(
                 if (shouldShowChords || shouldShowTempo) {
                     SongDefaultSteppers(
                         valueOf = { values[it] },
-                        offeredCapo = offeredValues[Field.CAPO].orEmpty(),
+                        offeredValueOf = { offeredValues[it].orEmpty() },
                         isCapoShown = shouldShowChords,
                         isTempoShown = shouldShowTempo,
                         onValueChange = { field, value -> values = values + (field to value) },
@@ -209,12 +209,13 @@ fun SongPlayingDialog(
  * The capo and the tempo side by side, the tempo going under the capo where a large text size leaves no room for both.
  * The steppers keep their length while they are used, so neither moves under the finger.
  *
+ * @param offeredValueOf The file's value, which a reset goes back to.
  * @param valueOf The draft's value as it stands when asked, so that steps faster than a frame all count.
  */
 @Composable
 private fun SongDefaultSteppers(
     valueOf: (Field) -> String?,
-    offeredCapo: String,
+    offeredValueOf: (Field) -> String,
     isCapoShown: Boolean,
     isTempoShown: Boolean,
     onValueChange: (Field, String) -> Unit,
@@ -226,12 +227,12 @@ private fun SongDefaultSteppers(
 ) {
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
     if (isCapoShown) {
-        val setCapo = { fret: Int -> onValueChange(Field.CAPO, capoValueOf(fret = fret, offeredValue = offeredCapo)) }
+        val setCapo = { fret: Int -> onValueChange(Field.CAPO, capoValueOf(fret = fret, offeredValue = offeredValueOf(Field.CAPO))) }
         SongDefaultStepper(modifier = placement, field = Field.CAPO) {
             CapoControls(
-                capo = EffectiveCapo(fret = capoOf(valueOf(Field.CAPO)), songFret = 0),
+                capo = EffectiveCapo(fret = capoOf(valueOf(Field.CAPO)), songFret = capoOf(offeredValueOf(Field.CAPO))),
                 onStep = { frets -> setCapo(capoOf(valueOf(Field.CAPO)) + frets) },
-                onReset = { onValueChange(Field.CAPO, "") },
+                onReset = { onValueChange(Field.CAPO, offeredValueOf(Field.CAPO)) },
             )
         }
     }
@@ -240,10 +241,10 @@ private fun SongDefaultSteppers(
         SongDefaultStepper(modifier = placement, field = Field.TEMPO) {
             TempoStepper(
                 bpm = tempoOf(valueOf(Field.TEMPO)),
-                isDefault = valueOf(Field.TEMPO).isNullOrBlank(),
+                isDefault = valueOf(Field.TEMPO).orEmpty() == offeredValueOf(Field.TEMPO),
                 onStep = { delta -> setTempo(tempoOf(valueOf(Field.TEMPO)) + delta) },
                 onSet = setTempo,
-                onReset = { onValueChange(Field.TEMPO, "") },
+                onReset = { onValueChange(Field.TEMPO, offeredValueOf(Field.TEMPO)) },
             )
         }
     }

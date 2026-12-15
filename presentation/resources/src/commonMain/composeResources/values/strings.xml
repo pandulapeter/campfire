@@ -1431,8 +1431,8 @@
     <string name="song_details_capo_increase">Capo up</string>
     <string name="song_details_capo_reset">Reset capo</string>
     <string name="song_details_playing_edit">Edit song defaults</string>
-    <string name="song_details_playing_description_setlist">Saved in the song file, these are where the song starts out everywhere. The controls on the song adjust them for this setlist only, without changing the file. Leave the key empty or reset a value to use the default.</string>
-    <string name="song_details_playing_description_library">Saved in the song file, these are where the song starts out everywhere. The controls on the song adjust them when it is opened from the library, without changing the file or any setlist. Leave the key empty or reset a value to use the default.</string>
+    <string name="song_details_playing_description_setlist">Saved in the song file, these are where the song starts out everywhere. The controls on the song adjust them for this setlist only, without changing the file.</string>
+    <string name="song_details_playing_description_library">Saved in the song file, these are where the song starts out everywhere. The controls on the song adjust them when it is opened from the library, without changing the file or any setlist.</string>
     <string name="song_details_playing_override_setlist">Adjusted for this setlist</string>
     <string name="song_details_playing_override_library">Adjusted in the library</string>
     <string name="song_details_playing_override_transposition">Transposition %1$s</string>

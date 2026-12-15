@@ -1425,8 +1425,8 @@
     <string name="song_details_capo_increase">Capo plus haut</string>
     <string name="song_details_capo_reset">Réinitialiser le capo</string>
     <string name="song_details_playing_edit">Modifier les valeurs par défaut</string>
-    <string name="song_details_playing_description_setlist">Enregistrées dans le fichier de la chanson, ces valeurs sont son point de départ partout. Les réglages sur la chanson les ajustent pour cette setlist uniquement, sans modifier le fichier. Laisse la tonalité vide ou réinitialise une valeur pour garder celle par défaut.</string>
-    <string name="song_details_playing_description_library">Enregistrées dans le fichier de la chanson, ces valeurs sont son point de départ partout. Les réglages sur la chanson les ajustent quand elle est ouverte depuis la bibliothèque, sans modifier le fichier ni aucune setlist. Laisse la tonalité vide ou réinitialise une valeur pour garder celle par défaut.</string>
+    <string name="song_details_playing_description_setlist">Enregistrées dans le fichier de la chanson, ces valeurs sont son point de départ partout. Les réglages sur la chanson les ajustent pour cette setlist uniquement, sans modifier le fichier.</string>
+    <string name="song_details_playing_description_library">Enregistrées dans le fichier de la chanson, ces valeurs sont son point de départ partout. Les réglages sur la chanson les ajustent quand elle est ouverte depuis la bibliothèque, sans modifier le fichier ni aucune setlist.</string>
     <string name="song_details_playing_override_setlist">Ajusté pour cette setlist</string>
     <string name="song_details_playing_override_library">Ajusté dans la bibliothèque</string>
     <string name="song_details_playing_override_transposition">Transposition %1$s</string>

@@ -1422,8 +1422,8 @@
     <string name="song_details_capo_increase">Subir capotraste</string>
     <string name="song_details_capo_reset">Redefinir capotraste</string>
     <string name="song_details_playing_edit">Editar padrões da música</string>
-    <string name="song_details_playing_description_setlist">Salvos no arquivo da música, estes são os valores com que a música começa em todo lugar. Os controles na música os ajustam só para este repertório, sem alterar o arquivo. Deixe o tom vazio ou redefina um valor para usar o padrão.</string>
-    <string name="song_details_playing_description_library">Salvos no arquivo da música, estes são os valores com que a música começa em todo lugar. Os controles na música os ajustam quando ela é aberta pela biblioteca, sem alterar o arquivo nem nenhum repertório. Deixe o tom vazio ou redefina um valor para usar o padrão.</string>
+    <string name="song_details_playing_description_setlist">Salvos no arquivo da música, estes são os valores com que a música começa em todo lugar. Os controles na música os ajustam só para este repertório, sem alterar o arquivo.</string>
+    <string name="song_details_playing_description_library">Salvos no arquivo da música, estes são os valores com que a música começa em todo lugar. Os controles na música os ajustam quando ela é aberta pela biblioteca, sem alterar o arquivo nem nenhum repertório.</string>
     <string name="song_details_playing_override_setlist">Ajustado para este repertório</string>
     <string name="song_details_playing_override_library">Ajustado na biblioteca</string>
     <string name="song_details_playing_override_transposition">Transposição %1$s</string>

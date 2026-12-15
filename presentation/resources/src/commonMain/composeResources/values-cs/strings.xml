@@ -1468,8 +1468,8 @@
     <string name="song_details_capo_increase">Kapodastr výš</string>
     <string name="song_details_capo_reset">Resetovat kapodastr</string>
     <string name="song_details_playing_edit">Upravit výchozí hodnoty písně</string>
-    <string name="song_details_playing_description_setlist">Tyto hodnoty jsou uložené v souboru písně a určují, jak píseň všude začíná. Ovládací prvky u písně je mění jen pro tento setlist, aniž by se změnil soubor. Pokud chceš použít výchozí hodnotu, nech tóninu prázdnou nebo hodnotu resetuj.</string>
-    <string name="song_details_playing_description_library">Tyto hodnoty jsou uložené v souboru písně a určují, jak píseň všude začíná. Ovládací prvky u písně je mění, když ji otevřeš z knihovny, aniž by se změnil soubor nebo některý setlist. Pokud chceš použít výchozí hodnotu, nech tóninu prázdnou nebo hodnotu resetuj.</string>
+    <string name="song_details_playing_description_setlist">Tyto hodnoty jsou uložené v souboru písně a určují, jak píseň všude začíná. Ovládací prvky u písně je mění jen pro tento setlist, aniž by se změnil soubor.</string>
+    <string name="song_details_playing_description_library">Tyto hodnoty jsou uložené v souboru písně a určují, jak píseň všude začíná. Ovládací prvky u písně je mění, když ji otevřeš z knihovny, aniž by se změnil soubor nebo některý setlist.</string>
     <string name="song_details_playing_override_setlist">Upraveno pro tento setlist</string>
     <string name="song_details_playing_override_library">Upraveno v knihovně</string>
     <string name="song_details_playing_override_transposition">Transpozice %1$s</string>

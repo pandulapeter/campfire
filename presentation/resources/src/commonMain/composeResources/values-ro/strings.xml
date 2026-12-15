@@ -1472,8 +1472,8 @@
     <string name="song_details_capo_increase">Capodastru mai sus</string>
     <string name="song_details_capo_reset">Resetează capodastrul</string>
     <string name="song_details_playing_edit">Editează valorile implicite ale cântecului</string>
-    <string name="song_details_playing_description_setlist">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează doar pentru această listă, fără să modifice fișierul. Lasă tonalitatea goală sau resetează o valoare pentru a folosi valoarea implicită.</string>
-    <string name="song_details_playing_description_library">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează când este deschis din bibliotecă, fără să modifice fișierul sau vreo listă. Lasă tonalitatea goală sau resetează o valoare pentru a folosi valoarea implicită.</string>
+    <string name="song_details_playing_description_setlist">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează doar pentru această listă, fără să modifice fișierul.</string>
+    <string name="song_details_playing_description_library">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează când este deschis din bibliotecă, fără să modifice fișierul sau vreo listă.</string>
     <string name="song_details_playing_override_setlist">Ajustat pentru această listă</string>
     <string name="song_details_playing_override_library">Ajustat în bibliotecă</string>
     <string name="song_details_playing_override_transposition">Transpunere %1$s</string>

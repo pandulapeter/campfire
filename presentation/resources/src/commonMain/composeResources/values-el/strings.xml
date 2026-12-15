@@ -1421,8 +1421,8 @@
     <string name="song_details_capo_increase">Καπό πιο πάνω</string>
     <string name="song_details_capo_reset">Επαναφορά καπό</string>
     <string name="song_details_playing_edit">Επεξεργασία προεπιλογών</string>
-    <string name="song_details_playing_description_setlist">Αποθηκεύονται στο αρχείο του τραγουδιού και από αυτές ξεκινά το τραγούδι παντού. Τα χειριστήρια στο τραγούδι τις προσαρμόζουν μόνο για αυτή τη setlist, χωρίς να αλλάζουν το αρχείο. Άφησε τον τόνο κενό ή επανάφερε μια τιμή για να ισχύει η προεπιλογή.</string>
-    <string name="song_details_playing_description_library">Αποθηκεύονται στο αρχείο του τραγουδιού και από αυτές ξεκινά το τραγούδι παντού. Τα χειριστήρια στο τραγούδι τις προσαρμόζουν όταν το ανοίγεις από τη βιβλιοθήκη, χωρίς να αλλάζουν το αρχείο ή κάποια setlist. Άφησε τον τόνο κενό ή επανάφερε μια τιμή για να ισχύει η προεπιλογή.</string>
+    <string name="song_details_playing_description_setlist">Αποθηκεύονται στο αρχείο του τραγουδιού και από αυτές ξεκινά το τραγούδι παντού. Τα χειριστήρια στο τραγούδι τις προσαρμόζουν μόνο για αυτή τη setlist, χωρίς να αλλάζουν το αρχείο.</string>
+    <string name="song_details_playing_description_library">Αποθηκεύονται στο αρχείο του τραγουδιού και από αυτές ξεκινά το τραγούδι παντού. Τα χειριστήρια στο τραγούδι τις προσαρμόζουν όταν το ανοίγεις από τη βιβλιοθήκη, χωρίς να αλλάζουν το αρχείο ή κάποια setlist.</string>
     <string name="song_details_playing_override_setlist">Προσαρμογή για αυτή τη setlist</string>
     <string name="song_details_playing_override_library">Προσαρμογή στη βιβλιοθήκη</string>
     <string name="song_details_playing_override_transposition">Αλλαγή τόνου %1$s</string>

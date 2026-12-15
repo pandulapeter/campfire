@@ -1463,8 +1463,8 @@
     <string name="song_details_capo_increase">Kapodaster wyżej</string>
     <string name="song_details_capo_reset">Resetuj kapodaster</string>
     <string name="song_details_playing_edit">Edytuj domyślne ustawienia piosenki</string>
-    <string name="song_details_playing_description_setlist">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je tylko dla tej setlisty, bez zmiany pliku. Zostaw tonację pustą lub zresetuj wartość, aby użyć domyślnej.</string>
-    <string name="song_details_playing_description_library">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je, gdy jest otwierana z biblioteki, bez zmiany pliku ani żadnej setlisty. Zostaw tonację pustą lub zresetuj wartość, aby użyć domyślnej.</string>
+    <string name="song_details_playing_description_setlist">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je tylko dla tej setlisty, bez zmiany pliku.</string>
+    <string name="song_details_playing_description_library">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je, gdy jest otwierana z biblioteki, bez zmiany pliku ani żadnej setlisty.</string>
     <string name="song_details_playing_override_setlist">Zmienione dla tej setlisty</string>
     <string name="song_details_playing_override_library">Zmienione w bibliotece</string>
     <string name="song_details_playing_override_transposition">Transpozycja %1$s</string>
