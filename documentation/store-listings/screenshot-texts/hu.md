@@ -11,156 +11,116 @@
 
 Translated from `en.md`, whose note says how the texts are used.
 
-## 01-songs headline (50 characters max)
+## song headline (50 characters max)
 
 ```
-A daloskönyved,
-minden képernyőn
+Dalszöveg és akkordok,
+játékra készen
 ```
 
-## 01-songs chips (3 max, 44 characters each)
+## song chips (2 max, 44 characters each)
 
 ```
-Importálj más appokból, PDF-ből és Wordből
+Lapozás, pedál és automatikus görgetés
 ```
 
-```
-Szinkron Dropboxon vagy Google Drive-on
-```
-
-## 02-song headline (50 characters max)
+## backing headline (50 characters max)
 
 ```
-Úgy rendezve,
-ahogy játszol
+Egy zenekar, ami
+a te akkordjaidat játssza
 ```
 
-## 02-song chips (3 max, 44 characters each)
+## backing chips (2 max, 44 characters each)
 
 ```
-Koppintás, pedál vagy automatikus görgetés
+Dob, basszusgitár, gitár és még sok más
 ```
 
-```
-Minden akkord, ábrával
-```
-
-```
-Tabulatúra és kotta
-```
-
-## 03-metronome-tuner headline (50 characters max)
-
-```
-Metronóm és hangoló
-minden dalhoz
-```
-
-## 03-metronome-tuner chips (3 max, 44 characters each)
-
-```
-Tempó koppintásra
-```
-
-```
-Bármilyen hangszer és hangolás
-```
-
-## 04-setlists headline (50 characters max)
+## setlists headline (50 characters max)
 
 ```
 Listák,
 készen a fellépésre
 ```
 
-## 04-setlists chips (3 max, 44 characters each)
+## setlists chips (2 max, 44 characters each)
 
 ```
-Kiszámolja a teljes hosszt
+Teljes hossz
 ```
 
 ```
 Napok a fellépésig
 ```
 
-```
-Küldd el linkként
-```
-
-## 05-editor headline (50 characters max)
+## chords-scales headline (50 characters max)
 
 ```
-ChordPro-szerkesztő
-élő előnézettel
+Akkordok és skálák
+a te hangszeredre
 ```
 
-## 05-editor chips (3 max, 44 characters each)
+## chords-scales chips (2 max, 44 characters each)
 
 ```
-Beillesztés bármely weboldalról
+Gitár, ukulele, bendzsó, zongora és mások
 ```
 
-```
-Színes szintaxis
-```
+## editor headline (50 characters max)
 
 ```
-Formázás egy mozdulattal
+Szerkeszd a dalt
+közvetlenül a lapon
 ```
 
-## 06-scales headline (50 characters max)
+## editor chips (2 max, 44 characters each)
 
 ```
-Minden skála és mód,
-a te hangszereden
+Húzd az akkordot a szótagjára
 ```
 
-## 06-scales chips (3 max, 44 characters each)
+## metronome-tuner headline (50 characters max)
 
 ```
-Illő skálák minden dalhoz
+Metronóm és hangoló
+minden dalhoz
 ```
 
+## metronome-tuner chips (2 max, 44 characters each)
+
 ```
-Hallgasd meg bármelyik skálát
+Tempó koppintásra
 ```
 
 ```
-Hangok és hangközök
+Bármilyen hangolás
 ```
 
-## 07-chords headline (50 characters max)
+## import-export headline (50 characters max)
 
 ```
-Akkordok gitárra,
-ukulelére és még sok másra
+Importálj bármit,
+nyomtasd ki vagy oszd meg
 ```
 
-## 07-chords chips (3 max, 44 characters each)
+## import-export chips (2 max, 44 characters each)
 
 ```
-Válaszd ki a saját fogásaid
+PDF, Word, weboldalak és mentések
 ```
 
-```
-Német, latin és Nashville-jelölés
-```
-
-## 08-export headline (50 characters max)
+## library headline (50 characters max)
 
 ```
-Nyomtass ki egy dalt
-vagy egy egész listát
+Egy könyvtár
+minden képernyődön
 ```
 
-## 08-export chips (3 max, 44 characters each)
+## library chips (2 max, 44 characters each)
 
 ```
-Akkordábrák papíron
-```
-
-```
-Megosztás PDF-ként
+Szinkron Dropboxon vagy Google Drive-on
 ```
 
 ## search-results headline (60 characters max)

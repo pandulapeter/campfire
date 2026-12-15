@@ -11,156 +11,116 @@
 
 Translated from `en.md`, whose note says how the texts are used.
 
-## 01-songs headline (50 characters max)
+## song headline (50 characters max)
 
 ```
-Il tuo canzoniere,
-su ogni schermo
+Testi e accordi,
+pronti da suonare
 ```
 
-## 01-songs chips (3 max, 44 characters each)
+## song chips (2 max, 44 characters each)
 
 ```
-Importa da altre app, PDF e Word
+Cambio pagina, pedale e scorrimento auto
 ```
 
-```
-Sincronizza con Dropbox o Google Drive
-```
-
-## 02-song headline (50 characters max)
+## backing headline (50 characters max)
 
 ```
-Pensato per
-il tuo modo di suonare
+Una band che suona
+i tuoi accordi
 ```
 
-## 02-song chips (3 max, 44 characters each)
+## backing chips (2 max, 44 characters each)
 
 ```
-Tocco, pedale o scorrimento automatico
+Batteria, basso, chitarra e altro
 ```
 
-```
-Ogni accordo, col suo diagramma
-```
-
-```
-Tablature e spartiti
-```
-
-## 03-metronome-tuner headline (50 characters max)
-
-```
-Metronomo e accordatore
-in ogni canzone
-```
-
-## 03-metronome-tuner chips (3 max, 44 characters each)
-
-```
-Tempo battuto con un tocco
-```
-
-```
-Ogni strumento e accordatura
-```
-
-## 04-setlists headline (50 characters max)
+## setlists headline (50 characters max)
 
 ```
 Scalette
 pronte per il concerto
 ```
 
-## 04-setlists chips (3 max, 44 characters each)
+## setlists chips (2 max, 44 characters each)
 
 ```
-Somma la durata totale
-```
-
-```
-Conto alla rovescia per il concerto
+Durata totale
 ```
 
 ```
-Condividi come link
+Conto alla rovescia
 ```
 
-## 05-editor headline (50 characters max)
+## chords-scales headline (50 characters max)
 
 ```
-Editor ChordPro
-con anteprima dal vivo
+Accordi e scale
+per il tuo strumento
 ```
 
-## 05-editor chips (3 max, 44 characters each)
+## chords-scales chips (2 max, 44 characters each)
 
 ```
-Incolla da qualsiasi sito
+Chitarra, ukulele, banjo, piano e altro
 ```
 
-```
-Sintassi evidenziata
-```
+## editor headline (50 characters max)
 
 ```
-Riordina con un tocco
+Modifica la canzone
+direttamente sulla pagina
 ```
 
-## 06-scales headline (50 characters max)
+## editor chips (2 max, 44 characters each)
 
 ```
-Ogni scala e modo,
-sul tuo strumento
+Trascina un accordo sulla sua sillaba
 ```
 
-## 06-scales chips (3 max, 44 characters each)
+## metronome-tuner headline (50 characters max)
 
 ```
-Scale suggerite per ogni canzone
+Metronomo e accordatore
+in ogni canzone
 ```
 
-```
-Ascolta qualsiasi scala
-```
+## metronome-tuner chips (2 max, 44 characters each)
 
 ```
-Note e intervalli
-```
-
-## 07-chords headline (50 characters max)
-
-```
-Accordi per chitarra,
-ukulele e altro
-```
-
-## 07-chords chips (3 max, 44 characters each)
-
-```
-Scegli le tue posizioni
+Tempo battuto con un tocco
 ```
 
 ```
-Nomi tedeschi, latini e Nashville
+Ogni accordatura
 ```
 
-## 08-export headline (50 characters max)
+## import-export headline (50 characters max)
 
 ```
-Stampa una canzone
-o tutta la scaletta
+Importa di tutto,
+stampa o condividi
 ```
 
-## 08-export chips (3 max, 44 characters each)
+## import-export chips (2 max, 44 characters each)
 
 ```
-Diagrammi degli accordi su carta
+PDF, Word, pagine web e backup
 ```
 
+## library headline (50 characters max)
+
 ```
-Condividi come PDF
+Una libreria
+su tutti i tuoi schermi
+```
+
+## library chips (2 max, 44 characters each)
+
+```
+Sincronizza con Dropbox o Google Drive
 ```
 
 ## search-results headline (60 characters max)

@@ -11,156 +11,116 @@
 
 Translated from `en.md`, whose note says how the texts are used.
 
-## 01-songs headline (50 characters max)
+## song headline (50 characters max)
 
 ```
-Твій пісенник
-на кожному екрані
+Тексти й акорди,
+готові до гри
 ```
 
-## 01-songs chips (3 max, 44 characters each)
+## song chips (2 max, 44 characters each)
 
 ```
-Імпорт з інших застосунків, PDF і Word
+Гортання, педаль і автопрокрутка
 ```
 
-```
-Синхронізуй через Dropbox або Google Диск
-```
-
-## 02-song headline (50 characters max)
+## backing headline (50 characters max)
 
 ```
-Викладено так,
-як ти граєш
+Гурт, що грає
+твої акорди
 ```
 
-## 02-song chips (3 max, 44 characters each)
+## backing chips (2 max, 44 characters each)
 
 ```
-Дотик, педаль чи автопрокрутка
+Ударні, бас, гітара та інше
 ```
 
-```
-Кожен акорд із діаграмою
-```
-
-```
-Табулатури й ноти
-```
-
-## 03-metronome-tuner headline (50 characters max)
-
-```
-Метроном і тюнер
-у кожній пісні
-```
-
-## 03-metronome-tuner chips (3 max, 44 characters each)
-
-```
-Відстукай темп
-```
-
-```
-Будь-який інструмент і стрій
-```
-
-## 04-setlists headline (50 characters max)
+## setlists headline (50 characters max)
 
 ```
 Сетлисти,
 готові до виступу
 ```
 
-## 04-setlists chips (3 max, 44 characters each)
+## setlists chips (2 max, 44 characters each)
 
 ```
-Рахує тривалість сету
+Загальна тривалість
 ```
 
 ```
 Відлік до виступу
 ```
 
-```
-Поділися посиланням
-```
-
-## 05-editor headline (50 characters max)
+## chords-scales headline (50 characters max)
 
 ```
-Редактор ChordPro
-з живим переглядом
+Акорди й гами
+для твого інструмента
 ```
 
-## 05-editor chips (3 max, 44 characters each)
+## chords-scales chips (2 max, 44 characters each)
 
 ```
-Вставка з будь-якого сайту
+Гітара, укулеле, банджо, піаніно та інші
 ```
 
-```
-Кольоровий синтаксис
-```
+## editor headline (50 characters max)
 
 ```
-Порядок одним кроком
+Редагуй пісню
+просто на сторінці
 ```
 
-## 06-scales headline (50 characters max)
+## editor chips (2 max, 44 characters each)
 
 ```
-Кожна гама й лад
-на твоєму інструменті
+Перетягни акорд на його склад
 ```
 
-## 06-scales chips (3 max, 44 characters each)
+## metronome-tuner headline (50 characters max)
 
 ```
-Гами, що пасують до кожної пісні
+Метроном і тюнер
+у кожній пісні
 ```
 
+## metronome-tuner chips (2 max, 44 characters each)
+
 ```
-Послухай будь-яку гаму
+Відстукай темп
 ```
 
 ```
-Ноти й інтервали
+Будь-який стрій
 ```
 
-## 07-chords headline (50 characters max)
+## import-export headline (50 characters max)
 
 ```
-Акорди для гітари,
-укулеле та інших
+Імпортуй що завгодно,
+друкуй чи ділися
 ```
 
-## 07-chords chips (3 max, 44 characters each)
+## import-export chips (2 max, 44 characters each)
 
 ```
-Вибери власні аплікатури
+PDF, Word, вебсторінки й резервні копії
 ```
 
-```
-Німецька, латинська й нешвільська нотації
-```
-
-## 08-export headline (50 characters max)
+## library headline (50 characters max)
 
 ```
-Надрукуй пісню
-або весь сет
+Одна бібліотека
+на всіх екранах
 ```
 
-## 08-export chips (3 max, 44 characters each)
+## library chips (2 max, 44 characters each)
 
 ```
-Діаграми акордів на папері
-```
-
-```
-Поділися як PDF
+Синхронізуй через Dropbox або Google Диск
 ```
 
 ## search-results headline (60 characters max)

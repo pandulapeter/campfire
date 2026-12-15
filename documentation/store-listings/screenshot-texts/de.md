@@ -11,156 +11,116 @@
 
 Translated from `en.md`, whose note says how the texts are used.
 
-## 01-songs headline (50 characters max)
+## song headline (50 characters max)
 
 ```
-Dein Songbook,
-synchron auf jedem Gerät
+Texte und Akkorde,
+bereit zum Spielen
 ```
 
-## 01-songs chips (3 max, 44 characters each)
+## song chips (2 max, 44 characters each)
 
 ```
-Import aus anderen Apps, PDF und Word
+Blättern, Pedal und Auto-Scroll
 ```
 
-```
-Sync über Dropbox oder Google Drive
-```
-
-## 02-song headline (50 characters max)
+## backing headline (50 characters max)
 
 ```
-Angelegt für
-deine Spielweise
+Eine Band, die
+deine Akkorde spielt
 ```
 
-## 02-song chips (3 max, 44 characters each)
+## backing chips (2 max, 44 characters each)
 
 ```
-Blättern per Tippen, Pedal oder Auto-Scroll
+Schlagzeug, Bass, Gitarre und mehr
 ```
 
-```
-Jeder Akkord mit Diagramm
-```
-
-```
-Tabs und Noten
-```
-
-## 03-metronome-tuner headline (50 characters max)
-
-```
-Metronom und Stimmgerät
-in jedem Song
-```
-
-## 03-metronome-tuner chips (3 max, 44 characters each)
-
-```
-Tempo eintappen
-```
-
-```
-Jedes Instrument, jede Stimmung
-```
-
-## 04-setlists headline (50 characters max)
+## setlists headline (50 characters max)
 
 ```
 Setlists,
 bereit für den Auftritt
 ```
 
-## 04-setlists chips (3 max, 44 characters each)
+## setlists chips (2 max, 44 characters each)
 
 ```
-Rechnet die Gesamtdauer aus
-```
-
-```
-Countdown bis zum Auftritt
+Gesamtdauer
 ```
 
 ```
-Als Link teilen
+Countdown zum Auftritt
 ```
 
-## 05-editor headline (50 characters max)
+## chords-scales headline (50 characters max)
 
 ```
-ChordPro-Editor
-mit Live-Vorschau
+Akkorde und Tonleitern
+für dein Instrument
 ```
 
-## 05-editor chips (3 max, 44 characters each)
+## chords-scales chips (2 max, 44 characters each)
 
 ```
-Von jeder Website einfügen
+Gitarre, Ukulele, Banjo, Klavier und mehr
 ```
 
-```
-Farbige Syntax
-```
+## editor headline (50 characters max)
 
 ```
-Mit einem Griff aufräumen
+Bearbeite den Song
+direkt auf der Seite
 ```
 
-## 06-scales headline (50 characters max)
+## editor chips (2 max, 44 characters each)
 
 ```
-Jede Tonleiter, jeder Modus,
-auf deinem Instrument
+Zieh einen Akkord auf seine Silbe
 ```
 
-## 06-scales chips (3 max, 44 characters each)
+## metronome-tuner headline (50 characters max)
 
 ```
-Passende Tonleitern zu jedem Song
+Metronom und Stimmgerät
+in jedem Song
 ```
 
-```
-Jede Tonleiter zum Anhören
-```
+## metronome-tuner chips (2 max, 44 characters each)
 
 ```
-Töne und Intervalle
-```
-
-## 07-chords headline (50 characters max)
-
-```
-Akkorde für Gitarre,
-Ukulele und mehr
-```
-
-## 07-chords chips (3 max, 44 characters each)
-
-```
-Wähle deine eigenen Griffe
+Tempo eintappen
 ```
 
 ```
-Deutsche, lateinische, Nashville-Notation
+Jede Stimmung
 ```
 
-## 08-export headline (50 characters max)
+## import-export headline (50 characters max)
 
 ```
-Drucke einen Song
-oder das ganze Set
+Importiere alles,
+drucke oder teile es
 ```
 
-## 08-export chips (3 max, 44 characters each)
+## import-export chips (2 max, 44 characters each)
 
 ```
-Akkorddiagramme auf Papier
+PDF, Word, Webseiten und Backups
 ```
 
+## library headline (50 characters max)
+
 ```
-Als PDF teilen
+Eine Bibliothek
+auf all deinen Geräten
+```
+
+## library chips (2 max, 44 characters each)
+
+```
+Sync über Dropbox oder Google Drive
 ```
 
 ## search-results headline (60 characters max)

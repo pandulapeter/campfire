@@ -12,7 +12,6 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress 
-- Update the screenshots
 - [Persian support](https://github.com/pandulapeter/campfire/issues/23)
 
 ## Short-term

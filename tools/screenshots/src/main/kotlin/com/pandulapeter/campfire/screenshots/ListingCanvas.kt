@@ -45,8 +45,8 @@ internal val Device.listingCanvas
 
 /**
  * The device each image of the [listing] is of for Google Play's foldable screenshots, which are one row of three devices'
- * images, since it asks for at least one in each of their shapes: the folded one takes the shots that leave its short
- * screen room for their chips.
+ * images, since it asks for at least one in each of their shapes: the folded one takes the images whose
+ * screens are lists, which its short screen shows as well as a tall one.
  */
 private val foldableRow = listOf(
     Device.ANDROID_FOLDABLE_SQUARE,

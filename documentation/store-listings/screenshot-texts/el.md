@@ -11,156 +11,116 @@
 
 Translated from `en.md`, whose note says how the texts are used.
 
-## 01-songs headline (50 characters max)
+## song headline (50 characters max)
 
 ```
-Τα τραγούδια σου,
-συγχρονισμένα παντού
+Στίχοι και συγχορδίες
+για να παίξεις αμέσως
 ```
 
-## 01-songs chips (3 max, 44 characters each)
+## song chips (2 max, 44 characters each)
 
 ```
-Εισαγωγή από εφαρμογές, PDF και Word
+Γύρισμα σελίδας, πεντάλ, αυτόματη κύλιση
 ```
 
-```
-Συγχρονισμός με Dropbox ή Google Drive
-```
-
-## 02-song headline (50 characters max)
+## backing headline (50 characters max)
 
 ```
-Στημένο για τον τρόπο
-που παίζεις
+Μια μπάντα που παίζει
+τις συγχορδίες σου
 ```
 
-## 02-song chips (3 max, 44 characters each)
+## backing chips (2 max, 44 characters each)
 
 ```
-Άγγιγμα, πεντάλ ή αυτόματη κύλιση
+Ντραμς, μπάσο, κιθάρα και άλλα
 ```
 
-```
-Διαγράμματα συγχορδιών
-```
-
-```
-Tabs και νότες
-```
-
-## 03-metronome-tuner headline (50 characters max)
-
-```
-Κάθε τραγούδι με
-μετρονόμο και κουρδιστήρι
-```
-
-## 03-metronome-tuner chips (3 max, 44 characters each)
-
-```
-Τέμπο με χτυπήματα
-```
-
-```
-Κάθε όργανο και κούρδισμα
-```
-
-## 04-setlists headline (50 characters max)
+## setlists headline (50 characters max)
 
 ```
 Setlist έτοιμες
 για την εμφάνιση
 ```
 
-## 04-setlists chips (3 max, 44 characters each)
+## setlists chips (2 max, 44 characters each)
 
 ```
-Υπολογίζει τη διάρκεια
+Συνολική διάρκεια
 ```
 
 ```
 Αντίστροφη μέτρηση
 ```
 
-```
-Στείλε σύνδεσμο
-```
-
-## 05-editor headline (50 characters max)
+## chords-scales headline (50 characters max)
 
 ```
-Επεξεργαστής ChordPro
-με ζωντανή προεπισκόπηση
+Συγχορδίες και κλίμακες
+για το όργανό σου
 ```
 
-## 05-editor chips (3 max, 44 characters each)
+## chords-scales chips (2 max, 44 characters each)
 
 ```
-Επικόλληση από κάθε ιστοσελίδα
+Κιθάρα, γιουκαλίλι, μπάντζο, πιάνο κ.ά.
 ```
 
-```
-Σύνταξη με χρώμα
-```
+## editor headline (50 characters max)
 
 ```
-Εύκολη τακτοποίηση
+Επεξεργάσου το τραγούδι
+πάνω στη σελίδα
 ```
 
-## 06-scales headline (50 characters max)
+## editor chips (2 max, 44 characters each)
 
 ```
-Κάθε κλίμακα και τρόπος,
-στο όργανό σου
+Σύρε τη συγχορδία στη συλλαβή της
 ```
 
-## 06-scales chips (3 max, 44 characters each)
+## metronome-tuner headline (50 characters max)
 
 ```
-Προτάσεις για κάθε τραγούδι
+Κάθε τραγούδι με
+μετρονόμο και κουρδιστήρι
 ```
 
+## metronome-tuner chips (2 max, 44 characters each)
+
 ```
-Άκου κάθε κλίμακα
+Τέμπο με χτυπήματα
 ```
 
 ```
-Νότες και διαστήματα
+Κάθε κούρδισμα
 ```
 
-## 07-chords headline (50 characters max)
+## import-export headline (50 characters max)
 
 ```
-Συγχορδίες για κιθάρα,
-γιουκαλίλι και άλλα
+Εισήγαγε τα πάντα,
+τύπωσε ή μοιράσου
 ```
 
-## 07-chords chips (3 max, 44 characters each)
+## import-export chips (2 max, 44 characters each)
 
 ```
-Διάλεξε δακτυλισμούς
+PDF, Word, ιστοσελίδες και αντίγραφα
 ```
 
-```
-Γραφή Do Re Mi, H ή Nashville
-```
-
-## 08-export headline (50 characters max)
+## library headline (50 characters max)
 
 ```
-Τύπωσε ένα τραγούδι
-ή όλο το σετ
+Μία βιβλιοθήκη
+σε όλες τις οθόνες σου
 ```
 
-## 08-export chips (3 max, 44 characters each)
+## library chips (2 max, 44 characters each)
 
 ```
-Διαγράμματα στο χαρτί
-```
-
-```
-Κοινοποίηση ως PDF
+Συγχρονισμός με Dropbox ή Google Drive
 ```
 
 ## search-results headline (60 characters max)

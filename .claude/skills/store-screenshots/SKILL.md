@@ -92,7 +92,7 @@ device in it. Each image's headline and chips are in `documentation/store-listin
 
 | # | Image | Screens (`ListingShots.kt`) |
 |---|---|---|
-| 1 | `song` | House of the Rising Sun at 110% with its picking pattern folded; a phone reads it in one column, the intro folded too, so that two verses show |
+| 1 | `song` | House of the Rising Sun at the largest text that breaks no line before its last word (`songFontScale`), with its picking pattern folded; a phone reads it in one column, the intro folded too, so that two verses show |
 | 2 | `backing` | The Backing screen playing, its third beat lit: eighths on an upright screen, sixteenths on a wide one |
 | 3 | `setlists` | Setlists by date: Frey-Tully Nuptials "In 2 days", open, Friday Night by the Lake "Tomorrow" |
 | 4 | `chords-scales` | The chords of C on a ukulele, and in front the sheet of A minor pentatonic on a guitar |

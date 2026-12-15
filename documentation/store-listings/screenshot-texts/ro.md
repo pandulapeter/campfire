@@ -11,156 +11,116 @@
 
 Translated from `en.md`, whose note says how the texts are used.
 
-## 01-songs headline (50 characters max)
+## song headline (50 characters max)
 
 ```
-Caietul tău de cântece,
-sincronizat pe orice ecran
+Versuri și acorduri,
+gata de cântat
 ```
 
-## 01-songs chips (3 max, 44 characters each)
+## song chips (2 max, 44 characters each)
 
 ```
-Import din alte aplicații, PDF și Word
+Pagini, pedală și derulare automată
 ```
 
-```
-Sincronizare cu Dropbox sau Google Drive
-```
-
-## 02-song headline (50 characters max)
+## backing headline (50 characters max)
 
 ```
-Așezat pentru
-felul în care cânți
+O trupă care cântă
+acordurile tale
 ```
 
-## 02-song chips (3 max, 44 characters each)
+## backing chips (2 max, 44 characters each)
 
 ```
-Atingere, pedală sau derulare automată
+Tobe, bas, chitară și altele
 ```
 
-```
-Fiecare acord, cu diagramă
-```
-
-```
-Tabulaturi și partituri
-```
-
-## 03-metronome-tuner headline (50 characters max)
-
-```
-Metronom și acordor
-în fiecare cântec
-```
-
-## 03-metronome-tuner chips (3 max, 44 characters each)
-
-```
-Tempo bătut cu degetul
-```
-
-```
-Orice instrument și acordaj
-```
-
-## 04-setlists headline (50 characters max)
+## setlists headline (50 characters max)
 
 ```
 Liste gata
 de concert
 ```
 
-## 04-setlists chips (3 max, 44 characters each)
+## setlists chips (2 max, 44 characters each)
 
 ```
-Adună durata totală
-```
-
-```
-Numărătoare inversă până la concert
+Durata totală
 ```
 
 ```
-Partajare prin link
+Numărătoare inversă
 ```
 
-## 05-editor headline (50 characters max)
+## chords-scales headline (50 characters max)
 
 ```
-Editor ChordPro
-cu previzualizare live
+Acorduri și game
+pentru instrumentul tău
 ```
 
-## 05-editor chips (3 max, 44 characters each)
+## chords-scales chips (2 max, 44 characters each)
 
 ```
-Lipește de pe orice site
+Chitară, ukulele, banjo, pian și altele
 ```
 
-```
-Sintaxă colorată
-```
+## editor headline (50 characters max)
 
 ```
-Formatare dintr-o atingere
+Editează cântecul
+direct pe pagină
 ```
 
-## 06-scales headline (50 characters max)
+## editor chips (2 max, 44 characters each)
 
 ```
-Orice gamă și mod,
-pe instrumentul tău
+Trage un acord pe silaba lui
 ```
 
-## 06-scales chips (3 max, 44 characters each)
+## metronome-tuner headline (50 characters max)
 
 ```
-Game sugerate pentru fiecare cântec
+Metronom și acordor
+în fiecare cântec
 ```
 
-```
-Ascultă orice gamă
-```
+## metronome-tuner chips (2 max, 44 characters each)
 
 ```
-Note și intervale
-```
-
-## 07-chords headline (50 characters max)
-
-```
-Acorduri pentru chitară,
-ukulele și altele
-```
-
-## 07-chords chips (3 max, 44 characters each)
-
-```
-Alege-ți propriile poziții
+Tempo bătut cu degetul
 ```
 
 ```
-Nume germane, latine și Nashville
+Orice acordaj
 ```
 
-## 08-export headline (50 characters max)
+## import-export headline (50 characters max)
 
 ```
-Tipărește un cântec
-sau toată lista
+Importă orice,
+tipărește sau partajează
 ```
 
-## 08-export chips (3 max, 44 characters each)
+## import-export chips (2 max, 44 characters each)
 
 ```
-Diagrame de acorduri pe hârtie
+PDF, Word, pagini web și backupuri
 ```
 
+## library headline (50 characters max)
+
 ```
-Partajare ca PDF
+O bibliotecă
+pe toate ecranele tale
+```
+
+## library chips (2 max, 44 characters each)
+
+```
+Sincronizare cu Dropbox sau Google Drive
 ```
 
 ## search-results headline (60 characters max)

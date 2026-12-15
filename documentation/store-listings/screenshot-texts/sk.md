@@ -11,156 +11,116 @@
 
 Translated from `en.md`, whose note says how the texts are used.
 
-## 01-songs headline (50 characters max)
+## song headline (50 characters max)
 
 ```
-Tvoj spevník
-na každej obrazovke
+Texty a akordy
+pripravené na hranie
 ```
 
-## 01-songs chips (3 max, 44 characters each)
+## song chips (2 max, 44 characters each)
 
 ```
-Import z iných aplikácií, PDF a Wordu
+Otáčanie strán, pedál aj autoposúvanie
 ```
 
-```
-Synchronizuj cez Dropbox alebo Disk Google
-```
-
-## 02-song headline (50 characters max)
+## backing headline (50 characters max)
 
 ```
-Rozložený tak,
-ako hráš
+Kapela, ktorá hrá
+tvoje akordy
 ```
 
-## 02-song chips (3 max, 44 characters each)
+## backing chips (2 max, 44 characters each)
 
 ```
-Ťuknutie, pedál alebo automatické posúvanie
+Bicie, basa, gitara a ďalšie
 ```
 
-```
-Každý akord s diagramom
-```
-
-```
-Tabulatúry a noty
-```
-
-## 03-metronome-tuner headline (50 characters max)
-
-```
-Metronóm a ladička
-v každej piesni
-```
-
-## 03-metronome-tuner chips (3 max, 44 characters each)
-
-```
-Vyťukaj tempo
-```
-
-```
-Každý nástroj a ladenie
-```
-
-## 04-setlists headline (50 characters max)
+## setlists headline (50 characters max)
 
 ```
 Setlisty
 pripravené na koncert
 ```
 
-## 04-setlists chips (3 max, 44 characters each)
+## setlists chips (2 max, 44 characters each)
 
 ```
-Spočíta dĺžku setu
-```
-
-```
-Odpočítava dni do koncertu
+Celková dĺžka
 ```
 
 ```
-Zdieľaj ako odkaz
+Odpočet do koncertu
 ```
 
-## 05-editor headline (50 characters max)
+## chords-scales headline (50 characters max)
 
 ```
-Editor ChordPro
-so živým náhľadom
+Akordy a stupnice
+pre tvoj nástroj
 ```
 
-## 05-editor chips (3 max, 44 characters each)
+## chords-scales chips (2 max, 44 characters each)
 
 ```
-Vlož z akéhokoľvek webu
+Gitara, ukulele, bendžo, klavír a ďalšie
 ```
 
-```
-Zvýraznenie syntaxe
-```
+## editor headline (50 characters max)
 
 ```
-Uhlaď ChordPro jedným krokom
+Uprav pieseň
+priamo na stránke
 ```
 
-## 06-scales headline (50 characters max)
+## editor chips (2 max, 44 characters each)
 
 ```
-Každá stupnica a modus
-na tvojom nástroji
+Potiahni akord na jeho slabiku
 ```
 
-## 06-scales chips (3 max, 44 characters each)
+## metronome-tuner headline (50 characters max)
 
 ```
-Stupnice navrhnuté ku každej piesni
+Metronóm a ladička
+v každej piesni
 ```
 
-```
-Vypočuj si akúkoľvek stupnicu
-```
+## metronome-tuner chips (2 max, 44 characters each)
 
 ```
-Tóny a intervaly
-```
-
-## 07-chords headline (50 characters max)
-
-```
-Akordy na gitaru,
-ukulele a ďalšie
-```
-
-## 07-chords chips (3 max, 44 characters each)
-
-```
-Vyber si vlastné hmaty
+Vyťukaj tempo
 ```
 
 ```
-Nemecký, latinský a nashvillský zápis
+Každé ladenie
 ```
 
-## 08-export headline (50 characters max)
+## import-export headline (50 characters max)
 
 ```
-Vytlač pieseň
-alebo celý set
+Importuj čokoľvek,
+vytlač alebo zdieľaj
 ```
 
-## 08-export chips (3 max, 44 characters each)
+## import-export chips (2 max, 44 characters each)
 
 ```
-Diagramy akordov na papieri
+PDF, Word, webové stránky a zálohy
 ```
 
+## library headline (50 characters max)
+
 ```
-Zdieľaj ako PDF
+Jedna knižnica
+na všetkých obrazovkách
+```
+
+## library chips (2 max, 44 characters each)
+
+```
+Synchronizuj cez Dropbox alebo Disk Google
 ```
 
 ## search-results headline (60 characters max)

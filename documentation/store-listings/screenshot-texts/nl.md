@@ -11,156 +11,116 @@
 
 Translated from `en.md`, whose note says how the texts are used.
 
-## 01-songs headline (50 characters max)
+## song headline (50 characters max)
 
 ```
-Je songboek,
-op elk scherm in sync
+Teksten en akkoorden,
+klaar om te spelen
 ```
 
-## 01-songs chips (3 max, 44 characters each)
+## song chips (2 max, 44 characters each)
 
 ```
-Importeer uit andere apps, PDF en Word
+Omslaan, pedaal en auto-scroll
 ```
 
-```
-Sync via Dropbox of Google Drive
-```
-
-## 02-song headline (50 characters max)
+## backing headline (50 characters max)
 
 ```
-Opgemaakt voor
-hoe jij speelt
+Een band die
+jouw akkoorden speelt
 ```
 
-## 02-song chips (3 max, 44 characters each)
+## backing chips (2 max, 44 characters each)
 
 ```
-Omslaan met tik, pedaal of auto-scroll
+Drums, bas, gitaar en meer
 ```
 
-```
-Elk akkoord, met diagrammen
-```
-
-```
-Tabs en bladmuziek
-```
-
-## 03-metronome-tuner headline (50 characters max)
-
-```
-Een metronoom en tuner
-in elk nummer
-```
-
-## 03-metronome-tuner chips (3 max, 44 characters each)
-
-```
-Tempo tikken
-```
-
-```
-Elk instrument, elke stemming
-```
-
-## 04-setlists headline (50 characters max)
+## setlists headline (50 characters max)
 
 ```
 Setlists,
 klaar voor het optreden
 ```
 
-## 04-setlists chips (3 max, 44 characters each)
+## setlists chips (2 max, 44 characters each)
 
 ```
-Telt de speelduur op
-```
-
-```
-Telt af naar het optreden
+Totale speelduur
 ```
 
 ```
-Deel als link
+Aftellen naar het optreden
 ```
 
-## 05-editor headline (50 characters max)
+## chords-scales headline (50 characters max)
 
 ```
-ChordPro-editor
-met live voorbeeld
+Akkoorden en toonladders
+voor jouw instrument
 ```
 
-## 05-editor chips (3 max, 44 characters each)
+## chords-scales chips (2 max, 44 characters each)
 
 ```
-Plak van elke website
+Gitaar, ukelele, banjo, piano en meer
 ```
 
-```
-Gekleurde syntaxis
-```
+## editor headline (50 characters max)
 
 ```
-In één keer opschonen
+Bewerk het nummer
+direct op de pagina
 ```
 
-## 06-scales headline (50 characters max)
+## editor chips (2 max, 44 characters each)
 
 ```
-Elke toonladder en modus,
-op jouw instrument
+Sleep een akkoord naar zijn lettergreep
 ```
 
-## 06-scales chips (3 max, 44 characters each)
+## metronome-tuner headline (50 characters max)
 
 ```
-Toonladdersuggesties per nummer
+Een metronoom en tuner
+in elk nummer
 ```
 
-```
-Hoor elke toonladder gespeeld
-```
+## metronome-tuner chips (2 max, 44 characters each)
 
 ```
-Noten & intervallen
-```
-
-## 07-chords headline (50 characters max)
-
-```
-Akkoorden voor gitaar,
-ukelele en meer
-```
-
-## 07-chords chips (3 max, 44 characters each)
-
-```
-Kies je eigen grepen
+Tempo tikken
 ```
 
 ```
-Duitse, Latijnse en Nashville-namen
+Elke stemming
 ```
 
-## 08-export headline (50 characters max)
+## import-export headline (50 characters max)
 
 ```
-Print een nummer
-of de hele set
+Importeer alles,
+print of deel het
 ```
 
-## 08-export chips (3 max, 44 characters each)
+## import-export chips (2 max, 44 characters each)
 
 ```
-Akkoorddiagrammen op papier
+PDF, Word, webpagina's en back-ups
 ```
 
+## library headline (50 characters max)
+
 ```
-Deel als PDF
+Eén bibliotheek
+op al je schermen
+```
+
+## library chips (2 max, 44 characters each)
+
+```
+Sync via Dropbox of Google Drive
 ```
 
 ## search-results headline (60 characters max)

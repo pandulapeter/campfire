@@ -37,7 +37,7 @@ internal val shots = listOf(
         uiMode = UserPreferences.UiMode.DARK,
         preferences = { device ->
             buildMap {
-                put("fontScale", JsonPrimitive(1.1f))
+                put("fontScale", JsonPrimitive(device.songFontScale))
                 if (device.isPhone) put("songLayout", JsonPrimitive(SongLayout.CONTINUOUS.id))
                 put(
                     "foldedSections",
@@ -123,7 +123,8 @@ internal val shots = listOf(
         beat = 0,
     ),
     // The tuner sheet over the song being played, the public domain Home on the Range on a guitar, the A string heard a
-    // little flat. The sheet covers most of a phone, so a phone's song is moved on until its sheet music shows above it.
+    // little flat. The sheet covers most of a phone or a foldable, whose song is moved on until its
+    // sheet music shows above it.
     Shot(
         id = "tuner",
         uiMode = UserPreferences.UiMode.DARK,
@@ -138,12 +139,12 @@ internal val shots = listOf(
                         put("hasTurnedOnMicrophone", true)
                     },
                 )
-                if (device.isPhone) put("songLayout", JsonPrimitive(SongLayout.CONTINUOUS.id))
+                if (device.isCoveredBySheet) put("songLayout", JsonPrimitive(SongLayout.CONTINUOUS.id))
             }
         },
         drive = {
             openSong(HOME_ON_THE_RANGE)
-            if (device.isPhone) scrollTo(string("song_details_section_abc"), SHEET_MUSIC_Y)
+            if (device.isCoveredBySheet) scrollTo(string("song_details_section_abc"), SHEET_MUSIC_Y)
             viewModel.dialogHost.showDialog(DialogType.Tuner)
             settle()
             (KoinPlatform.getKoin().get<Tuner>() as ScriptedTuner).hear(reading(note = 45, cents = -4f))
@@ -210,6 +211,20 @@ private suspend fun ShotScope.holdChord() {
     }
     settle(HOLD_MILLIS)
 }
+
+/**
+ * The largest text at which House of the Rising Sun fills the first page with no line broken before its last word, found
+ * by rendering it at every size; a change to the song, the device, or the layout calls for looking again.
+ */
+private val Device.songFontScale
+    get() = when (this) {
+        Device.ANDROID_PHONE, Device.ANDROID_FOLDABLE_FOLDED -> 1f
+        Device.ANDROID_SMALL_TABLET, Device.ANDROID_LARGE_TABLET, Device.ANDROID_FOLDABLE_SQUARE, Device.ANDROID_FOLDABLE_LANDSCAPE -> 0.9f
+        else -> 1.1f
+    }
+
+/** Whether a sheet leaves too little of this device's screen beside it for the song under it to be seen there. */
+private val Device.isCoveredBySheet get() = isPhone || this == Device.IPHONE_DUO || this == Device.ANDROID_FOLDABLE_SQUARE
 
 private const val AMAZING_GRACE = "john_newton-amazing_grace.cho"
 private const val HOME_ON_THE_RANGE = "traditional_american-home_on_the_range_my_western_home.cho"
