@@ -87,7 +87,7 @@ Do seu jeito
 • Temas claro e escuro, um controle de sépia e dez esquemas de cores, ou as cores do seu papel de parede
 • Desative qualquer recurso que você não usa
 • Widgets na tela inicial e atalhos no ícone do app
-• Inglês, húngaro, romeno, alemão, espanhol, francês, italiano, hebraico, português, polonês, tcheco, eslovaco, ucraniano, holandês e grego, alternáveis dentro do app
+• Inglês, húngaro, romeno, alemão, espanhol, francês, italiano, hebraico, português, polonês, tcheco, eslovaco, ucraniano, holandês, grego e persa, alternáveis dentro do app
 
 Suas músicas são suas
 Sua biblioteca é uma pasta de arquivos de texto ChordPro no seu dispositivo. O Campfire funciona offline, não precisa de conta e não coleta nada pessoal: sem anúncios nem rastreamento. Só se conecta quando você pede, para as imagens das músicas e uma verificação diária anônima de atualizações. Você pode exportar tudo.

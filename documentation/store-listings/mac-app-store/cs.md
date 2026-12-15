@@ -86,7 +86,7 @@ Po tvém
 • Světlý a tmavý motiv, posuvník sépie a deset barevných schémat
 • Ikona v Docku se přizpůsobí barvě, kterou si vybereš
 • Vypni každou funkci, kterou nepoužíváš
-• Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština, ukrajinština, nizozemština a řečtina, přepínatelné v aplikaci
+• Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština, ukrajinština, nizozemština, řečtina a perština, přepínatelné v aplikaci
 
 Tvoje písně patří tobě
 Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá nic osobního: žádné reklamy ani sledování. Online jde jen na žádost, pro obrázky písní a k anonymní denní kontrole aktualizací. Všechno můžeš kdykoli exportovat.

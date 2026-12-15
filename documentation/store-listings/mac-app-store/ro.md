@@ -85,7 +85,7 @@ Pe gustul tău
 • Temă deschisă sau întunecată, glisor sepia și zece scheme de culori
 • Pictograma din Dock preia culoarea aleasă
 • Dezactivezi orice funcție pe care n-o folosești
-• Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană, neerlandeză și greacă, de ales din aplicație
+• Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană, neerlandeză, greacă și persană, de ales din aplicație
 
 Cântecele tale sunt ale tale
 Biblioteca ta e un folder de fișiere text ChordPro pe dispozitiv. Campfire merge offline, fără cont, și nu colectează nimic personal: fără reclame sau urmărire. Iese online doar când ceri, pentru imaginile cântecelor și zilnic, anonim, după actualizări. Poți exporta totul oricând.

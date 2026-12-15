@@ -26,7 +26,7 @@ Nouveau en 6.0 : pistes d'accompagnement qui jouent les accords de tes chansons,
 ## Description (4,000 characters max)
 
 ```
-Campfire est le chansonnier des morceaux que tu joues : paroles et accords mis en page pour être lus les mains sur l'instrument, un métronome qui connaît le tempo de chaque chanson, un accordeur et un groupe qui t'accompagne.
+Campfire est le chansonnier des morceaux que tu joues : paroles et accords à lire les mains sur l'instrument, un métronome qui connaît le tempo de chaque chanson, un accordeur et un groupe qui t'accompagne.
 
 Les accords se posent sur leurs syllabes, et une chanson remplit autant de colonnes que l'écran le permet : moins de pages à tourner.
 
@@ -85,7 +85,7 @@ Import, export, partage et synchro
 • Thèmes clair et sombre, curseur sépia et dix palettes de couleurs
 • L'icône du Dock suit la couleur que tu choisis
 • Désactive ce dont tu ne te sers jamais
-• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque, ukrainien, néerlandais et grec, au choix dans l'app
+• Anglais, hongrois, roumain, allemand, espagnol, français, italien, hébreu, portugais, polonais, tchèque, slovaque, ukrainien, néerlandais, grec et persan, au choix dans l'app
 
 Tes chansons t'appartiennent
 Ta bibliothèque : un dossier de fichiers ChordPro sur ton appareil. Campfire marche hors ligne, sans compte, et ne collecte rien de personnel : ni pub, ni pistage. Il ne va en ligne qu'à ta demande, pour les images des chansons et, chaque jour, anonymement, pour les mises à jour. Tout s'exporte.

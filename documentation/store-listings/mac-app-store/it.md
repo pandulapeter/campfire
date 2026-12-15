@@ -27,7 +27,7 @@ Novità della 6.0: basi che suonano gli accordi delle tue canzoni, un editor che
 ## Description (4,000 characters max)
 
 ```
-Campfire è un canzoniere per le canzoni che suoni: testi e accordi da leggere con le mani sullo strumento, un metronomo che conosce il tempo di ogni canzone, un accordatore e una band che suona con te.
+Campfire è un canzoniere per le canzoni che suoni: testi e accordi da leggere suonando, un metronomo che conosce il tempo di ogni canzone, un accordatore e una band che suona con te.
 
 Gli accordi stanno sopra le sillabe giuste e la canzone riempie tutte le colonne dello schermo: giri meno pagine possibile.
 
@@ -86,7 +86,7 @@ Rendila tua
 • Temi chiaro e scuro, un cursore Seppia e dieci combinazioni di colori
 • L'icona nel Dock segue il colore che scegli
 • Disattiva le funzionalità che non usi
-• Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco, ceco, slovacco, ucraino, olandese e greco, a scelta nell'app
+• Inglese, ungherese, rumeno, tedesco, spagnolo, francese, italiano, ebraico, portoghese, polacco, ceco, slovacco, ucraino, olandese, greco e persiano, a scelta nell'app
 
 Le tue canzoni sono tue
 La tua libreria è una cartella di file di testo ChordPro sul dispositivo. Campfire funziona offline, senza account, e non raccoglie nulla di personale: niente pubblicità né tracciamento. Va online solo su richiesta, per le immagini e, anonimamente, per gli aggiornamenti. Puoi esportare tutto.

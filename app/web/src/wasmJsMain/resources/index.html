@@ -758,9 +758,24 @@
                 alreadyOpen: 'Το Campfire είναι ήδη ανοιχτό σε άλλη καρτέλα. Κλείσε πρώτα εκείνη την καρτέλα ή συνέχισε εκεί.',
                 sentToOtherTab: 'Στάλθηκε στο Campfire, στην άλλη σου καρτέλα.',
                 retry: 'Δοκίμασε ξανά'
+            },
+            fa: {
+                dir: 'rtl',
+                loadFailed: 'بارگذاری Campfire ممکن نشد. اتصال را بررسی کنید و دوباره امتحان کنید.',
+                loadFailedFirstVisit: 'بارگذاری Campfire ممکن نشد. نخستین بار که در این مرورگر باز می‌شود به اتصال نیاز دارد، پس اتصال را بررسی کنید و دوباره امتحان کنید.',
+                unsupportedTitle: 'این مرورگر برای Campfire خیلی قدیمی است',
+                unsupported: 'Campfire به یکی از این مرورگرها، در این نسخه یا نسخه‌ای جدیدتر، نیاز دارد:',
+                unsupportedHint: 'به‌روزرسانی مرورگر باید مشکل را حل کند. در iPhone یا iPad همهٔ مرورگرها در پشت صحنه از Safari استفاده می‌کنند، پس این iOS است که باید به نسخهٔ 18.2 یا جدیدتر به‌روز شود.',
+                cannotDrawTitle: 'Campfire نمی‌تواند صفحه‌اش را اینجا نشان دهد',
+                cannotDraw: 'گرافیک WebGL 2 در این مرورگر خاموش است یا در این دستگاه در دسترس نیست.',
+                cannotDrawHint: 'روشن کردن شتاب‌دهی سخت‌افزاری در تنظیمات مرورگر شاید کمک کند. اگر نه، برنامهٔ وب روی این دستگاه اجرا نمی‌شود.',
+                alsoAnApp: 'Campfire برنامه‌ای برای تلفن‌ها و رایانه‌ها هم هست:',
+                alreadyOpen: 'Campfire در زبانهٔ دیگری باز است. اول آن زبانه را ببندید یا همان‌جا ادامه دهید.',
+                sentToOtherTab: 'به Campfire در زبانهٔ دیگرتان فرستاده شد.',
+                retry: 'دوباره امتحان کنید'
             }
         };
-        var language = (/^(hu|ro|de|es|fr|it|he|pt|pl|cs|sk|uk|nl|el)\b/i.exec(navigator.language || '') || [])[1];
+        var language = (/^(hu|ro|de|es|fr|it|he|pt|pl|cs|sk|uk|nl|el|fa)\b/i.exec(navigator.language || '') || [])[1];
         var text = language ? TEXTS[language.toLowerCase()] : TEXTS.en;
         // A language written from the right says so in its block, and the page turns with it: the bar fills from the right.
         if (language) {

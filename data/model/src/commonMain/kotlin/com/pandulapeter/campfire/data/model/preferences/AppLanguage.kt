@@ -32,6 +32,7 @@ enum class AppLanguage(val id: String, val layoutDirection: Direction) {
     UKRAINIAN("uk", Direction.LEFT_TO_RIGHT),
     DUTCH("nl", Direction.LEFT_TO_RIGHT),
     GREEK("el", Direction.LEFT_TO_RIGHT),
+    PERSIAN("fa", Direction.RIGHT_TO_LEFT),
     SYSTEM_DEFAULT("system_default", Direction.LEFT_TO_RIGHT),
     ;
 

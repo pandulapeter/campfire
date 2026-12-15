@@ -30,9 +30,9 @@ Versuri, acorduri, game și liste, cu metronom și acordor. Funcționează offli
 ## Full description (4,000 characters max)
 
 ```
-Campfire e caietul tău de cântece: versuri și acorduri de citit cu mâinile pe instrument, un metronom care știe tempoul fiecărui cântec, un acordor și o trupă care cântă alături.
+Campfire e caietul tău de cântece: versuri și acorduri de citit în timp ce cânți, un metronom care știe tempoul fiecărui cântec, un acordor și o trupă care cântă alături.
 
-Acordurile stau deasupra silabelor lor, iar cântecul ocupă câte coloane încap pe ecran, ca să întorci cât mai puține pagini.
+Acordurile stau deasupra silabelor lor, iar cântecul ocupă câte coloane încap pe ecran, ca să întorci puține pagini.
 
 Campfire nu vine cu cântece, ci e o casă pentru ale tale.
 
@@ -87,7 +87,7 @@ Pe gustul tău
 • Temă deschisă sau întunecată, glisor sepia și zece scheme de culori sau culorile imaginii de fundal
 • Dezactivezi orice funcție pe care n-o folosești
 • Widgeturi și comenzi rapide pe pictograma aplicației
-• Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană, neerlandeză și greacă, de ales din aplicație
+• Engleză, maghiară, română, germană, spaniolă, franceză, italiană, ebraică, portugheză, poloneză, cehă, slovacă, ucraineană, neerlandeză, greacă și persană, de ales din aplicație
 
 Cântecele tale sunt ale tale
 Biblioteca ta e un folder de fișiere ChordPro pe dispozitiv. Campfire merge offline, fără cont, și nu colectează nimic personal: fără reclame sau urmărire. Iese online doar la cerere, pentru imaginile cântecelor și zilnic, anonim, după actualizări. Poți exporta totul.

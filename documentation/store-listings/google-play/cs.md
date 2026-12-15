@@ -30,7 +30,7 @@ Texty, akordy, stupnice a setlisty, k tomu metronom a ladička. Funguje offline.
 ## Full description (4,000 characters max)
 
 ```
-Campfire je zpěvník pro písně, které hraješ: texty a akordy připravené ke čtení, i když máš ruce plné nástroje, metronom, který zná tempo každé písně, ladička a kapela, která hraje s tebou.
+Campfire je zpěvník pro písně, které hraješ: texty a akordy ke čtení při hraní, metronom, který zná tempo každé písně, ladička a kapela, která hraje s tebou.
 
 Akordy stojí přesně nad svými slabikami, a píseň se rozloží do tolika sloupců, kolik se jich vejde na obrazovku, takže otáčíš co nejméně stránek.
 
@@ -87,7 +87,7 @@ Po tvém
 • Světlý a tmavý motiv, posuvník sépie a deset barevných schémat, nebo barvy tvé tapety
 • Vypni každou funkci, kterou nepoužíváš
 • Widgety na ploše a zkratky ikony aplikace
-• Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština, ukrajinština, nizozemština a řečtina, přepínatelné v aplikaci
+• Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština, ukrajinština, nizozemština, řečtina a perština, přepínatelné v aplikaci
 
 Tvoje písně patří tobě
 Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá nic osobního: žádné reklamy ani sledování. Online jde jen na žádost, pro obrázky písní a k anonymní denní kontrole aktualizací. Všechno můžeš kdykoli exportovat.

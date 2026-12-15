@@ -87,7 +87,7 @@ Szabd magadra
 • Világos és sötét téma, szépia csúszka és tíz színséma, vagy a háttérképed színei
 • Kapcsold ki, amit sosem használsz
 • Kezdőképernyő-widgetek és ikon-parancsikonok
-• Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák, ukrán, holland és görög nyelv, az appban váltható
+• Angol, magyar, román, német, spanyol, francia, olasz, héber, portugál, lengyel, cseh, szlovák, ukrán, holland, görög és perzsa nyelv, az appban váltható
 
 A dalaid a tieid
 A könyvtárad ChordPro-szövegfájlok mappája az eszközödön. A Campfire offline működik, fiók nélkül, és semmi személyeset nem gyűjt: nincs hirdetés és követés. Csak akkor megy online, ha kéred, a dalaid képeiért és névtelen napi frissítéskeresésért. Mindent exportálhatsz.

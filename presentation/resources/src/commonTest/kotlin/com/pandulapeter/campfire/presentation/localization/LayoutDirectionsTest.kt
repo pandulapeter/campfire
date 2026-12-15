@@ -23,8 +23,9 @@ class LayoutDirectionsTest {
 
     @Test
     fun `a language written from the right is laid out from the right and every other from the left`() {
-        assertEquals(LayoutDirection.Rtl, AppLocale.HE.layoutDirection)
-        AppLocale.entries.filter { it != AppLocale.HE }.forEach { locale -> assertEquals(LayoutDirection.Ltr, locale.layoutDirection, locale.code) }
+        val rightToLeft = setOf(AppLocale.HE, AppLocale.FA)
+        rightToLeft.forEach { locale -> assertEquals(LayoutDirection.Rtl, locale.layoutDirection, locale.code) }
+        AppLocale.entries.filter { it !in rightToLeft }.forEach { locale -> assertEquals(LayoutDirection.Ltr, locale.layoutDirection, locale.code) }
     }
 
     @Test

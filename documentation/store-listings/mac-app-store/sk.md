@@ -27,7 +27,7 @@ Novinka v 6.0: sprievodné stopy, ktoré hrajú akordy tvojich piesní, editor, 
 ## Description (4,000 characters max)
 
 ```
-Campfire je spevník pre piesne, ktoré hráš: texty a akordy pripravené na čítanie, aj keď máš ruky plné nástroja, metronóm, ktorý pozná tempo každej piesne, ladička a kapela, ktorá hrá s tebou.
+Campfire je spevník pre piesne, ktoré hráš: texty a akordy na čítanie počas hrania, metronóm, ktorý pozná tempo každej piesne, ladička a kapela, ktorá hrá s tebou.
 
 Akordy stoja presne nad slabikami, ku ktorým patria, a pieseň sa rozloží do toľkých stĺpcov, koľko sa zmestí na obrazovku, takže otáčaš čo najmenej strán.
 
@@ -86,7 +86,7 @@ Po tvojom
 • Svetlý a tmavý motív, posuvník sépie a desať farebných schém
 • Ikona v Docku preberie farbu, ktorú si vyberieš
 • Vypni každú funkciu, ktorú nepoužívaš
-• Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina, ukrajinčina, holandčina a gréčtina, prepínateľné v aplikácii
+• Angličtina, maďarčina, rumunčina, nemčina, španielčina, francúzština, taliančina, hebrejčina, portugalčina, poľština, čeština, slovenčina, ukrajinčina, holandčina, gréčtina a perzština, prepínateľné v aplikácii
 
 Tvoje piesne patria tebe
 Tvoja knižnica je priečinok obyčajných textových súborov ChordPro v tvojom zariadení. Campfire funguje offline, nepotrebuje účet a nezbiera nič osobné: žiadne reklamy ani sledovanie. Online ide len na žiadosť, pre obrázky piesní a na anonymnú dennú kontrolu aktualizácií. Všetko môžeš kedykoľvek exportovať.

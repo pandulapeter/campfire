@@ -98,7 +98,7 @@ Ganz nach deinem Geschmack
 • Das App-Symbol folgt der Farbe, die du wählst
 • Schalte ab, was du nie nutzt
 • Widgets für den Home-Bildschirm und Schnellaktionen am App-Symbol
-• Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch, Niederländisch und Griechisch, in der App umschaltbar
+• Englisch, Ungarisch, Rumänisch, Deutsch, Spanisch, Französisch, Italienisch, Hebräisch, Portugiesisch, Polnisch, Tschechisch, Slowakisch, Ukrainisch, Niederländisch, Griechisch und Persisch, in der App umschaltbar
 
 Deine Songs gehören dir
 Deine Bibliothek ist ein Ordner mit ChordPro-Textdateien auf deinem Gerät. Campfire funktioniert offline, braucht kein Konto und sammelt nichts Persönliches: keine Werbung, kein Tracking. Online geht es nur auf Wunsch, für Songbilder und zur anonymen täglichen Update-Suche. Alles lässt sich exportieren.

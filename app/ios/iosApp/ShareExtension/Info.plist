@@ -33,6 +33,7 @@
 		<string>uk</string>
 		<string>nl</string>
 		<string>el</string>
+		<string>fa</string>
 	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>

@@ -41,6 +41,7 @@ private val AppLocale.plurals
         AppLocale.UK -> StringsUk.plurals
         AppLocale.NL -> StringsNl.plurals
         AppLocale.EL -> StringsEl.plurals
+        AppLocale.FA -> StringsFa.plurals
     }
 
 /** What the generated lookup shows for a key no table holds. */
