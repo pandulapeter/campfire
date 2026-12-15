@@ -10,10 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -177,7 +178,9 @@ internal fun VisualLyricLine(
                     field = field,
                 )
             }
-            lifted?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
+            lifted?.let { chord ->
+                DraggedChordName(modifier = Modifier.align(AbsoluteAlignment.TopLeft), name = shown.chords[chord.index].name, chord = chord, styles = styles)
+            }
         }
         if (row != null && edits != null) {
             TypedLineActionsAtCaret(selection = { fieldState?.selection ?: TextRange(editing.caret) }, isStyled = fieldState != null, row = row, edits = edits)
@@ -255,11 +258,14 @@ private fun droppedChordOf(placement: LyricLinePlacement, lyrics: ChordProLine.L
     return position.takeIf { position != lyrics.chords[chord.index].position }
 }
 
-/** The name of a chord being dragged, following the finger along its row, on a background so it reads over the words. */
+/**
+ * The name of a chord being dragged, following the finger along its row, on a background so it reads over the words. Its
+ * place and the finger's way are measured from the left in a right-to-left interface too, so nothing here is mirrored.
+ */
 @Composable
-private fun DraggedChordName(name: String, chord: DraggedChord, styles: VisualLineStyles) = Text(
-    modifier = Modifier
-        .offset { IntOffset((chord.origin.x + chord.distance).roundToInt(), chord.origin.y.roundToInt()) }
+private fun DraggedChordName(modifier: Modifier, name: String, chord: DraggedChord, styles: VisualLineStyles) = Text(
+    modifier = modifier
+        .absoluteOffset { IntOffset((chord.origin.x + chord.distance).roundToInt(), chord.origin.y.roundToInt()) }
         .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.extraSmall),
     text = name,
     style = styles.chord,

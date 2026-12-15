@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -32,11 +33,13 @@ import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_chord
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.pickerChord
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** A chord being dragged along a line of the editor's Visual pane is let go where the line changes under it. */
 @OptIn(ExperimentalTestApi::class)
@@ -74,6 +77,26 @@ internal class EditorVisualChordDragTest {
         onNode(line).performTouchInput { up() }
         waitForIdle()
         onNode(line).assertExists("The line was moved by a drop after Undo took its chord away.")
+    }
+
+    @Test
+    fun `a chord dragged in a right-to-left interface stays under the finger`() = runAppTest(
+        appearance = TestAppearance(language = AppLanguage.HEBREW),
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+    ) {
+        openVisual()
+        val line = hasContentDescription(VERSE_LINE)
+        onNode(line).performTouchInput {
+            down(Offset(CHORD_INSET, CHORD_INSET))
+            (1..DRAG_STEPS).forEach { step -> moveTo(Offset(CHORD_INSET + DRAG_DISTANCE * step / DRAG_STEPS, CHORD_INSET)) }
+        }
+        waitForIdle()
+        val row = onNode(line).fetchSemanticsNode().boundsInRoot
+        // The song's key is a G too, above the line.
+        val chord = onAllNodes(hasText("G"), useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }.single { it.overlaps(row) }
+        assertEquals(DRAG_DISTANCE, chord.left - row.left, absoluteTolerance = CHORD_INSET)
+        onNode(line).performTouchInput { up() }
     }
 
     private fun AppTestScope.openVisual() {
