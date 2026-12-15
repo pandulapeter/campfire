@@ -1,0 +1,29 @@
+{
+    "title": "Nakatomi Holiday Party",
+    "description": "Thirtieth floor, black tie, shoes optional. Load in through the garage and stay out of the vents.",
+    "date": "2025-12-24",
+    "isCountdownShown": true,
+    "songs": [
+        {
+            "file": "bruno_mars-uptown_funk.cho"
+        },
+        {
+            "file": "van_halen-jump.cho"
+        },
+        {
+            "file": "donna_summer-hot_stuff.cho"
+        },
+        {
+            "file": "johnny_cash-ring_of_fire.cho"
+        },
+        {
+            "file": "village_people-y_m_c_a.cho"
+        },
+        {
+            "file": "gloria_gaynor-i_will_survive.cho"
+        },
+        {
+            "file": "ac_dc-highway_to_hell.cho"
+        }
+    ]
+}

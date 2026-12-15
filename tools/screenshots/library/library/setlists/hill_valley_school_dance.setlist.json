@@ -1,0 +1,26 @@
+{
+    "title": "Hill Valley School Dance",
+    "description": "Our guitarist hurt his hand, so some kid in a vest is sitting in. Keep it slow, they might not be ready for the last one.",
+    "date": "2026-09-08",
+    "isCountdownShown": true,
+    "songs": [
+        {
+            "file": "ben_e_king-stand_by_me.cho"
+        },
+        {
+            "file": "elvis_presley-love_me_tender.cho"
+        },
+        {
+            "file": "elvis_presley-blue_suede_shoes.cho"
+        },
+        {
+            "file": "elvis_presley-jailhouse_rock.cho"
+        },
+        {
+            "file": "chubby_checker-lets_twist_again.cho"
+        },
+        {
+            "file": "chuck_berry-johnny_b_goode.cho"
+        }
+    ]
+}

@@ -29,8 +29,8 @@ nothing here uploads anything. A new device or image also needs its entry in `.g
 
 - **The library**, committed in `tools/screenshots/library/`, holding only what the images show of each song (its
   rules are in `tools/screenshots/CLAUDE.md`): a shot that comes to show more of a song's words needs them written
-  back into its file first. Never write into the user's real data folder. Its setlists were trimmed for the shots (Frey-Tully Nuptials
-  and Getting started); keep them that way.
+  back into its file first. Never write into the user's real data folder. Its setlists are invented gigs
+  with a film joke in each note; keep real people's events out of them.
 - **Nothing else building in the clone** while a render runs: a jar rebuilt under it fails later shots with a
   `ClassNotFoundException` while the run still reports them written.
 - **Pillow** for the contact sheets (`python3 -m pip install Pillow` where `import PIL` fails).

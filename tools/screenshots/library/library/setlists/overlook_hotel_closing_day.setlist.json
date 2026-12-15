@@ -1,0 +1,23 @@
+{
+    "title": "Overlook Hotel Closing Day",
+    "description": "Gold Room, same crowd as 1921. The caretaker wants all work and no play, so we play.",
+    "date": "2025-10-31",
+    "isCountdownShown": true,
+    "songs": [
+        {
+            "file": "eagles-hotel_california.cho"
+        },
+        {
+            "file": "ray_charles-hit_the_road_jack.cho"
+        },
+        {
+            "file": "gnarls_barkley-crazy.cho"
+        },
+        {
+            "file": "bob_dylan-knockin_on_heavens_door.cho"
+        },
+        {
+            "file": "steppenwolf-born_to_be_wild.cho"
+        }
+    ]
+}
