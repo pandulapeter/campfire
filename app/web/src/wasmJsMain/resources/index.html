@@ -846,6 +846,8 @@
         var isSlow = false;
         var progressTimer = null;
         var progressedAt = 0;
+        // When the page last came to the front or went from it: the slow check counts from there, the downloads do not.
+        var shownAt = 0;
         // Whether the app is started from the build kept in the browser, which is downloaded before anything starts,
         // rather than straight from the network as the app asks for its files.
         var isKeeping = false;
@@ -975,7 +977,7 @@
             if (isReady || isFailed) {
                 return;
             }
-            var remaining = document.hidden ? SLOW_TIMEOUT : progressedAt + SLOW_TIMEOUT - Date.now();
+            var remaining = document.hidden ? SLOW_TIMEOUT : Math.max(progressedAt, shownAt) + SLOW_TIMEOUT - Date.now();
             if (remaining > 0) {
                 progressTimer = setTimeout(checkProgress, remaining);
                 return;
@@ -995,7 +997,7 @@
 
         document.addEventListener('visibilitychange', function () {
             if (progressTimer !== null) {
-                noteProgress();
+                shownAt = Date.now();
             }
         });
 
