@@ -106,6 +106,13 @@ class ChordProSectionTimingsTest {
     }
 
     @Test
+    fun `a section’s tempo set and cleared gives the chart back`() {
+        val text = text("{tempo: 120}", "{time: 4/4}", "", "{sog: A}", "| G |", "{eog}", "", "{sog: B}", "| C |", "{eog}", "", "{sog: C}", "| D |", "{eog}")
+        val set = ChordProSectionTimings.withTempo(text, 1, "90", songTempo = "120")
+        assertEquals(text, ChordProSectionTimings.withTempo(set, 1, null, songTempo = "120"))
+    }
+
+    @Test
     fun `a section’s tempo set back to the one before it takes its line away`() {
         val set = ChordProSectionTimings.withTempo(chart, 1, "120", songTempo = "120")
         assertEquals(listOf("A 120 4/4", "B 120 3/4", "C 120 4/4"), played(set))

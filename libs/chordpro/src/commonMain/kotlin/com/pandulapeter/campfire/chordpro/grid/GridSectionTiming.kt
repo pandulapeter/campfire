@@ -10,13 +10,14 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 /**
- * The tempo and the time signature one grid of a text plays in ([ChordProSectionTimings.timingsOf]), both as the file
- * writes them.
+ * The tempo and the time signature one grid ([ChordProSectionTimings.timingsOf]) or one block
+ * ([ChordProBlockTimings.timingsOf]) of a text plays in, both as the file writes them.
  *
  * @param tempo The `{tempo}` in force at the grid's first line, null where the song names none.
  * @param time The `{time}` in force there, null where the song names none.
- * @param hasOwnTempo Whether a `{tempo}` line stands directly before its start line, which goes wherever the section goes.
- * @param hasOwnTime Whether a `{time}` line stands there.
+ * @param hasOwnTempo Whether a `{tempo}` line is its own, which goes wherever the section goes: for a grid one of the lines
+ *   directly before its start line, for a lyric part one anywhere in its lead ([SongBlock.leadLine]).
+ * @param hasOwnTime Whether a `{time}` line there is its own.
  * @param isOpening Whether the grid opens the song's body: a line before it would be the header's, so its tempo and time
  *   signature are the song's own, and it has none of its own.
  */

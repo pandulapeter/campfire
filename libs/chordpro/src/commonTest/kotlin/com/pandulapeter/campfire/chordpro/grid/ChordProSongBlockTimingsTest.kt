@@ -24,7 +24,22 @@ class ChordProSongBlockTimingsTest {
         assertEquals(twoVerses.replace("\n\n{start_of_verse}\nTwo", "\n\n{tempo: 120}\n{start_of_verse}\nTwo").replace("\n\n{start_of_chorus}", "\n\n{tempo: 90}\n{start_of_chorus}"), set)
         assertEquals(GridSectionTiming(tempo = "120", time = null, hasOwnTempo = true, hasOwnTime = false, isOpening = false), ChordProBlockTimings.timingOf(set, block = 1))
         assertEquals("90", ChordProBlockTimings.timingOf(set, block = 2)?.tempo)
-        assertEquals(twoVerses, ChordProBlockTimings.withTempo(set, block = 1, tempo = null, songTempo = "90").replace("{tempo: 90}\n{start_of_chorus}", "{start_of_chorus}"))
+        assertEquals(twoVerses, ChordProBlockTimings.withTempo(set, block = 1, tempo = null, songTempo = "90"))
+    }
+
+    @Test
+    fun `a lyric part’s tempo and time anywhere in its lead are its own and are cleared`() {
+        val song = "{title: Song}\n{tempo: 96}\n{time: 4/4}\n\n{start_of_verse: A}\nOne\n{end_of_verse}\n\n" +
+            "{tempo: 120}\n{time: 3/4}\n{key: A}\n{textcolour: red}\n{start_of_verse: B}\nTwo\n{end_of_verse}\n{textcolour}\n\n" +
+            "{start_of_verse: C}\nThree\n{end_of_verse}\n"
+        assertEquals(GridSectionTiming(tempo = "120", time = "3/4", hasOwnTempo = true, hasOwnTime = true, isOpening = false), ChordProBlockTimings.timingOf(song, block = 1))
+        val set = ChordProBlockTimings.withTempo(song, block = 1, tempo = "140", songTempo = "96")
+        val keptInC = song.replace("{start_of_verse: C}", "{tempo: 120}\n{start_of_verse: C}")
+        assertEquals(keptInC.replace("{tempo: 120}\n{time: 3/4}", "{tempo: 140}\n{time: 3/4}"), set)
+        val cleared = ChordProBlockTimings.withTempo(set, block = 1, tempo = null, songTempo = "96")
+        assertEquals(keptInC.replace("{tempo: 120}\n{time: 3/4}", "{time: 3/4}"), cleared)
+        assertEquals(GridSectionTiming(tempo = "96", time = "3/4", hasOwnTempo = false, hasOwnTime = true, isOpening = false), ChordProBlockTimings.timingOf(cleared, block = 1))
+        assertEquals("120", ChordProBlockTimings.timingOf(cleared, block = 2)?.tempo)
     }
 
     @Test

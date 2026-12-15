@@ -73,7 +73,22 @@ public object ChordProSectionTimings {
             value == null || field.isSame(inForceOf(without)[environment]?.of(field), value) -> without
             else -> withOwnLine(withSongValue(without, field, songValue), environment, field, value)
         }
-        return if (edited == text) text else withTimingsKept(text, edited, others)
+        if (edited == text) return text
+        val kept = withTimingsKept(text, edited, others)
+        return if (value == null && existing != null) withRestoringLineDropped(kept, environment + 1, field) else kept
+    }
+
+    /**
+     * [text] without the own line of [field] of the grid [environment] where it plays that value without it: the line a
+     * set wrote so that the grid kept its value, which a clear leaves repeating what is in force.
+     */
+    private fun withRestoringLineDropped(text: String, environment: Int, field: Field): String {
+        val span = GridEnvironmentSpan.spansOf(text).getOrNull(environment) ?: return text
+        val lines = ChordProLines.splitLines(text)
+        val own = ownLinesOf(lines, span).lastOrNull { kindOf(lines[it]) == field } ?: return text
+        val value = valueOf(lines[own]) ?: return text
+        val without = ChordProLines.joinLines(lines.filterIndexed { index, _ -> index != own }, text)
+        return if (field.isSame(inForceOf(without)[environment]?.of(field), value)) without else text
     }
 
     /**
