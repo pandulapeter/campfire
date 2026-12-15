@@ -57,8 +57,8 @@ whatever they write split back into the fields, so a header line or a style land
 - **Steps per beat** writes every track the grid edits at that resolution, so the choice is the style's; a step whose
   time the new grid lacks is dropped. One undo step, never confirmed; the dropdown says under a choice that it would
   drop a sounding step.
-- **A track the grid cannot edit says so** ("Not editable here") and plays as written; Pattern bars leaves it as
-  written.
+- **A track the grid cannot edit says so** ("Not editable here") and plays as written; the pattern's length leaves it
+  as written.
 - **A tap writes the track's current value**, and a tap on a cell already holding it rests it, so a run of steps is a
   tap each. The current values are per track by its key (so a fill inserted shifts nothing) and per style, never
   written. A pick from a cell's dropdown writes that step alone, the current value staying the strip's, so a value used
@@ -86,8 +86,10 @@ whatever they write split back into the fields, so a header line or a style land
   run of presses is one undo step.
 - **No strum track is offered**: the chord lane does not show or edit a grid's strum row, and a strum is written in
   steps with `u` and `m`; one written by hand plays the strum row and is "not editable here".
-- **A pattern is 1, 2, 4, or 8 bars**: a longer one plays the bars it has again until the new ones are edited, a
-  shorter one keeps its first bars. The footer's pills wrap each whole to a line of their own, never cut to nothing.
+- **A pattern is any number of bars**, stepped a bar at a time up to 16 (one written longer by hand is drawn whole and
+  shortened here), never typed: a digit on the way would cut the pattern. A longer one goes on as it played (its
+  shortest run of bars coming round) until the new bars are edited, a shorter one keeps its first bars; a run of
+  presses is one undo step. The footer's pills wrap each whole to a line of their own, never cut to nothing.
 - **On a wide window the rows of controls are capped at the start edge** (`PART_HEAD_MAX_WIDTH`); the step grid's rows
   and the chord lane keep the whole width.
 - Breadcrumbs never say what a cell holds; no volume.

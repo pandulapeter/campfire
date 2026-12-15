@@ -35,7 +35,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
 import com.pandulapeter.campfire.presentation.resources.backing_kick
-import com.pandulapeter.campfire.presentation.resources.backing_pattern_length
+import com.pandulapeter.campfire.presentation.resources.backing_pattern_bars
+import com.pandulapeter.campfire.presentation.resources.backing_pattern_more_bars
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_upstroke
 import com.pandulapeter.campfire.presentation.resources.backing_steps_per_beat
@@ -142,12 +143,15 @@ internal class BackingFeelTest {
     ) {
         openBacking()
         val addTrack = onNode(hasText(string(Res.string.backing_add_track)) and hasClickAction()).performScrollTo().getBoundsInRoot()
-        listOf(Res.string.backing_steps_per_beat, Res.string.backing_pattern_length).forEach { label ->
-            val pill = onNode(SemanticsMatcher("opens $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == string(label) })
-            val bounds = pill.performScrollTo().getBoundsInRoot()
+        val label = string(Res.string.backing_steps_per_beat)
+        val pill = onNode(SemanticsMatcher("opens $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label })
+        val more = onNode(hasContentDescription(string(Res.string.backing_pattern_more_bars)) and hasClickAction())
+        listOf(pill, more).forEach { node ->
+            val bounds = node.performScrollTo().getBoundsInRoot()
             assertTrue(bounds.top >= addTrack.bottom || bounds.left >= addTrack.right, "A footer pill stands before Add track.")
-            assertFullyShown(pill.fetchSemanticsNode().config[SemanticsProperties.Text].first().text)
         }
+        assertFullyShown(pill.fetchSemanticsNode().config[SemanticsProperties.Text].first().text)
+        assertFullyShown(pluralString(Res.plurals.backing_pattern_bars, 1))
     }
 
     /** Asserts that every text node reading [text] is drawn whole on one line, neither ellipsized nor cut. */

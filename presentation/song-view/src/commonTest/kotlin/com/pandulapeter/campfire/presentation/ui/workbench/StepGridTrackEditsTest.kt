@@ -109,6 +109,26 @@ class StepGridTrackEditsTest {
     }
 
     @Test
+    fun `a pattern lengthened a bar at a time goes on as it played`() {
+        val silent = BackingStep.Rest
+        fun styleOf(vararg bars: List<BackingStep>) = BackingStyle(
+            name = "Mine",
+            tracks = listOf(BackingTrack(null, "kick", BackingPattern.Steps(bars.toList()))),
+        ).normalized()
+        fun kickOf(style: BackingStyle) = (style.tracks[0].pattern as BackingPattern.Steps).bars
+        fun BackingStyle.stepped(to: Int) = (kickOf(this).size + 1..to).fold(this) { current, bars -> current.withPatternBars(stepGridOf(current), bars) }
+        val a = listOf(hit, silent)
+        val b = listOf(silent, hit)
+        val c = listOf(hit, hit)
+        assertEquals(listOf(a, b, a, b, a), kickOf(styleOf(a, b).stepped(to = 5)))
+        assertEquals(listOf(a, b, c, a, b, c, a), kickOf(styleOf(a, b, c).stepped(to = 7)))
+        // A last bar that differs is part of what the pattern plays, so the whole of it comes round.
+        assertEquals(listOf(a, a, b, a, a, b), kickOf(styleOf(a, a, b).stepped(to = 6)))
+        val seven = styleOf(a, b, c).stepped(to = 7)
+        assertEquals(styleOf(a, b, c), seven.withPatternBars(stepGridOf(seven), 3))
+    }
+
+    @Test
     fun `a track the grid cannot edit keeps its bars when the pattern length is picked`() {
         val fourBars = listOf(listOf(hit, BackingStep.Rest), listOf(hit, hit), listOf(BackingStep.Rest, hit), listOf(hit, hit))
         val unknownToken = fourBars.mapIndexed { index, bar -> if (index == 3) listOf(hit, BackingStep.Unknown("f")) else bar }

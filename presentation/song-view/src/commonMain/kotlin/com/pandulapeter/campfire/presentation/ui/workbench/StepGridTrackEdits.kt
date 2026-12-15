@@ -15,9 +15,6 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 
-/** The pattern lengths the step grid offers, in bars: one or two for a style, four or eight for a phrase that varies. */
-internal val PATTERN_BAR_COUNTS = listOf(1, 2, 4, 8)
-
 /** The most tracks Add track makes a style hold, all of them still on screen as rows; the format itself has no limit. */
 internal const val MAX_ADDED_TRACKS = 8
 
@@ -93,18 +90,21 @@ private fun BackingStep.onDrum() = when (this) {
 }
 
 /**
- * [style] with every pattern of steps [bars] bars long: a longer one cut after its first [bars], a shorter one coming
- * round again to fill them, so a pattern made two bars long plays as it did until its second bar is edited. A track
- * [grid] cannot edit (the strum row's, an unknown instrument's, or one holding a step this version cannot read), a fill,
- * which is one bar, and one of no bar are kept as they are, so a locked track is written back as it was, and so is a
- * pattern already that long, so its line stays as written.
+ * [style] with every pattern of steps [bars] bars long: a longer one cut after its first [bars], a shorter one going on
+ * as it plays, so a pattern made longer sounds as it did until its new bars are edited. What it plays is its shortest run
+ * of bars that, coming round, makes the whole pattern, rather than the pattern itself: two bars lengthened a bar at a
+ * time are `A B A`, then `A B A B`, as they are when made four bars long at once. A track [grid] cannot edit (the
+ * strum row's, an unknown instrument's, or one holding a step this version cannot read), a fill, which is one bar, and
+ * one of no bar are kept as they are, so a locked track is written back as it was, and so is a pattern already that
+ * long, so its line stays as written.
  */
 internal fun BackingStyle.withPatternBars(grid: StepGrid, bars: Int) = copy(
     tracks = tracks.mapIndexed { index, track ->
         if (grid.tracks.getOrNull(index)?.bars == null || track.isFill) return@mapIndexed track
-        val pattern = track.pattern as? BackingPattern.Steps ?: return@mapIndexed track
-        if (pattern.bars.isEmpty() || pattern.bars.size == bars) return@mapIndexed track
-        track.copy(pattern = BackingPattern.Steps(List(bars) { bar -> pattern.bars[bar % pattern.bars.size] }))
+        val own = (track.pattern as? BackingPattern.Steps)?.bars ?: return@mapIndexed track
+        if (own.isEmpty() || own.size == bars) return@mapIndexed track
+        val run = (1..own.size).first { length -> own.indices.all { own[it] == own[it % length] } }
+        track.copy(pattern = BackingPattern.Steps(List(bars) { bar -> own[bar % run] }))
     },
 )
 
