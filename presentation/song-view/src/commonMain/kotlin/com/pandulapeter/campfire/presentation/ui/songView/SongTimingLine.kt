@@ -11,11 +11,14 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
@@ -42,7 +45,8 @@ import com.pandulapeter.campfire.presentation.localization.textResource
  * How the song is played from a change of tempo or time signature on, one line in the style of the interface's own
  * sentences, as the click plays it. On song details ([LocalSongTimingPicks]) a metronome button after it sets the click
  * to it, and every line but the one the click follows is faded, so the line being played is marked without the primary
- * colour; elsewhere it is read only.
+ * colour; while nothing can be picked (the backing decides) the buttons are disabled, the followed line's still drawn in
+ * full, so what is played stays marked. Elsewhere it is read only.
  */
 @Composable
 internal fun SongTimingLine(
@@ -61,7 +65,10 @@ internal fun SongTimingLine(
         return
     }
     val index = picks.indexOf(timing)
-    val alpha by animateFloatAsState(if (picks.followed() == index) 1f else UNFOLLOWED_ALPHA)
+    val isFollowed = picks.followed() == index
+    val alpha by animateFloatAsState(if (isFollowed) 1f else UNFOLLOWED_ALPHA)
+    val defaultColors = IconButtonDefaults.iconButtonColors()
+    val disabledColor by animateColorAsState(if (isFollowed) LocalContentColor.current else defaultColors.disabledContentColor)
     Row(
         modifier = modifier.graphicsLayer { this.alpha = alpha },
         verticalAlignment = Alignment.CenterVertically,
@@ -72,6 +79,7 @@ internal fun SongTimingLine(
             label = label,
             onClick = { picks.onPick(index) },
             enabled = picks.canPick(),
+            colors = defaultColors.copy(disabledContentColor = disabledColor),
         ) {
             // Two layers, as the metronome mark is drawn everywhere, so the button names itself on the box holding them.
             Box(modifier = Modifier.size(MARK_SIZE).semantics { contentDescription = label }) {
