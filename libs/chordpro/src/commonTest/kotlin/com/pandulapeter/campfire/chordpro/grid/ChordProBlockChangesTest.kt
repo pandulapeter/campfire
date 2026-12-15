@@ -126,6 +126,19 @@ class ChordProBlockChangesTest {
     }
 
     @Test
+    fun `a tempo added after the last line of a part with no end line is its change`() {
+        val bridge = text("{title: Song}", "", "{start_of_verse}", "One", "{end_of_verse}", "", "{start_of_bridge}", "[F]Never")
+        val paragraph = text("{title: Song}", "", "Para one", "Para two", "", "{start_of_verse}", "Three", "{end_of_verse}")
+        val inBridge = ChordProBlockChanges.withChangeAdded(bridge, block = 1, after = 0, Setting.TEMPO, songValue = "96")!!
+        val inParagraph = ChordProBlockChanges.withChangeAdded(paragraph, block = 0, after = 1, Setting.TEMPO, songValue = "96")!!
+        listOf(inBridge to 1, inParagraph to 0).forEach { (edit, block) ->
+            val line = edit.lines.single()
+            assertEquals(listOf(Change(Setting.TEMPO, "96", line, line)), ChordProSongBlocks.blocksOf(edit.text)[block].contents.filterIsInstance<Change>())
+        }
+        assertEquals(false, ChordProBlockTimings.timingsOf(inParagraph.text)[1].hasOwnTempo)
+    }
+
+    @Test
     fun `lines coloured are wrapped in the colour and its end as the Shortcuts write them`() {
         val edit = ChordProBlockChanges.withLinesColored(text("A", "B", "C"), 1..1, Setting.TEXT_COLOR, "red")
         assertEquals(text("A", "{textcolour: red}", "B", "{textcolour}", "C"), edit?.text)

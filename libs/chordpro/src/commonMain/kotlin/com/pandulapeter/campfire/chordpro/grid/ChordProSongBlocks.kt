@@ -294,12 +294,15 @@ public object ChordProSongBlocks {
     }
 
     /**
-     * The last line of a section reading from [firstLine] to [endLine]: a `{tempo}` or `{time}` line ending a section left
-     * with no end line stands directly before the next one, so it is that one's ([SongBlock.leadLine]), never this one's.
+     * The last line of a section reading from [firstLine] to [endLine] that is not blank: a `{tempo}` or `{time}` line ending
+     * a section left with no end line is the next one's ([SongBlock.leadLine]) where that one starts directly below it, and
+     * a change in this one before a blank line or the file's end.
      */
     private fun lastLineOf(lines: List<String>, firstLine: Int, endLine: Int): Int {
         var last = maxOf(endLine, firstLine)
-        while (last > firstLine && (ChordProSectionTimings.kindOf(lines[last]) != null || lines[last].isBlank())) last--
+        while (last > firstLine && lines[last].isBlank()) last--
+        val isNextDirectlyAfter = last == endLine && lines.getOrNull(endLine + 1)?.isNotBlank() == true
+        if (isNextDirectlyAfter) while (last > firstLine && ChordProSectionTimings.kindOf(lines[last]) != null) last--
         return last
     }
 

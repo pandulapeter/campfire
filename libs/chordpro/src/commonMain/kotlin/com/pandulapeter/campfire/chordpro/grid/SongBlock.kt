@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
  *   it (its lead: a note, a picture, a `{tempo}` or `{time}`), never the header's (the song's own).
  * @param firstLine Its own first written line: its start line, a directive heading it, or a paragraph's first line.
  * @param lastLine Its last written line: its `{end_of_…}`, else the last line of it that is neither blank nor a `{tempo}`
- *   or `{time}` line (one of those is the next block's).
+ *   or `{time}` line standing directly before the next block, which is that one's.
  * @param environment The environment its start line opens, lowercase (`verse`, `pre-chorus`), or null where it has none
  *   (a paragraph, a Campfire 3 heading, a recall).
  * @param grids The environment of every grid it holds, in order.
