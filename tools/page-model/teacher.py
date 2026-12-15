@@ -57,6 +57,8 @@ lines cut. Its first rows give the page's title and address. Label every line wi
 Lyrics may be in any script, or in one written in Latin letters (Hindi or Tamil spelled out): judge them by where they
 sit, not by whether you can read them. Where a page prints the song twice, once with chords and once as lyrics alone
 (often in another script or a transliteration), the copy with the chords is `SONG` and the other copy is `JUNK`.
+A translation is `JUNK` too, also where its lines alternate with the song's own, and so is a list naming a chord row's
+chords again beside the row itself ("Chords: Em, Am" above `Em   Am`).
 
 Where a page holds no song at all (an index, a news article, search results) or only a fragment of one behind a
 paywall, write `"noSong": true` and nothing else. A page with several complete songs: label only the first.
