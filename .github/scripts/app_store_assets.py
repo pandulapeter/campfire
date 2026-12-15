@@ -124,7 +124,7 @@ def place_images(app_id, version, folder):
     """Replaces the library's images in every version localization of an app language the folder has them in."""
     items = request("GET", f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations")["data"]
     by_locale = {item["attributes"]["locale"]: item["id"] for item in items}
-    matched, _, _ = store_listings.match_locales(list(by_locale), store_listings.app_languages())
+    matched, _, _ = store_listings.match_locales(list(by_locale), store_listings.listed_languages("app-store"))
     images = {code: {kind: paths for kind, paths in store_images.images(folder, "app-store", code).items() if kind in PLACEMENTS}
               for code in set(matched.values())}
     if not any(images.values()):

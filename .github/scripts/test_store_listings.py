@@ -41,7 +41,7 @@ class LanguageTest(unittest.TestCase):
 
     def test_every_store_code_of_the_apps_languages_is_read_as_the_language(self):
         for store, locales in STORE_LOCALES.items():
-            matched, missing, unknown = match_locales(locales, app_languages())
+            matched, missing, unknown = match_locales(locales, store_listings.listed_languages(store))
             self.assertEqual([], missing, store)
             self.assertEqual([], unknown, store)
 
@@ -82,7 +82,7 @@ class ReadTest(unittest.TestCase):
     def test_the_repository_listings_read(self):
         for store in store_listings.STORES:
             listings = read(store)
-            self.assertEqual(app_languages(), sorted(listings))
+            self.assertEqual(store_listings.listed_languages(store), sorted(listings))
             self.assertTrue(all(listings["de"].values()), store)
 
 
@@ -117,7 +117,7 @@ class CheckTest(unittest.TestCase):
                     fields = "".join(f"## {field}\n" + block("text") for field in store_listings.FIELDS[store])
                     (folder / store / f"{code}.md").write_text(fields, encoding="utf-8")
             errors = check(folder, resources)
-        self.assertEqual(["google-play: has de, en, and the app has en"], errors[:1])
+        self.assertEqual(["google-play: has de, en, and the app's languages it lists are en"], errors[:1])
 
 
     def test_screenshot_texts_missing_a_language_fail(self):
@@ -139,13 +139,28 @@ class CheckTest(unittest.TestCase):
         self.assertIn("microsoft-store: store_listings.py's LOCALES names no locale for ja", errors)
 
 
+class UnlistedTest(unittest.TestCase):
+
+    def test_a_language_a_store_does_not_take_needs_no_listing_there_alone(self):
+        self.assertEqual(["en"], store_listings.listed_languages("app-store", ["en", "fa"]))
+        self.assertEqual(["en", "fa"], store_listings.listed_languages("google-play", ["en", "fa"]))
+        with tempfile.TemporaryDirectory() as name:
+            folder, resources = Path(name), Path(name) / "resources"
+            for path in ["values", "values-fa"]:
+                (resources / path).mkdir(parents=True)
+            errors = check(folder, resources)
+        self.assertIn("app-store: has , and the app's languages it lists are en", errors)
+        self.assertIn("google-play: has , and the app's languages it lists are en, fa", errors)
+
+
 class NewListingLocalesTest(unittest.TestCase):
 
     def test_every_store_locale_a_listing_is_created_in_is_read_as_its_language(self):
         for store in store_listings.STORES:
-            locales = store_listings.new_listing_locales(store, app_languages())
-            self.assertEqual(sorted(app_languages()), sorted(locales.values()), store)
-            matched, missing, unknown = match_locales(list(locales), app_languages())
+            languages = store_listings.listed_languages(store)
+            locales = store_listings.new_listing_locales(store, languages)
+            self.assertEqual(sorted(languages), sorted(locales.values()), store)
+            matched, missing, unknown = match_locales(list(locales), languages)
             self.assertEqual(([], []), (missing, unknown), store)
         self.assertEqual({"iw-IL": "he"}, store_listings.new_listing_locales("google-play", ["he"]))
 

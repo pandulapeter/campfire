@@ -114,6 +114,9 @@ LOCALES = {
     },
 }
 LOCALES["mac-app-store"] = LOCALES["app-store"]
+# The app's languages a store takes no listing in, which it shows in its main language instead: App Store Connect has no
+# Persian among its localizations.
+UNLISTED = {"app-store": {"fa"}, "mac-app-store": {"fa"}}
 SCREENSHOT_TEXTS = "screenshot-texts"
 
 
@@ -171,6 +174,11 @@ def app_languages(resources=RESOURCES):
     return sorted(languages)
 
 
+def listed_languages(store, languages=None):
+    """The app's languages, or those of [languages], that [store] takes a listing in."""
+    return [code for code in (app_languages() if languages is None else languages) if code not in UNLISTED.get(store, ())]
+
+
 def language(locale):
     """The app's language of a store's locale: `fr-CA`, `ro_RO`, and `FR` are all `fr`."""
     code = re.split(r"[-_]", locale)[0].lower()
@@ -220,9 +228,10 @@ def check(folder=LISTINGS, resources=RESOURCES):
         errors.append(f"{SCREENSHOT_TEXTS}: has {', '.join(texts)}, and the app has {', '.join(languages)}")
     for store in STORES:
         files = {path.stem: path for path in (folder / store).glob("*.md")}
-        if sorted(files) != languages:
-            errors.append(f"{store}: has {', '.join(sorted(files))}, and the app has {', '.join(languages)}")
-        unnamed = [code for code in languages if code not in LOCALES[store]]
+        listed = listed_languages(store, languages)
+        if sorted(files) != listed:
+            errors.append(f"{store}: has {', '.join(sorted(files))}, and the app's languages it lists are {', '.join(listed)}")
+        unnamed = [code for code in listed if code not in LOCALES[store]]
         if unnamed:
             errors.append(f"{store}: store_listings.py's LOCALES names no locale for {', '.join(unnamed)}")
         for locale, code in ((locale, code) for code, locale in LOCALES[store].items()):

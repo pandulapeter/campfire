@@ -332,6 +332,13 @@ def check_strings(code):
     report(errors, warnings)
 
 
+def unlisted_stores(code):
+    """The stores that take no listing in the language, as the release's scripts name them."""
+    sys.path.insert(0, str(STORE_LISTINGS.parent))
+    from store_listings import UNLISTED
+    return {store for store, codes in UNLISTED.items() if code in codes}
+
+
 def check_wiring(code, english_name):
     enum = english_name.upper().replace(" ", "_")
     key = "settings_user_interface_language_" + english_name.lower().replace(" ", "_")
@@ -363,7 +370,8 @@ def check_wiring(code, english_name):
     stores = sorted(p.name for p in (ROOT / "documentation/store-listings").iterdir() if p.is_dir())
     # The screenshots' texts are the one folder that is no store's listing, with no description to name the languages in.
     checks += [(f"documentation/store-listings/{store}/en.md", rf"\b{english_name}\b[^\n]*, switchable inside the app") for store in stores if store != "screenshot-texts"]
-    checks += [(f"documentation/store-listings/{store}/{code}.md", r"(?m)^## ") for store in stores]
+    unlisted = unlisted_stores(code)
+    checks += [(f"documentation/store-listings/{store}/{code}.md", r"(?m)^## ") for store in stores if store not in unlisted]
     checks += [("app/desktop/AppxManifest.xml", rf'<Resource Language="{code}" />')]
     checks += [(str((LOCALIZATION / "PluralTables.kt").relative_to(ROOT)), rf"AppLocale\.{code.upper()} -> {strings_object}\.plurals")]
     direction = "RIGHT_TO_LEFT" if is_right_to_left(code) else "LEFT_TO_RIGHT"
@@ -371,8 +379,10 @@ def check_wiring(code, english_name):
     if direction == "RIGHT_TO_LEFT":
         checks += [("app/web/src/wasmJsMain/resources/index.html", rf"\n            {code}: \{{\n                dir: 'rtl',")]
     # Every store creates the language's first listing at the locale LOCALES names, and the test lists each store's codes.
-    checks += [(str(STORE_LISTINGS.relative_to(ROOT)), rf'"{code}": "[A-Za-z-]+"(?s:.*)"{code}": "[A-Za-z-]+"(?s:.*)"{code}": "[A-Za-z-]+"')]
-    checks += [(".github/scripts/test_store_listings.py", rf'(?s)STORE_LOCALES = \{{.*"{code}(?:-[A-Za-z]+)?".*"{code}(?:-[A-Za-z]+)?".*"{code}(?:-[A-Za-z]+)?".*\n\}}')]
+    # The two App Stores share their codes.
+    named = 2 if "app-store" in unlisted else 3
+    checks += [(str(STORE_LISTINGS.relative_to(ROOT)), "(?s:.*)".join([rf'"{code}": "[A-Za-z-]+"'] * named))]
+    checks += [(".github/scripts/test_store_listings.py", r"(?s)STORE_LOCALES = \{.*" + rf'"{code}(?:-[A-Za-z]+)?".*' * named + r"\n\}")]
     # A retired code needs an alias only where a store still spells the language by it (Play's `iw-IL`), not Romanian's `mo`.
     store_codes = STORE_LISTINGS.read_text()
     checks += [(str(STORE_LISTINGS.relative_to(ROOT)), rf'"{old}": "{code}"') for old, new in retired_codes().items()

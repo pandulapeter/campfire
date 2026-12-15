@@ -194,7 +194,7 @@ def localized(items, where):
     if not items:
         fail(f"The {where} has no localizations to write into.")
     by_locale = {item["attributes"]["locale"]: item for item in items}
-    matched, missing, unknown = store_listings.match_locales(list(by_locale), store_listings.app_languages())
+    matched, missing, unknown = store_listings.match_locales(list(by_locale), store_listings.listed_languages("app-store"))
     for locale in unknown:
         print(f"::warning::The {where}'s {locale} localization is in a language the app does not have, so it is left as it is.")
     return [(by_locale[locale], code) for locale, code in matched.items()], missing
@@ -450,7 +450,7 @@ def replace_screenshots(version, platform, folder):
     store = "app-store" if platform == "IOS" else "mac-app-store"
     items = request("GET", f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations")["data"]
     by_locale = {item["attributes"]["locale"]: item for item in items}
-    matched, _, _ = store_listings.match_locales(list(by_locale), store_listings.app_languages())
+    matched, _, _ = store_listings.match_locales(list(by_locale), store_listings.listed_languages("app-store"))
     uploaded = []
     for locale, code in matched.items():
         images = {kind: paths for kind, paths in store_images.images(folder, store, code).items() if kind not in PLACEMENTS}

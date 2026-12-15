@@ -43,8 +43,8 @@ python3 $L preflight <code> --sample "<sample>"
 - **Exit 2 (`ABORT` lines): stop.** Make no changes. Tell the user that `<Language>` needs groundwork before it can be
   added, quoting each `ABORT` line, and what that groundwork is:
   - *fonts*: Inter and JetBrains Mono hold Latin, Greek, and Cyrillic, and `ui/theme/ScriptFaces.kt` one row per other
-    script (Hebrew so far). A script no row covers needs a row there, its face subset by `tools/fonts/script_faces.py`,
-    and credited (root `CLAUDE.md` → Build).
+    script (Hebrew and Arabic so far). A script no row covers needs a row there, its face subset by
+    `tools/fonts/script_faces.py`, and credited (root `CLAUDE.md` → Build).
   - *code*: a regional variant, or a retired code (`iw`): the language is added under the code `LanguageCodes` folds
     to, which also maps what Android reports.
 - **A plural `NOTE` saying `PluralRules.kt` has no row**: that groundwork is the run's, done before step 3. Add the
@@ -101,7 +101,8 @@ Each item is checked by `wiring` in step 7.
    is created in, as its console names it: Play `sk`, `cs-CZ`; App Store Connect `sk`, `pt-BR`; Partner Center the
    bare code), an `ALIASES` entry where a store spells it other than by its ISO 639-1 code (Play's `iw` for Hebrew),
    and each store's codes for it in `test_store_listings.py`'s `STORE_LOCALES` (Partner Center's in lowercase, the
-   bare one and the country's: `sk`, `sk-sk`). `wiring` checks both files name it.
+   bare one and the country's: `sk`, `sk-sk`). A store that takes no listing in the language (App Store Connect's list
+   has no Persian) names it in `UNLISTED` instead, and gets no listing file. `wiring` checks both files.
 
 10. Windows, `app/desktop/AppxManifest.xml`: add `<Resource Language="<code>" />` (the bare language, never a region, so
    its one listing reaches every country) after the last one. Partner Center then asks for a listing in it, which step
