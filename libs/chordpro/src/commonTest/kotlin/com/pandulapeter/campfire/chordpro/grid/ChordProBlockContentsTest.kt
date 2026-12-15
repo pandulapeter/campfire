@@ -69,7 +69,7 @@ class ChordProBlockContentsTest {
             blocks[0].contents,
         )
         assertEquals(listOf("First", null, "Second part"), blocks[0].lines.map { it.lyrics?.text })
-        assertEquals(listOf(Line(0, 20, 20), Comment("Loud", CommentStyle.BOX, 21, 21), Other(Kind.GRID, null, 22, 24)), blocks[1].contents)
+        assertEquals(listOf(SongBlockContent.Change(SongBlockContent.Change.Setting.TEMPO, "90", 18, 18), Line(0, 20, 20), Comment("Loud", CommentStyle.BOX, 21, 21), Other(Kind.GRID, null, 22, 24)), blocks[1].contents)
         assertEquals(emptyList(), blocks[2].contents)
     }
 

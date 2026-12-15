@@ -53,7 +53,8 @@ to Text or is transposed.
   written at a draft line the editor maps onto its field's and found again by what that line held when it arrives (the
   picture replaced, the line added after), since the field can be edited meanwhile; a replaced picture gone by then is
   not written. Replace and Download hand over and close the sheet.
-- **A change is a chip where it takes effect** (one the app reads; any other is typed as written), its sheet the app's
+- **A change is a chip where it takes effect**, before a part too, whose head never says it again (one the app reads;
+  any other is typed as written), its sheet the app's
   control for the value. Add offers changes under a line and between two parts, never at the song's end,
   where one changes nothing. **A tempo or time signature added between parts holds from there on**; a part's sheet sets
   that part's alone.

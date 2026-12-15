@@ -58,6 +58,7 @@ fun BackingChordLane(
             headModifier = head,
             handleModifier = handle,
             isReorderable = isReorderable,
+            isTimingNamed = true,
             notation = notation,
             onBarClicked = onBarClicked,
             onBarAdded = onBarAdded,

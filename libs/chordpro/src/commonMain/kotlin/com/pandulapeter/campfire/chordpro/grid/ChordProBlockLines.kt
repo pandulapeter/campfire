@@ -109,7 +109,7 @@ public object ChordProBlockLines {
             }
             else -> {
                 if (isAlone) removed += gapBeside(-step)
-                if (source.environment == null && source.lines.size == 1 && source.contents.size <= 1) {
+                if (source.environment == null && source.lines.size == 1 && source.contents.count { it.line in source.firstLine..source.lastLine } <= 1) {
                     listOf(moved.lastLine + 1, moved.line - 1).firstOrNull { it in written.indices && written[it].isBlank() }?.let { removed += it }
                 }
                 val target = (if (isUp) (block - 1 downTo 0) else (block + 1 until blocks.size)).map { blocks[it] }

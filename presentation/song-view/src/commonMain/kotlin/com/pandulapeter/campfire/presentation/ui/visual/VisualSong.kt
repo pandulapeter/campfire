@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
@@ -50,7 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
  * [readLitPass]; its fill and what is played dimmed by the beat, [readBeat]) so that a beat recomposes only the section
  * it lights and the one it leaves, and the lyric section sung over a grid, read here ([readLitSung], derived by the
  * host, so only a new section sung recomposes this). Without the backing ([isBackingShown] false) the song alone is
- * edited: no suggestions, no Add bars, no head names a style or what is sung over what (a part's timing it still names), and only the parts
+ * edited: no suggestions, no Add bars, no head names a style or what is sung over what, and only the parts
  * at [shownBlocks] are drawn, a grid hidden from the song left out (`shownSectionsOf`); a part dragged over one passes it
  * ([blockOffsetOf]). Typing into a line ends where [linesMovedFromOutside] changes ([OutsideLineMoves]).
  */
@@ -156,7 +157,6 @@ internal fun VisualSong(
                     backingOffer = lyric?.let { rememberBackingOffer(actions, part.block, it, title, lane, parts.gridNames, parts.gridTitles) },
                     links = playedOverLinksOf(playedOver, parts, part.block),
                     metadata = song.metadata,
-                    timing = parts.blockTimings.getOrNull(part.block),
                 )
             }
         }
@@ -237,6 +237,7 @@ private fun VisualGridPart(
             headModifier = if (isFirst) head else Modifier,
             handleModifier = if (isFirst) handle else Modifier,
             isReorderable = isReorderable && isFirst,
+            isTimingNamed = !isFirst || !part.songBlock.hasTimingInLead(),
             notation = notation,
             onBarClicked = actions.onBarClicked,
             onBarAdded = actions.onBarAdded,
@@ -256,6 +257,11 @@ private fun VisualGridPart(
         metadata = metadata,
     )
     PartTail(block = part.songBlock, notation = notation, editing = editing, actions = actions)
+}
+
+/** Whether a chip over this block's head ([PartLead]) names a tempo or a time signature, which its head would say again. */
+private fun SongBlock.hasTimingInLead() = contents.any {
+    it.line < firstLine && it is SongBlockContent.Change && (it.setting == SongBlockContent.Change.Setting.TEMPO || it.setting == SongBlockContent.Change.Setting.TIME)
 }
 
 /**

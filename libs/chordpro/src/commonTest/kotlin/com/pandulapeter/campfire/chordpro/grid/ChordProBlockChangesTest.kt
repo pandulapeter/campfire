@@ -207,4 +207,36 @@ class ChordProBlockChangesTest {
         assertNull(ChordProBlockChanges.withChangeBefore(threeParts, block = 0, Setting.TEMPO, songValue = "120"))
         assertNull(ChordProBlockChanges.withChangeBefore(threeParts, block = 3, Setting.TEMPO, songValue = "120"))
     }
+
+    @Test
+    fun `every change before any kind of part is among the contents once and where it is written`() {
+        val parts = listOf(
+            listOf("{start_of_verse}", "[G]Words", "{end_of_verse}"),
+            listOf("[G]Words of a paragraph"),
+            listOf("{chorus}"),
+            listOf("{comment: Bridge}", "[G]Words"),
+            listOf("{start_of_grid}", "| G . . . |", "{end_of_grid}"),
+            listOf("{start_of_tab}", "e|--0--|", "{end_of_tab}"),
+            listOf("{start_of_bridge}", "{end_of_bridge}"),
+        )
+        val changes = mapOf("{tempo: 90}" to Setting.TEMPO, "{time: 3/4}" to Setting.TIME, "{transpose: +2}" to Setting.KEY_CHANGE, "{key: A}" to Setting.KEY)
+        val opening = listOf("{title: Song}", "{tempo: 100}", "", "{start_of_chorus}", "[C]Opening", "{end_of_chorus}", "")
+        parts.forEach { part ->
+            changes.forEach { (line, setting) ->
+                val text = text(*(opening + line + part).toTypedArray())
+                val found = changesOf(text)
+                assertEquals(listOf(setting to opening.size), found.map { it.setting to it.line }, text)
+                assertEquals(found.single(), ChordProBlockChanges.changeAt(text, opening.size), text)
+            }
+        }
+    }
+
+    @Test
+    fun `a tempo after the last part and one the app cannot read before a part are among the contents`() {
+        val contents = ChordProSongBlocks.blocksOf(
+            text("{start_of_verse}", "One", "{end_of_verse}", "", "{tempo: fast}", "{start_of_verse}", "Two", "{end_of_verse}", "", "{tempo: 90}"),
+        ).last().contents
+        assertEquals(SongBlockContent.Other(SongBlockContent.Kind.OTHER, null, 4, 4), contents.first())
+        assertEquals(Change(Setting.TEMPO, "90", 9, 9), contents.last())
+    }
 }

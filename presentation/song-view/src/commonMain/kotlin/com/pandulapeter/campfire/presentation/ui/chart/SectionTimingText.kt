@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 
 /**
- * What a part's head, a grid's or a lyric part's, says of its own tempo and time signature (`{tempo}` and `{time}` lines
+ * What a grid's head says of its own tempo and time signature (`{tempo}` and `{time}` lines
  * standing before it) whatever the Backing tracks switch says, as the dock names a tempo: "90 BPM · 3/4"; null where it
  * has neither, playing on in the one before it.
  */

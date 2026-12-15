@@ -40,7 +40,7 @@ public sealed interface SongBlockContent {
      * A directive changing how the song goes on from where it stands ([setting]), on a line of its own: its [value] as
      * written, trimmed, read by the app (a tempo, a time signature, a count of semitones, a key, a colour), empty only for
      * a colour's end (`{textcolour}`, the reader's colour again). One whose value the app cannot read is an [Other].
-     * [selector] as a [Comment]'s. A `{tempo}` or `{time}` before a block is its timing ([ChordProBlockTimings]), never one.
+     * [selector] as a [Comment]'s. A `{tempo}` or `{time}` before a block is its timing too ([ChordProBlockTimings]).
      */
     public data class Change(
         val setting: Setting,

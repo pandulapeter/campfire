@@ -29,8 +29,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
  * parts, and the name a directive finds each grid by ([gridNames], `ChordProSungSections.gridNamesOf`), which the bars a
  * part's Add backing offers are written by, and the name each ABC tune is found by ([tuneNames],
  * `ChordProSungSections.tuneNamesOf`), which a lyric section sung over one names, and the tempo and time signature each
- * block plays in ([blockTimings], by its index, `ChordProBlockTimings.timingsOf`), which a lyric part's head names; empty
- * where no head names them.
+ * block plays in ([blockTimings], by its index, `ChordProBlockTimings.timingsOf`), by which the gap over a part
+ * offers a change; empty where nothing reads them.
  */
 @Immutable
 data class SongChartParts(

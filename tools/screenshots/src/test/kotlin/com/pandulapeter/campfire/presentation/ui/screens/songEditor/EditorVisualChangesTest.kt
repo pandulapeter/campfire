@@ -113,6 +113,13 @@ internal class EditorVisualChangesTest {
         tap(hasText(string(Res.string.visual_add_tempo_change)) and inMenu)
         tap(hasContentDescription(string(Res.string.song_details_tempo_increase)) and hasClickAction() and inSheet)
         closeSheet()
+        val chip = hasContentDescription(string(Res.string.song_details_tempo, "101")) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chip).fetchSemanticsNodes().isNotEmpty() }
+        // The chip opens the change's sheet again, and the part's head says nothing of it a second time.
+        tap(chip)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_details_tempo_increase)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        closeSheet()
+        assertEquals(0, onAllNodes(hasText(string(Res.string.song_details_tempo, "101")) and !hasClickAction()).fetchSemanticsNodes().size)
         save()
         assertEquals(SONG.replace("{start_of_chorus}", "{tempo: 101}\n{start_of_chorus}"), songFile().readText())
     }

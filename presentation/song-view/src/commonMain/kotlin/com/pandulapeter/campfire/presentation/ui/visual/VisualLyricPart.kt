@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -33,7 +32,6 @@ import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.headNoteOf
 import com.pandulapeter.campfire.presentation.ui.chart.SectionHead
-import com.pandulapeter.campfire.presentation.ui.chart.sectionTimingTextOf
 import com.pandulapeter.campfire.presentation.ui.chart.jumpTarget
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.SungBacking
@@ -60,8 +58,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.rememberSectionFill
  * @param links Its links to the tab or tune it is played over, or from the item it holds to the parts heard over it.
  * @param playOrder The order the pane dims what the backing has played by (`visualPlayOrderOf`), null while it plays nothing.
  * @param metadata The song's, which heads a tune added under a line.
- * @param timing The tempo and time signature it plays in, its own named on its head as a grid's are, whatever the
- *   Backing tracks switch says.
  */
 @Composable
 internal fun VisualLyricPart(
@@ -85,7 +81,6 @@ internal fun VisualLyricPart(
     backingOffer: BackingOffer?,
     links: PlayedOverLinks,
     metadata: ChordProMetadata,
-    timing: GridSectionTiming?,
 ) {
     // What the backing has played of the part is dimmed as song details dims a section: the whole part once it is played,
     // else each line sung.
@@ -116,7 +111,6 @@ internal fun VisualLyricPart(
                 backingOffer = backingOffer,
                 links = links,
                 metadata = metadata,
-                timing = timing,
             )
         }
     }
@@ -144,7 +138,6 @@ private fun VisualLyricPartContent(
     backingOffer: BackingOffer?,
     links: PlayedOverLinks,
     metadata: ChordProMetadata,
-    timing: GridSectionTiming?,
 ) {
     val isSungOver = backing != null && gridTitle != null
     // A part that is one tab or tune plays it from its head, which stands for the item as a row of its own would.
@@ -157,7 +150,8 @@ private fun VisualLyricPartContent(
         passes = backing?.times?.takeIf { isSungOver },
         // Its style chip names its style.
         styleName = null,
-        timing = sectionTimingTextOf(timing),
+        // A chip over the head names each ([PartLead]).
+        timing = null,
         litPass = litPass,
         isLit = isLit,
         isReorderable = isReorderable,
