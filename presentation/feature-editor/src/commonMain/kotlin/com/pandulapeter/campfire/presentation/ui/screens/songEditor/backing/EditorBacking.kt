@@ -208,7 +208,12 @@ internal class EditorBacking(
         fun textOf(line: Int) = ChordProLineOffsets.lineStartOf(field, line).let { field.substring(it, ChordProLineOffsets.lineEndOf(field, it)) }
         return when (place) {
             EditorImagePlace.Caret -> place
-            is EditorImagePlace.After -> lineOf(place.line).let { line -> EditorImagePlace.After(line, anchor = if (line == Int.MAX_VALUE) null else textOf(line)) }
+            // Above the first line, which only a draft with no header has a part on: the field's first line too.
+            is EditorImagePlace.After -> if (place.line < 0) {
+                place
+            } else {
+                lineOf(place.line).let { line -> EditorImagePlace.After(line, anchor = if (line == Int.MAX_VALUE) null else textOf(line)) }
+            }
             is EditorImagePlace.Replacing -> lineOf(place.line).let { line -> EditorImagePlace.Replacing(line, src = ChordProImages.attributesOn(textOf(line))?.get("src")) }
         }
     }

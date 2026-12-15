@@ -69,7 +69,7 @@ internal fun lineOfPlace(text: String, line: Int, matches: (String) -> Boolean):
 
 /**
  * Writes the directives of [names] at [place] through the field's own editing, so that it is one undo step: at the caret
- * ([imageLinesInsertion], the caret then after them), after a line ([imageLinesAfter]), or as the picture a line draws
+ * ([imageLinesInsertion], the caret then after them), after a line ([imageLinesAfter], above the first one where the place's line is -1), or as the picture a line draws
  * ([imageLineReplacement], the first of them), the caret staying with its text. A line is found again by what it held
  * when the picture was asked for ([lineOfPlace]): pictures whose line is gone are written at the text's end, being new to
  * the song, and one whose replaced picture is gone is not written, as the user took that picture out.
@@ -84,7 +84,7 @@ fun TextFieldState.insertImageLines(names: List<String>, place: EditorImagePlace
         }
         is EditorImagePlace.After -> {
             val line = place.anchor?.let { anchor -> lineOfPlace(text, place.line) { it == anchor } ?: Int.MAX_VALUE } ?: place.line
-            imageLinesAfter(text, line, names).let { insert(it.offset, it.text) }
+            (if (line < 0) imageLinesInsertion(text, 0, names) else imageLinesAfter(text, line, names)).let { insert(it.offset, it.text) }
         }
         is EditorImagePlace.Replacing -> {
             val line = if (place.src == null) place.line else lineOfPlace(text, place.line) { ChordProImages.attributesOn(it)?.get("src") == place.src }

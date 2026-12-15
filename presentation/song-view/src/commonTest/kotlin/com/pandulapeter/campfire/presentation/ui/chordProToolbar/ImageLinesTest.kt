@@ -86,6 +86,14 @@ class ImageLinesTest {
     }
 
     @Test
+    fun `a picture above a text’s first line leaves the part starting there whole`() {
+        assertEquals(
+            "{image: src=a.png}\n{image: src=b.png}\n{start_of_verse}\n[G]One\n{end_of_verse}",
+            written("{start_of_verse}\n[G]One\n{end_of_verse}", EditorImagePlace.After(-1), "a.png", "b.png"),
+        )
+    }
+
+    @Test
     fun `a picture after a line follows that line where it moved`() {
         assertEquals(
             "New\nNewer\n[G]One\n{image: src=a.png}\n[C]Two",

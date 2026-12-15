@@ -190,7 +190,7 @@ private fun SongGap(parts: SongChartParts, block: Int, metadata: ChordProMetadat
     val after = (block - 1).takeIf { it >= 0 }
     AddBetweenParts(
         metadata = metadata,
-        pictureAfter = after?.let { pictureLineAfter(parts.parts[it].songBlock) } ?: (parts.parts[block].songBlock.leadLine - 1).coerceAtLeast(0),
+        pictureAfter = after?.let { pictureLineAfter(parts.parts[it].songBlock) } ?: (parts.parts[block].songBlock.leadLine - 1),
         isChangeOffered = after != null && parts.blockTimings.getOrNull(block)?.isOpening != true,
         onSectionAdded = { environment, label -> actions.adding.onSectionAdded(after, environment, label)?.let { editing.startPending(PendingLine(block = it, at = 0)) } },
         onChorusRepeated = after?.takeIf { parts.parts.take(block).any { it.songBlock.isChorus() } }?.let { { actions.adding.onChorusRepeated(it) } },

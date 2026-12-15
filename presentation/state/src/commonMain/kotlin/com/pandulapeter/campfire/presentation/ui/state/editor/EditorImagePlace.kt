@@ -24,7 +24,10 @@ sealed interface EditorImagePlace {
     @Serializable
     data object Caret : EditorImagePlace
 
-    /** After the line [line], which read [anchor] (null: written at [line] whatever it holds now). */
+    /**
+     * After the line [line], which read [anchor] (null: written at [line] whatever it holds now); above the text's first
+     * line where [line] is -1, [anchor] then null.
+     */
     @Serializable
     data class After(val line: Int, val anchor: String? = null) : EditorImagePlace
 
