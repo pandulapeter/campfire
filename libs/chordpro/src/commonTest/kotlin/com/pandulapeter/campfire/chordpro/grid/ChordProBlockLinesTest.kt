@@ -176,6 +176,26 @@ class ChordProBlockLinesTest {
     }
 
     @Test
+    fun `a line moved within its stanza swaps with its neighbour and leaves what stands between them`() {
+        listOf("{chordcolour: blue}", "{comment: Gently here}").forEach { between ->
+            val song = text("{start_of_verse}", "[A]Faster", between, "[A]Blue", "{chordcolour}", "{end_of_verse}")
+            val down = moved(song, block = 0, line = 0, isUp = false)!!
+            assertEquals(text("{start_of_verse}", "[A]Blue", between, "[A]Faster", "{chordcolour}", "{end_of_verse}"), down.text)
+            assertEquals(listOf(3), down.lines)
+            val up = moved(down.text, block = 0, line = 1, isUp = true)!!
+            assertEquals(song, up.text)
+            assertEquals(listOf(1), up.lines)
+        }
+        val continued = text("{start_of_verse}", "[A]Faster \\", "  still", "{comment: Gently here}", "[A]Blue", "{end_of_verse}")
+        val down = moved(continued, block = 0, line = 0, isUp = false)!!
+        assertEquals(text("{start_of_verse}", "[A]Blue", "{comment: Gently here}", "[A]Faster \\", "  still", "{end_of_verse}"), down.text)
+        assertEquals(listOf(3), down.lines)
+        val up = moved(down.text, block = 0, line = 1, isUp = true)!!
+        assertEquals(continued, up.text)
+        assertEquals(listOf(1), up.lines)
+    }
+
+    @Test
     fun `a line at a stanza’s edge crosses the gap and one alone in its stanza takes the gap with it`() {
         val down = moved(stanzas, block = 0, line = 1, isUp = false)!!
         assertEquals(listOf("[G]One", "{comment: Softly}", "", "[C]Two", "[D]Three"), down.text.lines().subList(1, 6))

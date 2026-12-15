@@ -74,12 +74,12 @@ public object ChordProBlockLines {
     /**
      * [text] with the lyric line [line] of the block [block] moved one place up ([isUp]) or down among the song's lyric
      * lines, as the Visual pane moves the line typed into, every written line of it with it and its chords over the same
-     * syllables: past the line beside it in its stanza; from a stanza's edge across the stanza gap to the near edge of the
-     * stanza beyond; and from the block's edge into the nearest block that way the pane types into (a lyric section, no
-     * recall, and where it holds a grid, a line of its own: a grid of nothing else draws no line to land beside), at its
-     * end going up and its start going down. A line that was its stanza's only one takes
-     * the gap it leaves with it, so that no stanza gap ends a block or doubles; a paragraph's only line leaves no blank
-     * line behind. Comments, tabs, and everything else the blocks hold stay where they stand. The moved line's first
+     * syllables: past the line beside it in its stanza, the two swapping places and what stands between them staying; from a
+     * stanza's edge across the stanza gap to the near edge of the stanza beyond; and from the block's edge into the nearest
+     * block that way the pane types into (a lyric section, no recall, and where it holds a grid, a line of its own: a grid of
+     * nothing else draws no line to land beside), at its end going up and its start going down. A line that was its stanza's
+     * only one takes the gap it leaves with it, so that no stanza gap ends a block or doubles; a paragraph's only line leaves
+     * no blank line behind. Comments, tabs, and everything else the blocks hold stay where they stand. The moved line's first
      * written line is named in [SongBlockEdit.lines]. Null where [line] is no lyric line or there is nowhere to go.
      */
     public fun withLineMoved(text: String, block: Int, line: Int, isUp: Boolean): SongBlockEdit? {
@@ -88,12 +88,20 @@ public object ChordProBlockLines {
         val moved = source.lines.getOrNull(line)?.takeIf { it.lyrics != null } ?: return null
         val written = ChordProLines.splitLines(text)
         val step = if (isUp) -1 else 1
+        val neighbour = source.lines.getOrNull(line + step)
+        if (neighbour?.lyrics != null) {
+            // The lines swap places and whatever stands between them stays, so that a note or a change keeps its place in the stanza.
+            val (upper, lower) = if (isUp) neighbour to moved else moved to neighbour
+            val swapped = written.subList(0, upper.line) + written.subList(lower.line, lower.lastLine + 1) +
+                written.subList(upper.lastLine + 1, lower.line) + written.subList(upper.line, upper.lastLine + 1) +
+                written.subList(lower.lastLine + 1, written.size)
+            val first = if (isUp) upper.line else lower.lastLine + 1 - (upper.lastLine - upper.line + 1)
+            return SongBlockEdit(ChordProLines.joinLines(swapped, text), lines = listOf(first))
+        }
         val removed = (moved.line..moved.lastLine).toMutableSet()
         val isAlone = source.lines.getOrNull(line - step)?.lyrics == null && source.lines.getOrNull(line + step)?.lyrics == null
         val gapBeside = { direction: Int -> source.lines.gapFrom(line + direction, direction) }
-        val neighbour = source.lines.getOrNull(line + step)
         val insertAt = when {
-            neighbour?.lyrics != null -> if (isUp) neighbour.line else neighbour.lastLine + 1
             neighbour != null -> {
                 if (isAlone) removed += gapBeside(step)
                 val beyond = source.lines[line + step * (source.lines.gapCount(line + step, step) + 1)]
