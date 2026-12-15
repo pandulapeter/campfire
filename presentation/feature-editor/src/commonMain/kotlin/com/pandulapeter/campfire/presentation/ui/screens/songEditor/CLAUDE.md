@@ -42,7 +42,8 @@ key leaves numbers nothing to count from.
 - Field-vs-file comparisons are made in the field's notation; the stored draft is in the file's, so it survives a
   notation change.
 - A chord typed in an alternative spelling is saved one way, and the save brings the field to what was written.
-- Settings cannot change the notation under an open editor, since selecting a top level screen clears the stack.
+- **Nothing changes the notation under an open editor**: selecting Settings clears the stack, and the editor's
+  Preferences have no Chords page.
 
 ## Transposition, caret, and undo
 

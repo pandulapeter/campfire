@@ -55,7 +55,7 @@ internal fun RowScope.EditorAppBarActions(
     canRevert: Boolean,
     onRevert: () -> Unit,
     onOpenChordProReference: () -> Unit,
-    onOpenPreferences: (() -> Unit)?,
+    onOpenPreferences: () -> Unit,
 ) {
     AnimatedVisibility(
         // Outside the animated width (see overlappingAction's KDoc), and at its end: it is the first action,

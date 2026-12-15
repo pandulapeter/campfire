@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import com.pandulapeter.campfire.presentation.ui.components.bleedHorizontally
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -79,6 +80,9 @@ import org.jetbrains.compose.resources.painterResource
  * The lift and the drop take [LIFT_DURATION_MILLIS], slower than a setlist's row: a section is a large card whose whole
  * fill changes tone, which a quick fade turns into a flash. The shadow keeps the fill's pace, so the two read as one
  * lift; the drag itself follows the finger from the first frame.
+ *
+ * The card clips what it holds, so it reaches [SECTION_CARD_OUTSET] into the page's margin on either side: a line's
+ * backdrop and the change line before its first letter stand just past the section's edges.
  */
 @Composable
 internal fun DraggedSection(
@@ -88,11 +92,12 @@ internal fun DraggedSection(
     val elevation by animateDpAsState(if (isDragging) 8.dp else 0.dp, tween(LIFT_DURATION_MILLIS, easing = FastOutSlowInEasing))
     val lift by animateFloatAsState(if (isDragging) 1f else 0f, tween(LIFT_DURATION_MILLIS, easing = FastOutSlowInEasing))
     Surface(
+        modifier = Modifier.bleedHorizontally(SECTION_CARD_OUTSET),
         shape = MaterialTheme.shapes.medium,
         color = lerp(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerHigh, lift),
         shadowElevation = elevation,
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) { content() }
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = SECTION_CARD_OUTSET)) { content() }
     }
 }
 
@@ -319,6 +324,9 @@ private class ShownLine {
 
 /** The height of the head's top line: a touch target's, as the handle's is. */
 internal val SECTION_HEAD_HEIGHT = 48.dp
+
+/** How far a section's card reaches past the section on either side, within the page's margin ([DraggedSection]). */
+internal val SECTION_CARD_OUTSET = 8.dp
 
 /** How long a section takes to lift off the lane, and to settle back onto it. */
 private const val LIFT_DURATION_MILLIS = 450

@@ -26,7 +26,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
+import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualLineSpacing
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere
@@ -64,7 +67,8 @@ import com.pandulapeter.campfire.presentation.ui.workbench.SongValuesRow
  * ([EditorBacking.pagePlace]). Its tabs, tunes, and pictures are drawn for the reader ([LocalVisualContentDrawing]) and
  * typed as written, but for its pictures, which it adds and replaces through the editor's [imagePick]
  * ([visualPicturePickOf]). What it adds is written for whom the editor writes
- * for ([writingFor], the Text pane's too, shown and set at the song's end).
+ * for ([writingFor], the Text pane's too, shown and set at the song's end). Its lines are drawn with the reader's Line
+ * spacing and Chord change lines, as song details draws them.
  *
  * With the Backing tracks switched off ([isBackingShown] false) the pane is the song alone: no style,
  * nothing of the chart's backing, no Add backing offered, and no keys handed to the controller, so
@@ -95,6 +99,9 @@ internal fun EditorBackingPage(
         LocalVisualContentDrawing provides rememberVisualContentDrawing(backing.field.songRenderer, preferences),
         LocalSongStyleOpener provides backing.takeIf { isBackingShown },
         LocalWritingFor provides writingFor,
+        LocalVisualLineSpacing provides LineSpacing.scaleOf(preferences?.lineSpacing ?: 0),
+        // The pane draws the chords with the reader's chords off too, but the switch is then disabled, so it adds nothing.
+        LocalChordChangeLines provides (preferences?.areChordsEnabled != false && preferences?.areChordChangeLinesShown == true),
         LocalVisualPicturePick provides remember(imagePick, backing) { imagePick?.let { visualPicturePickOf(it, backing) } },
     ) {
         Column(modifier = modifier) {

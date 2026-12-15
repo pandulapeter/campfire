@@ -55,6 +55,18 @@ class PreferencesPagesTest {
     }
 
     @Test
+    fun `the song editor shows every page but the chords page - the metronome page as long as it plays a backing`() {
+        assertEquals(
+            listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.METRONOME, PreferencesPage.BACKING),
+            preferencesPages(context = PreferencesContext.SONG_EDITOR, userPreferences = testPreferences().copy(isMetronomeEnabled = false)),
+        )
+        assertEquals(
+            listOf(PreferencesPage.GENERAL, PreferencesPage.SONG),
+            preferencesPages(context = PreferencesContext.SONG_EDITOR, userPreferences = testPreferences().copy(areBackingTracksEnabled = false)),
+        )
+    }
+
+    @Test
     fun `the backing page goes with the backing tracks`() {
         val off = testPreferences().copy(areBackingTracksEnabled = false)
         assertEquals(listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME), preferencesPages(context = PreferencesContext.BACKING, userPreferences = off))

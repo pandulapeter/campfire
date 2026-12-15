@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.visual
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -25,9 +26,11 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.components.bleedHorizontally
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.LaneSection
 import com.pandulapeter.campfire.presentation.ui.chart.LitSung
+import com.pandulapeter.campfire.presentation.ui.chart.SECTION_CARD_OUTSET
 import com.pandulapeter.campfire.presentation.ui.chart.ReorderableSections
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
@@ -69,7 +72,10 @@ internal fun VisualSong(
     actions: VisualSongActions,
     editing: VisualLineEditing,
     linesMovedFromOutside: Int,
-) = Column(modifier = modifier.fillMaxWidth().animateContentSize()) {
+) = Column(
+    // The size's animation clips, so it reaches as far into the page's margin as the parts' cards do (DraggedSection).
+    modifier = modifier.fillMaxWidth().bleedHorizontally(SECTION_CARD_OUTSET).animateContentSize().padding(horizontal = SECTION_CARD_OUTSET),
+) {
     val styles = rememberVisualLineStyles(song.textDirection)
     val typingEndFocus = LocalTypingEndFocus.current
     // Read in the composition the change arrives in: a line's field the change takes away (an undo of the part a pending

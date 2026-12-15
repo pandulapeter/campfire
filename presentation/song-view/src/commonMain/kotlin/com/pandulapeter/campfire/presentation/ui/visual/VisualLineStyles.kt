@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -25,7 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.SongTextMeasurements
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSongTextMeasurements
 
 /**
- * How the Visual pane draws a song's lines: as the song view draws them at its usual size ([lyrics], its chords bold and
+ * How the Visual pane draws a song's lines: as the song view draws them at its usual size and the reader's Line spacing ([LocalVisualLineSpacing]; [lyrics], its chords bold and
  * its annotations italic, measured app-wide as the song view's are), in the song's own [direction], and how tall a chord
  * row is ([chordRowHeight]), the room a line with no chord keeps over its words for one to be added in.
  */
@@ -41,8 +42,10 @@ internal class VisualLineStyles(
 @Composable
 internal fun rememberVisualLineStyles(direction: WritingDirection): VisualLineStyles {
     val base = LocalTextStyle.current.merge(MaterialTheme.typography.bodyLarge)
-    val lyrics = remember(base, direction) {
+    val lineSpacing = LocalVisualLineSpacing.current
+    val lyrics = remember(base, direction, lineSpacing) {
         base.copy(
+            lineHeight = base.lineHeight * lineSpacing,
             color = Color.Unspecified,
             textDirection = if (direction == WritingDirection.RIGHT_TO_LEFT) TextDirection.Rtl else TextDirection.Ltr,
         )
@@ -59,5 +62,11 @@ internal fun rememberVisualLineStyles(direction: WritingDirection): VisualLineSt
         )
     }
 }
+
+/**
+ * What the height of the Visual pane's lines is multiplied by: the reader's Line spacing (`LineSpacing`), provided by the
+ * song editor; 1 where nothing provides it (the Backing screen, whose draft is no song of the library).
+ */
+val LocalVisualLineSpacing = staticCompositionLocalOf { 1f }
 
 private const val CHORD_SAMPLE = "C"

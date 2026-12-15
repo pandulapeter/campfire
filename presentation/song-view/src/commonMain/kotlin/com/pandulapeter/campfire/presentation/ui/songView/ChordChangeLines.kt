@@ -20,8 +20,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
  * Whether each chord of a lyric line draws a line from beside its name down through the words at the character it changes on, the
- * reader's Chord change lines (`UserPreferences.areChordChangeLinesShown`). Provided by song details alone: the editor's
- * Visual pane places chords by hand and the PDF has settings of its own.
+ * reader's Chord change lines (`UserPreferences.areChordChangeLinesShown`). Provided by song details and the song
+ * editor's Visual pane; the PDF has settings of its own.
  */
 val LocalChordChangeLines = staticCompositionLocalOf { false }
 

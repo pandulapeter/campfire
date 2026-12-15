@@ -81,7 +81,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
  * @param fontScale Multiplier applied to the text sizes (and to the column widths, so that larger text does not get
  * squeezed into narrow columns).
  * @param lineSpacing Multiplier applied to the height of the song's lines of text, the reader's own setting
- * (`LineSpacing`); 1 elsewhere, so the editor's Visual pane stays level with the lines typed beside it.
+ * (`LineSpacing`), in song details and on the editor's Visual pane alike.
  * @param foldedSections The keys of the sections, tabs and grids of this song the reader has folded away (see
  * [SongSectionContent]), which are saved per song, and [onFoldToggled] is handed each key a fold toggles to save it.
  * Null where nothing folds: the editor's Visual pane, there to show what is being written, where a section folded on

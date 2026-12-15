@@ -216,7 +216,7 @@ internal fun LoadedSongEditor(
                     canRevert = hasUnsavedChanges && hasSavedText && !isSaving,
                     onRevert = { dialogHost.showDialog(DialogType.RevertChanges) },
                     onOpenChordProReference = { urlOpener(CHORDPRO_REFERENCE_URL) },
-                    onOpenPreferences = if (isBackingShown) ({ dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) }) else null,
+                    onOpenPreferences = { dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_EDITOR, PreferencesPage.SONG)) },
                 )
             },
             bottomContent = {

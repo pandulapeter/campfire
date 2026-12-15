@@ -68,6 +68,7 @@ internal fun VisualDrawnContent(
                 model = model,
                 availableWidth = maxWidth,
                 sectionMotion = SectionMotion.NONE,
+                lineSpacing = LocalVisualLineSpacing.current,
                 isSingleColumn = true,
             )
         }

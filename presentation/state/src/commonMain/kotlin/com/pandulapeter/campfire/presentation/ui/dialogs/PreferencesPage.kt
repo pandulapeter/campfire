@@ -28,6 +28,9 @@ enum class PreferencesPage {
  * screen, a page that would change nothing there being left out rather than disabled (Settings has a tab for every
  * one). General changes every screen, so it is always there. Song details plays a song's backing from its grids, so it
  * has the Backing page, its count-in and mix, in read only mode too.
+ * The song editor has the Song page, whose line spacing and chord change lines its Visual pane draws by, but never the
+ * Chords page: its field is typed in the reader's notation and read back in it at Save, so a notation changed under an
+ * open editor would have its chords read as others.
  * The Metronome tab opens no sheet, the Metronome page being on the tab itself; the Backing screen sounds the click too,
  * so it has the Metronome page, and opens its sheet on the Backing page, as its count-in and mix are there and nowhere on
  * the screen.
@@ -36,6 +39,7 @@ enum class PreferencesContext(
     val pages: List<PreferencesPage>,
 ) {
     SONG_DETAILS(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
+    SONG_EDITOR(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
     CHORD_TOOLS(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS)),
     BACKING(listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
 }
@@ -44,7 +48,8 @@ enum class PreferencesContext(
  * The pages [context] shows, without the ones whose feature is switched off in Settings → Features: the Song page goes
  * with the songs; the Metronome page, in song details, with the metronome, and with the song's own click taken out of its
  * toolbar, as song details then plays no click to set up, but stays on the Backing screen, whose backing plays its click
- * and count-in with the Metronome feature off too; the Backing page goes with the backing tracks. General always
+ * and count-in with the Metronome feature off too, and in the song editor as long as it plays a backing, the one thing
+ * heard there; the Backing page goes with the backing tracks. General always
  * stays, and so does the Chords page, since the Chords and the Scales tabs name chords too.
  */
 fun preferencesPages(
@@ -54,8 +59,11 @@ fun preferencesPages(
     when (page) {
         PreferencesPage.GENERAL, PreferencesPage.CHORDS -> true
         PreferencesPage.SONG -> userPreferences?.areSongsEnabled != false
-        PreferencesPage.METRONOME -> context == PreferencesContext.BACKING ||
-            (userPreferences?.isMetronomeEnabled != false && userPreferences?.isDockMetronomeEnabled != false)
+        PreferencesPage.METRONOME -> when (context) {
+            PreferencesContext.BACKING -> true
+            PreferencesContext.SONG_EDITOR -> userPreferences?.areBackingTracksEnabled != false
+            else -> userPreferences?.isMetronomeEnabled != false && userPreferences?.isDockMetronomeEnabled != false
+        }
         PreferencesPage.BACKING -> userPreferences?.areBackingTracksEnabled != false
     }
 }

@@ -39,8 +39,8 @@ import org.jetbrains.compose.resources.painterResource
  * About the song sheet over the text being typed — in every pane, so that the song's details are a tap away also while
  * the header lines that hold them are out of sight — then prettifying, the ChordPro reference, the one place that
  * explains every directive the Shortcuts write (a `{define}` above all, which is not something to guess the shape of),
- * the Preferences where the backing tracks are on ([onOpenPreferences], opened on the Backing page: its count-in and
- * mixer are what the Visual pane plays by), and the revert. Those stay in the menu however much room the
+ * the Preferences ([onOpenPreferences], opened on the Song page, as song details' are: how the Visual pane draws the
+ * song), and the revert. Those stay in the menu however much room the
  * bar has ([ActionsMenuItem.isAlwaysInMenu]), since throwing away everything typed since the last save is not something to end
  * up in by mistapping the button next to Save.
  */
@@ -55,12 +55,12 @@ internal fun EditorMenu(
     canRevert: Boolean,
     onRevert: () -> Unit,
     onOpenChordProReference: () -> Unit,
-    onOpenPreferences: (() -> Unit)?,
+    onOpenPreferences: () -> Unit,
 ) = ActionsMenu(
     modifier = modifier,
     // Save always stands before it.
     isAfterButton = true,
-    items = listOfNotNull(
+    items = listOf(
         ActionsMenuItem(
             title = stringResource(Res.string.song_editor_find),
             icon = painterResource(Res.drawable.ic_search),
@@ -92,14 +92,12 @@ internal fun EditorMenu(
             isAlwaysInMenu = true,
             onClick = onOpenChordProReference,
         ),
-        onOpenPreferences?.let {
-            ActionsMenuItem(
-                title = stringResource(Res.string.settings_preferences),
-                icon = painterResource(Res.drawable.ic_tune),
-                isAlwaysInMenu = true,
-                onClick = it,
-            )
-        },
+        ActionsMenuItem(
+            title = stringResource(Res.string.settings_preferences),
+            icon = painterResource(Res.drawable.ic_tune),
+            isAlwaysInMenu = true,
+            onClick = onOpenPreferences,
+        ),
         ActionsMenuItem(
             title = stringResource(Res.string.song_editor_revert),
             icon = painterResource(Res.drawable.ic_refresh),

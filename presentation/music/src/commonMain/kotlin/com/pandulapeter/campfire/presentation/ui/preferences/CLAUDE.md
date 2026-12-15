@@ -38,12 +38,16 @@ Backing page `ui/backing`'s `BackingSection`).
 ## Contexts (`PreferencesContext`, `preferencesPages`, tested)
 
 - A page that changes nothing on the screen the sheet is opened from is hidden, never disabled: song details has every
-  page (Backing for its grids' backing, read only mode too), the Chords and Scales tabs General and Chords, the Backing
+  page (Backing for its grids' backing, read only mode too), the Chords and Scales tabs General and Chords, the song
+  editor every page but Chords, the Backing
   screen General, Metronome (it sounds the click, with the click's volume, sound, and subdivision), and Backing. A page
   whose feature is off goes (Song with the songs; Metronome in song details with the metronome or with the song's
   toolbar metronome, the sheet's only click there, but never on the Backing screen, where a backing's click plays with
-  the metronome off too; Backing with the backing tracks); General and Chords always stay.
-- The sheet opens on the page its caller names (`DialogType.Preferences.page`): Song from song details' menu, General
+  the metronome off too, and in the song editor only with the backing tracks; Backing with the backing tracks); General and Chords always stay.
+- **The song editor never gets the Chords page**: its field is in the reader's notation and Save reads it back in it, so
+  a notation changed under an open editor would write other chords into the file (`ui/screens/songEditor`).
+- The sheet opens on the page its caller names (`DialogType.Preferences.page`): Song from song details' and the song
+  editor's menus, General
   from the read only mark, Backing from the Backing screen's top row (`ui/screens/backing`), as its count-in and mix
   are nowhere on that screen, Chords from the Chords
   and Scales tabs, whose way in is a one-button pill floating on the New button's spot (`PreferencesPill`, the list
@@ -78,7 +82,7 @@ another preference takes what it adds:
 - **Chord change lines** (`areChordChangeLinesShown`, off by default): disabled while chords are off; a line at the
   starting edge of each chord sung over words, from the top of its capitals (neither above them nor halfway down) down
   through the words (annotations and marks none), in a softer tint of the chord's color (a neutral gray looked like the
-  words'). Song details only, as Line spacing: the PDF has a box of its own (`PrintSettings.showChordChangeLines`).
+  words'). Song details and the editor's Visual pane, as Line spacing: the PDF has a box of its own (`PrintSettings.showChordChangeLines`).
 - **Chord diagrams** (`areChordDiagramsEnabled`, in the Song page's Dock section with scale suggestions): disabled
   while chords are off; takes a song's diagrams (the dock's, the PDF's, and a `{chord}`'s), the dock's
   instrument card staying one line where it holds the tuner (the Dock's Tuner switch), else going with them; chosen
@@ -99,7 +103,8 @@ another preference takes what it adds:
   scrolling** only while one column is.
 - **Line spacing** (`lineSpacing`, under the layout): a slider of `LineSpacing`'s steps, a tenth of the lines' height
   each, leaning tighter (to 80 %, about the height of a line's text itself) than looser (to 140 %). Song
-  details only (the editor's Visual pane stays level with the text typed beside it, the PDF has a slider of its own on the export screen, `PrintSettings.lineSpacing`); the
+  details and the editor's Visual pane (the PDF has a slider of its own on the export screen,
+  `PrintSettings.lineSpacing`); the
   headers, cards, and gaps between sections keep their room.
 - **Collapsible sections** (`areFoldButtonsShown`, on by default): off, song details shows every section, tab, and grid whole
   and offers no fold, as read only mode does, the folds saved per song kept (`screens/songDetails`).
