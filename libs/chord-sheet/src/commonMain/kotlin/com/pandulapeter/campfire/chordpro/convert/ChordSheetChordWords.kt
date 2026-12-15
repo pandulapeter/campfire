@@ -63,7 +63,7 @@ internal object ChordSheetChordWords {
     }
 
     internal fun chord(value: String): Boolean {
-        val name = ascii(value).removeSurrounding("(", ")")
+        val name = ascii(value.removeSurrounding("(", ")"))
         return isChordOrLatinName(name) ||
             name.firstOrNull() in 'a'..'h' && ChordProChordNames.isChordName(name.replaceFirstChar { it.uppercase() })
     }

@@ -64,7 +64,15 @@ class ChordSheetChordPlacementTest {
         val sheet = "#Fm       Bm\nسلام ای دوست من\n#F#       Em\nسلام ای یار من"
         val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
 
-        assertEquals(setOf("F#m", "Bm", "F#", "Em"), Regex("\\[([^]]+)]").findAll(result).map { it.groupValues[1] }.toSet(), result)
+        assertEquals("[Bm]سلام ای د[F#m]وست من\n[Em]سلام ای ی[F#]ار من", result.trim())
+    }
+
+    @Test
+    fun `a sharp typed in front of its letter is read in parentheses too`() {
+        val sheet = "#Fm       (#C)\nسلام ای دوست من"
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
+
+        assertEquals("[C#]سلام ای دوس[F#m]ت من", result.trim())
     }
 
     @Test
