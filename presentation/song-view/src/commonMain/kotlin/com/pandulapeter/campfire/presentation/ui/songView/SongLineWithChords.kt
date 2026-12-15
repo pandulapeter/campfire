@@ -91,20 +91,22 @@ internal fun SongLineWithChords(
     val showsChangeLines = LocalChordChangeLines.current
     val chordLayouts = remember(line, textMeasurements) { line.chords.map(textMeasurements::chordLayout) }
     val paragraphDirection = if (lyricsStyle.textDirection == TextDirection.Rtl) WritingDirection.RIGHT_TO_LEFT else WritingDirection.LEFT_TO_RIGHT
-    val paddedLine = remember(line, textMeasurements, density, paragraphDirection) {
-        if (line.chords.isEmpty()) {
-            line
-        } else {
-            line.padLyricsToFitChords(
-                chordWidths = chordLayouts.map { it.size.width.toFloat() },
-                gap = with(density) { CHORD_GAP.toPx() },
-                paddingWidth = textMeasurements.paddingWidth,
-                measureWidth = textMeasurements::fragmentWidth,
-                paragraphDirection = paragraphDirection,
-            )
+    val padOf = remember(textMeasurements, density, paragraphDirection) {
+        { unpadded: ChordProLine.Lyrics ->
+            if (unpadded.chords.isEmpty()) {
+                unpadded
+            } else {
+                unpadded.padLyricsToFitChords(
+                    chordWidths = unpadded.chords.map { textMeasurements.chordLayout(it).size.width.toFloat() },
+                    gap = with(density) { CHORD_GAP.toPx() },
+                    paddingWidth = textMeasurements.paddingWidth,
+                    measureWidth = textMeasurements::fragmentWidth,
+                    paragraphDirection = paragraphDirection,
+                )
+            }
         }
     }
-    val paddedText = rememberFormattedText(paddedLine)
+    val paddedLine = remember(line, padOf) { padOf(line) }
     val chordLineHeight = chordLayouts.maxOfOrNull { it.size.height } ?: emptyChordRowHeight
     // A line being typed into keeps the room of its words even once they are all taken, so the caret has a row to stand in.
     val keepsWords = field != null || line.chords.isEmpty()
@@ -156,13 +158,13 @@ internal fun SongLineWithChords(
         placement?.placed(layout, line, paddedLine, chordLineHeight.toFloat())
     }
     if (field == null) {
-        Text(modifier = modifier, text = paddedText, style = style, color = lyricsColor(line), onTextLayout = onTextLayout)
+        Text(modifier = modifier, text = rememberFormattedText(paddedLine), style = style, color = lyricsColor(line), onTextLayout = onTextLayout)
     } else {
         LyricLineFieldWords(
             modifier = modifier,
             field = field,
-            line = line,
-            paddedText = paddedText,
+            padOf = padOf,
+            background = background,
             style = style.copy(color = lyricsColor(line)),
             cursorColor = chordColor,
             onTextLayout = onTextLayout,

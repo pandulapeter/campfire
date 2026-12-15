@@ -40,6 +40,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
@@ -47,7 +48,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
 
 /**
  * The field a line of the Visual pane is typed into while [editing] names it ([state], the draft's line [written]
- * followed): focused with the keyboard up as it opens, the caret where the line was selected, and kept above the keyboard
+ * followed, its chords drawn in [notation]): focused with the keyboard up as it opens, the caret where the line was selected, and kept above the keyboard
  * ([rememberKeptAboveKeyboard]). Typing ends as the field
  * loses the focus: at a press anywhere outside the line (`OverlayState`'s value typing, which also keeps the page's own
  * keys from the letters typed), at Escape, and as a touch keyboard is put away, since a field left focused with nothing
@@ -62,6 +63,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
 internal fun rememberLyricLineField(
     state: VisualLineFieldState,
     written: ChordProLine.Lyrics,
+    notation: ChordNotation,
     editing: VisualLineEditing,
     typing: LineTyping,
     row: TypedLineRow? = null,
@@ -134,10 +136,13 @@ internal fun rememberLyricLineField(
                 true
             }
     }
+    val currentNotation by rememberUpdatedState(notation)
     return remember(state) {
+        val line by derivedStateOf { shownIn(state.lyrics, currentNotation) }
         LyricLineField(
             state = state.text,
             wordsStart = VisualLineFieldState.WORDS_START.length,
+            line = { line },
             inputTransformation = { state.change(this, currentTyping) },
             modifier = modifier,
         )

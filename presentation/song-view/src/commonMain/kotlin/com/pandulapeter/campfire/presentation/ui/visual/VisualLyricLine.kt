@@ -90,6 +90,7 @@ internal fun VisualLyricLine(
         rememberLyricLineField(
             state = state,
             written = lyrics,
+            notation = notation,
             editing = editing,
             typing = typing { state.lyrics.text },
             row = row.takeIf { edits != null },
@@ -221,7 +222,7 @@ private fun TypedLineActionsAtCaret(selection: () -> TextRange, isStyled: Boolea
 )
 
 /** [lyrics] with its chords in [notation], an annotation's and a mark's words as written. */
-private fun shownIn(lyrics: ChordProLine.Lyrics, notation: ChordNotation) =
+internal fun shownIn(lyrics: ChordProLine.Lyrics, notation: ChordNotation) =
     lyrics.copy(chords = lyrics.chords.map { if (it.isAnnotation || it.isMark) it else it.copy(name = laneChordNameOf(it.name, notation)) })
 
 /** Whether the chord at [chord] of [lyrics] is pressed and dragged: a chord, an annotation, or a chord row's mark. */

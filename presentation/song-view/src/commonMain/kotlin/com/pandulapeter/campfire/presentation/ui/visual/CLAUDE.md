@@ -73,6 +73,8 @@ to Text or is transposed.
 
 - **Words are typed in place**, one line at a time, the backdrop moving nothing; chords stay over their letters, typed
   brackets left out. No right-click menu.
+- **A field's drawing changes only with its edits**: the words are padded from the line its own edit wrote, never from a
+  recomposition, or a keyboard writing by offsets lands them where the padding moved them.
 - **Every line can be selected**; a row of marks with no caret. **Its actions are one row, never wrapping** (a phone's
   keyboard leaves no height): Chord, Add, Move up, Move down, More (a dropdown, never a sheet). Nothing in it takes
   the focus.

@@ -13,16 +13,20 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
  * A lyric line whose words are typed into where it is drawn (the editor's Visual pane, [SongLineWithChords]): the field's
- * [state], whose first [wordsStart] characters stand before the words and are never drawn, what takes each change typed
- * ([inputTransformation]), and the field's own [modifier] (its focus and keys).
+ * [state], whose first [wordsStart] characters stand before the words and are never drawn, the line those words are
+ * ([line], read as state, written by [inputTransformation] so that it is current as each edit is committed, its chords
+ * named as they are drawn), what takes each change typed ([inputTransformation]), and the field's own [modifier] (its
+ * focus and keys).
  */
 @Stable
 internal class LyricLineField(
     val state: TextFieldState,
     val wordsStart: Int,
+    val line: () -> ChordProLine.Lyrics,
     val inputTransformation: InputTransformation,
     val modifier: Modifier,
 )
