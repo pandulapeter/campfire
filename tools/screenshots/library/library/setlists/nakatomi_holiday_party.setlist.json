@@ -5,10 +5,7 @@
     "isCountdownShown": true,
     "songs": [
         {
-            "file": "bruno_mars-uptown_funk.cho"
-        },
-        {
-            "file": "van_halen-jump.cho"
+            "file": "katrina_and_the_waves-walking_on_sunshine.cho"
         },
         {
             "file": "donna_summer-hot_stuff.cho"
@@ -17,13 +14,22 @@
             "file": "johnny_cash-ring_of_fire.cho"
         },
         {
+            "file": "queen-dont_stop_me_now.cho"
+        },
+        {
             "file": "village_people-y_m_c_a.cho"
         },
         {
-            "file": "gloria_gaynor-i_will_survive.cho"
+            "file": "abba-gimme_gimme_gimme_a_man_after_midnight.cho"
         },
         {
-            "file": "ac_dc-highway_to_hell.cho"
+            "file": "ac_dc-back_in_black.cho"
+        },
+        {
+            "file": "ac_dc-dirty_deeds_done_dirt_cheap.cho"
+        },
+        {
+            "file": "elton_john-im_still_standing.cho"
         }
     ]
 }

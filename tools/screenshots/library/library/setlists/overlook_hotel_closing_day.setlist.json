@@ -5,19 +5,25 @@
     "isCountdownShown": true,
     "songs": [
         {
-            "file": "eagles-hotel_california.cho"
+            "file": "traditional_american-house_of_the_rising_sun.cho"
         },
         {
-            "file": "ray_charles-hit_the_road_jack.cho"
+            "file": "chris_isaak-wicked_game.cho"
         },
         {
-            "file": "gnarls_barkley-crazy.cho"
+            "file": "jace_everett-bad_things.cho"
         },
         {
-            "file": "bob_dylan-knockin_on_heavens_door.cho"
+            "file": "smokie-living_next_door_to_alice.cho"
         },
         {
-            "file": "steppenwolf-born_to_be_wild.cho"
+            "file": "creedence_clearwater_revival-bad_moon_rising.cho"
+        },
+        {
+            "file": "jonathan_coulton-still_alive.cho"
+        },
+        {
+            "file": "louis_armstrong-what_a_wonderful_world.cho"
         }
     ]
 }
