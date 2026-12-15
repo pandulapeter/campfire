@@ -1001,8 +1001,14 @@ function readPage() {
             }
             chord.at = index < lyric.drawn.length ? lyric.drawn[index].at : lyric.text.length;
         }
-        const columns = Array.from(rightToLeftRows(lyric.text, chords)[0], (character) => ({text: character, odd: false}));
-        return rightToLeftLine(columns.reverse()).trimEnd();
+        return flushRightChordRow(rightToLeftRows(lyric.text, chords)[0]);
+    }
+
+    // A chord row drawn as [row] shows from the left, written as ChordSheetPlainText reads one: a single left-to-right run,
+    // whatever signs it ends in (a right-to-left line would draw the last sharp of `C   F#` apart, before the C), the
+    // spaces and tabs at its right before it.
+    function flushRightChordRow(row) {
+        return Array.from(row.slice(row.trimEnd().length)).reverse().join('') + row.trim();
     }
 
     function drawnText(region, blockOf, characters, isChordPiece) {
@@ -1069,6 +1075,11 @@ function readPage() {
             const wrapped = line.some((unit) => unit.top >= line[0].bottom - 2 || unit.bottom <= line[0].top + 2);
             if (wrapped) return line.map((unit) => unit.text).join('').trimEnd();
             const drawn = line.drawn = line.slice().sort((a, b) => (rtl ? b.left + b.right - a.left - a.right : a.left + a.right - b.left - b.right));
+            if (region.preformatted) {
+                const row = drawn.map((unit) => unit.text).reverse().join('');
+                const words = row.trim().split(/\s+/);
+                if (words.every((word) => isChordPiece(word) && /^[A-H]/.test(word))) return flushRightChordRow(row);
+            }
             return (rtl ? rightToLeftLine(drawn) : drawn.map((unit) => unit.text).join('')).trimEnd();
         });
         if (region.preformatted) {

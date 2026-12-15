@@ -26,7 +26,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  *
  *   Where its font is proportional, a chord row right over a right-to-left lyric (the block's next line, or the next
  *   block) is spaced again by where its chords are drawn (`chordRowOver`); only its spaces change, so the page model reads
- *   the same characters on the same lines.
+ *   the same characters on the same lines. A row of chords' names is written from the left, the rest as drawn.
  * - **A grid of characters, one in a box, a chord's letter stacked over the lyric's** (the highest element all of whose
  *   texts are one character each, any invisible direction marks around it aside, `innerText` reading it a character a
  *   line, at least a third of its characters drawn straight under the one before, and some row holding two), or one row
@@ -218,8 +218,14 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
             }
             chord.at = index < lyric.drawn.length ? lyric.drawn[index].at : lyric.text.length;
         }
-        const columns = Array.from(rightToLeftRows(lyric.text, chords)[0], (character) => ({text: character, odd: false}));
-        return rightToLeftLine(columns.reverse()).trimEnd();
+        return flushRightChordRow(rightToLeftRows(lyric.text, chords)[0]);
+    }
+
+    // A chord row drawn as [row] shows from the left, written as ChordSheetPlainText reads one: a single left-to-right run,
+    // whatever signs it ends in (a right-to-left line would draw the last sharp of `C   F#` apart, before the C), the
+    // spaces and tabs at its right before it.
+    function flushRightChordRow(row) {
+        return Array.from(row.slice(row.trimEnd().length)).reverse().join('') + row.trim();
     }
 
     function drawnText(region, blockOf, characters, isChordPiece) {
@@ -286,6 +292,11 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
             const wrapped = line.some((unit) => unit.top >= line[0].bottom - 2 || unit.bottom <= line[0].top + 2);
             if (wrapped) return line.map((unit) => unit.text).join('').trimEnd();
             const drawn = line.drawn = line.slice().sort((a, b) => (rtl ? b.left + b.right - a.left - a.right : a.left + a.right - b.left - b.right));
+            if (region.preformatted) {
+                const row = drawn.map((unit) => unit.text).reverse().join('');
+                const words = row.trim().split(/\s+/);
+                if (words.every((word) => isChordPiece(word) && /^[A-H]/.test(word))) return flushRightChordRow(row);
+            }
             return (rtl ? rightToLeftLine(drawn) : drawn.map((unit) => unit.text).join('')).trimEnd();
         });
         if (region.preformatted) {

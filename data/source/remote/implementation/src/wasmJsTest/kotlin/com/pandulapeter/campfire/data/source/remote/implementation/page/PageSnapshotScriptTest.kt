@@ -346,6 +346,23 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `a right-to-left sheet’s chord row ending in a sharp keeps it on its chord`() {
+        val proportional = snapshotTextOf(
+            "$PROPORTIONAL_STYLE<div dir=\"rtl\"><pre class=\"row\" dir=\"ltr\">${drawnChords("C" to "עולם", "F#" to "שלום")}\nשלום עולם יפה</pre></div>",
+        )
+        val monospace = snapshotTextOf(
+            "$PROPORTIONAL_STYLE<div dir=\"rtl\"><pre class=\"row\" dir=\"ltr\" style=\"font-family: monospace\">C      F#  \nשלום עולם יפה</pre></div>",
+        )
+        val tabbed = snapshotTextOf(
+            "$PROPORTIONAL_STYLE<div dir=\"rtl\"><pre class=\"row\" dir=\"ltr\">F#\t \n\nשלום עולם יפה</pre></div>",
+        )
+
+        assertTrue("     C   F#\nשלום עולם יפה" in proportional, proportional)
+        assertTrue("  C      F#\nשלום עולם יפה" in monospace, monospace)
+        assertTrue(" \tF#\n\nשלום עולם יפה" in tabbed, tabbed)
+    }
+
+    @Test
     fun `a line of many raised chords is read in time in proportion to their number`() {
         // Chords raised inline over their syllables, as Polish and Czech songbooks set them: the columns and the glued-chord loop.
         fun page(chords: Int) = "$RAISED_STYLE<div><span class=\"line\">" + (0 until chords).joinToString("") { "<span class=\"up\">C</span>la " } + "</span></div>"
@@ -375,7 +392,7 @@ class PageSnapshotScriptTest {
      * end) as its words and a space are wide in whatever font the browser has.
      */
     private fun drawnChords(vararg chords: Pair<String, String>) =
-        chords.joinToString("") { (name, words) -> "<b class=\"name\">$name</b> <i class=\"gap\" data-words=\"$words\"></i>" }
+        chords.joinToString("") { (name, words) -> "<b class=\"name\"><bdi dir=\"ltr\">$name</bdi></b> <i class=\"gap\" data-words=\"$words\"></i>" }
 
     /** A chord over its [chunk], its name's root and quality set in flex items of their own beside invisible marks. */
     private fun signed(name: String, chunk: String) =
