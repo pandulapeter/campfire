@@ -23,6 +23,10 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  *   right from the right edge, so its spaces at the end stand at the right and a colon after a Hebrew label at its left:
  *   a right-to-left display shows the same characters elsewhere. A block that wraps its lines (`pre-wrap`) hangs the
  *   spaces at their ends past its edge, so it is not one.
+ *
+ *   Where its font is proportional, a chord row right over a right-to-left lyric (the block's next line, or the next
+ *   block) is spaced again by where its chords are drawn (`chordRowOver`); only its spaces change, so the page model reads
+ *   the same characters on the same lines.
  * - **A grid of characters, one in a box, a chord's letter stacked over the lyric's** (the highest element all of whose
  *   texts are one character each, any invisible direction marks around it aside, `innerText` reading it a character a
  *   line, at least a third of its characters drawn straight under the one before, and some row holding two), or one row
@@ -111,7 +115,14 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
             for (let at = end - 1; at >= index; at--) order.push(levels[index] >= 2 ? at : index + end - 1 - at);
             index = end;
         }
-        return order.map((index) => (drawn[index].odd !== (levels[index] % 2 === 1) ? mirrored(drawn[index].text) : drawn[index].text)).join('');
+        // Each character's place in the line written, past the invisible marks set before it.
+        let line = '';
+        for (const index of order) {
+            const unit = drawn[index];
+            unit.at = line.length + unit.text.search(/\P{Cf}|$/u);
+            line += unit.odd !== (levels[index] % 2 === 1) ? mirrored(unit.text) : unit.text;
+        }
+        return line;
     }
 
     function drawnRegions(body) {
@@ -152,12 +163,63 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
             if (typeof top.innerText !== 'string' || top.innerText.split('\n').some((line) => characters(line.trim()).length > 1 && !isChordPiece(line.trim()))) return;
             regions.push({element: top, preformatted: false});
         });
+        // A chord row and its lyric may each be a block of their own, so every row is read before any is written.
+        const rows = [];
+        for (const region of regions) {
+            region.text = drawnText(region, blockOf, characters, isChordPiece);
+            for (const row of region.rows || []) rows.push(row);
+        }
+        rows.forEach((row, index) => { if (index + 1 < rows.length) row.text = chordRowOver(row, rows[index + 1], isChordPiece); });
         const written = [];
         for (const region of regions) {
-            const text = drawnText(region, blockOf, characters, isChordPiece);
-            if (text !== null) written.push({element: region.element, text: text});
+            const text = region.rows ? region.rows.map((row) => row.text).join('\n') : region.text;
+            if (text !== null && !(region.rows && text === trimmedInnerText(region.element))) written.push({element: region.element, text: text});
         }
         return written;
+    }
+
+    function trimmedInnerText(element) {
+        return element.innerText.replace(/[ \t\u00A0]+(?=\n|$)/g, '');
+    }
+
+    // A chord row drawn right over a right-to-left lyric, written as a right-to-left display shows it with each chord at the
+    // column of the letter drawn under its right edge (a Latin one's under its left), since a proportional font's spaces are
+    // no letter wide and its columns say nothing of where a chord stands. A row whose letters and spaces, and the lyric's
+    // spaces, all share one advance was typed in columns and keeps them, whatever font draws the lyric's letters.
+    function chordRowOver(row, lyric, isChordPiece) {
+        if (!row.drawn || !lyric.drawn || !lyric.drawn.some((unit) => isRightToLeftLetter(unit.text))) return row.text;
+        const chords = [];
+        row.drawn.forEach((unit, index) => {
+            if (!unit.text.trim()) return;
+            if (!index || !row.drawn[index - 1].text.trim()) chords.push({name: '', left: unit.left, right: unit.right});
+            const chord = chords[chords.length - 1];
+            chord.name = unit.text + chord.name;
+            chord.left = unit.left;
+        });
+        // Placing a chord looks at every one placed before it; a row past any song's keeps its spaces.
+        if (!chords.length || chords.length > 200 || !chords.every((chord) => isChordPiece(chord.name) && /^[A-H]/.test(chord.name))) return row.text;
+        const first = row.drawn[0];
+        const start = lyric.drawn[0];
+        const height = first.bottom - first.top;
+        if ((first.top + first.bottom) / 2 >= start.top || start.top - first.bottom >= height || first.right - start.right >= height) return row.text;
+        const advances = row.drawn.concat(lyric.drawn.filter((unit) => !unit.text.trim())).map((unit) => unit.right - unit.left);
+        const widest = advances.reduce((most, advance) => Math.max(most, advance), 0);
+        if (advances.every((advance) => widest - advance <= widest * 0.05)) return row.text;
+        const isLatin = (unit) => /[\p{L}\p{Nd}]/u.test(unit.text) && !isRightToLeftLetter(unit.text);
+        // Both rows are walked from the right, so a long one is read once. A chord ending over the space before a word it
+        // reaches over is that word's, and an edge a pixel past a letter's is rounding.
+        let under = 0;
+        for (const chord of chords) {
+            while (under < lyric.drawn.length && lyric.drawn[under].left > chord.right - 1) under++;
+            let index = under;
+            while (index < lyric.drawn.length && !lyric.drawn[index].text.trim() && lyric.drawn[index].left > chord.left) index++;
+            if (index < lyric.drawn.length && isLatin(lyric.drawn[index])) {
+                for (let at = index; at < lyric.drawn.length && isLatin(lyric.drawn[at]) && lyric.drawn[at].right > chord.left + 1; at++) index = at;
+            }
+            chord.at = index < lyric.drawn.length ? lyric.drawn[index].at : lyric.text.length;
+        }
+        const columns = Array.from(rightToLeftRows(lyric.text, chords)[0], (character) => ({text: character, odd: false}));
+        return rightToLeftLine(columns.reverse()).trimEnd();
     }
 
     function drawnText(region, blockOf, characters, isChordPiece) {
@@ -223,12 +285,16 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
             if (!line.length) return '';
             const wrapped = line.some((unit) => unit.top >= line[0].bottom - 2 || unit.bottom <= line[0].top + 2);
             if (wrapped) return line.map((unit) => unit.text).join('').trimEnd();
-            const drawn = line.slice().sort((a, b) => (rtl ? b.left + b.right - a.left - a.right : a.left + a.right - b.left - b.right));
+            const drawn = line.drawn = line.slice().sort((a, b) => (rtl ? b.left + b.right - a.left - a.right : a.left + a.right - b.left - b.right));
             return (rtl ? rightToLeftLine(drawn) : drawn.map((unit) => unit.text).join('')).trimEnd();
         });
-        if (!region.preformatted && !lines.some((line) => line.length > 1)) return null;
-        const text = (region.preformatted ? written : written.filter((line) => line.trim())).join('\n');
-        return text === region.element.innerText.replace(/[ \t\u00A0]+(?=\n|$)/g, '') ? null : text;
+        if (region.preformatted) {
+            region.rows = written.map((text, index) => ({text: text, drawn: lines[index].drawn}));
+            return null;
+        }
+        if (!lines.some((line) => line.length > 1)) return null;
+        const text = written.filter((line) => line.trim()).join('\n');
+        return text === trimmedInnerText(region.element) ? null : text;
     }
 
     // A grid of characters, one in a box, whose chords stand only over the letters they are sung on: its rows apart, a
@@ -294,6 +360,7 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         if (!chords.length) return [lyric];
         if (!lyric.trim()) return [chords.map((chord) => chord.name).join(' ')];
         // A unit is a grapheme cluster, its columns as the other readers count them (clusterWidth), or one whitespace character.
+        // ChordSheetPlainText gives a joiner set before any letter a column too.
         const units = [];
         const unitOf = [];
         let offset = 0;
@@ -301,7 +368,7 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
             if (/^\s+$/.test(cluster)) for (let at = 0; at < cluster.length; at++) { unitOf[offset++] = units.length; units.push(' '); }
             else { for (let at = 0; at < cluster.length; at++) unitOf[offset++] = units.length; units.push(cluster); }
         }
-        const widths = units.map((unit) => (unit === ' ' ? 1 : clusterWidth(unit)));
+        const widths = units.map((unit) => (unit === ' ' ? 1 : clusterWidth(unit) || 1));
         const total = widths.reduce((sum, width) => sum + width, 0);
         const column = [];
         let drawnColumn = -total;

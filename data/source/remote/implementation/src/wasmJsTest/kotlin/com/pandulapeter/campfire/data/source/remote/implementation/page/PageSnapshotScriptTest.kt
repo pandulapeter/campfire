@@ -308,6 +308,44 @@ class PageSnapshotScriptTest {
     }
 
     @Test
+    fun `a right-to-left sheet in a proportional font has each chord over the letter drawn under its right edge`() {
+        val text = snapshotTextOf(
+            """
+            $PROPORTIONAL_STYLE
+            <div dir="rtl">
+                <div class="row" dir="ltr">${drawnChords("C" to "עולם", "Am" to "שלום")}</div>
+                <div class="row" dir="ltr">שלום עולם יפה</div>
+            </div>
+            """.trimIndent(),
+        )
+
+        assertTrue("     C   Am\nשלום עולם יפה" in text, text)
+    }
+
+    @Test
+    fun `chords drawn past the end of a right-to-left lyric in a proportional block stay after it in their order`() {
+        val text = snapshotTextOf(
+            "$PROPORTIONAL_STYLE<div dir=\"rtl\"><pre class=\"row\" dir=\"ltr\">${drawnChords("D" to "עולם", "G" to "שלום עולם")}Am\nשלום\n" +
+                "${drawnChords("C" to "עולם", "Em" to "ילדה")}\nילדה עולם טובה</pre></div>",
+        )
+
+        assertTrue("D G    Am\nשלום\n     C   Em\nילדה עולם טובה" in text, text)
+    }
+
+    @Test
+    fun `a right-to-left sheet typed in a monospace font and a chord row over no lyric keep their spaces`() {
+        val monospace = snapshotTextOf(
+            "$PROPORTIONAL_STYLE<div dir=\"rtl\"><pre class=\"row\" dir=\"ltr\" style=\"font-family: monospace\">C      Am  \nשלום עולם יפה</pre></div>",
+        )
+        val alone = snapshotTextOf(
+            "$PROPORTIONAL_STYLE<div dir=\"rtl\"><pre class=\"row\" dir=\"ltr\">C      Am  \n\nשלום עולם יפה</pre></div>",
+        )
+
+        assertTrue("  C      Am\nשלום עולם יפה" in monospace, monospace)
+        assertTrue("  C      Am\n\nשלום עולם יפה" in alone, alone)
+    }
+
+    @Test
     fun `a line of many raised chords is read in time in proportion to their number`() {
         // Chords raised inline over their syllables, as Polish and Czech songbooks set them: the columns and the glued-chord loop.
         fun page(chords: Int) = "$RAISED_STYLE<div><span class=\"line\">" + (0 until chords).joinToString("") { "<span class=\"up\">C</span>la " } + "</span></div>"
@@ -332,6 +370,13 @@ class PageSnapshotScriptTest {
         if (letter == ' ') "<span class=\"cell gap\"><b> </b></span>" else "<span class=\"cell\"><b>$letter</b>$chord</span>"
     }.joinToString("")
 
+    /**
+     * A chord row from its left end, each chord's right edge drawn as far from the next one's (the last one's from the row's
+     * end) as its words and a space are wide in whatever font the browser has.
+     */
+    private fun drawnChords(vararg chords: Pair<String, String>) =
+        chords.joinToString("") { (name, words) -> "<b class=\"name\">$name</b> <i class=\"gap\" data-words=\"$words\"></i>" }
+
     /** A chord over its [chunk], its name's root and quality set in flex items of their own beside invisible marks. */
     private fun signed(name: String, chunk: String) =
         "<span class=\"c\"><span class=\"s\"><span>&#8203;</span><span>${name.take(1)}</span><span>${name.drop(1)}</span><span> </span></span>" +
@@ -344,6 +389,10 @@ class PageSnapshotScriptTest {
 
 /** Chords raised inline over the syllables they fall on, in a line padded above for them. */
 private const val RAISED_STYLE = "<style>.line { display: block; padding-top: 1.2em; } .up { position: relative; top: -1.2em; }</style>"
+
+/** Rows set flush right as their lyric is, each chord taking no room of its own and ending where it stands. */
+private const val PROPORTIONAL_STYLE = "<style>.row { white-space: pre; text-align: right; font: 16px sans-serif; margin: 0; } " +
+    ".name { display: inline-block; width: 0; direction: rtl; font-weight: normal; } .gap { display: inline-block; font-style: normal; } .gap::after { content: attr(data-words); }</style>"
 
 private fun snapshotTextOf(html: String): String = snapshotTextOf(html, PAGE_SNAPSHOT_SCRIPT)
 
