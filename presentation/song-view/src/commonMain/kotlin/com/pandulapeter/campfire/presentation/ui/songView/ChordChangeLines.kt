@@ -75,4 +75,4 @@ internal fun chordStandsAtItsChange(chordLeft: Float, wantedLeft: Float) = abs(c
 internal val CHANGE_LINE_WIDTH = 1.5.dp
 
 /** How much of the chord's color a change line keeps. Much fainter and it is lost between the letters at a small size. */
-private const val CHANGE_LINE_ALPHA = 0.5f
+private const val CHANGE_LINE_ALPHA = 0.75f
