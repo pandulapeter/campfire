@@ -61,7 +61,8 @@ heuristics and near misses are pinned in `ChordSheetConverterTest` and its sibli
 - **A plain text whose letters mostly read from the right is laid out as a right-to-left display shows it**
   (`ChordSheetPlainText`): every line flush right, its chord rows aligned visually, not logically, so read by index
   their chords would land in the opposite order. A chord row exactly as long as the lyric under it was padded by a page
-  that sets its rows left to right, so its spaces stay where they were typed.
+  that sets its rows left to right, so its spaces stay where they were typed; so do every chord row's where two or
+  more end in spaces and none starts with one (laminor.org, copied).
 - A document is cut into songs by a title type that stands out, else by a contents page. A type that stands out only
   from small print around the song (a consent box) opens no song past a page's first line. A chordless part naming two
   other songs' titles is the contents, no song.

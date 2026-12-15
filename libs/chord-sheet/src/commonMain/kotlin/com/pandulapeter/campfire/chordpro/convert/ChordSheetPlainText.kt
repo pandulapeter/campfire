@@ -41,10 +41,14 @@ internal object ChordSheetPlainText {
         val isPadded = units.indices.any { index ->
             lyricOf(index)?.let { lyric -> lyric.size == units[index].size && (lyric.last() == " " || units[index].last() == " ") } == true
         }
+        val chordRows = lines.filterIndexed { index, _ -> isChordRow[index] }
+        // Typed in a right-to-left display, a chord row is moved from the right edge by spaces before it, and those after
+        // it change nothing: rows spaced only by the latter were set left to right and flush right by their page.
+        val isSpacedAfter = chordRows.none { it.startsWith(" ") } && chordRows.count { it.endsWith("  ") } >= MIN_SPACED_AFTER
         return units.mapIndexed { index, line ->
             when {
-                isChordRow[index] -> run(line, width, isPadded = isPadded && lyricOf(index)?.size == line.size)
-                lines[index].none { isStrongRtl(it.code) } -> run(line, width, isPadded = false)
+                isChordRow[index] -> run(line, width, isLeftToRight = isSpacedAfter || isPadded && lyricOf(index)?.size == line.size)
+                lines[index].none { isStrongRtl(it.code) } -> run(line, width, isLeftToRight = false)
                 else -> rightToLeft(line, width)
             }
         }
@@ -55,15 +59,15 @@ internal object ChordSheetPlainText {
      * one left-to-right run from its first character to its last, whatever symbols it holds (`Em*`, whose star a
      * right-to-left line would draw apart at its far left, as it would a staff's closing bar line), with the spaces before
      * it drawn at its right and those after it at its left, as such a display draws a line's leading and trailing spaces.
-     * In a text that pads its rows to one width, a chord row exactly as long as the lyric under it ([isPadded]) was not
-     * typed in such a display: it is a left-to-right box as wide as the lyric (a page that sets its chord rows left to
-     * right and pads both rows of a pair to one width), its spaces where they were typed.
+     * A row its page sets left to right ([isLeftToRight]) was not typed in such a display, and its spaces stand where they
+     * were typed: a chord row exactly as long as the lyric under it in a text that pads both rows of a pair to one width,
+     * and every chord row of a text that spaces them only after their chords.
      */
-    private fun run(units: List<String>, width: Int, isPadded: Boolean): ChordSheet.Line {
+    private fun run(units: List<String>, width: Int, isLeftToRight: Boolean): ChordSheet.Line {
         val first = units.indexOfFirst { it != " " }
         if (first < 0) return ChordSheet.Line(emptyList())
         val last = units.indexOfLast { it != " " }
-        val start = width - units.size + if (isPadded) first else units.size - 1 - last
+        val start = width - units.size + if (isLeftToRight) first else units.size - 1 - last
         return ChordSheet.Line(
             leftToRight(units.subList(first, last + 1).joinToString("")).spans.map { it.copy(start = it.start + start, end = it.end + start) },
         )
@@ -137,4 +141,7 @@ internal object ChordSheetPlainText {
             ),
         )
     }
+
+    /** How many chord rows of a text must be spaced after their chords for it to be no accident. */
+    private const val MIN_SPACED_AFTER = 2
 }

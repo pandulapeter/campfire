@@ -84,6 +84,22 @@ class ChordSheetChordPlacementTest {
     }
 
     @Test
+    fun `right-to-left chord rows spaced only after their chords keep those spaces at the right`() {
+        val sheet = "F#m\nسلام ای دوست من\nC#m        \nسلام ای یار من\nF#m  Bm     \nسلام ای دوست من"
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
+
+        assertEquals("[F#m]سلام ای دوست من\nسلام ای [C#m]یار من\nسلام [Bm]ای د[F#m]وست من", result.trim())
+    }
+
+    @Test
+    fun `one right-to-left chord row ending in spaces is read as the rest`() {
+        val sheet = "F#m      Bm   \nسلام ای دوست من"
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
+
+        assertEquals("[Bm]سلام ای [F#m]دوست من", result.trim())
+    }
+
+    @Test
     fun `a gap a layout opens in a word for a chord is no word break - a word space with no glyph drawn is`() {
         // Each part starts where its chord does, a little past where the part before ends; "nem" and "hat" stand a space apart.
         val parts = listOf("Ma ", "nem", "hat rám a ", "józan", "ság sza", "va.")
