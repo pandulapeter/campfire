@@ -49,7 +49,19 @@ internal object ChordSheetChordWords {
     private val held = Regex("[^-]+(?:-(?!-)[^-]*)*")
     private val joined = Regex("[^-]+")
     private val dots = Regex("[^.]+(?:\\.(?!\\.)[^.]*)*")
-    internal fun ascii(value: String) = value.replace('\u266f', '#').replace('\u266d', 'b')
+
+    /**
+     * [value] with the typed signs for a sharp and a flat. A sharp in front of its letter (`#Fm`), where an editor laying
+     * out text from the right shows one typed after it, is put back behind it; in front of a letter that has a sign of its
+     * own (`#F#`) it belongs to no note and is dropped.
+     */
+    internal fun ascii(value: String): String {
+        val name = value.replace('\u266f', '#').replace('\u266d', 'b')
+        if (name.length < 2 || name[0] != '#' || name[1] !in 'A'..'G') return name
+        val rest = name.substring(2)
+        return if (rest.startsWith('#') || rest.startsWith('b')) name.substring(1) else "${name[1]}#$rest"
+    }
+
     internal fun chord(value: String): Boolean {
         val name = ascii(value).removeSurrounding("(", ")")
         return isChordOrLatinName(name) ||

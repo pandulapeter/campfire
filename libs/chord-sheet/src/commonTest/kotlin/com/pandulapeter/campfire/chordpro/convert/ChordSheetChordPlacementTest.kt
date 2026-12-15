@@ -60,6 +60,14 @@ class ChordSheetChordPlacementTest {
     }
 
     @Test
+    fun `a sharp typed in front of its letter in a right-to-left sheet is read as the letter’s own`() {
+        val sheet = "#Fm       Bm\nسلام ای دوست من\n#F#       Em\nسلام ای یار من"
+        val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()
+
+        assertEquals(setOf("F#m", "Bm", "F#", "Em"), Regex("\\[([^]]+)]").findAll(result).map { it.groupValues[1] }.toSet(), result)
+    }
+
+    @Test
     fun `a gap a layout opens in a word for a chord is no word break - a word space with no glyph drawn is`() {
         // Each part starts where its chord does, a little past where the part before ends; "nem" and "hat" stand a space apart.
         val parts = listOf("Ma ", "nem", "hat rám a ", "józan", "ság sza", "va.")
