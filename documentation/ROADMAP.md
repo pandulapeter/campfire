@@ -12,7 +12,9 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress 
-- [Persian support](https://github.com/pandulapeter/campfire/issues/23)
+- **[Persian support](https://github.com/pandulapeter/campfire/issues/23)**: the interface in Persian, and Persian songs
+  imported as well as the other languages'. The page model's corpus is ready for its retrain.
+  Plan: [page-model-persian-retrain.md](plans/page-model-persian-retrain.md)
 
 ## Short-term
 
