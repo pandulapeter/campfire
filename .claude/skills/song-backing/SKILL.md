@@ -20,12 +20,19 @@ A song file is edited where it lies, in the user's library; nothing in the repos
 
 ## The file
 
-- **Find it** in the desktop app's library, `<data folder>/library/songs/*.cho`: on a Mac
-  `~/Library/Application Support/Campfire` (`Campfire Debug` for a debug run; `mdfind -name` finds a song in either, and
-  in the Mac App Store build's container), on Windows `%APPDATA%\Campfire`, on Linux `~/.local/share/campfire`. Where
-  several libraries hold the song, compare the copies: edit the one holding the backing the user describes (identical
-  copies are one library synced, so one edit reaches both) and say which; ask only where that does not settle it. A
-  phone's or the web's library is reached only through a desktop synced with it.
+- **Find it** in a desktop app's library, `<data folder>/library/songs/*.cho`. Look in every data folder the machine
+  can have, the stores' builds included, since they keep a library of their own:
+  - Mac: `~/Library/Application Support/Campfire` (the website's build), the same path under
+    `~/Library/Containers/com.pandulapeter.campfire/Data` (the Mac App Store's), and `Campfire Debug` beside the first
+    (a debug run). `mdfind -name` finds a song in all three; `find` and `grep` reach the container only when given its
+    path.
+  - Windows: `%APPDATA%\Campfire` (the installer's) and
+    `%LOCALAPPDATA%\Packages\53015PandulaPter.Campfire-SongbookChords_*\LocalState` (the Microsoft Store's).
+  - Linux: `$XDG_DATA_HOME/campfire`, else `~/.local/share/campfire` (the AppImage and the packages alike).
+
+  Where several libraries hold the song, compare the copies: edit the one holding the backing the user describes
+  (identical copies are one library synced, so one edit reaches both) and say which; ask only where that does not
+  settle it. A phone's or the web's library is reached only through a desktop synced with it.
 - **Copy the file to the scratchpad before the first write**, and name that copy in the reply.
 - **Keep every lyric line and its chords byte for byte**, and every directive not about the backing. Write no lyrics,
   from memory or from the web, not even a missing verse: say that it is missing.
