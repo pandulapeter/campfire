@@ -25,7 +25,9 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_decrease
+import com.pandulapeter.campfire.presentation.resources.song_details_capo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -37,7 +39,7 @@ import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The Song defaults sheet over a file whose capo and tempo are far past what anything plays. */
+/** The Song defaults sheet, its steppers' place and what they make of a file whose capo and tempo are far past what anything plays. */
 @OptIn(ExperimentalTestApi::class)
 internal class SongPlayingDialogTest {
 
@@ -68,6 +70,15 @@ internal class SongPlayingDialogTest {
         tap(saveButton())
         waitForLibrary { metadata().capo == 11 }
         assertEquals(null, metadata().tempo)
+    }
+
+    @Test
+    fun `the capo and the tempo stand side by side on the smallest phone`() = runAppTest {
+        openAboutTheSongTile(Res.string.song_details_playing_edit)
+        val tops = listOf(Res.string.song_details_capo_increase, Res.string.song_details_tempo_increase).map {
+            onNode(hasContentDescription(string(it)) and hasAnyAncestor(isDialog())).fetchSemanticsNode().boundsInRoot.top
+        }
+        assertEquals(tops.first(), tops.last())
     }
 
     private fun runHostileSongTest(test: suspend AppTestScope.() -> Unit) = runAppTest(

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.songDefaults
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -52,7 +53,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_playing_des
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_key_transposed
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
+import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.TimeSignaturePicker
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
@@ -166,26 +167,17 @@ fun SongPlayingDialog(
                         note = keyNote,
                         onValueChange = { values = values + (Field.KEY to it) },
                     )
-                    val setCapo = { fret: Int -> values = values + (Field.CAPO to capoValueOf(fret = fret, offeredValue = offeredValues[Field.CAPO].orEmpty())) }
-                    SongDefaultStepperRow(field = Field.CAPO) {
-                        CapoControls(
-                            capo = EffectiveCapo(fret = capoOf(values[Field.CAPO]), songFret = 0),
-                            onStep = { frets -> setCapo(capoOf(values[Field.CAPO]) + frets) },
-                            onReset = { values = values + (Field.CAPO to "") },
-                        )
-                    }
+                }
+                if (shouldShowChords || shouldShowTempo) {
+                    SongDefaultSteppers(
+                        valueOf = { values[it] },
+                        offeredCapo = offeredValues[Field.CAPO].orEmpty(),
+                        isCapoShown = shouldShowChords,
+                        isTempoShown = shouldShowTempo,
+                        onValueChange = { field, value -> values = values + (field to value) },
+                    )
                 }
                 if (shouldShowTempo) {
-                    val setTempo = { bpm: Int -> values = values + (Field.TEMPO to MetronomePattern.coerceBpm(bpm).toString()) }
-                    SongDefaultStepperRow(field = Field.TEMPO) {
-                        TempoStepper(
-                            bpm = tempoOf(values[Field.TEMPO]),
-                            isDefault = values[Field.TEMPO].isNullOrBlank(),
-                            onStep = { delta -> setTempo(tempoOf(values[Field.TEMPO]) + delta) },
-                            onSet = setTempo,
-                            onReset = { values = values + (Field.TEMPO to "") },
-                        )
-                    }
                     // Named as the Metronome tab names the same picker, as a settings row's title.
                     Text(
                         modifier = Modifier.padding(top = 8.dp),
@@ -213,22 +205,67 @@ fun SongPlayingDialog(
     )
 }
 
-/** A value of the sheet set with a stepper, named at the start as the time signature under it is. */
+/**
+ * The capo and the tempo side by side, the tempo going under the capo where a large text size leaves no room for both.
+ * The steppers keep their length while they are used, so neither moves under the finger.
+ *
+ * @param valueOf The draft's value as it stands when asked, so that steps faster than a frame all count.
+ */
 @Composable
-private fun SongDefaultStepperRow(
+private fun SongDefaultSteppers(
+    valueOf: (Field) -> String?,
+    offeredCapo: String,
+    isCapoShown: Boolean,
+    isTempoShown: Boolean,
+    onValueChange: (Field, String) -> Unit,
+) = FlowRow(
+    modifier = Modifier.padding(top = 8.dp),
+    // As wide as still leaves both on one line on a phone 360 dp wide, where touch makes the steppers their longest.
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+    if (isCapoShown) {
+        val setCapo = { fret: Int -> onValueChange(Field.CAPO, capoValueOf(fret = fret, offeredValue = offeredCapo)) }
+        SongDefaultStepper(modifier = placement, field = Field.CAPO) {
+            CapoControls(
+                capo = EffectiveCapo(fret = capoOf(valueOf(Field.CAPO)), songFret = 0),
+                onStep = { frets -> setCapo(capoOf(valueOf(Field.CAPO)) + frets) },
+                onReset = { onValueChange(Field.CAPO, "") },
+            )
+        }
+    }
+    if (isTempoShown) {
+        val setTempo = { bpm: Int -> onValueChange(Field.TEMPO, MetronomePattern.coerceBpm(bpm).toString()) }
+        SongDefaultStepper(modifier = placement, field = Field.TEMPO) {
+            TempoStepper(
+                bpm = tempoOf(valueOf(Field.TEMPO)),
+                isDefault = valueOf(Field.TEMPO).isNullOrBlank(),
+                onStep = { delta -> setTempo(tempoOf(valueOf(Field.TEMPO)) + delta) },
+                onSet = setTempo,
+                onReset = { onValueChange(Field.TEMPO, "") },
+            )
+        }
+    }
+}
+
+/** A value of the sheet set with a stepper, named above it as the time signature is. */
+@Composable
+private fun SongDefaultStepper(
+    modifier: Modifier = Modifier,
     field: Field,
     stepper: @Composable () -> Unit,
-) = LabeledControlRow(
-    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-    label = {
-        Text(
-            text = stringResource(field.label),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    },
-    controls = stepper,
-)
+) = Column(
+    modifier = modifier,
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    Text(
+        text = stringResource(field.label),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+    stepper()
+}
 
 /**
  * The key, typed: anything a directive can hold, as the metadata form's fields do, its placeholder-less emptiness being
