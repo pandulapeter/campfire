@@ -11,12 +11,12 @@ package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -29,8 +29,9 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * The gap over a part of the Visual pane: a plus on a hairline, opening Add ([AddMenu]) for what goes right there, a
  * section ([onSectionAdded], [onChorusRepeated]) and, but over the song's first part ([isChangeOffered]), a tempo, time
- * signature, or key change holding from there on too. The button's touch target reaches past the gap, laid
- * out [GAP_HEIGHT] tall, so that the song's parts are not pushed a button's height apart.
+ * signature, or key change holding from there on too. The button is smaller than
+ * others ([BUTTON_SIZE]), so that the parts are not pushed a button's height apart; the gap is as tall as it is, since the
+ * part's surface (`DraggedSection`) clips a ripple reaching past it.
  */
 @Composable
 internal fun AddBetweenParts(
@@ -41,11 +42,7 @@ internal fun AddBetweenParts(
     onChorusRepeated: (() -> Unit)?,
     onAdded: (PartAddition) -> Unit,
 ) = Row(
-    modifier = Modifier.fillMaxWidth().layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        val height = minOf(GAP_HEIGHT.roundToPx(), placeable.height)
-        layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
-    },
+    modifier = Modifier.fillMaxWidth(),
     verticalAlignment = Alignment.CenterVertically,
 ) {
     val color = MaterialTheme.colorScheme.outlineVariant
@@ -59,6 +56,7 @@ internal fun AddBetweenParts(
         onChorusRepeated = onChorusRepeated,
     ) { open ->
         CampfireIconButton(
+            modifier = Modifier.size(BUTTON_SIZE),
             icon = painterResource(Res.drawable.ic_add),
             label = stringResource(Res.string.visual_add_here),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -68,4 +66,4 @@ internal fun AddBetweenParts(
     HorizontalDivider(modifier = Modifier.weight(1f), color = color)
 }
 
-private val GAP_HEIGHT = 24.dp
+private val BUTTON_SIZE = 32.dp
