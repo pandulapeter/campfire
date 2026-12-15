@@ -22,9 +22,10 @@ A song file is edited where it lies, in the user's library; nothing in the repos
 
 - **Find it** in the desktop app's library, `<data folder>/library/songs/*.cho`: on a Mac
   `~/Library/Application Support/Campfire` (`Campfire Debug` for a debug run; `mdfind -name` finds a song in either, and
-  in the Mac App Store build's container), on Windows `%APPDATA%\Campfire`, on Linux `~/.local/share/campfire`. A song
-  in both the release and the debug library: ask which. A phone's or the web's library is reached only through a
-  desktop synced with it.
+  in the Mac App Store build's container), on Windows `%APPDATA%\Campfire`, on Linux `~/.local/share/campfire`. Where
+  several libraries hold the song, compare the copies: edit the one holding the backing the user describes (identical
+  copies are one library synced, so one edit reaches both) and say which; ask only where that does not settle it. A
+  phone's or the web's library is reached only through a desktop synced with it.
 - **Copy the file to the scratchpad before the first write**, and name that copy in the reply.
 - **Keep every lyric line and its chords byte for byte**, and every directive not about the backing. Write no lyrics,
   from memory or from the web, not even a missing verse: say that it is missing.
@@ -41,6 +42,27 @@ transcription) and from memory otherwise, and keep apart which is which for the 
   fade-out is a last section repeated until the length fits.
 - **What each instrument plays in each kind of section**: the drum pattern, where the bass moves, whether the guitar
   strikes on the changes or strums through, what holds chords under it.
+
+## A backing that is already there
+
+A song with a backing the user finds wrong in places is repaired, never rewritten: the styles, grids, and sections they
+are happy with stay byte for byte. Run the check below on the file as it is first, and read where it parts from the
+recording, which is seldom where a style sounds wrong and mostly one of these:
+
+- **A sung section with no play**: no grid is named for it and none binds by its label (an outro left bare ends the
+  song early).
+- **A sung section playing too few passes**: its chords stop short of its grid's (`isMatched` false in
+  `ChordProSungSections.sectionsOf`, which the check prints too), so one pass plays where the record has two. It gets a
+  `times`.
+- **A grid at its place with no style line** plays the song's style, written for another part: a solo in the verse's.
+- **A grid a bar short or long**, or a made-up one where the record goes round a part again: a section the band plays
+  as one more round of the chorus is sung over the chorus's grid with a `times`, and its own grid goes once nothing
+  names it.
+- **Pickups never heard**: the play before must end on the bar whose chords they name.
+
+A grid may be rewritten where the record says otherwise; the chords inside it keep the spelling the file uses for that
+progression elsewhere. A new style copies the one its part played and changes only what must differ (an ending's last
+bars).
 
 ## Writing it
 
@@ -70,7 +92,9 @@ player = null)`, its grid's label, `sung`, `times`, `bars.size`, `source.time`, 
 ```
 
 `--rerun`, since Gradle does not see the song change. The plays must be the order and bar counts settled above, each in
-its meter, and no problem may be left.
+its meter, and no problem may be left but `SUNG_CHORDS_UNMATCHED` on a section whose lyric lines leave chords of
+its bars unwritten: those lines stay as they are, the section's `times` says how often its grid plays, and the reply
+names each such section (the editor marks it, and its chords do not light while heard).
 
 ## The reply
 
