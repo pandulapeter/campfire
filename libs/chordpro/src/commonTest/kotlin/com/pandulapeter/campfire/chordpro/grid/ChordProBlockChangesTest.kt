@@ -203,6 +203,13 @@ class ChordProBlockChangesTest {
     }
 
     @Test
+    fun `a key change added after one that was given back counts from the key given back`() {
+        val restored = threeParts.replace("[C]Second", "{transpose: +2}\n[C]Second\n{transpose}")
+        val added = ChordProBlockChanges.withChangeBefore(restored, block = 2, Setting.KEY_CHANGE, songValue = "0")!!
+        assertEquals("+1", ChordProBlockChanges.changeAt(added.text, added.lines.single())!!.value)
+    }
+
+    @Test
     fun `no change is added before the part opening the song`() {
         assertNull(ChordProBlockChanges.withChangeBefore(threeParts, block = 0, Setting.TEMPO, songValue = "120"))
         assertNull(ChordProBlockChanges.withChangeBefore(threeParts, block = 3, Setting.TEMPO, songValue = "120"))
