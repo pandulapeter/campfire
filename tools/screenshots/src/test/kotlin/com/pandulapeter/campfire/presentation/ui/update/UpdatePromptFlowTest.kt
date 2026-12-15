@@ -9,7 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.update
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.data.model.update.LatestVersionAnswer
 import com.pandulapeter.campfire.data.model.update.UpdatePlatform
@@ -18,6 +22,8 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.app_update_later
 import com.pandulapeter.campfire.presentation.resources.app_update_new_version
 import com.pandulapeter.campfire.presentation.resources.app_update_update
+import com.pandulapeter.campfire.presentation.resources.settings
+import com.pandulapeter.campfire.presentation.resources.settings_about
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -33,7 +39,7 @@ import kotlin.test.assertNull
  * The update check's prompt on a desktop build, which has no store of its own to ask: a newer version the website names
  * is offered once the app is on screen, Later keeps it from being offered again however often the app starts that
  * day, a prompt put away without an answer comes back with the next start, and Update puts it away as well, resting
- * nothing.
+ * nothing. Settings' About offers that version all the while, Later or not.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class UpdatePromptFlowTest {
@@ -69,6 +75,13 @@ internal class UpdatePromptFlowTest {
         onNode(prompt).assertDoesNotExist()
         // The day was stored with the answer, so the second start that day sends nothing.
         assertEquals(1, requests.size)
+
+        // Settings' About still names the version Later rested, as the way back to it.
+        tap(hasText(string(Res.string.settings)) and hasClickAction())
+        tap(hasText(string(Res.string.settings_about)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+        val row = hasText(string(Res.string.app_update_update)) and hasText(text(Res.string.app_update_new_version, NEWER_VERSION)) and hasClickAction()
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+        tap(row)
     }
 
     @Test
