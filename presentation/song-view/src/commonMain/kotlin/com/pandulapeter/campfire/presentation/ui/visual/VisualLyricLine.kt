@@ -134,17 +134,10 @@ internal fun VisualLyricLine(
                             isPageScrolling = isPageScrolling,
                             chordAt = chordAt,
                             isLeftToField = { point -> isTypedInto && isOverWords(point) },
-                            onTap = onTap@{ point ->
+                            onTap = { point ->
                                 // A line not yet written has no gestures, so there is always a line here.
-                                val currentLine = currentLine ?: return@onTap
-                                val position = placement.positionAt(point)
-                                val chord = chordAt(point)
-                                when {
-                                    currentAreWordsEditable && isOverWords(point) -> position?.let { editing.start(currentLine, it) }
-                                    chord != null -> currentOnChordClicked(lyricChordPlaceOf(currentLine, currentLyrics, chord))
-                                    currentAreWordsEditable -> position?.let { currentOnChordClicked(LyricChordPlace(currentLine, null, it, null)) }
-                                    // A row of marks is selected, the place pressed where its Chord adds one.
-                                    else -> editing.start(currentLine, position ?: currentLyrics.text.length)
+                                currentLine?.let {
+                                    onLineTapped(it, currentLyrics, currentAreWordsEditable, isOverWords(point), placement.positionAt(point), chordAt(point), editing, currentOnChordClicked)
                                 }
                             },
                             onDragStarted = { chord ->
@@ -185,6 +178,29 @@ internal fun VisualLyricLine(
         if (row != null && edits != null) {
             TypedLineActionsAtCaret(selection = { fieldState?.selection ?: TextRange(editing.caret) }, isStyled = fieldState != null, row = row, edits = edits)
         }
+    }
+}
+
+/**
+ * What a tap on the written line [line] does, at the character [position] and on the chord [chord] where there is one:
+ * its words are typed into, the chord is opened, or the place pressed is offered a chord.
+ */
+private fun onLineTapped(
+    line: Int,
+    lyrics: ChordProLine.Lyrics,
+    areWordsEditable: Boolean,
+    isOverWords: Boolean,
+    position: Int?,
+    chord: Int?,
+    editing: VisualLineEditing,
+    onChordClicked: (LyricChordPlace) -> Unit,
+) {
+    when {
+        areWordsEditable && isOverWords -> position?.let { editing.start(line, it) }
+        chord != null -> onChordClicked(lyricChordPlaceOf(line, lyrics, chord))
+        areWordsEditable -> position?.let { onChordClicked(LyricChordPlace(line, null, it, null)) }
+        // A row of marks is selected, the place pressed where its Chord adds one.
+        else -> editing.start(line, position ?: lyrics.text.length)
     }
 }
 
