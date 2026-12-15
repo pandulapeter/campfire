@@ -100,8 +100,16 @@ class ArchiveReceiver(
         private val _receivedBytes = MutableStateFlow(0L)
         override val receivedBytes = _receivedBytes.asStateFlow()
 
+        /**
+         * Closes as its last step, so that whoever awaited it finds the file let go of: a completion handler runs once the
+         * job already counts as complete, and is only there for a job discarded before it started.
+         */
         private val job: Deferred<StagedFile> = scope.async {
-            if (gate == null) staged(copy) else gate.withPermit { staged(copy) }
+            try {
+                if (gate == null) staged(copy) else gate.withPermit { staged(copy) }
+            } finally {
+                closeOnce()
+            }
         }.also { job -> job.invokeOnCompletion { closeOnce() } }
 
         private suspend fun staged(copy: suspend (archive: ReceivedArchive) -> Unit): StagedFile {

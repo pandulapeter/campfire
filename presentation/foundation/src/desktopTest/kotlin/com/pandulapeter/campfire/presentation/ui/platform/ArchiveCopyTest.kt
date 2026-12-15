@@ -32,6 +32,8 @@ import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Files
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 import kotlin.test.Test
@@ -130,6 +132,28 @@ class ArchiveCopyTest {
         assertEquals(content.size.toLong(), archive.size)
         assertEquals(content.size.toLong(), file.receiving!!.receivedBytes.value)
         assertTrue(input.isClosed)
+    }
+
+    @Test
+    fun `a copy awaited while its stream is being closed ends only once it is`() = runBlocking<Unit> {
+        val closing = CountDownLatch(1)
+        val isClosed = AtomicBoolean(false)
+        val file = receiver.receiveStream(
+            name = "library.zip",
+            size = null,
+            head = ByteArray(0),
+            input = ByteArrayInputStream(bytes(10)),
+            close = {
+                closing.countDown()
+                Thread.sleep(200)
+                isClosed.set(true)
+            },
+        )
+
+        assertTrue(closing.await(TIMEOUT, TimeUnit.MILLISECONDS))
+        withTimeout(TIMEOUT) { file.receiving!!.await() }
+
+        assertTrue(isClosed.get())
     }
 
     @Test
