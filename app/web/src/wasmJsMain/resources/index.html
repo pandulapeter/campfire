@@ -50,6 +50,7 @@
 
             var ANSWER_TIMEOUT = 3000;
             var ANSWER_TIMEOUT_WHEN_KEPT = 800;
+            var RETRY_DELAYS = [1000, 4000];
             // Any version's payload, as ShareLinks.kt's laterVersionPayload has it, and no longer than an address it reads.
             var SHARED_LINK = /^#([1-9][0-9]{0,5}\.[A-Za-z0-9._~%-]+)$/;
             var MAX_SHARED_LINK_LENGTH = 4096;
@@ -72,6 +73,38 @@
                 }).filter(function (file) {
                     return !held[file.address];
                 });
+            }
+
+            /** [files] with the largest first, so that the small ones arrive beside them rather than after them. */
+            function downloadOrder(files) {
+                return files.slice().sort(function (one, other) {
+                    return other.entry.size - one.entry.size;
+                });
+            }
+
+            /**
+             * How many milliseconds to wait before asking again for a file that failed [failures] times, or null to give
+             * it up. [status] is what the host answered, 0 for a connection that broke, and null for everything that
+             * would only fail the same way again: silence, or content that is not the build's.
+             */
+            function retryDelay(failures, status) {
+                var isPassing = status === 0 || status === 429 || status >= 500;
+                return isPassing && failures <= RETRY_DELAYS.length ? RETRY_DELAYS[failures - 1] : null;
+            }
+
+            /** What an update leaves for the page it loads: the build it downloaded and how far the bar had come. */
+            function progressNote(id, share) {
+                return id + ':' + share.toFixed(4);
+            }
+
+            /**
+             * Where the bar of the page of build [ownId] starts: where the update that downloaded it left off, at most
+             * [limit], or 0 where [note] is missing, unreadable, or about another build.
+             */
+            function resumedShare(note, ownId, limit) {
+                var parts = typeof note === 'string' ? note.split(':') : [];
+                var share = parts.length === 2 && parts[0] === ownId ? parseFloat(parts[1]) : 0;
+                return share > 0 ? Math.min(share, limit) : 0;
             }
 
             /** What the cache holds that the build of [files] does not name, the kept page aside. */
@@ -208,6 +241,10 @@
                 ANSWER_TIMEOUT: ANSWER_TIMEOUT,
                 addressOf: addressOf,
                 missingFiles: missingFiles,
+                downloadOrder: downloadOrder,
+                retryDelay: retryDelay,
+                progressNote: progressNote,
+                resumedShare: resumedShare,
                 staleAddresses: staleAddresses,
                 isPageOf: isPageOf,
                 parseAnswer: parseAnswer,
@@ -549,6 +586,7 @@
             en: {
                 loadFailed: 'Campfire could not be loaded. Check the connection and try again.',
                 loadFailedFirstVisit: 'Campfire could not be loaded. It needs a connection the first time it is opened in this browser, so check the connection and try again.',
+                slow: 'This is taking longer than usual.',
                 unsupportedTitle: 'This browser is too old for Campfire',
                 unsupported: 'Campfire needs one of these browsers, in this version or a later one:',
                 unsupportedHint: 'Updating the browser should fix this. On an iPhone or iPad, every browser uses Safari underneath, so it is iOS that needs updating, to 18.2 or later.',
@@ -563,6 +601,7 @@
             hu: {
                 loadFailed: 'A Campfire betöltése nem sikerült. Ellenőrizd a kapcsolatot, és próbáld újra.',
                 loadFailedFirstVisit: 'A Campfire betöltése nem sikerült. Az első megnyitáshoz ebben a böngészőben internetkapcsolat kell, ezért ellenőrizd a kapcsolatot, és próbáld újra.',
+                slow: 'Ez a szokásosnál tovább tart.',
                 unsupportedTitle: 'Ez a böngésző túl régi a Campfire-hez',
                 unsupported: 'A Campfire-hez ezek egyike kell, ebben vagy egy újabb verzióban:',
                 unsupportedHint: 'A böngésző frissítése megoldja a gondot. iPhone-on és iPaden minden böngésző a Safarit használja a háttérben, ezért az iOS-t kell frissíteni, legalább 18.2-re.',
@@ -577,6 +616,7 @@
             ro: {
                 loadFailed: 'Campfire nu s-a putut încărca. Verifică conexiunea și încearcă din nou.',
                 loadFailedFirstVisit: 'Campfire nu s-a putut încărca. Prima dată când e deschis în acest browser are nevoie de conexiune, așa că verifică conexiunea și încearcă din nou.',
+                slow: 'Durează mai mult decât de obicei.',
                 unsupportedTitle: 'Acest browser este prea vechi pentru Campfire',
                 unsupported: 'Campfire are nevoie de unul dintre aceste browsere, în această versiune sau una mai nouă:',
                 unsupportedHint: 'Actualizarea browserului ar trebui să rezolve problema. Pe iPhone sau iPad, toate browserele folosesc Safari în fundal, așa că trebuie actualizat iOS, la 18.2 sau mai nou.',
@@ -591,6 +631,7 @@
             de: {
                 loadFailed: 'Campfire konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.',
                 loadFailedFirstVisit: 'Campfire konnte nicht geladen werden. Beim ersten Öffnen in diesem Browser braucht es eine Verbindung, also prüfe die Verbindung und versuche es erneut.',
+                slow: 'Das dauert länger als üblich.',
                 unsupportedTitle: 'Dieser Browser ist zu alt für Campfire',
                 unsupported: 'Campfire braucht einen dieser Browser, in dieser oder einer neueren Version:',
                 unsupportedHint: 'Ein Update des Browsers sollte das beheben. Auf iPhone und iPad nutzt jeder Browser im Hintergrund Safari, deshalb muss dort iOS aktualisiert werden, auf 18.2 oder neuer.',
@@ -605,6 +646,7 @@
             es: {
                 loadFailed: 'No se pudo cargar Campfire. Comprueba la conexión y vuelve a intentarlo.',
                 loadFailedFirstVisit: 'No se pudo cargar Campfire. Necesita conexión la primera vez que se abre en este navegador, así que comprueba la conexión y vuelve a intentarlo.',
+                slow: 'Está tardando más de lo habitual.',
                 unsupportedTitle: 'Este navegador es demasiado antiguo para Campfire',
                 unsupported: 'Campfire necesita uno de estos navegadores, en esta versión o una posterior:',
                 unsupportedHint: 'Actualizar el navegador debería solucionarlo. En un iPhone o iPad, todos los navegadores usan Safari por dentro, así que lo que hay que actualizar es iOS, a la 18.2 o posterior.',
@@ -619,6 +661,7 @@
             fr: {
                 loadFailed: 'Impossible de charger Campfire. Vérifie ta connexion et réessaie.',
                 loadFailedFirstVisit: 'Impossible de charger Campfire. Une connexion est nécessaire la première fois qu’il s’ouvre dans ce navigateur, alors vérifie ta connexion et réessaie.',
+                slow: 'Le chargement prend plus de temps que d’habitude.',
                 unsupportedTitle: 'Ce navigateur est trop ancien pour Campfire',
                 unsupported: 'Campfire a besoin de l’un de ces navigateurs, dans cette version ou une plus récente :',
                 unsupportedHint: 'Mettre à jour le navigateur devrait régler le problème. Sur iPhone ou iPad, tous les navigateurs utilisent Safari en coulisses : c’est donc iOS qu’il faut mettre à jour, en 18.2 ou plus récent.',
@@ -633,6 +676,7 @@
             it: {
                 loadFailed: 'Impossibile caricare Campfire. Controlla la connessione e riprova.',
                 loadFailedFirstVisit: 'Impossibile caricare Campfire. La prima volta che si apre in questo browser serve una connessione, quindi controllala e riprova.',
+                slow: 'Ci sta mettendo più del solito.',
                 unsupportedTitle: 'Questo browser è troppo vecchio per Campfire',
                 unsupported: 'Campfire ha bisogno di uno di questi browser, in questa versione o in una più recente:',
                 unsupportedHint: 'Aggiornare il browser dovrebbe risolvere. Su iPhone e iPad tutti i browser usano Safari dietro le quinte, quindi è iOS che va aggiornato, alla 18.2 o successiva.',
@@ -648,6 +692,7 @@
                 dir: 'rtl',
                 loadFailed: 'לא ניתן היה לטעון את Campfire. בדקו את החיבור ונסו שוב.',
                 loadFailedFirstVisit: 'לא ניתן היה לטעון את Campfire. בפתיחה הראשונה בדפדפן הזה נדרש חיבור, לכן בדקו את החיבור ונסו שוב.',
+                slow: 'זה נמשך יותר מהרגיל.',
                 unsupportedTitle: 'הדפדפן הזה ישן מדי בשביל Campfire',
                 unsupported: 'Campfire צריך אחד מהדפדפנים האלה, בגרסה הזו או בגרסה חדשה יותר:',
                 unsupportedHint: 'עדכון הדפדפן אמור לפתור את זה. ב־iPhone וב־iPad כל הדפדפנים פועלים על Safari מאחורי הקלעים, ולכן צריך לעדכן את iOS, לגרסה 18.2 ומעלה.',
@@ -662,6 +707,7 @@
             pt: {
                 loadFailed: 'Não foi possível carregar o Campfire. Verifique a conexão e tente novamente.',
                 loadFailedFirstVisit: 'Não foi possível carregar o Campfire. Ele precisa de conexão na primeira vez que é aberto neste navegador, então verifique a conexão e tente novamente.',
+                slow: 'Está a demorar mais do que o habitual.',
                 unsupportedTitle: 'Este navegador é antigo demais para o Campfire',
                 unsupported: 'O Campfire precisa de um destes navegadores, nesta versão ou em uma mais recente:',
                 unsupportedHint: 'Atualizar o navegador deve resolver. No iPhone ou iPad, todos os navegadores usam o Safari por baixo, então é o iOS que precisa ser atualizado, para a 18.2 ou mais recente.',
@@ -676,6 +722,7 @@
             pl: {
                 loadFailed: 'Nie udało się wczytać aplikacji Campfire. Sprawdź połączenie i spróbuj ponownie.',
                 loadFailedFirstVisit: 'Nie udało się wczytać aplikacji Campfire. Przy pierwszym uruchomieniu w tej przeglądarce potrzebuje połączenia, więc sprawdź połączenie i spróbuj ponownie.',
+                slow: 'To trwa dłużej niż zwykle.',
                 unsupportedTitle: 'Ta przeglądarka jest za stara dla aplikacji Campfire',
                 unsupported: 'Campfire potrzebuje jednej z tych przeglądarek, w tej wersji lub nowszej:',
                 unsupportedHint: 'Aktualizacja przeglądarki powinna to naprawić. Na iPhonie i iPadzie każda przeglądarka korzysta pod spodem z Safari, więc zaktualizować trzeba system iOS, do wersji 18.2 lub nowszej.',
@@ -690,6 +737,7 @@
             cs: {
                 loadFailed: 'Campfire se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.',
                 loadFailedFirstVisit: 'Campfire se nepodařilo načíst. Při prvním otevření v tomto prohlížeči potřebuje připojení, takže zkontroluj připojení a zkus to znovu.',
+                slow: 'Trvá to déle než obvykle.',
                 unsupportedTitle: 'Tento prohlížeč je pro Campfire příliš starý',
                 unsupported: 'Campfire potřebuje jeden z těchto prohlížečů, v této nebo novější verzi:',
                 unsupportedHint: 'Aktualizace prohlížeče by to měla vyřešit. Na iPhonu a iPadu všechny prohlížeče běží na Safari, takže aktualizovat je potřeba iOS, na verzi 18.2 nebo novější.',
@@ -704,6 +752,7 @@
             sk: {
                 loadFailed: 'Campfire sa nepodarilo načítať. Skontroluj pripojenie a skús to znova.',
                 loadFailedFirstVisit: 'Campfire sa nepodarilo načítať. Pri prvom otvorení v tomto prehliadači potrebuje pripojenie, takže skontroluj pripojenie a skús to znova.',
+                slow: 'Trvá to dlhšie než zvyčajne.',
                 unsupportedTitle: 'Tento prehliadač je pre Campfire príliš starý',
                 unsupported: 'Campfire potrebuje jeden z týchto prehliadačov, v tejto alebo novšej verzii:',
                 unsupportedHint: 'Aktualizácia prehliadača by to mala vyriešiť. Na iPhone a iPade všetky prehliadače bežia na Safari, takže aktualizovať treba iOS, na verziu 18.2 alebo novšiu.',
@@ -718,6 +767,7 @@
             uk: {
                 loadFailed: 'Не вдалося завантажити Campfire. Перевір з’єднання й спробуй ще раз.',
                 loadFailedFirstVisit: 'Не вдалося завантажити Campfire. Під час першого відкриття в цьому браузері йому потрібне з’єднання, тож перевір його й спробуй ще раз.',
+                slow: 'Це триває довше, ніж зазвичай.',
                 unsupportedTitle: 'Цей браузер застарий для Campfire',
                 unsupported: 'Campfire потрібен один із цих браузерів, у цій або новішій версії:',
                 unsupportedHint: 'Оновлення браузера має це виправити. На iPhone та iPad усі браузери працюють на основі Safari, тож оновити треба iOS — до 18.2 або новішої.',
@@ -732,6 +782,7 @@
             nl: {
                 loadFailed: 'Campfire kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.',
                 loadFailedFirstVisit: 'Campfire kon niet worden geladen. De eerste keer in deze browser is er een verbinding nodig, dus controleer die en probeer het opnieuw.',
+                slow: 'Dit duurt langer dan normaal.',
                 unsupportedTitle: 'Deze browser is te oud voor Campfire',
                 unsupported: 'Campfire heeft een van deze browsers nodig, in deze versie of nieuwer:',
                 unsupportedHint: 'De browser bijwerken zou dit moeten oplossen. Op een iPhone of iPad gebruikt elke browser onderhuids Safari, dus daar moet iOS worden bijgewerkt, naar 18.2 of nieuwer.',
@@ -746,6 +797,7 @@
             el: {
                 loadFailed: 'Δεν ήταν δυνατή η φόρτωση του Campfire. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.',
                 loadFailedFirstVisit: 'Δεν ήταν δυνατή η φόρτωση του Campfire. Χρειάζεται σύνδεση την πρώτη φορά που ανοίγει σε αυτόν τον browser, οπότε έλεγξέ την και δοκίμασε ξανά.',
+                slow: 'Αυτό διαρκεί περισσότερο από το συνηθισμένο.',
                 unsupportedTitle: 'Αυτός ο browser είναι πολύ παλιός για το Campfire',
                 unsupported: 'Το Campfire χρειάζεται έναν από αυτούς τους browser, σε αυτή την έκδοση ή νεότερη:',
                 unsupportedHint: 'Μια ενημέρωση του browser λογικά θα το διορθώσει. Σε iPhone ή iPad κάθε browser χρησιμοποιεί εσωτερικά το Safari, οπότε πρέπει να ενημερωθεί το iOS, στην έκδοση 18.2 ή νεότερη.',
@@ -761,6 +813,7 @@
                 dir: 'rtl',
                 loadFailed: 'بارگذاری Campfire ممکن نشد. اتصال را بررسی کنید و دوباره امتحان کنید.',
                 loadFailedFirstVisit: 'بارگذاری Campfire ممکن نشد. نخستین بار که در این مرورگر باز می‌شود به اتصال نیاز دارد، پس اتصال را بررسی کنید و دوباره امتحان کنید.',
+                slow: 'این کار بیشتر از معمول طول می‌کشد.',
                 unsupportedTitle: 'این مرورگر برای Campfire خیلی قدیمی است',
                 unsupported: 'Campfire به یکی از این مرورگرها، در این نسخه یا نسخه‌ای جدیدتر، نیاز دارد:',
                 unsupportedHint: 'به‌روزرسانی مرورگر باید مشکل را حل کند. در iPhone یا iPad همهٔ مرورگرها در پشت صحنه از Safari استفاده می‌کنند، پس این iOS است که باید به نسخهٔ 18.2 یا جدیدتر به‌روز شود.',
@@ -790,7 +843,9 @@
         var startedAt = 0;
         var isReady = false;
         var isFailed = false;
-        var shown = 0;
+        var isSlow = false;
+        var progressTimer = null;
+        var progressedAt = 0;
         // Whether the app is started from the build kept in the browser, which is downloaded before anything starts,
         // rather than straight from the network as the app asks for its files.
         var isKeeping = false;
@@ -802,6 +857,23 @@
         // not. So the download owns the first 92% of the bar and the rest is a decay that approaches
         // but never reaches the end, until the first composed frame reports back.
         var DOWNLOAD_SHARE = 0.92;
+
+        // An update ends by loading the page again, which is the middle of one launch and not the start of another, so the
+        // bar goes on from where the page before left it. Read once, so that a later reload starts from nothing.
+        var UPDATE_PROGRESS = 'campfire-update-progress';
+        var shown = BUILD ? window.campfireLaunch.resumedShare(takeProgressNote(), BUILD.id, DOWNLOAD_SHARE) : 0;
+        bar.style.transform = 'scaleX(' + shown.toFixed(4) + ')';
+        track.setAttribute('aria-valuenow', String(Math.round(shown * 100)));
+
+        function takeProgressNote() {
+            try {
+                var note = window.sessionStorage.getItem(UPDATE_PROGRESS);
+                window.sessionStorage.removeItem(UPDATE_PROGRESS);
+                return note;
+            } catch (e) {
+                return null;
+            }
+        }
 
         function isStarting() {
             if (isKeeping) {
@@ -877,6 +949,56 @@
             }
         }
 
+        // How long a launch may go without any progress before the page says that it is slow and offers Retry.
+        var SLOW_TIMEOUT = 30000;
+
+        /** Called for everything that moves a launch on: bytes that arrive, a file that is kept, the app's start. */
+        function noteProgress() {
+            progressedAt = Date.now();
+            if (isSlow) {
+                isSlow = false;
+                message.hidden = true;
+                retry.hidden = true;
+            }
+            if (progressTimer === null) {
+                progressTimer = setTimeout(checkProgress, SLOW_TIMEOUT);
+            }
+        }
+
+        /**
+         * A request nobody answers, or a start that hangs, reports no error. It may as well be a slow device compiling,
+         * so this only offers the way out: nothing is stopped, and the app takes the message away if it does start. A
+         * page in the background draws no frame, so its app cannot report back and is not slow.
+         */
+        function checkProgress() {
+            progressTimer = null;
+            if (isReady || isFailed) {
+                return;
+            }
+            var remaining = document.hidden ? SLOW_TIMEOUT : progressedAt + SLOW_TIMEOUT - Date.now();
+            if (remaining > 0) {
+                progressTimer = setTimeout(checkProgress, remaining);
+                return;
+            }
+            isSlow = true;
+            showRetry(text.slow);
+        }
+
+        function showRetry(explanation) {
+            message.textContent = explanation;
+            message.hidden = false;
+            retry.onclick = function () {
+                location.reload();
+            };
+            retry.hidden = false;
+        }
+
+        document.addEventListener('visibilitychange', function () {
+            if (progressTimer !== null) {
+                noteProgress();
+            }
+        });
+
         /**
          * Stops the bar where it is and says so. A download that failed, or a script that threw before
          * the app was up, would otherwise leave a bar that never moves again and nothing to do about it.
@@ -886,12 +1008,8 @@
                 return;
             }
             isFailed = true;
-            message.textContent = isKeeping && !isSaved ? text.loadFailedFirstVisit : text.loadFailed;
-            message.hidden = false;
-            retry.onclick = function () {
-                location.reload();
-            };
-            retry.hidden = false;
+            isSlow = false;
+            showRetry(cache && !isSaved ? text.loadFailedFirstVisit : text.loadFailed);
         }
 
         /**
@@ -1010,6 +1128,7 @@
                             completed++;
                         } else {
                             received += chunk.value.byteLength;
+                            noteProgress();
                             pump();
                         }
                         schedule();
@@ -1079,6 +1198,7 @@
             message.hidden = true;
             retry.hidden = true;
             track.hidden = false;
+            noteProgress();
             var script = document.createElement('script');
             script.src = window.campfireVersioned('campfire.js');
             // A script that fails to download reports it to its own tag only, never to the window.
@@ -1130,10 +1250,12 @@
         var UPDATE_WAITING = 'campfire-update-waiting';
         var DAILY_DAY = 'campfire-daily-day';
         var ANSWER_TIMEOUT = window.campfireLaunch.ANSWER_TIMEOUT;
-        // A download gives up when nothing has arrived for this long rather than after a total time, which a slow
-        // connection could never meet for sixteen megabytes.
+        // A download gives up when nothing has arrived for this long, of any file, rather than after a total time, which a
+        // slow connection could never meet for sixteen megabytes. Of any file, since one may wait its turn behind the binaries.
         var STALL_TIMEOUT = 15000;
-        var CONCURRENT_DOWNLOADS = 4;
+        // Most of a build's files are icons of a few hundred bytes, whose cost is the round trip: with only a few at a
+        // time they would still be arriving long after the binaries.
+        var CONCURRENT_DOWNLOADS = 16;
         var folder = new URL('.', document.baseURI).href;
         var cache = null;
 
@@ -1144,6 +1266,7 @@
             isTurnedAway = false;
             answerSharedLinks();
             noteClaim();
+            noteProgress();
             if (!BUILD || !window.caches || !window.crypto || !window.crypto.subtle) {
                 startApp();
                 return;
@@ -1302,7 +1425,8 @@
          * Tops up the page's own build and finds out whether it is complete. Missing files are asked for even without
          * an answer from the deployment, since a slow first visit is still online; the page itself can only be kept
          * with one, which is what its digest comes from. A file that cannot be had is not a failure here: the app
-         * still starts, asks the network for it, and fails the ordinary way if that cannot answer either.
+         * still starts, asks the network for it, and fails the ordinary way if that cannot answer either. The bar then
+         * measures the binaries as the app fetches them, as where nothing can be kept.
          *
          * The cache is only asked again where this launch wrote to it. The worker is asked again wherever it was not
          * active yet, since it was registered at the start of this very launch and a first visit finds it installing.
@@ -1311,6 +1435,9 @@
             var missing = window.campfireLaunch.missingFiles(BUILD.files, inspection.kept, folder);
             var isKept = inspection.isPageKept;
             return download(missing).catch(function () {
+                isKeeping = false;
+                expected = BUILD.binaryBytes;
+                received = 0;
             }).then(function () {
                 return isKept || !answer ? undefined : keepPage(answer.page).then(function () {
                     isKept = true;
@@ -1337,6 +1464,7 @@
             }).then(function () {
                 try {
                     window.sessionStorage.setItem(RELOADED_FOR, answer.id);
+                    window.sessionStorage.setItem(UPDATE_PROGRESS, window.campfireLaunch.progressNote(answer.id, shown));
                 } catch (e) {
                 }
                 location.reload();
@@ -1394,41 +1522,58 @@
         }
 
         /**
-         * Downloads and keeps [files], a few at a time, counting their bytes for the bar. The first file that fails
-         * stops the rest, since the build they belong to cannot be started either way.
+         * Downloads and keeps [files], several at a time, counting their bytes for the bar. Once one has failed for good no
+         * other is started, since the build they belong to is not whole either way, but those on their way are finished
+         * and kept: a binary of twenty megabytes is not thrown away for an icon, and the next attempt starts with it.
          */
         function download(files) {
-            files.forEach(function (file) {
+            var queue = window.campfireLaunch.downloadOrder(files);
+            var failure = null;
+            queue.forEach(function (file) {
                 expected += file.entry.size;
             });
             schedule();
-            var next = 0;
-            var controllers = [];
-            var isStopped = false;
 
             function worker() {
-                if (isStopped || next >= files.length) {
+                if (failure || queue.length === 0) {
                     return Promise.resolve();
                 }
-                var file = files[next++];
-                var controller = new AbortController();
-                controllers.push(controller);
-                return fetchChecked(file.address, file.entry.sha256, null, controller).then(function (response) {
+                var file = queue.shift();
+                return fetchChecked(file.address, file.entry.sha256, null).then(function (response) {
                     return cache.put(file.address, response);
+                }).then(noteProgress, function (error) {
+                    failure = failure || error;
                 }).then(worker);
             }
 
             var workers = [];
-            for (var i = 0; i < Math.min(CONCURRENT_DOWNLOADS, files.length); i++) {
+            for (var i = 0; i < CONCURRENT_DOWNLOADS; i++) {
                 workers.push(worker());
             }
-            return Promise.all(workers).catch(function (error) {
-                isStopped = true;
-                controllers.forEach(function (controller) {
-                    controller.abort();
-                });
-                throw error;
+            return Promise.all(workers).then(function () {
+                if (failure) {
+                    throw failure;
+                }
             });
+        }
+
+        /** [fetchOnce], asked again a moment later where the connection broke or the host was the one to fail. */
+        function fetchChecked(address, digest, type) {
+            var failures = 0;
+            return (function attempt() {
+                return fetchOnce(address, digest, type).catch(function (error) {
+                    failures++;
+                    // fetch() and a body cut short report a broken connection as a TypeError, and an abort as another error.
+                    var status = error.status || (error instanceof TypeError ? 0 : null);
+                    var delay = window.campfireLaunch.retryDelay(failures, status);
+                    if (delay === null) {
+                        throw error;
+                    }
+                    return new Promise(function (resolve) {
+                        setTimeout(resolve, delay);
+                    }).then(attempt);
+                });
+            })();
         }
 
         /**
@@ -1436,34 +1581,38 @@
          * nothing else. The binaries are always application/wasm, which is what lets them compile as they stream
          * out of the cache, whatever the host said.
          */
-        function fetchChecked(address, digest, type, abortController) {
-            var controller = abortController || new AbortController();
-            var stall = null;
+        function fetchOnce(address, digest, type) {
+            var controller = new AbortController();
+            var askedAt = Date.now();
+            var length = 0;
+            var stall = setTimeout(giveUpWhenStalled, STALL_TIMEOUT);
 
-            function wait() {
-                clearTimeout(stall);
-                stall = setTimeout(function () {
+            function giveUpWhenStalled() {
+                var remaining = Math.max(askedAt, progressedAt) + STALL_TIMEOUT - Date.now();
+                if (remaining > 0) {
+                    stall = setTimeout(giveUpWhenStalled, remaining);
+                } else {
                     controller.abort();
-                }, STALL_TIMEOUT);
+                }
             }
 
-            wait();
             return versionedFetch(address, { cache: 'no-cache', signal: controller.signal }).then(function (response) {
                 if (!response.ok || !response.body) {
-                    throw new Error('Could not download ' + address);
+                    var refusal = new Error('Could not download ' + address);
+                    refusal.status = response.status;
+                    throw refusal;
                 }
                 var contentType = type || (/\.wasm$/.test(new URL(address).pathname)
                     ? 'application/wasm'
                     : response.headers.get('Content-Type') || 'application/octet-stream');
                 var reader = response.body.getReader();
                 var chunks = [];
-                var length = 0;
                 return (function pump() {
                     return reader.read().then(function (chunk) {
                         if (chunk.done) {
                             return undefined;
                         }
-                        wait();
+                        noteProgress();
                         chunks.push(chunk.value);
                         length += chunk.value.byteLength;
                         received += chunk.value.byteLength;
@@ -1490,6 +1639,8 @@
                 });
             }).catch(function (error) {
                 clearTimeout(stall);
+                // Taken back, since the file is asked for again or not at all.
+                received -= length;
                 throw error;
             });
         }

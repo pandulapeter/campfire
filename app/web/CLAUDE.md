@@ -38,7 +38,9 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
 - The loading screen's progress bar is **determinate** (the binaries are tens of MB): without a kept build, an inline
   script wraps `fetch` and counts `.wasm` bodies on a clone of each response — **the response itself must stay
   untouched**, since its URL and HTTP cache entry let `instantiateStreaming` compile while downloading and let Chromium
-  cache the compiled code. Its texts follow `navigator.language`, and a language's block may set `dir` on the page.
+  cache the compiled code. It counts only what arrived, and an update and the reload it ends in are one bar
+  (`campfire-update-progress` in session storage, read once). 30 s without progress only offers Retry: a slow device may
+  still be compiling, so nothing is stopped. Its texts follow `navigator.language`, and a language's block may set `dir` on the page.
 - `isBrowserSupported` validates two tiny modules (Wasm GC and the legacy exception handling this Kotlin emits). **If
   the compiler moves to try_table, update the probe and the named browser versions** — check `campfire.wasm` after a
   Kotlin upgrade.
@@ -85,7 +87,9 @@ the folder's address. Once the page holds the Web Lock (so one tab writes the ca
 and fetches `build.json` (`no-store`; `navigator.onLine` is not trusted), waiting 3 s, or until 0.8 s into the launch
 when the kept build is whole. A late answer naming another build is noted (`campfire-update-waiting`) so the next
 launch waits the full 3 s. Another build is downloaded and the page reloads once per build id per tab; no answer, or a
-failed update, starts the kept build. Downloads give up after 15 s without data, never on a total time.
+failed update, starts the kept build. Downloads give up after 15 s without data **of any file** (one may be queued
+behind the binaries), never on a total time; a broken connection or a 429/5xx is retried twice, anything else is final,
+and a failure lets the files on their way finish.
 
 - **The first ask of each UTC day per browser profile goes to `daily/build.json`** (`deploymentPath`, the same file
   under an address of its own, written beside `build.json`), so the website's request counts tell browsers from

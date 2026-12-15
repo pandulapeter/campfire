@@ -141,6 +141,33 @@ test('a build is missing exactly the files the cache does not hold under their o
     assert.equal(launch.missingFiles(FILES, everything, SCOPE).length, 0);
 });
 
+test('the largest files are downloaded first, and the list given is left as it was', () => {
+    const missing = launch.missingFiles(FILES, [], SCOPE);
+    assert.deepEqual(plain(launch.downloadOrder(missing)).map(file => file.entry.size), [30, 20, 10]);
+    assert.deepEqual(plain(missing).map(file => file.path), Object.keys(FILES).sort());
+});
+
+test('a file is asked for again only after a failure that may pass, and only twice', () => {
+    for (const status of [0, 429, 500, 503]) {
+        assert.ok(launch.retryDelay(1, status) > 0);
+        assert.ok(launch.retryDelay(2, status) > launch.retryDelay(1, status));
+        assert.equal(launch.retryDelay(3, status), null);
+    }
+    for (const status of [null, 200, 403, 404]) {
+        assert.equal(launch.retryDelay(1, status), null);
+    }
+});
+
+test('the bar goes on after an update only on the page of the build it downloaded', () => {
+    const note = launch.progressNote('b2', 0.85);
+    assert.equal(launch.resumedShare(note, 'b2', 0.92), 0.85);
+    assert.equal(launch.resumedShare(launch.progressNote('b2', 0.99), 'b2', 0.92), 0.92);
+    assert.equal(launch.resumedShare(note, 'a1', 0.92), 0);
+    for (const unreadable of [null, '', 'b2', 'b2:', 'b2:x', 'b2:-1']) {
+        assert.equal(launch.resumedShare(unreadable, 'b2', 0.92), 0);
+    }
+});
+
 test('only what the build does not name is deleted, and never the kept page', () => {
     const own = launch.addressOf('campfire.js', FILES['campfire.js'], SCOPE);
     const other = `${SCOPE}abc.wasm?v=dddddddddddddddd`;
