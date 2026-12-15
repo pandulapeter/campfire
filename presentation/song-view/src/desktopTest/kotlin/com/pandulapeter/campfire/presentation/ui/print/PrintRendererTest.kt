@@ -15,10 +15,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +33,6 @@ import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.ui.notation.NotationFixtures
 import com.pandulapeter.campfire.presentation.ui.notation.parseNotationDrawing
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
-import com.pandulapeter.campfire.presentation.ui.theme.scriptFaces
 import kotlinx.coroutines.runBlocking
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -464,26 +461,19 @@ internal class PrintRendererTest {
         Unit
     }
 
-    @Test fun `a right-to-left text and one mixed with Latin measure as laid out in the bundled face of their script`() {
+    @Test fun `Hebrew and Persian are drawn in Inter in every weight and their lines are as tall as a Latin one`() {
+        val fonts = File(System.getProperty("campfire.presentationResources"), "commonMain/composeResources/font")
+        val inter = FontFamily(
+            listOf("regular" to FontWeight.Normal, "medium" to FontWeight.Medium, "bold" to FontWeight.Bold)
+                .map { (name, weight) -> Font("inter_$name", File(fonts, "inter_$name.ttf").readBytes(), weight) },
+        )
         val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr)
-        val textStyle = TextStyle(fontFamily = FontFamily.Default, fontSize = 14.sp, fontFeatureSettings = "liga=0")
-        listOf(
-            Triple("Hebrew", "noto_sans_hebrew_regular", listOf("הבה נגילה", "Hava נגילה now")),
-            // The second word of the first holds a zero-width non-joiner, which no bundled face has.
-            Triple("Arabic", "vazirmatn_regular", listOf("من می\u200cروم", "Gole گل یخ now")),
-        ).forEach { (script, file, texts) ->
-            val face = scriptFaces.single { it.script == script }
-            val family = FontFamily(Font(file, File(System.getProperty("campfire.presentationResources"), "commonMain/composeResources/font/$file.ttf").readBytes()))
-            val renderer = PrintRenderer(measurer, scriptFontFamilies = listOf(face to family))
-            texts.forEach { text ->
-                val spanned = buildAnnotatedString {
-                    append(text)
-                    face.runsIn(text).forEach { addStyle(SpanStyle(fontFamily = family), it.first, it.last + 1) }
-                }
-                val layout = measurer.measure(spanned, textStyle, softWrap = false, density = Density(1f), layoutDirection = LayoutDirection.Ltr)
-                val boxes = text.indices.map { layout.getBoundingBox(it) }
-                assertEquals(boxes.maxOf { it.right } - boxes.minOf { it.left }, renderer.width(text, PrintStyle(14f)), text)
-            }
+        listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.Bold).forEach { weight ->
+            // A face fallen back to has a line height of its own. The second text holds a zero-width non-joiner.
+            fun boxes(text: String) = measurer.measure(text, TextStyle(fontFamily = inter, fontWeight = weight, fontSize = 100.sp), softWrap = false)
+                .let { layout -> text.indices.map { layout.getBoundingBox(it) }.filter { it.width > 0f }.map { it.top to it.bottom }.toSet() }
+            val latin = boxes("Hello")
+            listOf("הבה נגילה שָׁלוֹם", "من می\u200cروم، چطور؟ ۱۲۳", "Hello گل יום").forEach { assertEquals(latin, boxes(it), "$it $weight") }
         }
     }
 }

@@ -24,14 +24,13 @@ import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.print.PrintPictures
 import com.pandulapeter.campfire.presentation.ui.print.PrintRenderer
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
-import com.pandulapeter.campfire.presentation.ui.theme.ScriptFace
 
 /**
  * What [ExportScreen] makes its [PrintRenderer]s with, a new one for each layout and file, in the faces the viewer sets a
- * song in and [scriptFontFamilies], with the songs' pictures from the app's library.
+ * song in, with the songs' pictures from the app's library.
  */
 @Composable
-internal fun rememberPrintRendererFactory(scriptFontFamilies: List<Pair<ScriptFace, FontFamily>>): () -> PrintRenderer {
+internal fun rememberPrintRendererFactory(): () -> PrintRenderer {
     val fontResolver = LocalFontFamilyResolver.current
     val localeList = LocalLocaleList.current
     val monospaceFontFamily = LocalMonospaceFontFamily.current
@@ -42,13 +41,12 @@ internal fun rememberPrintRendererFactory(scriptFontFamilies: List<Pair<ScriptFa
     val context = LocalPlatformContext.current
     val scope = rememberCoroutineScope()
     val pictures = remember(imageLoader, context, scope) { PrintPictures(imageLoader, context, scope) }
-    return remember(fontResolver, localeList, monospaceFontFamily, textFontFamily, scriptFontFamilies, pictures) {
+    return remember(fontResolver, localeList, monospaceFontFamily, textFontFamily, pictures) {
         {
             PrintRenderer(
                 measurer = TextMeasurer(fontResolver, localeList, Density(1f), LayoutDirection.Ltr, cacheSize = 256),
                 monospaceFontFamily = monospaceFontFamily,
                 textFontFamily = textFontFamily,
-                scriptFontFamilies = scriptFontFamilies,
                 pictures = pictures,
             )
         }

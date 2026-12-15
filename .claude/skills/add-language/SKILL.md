@@ -42,9 +42,8 @@ python3 $L preflight <code> --sample "<sample>"
 
 - **Exit 2 (`ABORT` lines): stop.** Make no changes. Tell the user that `<Language>` needs groundwork before it can be
   added, quoting each `ABORT` line, and what that groundwork is:
-  - *fonts*: Inter and JetBrains Mono hold Latin, Greek, and Cyrillic, and `ui/theme/ScriptFaces.kt` one row per other
-    script (Hebrew and Arabic so far). A script no row covers needs a row there, its face subset by
-    `tools/fonts/script_faces.py`, and credited (root `CLAUDE.md` → Build).
+  - *fonts*: the bundled Inter and JetBrains Mono hold Latin, Greek, Cyrillic, Hebrew, and Arabic. Another script needs a
+    row in `tools/fonts/script_faces.py`, a run of it, and its face credited (root `CLAUDE.md` → Build).
   - *code*: a regional variant, or a retired code (`iw`): the language is added under the code `LanguageCodes` folds
     to, which also maps what Android reports.
 - **A plural `NOTE` saying `PluralRules.kt` has no row**: that groundwork is the run's, done before step 3. Add the

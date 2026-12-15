@@ -53,7 +53,7 @@ import kotlin.math.roundToInt
  * costs nothing when there is nothing to correct: a preference that resolves to the palette already on screen is not a
  * change and does not animate.
  *
- * @param content Told whether the app's fonts are in (see [interfaceTypography] and [ProvideScriptFaces]), before which
+ * @param content Told whether the app's fonts are in (see [interfaceTypography] and [ProvideFallbackFonts]), before which
  *   it must lay out no text: the web would download a substitute for every character its built-in font lacks. Told
  *   as well whether the scheme it is drawn in is also the final one, which is what holds the launch screen in front of
  *   the app until the colors underneath have stopped moving, and given the launch screen's colors.
@@ -153,7 +153,7 @@ fun CampfireTheme(
         progress.animateTo(1f, MOTION_SCHEME.defaultEffectsSpec())
     }
     val typography = interfaceTypography()
-    ProvideScriptFaces { areScriptFacesIn ->
+    ProvideFallbackFonts { areFallbackFontsIn ->
         MaterialExpressiveTheme(
             colorScheme = lerp(start, stop, steppedProgress),
             motionScheme = MOTION_SCHEME,
@@ -168,7 +168,7 @@ fun CampfireTheme(
                 // composition - so the target being reached is read from the schemes rather than from the animation
                 // alone, which is not running yet in that one frame.
                 val isColorSchemeSettled = targetColorScheme === stop && !progress.isRunning && !launchProgress.isRunning
-                val areFontsIn = typography != null && areScriptFacesIn
+                val areFontsIn = typography != null && areFallbackFontsIn
                 content(areFontsIn, areFontsIn && isColorSchemeSettled, launchScreenColors)
             }
         }

@@ -27,11 +27,8 @@ import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.allFontResources
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
-import com.pandulapeter.campfire.presentation.ui.theme.scriptFaces
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -52,9 +49,6 @@ class PdfRoundTripTest {
         measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr),
         monospaceFontFamily = bundledFontFamily("jetbrains_mono_regular" to FontWeight.Normal, "jetbrains_mono_bold" to FontWeight.Bold),
         textFontFamily = bundledFontFamily("inter_regular" to FontWeight.Normal, "inter_medium" to FontWeight.Medium, "inter_bold" to FontWeight.Bold),
-        scriptFontFamilies = scriptFaces.map { face ->
-            face to bundledFontFamily(Res.allFontResources.entries.single { it.value == face.font }.key to FontWeight.Normal)
-        },
     )
     private val songRenderer = testSongRenderer()
     private val labels = PrintLabels(

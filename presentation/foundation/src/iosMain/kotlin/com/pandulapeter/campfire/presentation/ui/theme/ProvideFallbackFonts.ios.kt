@@ -10,7 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.theme
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.font.FontFamily
 
 @Composable
-actual fun scriptFontFamilies(): List<Pair<ScriptFace, FontFamily>>? = bundledScriptFontFamilies()
+internal actual fun ProvideFallbackFonts(
+    content: @Composable (areFallbackFontsIn: Boolean) -> Unit,
+) = content(true)

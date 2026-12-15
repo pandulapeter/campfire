@@ -38,7 +38,6 @@ ENGLISH = RESOURCES / "values/strings.xml"
 FONTS = sorted(p for p in (RESOURCES / "font").glob("*.ttf") if p.name.startswith(("inter_", "jetbrains_mono_")))
 
 LOCALIZATION = ROOT / "presentation/resources/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/localization"
-SCRIPT_FACES = ROOT / "presentation/foundation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/theme/ScriptFaces.kt"
 LANGUAGE_NAMES = ROOT / "presentation/design-system/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/components/preferences"
 PLURAL_RULES = LOCALIZATION / "PluralRules.kt"
 LANGUAGES = ROOT / "libs/chordpro/src/commonMain/kotlin/com/pandulapeter/campfire/chordpro/language"
@@ -59,25 +58,6 @@ def right_to_left_codes():
 
 def is_right_to_left(code):
     return retired_codes().get(code, code) in right_to_left_codes()
-
-
-def script_faces():
-    """Every row of the script-face table as (script, code point ranges, font file), read as
-    tools/fonts/script_faces.py reads it."""
-    for row in re.findall(r"ScriptFace\((.*?)\n    \)", SCRIPT_FACES.read_text(), re.DOTALL):
-        script = re.search(r'script = "([^"]+)"', row).group(1)
-        ranges = [(int(a, 16), int(b, 16)) for a, b in re.findall(r"0x([0-9A-Fa-f]+)\.\.0x([0-9A-Fa-f]+)", row)]
-        font = RESOURCES / "font" / (re.search(r"Res\.font\.(\w+)", row).group(1) + ".ttf")
-        yield script, ranges, font
-
-
-def face_covering(character):
-    """The row of the script-face table that draws [character], or None."""
-    point = ord(character)
-    for face in script_faces():
-        if any(start <= point <= end for start, end in face[1]) and point in font_map(face[2]):
-            return face
-    return None
 
 
 def plural_categories(code):
@@ -142,23 +122,11 @@ def font_map(path):
 
 def missing_glyphs(text):
     """
-    Characters of [text] Inter or JetBrains Mono cannot draw and no row of the script-face table covers either, by font.
-    The app draws only its bundled faces where the platform has none of its own (the web, Linux), so these would be
-    boxes there.
+    Characters of [text] the bundled Inter or JetBrains Mono cannot draw, by font. These would be in a face of the
+    system's, and boxes where it has none (the web, Linux).
     """
     characters = {c for c in text if not c.isspace() and unicodedata.category(c)[0] != "C"}
-    characters = {c for c in characters if face_covering(c) is None}
     return {path.name: sorted(c for c in characters if ord(c) not in font_map(path)) for path in FONTS if any(ord(c) not in font_map(path) for c in characters)}
-
-
-def faces_for(text):
-    """The rows of the script-face table that draw some character of [text]."""
-    faces = {}
-    for character in set(text):
-        face = face_covering(character) if ord(character) > 0x7F else None
-        if face is not None:
-            faces[face[0]] = face
-    return list(faces.values())
 
 
 def right_to_left(text):
@@ -194,15 +162,11 @@ def preflight(code, sample):
                      "0 reads apart (\"No songs\")." + (" " + PLURAL_NOTES[code] if code in PLURAL_NOTES else ""))
     if code in CASING_NOTES:
         notes.append("Casing: " + CASING_NOTES[code])
-    for script, _, font in faces_for(sample):
-        notes.append(f"Fonts: the {script} row of ScriptFaces.kt ({font.name}, Regular only; Android, Apple, and Windows "
-                     "draw their own face) draws the script.")
     missing = missing_glyphs(sample)
     if missing:
         blockers.append("No bundled face can draw: " +
                         "; ".join(f"{font}: {' '.join(chars)}" for font, chars in missing.items()) +
-                        ". Inter and JetBrains Mono hold Latin, Greek, and Cyrillic; another script needs a row in "
-                        "ScriptFaces.kt, a run of tools/fonts/script_faces.py, and the face credited first.")
+                        ". Another script needs a row in tools/fonts/script_faces.py, a run of it, and the face credited first.")
     for note in notes:
         print("NOTE  " + note)
     for blocker in blockers:

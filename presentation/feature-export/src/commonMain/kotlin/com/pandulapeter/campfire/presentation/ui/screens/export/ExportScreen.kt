@@ -83,7 +83,6 @@ import com.pandulapeter.campfire.presentation.ui.print.withinFeatures
 import com.pandulapeter.campfire.presentation.ui.share.StopSharingConfirmation
 import com.pandulapeter.campfire.presentation.ui.share.shareTargetOf
 import com.pandulapeter.campfire.presentation.ui.tabs.rememberTabNoticeLabels
-import com.pandulapeter.campfire.presentation.ui.theme.scriptFontFamilies
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -118,9 +117,7 @@ internal fun ExportScreen(
     val exportProgress by holders.exportController.pdfExportProgress.collectAsStateWithLifecycle()
     val isFileTransferActive by holders.exportController.isFileTransferActive.collectAsStateWithLifecycle()
     val filePicker = LocalFilePicker.current
-    // Null on the web until the faces of other scripts are in, which holds the layout back rather than lay it out twice.
-    val scriptFontFamilies = scriptFontFamilies()
-    val newRenderer = rememberPrintRendererFactory(scriptFontFamilies.orEmpty())
+    val newRenderer = rememberPrintRendererFactory()
     val renderer = remember(newRenderer) { newRenderer() }
     val tabNoticeLabels = rememberTabNoticeLabels()
     val labels = rememberPrintLabels(preferences)
@@ -162,7 +159,7 @@ internal fun ExportScreen(
     )
     val laidOut by produceLaidOutDocument(
         state = state,
-        source = printedSource.takeIf { scriptFontFamilies != null },
+        source = printedSource,
         settings = printedSettings,
         labels = labels,
         renderer = renderer,

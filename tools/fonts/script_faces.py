@@ -7,65 +7,110 @@
 # https://mozilla.org/MPL/2.0/.
 
 """
-Subsets a script face to the code point ranges its row of the script-face table names, and writes it where the app
-reads it from: `presentation/resources/src/commonMain/composeResources/font/<resource>.ttf`.
-
-The table is `scriptFaces` in `ScriptFaces.kt` (`:presentation`'s `ui/theme`), one `ScriptFace(...)` per script Inter
-and JetBrains Mono lack, each naming its ranges as `0x0590..0x05FF` and its file as `Res.font.<resource>`. This script
-reads both from there, so a face for another script is a row in that table and one run of this script on the face's
-upstream file (an unhinted static instance from the notofonts GitHub releases), and nothing else:
+Merges the letters of the scripts Inter and JetBrains Mono lack into the bundled files of both, so that they are drawn
+alike on every platform and no text engine falls back to a face of the system's for them. Each script is a row of
+`SCRIPTS` below: the upstream face its letters come from and the code points taken. Each bundled file takes them in its
+own weight, scaled to its em:
 
     pip install fonttools
-    python3 tools/fonts/script_faces.py noto_sans_hebrew_regular NotoSansHebrew-Regular.ttf
+    python3 tools/fonts/script_faces.py <folder>
 
-Only the ranges are kept, with every layout feature the face has for them (the marks of a pointed text are placed by
-its `mark` and `mkmk` lookups), every name record (the license and its address among them), and no hinting, as
-Inter and JetBrains Mono have none either. A face whose license reserves its font name (the OFL's "Reserved Font
-Name", which Noto's does not) cannot be used this way: a subset is a modified version, which would have to be renamed.
+<folder> holds every row's `<face>-Regular.ttf`, `-Medium.ttf`, and `-Bold.ttf`: the unhinted static instances of the
+notofonts GitHub releases, and `fonts/ttf` of Vazirmatn's.
+
+A file keeps its own line metrics, names, and fixed pitch, so a line of Latin is as tall as it was and the editor's
+columns stay: a script's tallest marks reach past the line instead. The layout features of each script come along (joined
+letters, the placing of marks), and its copyright notice is added to the file's. Rerunning it replaces what it merged, so
+another script is a row here, a run, and the face's license credited. `symbols.py` is run before it on a new subset.
+
+A face whose license reserves its font name (the OFL's "Reserved Font Name") cannot be merged under another name's file
+without a look at what that asks; none of those here does.
 """
 
+import copy
 import pathlib
-import re
 import sys
+import tempfile
 
 from fontTools import subset
+from fontTools.merge import Merger
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.scaleUpem import scale_upem
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-TABLE = ROOT / "presentation/foundation/src/commonMain/kotlin/com/pandulapeter/campfire/presentation/ui/theme/ScriptFaces.kt"
 FONTS = ROOT / "presentation/resources/src/commonMain/composeResources/font"
 
+SCRIPTS = {
+    "Hebrew": ("NotoSansHebrew", [(0x0590, 0x05FF), (0xFB1D, 0xFB4F)]),
+    # The letters of Arabic and Persian, their older presentation forms included, which some pages still spell words with,
+    # and the joiners Persian spells words with, which a text engine choosing a font per character has to find here too.
+    "Arabic": ("Vazirmatn", [(0x0600, 0x06FF), (0x200C, 0x200D), (0xFB50, 0xFDFF), (0xFE70, 0xFEFC)]),
+}
 
-def rows(table):
-    """Every `ScriptFace(...)` of the table, as the resource it names and the ranges it lists."""
-    for row in re.findall(r"ScriptFace\((.*?)\n    \)", table, re.DOTALL):
-        resources = re.findall(r"Res\.font\.(\w+)", row)
-        ranges = [(int(start, 16), int(end, 16)) for start, end in re.findall(r"0x([0-9A-Fa-f]+)\.\.0x([0-9A-Fa-f]+)", row)]
-        if len(resources) != 1 or not ranges:
-            sys.exit(f"A row of {TABLE.name} names no single font or no range:\n{row}")
-        yield resources[0], ranges
+# What a bundled file keeps of its own, which a merge would widen to the largest of its sources.
+KEPT = {
+    "hhea": ["ascent", "descent", "lineGap"],
+    "OS/2": ["sTypoAscender", "sTypoDescender", "sTypoLineGap", "usWinAscent", "usWinDescent", "xAvgCharWidth", "panose", "fsSelection",
+             "sxHeight", "sCapHeight"],
+    "post": ["isFixedPitch", "underlinePosition", "underlineThickness", "italicAngle"],
+}
 
 
-def main(resource, source):
-    ranges = dict(rows(TABLE.read_text(encoding="utf-8"))).get(resource)
-    if ranges is None:
-        sys.exit(f"No row of {TABLE.name} names Res.font.{resource}.")
-    font = TTFont(source)
+def subsetted(font, unicodes):
     options = subset.Options()
     options.layout_features = ["*"]
     options.name_IDs = ["*"]
     options.name_languages = ["*"]
+    options.notdef_outline = True
+    options.glyph_names = True
     options.hinting = False
     options.drop_tables += ["FFTM"]
     subsetter = subset.Subsetter(options)
-    subsetter.populate(unicodes=[code_point for start, end in ranges for code_point in range(start, end + 1)])
+    subsetter.populate(unicodes=unicodes)
     subsetter.subset(font)
-    target = FONTS / f"{resource}.ttf"
-    font.save(target)
-    print(f"{target.relative_to(ROOT)}: {len(font.getBestCmap())} characters, {target.stat().st_size} bytes")
+    return font
+
+
+def code_points(ranges):
+    return {code_point for start, end in ranges for code_point in range(start, end + 1)}
+
+
+def merged(path, upstream):
+    weight = path.stem.rpartition("_")[2].capitalize()
+    base = TTFont(path)
+    scripts = set().union(*(code_points(ranges) for _, ranges in SCRIPTS.values()))
+    notices = [str(base["name"].getName(0, 3, 1, 0x409)).split("\n")[0]]
+    subsetted(base, set(base.getBestCmap()) - scripts)
+    kept = {table: {field: copy.deepcopy(getattr(base[table], field)) for field in fields} for table, fields in KEPT.items()}
+    names = copy.deepcopy(base["name"])
+    with tempfile.TemporaryDirectory() as folder:
+        sources = [pathlib.Path(folder) / "base.ttf"]
+        base.save(sources[0])
+        for face, ranges in SCRIPTS.values():
+            font = TTFont(upstream / f"{face}-{weight}.ttf")
+            notices.append(str(font["name"].getName(0, 3, 1, 0x409)))
+            subsetted(font, code_points(ranges))
+            scale_upem(font, base["head"].unitsPerEm)
+            sources.append(pathlib.Path(folder) / f"{face}.ttf")
+            font.save(sources[-1])
+        result = Merger().merge([str(source) for source in sources])
+    for table, fields in kept.items():
+        for field, value in fields.items():
+            setattr(result[table], field, value)
+    result["name"] = names
+    for record in names.names:
+        if record.nameID == 0:
+            record.string = "\n".join(notices)
+    return result
+
+
+def main(upstream):
+    for path in sorted(FONTS.glob("*.ttf")):
+        merged(path, pathlib.Path(upstream)).save(path)
+        print(f"{path.name}: {len(TTFont(path).getBestCmap())} characters, {path.stat().st_size} bytes")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 2:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1])

@@ -11,7 +11,13 @@ package com.pandulapeter.campfire.presentation.ui.theme
 
 import androidx.compose.runtime.Composable
 
+/**
+ * Has the web, which has no fonts of its own, fall back to the bundled ones for a character the font a text asks for
+ * lacks. Elsewhere the platform's fonts are the fallback, and nothing is registered.
+ *
+ * @param content Told whether the fonts are in: always, except on the web, which has to fetch them first.
+ */
 @Composable
-internal actual fun ProvideScriptFaces(
-    content: @Composable (areScriptFacesIn: Boolean) -> Unit,
-) = content(true)
+internal expect fun ProvideFallbackFonts(
+    content: @Composable (areFallbackFontsIn: Boolean) -> Unit,
+)

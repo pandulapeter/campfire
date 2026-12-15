@@ -61,29 +61,23 @@ own counterpart (its AutoMirrored icons), so the tag, checklist, and playlist re
 
 **Bundled on every platform**: Inter for the interface, JetBrains Mono (no-ligatures) for tabs and the editor, so a song
 looks and breaks the same on a phone, a computer, and paper. Subset to Latin, Greek, and Cyrillic; Inter's ♭ ♮ ♯,
-JetBrains Mono's ♮, and both's ⌘ are drawn in by `tools/fonts/symbols.py`, rerun on any new subset. Others fall back to
-the script faces below and system fonts (on the web Skia's Roboto, then fonts Compose downloads from Google), so a string
-uses no visible character the bundled files lack; a new one is drawn in there.
+JetBrains Mono's ♮, and both's ⌘ are drawn in by `tools/fonts/symbols.py`, and Hebrew (Noto Sans Hebrew) and Arabic
+(Vazirmatn, made for Persian) merged in, in each file's own weight, by `tools/fonts/script_faces.py`; both are rerun, in
+that order, on any new subset. Anything else falls back to system fonts (on the web Skia's Roboto, then fonts Compose
+downloads from Google), so a string uses no visible character the bundled files lack; a new one is drawn in there.
 
+- **A script is merged in, never bundled beside**: Skia asks the platform's fonts before any registered face, so a file
+  of its own is drawn only where the system has none. Another script is a row of `SCRIPTS`, a run, and its license
+  credited.
+- **The files keep Inter's and JetBrains Mono's line metrics**: a script's own would make every Latin line taller.
 - The type scale is read before the first frame except on the web, whose actual returns null until all three weights are
   fetched, and after five seconds falls back to Material's, since a failed fetch is never reported. **The app lays out no
   text until then** (`areFontsIn`): no line is laid out twice, and no ♭ is asked of Google.
 - `LocalMonospaceFontFamily` is provided by the theme so the web fetches it at launch.
 - `app/web`'s `index.html` preloads them **by their path in the distribution**: renaming one means renaming it there.
 
-### Script faces
-
-- `ScriptFaces.kt` is the table of faces for scripts Inter lacks, a row each; `tools/fonts/script_faces.py` subsets an
-  upstream file to its row's ranges, so another script is a row, a run, and its license credited. No code asks for a
-  script by name. Only the print names the faces (`scriptFontFamilies`, `ScriptFace.runsIn`), so a PDF is the same on
-  every platform; the web holds the layout until they are fetched, five seconds at most.
-- `ProvideScriptFaces` registers them as **fallbacks** of Skia's font collection. Skia asks the platform's fonts first,
-  so the bundled face is what the web and a Linux desktop without one draw; it takes a fallback by character alone, the
-  first registered face having it whatever the weight, so only Regular is bundled and no two rows may share a character
-  (tested). Android does nothing: its system fallback's Hebrew is Noto Sans Hebrew. JetBrains Mono falls back the same
-  way, so the editor's Hebrew is proportional.
-- **The web fetches every face at launch** (preloaded by `index.html`), since a song or a typed word may need one at any
-  moment and Compose asks Google for whatever no registered font has. **One resolver, the window's, draws the whole
+- **The web registers both fonts as each other's fallback at launch** (`ProvideFallbackFonts`), since Compose asks Google
+  for whatever no registered font has. **One resolver, the window's, draws the whole
   app**: Compose registers what it downloads there alone, and text of another would ask for it without end. Widths and
   layouts kept by a component are keyed on `LocalFallbackFontGeneration`, which a download moves.
 

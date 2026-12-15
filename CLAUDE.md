@@ -91,8 +91,8 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
   tools:screenshots                   store screenshots and UI tests: the desktop build rendered offscreen
   tools/page-model                    trains the page model :libs:page-song runs (Python, private corpus)
   tools/promo-video                   the promo video: Remotion over Promo.kt's footage and the owner's recording
-  tools/fonts                         draws ♭ ♮ ♯ into the bundled Inter and ♮ into JetBrains Mono; extracts
-                                      abc2svg's music glyphs for the notation drawing
+  tools/fonts                         draws ♭ ♮ ♯ into the bundled Inter and ♮ into JetBrains Mono; merges
+                                      Hebrew and Arabic into both; extracts abc2svg's music glyphs for the notation drawing
   tools/abc2svg                       rebuilds the bundled abc2svg and its music glyphs from a release tag
   tools/icons                         every shipped icon in every theme color, recolored from the orange ones
 ```

@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -47,7 +46,6 @@ import com.pandulapeter.campfire.presentation.ui.notation.drawNotationSystem
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import com.pandulapeter.campfire.presentation.ui.songView.formattingSpans
-import com.pandulapeter.campfire.presentation.ui.theme.ScriptFace
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
@@ -57,16 +55,13 @@ import kotlin.math.ceil
 
 /**
  * Draws and measures the texts of a [PrintDocument]. [textFontFamily] is the face the viewer sets lyrics in, and
- * [monospaceFontFamily] the one of its tablature and grids, so that the page reads like the screen. Every character of a
- * script of [scriptFontFamilies] is set in that script's bundled face rather than in whatever face the platform's text
- * engine falls back to, so that a PDF is the same on every platform. The songs' pictures come from [pictures], none
- * where it is null (each then a pale box).
+ * [monospaceFontFamily] the one of its tablature and grids, so that the page reads like the screen. The songs' pictures
+ * come from [pictures], none where it is null (each then a pale box).
  */
 class PrintRenderer(
     private val measurer: TextMeasurer,
     private val monospaceFontFamily: FontFamily = FontFamily.Monospace,
     private val textFontFamily: FontFamily = FontFamily.Default,
-    private val scriptFontFamilies: List<Pair<ScriptFace, FontFamily>> = emptyList(),
     private val pictures: PrintPictures? = null,
 ) {
 
@@ -102,7 +97,7 @@ class PrintRenderer(
     )
 
     private fun text(value: String, style: PrintStyle, formatting: List<Formatting> = emptyList()) = measurer.measure(
-        text = value.withSpans(formatting, scriptFontFamilies),
+        text = value.withSpans(formatting),
         style = style.toTextStyle(),
         softWrap = false,
         density = Density(1f, 1f),
@@ -256,8 +251,8 @@ class PrintRenderer(
                     box.width.coerceAtLeast(0.001f), box.height.coerceAtLeast(0.001f), item.style, run,
                     isRtl = layout.getBidiRunDirection(start) == ResolvedTextDirection.Rtl)
             }
-            // A cluster is written on the bottom of its box, and the boxes of two faces differ: a Persian word's is taller
-            // than that of the space or the Latin word beside it, which a reader would take for a line of their own.
+            // A cluster is written on the bottom of its box, and the boxes of two faces differ: that of a word in a
+            // face the platform falls back to is taller or shorter than that of the space beside it, which a reader would take for a line of their own.
             val tallest = clusters.maxByOrNull { it.height } ?: continue
             clusters.mapTo(this) { it.copy(y = tallest.y, height = tallest.height) }
         }
@@ -316,14 +311,11 @@ class PrintRenderer(
 /** What [PrintRenderer] lays out of a page: one layout for each of its [PrintPage.texts], one paint for each of its notations. */
 private class PrintPageLayouts(val texts: List<TextLayoutResult>, val notations: List<NotationSystemPaint>)
 
-/** The text with its formatting spans and, over each run of a script's characters, that script's face. */
-private fun String.withSpans(formatting: List<Formatting>, scriptFontFamilies: List<Pair<ScriptFace, FontFamily>>): AnnotatedString {
-    val scriptRuns = scriptFontFamilies.flatMap { (face, fontFamily) -> face.runsIn(this).map { it to fontFamily } }
-    if (formatting.isEmpty() && scriptRuns.isEmpty()) return AnnotatedString(this)
+private fun String.withSpans(formatting: List<Formatting>): AnnotatedString {
+    if (formatting.isEmpty()) return AnnotatedString(this)
     return buildAnnotatedString {
         append(this@withSpans)
         formattingSpans(formatting, background = null).forEach { addStyle(it.item, it.start, it.end) }
-        scriptRuns.forEach { (run, fontFamily) -> addStyle(SpanStyle(fontFamily = fontFamily), run.first, run.last + 1) }
     }
 }
 

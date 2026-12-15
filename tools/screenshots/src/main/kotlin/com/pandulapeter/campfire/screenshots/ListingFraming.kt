@@ -13,7 +13,6 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.Density
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
-import com.pandulapeter.campfire.presentation.ui.theme.ProvideScriptFaces
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.skia.Image
 import java.io.File
@@ -58,8 +57,7 @@ internal suspend fun frameListing(renders: File, texts: File, output: File, stor
 }
 
 /**
- * The image of [entry] on [canvas], with [text]'s headline and chips over [screens], in [language] (its id). The
- * bundled script faces are registered as the app's own renders register them, since Inter has no Hebrew.
+ * The image of [entry] on [canvas], with [text]'s headline and chips over [screens], in [language] (its id).
  */
 private suspend fun frame(
     canvas: ListingCanvas,
@@ -78,15 +76,13 @@ private suspend fun frame(
         density = Density(1f),
         coroutineContext = Dispatchers.Main,
     ) {
-        ProvideScriptFaces {
-            ListingImage(
-                headline = if (canvas.isLandscape) text.headline.replace('\n', ' ') else text.headline,
-                screens = screens,
-                isLight = isLight,
-                chips = text.chips.zip(icons, ::ListingChip),
-                isRightToLeft = isRightToLeft,
-            )
-        }
+        ListingImage(
+            headline = if (canvas.isLandscape) text.headline.replace('\n', ' ') else text.headline,
+            screens = screens,
+            isLight = isLight,
+            chips = text.chips.zip(icons, ::ListingChip),
+            isRightToLeft = isRightToLeft,
+        )
     }
     return try {
         scene.renderLoaded()
