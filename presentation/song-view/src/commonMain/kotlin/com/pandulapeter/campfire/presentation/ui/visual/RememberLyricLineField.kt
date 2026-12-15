@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.text.contextmenu.modifier.filterTextContextMenuComponents
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -102,10 +103,14 @@ internal fun rememberLyricLineField(
     val currentTyping by rememberUpdatedState(typing)
     val currentOnShortcut by rememberUpdatedState(onShortcut)
     val currentOnArrow by rememberUpdatedState(onArrow)
+    val currentOverlayState by rememberUpdatedState(overlayState)
     val keptAboveKeyboard = rememberKeptAboveKeyboard(isBelowShown = row != null, below = { currentRow?.boundsInRoot()?.bottom })
     val modifier = remember(state) {
         Modifier
             .then(keptAboveKeyboard)
+            // Android's text toolbar is a window over every popup of the app, so it is emptied while a menu is open, the ones
+            // of the line's row acting on the very selection it stands over. The other platforms' is [CoveredTextToolbar]'s.
+            .filterTextContextMenuComponents { !currentOverlayState.isAnyMenuOpen }
             .onGloballyPositioned { coordinates = it }
             .focusRequester(focusRequester)
             .onFocusChanged {

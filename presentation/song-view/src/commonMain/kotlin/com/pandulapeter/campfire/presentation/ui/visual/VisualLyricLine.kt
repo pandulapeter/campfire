@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.IntOffset
@@ -163,16 +165,18 @@ internal fun VisualLyricLine(
                     },
                 ),
         ) {
-            SongLineWithChords(
-                line = shown,
-                lyricsStyle = styles.lyrics,
-                textMeasurements = styles.measurements,
-                sung = sung,
-                placement = placement,
-                liftedChord = lifted?.index,
-                emptyChordRowHeight = styles.chordRowHeight,
-                field = field,
-            )
+            CompositionLocalProvider(LocalTextToolbar provides if (field != null) rememberCoveredTextToolbar() else LocalTextToolbar.current) {
+                SongLineWithChords(
+                    line = shown,
+                    lyricsStyle = styles.lyrics,
+                    textMeasurements = styles.measurements,
+                    sung = sung,
+                    placement = placement,
+                    liftedChord = lifted?.index,
+                    emptyChordRowHeight = styles.chordRowHeight,
+                    field = field,
+                )
+            }
             lifted?.let { chord -> DraggedChordName(name = shown.chords[chord.index].name, chord = chord, styles = styles) }
         }
         if (row != null && edits != null) {
