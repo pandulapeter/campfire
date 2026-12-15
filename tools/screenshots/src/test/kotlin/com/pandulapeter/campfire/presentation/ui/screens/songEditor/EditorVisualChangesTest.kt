@@ -36,6 +36,13 @@ import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add
 import com.pandulapeter.campfire.presentation.resources.visual_add_tempo_change
 import com.pandulapeter.campfire.presentation.resources.visual_change_key_change
+import com.pandulapeter.campfire.presentation.resources.visual_change_chord_color
+import com.pandulapeter.campfire.presentation.resources.visual_change_chord_color_ends
+import com.pandulapeter.campfire.presentation.resources.song_details_key_change
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_key
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord_color
+import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_red
+import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_green
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -149,6 +156,27 @@ internal class EditorVisualChangesTest {
         assertTrue(text.indexOf("{start_of_bridge}") in text.indexOf("{end_of_verse}")..text.indexOf("{start_of_chorus}"), text)
     }
 
+    @Test
+    fun `a time signature, a key, and a chord colour are chips whose sheets set them`() = runChangesTest(SETTINGS_SONG) {
+        tap(hasContentDescription("3/4") and hasClickAction() and !inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.metronome_time_signature)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText("6/8") and hasClickAction() and inSheet)
+        closeSheet()
+        tap(hasContentDescription(text(Res.string.song_details_key_change, "E")) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.song_editor_insert_key)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasContentDescription(string(Res.string.library_key_up)) and hasClickAction() and inSheet)
+        closeSheet()
+        val red = string(Res.string.settings_user_interface_theme_color_red)
+        tap(hasContentDescription(text(Res.string.visual_change_chord_color, red)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.song_editor_insert_chord_color)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.settings_user_interface_theme_color_green)) and hasClickAction() and inSheet)
+        closeSheet()
+        assertEquals(1, onAllNodes(hasContentDescription(string(Res.string.visual_change_chord_color_ends)) and hasClickAction()).fetchSemanticsNodes().size)
+        save()
+        val expected = SETTINGS_SONG.replace("{time: 3/4}", "{time: 6/8}").replace("{key: E}", "{key: F}").replace("{chordcolour: red}", "{chordcolour: green}")
+        assertEquals(expected, songFile().readText())
+    }
+
     /** Opens Add in the gap over the part at [index]. */
     private fun AppTestScope.openGap(index: Int) {
         onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction())[index].performScrollTo().performClick()
@@ -191,6 +219,7 @@ internal class EditorVisualChangesTest {
         const val VERSE_LINE = "[G]Paper boat on the river"
         const val SECOND_LINE = "[C]Drifting down to the sea"
         val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{tempo: 100}\n\n{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n{transpose: +2}\nPlain words\n{end_of_verse}\n\n{start_of_chorus}\n[F]Home again\n{end_of_chorus}\n"
+        val SETTINGS_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{tempo: 100}\n\n{start_of_verse}\n$VERSE_LINE\n{time: 3/4}\n$SECOND_LINE\n{key: E}\nPlain words\n{chordcolour: red}\n[F]Home again\n{chordcolour}\n[G]Last line\n{end_of_verse}\n"
         val GRID_CHANGE_SONG = "$SONG\n{tempo: 140}\n{start_of_grid}\n| G . . . | C . . . |\n{end_of_grid}\n"
     }
 }
