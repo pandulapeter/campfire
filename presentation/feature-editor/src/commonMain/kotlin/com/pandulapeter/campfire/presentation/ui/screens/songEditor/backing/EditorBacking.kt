@@ -26,6 +26,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.edit.ChordProImages
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
@@ -197,16 +198,18 @@ internal class EditorBacking(
 
     /**
      * [place], named by the Visual pane's draft's lines, named by the field's ([fieldLineOf]), where the pictures the pane
-     * asks for are written; the text's end (`Int.MAX_VALUE`) stays its end.
+     * asks for are written, with what the field's line holds now, which it is found again by once the picture arrives
+     * (`insertImageLines`); the text's end (`Int.MAX_VALUE`) stays its end.
      */
     fun fieldPlaceOf(place: EditorImagePlace): EditorImagePlace {
-        val draft = session.draft.current ?: return place
+        val draft = session.draft.current
         val field = editorField.textFieldState.text
-        fun lineOf(line: Int) = if (line == Int.MAX_VALUE) line else fieldLineOf(draft = draft, field = field, line = line)
+        fun lineOf(line: Int) = if (draft == null || line == Int.MAX_VALUE) line else fieldLineOf(draft = draft, field = field, line = line)
+        fun textOf(line: Int) = ChordProLineOffsets.lineStartOf(field, line).let { field.substring(it, ChordProLineOffsets.lineEndOf(field, it)) }
         return when (place) {
             EditorImagePlace.Caret -> place
-            is EditorImagePlace.After -> EditorImagePlace.After(lineOf(place.line))
-            is EditorImagePlace.Replacing -> EditorImagePlace.Replacing(lineOf(place.line))
+            is EditorImagePlace.After -> lineOf(place.line).let { line -> EditorImagePlace.After(line, anchor = if (line == Int.MAX_VALUE) null else textOf(line)) }
+            is EditorImagePlace.Replacing -> lineOf(place.line).let { line -> EditorImagePlace.Replacing(line, src = ChordProImages.attributesOn(textOf(line))?.get("src")) }
         }
     }
 

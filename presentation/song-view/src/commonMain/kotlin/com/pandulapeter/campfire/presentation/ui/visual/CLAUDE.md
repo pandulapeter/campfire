@@ -50,7 +50,9 @@ to Text or is transposed.
 - **Each `{image}` is an item and opens its sheet**, never typed as written (an SVG is): only what the song view honours
   (`width` as a share of the column, `align`), written over what it replaces and keeping every other attribute. Pictures
   come only through the editor's pick (`LocalVisualPicturePick`, none in read only mode or on the Backing screen),
-  written at a draft line the editor maps onto its field's; Replace and Download hand over and close the sheet.
+  written at a draft line the editor maps onto its field's and found again by what that line held when it arrives (the
+  picture replaced, the line added after), since the field can be edited meanwhile; a replaced picture gone by then is
+  not written. Replace and Download hand over and close the sheet.
 - **A change is a chip where it takes effect** (one the app reads; any other is typed as written), its sheet the app's
   control for the value. Add offers changes under a line alone: a part's own timing is its sheet's, and one at the
   song's end changes nothing.

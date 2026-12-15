@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProToolbar
 
+import androidx.compose.foundation.text.input.TextFieldState
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -18,6 +20,9 @@ class ImageLinesTest {
         val insertion = imageLinesInsertion(text, offset, names.toList())
         return text.substring(0, insertion.offset) + insertion.text + text.substring(insertion.offset) to insertion.caret
     }
+
+    private fun written(text: String, place: EditorImagePlace, vararg names: String) =
+        TextFieldState(text).apply { insertImageLines(names.toList(), place) }.text.toString()
 
     @Test
     fun `a picture at the start of a line goes above it - the caret after its directive`() {
@@ -57,5 +62,45 @@ class ImageLinesTest {
         val text = "[G]One\n{image: src=a.png width=50%}\n"
         assertEquals(ImageLineReplacement(first = 7, last = 35, line = "{image: src=b.png width=50%}"), imageLineReplacement(text, line = 1, name = "b.png"))
         assertEquals(null, imageLineReplacement(text, line = 0, name = "b.png"))
+    }
+
+    @Test
+    fun `a replaced picture is found again where a line deleted above moved it`() {
+        assertEquals(
+            "[G]One\n{image: kept.png}\n{image: b.jpg}\n[C]Two",
+            written("[G]One\n{image: https://x/a.png}\n{image: b.jpg}\n[C]Two", EditorImagePlace.Replacing(2, src = "https://x/a.png"), "kept.png"),
+        )
+    }
+
+    @Test
+    fun `a replaced picture no line names any longer is not written`() {
+        val text = "[G]One\n{image: b.jpg}\n[C]Two"
+        assertEquals(text, written(text, EditorImagePlace.Replacing(1, src = "https://x/a.png"), "kept.png"))
+    }
+
+    @Test
+    fun `of two lines drawing the replaced picture the one asked about is written`() {
+        val text = "{image: a.png}\n[G]One\n{image: a.png}"
+        assertEquals("{image: a.png}\n[G]One\n{image: kept.png}", written(text, EditorImagePlace.Replacing(2, src = "a.png"), "kept.png"))
+        assertEquals("{image: kept.png}\n[G]One\n{image: a.png}", written(text, EditorImagePlace.Replacing(0, src = "a.png"), "kept.png"))
+    }
+
+    @Test
+    fun `a picture after a line follows that line where it moved`() {
+        assertEquals(
+            "New\nNewer\n[G]One\n{image: src=a.png}\n[C]Two",
+            written("New\nNewer\n[G]One\n[C]Two", EditorImagePlace.After(0, anchor = "[G]One"), "a.png"),
+        )
+    }
+
+    @Test
+    fun `a picture after a line that is gone is written at the end of the text`() {
+        assertEquals("[G]One\n[C]Two\n{image: src=a.png}", written("[G]One\n[C]Two", EditorImagePlace.After(0, anchor = "[D]Gone"), "a.png"))
+    }
+
+    @Test
+    fun `a place that does not say what its line held is the line as counted`() {
+        assertEquals("[G]One\n{image: src=a.png}\n[C]Two", written("[G]One\n[C]Two", EditorImagePlace.After(0), "a.png"))
+        assertEquals("[G]One\n{image: kept.png}", written("[G]One\n{image: b.jpg}", EditorImagePlace.Replacing(1), "kept.png"))
     }
 }
