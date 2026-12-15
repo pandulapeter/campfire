@@ -347,7 +347,8 @@ function readPage() {
     }
 
     function restore(lifted) {
-        for (const at of lifted.splice(0)) if (at.style === null) at.element.removeAttribute('style'); else at.element.setAttribute('style', at.style);
+        // Last changed first: an element recorded twice goes back to the style it had before the first change.
+        for (const at of lifted.splice(0).reverse()) if (at.style === null) at.element.removeAttribute('style'); else at.element.setAttribute('style', at.style);
     }
 
     function decodeReferences(text) {
