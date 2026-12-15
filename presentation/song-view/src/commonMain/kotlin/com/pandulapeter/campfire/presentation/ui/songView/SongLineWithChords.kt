@@ -176,7 +176,7 @@ internal fun SongLineWithChords(
  * clipped rather than wrapped, since a second line of it would land on the lyrics under it. A lifted chord keeps its room
  * and its bounds, so nothing moves under the finger and the drop is read against the line as it stood; only its drawing
  * is left out, the dragged copy standing for it. With [changeLinesBottomInset] each chord played over words also marks its
- * change with a line from the middle of its name down through the words ([drawChordChangeLine]), at the character it
+ * change with a line from the top of its name down through the words ([drawChordChangeLine]), at the character it
  * changes on (from under the chord row where its name was pushed along), ending that far above the line's bottom.
  */
 private fun DrawScope.drawChords(
@@ -232,7 +232,7 @@ private fun DrawScope.drawChords(
                         anchor = anchor,
                         isRunRightToLeft = isRunRightToLeft,
                         isAtChange = chordStandsAtItsChange(x, wantedLeft),
-                        nameTop = topLeft.y,
+                        capTop = topLeft.y + chordLayout.capTop(),
                         nameBottom = topLeft.y + chordLayout.size.height,
                         bottom = layout.getLineBottom(lineIndex) - changeLinesBottomInset,
                         color = colorOf(chord),
@@ -246,6 +246,9 @@ private fun DrawScope.drawChords(
     }
     return chordBounds
 }
+
+/** How far down the capitals of a chord's name start: a line's height also holds the leading over them. */
+private fun TextLayoutResult.capTop() = firstBaseline - with(layoutInput.density) { layoutInput.style.fontSize.toPx() } * TabEngraving.CAP_HEIGHT_PER_EM
 
 /** The lyrics' style on a line with chords: as tall as its chords and words, the words at its bottom. */
 private fun chordedLyricsStyleOf(

@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.ui.songLayout.PADDING_MARK
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
+import com.pandulapeter.campfire.presentation.ui.songView.TabEngraving
 import com.pandulapeter.campfire.presentation.ui.songView.chordChangeLineCenter
 import com.pandulapeter.campfire.presentation.ui.songView.chordStandsAtItsChange
 import com.pandulapeter.campfire.presentation.ui.songView.hasChordChangeLine
@@ -161,7 +162,7 @@ internal class PrintLyricRows(
                     if (options.showChordChangeLines && !isChordsOnly && hasChordChangeLine(lyrics, chord)) {
                         val wantedLeft = lyricX + anchor.x - if (anchor.isRightToLeft) chordWidth else 0f
                         val isAtChange = names.size == 1 && chordStandsAtItsChange(x, wantedLeft)
-                        changes += PrintChordChange(lyricX + anchor.x, anchor.isRightToLeft, top = if (isAtChange) chordY + style.size * TEXT_HEIGHT / 2 else null)
+                        changes += PrintChordChange(lyricX + anchor.x, anchor.isRightToLeft, top = if (isAtChange) chordY + style.size * (TabEngraving.ASCENT_PER_EM - TabEngraving.CAP_HEIGHT_PER_EM) else null)
                     }
                     val lastWidth = if (names.size == 1) chordWidth else measure(names.last(), style)
                     previousChordEdge = if (isRightToLeft) x - measure(" ", lyricStyle) else x + lastWidth + measure(" ", lyricStyle)
@@ -211,7 +212,7 @@ private fun styleOf(chord: ChordProLine.Lyrics.Chord, chordStyle: PrintStyle, an
 
 /**
  * A chord whose change is marked with a line ([PrintSettings.showChordChangeLines]): hanging from [anchor] in its run's
- * direction, and standing at it from [top], the middle of its name, where that does, else from the lyrics' top.
+ * direction, and standing at it from [top], the top of its name's capitals, where that does, else from the lyrics' top.
  */
 private class PrintChordChange(val anchor: Float, val isRunRightToLeft: Boolean, val top: Float?) {
 
@@ -226,10 +227,10 @@ private class PrintChordChange(val anchor: Float, val isRunRightToLeft: Boolean,
 /** How wide a chord change line is in points: as thin as on screen, where it is 1.5 dp, which prints as about 0.7 points. */
 private const val CHANGE_LINE_POINTS = 0.7f
 
-/** The gray of a chord change line: the black of the chords at half strength, as on screen. */
-private const val CHANGE_LINE_GRAY = 128
+/** The gray of a chord change line: the black of the chords at three quarters of its strength, as on screen. */
+private const val CHANGE_LINE_GRAY = 64
 
-/** How far down a line of chords or lyrics its text reaches, as a multiple of its size: the line height its font sets it in. */
+/** How far down a line of lyrics its text reaches, as a multiple of its size: the line height its font sets it in. */
 private const val TEXT_HEIGHT = 1.2f
 
 /** How many times a right-to-left row is laid out again for the room its chords still lack. */

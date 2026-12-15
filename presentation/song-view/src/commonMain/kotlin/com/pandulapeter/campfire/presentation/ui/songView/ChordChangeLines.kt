@@ -33,7 +33,7 @@ internal fun hasChordChangeLine(line: ChordProLine.Lyrics, chord: ChordProLine.L
     !chord.isAnnotation && line.text.isNotBlank()
 
 /**
- * The line beside a chord, down its starting edge from the middle of its name (or from [nameBottom] where the name was
+ * The line beside a chord, down its starting edge from the top of its name's capitals, [capTop] (or from [nameBottom] where the name was
  * pushed along, [isAtChange]) to [bottom], through the words, in a softer tint of the chord's own [color]
  * ([CHANGE_LINE_ALPHA]): as strong as the chord it reads as a letter of the word it cuts, and in a gray as one of the
  * words'. It stands outside the chord's start ([chordChangeLineCenter]), so it cuts neither the chord's
@@ -44,15 +44,16 @@ internal fun DrawScope.drawChordChangeLine(
     anchor: Float,
     isRunRightToLeft: Boolean,
     isAtChange: Boolean,
-    nameTop: Float,
+    capTop: Float,
     nameBottom: Float,
     bottom: Float,
     color: Color,
     alpha: Float,
 ) {
-    val top = if (isAtChange) (nameTop + nameBottom) / 2 else nameBottom
-    if (bottom <= top || alpha <= 0f) return
     val width = CHANGE_LINE_WIDTH.toPx()
+    // The round end reaches half the width past its start, so it is drawn that much lower to stand level with the letters.
+    val top = (if (isAtChange) capTop else nameBottom) + width / 2
+    if (bottom <= top || alpha <= 0f) return
     val x = chordChangeLineCenter(anchor = anchor, lineWidth = width, isRunRightToLeft = isRunRightToLeft)
     drawLine(color = color, start = Offset(x, top), end = Offset(x, bottom), strokeWidth = width, cap = StrokeCap.Round, alpha = alpha * CHANGE_LINE_ALPHA)
 }
