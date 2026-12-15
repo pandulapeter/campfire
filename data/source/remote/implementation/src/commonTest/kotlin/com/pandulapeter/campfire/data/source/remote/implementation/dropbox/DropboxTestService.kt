@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.dropbox
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.source.local.api.SyncCredentialsLocalSource
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.implementation.CAMPFIRE_OAUTH_REDIRECT
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.StoredSyncCredentials
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsStore
@@ -31,7 +32,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
 /**
- * A [DropboxSyncProvider] whose service is [handler], connected through [storage].
+ * A Dropbox provider whose service is [handler], connected through [storage], built as a consumer builds one.
  *
  * @param engineDispatcher Where the engine runs and the client is built, and with them the client's request timeout: a
  *   test whose bound has to expire passes the test's own dispatcher, or the bound is waited in real time, and so does
@@ -40,25 +41,44 @@ import kotlinx.coroutines.Dispatchers
 internal fun dropboxProvider(
     configure: HttpClientConfig<*>.() -> Unit = {},
     storage: SyncCredentialsLocalSource = StoredSyncCredentials(connectedCredentials()),
-    credentialsStore: SyncCredentialsStore = SyncCredentialsStore(storage, Logger.Standard),
     engineDispatcher: CoroutineDispatcher? = null,
     handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
-) = DropboxSyncProvider(
-    httpClientHolder = HttpClientHolder(dispatcher = engineDispatcher ?: Dispatchers.Default) {
-        val engine = MockEngineConfig().apply {
-            if (engineDispatcher != null) dispatcher = engineDispatcher
-            addHandler(handler)
-        }
-        HttpClient(MockEngine(engine), configure)
-    },
-    credentialsStore = credentialsStore,
-    configuration = DropboxConfiguration(
-        appKey = "test-app-key",
-        redirect = CAMPFIRE_OAUTH_REDIRECT,
-        collections = LibraryCollections.all,
-        maxDocumentSize = MAXIMUM_DOCUMENT_SIZE,
-    ),
+) = dropboxSyncProvider(
+    configuration = TEST_CONFIGURATION,
+    credentials = storage,
     logger = Logger.Standard,
+    dispatcher = engineDispatcher ?: Dispatchers.Default,
+    createHttpClient = { mockClient(configure, engineDispatcher, handler) },
+)
+
+/** A Dropbox provider keeping its credentials in [credentialsStore], the one store the app's providers share. */
+internal fun dropboxProvider(
+    credentialsStore: SyncCredentialsStore,
+    handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
+): SyncProvider = DropboxSyncProvider(
+    httpClientHolder = HttpClientHolder(dispatcher = Dispatchers.Default) { mockClient(configure = {}, engineDispatcher = null, handler = handler) },
+    credentialsStore = credentialsStore,
+    configuration = TEST_CONFIGURATION,
+    logger = Logger.Standard,
+)
+
+private fun mockClient(
+    configure: HttpClientConfig<*>.() -> Unit,
+    engineDispatcher: CoroutineDispatcher?,
+    handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
+): HttpClient {
+    val engine = MockEngineConfig().apply {
+        if (engineDispatcher != null) dispatcher = engineDispatcher
+        addHandler(handler)
+    }
+    return HttpClient(MockEngine(engine), configure)
+}
+
+private val TEST_CONFIGURATION = DropboxConfiguration(
+    appKey = "test-app-key",
+    redirect = CAMPFIRE_OAUTH_REDIRECT,
+    collections = LibraryCollections.all,
+    maxDocumentSize = MAXIMUM_DOCUMENT_SIZE,
 )
 
 internal fun MockRequestHandleScope.respondJson(content: String, status: HttpStatusCode = HttpStatusCode.OK) = respond(

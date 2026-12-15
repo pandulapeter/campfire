@@ -290,7 +290,7 @@ class DropboxRequestTest {
         // One store for every provider, as the app has.
         val credentialsStore = SyncCredentialsStore(storage, Logger.Standard)
         val otherService = """{"providerId":"googleDrive","accessToken":"other","refreshToken":"other","expiresAt":${Long.MAX_VALUE}}"""
-        val provider = dropboxProvider(storage = storage, credentialsStore = credentialsStore) {
+        val provider = dropboxProvider(credentialsStore = credentialsStore) {
             credentialsStore.save(StoredSyncCredentials(otherService).document)
             respondJson("""{"account_id":"dbid:2","name":{"display_name":"Joe"},"email":"joe@example.com"}""")
         }

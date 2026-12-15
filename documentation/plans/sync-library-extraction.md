@@ -55,9 +55,9 @@ libs:storage               (step X7, independent) FileStorage, SecretStore, thei
 
 `provider-core` is its own module because Drive needs every line of it. **A provider's public surface is one factory
 function and its configuration** (Drive's `googleDriveSyncProvider`, built that way from the start): the class and
-everything it is built of stay internal, so the app's wiring and other modules' tests use what a consumer will. X5 gives
-Dropbox the same shape (`DropboxSyncProvider` and `DropboxConfiguration` are still internal, built by the module's own
-`syncProviders`). Drive's build keys (`GOOGLE_DRIVE_KEYS`, generated per platform) stay Campfire's: the library
+everything it is built of stay internal, so other modules' tests use what a consumer will. Dropbox has the same shape
+(`dropboxSyncProvider`, `DropboxConfiguration`). The app's own wiring still builds both classes, sharing one client and
+one credentials store; X5 moves it onto the factories, which then take those two. Drive's build keys (`GOOGLE_DRIVE_KEYS`, generated per platform) stay Campfire's: the library
 takes the values, never a build script. Drive's `DriveListing` uses `conflictCopyName` and `LibraryFiles.identityKey`,
 both of which go to `api` with name identity in X2. `storage` is `libs:storage`, not
 `libs:sync:storage`: the engine needs only the ports in `api`, while `FileStorage` serves the whole app (imports,
@@ -139,7 +139,7 @@ blame follows.
   `@Provided Context` is handed in by the adapter's `androidMain`. Done: Android and iOS sign-in, desktop loopback, and
   web redirect compile; the four `HttpClientFactory` actuals moved with their Ktor engines.
 - **X5. `libs:sync:provider-dropbox` and `libs:sync:provider-google-drive`.** Move `dropbox/` and its 13 test files,
-  behind a `dropboxSyncProvider` factory as Drive's; move `googleDrive/` and its 10, and `:data:source:remote:testing`
+  and `googleDrive/` and its 10, each behind its factory, and `:data:source:remote:testing`
   whole to `libs:sync:testing`. `DataRemoteSourceModule.syncProviders` keeps its "no key, no provider" rule. Done: `DropboxAuthorizationTest` checks the same authorization URL.
 - **X6. Wiring and docs.** Drop X2's typealiases where only imports remain; `DataSyncModule` builds the engine, steps,
   and observer; `app:di` names no new module (none has Koin). One `CLAUDE.md` per new module, carrying the contract and
