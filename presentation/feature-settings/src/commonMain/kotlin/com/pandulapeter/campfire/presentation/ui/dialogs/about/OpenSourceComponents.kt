@@ -395,6 +395,14 @@ val openSourceComponents = listOf(
     ),
     apache("Stately", "Touchlab", "https://github.com/touchlab/Stately"),
     OpenSourceComponent(
+        name = "Vazirmatn",
+        holder = "The Vazirmatn Project Authors",
+        url = "https://github.com/rastikerdar/vazirmatn",
+        licenseName = OFL,
+        licenseFile = "$LICENSES/vazirmatn_ofl.txt",
+        licenseUrl = OFL_URL,
+    ),
+    OpenSourceComponent(
         name = "WebView2 loader",
         holder = "Microsoft Corporation",
         url = "https://www.nuget.org/packages/Microsoft.Web.WebView2",

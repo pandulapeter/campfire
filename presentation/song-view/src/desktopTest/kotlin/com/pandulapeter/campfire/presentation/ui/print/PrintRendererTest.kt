@@ -462,20 +462,26 @@ internal class PrintRendererTest {
         Unit
     }
 
-    @Test fun `a Hebrew text and a mixed Hebrew and Latin one measure as laid out in the bundled Hebrew face`() {
-        val hebrew = scriptFaces.single { it.script == "Hebrew" }
-        val hebrewFamily = FontFamily(Font("noto_sans_hebrew_regular", File(System.getProperty("campfire.presentationResources"), "commonMain/composeResources/font/noto_sans_hebrew_regular.ttf").readBytes()))
+    @Test fun `a right-to-left text and one mixed with Latin measure as laid out in the bundled face of their script`() {
         val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr)
-        val renderer = PrintRenderer(measurer, scriptFontFamilies = listOf(hebrew to hebrewFamily))
         val textStyle = TextStyle(fontFamily = FontFamily.Default, fontSize = 14.sp, fontFeatureSettings = "liga=0")
-        listOf("הבה נגילה", "Hava נגילה now").forEach { text ->
-            val spanned = buildAnnotatedString {
-                append(text)
-                hebrew.runsIn(text).forEach { addStyle(SpanStyle(fontFamily = hebrewFamily), it.first, it.last + 1) }
+        listOf(
+            Triple("Hebrew", "noto_sans_hebrew_regular", listOf("הבה נגילה", "Hava נגילה now")),
+            // The second word of the first holds a zero-width non-joiner, which no bundled face has.
+            Triple("Arabic", "vazirmatn_regular", listOf("من می\u200cروم", "Gole گل یخ now")),
+        ).forEach { (script, file, texts) ->
+            val face = scriptFaces.single { it.script == script }
+            val family = FontFamily(Font(file, File(System.getProperty("campfire.presentationResources"), "commonMain/composeResources/font/$file.ttf").readBytes()))
+            val renderer = PrintRenderer(measurer, scriptFontFamilies = listOf(face to family))
+            texts.forEach { text ->
+                val spanned = buildAnnotatedString {
+                    append(text)
+                    face.runsIn(text).forEach { addStyle(SpanStyle(fontFamily = family), it.first, it.last + 1) }
+                }
+                val layout = measurer.measure(spanned, textStyle, softWrap = false, density = Density(1f), layoutDirection = LayoutDirection.Ltr)
+                val boxes = text.indices.map { layout.getBoundingBox(it) }
+                assertEquals(boxes.maxOf { it.right } - boxes.minOf { it.left }, renderer.width(text, PrintStyle(14f)), text)
             }
-            val layout = measurer.measure(spanned, textStyle, softWrap = false, density = Density(1f), layoutDirection = LayoutDirection.Ltr)
-            val boxes = text.indices.map { layout.getBoundingBox(it) }
-            assertEquals(boxes.maxOf { it.right } - boxes.minOf { it.left }, renderer.width(text, PrintStyle(14f)), text)
         }
     }
 }
