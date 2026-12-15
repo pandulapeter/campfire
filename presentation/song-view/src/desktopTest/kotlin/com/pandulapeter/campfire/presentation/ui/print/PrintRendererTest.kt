@@ -66,15 +66,17 @@ internal class PrintRendererTest {
         assertTrue(glyphs.none { it.text.length == 1 && it.text.single().isSurrogate() })
         val textStyle = TextStyle(fontFamily = FontFamily.Default, fontSize = 14.sp,
             fontWeight = FontWeight.Normal, fontStyle = FontStyle.Normal, fontFeatureSettings = "liga=0")
-        val expected = measurer.measure(content, textStyle,
-            softWrap = false, density = Density(1f), layoutDirection = LayoutDirection.Ltr).getBoundingBox(0)
+        val layout = measurer.measure(content, textStyle,
+            softWrap = false, density = Density(1f), layoutDirection = LayoutDirection.Ltr)
+        val expected = layout.getBoundingBox(0)
+        // The emoji's face is taller than the text's, and a reader takes rectangles of different bottoms for two lines.
+        val tallest = content.indices.map { layout.getBoundingBox(it) }.maxBy { it.height }
         // Fallback font metrics can put the rectangle above the text's origin, notably on Linux with emoji.
         // Selection must follow the actual shaping, including that offset, rather than assume the origin is a corner.
         val first = glyphs.first()
         assertEquals(23f + expected.left, first.x, "First glyph's horizontal placement")
-        assertEquals(31f + expected.top, first.y, "First glyph's vertical placement")
+        assertEquals(setOf(31f + tallest.top to tallest.height), glyphs.filterNot { it.style.bold }.map { it.y to it.height }.toSet(), "The text's one line")
         assertEquals(expected.width, first.width, "First glyph's width")
-        assertEquals(expected.height, first.height, "First glyph's height")
         val expectedBold = measurer.measure("Am/G", textStyle.copy(fontWeight = FontWeight.Bold),
             softWrap = false, density = Density(1f), layoutDirection = LayoutDirection.Ltr).getBoundingBox(0)
         val bold = glyphs.first { it.style.bold }

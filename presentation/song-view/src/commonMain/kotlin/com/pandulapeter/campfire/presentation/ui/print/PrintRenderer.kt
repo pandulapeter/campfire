@@ -222,6 +222,7 @@ class PrintRenderer(
             if (!item.isSelectable) continue
             val layout = pageLayouts[run]
             val padding = item.text.paddingRuns()
+            val clusters = mutableListOf<PrintPdfText>()
             var offset = 0
             while (offset < item.text.length) {
                 if (++characters % 256 == 0) yield()
@@ -251,10 +252,14 @@ class PrintRenderer(
                 }
                 // A cluster of nothing but the chord layout's marks is left out.
                 if (value.isEmpty()) continue
-                add(PrintPdfText(value, item.x + box.left, item.y + box.top,
+                clusters += PrintPdfText(value, item.x + box.left, item.y + box.top,
                     box.width.coerceAtLeast(0.001f), box.height.coerceAtLeast(0.001f), item.style, run,
-                    isRtl = layout.getBidiRunDirection(start) == ResolvedTextDirection.Rtl))
+                    isRtl = layout.getBidiRunDirection(start) == ResolvedTextDirection.Rtl)
             }
+            // A cluster is written on the bottom of its box, and the boxes of two faces differ: a Persian word's is taller
+            // than that of the space or the Latin word beside it, which a reader would take for a line of their own.
+            val tallest = clusters.maxByOrNull { it.height } ?: continue
+            clusters.mapTo(this) { it.copy(y = tallest.y, height = tallest.height) }
         }
     }
 
