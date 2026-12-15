@@ -31,4 +31,9 @@ class ChordSheetPersianKeysTest {
     fun `a syllable without a mode or any other words name no key`() {
         assertEquals(listOf(null, null, null), listOf("لا", "می خوانم", "Am").map(ChordSheetPersianKeys::standard))
     }
+
+    @Test
+    fun `a key typed with the Arabic yeh or with the other spelling of re is the standard chord`() {
+        assertEquals(listOf("Am", "Bb", "D"), listOf("لا م\u064aنور", "س\u064a بمل ماژور", "ری ماژور").map(ChordSheetPersianKeys::standard))
+    }
 }

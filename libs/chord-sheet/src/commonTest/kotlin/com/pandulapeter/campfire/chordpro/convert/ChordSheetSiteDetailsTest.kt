@@ -109,6 +109,37 @@ class ChordSheetSiteDetailsTest {
     }
 
     @Test
+    fun `a Persian detail is read with either keyboard’s digits and letters`() {
+        val details = listOf(
+            "تمپو: ۱۲۰" to ("tempo" to "120"),
+            "تمپو: ١٢٠" to ("tempo" to "120"),
+            "کاپو: ۲" to ("capo" to "2"),
+            "\u0643اپو: ۲" to ("capo" to "2"),
+            "میزان: ۶/۸" to ("time" to "6/8"),
+            "ر\u064aتم: ۶/۸" to ("time" to "6/8"),
+            "۱۲۰ BPM" to ("tempo" to "120"),
+            "گام: لا م\u064aنور" to ("key" to "Am"),
+            "گام: ری ماژور" to ("key" to "D"),
+            "آهنگ\u200cساز: Another" to ("composer" to "Another"),
+            "آهنگ ساز: Another" to ("composer" to "Another"),
+        )
+        for ((line, detail) in details) assertEquals(detail, ChordSheetMetadata.metadata(line), line)
+    }
+
+    @Test
+    fun `a direction mark beside a label’s colon is no part of its value`() {
+        for (line in listOf("گام:\u200f لا مینور", "گام\u200f: لا مینور", "\u200fگام: لا مینور\u200f", "טונליות:\u200f Am", "טונליות: Am")) {
+            assertEquals("key" to "Am", ChordSheetMetadata.metadata(line), line)
+        }
+    }
+
+    @Test
+    fun `a title and a year keep the letters and digits they were typed with`() {
+        assertEquals("title" to "أغن\u064aة ٢٠٢٤", ChordSheetMetadata.metadata("Title: أغن\u064aة ٢٠٢٤"))
+        assertEquals("year" to "۱۳۹۹", ChordSheetMetadata.metadata("Year: ۱۳۹۹"))
+    }
+
+    @Test
     fun `a capo of none is written as nothing`() {
         for (line in listOf("Capo: No capo", "Capo: none", "Capo: 0", "Capo: -", "Capotraste: Sem capotraste", "Kapodaster: ohne", "Sem capotraste")) {
             assertEquals("[G]Hello [C]world\n", convert("$line\nG      C\nHello world"), line)

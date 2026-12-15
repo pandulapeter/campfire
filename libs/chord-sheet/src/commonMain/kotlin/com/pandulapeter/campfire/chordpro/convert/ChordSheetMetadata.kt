@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.chordpro.convert
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.ascii
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.isChordOrLatinName
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetChordWords.parentheses
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetPersianText.folded
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetPersianText.isSpaceOrMark
 
 /** The labelled values a sheet names its key, capo, tempo, time, and credits with, read from a line of it. */
 internal object ChordSheetMetadata {
@@ -24,11 +26,14 @@ internal object ChordSheetMetadata {
      * then stays a line of text rather than vanishing ([LineKinds]). A line holding several details one after another
      * with no gap between them (`Tuning: E A D G B EKey: G`) is a row ([labelledRow]), not one value, and a capo of none
      * (`Capo: No capo`, `Capo: 0`) is [NO_CAPO]. The details a site prints besides these are [ChordSheetSiteDetails]'.
+     * The line is matched as [folded]; numbers are read from that, and every other value is cut from the line as written.
      */
     internal fun metadata(text: String): Pair<String, String>? {
-        if (noCapo.matches(text.trim())) return NO_CAPO to NO_CAPO
-        if (!labelGap.containsMatchIn(text.trim()) && ChordSheetSiteDetails.parts(text).size > 1) return null
-        val match = metadata.matchEntire(text.trim()) ?: unlabelledMetadata.matchEntire(text.trim())?.takeIf {
+        val trimmed = text.trim(::isSpaceOrMark)
+        val folded = folded(trimmed)
+        if (noCapo.matches(folded)) return NO_CAPO to NO_CAPO
+        if (!labelGap.containsMatchIn(trimmed) && ChordSheetSiteDetails.parts(text).size > 1) return null
+        val match = metadata.matchEntire(folded) ?: unlabelledMetadata.matchEntire(folded)?.takeIf {
             val value = it.groupValues[2].trim()
             when (it.groupValues[1].lowercase()) {
                 // A number with a colon after it, `Tempo 4: Batida normal` (Cifra Club's strumming patterns), names a beat of the bar, and `Tempo 4/4` a time signature.
@@ -54,7 +59,9 @@ internal object ChordSheetMetadata {
                 "song" -> "title"
                 else -> label
             }
-            val value = match.groupValues[2].trim()
+            val value = match.groupValues[2].trim(::isSpaceOrMark)
+            // The value is the line's end in both regexes, and folding moves no character, so it is as long as written.
+            val written = trimmed.takeLast(match.groupValues[2].length).trim(::isSpaceOrMark)
             // A tempo is a number of beats, which Campfire's PDF prints with its unit: "96 BPM".
             // A capo marked with its shapes' key is read so only where its fret reads too: `Capo: II (G shapes)` stays
             // the line of text an unreadable capo is.
@@ -70,13 +77,13 @@ internal object ChordSheetMetadata {
                 // The labels the sites outside the English-speaking world write are read with a value of a key only,
                 // since a line such as "Tom: here we go" is as likely a cue in the lyrics.
                 // A Persian page names its key in its own script (`لا مینور`), which the file keeps as the chord it is.
-                "key" -> (ChordSheetPersianKeys.standard(value) ?: value).takeIf { label in setOf("key", "hangnem") || isChordOrLatinName(ascii(it)) }.orEmpty()
-                else -> value
+                "key" -> (ChordSheetPersianKeys.standard(value) ?: written).takeIf { label in setOf("key", "hangnem") || isChordOrLatinName(ascii(it)) }.orEmpty()
+                else -> written
             }
         }
         ChordSheetSiteDetails.detail(text)?.let { return it }
-        bpm.matchEntire(text.trim())?.let { return "tempo" to it.groupValues[1] }
-        if (text.trim().startsWith('\u00a9')) return "copyright" to text.trim().removePrefix("\u00a9").trim()
+        bpm.matchEntire(folded)?.let { return "tempo" to it.groupValues[1] }
+        if (trimmed.startsWith('\u00a9')) return "copyright" to trimmed.removePrefix("\u00a9").trim()
         return null
     }
 
@@ -95,8 +102,9 @@ internal object ChordSheetMetadata {
         val parts = text.trim().split(labelGap).flatMap(ChordSheetSiteDetails::parts)
         val hasSiteValue = parts.any { ChordSheetSiteDetails.detail(it)?.first == ChordSheetSiteDetails.DETAIL }
         return parts.mapNotNull { part ->
-            transposition.matchEntire(part)?.let { TRANSPOSITION to it.groupValues[2] }
-                ?: metadata(part)?.takeIf { metadata.matchEntire(part) != null || it.first in siteNames }
+            val folded = folded(part.trim(::isSpaceOrMark))
+            transposition.matchEntire(folded)?.let { TRANSPOSITION to it.groupValues[2] }
+                ?: metadata(part)?.takeIf { metadata.matchEntire(folded) != null || it.first in siteNames }
                 ?: ChordSheetSiteDetails.transcriber(part)?.takeIf { hasSiteValue }
         }.takeIf { entries ->
             entries.size == parts.size && entries.all { (name, value) ->
@@ -184,7 +192,7 @@ internal object ChordSheetMetadata {
     /** The composer and lyricist labels of the app's languages besides English, which `{composer}` and `{lyricist}` hold. */
     private val composerLabels = setOf(
         "composi\u00e7\u00e3o", "composici\u00f3n", "compositor", "komponist", "compositeur", "compositore", "zeneszerz\u0151", "compozitor", "kompozytor",
-        "skladatel", "\u05dc\u05d7\u05df", "\u0622\u0647\u0646\u06af\u0633\u0627\u0632",
+        "skladatel", "\u05dc\u05d7\u05df", "\u0622\u0647\u0646\u06af\u0633\u0627\u0632", "\u0622\u0647\u0646\u06af\u200c\u0633\u0627\u0632", "\u0622\u0647\u0646\u06af \u0633\u0627\u0632",
     )
     private val lyricistLabels = setOf(
         "letrista", "textdichter", "parolier", "paroliere", "sz\u00f6veg\u00edr\u00f3", "textier", "autor tekstu", "texta\u0159",
@@ -193,18 +201,21 @@ internal object ChordSheetMetadata {
 
     /** The time signature labels of the app's languages besides English and Hungarian, all words a lyric may open with too. */
     private val foreignTimeLabels = setOf("m\u0103sur\u0103", "taktart", "comp\u00e1s", "mesure", "metro", "\u05de\u05e9\u05e7\u05dc", "\u0631\u06cc\u062a\u0645", "\u0645\u06cc\u0632\u0627\u0646")
+
+    /** The space around a label's colon, with the direction marks a right-to-left editor may put on either side of it. */
+    private const val SPACES = "[\\s\\u200E\\u200F\\u061C]*"
     private val metadata = Regex(
         "^(Capo|Capotraste|Cejilla|Kapodaster|Kapodastr|Capodastre|Kapo|Capodastru|Capotasto|\u05e7\u05d0\u05e4\u05d5|\u06a9\u0627\u067e\u0648|" +
             "Key|Hangnem|T\u00f3nina|Tom|Tono|Tonalidad|Tonart|Tonalit\u00e9|Tonalit\u00e0|Tonacja|Toonsoort|Tonalitate|\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea|\u06af\u0627\u0645|" +
             "Tempo|Temp\u00f3|BPM|\u05d8\u05de\u05e4\u05d5|\u062a\u0645\u067e\u0648|Time signature|Time|\u00dctemmutat\u00f3|M\u0103sur\u0103|Taktart|Comp\u00e1s|Mesure|Metro|\u05de\u05e9\u05e7\u05dc|\u0631\u06cc\u062a\u0645|\u0645\u06cc\u0632\u0627\u0646|" +
             "Artist|Band|El\u0151ad\u00f3|Song|Title|Album|Year|Composer|Lyricist|words (?:and|&) music by|words (?:and|&) music|by|" +
             (foreignCreditLabels + composerLabels + lyricistLabels).sortedByDescending { it.length }.joinToString("|") + ")" +
-            "\\s*[:;]\\s*(.+)$",
+            "$SPACES[:;]$SPACES(.+)$",
         RegexOption.IGNORE_CASE,
     )
     private val transposition = Regex(
         "^(Transposition|Transzpon\u00e1l\u00e1s|Transpunere|Transposici\u00f3n|Trasposizione|" +
-            "\u05d8\u05e8\u05e0\u05e1\u05e4\u05d5\u05d6\u05d9\u05e6\u05d9\u05d4)\\s*:\\s*([+-]?[0-9]+)$",
+            "\u05d8\u05e8\u05e0\u05e1\u05e4\u05d5\u05d6\u05d9\u05e6\u05d9\u05d4)$SPACES:$SPACES([+-]?[0-9]+)$",
         RegexOption.IGNORE_CASE,
     )
     private val unlabelledMetadata = Regex(

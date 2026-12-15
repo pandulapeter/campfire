@@ -61,4 +61,25 @@ class ChordSheetHeadingsTest {
         assertEquals(true, ChordSheetHeadings.parse("Ver")?.isAmbiguous)
         assertEquals(null, ChordSheetHeadings.parse("Very"))
     }
+
+    @Test
+    fun `a Persian heading is read with either keyboard’s digits and letters and keeps its own in its label`() {
+        assertEquals(ChordSheetHeadings.Heading("بند ۲", "verse", isAmbiguous = false), ChordSheetHeadings.parse("بند ۲"))
+        assertEquals(ChordSheetHeadings.Heading("بند ۲", "verse", isAmbiguous = false), ChordSheetHeadings.parse("[بند ۲:]\u200f:"))
+        assertEquals(ChordSheetHeadings.Heading("\u0643ورس", "chorus", isAmbiguous = false), ChordSheetHeadings.parse("\u0643ورس"))
+        assertEquals("chorus", ChordSheetHeadings.sectionType("\u0643ورس ۱"))
+    }
+
+    @Test
+    fun `a Persian heading of two words is read with a space between them too`() {
+        val labels = listOf("تک نوازی", "پایان بندی", "میان پرده")
+        assertEquals(labels.map { ChordSheetHeadings.Heading(it, null, isAmbiguous = false) }, labels.map(ChordSheetHeadings::parse))
+        assertEquals(listOf("solo", "outro", "interlude"), labels.map(ChordSheetHeadings::sectionType))
+    }
+
+    @Test
+    fun `a Hebrew heading keeps its type with a direction mark at its end`() {
+        assertEquals(ChordSheetHeadings.Heading("פזמון", "chorus", isAmbiguous = false), ChordSheetHeadings.parse("פזמון"))
+        assertEquals(ChordSheetHeadings.Heading("פזמון", "chorus", isAmbiguous = false), ChordSheetHeadings.parse("פזמון:\u200f"))
+    }
 }

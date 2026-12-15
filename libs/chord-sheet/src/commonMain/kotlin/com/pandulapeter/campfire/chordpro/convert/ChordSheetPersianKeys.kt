@@ -19,7 +19,7 @@ internal object ChordSheetPersianKeys {
 
     /** The standard name of the key [value] names in Persian; null for any other value. */
     fun standard(value: String): String? {
-        val match = persianKey.matchEntire(value.trim()) ?: return null
+        val match = persianKey.matchEntire(ChordSheetPersianText.folded(value.trim())) ?: return null
         val (letter, symbol, word, mode) = match.destructured
         val root = syllables[letter] ?: letter
         val sign = when (symbol.ifEmpty { word }) {
@@ -40,6 +40,7 @@ internal object ChordSheetPersianKeys {
         "دو" to "C",
         "ر" to "D",
         "ره" to "D",
+        "ری" to "D",
         "می" to "E",
         "فا" to "F",
         "سل" to "G",

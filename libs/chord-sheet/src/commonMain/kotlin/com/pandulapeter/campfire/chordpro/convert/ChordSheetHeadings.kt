@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetPersianText.folded
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetPersianText.isSpaceOrMark
 import com.pandulapeter.campfire.chordpro.syntax.ChordProRowMarks.repeatCount
 
 /**
@@ -28,12 +30,13 @@ internal object ChordSheetHeadings {
     data class Heading(val label: String, val type: String?, val isAmbiguous: Boolean)
 
     fun parse(line: String): Heading? {
-        var text = line.trim()
+        var text = line.trim(::isSpaceOrMark)
         val endsWithColon = text.endsWith(':')
-        text = text.removeSuffix(":").trim()
-        val wrapped = bracketed.matchEntire(text) ?: parenthesized.matchEntire(text)
-        val inner = wrapped?.groupValues?.get(1)?.trim()?.removeSuffix(":")?.trim() ?: text
-        val match = heading.matchEntire(inner) ?: return null
+        text = text.removeSuffix(":").trim(::isSpaceOrMark)
+        val wrapped = folded(text).let { bracketed.matchEntire(it) ?: parenthesized.matchEntire(it) }
+        // Cut from the line rather than from its folded form, right after the bracket, so that a label keeps its own digits.
+        val inner = wrapped?.let { text.substring(1, 1 + it.groupValues[1].length).trim(::isSpaceOrMark).removeSuffix(":").trim(::isSpaceOrMark) } ?: text
+        val match = heading.matchEntire(folded(inner)) ?: return null
         val tail = match.groupValues[3]
         if (tail.isNotEmpty() && wrapped == null && !endsWithColon) return null
         val word = match.groupValues[1].lowercase()
@@ -52,7 +55,7 @@ internal object ChordSheetHeadings {
      * a site's heading is read as a bridge for, the [Heading.type] otherwise, and null for a label opening with none.
      */
     fun labelType(label: String): String? {
-        val text = label.trim()
+        val text = folded(label.trim())
         fun opensWith(word: String) = text.startsWith(word, ignoreCase = true) && text.getOrNull(word.length)?.isLetter() != true
         if (preChorus.any(::opensWith)) return PRE_CHORUS
         return labelWords.firstOrNull(::opensWith)?.let { types[it.lowercase()] }
@@ -61,19 +64,20 @@ internal object ChordSheetHeadings {
     /**
      * The section a [label] known to be one opens: a verse, chorus, bridge, or pre-chorus by the heading word it opens
      * with ([labelType]) or by its abbreviation ([abbreviatedType], `Ch1`), any other kind by its last word (`Intro`,
-     * `Organ solo`), in English or in a language that spells it otherwise, and a verse under its own name where it names
-     * no kind (`A1`).
+     * `Organ solo`) or by the whole label where its language writes one as two words, in English or in a language that
+     * spells it otherwise, and a verse under its own name where it names no kind (`A1`).
      */
     fun sectionType(label: String): String = labelType(label)
         ?: abbreviatedType(label)
-        ?: label.trim().lowercase().split(' ').lastOrNull { it.isNotEmpty() }?.let { word -> word.takeIf { it in customTypes } ?: localizedTypes[word] }
+        ?: localizedTypes[folded(label.trim().lowercase())]
+        ?: folded(label.trim().lowercase()).split(' ').lastOrNull { it.isNotEmpty() }?.let { word -> word.takeIf { it in customTypes } ?: localizedTypes[word] }
         ?: "verse"
 
     /**
      * The type a [label] known to be one names by an abbreviation (`Ch1`, `Br`), numbered or not, which no heading in
      * running text would be; null for any other label.
      */
-    fun abbreviatedType(label: String): String? = abbreviations[label.trim().trimEnd { it.isDigit() || it.isWhitespace() || it == '.' }.lowercase()]
+    fun abbreviatedType(label: String): String? = abbreviations[folded(label).trim().trimEnd { it.isDigit() || it.isWhitespace() || it == '.' }.lowercase()]
 
     /** The abbreviations labels printed apart from the lyrics name their sections with. */
     private val abbreviations = mapOf(
@@ -108,11 +112,14 @@ internal object ChordSheetHeadings {
         "\u0645\u0642\u062f\u0645\u0647" to "intro",
         "\u0627\u06cc\u0646\u062a\u0631\u0648" to "intro",
         "\u062a\u06a9\u200c\u0646\u0648\u0627\u0632\u06cc" to "solo",
+        "\u062a\u06a9 \u0646\u0648\u0627\u0632\u06cc" to "solo",
         "\u0633\u0648\u0644\u0648" to "solo",
         "\u067e\u0627\u06cc\u0627\u0646\u200c\u0628\u0646\u062f\u06cc" to "outro",
+        "\u067e\u0627\u06cc\u0627\u0646 \u0628\u0646\u062f\u06cc" to "outro",
         "\u067e\u0627\u06cc\u0627\u0646" to "outro",
         "\u0627\u0648\u062a\u0631\u0648" to "outro",
         "\u0645\u06cc\u0627\u0646\u200c\u067e\u0631\u062f\u0647" to "interlude",
+        "\u0645\u06cc\u0627\u0646 \u067e\u0631\u062f\u0647" to "interlude",
     )
 
     private const val PRE_CHORUS = "pre-chorus"
@@ -149,7 +156,7 @@ internal object ChordSheetHeadings {
         "S\u00f3lo", "\u0412\u0441\u0442\u0443\u043f", "\u0421\u043e\u043b\u043e", "\u041a\u043e\u0434\u0430", "\u041f\u0440\u043e\u0433\u0440\u0430\u0448", "Tussenspel",
         "\u0395\u03b9\u03c3\u03b1\u03b3\u03c9\u03b3\u03ae", "\u0395\u03b9\u03c3\u03b1\u03b3\u03c9\u03b3\u03b7", "\u03a3\u03cc\u03bb\u03bf", "\u03a3\u03bf\u03bb\u03bf", "\u03a6\u03b9\u03bd\u03ac\u03bb\u03b5", "\u03a6\u03b9\u03bd\u03b1\u03bb\u03b5",
         "\u0399\u03bd\u03c4\u03b5\u03c1\u03bb\u03bf\u03cd\u03b4\u03b9\u03bf", "\u0399\u03bd\u03c4\u03b5\u03c1\u03bb\u03bf\u03c5\u03b4\u03b9\u03bf",
-        "\u0645\u0642\u062f\u0645\u0647", "\u0627\u06cc\u0646\u062a\u0631\u0648", "\u062a\u06a9\u200c\u0646\u0648\u0627\u0632\u06cc", "\u0633\u0648\u0644\u0648", "\u067e\u0627\u06cc\u0627\u0646\u200c\u0628\u0646\u062f\u06cc", "\u067e\u0627\u06cc\u0627\u0646", "\u0627\u0648\u062a\u0631\u0648", "\u0645\u06cc\u0627\u0646\u200c\u067e\u0631\u062f\u0647",
+        "\u0645\u0642\u062f\u0645\u0647", "\u0627\u06cc\u0646\u062a\u0631\u0648", "\u062a\u06a9\u200c\u0646\u0648\u0627\u0632\u06cc", "\u062a\u06a9 \u0646\u0648\u0627\u0632\u06cc", "\u0633\u0648\u0644\u0648", "\u067e\u0627\u06cc\u0627\u0646\u200c\u0628\u0646\u062f\u06cc", "\u067e\u0627\u06cc\u0627\u0646 \u0628\u0646\u062f\u06cc", "\u067e\u0627\u06cc\u0627\u0646", "\u0627\u0648\u062a\u0631\u0648", "\u0645\u06cc\u0627\u0646\u200c\u067e\u0631\u062f\u0647", "\u0645\u06cc\u0627\u0646 \u067e\u0631\u062f\u0647",
     )
 
     /** Words that are also sung, which make a heading on their own only with brackets, a colon, or a chord row or blank line after them. */
