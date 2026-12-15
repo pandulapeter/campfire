@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 
 /**
@@ -40,10 +41,16 @@ fun BottomSheetConfirmButton(
     val isClosing = LocalIsSheetClosing.current
     val saveShortcut = LocalSheetSaveShortcut.current
     if (saveShortcut != null && isSaveShortcut) {
+        val overlayState = LocalOverlayState.current
         val currentOnClick by rememberUpdatedState(onClick)
         val isEnabled by rememberUpdatedState(enabled)
         DisposableEffect(saveShortcut) {
-            val action = { if (isEnabled && !isClosing()) currentOnClick() }
+            val action = {
+                // A press on the button ends the typing into a stepper on its way; the key has to, or the digits typed on
+                // the way to a number (45 of 450) would be what is saved.
+                overlayState.endValueTyping()
+                if (isEnabled && !isClosing()) currentOnClick()
+            }
             saveShortcut.action = action
             onDispose { if (saveShortcut.action === action) saveShortcut.action = null }
         }

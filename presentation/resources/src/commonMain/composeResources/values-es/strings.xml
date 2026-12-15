@@ -1421,8 +1421,8 @@
     <string name="song_details_capo_increase">Subir el capo</string>
     <string name="song_details_capo_reset">Restablecer el capo</string>
     <string name="song_details_playing_edit">Editar los valores de la canción</string>
-    <string name="song_details_playing_description_setlist">Guardados en el archivo de la canción, son los valores con los que la canción empieza en todas partes. Los controles de la canción los ajustan solo para este repertorio, sin cambiar el archivo. Deja un campo vacío para usar el valor predeterminado.</string>
-    <string name="song_details_playing_description_library">Guardados en el archivo de la canción, son los valores con los que la canción empieza en todas partes. Los controles de la canción los ajustan cuando se abre desde la biblioteca, sin cambiar el archivo ni ningún repertorio. Deja un campo vacío para usar el valor predeterminado.</string>
+    <string name="song_details_playing_description_setlist">Guardados en el archivo de la canción, son los valores con los que la canción empieza en todas partes. Los controles de la canción los ajustan solo para este repertorio, sin cambiar el archivo. Deja la tonalidad vacía o restablece un valor para usar el predeterminado.</string>
+    <string name="song_details_playing_description_library">Guardados en el archivo de la canción, son los valores con los que la canción empieza en todas partes. Los controles de la canción los ajustan cuando se abre desde la biblioteca, sin cambiar el archivo ni ningún repertorio. Deja la tonalidad vacía o restablece un valor para usar el predeterminado.</string>
     <string name="song_details_playing_override_setlist">Ajustado para este repertorio</string>
     <string name="song_details_playing_override_library">Ajustado en la biblioteca</string>
     <string name="song_details_playing_override_transposition">Transposición %1$s</string>
@@ -1432,7 +1432,6 @@
         <item quantity="other">La tonalidad en la que están escritos los acordes. El archivo los mueve %1$s semitonos al mostrar la canción.</item>
     </plurals>
     <string name="song_details_playing_tempo">Tempo (BPM)</string>
-    <string name="song_details_playing_range">De %1$d a %2$d</string>
     <string name="song_details_back_to_top">Volver al principio</string>
     <string name="song_details_text_size_increase">Aumentar el tamaño del texto</string>
     <string name="song_details_text_size_decrease">Reducir el tamaño del texto</string>

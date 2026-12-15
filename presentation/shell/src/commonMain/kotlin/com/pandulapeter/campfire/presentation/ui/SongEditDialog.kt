@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SongAttachmentsDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SongLinksDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SongMetadataDialog
-import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SongPlayingDialog
+import com.pandulapeter.campfire.presentation.ui.dialogs.songDefaults.SongPlayingDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.labels.SongLanguagesDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.labels.SongTagsDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.lookup.CoverArtSearchSheet

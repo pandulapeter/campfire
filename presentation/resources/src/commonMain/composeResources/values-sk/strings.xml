@@ -1469,8 +1469,8 @@
     <string name="song_details_capo_increase">Kapodaster vyššie</string>
     <string name="song_details_capo_reset">Obnoviť kapodaster</string>
     <string name="song_details_playing_edit">Upraviť predvolené hodnoty piesne</string>
-    <string name="song_details_playing_description_setlist">Tieto hodnoty sú uložené v súbore piesne a určujú, ako pieseň všade začína. Ovládacie prvky pri piesni ich menia len pre tento setlist, bez zmeny súboru. Ak chceš použiť predvolenú hodnotu, nechaj pole prázdne.</string>
-    <string name="song_details_playing_description_library">Tieto hodnoty sú uložené v súbore piesne a určujú, ako pieseň všade začína. Ovládacie prvky pri piesni ich menia, keď ju otvoríš z knižnice, bez zmeny súboru či niektorého setlistu. Ak chceš použiť predvolenú hodnotu, nechaj pole prázdne.</string>
+    <string name="song_details_playing_description_setlist">Tieto hodnoty sú uložené v súbore piesne a určujú, ako pieseň všade začína. Ovládacie prvky pri piesni ich menia len pre tento setlist, bez zmeny súboru. Ak chceš použiť predvolenú hodnotu, nechaj tóninu prázdnu alebo hodnotu obnov.</string>
+    <string name="song_details_playing_description_library">Tieto hodnoty sú uložené v súbore piesne a určujú, ako pieseň všade začína. Ovládacie prvky pri piesni ich menia, keď ju otvoríš z knižnice, bez zmeny súboru či niektorého setlistu. Ak chceš použiť predvolenú hodnotu, nechaj tóninu prázdnu alebo hodnotu obnov.</string>
     <string name="song_details_playing_override_setlist">Upravené pre tento setlist</string>
     <string name="song_details_playing_override_library">Upravené v knižnici</string>
     <string name="song_details_playing_override_transposition">Transpozícia %1$s</string>
@@ -1481,7 +1481,6 @@
         <item quantity="other">Tónina, v ktorej sú akordy zapísané. Súbor ich pri zobrazení piesne posunie o %1$s poltónov.</item>
     </plurals>
     <string name="song_details_playing_tempo">Tempo (BPM)</string>
-    <string name="song_details_playing_range">%1$d až %2$d</string>
     <string name="song_details_back_to_top">Späť na začiatok</string>
     <string name="song_details_text_size_increase">Zväčšiť text</string>
     <string name="song_details_text_size_decrease">Zmenšiť text</string>

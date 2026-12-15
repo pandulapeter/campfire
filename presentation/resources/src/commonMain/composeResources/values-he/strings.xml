@@ -1470,8 +1470,8 @@
     <string name="song_details_capo_increase">העלאת הקאפו</string>
     <string name="song_details_capo_reset">איפוס הקאפו</string>
     <string name="song_details_playing_edit">עריכת ברירות המחדל של השיר</string>
-    <string name="song_details_playing_description_setlist">הערכים האלה נשמרים בקובץ השיר, ומהם השיר מתחיל בכל מקום. הפקדים שעל השיר משנים אותם לסט־ליסט הזה בלבד, בלי לשנות את הקובץ. שדה ריק משתמש בברירת המחדל.</string>
-    <string name="song_details_playing_description_library">הערכים האלה נשמרים בקובץ השיר, ומהם השיר מתחיל בכל מקום. הפקדים שעל השיר משנים אותם כשהוא נפתח מהספרייה, בלי לשנות את הקובץ או סט־ליסט כלשהו. שדה ריק משתמש בברירת המחדל.</string>
+    <string name="song_details_playing_description_setlist">הערכים האלה נשמרים בקובץ השיר, ומהם השיר מתחיל בכל מקום. הפקדים שעל השיר משנים אותם לסט־ליסט הזה בלבד, בלי לשנות את הקובץ. טונליות ריקה או ערך שאופס משתמשים בברירת המחדל.</string>
+    <string name="song_details_playing_description_library">הערכים האלה נשמרים בקובץ השיר, ומהם השיר מתחיל בכל מקום. הפקדים שעל השיר משנים אותם כשהוא נפתח מהספרייה, בלי לשנות את הקובץ או סט־ליסט כלשהו. טונליות ריקה או ערך שאופס משתמשים בברירת המחדל.</string>
     <string name="song_details_playing_override_setlist">מותאם לסט־ליסט הזה</string>
     <string name="song_details_playing_override_library">מותאם בספרייה</string>
     <string name="song_details_playing_override_transposition">טרנספוזיציה %1$s</string>
@@ -1481,7 +1481,6 @@
         <item quantity="other">הטונליות שבה כתובים האקורדים. הקובץ מזיז אותם ב־%1$s חצאי טונים כשהשיר מוצג.</item>
     </plurals>
     <string name="song_details_playing_tempo">טמפו (BPM)</string>
-    <string name="song_details_playing_range">%1$d עד %2$d</string>
     <string name="song_details_back_to_top">חזרה להתחלה</string>
     <string name="song_details_text_size_increase">הגדלת הטקסט</string>
     <string name="song_details_text_size_decrease">הקטנת הטקסט</string>

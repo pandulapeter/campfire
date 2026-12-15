@@ -138,7 +138,7 @@ internal fun StepperField(
             if (isFocused && typed != null && typed != current.number) current.onEntered(typed)
         }
     }
-    if (isFocused) EndsTypingWhenLeft(pillBounds = pillBounds, onEnd = { focusManager.clearFocus() })
+    if (isFocused) EndsTypingWhenLeft(pillBounds = pillBounds, state = state, entry = { latestEntry })
     val colorScheme = MaterialTheme.colorScheme
     val color = stepperFieldColor(
         isDefault = isDefault,
@@ -255,9 +255,17 @@ private fun stepperFieldColor(
 @Composable
 private fun EndsTypingWhenLeft(
     pillBounds: () -> Rect,
-    onEnd: () -> Unit,
+    state: TextFieldState,
+    entry: () -> StepperEntry,
 ) {
     val overlayState = LocalOverlayState.current
+    val focusManager = LocalFocusManager.current
+    val onEnd = {
+        // Set here rather than left to the focus being lost, which may be heard only after what ended the typing (a save)
+        // has read the value.
+        state.endTyping(entry())
+        focusManager.clearFocus()
+    }
     DisposableEffect(overlayState) {
         overlayState.onValueTypingStarted(bounds = pillBounds, onEnd = onEnd)
         onDispose { overlayState.onValueTypingEnded() }

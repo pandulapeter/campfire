@@ -1421,8 +1421,8 @@
     <string name="song_details_capo_increase">Capo omhoog</string>
     <string name="song_details_capo_reset">Capo herstellen</string>
     <string name="song_details_playing_edit">Standaardwaarden van het nummer bewerken</string>
-    <string name="song_details_playing_description_setlist">Deze waarden staan in het bestand van het nummer en bepalen overal hoe het begint. Met de knoppen bij het nummer pas je ze alleen voor deze setlist aan, zonder het bestand te wijzigen. Laat een veld leeg om de standaardwaarde te gebruiken.</string>
-    <string name="song_details_playing_description_library">Deze waarden staan in het bestand van het nummer en bepalen overal hoe het begint. Met de knoppen bij het nummer pas je ze aan voor wanneer je het vanuit de bibliotheek opent, zonder het bestand of een setlist te wijzigen. Laat een veld leeg om de standaardwaarde te gebruiken.</string>
+    <string name="song_details_playing_description_setlist">Deze waarden staan in het bestand van het nummer en bepalen overal hoe het begint. Met de knoppen bij het nummer pas je ze alleen voor deze setlist aan, zonder het bestand te wijzigen. Laat de toonsoort leeg of herstel een waarde om de standaardwaarde te gebruiken.</string>
+    <string name="song_details_playing_description_library">Deze waarden staan in het bestand van het nummer en bepalen overal hoe het begint. Met de knoppen bij het nummer pas je ze aan voor wanneer je het vanuit de bibliotheek opent, zonder het bestand of een setlist te wijzigen. Laat de toonsoort leeg of herstel een waarde om de standaardwaarde te gebruiken.</string>
     <string name="song_details_playing_override_setlist">Aangepast voor deze setlist</string>
     <string name="song_details_playing_override_library">Aangepast in de bibliotheek</string>
     <string name="song_details_playing_override_transposition">Transpositie %1$s</string>
@@ -1432,7 +1432,6 @@
         <item quantity="other">De toonsoort waarin de akkoorden zijn geschreven. Het bestand verschuift ze %1$s halve tonen bij het weergeven van het nummer.</item>
     </plurals>
     <string name="song_details_playing_tempo">Tempo (BPM)</string>
-    <string name="song_details_playing_range">%1$d tot %2$d</string>
     <string name="song_details_back_to_top">Terug naar boven</string>
     <string name="song_details_text_size_increase">Tekst groter</string>
     <string name="song_details_text_size_decrease">Tekst kleiner</string>

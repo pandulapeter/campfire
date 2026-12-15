@@ -83,7 +83,7 @@ class OverlayState {
     /**
      * @param bounds Where the stepper being typed into is, in the coordinates of the app's root, read at each press
      *   since a scrolled page moves it.
-     * @param onEnd Ends the typing, as a press outside [bounds] asks.
+     * @param onEnd Ends the typing and sets the number typed, as a press outside [bounds] or [endValueTyping] asks.
      */
     fun onValueTypingStarted(bounds: () -> Rect, onEnd: () -> Unit) {
         typedValue = TypedValue(bounds = bounds, onEnd = onEnd)
@@ -91,6 +91,11 @@ class OverlayState {
 
     fun onValueTypingEnded() {
         typedValue = null
+    }
+
+    /** Ends the typing into a stepper, the number typed set by the time this returns, for a key that saves what it sets. */
+    fun endValueTyping() {
+        typedValue?.onEnd?.invoke()
     }
 
     /** A pointer pressed at [position] in the app's root, seen before anything under it handles the press. */

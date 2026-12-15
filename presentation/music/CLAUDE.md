@@ -12,6 +12,6 @@
 The music tools every feature shares, drawn on the player's instrument: chord diagrams and their tables (`ui/chords`),
 the instrument and tuning pickers (`ui/instrument`, `ui/dialogs/instrument`), scales and their sheet (`ui/scales`,
 `ui/dialogs/scales`), the tuner (`ui/tuner`), the metronome's controller and panels (`ui/metronome`), what the scale and
-chord sheets play (`ui/phrase`), the backing track's arranger and built-in styles (`ui/backing`), and the Preferences
+chord sheets play (`ui/phrase`), the Song defaults sheet (`ui/dialogs/songDefaults`), the backing track's arranger and built-in styles (`ui/backing`), and the Preferences
 pages (`ui/preferences`), which draw them. The models the preferences hold are state's (`ui/*/model`). Each package's
 rules are in its own `CLAUDE.md`.

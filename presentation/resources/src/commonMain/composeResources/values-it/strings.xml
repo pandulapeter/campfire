@@ -1421,8 +1421,8 @@
     <string name="song_details_capo_increase">Capotasto su</string>
     <string name="song_details_capo_reset">Azzera il capotasto</string>
     <string name="song_details_playing_edit">Modifica i valori predefiniti</string>
-    <string name="song_details_playing_description_setlist">Salvati nel file della canzone, sono i valori da cui la canzone parte ovunque. I controlli sulla canzone li regolano solo per questa scaletta, senza modificare il file. Lascia vuoto un campo per usare il valore predefinito.</string>
-    <string name="song_details_playing_description_library">Salvati nel file della canzone, sono i valori da cui la canzone parte ovunque. I controlli sulla canzone li regolano quando la apri dalla libreria, senza modificare il file né alcuna scaletta. Lascia vuoto un campo per usare il valore predefinito.</string>
+    <string name="song_details_playing_description_setlist">Salvati nel file della canzone, sono i valori da cui la canzone parte ovunque. I controlli sulla canzone li regolano solo per questa scaletta, senza modificare il file. Lascia vuota la tonalità o azzera un valore per usare quello predefinito.</string>
+    <string name="song_details_playing_description_library">Salvati nel file della canzone, sono i valori da cui la canzone parte ovunque. I controlli sulla canzone li regolano quando la apri dalla libreria, senza modificare il file né alcuna scaletta. Lascia vuota la tonalità o azzera un valore per usare quello predefinito.</string>
     <string name="song_details_playing_override_setlist">Regolato per questa scaletta</string>
     <string name="song_details_playing_override_library">Regolato nella libreria</string>
     <string name="song_details_playing_override_transposition">Trasposizione %1$s</string>
@@ -1432,7 +1432,6 @@
         <item quantity="other">La tonalità in cui sono scritti gli accordi. Il file li sposta di %1$s semitoni quando la canzone viene mostrata.</item>
     </plurals>
     <string name="song_details_playing_tempo">Tempo (BPM)</string>
-    <string name="song_details_playing_range">Da %1$d a %2$d</string>
     <string name="song_details_back_to_top">Torna all\'inizio</string>
     <string name="song_details_text_size_increase">Ingrandisci il testo</string>
     <string name="song_details_text_size_decrease">Rimpicciolisci il testo</string>

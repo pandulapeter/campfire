@@ -26,6 +26,6 @@
   one (a copy starts today). A copy is named before it is made, since two setlists may share a title. The whole title is
   selected the first time it takes focus, not before (a selection without a caret reads as a glitch); the description
   puts the caret at the end.
-- **Song defaults** (`SongPlayingDialog`): the key is typed in the reader's notation, written in the text's. Save writes
-  and validates only changed fields: an out-of-range value already in the file shows as an error without blocking the
-  others, and a field a feature switch hides is never judged. Never says "this device", since library overrides sync.
+- **Song defaults** (`SongPlayingDialog`, in `:presentation:music` for the steppers it shares with the song): the key is
+  typed in the reader's notation, written in the text's. Save writes only changed values: an out-of-range one already in
+  the file shows as the nearest end of the range and stays in the file until it is changed. Never says "this device", since library overrides sync.

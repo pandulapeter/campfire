@@ -1421,8 +1421,8 @@
     <string name="song_details_capo_increase">Capo hoch</string>
     <string name="song_details_capo_reset">Capo zurücksetzen</string>
     <string name="song_details_playing_edit">Song-Standardwerte bearbeiten</string>
-    <string name="song_details_playing_description_setlist">Diese Werte stehen in der Song-Datei und gelten überall als Ausgangspunkt. Die Regler am Song passen sie nur für diese Setlist an, ohne die Datei zu ändern. Lass ein Feld leer, um den Standardwert zu verwenden.</string>
-    <string name="song_details_playing_description_library">Diese Werte stehen in der Song-Datei und gelten überall als Ausgangspunkt. Die Regler am Song passen sie an, wenn er aus der Bibliothek geöffnet wird, ohne die Datei oder eine Setlist zu ändern. Lass ein Feld leer, um den Standardwert zu verwenden.</string>
+    <string name="song_details_playing_description_setlist">Diese Werte stehen in der Song-Datei und gelten überall als Ausgangspunkt. Die Regler am Song passen sie nur für diese Setlist an, ohne die Datei zu ändern. Lass die Tonart leer oder setze einen Wert zurück, um den Standardwert zu verwenden.</string>
+    <string name="song_details_playing_description_library">Diese Werte stehen in der Song-Datei und gelten überall als Ausgangspunkt. Die Regler am Song passen sie an, wenn er aus der Bibliothek geöffnet wird, ohne die Datei oder eine Setlist zu ändern. Lass die Tonart leer oder setze einen Wert zurück, um den Standardwert zu verwenden.</string>
     <string name="song_details_playing_override_setlist">Für diese Setlist angepasst</string>
     <string name="song_details_playing_override_library">In der Bibliothek angepasst</string>
     <string name="song_details_playing_override_transposition">Transposition: %1$s</string>
@@ -1432,7 +1432,6 @@
         <item quantity="other">Die Tonart, in der die Akkorde notiert sind. Die Datei verschiebt sie beim Anzeigen um %1$s Halbtöne.</item>
     </plurals>
     <string name="song_details_playing_tempo">Tempo (BPM)</string>
-    <string name="song_details_playing_range">%1$d bis %2$d</string>
     <string name="song_details_back_to_top">Zurück nach oben</string>
     <string name="song_details_text_size_increase">Text vergrößern</string>
     <string name="song_details_text_size_decrease">Text verkleinern</string>
