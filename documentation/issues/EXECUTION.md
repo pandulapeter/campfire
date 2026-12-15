@@ -15,8 +15,7 @@ The brief for the orchestrating agent, started with "Follow `documentation/issue
 ## Preconditions
 
 Stop and tell the owner if one fails: `git status` is clean and this folder is committed; every plan carries its
-challenge (the README's "The challenge"); plan 07's decision in the README has an answer (lane W is skipped while it has
-none, or dropped if the answer is to leave it); `./gradlew desktopTest` passes. Then `START=$(git rev-parse HEAD)`.
+challenge (the README's "The challenge"); plan 07's decision in the README is answered (option A); `./gradlew desktopTest` passes. Then `START=$(git rev-parse HEAD)`.
 
 ## Lanes
 

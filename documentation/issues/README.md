@@ -87,8 +87,7 @@ test could not have passed in Persian, which is how 08 was found; 08's own table
 
 ## Decisions
 
-- **07, awaiting the owner:** retry a stalled download once (recommended), or keep silence final as the loader's comment
-  says. The plan is not executed until answered.
+- **07, decided by the owner on 2026-12-15:** a stalled download is retried once (option A).
 
 ## Checked and found solid
 

@@ -13,7 +13,7 @@
 **Files:** `app/web/src/wasmJsMain/resources/index.html`, `app/web/tests/offline.test.cjs`, `app/web/CLAUDE.md` (the
 sentence on what is retried).
 
-**Decision awaited:** whether a stalled download is retried at all (see Fix); the code's own comment says no.
+**Decided by the owner (2026-12-15):** option A, a stalled download is retried once.
 
 ## Problem
 
