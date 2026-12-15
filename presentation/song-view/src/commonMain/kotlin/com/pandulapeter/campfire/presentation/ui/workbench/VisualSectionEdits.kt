@@ -251,6 +251,12 @@ internal fun LaneEdits.changeWritten(change: SongBlockContent.Change, value: Str
     changeTextMerged(run) { current -> ChordProBlockChanges.withChangeWritten(current, change, value) ?: current }
 }
 
+/** The change [change] taken out, with the end that only closes it where it is a colour, one undo step. */
+internal fun LaneEdits.changeRemoved(change: SongBlockContent.Change) {
+    println("Visual ${change.setting.name.lowercase()} change removed")
+    changeText { current -> ChordProBlockChanges.withChangeRemoved(current, change) ?: current }
+}
+
 /**
  * The environment [lines] write (a tab's empty staff, a tune's header, a grid) after the part [after], for the players
  * [selector] names, logging [breadcrumb]: the lines of the item it is, as they are typed as written ([sourceLinesOf]).

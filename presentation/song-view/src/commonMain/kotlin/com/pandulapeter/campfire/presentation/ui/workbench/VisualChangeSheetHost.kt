@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualChangeSheet
 /**
  * The sheet of the change written on the line [line] ([VisualChangeSheet]), where one is open: read from the draft's
  * [blocks] as they are, so that each step of its control starts from the value written, every pick of one opening one
- * undo step ([changeWritten]), Remove taking its lines out. A change no longer found there (taken out) is shown as it was
+ * undo step ([changeWritten]), Remove taking it out ([changeRemoved]). A change no longer found there (taken out) is shown as it was
  * while the sheet slides away.
  */
 @Composable
@@ -35,10 +35,7 @@ internal fun VisualChangeSheetHost(line: Int?, blocks: List<SongBlock>, notation
         change = change,
         notation = notation,
         onValue = { value -> found?.let { edits.changeWritten(it, value, run) } },
-        onRemove = {
-            println("Visual ${change.setting.name.lowercase()} change removed")
-            edits.itemRemoved(change.line..change.lastLine)
-        },
+        onRemove = { edits.changeRemoved(change) },
         onDismiss = onDismiss,
     )
 }

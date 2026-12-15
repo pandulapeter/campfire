@@ -105,6 +105,30 @@ public object ChordProBlockChanges {
         return SongBlockEdit(ChordProLines.joinLines(colored, text), lines = listOf(lines.first + 1))
     }
 
+    /**
+     * [text] without the change [change], and, for a colour, without the end that only closes it: the next directive of
+     * its setting, where that gives back the very colour in force before [change] (a bare one where none was), so that
+     * every line after it stays as it is drawn. Any other next one (another colour, or an end that now closes a colour
+     * around this one) stays. One for an instrument (its selector) is no part of what the others read, so it is taken out
+     * alone, and passed over on the way to the end. Null where the line of [change] is no such change.
+     */
+    public fun withChangeRemoved(text: String, change: SongBlockContent.Change): String? {
+        val scanned = ChordProLineScanner.read(text).toList()
+        if (scanned.firstOrNull { it.index == change.line }?.directive?.name?.let(::settingOf) != change.setting) return null
+        val withoutEnd = endClosing(text, scanned, change)?.let { ChordProBlockItems.withItemRemoved(text, it) } ?: text
+        return ChordProBlockItems.withItemRemoved(withoutEnd, change.line..change.lastLine)
+    }
+
+    /** The written lines of the directive that only ends the colour [change] starts ([withChangeRemoved]), or null where there is none. */
+    private fun endClosing(text: String, scanned: List<ChordProLineScanner.ScannedLine>, change: SongBlockContent.Change): IntRange? {
+        val isColor = change.setting == Setting.TEXT_COLOR || change.setting == Setting.CHORD_COLOR
+        if (!isColor || change.value.isEmpty() || change.selector != null) return null
+        val next = scanned.firstOrNull { it.index > change.lastLine && !it.isSourceComment && !it.isDelegated && SETTINGS[it.directive?.name] == change.setting } ?: return null
+        val value = next.directive?.value?.trim()?.takeIf { isReadable(change.setting, it) }.orEmpty()
+        if (value != valueInForce(text, before = change.line, change.setting).orEmpty()) return null
+        return next.index until next.index + next.writtenLines.size
+    }
+
     /** What the directive written as [name] sets (any case, either spelling of colour, a selector aside), or null. */
     private fun settingOfWritten(name: String) = settingOf(name.lowercase().replace("color", "colour"))
 
