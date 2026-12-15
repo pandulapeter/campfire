@@ -7,9 +7,10 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.data.source.remote.implementation.network
+package com.pandulapeter.campfire.data.source.remote.implementation.catalogue
 
 import com.pandulapeter.campfire.data.source.remote.api.catalogue.CatalogueSearchException
+import com.pandulapeter.campfire.data.source.remote.implementation.network.SyncHttpTransport
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext

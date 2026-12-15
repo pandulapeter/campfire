@@ -18,8 +18,8 @@ import com.pandulapeter.campfire.data.model.catalogue.SongDetailsQuery
 import com.pandulapeter.campfire.data.source.remote.api.catalogue.CatalogueSearchException
 import com.pandulapeter.campfire.data.source.remote.api.catalogue.CoverArtSearchRemoteSource
 import com.pandulapeter.campfire.data.source.remote.api.catalogue.SongDetailsSearchRemoteSource
-import com.pandulapeter.campfire.data.source.remote.implementation.network.catalogueTransport
-import com.pandulapeter.campfire.data.source.remote.implementation.network.parseCatalogueAnswer
+import com.pandulapeter.campfire.data.source.remote.implementation.catalogue.catalogueTransport
+import com.pandulapeter.campfire.data.source.remote.implementation.catalogue.parseCatalogueAnswer
 import com.pandulapeter.campfire.data.source.remote.implementation.network.HttpClientHolder
 import com.pandulapeter.campfire.data.source.remote.implementation.network.exponentialBackoffSeconds
 import io.ktor.client.request.get

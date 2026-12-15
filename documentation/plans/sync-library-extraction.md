@@ -131,8 +131,8 @@ blame follows.
   holder and factories, stall and declared-length helpers, `Json`), `auth/`, `crypto/`, and the connectivity monitors
   with their platform source sets and tests (`OAuthTokensTest`, `SyncCredentialsStoreTest`,
   `PendingAuthorizationStoreTest`, `SyncHttpTransportTest`, `HttpClientHolderTest`, `LoopbackRedirectListenerTest`).
-  `network/` also holds Campfire's own, which stays: `CatalogueTransport` (it imports the catalogue API, which the
-  seams check does not yet forbid there), and `PublicAddress` and `BoundedDownload` unless a provider needs them. The
+  `network/` also holds Campfire's own, which stays: `PublicAddress` and `BoundedDownload`, unless a provider needs
+  them. The
   redirect is already split: `auth/`'s `onSyncRedirectReceived` moves, and the module root's `isSyncRedirect` (used by
   `CampfireMainActivity.kt` and `IosFileImport.kt`), which knows Campfire's scheme, stays. The remote module's covers
   and catalogues use the same `HttpClientHolder`, so the app still builds one client. `AndroidSyncAuthenticator`'s
