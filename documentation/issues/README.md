@@ -120,7 +120,7 @@ Three agents that did not write the plans tried to break each fix. 02, 05, 07, a
 
 | Plan | Question | Recommended default | Answer |
 |------|----------|---------------------|--------|
-| 01 | The fix adds a field to the sync index (per device, never synced, never in a backup; older builds ignore it). Store the decision there, or work it out from the folder's contents with nothing stored? | Store it (option A): working it out breaks on a Drive file without a checksum and does not fix the edited-demo form | awaiting the owner |
+| 01 | The fix adds a field to the sync index (per device, never synced, never in a backup; older builds ignore it). Store the decision there, or work it out from the folder's contents with nothing stored? | Store it (option A): working it out breaks on a Drive file without a checksum and does not fix the edited-demo form | store it in the sync index (the owner, 2026-12-15) |
 
 Taken without asking, since a ruling already covers each: 04 drops a tempo or time line before the next part where a
 reset leaves it repeating the value in force (`grid/CLAUDE.md`: "a value the section would play anyway takes its line
