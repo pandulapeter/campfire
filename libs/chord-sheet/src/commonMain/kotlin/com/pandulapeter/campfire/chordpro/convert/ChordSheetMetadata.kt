@@ -49,7 +49,7 @@ internal object ChordSheetMetadata {
             val name = when (label) {
                 in keyLabels -> "key"
                 in capoLabels -> "capo"
-                "temp\u00f3", "bpm", "\u05d8\u05de\u05e4\u05d5", "\u062a\u0645\u067e\u0648" -> "tempo"
+                "temp\u00f3", "bpm", "\u05d8\u05de\u05e4\u05d5", "\u062a\u0645\u067e\u0648", "andamento", "\u0442\u0435\u043c\u043f", "\u03c4\u03ad\u03bc\u03c0\u03bf" -> "tempo"
                 "\u00fctemmutat\u00f3", in foreignTimeLabels -> "time"
                 "el\u0151ad\u00f3", "band" -> "artist"
                 "by", "words and music by", "words and music", in foreignCreditLabels -> CREDIT
@@ -147,10 +147,11 @@ internal object ChordSheetMetadata {
 
     private val keyLabels = setOf(
         "key", "key of", "hangnem", "t\u00f3nina", "tom", "tono", "tonalidad", "tonart", "tonalit\u00e9", "tonalit\u00e0", "tonacja", "toonsoort",
-        "tonalitate", "\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea", "\u06af\u0627\u0645",
+        "tonalitate", "\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea", "\u06af\u0627\u0645", "\u0442\u043e\u043d\u0430\u043b\u044c\u043d\u0456\u0441\u0442\u044c", "\u03c4\u03cc\u03bd\u03bf\u03c2",
     )
     internal val capoLabels = setOf(
         "capo", "capotraste", "cejilla", "kapodaster", "kapodastr", "capodastre", "kapo", "capodastru", "capotasto", "\u05e7\u05d0\u05e4\u05d5", "\u06a9\u0627\u067e\u0648",
+        "\u043a\u0430\u043f\u043e\u0434\u0430\u0441\u0442\u0440", "\u03ba\u03b1\u03c0\u03cc",
     )
 
     /**
@@ -166,6 +167,14 @@ internal object ChordSheetMetadata {
         "accords en son r\u00e9el",
         "accordi come suonano",
         "\u05d0\u05e7\u05d5\u05e8\u05d3\u05d9\u05dd \u05e9\u05e0\u05e9\u05de\u05e2\u05d9\u05dd",
+        "acordes como soam",
+        "akordy tak, jak brzmi\u0105",
+        "akordy tak, jak zn\u011bj\u00ed",
+        "akordy tak, ako znej\u00fa",
+        "\u0430\u043a\u043e\u0440\u0434\u0438, \u044f\u043a \u0432\u043e\u043d\u0438 \u0437\u0432\u0443\u0447\u0430\u0442\u044c",
+        "akkoorden zoals ze klinken",
+        "\u03c3\u03c5\u03b3\u03c7\u03bf\u03c1\u03b4\u03af\u03b5\u03c2 \u03cc\u03c0\u03c9\u03c2 \u03b1\u03ba\u03bf\u03cd\u03b3\u03bf\u03bd\u03c4\u03b1\u03b9",
+        "\u0622\u06a9\u0648\u0631\u062f\u0647\u0627 \u0628\u0647 \u0646\u0627\u0645 \u0635\u062f\u0627\u06cc\u0634\u0627\u0646",
     )
 
     /**
@@ -181,6 +190,13 @@ internal object ChordSheetMetadata {
         "doigt\u00e9s de " to "",
         "diteggiature di " to "",
         "\u05e6\u05d5\u05e8\u05d5\u05ea " to "",
+        "formatos de " to "",
+        "chwyty " to "",
+        "hmaty " to "",
+        "\u0430\u043f\u043b\u0456\u043a\u0430\u0442\u0443\u0440\u0438 " to "",
+        "" to "-grepen",
+        "\u03c3\u03c7\u03ae\u03bc\u03b1\u03c4\u03b1 " to "",
+        "\u0634\u06a9\u0644\u200c\u0647\u0627\u06cc " to "",
     )
 
     /** `Words and music` in the app's languages besides English, a credit naming who wrote the song. */
@@ -200,21 +216,25 @@ internal object ChordSheetMetadata {
     )
 
     /** The time signature labels of the app's languages besides English and Hungarian, all words a lyric may open with too. */
-    private val foreignTimeLabels = setOf("m\u0103sur\u0103", "taktart", "comp\u00e1s", "mesure", "metro", "\u05de\u05e9\u05e7\u05dc", "\u0631\u06cc\u062a\u0645", "\u0645\u06cc\u0632\u0627\u0646")
+    private val foreignTimeLabels = setOf(
+        "m\u0103sur\u0103", "taktart", "comp\u00e1s", "mesure", "metro", "\u05de\u05e9\u05e7\u05dc", "\u0631\u06cc\u062a\u0645", "\u0645\u06cc\u0632\u0627\u0646", "compasso", "metrum", "takt",
+        "\u0440\u043e\u0437\u043c\u0456\u0440", "maatsoort", "\u03bc\u03ad\u03c4\u03c1\u03bf", "\u0645\u06cc\u0632\u0627\u0646\u200c\u0646\u0645\u0627",
+    )
 
     /** The space around a label's colon, with the direction marks a right-to-left editor may put on either side of it. */
     private const val SPACES = "[\\s\\u200E\\u200F\\u061C]*"
     private val metadata = Regex(
-        "^(Capo|Capotraste|Cejilla|Kapodaster|Kapodastr|Capodastre|Kapo|Capodastru|Capotasto|\u05e7\u05d0\u05e4\u05d5|\u06a9\u0627\u067e\u0648|" +
-            "Key|Hangnem|T\u00f3nina|Tom|Tono|Tonalidad|Tonart|Tonalit\u00e9|Tonalit\u00e0|Tonacja|Toonsoort|Tonalitate|\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea|\u06af\u0627\u0645|" +
-            "Tempo|Temp\u00f3|BPM|\u05d8\u05de\u05e4\u05d5|\u062a\u0645\u067e\u0648|Time signature|Time|\u00dctemmutat\u00f3|M\u0103sur\u0103|Taktart|Comp\u00e1s|Mesure|Metro|\u05de\u05e9\u05e7\u05dc|\u0631\u06cc\u062a\u0645|\u0645\u06cc\u0632\u0627\u0646|" +
+        "^(Capo|Capotraste|Cejilla|Kapodaster|Kapodastr|Capodastre|Kapo|Capodastru|Capotasto|\u05e7\u05d0\u05e4\u05d5|\u06a9\u0627\u067e\u0648|\u041a\u0430\u043f\u043e\u0434\u0430\u0441\u0442\u0440|\u039a\u03b1\u03c0\u03cc|" +
+            "Key|Hangnem|T\u00f3nina|Tom|Tono|Tonalidad|Tonart|Tonalit\u00e9|Tonalit\u00e0|Tonacja|Toonsoort|Tonalitate|\u05d8\u05d5\u05e0\u05dc\u05d9\u05d5\u05ea|\u06af\u0627\u0645|\u0422\u043e\u043d\u0430\u043b\u044c\u043d\u0456\u0441\u0442\u044c|\u03a4\u03cc\u03bd\u03bf\u03c2|" +
+            "Tempo|Temp\u00f3|BPM|\u05d8\u05de\u05e4\u05d5|\u062a\u0645\u067e\u0648|Andamento|\u0422\u0435\u043c\u043f|\u03a4\u03ad\u03bc\u03c0\u03bf|Time signature|Time|\u00dctemmutat\u00f3|" +
             "Artist|Band|El\u0151ad\u00f3|Song|Title|Album|Year|Composer|Lyricist|words (?:and|&) music by|words (?:and|&) music|by|" +
-            (foreignCreditLabels + composerLabels + lyricistLabels).sortedByDescending { it.length }.joinToString("|") + ")" +
+            (foreignTimeLabels + foreignCreditLabels + composerLabels + lyricistLabels).sortedByDescending { it.length }.joinToString("|") + ")" +
             "$SPACES[:;]$SPACES(.+)$",
         RegexOption.IGNORE_CASE,
     )
     private val transposition = Regex(
-        "^(Transposition|Transzpon\u00e1l\u00e1s|Transpunere|Transposici\u00f3n|Trasposizione|" +
+        "^(Transposition|Transzpon\u00e1l\u00e1s|Transpunere|Transposici\u00f3n|Trasposizione|Transposi\u00e7\u00e3o|" +
+            "Transpozycja|Transpozice|Transpoz\u00edcia|\u0422\u0440\u0430\u043d\u0441\u043f\u043e\u043d\u0443\u0432\u0430\u043d\u043d\u044f|Transpositie|\u0391\u03bb\u03bb\u03b1\u03b3\u03ae \u03c4\u03cc\u03bd\u03bf\u03c5|\u062a\u063a\u06cc\u06cc\u0631 \u06af\u0627\u0645|" +
             "\u05d8\u05e8\u05e0\u05e1\u05e4\u05d5\u05d6\u05d9\u05e6\u05d9\u05d4)$SPACES:$SPACES([+-]?[0-9]+)$",
         RegexOption.IGNORE_CASE,
     )

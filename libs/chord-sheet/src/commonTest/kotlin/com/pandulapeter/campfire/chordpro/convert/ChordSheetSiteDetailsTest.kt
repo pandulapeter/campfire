@@ -303,4 +303,28 @@ class ChordSheetSiteDetailsTest {
             assertFalse(ChordSheetSiteDetails.isStandardTuning(value), value)
         }
     }
+
+    @Test
+    fun `the details row of Campfire’s own PDF is read by the labels of each of its languages`() {
+        val rows = listOf(
+            "Tom: Am   Transposição: +2   Andamento: 96 BPM   Compasso: 3/4",
+            "Tonacja: Am   Transpozycja: +2   Tempo: 96 BPM   Metrum: 3/4",
+            "Tónina: Am   Transpozice: +2   Tempo: 96 BPM   Takt: 3/4",
+            "Tónina: Am   Transpozícia: +2   Tempo: 96 BPM   Takt: 3/4",
+            "Тональність: Am   Транспонування: +2   Темп: 96 BPM   Розмір: 3/4",
+            "Toonsoort: Am   Transpositie: +2   Tempo: 96 BPM   Maatsoort: 3/4",
+            "Τόνος: Am   Αλλαγή τόνου: +2   Τέμπο: 96 BPM   Μέτρο: 3/4",
+            "گام: Am   تغییر گام: +2   تمپو: 96 BPM   میزان\u200cنما: 3/4",
+        )
+        val expected = listOf("key" to "Am", ChordSheetMetadata.TRANSPOSITION to "+2", "tempo" to "96", "time" to "3/4")
+        for (row in rows) assertEquals(expected, ChordSheetMetadata.labelledRow(row, isHeader = true), row)
+    }
+
+    @Test
+    fun `a lyric opening with a language’s word for a time or a tempo stays a lyric`() {
+        for (line in listOf("Metrum serca", "Takt: raz dwa", "Compasso: um dois", "Maatsoort: van mijn hart", "Розмір: мого серця", "Μέτρο: της καρδιάς", "Andamento: lento", "Темп: мого серця", "Τέμπο: της καρδιάς", "Τόνος: της καρδιάς")) {
+            assertTrue(ChordSheetMetadata.metadata(line)?.second.isNullOrBlank(), line)
+            assertTrue(line in convert("$line\n\nG      C\nHello world"), line)
+        }
+    }
 }

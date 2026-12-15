@@ -247,15 +247,19 @@ and `stamp.py`. Check its fonts' subset covers the language's letters (README: L
 own `commit-messages` skill governs it: commit only when the user asked for the website to be finished, and never push
 unless asked, since every push to its `main` goes live; the site must be live before the release that adds the language.
 
-## 9. The import: section headings and the page corpus
+## 9. The import: section headings, printed labels, and the page corpus
 
-A song in the language is imported as well as the import knows its pages. Two parts, both in the same run:
+A song in the language is imported as well as the import knows its pages. Three parts, all in the same run:
 
 - **Headings**: the language's section labels (verse, chorus, bridge, pre-chorus, intro, solo, outro, and an
   interlude's word: the app's own `song_editor_section_*` strings in the new file first) go into `:libs:chord-sheet`'s
   `ChordSheetHeadings.kt` (a kind its lists lack in `localizedTypes`), with the language's row in
   `ChordSheetHeadingsTest`'s first test, committed on their own. Never the page model's `LineRules.kt` or
   `tools/page-model/lines.py`: their patterns are the model's definition, changed only with a retrain.
+- **Printed labels**: what the app's own PDF heads a song with (`song_editor_insert_key`, `song_details_transposition`,
+  `song_editor_insert_capo`, `song_editor_insert_tempo`, `print_time`, `print_capo_sounding`, and
+  `song_details_capo_shapes`) goes into the tables and regexes of `ChordSheetMetadata.kt`; `PdfRoundTripTest` in
+  `:presentation:song-view` fails until it does.
 - **The page corpus** (`campfire.pageCorpus` in `local.properties`; skip and say so where it is not set): one subagent
   researches the chord sites the language's musicians use and about 35 song pages and 5 pages without a song on them
   (artist lists, search results) across 4–6 sites, checked in headless Chrome, none already in its `urls.tsv` or

@@ -19,20 +19,35 @@ import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.convert.ChordSheet
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.formats.document.PdfTextExtractor
+import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.localization.AppLocale
+import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.print_capo_sounding
+import com.pandulapeter.campfire.presentation.resources.print_label_value
+import com.pandulapeter.campfire.presentation.resources.print_time
+import com.pandulapeter.campfire.presentation.resources.song_details_capo_shapes
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo
+import com.pandulapeter.campfire.presentation.resources.song_details_transposition
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_capo
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_key
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 /**
  * Every song of :libs:chordpro's corpus printed as the export prints it in one column at the default size, and its PDF read
@@ -99,17 +114,62 @@ class PdfRoundTripTest {
         assertEquals(gridLinesOf(original), gridLinesOf(imported))
     }
 
+    @Test
+    fun `the details of a song printed in any language of the app are read back from its PDF`() = runBlocking {
+        val text = "{title: River song}\n{key: Bm}\n{capo: 2}\n{tempo: 96}\n{time: 3/4}\n\n{start_of_verse}\n[Bm]Hello [A]river\n{end_of_verse}\n"
+        val song = songRenderer.transposedSong(text, transposition = 0, spelling = UserPreferences.ChordSpelling.Default)
+        // Under a capo marked as either kind, the key comes back as the shapes', as an imported file holds it.
+        val cases = listOf<Pair<String, (PrintSong) -> PrintSong>>(
+            "Bm" to { it.copy(transposition = 2) },
+            "Am" to { it.copy(transposition = 2, areChordsSounding = true) },
+            "Am" to { it.copy(transposition = 2, shapesKey = "Am") },
+        )
+        for (language in AppLanguage.entries - AppLanguage.SYSTEM_DEFAULT) {
+            val labels = labelsIn(language)
+            for ((key, played) in cases) {
+                val file = ChordSheetConverter.convert(extracted(song, PrintSettings(), labels, played)).single()
+                val details = ChordProParser.parse(file).metadata
+                assertEquals(listOf(key, 2, "96", "3/4"), listOf(details.key, details.capo, details.tempo, details.time), "$language:\n$file")
+                assertFalse(labels.transposition in file, "$language:\n$file")
+            }
+        }
+    }
+
+    /** The labels the export screen resolves in [language], from the strings themselves. */
+    private fun labelsIn(language: AppLanguage): PrintLabels {
+        val locale = AppLocale.findByCode(language.id)
+        return labels.copy(
+            key = LocalizedStrings.get(Res.string.song_editor_insert_key, locale),
+            transposition = LocalizedStrings.get(Res.string.song_details_transposition, locale),
+            capo = LocalizedStrings.get(Res.string.song_editor_insert_capo, locale),
+            tempo = LocalizedStrings.get(Res.string.song_editor_insert_tempo, locale),
+            tempoValue = LocalizedStrings.getFormatted(Res.string.song_details_tempo, TEMPO_VALUE, locale = locale),
+            time = LocalizedStrings.get(Res.string.print_time, locale),
+            labelledValue = LocalizedStrings.getFormatted(Res.string.print_label_value, LABELLED_LABEL, LABELLED_VALUE, locale = locale),
+            capoWithShapes = LocalizedStrings.getFormatted(Res.string.song_details_capo_shapes, LABELLED_VALUE, SHAPES_KEY, locale = locale),
+            capoSounding = LocalizedStrings.getFormatted(Res.string.print_capo_sounding, LABELLED_VALUE, locale = locale),
+        )
+    }
+
     private fun gridLinesOf(song: ChordProSong) = song.blocks.filterIsInstance<ChordProBlock.Section>().flatMap { it.lines }
         .filterIsInstance<ChordProLine.Grid>().map { it.tokens }
 
     /** [song] printed as the export prints it and read back as the import reads it. */
-    private suspend fun roundTrip(song: ChordProSong, settings: PrintSettings): ChordProSong {
+    private suspend fun roundTrip(song: ChordProSong, settings: PrintSettings): ChordProSong =
+        ChordProParser.parse(ChordSheetConverter.convert(extracted(song, settings)).single())
+
+    /** What the import extracts from the PDF of [song], printed as [played] says it is played. */
+    private suspend fun extracted(
+        song: ChordProSong,
+        settings: PrintSettings,
+        labels: PrintLabels = this.labels,
+        played: (PrintSong) -> PrintSong = { it },
+    ): ChordSheet {
         val printed = songRenderer.notatedSong(song, UserPreferences.ChordSpelling.Default)
         val title = song.metadata.title.orEmpty()
-        val entry = PrintSong("song.cho", title, song.metadata.artist, song = printed)
+        val entry = played(PrintSong("song.cho", title, song.metadata.artist, song = printed))
         val document = layoutPrintDocument(PrintSource(title, songs = listOf(entry)), settings, labels, renderer::width, measureLyric = renderer::lyricLayout)
-        val extracted = PdfTextExtractor.extract(renderer.pdfBytes(document, title))
-        return ChordProParser.parse(ChordSheetConverter.convert(extracted).single())
+        return PdfTextExtractor.extract(renderer.pdfBytes(document, title))
     }
 
     /** Whether every line of [expected] is one of [actual], in their order, whatever else [actual] holds between them. */
