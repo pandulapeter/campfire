@@ -40,8 +40,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_confirm_next_so
 import com.pandulapeter.campfire.presentation.resources.page_turn_column
 import com.pandulapeter.campfire.presentation.resources.page_turn_page
 import com.pandulapeter.campfire.presentation.resources.settings_group_song_page
-import com.pandulapeter.campfire.presentation.resources.settings_fold_buttons
-import com.pandulapeter.campfire.presentation.resources.settings_fold_buttons_description
+import com.pandulapeter.campfire.presentation.resources.settings_collapsible_sections
+import com.pandulapeter.campfire.presentation.resources.settings_collapsible_sections_description
 import com.pandulapeter.campfire.presentation.resources.settings_line_spacing_description
 import com.pandulapeter.campfire.presentation.resources.settings_number_sections
 import com.pandulapeter.campfire.presentation.resources.settings_number_sections_description
@@ -170,8 +170,8 @@ private fun SongPageSection(
         onCheckedChange = preferencesController::setSectionNumberingEnabled,
     )
     SwitchListItem(
-        title = stringResource(Res.string.settings_fold_buttons),
-        description = stringResource(Res.string.settings_fold_buttons_description),
+        title = stringResource(Res.string.settings_collapsible_sections),
+        description = stringResource(Res.string.settings_collapsible_sections_description),
         isChecked = userPreferences?.areFoldButtonsShown != false,
         onCheckedChange = preferencesController::setFoldButtonsShown,
     )

@@ -621,8 +621,8 @@
     <string name="settings_auto_scroll_through_setlist_description">V jednom sloupci se píseň posouvající se sama posouvá dál, když setlist přejde na další. Sám nikdy dál nepřejde</string>
     <string name="settings_number_sections">Číslovat části</string>
     <string name="settings_number_sections_description">Rozlišovat opakované části bez vlastního názvu, například Sloka 1 a Sloka 2</string>
-    <string name="settings_fold_buttons">Tlačítka sbalení</string>
-    <string name="settings_fold_buttons_description">Sbalí oddíl na jeho název. Vypnuto: každý oddíl je zobrazen celý a sbalené se po opětovném zapnutí vrátí sbalené.</string>
+    <string name="settings_collapsible_sections">Sbalitelné části</string>
+    <string name="settings_collapsible_sections_description">Části, které není potřeba vidět, lze sbalit jen na jejich název. Když je volba vypnutá, všechny části se zobrazují celé a aplikace si pamatuje, které byly sbalené.</string>
     <string name="settings_song_layout">Rozvržení</string>
     <string name="settings_song_layout_description">Stránky zobrazí na obrazovce co nejvíc z písně najednou. Plynulé je jeden sloupec, který se může sám posouvat v tempu písně.</string>
     <string name="settings_line_spacing">Řádkování</string>

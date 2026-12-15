@@ -586,8 +586,8 @@
     <string name="settings_auto_scroll_through_setlist_description">Sur une colonne, une chanson qui défile toute seule continue de défiler quand la setlist passe à la suivante. Elle ne passe jamais à la suivante d’elle-même</string>
     <string name="settings_number_sections">Numéroter les sections</string>
     <string name="settings_number_sections_description">Distingue les sections répétées qui n\'ont pas de nom propre, comme Couplet 1 et Couplet 2</string>
-    <string name="settings_fold_buttons">Boutons de repli</string>
-    <string name="settings_fold_buttons_description">Replie une section jusqu’à son nom. Désactivé, chaque section s’affiche en entier, et celles que vous avez repliées reviennent repliées une fois réactivé.</string>
+    <string name="settings_collapsible_sections">Sections réductibles</string>
+    <string name="settings_collapsible_sections_description">Réduisez les sections que vous n’avez pas besoin de voir à leur seul nom. Si l’option est désactivée, chaque section s’affiche en entier, et celles que vous avez réduites sont gardées en mémoire.</string>
     <string name="settings_song_layout">Mise en page</string>
     <string name="settings_song_layout_description">En pages, l\'écran montre le plus possible d\'une chanson à la fois. En continu, c\'est une seule colonne qui peut défiler toute seule au rythme de la chanson.</string>
     <string name="settings_line_spacing">Interligne</string>

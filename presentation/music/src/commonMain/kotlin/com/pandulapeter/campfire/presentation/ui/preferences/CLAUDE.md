@@ -100,7 +100,7 @@ another preference takes what it adds:
   each, leaning tighter (to 80 %, about the height of a line's text itself) than looser (to 140 %). Song
   details only (the editor's Visual pane stays level with the text typed beside it, the PDF has a slider of its own on the export screen, `PrintSettings.lineSpacing`); the
   headers, cards, and gaps between sections keep their room.
-- **Fold buttons** (`areFoldButtonsShown`, on by default): off, song details shows every section, tab, and grid whole
+- **Collapsible sections** (`areFoldButtonsShown`, on by default): off, song details shows every section, tab, and grid whole
   and offers no fold, as read only mode does, the folds saved per song kept (`screens/songDetails`).
 - **Setlists** (gone with its heading with the Setlists feature): **Keep scrolling through the setlist** shows only
   while one column is picked, as the lead-in does.

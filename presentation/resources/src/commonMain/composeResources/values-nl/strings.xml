@@ -583,8 +583,8 @@
     <string name="settings_auto_scroll_through_setlist_description">In één kolom blijft een nummer dat vanzelf scrolt doorscrollen wanneer de setlist naar het volgende gaat. Hij gaat nooit vanzelf verder</string>
     <string name="settings_number_sections">Secties nummeren</string>
     <string name="settings_number_sections_description">Onderscheid herhaalde secties zonder eigen naam, zoals Couplet 1 en Couplet 2</string>
-    <string name="settings_fold_buttons">Inklapknoppen</string>
-    <string name="settings_fold_buttons_description">Klapt een sectie in tot haar naam. Uit: elke sectie wordt helemaal getoond, en de ingeklapte komen ingeklapt terug zodra het weer aan staat.</string>
+    <string name="settings_collapsible_sections">Inklapbare secties</string>
+    <string name="settings_collapsible_sections_description">Klap secties die je niet hoeft te zien in tot alleen hun naam. Staat dit uit, dan wordt elke sectie helemaal getoond en wordt onthouden welke je had ingeklapt.</string>
     <string name="settings_song_layout">Indeling</string>
     <string name="settings_song_layout_description">Pagina\'s toont zoveel van een nummer als er op het scherm past. Doorlopend is één kolom die vanzelf kan scrollen in het tempo van het nummer.</string>
     <string name="settings_line_spacing">Regelafstand</string>
