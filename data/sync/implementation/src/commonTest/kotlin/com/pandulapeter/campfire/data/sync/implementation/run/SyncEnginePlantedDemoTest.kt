@@ -17,15 +17,19 @@ import com.pandulapeter.campfire.data.sync.implementation.index.SyncIndexDocumen
 import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.indexOf
 import com.pandulapeter.campfire.data.sync.implementation.song
+import com.pandulapeter.campfire.data.sync.implementation.syncedIndexOf
 import com.pandulapeter.campfire.data.sync.implementation.synchronize
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
+import com.pandulapeter.campfire.data.source.remote.api.sync.SyncNetworkException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 /**
  * A demo file this device planted, met in the cloud folder for the first time: still as planted, it takes the folder's
@@ -306,6 +310,96 @@ class SyncEnginePlantedDemoTest {
     }
 
     @Test
+    fun `a resumed first run into an empty folder uploads the rest of the demo library`() = runTest {
+        val planted = DEMO_LIBRARY
+        val local = FakeLibraryFileLocalSource(files = planted)
+        val provider = FakeSyncProvider(files = mapOf(song(1) to planted.getValue(song(1))))
+
+        synchronize(
+            local = local,
+            provider = provider,
+            document = syncedIndexOf(mapOf(song(1) to planted.getValue(song(1)))).copy(lastSyncedAt = 0, plantedFilesGoUp = true),
+            plantedContentHash = { key -> planted[key]?.let(::localContentHash) },
+        )
+
+        assertEquals(planted.keys, provider.files.keys)
+        assertEquals(planted.keys, local.files.keys)
+    }
+
+    @Test
+    fun `a resumed first run uploads the rest of the demo library after the song edited here has gone up`() = runTest {
+        val planted = DEMO_LIBRARY
+        val inStep = mapOf(
+            song(1) to "Demo song, with the user's own verse".encodeToByteArray(),
+            song(3) to "A song of the folder's".encodeToByteArray(),
+        )
+        val local = FakeLibraryFileLocalSource(files = planted + inStep)
+        val provider = FakeSyncProvider(files = inStep)
+
+        synchronize(
+            local = local,
+            provider = provider,
+            document = syncedIndexOf(inStep).copy(lastSyncedAt = 0, plantedFilesGoUp = true),
+            plantedContentHash = { key -> planted[key]?.let(::localContentHash) },
+        )
+
+        assertEquals(planted.keys + song(3), provider.files.keys)
+        assertEquals(planted.keys + song(3), local.files.keys)
+    }
+
+    @Test
+    fun `the decision to upload the demo library is in the index before the first upload starts`() = runTest {
+        val planted = DEMO_LIBRARY
+        var latestIndex: SyncIndexDocument? = null
+        val indexesAtUploads = mutableListOf<SyncIndexDocument?>()
+        val provider = FakeSyncProvider(onUpload = { indexesAtUploads += latestIndex })
+
+        val result = synchronize(
+            local = FakeLibraryFileLocalSource(files = planted),
+            provider = provider,
+            document = SyncIndexDocument(),
+            plantedContentHash = { key -> planted[key]?.let(::localContentHash) },
+            onIndexChanged = { snapshot -> latestIndex = snapshot() },
+        )
+
+        assertEquals(planted.size, indexesAtUploads.size)
+        assertTrue(indexesAtUploads.all { it?.plantedFilesGoUp == true })
+        assertTrue(latestIndex?.plantedFilesGoUp == true)
+        // Still there for a run stopped while the folder document settles; the final write clears it.
+        assertTrue(assertIs<SyncEngine.Result.Completed>(result).index.plantedFilesGoUp)
+    }
+
+    @Test
+    fun `a first run cut short after an upload into an empty folder is taken up with the rest of the demo library`() = runTest {
+        val planted = DEMO_LIBRARY
+        val local = FakeLibraryFileLocalSource(files = planted)
+        val provider = FakeSyncProvider()
+        provider.onUpload = { if (provider.files.isNotEmpty()) throw SyncNetworkException("Offline") }
+        var latestIndex = SyncIndexDocument()
+        assertFailsWith<SyncNetworkException> {
+            synchronize(
+                local = local,
+                provider = provider,
+                document = latestIndex,
+                plantedContentHash = { key -> planted[key]?.let(::localContentHash) },
+                onIndexChanged = { snapshot -> latestIndex = snapshot() },
+            )
+        }
+        assertEquals(1, provider.files.size)
+
+        provider.onUpload = {}
+        synchronize(
+            local = local,
+            provider = provider,
+            document = latestIndex,
+            plantedContentHash = { key -> planted[key]?.let(::localContentHash) },
+        )
+
+        assertEquals(planted.keys, provider.files.keys)
+        assertEquals(planted.keys, local.files.keys)
+    }
+
+    @Test
     fun `a demo song edited here and joining a folder that holds documents is uploaded`() = runTest {
         val planted = "Demo song, as planted".encodeToByteArray()
         val edited = "Demo song, with the user's own verse".encodeToByteArray()
@@ -325,5 +419,10 @@ class SyncEnginePlantedDemoTest {
 
     private companion object {
         val MINE = SyncKey(kind = LibraryCollections.SETLISTS, name = "mine.setlist.json")
+        val DEMO_LIBRARY = mapOf(
+            song(1) to "Demo song, as planted".encodeToByteArray(),
+            song(2) to "Another demo song".encodeToByteArray(),
+            GIG to "Gig;date:2026-10-07;songs:song_1,song_2".encodeToByteArray(),
+        )
     }
 }

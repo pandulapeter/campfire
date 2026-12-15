@@ -75,6 +75,14 @@ internal data class SyncIndexDocument(
      * [of] leaves it out, and `SyncRunner` carries it over every write of a run from the index the run started from.
      */
     val dismissedLibraryMovedNote: String? = null,
+    /**
+     * True once a run of a device still joining this folder (no run completed, see `run/PlantedFiles.kt`) decided that the
+     * files the app planted go up: the folder held no document then, or one of them was edited here. Kept by every write of
+     * that run and of the runs taking it up, so that a run cut short after its first uploads does not read the folder
+     * those uploads made as one in use. Read only while [lastSyncedAt] is 0; [of] leaves it out, and `SyncRunner`'s
+     * final write of a completed run clears it.
+     */
+    val plantedFilesGoUp: Boolean = false,
 ) {
 
     @Serializable

@@ -38,7 +38,10 @@
   local document that was not planted names goes up too (`DocumentReferences`: Campfire's setlists, their songs), read
   only then; an unreadable or oversized document of a referencing collection keeps them all. A setlist saved between the
   plan and the deletion is not seen (accepted: one pass of a first sync). Once the device has synced with the folder, a
-  demo file it does not know is one the user added back (Settings' Add the demo library) and uploads.
+  demo file it does not know is one the user added back (Settings' Add the demo library) and uploads. A joining run's
+  decision to upload them (an empty folder, or one edited here) is kept in the index
+  (`SyncIndexDocument.plantedFilesGoUp`) until a run completes, so that a run taken up after the first uploads reads
+  neither the folder they made as one in use nor the edited file, already up, as no longer edited.
 - **A download is decided twice**: before the request and just before the write, so a save made meanwhile becomes a
   conflict. The second time, and `takeRemote`'s check, look under any spelling of the name (`spellingHeldOf`) and write
   under the one found: a file made meanwhile as `hallelujah.cho` is that conflict, not a twin of `Hallelujah.cho` on a

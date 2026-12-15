@@ -34,6 +34,7 @@ internal class SyncRun(
  * `largeFileThreshold`), and [imageReferences] what the referencing documents here named when the pass listed them
  * (`LocalListing.imageReferences`). [missingFolders] are those of the question this pass is carried out ahead of, and empty
  * in any other: every index the pass reports names them, so that a run cut short still leaves them asked about.
+ * [plantedFilesGoUp] is in every one of them too, see `SyncIndexDocument.plantedFilesGoUp`.
  */
 internal class SyncPass(
     val run: SyncRun,
@@ -44,6 +45,7 @@ internal class SyncPass(
     val largeFiles: Set<SyncKey>,
     val imageReferences: Map<SyncKey, Set<String>>?,
     val missingFolders: Set<SyncCollection>,
+    val plantedFilesGoUp: Boolean,
 ) {
 
     /**
@@ -51,4 +53,18 @@ internal class SyncPass(
      * make a numbered file more than a copy left here, worked out once for the pass rather than once per conflict.
      */
     val foldedKnownKeys: Set<SyncKey> by lazy { (remoteFiles.keys + index.keys).mapTo(hashSetOf()) { it.folded() } }
+
+    /** The index a run cut short during this pass leaves, knowing [entries]; [ownedFields] are the folder document's. */
+    fun unfinishedIndex(entries: Map<SyncKey, SyncIndexEntry>, ownedFields: Set<String>) = SyncIndexDocument.of(
+        providerId = run.provider.id.id,
+        accountId = run.accountId,
+        lastSyncedAt = run.lastSyncedAt,
+        index = entries,
+        syncedPreferences = syncedPreferences,
+        syncedPreferencesFields = ownedFields,
+    ).copy(
+        isRunInProgress = true,
+        missingFolders = missingFolders.mapTo(mutableSetOf()) { it.id },
+        plantedFilesGoUp = plantedFilesGoUp,
+    )
 }

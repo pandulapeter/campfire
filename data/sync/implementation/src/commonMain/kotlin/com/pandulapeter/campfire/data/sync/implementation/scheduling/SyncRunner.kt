@@ -219,6 +219,7 @@ internal class SyncRunner(
                             val completed = steps.all.fold(
                                 engineIndex.copy(
                                     lastSyncedAt = syncedAt,
+                                    plantedFilesGoUp = false,
                                     syncedPreferences = settled?.document ?: storedBase,
                                     syncedPreferencesRevision = settled?.revision,
                                 ),

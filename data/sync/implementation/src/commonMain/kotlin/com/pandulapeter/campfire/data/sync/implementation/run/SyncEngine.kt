@@ -120,6 +120,7 @@ internal class SyncEngine(
         var syncedPreferences = folderDocument.baseIn(document).takeIf { document.accountId == accountId }
         // A save made while the question about them is open has made the folder again, without the files it held.
         val missingFoldersAskedAbout = document.takeIf { it.accountId == accountId }?.missingFolders.orEmpty().mapNotNull(collections::byId)
+        var plantedFilesGoUp = document.takeIf { it.accountId == accountId }?.plantedFilesGoUp == true
         var summary = SyncSummary()
         val run = SyncRun(
             provider = provider,
@@ -198,14 +199,18 @@ internal class SyncEngine(
                 referencing = references.keys,
             )
             // Before the deletion guard counts them, so that a listing that was wrong raises no question either.
-            val plan = planned.operations.withoutDeletionsTheFolderDenies(
+            val (plan, goUp) = planned.operations.withoutDeletionsTheFolderDenies(
                 provider = provider,
                 index = planningIndex,
                 logger = logger,
                 onProgress = onProgress,
-            ).withUntouchedPlantedFilesLeftBehind(local, remote, hasSynced = document.accountId == accountId && document.lastSyncedAt > 0, plantedContentHash = plantedContentHash) { planted ->
-                documentReferences.namedByUnplanted(planted, localListing, libraryFileLocalSource, logger)
-            }
+            ).withUntouchedPlantedFilesLeftBehind(
+                local = local,
+                remote = remote,
+                hasSynced = document.accountId == accountId && document.lastSyncedAt > 0,
+                plantedFilesGoUp = plantedFilesGoUp,
+                plantedContentHash = plantedContentHash,
+            ) { planted -> documentReferences.namedByUnplanted(planted, localListing, libraryFileLocalSource, logger) }
             if (planned.holdsDeletionsBack) asksForFollowUp = true
             logger.log("Sync: pass ${pass + 1}, ${remote.size} files in the folder and ${local.size} here: ${plan.describedForLog()}")
             // Which is what most runs find, so nothing below this costs anything on an ordinary launch.
@@ -229,17 +234,22 @@ internal class SyncEngine(
                 // the files moved here would dilute until a later run deleted the rest unasked.
                 if (question.direction == SyncDeletionDirection.LOCAL || !deletionPolicy.waivesLocalGuard || !deletesWhatMissingFoldersHeld) return question
             }
+            val currentPass = SyncPass(
+                run = run,
+                index = index,
+                remoteFiles = remote.associateBy { it.key },
+                caseCollisions = caseCollisions,
+                syncedPreferences = syncedPreferences,
+                largeFiles = localListing.largeFiles + remote.filter { it.size > largeFileThreshold }.map { it.key },
+                imageReferences = localListing.imageReferences,
+                missingFolders = question?.missingFolders.orEmpty(),
+                plantedFilesGoUp = goUp,
+            )
+            // Ahead of the first upload, or a kill after it loses the decision; nothing writes to the map this one reads.
+            if (goUp && !plantedFilesGoUp) onIndexChanged { currentPass.unfinishedIndex(currentPass.index, folderDocument.ownedFields) }
+            plantedFilesGoUp = goUp
             val outcome = apply(
-                pass = SyncPass(
-                    run = run,
-                    index = index,
-                    remoteFiles = remote.associateBy { it.key },
-                    caseCollisions = caseCollisions,
-                    syncedPreferences = syncedPreferences,
-                    largeFiles = localListing.largeFiles + remote.filter { it.size > largeFileThreshold }.map { it.key },
-                    imageReferences = localListing.imageReferences,
-                    missingFolders = question?.missingFolders.orEmpty(),
-                ),
+                pass = currentPass,
                 // Left out of the finished plan and not before planning, whose rules look at the deletions of both sides.
                 plan = if (question == null) plan else plan.filterNot { it is SyncOperation.DeleteRemote },
             )
@@ -272,7 +282,7 @@ internal class SyncEngine(
                 index = index,
                 syncedPreferences = syncedPreferences,
                 syncedPreferencesFields = folderDocument.ownedFields,
-            ),
+            ).copy(plantedFilesGoUp = plantedFilesGoUp),
         )
     }
 
@@ -322,16 +332,7 @@ internal class SyncEngine(
             completed++
             if (operation is SyncOperation.DeleteRemote && deletionsReportedAhead > 0) deletionsReportedAhead--
             run.onProgress(SyncProgress(completed = (completed + deletionsReportedAhead).coerceAtMost(plan.size), total = plan.size))
-            run.onIndexChanged {
-                SyncIndexDocument.of(
-                    providerId = run.provider.id.id,
-                    accountId = run.accountId,
-                    lastSyncedAt = run.lastSyncedAt,
-                    index = updated,
-                    syncedPreferences = pass.syncedPreferences,
-                    syncedPreferencesFields = folderDocument.ownedFields,
-                ).copy(isRunInProgress = true, missingFolders = pass.missingFolders.mapTo(mutableSetOf()) { it.id })
-            }
+            run.onIndexChanged { pass.unfinishedIndex(updated, folderDocument.ownedFields) }
         }
 
         plan.groupBy { it.order }.entries.sortedBy { it.key }.forEach { (_, group) ->
