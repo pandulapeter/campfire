@@ -14,6 +14,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.picture_source_files
 import com.pandulapeter.campfire.presentation.resources.song_details_attachment_picture
 import com.pandulapeter.campfire.presentation.resources.song_image
@@ -49,8 +50,9 @@ import kotlin.test.assertTrue
 
 /**
  * Add on the editor's Visual pane, one menu wherever it stands: Bars opens the dropdown of names Add bars had and writes
- * the bars named after the part it stands under, a tab added is typed into as written at once, and a picture added from
- * a line goes right after it, sized in its own sheet.
+ * the bars named after the part it stands under, a tab added is typed into as written at once (from a line typed into, the
+ * focus going straight to it, so a touch keyboard stays up), and a picture added from a line goes right after it, sized in
+ * its own sheet.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualAddTest {
@@ -77,12 +79,36 @@ internal class EditorVisualAddTest {
     }
 
     @Test
+    fun `a tab added from a line typed into takes the focus straight from the line`() = runAddTest {
+        onNode(hasContentDescription(LINE)).performTouchInput { click(Offset(width / 2f, height - CHORD_INSET)) }
+        val typed = hasSetTextAction() and isFocused() and !hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(typed).fetchSemanticsNodes().isNotEmpty() }
+        keyboardHeight = KEYBOARD_HEIGHT
+        waitForIdle()
+        openLineAdd()
+        val tab = hasText(string(Res.string.song_editor_section_tab)) and hasClickAction() and inMenu
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(tab).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        // The focus moves as the entry is pressed, the page only with the next frame: passing through anything else than a
+        // field it would drop a phone's keyboard, which nothing but the focus shows here.
+        mainClock.autoAdvance = false
+        onNode(tab).performClick()
+        assertEquals(1, onAllNodes(typed and hasText(LINE_WORD, substring = true)).fetchSemanticsNodes().size)
+        mainClock.autoAdvance = true
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(typed and hasText("{start_of_tab}", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        assertEquals(1, onAllNodes(typed and hasText("{start_of_tab}", substring = true)).fetchSemanticsNodes().size)
+        save()
+        val text = songFile().readText()
+        assertEquals(1, text.lines().count { it == "{start_of_tab}" }, text)
+        assertTrue(text.indexOf("{start_of_tab}") > text.indexOf("{end_of_verse}"), text)
+    }
+
+    @Test
     fun `a picture added from a line goes after it and its sheet sizes it`() = runAddTest {
         pickedFiles = listOf(ImportedFile(name = "chart.png", bytes = png()))
         onNode(hasContentDescription(LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
-        // The line's own Add, above the song end's.
-        onAllNodes((hasText(string(Res.string.visual_add)) or hasContentDescription(string(Res.string.visual_add))) and hasClickAction() and !inMenu)
-            .onFirst().performClick()
+        openLineAdd()
         tap(hasText(string(Res.string.song_image)) and hasClickAction() and inMenu)
         pickFrom(Res.string.picture_source_files)
         val picture = hasText(string(Res.string.song_details_attachment_picture)) and hasClickAction() and !hasAnyAncestor(isDialog())
@@ -98,6 +124,12 @@ internal class EditorVisualAddTest {
 
     private fun AppTestScope.openSongEndAdd() {
         tap(hasText(string(Res.string.visual_add)) and hasClickAction() and !inMenu)
+    }
+
+    /** Opens the Add of the line typed into, above the song end's. */
+    private fun AppTestScope.openLineAdd() {
+        onAllNodes((hasText(string(Res.string.visual_add)) or hasContentDescription(string(Res.string.visual_add))) and hasClickAction() and !inMenu)
+            .onFirst().performClick()
     }
 
     /** Saves the working text and waits for the song's file to hold it. */
@@ -123,7 +155,9 @@ internal class EditorVisualAddTest {
         const val TITLE = "Campfire add test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_add.cho"
         const val LINE = "[G]Paper boat on the river"
+        const val LINE_WORD = "river"
         const val CHORD_INSET = 4f
+        val KEYBOARD_HEIGHT = 310.dp
         const val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n$LINE\n{end_of_verse}\n"
     }
 }

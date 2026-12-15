@@ -175,8 +175,8 @@ private val EMPTY_LINE = ChordProLine.Lyrics(text = "", chords = emptyList())
 
 /**
  * What the actions under the line at [place] among [lines] do: a chord at the caret, its sheet opened
- * ([VisualTypedLineActions.onChordAdded]); Add, typing ending: a note or a change after it as its sheet opens, a tab or sheet music
- * after its part ([VisualSongActions.onAdded]); its part cut before it, but for its first line and
+ * ([VisualTypedLineActions.onChordAdded]); Add: a note or a change after it, typing ending as its sheet opens, a tab or
+ * sheet music after its part ([VisualSongActions.onAdded]), typing going on in it; its part cut before it, but for its first line and
  * where it stands above a grid of the part ([isSplitOffered] false), typing going on in it at the same caret; the line moved up or down where a line typed into stands that way, typing going on in it at the same caret; and
  * the line deleted, typing going on at the end of the line above, else at the start of the one below
  * ([typedAfterDeletionOf]), else ending.
@@ -198,13 +198,17 @@ private fun typedLineEditsOf(
         metadata = metadata,
         onChord = { caret -> actions.typed.onChordAdded(LyricChordPlace(line.line, null, caret, null)) },
         onAdded = { addition ->
-            // A note's sheet takes the focus, and whatever is written moves the written lines after it.
-            endTyping()
+            // A tab or tune is typed as written at once, the focus handed straight to its field: passing through the
+            // editor's own target it would drop a touch keyboard, which the new field would take for one put away.
+            // Anything else ends the typing first, since a note's sheet takes the focus and what is written moves the
+            // written lines after it.
+            if (addition !is PartAddition.Written) endTyping()
             when (addition) {
                 PartAddition.Note -> actions.typed.onNoteAdded(place)
                 is PartAddition.Change -> actions.typed.onChangeAdded(place, addition.setting)
                 else -> songActions.onAdded(place.block, addition)
             }
+            if (addition is PartAddition.Written && editing.source == null) endTyping()
         },
         onSectionSplit = if (place.at == 0 || !isSplitOffered) {
             null
