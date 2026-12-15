@@ -26,7 +26,7 @@ internal const val MAX_DURATION_DIGITS = 6
 private val MAX_DURATION = 99.hours + 59.minutes + 59.seconds
 
 /** What may be kept of [text] typed into the duration field: its digits, without leading zeros, at most six of them. */
-internal fun durationDigitsTyped(text: String) = text.filter { it in '0'..'9' }.trimStart('0').take(MAX_DURATION_DIGITS)
+internal fun durationDigitsTyped(text: String) = typedDigits(text).trimStart('0').take(MAX_DURATION_DIGITS)
 
 /**
  * The digits the field shows for a song's `{duration}`, empty where there is none it can read, or one longer than the

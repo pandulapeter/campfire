@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.numericPlatformImeOpti
 import com.pandulapeter.campfire.presentation.ui.songInfo.DurationDigitsTransformation
 import com.pandulapeter.campfire.presentation.ui.songInfo.SONG_METADATA_FIELDS
 import com.pandulapeter.campfire.presentation.ui.songInfo.durationDigitsTyped
+import com.pandulapeter.campfire.presentation.ui.songInfo.typedDigits
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 
 @Composable
@@ -59,7 +60,7 @@ internal fun SongMetadataField(
         onValueChange = { newValue ->
             onValueChange(
                 when (field) {
-                    Field.YEAR -> newValue.filter { it in '0'..'9' }.take(YEAR_LENGTH)
+                    Field.YEAR -> typedDigits(newValue).take(YEAR_LENGTH)
                     Field.DURATION -> durationDigitsTyped(newValue)
                     else -> ChordProDirectiveValues.typed(newValue).take(maxLength)
                 },

@@ -25,6 +25,13 @@ class DurationDigitsTest {
     }
 
     @Test
+    fun `digits typed on a Persian or an Arabic keyboard are kept as the digits a file holds`() {
+        assertEquals("430", durationDigitsTyped("۴:۳۰"))
+        assertEquals("1999", typedDigits("۱۹۹۹"))
+        assertEquals("2024", typedDigits("٢٠٢٤ a"))
+    }
+
+    @Test
     fun `digits fill in from the right`() {
         assertEquals("", durationDigitsMask(""))
         assertEquals("0:05", durationDigitsMask("5"))
