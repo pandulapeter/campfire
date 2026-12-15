@@ -17,20 +17,18 @@ import kotlinx.coroutines.flow.first
 
 /**
  * Which change of tempo or time signature ([SongRows.timingSections]) a song read in pages is played under while
- * [pieces] are on the screen: the one most of their played lines ([SongPiece.playedLines]) are under, the earlier of
- * equals, -1 being the song's opening. A short odd stretch, a one-line intro in 5/4 above two verses in 4/4, is the
- * player's to count, as with any metronome, while a lasting change is followed once it fills half the screen. Where
- * nothing on the screen is played (a picture, folded sections), the change the first piece is under; -1 where there
- * are no pieces or no changes.
+ * [pieces] are on the screen: the one the first of their played lines ([SongPiece.playedLines]) is under, -1 being the
+ * song's opening. A page is read from its top, so the click is right as the reader arrives and never ahead of the band; a
+ * change further down the screen is theirs to pick with its line's button. Where nothing on the screen is played (a
+ * picture, folded sections), the change the first piece is under; -1 where there are no pieces or no changes.
  */
 internal fun timingIndexOf(pieces: List<SongPiece>, timingSections: List<Int>): Int {
-    if (pieces.isEmpty() || timingSections.isEmpty()) return -1
-    fun changeOf(piece: SongPiece) = timingSections.indexOfLast { it <= piece.section }
-    val lines = mutableMapOf<Int, Int>()
-    pieces.forEach { piece -> if (piece.playedLines > 0) lines[changeOf(piece)] = (lines[changeOf(piece)] ?: 0) + piece.playedLines }
-    val most = lines.values.maxOrNull() ?: return changeOf(pieces.first())
-    return lines.filterValues { it == most }.keys.min()
+    val first = pieces.filter { it.playedLines > 0 }.ifEmpty { pieces }.minOfOrNull { it.section } ?: return -1
+    return timingIndexOfSection(first, timingSections)
 }
+
+/** The change of [timingSections] the section of index [section] is played under, -1 being the song's opening. */
+internal fun timingIndexOfSection(section: Int, timingSections: List<Int>) = timingSections.indexOfLast { it <= section }
 
 /**
  * [timingIndexOf] for a song in one column, which has no pages to say where the band is: the change in force at the line
@@ -44,7 +42,7 @@ internal fun timingIndexAtReadingLine(offset: Int, rows: SongRows, window: Readi
     if (maxValue > 0 && offset >= maxValue - POSITION_TOLERANCE) return rows.timingSections.lastIndex
     val line = if (maxValue > 0) window.readingLine(offset, viewportHeight) else 0
     val chunk = rows.lineTops.indexOfLast { it <= line }.coerceAtLeast(0)
-    return rows.timingSections.indexOfLast { it <= rows.lineSections[chunk] }
+    return timingIndexOfSection(rows.lineSections[chunk], rows.timingSections)
 }
 
 /**

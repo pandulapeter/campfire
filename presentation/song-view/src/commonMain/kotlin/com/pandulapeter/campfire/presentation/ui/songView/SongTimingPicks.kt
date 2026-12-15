@@ -16,12 +16,13 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 /**
  * What the timing lines of a song's page do with their metronome button: [followed] is the change of tempo or time the
  * click plays now (-1 the song's opening), [onPick] sets the click to the change of that index until the reader moves
- * on, and [indexOf] numbers a line among the song's changes, -1 for the opening's line. Read while composing, so a line
+ * on, which [canPick] is false for while the song's backing plays in its own tempo and time, and [indexOf] numbers a line among the song's changes, -1 for the opening's line. Read while composing, so a line
  * follows [followed] as it changes.
  */
 @Stable
 class SongTimingPicks(
     val followed: () -> Int,
+    val canPick: () -> Boolean,
     val onPick: (index: Int) -> Unit,
     val indexOf: (RenderSection.Timing) -> Int,
 )

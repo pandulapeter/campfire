@@ -71,6 +71,7 @@ internal fun SongTimingLine(
         CampfireIconButton(
             label = label,
             onClick = { picks.onPick(index) },
+            enabled = picks.canPick(),
         ) {
             // Two layers, as the metronome mark is drawn everywhere, so the button names itself on the box holding them.
             Box(modifier = Modifier.size(MARK_SIZE).semantics { contentDescription = label }) {

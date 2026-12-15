@@ -36,8 +36,8 @@
 
 ### Tempo and time changes (product side: `ui/metronome/CLAUDE.md`)
 
-- **A later `{tempo}` / `{time}` is a timing line where it stands**, forcing no page or column (the click follows what
-  most of the screen plays, `ui/metronome`), but never joined into its section: the rest of the section is headed by its
+- **A later `{tempo}` / `{time}` is a timing line where it stands**, forcing no page or column (the click follows the
+  screen's first played line, `ui/metronome`), but never joined into its section: the rest of the section is headed by its
   fold toggle alone, folded under the section's key plus `~n`, so switching the Metronome feature does not
   renumber later folds. With the feature off it is joined over like a `{transpose}`, and only remembered beside the
   sections (`SongLyricsModel.joinedTimings`, the section each is in force from), for a song scrolling by itself.

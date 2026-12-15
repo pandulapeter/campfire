@@ -127,7 +127,8 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.rememberTuneNotesHe
  *   for a file that names none; null where the playing controls are drawn, which name it themselves.
  * @param playingControls What sets the key, the capo, the tempo and the time signature from the dock, null in read only
  *   mode, see [SongPlayingControls].
- * @param metronomeTool What the dock's tempo chip says and opens, in read only mode too, see [SongMetronomeTool].
+ * @param metronomeTool What the dock's tempo chip says and opens, in read only mode too, see [SongMetronomeTool]; null in a
+ *   preview, which has no click, so its timing lines have no buttons either.
  * @param shouldShowTempo False with the metronome switched off, which takes the tempo and the time signature off the page,
  *   the changes of them further down included.
  * @param fontScale Read where the lyrics are built rather than passed as a value: a pinch changes it on every frame,
@@ -271,8 +272,8 @@ internal fun SongDetailsPage(
         val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
         LaunchedEffect(flingBehavior) { flingBehavior.keepReaderInPlace() }
         val isAcross = rememberIsAcross(flingBehavior, turnsByColumn = turnsByColumn)
-        val timingPicks = rememberSongTimingPicks(model, flingBehavior, scrollState, isContinuous, timings)
         val gridBacking = rememberGridBacking(backing, model.backingPlays).also { BackingFollowEffect(it, rememberTuneHeard(it, model.backingPlays), scrollState, flingBehavior, isContinuous) }
+        val timingPicks = rememberSongTimingPicks(model, flingBehavior, scrollState, isContinuous, timings, gridBacking, rememberTuneHeard(gridBacking, model.backingPlays))
         val bottomPadding = contentPadding.calculateBottomPadding() + PAGE_BOTTOM_PADDING + if (turnsByColumn) STEP_ROW_HEIGHT else 0.dp
         // The lyrics scroll, so they need to be told from the outside how much room there is for them without
         // scrolling: that is what decides how many columns they are flowed into.
@@ -316,7 +317,7 @@ internal fun SongDetailsPage(
             val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalSongTimingPicks provides timingPicks, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays)) {
+            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays)) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()

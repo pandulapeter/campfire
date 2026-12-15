@@ -26,23 +26,20 @@ class RowSnappingTest {
     }
 
     @Test
-    fun `a one-line change is outvoted by the verses under the opening on its screen`() {
-        // The intro in 5/4 (section 1, its timing line section 0), then the opening's 4/4 again for two verses.
+    fun `a song opening with a short change is played from that change`() {
+        // White Room: the intro in 5/4 (section 1, its timing line section 0), then 4/4 for the rest of the screen.
         val pieces = listOf(piece(0, 0), piece(1, 1), piece(2, 0), piece(3, 4), piece(4, 4))
-        assertEquals(1, timingIndexOf(pieces, timingSections = listOf(0, 2)))
-        // A one-line bar in 5/4 between two verses in the opening's time.
-        assertEquals(-1, timingIndexOf(listOf(piece(0, 4), piece(1, 0), piece(2, 1), piece(3, 0), piece(4, 3)), timingSections = listOf(1, 3)))
+        assertEquals(0, timingIndexOf(pieces, timingSections = listOf(0, 2)))
     }
 
     @Test
-    fun `a lasting change is taken once most of the screen is under it`() {
-        assertEquals(-1, timingIndexOf(listOf(piece(0, 4), piece(1, 0), piece(2, 3)), timingSections = listOf(1)))
-        assertEquals(0, timingIndexOf(listOf(piece(0, 2), piece(1, 0), piece(2, 3)), timingSections = listOf(1)))
+    fun `a change further down the screen waits for its own page however much of the screen it fills`() {
+        assertEquals(-1, timingIndexOf(listOf(piece(0, 1), piece(1, 0), piece(2, 8)), timingSections = listOf(1)))
     }
 
     @Test
-    fun `a tie goes to the earlier change`() {
-        assertEquals(0, timingIndexOf(listOf(piece(1, 3), piece(2, 0), piece(3, 3)), timingSections = listOf(1, 2)))
+    fun `a change at the top of the screen is in force on it`() {
+        assertEquals(0, timingIndexOf(listOf(piece(1, 0), piece(2, 3), piece(3, 0), piece(4, 3)), timingSections = listOf(1, 3)))
     }
 
     @Test
@@ -53,14 +50,8 @@ class RowSnappingTest {
     }
 
     @Test
-    fun `the columns of a strip on the screen vote together`() {
-        // Two columns side by side: the first ends the opening's verse, the second holds the change and a chorus under it.
-        val pieces = listOf(
-            SongPiece(start = 0, end = 400, section = 0, items = 0..1, playedLines = 2),
-            SongPiece(start = 400, end = 440, section = 1, items = 0..0, playedLines = 0),
-            SongPiece(start = 440, end = 800, section = 2, items = 0..4, playedLines = 5),
-        )
-        assertEquals(0, timingIndexOf(pieces, timingSections = listOf(1)))
+    fun `the first line in the song’s order decides however the pieces were placed`() {
+        assertEquals(-1, timingIndexOf(listOf(piece(2, 5), piece(1, 0), piece(0, 2)), timingSections = listOf(1)))
     }
 
     @Test

@@ -29,9 +29,14 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.So
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.piecesOnScreen
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.timingIndexOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.timingIndexAtReadingLine
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.timingIndexOfSection
+import com.pandulapeter.campfire.presentation.ui.songView.BackingHeardLine
+import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.SongTimingPicks
+import com.pandulapeter.campfire.presentation.ui.songView.heardLine
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
+import com.pandulapeter.campfire.presentation.ui.songView.pieceOf
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 
@@ -80,11 +85,12 @@ internal fun rememberSongPageTimings(
 
 /**
  * Hands [timings] the stretches of [model], the ones it is laid out without included, and, each time it is another one,
- * the stretch the click follows: in pages the one most of the lines on the screen it comes to rest on are under
+ * the stretch the click follows: in pages the one the first played line on the screen it comes to rest on is under
  * ([timingIndexOf]), in one column ([isContinuous]) the one the line being played is in ([timingIndexAtReadingLine]), a
  * song scrolling by itself included, whose scroll is where the song is at every frame; or the one picked with a timing
  * line's button for as long as the screen holds it ([TimingPickState]). The opening's own line is no stretch: picked, it
- * hands null, the song's own tempo with its setlist or library override.
+ * hands null, the song's own tempo with its setlist or library override. While the song's [backing] is heard, its bar
+ * heard ([heardTune] for a tune's) decides instead, whatever the screen shows.
  */
 @Composable
 internal fun rememberSongTimingPicks(
@@ -93,6 +99,8 @@ internal fun rememberSongTimingPicks(
     scrollState: ScrollState,
     isContinuous: Boolean,
     timings: SongPageTimings,
+    backing: GridBacking?,
+    heardTune: (() -> BackingHeardLine.Tune?)?,
 ): SongTimingPicks {
     val changes = remember(model.sections) { model.sections.filterIsInstance<RenderSection.Timing>().filterNot { it.isOpening } }
     val stretches = remember(changes) { changes.mapIndexed { index, timing -> timing.toSongTiming(index) } }
@@ -124,12 +132,23 @@ internal fun rememberSongTimingPicks(
             .distinctUntilChanged()
             .collect(state::read)
     }
+    LaunchedEffect(state, backing, heardTune, flingBehavior) {
+        snapshotFlow {
+            val isHeard = backing?.heardBeat()?.accompanimentBar != null
+            val piece = if (isHeard) (backing.heardLine() ?: heardTune?.invoke())?.let(flingBehavior.rows::pieceOf) else null
+            isHeard to piece?.let { timingIndexOfSection(it.section, flingBehavior.rows.timingSections) }
+        }.collect { (isHeard, index) ->
+            // A bar the page draws nowhere (a tune's bar of rests) is played under the change of the one before it.
+            if (!isHeard || index != null) state.hear(index)
+        }
+    }
     LaunchedEffect(state) {
         snapshotFlow { state.followed }.filterNotNull().collect { index -> latestTimings.onStretchChanged(stretches.getOrNull(index)) }
     }
     return remember(state, changes) {
         SongTimingPicks(
             followed = { state.followed ?: -1 },
+            canPick = { !state.isHeard },
             onPick = { index ->
                 println("Song details: tempo and time picked from a timing line")
                 state.pick(index, anchor = if (isContinuous) null else latestTimings.headedOffset())

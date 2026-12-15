@@ -106,15 +106,17 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
 ### Tempo and time changes inside a song
 
 - **A later `{tempo}` or `{time}` is a change from where it stands**, a read-only line of the page forcing no page or
-  column (layout: `songView/model/CLAUDE.md`). In pages a playing click plays what most of the screen's played lines are
-  under, an earlier change winning a tie, from beat one of the next bar (`timingIndexOf`, tested): a one-line intro in
-  5/4 above two verses is the player's to count, as with any metronome, and a lasting change is followed within half a
-  page. The page's top is no signal: it would click the intro's 5/4 through both verses.
+  column (layout: `songView/model/CLAUDE.md`). In pages a playing click plays what the
+  screen's first played line is under, from beat one of the next bar (`timingIndexOf`, tested): a page is read from its
+  top, so the click is right on arrival and never ahead of the band. Never a vote of the screen's lines, which opened a
+  song with a 5/4 intro in its verses' 4/4; a change further down the screen is one press of its line's button away.
 - **A metronome button after every timing line sets the click to it**; it neither starts nor stops the click. The pick
   holds for its screen only: in pages until the song settles anywhere else, in one column until the reading line comes
   under another change. The line the click follows is marked, picked or not: the
-  others and their buttons fade to 60 %.
-- **In one column there is no screen to vote**, so the click follows the line being played, a third down what can be
+  others and their buttons fade to 60 %. None in an import's preview, which has no click.
+- **While the song's backing is heard, the bar heard decides**, over the screen and a pick alike, and nothing can be
+  picked: the backing plays the file's own tempo and time at every bar.
+- **In one column no page says where the reader is**, so the click follows the line being played, a third down what can be
   read (`timingIndexAtReadingLine`, tested): it changes as the change's line comes to it, by hand or scrolling by
   itself, never only once that line leaves the top. The song's end is under its last change, which the reading line
   never reaches; a song that fits the screen stays in its opening. Auto scroll paces each stretch by its own bars

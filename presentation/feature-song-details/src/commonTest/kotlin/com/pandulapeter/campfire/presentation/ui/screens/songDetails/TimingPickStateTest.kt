@@ -62,6 +62,19 @@ class TimingPickStateTest {
     }
 
     @Test
+    fun `the backing heard is followed over the screen and a pick until it ends`() {
+        val state = TimingPickState()
+        state.read(TimingReading(index = -1, anchor = 0))
+        state.pick(1)
+        state.hear(0)
+        assertTrue(state.isHeard)
+        assertEquals(0, state.followed)
+        state.hear(null)
+        assertFalse(state.isHeard)
+        assertEquals(1, state.followed)
+    }
+
+    @Test
     fun `nothing is picked before the song has been read`() {
         val state = TimingPickState()
         state.pick(1)

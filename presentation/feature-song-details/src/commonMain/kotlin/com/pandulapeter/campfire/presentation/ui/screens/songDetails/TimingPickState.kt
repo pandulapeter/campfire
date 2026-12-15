@@ -14,15 +14,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * The change of tempo or time signature the click follows on a song's page ([followed], -1 its opening, null before the
- * screen is first read): the one the screen reads ([read]) unless the reader picked another with a timing line's button
- * ([pick]), which holds only for the screen it was picked on. A [TimingReading]'s anchor says which screen that is: in pages where the song rests, so the
- * pick ends once the song settles anywhere else and is not carried to a page with no line to undo it on; in one column
- * the change at the reading line, so it ends when that line comes under another.
+ * The change of tempo or time signature the click follows on a song's page ([followed], -1 its opening, null before
+ * the screen is first read): the one the song's backing plays while it is heard ([hear]), else the one the screen
+ * reads ([read]) unless the reader picked another with a timing line's button ([pick]), which holds only for the
+ * screen it was picked on. A [TimingReading]'s anchor says which screen that is: in pages where the song rests, so
+ * the pick ends once the song settles anywhere else and is not carried to a page with no line to undo it on; in one
+ * column the change at the reading line, so it ends when that line comes under another.
  */
 internal class TimingPickState {
-    var followed by mutableStateOf<Int?>(null)
-        private set
+    val followed get() = heard ?: chosen
+
+    /** Whether the song's backing says what is followed, which leaves nothing to pick. */
+    val isHeard get() = heard != null
+    private var heard by mutableStateOf<Int?>(null)
+
+    /** What is followed while no backing is heard: the pick, else what the screen reads. */
+    private var chosen by mutableStateOf<Int?>(null)
 
     /** Whether a pick holds, which is when a screen of a song read in pages needs its anchor. */
     var isPicked by mutableStateOf(false)
@@ -35,7 +42,12 @@ internal class TimingPickState {
         this.reading = reading
         if (picked?.anchor != reading.anchor) picked = null
         isPicked = picked != null
-        followed = picked?.index ?: reading.index
+        chosen = picked?.index ?: reading.index
+    }
+
+    /** The change of [index] the song's backing is heard in, null once none is heard, which hands back to the screen. */
+    fun hear(index: Int?) {
+        heard = index
     }
 
     /**
@@ -46,7 +58,7 @@ internal class TimingPickState {
         val at = anchor ?: reading?.anchor ?: return
         picked = TimingReading(index = index, anchor = at)
         isPicked = true
-        followed = index
+        chosen = index
     }
 }
 
