@@ -43,17 +43,19 @@ internal object ChordSheetTitles {
     }
 
     /**
-     * The title and the artist of a heading that names the page's kind before the song, as a Hebrew page does:
-     * `אקורדים לשיר <title> של <artist>` ("chords for the song … by …"), with lyrics or tabs for chords, or both. "For the
-     * song" is required, since a kind word alone before a name may as well be the title's own; the artist follows the
-     * last "of", which a title holds more often than a name does. Null for any other heading.
+     * The title and the artist of a heading that names the page's kind before the song, as a Hebrew or a Persian page
+     * does: `אקורדים לשיר <title> של <artist>` or `آکورد آهنگ <title> از <artist>` ("chords for the song … by …"), with
+     * lyrics or tabs for chords, or both. "For the song" is required, since a kind word alone before a name may as well
+     * be the title's own; the artist follows the last "of", which a title holds more often than a name does. Null for
+     * any other heading.
      */
     internal fun kindFirst(text: String): Pair<String, String?>? {
-        val match = hebrewKindFirst.matchEntire(text.trim()) ?: return null
+        val (match, ofWord) = kindFirstHeadings.firstNotNullOfOrNull { (heading, of) -> heading.matchEntire(text.trim())?.let { it to of } }
+            ?: return null
         val named = match.groupValues[1].trim()
-        val of = named.lastIndexOf(HEBREW_OF)
-        return if (of > 0 && of + HEBREW_OF.length < named.length) {
-            named.substring(0, of).trim() to named.substring(of + HEBREW_OF.length).trim()
+        val of = named.lastIndexOf(ofWord)
+        return if (of > 0 && of + ofWord.length < named.length) {
+            named.substring(0, of).trim() to named.substring(of + ofWord.length).trim()
         } else {
             named to null
         }
@@ -85,4 +87,12 @@ internal object ChordSheetTitles {
             "\u05dc\u05e9\u05d9\u05e8:? +(.+)$",
     )
     private const val HEBREW_OF = " \u05e9\u05dc "
+
+    /** "Chords" (for the guitar or the piano), "lyrics", or "tab", or two of them joined by "and", then "song" (`آهنگ`). */
+    private const val PERSIAN_KIND = "(?:\u0622[\u06a9\u0643]\u0648\u0631\u062f(?: (?:\u06af\u06cc\u062a\u0627\u0631|\u067e\u06cc\u0627\u0646\u0648))?|" +
+        "\u0645\u062a\u0646|\u062a\u0628\u0644\u0686\u0631)"
+    private val persianKindFirst = Regex("^$PERSIAN_KIND(?: \u0648 $PERSIAN_KIND)? \u0622\u0647\u0646\u06af:? +(.+)$")
+    private const val PERSIAN_OF = " \u0627\u0632 "
+
+    private val kindFirstHeadings = listOf(hebrewKindFirst to HEBREW_OF, persianKindFirst to PERSIAN_OF)
 }

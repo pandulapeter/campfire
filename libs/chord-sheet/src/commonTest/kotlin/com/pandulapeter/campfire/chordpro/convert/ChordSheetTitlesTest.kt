@@ -51,6 +51,25 @@ class ChordSheetTitlesTest {
     }
 
     @Test
+    fun `a Persian heading naming chords for the song by an artist gives the title and the artist`() {
+        // "Guitar chords of the song Light Rain by Dana Amiri".
+        assertEquals("باران آرام" to "دانا امیری", ChordSheetTitles.split("آکورد گیتار آهنگ باران آرام از دانا امیری"))
+    }
+
+    @Test
+    fun `a Persian heading naming lyrics and chords takes the artist after the last of`() {
+        // "Lyrics and chords of the song Far from Home by Dana Amiri": the title has an "of" of its own.
+        assertEquals("دور از خانه" to "دانا امیری", ChordSheetTitles.split("متن و آکورد آهنگ دور از خانه از دانا امیری"))
+    }
+
+    @Test
+    fun `a Persian title starting with chords but not of the song stays whole`() {
+        // "Chords of the heart", a title of its own.
+        val title = "آکورد دل"
+        assertEquals(title to null, ChordSheetTitles.split(title))
+    }
+
+    @Test
     fun `a heading naming the page’s kind is a page’s heading and a plain title is not`() {
         assertEquals(true, ChordSheetTitles.isPageHeading("Riverlight Chords by The Invented Band"))
         assertEquals(true, ChordSheetTitles.isPageHeading("\u05d0\u05e7\u05d5\u05e8\u05d3\u05d9\u05dd \u05dc\u05e9\u05d9\u05e8 \u05d2\u05e9\u05dd \u05e7\u05dc"))
