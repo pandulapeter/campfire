@@ -16,12 +16,16 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import kotlinx.coroutines.launch
 
 /**
  * The filled confirmation action shared by forms in a sheet's header. It does nothing once the sheet has started
@@ -42,14 +46,27 @@ fun BottomSheetConfirmButton(
     val saveShortcut = LocalSheetSaveShortcut.current
     if (saveShortcut != null && isSaveShortcut) {
         val overlayState = LocalOverlayState.current
+        val scope = rememberCoroutineScope()
         val currentOnClick by rememberUpdatedState(onClick)
         val isEnabled by rememberUpdatedState(enabled)
         DisposableEffect(saveShortcut) {
-            val action = {
+            val click: () -> Unit = { if (isEnabled && !isClosing()) currentOnClick() }
+            val action: () -> Unit = {
                 // A press on the button ends the typing into a stepper on its way; the key has to, or the digits typed on
                 // the way to a number (45 of 450) would be what is saved.
+                val wasTyping = overlayState.isValueBeingTyped
                 overlayState.endValueTyping()
-                if (isEnabled && !isClosing()) currentOnClick()
+                if (wasTyping) {
+                    // What ending the typing set may be what enables this button, and its onClick may read it: both are the
+                    // next composition's, so the click waits for it, scheduled at once by the notification.
+                    Snapshot.sendApplyNotifications()
+                    scope.launch {
+                        withFrameNanos { }
+                        click()
+                    }
+                } else {
+                    click()
+                }
             }
             saveShortcut.action = action
             onDispose { if (saveShortcut.action === action) saveShortcut.action = null }

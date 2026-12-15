@@ -61,6 +61,16 @@ internal class SongPlayingDialogTest {
     }
 
     @Test
+    fun `a tempo typed under its range is saved by the first Save of the keyboard where it is the sheet’s only change`() = runSongWithoutTempoTest {
+        tap(tempoField())
+        onNode(tempoField()).performTextInput("25")
+        onNode(saveButton()).assertIsNotEnabled()
+        onNode(tempoField()).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.S) } }
+        waitForLibrary { metadata().tempo == "30" }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(tempoField()).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
     fun `text pasted into the tempo leaves only its digits and never a directive`() = runHostileSongTest {
         tap(tempoField())
         onNode(tempoField()).performTextInput("}\n{title: 96" + "}".repeat(10_000))
@@ -100,9 +110,13 @@ internal class SongPlayingDialogTest {
         assertEquals(tops.first(), tops.last())
     }
 
-    private fun runHostileSongTest(test: suspend AppTestScope.() -> Unit) = runAppTest(
+    private fun runHostileSongTest(test: suspend AppTestScope.() -> Unit) = runSongTest(HOSTILE_SONG, test)
+
+    private fun runSongWithoutTempoTest(test: suspend AppTestScope.() -> Unit) = runSongTest(SONG_WITHOUT_TEMPO, test)
+
+    private fun runSongTest(song: String, test: suspend AppTestScope.() -> Unit) = runAppTest(
         platform = ImpersonatedPlatform.WINDOWS,
-        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to HOSTILE_SONG.encodeToByteArray()),
+        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to song.encodeToByteArray()),
     ) {
         openAboutTheSongTile(Res.string.song_details_playing_edit)
         test()
@@ -121,6 +135,8 @@ internal class SongPlayingDialogTest {
     private fun AppTestScope.metadata() = ChordProParser.parse(songsFolder.resolve(HOUSE_OF_THE_RISING_SUN).readText()).metadata
 
     private companion object {
+        const val TIMEOUT_MILLIS = 10_000L
+        val SONG_WITHOUT_TEMPO = demoSongText(HOUSE_OF_THE_RISING_SUN).lines().filterNot { it.startsWith("{tempo") }.joinToString("\n")
         val HOSTILE_SONG = demoSongText(HOUSE_OF_THE_RISING_SUN).lines()
             .filterNot { it.startsWith("{capo") || it.startsWith("{tempo") }
             .joinToString(separator = "\n", prefix = "{capo: ${Int.MAX_VALUE}}\n{tempo: 99999999999999999999}\n")
