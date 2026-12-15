@@ -29,7 +29,9 @@ A song file is edited where it lies, in the user's library; nothing in the repos
 - **Copy the file to the scratchpad before the first write**, and name that copy in the reply.
 - **Keep every lyric line and its chords byte for byte**, and every directive not about the backing. Write no lyrics,
   from memory or from the web, not even a missing verse: say that it is missing.
-- The app reads the file again when the song is reopened; a connected Sync carries the edit as any other.
+- **A running app does not see the edit**: it reads the library once and watches no file, so a save made in it from
+  what it read before would write the old text back. Say in the reply to restart that app (or ask to have it closed
+  before a long run); a connected Sync then carries the edit as any other.
 
 ## What the recording is
 
