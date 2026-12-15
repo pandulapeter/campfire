@@ -12,9 +12,11 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress 
-- **[Persian support](https://github.com/pandulapeter/campfire/issues/23)**: the interface in Persian, and Persian songs
-  imported as well as the other languages'. The page model's corpus is ready for its retrain.
-  Plan: [page-model-persian-retrain.md](plans/page-model-persian-retrain.md)
+- **[The app in Persian](https://github.com/pandulapeter/campfire/issues/23)**: the interface, the store listings, and the
+  details of Persian chord sheets. The font and the plural rule are in.
+  Plan: [persian-interface.md](plans/persian-interface.md)
+- **The page model's retrain with Persian songs**: its corpus is ready, and the training runs on the owner's Mac, never in
+  CI. Plan: [page-model-persian-retrain.md](plans/page-model-persian-retrain.md)
 
 ## Short-term
 

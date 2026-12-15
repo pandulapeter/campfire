@@ -10,7 +10,7 @@
 # Plan: retrain the page model with Persian songs
 
 **Status (2026-12-15):** the corpus is ready and nothing is trained. The owner starts the training. The interface in
-Persian (the font, the plural rule, the translation) is the `add-language` skill's run, not this plan's.
+Persian, and the import work that needs no training, are [persian-interface.md](persian-interface.md).
 
 ## Why
 
@@ -77,14 +77,4 @@ labels, the data, or the features.
 ## After the export
 
 Run `PageCorpusTest` and `ImportCorpusTest`, make the new gates the baselines in `tools/page-model/CLAUDE.md`, commit both
-`.bin` files with it, and remove this plan and its link from the roadmap.
-
-## Import work that needs no training
-
-Seen while labelling, for the `add-language` run's import step:
-
-- A heading such as «آکورد آهنگ … از …» ("chords of the song … by …") should give the title and the artist, as the Hebrew
-  one does (`ChordSheetTitles.kindFirst`).
-- The labels «گام» (key), «ریتم» and «میزان» (meter), «تمپو» (tempo), «ترانه‌سرا» (lyricist), and «آهنگساز» (composer), the
-  value often on the next line, and keys named in Persian («لا مینور»).
-- A sharp in front of its letter inside brackets (`[#F]`), on one page; chord rows are read right already.
+`.bin` files with it, and remove this plan and its roadmap entry.
