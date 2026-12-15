@@ -30,14 +30,15 @@ internal class PrintChordChangeLinesTest {
     ).pages.single()
 
     @Test
-    fun `each chord over words prints a line from its name down through them`() = runTest {
+    fun `each chord over words prints a gray line from the middle of its name down through them`() = runTest {
         val page = pageOf("{sov}\n[Am]There is a [C]house\n{eov}", settings.copy(showChordChangeLines = true))
         val chords = page.texts.filter { it.text == "Am" || it.text == "C" }
         val words = page.texts.single { it.text.startsWith("There") }
         assertEquals(2, page.rules.size)
         page.rules.sortedBy { it.x }.zip(chords.sortedBy { it.x }).forEach { (rule, chord) ->
             assertEquals(chord.x, rule.x + rule.width, 0.01f)
-            assertEquals(chord.y, rule.y, 0.01f)
+            assertEquals(chord.y + chord.style.size * 0.6f, rule.y, 0.01f)
+            assertTrue(rule.gray > 0)
             assertTrue(rule.y + rule.height > words.y + words.style.size)
         }
     }

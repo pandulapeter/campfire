@@ -18,7 +18,7 @@ import kotlin.math.abs
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
- * Whether each chord of a lyric line draws a line down its name and through the words at the character it changes on, the
+ * Whether each chord of a lyric line draws a line from beside its name down through the words at the character it changes on, the
  * reader's Chord change lines (`UserPreferences.areChordChangeLinesShown`). Provided by song details alone: the editor's
  * Visual pane places chords by hand and the PDF has settings of its own.
  */
@@ -32,9 +32,9 @@ internal fun hasChordChangeLine(line: ChordProLine.Lyrics, chord: ChordProLine.L
     !chord.isAnnotation && line.text.isNotBlank()
 
 /**
- * The line beside a chord, down its starting edge from [nameTop] (or from [nameBottom] where the name was pushed along,
- * [isAtChange]) to [bottom], through the words, in the chord's own [color]: any fainter and it is lost between the
- * letters at a small size. It stands outside the chord's start ([chordChangeLineCenter]), so it cuts neither the chord's
+ * The line beside a chord, down its starting edge from the middle of its name (or from [nameBottom] where the name was
+ * pushed along, [isAtChange]) to [bottom], through the words. Its [color] is neither the chord's nor the words', so that it
+ * reads as a mark rather than as a letter of either. It stands outside the chord's start ([chordChangeLineCenter]), so it cuts neither the chord's
  * first letter nor the word's; on a line's first character that is outside the row, in the page's margin, which the
  * chords' clip leaves it ([CHANGE_LINE_WIDTH]).
  */
@@ -48,7 +48,7 @@ internal fun DrawScope.drawChordChangeLine(
     color: Color,
     alpha: Float,
 ) {
-    val top = if (isAtChange) nameTop else nameBottom
+    val top = if (isAtChange) (nameTop + nameBottom) / 2 else nameBottom
     if (bottom <= top || alpha <= 0f) return
     val width = CHANGE_LINE_WIDTH.toPx()
     val x = chordChangeLineCenter(anchor = anchor, lineWidth = width, isRunRightToLeft = isRunRightToLeft)

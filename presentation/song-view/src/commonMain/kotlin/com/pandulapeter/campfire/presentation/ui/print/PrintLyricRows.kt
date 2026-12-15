@@ -161,7 +161,7 @@ internal class PrintLyricRows(
                     if (options.showChordChangeLines && !isChordsOnly && hasChordChangeLine(lyrics, chord)) {
                         val wantedLeft = lyricX + anchor.x - if (anchor.isRightToLeft) chordWidth else 0f
                         val isAtChange = names.size == 1 && chordStandsAtItsChange(x, wantedLeft)
-                        changes += PrintChordChange(lyricX + anchor.x, anchor.isRightToLeft, top = if (isAtChange) chordY else null)
+                        changes += PrintChordChange(lyricX + anchor.x, anchor.isRightToLeft, top = if (isAtChange) chordY + style.size * TEXT_HEIGHT / 2 else null)
                     }
                     val lastWidth = if (names.size == 1) chordWidth else measure(names.last(), style)
                     previousChordEdge = if (isRightToLeft) x - measure(" ", lyricStyle) else x + lastWidth + measure(" ", lyricStyle)
@@ -170,7 +170,7 @@ internal class PrintLyricRows(
                 if (!isChordsOnly) parts += Part(fragment, x = lyricX, y = lyricY, style = lyricStyle, formatting = formatting)
                 val rowHeight = (if (isChordsOnly) chordY else lyricY) + options.fontSize * 1.45f * spacing
                 if (rowHeight <= capacity) {
-                    add(Row(parts, rowHeight, rules = changes.map { it.rule(lyricTop = lyricY, lyricBottom = lyricY + lyricStyle.size * LYRIC_TEXT_HEIGHT) }))
+                    add(Row(parts, rowHeight, rules = changes.map { it.rule(lyricTop = lyricY, lyricBottom = lyricY + lyricStyle.size * TEXT_HEIGHT) }))
                 } else {
                     // A very long annotation can span a page by itself. Keep its final line with the lyrics while
                     // allowing its preceding lines to flow through the document.
@@ -211,7 +211,7 @@ private fun styleOf(chord: ChordProLine.Lyrics.Chord, chordStyle: PrintStyle, an
 
 /**
  * A chord whose change is marked with a line ([PrintSettings.showChordChangeLines]): hanging from [anchor] in its run's
- * direction, and standing at it from [top] where its name does, else from the lyrics' top.
+ * direction, and standing at it from [top], the middle of its name, where that does, else from the lyrics' top.
  */
 private class PrintChordChange(val anchor: Float, val isRunRightToLeft: Boolean, val top: Float?) {
 
@@ -219,15 +219,18 @@ private class PrintChordChange(val anchor: Float, val isRunRightToLeft: Boolean,
     fun rule(lyricTop: Float, lyricBottom: Float): PrintRule {
         val top = top ?: lyricTop
         val center = chordChangeLineCenter(anchor = anchor, lineWidth = CHANGE_LINE_POINTS, isRunRightToLeft = isRunRightToLeft)
-        return PrintRule(x = center - CHANGE_LINE_POINTS / 2, y = top, width = CHANGE_LINE_POINTS, height = lyricBottom - top)
+        return PrintRule(x = center - CHANGE_LINE_POINTS / 2, y = top, width = CHANGE_LINE_POINTS, height = lyricBottom - top, gray = CHANGE_LINE_GRAY)
     }
 }
 
 /** How wide a chord change line is in points: as thin as on screen, where it is 1.5 dp, which prints as about 0.7 points. */
 private const val CHANGE_LINE_POINTS = 0.7f
 
-/** How far down a line of lyrics its text reaches, as a multiple of its size: the line height its font sets it in. */
-private const val LYRIC_TEXT_HEIGHT = 1.2f
+/** The gray of a chord change line, apart from the black of the chords and the words it stands between. */
+private const val CHANGE_LINE_GRAY = 110
+
+/** How far down a line of chords or lyrics its text reaches, as a multiple of its size: the line height its font sets it in. */
+private const val TEXT_HEIGHT = 1.2f
 
 /** How many times a right-to-left row is laid out again for the room its chords still lack. */
 private const val MAX_PADDING_PASSES = 6
