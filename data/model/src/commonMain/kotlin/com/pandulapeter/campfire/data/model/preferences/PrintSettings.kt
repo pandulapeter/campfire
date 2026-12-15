@@ -27,7 +27,7 @@ data class PrintSettings(
     /** The chords over the lyrics and the chord grids. */
     val showChords: Boolean = true,
     /**
-     * A line down each chord's starting edge and through the words where it changes, as song details' Chord change lines
+     * A line from beside each chord's name down through the words where it changes, as song details' Chord change lines
      * draw it, only with [showChords]. Unticked at first, unlike the boxes of what is printed: it adds nothing to the
      * sheet, only marks it.
      */

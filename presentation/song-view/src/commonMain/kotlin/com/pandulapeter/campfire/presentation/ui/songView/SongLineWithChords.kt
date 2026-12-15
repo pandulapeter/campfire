@@ -176,8 +176,8 @@ internal fun SongLineWithChords(
  * clipped rather than wrapped, since a second line of it would land on the lyrics under it. A lifted chord keeps its room
  * and its bounds, so nothing moves under the finger and the drop is read against the line as it stood; only its drawing
  * is left out, the dragged copy standing for it. With [changeLinesBottomInset] each chord played over words also marks its
- * change with a line down beside its name and through the words ([drawChordChangeLine]), at the character it changes on
- * (from under the chord row where its name was pushed along), ending that far above the line's bottom.
+ * change with a line from the middle of its name down through the words ([drawChordChangeLine]), at the character it
+ * changes on (from under the chord row where its name was pushed along), ending that far above the line's bottom.
  */
 private fun DrawScope.drawChords(
     layout: TextLayoutResult,

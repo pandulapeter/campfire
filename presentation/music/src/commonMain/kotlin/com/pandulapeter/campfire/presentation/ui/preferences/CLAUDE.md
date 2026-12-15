@@ -75,8 +75,9 @@ Song preferences (the Song and Chords pages), each disabled rather than hidden w
 another preference takes what it adds:
 
 - **Chords** (`areChordsEnabled`): a song's chords, key, transposition, and capo.
-- **Chord change lines** (`areChordChangeLinesShown`, off by default): disabled while chords are off; a line down the
-  starting edge of each chord sung over words and through them (annotations and marks none). Song details only, as Line
+- **Chord change lines** (`areChordChangeLinesShown`, off by default): disabled while chords are off; a line from
+  the middle of each chord sung over words, at its starting edge, down through them (annotations and marks none), in a
+  softer tint of the chord's color (a neutral gray looked like the words'). Song details only, as Line
   spacing: the PDF has a box of its own (`PrintSettings.showChordChangeLines`).
 - **Chord diagrams** (`areChordDiagramsEnabled`, in the Song page's Dock section with scale suggestions): disabled
   while chords are off; takes a song's diagrams (the dock's, the PDF's, and a `{chord}`'s), the dock's

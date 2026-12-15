@@ -12,13 +12,14 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
- * Whether each chord of a lyric line draws a line down its name and through the words at the character it changes on, the
+ * Whether each chord of a lyric line draws a line from beside its name down through the words at the character it changes on, the
  * reader's Chord change lines (`UserPreferences.areChordChangeLinesShown`). Provided by song details alone: the editor's
  * Visual pane places chords by hand and the PDF has settings of its own.
  */
@@ -32,9 +33,10 @@ internal fun hasChordChangeLine(line: ChordProLine.Lyrics, chord: ChordProLine.L
     !chord.isAnnotation && line.text.isNotBlank()
 
 /**
- * The line beside a chord, down its starting edge from [nameTop] (or from [nameBottom] where the name was pushed along,
- * [isAtChange]) to [bottom], through the words, in the chord's own [color]: any fainter and it is lost between the
- * letters at a small size. It stands outside the chord's start ([chordChangeLineCenter]), so it cuts neither the chord's
+ * The line beside a chord, down its starting edge from the middle of its name (or from [nameBottom] where the name was
+ * pushed along, [isAtChange]) to [bottom], through the words, in a softer tint of the chord's own [color]
+ * ([CHANGE_LINE_ALPHA]): as strong as the chord it reads as a letter of the word it cuts, and in a gray as one of the
+ * words'. It stands outside the chord's start ([chordChangeLineCenter]), so it cuts neither the chord's
  * first letter nor the word's; on a line's first character that is outside the row, in the page's margin, which the
  * chords' clip leaves it ([CHANGE_LINE_WIDTH]).
  */
@@ -48,11 +50,11 @@ internal fun DrawScope.drawChordChangeLine(
     color: Color,
     alpha: Float,
 ) {
-    val top = if (isAtChange) nameTop else nameBottom
+    val top = if (isAtChange) (nameTop + nameBottom) / 2 else nameBottom
     if (bottom <= top || alpha <= 0f) return
     val width = CHANGE_LINE_WIDTH.toPx()
     val x = chordChangeLineCenter(anchor = anchor, lineWidth = width, isRunRightToLeft = isRunRightToLeft)
-    drawLine(color = color, start = Offset(x, top), end = Offset(x, bottom), strokeWidth = width, alpha = alpha)
+    drawLine(color = color, start = Offset(x, top), end = Offset(x, bottom), strokeWidth = width, cap = StrokeCap.Round, alpha = alpha * CHANGE_LINE_ALPHA)
 }
 
 /**
@@ -71,3 +73,6 @@ internal fun chordStandsAtItsChange(chordLeft: Float, wantedLeft: Float) = abs(c
 
 /** How wide a change line is, and so how far past the row's edges the chords' clip reaches to leave room for one. */
 internal val CHANGE_LINE_WIDTH = 1.5.dp
+
+/** How much of the chord's color a change line keeps. Much fainter and it is lost between the letters at a small size. */
+private const val CHANGE_LINE_ALPHA = 0.5f
