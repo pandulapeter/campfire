@@ -24,7 +24,6 @@ import java.awt.Frame
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 
 /**
  * `java.awt.FileDialog` rather than `JFileChooser`: it is the operating system's own dialog on macOS and Windows,
@@ -119,12 +118,18 @@ object DesktopFilePicker : FilePicker {
 
 /**
  * Puts the export at [target], which the dialog has already asked about replacing: its bytes written, or its temporary
- * file moved there, which on another volume copies it and removes the original, so it is never held in memory.
+ * file streamed into it, so it is never held in memory. Never moved: a move keeps the temporary file's permissions (on
+ * Windows its access list, which names the Store package and a local account and is not the target folder's), where a
+ * file created at the target takes the folder's own.
  */
 private fun ExportedFile.putAt(target: File) {
     when (val content = content) {
         is ExportedContent.Bytes -> target.writeBytes(content.bytes)
-        is ExportedContent.TemporaryFile -> Files.move(Path.of(content.path), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        is ExportedContent.TemporaryFile -> {
+            val source = Path.of(content.path)
+            Files.newInputStream(source).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+            Files.deleteIfExists(source)
+        }
     }
 }
 
