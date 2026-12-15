@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.presentation.resources.picture_source_files
 import com.pandulapeter.campfire.presentation.resources.song_details_attachment_picture
 import com.pandulapeter.campfire.presentation.resources.song_image
 import com.pandulapeter.campfire.presentation.resources.visual_picture_medium
+import com.pandulapeter.campfire.presentation.resources.visual_picture_replace
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
@@ -33,6 +34,7 @@ import androidx.compose.ui.test.isPopup
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_intro
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
@@ -52,7 +54,7 @@ import kotlin.test.assertTrue
  * Add on the editor's Visual pane, one menu wherever it stands: Bars opens the dropdown of names Add bars had and writes
  * the bars named after the part it stands under, a tab added is typed into as written at once (from a line typed into, the
  * focus going straight to it, so a touch keyboard stays up), and a picture added from a line goes right after it, sized in
- * its own sheet.
+ * its own sheet and replaced there on the same line.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualAddTest {
@@ -115,11 +117,20 @@ internal class EditorVisualAddTest {
         waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(picture).fetchSemanticsNodes().isNotEmpty() }
         tap(picture)
         tap(hasText(string(Res.string.visual_picture_medium)) and hasClickAction() and hasAnyAncestor(isDialog()))
-        pressBack()
+        // Replace draws another picture on the same line, its size kept.
+        val replacement = png(blue = 200)
+        pickedFiles = listOf(ImportedFile(name = "other.png", bytes = replacement))
+        val replace = string(Res.string.visual_picture_replace)
+        tap((hasText(replace) or hasContentDescription(replace)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        pickFrom(Res.string.picture_source_files)
+        // The text pane shows when the picture picked has arrived.
         waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { libraryName(replacement) in fieldText() }
         save()
         val lines = songFile().readText().lines()
-        assertEquals("{image: src=${libraryName(png())} width=50%}", lines[lines.indexOf(LINE) + 1], lines.joinToString("\n"))
+        assertEquals("{image: src=${libraryName(replacement)} width=50%}", lines[lines.indexOf(LINE) + 1], lines.joinToString("\n"))
+        assertEquals(1, lines.count { it.startsWith("{image:") }, lines.joinToString("\n"))
     }
 
     private fun AppTestScope.openSongEndAdd() {
