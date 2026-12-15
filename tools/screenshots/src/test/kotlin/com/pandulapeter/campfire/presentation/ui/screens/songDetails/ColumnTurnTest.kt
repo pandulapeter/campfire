@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
 import com.pandulapeter.campfire.presentation.resources.song_details_previous_page
@@ -34,6 +35,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.math.abs
 import kotlin.test.Test
@@ -67,6 +69,19 @@ internal class ColumnTurnTest {
 
     @Test
     fun `a song read from the right turns towards the left in a left-to-right interface`() = turnsByColumn(HEBREW_SONG)
+
+    @Test
+    fun `a song turned by column opens at the largest text size on a phone`() = runAppTest(
+        pageTurn = PageTurn.COLUMN,
+        fontScale = UserPreferences.MAX_FONT_SCALE,
+    ) {
+        val reading = Reading(this, readsLeftwards = false)
+        openSong()
+        waitUntil(timeoutMillis = OPEN_TIMEOUT_MILLIS) { reading.viewport() != null }
+        waitForIdle()
+        // For its first frame the song is laid out down the screen under a sideways scroll that cannot move yet.
+        assertTrue(reading.lines().any(reading::isInView), "The song opened with none of its lines in view.")
+    }
 
     private fun turnsByColumn(song: TurnedSong, appearance: TestAppearance = TestAppearance()) = runAppTest(
         window = TestWindow.DESKTOP,
