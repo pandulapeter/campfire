@@ -9,8 +9,11 @@
  */
 package com.pandulapeter.campfire.data.model.library
 
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** How the bytes of a song or setlist file become text, which every storage and the import read through. */
 internal class LibraryTextDecodingTest {
@@ -126,6 +129,18 @@ internal class LibraryTextDecodingTest {
         assertEquals("�A", bytes(0xFF, 0xFE, 0x34, 0xD8, 0x41, 0x00).decodeLibraryText())
         assertEquals("A�", bytes(0xFF, 0xFE, 0x41, 0x00, 0x00, 0xDC).decodeLibraryText())
         assertEquals("A�", bytes(0xFF, 0xFE, 0x41, 0x00, 0x42).decodeLibraryText())
+    }
+
+    @Test
+    fun `a song in any encoding holds text and one of random bytes does not`() {
+        val song = "{title: Árvíztűrő}\n{artist: Ákos}\n\n[Am]First [G]line\tof the song\n".repeat(20)
+        assertTrue(LibraryFiles.holdsText(song.encodeToByteArray()))
+        assertTrue(LibraryFiles.holdsText(utf16(song, isBigEndian = false, hasMark = false)))
+        assertTrue(LibraryFiles.holdsText(utf16(song, isBigEndian = true, hasMark = true)))
+        assertTrue(LibraryFiles.holdsText(byteArrayOf()))
+
+        repeat(50) { seed -> assertFalse(LibraryFiles.holdsText(Random(seed).nextBytes(4_096)), "Seed $seed") }
+        assertFalse(LibraryFiles.holdsText(ByteArray(4_096)))
     }
 
     private fun utf16(text: String, isBigEndian: Boolean, hasMark: Boolean): ByteArray {

@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.data.model.library
 
+import com.pandulapeter.campfire.data.model.importing.ImportLimits
+
 /**
  * What the files of the library are called. This is vocabulary rather than a storage detail: a song's identity is its
  * file name, so the import rules, the storage layer and the file types registered with each operating system all have
@@ -139,6 +141,16 @@ object LibraryFiles {
             if (value < 0x20 && value != 0x09 && value != 0x0A && value != 0x0D && value != 0x0C) controls++
         }
         return controls * 50 <= prefix.size
+    }
+
+    /**
+     * Whether [bytes], a file under a song's name, hold text as [decodeLibraryText] reads it (UTF-16 without a byte order
+     * mark included, which [isTextLike] takes for binary): at most one in fifty of its first characters is a control
+     * character no text needs. An empty file holds none to object to.
+     */
+    fun holdsText(bytes: ByteArray): Boolean {
+        val text = bytes.copyOf(minOf(bytes.size, ImportLimits.SNIFF_LENGTH)).decodeLibraryText()
+        return text.count { it < ' ' && it != '\t' && it != '\n' && it != '\r' && it != '\u000C' } * 50 <= text.length
     }
 
     /**

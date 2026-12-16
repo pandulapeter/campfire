@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.data.repository.api.ArchiveRepository
 import com.pandulapeter.campfire.data.repository.api.DocumentRepository
 import com.pandulapeter.campfire.domain.api.importing.PageCropper
 import kotlinx.coroutines.test.runTest
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -58,6 +59,14 @@ class PrepareImportUseCaseImplTest {
         val plan = prepare()(listOf(ImportedFile("._song.cho", byteArrayOf(0, 5, 22, 7)), song("song.cho")))
 
         assertEquals(listOf("._song.cho"), plan.skippedFileNames)
+        assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
+    }
+
+    @Test
+    fun `a file of random bytes under a song’s name is skipped and the rest is still planned`() = runTest {
+        val plan = prepare()(listOf(ImportedFile("garbage.cho", Random(7).nextBytes(200_000)), song("song.cho")))
+
+        assertEquals(listOf("garbage.cho"), plan.skippedFileNames)
         assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
     }
 
