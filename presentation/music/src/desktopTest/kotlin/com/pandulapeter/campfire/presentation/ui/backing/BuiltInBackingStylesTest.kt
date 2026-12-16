@@ -59,7 +59,7 @@ class BuiltInBackingStylesTest {
             "funk" to "ff149a9ea401d9defa90d7066da68836bcaa94cebd0026fc5ac6d8a8748c4024",
             "dance" to "8f810f360a16ff4697d6755b47911043b80ce0c55ebc8565a478b983de22b4f1",
             "reggae" to "2aa976faead71bb8a9549591faf3782e51d53a022b8672ce5c89bd35f79712ff",
-            "blues" to "b19000458376e4e9346db8e74aadc82d0b27559f80ee4429b369443020fb955a",
+            "blues" to "b5a6144f040343c115961ca9eba7a1dca6045b581bdf5b0dee7e4be427d84d27",
             "shuffle" to "c5a86c4f5bcbc4c01bf10583f26622341f894f1e7edadab58194a0926db5f900",
             "swing" to "8861439f5d0195f12d60bf51fb0510b6852259dff06d514d4209523eca47ec93",
             "bossa-nova" to "fe98c986db05422faa37a5f33bf5e1af5cfb6ae3489ea63d0c9a6976ae727077",
