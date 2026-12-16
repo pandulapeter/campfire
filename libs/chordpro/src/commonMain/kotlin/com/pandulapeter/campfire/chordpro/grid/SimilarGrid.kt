@@ -30,22 +30,28 @@ internal object SimilarGrids {
     /**
      * The grids of [grids] that come close to the chords [lines] ([LyricSection.lines]) without matching them
      * ([matching], by environment, left out), the closest first, then those playing fewer passes, then in the order the file
-     * writes them.
+     * writes them. Passes whose names differ in number from the section's by more than it allows are not compared, since
+     * that difference is the least the distance can be.
      */
-    fun of(grids: List<PlayableGrid>, lines: List<List<String>>, matching: Set<Int>): List<SimilarGrid> {
+    fun of(grids: List<GridPlays>, lines: List<List<String>>, matching: Set<Int>): List<SimilarGrid> {
         val sung = merged(lines.flatten().map { it.trim() })
         val allowed = sung.size / 4
         if (allowed == 0) return emptyList()
-        return grids.filter { it.environment !in matching }.mapNotNull { grid ->
-            val pass = merged(namesOf(grid.pass)).takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+        return grids.filter { it.grid.environment !in matching }.mapNotNull { plays ->
+            val pass = plays.namesPlayed(1).takeIf { it.isNotEmpty() } ?: return@mapNotNull null
             (1..MatchingGrid.MAX_TIMES)
                 .takeWhile { times -> pass.size * times - sung.size <= allowed }
-                .map { times -> times to distance(sung, merged(namesOf(grid.passesPlayed(times)))) }
+                .map { times -> times to plays.namesPlayed(times) }
+                .filter { (_, names) -> sung.size - names.size <= allowed }
+                .map { (times, names) -> times to distance(sung, names) }
                 .minByOrNull { it.second }
                 ?.takeIf { (_, differences) -> differences in 1..allowed }
-                ?.let { (times, differences) -> SimilarGrid(grid.environment, times, differences) }
+                ?.let { (times, differences) -> SimilarGrid(plays.grid.environment, times, differences) }
         }.sortedWith(compareBy({ it.differences }, { it.times }))
     }
+
+    /** The chord names of [bars] as a section's are compared with them: in order, merged, silence at either end left out. */
+    fun mergedNamesOf(bars: List<GridPlayedBar>) = merged(namesOf(bars))
 
     private fun namesOf(bars: List<GridPlayedBar>) = bars.flatMap { bar -> bar.chords.map { it.name?.trim() ?: NO_CHORD } }
         .dropWhile { it == NO_CHORD }

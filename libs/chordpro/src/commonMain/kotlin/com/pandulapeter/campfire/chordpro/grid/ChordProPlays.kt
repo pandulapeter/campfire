@@ -185,12 +185,7 @@ public object ChordProPlays {
     public fun timesOf(sungOver: SungOver, grid: PlayableGrid, lines: List<ChordProLine>): Int = sungOver.times ?: matchingTimesOf(grid, lines) ?: 1
 
     /** The fewest passes of [grid], 1 to [MatchingGrid.MAX_TIMES], whose bars the chords of [lines] match, or null. */
-    internal fun matchingTimesOf(grid: PlayableGrid, lines: List<ChordProLine>): Int? =
-        (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, grid.passesPlayed(it)) }
-
-    /** The fewest rounds of the run [grid] writes out ([PlayableGrid.folds]) the chords of [lines] match, or null: none where it writes none out. */
-    internal fun matchingRunsOf(grid: PlayableGrid, lines: List<ChordProLine>): Int? =
-        if (grid.folds < 2) null else (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, grid.runsPlayed(it)) }
+    internal fun matchingTimesOf(grid: PlayableGrid, lines: List<ChordProLine>): Int? = GridPlays(grid).matchingTimes(ChordProSungBars.Written(lines))
 
     /** The lines of every section of [song] sung over a grid, every piece in order, by its [SungOver.ordinal]. */
     private fun sungLinesOf(song: ChordProSong): Map<Int, List<ChordProLine>> = song.blocks.filterIsInstance<ChordProBlock.Section>()

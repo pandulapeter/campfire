@@ -69,8 +69,10 @@ public object ChordProSungSections {
         val groupAt = reading.groups.withIndex().associate { (index, group) -> group.blocks.first() to index }
         val seenGrids = mutableSetOf<Int>()
         val sections = mutableListOf<LyricSection>()
+        // Each play of each grid is read once for all the sections, not once for each.
+        val gridPlays by lazy { finder.grids.map(::GridPlays) }
         // Bars are offered as similar only where a directive can name them.
-        val namedGrids by lazy { finder.grids.filter { grid -> finder.names[grid.environment]?.let(finder::named)?.environment == grid.environment } }
+        val namedGrids by lazy { gridPlays.filter { plays -> finder.names[plays.grid.environment]?.let(finder::named)?.environment == plays.grid.environment } }
         // A tab's chords are read as written, whoever reads them: no reader is needed for its names, only for its notes.
         val tabs by lazy { reading.tabsByEnvironment }
         fun add(index: Int, block: Int, pieces: List<ChordProBlock.Section>, label: String?, isRecall: Boolean) {
@@ -84,9 +86,10 @@ public object ChordProSungSections {
             val matchingGrids = if (isMatchedToAll || matches == SectionMatches.SUGGESTIONS && !isRecall && grid == null) {
                 // Fewest passes first: a grid playing the section through once is its own part, one going round is a fragment of it.
                 // A grid matched as written comes before one that must be folded first, which rewrites it.
-                finder.grids.mapNotNull { grid ->
-                    ChordProPlays.matchingTimesOf(grid, lines)?.let { MatchingGrid(grid.environment, it) }
-                        ?: ChordProPlays.matchingRunsOf(grid, lines)?.let { MatchingGrid(grid.environment, it, grid.folds) }
+                val written = ChordProSungBars.Written(lines)
+                gridPlays.mapNotNull { plays ->
+                    plays.matchingTimes(written)?.let { MatchingGrid(plays.grid.environment, it) }
+                        ?: plays.matchingRuns(written)?.let { MatchingGrid(plays.grid.environment, it, plays.grid.folds) }
                 }.sortedWith(compareBy({ it.folds > 1 }, { it.times }))
             } else {
                 emptyList()

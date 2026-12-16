@@ -87,14 +87,16 @@ public object ChordProSungBars {
      * the whole run (or piece). Where they do not, the chords before the first of the name the play opens with are
      * tried as pickups ([SungBars.pickups]).
      */
-    public fun of(lines: List<ChordProLine>, bars: List<GridPlayedBar>): SungBars? {
-        val written = lyricChordsOf(lines)
-        val changes = changesOf(bars)
-        matched(written, changes, bars)?.let { return SungBars(it) }
-        val opening = changes.firstOrNull()?.name ?: return null
-        val pickupCount = written.indexOfFirst { it.name == opening }.takeIf { it > 0 && written.first().line == written[it].line } ?: return null
-        val chords = matched(written.subList(pickupCount, written.size), changes, bars) ?: return null
-        return SungBars(chords, pickups = written.subList(0, pickupCount).map { SungPickup(line = it.line, chord = it.chord, name = it.name) })
+    public fun of(lines: List<ChordProLine>, bars: List<GridPlayedBar>): SungBars? = of(Written(lines), Heard(bars))
+
+    /** [of] for a section's chords and a play's bars each read once, however many of the other they are tried against. */
+    internal fun of(written: Written, heard: Heard): SungBars? {
+        val chords = written.chords
+        matched(chords, written.runs, heard)?.let { return SungBars(it) }
+        val opening = heard.changes.firstOrNull()?.name ?: return null
+        val pickupCount = chords.indexOfFirst { it.name == opening }.takeIf { it > 0 && chords.first().line == chords[it].line } ?: return null
+        val matched = matched(chords.subList(pickupCount, chords.size), written.runsAfter(pickupCount), heard) ?: return null
+        return SungBars(matched, pickups = chords.subList(0, pickupCount).map { SungPickup(line = it.line, chord = it.chord, name = it.name) })
     }
 
     /**
@@ -115,12 +117,12 @@ public object ChordProSungBars {
         }
     }
 
-    /** Each of [written] with the part of [changes] (of [bars]) it is heard over, or null where they do not match ([of]). */
-    private fun matched(written: List<WrittenChord>, changes: List<Change>, bars: List<GridPlayedBar>): List<SungChord>? {
-        val sung = mergedRuns(written) { it.name }
-        val heard = mergedRuns(changes) { it.name }.let { runs ->
-            if (runs.size == sung.size + 1 && runs.last().isTurnaroundOf(bars)) runs.dropLast(1) else runs
-        }
+    /**
+     * Each chord of [sung], [written]'s runs, with the part of [played]'s changes it is heard over, or null where they do
+     * not match ([of]).
+     */
+    private fun matched(written: List<WrittenChord>, sung: List<List<WrittenChord>>, played: Heard): List<SungChord>? {
+        val heard = played.runs.let { runs -> if (runs.size == sung.size + 1 && played.endsInTurnaround) runs.dropLast(1) else runs }
         if (sung.isEmpty() || sung.size != heard.size || sung.indices.any { sung[it].first().name != heard[it].first().name }) return null
         return sung.indices.flatMap { index ->
             val writtenRun = sung[index]
@@ -140,14 +142,39 @@ public object ChordProSungBars {
     /** Whether the chords of [lines] are the chord changes of [bars] ([of]): a grid the section can be sung over. */
     public fun matches(lines: List<ChordProLine>, bars: List<GridPlayedBar>): Boolean = of(lines, bars) != null
 
+    /** [matches] for a section's chords and a play's bars each read once. */
+    internal fun matches(written: Written, heard: Heard): Boolean = of(written, heard) != null
+
+    /**
+     * The chords over a section's lyrics ([lyricChordsOf]) and their runs of one name, read once for every play they are
+     * tried against, the runs left after each count of pickups kept as they are first asked for.
+     */
+    internal class Written(lines: List<ChordProLine>) {
+        val chords = lyricChordsOf(lines)
+        val runs = mergedRuns(chords) { it.name }
+        private val runsAfterPickups = mutableMapOf<Int, List<List<WrittenChord>>>()
+
+        /** The runs of the chords after the first [pickupCount]. */
+        fun runsAfter(pickupCount: Int) = runsAfterPickups.getOrPut(pickupCount) { mergedRuns(chords.subList(pickupCount, chords.size)) { it.name } }
+    }
+
+    /** The chord changes of a play's heard [bars] ([changesOf]) and their runs of one name, read once for every section tried against them. */
+    internal class Heard(bars: List<GridPlayedBar>) {
+        val changes = changesOf(bars)
+        val runs = mergedRuns(changes) { it.name }
+
+        /** Whether the last run is a turnaround ([isTurnaroundOf]), which the lyrics may leave unwritten. */
+        val endsInTurnaround = runs.lastOrNull()?.isTurnaroundOf(bars) == true
+    }
+
     /** A chord over the lyrics, [isLineStart] where it is the first of its line's. */
-    private class WrittenChord(val name: String, val line: Int, val chord: Int, val isLineStart: Boolean) {
+    internal class WrittenChord(val name: String, val line: Int, val chord: Int, val isLineStart: Boolean) {
 
         fun heardOver(changes: List<Change>) = SungChord(line = line, chord = chord, from = changes.first().from, until = changes.last().until)
     }
 
     /** A chord change of the grid, [isRowStart] where it opens a written row (a pass opens with one) on its bar's downbeat. */
-    private class Change(val name: String, val from: SungBarPosition, val until: SungBarPosition, val isRowStart: Boolean)
+    internal class Change(val name: String, val from: SungBarPosition, val until: SungBarPosition, val isRowStart: Boolean)
 
     private fun lyricChordsOf(lines: List<ChordProLine>) = lines.flatMapIndexed { lineIndex, line ->
         var isFirst = true
