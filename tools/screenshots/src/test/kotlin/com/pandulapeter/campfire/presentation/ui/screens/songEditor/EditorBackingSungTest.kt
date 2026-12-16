@@ -31,6 +31,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add
@@ -218,6 +219,28 @@ internal class EditorBackingSungTest {
         save()
         val saved = songFile().readText()
         assertEquals(listOf(0, null, null, null), ChordProSungSections.sectionsOf(saved).map { it.grid }, saved)
+    }
+
+    @Test
+    fun `the opening part’s time signature picked in its sheet is the song’s`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        openEditBacking()
+        val pencil = hasContentDescription(text(Res.string.backing_section_edit, INTRO)) and hasClickAction() and !inSheet
+        onAllNodes(pencil).onFirst().performScrollTo()
+        onAllNodes(pencil).onFirst().performTouchInput { click() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText("4/4") and hasClickAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText("4/4") and hasClickAction() and inSheet)
+        tap(hasText("3/4") and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        save()
+        val saved = songFile().readText()
+        assertTrue("{time: 3/4}" in saved, saved)
+        assertTrue(ChordProSectionTimings.timingsOf(saved).none { it.hasOwnTime }, "The intro got a meter of its own: $saved")
     }
 
     /** Opens the sheet of the lyric part named [title] on the chart, by its pencil. */
