@@ -122,8 +122,8 @@ class BackingTabTest {
     @Test
     fun `the Tabs row of the mixer sets the tab’s track alone`() = runTest {
         val loop = loopOf(STYLE + styled(AMAZING_GRACE))
-        val mixer = BackingMixer(channels = mapOf("tab" to BackingChannel(volume = 0.5f), "drums" to BackingChannel(volume = 0.8f)))
-        assertEquals(listOf(0.8f, 1f, 0.5f), loop.mixedBy(mixer).tracks.map { it.level })
+        val mixer = BackingMixer(channels = mapOf("tab" to BackingChannel(volume = 0.5f), "drums" to BackingChannel(volume = 0.3f)))
+        assertEquals(listOf(0.3f, 0.8f, 0.5f), loop.mixedBy(mixer).tracks.map { it.level })
         assertEquals("tab", BackingMixKind.TAB.id)
     }
 

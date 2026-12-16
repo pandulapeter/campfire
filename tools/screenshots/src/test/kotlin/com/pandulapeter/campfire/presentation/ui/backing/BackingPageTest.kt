@@ -69,7 +69,7 @@ internal class BackingPageTest {
 
         tap(drums)
         assertEquals(sliders, volumeSliderCount(), "The switched on kind’s volume slider did not come back.")
-        // A channel back at its defaults, full volume and heard, is stored as no channel at all.
+        // A channel back at its defaults, its own volume and heard, is stored as no channel at all.
         waitForLibrary { storedDrums()?.get("isMuted")?.jsonPrimitive?.boolean != true }
     }
 

@@ -464,7 +464,7 @@ class BackingPlayerTest {
         val player = player()
         mixer.value = BackingMixer(channels = mapOf("drums" to BackingChannel(volume = 0.5f)))
         player.start(draft("C . . ."))
-        assertEquals(listOf(0.5f, 1f), metronome.starts.single().accompaniment?.tracks?.map { it.level })
+        assertEquals(listOf(0.5f, 0.8f), metronome.starts.single().accompaniment?.tracks?.map { it.level })
         mixer.value = BackingMixer(channels = mapOf("drums" to BackingChannel(volume = 0.5f), "bass" to BackingChannel(isMuted = true)))
         val (pattern, fromNextBar) = metronome.updates.single()
         assertFalse(fromNextBar)
@@ -476,9 +476,9 @@ class BackingPlayerTest {
         val player = player()
         player.updateTrackMix { with("Test") { withTrack(1) { copy(volume = 0.5f) } } }
         player.start(draft("C . . ."))
-        assertEquals(listOf(1f, 0.5f), metronome.starts.single().accompaniment?.tracks?.map { it.level })
+        assertEquals(listOf(0.8f, 0.4f), metronome.starts.single().accompaniment?.tracks?.map { it.level })
         player.updateTrackMix { with("Test") { withTrack(1) { copy(isSoloed = true) } } }
-        assertEquals(listOf(0f, 0.5f), metronome.updates.last().first.accompaniment?.tracks?.map { it.level })
+        assertEquals(listOf(0f, 0.4f), metronome.updates.last().first.accompaniment?.tracks?.map { it.level })
         player.updateTrackMix { with("Test") { withTrack(1) { copy(isMuted = true) } } }
         val (pattern, fromNextBar) = metronome.updates.last()
         assertFalse(fromNextBar)

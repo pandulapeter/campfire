@@ -109,8 +109,8 @@ class BackingSectionStylesTest {
     fun `the groovebox’s mix of a style reaches only that style’s tracks`() = runTest {
         val loop = loopOf(*songStyle, *section("Verse", null), *section("Chorus", "Pad"))
         val mixes = BackingTrackMixes().with("Pad") { withTrack(0) { copy(isMuted = true) } }
-        assertEquals(listOf(1f, 0f, 1f), loop.mixedBy(BackingMixer(), mixes).tracks.map { it.level })
-        assertEquals(listOf(1f, 1f, 1f), loop.mixedBy(BackingMixer(), mixes.without("Pad")).tracks.map { it.level })
+        assertEquals(listOf(0.8f, 0f, 0.8f), loop.mixedBy(BackingMixer(), mixes).tracks.map { it.level })
+        assertEquals(listOf(0.8f, 0.8f, 0.8f), loop.mixedBy(BackingMixer(), mixes.without("Pad")).tracks.map { it.level })
     }
 
     private val kick = style("Kick", "kick")

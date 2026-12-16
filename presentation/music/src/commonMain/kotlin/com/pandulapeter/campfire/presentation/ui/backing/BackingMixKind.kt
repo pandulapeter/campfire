@@ -20,17 +20,21 @@ import com.pandulapeter.campfire.data.model.preferences.BackingMixer
  * player's part, and a tab's own notes ([TAB]), played on its instrument's voice whatever row that voice's band tracks are
  * on, so a player who plays the riff themselves takes it out and keeps the band, and an ABC tune's melody ([MELODY]),
  * which a player who sings or plays it takes out likewise. The [id] is stored in
- * `BackingMixer.channels`: never renamed.
+ * `BackingMixer.channels`: never renamed. A kind never set plays at its [defaultChannel]: the band's volume is
+ * under the melody's, so that the tune stands out over it.
  */
-enum class BackingMixKind(val id: String) {
+enum class BackingMixKind(val id: String, defaultVolume: Float = 0.8f) {
     DRUMS("drums"),
     BASS("bass"),
     GUITAR("guitar"),
     PAD("pad"),
     KEYS("keys"),
     TAB("tab"),
-    MELODY("melody"),
+    MELODY("melody", defaultVolume = 1f),
     ;
+
+    /** The channel of a kind the mixer has none for. */
+    internal val defaultChannel = BackingChannel(volume = defaultVolume)
 
     companion object {
 
@@ -48,10 +52,10 @@ enum class BackingMixKind(val id: String) {
 /** How loud [kind] plays, from 0 to 1: its volume, or 0 while it is muted. */
 fun BackingMixer.levelOf(kind: BackingMixKind) = channelOf(kind).let { if (it.isMuted) 0f else it.volume.coerceIn(0f, 1f) }
 
-/** [kind]'s channel, at full volume and unmuted where the mixer has none for it. */
-fun BackingMixer.channelOf(kind: BackingMixKind) = channels[kind.id] ?: BackingChannel()
+/** [kind]'s channel, at its default volume and unmuted where the mixer has none for it. */
+fun BackingMixer.channelOf(kind: BackingMixKind) = channels[kind.id] ?: kind.defaultChannel
 
 /** This mixer with [kind]'s channel changed by [change]; a channel back at its defaults leaves the map. */
 fun BackingMixer.withChannel(kind: BackingMixKind, change: BackingChannel.() -> BackingChannel) = channelOf(kind).change().let { channel ->
-    copy(channels = if (channel == BackingChannel()) channels - kind.id else channels + (kind.id to channel))
+    copy(channels = if (channel == kind.defaultChannel) channels - kind.id else channels + (kind.id to channel))
 }

@@ -163,7 +163,11 @@ internal data class PrintSettingsDocument(
     val exportsAsPlayed: Boolean = true,
 )
 
-/** One kind of instrument of the backing's mix, by the kind's id in [UserPreferencesDocument.backingMixer]. */
+/**
+ * One kind of instrument of the backing's mix, by the kind's id in [UserPreferencesDocument.backingMixer]. The default
+ * [volume] is what a channel stored without one means, since defaults are not written: never changed to a kind's own
+ * default, which is only for a kind with no channel, or every kind stored at full volume would change its level.
+ */
 @Serializable
 internal data class BackingChannelDocument(
     val volume: Float = 1f,

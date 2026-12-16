@@ -335,7 +335,7 @@ class BackingLoopTest {
             when (BackingMixKind.of(instrument!!)) {
                 BackingMixKind.DRUMS -> 0.5f
                 BackingMixKind.BASS -> 0f
-                else -> 1f
+                else -> 0.8f
             }
         }
         assertEquals(expected, levels)

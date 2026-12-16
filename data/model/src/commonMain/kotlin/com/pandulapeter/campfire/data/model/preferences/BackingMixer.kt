@@ -15,7 +15,7 @@ package com.pandulapeter.campfire.data.model.preferences
  * is played, not how loud one room wants it.
  *
  * @param channels By the kind's id, which `:presentation` names (`drums`, `bass`, `guitar`, `pad`); a kind with no entry
- *   plays at full volume, unmuted. An id this version does not know is kept as it is, for the version that does.
+ *   plays at the default volume `:presentation` gives it, unmuted. An id this version does not know is kept as it is, for the version that does.
  */
 data class BackingMixer(
     val channels: Map<String, BackingChannel> = emptyMap(),
