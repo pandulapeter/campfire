@@ -17,18 +17,19 @@ export const BAR = 90;
 
 export const C = {
   bg: "#06182F",
-  ink: "#F4F1E6",
-  gold: "#FFC94D",
-  green: "#A5D79B",
+  ink: "#F4F0F4",
+  // The app's default theme's two accents, as its dark screens have them.
+  orange: "#FE851E",
+  purple: "#D0BCFF",
   // Type: a warm white, against the cold of the painting.
   white: "#FFF7EA",
   // The lines under the name, a step back from the white of everything else.
   softWhite: "rgba(255,247,234,0.85)",
   // The painting's credit.
   credit: "rgba(255,247,234,0.6)",
-  // Chips and badges: the dark green of the app's own surfaces in the footage, and their thin edge.
-  chip: "#10211A",
-  chipEdge: "rgba(165,215,155,0.3)",
+  // Chips and badges: the dark purple of the app's own surfaces in the footage, and their thin edge.
+  chip: "#211E29",
+  chipEdge: "rgba(208,188,255,0.28)",
 };
 
 /** The devices' shadow, which parts one from another more than from the painting: wide and faint, since a tight one would encode as a halo. */
@@ -69,10 +70,10 @@ const Framed: React.FC<{ width: number; height: number; bezel: number; radius: n
   return (
     <div style={{ position: "relative", width: width + bezel * 2, height: height + bezel * 2 }}>
       <div style={{ position: "absolute", inset: -2.5, borderRadius: corners(-2.5), background: rim, boxShadow: SHADOW }} />
-      <div style={{ position: "absolute", inset: hidden, borderRadius: corners(hidden), overflow: "hidden", background: light ? "#E4E0D6" : "#0A0D0B" }}>
+      <div style={{ position: "absolute", inset: hidden, borderRadius: corners(hidden), overflow: "hidden", background: light ? "#E2E0E6" : "#0B0A0F" }}>
         <div style={{ position: "absolute", inset: hidden - 2 }}>{children}</div>
       </div>
-      <div style={{ position: "absolute", inset: 0, borderRadius: corners(0), border: `${bezel}px solid ${light ? "#E4E0D6" : "#0A0D0B"}` }} />
+      <div style={{ position: "absolute", inset: 0, borderRadius: corners(0), border: `${bezel}px solid ${light ? "#E2E0E6" : "#0B0A0F"}` }} />
     </div>
   );
 };
@@ -98,7 +99,7 @@ export const Slate: React.FC<{ width: number; aspect: number; children: React.Re
             width: (width + bezel * 2) * 1.12,
             height: width * 0.035,
             marginLeft: -(width + bezel * 2) * 0.06,
-            background: "linear-gradient(#D6D2C6, #9A9588)",
+            background: "linear-gradient(#D4D2DA, #96949F)",
             borderRadius: `0 0 ${width * 0.03}px ${width * 0.03}px`,
           }}
         />

@@ -14,7 +14,7 @@ The promotional video: 30 seconds, Christmas themed, in three formats, over musi
 recorded headlessly from its real UI (`PromoShot`s in `tools/screenshots`' `Promo.kt`), the music is a song of the app's
 own format (`soundtrack.cho`) played by its backing engine (`PromoSoundtrack.kt`) and mixed by `mix_soundtrack.sh`, and
 the motion graphics are a Remotion composition (`src/Promo.tsx`). `./regenerate.sh [all|music|footage|video]` builds it
-into `~/Desktop/Campfire Promo Video (Winter Night)`, overwriting what is there; running and checking it is the `promo-video` skill. Not
+into `~/Desktop/Campfire Promo Video`, overwriting what is there; running and checking it is the `promo-video` skill. Not
 a Gradle module, and CI runs none of it.
 
 Remotion is not open source (free for individuals and companies of up to three people). It is a tool, never shipped,
@@ -50,8 +50,8 @@ so the app does not credit it.
 - `WebPage.tsx` draws a made-up site holding the words of `PastedChordSheet.kt`: change them together.
 - The claims on screen are text in `Promo.tsx`: the feature chips, the number of built-in styles, the instruments the
   Chords clip switches to, the transposition badge, the platform list, and "Free. No ads. No account. Offline."
-- The app is recorded in its own green theme color, and the icon is its green one. The chips' icons are the app's vector
-  drawables, converted by `drawables_to_svg.py`.
+- The app is recorded in its default theme, with its default icon: what a new user gets. Green was tried, and sank into
+  the painting's blue. The chips' icons are the app's vector drawables, converted by `drawables_to_svg.py`.
 
 ## The songs on screen
 
@@ -92,8 +92,8 @@ so the app does not credit it.
 - Headlines look exactly like the store listings', only their size differs: Inter Regular, warm white, letter spacing −5%
   of the size, line height 0.9, centred, both lines alike. In portrait and square, a headline is centred vertically in
   the gap between the frame's edge and its scene's device.
-- Type over the backdrop is a warm white (the lines under the name at 85%). Dark green chips carry the accents, gold and green
-  by turns for their icons. A chip stays at least 40 px inside the portrait frame.
+- Type over the backdrop is a warm white (the lines under the name at 85%). Dark purple chips carry the
+  accents, the theme's orange and purple by turns for their icons. A chip stays at least 40 px inside the portrait frame.
 - Bold only for the name and the four promises; everything else is Regular or Medium, the badge's chord JetBrains Mono
   Bold.
 - Chips name what the clip does not already show (no "search" chip over a search), and no other app by name.

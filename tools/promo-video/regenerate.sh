@@ -7,20 +7,20 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 #
-# Regenerates the Campfire promo video from the app's current UI into ~/Desktop/Campfire Promo Video (Winter Night), the way the
+# Regenerates the Campfire promo video from the app's current UI into ~/Desktop/Campfire Promo Video, the way the
 # store screenshots are exported to the Desktop. See CLAUDE.md next to this file.
 #
 #   ./regenerate.sh            everything: the music, the footage, and the video in its three formats
 #   ./regenerate.sh music      have the app play the song (soundtrack.cho) again, and mix it
 #   ./regenerate.sh footage    record the app again and re-encode the clips and stills (the slow part)
-#   ./regenerate.sh video      render the three formats, with the music
+#   ./regenerate.sh video      render the three formats, with the music, and the picture for stories
 #
 # CAMPFIRE_PROMO_OUT overrides where the videos are written.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-OUT="${CAMPFIRE_PROMO_OUT:-$HOME/Desktop/Campfire Promo Video (Winter Night)}"
+OUT="${CAMPFIRE_PROMO_OUT:-$HOME/Desktop/Campfire Promo Video}"
 # composition:file name:width
 VIDEOS=("Promo:vertical-9x16:1080" "PromoSquare:square-1x1:1080" "PromoLandscape:landscape-16x9:1920")
 
@@ -89,6 +89,8 @@ video() {
       -movflags +faststart "$OUT/campfire-promo-$name.mp4"
     echo "wrote campfire-promo-$name.mp4"
   done
+  (cd "$HERE" && npx remotion still src/index.ts Story "$OUT/campfire-story-9x16.png" --log=error)
+  echo "wrote campfire-story-9x16.png"
 }
 
 mkdir -p "$OUT"

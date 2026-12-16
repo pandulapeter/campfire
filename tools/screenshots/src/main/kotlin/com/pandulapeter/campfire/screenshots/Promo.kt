@@ -199,7 +199,7 @@ private fun still(
     drive: suspend ShotScope.() -> Unit,
 ) = PromoShot(name = name, device = device, shot = promoShot(name, uiMode, preferences, emptyMap(), {}, drive), isClip = false)
 
-/** A shot in the video's color, with its songs and setlist ([promoLibrary]) among the library's own. */
+/** A shot in the app's default theme, with its songs and setlist ([promoLibrary]) among the library's own. */
 private fun promoShot(
     name: String,
     uiMode: UserPreferences.UiMode,
@@ -210,7 +210,7 @@ private fun promoShot(
 ) = Shot(
     id = name,
     uiMode = uiMode,
-    preferences = { mapOf("themeColor" to JsonPrimitive(UserPreferences.ThemeColor.GREEN.id), "backingCountInBars" to JsonPrimitive(0)) + preferences },
+    preferences = { mapOf("themeColor" to JsonPrimitive(UserPreferences.ThemeColor.CAMPFIRE.id), "backingCountInBars" to JsonPrimitive(0)) + preferences },
     overlay = promoLibrary,
     files = { promoLibraryChanges + files },
     prepare = prepare,

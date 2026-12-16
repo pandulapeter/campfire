@@ -188,7 +188,7 @@ const Groovebox: React.FC = () => {
           </Phone>
         </div>
         {TRACKS.map(([text, icon, x, y], i) => (
-          <Chip key={text} at={landing(i * BAR)} x={x} y={y} color={i % 2 ? C.green : C.gold} icon={icon} text={text} size={36} exitAt={S.groovebox.bars * BAR - HEADLINE_EXIT} />
+          <Chip key={text} at={landing(i * BAR)} x={x} y={y} color={i % 2 ? C.purple : C.orange} icon={icon} text={text} size={36} exitAt={S.groovebox.bars * BAR - HEADLINE_EXIT} />
         ))}
       </Stage>
       <Headline band={[590, 1830]} deviceTop={604} at={-30} step={30 + BAR} lines={["Build a band,", "track by track."]} size={96} exitAt={S.groovebox.bars * BAR - HEADLINE_EXIT} />
@@ -208,8 +208,8 @@ const Play: React.FC = () => {
         <CloseUp enter="dissolve">
           <Clip name="play" />
         </CloseUp>
-        <Chip at={landing(BAR)} x={330} y={1690} color={C.gold} icon="ic_chords" text="Follows your chords" size={44} />
-        <Chip at={landing(2 * BAR)} x={745} y={1800} color={C.green} icon="ic_backing" text="22 built-in styles" size={44} />
+        <Chip at={landing(BAR)} x={330} y={1690} color={C.orange} icon="ic_chords" text="Follows your chords" size={44} />
+        <Chip at={landing(2 * BAR)} x={745} y={1800} color={C.purple} icon="ic_backing" text="22 built-in styles" size={44} />
       </Stage>
       <Headline band={[590, 1830]} deviceTop={604} at={0} step={BEAT} lines={["A songbook", "that plays along."]} size={96} exitAt={NAME_AT - HEADLINE_EXIT} />
       <Name at={NAME_AT} exitAt={S.play.bars * BAR - HEADLINE_EXIT} format={format} />
@@ -231,7 +231,7 @@ const Name: React.FC<{ at: number; exitAt: number; format: ReturnType<typeof use
   return (
     <div style={{ position: "absolute", display: "flex", justifyContent: "center", alignItems: "center", gap: 34, height: 0, opacity: 1 - exit, translate: `0 ${-exit * 40}px`, ...place }}>
       <div style={{ opacity: icon, transform: `scale(${0.8 + 0.2 * icon})` }}>
-        <Img src={staticFile("icons/app_icon_green.png")} style={{ display: "block", width: 160, height: 160 }} />
+        <Img src={staticFile("icons/app_icon.png")} style={{ display: "block", width: 160, height: 160 }} />
       </div>
       <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 140, letterSpacing: -5, color: C.white }}>
         <span style={{ display: "inline-block", opacity: name, transform: `translateX(${(1 - name) * -36}px)` }}>Campfire</span>
@@ -277,7 +277,7 @@ const Import: React.FC = () => {
         <div style={{ position: "absolute", left: PAGE_LEFT, top: PAGE_TOP, transformOrigin: "50% 0", transform: `translateX(${(1 - enter) * 1300}px) translateY(${-back * 14}px) scale(${1 - back * 0.07 - gone * 0.1})`, opacity: 1 - gone }}>
           <WebPage sharedAt={SHARED_AT} />
         </div>
-        <div style={{ position: "absolute", inset: 0, transform: `translateY(${-165 * closer}px) scale(${1.16 + 0.2 * closer})`, transformOrigin: `540px ${phoneTop(1380)}px` }}>
+        <div style={{ position: "absolute", inset: 0, transform: `translateY(${-165 * closer}px) scale(${1.16 + 0.23 * closer})`, transformOrigin: `540px ${phoneTop(1380)}px` }}>
           <Place y={1380} at={SHARED_AT - 4} enter="bottom">
             <Phone height={1180}>
               {frame < OPENED_AT ? (
@@ -300,7 +300,7 @@ const Import: React.FC = () => {
               top: PAGE_TOP + SONG.y,
               borderRadius: 18,
               overflow: "hidden",
-              border: `4px solid ${C.gold}`,
+              border: `4px solid ${C.orange}`,
               margin: -4,
               transform: `translate(${fly * (540 - PAGE_LEFT - SONG.x - SONG.width / 2)}px, ${-18 * lift + fly * 150}px) rotate(${-3 * lift * (1 - fly)}deg) scale(${1 + 0.05 * lift - fly * 0.2})`,
               opacity: 1 - ease(frame, [LANDED_AT - 8, LANDED_AT + 8], [0, 1], Easing.linear),
@@ -310,7 +310,7 @@ const Import: React.FC = () => {
           </div>
         )}
         {SOURCES.map(([text, icon, x, y], i) => (
-          <Chip key={text} at={landing(sources + i * BEAT)} x={x} y={y} color={i % 2 ? C.green : C.gold} icon={icon} text={text} size={44} />
+          <Chip key={text} at={landing(sources + i * BEAT)} x={x} y={y} color={i % 2 ? C.purple : C.orange} icon={icon} text={text} size={44} />
         ))}
       </Stage>
       <Headline band={[590, 1830]} deviceTop={PAGE_TOP} at={0} lines={["Found a carol", "on a website?"]} size={84} exitAt={SHARED_AT - HEADLINE_EXIT} />
@@ -361,8 +361,8 @@ const Transpose: React.FC = () => {
             whiteSpace: "nowrap",
           }}
         >
-          <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 120, color: C.gold, letterSpacing: -4 }}>{chord}</span>
-          <span style={{ fontSize: 52, color: C.gold }}>{label}</span>
+          <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 120, color: C.orange, letterSpacing: -4 }}>{chord}</span>
+          <span style={{ fontSize: 52, color: C.orange }}>{label}</span>
         </div>
       </Stage>
       <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} step={BEAT} lines={["Change the key.", "The band follows."]} size={84} exitAt={S.transpose.bars * BAR - HEADLINE_EXIT} />
@@ -381,9 +381,9 @@ const Toolbox: React.FC = () => (
       <CloseUp>
         <Clip name="chords" />
       </CloseUp>
-      <Chip at={landing(BEAT)} x={200} y={1540} color={C.gold} icon="ic_tuner" text="Tuner" size={48} exitAt={TOOLS_EXIT} />
-      <Chip at={landing(2 * BEAT)} x={810} y={1620} color={C.green} icon="ic_metronome_body" text="Metronome" size={48} exitAt={TOOLS_EXIT} />
-      <Chip at={landing(3 * BEAT)} x={330} y={1740} color={C.gold} icon="ic_scales" text="Scales" size={48} exitAt={TOOLS_EXIT} />
+      <Chip at={landing(BEAT)} x={200} y={1540} color={C.orange} icon="ic_tuner" text="Tuner" size={48} exitAt={TOOLS_EXIT} />
+      <Chip at={landing(2 * BEAT)} x={810} y={1620} color={C.purple} icon="ic_metronome_body" text="Metronome" size={48} exitAt={TOOLS_EXIT} />
+      <Chip at={landing(3 * BEAT)} x={330} y={1740} color={C.orange} icon="ic_scales" text="Scales" size={48} exitAt={TOOLS_EXIT} />
     </Stage>
     <Headline band={[590, 1830]} deviceTop={604} at={0} step={6} lines={["Chord diagrams", "for your instrument."]} size={84} exitAt={BAR - HEADLINE_EXIT} />
   </AbsoluteFill>
@@ -397,8 +397,8 @@ const Setlist: React.FC = () => (
       <CloseUp enter="dissolve">
         <Clip name="setlist-reorder" />
       </CloseUp>
-      <Chip at={landing(BEAT)} x={245} y={1600} color={C.gold} icon="ic_attachment_document" text="PDF export" size={46} />
-      <Chip at={landing(2 * BEAT)} x={735} y={1730} color={C.green} icon="ic_link" text="Share links & QR codes" size={46} />
+      <Chip at={landing(BEAT)} x={245} y={1600} color={C.orange} icon="ic_attachment_document" text="PDF export" size={46} />
+      <Chip at={landing(2 * BEAT)} x={735} y={1730} color={C.purple} icon="ic_link" text="Share links & QR codes" size={46} />
     </Stage>
     <Headline band={[590, 1830]} deviceTop={604} at={0} step={6} lines={["Setlists,", "ready for the party."]} size={84} exitAt={BAR - HEADLINE_EXIT} />
   </AbsoluteFill>
@@ -492,7 +492,7 @@ const Outro: React.FC = () => {
       <Stage band={[270, 1620]} full>
       <div style={{ ...line, top: 425, fontSize: 92, letterSpacing: -4.6, opacity: last, transform: `translateY(${(1 - last) * 40}px)` }}>Merry Christmas!</div>
       <div style={{ position: "absolute", left: 540, top: 800, transform: `translate(-50%, -50%) scale(${0.8 + 0.2 * icon})`, opacity: icon }}>
-        <Img src={staticFile("icons/app_icon_green.png")} style={{ display: "block", width: 300, height: 300 }} />
+        <Img src={staticFile("icons/app_icon.png")} style={{ display: "block", width: 300, height: 300 }} />
       </div>
       <div style={{ ...line, top: 965, fontWeight: 700, fontSize: 150, letterSpacing: -5, opacity: name, transform: `translateY(${(1 - name) * 50}px)` }}>Campfire</div>
       <div style={{ ...line, top: 1148, fontWeight: 700, fontSize: 56, opacity: url, transform: `translateY(${(1 - url) * 30}px)` }}>campfire-songbook.com</div>

@@ -33,7 +33,7 @@ How the video is built, and the owner's decisions it keeps, are in `tools/promo-
 2. **Run** `tools/promo-video/regenerate.sh` in the background: `all` (about 10 minutes, most of it recording the app)
    after a change to the app or to `Promo.kt`; `video` (about 3 minutes) for `src/` alone; `music` (under a minute), then
    `video`, after a change to `soundtrack.cho` or its mix.
-   It writes the three `campfire-promo-*.mp4` to `~/Desktop/Campfire Promo Video (Winter Night)`.
+   It writes the three `campfire-promo-*.mp4` and `campfire-story-9x16.png` (the icon and name, for stories) to `~/Desktop/Campfire Promo Video`.
 3. **Look at the result**: a renamed song file, label, or destination fails the Gradle step loudly, but a changed
    layout records the wrong thing quietly. A contact sheet of each changed clip
    (`ffmpeg -i tools/promo-video/public/clips/<clip>.mp4 -vf "select='not(mod(n\,8))',scale=200:-1,tile=7x2" -frames:v 1 sheet.jpg`)

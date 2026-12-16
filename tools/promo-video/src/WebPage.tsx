@@ -75,7 +75,7 @@ export const WebPage: React.FC<{ sharedAt: number }> = ({ sharedAt }) => {
             ))}
           </div>
           <div style={{ flex: 1, height: 54, borderRadius: 27, background: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, color: "#5B5B66" }}>some-chord-site.example</div>
-          <div style={{ width: 64, height: 64, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 32, background: frame >= press ? C.gold : undefined, scale: `${1 + tap * 0.35}` }}>
+          <div style={{ width: 64, height: 64, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 32, background: frame >= press ? C.orange : undefined, scale: `${1 + tap * 0.35}` }}>
             <Icon name="ic_share" size={38} color={frame >= press ? "#4A2E00" : "#5B5B66"} />
           </div>
         </div>
