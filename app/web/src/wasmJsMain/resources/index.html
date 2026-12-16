@@ -117,7 +117,19 @@
                     endOffset: length
                 });
             }
+            // Compose drops the keys of a frame a composition ended in, so a Backspace that soon after one is left to its
+            // beforeinput, which Compose does read: as a key it would be lost, its letter gone from the element alone.
+            var COMPOSITION_FRAME = 50;
+            var compositionEnd = -Infinity;
+            win.addEventListener('compositionend', function (event) {
+                compositionEnd = event.timeStamp;
+            }, true);
             win.addEventListener('keydown', function (event) {
+                // Apart either way: Safari may send the key under a time before the composition's end, and iOS under none (0).
+                if (event.key === 'Backspace' && Math.abs(event.timeStamp - compositionEnd) < COMPOSITION_FRAME) {
+                    keyDown = null;
+                    return;
+                }
                 keyDown = isComposeInput(event) && !event.isComposing ? { key: event.key, code: event.code } : null;
                 // Compose leaves a key named Backspace to its beforeinput.
                 if (keyDown && keyDown.key === 'Backspace' && isKeyboardBackspace(event)) answer(event, 'key', 'Backspace key');

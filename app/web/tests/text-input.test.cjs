@@ -72,7 +72,8 @@ function browser(text, caret = text.length) {
     return {
         select: (start, end) => new Selection().setBaseAndExtent(node, start, node, end),
         /** A key pressed, and what Compose reads as its name. */
-        key: (key, fields = {}) => dispatch('keydown', { key, code: '', isComposing: false, ...fields }).key,
+        key: (key, fields = {}) => dispatch('keydown', { key, code: '', isComposing: false, timeStamp: 1000, ...fields }).key,
+        compositionEnd: timeStamp => listeners.compositionend({ timeStamp }),
         keyUp: () => listeners.keyup({ target: shadowHost, composedPath: () => [composeInput, shadowHost] }),
         /** An edit the browser is about to make, and what Compose reads of it. */
         input: (inputType, range, fields = {}) => {
@@ -125,6 +126,16 @@ test('a key being composed is left as it comes', () => {
     assert.deepEqual(page.input('deleteContentBackward', [2, 3], { isComposing: true }), { type: 'deleteContentBackward', range: [2, 3] });
     page.key('e', { code: 'KeyE', isComposing: true });
     assert.deepEqual(page.input('insertText', [1, 3], { data: 'e', isComposing: true }), { type: 'insertText', range: [1, 3] });
+});
+
+test('Backspace in the frame a composition ended in is left to its beforeinput', () => {
+    const page = browser('日本');
+    page.compositionEnd(1000);
+    assert.equal(page.key('Backspace', { code: 'Backspace', timeStamp: 1010 }), 'Backspace');
+    assert.deepEqual(page.input('deleteContentBackward', [1, 2]), { type: 'deleteContentBackward', range: [1, 2] });
+    assert.notEqual(page.key('Backspace', { code: 'Backspace', timeStamp: 1100 }), 'Backspace');
+    assert.notEqual(page.key('Backspace', { code: 'Backspace', timeStamp: 0 }), 'Backspace');
+    assert.deepEqual(page.input('deleteContentBackward', [0, 1]), { type: 'deleteContentBackward', range: null });
 });
 
 test('a suggestion with no key of its own keeps the browser’s range', () => {
