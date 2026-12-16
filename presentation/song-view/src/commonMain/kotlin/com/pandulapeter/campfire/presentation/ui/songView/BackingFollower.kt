@@ -179,10 +179,13 @@ private data class SungWordsKey(val line: SungLine, val length: Int)
 /** How much ([fraction], 0 to 1) of the loop's bar [bar] has been heard. */
 private class BarFill(val bar: Int?, val fraction: Float)
 
-/** A tab's [light], its bar and its moment each moved as a line's state is ([Followed]). */
+/**
+ * A tab's [light], its bar and its moment each moved as a line's state is ([Followed]). A moment shorter than the
+ * crossfade cuts it short rather than being skipped, so that every one is lit.
+ */
 private class FollowedTab(val light: TabMomentLight) {
     val bar = Followed<TabLitBar?, GridBarLight<TabLitBar>>(light.bar, null) { lit, bars -> bars.collect { lit.moveTo(it) } }
-    val moment = Followed<TabLitMoment?, GridBarLight<TabLitMoment>>(light.moment, null) { lit, moments -> moments.collect { lit.moveTo(it) } }
+    val moment = Followed<TabLitMoment?, GridBarLight<TabLitMoment>>(light.moment, null) { lit, moments -> moments.collectLatest { lit.moveTo(it) } }
 
     fun moveTo(scope: CoroutineScope, bar: TabLitBar?, moment: TabLitMoment?) {
         this.bar.moveTo(scope, bar)

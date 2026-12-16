@@ -12,17 +12,21 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 
 /**
- * Where [tune] writes the notes heard on the beat [beatIndex] (as the metronome counts it in a bar of [meterBeats]) of its
- * bar [bar] (`TuneNote.bar`): those sounding as the beat starts, else those starting within it, so a beat that opens on
- * a rest still lights what it plays. A pickup's beats are the bar's last, as the metronome clicks them. Empty for none.
- * The beat is the finest the backing tells, so of a run of short notes only the first of each beat is lit.
+ * Where [tune] writes the notes sounding [fraction] of the way through its bar [bar] (`TuneNote.bar`), a bar of
+ * [meterBeats] beats, from 0 to 1; empty where it rests. A pickup's beats are the bar's last, as the metronome clicks them.
+ *
+ * The fraction is glided from the beat heard by the tempo and holds at [beatEnd], that beat's end as a fraction of the
+ * bar, until the next beat is heard. A note starting there is not lit by that hold, the beat it belongs to not being
+ * heard yet, and one ending there stays lit through it.
  */
-fun tuneNotesHeardAt(tune: PlayableTune, bar: Int, beatIndex: Int, meterBeats: Int): Set<Int> {
+fun tuneNotesHeardAt(tune: PlayableTune, bar: Int, fraction: Float, beatEnd: Float, meterBeats: Int): Set<Int> {
     val played = tune.bars.getOrNull(bar) ?: return emptySet()
-    val beat = if (played.isPickup) beatIndex - (meterBeats - (played.beats ?: meterBeats)) else beatIndex
-    val notes = tune.notes.filter { it.bar == bar }
-    val sounding = notes.filter { it.beat <= beat + HEARD_EPSILON && it.beat + it.beats > beat + HEARD_EPSILON }
-    return sounding.ifEmpty { notes.filter { it.beat > beat && it.beat < beat + 1 } }.mapTo(mutableSetOf()) { it.offset }
+    val firstBeat = if (played.isPickup) meterBeats - (played.beats ?: meterBeats) else 0
+    val heard = minOf(fraction * meterBeats, beatEnd * meterBeats - 2 * HEARD_TOLERANCE) - firstBeat
+    return tune.notes
+        .filter { it.bar == bar && it.beat <= heard + HEARD_TOLERANCE && it.beat + it.beats > heard + HEARD_TOLERANCE }
+        .mapTo(mutableSetOf()) { it.offset }
 }
 
-private const val HEARD_EPSILON = 1e-6
+/** In beats: a frame's rounding never leaves a note unlit on the frame it is heard. */
+private const val HEARD_TOLERANCE = 0.005f

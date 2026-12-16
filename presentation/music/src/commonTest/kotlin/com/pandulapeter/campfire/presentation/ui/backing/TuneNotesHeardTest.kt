@@ -18,22 +18,39 @@ import kotlin.test.assertEquals
 
 class TuneNotesHeardTest {
 
+    private fun heardAt(bar: Int, beat: Double, beatHeard: Int = beat.toInt()) =
+        tuneNotesHeardAt(TUNE, bar, fraction = (beat / 3).toFloat(), beatEnd = (beatHeard + 1) / 3f, meterBeats = 3)
+
     @Test
-    fun `the note sounding as the beat starts is heard - a long one through its beats`() {
-        assertEquals(setOf(10), tuneNotesHeardAt(TUNE, bar = 1, beatIndex = 0, meterBeats = 3))
-        assertEquals(setOf(10), tuneNotesHeardAt(TUNE, bar = 1, beatIndex = 1, meterBeats = 3))
-        assertEquals(setOf(12), tuneNotesHeardAt(TUNE, bar = 1, beatIndex = 2, meterBeats = 3))
+    fun `a long note is heard through its beats`() {
+        assertEquals(setOf(10), heardAt(bar = 1, beat = 0.0))
+        assertEquals(setOf(10), heardAt(bar = 1, beat = 1.7))
+    }
+
+    @Test
+    fun `each note of a beat is heard in its turn`() {
+        assertEquals(setOf(12), heardAt(bar = 1, beat = 2.0))
+        assertEquals(setOf(12), heardAt(bar = 1, beat = 2.4))
+        assertEquals(setOf(14), heardAt(bar = 1, beat = 2.5))
+    }
+
+    @Test
+    fun `the last note of a beat is heard until the next beat is`() {
+        assertEquals(setOf(14), heardAt(bar = 1, beat = 3.0, beatHeard = 2))
+        assertEquals(setOf(10), heardAt(bar = 1, beat = 2.0, beatHeard = 1))
     }
 
     @Test
     fun `a pickup is heard on the last beats of its bar`() {
-        assertEquals(setOf(5), tuneNotesHeardAt(TUNE, bar = 0, beatIndex = 2, meterBeats = 3))
-        assertEquals(emptySet(), tuneNotesHeardAt(TUNE, bar = 0, beatIndex = 0, meterBeats = 3))
+        assertEquals(setOf(5), heardAt(bar = 0, beat = 2.0))
+        assertEquals(emptySet(), heardAt(bar = 0, beat = 0.0))
+        assertEquals(emptySet(), heardAt(bar = 0, beat = 2.0, beatHeard = 1))
     }
 
     @Test
-    fun `a beat opening on a rest lights the note starting within it`() {
-        assertEquals(setOf(20), tuneNotesHeardAt(TUNE, bar = 2, beatIndex = 0, meterBeats = 3))
+    fun `nothing is heard in a rest until the note after it`() {
+        assertEquals(emptySet(), heardAt(bar = 2, beat = 0.0))
+        assertEquals(setOf(20), heardAt(bar = 2, beat = 0.5))
     }
 
     private companion object {
