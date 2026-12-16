@@ -15,6 +15,10 @@ the details of an area are in the `CLAUDE.md` or skill it names.
 
 ## Deciding
 
+- **Quality over speed**: find the cause and fix it there, refactoring or reorganizing the code where that is the right
+  solution, with the tests it needs; never a quick patch because a release is near. Time is not the constraint, so a fix
+  that needs longer takes longer, or is reported as not done. This is no licence for more than the goal needs: the
+  smallest design that solves it properly is still the best one.
 - **Decide design choices yourself**: a UX or layout choice you can argue a recommendation for is built, and the report
   says what was chosen. Ask only for a real product choice: a ruling recorded
   here or in a `CLAUDE.md`, a data format, sync behaviour, or anything destructive or outward-facing.
