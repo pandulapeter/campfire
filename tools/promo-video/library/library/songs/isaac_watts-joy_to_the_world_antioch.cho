@@ -1,0 +1,126 @@
+{title: Joy to the World}
+{subtitle: Antioch}
+{artist: Isaac Watts}
+{composer: Lowell Mason}
+{lyricist: Isaac Watts}
+{meta: cover https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Mystic_Nativity%2C_Sandro_Botticelli.jpg/500px-Mystic_Nativity%2C_Sandro_Botticelli.jpg}
+{year: 1719}
+{copyright: Public domain}
+{key: D}
+{tempo: 116}
+{time: 4/4}
+{duration: 3:00}
+{tag: Christmas}
+{tag: Carol}
+{tag: Singalong}
+{meta: language en}
+{meta: link https://en.wikipedia.org/wiki/Joy_to_the_World Wikipedia}
+{meta: link https://www.youtube.com/results?search_query=joy+to+the+world YouTube}
+{x_campfire_style: Good news}
+
+{x_campfire_start_of_style: label="Good news" time="4/4"}
+{x_campfire_track: keys: x . x . x . x .}
+{x_campfire_track: bass: R - - - 5 - - -}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Let earth receive" time="4/4"}
+{x_campfire_track: shaker: x . x . x . x .}
+{x_campfire_track: keys:   x . x . x . x .}
+{x_campfire_track: bass:   R - - - 5 - - -}
+{x_campfire_track: guitar: R . x u 5 . x u}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Heaven and nature" time="4/4"}
+{x_campfire_track: kick:       x . . . x . . .}
+{x_campfire_track: tambourine: . . x . . . x .}
+{x_campfire_track: organ:      ~}
+{x_campfire_track: keys:       x . x . x . x .}
+{x_campfire_track: bass:       R - - - 5 - 3 -}
+{x_campfire_track: guitar:     R . x u 5 . x u}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Last chord" time="4/4"}
+{x_campfire_track: keys:  ~}
+{x_campfire_track: organ: ~}
+{x_campfire_track: bass:  R - - - - - - -}
+{x_campfire_end_of_style}
+
+{start_of_grid: Verse}
+{x_campfire_hidden}
+| D | D . . G | D/A . A7 . | D |
+| G | A7 | D | D |
+| D . G . | D | D . G . | D |
+| D | D | A7 | A7 |
+| D . . G | D . . G | D/A . A7 . | D |
+{end_of_grid}
+
+{start_of_abc: Intro}
+{x_campfire_style: Good news}
+{x_campfire_tune: instrument="organ"}
+X:1
+M:4/4
+L:1/4
+K:D
+"D"F d2 "G"B|"D"A3/2 G/ F "G"G|"D/A"F2 "A7"E2|"D"D4|]
+{end_of_abc}
+
+{start_of_verse: Verse 1}
+{x_campfire_over: Verse}
+[D]Joy to the world, [G]the [D/A]Lord [A7]is [D]come!
+Let [G]earth re[A7]ceive her [D]King;
+Let ev[G]ery [D]heart prepare [G]Him [D]room,
+And heaven and nature sing,
+And [A7]heaven and nature sing,
+And [D]heaven, [G]and [D]heaven, [G]and [D/A]na[A7]ture [D]sing.
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+{x_campfire_over: Verse}
+{x_campfire_style: Let earth receive}
+[D]Joy to the earth, [G]the [D/A]Sa[A7]vior [D]reigns!
+Let [G]men their [A7]songs em[D]ploy;
+While fields [G]and [D]floods, rocks, hills, [G]and [D]plains
+Repeat the sounding joy,
+Re[A7]peat the sounding joy,
+Re[D]peat, [G]re[D]peat [G]the [D/A]sound[A7]ing [D]joy.
+{end_of_verse}
+
+{start_of_abc: Interlude}
+{x_campfire_style: Heaven and nature}
+X:1
+M:4/4
+L:1/4
+K:D
+"D"d2 c3/2 B/|A3 "G"G|"D/A"F2 "A7"E2|"D"D3 A|
+"G"B3 B|"A7"c3 c|"D"d4-|d3 d|
+"D"d c "G"B A|"D"A3/2 G/ F d|"D"d c "G"B A|"D"A3/2 G/ F F|
+"D"F F F F/G/|A3 G/F/|"A7"E E E E/F/|G3 F/E/|
+"D"F d2 "G"B|"D"A3/2 G/ F "G"G|"D/A"F2 "A7"E2|"D"D4|]
+{end_of_abc}
+
+{start_of_verse: Verse 3}
+{x_campfire_over: Verse}
+{x_campfire_style: Heaven and nature}
+[D]He rules the world [G]with [D/A]truth [A7]and [D]grace,
+And [G]makes the [A7]nations [D]prove
+The glo[G]ries [D]of His right[G]eous[D]ness,
+And wonders of His love,
+And [A7]wonders of His love,
+And [D]won[G]ders, [D]won[G]ders [D/A]of [A7]His [D]love.
+{end_of_verse}
+
+{start_of_grid: Ending}
+{x_campfire_style: Heaven and nature}
+| D . . G | D/A . A7 . |
+{end_of_grid}
+
+{start_of_grid: Last chord}
+{x_campfire_style: Last chord}
+| D |
+{end_of_grid}
+
+{comment_italic: Watts wrote it in 1719 as a free setting of Psalm 98. The tune by Lowell Mason, printed as “from Handel”, came more than a century later.}
+
+{image: src=686a4763df9c9c43.jpg width="55%"}
+
+{comment_italic: Sandro Botticelli: Mystic Nativity, 1500.}

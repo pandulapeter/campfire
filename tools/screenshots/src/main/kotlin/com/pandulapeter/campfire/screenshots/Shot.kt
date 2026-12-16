@@ -44,6 +44,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import java.io.File
 
 /**
  * One screen of the app, taken the same way on every [Device]. The rules each one follows are kept with it, so that a
@@ -52,6 +53,7 @@ import kotlinx.serialization.json.put
  * @property id The file name the shot is written under in each device's folder.
  * @property preferences Stored preferences the shot needs on a device whatever the library's own say, by their key in
  *   `preferences.json`; the theme and the language are written from [uiMode] and [language].
+ * @property overlay A data folder copied over the library's own, for the songs, pictures, and covers only this shot shows.
  * @property files Files written into the app's data folder before it starts, by their path in it, for what the library does
  *   not hold (the Backing screen's draft); null deletes the library's own, for songs a shot has the app meet as new.
  * @property prepare Runs once the library has been read and before the app is composed, which is where a state that a
@@ -68,6 +70,7 @@ internal class Shot(
     val uiMode: UserPreferences.UiMode,
     val language: AppLanguage = AppLanguage.ENGLISH,
     val preferences: (Device) -> Map<String, JsonElement> = { emptyMap() },
+    val overlay: File? = null,
     val files: (Device) -> Map<String, String?> = { emptyMap() },
     val prepare: suspend PrepareScope.() -> Unit = {},
     val drive: suspend ShotScope.() -> Unit = {},
@@ -84,6 +87,7 @@ internal class Shot(
         uiMode = uiMode,
         language = language,
         preferences = preferences,
+        overlay = overlay,
         files = files,
         prepare = prepare,
         drive = drive,

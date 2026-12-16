@@ -65,13 +65,14 @@ internal val promoShots: List<PromoShot> by lazy {
             preferences = continuousSong,
             drive = {
                 playChorus()
-                record(frames = 3 * FRAMES_PER_BAR + TAIL_FRAMES) { frame -> hearBeat(frame, loopBar = { it }) }
+                record(frames = 3 * FRAMES_PER_BAR + TAIL_FRAMES) { frame -> hearBeat(frame, loopBar = { CHORUS_BAR + it }) }
             },
         ),
         // A carol as a web page prints it, chords over the lyrics, landing on the Songs screen: the editor opens on it as a
-        // song, its title and artist read from the subject a browser's share carries, and a chord is held and moved.
+        // song, its title and artist read from the subject a browser's share carries, and a chord is held and moved. The library's own copy of the carol is left out.
         clip(
             name = "import",
+            files = mapOf("library/songs/$DECK_THE_HALLS" to null),
             preferences = mapOf("sortingMode" to JsonPrimitive(UserPreferences.SortingMode.BY_TITLE.id)),
             prepare = {
                 val unfiltered = awaitSongGroups { it.groups.isNotEmpty() }.filterKey
@@ -159,11 +160,19 @@ internal val promoShots: List<PromoShot> by lazy {
                 }
             },
         ),
-        // Songs on the laptop, in both themes for the video to turn one into the other, on the iPad held upright, and the
-        // setlist on a phone.
-        still(name = "laptop-song-dark", device = Device.LAPTOP, uiMode = UserPreferences.UiMode.DARK, drive = { openSong(PROMO_SONG) }),
-        still(name = "laptop-song-light", device = Device.LAPTOP, uiMode = UserPreferences.UiMode.LIGHT, drive = { openSong(PROMO_SONG) }),
-        still(name = "ipad-portrait-song-light", device = Device.IPAD_PORTRAIT, uiMode = UserPreferences.UiMode.LIGHT, drive = { openSong(SILENT_NIGHT) }),
+        // A carol whole on the laptop, its sheet music and its picture with it, in both themes for the video to turn one into
+        // the other, the last page of another, which ends with its picture, on the iPad held upright, and the setlist on a phone.
+        still(name = "laptop-song-dark", device = Device.LAPTOP, uiMode = UserPreferences.UiMode.DARK, drive = { openSong(DECK_THE_HALLS) }),
+        still(name = "laptop-song-light", device = Device.LAPTOP, uiMode = UserPreferences.UiMode.LIGHT, drive = { openSong(DECK_THE_HALLS) }),
+        still(
+            name = "ipad-portrait-song-light",
+            device = Device.IPAD_PORTRAIT,
+            uiMode = UserPreferences.UiMode.LIGHT,
+            drive = {
+                openSong(O_HOLY_NIGHT)
+                tap(string("song_details_next_page"))
+            },
+        ),
         still(
             name = "android-setlist-light",
             device = Device.ANDROID_PHONE,
@@ -190,7 +199,7 @@ private fun still(
     drive: suspend ShotScope.() -> Unit,
 ) = PromoShot(name = name, device = device, shot = promoShot(name, uiMode, preferences, emptyMap(), {}, drive), isClip = false)
 
-/** A shot in the video's color, with its songs and setlist ([christmasLibrary]) among the library's own. */
+/** A shot in the video's color, with its songs and setlist ([promoLibrary]) among the library's own. */
 private fun promoShot(
     name: String,
     uiMode: UserPreferences.UiMode,
@@ -202,7 +211,8 @@ private fun promoShot(
     id = name,
     uiMode = uiMode,
     preferences = { mapOf("themeColor" to JsonPrimitive(UserPreferences.ThemeColor.GREEN.id), "backingCountInBars" to JsonPrimitive(0)) + preferences },
-    files = { christmasLibrary + files },
+    overlay = promoLibrary,
+    files = { promoLibraryChanges + files },
     prepare = prepare,
     drive = drive,
     day = PUBLISHED_DAY,
@@ -213,16 +223,16 @@ private val continuousSong = mapOf("fontScale" to JsonPrimitive(1.1f), "songLayo
 
 private val metronome get() = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
 
-/** Waits until the backing just started is on the engine, which arranges it off the main thread, and its first beat is seen. */
-private suspend fun ShotScope.awaitBacking() {
+/** Waits until the backing just started is on the engine, which arranges it off the main thread, and its first beat, its [bar]th bar's, is seen. */
+private suspend fun ShotScope.awaitBacking(bar: Int = 0) {
     withTimeoutOrNull(BACKING_TIMEOUT_MILLIS) {
         while (!viewModel.metronomeController.backingPlayer.isOnEngine) settle(FRAME_MILLIS)
     } ?: error("The backing never started.")
-    metronome.beat(beatIndex = 0, accompanimentBar = 0)
+    metronome.beat(beatIndex = 0, accompanimentBar = bar)
     settle()
 }
 
-/** Opens the video's song, which starts with its chorus, and presses that chorus's play chip. */
+/** Opens the video's song and presses its first chorus's play chip, which is then heard from its first bar. */
 private suspend fun ShotScope.playChorus() {
     openSong(PROMO_SONG)
     val heading = checkNotNull(centerOf("Chorus")) { "The song shows no chorus." }
@@ -230,7 +240,7 @@ private suspend fun ShotScope.playChorus() {
     touch(PointerEventType.Press, play)
     settle(FRAME_MILLIS * 3)
     touch(PointerEventType.Release, play)
-    awaitBacking()
+    awaitBacking(bar = CHORUS_BAR)
 }
 
 /** Reports the beat that falls on a clip's [frame] as heard, if one does, in the loop's bar [loopBar] gives for the clip's. */
@@ -261,8 +271,11 @@ internal val PROMO_ENTRANCES = listOf(
     PromoEntrance(bar = 3, track = 6, instrument = "vibraphone"),
 )
 
-/** The chorus's bar the transposed clip starts on, from 0: the end of its first half. */
-private const val CLIMB_LOOP_BAR = 7
+/** The song's bar its first chorus starts on, from 0, after its intro's four and its first verse's sixteen. */
+private const val CHORUS_BAR = 20
+
+/** The song's bar the transposed clip starts on: the end of the first half of its chorus. */
+private const val CLIMB_LOOP_BAR = CHORUS_BAR + 7
 
 /** How the app bar's key chip starts for a screen reader; the resource takes the key, so its text is not among the plain ones. */
 private const val KEY_CHIP = "Key: "

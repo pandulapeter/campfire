@@ -1,0 +1,129 @@
+{title: God Rest Ye Merry, Gentlemen}
+{subtitle: Tidings of Comfort and Joy}
+{artist: Traditional English}
+{composer: Traditional English}
+{lyricist: Traditional English}
+{meta: cover https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Mr_Fezziwig%27s_Ball_-_A_Christmas_Carol_%281843%29%2C_frontispiece_-_BL.jpg/500px-Mr_Fezziwig%27s_Ball_-_A_Christmas_Carol_%281843%29%2C_frontispiece_-_BL.jpg}
+{year: 1833}
+{copyright: Public domain}
+{key: Em}
+{tempo: 126}
+{time: 4/4}
+{duration: 2:40}
+{tag: Christmas}
+{tag: Carol}
+{tag: Folk}
+{meta: language en}
+{meta: link https://en.wikipedia.org/wiki/God_Rest_Ye_Merry,_Gentlemen Wikipedia}
+{meta: link https://www.youtube.com/results?search_query=god+rest+ye+merry+gentlemen YouTube}
+{x_campfire_style: Merry gentlemen}
+
+{x_campfire_start_of_style: label="Cold streets" time="4/4"}
+{x_campfire_track: bass:   R - - - - - - -}
+{x_campfire_track: guitar: R 5 8 5 3 5 8 5}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Merry gentlemen" time="4/4"}
+{x_campfire_track: lowtom: x . . . x . . .}
+{x_campfire_track: bass:   R - - - 5 - - -}
+{x_campfire_track: guitar: R . x u 5 . x u}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Tidings" time="4/4"}
+{x_campfire_track: lowtom:     x . . . x . . .}
+{x_campfire_track: tambourine: . . x . . . x .}
+{x_campfire_track: bass:       R - - - 5 - 3 -}
+{x_campfire_track: guitar:     R . x u 5 . x u}
+{x_campfire_track: mandolin:   . . x . . . x .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Last chord" time="4/4"}
+{x_campfire_track: bass:   R - - - - - - -}
+{x_campfire_track: guitar: ~}
+{x_campfire_end_of_style}
+
+{start_of_grid: Verse}
+{x_campfire_hidden}
+| Em | Em | C  | B7 |
+| Em | Em | C  | B7 |
+| Am | G . Em . | Em | D |
+| G  | B7 | Em | D |
+| G  | B7 | Em | Em . . B7 |
+{end_of_grid}
+
+{start_of_grid: Last verse}
+{x_campfire_hidden}
+| Em | Em | C  | B7 |
+| Em | Em | C  | B7 |
+| Am | G . Em . | Em | D |
+| G  | B7 | Em | D |
+| G  | B7 | Em |
+{end_of_grid}
+
+{start_of_grid: Intro}
+{x_campfire_style: Cold streets}
+| Em | Em | Em | Em . . B7 |
+{end_of_grid}
+
+{start_of_verse: Verse 1}
+{x_campfire_over: Verse}
+{x_campfire_style: Cold streets}
+God [Em]rest ye merry, gentlemen,
+Let [C]nothing you dis[B7]may,
+Re[Em]member Christ our Savior
+Was [C]born on Christmas [B7]Day,
+To [Am]save us all from [G]Satan's [Em]power
+When we were gone a[D]stray;
+O [G]tidings of [B7]comfort and [Em]joy, comfort and [D]joy,
+O [G]tidings of [B7]comfort and [Em]joy! [B7]
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+{x_campfire_over: Last verse}
+From [Em]God our heavenly Father
+A [C]blessed angel [B7]came,
+And [Em]unto certain shepherds
+Brought [C]tidings of the [B7]same,
+How [Am]that in Bethle[G]hem was [Em]born
+The Son of God by [D]name;
+O [G]tidings of [B7]comfort and [Em]joy, comfort and [D]joy,
+O [G]tidings of [B7]comfort and [Em]joy!
+{end_of_verse}
+
+{start_of_abc: Dance of the gentlemen}
+{x_campfire_style: Tidings}
+{x_campfire_tune: instrument="mandolin"}
+X:1
+M:4/4
+L:1/4
+K:Em
+"Em"z3 "B7"E|"Em"E B B A|G F E D|"C"E F G A|"B7"B3 E|
+"Em"E B B A|G F E D|"C"E F G A|"B7"B3 B|
+"Am"c A B c|"G"d e "Em"B A|G E F G|"D"A2 G A|
+"G"B2 c B|"B7"B A G F|"Em"E2 G/F/ E|"D"A2 G A|
+"G"B c d e|"B7"B A G F|"Em"E4-|E3 "B7"z|]
+{end_of_abc}
+
+{start_of_verse: Verse 3}
+{x_campfire_over: Last verse}
+{x_campfire_style: Tidings}
+Now [Em]to the Lord sing praises,
+All [C]you within this [B7]place,
+And [Em]with true love and brotherhood
+Each [C]other now em[B7]brace;
+This [Am]holy tide of [G]Christ[Em]mas
+All other doth de[D]face;
+O [G]tidings of [B7]comfort and [Em]joy, comfort and [D]joy,
+O [G]tidings of [B7]comfort and [Em]joy!
+{end_of_verse}
+
+{start_of_grid: Ending}
+{x_campfire_style: Last chord}
+| Em |
+{end_of_grid}
+
+{comment_italic: The carol Scrooge chases off his doorstep in Dickens's “A Christmas Carol”. Merry goes with rest: may God keep you merry, gentlemen.}
+
+{image: src=84d6da310876ad0e.jpg width="55%"}
+
+{comment_italic: John Leech: Mr. Fezziwig's Ball, the frontispiece of “A Christmas Carol”, 1843.}

@@ -1,0 +1,130 @@
+{title: Deck the Halls}
+{subtitle: Nos Galan}
+{artist: Traditional Welsh}
+{composer: Traditional Welsh}
+{lyricist: Thomas Oliphant}
+{meta: cover https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Merry_Old_Santa_Claus_by_Thomas_Nast.jpg/500px-Merry_Old_Santa_Claus_by_Thomas_Nast.jpg}
+{year: 1862}
+{copyright: Public domain}
+{key: G}
+{tempo: 152}
+{time: 4/4}
+{duration: 1:51}
+{tag: Christmas}
+{tag: Singalong}
+{tag: Folk}
+{meta: language en}
+{meta: link https://en.wikipedia.org/wiki/Deck_the_Halls Wikipedia}
+{meta: link https://www.youtube.com/results?search_query=deck+the+halls YouTube}
+{x_campfire_style: Holly jig}
+
+{x_campfire_start_of_style: label="Holly jig" time="4/4"}
+{x_campfire_track: bass:   R - - - 5 - - -}
+{x_campfire_track: guitar: R . x u 5 . x u}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Boughs of holly" time="4/4"}
+{x_campfire_track: shaker:   x . x . x . x .}
+{x_campfire_track: bass:     R - - - 5 - - -}
+{x_campfire_track: guitar:   R . x u 5 . x u}
+{x_campfire_track: mandolin: . . x . . . x .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Banjo roll" time="4/4"}
+{x_campfire_track: shaker: x . x . x . x .}
+{x_campfire_track: bass:   R - - - 5 - - -}
+{x_campfire_track: guitar: R . x . 5 . x .}
+{x_campfire_track: banjo:  3 5 8 3 5 8 3 5}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Last fa la" time="4/4"}
+{x_campfire_track: bass:     R - - - 5 - - - | R - R - R - - -}
+{x_campfire_track: guitar:   R . x u 5 . x u | x . x . x - - -}
+{x_campfire_track: mandolin: . . x . . . x . | x . x . x - - -}
+{x_campfire_end_of_style}
+
+{start_of_grid: Verse}
+{x_campfire_hidden}
+| G  | G | D7 . G . | G D7 G . |
+| G  | G | D7 . G . | G D7 G . |
+| D7 | G . . D7 | G . Em . | D A7 D . |
+| G  | G | C . G . | G D7 G . |
+{end_of_grid}
+
+{start_of_grid: Once more}
+{x_campfire_style: Last fa la}
+{x_campfire_hidden}
+| C . G . | G D7 G . |
+{end_of_grid}
+
+{start_of_abc: Intro}
+{x_campfire_style: Holly jig}
+{x_campfire_tune: instrument="mandolin"}
+X:1
+M:4/4
+L:1/8
+K:G
+"G"d3c B2A2|G2A2 B2G2|"C"e3e "G"d3c|"G"B2"D7"A2 "G"G4|]
+{end_of_abc}
+
+{start_of_verse: Verse 1}
+{x_campfire_over: Verse}
+[G]Deck the halls with boughs of holly,
+[D7]Fa la la la [G]la, la la [D7]la [G]la!
+'Tis the season to be jolly,
+[D7]Fa la la la [G]la, la la [D7]la [G]la!
+[D7]Don we now our [G]gay appar[D7]el,
+[G]Fa la la, [Em]la la la, [D]la [A7]la [D]la!
+[G]Troll the ancient Christmas carol,
+[C]Fa la la la [G]la, la la [D7]la [G]la!
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+{x_campfire_over: Verse}
+{x_campfire_style: Boughs of holly}
+[G]See the blazing Yule before us,
+[D7]Fa la la la [G]la, la la [D7]la [G]la!
+Strike the harp and join the chorus,
+[D7]Fa la la la [G]la, la la [D7]la [G]la!
+[D7]Follow me in [G]merry meas[D7]ure,
+[G]Fa la la, [Em]la la la, [D]la [A7]la [D]la!
+[G]While I tell of Christmas treasure,
+[C]Fa la la la [G]la, la la [D7]la [G]la!
+{end_of_verse}
+
+{start_of_abc: Banjo break}
+{x_campfire_style: Banjo roll}
+{x_campfire_tune: instrument="banjo"}
+X:1
+M:4/4
+L:1/8
+K:G
+"G"d3c B2A2|G2A2 B2G2|"D7"ABcA "G"B3A|"G"G2"D7"F2 "G"G4|
+"G"d3c B2A2|G2A2 B2G2|"D7"ABcA "G"B3A|"G"G2"D7"F2 "G"G4|
+"D7"A3B c2A2|"G"B3c d2"D7"A2|"G"B^cd2 "Em"efg2|"D"f2"A7"e2 "D"d4|
+"G"d3c B2A2|G2A2 B2G2|"C"eeee "G"d3c|"G"B2"D7"A2 "G"G4|]
+{end_of_abc}
+
+{start_of_verse: Verse 3}
+{x_campfire_over: Verse}
+{x_campfire_style: Banjo roll}
+[G]Fast away the old year passes,
+[D7]Fa la la la [G]la, la la [D7]la [G]la!
+Hail the new, ye lads and lasses,
+[D7]Fa la la la [G]la, la la [D7]la [G]la!
+[D7]Sing we joyous [G]all togeth[D7]er,
+[G]Fa la la, [Em]la la la, [D]la [A7]la [D]la!
+[G]Heedless of the wind and weather,
+[C]Fa la la la [G]la, la la [D7]la [G]la!
+{end_of_verse}
+
+{start_of_outro: Once more}
+{x_campfire_over: Once more}
+[C]Fa la la la [G]la, la la [D7]la [G]la!
+{end_of_outro}
+
+{comment_italic: The tune is the Welsh New Year's Eve song “Nos Galan”. Its fa la las are said to have been the harp's answer to the singers.}
+
+{image: src=6627bade74ddc363.jpg width="60%"}
+
+{comment_italic: Thomas Nast: Merry Old Santa Claus, 1881.}

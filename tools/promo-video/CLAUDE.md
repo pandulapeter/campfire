@@ -44,15 +44,26 @@ so the app does not credit it.
 
 ## What assumes today's app
 
-- `Promo.kt` assumes where the chorus's play chip, the key chip, and the Playing sheet's stepper are, the order of the
-  style's tracks, the setlist's grip indexes, where the pasted song's moved chord is drawn, and the frames above.
+- `Promo.kt` assumes the bar of Jingle Bells its first chorus starts on, where the chorus's play chip, the key chip, and
+  the Playing sheet's stepper are, the order of the style's tracks, the setlist's grip indexes, where the pasted song's
+  moved chord is drawn, and the frames above.
 - `WebPage.tsx` draws a made-up site holding the words of `PastedChordSheet.kt`: change them together.
 - The claims on screen are text in `Promo.tsx`: the feature chips, the number of built-in styles, the instruments the
   Chords clip switches to, the transposition badge, the platform list, and "Free. No ads. No account. Offline."
 - The app is recorded in its own green theme color, and the icon is its green one. The chips' icons are the app's vector
   drawables, converted by `drawables_to_svg.py`.
 
+## The songs on screen
+
+- `library/` is the data folder laid over the screenshots' library for every shot: the owner's Christmas setlist, taken
+  from their own library, and the other carols the Songs screen shows. Everything in it is in the public domain, its
+  covers and pictures included, since the videos are used in ads. A cover is named by the SHA-256 of its song's `cover`
+  address. Only the pictures a shot shows are kept.
+- `PromoLibrary.kt` gives its Jingle Bells the soundtrack's style as it is read, so the file's own need not match.
+
 ## Decisions the owner made (keep them)
+
+- Every song a shot lists has cover art, and the devices' scene shows songs with their sheet music and pictures.
 
 - Short: the 30-second cut is the video, and the minute-long one before it is gone.
 - Features are demoed live in recorded clips, not illustrated with graphics. The web page a song is shared from is the one

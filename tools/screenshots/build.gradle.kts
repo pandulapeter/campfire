@@ -162,6 +162,7 @@ tasks.named<JavaExec>("run") {
     systemProperty("campfire.screenshots.library", file("library").absolutePath)
     systemProperty("campfire.screenshots.renders", file("renders").absolutePath)
     systemProperty("campfire.screenshots.promoSong", rootProject.file("tools/promo-video/soundtrack.cho").absolutePath)
+    systemProperty("campfire.screenshots.promoLibrary", rootProject.file("tools/promo-video/library").absolutePath)
     systemProperty("campfire.screenshots.screenshotTexts", rootProject.file("documentation/store-listings/screenshot-texts").absolutePath)
     systemProperty("campfire.screenshots.readme", rootProject.file("documentation/screenshots").absolutePath)
     systemProperty("campfire.screenshots.fonts", fonts.get().asFile.absolutePath)

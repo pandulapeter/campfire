@@ -1,0 +1,32 @@
+{
+    "title": "Christmas by the Campfire",
+    "description": "Eight carols with a backing band for each, from sleigh bells to a single guitar. Press play and sing: all of them are in the public domain.",
+    "date": "2026-12-24",
+    "isCountdownShown": true,
+    "songs": [
+        {
+            "file": "james_lord_pierpont-jingle_bells_one_horse_open_sleigh.cho"
+        },
+        {
+            "file": "traditional_welsh-deck_the_halls_nos_galan.cho"
+        },
+        {
+            "file": "traditional_english-god_rest_ye_merry_gentlemen_tidings_of_comfort_and_joy.cho"
+        },
+        {
+            "file": "william_chatterton_dix-what_child_is_this_greensleeves.cho"
+        },
+        {
+            "file": "isaac_watts-joy_to_the_world_antioch.cho"
+        },
+        {
+            "file": "traditional_african_american-go_tell_it_on_the_mountain.cho"
+        },
+        {
+            "file": "adolphe_adam-o_holy_night_cantique_de_noel.cho"
+        },
+        {
+            "file": "franz_xaver_gruber-silent_night_stille_nacht_heilige_nacht.cho"
+        }
+    ]
+}

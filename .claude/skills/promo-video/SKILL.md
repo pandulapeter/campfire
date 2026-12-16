@@ -20,7 +20,8 @@ How the video is built, and the owner's decisions it keeps, are in `tools/promo-
 ## What a run needs
 
 - `tools/screenshots/library/`, the store screenshots' committed library, holding only what the images show of each
-  song (`tools/screenshots/CLAUDE.md`); never point the tool at the user's real data folder.
+  song (`tools/screenshots/CLAUDE.md`), and `tools/promo-video/library/`, the video's carols, laid over it; never point
+  the tool at the user's real data folder.
 - JDK/Gradle as the repo needs, Node 24 with npm, ffmpeg, and Python 3. The script runs `npm ci` only when
   `node_modules/` is missing, so a broken install fails after the ten-minute footage step: when in doubt, run `npm ci`
   in `tools/promo-video` first. No Gradle may run beside a render (a rebuilt jar breaks later shots silently).

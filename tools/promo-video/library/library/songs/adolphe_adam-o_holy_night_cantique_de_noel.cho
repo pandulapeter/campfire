@@ -1,0 +1,146 @@
+{title: O Holy Night}
+{subtitle: Cantique de Noël}
+{artist: Adolphe Adam}
+{composer: Adolphe Adam}
+{lyricist: John Sullivan Dwight}
+{meta: cover https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Elihu_Vedder_-_Star_of_Bethlehem_-_1879-80.jpg/500px-Elihu_Vedder_-_Star_of_Bethlehem_-_1879-80.jpg}
+{year: 1847}
+{copyright: Public domain}
+{key: C}
+{tempo: 172}
+{time: 6/8}
+{duration: 4:07}
+{tag: Christmas}
+{tag: Carol}
+{tag: Ballad}
+{meta: language en}
+{meta: link https://en.wikipedia.org/wiki/O_Holy_Night Wikipedia}
+{meta: link https://www.youtube.com/results?search_query=o+holy+night YouTube}
+{x_campfire_style: Holy night}
+
+{x_campfire_start_of_style: label="Stars" time="6/8"}
+{x_campfire_track: keys: R 5 8 3 8 5}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Holy night" time="6/8"}
+{x_campfire_track: keys: R 5 8 3 8 5}
+{x_campfire_track: bass: R - - - - -}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Thrill of hope" time="6/8"}
+{x_campfire_track: keys: R 5 8 3 8 5}
+{x_campfire_track: bass: R - - 5 - -}
+{x_campfire_track: pad:  ~}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Fall on your knees" time="6/8"}
+{x_campfire_track: kick:  x . . . . .}
+{x_campfire_track: rim:   . . . x . .}
+{x_campfire_track: ride:  x . . x . .}
+{x_campfire_track: organ: ~}
+{x_campfire_track: keys:  R 5 8 3 8 5}
+{x_campfire_track: bass:  R - - 5 - -}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Last star" time="6/8"}
+{x_campfire_track: keys: R 5 8 3 8 5}
+{x_campfire_track: bass: R - - - - -}
+{x_campfire_track: pad:  ~}
+{x_campfire_end_of_style}
+
+{start_of_grid: Verse}
+{x_campfire_style: Holy night}
+{x_campfire_hidden}
+| C  | C | F | C |
+| C  | C | G7 | C |
+| F  | C . . G7 . . |
+| C  | C | F | C |
+| C . . B7 . . | Em | B7 | Em |
+| G7 |
+{end_of_grid}
+
+{start_of_grid: Pre-chorus}
+{x_campfire_style: Thrill of hope}
+{x_campfire_hidden}
+| G7 | G7 | C | C |
+| G7 | G7 | C | C . . Em . . |
+{end_of_grid}
+
+{start_of_grid: Chorus}
+{x_campfire_style: Fall on your knees}
+{x_campfire_hidden}
+| Am | Am | Em | Em |
+| Dm | Dm | Am | Am |
+| C/G | G7 | C | F . . G . . |
+| C/G | G7 | C | C |
+| G7 | G7 | C | Am . . Dm . . |
+| C/G | G7 | C | C |
+{end_of_grid}
+
+{start_of_grid: Intro}
+{x_campfire_style: Stars}
+| C | F | C | G7 |
+{end_of_grid}
+
+{start_of_verse: Verse 1}
+{x_campfire_over: Verse}
+O [C]holy night, the [F]stars are brightly [C]shining,
+It is the night of the [G7]dear Savior's [C]birth. [F] [C] [G7]
+[C]Long lay the world in [F]sin and error [C]pining,
+Till [B7]He ap[Em]peared and the [B7]soul felt its [Em]worth. [G7]
+{end_of_verse}
+
+{start_of_prechorus}
+{x_campfire_over: Pre-chorus}
+A [G7]thrill of hope, the [C]weary world rejoices,
+For [G7]yonder breaks a [C]new and glorious morn. [Em]
+{end_of_prechorus}
+
+{start_of_chorus}
+{x_campfire_over: Chorus}
+[Am]Fall on your [Em]knees, O [Dm]hear the angel [Am]voices!
+O [C/G]night [G7]di[C]vine, [F] [G]O [C/G]night when [G7]Christ was [C]born;
+O [G7]night di[C]vine, [Am] [Dm]O [C/G]night, [G7]O night di[C]vine!
+{end_of_chorus}
+
+{start_of_grid: Interlude}
+{x_campfire_style: Stars}
+| C | F | C | G7 |
+{end_of_grid}
+
+{start_of_verse: Verse 2}
+{x_campfire_over: Verse}
+[C]Truly He taught us to [F]love one an[C]other;
+His law is love and His [G7]gospel is [C]peace. [F] [C] [G7]
+[C]Chains shall He break, for the [F]slave is our [C]brother,
+And [B7]in His [Em]name all op[B7]pression shall [Em]cease. [G7]
+{end_of_verse}
+
+{start_of_prechorus: Pre-chorus 2}
+{x_campfire_over: Pre-chorus}
+Sweet [G7]hymns of joy in [C]grateful chorus raise we,
+Let [G7]all within us [C]praise His holy name. [Em]
+{end_of_prechorus}
+
+{start_of_chorus: Chorus 2}
+{x_campfire_over: Chorus}
+[Am]Christ is the [Em]Lord, O [Dm]praise His name for[Am]ever!
+His [C/G]power [G7]and [C]glo[F]ry [G]ev[C/G]er[G7]more pro[C]claim,
+His [G7]power and [C]glo[Am][Dm]ry [C/G]ev[G7]ermore pro[C]claim!
+{end_of_chorus}
+
+{start_of_abc: O night divine}
+{x_campfire_style: Last star}
+{x_campfire_tune: instrument="organ"}
+X:1
+M:6/8
+L:1/8
+K:C
+"C"z3 z2 c|"G7"d6-|d3- d2 G|"C"e6-|"Am"e3 "Dm"d3|"C/G"c6|"G7"B3 c2 d|"C"c6|]
+{end_of_abc}
+
+{comment_italic: Adam set Placide Cappeau's French poem in 1847. John Sullivan Dwight's English words, with their verse about breaking chains, followed in 1855.}
+
+{image: src=e31d46e0f1e0c704.jpg width="80%"}
+
+{comment_italic: Elihu Vedder: Star of Bethlehem, 1879–80.}

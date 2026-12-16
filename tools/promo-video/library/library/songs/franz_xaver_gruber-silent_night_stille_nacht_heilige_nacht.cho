@@ -1,0 +1,134 @@
+{title: Silent Night}
+{subtitle: Stille Nacht, heilige Nacht}
+{artist: Franz Xaver Gruber}
+{composer: Franz Xaver Gruber}
+{lyricist: Joseph Mohr}
+{meta: cover https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Viggo_Johansen_-_Glade_jul_-_1891.jpg/500px-Viggo_Johansen_-_Glade_jul_-_1891.jpg}
+{year: 1818}
+{copyright: Public domain}
+{key: C}
+{tempo: 96}
+{time: 3/4}
+{duration: 3:56}
+{tag: Christmas}
+{tag: Carol}
+{tag: Easy}
+{meta: language en}
+{meta: language de}
+{meta: link https://en.wikipedia.org/wiki/Silent_Night Wikipedia}
+{meta: link https://www.youtube.com/results?search_query=silent+night YouTube}
+{x_campfire_style: All is calm}
+
+{x_campfire_start_of_style: label="Oberndorf" time="3/4"}
+{x_campfire_track: guitar: R 5 8 3 8 5}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="All is calm" time="3/4"}
+{x_campfire_track: guitar: R 5 8 3 8 5}
+{x_campfire_track: bass:   R - - - - -}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Snowfall" time="3/4"}
+{x_campfire_track: guitar:     R 5 8 3 8 5}
+{x_campfire_track: bass:       R - - - - -}
+{x_campfire_track: vibraphone: 8 . . . 5 .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Heavenly peace" time="3/4"}
+{x_campfire_track: guitar: R 5 8 3 8 5}
+{x_campfire_track: bass:   R - - - 5 -}
+{x_campfire_track: pad:    ~}
+{x_campfire_track: shaker: x . x . x .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Last candle" time="3/4"}
+{x_campfire_track: guitar: R 5 8 3 8 5}
+{x_campfire_track: bass:   R - - - - -}
+{x_campfire_track: pad:    ~}
+{x_campfire_end_of_style}
+
+{start_of_grid: Verse}
+{x_campfire_hidden}
+| C  | C  | C | C  |
+| G7 | G7 | C | C7 |
+| F  | F  | C | C  |
+| F  | F  | C | C  |
+| G7 | G7 | C | Am |
+| C  | G7 | C | C  |
+{end_of_grid}
+
+{start_of_abc: Intro}
+{x_campfire_style: Oberndorf}
+{x_campfire_tune: instrument="guitar"}
+X:1
+M:3/4
+L:1/4
+K:C
+"C"c G E|"G7"G3/2 F/ D|"C"C3-|C3|]
+{end_of_abc}
+
+{start_of_verse: Stille Nacht}
+{x_campfire_over: Verse}
+{x_campfire_style: Oberndorf}
+{comment_italic: In German, with the guitar alone}
+[C]Stille Nacht, heilige Nacht,
+[G7]Alles schläft, [C]einsam wacht [C7]
+[F]Nur das traute, hoch[C]heilige Paar.
+[F]Holder Knabe im [C]lockigen Haar,
+[G7]Schlaf in himmlischer [C]Ruh, [Am]
+[C]Schlaf in [G7]himmlischer [C]Ruh.
+{end_of_verse}
+
+{start_of_verse: Verse 1}
+{x_campfire_over: Verse}
+[C]Silent night, holy night,
+[G7]All is calm, [C]all is bright [C7]
+[F]Round yon Virgin [C]Mother and Child.
+[F]Holy Infant, so [C]tender and mild,
+[G7]Sleep in heavenly [C]peace, [Am]
+[C]Sleep in [G7]heavenly [C]peace.
+{end_of_verse}
+
+{start_of_verse: Verse 2}
+{x_campfire_over: Verse}
+{x_campfire_style: Snowfall}
+[C]Silent night, holy night,
+[G7]Shepherds quake [C]at the sight; [C7]
+[F]Glories stream from [C]heaven afar,
+[F]Heavenly hosts sing [C]Alleluia;
+[G7]Christ the Savior is [C]born, [Am]
+[C]Christ the [G7]Savior is [C]born.
+{end_of_verse}
+
+{start_of_abc: Bells}
+{x_campfire_style: Snowfall}
+X:1
+M:3/4
+L:1/4
+K:C
+"C"G3/2 A/ G|E3|G3/2 A/ G|E3|"G7"d2 d|B3|"C"c2 c|"C7"G3|
+"F"A2 A|c3/2 B/ A|"C"G3/2 A/ G|E3|"F"A2 A|c3/2 B/ A|"C"G3/2 A/ G|E3|
+"G7"d2 d|f3/2 d/ B|"C"c3|"Am"e3|"C"c G E|"G7"G3/2 F/ D|"C"C3-|C3|]
+{end_of_abc}
+
+{start_of_verse: Verse 3}
+{x_campfire_over: Verse}
+{x_campfire_style: Heavenly peace}
+[C]Silent night, holy night,
+[G7]Son of God, [C]love's pure light [C7]
+[F]Radiant beams from [C]Thy holy face
+[F]With the dawn of re[C]deeming grace,
+[G7]Jesus, Lord, at Thy [C]birth, [Am]
+[C]Jesus, [G7]Lord, at Thy [C]birth.
+{end_of_verse}
+
+{start_of_grid: Ending}
+{x_campfire_style: Last candle}
+| C . F | C |
+{end_of_grid}
+
+{comment_italic: First sung on Christmas Eve 1818 in Oberndorf, near Salzburg, by two voices and a guitar, which is how it starts here.}
+
+{image: src=4ed99e768ab5becc.jpg width="80%"}
+
+{comment_italic: Viggo Johansen: Silent Night, 1891.}

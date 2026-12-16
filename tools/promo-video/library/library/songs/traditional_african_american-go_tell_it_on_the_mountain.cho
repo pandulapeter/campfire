@@ -1,0 +1,146 @@
+{title: Go, Tell It on the Mountain}
+{artist: Traditional African American}
+{composer: Traditional African American}
+{lyricist: Traditional African American}
+{meta: cover https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Henry_Ossawa_Tanner_-_Angels_Appearing_before_the_Shepherds.jpg/500px-Henry_Ossawa_Tanner_-_Angels_Appearing_before_the_Shepherds.jpg}
+{year: 1909}
+{copyright: Public domain}
+{key: G}
+{tempo: 100}
+{time: 4/4}
+{duration: 2:31}
+{tag: Christmas}
+{tag: Gospel}
+{tag: Singalong}
+{meta: language en}
+{meta: link https://en.wikipedia.org/wiki/Go_Tell_It_on_the_Mountain_(song) Wikipedia}
+{meta: link https://www.youtube.com/results?search_query=go+tell+it+on+the+mountain YouTube}
+{x_campfire_style: Gospel shuffle}
+
+{x_campfire_start_of_style: label="Hilltop" time="4/4" swing="1"}
+{x_campfire_track: organ: ~}
+{x_campfire_track: bass:  R - - - 5 - - -}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Seeker" time="4/4" swing="1"}
+{x_campfire_track: rim:  . . x . . . x .}
+{x_campfire_track: keys: x . . . x . . .}
+{x_campfire_track: bass: R - 3 - 5 - 3 -}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Gospel shuffle" time="4/4" swing="1"}
+{x_campfire_track: clap:  . . x . . . x .}
+{x_campfire_track: organ: ~}
+{x_campfire_track: keys:  x . . x . . x .}
+{x_campfire_track: bass:  R - 3 - 5 - 3 -}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Everywhere" time="4/4" swing="1"}
+{x_campfire_track: kick:  x . . . x . . .}
+{x_campfire_track: clap:  . . x . . . x .}
+{x_campfire_track: hat:   x . x x x . x x}
+{x_campfire_track: organ: ~}
+{x_campfire_track: keys:  x . . x . . x .}
+{x_campfire_track: bass:  R - 3 - 5 - 6 5}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Last chord" time="4/4" swing="1"}
+{x_campfire_track: organ: ~}
+{x_campfire_track: keys:  ~}
+{x_campfire_track: bass:  R - - - - - - -}
+{x_campfire_end_of_style}
+
+{start_of_grid: Chorus}
+{x_campfire_hidden}
+| G | G . C . | D7 | G . C G |
+| G | G . Em . | G/D . D7 . | G . C G |
+{end_of_grid}
+
+{start_of_grid: Verse}
+{x_campfire_style: Seeker}
+{x_campfire_hidden}
+| G | G  | D7 | G |
+| G | Em | A7 | D7 |
+{end_of_grid}
+
+{start_of_grid: Intro}
+{x_campfire_style: Hilltop}
+| G | G . C . | G/D . D7 . | G . C G |
+{end_of_grid}
+
+{start_of_chorus}
+{x_campfire_over: Chorus}
+{x_campfire_style: Hilltop}
+[G]Go, tell it on the moun[C]tain,
+[D7]Over the hills and [G]every[C]where; [G]
+Go, tell it on the moun[Em]tain,
+That [G/D]Jesus [D7]Christ is [G]born. [C] [G]
+{end_of_chorus}
+
+{start_of_verse: Verse 1}
+{x_campfire_over: Verse}
+[*Solo]When [G]I was a seeker,
+I [D7]sought both night and [G]day;
+I asked the Lord to [Em]help me,
+And He [A7]showed me the [D7]way.
+{end_of_verse}
+
+{start_of_chorus: Chorus 2}
+{x_campfire_over: Chorus}
+[G]Go, tell it on the moun[C]tain,
+[D7]Over the hills and [G]every[C]where; [G]
+Go, tell it on the moun[Em]tain,
+That [G/D]Jesus [D7]Christ is [G]born. [C] [G]
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+{x_campfire_over: Verse}
+[*Solo]He [G]made me a watchman
+Up[D7]on a city [G]wall,
+And if I am a [Em]Christian,
+I [A7]am the least of [D7]all.
+{end_of_verse}
+
+{start_of_chorus: Chorus 3}
+{x_campfire_over: Chorus}
+[G]Go, tell it on the moun[C]tain,
+[D7]Over the hills and [G]every[C]where; [G]
+Go, tell it on the moun[Em]tain,
+That [G/D]Jesus [D7]Christ is [G]born. [C] [G]
+{end_of_chorus}
+
+{start_of_abc: Organ solo}
+{x_campfire_style: Gospel shuffle}
+{x_campfire_tune: instrument="organ"}
+X:1
+M:4/4
+L:1/4
+K:G
+"G"B2 B/>A/ G/>E/|D2 "C"G2|"D7"A/ A A/ A G|"G"B/A/ B/A/ "C"G "G"G|
+"G"B2 B/>A/ G/>E/|D2 "Em"G G|"G/D"B B "D7"A/G/ A|"G"G4|]
+{end_of_abc}
+
+{start_of_chorus: Last chorus}
+{x_campfire_over: Chorus}
+{x_campfire_style: Everywhere}
+[G]Go, tell it on the moun[C]tain,
+[D7]Over the hills and [G]every[C]where; [G]
+Go, tell it on the moun[Em]tain,
+That [G/D]Jesus [D7]Christ is [G]born. [C] [G]
+{end_of_chorus}
+
+{start_of_grid: Ending}
+{x_campfire_style: Everywhere}
+| G/D . D7 . | G . C G |
+{end_of_grid}
+
+{start_of_grid: Last chord}
+{x_campfire_style: Last chord}
+| G |
+{end_of_grid}
+
+{comment_italic: A spiritual first printed in 1909 by the Hampton Institute in Virginia. The verses are the ones of that first printing.}
+
+{image: src=a3e012c3cc68893b.jpg width="80%"}
+
+{comment_italic: Henry Ossawa Tanner: Angels Appearing before the Shepherds, around 1910.}

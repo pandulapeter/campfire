@@ -1,0 +1,148 @@
+{title: What Child Is This?}
+{subtitle: Greensleeves}
+{artist: William Chatterton Dix}
+{composer: Traditional English}
+{lyricist: William Chatterton Dix}
+{arranger: John Stainer}
+{meta: cover https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Georges_de_La_Tour_-_Newlyborn_infant_-_Mus%C3%A9e_des_Beaux-Arts_de_Rennes.jpg/500px-Georges_de_La_Tour_-_Newlyborn_infant_-_Mus%C3%A9e_des_Beaux-Arts_de_Rennes.jpg}
+{year: 1871}
+{copyright: Public domain}
+{key: Em}
+{tempo: 156}
+{time: 6/8}
+{duration: 2:21}
+{tag: Christmas}
+{tag: Carol}
+{tag: Fingerpicking}
+{meta: language en}
+{meta: link https://en.wikipedia.org/wiki/What_Child_Is_This%3F Wikipedia}
+{meta: link https://www.youtube.com/results?search_query=what+child+is+this YouTube}
+{x_campfire_style: Lullaby}
+
+{x_campfire_start_of_style: label="Night watch" time="6/8"}
+{x_campfire_track: pad: ~}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Candlelight" time="6/8"}
+{x_campfire_track: guitar: R 5 8 3 8 5}
+{x_campfire_track: bass:   R - - - - -}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Lullaby" time="6/8"}
+{x_campfire_track: guitar: R 5 8 3 8 5}
+{x_campfire_track: bass:   R - - 5 - -}
+{x_campfire_track: pad:    ~}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Haste, haste" time="6/8"}
+{x_campfire_track: guitar:     R 5 8 3 8 5}
+{x_campfire_track: bass:       R - - 5 - -}
+{x_campfire_track: pad:        ~}
+{x_campfire_track: shaker:     x . . x . .}
+{x_campfire_track: vibraphone: 8 . . 5 . .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Last chord" time="6/8"}
+{x_campfire_track: guitar: R 5 8 - - -}
+{x_campfire_track: bass:   R - - - - -}
+{x_campfire_track: pad:    ~}
+{x_campfire_end_of_style}
+
+{start_of_grid: Verse}
+{x_campfire_hidden}
+| Em | D | C | B7 |
+| Em | D | C . . B7 . . | Em |
+{end_of_grid}
+
+{start_of_grid: Refrain}
+{x_campfire_hidden}
+| G | D | Em | B7 |
+| G | D | C . . B7 . . | Em |
+{end_of_grid}
+
+{start_of_tab: Intro}
+{x_campfire_style: Night watch}
+  Em            D             C             B7
+e|-------------|-------2-----|-------0-----|-------2-----|
+B|-------0-----|-----3---3---|-----1---1---|-----0---0---|
+G|-----0---0---|---2-------2-|---0-------0-|---2-------2-|
+D|---2-------2-|-0-----------|-------------|-------------|
+A|-------------|-------------|-3-----------|-2-----------|
+E|-0-----------|-------------|-------------|-------------|
+{end_of_tab}
+
+{start_of_verse: Verse 1}
+{x_campfire_over: Verse}
+{x_campfire_style: Candlelight}
+What [Em]child is this who, [D]laid to rest,
+On [C]Mary's lap is [B7]sleeping?
+Whom [Em]angels greet with [D]anthems sweet,
+While [C]shepherds [B7]watch are [Em]keeping?
+{end_of_verse}
+
+{start_of_chorus: Refrain 1}
+{x_campfire_over: Refrain}
+{x_campfire_style: Lullaby}
+[G]This, this is [D]Christ the King,
+Whom [Em]shepherds guard and [B7]angels sing;
+[G]Haste, haste to [D]bring Him laud,
+The [C]babe, the [B7]son of [Em]Mary.
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+{x_campfire_over: Verse}
+{x_campfire_style: Lullaby}
+Why [Em]lies He in such [D]mean estate
+Where [C]ox and ass are [B7]feeding?
+Good [Em]Christian, fear; for [D]sinners here
+The [C]silent [B7]Word is [Em]pleading.
+{end_of_verse}
+
+{start_of_chorus: Refrain 2}
+{x_campfire_over: Refrain}
+{x_campfire_style: Haste, haste}
+[G]Nails, spear shall [D]pierce Him through,
+The [Em]cross be borne for [B7]me, for you;
+[G]Hail, hail the [D]Word made flesh,
+The [C]babe, the [B7]son of [Em]Mary.
+{end_of_chorus}
+
+{start_of_abc: Greensleeves}
+{x_campfire_style: Lullaby}
+{x_campfire_tune: instrument="mandolin"}
+X:1
+M:6/8
+L:1/8
+K:Em
+"G"d3 d>^cB|"D"A2F D>EF|"Em"G2E E>^DE|"B7"F2^D B,3|
+"G"d3 d>^cB|"D"A2F D>EF|"C"G>FE "B7"^D>^CD|"Em"E6|]
+{end_of_abc}
+
+{start_of_verse: Verse 3}
+{x_campfire_over: Verse}
+{x_campfire_style: Candlelight}
+So [Em]bring Him incense, [D]gold, and myrrh,
+Come, [C]peasant, king, to [B7]own Him;
+The [Em]King of kings sal[D]vation brings,
+Let [C]loving [B7]hearts en[Em]throne Him.
+{end_of_verse}
+
+{start_of_chorus: Refrain 3}
+{x_campfire_over: Refrain}
+{x_campfire_style: Haste, haste}
+[G]Raise, raise the [D]song on high,
+The [Em]Virgin sings her [B7]lullaby;
+[G]Joy, joy, for [D]Christ is born,
+The [C]babe, the [B7]son of [Em]Mary.
+{end_of_chorus}
+
+{start_of_grid: Ending}
+{x_campfire_style: Last chord}
+| Em |
+{end_of_grid}
+
+{comment_italic: Dix wrote the words in 1865; six years later they were set to “Greensleeves”, a tune already old when Shakespeare joked about it.}
+
+{image: src=ea34a7ede4bc6233.jpg width="70%"}
+
+{comment_italic: Georges de La Tour: The Newborn Child, 1640s.}

@@ -64,6 +64,7 @@ internal suspend fun render(
             source = environment.library,
             target = dataDirectory,
             preferences = shot.preferences(device),
+            overlay = shot.overlay,
             files = shot.files(device),
             shot = shot,
             versionName = environment.versionName,
@@ -164,13 +165,14 @@ internal suspend fun render(
 
 /**
  * Copies the library, its covers and its preferences into [target], the data directory of a desktop install, with the
- * preferences changed to what [shot] asks for and its own [files] written over them. The current version is marked as introduced, so that its What's new
+ * preferences changed to what [shot] asks for, and its [overlay] and then its own [files] written over them. The current version is marked as introduced, so that its What's new
  * dialog does not open over the shot.
  */
 private fun prepareLibrary(
     source: File,
     target: File,
     preferences: Map<String, JsonElement>,
+    overlay: File?,
     files: Map<String, String?>,
     shot: Shot,
     versionName: String,
@@ -198,6 +200,7 @@ private fun prepareLibrary(
     )
     File(target, "preferences").mkdirs()
     File(target, "preferences/preferences.json").writeText(patched.toString())
+    overlay?.copyRecursively(target, overwrite = true)
     files.forEach { (path, text) -> if (text == null) File(target, path).delete() else File(target, path).writeText(text) }
 }
 

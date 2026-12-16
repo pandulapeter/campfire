@@ -1,0 +1,182 @@
+{title: Jingle Bells}
+{subtitle: One Horse Open Sleigh}
+{artist: James Lord Pierpont}
+{composer: James Lord Pierpont}
+{lyricist: James Lord Pierpont}
+{meta: cover https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/George_Henry_Durrie_-_Winter_in_the_Country_-_Google_Art_Project.jpg/500px-George_Henry_Durrie_-_Winter_in_the_Country_-_Google_Art_Project.jpg}
+{year: 1857}
+{copyright: Public domain}
+{key: C}
+{tempo: 160}
+{time: 4/4}
+{duration: 2:57}
+{tag: Christmas}
+{tag: Singalong}
+{tag: Easy}
+{meta: language en}
+{meta: link https://en.wikipedia.org/wiki/Jingle_Bells Wikipedia}
+{meta: link https://www.youtube.com/results?search_query=jingle+bells YouTube}
+{x_campfire_style: Sleigh ride}
+
+{x_campfire_start_of_style: label="Sleigh ride" time="4/4" swing="0.25"}
+{x_campfire_track: tambourine: x x x x x x x x}
+{x_campfire_track: rim:        . . x . . . x .}
+{x_campfire_track: bass:       R - - . 3 . 5 -}
+{x_campfire_track: guitar:     R . x u . . x u}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Fireside" time="4/4" swing="0.25"}
+{x_campfire_track: tambourine: x . x . x . x .}
+{x_campfire_track: bass:       R . R R . R R -}
+{x_campfire_track: guitar:     R . x . . . x .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Over the fields" time="4/4" swing="0.25"}
+{x_campfire_track: tambourine: x . x . x . x .}
+{x_campfire_track: bass:       R - - - 5 - - -}
+{x_campfire_track: guitar:     R . x . . . x .}
+{x_campfire_track: mandolin:   . . x . . . x .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Climb" time="4/4" swing="0.25"}
+{x_campfire_track: tambourine: x x x x x x x x}
+{x_campfire_track: bass:       R - R - R - R -}
+{x_campfire_track: guitar:     x . x . x . x .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Christmas Eve" time="4/4" swing="0.25"}
+{x_campfire_track: tambourine: x x x x x x x x}
+{x_campfire_track: kick:       x . . . x . . .}
+{x_campfire_track: rim:        . . x . . . x .}
+{x_campfire_track: bass:       R - - - 5 - 3 -}
+{x_campfire_track: guitar:     R . x u x . x u}
+{x_campfire_track: vibraphone: 8 . . . 5 . . .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Last chord" time="4/4" swing="0.25"}
+{x_campfire_track: tambourine: x . . . . . . .}
+{x_campfire_track: bass:       R - - - - - - -}
+{x_campfire_track: guitar:     ~}
+{x_campfire_track: vibraphone: R 3 5 8 - - - -}
+{x_campfire_end_of_style}
+
+{start_of_grid: Verse}
+{x_campfire_style: Fireside}
+{x_campfire_hidden}
+| C  | C  | C  | F |
+| Dm | G7 | G7 | C |
+| C  | C  | C  | F |
+| Dm | G7 | G7 | C . G7 . |
+{end_of_grid}
+
+{start_of_grid: Chorus}
+{x_campfire_hidden}
+| C | Am | C . G . | C |
+| F | C  | D7 | G7 |
+| C | Am | C . G . | C . C7 . |
+| F | C  | G7 | C |
+{end_of_grid}
+
+{start_of_grid: Last chorus}
+{x_campfire_style: Christmas Eve}
+{x_campfire_hidden}
+| D | Bm | D . A . | D |
+| G | D  | E7 | A7 |
+| D | Bm | D . A . | D . D7 . |
+| G | D  | A7 | D |
+{end_of_grid}
+
+{start_of_grid: Intro}
+| C | C | C | F . G7 . |
+{end_of_grid}
+
+{start_of_verse: Verse 1}
+{x_campfire_over: Verse}
+[C]Dashing through the snow
+In a one-horse open [F]sleigh,
+[Dm]O'er the fields we [G7]go,
+Laughing all the [C]way.
+Bells on bobtails ring,
+Making spirits [F]bright,
+What [Dm]fun it is to [G7]ride and sing
+A sleighing song to[C]night! [G7]
+{end_of_verse}
+
+{start_of_chorus}
+[C]Jingle bells, [Am]jingle bells,
+[C]Jingle [G]all the [C]way!
+[F]Oh, what fun it [C]is to ride
+In a [D7]one-horse open [G7]sleigh, hey!
+[C]Jingle bells, [Am]jingle bells,
+[C]Jingle [G]all the [C]way! [C7]
+[F]Oh, what fun it [C]is to ride
+In a [G7]one-horse open [C]sleigh!
+{end_of_chorus}
+
+{start_of_verse: Verse 2}
+{x_campfire_over: Verse}
+{x_campfire_style: Over the fields}
+A [C]day or two ago
+I thought I'd take a [F]ride,
+And [Dm]soon Miss Fanny [G7]Bright
+Was seated by my [C]side.
+The horse was lean and lank,
+Misfortune seemed his [F]lot,
+He [Dm]got into a [G7]drifted bank
+And then we got up[C]sot. [G7]
+{end_of_verse}
+
+{chorus}
+
+{start_of_abc: Sleigh bells solo}
+{x_campfire_style: Over the fields}
+X:1
+M:4/4
+L:1/4
+K:C
+"C"E E E2|"Am"E E E2|"C"E G "G"C3/2 D/|"C"E4|
+"F"F F F3/2 F/|"C"F E E E/E/|"D7"E D D E|"G7"D2 G2|
+"C"E E E2|"Am"E E E2|"C"E G "G"C3/2 D/|"C"E2 "C7"E2|
+"F"F F F3/2 F/|"C"F E E E/E/|"G7"G G F D|"C"C4|]
+{end_of_abc}
+
+{start_of_verse: Verse 3}
+{x_campfire_over: Verse}
+{x_campfire_style: Sleigh ride}
+[C]Now the ground is white,
+Go it while you're [F]young,
+[Dm]Take the girls to[G7]night
+And sing this sleighing [C]song.
+Just get a bobtailed bay,
+Two-forty as his [F]speed,
+[Dm]Hitch him to an [G7]open sleigh
+And crack! You'll take the [C]lead. [G7]
+{end_of_verse}
+
+{start_of_grid: Up a tone}
+{x_campfire_style: Climb}
+| G7 . G#7 A7 |
+{end_of_grid}
+
+{start_of_chorus: Last chorus}
+{x_campfire_over: Last chorus}
+[D]Jingle bells, [Bm]jingle bells,
+[D]Jingle [A]all the [D]way!
+[G]Oh, what fun it [D]is to ride
+In a [E7]one-horse open [A7]sleigh, hey!
+[D]Jingle bells, [Bm]jingle bells,
+[D]Jingle [A]all the [D]way! [D7]
+[G]Oh, what fun it [D]is to ride
+In a [A7]one-horse open [D]sleigh!
+{end_of_chorus}
+
+{start_of_grid: Ending}
+{x_campfire_style: Last chord}
+| D |
+{end_of_grid}
+
+{comment_italic: Published in Boston in 1857 as “One Horse Open Sleigh”. For all its fame as a Christmas song, the words never mention Christmas.}
+
+{image: src=3ac83e9aed74427d.jpg width="80%"}
+
+{comment_italic: George Henry Durrie: Winter in the Country, 1857, the year of the song.}
