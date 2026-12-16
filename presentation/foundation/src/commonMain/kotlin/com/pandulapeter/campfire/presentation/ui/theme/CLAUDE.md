@@ -43,8 +43,8 @@ Independent preferences: `themeColor` (palette), `accentColor` (second accent), 
 - **Campfire and System take no accent of the user's**: one is the app's look, the other the wallpaper's, so the choice is not shown. Beside every
   other color any accent can be picked, close hues included: every pair is legible (tested), and at worst looks like one
   color. A fixed set, never a free color picker, is what keeps that true. The app icon follows `themeColor` alone.
-- Two gradients in the interface, both of a theme's two colors: the app's own disc (and ring) in the color choice, and
-  the onboarding's mark, which shows a picked accent on a page with no section title. Everything else is flat.
+- One gradient in the interface, the app's own disc (and ring) in the color choice; everything else is flat. The
+  onboarding shows a picked accent on a song line's chords, never by recoloring its mark.
 - `MaterialColorSchemes.kt`: seeds run through Material's tonal spot mapping and pasted in; a new color is a seed.
 - Dynamic color is Android 12+ only (no "System" swatch elsewhere). From Android 14 it reads role colors, which Samsung
   leaves at the framework's blue while recoloring the palette; where the role primary is far from the palette's tone 40,

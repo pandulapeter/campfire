@@ -9,8 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.onboarding
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -28,8 +31,9 @@ import com.pandulapeter.campfire.presentation.ui.components.preferences.UiModeCh
 
 /**
  * "Pick a look", the first thing a newcomer gets to make their own: the theme, its colors, and how far it is turned towards
- * sepia, the settings screen's own controls. The onboarding is drawn in the app's theme, so the page itself, and the mark
- * above it, show what each tap changes.
+ * sepia, the settings screen's own controls. The onboarding is drawn in the app's theme, so the page itself shows what each
+ * tap changes, all but the accent: nothing on the page is drawn in it, so a line of a song, whose chords are, stands among
+ * the answers.
  */
 @Composable
 internal fun LookStep(
@@ -39,51 +43,86 @@ internal fun LookStep(
     themeColor: UserPreferences.ThemeColor?,
     accentColor: UserPreferences.ThemeColor?,
     backgroundWarmth: Int,
+    notation: UserPreferences.Notation?,
+    accidentals: UserPreferences.Accidentals?,
     isCompact: Boolean,
     onUiModeSelected: (UserPreferences.UiMode) -> Unit,
     onThemeColorSelected: (UserPreferences.ThemeColor) -> Unit,
     onAccentColorSelected: (UserPreferences.ThemeColor) -> Unit,
     onBackgroundWarmthChanged: (Int) -> Unit,
-) = OnboardingPage(
-    modifier = modifier,
-    markModifier = markModifier,
-    title = stringResource(Res.string.onboarding_look_title),
-    message = stringResource(Res.string.onboarding_look_message),
-    isCompact = isCompact,
-) {
-    SettingsSubsection(
-        title = stringResource(Res.string.settings_user_interface_theme),
-        shouldApplyPadding = false,
+) = BoxWithConstraints(modifier = modifier) {
+    val isPreviewBesideWarmth = maxWidth >= PREVIEW_BESIDE_WARMTH_WIDTH
+    OnboardingPage(
+        markModifier = markModifier,
+        title = stringResource(Res.string.onboarding_look_title),
+        message = stringResource(Res.string.onboarding_look_message),
+        isCompact = isCompact,
     ) {
-        UiModeChoice(
-            selected = uiMode,
-            onSelected = onUiModeSelected,
-        )
-    }
-    // One answer to the page, which would space the accent from the color even while it is on its way out.
-    Column {
         SettingsSubsection(
-            title = stringResource(Res.string.settings_user_interface_theme_color),
+            title = stringResource(Res.string.settings_user_interface_theme),
             shouldApplyPadding = false,
         ) {
-            ThemeColorChoice(
-                uiMode = uiMode,
-                selected = themeColor,
-                onSelected = onThemeColorSelected,
+            UiModeChoice(
+                selected = uiMode,
+                onSelected = onUiModeSelected,
             )
         }
-        AccentColorSetting(
-            uiMode = uiMode,
-            themeColor = themeColor,
-            accentColor = accentColor,
-            shouldApplyPadding = false,
-            topGap = 16.dp,
-            onSelected = onAccentColorSelected,
-        )
+        // Above the colors rather than under them, so that on a phone it is still in view while an accent is picked, and
+        // stays where it is as the accent comes and goes.
+        if (!isPreviewBesideWarmth) {
+            OnboardingSongPreview(
+                notation = notation,
+                accidentals = accidentals,
+                lineCount = 1,
+            )
+        }
+        // One answer to the page, which would space the accent from the color even while it is on its way out.
+        Column {
+            SettingsSubsection(
+                title = stringResource(Res.string.settings_user_interface_theme_color),
+                shouldApplyPadding = false,
+            ) {
+                ThemeColorChoice(
+                    uiMode = uiMode,
+                    selected = themeColor,
+                    onSelected = onThemeColorSelected,
+                )
+            }
+            AccentColorSetting(
+                uiMode = uiMode,
+                themeColor = themeColor,
+                accentColor = accentColor,
+                shouldApplyPadding = false,
+                topGap = 16.dp,
+                onSelected = onAccentColorSelected,
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BackgroundWarmthSlider(
+                modifier = Modifier.weight(1f),
+                warmth = backgroundWarmth,
+                shouldApplyPadding = false,
+                onWarmthChanged = onBackgroundWarmthChanged,
+            )
+            if (isPreviewBesideWarmth) {
+                OnboardingSongPreview(
+                    modifier = Modifier.weight(PREVIEW_WEIGHT),
+                    notation = notation,
+                    accidentals = accidentals,
+                    lineCount = 1,
+                )
+            }
+        }
     }
-    BackgroundWarmthSlider(
-        warmth = backgroundWarmth,
-        shouldApplyPadding = false,
-        onWarmthChanged = onBackgroundWarmthChanged,
-    )
 }
+
+/**
+ * The least width the preview stands beside the sepia slider at, rather than in a row of its own, which would push the
+ * slider off the page in the desktop's default window once an accent is offered.
+ */
+private val PREVIEW_BESIDE_WARMTH_WIDTH = 720.dp
+
+/** The preview's share of the row to the slider's one, so that its line fits on one line. */
+private const val PREVIEW_WEIGHT = 1.2f

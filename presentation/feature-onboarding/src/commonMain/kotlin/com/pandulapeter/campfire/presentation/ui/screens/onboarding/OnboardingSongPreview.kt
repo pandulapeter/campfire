@@ -36,24 +36,26 @@ import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 
 /**
- * Two lines of a song with its chords over the words, the way a song page sets them, which is what the notation and the
- * accidentals being picked are shown on as they are made. A picture rather than content, so it is left out of the
- * semantics tree; the choices beside it say what it shows.
+ * The first [lineCount] lines of a song with its chords over the words, the way a song page sets them, which is what the
+ * notation, and the accent color the chords are drawn in, are shown on as they are picked. A picture rather than content,
+ * so it is left out of the semantics tree; the choices beside it say what it shows.
  */
 @Composable
 internal fun OnboardingSongPreview(
     modifier: Modifier = Modifier,
     notation: UserPreferences.Notation?,
     accidentals: UserPreferences.Accidentals?,
+    lineCount: Int = PREVIEW_LINES.size,
 ) {
     val chordNotation = (notation ?: UserPreferences.Notation.STANDARD).toChordNotation()
     val chordAccidentals = accidentals ?: UserPreferences.Accidentals.ORIGINAL
     val shownNames = remember(chordNotation, chordAccidentals) { onboardingPreviewChordNames(chordNotation, chordAccidentals) }
     val chordColor = LocalSecondAccentColor.current
     // As wide as the lines rather than the page, and centered under the question, its width animated as the chord
-    // names of another notation make the lines longer or shorter.
+    // names of another notation make the lines longer or shorter. Its margin is half the answers' own, without which the
+    // first line wraps on the smallest phone.
     Box(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).clearAndSetSemantics { },
+        modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp).clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
         Surface(
@@ -65,7 +67,7 @@ internal fun OnboardingSongPreview(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PREVIEW_LINES.forEach { line ->
+                PREVIEW_LINES.take(lineCount).forEach { line ->
                     FlowRow {
                         line.forEach { (chord, words) ->
                             Column {

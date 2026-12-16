@@ -325,6 +325,8 @@ private fun OnboardingStepPage(
             themeColor = userPreferences?.themeColor,
             accentColor = userPreferences?.accentColor,
             backgroundWarmth = userPreferences?.backgroundWarmth ?: 0,
+            notation = notation,
+            accidentals = userPreferences?.chordSpelling?.accidentals,
             isCompact = isCompact,
             onUiModeSelected = holders.preferencesController::setUiMode,
             onThemeColorSelected = holders.preferencesController::setThemeColor,
