@@ -17,6 +17,8 @@ allprojects { project ->
         project.tasks.named('test') { test ->
             // The app's own classes only: instrumenting Compose and Skiko as well would slow every frame of every test.
             test.jacoco.includes = ['com.pandulapeter.campfire.*']
+            // Gradle skips a task whose dependency failed, even with --continue: one failing test would leave no report.
+            test.ignoreFailures = true
         }
         project.tasks.register('uiTestCoverage', JacocoReport) { report ->
             def test = project.tasks.named('test')
