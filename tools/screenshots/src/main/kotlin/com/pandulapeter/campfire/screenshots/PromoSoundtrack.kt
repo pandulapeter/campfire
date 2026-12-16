@@ -31,8 +31,9 @@ import kotlin.random.Random
  * Writes the music of the promotional video into [output]: the [song], a ChordPro file with its own backing styles, as the
  * app itself arranges and synthesizes it, a WAV file for each instrument so that the video's mix can place them. Beside
  * them a second take of each strummed or picked instrument (`guitar-2.wav`, [secondTake]), as a record doubles them, and
- * the tune once more on a mandolin (`lead-2.wav`) and an octave up on bells (`lead-3.wav`). Every file starts on the
- * video's first frame and is as long as the song.
+ * the tune once more on a mandolin (`lead-2.wav`) and an octave up on bells (`lead-3.wav`). An instrument the video brings
+ * in after the first bar ([PROMO_ENTRANCES]) plays nothing before it ([enteringAt]). Every file starts on the video's
+ * first frame and is as long as the song.
  */
 internal suspend fun renderPromoSoundtrack(song: File, output: File) {
     val text = song.readText()
@@ -49,13 +50,34 @@ internal suspend fun renderPromoSoundtrack(song: File, output: File) {
         writeWav(File(output, "$name.wav"), samplesOf(click.copy(accompaniment = part.copy(isPlayedOnce = true), isClickSounding = false), bars = accompaniment.bars))
     accompaniment.tracks.indices.groupBy { loop.instruments[it]?.id ?: LEAD }.forEach { (name, tracks) ->
         val stem = accompaniment.copy(tracks = accompaniment.tracks.mapIndexed { index, track -> track.copy(level = if (index in tracks) 1f else 0f) })
-        write(name, stem)
-        if (name in DOUBLED) write("$name-2", stem.secondTake(voice = null))
+        val part = PROMO_ENTRANCES.firstOrNull { it.instrument == name }?.let { stem.enteringAt(it.bar) } ?: stem
+        write(name, part)
+        if (name in DOUBLED) write("$name-2", part.secondTake(voice = null))
         if (name == LEAD) {
             write("$name-2", stem.secondTake(voice = InstrumentVoice.MANDOLIN))
             write("$name-3", stem.secondTake(voice = InstrumentVoice.VIBRAPHONE, octaves = 1))
         }
     }
+}
+
+/**
+ * The part from the loop's [bar] on, its player coming in gently: the first stroke is the first thing heard of it, with
+ * nothing of a bar before ringing into it, and the first bar grows to the part's own level. A stroke felt a little ahead
+ * of the bar line is the bar's.
+ */
+private fun Accompaniment.enteringAt(bar: Int): Accompaniment {
+    val barTicks = checkNotNull(spanAt(0)).timeSignature.beats * Accompaniment.TICKS_PER_BEAT
+    val start = bar * barTicks - Accompaniment.TICKS_PER_BEAT / 4
+    return copy(
+        tracks = tracks.map { track ->
+            track.copy(
+                hits = track.hits.filter { it.tick >= start }.map { (tick, hit) ->
+                    val grown = ((tick - start) / barTicks.toFloat()).coerceAtMost(1f)
+                    AccompanimentHit(tick = tick, hit = hit.copy(level = hit.level * (ENTRANCE_LEVEL + (1f - ENTRANCE_LEVEL) * grown)))
+                },
+            )
+        },
+    )
 }
 
 /**
@@ -126,5 +148,8 @@ private const val SAMPLE_RATE = 48_000
 /** The name the tabs' notes, the tune, are written under. */
 private const val LEAD = "lead"
 private val DOUBLED = setOf("guitar", "mandolin", "banjo")
+
+/** How loud an instrument comes in, of the level it has a bar later. */
+private const val ENTRANCE_LEVEL = 0.6f
 private const val SECOND_TAKE_SEED = 1964
 private const val SECOND_TAKE_TICKS = 16

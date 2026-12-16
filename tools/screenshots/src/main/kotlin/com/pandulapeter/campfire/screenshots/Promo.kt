@@ -50,11 +50,11 @@ internal val promoShots: List<PromoShot> by lazy {
                 settle()
                 val player = viewModel.metronomeController.backingPlayer
                 fun mute(track: Int, isMuted: Boolean) = player.updateTrackMix { with(PROMO_STYLE) { withTrack(track) { copy(isMuted = isMuted) } } }
-                ENTRANCES.forEach { (_, track) -> mute(track, isMuted = true) }
+                PROMO_ENTRANCES.forEach { mute(it.track, isMuted = true) }
                 tap(string("metronome_start"))
                 awaitBacking()
                 record(frames = 4 * FRAMES_PER_BAR + TAIL_FRAMES) { frame ->
-                    ENTRANCES.forEach { (bar, track) -> if (frame == bar * FRAMES_PER_BAR) mute(track, isMuted = false) }
+                    PROMO_ENTRANCES.forEach { if (frame == it.bar * FRAMES_PER_BAR) mute(it.track, isMuted = false) }
                     hearBeat(frame, loopBar = { it })
                 }
             },
@@ -249,8 +249,16 @@ private const val BEATS_PER_BAR = 4
 private const val TAIL_FRAMES = 20
 private const val BACKING_TIMEOUT_MILLIS = 20_000L
 
-/** The bar each of the muted tracks comes in on, by its place in the song's style: `ENTRANCES` in `mix_soundtrack.sh`. */
-private val ENTRANCES = listOf(1 to 3, 2 to 4, 3 to 5, 3 to 6)
+/** An [instrument] the band is joined by on a [bar] of the song, from 0, unmuted on the screen and first heard there: the [track]th of the song's style. */
+internal class PromoEntrance(val bar: Int, val track: Int, val instrument: String)
+
+/** The entrances of the Backing screen's clip and of the soundtrack alike; the other tracks play from the start. */
+internal val PROMO_ENTRANCES = listOf(
+    PromoEntrance(bar = 1, track = 3, instrument = "bass"),
+    PromoEntrance(bar = 2, track = 4, instrument = "guitar"),
+    PromoEntrance(bar = 3, track = 5, instrument = "keys"),
+    PromoEntrance(bar = 3, track = 6, instrument = "vibraphone"),
+)
 
 /** The chorus's bar the transposed clip starts on, from 0: the end of its first half. */
 private const val CLIMB_LOOP_BAR = 7

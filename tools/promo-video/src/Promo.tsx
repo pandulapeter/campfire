@@ -8,7 +8,7 @@
  * https://mozilla.org/MPL/2.0/.
  */
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, Sequence, spring, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Freeze, interpolate, Sequence, spring, useCurrentFrame } from "remotion";
 import { ChristmasIcon } from "./christmas";
 import {
   Backdrop,
@@ -158,7 +158,7 @@ const HEADLINE_EXIT = 14;
 
 // ─── Bars 1–4: the soundtrack's own style, a track unmuted a bar as the music brings it in ───
 
-// What the clip unmutes one after another, a bar each (`ENTRANCES` in Promo.kt): text, icon, x, y, rotation.
+// What the clip unmutes one after another, a bar each (`PROMO_ENTRANCES` in Promo.kt): text, icon, x, y, rotation.
 const TRACKS: [string, string, number, number, number][] = [
   ["Drums", "ic_metronome_body", 165, 1700, -4],
   ["Bass", "ic_sound", 400, 1760, 3],
@@ -248,36 +248,48 @@ const SOURCES: [string, string, number, number, number][] = [
 ];
 
 const SHARED_AT = BAR + HALF;
+/** The song is in the phone, and the app opens it. */
+const LANDED_AT = SHARED_AT + HALF;
+const OPENED_AT = LANDED_AT - 18;
 const PAGE_LEFT = 540 - PAGE_WIDTH / 2;
 const PAGE_TOP = 620;
 
 /**
  * The page is a browser's window of its own. Shared, it falls back as a phone comes up in front of it, and the song alone
- * lifts off it and into the phone, where the app opens it.
+ * lifts off it and settles into the phone, where the app opens it. The window is gone a moment after, and the phone comes
+ * closer into its place.
  */
 const Import: React.FC = () => {
   const frame = useCurrentFrame();
   const enter = spring({ frame: frame + 6, fps: 60, config: { damping: 15, stiffness: 90, mass: 0.9 } });
   const back = ease(frame, [SHARED_AT - 2, SHARED_AT + 34], [0, 1], Easing.inOut(Easing.cubic));
   const lift = ease(frame, [SHARED_AT - 12, SHARED_AT + 2], [0, 1], Easing.out(Easing.cubic));
-  const fly = ease(frame, [SHARED_AT + 2, SHARED_AT + 26], [0, 1], Easing.inOut(Easing.cubic));
+  const fly = ease(frame, [SHARED_AT, LANDED_AT], [0, 1], Easing.inOut(Easing.cubic));
+  const gone = ease(frame, [LANDED_AT - 12, LANDED_AT + 16], [0, 1], Easing.inOut(Easing.quad));
+  const closer = ease(frame, [LANDED_AT - 12, LANDED_AT + 30], [0, 1], Easing.inOut(Easing.cubic));
   const sources = SHARED_AT + BAR;
   return (
     <AbsoluteFill>
       <Stage band={[590, 1830]}>
-        <div style={{ position: "absolute", left: PAGE_LEFT, top: PAGE_TOP, transformOrigin: "50% 0", transform: `translateY(${(1 - enter) * 1100}px) rotate(${(1 - enter) * 8 - back * 3}deg) scale(${1 - back * 0.05})` }}>
+        <div style={{ position: "absolute", left: PAGE_LEFT, top: PAGE_TOP, transformOrigin: "50% 0", transform: `translateY(${(1 - enter) * 1100}px) rotate(${(1 - enter) * 8 - back * 3}deg) scale(${1 - back * 0.05 - gone * 0.12})`, opacity: 1 - gone }}>
           <WebPage sharedAt={SHARED_AT} />
         </div>
-        <div style={{ position: "absolute", inset: 0, transform: "scale(1.16)", transformOrigin: `540px ${phoneTop(1380)}px` }}>
+        <div style={{ position: "absolute", inset: 0, transform: `translateY(${-165 * closer}px) scale(${1.16 + 0.2 * closer})`, transformOrigin: `540px ${phoneTop(1380)}px` }}>
           <Place y={1380} at={SHARED_AT - 4} rotate={2} from={1300}>
             <Phone height={1180}>
-              <Sequence from={SHARED_AT} layout="none">
-                <Clip name="import" />
-              </Sequence>
+              {frame < OPENED_AT ? (
+                <Freeze frame={0}>
+                  <Clip name="import" />
+                </Freeze>
+              ) : (
+                <Sequence from={OPENED_AT} layout="none">
+                  <Clip name="import" />
+                </Sequence>
+              )}
             </Phone>
           </Place>
         </div>
-        {frame >= SHARED_AT - 12 && fly < 1 && (
+        {frame >= SHARED_AT - 12 && frame < LANDED_AT + 8 && (
           <div
             style={{
               position: "absolute",
@@ -287,8 +299,8 @@ const Import: React.FC = () => {
               overflow: "hidden",
               border: `4px solid ${C.gold}`,
               margin: -4,
-              transform: `translate(${fly * (540 - PAGE_LEFT - SONG.x - SONG.width / 2)}px, ${-18 * lift + fly * 420}px) rotate(${-3 * lift * (1 - fly)}deg) scale(${1 + 0.05 * lift - fly * 0.35})`,
-              opacity: 1 - ease(fly, [0.7, 1], [0, 1], Easing.linear),
+              transform: `translate(${fly * (540 - PAGE_LEFT - SONG.x - SONG.width / 2)}px, ${-18 * lift + fly * 150}px) rotate(${-3 * lift * (1 - fly)}deg) scale(${1 + 0.05 * lift - fly * 0.2})`,
+              opacity: 1 - ease(frame, [LANDED_AT - 8, LANDED_AT + 8], [0, 1], Easing.linear),
             }}
           >
             <SongSheet />

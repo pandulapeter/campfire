@@ -17,10 +17,6 @@ STEMS="$1"
 OUT="$2"
 BAR=1.5
 
-# The bar (from 0) each track is unmuted on while the band is built, the ones the app unmutes it on (`ENTRANCES` in Promo.kt);
-# one not named here plays from the start.
-ENTRANCES="bass:1 guitar:2 guitar-2:2 keys:3 vibraphone:3"
-
 # name:bus:gain in dB:place from -1 (left) to 1 (right):its own filters
 TRACKS=(
   "kick:drums:-2:0:highpass=f=42,equalizer=f=3200:t=q:w=1:g=4,equalizer=f=350:t=q:w=1:g=-3"
@@ -50,10 +46,7 @@ for track in "${TRACKS[@]}"; do
   inputs+=(-i "$STEMS/$name.wav")
   # Constant power, so that a part is as loud at the side as in the middle.
   read -r left right <<<"$(python3 -c "import math; a = (1 + $place) * math.pi / 4; print(math.cos(a) * 2 ** 0.5, math.sin(a) * 2 ** 0.5)")"
-  entrance="$(tr ' ' '\n' <<<"$ENTRANCES" | awk -F: -v name="$name" '$1 == name { print $2 }')"
-  mute=""
-  [ -n "$entrance" ] && mute="volume=0:enable='lt(t,$entrance*$BAR-0.004)',"
-  graph+="[$index:a]${mute}$filters,volume=${gain}dB,pan=stereo|c0=$left*c0|c1=$right*c0[$name];"
+  graph+="[$index:a]$filters,volume=${gain}dB,pan=stereo|c0=$left*c0|c1=$right*c0[$name];"
   printf -v "$bus" '%s' "${!bus}[$name]"
   index=$((index + 1))
 done

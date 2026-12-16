@@ -26,13 +26,15 @@ so the app does not credit it.
   scene starts on a bar (`S` in `Promo.tsx`, which `cue-sheet.md` tells in words).
 - **A scene's length or the tempo changes `Promo.tsx`, `soundtrack.cho`, the bars named in `mix_soundtrack.sh`,
   `FRAMES_PER_BAR` in `Promo.kt`, and `cue-sheet.md` together.** A clip starts on its scene's first frame (the import's
-  where the page is shared), so what it does on a beat is at a frame of the clip.
+  as the song lands in the phone), so what it does on a beat is at a frame of the clip.
 
 ## The music
 
 - **The backing seen is the one heard.** The Backing screen's draft and the song's style are read from `soundtrack.cho`
   (`PromoLibrary.kt`), never written twice, and nothing plays over those four bars that the screen does not show: no
-  tune, crash, or fill. The bar each track is unmuted on is `ENTRANCES`, in `Promo.kt` and in `mix_soundtrack.sh`. The
+  tune, crash, or fill. The bar each track is unmuted on is
+  `PROMO_ENTRANCES` in `Promo.kt`, which the soundtrack is played by too: an instrument enters on its own first stroke
+  (never cut in by the mix, which lets a stroke before it ring in), softly, over a chord the key is settled in. The
   app's song writes the chorus's chords itself: change them with the soundtrack's.
 - Lively, in a major key, and mixed as a record of a band in a room is: two takes of every strummed instrument left and
   right, one reverb, highs cut above what a microphone would bring.
