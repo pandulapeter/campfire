@@ -162,5 +162,6 @@ The rules are in `presentation/CLAUDE.md` and the packages named; these decide w
 ## Kept in Claude's memory, not here
 
 Account identities, signing details, store status, usage figures, the usage dashboard's setup, CI budget figures,
-and the review sweeps' notes (`<ordinal>-review.md`, which `codebase-review` reads) stay in Claude's memory on the
-owner's machine. Without them, ask the owner before a live sync test, a store or signing task, or a review sweep.
+and the review sweeps' notes (`<ordinal>-review.md`, which `codebase-review` and `app-review` read) stay in Claude's
+memory on the owner's machine. Without them, ask the owner before a live sync test, a store or signing task, or a
+review sweep.

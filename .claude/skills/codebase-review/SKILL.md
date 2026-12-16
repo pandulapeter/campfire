@@ -1,6 +1,6 @@
 ---
 name: codebase-review
-description: The Campfire review-sweep process — read-only area reviewers plus a scoped check of the CLAUDE.md files under the paths changed since the last sweep; verified findings that are simple are fixed on the spot during the review, one commit each; complex ones become one plan file each, indexed by a README.md into parallel lanes with an EXECUTION.md orchestrator brief; and later the execution of those plans (one worktree per lane, one one-line commit per fix, merged in a fixed lane order). Invoke this skill WHENEVER the user asks to review, audit or sweep the codebase (or an area, a platform, performance, stability, "before release/launch"), OR asks to execute, carry out or land the plans in documentation/issues/ (or "follow EXECUTION.md"). Not for reviewing a single diff or PR — that is /code-review.
+description: The Campfire review-sweep process — read-only area reviewers plus a scoped check of the CLAUDE.md files under the paths changed since the last sweep; verified findings that are simple are fixed on the spot during the review, one commit each; complex ones become one plan file each, indexed by a README.md into parallel lanes with an EXECUTION.md orchestrator brief; and later the execution of those plans (one worktree per lane, one one-line commit per fix, merged in a fixed lane order). Invoke this skill WHENEVER the user asks to review, audit, or sweep the code of a feature, an area, a refactor, or the codebase, OR asks to execute, carry out or land the plans in documentation/issues/ (or "follow EXECUTION.md"). Not for a bug hunt of the whole app before a release (that is app-review), nor for a single diff or PR (that is /code-review).
 ---
 
 # Codebase review sweeps
@@ -9,9 +9,9 @@ A sweep has two halves. The **review** finds and verifies issues, **fixes the si
 each, and writes a plan for each complex one. The **execution** lands those plans, in a later turn, and only starts
 when the user says so — never roll from the review into it.
 
-**When to run:** at milestones only — after a planned program lands, before a major release, or when the owner asks;
-never after every batch of commits. Between them, the checks in the loop (the edit hook, the pre-commit hook) keep
-quality.
+**When to run:** after a large feature or a refactor lands, or when the owner asks; never after every batch of commits,
+whose quality the checks in the loop (the edit hook, the pre-commit hook) keep, and never as a release's check, which is
+the `app-review` skill's: it runs the whole app instead of reading what changed.
 
 ## 0. Before anything
 
@@ -26,7 +26,7 @@ quality.
 - Agree on the **angle** and the **budget** if the request leaves them open. The yield comes from a new angle (a
   platform barely run, bad network, low-end devices, scale, stress/monkey tapping, a store's rules), not from
   looking harder at the same code. If the user caps tokens or time ("an hour is enough"), size the fan-out to it:
-  fewer reviewers, one live run at most.
+  fewer reviewers.
 - **Pick each agent's model for its job, without being asked.** Judgement — area reviewers, plan writers, challengers,
   lane agents — runs on the most capable model. Matching text against the code — the docs check, a regression read of
   docs-only commits, applying already-written doc fixes, mechanical moves — runs on a cheaper one (`sonnet`; `haiku`
@@ -37,8 +37,7 @@ quality.
 1. **Area reviewers in parallel** — one `Agent` per area, all spawned in one message, each told: the commit, the
    angle, its area's files, what earlier sweeps settled (so it skips them), and that it must not edit anything. Each
    returns findings with file:line, the quoted code, a concrete failure scenario, severity, platforms, and a proposed
-   fix. Every sweep also has the docs check of section 6. Optionally one agent does a **live run** (a stress run
-   of the app at scale, a throttled link) and reports measurements.
+   fix. Every sweep also has the docs check of section 6.
 2. **Verify every finding against HEAD** — a second pass (you, or writer agents per area) re-reads the code, and where
    a pure function is involved, proves it with a throwaway test in the scratchpad or an untracked probe test that is
    deleted afterwards. A finding that does not hold goes to "Dropped after verification" with one sentence why; it is
