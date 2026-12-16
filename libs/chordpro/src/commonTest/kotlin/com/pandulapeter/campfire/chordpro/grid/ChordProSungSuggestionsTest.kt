@@ -51,4 +51,18 @@ class ChordProSungSuggestionsTest {
         assertEquals(listOf(1, 0), ChordProSungSections.sectionsOf(long).single().matchingGrids.map { it.environment })
         assertEquals("Solo", ChordProSungSuggestions.suggestionsOf(long).single().name)
     }
+
+    @Test
+    fun `a reading for the suggestions matches only the sections with no backing and offers what a full one does`() {
+        val text = "$intro\n\n{x_campfire_over: Intro}\n[G]One [C]two\n\n[G]Three [C]four\n\n{start_of_grid: Solo}\n| G | D |\n{end_of_grid}\n\n{chorus}"
+        val all = ChordProSungSections.sectionsOf(text)
+        val read = ChordProSungSections.sectionsOf(text, SectionMatches.SUGGESTIONS)
+        assertEquals(listOf(listOf(0), listOf(0)), all.map { lyric -> lyric.matchingGrids.map { it.environment } })
+        assertEquals(listOf(emptyList(), listOf(0)), read.map { lyric -> lyric.matchingGrids.map { it.environment } })
+        assertEquals(listOf(emptyList(), emptyList()), read.map { it.similarGrids })
+        assertEquals(all.map { it.copy(matchingGrids = emptyList(), similarGrids = emptyList()) }, read.map { it.copy(matchingGrids = emptyList(), similarGrids = emptyList()) })
+        val names = ChordProSungSections.gridNamesOf(text)
+        assertEquals(ChordProSungSuggestions.suggestionsOf(all, names).map { it.environment }, ChordProSungSuggestions.suggestionsOf(read, names).map { it.environment })
+        assertEquals(List(2) { emptyList() }, ChordProSungSections.sectionsOf(text, SectionMatches.NONE).map { it.matchingGrids })
+    }
 }

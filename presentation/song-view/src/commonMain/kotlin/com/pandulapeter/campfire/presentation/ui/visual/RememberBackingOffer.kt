@@ -19,7 +19,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungChoicesOf
 
 /**
  * Add backing for the part at [block], the lyric section [lyric] headed [title]: the bars on [lane] it could be played
- * over ([offeredBarsOf], found by [names], titled by [gridTitles]), or new bars labelled by that title.
+ * over ([offeredBarsOf] of the section as [VisualSongActions.matchedSectionOf] matches it, found by [names], titled by
+ * [gridTitles]), or new bars labelled by that title.
  */
 @Composable
 internal fun rememberBackingOffer(
@@ -30,15 +31,12 @@ internal fun rememberBackingOffer(
     lane: ChordLane?,
     names: Map<Int, String>,
     gridTitles: Map<Int, String>,
-): BackingOffer {
-    val bars = remember(lyric, lane, names, gridTitles) { lane?.let { offeredBarsOf(lyric, it, names, gridTitles) }.orEmpty() }
-    return remember(actions, block, lyric.section, title, bars) {
-        BackingOffer(
-            bars = bars,
-            onNewBars = { label -> actions.onBackingAdded(block, lyric.section, label, null) },
-            onBarsTaken = { environment -> actions.onBackingAdded(block, lyric.section, title, environment) },
-        )
-    }
+): BackingOffer = remember(actions, block, lyric, title, lane, names, gridTitles) {
+    BackingOffer(
+        barsOf = { lane?.let { offeredBarsOf(actions.matchedSectionOf(lyric), it, names, gridTitles) }.orEmpty() },
+        onNewBars = { label -> actions.onBackingAdded(block, lyric.section, label, null) },
+        onBarsTaken = { environment -> actions.onBackingAdded(block, lyric.section, title, environment) },
+    )
 }
 
 /**

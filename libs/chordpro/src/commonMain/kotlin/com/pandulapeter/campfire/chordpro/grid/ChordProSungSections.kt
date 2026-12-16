@@ -39,13 +39,19 @@ public object ChordProSungSections {
      * Every lyric section of [text] in the order it is sung ([LyricSection]): each section holding lyrics and no grid
      * line, and each recall of such a chorus where the recall stands.
      */
-    public fun sectionsOf(text: String): List<LyricSection> = sectionsOf(Reading(text), withMatchingGrids = true)
+    public fun sectionsOf(text: String): List<LyricSection> = sectionsOf(Reading(text), SectionMatches.ALL)
+
+    /**
+     * [sectionsOf], with only the [matches] asked for worked out: trying every grid against every section is the costly
+     * part of the reading, wanted only by the sheets offering a choice and by the one-press suggestions.
+     */
+    public fun sectionsOf(text: String, matches: SectionMatches): List<LyricSection> = sectionsOf(Reading(text), matches)
 
     /** What is wrong with the grids the sections of [text] are sung over ([SungProblems]), from one parse of it. */
     internal fun problemsOf(text: String): SungProblems {
         val reading = Reading(text)
         val finder = reading.finder
-        val unmatched = sectionsOf(reading, withMatchingGrids = false).filter { (it.grid != null || it.tab != null) && !it.isMatched && !it.isRecall && it.lines.isNotEmpty() }
+        val unmatched = sectionsOf(reading, SectionMatches.NONE).filter { (it.grid != null || it.tab != null) && !it.isMatched && !it.isRecall && it.lines.isNotEmpty() }
             .map { section -> reading.groups[section.section].let { it.directiveLine ?: it.startLine } }
         val shadowed = mutableSetOf<Int>()
         reading.song.blocks.filterIsInstance<ChordProBlock.Section>().mapNotNull { it.sungOver }.distinctBy { it.ordinal }.forEach { sungOver ->
@@ -55,11 +61,9 @@ public object ChordProSungSections {
     }
 
     /**
-     * The lyric sections of [reading]; [withMatchingGrids] works out [LyricSection.matchingGrids] and
-     * [LyricSection.similarGrids] (every grid tried against every section, only for the choices a sheet offers), left
-     * empty otherwise.
+     * The lyric sections of [reading], each with the lists of grids and tabs [matches] asks for, the others left empty.
      */
-    private fun sectionsOf(reading: Reading, withMatchingGrids: Boolean): List<LyricSection> {
+    private fun sectionsOf(reading: Reading, matches: SectionMatches): List<LyricSection> {
         val song = reading.song
         val finder = reading.finder
         val groupAt = reading.groups.withIndex().associate { (index, group) -> group.blocks.first() to index }
@@ -76,7 +80,8 @@ public object ChordProSungSections {
             val played = sungOver?.let(finder::of)
             val grid = played?.environment
             val playedTab = sungOver?.takeIf { played == null && !it.isImplicit }?.let { finder.tabsNamed(it.name).firstOrNull() }?.let(tabs::get)
-            val matchingGrids = if (withMatchingGrids) {
+            val isMatchedToAll = matches == SectionMatches.ALL
+            val matchingGrids = if (isMatchedToAll || matches == SectionMatches.SUGGESTIONS && !isRecall && grid == null) {
                 // Fewest passes first: a grid playing the section through once is its own part, one going round is a fragment of it.
                 // A grid matched as written comes before one that must be folded first, which rewrites it.
                 finder.grids.mapNotNull { grid ->
@@ -87,12 +92,12 @@ public object ChordProSungSections {
                 emptyList()
             }
             val chordLines = ChordProChartFromChords.chordLinesOf(lines)
-            val similarGrids = if (withMatchingGrids) {
+            val similarGrids = if (isMatchedToAll) {
                 SimilarGrids.of(namedGrids, chordLines, matching = matchingGrids.mapTo(mutableSetOf()) { it.environment })
             } else {
                 emptyList()
             }
-            val matchingTabs = if (withMatchingGrids) {
+            val matchingTabs = if (isMatchedToAll) {
                 finder.tabNames.mapNotNull { (environment, name) ->
                     tabs[environment]?.takeIf { finder.tabsNamed(name).firstOrNull() == environment }
                         ?.let { ChordProPlays.tabTimesOf(it, lines) }?.let { MatchingGrid(environment, it) }

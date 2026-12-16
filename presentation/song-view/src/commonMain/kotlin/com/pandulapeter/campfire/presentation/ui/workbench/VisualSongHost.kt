@@ -292,6 +292,7 @@ private fun rememberVisualSongActions(
                 onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, writingFor?.selector, "Visual section added") },
                 onChorusRepeated = edits::chorusRepeated,
             ),
+            matchedSectionOf = { lyric -> currentReading.matchedSectionOf(lyric) },
         )
     }
 }

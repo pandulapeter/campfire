@@ -17,14 +17,18 @@ package com.pandulapeter.campfire.chordpro.grid
 public object ChordProSungSuggestions {
 
     /** Every grid of [text] some sections with no backing match first, in the order the file writes the grids. */
-    public fun suggestionsOf(text: String): List<SungSuggestion> {
-        val names = ChordProSungSections.gridNamesOf(text)
-        return ChordProSungSections.sectionsOf(text)
-            .filter { !it.isRecall && it.grid == null && it.matchingGrids.isNotEmpty() }
-            .groupBy { it.matchingGrids.first().environment }
-            .mapNotNull { (environment, sections) -> names[environment]?.let { SungSuggestion(environment, it, sections) } }
-            .sortedBy { it.environment }
-    }
+    public fun suggestionsOf(text: String): List<SungSuggestion> =
+        suggestionsOf(ChordProSungSections.sectionsOf(text, SectionMatches.SUGGESTIONS), ChordProSungSections.gridNamesOf(text))
+
+    /**
+     * [suggestionsOf] from a text's lyric sections read already, with [SectionMatches.SUGGESTIONS] at least, and the names
+     * its grids are found by ([ChordProSungSections.gridNamesOf]).
+     */
+    public fun suggestionsOf(sections: List<LyricSection>, names: Map<Int, String>): List<SungSuggestion> = sections
+        .filter { !it.isRecall && it.grid == null && it.matchingGrids.isNotEmpty() }
+        .groupBy { it.matchingGrids.first().environment }
+        .mapNotNull { (environment, matched) -> names[environment]?.let { SungSuggestion(environment, it, matched) } }
+        .sortedBy { it.environment }
 
     /**
      * [text] with every section the suggestion of the grid [environment] names sung over it, writing no `times`: the play

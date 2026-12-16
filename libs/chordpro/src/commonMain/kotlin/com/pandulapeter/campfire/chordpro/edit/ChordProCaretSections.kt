@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.GridFinder
 import com.pandulapeter.campfire.chordpro.grid.GridEnvironmentSpan
 import com.pandulapeter.campfire.chordpro.grid.GridSectionHiding
+import com.pandulapeter.campfire.chordpro.grid.SectionMatches
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
@@ -106,7 +107,7 @@ public object ChordProCaretSections {
     private fun lyricGroupAt(text: String, caret: Int): SectionGroup? {
         val line = lineOf(text, caret)
         val groups = ChordProParser.readAsWritten(text).groups
-        val lyric = ChordProSungSections.sectionsOf(text).filter { !it.isRecall }.map { it.section }.toSet()
+        val lyric = ChordProSungSections.sectionsOf(text, SectionMatches.NONE).filter { !it.isRecall }.map { it.section }.toSet()
         return groups.indices.firstOrNull { it in lyric && line in groups[it].firstLine..groups[it].endLine }?.let(groups::get)
     }
 

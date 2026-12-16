@@ -55,14 +55,16 @@ internal fun AddBackingMenu(
     OverflowMenu(
         modifier = modifier,
         button = { open ->
-            val only = offer.bars.singleOrNull { it.isMatching }
             AddBackingChip(
                 title = title,
                 style = style,
-                onClick = when {
-                    offer.bars.isEmpty() -> { { isNaming = true } }
-                    only != null -> { { offer.onBarsTaken(only.environment) } }
-                    else -> open
+                onClick = {
+                    val only = offer.bars.singleOrNull { it.isMatching }
+                    when {
+                        offer.bars.isEmpty() -> isNaming = true
+                        only != null -> offer.onBarsTaken(only.environment)
+                        else -> open()
+                    }
                 },
             )
         },
