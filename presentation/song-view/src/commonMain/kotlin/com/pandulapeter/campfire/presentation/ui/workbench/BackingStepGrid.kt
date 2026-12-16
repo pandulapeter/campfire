@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -163,10 +164,10 @@ private fun StepGridRow(
     onHeadClicked: () -> Unit,
     onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
 ) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-    val contentAlpha = animateFloatAsState(
-        targetValue = if (isHeard) 1f else SILENT_ALPHA,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-    )
+    // How much of the track is heard, which its name, its cells, and the playhead's light on them all follow. Slower than
+    // the theme's effects, whose few frames read as a cut on a whole row of cells.
+    val audibility = animateFloatAsState(targetValue = if (isHeard) 1f else 0f, animationSpec = tween(AUDIBILITY_MILLIS))
+    val contentAlpha = remember(audibility) { { SILENT_ALPHA + (1f - SILENT_ALPHA) * audibility.value } }
     Row(
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -178,7 +179,7 @@ private fun StepGridRow(
                 selects = headSelects,
                 level = level,
                 isHeard = isHeard,
-                contentAlpha = { contentAlpha.value },
+                contentAlpha = contentAlpha,
                 onSelected = onHeadSelected,
                 onSettingsOpened = onHeadClicked,
             )
@@ -190,11 +191,11 @@ private fun StepGridRow(
             // has no overscroll: an effect is each row's own, so a stretch or a bounce would pull the row dragged out of line.
             modifier = if (row != null) {
                 Modifier
-                    .graphicsLayer { alpha = contentAlpha.value }
+                    .graphicsLayer { alpha = contentAlpha() }
                     .fadingHorizontalEdges(horizontalScrollState)
                     .horizontalScroll(horizontalScrollState, overscrollEffect = null)
             } else {
-                Modifier.graphicsLayer { alpha = contentAlpha.value }
+                Modifier.graphicsLayer { alpha = contentAlpha() }
             },
             track = track,
             bars = row,
@@ -202,7 +203,7 @@ private fun StepGridRow(
             stepWidth = stepWidth,
             stamp = stamp,
             litStep = litStep,
-            isHeard = isHeard,
+            audibility = audibility,
             appDirection = appDirection,
             onCellChanged = onCellChanged,
             lockedColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -212,3 +213,6 @@ private fun StepGridRow(
 
 /** How faded the name and the cells of a track the mix silences are, as a disabled control's content. */
 private const val SILENT_ALPHA = 0.38f
+
+/** How long a track takes to fade as it is muted or heard again. */
+private const val AUDIBILITY_MILLIS = 350

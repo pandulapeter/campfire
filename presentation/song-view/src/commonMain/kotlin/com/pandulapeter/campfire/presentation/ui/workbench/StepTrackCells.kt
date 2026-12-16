@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -62,7 +63,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
  * a shade apart so the beats can be counted. A tap writes the track's current value, the value strip's [stamp], and a tap
  * on a cell holding it already rests it ([stampedStep]), so that a run of steps is a tap each; a long press, a right
  * click, or Shift + F10 opens a list of what the cell can hold ([stepChoicesOf]), a pick there writing that step alone,
- * the current value left as it was. The playhead lights none of a track that is not heard ([isHeard]). A screen reader hears what a tap sets and has every choice as an action. A track the grid
+ * the current value left as it was. The playhead lights a track by as much of it as is heard ([audibility]), a silent one not at all. A screen reader hears what a tap sets and has every choice as an action. A track the grid
  * cannot edit ([bars] null) says so in place of its cells, and plays as written. Laid out left to right by its row, the
  * cells' dropdowns and the locked line take [appDirection] back.
  */
@@ -75,7 +76,7 @@ internal fun StepTrackCells(
     stepWidth: Dp,
     stamp: BackingStep,
     litStep: State<LitStep?>,
-    isHeard: Boolean,
+    audibility: State<Float>,
     appDirection: LayoutDirection,
     onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
     lockedColor: Color,
@@ -104,7 +105,7 @@ internal fun StepTrackCells(
                         name = textResource(Res.string.backing_track_step, trackName, (bar * cells.size + index + 1).toString()),
                         width = stepWidth,
                         isBeatStart = index % stepsPerBeat == 0,
-                        isLit = { isHeard && litStep.value?.lights(track, bar, index) == true },
+                        light = { if (litStep.value?.lights(track, bar, index) == true) audibility.value else 0f },
                         instrument = track.instrument,
                         stamp = stamp,
                         choices = choices,
@@ -141,7 +142,7 @@ private fun StepCell(
     name: String,
     width: Dp,
     isBeatStart: Boolean,
-    isLit: () -> Boolean,
+    light: () -> Float,
     instrument: BackingInstrument?,
     stamp: BackingStep,
     choices: List<Pair<BackingStep, String>>,
@@ -174,7 +175,7 @@ private fun StepCell(
             name = name,
             instrument = instrument,
             isBeatStart = isBeatStart,
-            isLit = isLit,
+            light = light,
         )
     },
 ) { select ->
@@ -198,7 +199,7 @@ private fun StepCell(
 
 /**
  * A cell's look: filled while it sounds, the beat's first a shade apart, and the step lit while the playhead is on it.
- * [isLit] is read only while drawing (the fill and the mark's [ColorProducer]), so the playhead moving on composes and
+ * [light], from 0 for an unlit step to 1 for a lit one, is read only while drawing (the fill and the mark's [ColorProducer]), so the playhead moving on composes and
  * measures no cell; every cell of the grid reads it, so each is drawn again, which is a rounded rectangle and a token.
  */
 @Composable
@@ -208,7 +209,7 @@ private fun CellMark(
     name: String,
     instrument: BackingInstrument?,
     isBeatStart: Boolean,
-    isLit: () -> Boolean,
+    light: () -> Float,
 ) {
     val colors = MaterialTheme.colorScheme
     val isSounding = step !is BackingStep.Rest && step !is BackingStep.Hold
@@ -226,7 +227,7 @@ private fun CellMark(
         modifier = modifier
             .drawBehind {
                 drawRoundRect(
-                    color = if (isLit()) colors.primary else container,
+                    color = lerp(container, colors.primary, light()),
                     cornerRadius = CornerRadius(CELL_CORNER_RADIUS.toPx()),
                 )
             }
@@ -243,7 +244,7 @@ private fun CellMark(
             style = MaterialTheme.typography.titleSmall.copy(
                 fontWeight = if (step == BackingStep.Hit(isAccent = true)) FontWeight.Bold else FontWeight.Normal,
             ),
-            color = ColorProducer { if (isLit()) colors.onPrimary else content },
+            color = ColorProducer { lerp(content, colors.onPrimary, light()) },
         )
     }
 }
