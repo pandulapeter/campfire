@@ -50,7 +50,7 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
 - Every write holds one lock, plus `LibraryFileLock`, from reading the setlist **from its file** to the cache update:
   sync writes setlists behind the repository's back, and a change built on the stale cache would upload the old version
   over another device's edit. A gone file drops the setlist and changes nothing; an undecodable one is changed as
-  cached.
+  cached, but one a newer version wrote is left alone, as if gone.
 - **Every setlist has a date**: an import dates a dateless setlist with today (the demo's included) unless it replaces a
   library setlist, whose day it keeps. No read writes: an undated file is listed with today in memory
   (`ParsedSetlist.isDated` false). `writeDays` saves those days after `loadSetlistsIfNeeded` / `rescan` publish, from a
