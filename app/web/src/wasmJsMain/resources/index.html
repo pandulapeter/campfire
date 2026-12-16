@@ -40,6 +40,31 @@
             }
         }(window.location));
     </script>
+    <!-- Compose mirrors a text field into a hidden editable element and puts the field's selection into it with
+         Selection.setBaseAndExtent, at offsets of its single text node. A value of the field it hands over late, after
+         the browser has already applied a newer edit to that element itself (a long frame, then a pasted or composed
+         text of several lines, which the browser splits into several nodes, or a deletion that shortened it), can lie
+         past that node's end: the call then throws inside Compose's text input, which stops the whole app with the
+         text typed so far never reaching it. Held to the node's length, the selection lands short of where it was
+         meant to be for that moment, and the field's next value puts text and selection right again. Nothing else on
+         the page sets a selection. -->
+    <script id="campfire-selection-guard" type="application/javascript">
+        (function (selection, node) {
+            var setBaseAndExtent = selection.setBaseAndExtent;
+            function lengthOf(target) {
+                return target.nodeType === node.TEXT_NODE ? target.length : target.childNodes.length;
+            }
+            selection.setBaseAndExtent = function (anchorNode, anchorOffset, focusNode, focusOffset) {
+                return setBaseAndExtent.call(
+                    this,
+                    anchorNode,
+                    Math.min(anchorOffset, lengthOf(anchorNode)),
+                    focusNode,
+                    Math.min(focusOffset, lengthOf(focusNode))
+                );
+            };
+        }(window.Selection.prototype, window.Node));
+    </script>
     <!-- The decisions behind keeping the app in the browser and handing it shared links (see the end of the page),
          apart from everything that acts on them so that app/web/tests/offline.test.cjs can run them as they are. Plain
          functions of what the build says, what the cache holds, what the deployment answered, and what the address and

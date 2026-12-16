@@ -50,6 +50,10 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   The browser versions named must stay in step with the probes.
 - Compose empties the element it gets, so it gets `#app` and the loading screen is a sibling. `CampfireApp` waits two
   frames before `onAppReady` (`withFrameNanos` resumes while its own frame is still being assembled).
+- **`campfire-selection-guard` holds `Selection.setBaseAndExtent` to the node's length** (tested): Compose's web text
+  input hands a field's value to its hidden element late, after the browser applied a newer edit there (a multi-line
+  insert splits the node, a deletion shortens it), and a selection past the node's end threw inside Compose, stopping the
+  whole app with the typed text lost (Compose Multiplatform 1.13; remove once upstream stops applying stale values).
 - `#app` has `touch-action: none`, overriding Compose's `pan-x pan-y`, so the browser never takes a drag still inside
   Compose's touch slop. Set on the container because the canvas is in Compose's shadow root.
 
