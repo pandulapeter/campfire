@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.state
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -129,6 +131,21 @@ internal class AppExitTest {
         onNode(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
         waitForIdle()
         assertEquals(1, exits)
+        assertEquals(0, cancellations)
+    }
+
+    @Test
+    fun `an exit with unsaved editor text runs after Save once the file holds the text`() = runAppTest {
+        openEditor()
+        typeLine()
+        var exits = 0
+        var cancellations = 0
+        runOnIdle { viewModel.appExitController.requestExit(onExit = { exits++ }, onCancelled = { cancellations++ }) }
+        waitForIdle()
+        onNode(hasText(string(Res.string.save)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        waitForLibrary { TYPED_TEXT in File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() }
+        waitUntil(timeoutMillis = 10_000) { exits == 1 }
+        onAllNodesWithText(string(Res.string.song_editor_unsaved_changes)).assertCountEquals(0)
         assertEquals(0, cancellations)
     }
 
