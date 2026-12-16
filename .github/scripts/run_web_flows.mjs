@@ -389,6 +389,14 @@ async function pressInLongFrame(...keys) {
     await Promise.all(taken);
 }
 
+/** Composes the text as an input method does, each step in the place of the one before, and commits the last. */
+async function compose(...steps) {
+    for (const text of steps) {
+        await page('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length });
+    }
+    await page('Input.insertText', { text: steps.at(-1) });
+}
+
 /** Waits for the page to have drawn the number of frames. */
 async function frames(count) {
     await page('Runtime.evaluate', {
@@ -535,14 +543,27 @@ try {
         await startApp();
         await tap(/^Typed Song$/);
         await waitFor(/Typed by the flow/);
-        // A letter typed over everything leaves nothing of it, the final line break the browser's range stops before
-        // included. Never saved.
+        // Text composed on the empty last line belongs there, as one word, and so does what is typed and composed after it.
         await tap(/^Song actions$/);
         await tap(/^Edit song file$/);
         await tap(/^Text$/);
         await tap(/^\{title: Typed Song\}$/);
         await press('Enter');
         await waitForFieldEnding('Typed by the flow\n');
+        await frames(5);
+        // Deleted in the frame it came in, which leaves the app's text as it was, and then composed for good.
+        await compose('か');
+        await press('Backspace');
+        await frames(5);
+        await compose('に', 'にほ', '日本');
+        await waitForFieldEnding('Typed by the flow\n日本');
+        await frames(5);
+        await compose('ご', '語');
+        await press('x');
+        await waitForFieldEnding('Typed by the flow\n日本語x');
+        // A letter typed over everything leaves nothing of it, its final line break included. Never saved.
+        await press('Enter');
+        await waitForFieldEnding('日本語x\n');
         await press('SelectAll');
         await frames(5);
         await press('x');
