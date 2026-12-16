@@ -23,8 +23,16 @@ import androidx.compose.ui.unit.LayoutDirection
  * The layouts of the lines [highlightedLines] draws, each line laid out alone with its own styles, kept from one drawing
  * to the next: a keystroke draws the lines around the caret again, and only the one it changed is laid out anew. Every
  * drawing keeps what it drew and lets go of the rest, so what is kept is never more than the lines drawn.
+ *
+ * A kept line is laid out anew once a font it was laid out with has changed ([hasStaleFonts]), as Compose lays out its
+ * own texts again: a font the web downloads for a character the bundled ones lack, or Android's emoji arriving after
+ * the line was first drawn, would otherwise leave it drawn without them, where the field's own layout has them. Read
+ * while drawing, which a font arriving then draws again.
  */
-internal class LineLayouts(private val measurer: TextMeasurer) {
+internal class LineLayouts(
+    private val measurer: TextMeasurer,
+    private val hasStaleFonts: (TextLayoutResult) -> Boolean = { it.multiParagraph.intrinsics.hasStaleResolvedFonts },
+) {
 
     private var style: TextStyle? = null
     private var density: Density? = null
@@ -71,7 +79,7 @@ internal class LineLayouts(private val measurer: TextMeasurer) {
 
     private fun layout(text: String, spans: List<AnnotatedString.Range<SpanStyle>>): TextLayoutResult {
         val line = Line(text, spans)
-        val layout = drawn[line] ?: kept.remove(line) ?: measurer.measure(
+        val layout = drawn[line] ?: kept.remove(line)?.takeUnless(hasStaleFonts) ?: measurer.measure(
             text = AnnotatedString(text, spans),
             style = checkNotNull(style),
             // Never wrapped, as the field's lines never are, and never cut, whatever its width.
