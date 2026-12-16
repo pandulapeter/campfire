@@ -43,13 +43,6 @@ export const fontFaces = `
 export const SANS = "Inter";
 export const MONO = "JBM";
 
-/** A spring that starts at [from] frames, 0 → 1. */
-export const useSpring = (from: number, config: { damping?: number; stiffness?: number; mass?: number } = {}) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  return spring({ frame: frame - from, fps, config: { damping: 14, stiffness: 140, mass: 0.8, ...config } });
-};
-
 /** A punch that peaks on [at] and decays: for things that pulse on the beat. */
 export const pulse = (frame: number, at: number, length = 18) => {
   const t = frame - at;

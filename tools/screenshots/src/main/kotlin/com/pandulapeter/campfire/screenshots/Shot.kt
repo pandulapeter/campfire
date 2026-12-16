@@ -228,17 +228,6 @@ internal class ShotScope(
         drag(from, Offset(from.x, from.y - device.heightPx * fraction))
     }
 
-    /** Scrolls the text field on screen the way [scrollTo] scrolls a list, its text moved up by [fraction] of the screen's height. */
-    @OptIn(ExperimentalComposeUiApi::class)
-    suspend fun scrollTextField(fraction: Float) {
-        val from = checkNotNull(
-            scene.semanticsOwners.firstNotNullOfOrNull { owner ->
-                owner.unmergedRootSemanticsNode.find { it.config.getOrNull(SemanticsProperties.EditableText) != null }
-            },
-        ) { "There is no text field on screen." }.boundsInRoot.center.onScreen()
-        drag(from, Offset(from.x, from.y - device.heightPx * fraction))
-    }
-
     private suspend fun drag(from: Offset, to: Offset) {
         touch(PointerEventType.Press, from)
         repeat(SCROLL_FRAMES) { frame ->
