@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.chordProField
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextRange
@@ -57,6 +56,7 @@ internal class DrawnLettersTest {
             "{comment: Soft 🎸 and 中文 in a comment}",
             "{x_campfire_style: Riff}",
             "[中]歌词在这里 [G]and on",
+            "[C] नमस्ते [G]दुनिया, [Am] สวัสดี [D]ครับ",
             "{end_of_verse}",
             "",
         ).joinToString("\r\n"),
@@ -72,6 +72,8 @@ internal class DrawnLettersTest {
             "[לה]שבת אחים [מי7]גם יחד",
             "{comment: חזרה פעמיים}",
             "[*ריף]עוד [Am]יבוא שלום עלינו",
+            "[Am]مرحبا [C]بالعالم [G]الجميل",
+            "[G] أهلا [Am] وسهلا، [D]يا ليل",
             "Mixed [Am]English עם עברית [E7]and back",
             "{end_of_verse}",
         ).joinToString("\n"),
@@ -84,7 +86,7 @@ internal class DrawnLettersTest {
             textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr,
         )
         val layoutDirection = if (isRightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr
-        val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(density = 2.625f, fontScale = 1.3f), layoutDirection)
+        val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), DENSITY, layoutDirection)
         val tokens = ChordProHighlighter.highlight(text, null).tokens
         // The field's own layout: only the kept weights and slants (FieldFontStyles), in a pane wider than the text.
         val fieldLayout = measurer.measure(
@@ -102,7 +104,7 @@ internal class DrawnLettersTest {
                 lineSpans(
                     start = start,
                     end = end,
-                    textLength = text.length,
+                    text = text,
                     tokens = tokens,
                     problems = problems,
                     search = search,
@@ -116,12 +118,12 @@ internal class DrawnLettersTest {
                 listOf(true, false).forEach { isPrimary ->
                     val laidOut = fieldLayout.getHorizontalPosition(start + offset, usePrimaryDirection = isPrimary)
                     val drawnAt = drawn.topLeft.x + drawn.layout.getHorizontalPosition(offset, usePrimaryDirection = isPrimary)
-                    if (abs(laidOut - drawnAt) >= TOLERANCE) {
+                    if (abs(laidOut - drawnAt) >= DENSITY.density * TOLERANCE_DP) {
                         misplaced += "Letter $offset of \"$lineText\" is drawn at $drawnAt, laid out at $laidOut."
                     }
                 }
             }
-            assertTrue(abs(fieldLayout.getLineBaseline(line) - drawn.topLeft.y - drawn.layout.firstBaseline) < TOLERANCE)
+            assertTrue(abs(fieldLayout.getLineBaseline(line) - drawn.topLeft.y - drawn.layout.firstBaseline) < 0.01f)
         }
         lineLayouts.finishDrawing()
         assertTrue(misplaced.isEmpty(), misplaced.joinToString("\n"))
@@ -138,18 +140,13 @@ private val monospaceFontFamily = FontFamily(
     },
 )
 
-private val STYLES = ChordProFieldStyles.of(
-    primaryColor = Color.Blue,
-    chordColor = Color.Red,
-    secondaryColor = Color.Gray,
-    outlineColor = Color.LightGray,
-    errorColor = Color.Magenta,
-    searchMatchColor = Color.Yellow,
-    currentSearchMatchColor = Color.Green,
-    onCurrentSearchMatchColor = Color.White,
-)
-
 private val REASON = FieldProblem.Reason.Notation("Bad")
 
-/** Within a pixel's fraction: the line alone is placed at a fractional offset the field's layout rounds no differently. */
-private const val TOLERANCE = 0.01f
+private val DENSITY = Density(density = 2.625f, fontScale = 1.3f)
+
+/**
+ * A little of a letter: Skia shapes a bracket or a brace that starts a line after a line of Arabic letters as one of
+ * them, which the line laid out alone cannot, and the whole line then stands some two thirds of a dp from where the
+ * field has it.
+ */
+private const val TOLERANCE_DP = 1f

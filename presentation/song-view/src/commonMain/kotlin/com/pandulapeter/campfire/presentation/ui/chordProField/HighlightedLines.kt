@@ -62,7 +62,7 @@ internal fun Modifier.highlightedLines(
                 lineSpans(
                     start = start,
                     end = end,
-                    textLength = text.length,
+                    text = text,
                     tokens = tokens,
                     problems = problems,
                     search = search,

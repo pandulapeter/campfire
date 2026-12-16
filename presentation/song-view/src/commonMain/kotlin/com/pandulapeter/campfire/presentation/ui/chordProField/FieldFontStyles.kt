@@ -51,9 +51,12 @@ internal fun keptFontStyles(
     val style = styles.of(token.type)
     if (style.fontWeight == null && style.fontStyle == null) return@mapNotNull null
     val end = token.end.coerceAtMost(text.length)
-    val isEvenlyWide = (token.start until end).all { text[it] < FIRST_UNEVEN_CHARACTER || text[it] in ACCIDENTALS }
-    if (isEvenlyWide) null else AnnotatedString.Range(SpanStyle(fontWeight = style.fontWeight, fontStyle = style.fontStyle), token.start, end)
+    if (isEvenlyWide(text, token.start, end)) null else AnnotatedString.Range(SpanStyle(fontWeight = style.fontWeight, fontStyle = style.fontStyle), token.start, end)
 }
+
+/** Whether the letters of [text] from [start] to [end] (exclusive) are as wide in bold and italic as plain. */
+internal fun isEvenlyWide(text: CharSequence, start: Int, end: Int) =
+    (start until end).all { text[it] < FIRST_UNEVEN_CHARACTER || text[it] in ACCIDENTALS }
 
 /** Hebrew's first letter: the bundled font's letters before it are as wide in bold as in regular. */
 private const val FIRST_UNEVEN_CHARACTER = '֐'

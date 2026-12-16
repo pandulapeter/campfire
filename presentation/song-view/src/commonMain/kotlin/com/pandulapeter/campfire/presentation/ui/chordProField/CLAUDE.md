@@ -37,7 +37,10 @@ here so that every screen typing ChordPro shares it.
   lays out the whole song once without styles and a screenful of lines with them; a styled layout of the whole song cost
   seconds a letter in a long one (Android draws every line of a layout whatever its clip, the web lost keys' order
   behind such frames). A token whose letters are wider in bold or italic (Hebrew, Arabic, a system font's) keeps that
-  style in the field too (`FieldFontStyles`), so the caret stays between the drawn letters.
+  style in the field too (`FieldFontStyles`), so the caret stays between the drawn letters (`DrawnLettersTest`). On a
+  line of Arabic letters the other tokens are drawn without weight or slant instead (`lineSpans`): Skia shapes its
+  spaces and brackets with its letters, so a bold chord moves them, and kept bold in the field the chords of a long
+  Arabic or Persian song cost Android most of a second a letter.
 - Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour, and so are the `FieldProblems` handed
   in: the notation engine's messages (the editor's) and the ChordPro problem reader's (`ChordProProblems`: backing lines
   and grids only, never chords over lyrics; a style named is the text's own or a built-in's id; tabs only in the

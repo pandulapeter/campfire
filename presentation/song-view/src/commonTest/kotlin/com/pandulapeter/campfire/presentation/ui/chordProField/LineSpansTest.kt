@@ -75,6 +75,14 @@ class LineSpansTest {
         assertEquals(listOf(range(STYLES.invalid, 0, 3)), spansOfLine(text, text.indexOf("now"), problems = listOf(FieldProblem(range = 14..16, reason = REASON))))
     }
 
+    @Test
+    fun `on a line of arabic letters a chord the field lays out plain is drawn without its weight`() {
+        val text = "[Am]مرحبا [دو]كلمة\n[C]Sing"
+        val plainChord = STYLES.chord.copy(fontWeight = null)
+        assertEquals(listOf(range(plainChord, 0, 4), range(STYLES.chord, 10, 14)), spansOfLine(text, 0))
+        assertEquals(listOf(range(STYLES.chord, 0, 3)), spansOfLine(text, text.indexOf("[C]")))
+    }
+
     private fun spansOfLine(
         text: String,
         start: Int,
@@ -84,7 +92,7 @@ class LineSpansTest {
     ) = lineSpans(
         start = start,
         end = text.indexOf('\n', start).takeIf { it >= 0 } ?: text.length,
-        textLength = text.length,
+        text = text,
         tokens = ChordProHighlighter.tokenize(text),
         problems = problems,
         search = search,
