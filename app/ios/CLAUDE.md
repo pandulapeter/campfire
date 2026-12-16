@@ -21,6 +21,8 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 - The window's `overrideUserInterfaceStyle` follows the theme: the status bar, pickers, share sheet, and keyboard follow
   UIKit's style, not Compose's theme.
 - `LaunchScreen.storyboard` is the catalog's `LaunchBackground` color, matching the first frame.
+- **`onFocusBehavior` is `DoNothing`**: the app keeps fields above the keyboard by its inset, as on Android; Compose's
+  shift of the whole view comes on top of it and pushes a sheet opened onto a field up by the keyboard's height.
 - **App icon**: iOS shows an unsuppressible alert per `setAlternateIconName` and refuses it while the app is not
   active, so it is asked only after the color has been stable for a second while resumed, and again at every resume.
 - The debug build's icons are under the same names in `DebugAppIcons.xcassets`; each configuration excludes the

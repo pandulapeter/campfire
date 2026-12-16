@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire
 
+import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
@@ -100,7 +101,11 @@ fun CampfireViewController(
     val fileOpener = IosFileOpener { requireNotNull(controller) }
     val widgetFiles = IosWidgetFiles(reloadTimelines = reloadWidgetTimelines)
     val widgetPlacement = IosWidgetPlacement(readPlacedKinds = readPlacedWidgetKinds)
-    return ComposeUIViewController {
+    // The app keeps a focused field above the keyboard itself, as Android has it do: every screen, sheet, and field pads
+    // or scrolls by the keyboard's inset. Compose's own shift of the whole view would come on top of that, and it is worked
+    // out from where the field is when the keyboard arrives: a sheet opening onto a field is still sliding in then, so the
+    // view would stay shifted up by the keyboard's height after the sheet has settled above the keyboard on its own.
+    return ComposeUIViewController(configure = { onFocusBehavior = OnFocusBehavior.DoNothing }) {
         CampfireIosApp(
             urlOpener = ::openUrl,
             filePicker = filePicker,
