@@ -76,9 +76,11 @@
          already do, so that Compose deletes at its own caret by its own key bindings (a letter, a word with Alt, to the
          line's start with Cmd), and its beforeinput carries no edit: the browser still deletes in the element, which
          keeps the element's caret where Compose's is (prevented, the browser's caret stayed behind and Compose took it
-         up from a late selection change, a letter or two off when keys come faster than frames). A range left to
-         the browser is moved past a final line break the caret stands after. Edits that come without their key (IME
-         composition, dead keys, autocorrect, suggestions, dictation, a phone's on-screen keys) are left as they come. -->
+         up from a late selection change, a letter or two off when keys come faster than frames). A key is stamped with
+         the time it is dispatched, so that Compose, which sorts a frame's events by time, runs it after the letter typed
+         before it. A range left to the browser is moved past a final line break the caret stands after. Edits that come
+         without their key (IME composition, dead keys, autocorrect, suggestions, dictation, a phone's on-screen keys)
+         are left as they come. -->
     <script id="campfire-text-input" type="application/javascript">
         (function (win) {
             var CARET_EDITS = { insertText: true, deleteContentBackward: true, deleteWordBackward: true };
@@ -125,12 +127,17 @@
                 compositionEnd = event.timeStamp;
             }, true);
             win.addEventListener('keydown', function (event) {
+                // Compose drops a key stamped before the last composition's end, as the one that ended it.
+                var endedComposition = event.timeStamp !== 0 && event.timeStamp < compositionEnd;
                 // Apart either way: Safari may send the key under a time before the composition's end, and iOS under none (0).
                 if (event.key === 'Backspace' && Math.abs(event.timeStamp - compositionEnd) < COMPOSITION_FRAME) {
                     keyDown = null;
                     return;
                 }
                 keyDown = isComposeInput(event) && !event.isComposing ? { key: event.key, code: event.code } : null;
+                // Compose runs a frame's events by their times, and a key's is when it was pressed, a beforeinput's when it
+                // was dispatched: in a long frame a key would overtake the letter typed before it.
+                if (keyDown && !endedComposition) answer(event, 'timeStamp', win.performance.now());
                 // Compose leaves a key named Backspace to its beforeinput.
                 if (keyDown && keyDown.key === 'Backspace' && isKeyboardBackspace(event)) answer(event, 'key', 'Backspace key');
             }, true);

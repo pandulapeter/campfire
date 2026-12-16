@@ -356,13 +356,33 @@ const KEYS = {
     },
 };
 
-/** Presses the keys one after another without waiting for the screen, a letter or a name of KEYS each. */
+/** The events of a key pressed and released, a letter or a name of KEYS. */
+function keyEvents(name) {
+    const event = KEYS[name] ?? { key: name, text: name };
+    return [
+        { type: 'keyDown', ...event },
+        { type: 'keyUp', key: event.key, code: event.code, windowsVirtualKeyCode: event.windowsVirtualKeyCode },
+    ];
+}
+
+/** Presses the keys one after another without waiting for the screen. */
 async function press(...keys) {
-    for (const key of keys) {
-        const event = KEYS[key] ?? { key, text: key };
-        await page('Input.dispatchKeyEvent', { type: 'keyDown', ...event });
-        await page('Input.dispatchKeyEvent', { type: 'keyUp', key: event.key, code: event.code, windowsVirtualKeyCode: event.windowsVirtualKeyCode });
+    for (const event of keys.flatMap(keyEvents)) {
+        await page('Input.dispatchKeyEvent', event);
     }
+}
+
+/**
+ * Presses the keys while a frame of the page is long: all of them, 80 ms apart, are in the browser before the page takes
+ * the first, so nothing here waits for a key to be taken, as press does.
+ */
+async function pressInLongFrame(...keys) {
+    const taken = [page('Runtime.evaluate', { expression: 'for (const end = performance.now() + 300; performance.now() < end;);' })];
+    for (const key of keys) {
+        await new Promise((resolve) => setTimeout(resolve, 80));
+        taken.push(...keyEvents(key).map((event) => page('Input.dispatchKeyEvent', event)));
+    }
+    await Promise.all(taken);
 }
 
 /** Waits for the text field's whole text, as the app holds it, to end with the text. */
@@ -480,6 +500,11 @@ try {
         await waitForFieldEnding('flow\none\ntwo');
         await press('Enter', 'Backspace', 'Enter', 'k', 'e', 'y', 'n', 'Backspace', 'b', 'o', 'a', 'r', 'd');
         await waitForFieldEnding('flow\none\ntwo\nkeyboard');
+        // A Backspace pressed in a long frame must not overtake the letter before it; the letter after both shows where
+        // they landed.
+        await pressInLongFrame('x', 'Backspace');
+        await press('s');
+        await waitForFieldEnding('flow\none\ntwo\nkeyboards');
         await press('DeleteWord', 'Backspace', 'DeleteWord', 'Backspace', 'DeleteWord', 'Backspace');
         await waitForFieldEnding('{end_of_verse}\n[G]Typed by the flow');
         await tap(/^Save$/);

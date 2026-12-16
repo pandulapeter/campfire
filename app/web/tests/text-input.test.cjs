@@ -24,6 +24,8 @@ const script = page.match(/<script id="campfire-text-input"[^>]*>([\s\S]*?)<\/sc
 const TEXT_NODE = 3;
 const composeInput = { classList: { contains: name => name === 'compose-backing-field' } };
 const otherInput = { classList: { contains: () => false } };
+/** What the page's clock says, past every time a test stamps an event with. */
+const NOW = 5000;
 const shadowHost = { classList: { contains: () => false } };
 
 /** Compose's hidden element holding [text] with Compose's caret at [caret], and a page running the script over it. */
@@ -40,6 +42,7 @@ function browser(text, caret = text.length) {
         Node: { TEXT_NODE },
         Selection,
         StaticRange,
+        performance: { now: () => NOW },
         addEventListener: (type, listener, capture) => {
             assert.equal(capture, true);
             listeners[type] = listener;
@@ -69,10 +72,13 @@ function browser(text, caret = text.length) {
         atWindow = false;
         return event;
     }
+    const press = (key, fields) => dispatch('keydown', { key, code: '', isComposing: false, timeStamp: 1000, ...fields });
     return {
         select: (start, end) => new Selection().setBaseAndExtent(node, start, node, end),
         /** A key pressed, and what Compose reads as its name. */
-        key: (key, fields = {}) => dispatch('keydown', { key, code: '', isComposing: false, timeStamp: 1000, ...fields }).key,
+        key: (key, fields = {}) => press(key, fields).key,
+        /** A key pressed, and the time Compose reads it was pressed at. */
+        keyTime: (key, fields = {}) => press(key, fields).timeStamp,
         compositionEnd: timeStamp => listeners.compositionend({ timeStamp }),
         keyUp: () => listeners.keyup({ target: shadowHost, composedPath: () => [composeInput, shadowHost] }),
         /** An edit the browser is about to make, and what Compose reads of it. */
@@ -136,6 +142,25 @@ test('Backspace in the frame a composition ended in is left to its beforeinput',
     assert.notEqual(page.key('Backspace', { code: 'Backspace', timeStamp: 1100 }), 'Backspace');
     assert.notEqual(page.key('Backspace', { code: 'Backspace', timeStamp: 0 }), 'Backspace');
     assert.deepEqual(page.input('deleteContentBackward', [0, 1]), { type: 'deleteContentBackward', range: null });
+});
+
+test('a key is stamped with the time it is dispatched, after the letter typed before it', () => {
+    const page = browser('one');
+    assert.equal(page.keyTime('Enter', { code: 'Enter', timeStamp: 1100 }), NOW);
+    assert.equal(page.keyTime('Enter', { code: 'Enter', timeStamp: 0 }), NOW);
+    assert.equal(page.keyTime('Backspace', { code: 'Backspace', timeStamp: 1100 }), NOW);
+});
+
+test('a key that ended a composition keeps its own time', () => {
+    const page = browser('日本');
+    page.compositionEnd(1000);
+    assert.equal(page.keyTime('Enter', { code: 'Enter', timeStamp: 900 }), 900);
+    assert.equal(page.keyTime('Enter', { code: 'Enter', timeStamp: 1100 }), NOW);
+});
+
+test('a key of any other element keeps its own time', () => {
+    const page = browser('one');
+    assert.equal(page.keyTime('Enter', { code: 'Enter', timeStamp: 1100, target: otherInput }), 1100);
 });
 
 test('a suggestion with no key of its own keeps the browser’s range', () => {

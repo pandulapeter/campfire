@@ -61,8 +61,10 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   still writes an older value, and it ignored Cmd+Backspace (CMP-11260, CMP-11268, CMP-11238). A letter typed carries
   no range (Compose's caret); a keyboard's Backspace (one with a `code`) goes to Compose as a key, as Enter and Delete
   do, its `beforeinput` carrying no edit but not prevented (the browser's own deletion keeps the element's caret with
-  Compose's); a range left to the browser is moved past a final break. Composition, autocorrect, suggestions, and
-  on-screen keyboards' Backspace are untouched. Remove it with the guard once Compose edits at its own caret.
+  Compose's); a range left to the browser is moved past a final break. A key is stamped with the time it is dispatched:
+  Compose sorts a frame's events by time, and a key's own is when it was pressed, before the letter typed ahead of it.
+  Composition, autocorrect, suggestions, and on-screen keyboards' Backspace are untouched. Remove it with the guard once
+  Compose edits at its own caret.
 - `#app` has `touch-action: none`, overriding Compose's `pan-x pan-y`, so the browser never takes a drag still inside
   Compose's touch slop. Set on the container because the canvas is in Compose's shadow root.
 
