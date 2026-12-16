@@ -11,7 +11,9 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.selectors
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StoredFileInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -116,6 +118,32 @@ internal class SongMappersTest {
     fun `a song whose conditions change nothing it is played with is one song to every instrument`() {
         assertTrue(song(fileName = "a.cho", text = "{title: A}\n{comment-guitar: Fingerpicked}\n[C]La").instrumentReadings.isEmpty())
         assertTrue(song(fileName = "a.cho", text = "{title: A-B}\n{capo: 2}").instrumentReadings.isEmpty())
+    }
+
+    @Test
+    fun `a song is read for each instrument as the instrument’s players read it whatever its conditions`() {
+        val tabs = "{start_of_tab-guitar}\ne|--|\n{end_of_tab}\n{start_of_tab-ukulele}\na|--|\n{end_of_tab}\n"
+        val grid = "{start_of_grid}\n| G . . . | C . . . |\n{end_of_grid}\n"
+        listOf(
+            "{title: A}\n{key: G}\n{tempo: 90}\n$tabs$grid[G]La",
+            "{title: A}\n{key: G}\n{tempo: 90}\n$tabs{tempo: 120}\n$grid",
+            "{title: A}\n{key: G}\n{start_of_tab-bass}\n{tempo: 60}\nE|--|\n{end_of_tab}\n$grid",
+            "{title: A}\n{key: G}\n{capo: 2}\n{start_of_verse-guitar}\n[D]a [G]b [A]c [Bm]d\n{end_of_verse}\n[G]e [C]f",
+            "{title: A}\n{start_of_grid}\n| G . |\n{start_of_tab-guitar}\ne|--|\n{end_of_tab}\n[G]La\n$grid",
+            "{title: A}\r\n{key-guitar!: E}\r\n{time-piano: 3/4}\r\n{sog-ukulele}\r\n| C . |\r\n",
+        ).forEach { text ->
+            val song = song(fileName = "a.cho", text = text)
+            UserPreferences.Instrument.entries.forEach { instrument ->
+                val resolved = ChordProConditionals.resolved(text, instrument.selectors)
+                val read = song(fileName = "a.cho", text = resolved)
+                val reading = song.readBy(instrument)
+                assertEquals(
+                    listOf(read.key, read.transpose, read.duration, read.tempo, read.time, read.capo, read.capoChartKey, read.backingChart),
+                    listOf(reading.key, reading.transpose, reading.duration, reading.tempo, reading.time, reading.capo, reading.capoChartKey, reading.backingChart),
+                    "$instrument: $text",
+                )
+            }
+        }
     }
 
     private fun song(fileName: String, text: String) = StoredFileInfo(name = fileName, size = 0, lastModified = 0)

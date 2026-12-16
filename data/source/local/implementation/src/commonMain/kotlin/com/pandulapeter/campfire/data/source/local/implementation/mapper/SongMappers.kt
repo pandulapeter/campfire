@@ -34,33 +34,45 @@ import com.pandulapeter.campfire.data.source.local.implementation.withoutExtensi
  */
 internal fun StoredFileInfo.toSong(summary: ChordProSummary, text: String): Song {
     val song = toSongAsWritten(summary, text)
-    return if (ChordProConditionals.mayHold(text)) song.copy(instrumentReadings = instrumentReadingsOf(song, text)) else song
+    // Only a capo chart's key is read from the chords, which any condition may change, so only for such a song does a
+    // condition that leaves the metadata and the grids alone still call for a reading of every instrument's.
+    val hasReadings = ChordProConditionals.mayHold(text) &&
+        (song.isCapoChart || ChordProConditionals.mayChangeMetadataOrGrids(text))
+    return if (hasReadings) song.copy(instrumentReadings = instrumentReadingsOf(song, text)) else song
 }
 
 /**
  * [song] as each instrument's players read [text], for the instruments that read it another way, see
  * `Song.instrumentReadings`. Only what a song is played with is taken from the reading: the pictures and attachments a
- * directive for another instrument names are still the file's to keep.
+ * directive for another instrument names are still the file's to keep. Players whose selectors the conditions name
+ * alike read the text alike, so it is read once for each of them.
  */
-private fun StoredFileInfo.instrumentReadingsOf(song: Song, text: String): Map<UserPreferences.Instrument, Song> {
-    val readings = mutableMapOf<String, Song>()
+private fun instrumentReadingsOf(song: Song, text: String): Map<UserPreferences.Instrument, Song> {
+    val named = ChordProConditionals.selectorsIn(text)
+    val readings = mutableMapOf<List<String>, Song>()
     return UserPreferences.Instrument.entries.mapNotNull { instrument ->
-        val resolved = ChordProConditionals.resolved(text, instrument.selectors)
-        val reading = readings.getOrPut(resolved) {
-            val read = toSongAsWritten(ChordProParser.summarize(resolved), resolved)
-            song.copy(
-                key = read.key,
-                transpose = read.transpose,
-                duration = read.duration,
-                tempo = read.tempo,
-                time = read.time,
-                capo = read.capo,
-                capoChartKey = read.capoChartKey,
-                backingChart = read.backingChart,
-            )
+        val selectors = instrument.selectors.filter { it in named }
+        val reading = readings.getOrPut(selectors) {
+            val resolved = ChordProConditionals.resolved(text, selectors)
+            if (resolved == text) song else song.playedAs(ChordProParser.summarize(resolved), resolved)
         }
         (instrument to reading).takeIf { reading != song }
     }.toMap()
+}
+
+/** [this] with what it is played with (its key, tempo, capo, chart, …) as [text], of [summary], writes it. */
+private fun Song.playedAs(summary: ChordProSummary, text: String): Song {
+    val key = summary.metadata.key?.takeIf { it.isNotBlank() }
+    return copy(
+        key = key,
+        transpose = summary.metadata.transpose,
+        duration = ChordProDuration.parse(summary.metadata.duration),
+        tempo = ChordProTempo.parse(summary.metadata.tempo),
+        time = summary.metadata.time?.takeIf { it.isNotBlank() },
+        capo = summary.metadata.capo,
+        capoChartKey = capoChartKeyOf(key, summary.metadata.capo, text),
+        backingChart = backingChartOf(text, key),
+    )
 }
 
 private fun StoredFileInfo.toSongAsWritten(summary: ChordProSummary, text: String): Song {
@@ -89,9 +101,7 @@ private fun StoredFileInfo.toSongAsWritten(summary: ChordProSummary, text: Strin
         tempo = ChordProTempo.parse(summary.metadata.tempo),
         time = summary.metadata.time?.takeIf { it.isNotBlank() },
         capo = summary.metadata.capo,
-        // Only a capo chart's key can mean the chords' or the sounding one, and only its chords tell which, so only such a
-        // file is read whole: the scan of every other file stays the one walk the summary is.
-        capoChartKey = if (key == null || (summary.metadata.capo ?: 0) == 0) null else SongKeys.capoChartKeyOf(ChordProParser.parse(text)),
+        capoChartKey = capoChartKeyOf(key, summary.metadata.capo, text),
         hasSheetMusic = summary.hasSheetMusic,
         imageNames = summary.imageSources,
         attachmentNames = summary.attachmentSources,
@@ -99,9 +109,20 @@ private fun StoredFileInfo.toSongAsWritten(summary: ChordProSummary, text: Strin
         sortTitle = summary.metadata.sortTitle?.takeIf { it.isNotBlank() },
         sortArtist = summary.metadata.sortArtist?.takeIf { it.isNotBlank() },
         backingStyles = backingStylesOf(text),
-        backingChart = if (ChordProChartCopy.mayHoldGrid(text)) ChordProChartCopy.chartOf(text, key) else null,
+        backingChart = backingChartOf(text, key),
     )
 }
+
+/**
+ * Only a capo chart's key can mean the chords' or the sounding one, and only its chords tell which, so only such a file
+ * is read whole: the scan of every other file stays the one walk the summary is.
+ */
+private fun capoChartKeyOf(key: String?, capo: Int?, text: String) =
+    if (key == null || (capo ?: 0) == 0) null else SongKeys.capoChartKeyOf(ChordProParser.parse(text))
+
+private val Song.isCapoChart get() = key != null && (capo ?: 0) != 0
+
+private fun backingChartOf(text: String, key: String?) = if (ChordProChartCopy.mayHoldGrid(text)) ChordProChartCopy.chartOf(text, key) else null
 
 /**
  * The styles [text] defines that a picker could offer (a name and a track each), as a style file holds them, or null.

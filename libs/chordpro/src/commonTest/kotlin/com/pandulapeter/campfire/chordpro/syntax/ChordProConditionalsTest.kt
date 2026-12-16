@@ -294,6 +294,35 @@ class ChordProConditionalsTest {
         assertNull(ChordProConditionals.conditionalBaseOf("start_of_pre-chorus"))
     }
 
+    @Test
+    fun `the selectors a song’s conditions name are read without their negation`() {
+        val text = "{capo-guitar: 5}\n{comment-piano!: x}\n{start_of_tab-ukulele}\ne|--|\n{end_of_tab}\n{define-banjo: A 0 0 0 0}"
+        assertEquals(setOf("guitar", "piano", "ukulele"), ChordProConditionals.selectorsIn(text))
+        assertEquals(emptySet(), ChordProConditionals.selectorsIn("{title: A}\n[C]La"))
+    }
+
+    @Test
+    fun `tabs and comments for some instruments leave every reader the song’s metadata and grids`() {
+        val tabs = "{title: A}\n{key: Am}\n{tempo: 90}\n{start_of_tab-guitar: Picking}\n{x_campfire_style: none}\n{comment_box: Pick}\n" +
+            "e|--0--|\n{end_of_tab}\n{start_of_tab-ukulele}\na|--0--|\n{end_of_tab}\n{comment-piano!: Ring}\n" +
+            "{start_of_grid}\n| Am . . . |\n{end_of_grid}\n{start_of_verse-bass}\n[Am]La\n{end_of_verse}"
+        assertFalse(ChordProConditionals.mayChangeMetadataOrGrids(tabs))
+        assertFalse(ChordProConditionals.mayChangeMetadataOrGrids("{title: A}\n{capo: 2}"))
+    }
+
+    @Test
+    fun `a condition that may change the metadata or a grid or what is read as the header is told`() {
+        listOf(
+            "{capo-guitar: 5}",
+            "{meta-guitar: key D}",
+            "{start_of_tab-guitar}\n{tempo: 60}\n{end_of_tab}",
+            "{start_of_grid-guitar}\n| C . |\n{end_of_grid}",
+            "{start_of_grid}\n| C . |\n{comment-guitar: Softly}\n{end_of_grid}",
+            "{start_of_grid}\n{start_of_tab-guitar}\ne|--|\n{end_of_tab}\n| C . |",
+            "{start_of_tab-guitar}\ne|--|\n{end_of_tab}\n{tempo: 100}",
+        ).forEach { body -> assertTrue(ChordProConditionals.mayChangeMetadataOrGrids("{title: A}\n$body"), body) }
+    }
+
     private fun readFor(text: String, selectors: List<String>) = ChordProParser.parse(ChordProConditionals.resolved(text, selectors))
 
     private fun ChordProSong.sections() = blocks.filterIsInstance<ChordProBlock.Section>()

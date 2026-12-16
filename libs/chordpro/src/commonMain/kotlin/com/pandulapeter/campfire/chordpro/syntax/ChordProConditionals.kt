@@ -100,6 +100,62 @@ public object ChordProConditionals {
     }
 
     /**
+     * The selectors the conditions of [text] name, a negated one's without its `!`. [resolved] answers only whether these
+     * are among the reader's, so readers naming the same of them read [text] alike.
+     */
+    public fun selectorsIn(text: String): Set<String> {
+        if (!mayHold(text)) return emptySet()
+        return ChordProLineScanner.read(text).mapNotNullTo(mutableSetOf()) { line ->
+            if (line.directive == null || line.isDelegated) null else conditionOn(line)?.selector
+        }
+    }
+
+    /**
+     * Whether some reader's [resolved] text may differ from [text] in its metadata (its key, tempo, capo, …) or in its
+     * grids and the tempo and time each is played at; false only where it cannot, so that a caller may take the file's
+     * answers for every reader's. Every line a condition can change, whether it holds or not, is judged in one walk, and
+     * none may be a directive but an environment's start or end (no grid's start among them), a block's (a comment), or one
+     * a song is played by alone (a style, a hidden grid, a tab's playing), nor stand in a grid. A line any reader leaves out
+     * or reads without its selector may start the song's body, or end an environment, earlier or later, so from the first
+     * such line on no other directive may stand either.
+     */
+    public fun mayChangeMetadataOrGrids(text: String): Boolean {
+        if (!mayHold(text)) return false
+        // Unlike resolved, which reads no condition inside a section it leaves out, every condition is read here, with
+        // a section of its own, since another reader may keep the section around it.
+        val leftOut = mutableSetOf<String>()
+        var isPastCondition = false
+        var isGridOpen = false
+        for (line in ChordProLineScanner.read(text)) {
+            val directive = line.directive
+            if (directive != null) leftOut.removeAll { endsBefore(directive.name, line.isDelegated, it) }
+            var isConditional = leftOut.isNotEmpty()
+            if (directive != null) leftOut.removeAll { endsWith(directive.name, it) }
+            val condition = if (directive == null || line.isDelegated) null else conditionOn(line)
+            if (condition != null) {
+                isConditional = true
+                condition.section?.let(leftOut::add)
+            }
+            if (isConditional && isGridOpen) return true
+            if (directive != null && (isConditional || isPastCondition && !line.isDelegated)) {
+                val name = condition?.base ?: directive.name.lowercase()
+                if (!isInert(name) || isConditional && ChordProEnvironments.startOfEnvironment(name)?.lowercase() == ChordProVocabulary.GRID) return true
+            }
+            isPastCondition = isPastCondition || isConditional
+            // Where GridEnvironmentSpan finds a grid open, including one holding no line yet.
+            if (directive != null && !line.isSourceComment && !ChordProDirectives.hasSelectorSuffix(directive.name)) {
+                val start = ChordProEnvironments.startOfEnvironment(directive.name)
+                if (start != null) {
+                    isGridOpen = start.lowercase() == ChordProVocabulary.GRID
+                } else if (ChordProEnvironments.endOfEnvironment(directive.name) != null) {
+                    isGridOpen = false
+                }
+            }
+        }
+        return false
+    }
+
+    /**
      * Whether a [selector] as [selectorOn] gives it (`guitar`, or `guitar!` for everybody but its players) holds for the
      * player of the instrument named by any of [selectors]: the one answer [resolved] gives every directive, for a reader
      * of a song already parsed (a tab's [com.pandulapeter.campfire.chordpro.model.ChordProLine.Tab.selector]). A null
@@ -226,6 +282,19 @@ public object ChordProConditionals {
     /** Whether a selector after [base], a directive's name without one, is read as a selector. */
     private fun isSelectable(base: String) = startedEnvironment(base)?.let { it in sectionEnvironments || it in playerEnvironments }
         ?: (ChordProDirectives.hasSelectorSuffix(base + SEPARATOR) || ChordProDirectives.hasSelectorSuffix(base.replace("color", "colour") + SEPARATOR))
+
+    /** The condition [resolved] answers on the directive [line], or null where it answers none. */
+    private fun conditionOn(line: ChordProLineScanner.ScannedLine) =
+        nameOn(line.writtenLines.first())?.let { conditionOf(it.text) }?.takeIf { it.section != null || it.isLine }
+
+    /**
+     * Whether a directive named [name] (lowercase, without a selector) changes neither the song's metadata nor its grids
+     * and their timing wherever it stands outside a grid, see [mayChangeMetadataOrGrids].
+     */
+    private fun isInert(name: String) = ChordProEnvironments.startOfEnvironment(name) != null ||
+        ChordProEnvironments.endOfEnvironment(name) != null || name in ChordProHeaderLayout.blockNames || name in inertNames
+
+    private val inertNames = setOf(ChordProVocabulary.STYLE, ChordProVocabulary.OVER, ChordProVocabulary.HIDDEN, ChordProVocabulary.TAB_PLAY)
 
     /** The environment a directive named [base] starts, in either spelling, or null for any other directive. */
     private fun startedEnvironment(base: String) = ChordProEnvironments.startShortNames[base]
