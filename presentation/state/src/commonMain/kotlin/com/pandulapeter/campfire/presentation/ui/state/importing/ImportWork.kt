@@ -65,8 +65,8 @@ class ImportWork(
     /** Also what [ImportController] reads a shared link's earlier imports with. */
     val useCases: ImportUseCases,
     /**
-     * Kept by the import screen's report, see `ImportReportState`, and cleared by [settleBeforeExit], and by a [write] that
-     * outlived its view model.
+     * Kept by the import screen's report, see `ImportReportState`, and cleared by a [write] that did not fail
+     * and by [settleBeforeExit].
      */
     val unfinishedImportMark: UnfinishedImportMark,
 ) {
@@ -273,6 +273,9 @@ class ImportWork(
         val writing = scope.async {
             try {
                 useCases.applyImport(plan = plan, choices = choices, bookkeeping = bookkeeping, onProgress = onProgress)
+                    // Here rather than by the report alone, which a view model cleared meanwhile takes with it: the next
+                    // start would call an import written whole cut off. One that failed part way stays marked for it.
+                    .also { result -> if (!result.isFailed) unfinishedImportMark.set(false) }
             } finally {
                 _state.value = ImportWorkState.IDLE
             }
@@ -282,9 +285,6 @@ class ImportWork(
         } catch (exception: CancellationException) {
             if (writing.isActive) scope.launch {
                 writing.join()
-                // No report is left to clear the mark, and the next start would call an import written whole cut off. One
-                // that failed keeps it.
-                if (!writing.isCancelled) unfinishedImportMark.set(false)
                 progress.value = null
                 isImporting.value = false
             }

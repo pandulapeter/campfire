@@ -114,6 +114,9 @@ class ImportControllerQueueTest {
     private var plannedSkipped = emptyList<String>()
     private var plannedImages = emptyList<ImportedFile>()
     private var isImportFailing = false
+
+    /** Whether a write ends in a result saying that it failed, as one whose disk filled up does, rather than throwing. */
+    private var isResultFailed = false
     private var importFailure: (() -> Exception)? = null
     private val deletedStaging = mutableListOf<StagedFile>()
 
@@ -194,7 +197,7 @@ class ImportControllerQueueTest {
                             if (isKeptBoth) entry.fileName.replace(".cho", "_2.cho") else entry.fileName
                         }
                         if (isLibraryIndexedAtOnce) library.value = library.value.withSongs(written)
-                        val result = ImportResult(importedSongFileNames = written)
+                        val result = ImportResult(importedSongFileNames = written, isFailed = isResultFailed)
                         bookkeeping.sharedLinkParts.forEach { part ->
                             val linkPlan = part.of(plan)
                             rememberedSharedLinkImports += part.linkKey to
@@ -962,9 +965,9 @@ class ImportControllerQueueTest {
     }
 
     @Test
-    fun `an import that fails after its view model was cleared stays marked as unfinished`() = runTest {
+    fun `an import that fails part way after its view model was cleared stays marked as unfinished`() = runTest {
         val gate = CompletableDeferred<Unit>().also { writeGate = it }
-        isImportFailing = true
+        isResultFailed = true
         val viewScope = CoroutineScope(backgroundScope.coroutineContext + Job())
         startController(viewScope)
         enqueueTwoSongs()
