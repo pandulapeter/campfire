@@ -44,15 +44,17 @@ class PutExportedFileTest {
 
     @Test
     fun `an export replaces a file already there with a new one rather than writing into it`() {
-        val temporary = folder.resolve("temporary.zip").apply { writeText("new") }
-        val target = folder.resolve("library.zip").apply { writeText("old") }
-        // A second name of the old file, which shows what is written into it on every platform.
-        val oldFile = Files.createLink(folder.resolve("old.zip"), target)
+        exports().forEach { (kind, export) ->
+            val target = folder.resolve("library.zip").apply { writeText("old") }
+            // A second name of the old file, which shows what is written into it on every platform.
+            val oldFile = Files.createLink(folder.resolve("old.zip"), target)
 
-        exportOf(temporary).putAt(target.toFile(), isReplacedByNewFile = true)
+            export().putAt(target.toFile(), isReplacedByNewFile = true)
 
-        assertEquals("new", target.readText())
-        assertEquals("old", oldFile.readText())
+            assertEquals("new", target.readText(), kind)
+            assertEquals("old", oldFile.readText(), kind)
+            Files.delete(oldFile)
+        }
     }
 
     /**
@@ -61,15 +63,24 @@ class PutExportedFileTest {
      */
     @Test
     fun `an export is never encrypted as its temporary file and an earlier export at its place were`() {
-        val temporary = folder.resolve("temporary.zip").apply { writeText("new") }
-        val target = folder.resolve("library.zip").apply { writeText("old") }
-        if (!temporary.encryptOnWindows() || !target.encryptOnWindows()) return
+        exports().forEach { (kind, export) ->
+            val target = folder.resolve("library.zip").apply { writeText("old") }
+            val file = export()
+            val temporary = (file.content as? ExportedContent.TemporaryFile)?.let { Path.of(it.path) }
+            if (!target.encryptOnWindows() || temporary?.encryptOnWindows() == false) return
 
-        exportOf(temporary).putAt(target.toFile())
+            file.putAt(target.toFile())
 
-        assertEquals("new", target.readText())
-        assertFalse(target.isEncryptedByWindows)
+            assertEquals("new", target.readText(), kind)
+            assertFalse(target.isEncryptedByWindows, kind)
+        }
     }
+
+    /** An export of each kind, the bytes of a song or a picture and the temporary file of an archive, each holding "new". */
+    private fun exports() = listOf(
+        "bytes" to { ExportedFile(name = "library.zip", mimeType = ExportedFile.ZIP_MIME_TYPE, bytes = "new".encodeToByteArray()) },
+        "temporary file" to { exportOf(folder.resolve("temporary.zip").apply { writeText("new") }) },
+    )
 
     private fun exportOf(temporary: Path) = ExportedFile(
         name = "library.zip",

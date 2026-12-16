@@ -127,9 +127,13 @@ object DesktopFilePicker : FilePicker {
  */
 internal fun ExportedFile.putAt(target: File, isReplacedByNewFile: Boolean = isWindows) {
     when (val content = content) {
-        is ExportedContent.Bytes -> target.writeBytes(content.bytes)
+        is ExportedContent.Bytes -> {
+            if (isReplacedByNewFile) Files.deleteIfExists(target.toPath())
+            target.writeBytes(content.bytes)
+        }
         is ExportedContent.TemporaryFile -> {
             val source = Path.of(content.path)
+            // Opened before the old file goes, so that a temporary file gone missing leaves the old export in place.
             Files.newInputStream(source).use { input ->
                 if (isReplacedByNewFile) Files.deleteIfExists(target.toPath())
                 target.outputStream().use { output -> input.copyTo(output) }
