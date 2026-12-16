@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.theme
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -26,6 +27,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings
@@ -36,8 +38,6 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
-import com.pandulapeter.campfire.screenshots.closestTo
-import com.pandulapeter.campfire.screenshots.contrastBetween
 import com.pandulapeter.campfire.screenshots.drawnColors
 import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.openNewSong
@@ -101,32 +101,31 @@ internal class DarkThemeContrastTest {
     }
 
     /**
-     * The editor's syntax colors unreadable on the dark theme's background: each color the editor gives a part of the
-     * song's text on the lines it shows (a directive's name and its value, a chord), found among the drawn pixels and set
-     * against the field's background.
+     * The editor's syntax colors lost or unreadable on the dark theme's background: each kind of part the editor colors (a
+     * directive's name and its value, a chord, a comment) and the words beside them, read where the window shows them, as
+     * the field's own layout holds no color.
      */
     @Test
     fun `the editor's syntax colors are readable in the dark theme`() = runAppTest(appearance = DARK) {
         openEditor()
+        onNode(hasSetTextAction()).performTextReplacement(COLORED_SONG)
+        waitForIdle()
         val field = node(hasSetTextAction())
         val layout = textLayout(hasSetTextAction())
-        val shown = field.boundsInRoot.intersect(WINDOW)
-        val shownLines = (shown.height / (layout.getLineBottom(0) - layout.getLineTop(0))).toInt() - 1
-        val colors = layout.layoutInput.text.spanStyles
-            .filter { it.item.color != Color.Unspecified && layout.getLineForOffset(it.start) < shownLines }
-            .map { it.item.color }
-            .distinct()
-        val image = captureWindow()
-        val background = image.drawnColors(shown).background
-        val failures = mutableListOf<String>()
-        if (colors.isEmpty()) failures += "The editor colors none of the song's text it shows."
-        colors.forEach { color ->
-            val drawn = image.closestTo(shown, color)
-            if (!drawn.isNear(color)) failures += "The editor's $color is not drawn; the closest pixel is $drawn."
-            val contrast = contrastBetween(drawn, background)
-            if (contrast < MIN_CONTRAST) failures += "The editor's $color is drawn at a contrast of ${"%.2f".format(contrast)} against $background."
+        // The layout is the text's alone: the field keeps the same margin on both of its sides.
+        val textOrigin = field.positionInRoot + Offset(x = (field.size.width - layout.size.width) / 2f, y = 0f)
+        val text = layout.layoutInput.text.text
+        val parts = COLORED_PARTS.map { part ->
+            val start = text.indexOf(part)
+            val first = layout.getBoundingBox(start)
+            label(part) to first.copy(right = layout.getBoundingBox(start + part.length - 1).right).translate(textOrigin)
         }
-        if (failures.isNotEmpty()) fail(failures.joinToString(separator = "\n"))
+        assertReadable(parts)
+        val image = captureWindow()
+        val inks = parts.map { (name, bounds) -> name to image.drawnColors(bounds).ink }
+        inks.forEachIndexed { index, (name, ink) ->
+            inks.drop(index + 1).forEach { (other, otherInk) -> if (ink.isNear(otherInk)) fail("$name and $other are both drawn in $ink.") }
+        }
     }
 
     /** The sheet's fields and header in the dark theme, over the keyboard: every text of the sheet the keyboard leaves. */
@@ -196,6 +195,8 @@ private const val COLOR_TOLERANCE = 4f / 255f
 
 /** More pages than House of the Rising Sun takes to reach its first verse on a phone. */
 private const val MAX_PAGES = 8
+private const val COLORED_SONG = "{title: Evening}\n# Slowly\n\n[Am]Hold the line\n"
+private val COLORED_PARTS = listOf("title", "Evening", "Slowly", "Am", "Hold")
 private const val FIRST_LYRIC = "There is a house in New Orleans"
 
 /** What a line of the song is broken by where a chord stands inside a word, so that a line is read without it. */

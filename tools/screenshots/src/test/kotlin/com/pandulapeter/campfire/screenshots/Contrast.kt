@@ -40,11 +40,6 @@ internal fun ImageBitmap.drawnColors(area: Rect): DrawnColors {
     return DrawnColors(background = background, ink = ink)
 }
 
-/** The pixel of [area] of this image closest to [color], which is [color] itself wherever a stroke drawn in it is. */
-internal fun ImageBitmap.closestTo(area: Rect, color: Color) = pixelsIn(area).minBy { pixel ->
-    abs(pixel.red - color.red) + abs(pixel.green - color.green) + abs(pixel.blue - color.blue)
-}
-
 /** The WCAG contrast ratio of two colors. */
 internal fun contrastBetween(first: Color, second: Color): Float {
     val lighter = max(first.luminance(), second.luminance())
