@@ -117,6 +117,9 @@ class ImportControllerQueueTest {
 
     /** Whether a write ends in a result saying that it failed, as one whose disk filled up does, rather than throwing. */
     private var isResultFailed = false
+
+    /** Whether a write's result names the [plannedSkipped] files, as the real one does. */
+    private var isResultSkipping = false
     private var importFailure: (() -> Exception)? = null
     private val deletedStaging = mutableListOf<StagedFile>()
 
@@ -200,6 +203,7 @@ class ImportControllerQueueTest {
                         val result = ImportResult(
                             importedSongFileNames = written,
                             importedSetlistFileNames = plan.setlists.filter { it.status != ImportPlan.Status.IDENTICAL }.map { it.fileName },
+                            skippedFiles = if (isResultSkipping) plan.skippedFiles else emptyList(),
                             isFailed = isResultFailed,
                         )
                         bookkeeping.sharedLinkParts.forEach { part ->
@@ -893,6 +897,52 @@ class ImportControllerQueueTest {
     }
 
     @Test
+    fun `a setlist imported from files is opened too and one beside songs of no setlist is not`() = runTest {
+        startController()
+        plannedSetlists = listOf(setlistEntry("gig.setlist.json", status = ImportPlan.Status.NEW))
+        enqueue()
+        settle()
+        controller.confirmImport()
+        settle()
+        assertEquals(listOf("gig.setlist.json"), openedSetlists)
+        plannedSongs = listOf(songEntry("new.cho"), songEntry("other.cho"))
+        enqueue()
+        settle()
+        controller.confirmImport()
+        settle()
+        assertEquals(1, openedSetlists.size)
+    }
+
+    @Test
+    fun `a setlist imported with files left out is opened under the result that lists them`() = runTest {
+        startController()
+        plannedSetlists = listOf(setlistEntry("gig.setlist.json", status = ImportPlan.Status.NEW))
+        plannedSkipped = listOf("notes.xyz")
+        isResultSkipping = true
+        enqueue()
+        settle()
+        controller.confirmImport()
+        settle()
+        assertIs<ImportReport.Finished>(reportState.importReport.value)
+        assertEquals(CampfireDestination.ImportReport, backStack.last())
+        assertEquals(listOf("gig.setlist.json"), openedSetlists)
+    }
+
+    @Test
+    fun `the demo library opens no setlist`() = runTest {
+        startController()
+        plannedSetlists = listOf(setlistEntry("demo.setlist.json", status = ImportPlan.Status.NEW))
+        controller.enqueueImport(
+            source = ImportSource.Files(listOf(ImportedFile(name = "new.cho", bytes = "{title: New}".encodeToByteArray()))),
+            shouldReview = false,
+            isDemoLibrary = true,
+        )
+        settle()
+        assertEquals(1, importCount)
+        assertTrue(openedSetlists.isEmpty())
+    }
+
+    @Test
     fun `an import screen left while a shared setlist is written is not followed by the setlist`() = runTest {
         download = ImportDownload.File(name = "abcdefghijklmnop.zip", bytes = ZIP_BYTES)
         plannedSetlists = listOf(setlistEntry("gig.setlist.json", status = ImportPlan.Status.NEW))
@@ -933,7 +983,7 @@ class ImportControllerQueueTest {
     fun `an offer is reviewed where a name is taken and opened once imported`() = runTest {
         download = ImportDownload.File(name = "christmas-2026.zip", bytes = ZIP_BYTES)
         plannedSongs = listOf(songEntry("silent_night.cho", status = ImportPlan.Status.CONFLICTING))
-        plannedSetlists = listOf(setlistEntry("christmas.setlist.json", status = ImportPlan.Status.NEW))
+        plannedSetlists = listOf(setlistEntry("christmas.setlist.json", status = ImportPlan.Status.NEW, songFileName = "silent_night.cho"))
         startController()
         controller.importOffer(offer)
         settle()
@@ -1781,7 +1831,7 @@ private fun songEntry(
     isConverted = isConverted,
 )
 
-private fun setlistEntry(fileName: String, status: ImportPlan.Status) = ImportPlan.SetlistEntry(
+private fun setlistEntry(fileName: String, status: ImportPlan.Status, songFileName: String = "new.cho") = ImportPlan.SetlistEntry(
     fileName = fileName,
     setlist = Setlist(
         fileName = fileName,
@@ -1789,7 +1839,7 @@ private fun setlistEntry(fileName: String, status: ImportPlan.Status) = ImportPl
         description = "",
         date = LocalDate(2026, 11, 4),
         isArchived = false,
-        entries = listOf(Setlist.Entry(songFileName = "riverlight.cho")),
+        entries = listOf(Setlist.Entry(songFileName = songFileName)),
         size = 0,
     ),
     status = status,

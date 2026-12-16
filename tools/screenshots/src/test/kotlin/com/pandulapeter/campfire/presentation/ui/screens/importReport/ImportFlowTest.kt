@@ -46,6 +46,7 @@ import com.pandulapeter.campfire.presentation.resources.page_not_read
 import com.pandulapeter.campfire.presentation.resources.settings_library
 import com.pandulapeter.campfire.presentation.resources.settings_library_summary_with_styles
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.resourceText
@@ -176,6 +177,29 @@ internal class ImportFlowTest {
             assertEquals(before, songFileNames())
         }
 
+    @Test
+    fun `an imported setlist is shown open on the setlists screen, an archived one too`() = runAppTest(pickedFiles = listOf(setlistArchive())) {
+        pickFromNewMenu()
+        waitForDescription(pluralString(Res.plurals.import_review_confirm, 2))
+        onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
+        waitForText(SETLIST_TITLE)
+        waitForText(FIRST_TITLE)
+        runOnIdle { assertEquals(listOf(CampfireDestination.Songs, CampfireDestination.Setlists), viewModel.navigator.backStack.toList()) }
+    }
+
+    @Test
+    fun `a result listing what was left out is left to the setlist imported`() = runAppTest {
+        runOnIdle { viewModel.importController.importFiles(listOf(setlistArchive(isArchived = false, extraFile = "notes.xyz"))) }
+        waitForDescription(pluralString(Res.plurals.import_review_confirm, 2))
+        onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
+        waitForText(string(Res.string.import_report_left_out))
+        runOnIdle { assertEquals(CampfireDestination.ImportReport, viewModel.navigator.backStack.last()) }
+        pressBack()
+        waitForText(SETLIST_TITLE)
+        waitForText(FIRST_TITLE)
+        runOnIdle { assertEquals(listOf(CampfireDestination.Songs, CampfireDestination.Setlists), viewModel.navigator.backStack.toList()) }
+    }
+
     private fun AppTestScope.pickFromNewMenu() {
         onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
         // In the menu's popup: the demo library is two songs, so the list under it ends in a hint with the same button.
@@ -213,11 +237,28 @@ internal class ImportFlowTest {
             return ImportedFile(name = DAMAGED_ARCHIVE, bytes = archive.toByteArray().copyOf(5 * 1024))
         }
 
+    /** A setlist of [firstSong] zipped with it, and with [extraFile], which no import reads. */
+    private fun setlistArchive(isArchived: Boolean = true, extraFile: String? = null): ImportedFile {
+        val archive = ByteArrayOutputStream()
+        ZipOutputStream(archive).use { zip ->
+            zip.putNextEntry(ZipEntry("zenith_night.setlist.json"))
+            zip.write("""{"title": "$SETLIST_TITLE", "date": "2026-05-01", "isArchived": $isArchived, "songs": [{"file": "$FIRST_NAME"}]}""".encodeToByteArray())
+            zip.putNextEntry(ZipEntry(FIRST_NAME))
+            zip.write(firstSong.bytes)
+            extraFile?.let {
+                zip.putNextEntry(ZipEntry(it))
+                zip.write(byteArrayOf(0, 1, 2))
+            }
+        }
+        return ImportedFile(name = "zenith_night.zip", bytes = archive.toByteArray())
+    }
+
     private val secondSong get() = ImportedFile(name = SECOND_NAME, bytes = resourceText("songs/$SECOND_NAME").encodeToByteArray())
 }
 
 private const val FIRST_NAME = "campfire_tests-a_new_song.cho"
 private const val SECOND_NAME = "campfire_tests-the_long_road_north.cho"
+private const val SETLIST_TITLE = "Zenith Night"
 private const val FIRST_TITLE = "A New Song"
 private const val SECOND_TITLE = "The Long Road North"
 private const val PAGE_ADDRESS = "https://example.com/songs/a-new-song"

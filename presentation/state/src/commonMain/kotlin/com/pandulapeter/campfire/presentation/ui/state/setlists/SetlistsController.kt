@@ -113,14 +113,19 @@ class SetlistsController(
     var revealedSetlist by mutableStateOf<SetlistReveal?>(null)
 
     /**
-     * Brings the setlist [fileName] into sight on the screen: the one a shared link turned out to be, already in the
-     * library as it is. Everything that would keep it off the list goes first: the reorder mode, which shows one setlist
+     * Brings the setlist [fileName] into sight on the screen: the one an import brought or found in the library. Everything that would keep it off the list goes first: the reorder mode, which shows one setlist
      * alone, the search, and the archive filter, which the toggle at the end of the list shows switched on.
+     *
+     * @param isArchived Told by an import, whose setlist [setlists] may not hold yet, or still hold as it was.
      */
-    fun revealSetlist(fileName: String, isAnimated: Boolean) {
+    fun revealSetlist(
+        fileName: String,
+        isAnimated: Boolean,
+        isArchived: Boolean = setlists.value.any { it.fileName == fileName && it.isArchived },
+    ) {
         reorderingSetlistFileName = null
         setlistsSearch.close()
-        if (setlists.value.any { it.fileName == fileName && it.isArchived }) setShouldShowArchivedSetlists(true)
+        if (isArchived) setShouldShowArchivedSetlists(true)
         setlistExpansion = SetlistExpansion.Chosen(fileName)
         revealedSetlist = SetlistReveal(fileName = fileName, isAnimated = isAnimated)
     }

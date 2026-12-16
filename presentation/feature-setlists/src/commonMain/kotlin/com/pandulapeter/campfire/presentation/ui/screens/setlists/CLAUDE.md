@@ -26,7 +26,7 @@
   has songs.
 - A search sends the list to the top when the list narrowed by it arrives (the folded query travels with the setlists),
   so the screen never reads the field's text.
-- A shared link to a setlist the library holds as it is brings that setlist to the top (`SetlistRevealEffect`): the
+- An import that is one setlist, or finds it in the library as it is, brings that setlist to the top (`SetlistRevealEffect`): the
   reorder mode and the search end and an archived one's toggle turns on first; a screen already on top scrolls, one
   arriving starts there.
 
@@ -43,7 +43,7 @@
   guess, and is open again once listed (`ListedSetlists.openSetlistFileName`).
 - Always open, with no chevron and the click scrolling to it: a setlist listed alone, the one being reordered (open after
   Done too), and every setlist in read only mode, which folds nothing.
-- Opened for the user: a new setlist (behind its song picker), one revealed by a shared link, one entering reorder
+- Opened for the user: a new setlist (behind its song picker), one revealed by an import, one entering reorder
   mode, and one a search narrows the list to, which stays open once the search is closed or widened; an edit renaming
   the open one keeps it open.
 

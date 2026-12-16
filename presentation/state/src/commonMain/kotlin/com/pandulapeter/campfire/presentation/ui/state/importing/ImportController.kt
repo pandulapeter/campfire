@@ -572,9 +572,8 @@ class ImportController(
                     messageSink.sendMessage(Message.ImportFinished(result, hasDetails = true))
                 }
 
-                // The one song or setlist the system handed over is what the user was after, and the review has been
-                // answered: the import screen gives way to it rather than reporting on one file.
-                itemToOpen != null -> {
+                // What the user was after, and the review has been answered: the import screen gives way to it.
+                itemToOpen != null && (opensLibraryItem || itemToOpen is LibraryItemToOpen.Song || result.isClean) -> {
                     // Let go of first, since a report that still says it is being written outlives its screen.
                     if (isReported) reportState.report = null
                     if (isReportShown) reportState.close()
@@ -587,10 +586,8 @@ class ImportController(
                         if (itemToOpen is LibraryItemToOpen.Song) withTimeoutOrNull(SONG_LOOKUP_TIMEOUT) {
                             songLookup.first { !it.isLibraryRead || itemToOpen.fileName in it.songsByFileName }
                         } ?: return@launch
-                        // A first run opens the onboarding over a file the app was opened with; the song follows it, as an
-                        // import screen would, rather than going on top of its pages. Finishing the onboarding puts it in
-                        // the onboarding's place itself (see `ImportReportState.screenAfterOnboarding`), which leaves
-                        // nothing to open here; any other way out leaves it to this.
+                        // Follows the onboarding a first run opens, as an import screen would. Finishing it puts the song in its
+                        // place itself (see `ImportReportState.screenAfterOnboarding`); any other way out leaves it to this.
                         reportState.songAfterOnboarding = (itemToOpen as? LibraryItemToOpen.Song)?.fileName
                         try {
                             snapshotFlow { backStack.none { it is CampfireDestination.Onboarding } }.first { it }
@@ -613,7 +610,10 @@ class ImportController(
                     if (request.shouldAnnounceResult) messageSink.sendMessage(Message.ImportFinished(result, hasDetails = true))
                 }
 
-                isReportShown -> reportState.report = ImportReport.Finished(result)
+                isReportShown -> {
+                    reportState.report = ImportReport.Finished(result)
+                    itemToOpen?.let(openLibraryItem)
+                }
                 // Left while it was being written, which is a choice to hear about it the short way.
                 isReported -> {
                     reportState.report = null

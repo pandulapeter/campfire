@@ -212,6 +212,16 @@ class ImportReportState(
         return songAfterOnboarding?.let { CampfireDestination.SongDetails(songFileNames = listOf(it), setlistFileName = null, initialIndex = 0) }
     }
 
+    /** Makes [screens] what the import's screen, kept as it is on top of them, is left to. */
+    fun replaceScreensUnder(screens: List<CampfireDestination>) {
+        val index = backStack.indexOfFirst { it == CampfireDestination.ImportReport || it.isSongPreview }
+        if (index < 0) return
+        updateBackStack {
+            repeat(index) { removeAt(0) }
+            addAll(0, screens)
+        }
+    }
+
     /** Takes the import's screen off the back stack, with whatever is on top of it, see `ImportController.onImportReportLeft`. */
     fun close() {
         val index = backStack.indexOfFirst { it == CampfireDestination.ImportReport || it.isSongPreview }

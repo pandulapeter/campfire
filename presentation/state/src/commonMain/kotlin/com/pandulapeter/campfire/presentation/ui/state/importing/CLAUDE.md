@@ -74,8 +74,10 @@ How files, texts, links, and pages become an import.
   stays text. Every way ends in `ImportController.importSharedLink`: a newer version's link is a snackbar, any other is
   downloaded from the address `SharedLink.Readable.downloadUrl` builds (never one the text names) and reviewed, unless
   the library holds all of it as it is: one song is then opened, one setlist scrolled to (`librarySetlist`), and a
-  snackbar says it is already there. A link's setlist is opened once imported too, unless something was left out or the
-  import screen was left meanwhile (`itemToOpen`).
+  snackbar says it is already there.
+- **An import that is one setlist opens it** (`itemToOpen`), from a link or files, whatever screen it was started from:
+  the only setlist of a batch with no songs but its own, never the demo library's, nor once the import screen was left
+  while writing. A result with something left out stays up, and is left to the setlist.
 - **Only what the app itself offers is written with no review** (`ImportRequest.isOffer`: What's new's card, never a link
   that arrived): its contents are Campfire's own and asked for by name. A taken name still brings the review up.
 - What the review chose is written by `ApplyImportUseCase`, with what it records for the demo and each shared link;
