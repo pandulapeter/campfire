@@ -22,7 +22,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * The engine as the click's callers see it: what was started, updated (and how), and stopped, its playback following each
- * at once. The test sets the playback itself for what the engine does on its own (a stop from the media session, a call).
+ * at once, or, while [isLagging], only once the engine catches up ([catchUp], [settled]), as the real one does on a
+ * thread of its own. The test sets the playback itself for what the engine does on its own (a stop from the media
+ * session, a call).
  */
 internal class RecordingMetronome : Metronome {
     val starts = mutableListOf<MetronomePattern>()
@@ -33,22 +35,38 @@ internal class RecordingMetronome : Metronome {
     override val phrase = MutableStateFlow<PhrasePlayback>(PhrasePlayback.Stopped())
     override val accompanimentEnds = MutableStateFlow(0)
 
+    /** Whether a call reaches the playback only once the engine catches up, the calls before it first. */
+    var isLagging = false
+
+    private val lagging = mutableListOf<() -> Unit>()
+
     /** The pattern heard last, whatever handed it over. */
     val pattern get() = (playback.value as? MetronomePlayback.Playing)?.pattern
 
     override fun start(pattern: MetronomePattern) {
         starts += pattern
-        playback.value = MetronomePlayback.Playing(pattern)
+        takeEffect { playback.value = MetronomePlayback.Playing(pattern) }
     }
 
     override fun update(pattern: MetronomePattern, fromNextBar: Boolean) {
         updates += pattern to fromNextBar
-        if (playback.value is MetronomePlayback.Playing) playback.value = MetronomePlayback.Playing(pattern)
+        takeEffect { if (playback.value is MetronomePlayback.Playing) playback.value = MetronomePlayback.Playing(pattern) }
     }
 
     override fun stop() {
         stops++
-        playback.value = MetronomePlayback.Stopped(reason = null)
+        takeEffect { playback.value = MetronomePlayback.Stopped(reason = null) }
+    }
+
+    override suspend fun settled() = catchUp()
+
+    /** Makes every call waiting while [isLagging] take effect, in the order it was made. */
+    fun catchUp() {
+        while (lagging.isNotEmpty()) lagging.removeAt(0)()
+    }
+
+    private fun takeEffect(effect: () -> Unit) {
+        if (isLagging) lagging += effect else effect()
     }
 
     /**

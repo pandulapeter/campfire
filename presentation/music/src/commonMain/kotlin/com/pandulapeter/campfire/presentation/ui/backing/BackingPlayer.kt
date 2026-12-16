@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
+import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
 import com.pandulapeter.campfire.tuner.api.Pitch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -38,6 +39,8 @@ import kotlinx.coroutines.withContext
  * plays ([BackingSource]), whether it plays, the beat being heard, and the click's other layer while it does. The one
  * place a backing is started, changed, stopped, and logged.
  *
+ * @param clickDecisions Where a start chooses between coming in from silence and joining a playing click, shared with
+ *   the click's own play and stop so that the choice follows every press before it.
  * @param clickPattern The pattern the click plays for what is on screen, which a backing is laid over.
  * @param isClickOfItsOwn Whether the screen on top has a click of its own beside the backing (a song's, whose dock plays
  *   and stops it), so that clicks sounding when the song's backing stops play on whichever came first; a backing being
@@ -52,6 +55,7 @@ import kotlinx.coroutines.withContext
 class BackingPlayer(
     private val scope: CoroutineScope,
     private val metronome: Metronome,
+    private val clickDecisions: ClickDecisions,
     private val userPreferences: StateFlow<UserPreferences?>,
     private val mixer: StateFlow<BackingMixer>,
     private val clickPattern: () -> MetronomePattern,
@@ -288,8 +292,11 @@ class BackingPlayer(
         )
     }
 
-    /** Hands the engine a loop just arranged: a start, a join, or an update of the one it plays. */
-    private fun apply(arranged: BackingLoop?) {
+    /**
+     * Hands the engine a loop just arranged: a start, a join, or an update of the one it plays, [playback] being the
+     * engine's as every call before this one left it ([ClickDecisions]).
+     */
+    private fun apply(arranged: BackingLoop?, playback: MetronomePlayback) {
         if (!_isPlaying.value) return
         if (arranged == null) {
             val wasOnEngine = isOnEngine
@@ -310,7 +317,7 @@ class BackingPlayer(
         }
         // A click already playing counted the player in and goes on sounding; the backing comes in on its next bar. From
         // silence the engine counts in the bars the player asked for, with the clicks heard for those bars alone.
-        val isJoiningClick = metronome.playback.value is MetronomePlayback.Playing
+        val isJoiningClick = playback is MetronomePlayback.Playing
         val countInBars = if (isJoiningClick) 0 else countInBars()
         val isClickSounding = isClickHeard && (isJoiningClick || _isClickSounding.value)
         _isClickSounding.value = isClickSounding
@@ -347,7 +354,7 @@ class BackingPlayer(
                 println("Backing could not be arranged: ${exception::class.simpleName}")
                 null
             }
-            if (requests.value == request) apply(arranged)
+            clickDecisions.decide { playback -> if (requests.value == request) apply(arranged, playback) }
         }
     }
 
@@ -368,9 +375,13 @@ class BackingPlayer(
     private fun startFollowingEngine() = scope.launch {
         metronome.playback.collect { playback ->
             if (endIfPlayedOut()) return@collect
-            if (playback is MetronomePlayback.Stopped && isOnEngine) {
-                println("Backing stopped with the engine${playback.reason?.let { " ($it)" }.orEmpty()}")
-                end()
+            if (playback !is MetronomePlayback.Stopped || !isOnEngine) return@collect
+            // A stop seen late may be one made before the loop on the engine was started, the start not shown yet.
+            clickDecisions.decide { settled ->
+                if (settled is MetronomePlayback.Stopped && isOnEngine) {
+                    println("Backing stopped with the engine${settled.reason?.let { " ($it)" }.orEmpty()}")
+                    end()
+                }
             }
         }
     }

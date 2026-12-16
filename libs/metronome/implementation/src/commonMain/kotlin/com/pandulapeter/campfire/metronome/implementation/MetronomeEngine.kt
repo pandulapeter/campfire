@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -140,6 +141,9 @@ internal class MetronomeEngine(
     }
 
     override fun update(pattern: MetronomePattern, fromNextBar: Boolean) = onEngine { updatePlaying(pattern, fromNextBar) }
+
+    /** Queued where every call is, on the confined dispatcher, which runs them in the order they came. */
+    override suspend fun settled() = withContext(confined) {}
 
     /**
      * A change from the next bar is [MetronomePlayback.Playing.pendingPattern] until its first click is heard, and a

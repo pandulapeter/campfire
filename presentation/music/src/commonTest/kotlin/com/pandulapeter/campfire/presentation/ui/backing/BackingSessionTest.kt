@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +23,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class BackingSessionTest {
+
+    private val metronome = RecordingMetronome()
 
     @Test
     fun `a text the field comes to hold keeps the mix on the tracks it was set for`() = runTest(UnconfinedTestDispatcher()) {
@@ -98,7 +101,8 @@ class BackingSessionTest {
         ),
         player = BackingPlayer(
             scope = backgroundScope,
-            metronome = RecordingMetronome(),
+            metronome = metronome,
+            clickDecisions = ClickDecisions(backgroundScope, metronome),
             userPreferences = MutableStateFlow(testPreferences()),
             mixer = MutableStateFlow(BackingMixer()),
             clickPattern = { MetronomePattern(bpm = 100) },

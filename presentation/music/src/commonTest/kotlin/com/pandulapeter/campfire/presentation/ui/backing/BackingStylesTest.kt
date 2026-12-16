@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.domain.api.library.SongFilter
 import com.pandulapeter.campfire.domain.api.songs.CreateSongFromTextUseCase
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import com.pandulapeter.campfire.presentation.ui.state.LibraryUseCases
@@ -45,6 +46,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class BackingStylesTest {
+
+    private val metronome = RecordingMetronome()
 
     private val funkFile = "Funk.cho"
     private val funkText = styleBlock("Funk", "kick: x . x .")
@@ -137,7 +140,8 @@ class BackingStylesTest {
             ),
             player = BackingPlayer(
                 scope = backgroundScope,
-                metronome = RecordingMetronome(),
+                metronome = metronome,
+                clickDecisions = ClickDecisions(backgroundScope, metronome),
                 userPreferences = MutableStateFlow(testPreferences()),
                 mixer = MutableStateFlow(BackingMixer()),
                 clickPattern = { MetronomePattern(bpm = 100) },

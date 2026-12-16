@@ -187,6 +187,7 @@ class PhrasePlayerTest {
         }
         override fun start(pattern: MetronomePattern) = Unit
         override fun update(pattern: MetronomePattern, fromNextBar: Boolean) = Unit
+        override suspend fun settled() = Unit
         override fun preview(sound: MetronomeSound, level: BeatLevel) = Unit
         override fun stop() = Unit
         override fun setStartable(isStartable: Boolean) = Unit

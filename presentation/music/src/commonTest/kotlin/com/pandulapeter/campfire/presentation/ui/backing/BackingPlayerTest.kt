@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import kotlinx.coroutines.CoroutineDispatcher
@@ -91,6 +92,48 @@ class BackingPlayerTest {
             assertTrue(pattern.isClickSounding)
             assertEquals(1, metronome.starts.size)
         }
+
+    @Test
+    fun `a backing started just after the click was and before the engine shows it playing joins that click`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val player = player(testPreferences().copy(backingCountInBars = 2))
+            metronome.isLagging = true
+            metronome.start(click)
+            player.start(draft("C . . ."))
+            metronome.catchUp()
+            assertEquals(1, metronome.starts.size)
+            val (pattern, fromNextBar) = metronome.updates.single()
+            assertTrue(fromNextBar)
+            assertEquals(0, pattern.accompaniment?.countInBars)
+            assertTrue(pattern.isClickSounding)
+            assertTrue(player.hasJoinedClick)
+        }
+
+    @Test
+    fun `a backing started just after the click was stopped and before the engine shows it stopped starts from silence`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val player = player()
+            metronome.start(click)
+            metronome.isLagging = true
+            metronome.stop()
+            player.start(draft("C . . ."))
+            metronome.catchUp()
+            assertNotNull(metronome.pattern?.accompaniment)
+            assertTrue(player.isPlaying.value)
+            assertFalse(player.hasJoinedClick)
+        }
+
+    @Test
+    fun `a backing played again just after its stop and before the engine shows it stopped plays`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . ."))
+        metronome.isLagging = true
+        player.stop()
+        player.start(draft("G . . ."))
+        metronome.catchUp()
+        assertNotNull(metronome.pattern?.accompaniment)
+        assertTrue(player.isOnEngine)
+    }
 
     @Test
     fun `the click started under a backing only sounds its clicks on the running clock`() = runTest(UnconfinedTestDispatcher()) {
@@ -523,6 +566,7 @@ class BackingPlayerTest {
     ) = BackingPlayer(
         scope = backgroundScope,
         metronome = metronome,
+        clickDecisions = ClickDecisions(backgroundScope, metronome),
         userPreferences = MutableStateFlow(preferences),
         mixer = mixer,
         clickPattern = { click },

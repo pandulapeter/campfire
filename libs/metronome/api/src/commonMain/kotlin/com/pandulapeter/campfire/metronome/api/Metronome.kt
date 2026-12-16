@@ -29,7 +29,8 @@ import kotlinx.coroutines.flow.StateFlow
  * visual beat has one source either way.
  *
  * Every function may be called from any thread, returns at once and never throws: a start that cannot happen ends in
- * [MetronomePlayback.Stopped] with the reason, rather than in an exception.
+ * [MetronomePlayback.Stopped] with the reason, rather than in an exception. [playback] therefore lags behind the calls
+ * made: a caller choosing its next call by it waits for [settled] first.
  */
 public interface Metronome {
 
@@ -55,6 +56,12 @@ public interface Metronome {
      * by either sees it already and can tell an end of the song from a stop.
      */
     public val accompanimentEnds: StateFlow<Int>
+
+    /**
+     * Returns once every call made before it has taken effect, so that [playback] read then answers for all of them: a
+     * start whose output is still opening shows as playing, a stop as stopped. Never throws, and does nothing else.
+     */
+    public suspend fun settled()
 
     /** Starts the click with [pattern] on its first beat. Starting while it already plays is [update] from the next bar. */
     public fun start(pattern: MetronomePattern)

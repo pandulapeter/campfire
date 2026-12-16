@@ -162,6 +162,9 @@ internal class SilentMetronome : Metronome {
         _playback.value = MetronomePlayback.Stopped()
     }
 
+    /** Every call takes effect as it is made. */
+    override suspend fun settled() = Unit
+
     override val phrase: StateFlow<PhrasePlayback> = MutableStateFlow(PhrasePlayback.Stopped())
 
     override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) = Unit

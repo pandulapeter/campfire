@@ -60,6 +60,21 @@ class MetronomeEngineTest {
     }
 
     @Test
+    fun `the playback read once the engine has settled answers for every call made before`() = runTest {
+        val engine = engine()
+        engine.start(pattern)
+        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        engine.settled()
+        assertEquals(MetronomePlayback.Playing(pattern, null), engine.playback.value)
+
+        engine.stop()
+        engine.start(pattern.copy(bpm = 90))
+        engine.stop()
+        engine.settled()
+        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+    }
+
+    @Test
     fun `a click is played at the square of its volume`() = runTest {
         val engine = engine()
         engine.start(pattern.copy(volume = 0.5f))

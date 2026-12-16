@@ -129,10 +129,13 @@ class MetronomeController(
         readBuiltInStyle = BuiltInBackingStyles::read,
     )
 
+    private val clickDecisions = ClickDecisions(scope, metronome)
+
     /** The backing track, a layer of the click's engine beside the clicks, see `ui/backing`. */
     val backingPlayer = BackingPlayer(
         scope = scope,
         metronome = metronome,
+        clickDecisions = clickDecisions,
         userPreferences = userPreferences,
         mixer = backingMixer,
         clickPattern = { currentMetronomePattern(metronomeContext) },
@@ -287,13 +290,8 @@ class MetronomeController(
      * Under a backing it only sounds or silences the clicks, the engine running on for the backing.
      */
     fun toggleMetronome() {
-        if (backingPlayer.isOnEngine) {
-            backingPlayer.toggleClick()
-        } else if (metronome.playback.value is MetronomePlayback.Playing) {
-            metronome.stop()
-        } else {
-            metronome.start(currentMetronomePattern(metronomeContext))
-        }
+        // A backing still being arranged is one too: a click started under it would be counted in over by it.
+        if (backingPlayer.isPlaying.value) backingPlayer.toggleClick() else clickDecisions.toggle { currentMetronomePattern(metronomeContext) }
     }
 
     fun stopMetronome() = stopSound()
@@ -303,6 +301,7 @@ class MetronomeController(
      * which the engine does not carry yet and would otherwise start over whatever is shown by then.
      */
     fun stopSound() {
+        clickDecisions.cancelToggles()
         backingPlayer.cancelPendingStart()
         metronome.stop()
     }

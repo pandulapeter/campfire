@@ -28,6 +28,10 @@ with no way on screen to stop it. Four rules stop it, and they are the whole lif
 - `onCleared`: the app being left (a finished Activity, not a paused one; one destroyed without finishing, as "Don't
   keep activities" does, keeps its click), where a singleton metronome would otherwise click on, notification and all.
 
+**A call chosen by what the engine plays** (the click's play or stop, a backing joining a click or starting from silence,
+a backing ending with an engine seen stopped) **is chosen in `ClickDecisions`**, once the engine has settled: the engine
+takes calls on a thread of its own, so its playback read at once answers for the state before the last press.
+
 **Every one of them stops through `Metronome.stop`, which never pops**: the engine fades the clicks, the backing, and
 its room out before it lets the output go (`libs/metronome/implementation`'s "No stop is a pop"), so no stop needs a
 fade of its own here, and nothing may stop the sound another way. The first three reach it through
@@ -57,7 +61,7 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
   click** (`BackingSession`'s `isClickHeard`, its transports showing none): its backing's clicks stay silent but for the
   count-in, a click it joins included. An edit or a mixer change reaches
   the engine from the next beat, the loop keeping its place.
-- Under a backing, `toggleMetronome` only sounds or silences the clicks; stopping a backing whose clicks sound and are a
+- Under a backing, one still being arranged included, `toggleMetronome` only sounds or silences the clicks; stopping a backing whose clicks sound and are a
   click of their own (one it joined, or any under a song's backing played on its screen, whichever came first:
   `isClickOfItsOwn`) takes the loop away and leaves them playing; any other stop of the backing stops the engine, a
   style sheet's or the editor's among them, whose clicks nothing but the backing's controls could stop. The

@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
@@ -313,6 +314,7 @@ class SongStyleEditingTest {
     private fun TestScope.player() = BackingPlayer(
         scope = backgroundScope,
         metronome = metronome,
+        clickDecisions = ClickDecisions(backgroundScope, metronome),
         userPreferences = MutableStateFlow(testPreferences()),
         mixer = MutableStateFlow(BackingMixer()),
         clickPattern = { MetronomePattern(bpm = 100) },
