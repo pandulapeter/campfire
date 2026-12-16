@@ -48,6 +48,12 @@
 - The Claude in Chrome extension takes Ctrl/Cmd + E before the page sees it: a test of the editor shortcut on the web
   presses the editor's button instead.
 
+## Headless, driven over CDP
+
+- **Never `Google Chrome.app` with `--headless`**: while one runs, macOS opens the links the owner clicks in it, unseen.
+  Use Playwright's `chrome-headless-shell` (`~/Library/Caches/ms-playwright/chromium_headless_shell-*`) with
+  `--use-angle=metal --enable-gpu`, a profile of its own in the scratchpad, and a port of its own.
+
 ## In mobile Chrome, with a real soft keyboard
 
 Desktop Chrome cannot show one, so use the `Medium_Phone` emulator's Chrome ([android.md](android.md) for booting it):
