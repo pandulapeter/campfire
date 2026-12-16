@@ -69,18 +69,19 @@
          hidden element in beforeinput, not at the field's own caret, and the two disagree: Chrome and Safari measure a
          caret standing after the text's last line break as if it stood before it (a letter typed on the empty last line
          went onto the line above, Backspace there took a letter instead of the break), and a range measured while
-         Compose was still writing an older value into the element put fast typing out of order. A deletion to the line's
-         start (Cmd+Backspace) it did not apply at all. This changes what Compose reads off the events, before it reads
-         them. A letter typed carries no range, so Compose puts it at its own caret, as every other platform does. A
-         Backspace of a keyboard with keys (one naming its key's code) goes to Compose as a key, as Enter and Delete
-         already do, so that Compose deletes at its own caret by its own key bindings (a letter, a word with Alt, to the
-         line's start with Cmd), and its beforeinput carries no edit: the browser still deletes in the element, which
-         keeps the element's caret where Compose's is (prevented, the browser's caret stayed behind and Compose took it
-         up from a late selection change, a letter or two off when keys come faster than frames). A key is stamped with
-         the time it is dispatched, so that Compose, which sorts a frame's events by time, runs it after the letter typed
-         before it. A range left to the browser is moved past a final line break the caret stands after. Edits that come
-         without their key (IME composition, dead keys, autocorrect, suggestions, dictation, a phone's on-screen keys)
-         are left as they come. -->
+         Compose was still writing an older value into the element put fast typing out of order. A deletion to the
+         line's start (Cmd+Backspace) it did not apply at all. This changes what Compose reads off the events, before it
+         reads them. A letter typed carries no range, so Compose puts it at its own caret, or over its own selection
+         (which the browser ends before a final line break), as every other platform does. A Backspace of a keyboard
+         with keys (one naming its key's code) goes to Compose as a key, as Enter and Delete already do, so that Compose
+         deletes at its own caret by its own key bindings (a letter, a word with Alt, to the line's start with Cmd), and
+         its beforeinput carries no edit: the browser still deletes in the element, which keeps the element's caret
+         where Compose's is (prevented, the browser's caret stayed behind and Compose took it up from a late selection
+         change, a letter or two off when keys come faster than frames). A key is stamped with the time it is
+         dispatched, so that Compose, which sorts a frame's events by time, runs it after the letter typed before it. A
+         range left to the browser is moved past a final line break the caret stands after. Edits that come without
+         their key (IME composition, dead keys, autocorrect, suggestions, dictation, a phone's on-screen keys) are left
+         as they come. -->
     <script id="campfire-text-input" type="application/javascript">
         (function (win) {
             var CARET_EDITS = { insertText: true, deleteContentBackward: true, deleteWordBackward: true };
@@ -99,9 +100,12 @@
             // Where Compose last put a caret into the element: a selection it sets, as WebKit shows the window none
             // inside a shadow root.
             var caret = null;
+            // Whether Compose last put a selection there instead, until the next edit replaces it.
+            var selected = false;
             var setBaseAndExtent = win.Selection.prototype.setBaseAndExtent;
             win.Selection.prototype.setBaseAndExtent = function (anchorNode, anchorOffset, focusNode, focusOffset) {
                 caret = anchorNode === focusNode && anchorOffset === focusOffset ? { node: focusNode, offset: focusOffset } : null;
+                selected = !caret;
                 return setBaseAndExtent.apply(this, arguments);
             };
             // The range of an edit made at the caret, moved past a final line break when the browser put it before
@@ -151,7 +155,12 @@
             win.addEventListener('beforeinput', function (event) {
                 var key = keyDown;
                 keyDown = null;
-                if (!isComposeInput(event) || event.isComposing) return;
+                if (!isComposeInput(event)) return;
+                // Spent by a composed edit too: Compose puts its new caret only after the frame, and until then a second
+                // edit's range is of the text the first one put in the selection's place.
+                var replacesSelection = selected;
+                selected = false;
+                if (event.isComposing) return;
                 var type = event.inputType;
                 var targetRanges = event.getTargetRanges;
                 if (key && key.key === 'Backspace' && isKeyboardBackspace(key) && /^delete.*Backward$/.test(type)) {
@@ -167,7 +176,7 @@
                     var ranges = targetRanges.call(event);
                     var range = ranges[0];
                     if (!range) return ranges;
-                    if (typed && range.collapsed) return [];
+                    if (typed && (range.collapsed || replacesSelection)) return [];
                     var moved = pastFinalBreak(type, range);
                     return moved ? [moved] : ranges;
                 });

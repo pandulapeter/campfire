@@ -116,6 +116,30 @@ test('a letter typed over a selection keeps the browser’s range', () => {
     assert.deepEqual(page.input('insertText', [0, 1], { data: '호' }), { type: 'insertText', range: [0, 1] });
 });
 
+test('a letter typed over Compose’s own selection is applied to that selection', () => {
+    const page = browser('one\n');
+    page.select(0, 4);
+    page.key('x', { code: 'KeyX' });
+    assert.deepEqual(page.input('insertText', [0, 3], { data: 'x' }), { type: 'insertText', range: null });
+});
+
+test('a letter replaced before Compose put its caret after it keeps the browser’s range', () => {
+    const page = browser('one');
+    page.select(0, 3);
+    page.key('ㅎ');
+    assert.deepEqual(page.input('insertText', [0, 3], { data: 'ㅎ' }), { type: 'insertText', range: null });
+    page.key('호');
+    assert.deepEqual(page.input('insertText', [0, 1], { data: '호' }), { type: 'insertText', range: [0, 1] });
+});
+
+test('a composed edit replaces the selection as much as a typed one', () => {
+    const page = browser('one');
+    page.select(0, 3);
+    assert.deepEqual(page.input('insertText', [0, 3], { data: 'ㅎ', isComposing: true }), { type: 'insertText', range: [0, 3] });
+    page.key('호');
+    assert.deepEqual(page.input('insertText', [0, 1], { data: '호' }), { type: 'insertText', range: [0, 1] });
+});
+
 test('Backspace of a keyboard goes to Compose as a key and its beforeinput carries no edit', () => {
     for (const [inputType, modifier] of [['deleteContentBackward', {}], ['deleteWordBackward', { altKey: true }], ['deleteSoftLineBackward', { metaKey: true }], ['deleteHardLineBackward', { metaKey: true }]]) {
         const page = browser('one\ntwo');

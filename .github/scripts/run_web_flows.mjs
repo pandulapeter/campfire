@@ -354,6 +354,10 @@ const KEYS = {
         key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8, commands: ['deleteWordBackward'],
         modifiers: process.platform === 'darwin' ? 1 : 2,
     },
+    SelectAll: {
+        key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, commands: ['selectAll'],
+        modifiers: process.platform === 'darwin' ? 4 : 2,
+    },
 };
 
 /** The events of a key pressed and released, a letter or a name of KEYS. */
@@ -385,8 +389,21 @@ async function pressInLongFrame(...keys) {
     await Promise.all(taken);
 }
 
+/** Waits for the page to have drawn the number of frames. */
+async function frames(count) {
+    await page('Runtime.evaluate', {
+        expression: `(async () => { for (let i = 0; i < ${count}; i++) await new Promise(requestAnimationFrame); })()`,
+        awaitPromise: true,
+    });
+}
+
 /** Waits for the text field's whole text, as the app holds it, to end with the text. */
 async function waitForFieldEnding(ending) {
+    await waitForField((field) => field.endsWith(ending), `ended with ${JSON.stringify(ending)}`);
+}
+
+/** Waits for the whole text of a text field, as the app holds it, to pass the test, whose words are for the failure. */
+async function waitForField(passes, words) {
     const startedAt = Date.now();
     let text;
     for (;;) {
@@ -400,11 +417,11 @@ async function waitForFieldEnding(ending) {
             walk(document);
             return fields;
         })()`);
-        if (text.some((field) => field.endsWith(ending))) {
+        if (text.some(passes)) {
             return;
         }
         if (Date.now() - startedAt > STEP_TIMEOUT / 3) {
-            throw new Error(`No text field ended with ${JSON.stringify(ending)}: ${JSON.stringify(text.map((field) => field.slice(-60)))}.`);
+            throw new Error(`No text field ${words}: ${JSON.stringify(text.map((field) => field.slice(-60)))}.`);
         }
         await new Promise((resolve) => setTimeout(resolve, 100));
     }
@@ -512,10 +529,24 @@ try {
         // The first song opened asks how songs are laid out.
         await waitFor(/^How should songs be laid out\?$/);
         await tap(/^Confirm$/);
+        // The answer is written as the sheet leaves, and a tab closed before that would be asked again.
+        await waitForGone(/^How should songs be laid out\?$/);
         await waitFor(/Typed by the flow/);
         await startApp();
         await tap(/^Typed Song$/);
         await waitFor(/Typed by the flow/);
+        // A letter typed over everything leaves nothing of it, the final line break the browser's range stops before
+        // included. Never saved.
+        await tap(/^Song actions$/);
+        await tap(/^Edit song file$/);
+        await tap(/^Text$/);
+        await tap(/^\{title: Typed Song\}$/);
+        await press('Enter');
+        await waitForFieldEnding('Typed by the flow\n');
+        await press('SelectAll');
+        await frames(5);
+        await press('x');
+        await waitForField((field) => field === 'x', 'held "x" alone');
     });
 } catch (error) {
     await finish(1, `The web release build failed a flow, ${flowName}: ${error.message}`);
