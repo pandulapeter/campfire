@@ -74,6 +74,7 @@ internal suspend fun render(
         isDark = shot.uiMode == UserPreferences.UiMode.DARK,
         fontFamily = environment.fonts.chromeFamily(device.platform),
         appIcon = environment.appIcon,
+        day = shot.day,
     )
     var viewModel: CampfireViewModel? = null
     var isPrepared by mutableStateOf(false)

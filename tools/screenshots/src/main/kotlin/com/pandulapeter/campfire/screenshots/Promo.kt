@@ -205,6 +205,7 @@ private fun promoShot(
     files = { christmasLibrary + files },
     prepare = prepare,
     drive = drive,
+    day = PUBLISHED_DAY,
 )
 
 /** A song in one column scrolling by itself, its text large enough to be read on a phone in a video. */

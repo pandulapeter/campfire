@@ -61,6 +61,7 @@ import kotlinx.serialization.json.put
  *   settled, when it starts; it is given time to settle again after it returns.
  * @property beat The beat of the bar a playing click is caught on, which is heard a couple of frames before the shot
  *   is taken, so that it is drawn lit at its brightest; null where no click plays.
+ * @property day The day an iPad's status bar shows.
  */
 internal class Shot(
     val id: String,
@@ -71,6 +72,7 @@ internal class Shot(
     val prepare: suspend PrepareScope.() -> Unit = {},
     val drive: suspend ShotScope.() -> Unit = {},
     val beat: Int? = null,
+    val day: String = STORE_DAY,
 ) {
 
     /**
@@ -86,7 +88,14 @@ internal class Shot(
         prepare = prepare,
         drive = drive,
         beat = beat,
+        day = day,
     )
+
+    companion object {
+
+        /** The day the store images show, which their library is set on. */
+        const val STORE_DAY = "Wed Oct 7"
+    }
 }
 
 /** What a [Shot] prepares the app with: the view model, with the library read, before any screen is composed. */

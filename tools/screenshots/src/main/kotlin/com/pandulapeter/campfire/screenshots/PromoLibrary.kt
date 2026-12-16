@@ -39,7 +39,7 @@ internal val christmasLibrary: Map<String, String> by lazy {
 private fun setlist() = """{
     "title": "Christmas Eve by the Fire",
     "description": "Bells for the kids, mulled wine for the band.",
-    "date": "${LocalDate.now().plusDays(DAYS_TO_THE_SETLIST)}",
+    "date": "${LocalDate.now().plusDays(DAYS_TO_CHRISTMAS_EVE)}",
     "isCountdownShown": true,
     "songs": [${SETLIST.joinToString { "{\"file\": \"$it\"}" }}]
 }"""
@@ -163,7 +163,11 @@ private val SETLIST = listOf(
     PROMO_SONG,
     SILENT_NIGHT,
 )
-private const val DAYS_TO_THE_SETLIST = 8L
+
+/** The day the video is published, which its screens show whatever day they are recorded on, and the days left then to its setlist. */
+internal const val PUBLISHED_DAY = "Fri Dec 18"
+private const val DAYS_TO_CHRISTMAS_EVE = 6L
+
 private const val HEADER_END = "{x_campfire_style: $PROMO_STYLE}\n"
 private const val GRID_START = "{start_of_grid"
 private const val GRID_END = "{end_of_grid}"

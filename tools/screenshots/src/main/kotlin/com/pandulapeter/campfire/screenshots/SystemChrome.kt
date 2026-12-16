@@ -246,7 +246,7 @@ internal sealed interface SystemChrome {
                 modifier = Modifier.fillMaxWidth().height(statusBar).padding(start = 26.dp, end = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ChromeText(text = "9:41 AM  Wed Oct 7", appearance = appearance, size = 14.sp, weight = FontWeight.SemiBold)
+                ChromeText(text = "9:41 AM  ${appearance.day}", appearance = appearance, size = 14.sp, weight = FontWeight.SemiBold)
                 Spacer(Modifier.weight(1f))
                 Canvas(Modifier.size(width = 15.dp, height = 10.dp)) { drawWifi(appearance.content) }
                 Spacer(Modifier.width(7.dp))

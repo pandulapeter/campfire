@@ -21,6 +21,7 @@ internal data class ChromeAppearance(
     val isDark: Boolean,
     val fontFamily: FontFamily,
     val appIcon: ImageBitmap?,
+    val day: String = Shot.STORE_DAY,
 ) {
     val content: Color get() = if (isDark) Color.White else Color(0xFF1B1B1F)
 }
