@@ -123,7 +123,6 @@ class ImportController(
      * the user takes, and the bottom sheet or menu the action was started from is gone well before that.
      */
     fun importFiles(filePicker: FilePicker) = launchFileTransfer {
-        if (_isImporting.value) return@launchFileTransfer
         val files = try {
             filePicker.pickFiles()
         } catch (exception: CancellationException) {
