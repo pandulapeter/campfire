@@ -41,11 +41,9 @@ internal class PromoShot(
 internal val promoShots: List<PromoShot> by lazy {
     listOf(
         // The Backing screen on the song's own style and opening chords, its tracks unmuted a bar apart, where the soundtrack
-        // brings each of them in: the drums and sleigh bells alone, the bass, the guitar, and the piano and chimes. In orange
-        // rather than the default theme, whose purple the grid is so full of that it sinks into the video's blue painting.
+        // brings each of them in: the drums and sleigh bells alone, the bass, the guitar, and the piano and chimes.
         clip(
             name = "groovebox",
-            preferences = mapOf("themeColor" to JsonPrimitive(UserPreferences.ThemeColor.ORANGE.id)),
             files = mapOf("preferences/backing-draft.cho" to promoDraft),
             drive = {
                 viewModel.selectTopLevelDestination(CampfireDestination.Backing)
@@ -201,7 +199,7 @@ private fun still(
     drive: suspend ShotScope.() -> Unit,
 ) = PromoShot(name = name, device = device, shot = promoShot(name, uiMode, preferences, emptyMap(), {}, drive), isClip = false)
 
-/** A shot in the app's default theme, with its songs and setlist ([promoLibrary]) among the library's own. */
+/** A shot in the app's orange theme, with its songs and setlist ([promoLibrary]) among the library's own. */
 private fun promoShot(
     name: String,
     uiMode: UserPreferences.UiMode,
@@ -212,7 +210,7 @@ private fun promoShot(
 ) = Shot(
     id = name,
     uiMode = uiMode,
-    preferences = { mapOf("themeColor" to JsonPrimitive(UserPreferences.ThemeColor.CAMPFIRE.id), "backingCountInBars" to JsonPrimitive(0)) + preferences },
+    preferences = { mapOf("themeColor" to JsonPrimitive(UserPreferences.ThemeColor.ORANGE.id), "backingCountInBars" to JsonPrimitive(0)) + preferences },
     overlay = promoLibrary,
     files = { promoLibraryChanges + files },
     prepare = prepare,

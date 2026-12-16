@@ -188,7 +188,7 @@ const Groovebox: React.FC = () => {
           </Phone>
         </div>
         {TRACKS.map(([text, icon, x, y], i) => (
-          <Chip key={text} at={landing(i * BAR)} x={x} y={y} color={i % 2 ? C.purple : C.orange} icon={icon} text={text} size={36} exitAt={S.groovebox.bars * BAR - HEADLINE_EXIT} />
+          <Chip key={text} at={landing(i * BAR)} x={x} y={y} icon={icon} text={text} size={36} exitAt={S.groovebox.bars * BAR - HEADLINE_EXIT} />
         ))}
       </Stage>
       <Headline band={[590, 1830]} deviceTop={604} at={-30} step={30 + BAR} lines={["Build a band,", "track by track."]} size={96} exitAt={S.groovebox.bars * BAR - HEADLINE_EXIT} />
@@ -208,8 +208,8 @@ const Play: React.FC = () => {
         <CloseUp enter="dissolve">
           <Clip name="play" />
         </CloseUp>
-        <Chip at={landing(BAR)} x={330} y={1690} color={C.orange} icon="ic_chords" text="Follows your chords" size={44} />
-        <Chip at={landing(2 * BAR)} x={745} y={1800} color={C.purple} icon="ic_backing" text="22 built-in styles" size={44} />
+        <Chip at={landing(BAR)} x={330} y={1690} icon="ic_chords" text="Follows your chords" size={44} />
+        <Chip at={landing(2 * BAR)} x={745} y={1800} icon="ic_backing" text="22 built-in styles" size={44} />
       </Stage>
       <Headline band={[590, 1830]} deviceTop={604} at={0} step={BEAT} lines={["A songbook", "that plays along."]} size={96} exitAt={NAME_AT - HEADLINE_EXIT} />
       <Name at={NAME_AT} exitAt={S.play.bars * BAR - HEADLINE_EXIT} format={format} />
@@ -244,9 +244,9 @@ const Name: React.FC<{ at: number; exitAt: number; format: ReturnType<typeof use
 
 // What else is brought in, beside the phone: text, icon, x, y.
 const SOURCES: [string, string, number, number][] = [
-  ["PDF & Word", "ic_attachment_document", 205, 1010],
-  ["Copied text", "ic_content_paste", 870, 1130],
-  ["Other songbook apps", "ic_songs", 285, 1270],
+  ["PDF & Word", "ic_attachment_document", 225, 1010],
+  ["Copied text", "ic_content_paste", 862, 1130],
+  ["Other songbook apps", "ic_songs", 325, 1270],
   ["Zip archives", "ic_archive", 855, 1410],
 ];
 
@@ -310,7 +310,7 @@ const Import: React.FC = () => {
           </div>
         )}
         {SOURCES.map(([text, icon, x, y], i) => (
-          <Chip key={text} at={landing(sources + i * BEAT)} x={x} y={y} color={i % 2 ? C.purple : C.orange} icon={icon} text={text} size={44} />
+          <Chip key={text} at={landing(sources + i * BEAT)} x={x} y={y} icon={icon} text={text} size={44} />
         ))}
       </Stage>
       <Headline band={[590, 1830]} deviceTop={PAGE_TOP} at={0} lines={["Found a carol", "on a website?"]} size={84} exitAt={SHARED_AT - HEADLINE_EXIT} />
@@ -381,9 +381,9 @@ const Toolbox: React.FC = () => (
       <CloseUp>
         <Clip name="chords" />
       </CloseUp>
-      <Chip at={landing(BEAT)} x={200} y={1540} color={C.orange} icon="ic_tuner" text="Tuner" size={48} exitAt={TOOLS_EXIT} />
-      <Chip at={landing(2 * BEAT)} x={810} y={1620} color={C.purple} icon="ic_metronome_body" text="Metronome" size={48} exitAt={TOOLS_EXIT} />
-      <Chip at={landing(3 * BEAT)} x={330} y={1740} color={C.orange} icon="ic_scales" text="Scales" size={48} exitAt={TOOLS_EXIT} />
+      <Chip at={landing(BEAT)} x={200} y={1540} icon="ic_tuner" text="Tuner" size={48} exitAt={TOOLS_EXIT} />
+      <Chip at={landing(2 * BEAT)} x={810} y={1620} icon="ic_metronome_body" text="Metronome" size={48} exitAt={TOOLS_EXIT} />
+      <Chip at={landing(3 * BEAT)} x={330} y={1740} icon="ic_scales" text="Scales" size={48} exitAt={TOOLS_EXIT} />
     </Stage>
     <Headline band={[590, 1830]} deviceTop={604} at={0} step={6} lines={["Chord diagrams", "for your instrument."]} size={84} exitAt={BAR - HEADLINE_EXIT} />
   </AbsoluteFill>
@@ -397,8 +397,8 @@ const Setlist: React.FC = () => (
       <CloseUp enter="dissolve">
         <Clip name="setlist-reorder" />
       </CloseUp>
-      <Chip at={landing(BEAT)} x={245} y={1600} color={C.orange} icon="ic_attachment_document" text="PDF export" size={46} />
-      <Chip at={landing(2 * BEAT)} x={735} y={1730} color={C.purple} icon="ic_link" text="Share links & QR codes" size={46} />
+      <Chip at={landing(BEAT)} x={245} y={1600} icon="ic_attachment_document" text="PDF export" size={46} />
+      <Chip at={landing(2 * BEAT)} x={725} y={1730} icon="ic_link" text="Share links & QR codes" size={46} />
     </Stage>
     <Headline band={[590, 1830]} deviceTop={604} at={0} step={6} lines={["Setlists,", "ready for the party."]} size={84} exitAt={BAR - HEADLINE_EXIT} />
   </AbsoluteFill>

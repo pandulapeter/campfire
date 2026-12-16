@@ -50,8 +50,8 @@ so the app does not credit it.
 - `WebPage.tsx` draws a made-up site holding the words of `PastedChordSheet.kt`: change them together.
 - The claims on screen are text in `Promo.tsx`: the feature chips, the number of built-in styles, the instruments the
   Chords clip switches to, the transposition badge, the platform list, and "Free. No ads. No account. Offline."
-- The app is recorded in its default theme, with its default icon: what a new user gets. Green was tried, and sank into
-  the painting's blue. Only the Backing screen is in orange: its grid is so full of color that the purple did too.
+- The app is recorded in its orange theme throughout, beside its default purple and orange icon. Green and the default
+  theme's purple were tried, and sank into the painting's blue.
 - The line being sung stands near the top of the screen, never in its middle.
 - The chips' icons are the app's vector drawables, converted by `drawables_to_svg.py`.
 
@@ -94,8 +94,8 @@ so the app does not credit it.
 - Headlines look exactly like the store listings', only their size differs: Inter Regular, warm white, letter spacing −5%
   of the size, line height 0.9, centred, both lines alike. In portrait and square, a headline is centred vertically in
   the gap between the frame's edge and its scene's device.
-- Type over the backdrop is a warm white (the lines under the name at 85%). Dark purple chips carry the
-  accents, the theme's orange and purple by turns for their icons. A chip stays at least 40 px inside the portrait frame.
+- Type over the backdrop is a warm white (the lines under the name at 85%). Dark brown chips carry the
+  theme's orange, their icons all in it. A chip stays at least 40 px inside the portrait frame.
 - Bold only for the name and the four promises; everything else is Regular or Medium, the badge's chord JetBrains Mono
   Bold.
 - Chips name what the clip does not already show (no "search" chip over a search), and no other app by name.
