@@ -833,6 +833,7 @@
     <string name="backing_organ">Organ</string>
     <string name="backing_vibraphone">Vibrafón</string>
     <string name="backing_marimba">Marimba</string>
+    <string name="backing_tone">Jednoduchý tón</string>
     <string name="backing_plucked_strings">Brnkacie nástroje</string>
     <string name="backing_tabs">Tabulatúry</string>
     <string name="backing_melody">Melódia</string>

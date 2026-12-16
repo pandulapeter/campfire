@@ -13,16 +13,16 @@ import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
+import com.pandulapeter.campfire.data.model.preferences.MelodyVoice
 
 /**
  * The melodies of the tunes a loop plays as one engine track, the track [track] of the accompaniment, as [arrangeTabs]
  * places the tabs' notes: [sections] the loop's plays' bars, [tunes] the tune each plays (null for any other play), and
  * [timingOfSection] each one's meter and tempo.
  *
- * Every note is a held [InstrumentVoice.TONE], a plain tone standing apart from every style's instruments (a melody on
- * the keys under a style's keys would be lost in them), [pitchShift] semitones above its pitch as written, as a tab's
+ * Every note is on the default [MelodyVoice], which [BackingLoop.mixedBy] changes for the player's, [pitchShift] semitones above its pitch as written, as a tab's
  * notes are moved, ringing for its whole length, a tie and all. Two voices of a tune on one pitch at once sound one note,
- * since a held tone struck twice beats against itself.
+ * since a held voice struck twice beats against itself.
  */
 internal fun arrangeTunes(
     sections: List<List<GridPlayedBar>>,
@@ -53,12 +53,23 @@ internal fun arrangeTunes(
                 ),
                 notes = listOf(note.midiNote + pitchShift),
                 partners = emptyList(),
-                voice = InstrumentVoice.TONE,
+                voice = MelodyVoice.VIBRAPHONE.instrumentVoice,
             )
         }
     }
     return AccompanimentTrack(hits = hits.sortedBy { it.tick })
 }
 
-/** The melody's level under the band's: a guide to sing or play along to, not a lead over it. */
-internal const val MELODY_LEVEL = 0.7f
+/** The engine's voice a melody is played on. */
+internal val MelodyVoice.instrumentVoice
+    get() = when (this) {
+        MelodyVoice.VIBRAPHONE -> InstrumentVoice.VIBRAPHONE
+        MelodyVoice.KEYS -> InstrumentVoice.ELECTRIC_PIANO
+        MelodyVoice.GUITAR -> InstrumentVoice.GUITAR
+        MelodyVoice.ORGAN -> InstrumentVoice.ORGAN
+        MelodyVoice.TONE -> InstrumentVoice.TONE
+    }
+
+/** This melody's track played on [voice]; the same track where it is already, so that a dragged fader copies no hits. */
+internal fun AccompanimentTrack.playedOn(voice: InstrumentVoice) =
+    if (hits.all { it.hit.voice == voice }) this else copy(hits = hits.map { it.copy(hit = it.hit.copy(voice = voice)) })

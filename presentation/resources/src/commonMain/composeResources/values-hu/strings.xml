@@ -792,6 +792,7 @@
     <string name="backing_organ">Orgona</string>
     <string name="backing_vibraphone">Vibrafon</string>
     <string name="backing_marimba">Marimba</string>
+    <string name="backing_tone">Egyszerű hang</string>
     <string name="backing_plucked_strings">Pengetős hangszerek</string>
     <string name="backing_tabs">Tabok</string>
     <string name="backing_melody">Dallam</string>

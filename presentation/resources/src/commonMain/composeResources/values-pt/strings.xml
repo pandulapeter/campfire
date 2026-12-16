@@ -793,6 +793,7 @@
     <string name="backing_organ">Órgão</string>
     <string name="backing_vibraphone">Vibrafone</string>
     <string name="backing_marimba">Marimba</string>
+    <string name="backing_tone">Som simples</string>
     <string name="backing_plucked_strings">Cordas dedilhadas</string>
     <string name="backing_tabs">Tablaturas</string>
     <string name="backing_melody">Melodia</string>

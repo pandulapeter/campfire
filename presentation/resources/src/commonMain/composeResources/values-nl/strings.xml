@@ -792,6 +792,7 @@
     <string name="backing_organ">Orgel</string>
     <string name="backing_vibraphone">Vibrafoon</string>
     <string name="backing_marimba">Marimba</string>
+    <string name="backing_tone">Eenvoudige toon</string>
     <string name="backing_plucked_strings">Tokkelinstrumenten</string>
     <string name="backing_tabs">Tabs</string>
     <string name="backing_melody">Melodie</string>

@@ -835,6 +835,7 @@
     <string name="backing_organ">עוגב</string>
     <string name="backing_vibraphone">ויברפון</string>
     <string name="backing_marimba">מרימבה</string>
+    <string name="backing_tone">צליל פשוט</string>
     <string name="backing_plucked_strings">כלי פריטה</string>
     <string name="backing_tabs">טאבים</string>
     <string name="backing_melody">מנגינה</string>

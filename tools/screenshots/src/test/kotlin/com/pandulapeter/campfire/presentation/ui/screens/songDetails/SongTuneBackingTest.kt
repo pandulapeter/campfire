@@ -54,7 +54,7 @@ internal class SongTuneBackingTest {
         // The tune is heard as its drawing is, a moment after the page opens: a backing already playing takes it in then.
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.accompaniment()?.bars == GRID_BARS + TUNE_BARS }
         val accompaniment = metronome.accompaniment()!!
-        val melody = accompaniment.tracks.flatMap { it.hits }.filter { it.hit.voice == InstrumentVoice.TONE }
+        val melody = accompaniment.tracks.flatMap { it.hits }.filter { it.hit.voice == InstrumentVoice.VIBRAPHONE }
         assertEquals(listOf(62, 67, 71, 67, 67, 64, 62), melody.map { it.hit.notes.single() })
         assertEquals(setOf(GRID_BARS), accompaniment.pickupBars)
         assertEquals(mapOf(GRID_BARS to 1, GRID_BARS + TUNE_BARS - 1 to 2), accompaniment.shortBars)
@@ -89,7 +89,7 @@ internal class SongTuneBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.accompaniment() != null }
         val accompaniment = metronome.accompaniment()!!
         assertEquals(2 * TUNE_BARS, accompaniment.bars)
-        val melody = accompaniment.tracks.flatMap { it.hits }.filter { it.hit.voice == InstrumentVoice.TONE }
+        val melody = accompaniment.tracks.flatMap { it.hits }.filter { it.hit.voice == InstrumentVoice.VIBRAPHONE }
         assertEquals(2 * 7, melody.size)
         onAllNodes(stopButton()).onFirst().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }

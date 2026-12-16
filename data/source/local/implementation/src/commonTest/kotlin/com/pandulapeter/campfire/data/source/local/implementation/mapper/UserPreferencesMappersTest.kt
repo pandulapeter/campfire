@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.data.model.preferences.MelodyVoice
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.SongOpens
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
@@ -414,7 +415,7 @@ internal class UserPreferencesMappersTest {
 
     @Test
     fun `the backing mixer survives saving and reloading and a volume out of range is held within it`() {
-        val mixer = BackingMixer(channels = mapOf("bass" to BackingChannel(volume = 0.3f, isMuted = true), "keys" to BackingChannel(volume = 0.5f)))
+        val mixer = BackingMixer(channels = mapOf("bass" to BackingChannel(volume = 0.3f, isMuted = true), "keys" to BackingChannel(volume = 0.5f)), melodyVoice = MelodyVoice.ORGAN)
         val preferences = UserPreferencesDocument().toModel().copy(areBackingTracksEnabled = false, backingMixer = mixer)
         val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel()
         assertEquals(mixer, reloaded.backingMixer)
@@ -422,6 +423,7 @@ internal class UserPreferencesMappersTest {
         assertEquals(BackingMixer(), UserPreferencesDocumentFormat.decode("{}").document.toModel().backingMixer)
         val outOfRange = UserPreferencesDocument(backingMixer = mapOf("drums" to BackingChannelDocument(volume = 4f), "pad" to BackingChannelDocument(volume = Float.NaN)))
         assertEquals(mapOf("drums" to BackingChannel(volume = 1f), "pad" to BackingChannel(volume = 1f)), outOfRange.toModel().backingMixer.channels)
+        assertEquals(BackingMixer().melodyVoice, UserPreferencesDocument(backingMelodyVoice = "theremin").toModel().backingMixer.melodyVoice)
     }
 
     @Test

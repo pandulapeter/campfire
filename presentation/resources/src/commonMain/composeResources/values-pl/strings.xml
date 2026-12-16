@@ -827,6 +827,7 @@
     <string name="backing_organ">Organy</string>
     <string name="backing_vibraphone">Wibrafon</string>
     <string name="backing_marimba">Marimba</string>
+    <string name="backing_tone">Prosty ton</string>
     <string name="backing_plucked_strings">Instrumenty szarpane</string>
     <string name="backing_tabs">Tabulatury</string>
     <string name="backing_melody">Melodia</string>

@@ -836,6 +836,7 @@
     <string name="backing_organ">Орган</string>
     <string name="backing_vibraphone">Вібрафон</string>
     <string name="backing_marimba">Марімба</string>
+    <string name="backing_tone">Простий тон</string>
     <string name="backing_plucked_strings">Щипкові інструменти</string>
     <string name="backing_tabs">Табулатури</string>
     <string name="backing_melody">Мелодія</string>

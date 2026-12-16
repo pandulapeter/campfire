@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.abc.api.AbcMeter
 import com.pandulapeter.campfire.abc.api.AbcPerformedTune
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.data.model.preferences.MelodyVoice
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlinx.coroutines.test.runTest
@@ -33,11 +34,10 @@ class BackingTuneTest {
     )
 
     @Test
-    fun `a tune plays its melody on a held tone and its chords on the band`() = runTest {
+    fun `a tune plays its melody on a track of its own and its chords on the band`() = runTest {
         val loop = loopOf(TUNE_ALONE) ?: error("Nothing played")
         val melody = loop.accompaniment.tracks[loop.melodyTrack!!].hits
         assertEquals(listOf(62, 67, 71, 74), melody.map { it.hit.notes.single() })
-        assertEquals(setOf(InstrumentVoice.TONE), melody.map { it.hit.voice }.toSet())
         assertEquals(3, loop.accompaniment.bars)
         assertEquals(mapOf(0 to 1, 2 to 2), loop.accompaniment.shortBars)
         assertEquals(setOf(0), loop.accompaniment.pickupBars)
@@ -47,9 +47,12 @@ class BackingTuneTest {
     }
 
     @Test
-    fun `the melody is mixed on its own row under the band`() = runTest {
+    fun `the melody is mixed on its own row and played on the voice picked for it`() = runTest {
         val loop = loopOf(TUNE_ALONE) ?: error("Nothing played")
-        assertEquals(MELODY_LEVEL, loop.mixedBy(BackingMixer()).tracks[loop.melodyTrack!!].level)
+        val mixed = loop.mixedBy(BackingMixer(melodyVoice = MelodyVoice.ORGAN))
+        assertEquals(1f, mixed.tracks[loop.melodyTrack!!].level)
+        assertEquals(setOf(InstrumentVoice.ORGAN), mixed.tracks[loop.melodyTrack].hits.map { it.hit.voice }.toSet())
+        assertEquals(loop.accompaniment.tracks.first().hits, mixed.tracks.first().hits)
         val muted = BackingMixer(channels = mapOf(BackingMixKind.MELODY.id to BackingChannel(isMuted = true)))
         assertEquals(0f, loop.mixedBy(muted).tracks[loop.melodyTrack].level)
         assertEquals("melody", BackingMixKind.MELODY.id)

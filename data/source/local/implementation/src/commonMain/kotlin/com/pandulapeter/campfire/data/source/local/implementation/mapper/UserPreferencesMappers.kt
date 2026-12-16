@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.mapper
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.data.model.preferences.MelodyVoice
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.ofTuningId
@@ -92,7 +93,10 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     isDockMetronomeEnabled = isDockMetronomeEnabled,
     isDockTunerEnabled = isDockTunerEnabled,
     areBackingTracksEnabled = areBackingTracksEnabled,
-    backingMixer = BackingMixer(channels = backingMixer.filterKeys { it.isNotBlank() }.mapValues { (_, channel) -> channel.toModel() }),
+    backingMixer = BackingMixer(
+        channels = backingMixer.filterKeys { it.isNotBlank() }.mapValues { (_, channel) -> channel.toModel() },
+        melodyVoice = MelodyVoice.entries.firstOrNull { it.id == backingMelodyVoice } ?: BackingMixer().melodyVoice,
+    ),
     backingCountInBars = backingCountInBars.coerceIn(BackingCountIn.BARS),
     isBackingTextShown = isBackingTextShown,
     isEditorVisualShown = isEditorVisualShown,
@@ -182,6 +186,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     isDockTunerEnabled = isDockTunerEnabled,
     areBackingTracksEnabled = areBackingTracksEnabled,
     backingMixer = backingMixer.channels.mapValues { (_, channel) -> BackingChannelDocument(volume = channel.volume, isMuted = channel.isMuted) },
+    backingMelodyVoice = backingMixer.melodyVoice.id,
     backingCountInBars = backingCountInBars,
     isBackingTextShown = isBackingTextShown,
     isEditorVisualShown = isEditorVisualShown,

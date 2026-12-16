@@ -41,7 +41,8 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   melody one track after the tabs'. A tune plays its own style as a grid does; a lyric section sung over a tune plays
   its bars and melody again in the section's style, else the tune's.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): its ids are stored, so the
-  plucked strings stay on the row whose id is `guitar`. A fader sets track levels only, arranging nothing again. Never
+  plucked strings stay on the row whose id is `guitar`. A fader sets track levels only, arranging nothing again. So does the melody's
+  voice, whose default is struck, not held: a held one is lost under a band's own held chords. Never
   on the Metronome tab, which plays no backing. The reference pitch is written through `TunerController` so it never
   races a tuner's pending write; no play-A toggle, a tuner's tone living only with a tuner. Breadcrumbs name a style's
   kind, never its name.

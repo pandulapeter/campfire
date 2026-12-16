@@ -792,6 +792,7 @@
     <string name="backing_organ">Όργανο</string>
     <string name="backing_vibraphone">Βιμπράφωνο</string>
     <string name="backing_marimba">Μαρίμπα</string>
+    <string name="backing_tone">Απλός τόνος</string>
     <string name="backing_plucked_strings">Νυκτά έγχορδα</string>
     <string name="backing_tabs">Ταμπλατούρες</string>
     <string name="backing_melody">Μελωδία</string>

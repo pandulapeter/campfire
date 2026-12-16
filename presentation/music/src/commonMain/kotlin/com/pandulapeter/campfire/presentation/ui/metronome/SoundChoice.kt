@@ -9,18 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.metronome
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -29,37 +18,18 @@ import com.pandulapeter.campfire.presentation.resources.metronome_sound_click
 import com.pandulapeter.campfire.presentation.resources.metronome_sound_cowbell
 import com.pandulapeter.campfire.presentation.resources.metronome_sound_hi_hat
 import com.pandulapeter.campfire.presentation.resources.metronome_sound_woodblock
-import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
-import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
-import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
+import com.pandulapeter.campfire.presentation.ui.components.controls.ChipChoice
 
 /** What every click sounds like, a song's included; the caller plays a sound as it is tapped. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SoundChoice(
     selected: MetronomeSound,
     onSelected: (MetronomeSound) -> Unit,
-) = FlowRow(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).selectableGroup(),
-    horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
-    verticalArrangement = Arrangement.spacedBy(CHIP_GAP),
-) {
-    val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
-    MetronomeSound.entries.forEach { sound ->
-        SelectableChip(
-            modifier = placement,
-            isSelected = sound == selected,
-            role = Role.RadioButton,
-            onClick = { onSelected(sound) },
-        ) { contentColor ->
-            Text(
-                text = sound.label(),
-                style = MaterialTheme.typography.labelLarge,
-                color = contentColor,
-            )
-        }
-    }
-}
+) = ChipChoice(
+    options = MetronomeSound.entries.map { it to it.label() },
+    selected = selected,
+    onSelected = onSelected,
+)
 
 @Composable
 private fun MetronomeSound.label() = stringResource(

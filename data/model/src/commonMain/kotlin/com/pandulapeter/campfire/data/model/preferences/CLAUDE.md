@@ -15,7 +15,7 @@
 - Synced through `preferences.json`, never exported: `chordVoicings`, `tagColors` (never pruned when a tag's last song
   goes), and the per-song transpositions, tempos, capos, and `beatLevels`. Local only: `instrument`/`tunings`,
   `toolCapo` (a neck's, like the instrument), `areScaleNoteNamesShown`, `foldedSections` (one reader's choice),
-  `tunerSettings`, `backingMixer` (one room's mix, never in a song's file), `backingCountInBars` (0 to 2),
+  `tunerSettings`, `backingMixer` (one room's mix and its melody's voice, never in a song's file), `backingCountInBars` (0 to 2),
   `isBackingTextShown` (the Backing screen's Visual or Text; its draft is a file of its own, `data/CLAUDE.md`),
   `randomPicksSeed`, `seenWhatsNewVersions`, `isOnboardingPending` (default false so old installations skip
   onboarding), `demoLibraryContentHashes` (sync prefers the cloud's copy of an untouched demo file), `songOpens` /

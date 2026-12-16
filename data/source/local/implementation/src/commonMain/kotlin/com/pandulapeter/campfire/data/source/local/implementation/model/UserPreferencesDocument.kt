@@ -80,6 +80,7 @@ internal data class UserPreferencesDocument(
     val isDockTunerEnabled: Boolean = true,
     val areBackingTracksEnabled: Boolean = true,
     val backingMixer: Map<String, BackingChannelDocument> = emptyMap(),
+    val backingMelodyVoice: String = "",
     val backingCountInBars: Int = BackingCountIn.DEFAULT_BARS,
     val isBackingTextShown: Boolean = false,
     val isEditorVisualShown: Boolean = true,

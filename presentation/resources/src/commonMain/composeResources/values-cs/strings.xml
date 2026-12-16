@@ -832,6 +832,7 @@
     <string name="backing_organ">Varhany</string>
     <string name="backing_vibraphone">Vibrafon</string>
     <string name="backing_marimba">Marimba</string>
+    <string name="backing_tone">Jednoduchý tón</string>
     <string name="backing_plucked_strings">Drnkací nástroje</string>
     <string name="backing_tabs">Tabulatury</string>
     <string name="backing_melody">Melodie</string>

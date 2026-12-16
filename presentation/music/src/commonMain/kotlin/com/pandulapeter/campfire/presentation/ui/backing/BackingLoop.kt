@@ -120,7 +120,7 @@ enum class BackingStyleKind {
  * @param onlyTab The tab the loop plays alone ([BackingSource.onlyTab]), whose bars are its own and none of the song's
  *   order: what lights the song by the loop's bar lights nothing then but that tab.
  * @param melodyTrack The accompaniment's track playing the tunes' melodies ([arrangeTunes]), after the tabs' where there
- *   is one, mixed on [BackingMixKind.MELODY] at [MELODY_LEVEL] (its entry of [instruments] null), or null where the loop
+ *   is one, mixed on [BackingMixKind.MELODY] (its entry of [instruments] null), or null where the loop
  *   plays no tune.
  */
 data class BackingLoop(
@@ -158,11 +158,12 @@ data class BackingLoop(
      * The accompaniment with each track at its kind's level in [mixer], times its own in [trackMixes] (the groovebox's,
      * by the style it is a track of); a track Campfire does not play stays silent. The automatic style is none of the
      * tracks a mix was set for, so it is heard whole, and so is the tabs' track, which only the mixer's Tabs row sets.
+     * The melody's is played on the mixer's voice ([BackingMixer.melodyVoice]).
      */
     fun mixedBy(mixer: BackingMixer, trackMixes: BackingTrackMixes = BackingTrackMixes()) = accompaniment.copy(
         tracks = accompaniment.tracks.mapIndexed { index, track ->
             if (index == tabTrack) return@mapIndexed track.copy(level = mixer.levelOf(BackingMixKind.TAB))
-            if (index == melodyTrack) return@mapIndexed track.copy(level = mixer.levelOf(BackingMixKind.MELODY) * MELODY_LEVEL)
+            if (index == melodyTrack) return@mapIndexed track.playedOn(mixer.melodyVoice.instrumentVoice).copy(level = mixer.levelOf(BackingMixKind.MELODY))
             val style = styles.firstOrNull { index >= it.firstTrack && index < it.firstTrack + it.trackCount }
             val ownLevel = if (style == null || style.kind == BackingStyleKind.AUTOMATIC) 1f else trackMixes.of(style.name).levelOf(index - style.firstTrack)
             track.copy(level = instruments.getOrNull(index)?.let { mixer.levelOf(BackingMixKind.of(it)) * ownLevel } ?: 0f)
