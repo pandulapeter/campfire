@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songBacking
 
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyleWriter
 
 /**
@@ -25,6 +26,9 @@ interface SongStyleWrites : SongStyleWriter {
 
     /** Plays the tab [environment] of the song [fileName] at its place in the song, or not ([isPlayed]). */
     fun playTab(fileName: String, environment: Int, isPlayed: Boolean)
+
+    /** Plays the melody of the ABC tune [tune] (`PlayableTune.environment`) of the song [fileName] on [instrument]. */
+    fun playTuneOn(fileName: String, tune: Int, instrument: BackingInstrument)
 
     /** Makes [styleName], one the song [fileName] holds, the song's own style: a song on the automatic style given one. */
     fun pickSongs(fileName: String, styleName: String)

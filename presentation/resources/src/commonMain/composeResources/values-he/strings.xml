@@ -835,7 +835,6 @@
     <string name="backing_organ">עוגב</string>
     <string name="backing_vibraphone">ויברפון</string>
     <string name="backing_marimba">מרימבה</string>
-    <string name="backing_tone">צליל פשוט</string>
     <string name="backing_plucked_strings">כלי פריטה</string>
     <string name="backing_tabs">טאבים</string>
     <string name="backing_melody">מנגינה</string>
@@ -1407,6 +1406,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">תווים: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire לא מכיר את הכלי הזה, ולכן הערוץ הזה נשאר שקט.</string>
+    <string name="field_problem_unknown_tune_instrument">Campfire לא מנגן מנגינות בכלי הזה, ולכן הוויברפון מנגן אותה.</string>
     <string name="field_problem_unreadable_step">אי אפשר לקרוא את הצעד הזה, ולכן הוא מתנגן כהפסקה.</string>
     <string name="field_problem_needs_newer_version">הסגנון הזה דורש גרסה חדשה יותר של Campfire, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
     <string name="field_problem_bar_off_resolution">הצעדים של התיבה הזו לא מתאימים למספר הצעדים לפעמה, ולכן היא מתנגנת כפי שנכתבה, אבל אי אפשר לערוך אותה ברשת הצעדים.</string>

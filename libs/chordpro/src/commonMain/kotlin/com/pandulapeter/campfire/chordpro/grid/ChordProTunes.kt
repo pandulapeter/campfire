@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
 import com.pandulapeter.campfire.chordpro.backing.StyleLines
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
@@ -53,6 +54,18 @@ public object ChordProTunes {
      * Read without a parse, as a grid's is (`ChordProGridSections.stylesOf`); the parser keeps the line out of the tune.
      */
     public fun stylesOf(text: String): List<String?> = TuneEnvironmentSpan.spansOf(text).map { span -> span.directives.firstNotNullOfOrNull(StyleLines::nameOn) }
+
+    /** What plays the melody of a tune naming no instrument, or one Campfire does not play: a stored default, never changed. */
+    public val DEFAULT_INSTRUMENT: BackingInstrument = BackingInstrument.VIBRAPHONE
+
+    /**
+     * What plays the melody of each tune of [text], by its environment ([tunesOf]): the instrument the first
+     * `{x_campfire_tune}` line inside its `{start_of_abc}` block naming one names, a melodic one a style's track plays,
+     * else [DEFAULT_INSTRUMENT]. Read without a parse, as [stylesOf] is.
+     */
+    public fun instrumentsOf(text: String): List<BackingInstrument> = TuneEnvironmentSpan.spansOf(text).map { span ->
+        span.directives.firstNotNullOfOrNull(TuneInstrumentLines::nameOn)?.let(TuneInstrumentLines::instrumentOf) ?: DEFAULT_INSTRUMENT
+    }
 
     /** The tune of [text] whose block holds the written line [line] (its start line too), by its environment, or null. */
     public fun environmentAt(text: String, line: Int): Int? =

@@ -158,12 +158,11 @@ data class BackingLoop(
      * The accompaniment with each track at its kind's level in [mixer], times its own in [trackMixes] (the groovebox's,
      * by the style it is a track of); a track Campfire does not play stays silent. The automatic style is none of the
      * tracks a mix was set for, so it is heard whole, and so is the tabs' track, which only the mixer's Tabs row sets.
-     * The melody's is played on the mixer's voice ([BackingMixer.melodyVoice]).
      */
     fun mixedBy(mixer: BackingMixer, trackMixes: BackingTrackMixes = BackingTrackMixes()) = accompaniment.copy(
         tracks = accompaniment.tracks.mapIndexed { index, track ->
             if (index == tabTrack) return@mapIndexed track.copy(level = mixer.levelOf(BackingMixKind.TAB))
-            if (index == melodyTrack) return@mapIndexed track.playedOn(mixer.melodyVoice.instrumentVoice).copy(level = mixer.levelOf(BackingMixKind.MELODY))
+            if (index == melodyTrack) return@mapIndexed track.copy(level = mixer.levelOf(BackingMixKind.MELODY))
             val style = styles.firstOrNull { index >= it.firstTrack && index < it.firstTrack + it.trackCount }
             val ownLevel = if (style == null || style.kind == BackingStyleKind.AUTOMATIC) 1f else trackMixes.of(style.name).levelOf(index - style.firstTrack)
             track.copy(level = instruments.getOrNull(index)?.let { mixer.levelOf(BackingMixKind.of(it)) * ownLevel } ?: 0f)
@@ -192,8 +191,8 @@ data class BackingLoop(
  * its staff in the style its own style line names where that fits its meter, else the song's, as an ABC tune's band (a
  * style line naming `none` leaves the tab alone, where the band would double its riff). A source of one tab alone
  * ([BackingSource.onlyTab]) loops that tab. An ABC tune ([BackingSource.tunes]) plays as a grid does, in its own meter,
- * its melody one more track ([arrangeTunes], [BackingLoop.melodyTrack]), in its own style ([ChordProTunes.stylesOf]) as a
- * grid is.
+ * its melody one more track ([arrangeTunes], [BackingLoop.melodyTrack]), on its
+ * own instrument ([ChordProTunes.instrumentsOf]), in its own style ([ChordProTunes.stylesOf]) as a grid is.
  */
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
     // A newer edit's arrangement cancels this one, which then stops at its next stage rather than finishing for nothing.
@@ -271,8 +270,10 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val tabSwings = plays.indices.map { BackingSwing(styles[styleOfSection[it]]) }
     val tabHits = tabTrack?.let { arrangeTabs(sections, tabs, tabSwings, timings, pitchShift = shapes + source.pitch.capo, track = it) }
     val tunes = plays.map { (it.source as? PlayedTune)?.tune }
+    val tuneInstruments = if (source.tunes.isEmpty()) emptyList() else ChordProTunes.instrumentsOf(source.text)
+    val melodyVoices = tunes.map { tune -> (tune?.let { tuneInstruments.getOrNull(it.environment) } ?: ChordProTunes.DEFAULT_INSTRUMENT).voice }
     val melodyTrack = (accompaniment.tracks.size + listOfNotNull(tabTrack).size).takeIf { tunes.any { it != null } }
-    val melodyHits = melodyTrack?.let { arrangeTunes(sections, tunes, timings, pitchShift = shapes + source.pitch.capo, track = it) }
+    val melodyHits = melodyTrack?.let { arrangeTunes(sections, tunes, melodyVoices, timings, pitchShift = shapes + source.pitch.capo, track = it) }
     var firstTrack = 0
     val loopStyles = loopedStyles.mapIndexed { index, looped ->
         val kind = looped.resolved?.kind ?: BackingStyleKind.AUTOMATIC

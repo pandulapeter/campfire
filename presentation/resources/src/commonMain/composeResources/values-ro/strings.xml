@@ -836,7 +836,6 @@
     <string name="backing_organ">Orgă</string>
     <string name="backing_vibraphone">Vibrafon</string>
     <string name="backing_marimba">Marimbă</string>
-    <string name="backing_tone">Sunet simplu</string>
     <string name="backing_plucked_strings">Instrumente cu coarde ciupite</string>
     <string name="backing_tabs">Tabulaturi</string>
     <string name="backing_melody">Melodie</string>
@@ -1409,6 +1408,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Notație: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire nu cunoaște acest instrument, așa că această pistă rămâne mută.</string>
+    <string name="field_problem_unknown_tune_instrument">Campfire nu cântă melodii la acest instrument, așa că melodia se aude la vibrafon.</string>
     <string name="field_problem_unreadable_step">Acest pas nu poate fi citit, așa că sună ca o pauză.</string>
     <string name="field_problem_needs_newer_version">Acest stil are nevoie de o versiune mai nouă de Campfire, așa că în locul lui cântă cel automat.</string>
     <string name="field_problem_bar_off_resolution">Pașii acestei măsuri nu se potrivesc cu pașii pe timp, așa că sună așa cum e scrisă, dar nu poate fi editată în grila de pași.</string>

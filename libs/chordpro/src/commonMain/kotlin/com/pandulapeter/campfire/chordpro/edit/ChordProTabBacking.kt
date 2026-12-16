@@ -11,10 +11,7 @@ package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.backing.BackingEdit
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
-import com.pandulapeter.campfire.chordpro.backing.BackingStyleLines
 import com.pandulapeter.campfire.chordpro.backing.StyleLines
-import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyValues
-import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB_PLAY
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB_PLAY_KEY
 import com.pandulapeter.campfire.chordpro.syntax.TabEnvironmentReading
@@ -45,16 +42,8 @@ public object ChordProTabBacking {
      */
     public fun withTabPlayed(text: String, environment: Int, isPlayed: Boolean): String {
         val span = TabEnvironmentSpan.spansOf(text).getOrNull(environment) ?: return text
-        val lines = span.directives.filter(::isPlayLine)
-        val kept = if (isPlayed) null else lines.firstOrNull { TabEnvironmentReading.isLeftOut(it.directive?.value) } ?: lines.firstOrNull()
         val edit = BackingEdit()
-        lines.filter { it != kept && (it.directive?.value?.let(::hasPlay) == true || otherAttributesOf(it).isEmpty()) }
-            .forEach { edit.replace(it, playLineOf(it, isLeftOut = false)) }
-        when {
-            isPlayed -> Unit
-            kept == null -> edit.insert(span.start + span.startLineCount, listOf(playLineOf(null, isLeftOut = true)!!))
-            !TabEnvironmentReading.isLeftOut(kept.directive?.value) -> edit.replace(kept, playLineOf(kept, isLeftOut = true))
-        }
+        playLines.write(edit, span.directives, value = TabEnvironmentReading.FALSE.takeIf { !isPlayed }, insertAt = span.start + span.startLineCount)
         return edit.applyTo(text)
     }
 
@@ -74,7 +63,7 @@ public object ChordProTabBacking {
         when {
             wanted == null -> Unit
             kept == null -> {
-                val playLine = span.directives.firstOrNull(::isPlayLine)
+                val playLine = span.directives.firstOrNull(playLines::isOne)
                 val at = playLine?.let { it.index + it.writtenLines.size } ?: (span.start + span.startLineCount)
                 edit.insert(at, listOf(StyleLines.lineOf(wanted)))
             }
@@ -83,22 +72,7 @@ public object ChordProTabBacking {
         return edit.applyTo(text)
     }
 
-    private fun isPlayLine(line: ChordProLineScanner.ScannedLine) = !line.isSourceComment && line.directive?.name == TAB_PLAY
-
-    /** The attributes [line] writes besides `play`, as written, in order: a later version's, kept by every edit. */
-    private fun otherAttributesOf(line: ChordProLineScanner.ScannedLine) =
-        line.directive?.value?.trim()?.let(BackingStyleLines::attributesOf).orEmpty().filter { it.name != TAB_PLAY_KEY }.map { it.written }
-
-    /** Whether an `{x_campfire_tab}` saying [value] writes `play`, as an attribute or as its whole value. */
-    private fun hasPlay(value: String) = ChordProKeyValues.read(value, TAB_PLAY_KEY)[TAB_PLAY_KEY] != null
-
-    /**
-     * The line leaving its tab out of the song's order or saying nothing of it, in place of [line] (null for a new one),
-     * its indentation and other attributes kept; null where it would say nothing.
-     */
-    private fun playLineOf(line: ChordProLineScanner.ScannedLine?, isLeftOut: Boolean): String? {
-        val attributes = listOfNotNull("$TAB_PLAY_KEY=\"${TabEnvironmentReading.FALSE}\"".takeIf { isLeftOut }) + line?.let(::otherAttributesOf).orEmpty()
-        if (attributes.isEmpty()) return null
-        return line?.raw?.takeWhile { it.isWhitespace() }.orEmpty() + "{$TAB_PLAY: ${attributes.joinToString(" ")}}"
+    private val playLines = AttributeLines(name = TAB_PLAY, key = TAB_PLAY_KEY) { line ->
+        TabEnvironmentReading.FALSE.takeIf { TabEnvironmentReading.isLeftOut(line.directive?.value) }
     }
 }

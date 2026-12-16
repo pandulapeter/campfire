@@ -792,7 +792,6 @@
     <string name="backing_organ">Όργανο</string>
     <string name="backing_vibraphone">Βιμπράφωνο</string>
     <string name="backing_marimba">Μαρίμπα</string>
-    <string name="backing_tone">Απλός τόνος</string>
     <string name="backing_plucked_strings">Νυκτά έγχορδα</string>
     <string name="backing_tabs">Ταμπλατούρες</string>
     <string name="backing_melody">Μελωδία</string>
@@ -1357,6 +1356,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Σημειογραφία: %1$s</string>
     <string name="field_problem_unknown_instrument">Το Campfire δεν γνωρίζει αυτό το όργανο, οπότε αυτό το κανάλι μένει σιωπηλό.</string>
+    <string name="field_problem_unknown_tune_instrument">Το Campfire δεν παίζει μελωδίες με αυτό το όργανο, οπότε την παίζει το βιμπράφωνο.</string>
     <string name="field_problem_unreadable_step">Αυτό το βήμα δεν διαβάζεται, οπότε ακούγεται ως παύση.</string>
     <string name="field_problem_needs_newer_version">Αυτό το στιλ χρειάζεται νεότερη έκδοση του Campfire, οπότε στη θέση του παίζει το αυτόματο.</string>
     <string name="field_problem_bar_off_resolution">Τα βήματα αυτού του μέτρου δεν ταιριάζουν με τα βήματα ανά χρόνο, οπότε ακούγεται όπως είναι γραμμένο, αλλά δεν επεξεργάζεται στο πλέγμα βημάτων.</string>

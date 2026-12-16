@@ -140,8 +140,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   `ui/songInfo`, `ui/pictures`, `chordpro`.
 - A song keeps every style it holds (only the style sheet's Remove takes one out), writes one made in it in full,
   never as a built-in's id, and defines its styles at the top, after its metadata: `ui/backing`, `chordpro/backing`.
-  Song details only plays a song's backing; its styles are picked and edited on the editor's Visual pane:
-  `ui/songBacking`.
+  Song details only plays a song's backing; its styles, and what plays a tune's melody, are picked on the editor's
+  Visual pane: `ui/songBacking`.
 - Transposition, capo, and tempo are overridden per setlist or per device; only the time signature is written:
   `ui/playing`.
 - Setlists show every song they name whatever the filters hide: `ui/screens/setlists`. Selection mode never deletes in

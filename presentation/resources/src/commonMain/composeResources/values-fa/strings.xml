@@ -792,7 +792,6 @@
     <string name="backing_organ">ارگ</string>
     <string name="backing_vibraphone">ویبرافون</string>
     <string name="backing_marimba">ماریمبا</string>
-    <string name="backing_tone">صدای ساده</string>
     <string name="backing_plucked_strings">سازهای زهی زخمه‌ای</string>
     <string name="backing_tabs">تبلچرها</string>
     <string name="backing_melody">ملودی</string>
@@ -1367,6 +1366,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">نت‌نوشت: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire چنین سازی ندارد، پس این ترک بی‌صدا می‌ماند.</string>
+    <string name="field_problem_unknown_tune_instrument">Campfire با این ساز ملودی نمی‌نوازد، پس ویبرافون آن را می‌نوازد.</string>
     <string name="field_problem_unreadable_step">این قدم خوانده نمی‌شود، پس به‌صورت سکوت نواخته می‌شود.</string>
     <string name="field_problem_needs_newer_version">این سبک به نسخهٔ جدیدتری از Campfire نیاز دارد، پس سبک خودکار به‌جایش نواخته می‌شود.</string>
     <string name="field_problem_bar_off_resolution">قدم‌های این میزان با قدم‌های هر ضرب جور نیستند، پس همان‌طور که نوشته شده نواخته می‌شود اما در جدول قدم‌ها ویرایش‌پذیر نیست.</string>

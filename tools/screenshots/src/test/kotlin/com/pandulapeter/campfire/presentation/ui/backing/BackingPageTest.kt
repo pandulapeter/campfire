@@ -15,16 +15,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performScrollTo
-import com.pandulapeter.campfire.data.model.preferences.MelodyVoice
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_drums
-import com.pandulapeter.campfire.presentation.resources.backing_melody
-import com.pandulapeter.campfire.presentation.resources.backing_organ
 import com.pandulapeter.campfire.presentation.resources.metronome_volume
 import com.pandulapeter.campfire.presentation.resources.tuner_reference_pitch
 import com.pandulapeter.campfire.presentation.resources.tuner_reference_pitch_increase
@@ -76,19 +71,6 @@ internal class BackingPageTest {
         assertEquals(sliders, volumeSliderCount(), "The switched on kind’s volume slider did not come back.")
         // A channel back at its defaults, full volume and heard, is stored as no channel at all.
         waitForLibrary { storedDrums()?.get("isMuted")?.jsonPrimitive?.boolean != true }
-    }
-
-    @Test
-    fun `the voice picked for a tune’s melody is kept and goes with the melody switched off`() = runAppTest {
-        openSettingsTab(string(Res.string.backing))
-        val organ = hasText(string(Res.string.backing_organ)) and isSelectable()
-        onNode(organ).performScrollTo()
-        tap(organ)
-        waitForLibrary { storedPreferences()["backingMelodyVoice"]?.jsonPrimitive?.content == MelodyVoice.ORGAN.id }
-        onNode(organ).assertIsSelected()
-
-        tap(hasText(string(Res.string.backing_melody)) and isToggleable())
-        waitUntil(timeoutMillis = 10_000L) { onAllNodes(organ).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun AppTestScope.storedDrums() = storedPreferences()["backingMixer"]?.jsonObject?.get(BackingMixKind.DRUMS.id)?.jsonObject

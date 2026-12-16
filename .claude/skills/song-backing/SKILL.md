@@ -90,6 +90,8 @@ bars).
   section, and name them by `{x_campfire_over}` unless their label already binds them. Write no `times` the chords
   imply. A riff is a `|: … :|` of its bars, the verse going round it.
 - **Instrumental sections** are shown grids at their place, each naming its style.
+- **An ABC tune** plays at its place with its melody on the instrument its `{x_campfire_tune: instrument="…"}` names,
+  the vibraphone without one: name the record's lead, or the nearest the format lists.
 - **A section in another meter or tempo** has its `{time}` or `{tempo}` line directly before its start line, and the
   line putting it back before the next. Such a line before the body's first section is read as the header's: the
   hidden grids standing first keep an intro's away from there.

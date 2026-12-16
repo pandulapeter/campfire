@@ -19,12 +19,15 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_organ
 import com.pandulapeter.campfire.presentation.resources.backing_played_under
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over
+import com.pandulapeter.campfire.presentation.resources.backing_vibraphone
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
 import com.pandulapeter.campfire.presentation.resources.save
@@ -42,7 +45,7 @@ import kotlin.test.assertTrue
 
 /**
  * An ABC tune on the song editor's Visual pane: its row is named by the tune, and its style chip opens the song's styles
- * for it, the style picked written as the first line of its block.
+ * for it, the style picked written as the first line of its block, and the instrument playing its melody picked there too.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualTuneTest {
@@ -61,6 +64,26 @@ internal class EditorVisualTuneTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(text(Res.string.song_details_backing_style, KICK))).fetchSemanticsNodes().isNotEmpty() }
         tap(hasContentDescription(string(Res.string.save)) and hasClickAction())
         waitForLibrary { File(library, SONG_PATH).readText().contains("{start_of_abc}\n{x_campfire_style: $KICK}\nX:1\n") }
+    }
+
+    @Test
+    fun `the instrument picked for a tune’s melody is written into its block and shown when the sheet opens again`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openVisualPane()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(songStyleChip()).fetchSemanticsNodes().size == 2 }
+        val row = text(Res.string.visual_content_tune_for, TUNE)
+        fun instrumentPill(name: String) = hasText(name) and hasClickAction() and hasAnyAncestor(isDialog())
+        chipBeside(row).performScrollTo().performClick()
+        tap(instrumentPill(string(Res.string.backing_vibraphone)))
+        tap(hasText(string(Res.string.backing_organ)) and hasAnyAncestor(isPopup()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        chipBeside(row).performScrollTo().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(instrumentPill(string(Res.string.backing_organ))).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        tap(hasContentDescription(string(Res.string.save)) and hasClickAction())
+        waitForLibrary { File(library, SONG_PATH).readText().contains("{start_of_abc}\n{x_campfire_tune: instrument=\"organ\"}\nX:1\n") }
     }
 
     @Test

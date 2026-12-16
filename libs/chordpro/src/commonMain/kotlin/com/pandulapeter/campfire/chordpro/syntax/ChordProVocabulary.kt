@@ -74,6 +74,13 @@ public object ChordProVocabulary {
     internal const val TAB_PLAY = "x_campfire_tab"
     internal const val TAB_PLAY_KEY = "play"
 
+    /**
+     * The directive inside a tune's block that names what plays its melody (`{x_campfire_tune: instrument="organ"}`), and
+     * its attribute: stored values, see `grid/`'s `ChordProTunes.instrumentsOf`.
+     */
+    internal const val TUNE = "x_campfire_tune"
+    internal const val TUNE_INSTRUMENT_KEY = "instrument"
+
     /** Whether [text] may hold the directive [name], in any case: the cheap search a reader makes before it walks a long text for it. */
     internal fun mayHold(text: String, name: String): Boolean = text.contains(name, ignoreCase = true)
 

@@ -21,6 +21,12 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
         /** A backing track's instrument Campfire does not play (the instrument word): the track is muted. */
         UNKNOWN_INSTRUMENT,
 
+        /**
+         * The instrument of a tune's `{x_campfire_tune}` (its name) Campfire plays no melody on, a drum among them: the
+         * melody is heard on [com.pandulapeter.campfire.chordpro.grid.ChordProTunes.DEFAULT_INSTRUMENT].
+         */
+        UNKNOWN_TUNE_INSTRUMENT,
+
         /** A step of a backing track this version cannot read (the step): it is heard as a rest. */
         UNREADABLE_STEP,
 

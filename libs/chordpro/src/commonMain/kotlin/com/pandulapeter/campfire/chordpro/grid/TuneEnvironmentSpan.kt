@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 /**
  * Where one `{start_of_abc}` environment is written in a text: its start line ([start], written over [startLineCount]
  * lines), the last written line inside it ([lastLine]), and the directive lines standing inside it ([directives]: its
- * style line, which abc2svg never sees, the parser reading a directive with a colon as one inside an environment handed to
+ * style and instrument lines, which abc2svg never sees, the parser reading a directive with a colon as one inside an environment handed to
  * another program). Found as the parser finds environments, any start or end closing one, and numbered as
  * [ChordProTunes.tunesOf] numbers the tunes: one holding no line of the tune has no number.
  */

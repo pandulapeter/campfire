@@ -74,7 +74,7 @@ Grids and backing tracks are read in the kinds there are, so the editor's colour
 
 A style's name is `STYLE_NAME` wherever a line names one (`StyleNameHighlights`: every `{x_campfire_style}` line,
 and a style's start line's label), whether or not a style answers to it; a section's or a grid's name (`{x_campfire_over: Riff}`) never is.
-An `{x_campfire_tab}` outside a tab says nothing, so it is `INVALID` there.
+An `{x_campfire_tab}` outside a tab, and an `{x_campfire_tune}` outside a tune, say nothing, so they are `INVALID`.
 
 ### `ChordProProblems`
 

@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -61,7 +62,7 @@ import org.jetbrains.compose.resources.painterResource
  * All wait, disabled, for the built-ins, which the style sheet reads the song with. The title names the part
  * by its label in the text ([sectionLabelOf]: "Style for Verse 1"). A tab's lists the song's style first, as a grid's does,
  * and its header says whether the song plays it at its place ([TabPlayedChoice],
- * [SongStyleWrites.playTab]).
+ * [SongStyleWrites.playTab]); a tune's names what plays its melody ([TuneInstrumentChoice], [SongStyleWrites.playTuneOn]).
  */
 @Composable
 fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
@@ -84,16 +85,30 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
     // Each choice closes the sheet, which clears its own pick once it has slid away, as for any other way it closes.
     CampfireBottomSheet(
         title = title,
-        actions = (pick.place as? BackingPlace.Tab)?.let { tab ->
-            { close ->
+        actions = when (val place = pick.place) {
+            is BackingPlace.Tab -> { close ->
                 TabPlayedChoice(
                     isPlayed = pick.isTabPlayed,
                     onPicked = { isPlayed ->
-                        writes.playTab(pick.fileName, tab.environment, isPlayed)
+                        writes.playTab(pick.fileName, place.environment, isPlayed)
                         close()
                     },
                 )
             }
+
+            is BackingPlace.Tune -> pick.tune?.let { tune ->
+                { close ->
+                    TuneInstrumentChoice(
+                        selected = remember(pick) { ChordProTunes.instrumentsOf(pick.text).getOrNull(tune) } ?: ChordProTunes.DEFAULT_INSTRUMENT,
+                        onPicked = { instrument ->
+                            writes.playTuneOn(pick.fileName, tune, instrument)
+                            close()
+                        },
+                    )
+                }
+            }
+
+            is BackingPlace.Grids, is BackingPlace.Sung -> null
         },
         onDismiss = { controls.pick = null },
     ) { contentPadding ->

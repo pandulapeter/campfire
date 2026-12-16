@@ -792,7 +792,6 @@
     <string name="backing_organ">Orgel</string>
     <string name="backing_vibraphone">Vibrafoon</string>
     <string name="backing_marimba">Marimba</string>
-    <string name="backing_tone">Eenvoudige toon</string>
     <string name="backing_plucked_strings">Tokkelinstrumenten</string>
     <string name="backing_tabs">Tabs</string>
     <string name="backing_melody">Melodie</string>
@@ -1357,6 +1356,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Notatie: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire kent dit instrument niet, dus dit spoor blijft stil.</string>
+    <string name="field_problem_unknown_tune_instrument">Campfire speelt geen melodie op dit instrument, dus de vibrafoon speelt die.</string>
     <string name="field_problem_unreadable_step">Deze stap is niet te lezen en klinkt daarom als een rust.</string>
     <string name="field_problem_needs_newer_version">Deze stijl heeft een nieuwere versie van Campfire nodig, dus in plaats daarvan speelt de automatische.</string>
     <string name="field_problem_bar_off_resolution">De stappen van deze maat passen niet bij de stappen per tel, dus hij klinkt zoals geschreven, maar is niet te bewerken in het stappenraster.</string>

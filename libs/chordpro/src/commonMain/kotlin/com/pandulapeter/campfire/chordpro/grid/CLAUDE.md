@@ -51,6 +51,8 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
   one counts; ignored in a section holding a grid line. Ordinals count the directives that took effect, in file order. A
   name finds a grid's label, else an unlabelled one's section label, else its kind; first match, any case, trimmed; then,
   by a directive only (never a label alone), a tab's label, then an ABC tune's.
+- **A tune's instrument** is `{x_campfire_tune: instrument="organ"}` inside its block (`TuneInstrumentLines`), a style
+  track's melodic instrument. The vibraphone, the default, is written by no line, so it never changes.
 - **A tune's own style** is a style line inside its `{start_of_abc}` block. A directive with a colon is read inside the
   block, never the tune.
 - **`none` is reserved** (any case, spaces, `-`, and `_` ignored). A directive naming it is readable, so it counts as the

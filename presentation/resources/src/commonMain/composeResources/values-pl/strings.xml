@@ -827,7 +827,6 @@
     <string name="backing_organ">Organy</string>
     <string name="backing_vibraphone">Wibrafon</string>
     <string name="backing_marimba">Marimba</string>
-    <string name="backing_tone">Prosty ton</string>
     <string name="backing_plucked_strings">Instrumenty szarpane</string>
     <string name="backing_tabs">Tabulatury</string>
     <string name="backing_melody">Melodia</string>
@@ -1400,6 +1399,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Notacja: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire nie zna tego instrumentu, więc ta ścieżka milczy.</string>
+    <string name="field_problem_unknown_tune_instrument">Campfire nie gra melodii na tym instrumencie, więc gra ją wibrafon.</string>
     <string name="field_problem_unreadable_step">Tego kroku nie da się odczytać, więc brzmi jak pauza.</string>
     <string name="field_problem_needs_newer_version">Ten styl wymaga nowszej wersji Campfire, więc zamiast niego gra automatyczny.</string>
     <string name="field_problem_bar_off_resolution">Kroki tego taktu nie pasują do liczby kroków na uderzenie, więc brzmi tak, jak go zapisano, ale nie da się go edytować w siatce kroków.</string>

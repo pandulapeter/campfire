@@ -30,19 +30,7 @@ internal class BackingInstrumentNotes(
 ) {
     private var previous: List<Int>? = null
 
-    val voice = when (instrument) {
-        BackingInstrument.BASS -> InstrumentVoice.BASS
-        BackingInstrument.GUITAR -> InstrumentVoice.GUITAR
-        BackingInstrument.UKULELE -> InstrumentVoice.UKULELE
-        BackingInstrument.MANDOLIN -> InstrumentVoice.MANDOLIN
-        BackingInstrument.BANJO -> InstrumentVoice.BANJO
-        BackingInstrument.PAD -> InstrumentVoice.PAD
-        BackingInstrument.KEYS -> InstrumentVoice.ELECTRIC_PIANO
-        BackingInstrument.ORGAN -> InstrumentVoice.ORGAN
-        BackingInstrument.VIBRAPHONE -> InstrumentVoice.VIBRAPHONE
-        BackingInstrument.MARIMBA -> InstrumentVoice.MARIMBA
-        else -> InstrumentVoice.DRUMS
-    }
+    val voice = instrument.voice
 
     /** The notes of [sound], or null where nothing plays: a melodic instrument where no chord sounds. */
     fun notesOf(sound: BackingSound): List<Int>? {
@@ -120,3 +108,19 @@ private const val PAD_ROLE_LOWEST = 48
 
 /** F3: a close chord from there up sits under a voice without crowding a bass. */
 private const val PAD_CHORD_LOWEST = 53
+
+/** The engine's voice this instrument is played on. */
+internal val BackingInstrument.voice
+    get() = when (this) {
+        BackingInstrument.BASS -> InstrumentVoice.BASS
+        BackingInstrument.GUITAR -> InstrumentVoice.GUITAR
+        BackingInstrument.UKULELE -> InstrumentVoice.UKULELE
+        BackingInstrument.MANDOLIN -> InstrumentVoice.MANDOLIN
+        BackingInstrument.BANJO -> InstrumentVoice.BANJO
+        BackingInstrument.PAD -> InstrumentVoice.PAD
+        BackingInstrument.KEYS -> InstrumentVoice.ELECTRIC_PIANO
+        BackingInstrument.ORGAN -> InstrumentVoice.ORGAN
+        BackingInstrument.VIBRAPHONE -> InstrumentVoice.VIBRAPHONE
+        BackingInstrument.MARIMBA -> InstrumentVoice.MARIMBA
+        else -> InstrumentVoice.DRUMS
+    }

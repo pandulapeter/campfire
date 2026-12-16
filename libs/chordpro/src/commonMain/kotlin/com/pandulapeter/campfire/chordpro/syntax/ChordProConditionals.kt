@@ -294,7 +294,7 @@ public object ChordProConditionals {
     private fun isInert(name: String) = ChordProEnvironments.startOfEnvironment(name) != null ||
         ChordProEnvironments.endOfEnvironment(name) != null || name in ChordProHeaderLayout.blockNames || name in inertNames
 
-    private val inertNames = setOf(ChordProVocabulary.STYLE, ChordProVocabulary.OVER, ChordProVocabulary.HIDDEN, ChordProVocabulary.TAB_PLAY)
+    private val inertNames = setOf(ChordProVocabulary.STYLE, ChordProVocabulary.OVER, ChordProVocabulary.HIDDEN, ChordProVocabulary.TAB_PLAY, ChordProVocabulary.TUNE)
 
     /** The environment a directive named [base] starts, in either spelling, or null for any other directive. */
     private fun startedEnvironment(base: String) = ChordProEnvironments.startShortNames[base]

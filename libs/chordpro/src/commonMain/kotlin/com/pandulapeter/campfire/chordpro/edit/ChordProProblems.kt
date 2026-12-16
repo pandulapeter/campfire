@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyleLines
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.SungProblems
 import com.pandulapeter.campfire.chordpro.grid.SungOverDirectives
+import com.pandulapeter.campfire.chordpro.grid.TuneInstrumentLines
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
@@ -21,6 +22,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyValues
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ABC
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_FILL
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRACK
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_END
@@ -31,6 +33,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TIME
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TUNE
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 
 /**
@@ -69,6 +72,7 @@ public object ChordProProblems {
             val lineStart = lineStarts[scanned.index]
             val directive = scanned.directive
             when {
+                directive?.name == TUNE && scanned.environment == ABC -> valueOf(scanned, lineStart)?.let { (value, offset) -> unknownInstrumentIn(value, offset) }?.let(problems::add)
                 scanned.isSourceComment || scanned.isDelegated -> Unit
                 directive != null -> {
                     if (directive.name == TIME) ChordProTime.parse(directive.value)?.let { beats = it.first }
@@ -129,6 +133,13 @@ public object ChordProProblems {
         val start = valueOffset + value.indexOfFirst { !it.isWhitespace() }
         val range = BackingStyleLines.nameRangeOf(value.trim()) ?: return null
         return ChordProProblem(ChordProProblem.Kind.UNKNOWN_GRID, start + range.first..start + range.last)
+    }
+
+    /** The problem of an `{x_campfire_tune}` whose [value], written at [valueOffset], names an instrument that plays no melody, at the name. */
+    private fun unknownInstrumentIn(value: String, valueOffset: Int): ChordProProblem? {
+        val name = TuneInstrumentLines.nameIn(value)?.takeIf { TuneInstrumentLines.instrumentOf(it) == null } ?: return null
+        val start = value.lastIndexOf(name).takeIf { it >= 0 } ?: return null
+        return ChordProProblem(ChordProProblem.Kind.UNKNOWN_TUNE_INSTRUMENT, valueOffset + start until valueOffset + start + name.length)
     }
 
     /**

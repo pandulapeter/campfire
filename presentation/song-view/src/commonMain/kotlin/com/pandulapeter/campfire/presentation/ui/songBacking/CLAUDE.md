@@ -34,7 +34,7 @@ a style or a style of the library.
   style sheet on a copy that is the song's own (below). Both are disabled, not left out, until the built-ins are read.
   A tab's sheet lists the song's style first, as a grid's does (a tab naming none plays it, as a tune does), its header
   saying whether the song plays the tab (`TabPlayedChoice`, `SongStyleWrites.playTab`, `withTabPlayed`); its New style
-  is the tab's own, never the song's.
+  is the tab's own, never the song's. A tune's header names what plays its melody (`TuneInstrumentChoice`).
 - **Opening the style sheet stops whatever plays** (`SongBackingControls.openStyleSheet`: the Visual pane's transport,
   a click), whose controls it covers. In a wide window the Visual pane edits the style in its side panel instead, which
   plays on (`SongBackingControls.inPlace`, `ui/workbench`'s `SongStylePanel`). Breadcrumbs: `Song styles sheet opened`

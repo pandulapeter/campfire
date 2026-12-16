@@ -792,7 +792,6 @@
     <string name="backing_organ">Organo</string>
     <string name="backing_vibraphone">Vibrafono</string>
     <string name="backing_marimba">Marimba</string>
-    <string name="backing_tone">Suono semplice</string>
     <string name="backing_plucked_strings">Corde pizzicate</string>
     <string name="backing_tabs">Intavolature</string>
     <string name="backing_melody">Melodia</string>
@@ -1357,6 +1356,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Notazione: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire non conosce questo strumento, quindi questa traccia resta muta.</string>
+    <string name="field_problem_unknown_tune_instrument">Campfire non suona melodie con questo strumento, quindi la suona il vibrafono.</string>
     <string name="field_problem_unreadable_step">Questo passo non si può leggere, quindi suona come una pausa.</string>
     <string name="field_problem_needs_newer_version">Questo stile richiede una versione più recente di Campfire, quindi al suo posto suona quello automatico.</string>
     <string name="field_problem_bar_off_resolution">I passi di questa battuta non rientrano nei passi per battito, quindi suona come è scritta ma non si può modificare nella griglia dei passi.</string>

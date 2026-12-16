@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.field_problem_uneven_bar
 import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_grid
 import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_style
 import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_instrument
+import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_tune_instrument
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_cell
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_meter
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_step
@@ -49,6 +50,7 @@ internal fun FieldProblem.Reason.text() = when (this) {
     is FieldProblem.Reason.ChordPro -> stringResource(
         when (kind) {
             ChordProProblem.Kind.UNKNOWN_INSTRUMENT -> Res.string.field_problem_unknown_instrument
+            ChordProProblem.Kind.UNKNOWN_TUNE_INSTRUMENT -> Res.string.field_problem_unknown_tune_instrument
             ChordProProblem.Kind.UNREADABLE_STEP -> Res.string.field_problem_unreadable_step
             ChordProProblem.Kind.BAR_OFF_RESOLUTION -> Res.string.field_problem_bar_off_resolution
             ChordProProblem.Kind.METER_NOT_FILLED -> Res.string.field_problem_meter_not_filled

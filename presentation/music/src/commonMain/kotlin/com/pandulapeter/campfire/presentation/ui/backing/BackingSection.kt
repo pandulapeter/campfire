@@ -47,7 +47,7 @@ import com.pandulapeter.campfire.presentation.ui.tuner.model.noteNameWithOctave
  * How a backing is played on this device: its count-in from silence (`UserPreferences.backingCountInBars`), the
  * reference pitch it is tuned to (the tuner's own, `TunerSettings.referencePitch`, never a copy of it), and its mix
  * (`UserPreferences.backingMixer`), each kind of instrument switched on or off and its volume under it while it is on,
- * so that a player who plays the bass part themselves takes the bass out, and the melody's voice under its volume. It is the Backing page of the Settings and of
+ * so that a player who plays the bass part themselves takes the bass out. It is the Backing page of the Settings and of
  * the Preferences sheet, the one the Backing screen's sheet opens on, never on the Metronome tab, which plays no
  * backing, and it is gone with the Backing tracks feature off. A mute folds the volume away and keeps it for when the
  * kind is switched on again, where the click's volume at zero is its only mute.
@@ -84,17 +84,6 @@ fun BackingSection(
                     volume = channel.volume,
                     onVolumeChanged = { value -> metronomeController.updateBackingMixer { withChannel(kind) { copy(volume = value) } } },
                 )
-            }
-            if (kind == BackingMixKind.MELODY) {
-                AnimatedSettingsRow(isVisible = !channel.isMuted) {
-                    MelodyVoiceChoice(
-                        selected = mixer.melodyVoice,
-                        onSelected = { voice ->
-                            println("Backing melody voice: ${voice.id}")
-                            metronomeController.updateBackingMixer { copy(melodyVoice = voice) }
-                        },
-                    )
-                }
             }
         }
     }

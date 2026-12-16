@@ -221,6 +221,21 @@ the chords named over it; a tab with no bar that sounds takes no place in the so
 instrument (`{start_of_tab-bass}`) plays only for that instrument's players, who alone are shown it. A writer writes
 `play` only as `false`, and takes the line out rather than write another value.
 
+### `{x_campfire_tune: <attributes>}`
+
+Inside an ABC tune's block, on any line of it; one outside a tune, or in a tune holding no line, says nothing.
+
+| Attribute | Value | Default |
+|---|---|---|
+| `instrument` | What plays the tune's melody: an instrument a track can play that is no drum (`bass`, `guitar`, `ukulele`, `mandolin`, `banjo`, `pad`, `keys`, `organ`, `vibraphone`, `marimba`), in any case. | `vibraphone` |
+
+A value that is not attributes is the instrument: `{x_campfire_tune: organ}`. The first line naming one counts. A drum, or
+an instrument the reader does not know, is kept as written, and the melody plays on the default. Every voice of the tune
+plays on the one instrument, its notes at the pitch written, at the tune's place and under a section sung over it. A
+writer writes the line after the block's style line, and takes it out rather than write the default, which never changes.
+How loud the melody is against the band is the reader's setting, never the file's. abc2svg never sees the line, and a
+reader from before this directive plays the melody on an instrument of its own choosing.
+
 ### `{x_campfire_over: <attributes>}`
 
 Inside a lyric section (or heading the paragraph after it), names what the section is sung over, so the backing plays
@@ -319,9 +334,8 @@ and nothing else does: renaming the style rewrites every such line, and removing
   which an older reader ignores.
 - **Write a style line where its readers look for it**: the song's in the header, before any `{x_campfire_over}`
   there; a grid's and an ABC tune's as the first line after its start line; a lyric section's directly after its
-  `{x_campfire_over}`, else as the first line inside its block; `{x_campfire_hidden}` after the start line and the style
-  line. Write one style line per section, and take it out
-  rather than leave one naming nothing.
+  `{x_campfire_over}`, else as the first line inside its block; `{x_campfire_hidden}` and `{x_campfire_tune}` after the
+  start line and the style line. Write one style line per section, and take it out rather than leave one naming nothing.
 - **Write `{x_campfire_hidden}` with no value**, and take the line out to show the grid: any value hides it, `false`
   too.
 - There is no version number: `requires` and "unknown is kept" replace it.

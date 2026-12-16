@@ -16,11 +16,9 @@ package com.pandulapeter.campfire.data.model.preferences
  *
  * @param channels By the kind's id, which `:presentation` names (`drums`, `bass`, `guitar`, `pad`); a kind with no entry
  *   plays at full volume, unmuted. An id this version does not know is kept as it is, for the version that does.
- * @param melodyVoice What an ABC tune's melody is played on.
  */
 data class BackingMixer(
     val channels: Map<String, BackingChannel> = emptyMap(),
-    val melodyVoice: MelodyVoice = MelodyVoice.VIBRAPHONE,
 )
 
 /**

@@ -792,7 +792,6 @@
     <string name="backing_organ">Orgona</string>
     <string name="backing_vibraphone">Vibrafon</string>
     <string name="backing_marimba">Marimba</string>
-    <string name="backing_tone">Egyszerű hang</string>
     <string name="backing_plucked_strings">Pengetős hangszerek</string>
     <string name="backing_tabs">Tabok</string>
     <string name="backing_melody">Dallam</string>
@@ -1356,6 +1355,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Kotta: %1$s</string>
     <string name="field_problem_unknown_instrument">Ezt a hangszert a Campfire nem ismeri, ezért ez a sáv néma marad.</string>
+    <string name="field_problem_unknown_tune_instrument">Ezen a hangszeren a Campfire nem játszik dallamot, ezért vibrafonon szól.</string>
     <string name="field_problem_unreadable_step">Ez a lépés nem olvasható, ezért szünetként szól.</string>
     <string name="field_problem_needs_newer_version">Ehhez a stílushoz a Campfire újabb verziója kell, ezért helyette az automatikus szól.</string>
     <string name="field_problem_bar_off_resolution">Ennek az ütemnek a lépései nem illenek az ütésenkénti lépések számához, ezért úgy szól, ahogy írva van, de a lépésrácson nem szerkeszthető.</string>

@@ -16,7 +16,6 @@ import com.pandulapeter.campfire.abc.api.AbcMeter
 import com.pandulapeter.campfire.abc.api.AbcPerformedTune
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
-import com.pandulapeter.campfire.data.model.preferences.MelodyVoice
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlinx.coroutines.test.runTest
@@ -47,12 +46,10 @@ class BackingTuneTest {
     }
 
     @Test
-    fun `the melody is mixed on its own row and played on the voice picked for it`() = runTest {
+    fun `the melody is mixed on its own row`() = runTest {
         val loop = loopOf(TUNE_ALONE) ?: error("Nothing played")
-        val mixed = loop.mixedBy(BackingMixer(melodyVoice = MelodyVoice.ORGAN))
+        val mixed = loop.mixedBy(BackingMixer())
         assertEquals(1f, mixed.tracks[loop.melodyTrack!!].level)
-        assertEquals(setOf(InstrumentVoice.ORGAN), mixed.tracks[loop.melodyTrack].hits.map { it.hit.voice }.toSet())
-        assertEquals(loop.accompaniment.tracks.first().hits, mixed.tracks.first().hits)
         val muted = BackingMixer(channels = mapOf(BackingMixKind.MELODY.id to BackingChannel(isMuted = true)))
         assertEquals(0f, loop.mixedBy(muted).tracks[loop.melodyTrack].level)
         assertEquals("melody", BackingMixKind.MELODY.id)
@@ -64,6 +61,15 @@ class BackingTuneTest {
         val loop = loopOf(text) ?: error("Nothing played")
         assertEquals(listOf(TimeSignature(4, 4), TimeSignature(3, 4), TimeSignature(4, 4)), loop.accompaniment.spans.map { it.timeSignature })
         assertEquals(listOf(false, true, false), loop.spans.map { it.isTune })
+    }
+
+    @Test
+    fun `the melody is played on the instrument its tune names and under lyrics sung over it`() = runTest {
+        suspend fun voicesOf(text: String) = loopOf(text)!!.let { loop -> loop.accompaniment.tracks[loop.melodyTrack!!].hits.map { it.hit.voice } }
+        val named = TUNE_ALONE.replace("{start_of_abc}\n", "{start_of_abc: Intro}\n{x_campfire_tune: instrument=\"mandolin\"}\n")
+        assertEquals(List(4) { InstrumentVoice.VIBRAPHONE }, voicesOf(TUNE_ALONE))
+        assertEquals(List(4) { InstrumentVoice.MANDOLIN }, voicesOf(named))
+        assertEquals(List(8) { InstrumentVoice.MANDOLIN }, voicesOf("$named\n\n{start_of_verse}\n{x_campfire_over: Intro}\n[G]Sung [D]over\n{end_of_verse}"))
     }
 
     @Test

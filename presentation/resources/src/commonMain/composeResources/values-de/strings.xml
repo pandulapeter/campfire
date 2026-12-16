@@ -792,7 +792,6 @@
     <string name="backing_organ">Orgel</string>
     <string name="backing_vibraphone">Vibraphon</string>
     <string name="backing_marimba">Marimba</string>
-    <string name="backing_tone">Einfacher Ton</string>
     <string name="backing_plucked_strings">Zupfinstrumente</string>
     <string name="backing_tabs">Tabs</string>
     <string name="backing_melody">Melodie</string>
@@ -1357,6 +1356,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Notensatz: %1$s</string>
     <string name="field_problem_unknown_instrument">Dieses Instrument kennt Campfire nicht, daher bleibt diese Spur stumm.</string>
+    <string name="field_problem_unknown_tune_instrument">Auf diesem Instrument spielt Campfire keine Melodie, daher übernimmt sie das Vibraphon.</string>
     <string name="field_problem_unreadable_step">Dieser Schritt ist nicht lesbar und wird als Pause gespielt.</string>
     <string name="field_problem_needs_newer_version">Dieser Stil braucht eine neuere Version von Campfire, daher spielt an seiner Stelle der automatische.</string>
     <string name="field_problem_bar_off_resolution">Die Schritte dieses Takts passen nicht zu den Schritten pro Schlag: Er wird gespielt wie geschrieben, lässt sich im Schrittraster aber nicht bearbeiten.</string>

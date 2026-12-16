@@ -836,7 +836,6 @@
     <string name="backing_organ">Орган</string>
     <string name="backing_vibraphone">Вібрафон</string>
     <string name="backing_marimba">Марімба</string>
-    <string name="backing_tone">Простий тон</string>
     <string name="backing_plucked_strings">Щипкові інструменти</string>
     <string name="backing_tabs">Табулатури</string>
     <string name="backing_melody">Мелодія</string>
@@ -1409,6 +1408,7 @@
          mouse rests on it. The notation's is abc2svg's own message, in English. -->
     <string name="field_problem_notation">Нотація: %1$s</string>
     <string name="field_problem_unknown_instrument">Campfire не знає цього інструмента, тож ця доріжка мовчить.</string>
+    <string name="field_problem_unknown_tune_instrument">Campfire не грає мелодій на цьому інструменті, тож її грає вібрафон.</string>
     <string name="field_problem_unreadable_step">Цей крок не вдається прочитати, тож він звучить як пауза.</string>
     <string name="field_problem_needs_newer_version">Цей стиль потребує новішої версії Campfire, тож замість нього грає автоматичний.</string>
     <string name="field_problem_bar_off_resolution">Кроки цього такту не відповідають кількості кроків на долю, тож він звучить, як записано, але редагувати його в сітці кроків не можна.</string>
