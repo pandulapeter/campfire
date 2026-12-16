@@ -387,6 +387,7 @@ internal class ImportFilesUseCaseImpl(
                 importedSetlists.mapTo(hashSetOf()) { it.fileName },
             oversizedFileNames = plan.oversizedFileNames,
             unreadableDocumentFileNames = plan.unreadableDocumentFileNames,
+            unopenedArchiveFileNames = plan.unopenedArchiveFileNames,
             convertedSongFileNames = convertedSongFileNames,
             songsWithFilesLeftOut = songsWithFilesLeftOut,
             restoredFileCount = restoredFileCount,

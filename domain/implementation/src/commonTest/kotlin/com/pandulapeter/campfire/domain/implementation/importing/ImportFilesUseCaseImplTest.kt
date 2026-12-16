@@ -129,6 +129,21 @@ class ImportFilesUseCaseImplTest {
     }
 
     @Test
+    fun `archives that could not be opened are reported in the result as the review listed them`() = runTest {
+        val plan = ImportPlan(unopenedArchiveFileNames = listOf("broken.zip"))
+
+        val result = ImportFilesUseCaseImpl(
+            FakeSongRepository(mutableMapOf()),
+            FakeSetlistRepository(),
+            Logger.Standard,
+            FakeImageRepository(),
+            importStagingRepository = FakeStaging(),
+        ).invoke(plan, ImportChoices())
+
+        assertEquals(listOf("broken.zip"), result.unopenedArchiveFileNames)
+    }
+
+    @Test
     fun `documents use headers preserve source names and report unreadable ones separately`() = runTest {
         val songs = FakeSongRepository(mutableMapOf())
         val document = ChordSheet(listOf(ChordSheet.Page(listOf(

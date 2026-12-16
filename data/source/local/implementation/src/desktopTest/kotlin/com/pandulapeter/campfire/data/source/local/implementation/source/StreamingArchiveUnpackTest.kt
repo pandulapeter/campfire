@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.formats.zip.WrappedArchiveException
 import com.pandulapeter.campfire.data.formats.zip.ZipEntry
+import com.pandulapeter.campfire.data.formats.zip.ZipException
 import com.pandulapeter.campfire.data.formats.zip.ZipWriter
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
@@ -49,7 +50,7 @@ class StreamingArchiveUnpackTest {
     }
 
     @Test
-    fun `nested archives whose records together pass the entry cap leave the one past it unread`() = runBlocking {
+    fun `nested archives whose records together pass the entry cap leave the one past it unread as too large`() = runBlocking {
         val unpacks = ArchiveUnpacks(JvmFileStorage(root))
         // A zip without ZIP64 holds at most 65,534 records, so the cap is passed by siblings: what one request reads.
         val outerFolders = 10_000
@@ -68,12 +69,12 @@ class StreamingArchiveUnpackTest {
         assertEquals(listOf("a.cho", "b1.cho", "b2.cho", "b3.cho"), unpacks.unpack(archive(fitting)).map { it.name })
         val past = unpacks.unpack(archive(fitting + 1))
         assertEquals(listOf("a.cho", "b1.cho", "b2.cho", "three.zip"), past.map { it.name })
-        assertEquals(ImportedFile.unread("three.zip"), past.last())
+        assertEquals(ImportedFile.unread("three.zip", isTooLarge = true), past.last())
         assertEquals(emptyList(), unpacks.stagedNames())
     }
 
     @Test
-    fun `nested archives whose directories together pass the directory cap leave the nested one unread`() = runBlocking {
+    fun `nested archives whose directories together pass the directory cap leave the nested one unread as too large`() = runBlocking {
         val unpacks = ArchiveUnpacks(JvmFileStorage(root))
         val nameLength = 60_000
         suspend fun archive(innerFolders: Int) = ZipWriter.write(
@@ -86,7 +87,7 @@ class StreamingArchiveUnpackTest {
         assertTrue(500L * nameLength < ImportLimits.MAX_CENTRAL_DIRECTORY_SIZE && 570L * nameLength > ImportLimits.MAX_CENTRAL_DIRECTORY_SIZE)
 
         assertEquals(listOf("a.cho", "b.cho"), unpacks.unpack(archive(200)).map { it.name })
-        assertEquals(listOf("a.cho", "inner.zip"), unpacks.unpack(archive(270)).map { it.name })
+        assertEquals(listOf(ImportedFile.unread("inner.zip", isTooLarge = true)), unpacks.unpack(archive(270)).drop(1))
         assertEquals(emptyList(), unpacks.stagedNames())
     }
 
@@ -260,6 +261,76 @@ class StreamingArchiveUnpackTest {
         assertEquals(listOf(staged.name), unpacks.stagedNames())
     }
 
+    @Test
+    fun `an archive cut off as a broken download leaves it cannot be opened and leaves nothing of the unpack staged`() = runBlocking {
+        val unpacks = ArchiveUnpacks(JvmFileStorage(root))
+        val staged = unpacks.stage(songsArchive().copyOf(CUT_OFF_SIZE))
+
+        assertFailsWith<ZipException> { unpacks.archiveLocalSource.unpack(archive = staged, maxSize = ImportLimits.MAX_IMPORT_SIZE) }
+
+        assertEquals(listOf(staged.name), unpacks.stagedNames())
+    }
+
+    @Test
+    fun `an archive with nothing but entries protected by a password cannot be opened`() = runBlocking {
+        val unpacks = ArchiveUnpacks(JvmFileStorage(root))
+        val staged = unpacks.stage(withPassword(songsArchive(), "a.cho", "b.cho"))
+
+        assertFailsWith<ProtectedArchiveException> { unpacks.archiveLocalSource.unpack(archive = staged, maxSize = ImportLimits.MAX_IMPORT_SIZE) }
+        assertEquals(listOf(staged.name), unpacks.stagedNames())
+    }
+
+    @Test
+    fun `an archive with some entries protected by a password is read but for those`() = runBlocking {
+        val unpacked = ArchiveUnpacks(JvmFileStorage(root)).unpack(withPassword(songsArchive(), "b.cho"))
+
+        assertEquals(listOf("a.cho", "b.cho"), unpacked.map { it.name })
+        assertTrue(unpacked.first().bytes.isNotEmpty())
+        assertEquals(ImportedFile.unread("b.cho"), unpacked.last())
+    }
+
+    @Test
+    fun `a nested archive cut off or protected by a password is reported by its name as one that could not be opened`() = runBlocking {
+        val archive = ZipWriter.write(
+            listOf(
+                ZipEntry("song.cho", "{title: Song}".encodeToByteArray()),
+                ZipEntry("cut.zip", songsArchive().copyOf(CUT_OFF_SIZE)),
+                ZipEntry("locked.zip", withPassword(songsArchive(), "a.cho", "b.cho")),
+            ),
+        )
+
+        val unpacked = ArchiveUnpacks(JvmFileStorage(root)).unpack(archive)
+
+        assertEquals(
+            listOf(ImportedFile.unread("cut.zip", isUnopenedArchive = true), ImportedFile.unread("locked.zip", isUnopenedArchive = true)),
+            unpacked.drop(1),
+        )
+        assertEquals("song.cho", unpacked.first().name)
+    }
+
+    /** [archive] with the entries called [entryNames] marked in their central headers as encrypted, as a password leaves them. */
+    private fun withPassword(archive: ByteArray, vararg entryNames: String): ByteArray {
+        val bytes = archive.copyOf()
+        fun u16(at: Int) = (bytes[at].toInt() and 0xFF) or ((bytes[at + 1].toInt() and 0xFF) shl 8)
+        fun u32(at: Int) = u16(at) or (u16(at + 2) shl 16)
+        val names = entryNames.map { it.encodeToByteArray() }
+        for (at in 0 until bytes.size - 4) {
+            if (u32(at) == CENTRAL_HEADER_SIGNATURE && names.any { bytes.copyOfRange(at + 46, at + 46 + u16(at + 28)).contentEquals(it) }) {
+                bytes[at + 8] = (bytes[at + 8].toInt() or ENCRYPTED_FLAG).toByte()
+            }
+        }
+        return bytes
+    }
+
+    /** Two songs of random text, which nothing compresses, so that the archive is several times [CUT_OFF_SIZE]. */
+    @OptIn(ExperimentalStdlibApi::class)
+    private suspend fun songsArchive() = ZipWriter.write(
+        listOf(
+            ZipEntry("a.cho", "{title: A}\n${Random(1).nextBytes(6_000).toHexString()}\n".encodeToByteArray()),
+            ZipEntry("b.cho", "{title: B}\n${Random(2).nextBytes(6_000).toHexString()}\n".encodeToByteArray()),
+        ),
+    )
+
     /**
      * [archive] with the entry called [entryName] marked as compressed by a method no reader knows, in its local and its
      * central header, so that a walk leaves it out before opening a sink for it.
@@ -301,5 +372,9 @@ class StreamingArchiveUnpackTest {
     private companion object {
         const val CENTRAL_HEADER_SIGNATURE = 0x02014b50
         const val UNKNOWN_METHOD: Byte = 99
+        const val ENCRYPTED_FLAG = 0x01
+
+        /** Where a broken download stopped. */
+        const val CUT_OFF_SIZE = 5 * 1024
     }
 }

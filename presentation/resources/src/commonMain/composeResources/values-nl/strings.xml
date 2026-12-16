@@ -80,6 +80,10 @@
         <item quantity="one">%1$d document zonder leesbare tekst</item>
         <item quantity="other">%1$d documenten zonder leesbare tekst</item>
     </plurals>
+    <plurals name="import_status_unopened">
+        <item quantity="one">%1$d archief dat niet kon worden geopend</item>
+        <item quantity="other">%1$d archieven die niet konden worden geopend</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d nummer mist afbeeldingen of bijlagen</item>
         <item quantity="other">%1$d nummers missen afbeeldingen of bijlagen</item>
@@ -141,6 +145,10 @@
     <plurals name="import_unreadable_documents">
         <item quantity="one">Eén document bevat geen tekst die Campfire kan lezen (een scan, een beveiligde PDF of een oud Word-formaat).</item>
         <item quantity="other">%1$d documenten bevatten geen tekst die Campfire kan lezen (scans, beveiligde PDF\'s of een oud Word-formaat).</item>
+    </plurals>
+    <plurals name="import_unopened_archives">
+        <item quantity="one">Eén archief kon niet worden geopend: het is beschadigd, onvolledig of met een wachtwoord beveiligd.</item>
+        <item quantity="other">%1$d archieven konden niet worden geopend: ze zijn beschadigd, onvolledig of met een wachtwoord beveiligd.</item>
     </plurals>
     <string name="import_failed">Importeren mislukt</string>
     <string name="import_interrupted">De import is onderbroken. Open de bestanden opnieuw om ze te importeren.</string>

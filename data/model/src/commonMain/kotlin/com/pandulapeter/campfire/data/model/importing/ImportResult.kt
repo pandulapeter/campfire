@@ -27,6 +27,8 @@ data class ImportResult(
     /** Files the import would have looked inside but did not read, see [ImportPlan.oversizedFileNames]. */
     val oversizedFileNames: List<String> = emptyList(),
     val unreadableDocumentFileNames: List<String> = emptyList(),
+    /** Archives that could not be opened, see [ImportPlan.unopenedArchiveFileNames]. */
+    val unopenedArchiveFileNames: List<String> = emptyList(),
     /**
      * Entries the user unticked in the review, conflicting or not, named by the file each arrived in, as the review
      * listed them; separate from unsupported files.

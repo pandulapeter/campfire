@@ -87,6 +87,11 @@
         <item quantity="few">%1$d dokumenty bez czytelnego tekstu</item>
         <item quantity="other">%1$d dokumentów bez czytelnego tekstu</item>
     </plurals>
+    <plurals name="import_status_unopened">
+        <item quantity="one">%1$d archiwum, którego nie udało się otworzyć</item>
+        <item quantity="few">%1$d archiwa, których nie udało się otworzyć</item>
+        <item quantity="other">%1$d archiwów, których nie udało się otworzyć</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d piosenka bez niektórych obrazów lub załączników</item>
         <item quantity="few">%1$d piosenki bez niektórych obrazów lub załączników</item>
@@ -158,6 +163,11 @@
         <item quantity="one">Jeden dokument nie zawiera tekstu, który Campfire potrafi odczytać (skan, chroniony PDF lub stary format Word).</item>
         <item quantity="few">%1$d dokumenty nie zawierają tekstu, który Campfire potrafi odczytać (skany, chronione PDF-y lub stary format Word).</item>
         <item quantity="other">%1$d dokumentów nie zawiera tekstu, który Campfire potrafi odczytać (skany, chronione PDF-y lub stary format Word).</item>
+    </plurals>
+    <plurals name="import_unopened_archives">
+        <item quantity="one">Nie udało się otworzyć jednego archiwum: jest uszkodzone, niekompletne lub chronione hasłem.</item>
+        <item quantity="few">Nie udało się otworzyć %1$d archiwów: są uszkodzone, niekompletne lub chronione hasłem.</item>
+        <item quantity="other">Nie udało się otworzyć %1$d archiwów: są uszkodzone, niekompletne lub chronione hasłem.</item>
     </plurals>
     <string name="import_failed">Import nie powiódł się</string>
     <string name="import_interrupted">Import został przerwany. Otwórz pliki ponownie, aby je zaimportować.</string>

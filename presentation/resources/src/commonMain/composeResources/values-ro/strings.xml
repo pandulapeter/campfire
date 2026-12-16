@@ -87,6 +87,11 @@
         <item quantity="few">%1$d documente fără text lizibil</item>
         <item quantity="other">%1$d de documente fără text lizibil</item>
     </plurals>
+    <plurals name="import_status_unopened">
+        <item quantity="one">%1$d arhivă care nu a putut fi deschisă</item>
+        <item quantity="few">%1$d arhive care nu au putut fi deschise</item>
+        <item quantity="other">%1$d de arhive care nu au putut fi deschise</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d cântec fără unele imagini sau atașamente</item>
         <item quantity="few">%1$d cântece fără unele imagini sau atașamente</item>
@@ -161,6 +166,11 @@
         <item quantity="one">Un document nu are text pe care Campfire să-l poată citi (o scanare, un PDF protejat sau un format Word vechi).</item>
         <item quantity="few">%1$d documente nu au text pe care Campfire să-l poată citi (scanări, PDF-uri protejate sau un format Word vechi).</item>
         <item quantity="other">%1$d de documente nu au text pe care Campfire să-l poată citi (scanări, PDF-uri protejate sau un format Word vechi).</item>
+    </plurals>
+    <plurals name="import_unopened_archives">
+        <item quantity="one">O arhivă nu a putut fi deschisă: este deteriorată, incompletă sau protejată cu parolă.</item>
+        <item quantity="few">%1$d arhive nu au putut fi deschise: sunt deteriorate, incomplete sau protejate cu parolă.</item>
+        <item quantity="other">%1$d de arhive nu au putut fi deschise: sunt deteriorate, incomplete sau protejate cu parolă.</item>
     </plurals>
     <string name="import_failed">Importul a eșuat</string>
     <string name="import_interrupted">Importul a fost întrerupt. Deschide din nou fișierele pentru a le importa.</string>

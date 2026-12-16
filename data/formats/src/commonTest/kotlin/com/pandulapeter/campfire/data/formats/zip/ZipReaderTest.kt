@@ -75,14 +75,14 @@ internal class ZipReaderTest {
     }
 
     @Test
-    fun `leaves out an encrypted entry`() = runTest {
+    fun `leaves out an encrypted entry as one protected by a password`() = runTest {
         val archive = storedArchive()
         archive[HELLO_CENTRAL_DIRECTORY_OFFSET + 8] = 1
 
         val read = readArchive(archive)
 
         assertEquals(listOf("sub/nested.txt"), read.entries.map { it.name })
-        assertEquals(listOf(UnreadZipEntry("hello.txt", UnreadZipEntry.Reason.UNREADABLE)), read.unread)
+        assertEquals(listOf(UnreadZipEntry("hello.txt", UnreadZipEntry.Reason.ENCRYPTED)), read.unread)
     }
 
     @Test

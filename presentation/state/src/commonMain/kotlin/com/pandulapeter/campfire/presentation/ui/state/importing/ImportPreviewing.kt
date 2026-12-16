@@ -40,7 +40,8 @@ internal val ImportPlan.librarySong get() = loneSong?.takeIf { it.status == Impo
 internal val ImportPlan.librarySetlist
     get() = setlists.singleOrNull()?.takeIf { setlist ->
         setlist.status == ImportPlan.Status.IDENTICAL && songs.all { it.status == ImportPlan.Status.IDENTICAL } &&
-            skippedFileNames.isEmpty() && oversizedFileNames.isEmpty() && unreadableDocumentFileNames.isEmpty()
+            skippedFileNames.isEmpty() && oversizedFileNames.isEmpty() && unreadableDocumentFileNames.isEmpty() &&
+            unopenedArchiveFileNames.isEmpty()
     }
 
 /**

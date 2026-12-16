@@ -80,6 +80,10 @@
         <item quantity="one">%1$d έγγραφο χωρίς αναγνώσιμο κείμενο</item>
         <item quantity="other">%1$d έγγραφα χωρίς αναγνώσιμο κείμενο</item>
     </plurals>
+    <plurals name="import_status_unopened">
+        <item quantity="one">%1$d αρχείο zip που δεν άνοιξε</item>
+        <item quantity="other">%1$d αρχεία zip που δεν άνοιξαν</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d τραγούδι από το οποίο λείπουν εικόνες ή συνημμένα</item>
         <item quantity="other">%1$d τραγούδια από τα οποία λείπουν εικόνες ή συνημμένα</item>
@@ -141,6 +145,10 @@
     <plurals name="import_unreadable_documents">
         <item quantity="one">Ένα έγγραφο δεν έχει κείμενο που μπορεί να διαβάσει το Campfire (σάρωση, προστατευμένο PDF ή παλιά μορφή Word).</item>
         <item quantity="other">%1$d έγγραφα δεν έχουν κείμενο που μπορεί να διαβάσει το Campfire (σαρώσεις, προστατευμένα PDF ή παλιά μορφή Word).</item>
+    </plurals>
+    <plurals name="import_unopened_archives">
+        <item quantity="one">Ένα αρχείο zip δεν άνοιξε: είναι κατεστραμμένο, ελλιπές ή προστατεύεται με κωδικό πρόσβασης.</item>
+        <item quantity="other">%1$d αρχεία zip δεν άνοιξαν: είναι κατεστραμμένα, ελλιπή ή προστατεύονται με κωδικό πρόσβασης.</item>
     </plurals>
     <string name="import_failed">Η εισαγωγή απέτυχε</string>
     <string name="import_interrupted">Η εισαγωγή διακόπηκε. Άνοιξε ξανά τα αρχεία για να τα εισαγάγεις.</string>

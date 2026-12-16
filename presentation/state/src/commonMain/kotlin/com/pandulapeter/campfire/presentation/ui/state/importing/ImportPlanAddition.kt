@@ -77,7 +77,13 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
     val newSkipped = added.skippedFileNames.filterNot { it in skippedFileNames }
     val newOversized = added.oversizedFileNames.filterNot { it in oversizedFileNames }
     val newUnreadable = added.unreadableDocumentFileNames.filterNot { it in unreadableDocumentFileNames }
-    if (addedSongs.isEmpty() && addedSetlists.isEmpty() && addedStyles.isEmpty() && newSkipped.isEmpty() && newOversized.isEmpty() && newUnreadable.isEmpty()) return this
+    val newUnopened = added.unopenedArchiveFileNames.filterNot { it in unopenedArchiveFileNames }
+    if (
+        addedSongs.isEmpty() && addedSetlists.isEmpty() && addedStyles.isEmpty() && newSkipped.isEmpty() && newOversized.isEmpty() &&
+        newUnreadable.isEmpty() && newUnopened.isEmpty()
+    ) {
+        return this
+    }
     val keptLibrarySongs = (songs + addedSongs).filter { it.isLibraryCopy }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.fileName) }
     val askedSongs = songs.filter { it.status == ImportPlan.Status.CONFLICTING }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.takenFileName) }
     val keptLibrarySetlists = (setlists + addedSetlists).filter { it.status == ImportPlan.Status.IDENTICAL }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.fileName) }
@@ -94,6 +100,7 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
         skippedFileNames = skippedFileNames + newSkipped,
         oversizedFileNames = oversizedFileNames + newOversized,
         unreadableDocumentFileNames = unreadableDocumentFileNames + newUnreadable,
+        unopenedArchiveFileNames = unopenedArchiveFileNames + newUnopened,
         sourceNames = sourceNames + added.sourceNames,
     )
 }

@@ -56,6 +56,7 @@ import com.pandulapeter.campfire.presentation.resources.import_status_left_out
 import com.pandulapeter.campfire.presentation.resources.import_status_songs
 import com.pandulapeter.campfire.presentation.resources.import_status_unknown_failure
 import com.pandulapeter.campfire.presentation.resources.import_status_unprocessed
+import com.pandulapeter.campfire.presentation.resources.import_status_unopened
 import com.pandulapeter.campfire.presentation.resources.import_status_unreadable
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.painterResource
@@ -90,7 +91,7 @@ internal fun LazyListScope.finishedHeader(
 
 private val ImportResult.isClean
     get() = skippedFileNames.isEmpty() && leftOutFileNames.isEmpty() && oversizedFileNames.isEmpty() &&
-        unreadableDocumentFileNames.isEmpty() && songsWithFilesLeftOut.isEmpty()
+        unreadableDocumentFileNames.isEmpty() && unopenedArchiveFileNames.isEmpty() && songsWithFilesLeftOut.isEmpty()
 
 /**
  * Every section with a heading and a count, and its files under it. A song the library holds opens in a pager over
@@ -198,6 +199,7 @@ private val ImportReportSection.Kind.label: PluralStringResource
         ImportReportSection.Kind.SKIPPED -> Res.plurals.import_status_skipped
         ImportReportSection.Kind.OVERSIZED -> Res.plurals.import_status_oversized
         ImportReportSection.Kind.UNREADABLE -> Res.plurals.import_status_unreadable
+        ImportReportSection.Kind.UNOPENED -> Res.plurals.import_status_unopened
         ImportReportSection.Kind.FILES_LEFT_OUT -> Res.plurals.import_status_files_left_out
         ImportReportSection.Kind.SONGS -> Res.plurals.import_status_songs
         ImportReportSection.Kind.SETLISTS -> Res.plurals.import_status_setlists

@@ -80,6 +80,10 @@
         <item quantity="one">%1$d documento sem texto legível</item>
         <item quantity="other">%1$d documentos sem texto legível</item>
     </plurals>
+    <plurals name="import_status_unopened">
+        <item quantity="one">%1$d arquivo zip que não foi possível abrir</item>
+        <item quantity="other">%1$d arquivos zip que não foi possível abrir</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d música sem algumas imagens ou anexos</item>
         <item quantity="other">%1$d músicas sem algumas imagens ou anexos</item>
@@ -141,6 +145,10 @@
     <plurals name="import_unreadable_documents">
         <item quantity="one">Um documento não tem texto que o Campfire consiga ler (uma digitalização, um PDF protegido ou um formato antigo do Word).</item>
         <item quantity="other">%1$d documentos não têm texto que o Campfire consiga ler (digitalizações, PDFs protegidos ou um formato antigo do Word).</item>
+    </plurals>
+    <plurals name="import_unopened_archives">
+        <item quantity="one">Não foi possível abrir um arquivo zip: ele está danificado, incompleto ou protegido por senha.</item>
+        <item quantity="other">Não foi possível abrir %1$d arquivos zip: eles estão danificados, incompletos ou protegidos por senha.</item>
     </plurals>
     <string name="import_failed">Falha na importação</string>
     <string name="import_interrupted">A importação foi interrompida. Abra os arquivos de novo para importá-los.</string>

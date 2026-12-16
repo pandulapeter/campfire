@@ -60,6 +60,7 @@ internal class ZipWalk(
         return when (policy) {
             EntryPolicy.Skip -> UnreadZipEntry.Reason.NOT_WANTED
             is EntryPolicy.Read -> when {
+                isEncrypted(index) -> UnreadZipEntry.Reason.ENCRYPTED
                 isUnsupported(index) -> UnreadZipEntry.Reason.UNREADABLE
                 isTooLarge(index, policy.limit) -> UnreadZipEntry.Reason.TOO_LARGE
                 isPastArchive(compressedSize) -> UnreadZipEntry.Reason.UNREADABLE
@@ -70,6 +71,7 @@ internal class ZipWalk(
             }
 
             EntryPolicy.Sniff -> when {
+                isEncrypted(index) -> UnreadZipEntry.Reason.ENCRYPTED
                 isUnsupported(index) -> UnreadZipEntry.Reason.NOT_WANTED
                 isPastArchive(compressedSize) -> UnreadZipEntry.Reason.UNREADABLE
                 else -> {
@@ -84,7 +86,9 @@ internal class ZipWalk(
         }
     }
 
-    private fun isUnsupported(index: Int) = directory.flags[index] and (FLAG_ENCRYPTED or FLAG_UNRESOLVED_ZIP64) != 0
+    private fun isEncrypted(index: Int) = directory.flags[index] and FLAG_ENCRYPTED != 0
+
+    private fun isUnsupported(index: Int) = directory.flags[index] and FLAG_UNRESOLVED_ZIP64 != 0
 
     private fun isTooLarge(index: Int, limit: Long): Boolean {
         val declaredSize = directory.uncompressedSizes[index]

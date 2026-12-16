@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.domain.implementation.FakeArchiveRepository
 import com.pandulapeter.campfire.domain.implementation.FakeStyleRepository
 import com.pandulapeter.campfire.domain.implementation.FakeImageRepository
 import com.pandulapeter.campfire.domain.implementation.FakeStaging
+import com.pandulapeter.campfire.domain.implementation.archiveLimitException
 import com.pandulapeter.campfire.domain.implementation.wrappedArchiveException
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
@@ -83,14 +84,39 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
-    fun `an archive that cannot be unpacked is skipped and the rest is still planned`() = runTest {
+    fun `an archive that cannot be opened is reported as one and the rest is still planned`() = runTest {
         val staging = FakeStaging()
         val archive = FakeArchiveRepository(staging = staging) { _, _ -> throw IllegalStateException("Not a zip archive.") }
 
         val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("broken.zip", byteArrayOf(1))), song("song.cho")))
 
-        assertEquals(listOf("broken.zip"), plan.skippedFileNames)
+        assertEquals(listOf("broken.zip"), plan.unopenedArchiveFileNames)
+        assertTrue(plan.skippedFileNames.isEmpty())
         assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
+    }
+
+    @Test
+    fun `an archive nested in another that cannot be opened is reported as one by its own name`() = runTest {
+        val staging = FakeStaging()
+        val archive = FakeArchiveRepository(staging = staging) { _, _ -> listOf(song("song.cho"), ImportedFile.unread("inner.zip", isUnopenedArchive = true)) }
+
+        val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("outer.zip", byteArrayOf(1)))))
+
+        assertEquals(listOf("inner.zip"), plan.unopenedArchiveFileNames)
+        assertTrue(plan.skippedFileNames.isEmpty())
+        assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
+    }
+
+    @Test
+    fun `an archive holding more entries than an import reads is reported as too large and not as one that cannot be opened`() = runTest {
+        val staging = FakeStaging()
+        val limit = archiveLimitException()
+        val archive = FakeArchiveRepository(staging = staging) { _, _ -> throw limit }
+
+        val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("huge.zip", byteArrayOf(1)))))
+
+        assertEquals(listOf("huge.zip"), plan.oversizedFileNames)
+        assertTrue(plan.unopenedArchiveFileNames.isEmpty())
     }
 
     @Test

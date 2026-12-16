@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.domain.implementation
 
+import com.pandulapeter.campfire.data.formats.zip.ArchiveLimitException
+import com.pandulapeter.campfire.data.formats.zip.ByteArrayZipSource
 import com.pandulapeter.campfire.data.formats.zip.WrappedArchiveException
 import com.pandulapeter.campfire.data.formats.zip.ZipReader
 import com.pandulapeter.campfire.data.formats.zip.ZipSource
@@ -110,4 +112,10 @@ internal suspend fun wrappedArchiveException(): WrappedArchiveException {
         }
     }
     return assertFailsWith<WrappedArchiveException> { ZipReader.open(source) }
+}
+
+/** What [ZipReader.open] throws for a sound archive holding more entries than its caller allows. */
+internal suspend fun archiveLimitException(): ArchiveLimitException {
+    val endRecord = byteArrayOf(0x50, 0x4B, 5, 6, 0, 0, 0, 0, 1, 0, 1, 0) + ByteArray(10)
+    return assertFailsWith<ArchiveLimitException> { ZipReader.open(ByteArrayZipSource(endRecord), maxEntries = 0) }
 }

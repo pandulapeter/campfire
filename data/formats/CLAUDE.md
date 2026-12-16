@@ -99,8 +99,8 @@ ZIP64 included; encrypted or otherwise compressed entries are left out.
 - **The inflater**: the PDF reader runs it without suspending (no `runBlocking` on the web), where a real suspension is
   an `AssertionError`, never a damaged PDF; zlib is the `desktopTest` oracle. A sink is ended exactly once: `close`, or
   `abandon` on any failure or cancellation.
-- An unreadable entry is left out and reported by name (the module's one print); only an unwalkable archive is a
-  `ZipException`.
+- An unreadable entry is left out and reported by name (the module's one print), an encrypted one as `ENCRYPTED`; only an
+  unwalkable archive is a `ZipException`, one past its caller's caps an `ArchiveLimitException`.
 - Entry names are UTF-8 where flagged or valid (macOS does not flag), else code page 437. A backslash is a separator too
   (Windows PowerShell 5.1).
 

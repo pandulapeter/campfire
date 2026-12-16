@@ -80,6 +80,10 @@
         <item quantity="one">%1$d Dokument ohne lesbaren Text</item>
         <item quantity="other">%1$d Dokumente ohne lesbaren Text</item>
     </plurals>
+    <plurals name="import_status_unopened">
+        <item quantity="one">%1$d Archiv, das sich nicht öffnen ließ</item>
+        <item quantity="other">%1$d Archive, die sich nicht öffnen ließen</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d Song, dem Bilder oder Anhänge fehlen</item>
         <item quantity="other">%1$d Songs, denen Bilder oder Anhänge fehlen</item>
@@ -141,6 +145,10 @@
     <plurals name="import_unreadable_documents">
         <item quantity="one">Ein Dokument enthält keinen Text, den Campfire lesen kann (ein Scan, ein geschütztes PDF oder ein altes Word-Format).</item>
         <item quantity="other">%1$d Dokumente enthalten keinen Text, den Campfire lesen kann (Scans, geschützte PDFs oder ein altes Word-Format).</item>
+    </plurals>
+    <plurals name="import_unopened_archives">
+        <item quantity="one">Ein Archiv ließ sich nicht öffnen: Es ist beschädigt, unvollständig oder mit einem Passwort geschützt.</item>
+        <item quantity="other">%1$d Archive ließen sich nicht öffnen: Sie sind beschädigt, unvollständig oder mit einem Passwort geschützt.</item>
     </plurals>
     <string name="import_failed">Import fehlgeschlagen</string>
     <string name="import_interrupted">Der Import wurde unterbrochen. Öffne die Dateien erneut, um sie zu importieren.</string>

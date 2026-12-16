@@ -30,6 +30,8 @@ data class ImportPlan(
     /** Files the import would have looked inside but did not read, because they are larger than [ImportLimits] allows. */
     val oversizedFileNames: List<String> = emptyList(),
     val unreadableDocumentFileNames: List<String> = emptyList(),
+    /** Archives that could not be opened: damaged, cut off as a broken download leaves one, or protected by a password. */
+    val unopenedArchiveFileNames: List<String> = emptyList(),
     /** The names of the picked files, in the order [SongEntry.origin] and [SetlistEntry.origin] count them. */
     val sourceNames: List<String> = emptyList(),
     /**

@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetStructure
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import com.pandulapeter.campfire.chordpro.model.displayTitle
+import com.pandulapeter.campfire.data.formats.zip.ArchiveLimitException
 import com.pandulapeter.campfire.data.formats.zip.WrappedArchiveException
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
@@ -94,6 +95,7 @@ internal class PrepareImportUseCaseImpl(
                 // Picked along with the songs it sits next to by a "select all" on a volume macOS has written to. It
                 // carries the extension of the file it belongs to, and decoded as a song it would be a screen of binary.
                 LibraryFiles.isHiddenFileName(file.name) -> triage.skippedFileNames += file.name
+                file.isUnopenedArchive -> triage.unopenedArchiveFileNames += file.name
                 // Read only where it was chosen on its own (see ImportBudget): whether its bytes are a picture is asked
                 // once the batch is sorted, and one that is not is skipped then.
                 origin == null && file.bytes.isNotEmpty() && LibraryFiles.isImageFileName(file.name) -> imageFiles += file
@@ -175,7 +177,7 @@ internal class PrepareImportUseCaseImpl(
                     // would never say.
                     if (exception.isOutOfSpace() || exception is WrappedArchiveException) throw exception
                     logger.log("Could not unpack \"${file.name}\": ${exception.message}")
-                    triage.skippedFileNames += file.name
+                    if (exception is ArchiveLimitException) triage.oversizedFileNames += file.name else triage.unopenedArchiveFileNames += file.name
                 }
             }
             unpacking.finish()
@@ -203,6 +205,7 @@ internal class PrepareImportUseCaseImpl(
             skippedFileNames = triage.skippedFileNames,
             oversizedFileNames = triage.oversizedFileNames,
             unreadableDocumentFileNames = triage.unreadableDocumentFileNames,
+            unopenedArchiveFileNames = triage.unopenedArchiveFileNames,
             sourceNames = files.map { it.name },
             imageFiles = pictures,
         )
@@ -389,6 +392,7 @@ internal class PrepareImportUseCaseImpl(
         val skippedFileNames = mutableListOf<String>()
         val unreadableDocumentFileNames = mutableListOf<String>()
         val oversizedFileNames = mutableListOf<String>()
+        val unopenedArchiveFileNames = mutableListOf<String>()
     }
 
     /** A file of the batch and which picked file it came out of, see [ImportPlan.SongEntry.origin]. */

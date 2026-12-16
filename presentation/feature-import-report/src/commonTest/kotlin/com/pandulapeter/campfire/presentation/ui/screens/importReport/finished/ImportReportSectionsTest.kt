@@ -30,6 +30,7 @@ class ImportReportSectionsTest {
                 importedSetlistFileNames = emptyList(),
                 skippedFileNames = listOf("photo.png"),
                 duplicateFileNames = listOf("b.cho"),
+                unopenedArchiveFileNames = listOf("broken.zip"),
                 isFailed = true,
                 failedFileNames = listOf("c.txt"),
                 unprocessedFileNames = listOf("d.txt"),
@@ -37,7 +38,8 @@ class ImportReportSectionsTest {
             songs = listOf(song("a"), song("b")),
             setlists = emptyList(),
         )
-        assertEquals(listOf(Kind.FAILED, Kind.UNPROCESSED, Kind.SKIPPED, Kind.SONGS, Kind.DUPLICATES), sections.map { it.kind })
+        assertEquals(listOf(Kind.FAILED, Kind.UNPROCESSED, Kind.SKIPPED, Kind.UNOPENED, Kind.SONGS, Kind.DUPLICATES), sections.map { it.kind })
+        assertEquals(listOf("broken.zip"), sections.first { it.kind == Kind.UNOPENED }.rows.map { it.fileName })
     }
 
     @Test

@@ -45,9 +45,11 @@ interface ArchiveLocalSource {
      * reserved from the sizes the archive declares before any is read. Across [archive] and the archives nested in it,
      * at most `ImportLimits.MAX_ARCHIVE_ENTRIES` central directory records are read and at most
      * `ImportLimits.MAX_CENTRAL_DIRECTORY_SIZE` of directories held at once; a nested archive past either is reported as
-     * one that cannot be read.
+     * too large, and one damaged, cut off, or with nothing in it but entries protected by a password as one that could
+     * not be opened (`ImportedFile.isUnopenedArchive`).
      *
-     * [archive] itself is left in place for its owner. Throws when it is not a readable archive, when the staging
+     * [archive] itself is left in place for its owner. Throws when it is not a readable archive (one with nothing but
+     * entries protected by a password included), when the staging
      * refuses the room (`StagingRefusedException`), and when the storage fails; whatever ends it so, a cancellation
      * included, first deletes every file the unpack staged.
      *

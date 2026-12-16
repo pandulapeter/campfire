@@ -37,7 +37,8 @@ import com.pandulapeter.campfire.presentation.resources.import_review_confirm
 import com.pandulapeter.campfire.presentation.resources.import_review_skipped
 import com.pandulapeter.campfire.presentation.resources.import_review_styles
 import com.pandulapeter.campfire.presentation.resources.import_review_title_empty
-import com.pandulapeter.campfire.presentation.resources.import_status_skipped
+import com.pandulapeter.campfire.presentation.resources.import_status_unopened
+import com.pandulapeter.campfire.presentation.resources.import_unopened_archives
 import com.pandulapeter.campfire.presentation.resources.page_link_intro
 import com.pandulapeter.campfire.presentation.resources.page_link_title
 import com.pandulapeter.campfire.presentation.resources.page_not_read
@@ -52,7 +53,11 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonPrimitive
 import org.koin.dsl.module
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -134,12 +139,13 @@ internal class ImportFlowTest {
         }
 
     @Test
-    fun `a damaged archive is listed as a file that cannot be imported, with nothing to import`() = runAppTest(pickedFiles = listOf(damagedArchive)) {
+    fun `a damaged archive is listed as an archive that could not be opened, with nothing to import`() = runAppTest(pickedFiles = listOf(damagedArchive)) {
         val before = songFileNames()
         pickFromNewMenu()
         waitForText(string(Res.string.import_review_title_empty))
-        waitForText(pluralString(Res.plurals.import_review_skipped, 1))
-        waitForText(pluralString(Res.plurals.import_status_skipped, 1))
+        waitForText(pluralString(Res.plurals.import_unopened_archives, 1))
+        waitForText(pluralString(Res.plurals.import_status_unopened, 1))
+        onAllNodesWithText(pluralString(Res.plurals.import_review_skipped, 1)).assertCountEquals(0)
         onAllNodesWithText(DAMAGED_ARCHIVE).assertCountEquals(1)
         onAllNodesWithContentDescription(pluralString(Res.plurals.import_review_confirm, 1)).assertCountEquals(0)
         assertEquals(before, songFileNames())
@@ -178,7 +184,22 @@ internal class ImportFlowTest {
     )
 
     /** An archive's signature followed by what no archive holds, so that its entries cannot be found. */
-    private val damagedArchive get() = ImportedFile(name = DAMAGED_ARCHIVE, bytes = byteArrayOf(0x50, 0x4B, 0x03, 0x04) + ByteArray(64) { 0x7F })
+    /** A real archive of songs cut off after 5 KB of its 20, as a broken download leaves one. */
+    private val damagedArchive: ImportedFile
+        get() {
+            val archive = ByteArrayOutputStream()
+            ZipOutputStream(archive).use { zip ->
+                listOf(firstSong, secondSong).forEach { song ->
+                    zip.putNextEntry(ZipEntry(song.name))
+                    zip.write(song.bytes)
+                }
+                // Random letters, which no compression shrinks much, so that most of the archive is past the cut.
+                zip.putNextEntry(ZipEntry("noise.cho"))
+                val random = Random(1)
+                zip.write(ByteArray(20_000) { ('a' + random.nextInt(26)).code.toByte() })
+            }
+            return ImportedFile(name = DAMAGED_ARCHIVE, bytes = archive.toByteArray().copyOf(5 * 1024))
+        }
 
     private val secondSong get() = ImportedFile(name = SECOND_NAME, bytes = resourceText("songs/$SECOND_NAME").encodeToByteArray())
 }

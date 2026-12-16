@@ -28,6 +28,8 @@ object ZipReader {
      *
      * @throws WrappedArchiveException (a [ZipException]) for an archive past 4 GiB written without ZIP64, which a caller
      * tells apart from a damaged one.
+     * @throws ArchiveLimitException (a [ZipException]) for a directory declared larger than [maxCentralDirectorySize] or
+     * more than [maxEntries] declared entries, which a caller tells apart from a damaged archive too.
      */
     suspend fun open(
         source: ZipSource,

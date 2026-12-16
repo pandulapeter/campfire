@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
+import com.pandulapeter.campfire.data.formats.zip.ArchiveLimitException
 import com.pandulapeter.campfire.data.formats.zip.ByteArrayEntrySink
 import com.pandulapeter.campfire.data.formats.zip.ByteArrayZipSource
 import com.pandulapeter.campfire.data.formats.zip.EntryPolicy
@@ -140,6 +141,9 @@ internal class StreamingArchiveUnpack(
         val walk = FirstWalk(directory, stagesNestedArchives = depth < ArchiveEntryPolicy.MAX_DEPTH)
         val unread = walk.walk()
         val entries = walk.entries()
+        // An archive whose password kept every entry closed is reported as one archive that could not be opened, rather
+        // than as a list of files of no kind the import takes: the user knows the archive, not its insides.
+        if (entries.isEmpty() && unread.any { it.reason == UnreadZipEntry.Reason.ENCRYPTED }) throw ProtectedArchiveException()
         val read = entries.map { it.toImportedFile() }
         ArchiveEntryPolicy.backupOf(read, unread)?.let { backup ->
             entries.mapNotNull { it.staged }.forEach { deleteArchive(it) }
@@ -194,7 +198,8 @@ internal class StreamingArchiveUnpack(
             if (exception is CancellationException || exception.isNotTheArchives()) throw exception
             deleteStagedSince(files = filesBefore, archives = archivesBefore)
             logger.log("Could not unpack \"$name\": ${exception.message}")
-            listOf(ImportedFile.unread(name))
+            val isPastLimits = exception is ArchiveLimitException
+            listOf(ImportedFile.unread(name, isTooLarge = isPastLimits, isUnopenedArchive = !isPastLimits))
         }
     }
 

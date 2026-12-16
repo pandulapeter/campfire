@@ -36,6 +36,7 @@ data class ImportReviewSection(
         SKIPPED,
         OVERSIZED,
         UNREADABLE,
+        UNOPENED,
     }
 }
 
@@ -183,6 +184,7 @@ fun importReviewSections(
         ImportReviewSection(ImportReviewSection.Kind.SKIPPED, plan.skippedFileNames.toReviewRows(ImportReviewSection.Kind.SKIPPED)),
         ImportReviewSection(ImportReviewSection.Kind.OVERSIZED, plan.oversizedFileNames.toReviewRows(ImportReviewSection.Kind.OVERSIZED)),
         ImportReviewSection(ImportReviewSection.Kind.UNREADABLE, plan.unreadableDocumentFileNames.toReviewRows(ImportReviewSection.Kind.UNREADABLE)),
+        ImportReviewSection(ImportReviewSection.Kind.UNOPENED, plan.unopenedArchiveFileNames.toReviewRows(ImportReviewSection.Kind.UNOPENED)),
     ).filter { it.rows.isNotEmpty() }
 }
 
@@ -229,6 +231,7 @@ data class ImportReviewSummary(
     val skippedCount: Int,
     val oversizedCount: Int,
     val unreadableCount: Int,
+    val unopenedCount: Int,
     val hasNameTaken: Boolean,
     val hasEntriesToChoose: Boolean,
 ) {
@@ -270,6 +273,7 @@ fun importReviewSummary(plan: ImportPlan, choices: ImportChoices): ImportReviewS
         skippedCount = plan.skippedFileNames.size,
         oversizedCount = plan.oversizedFileNames.size,
         unreadableCount = plan.unreadableDocumentFileNames.size,
+        unopenedCount = plan.unopenedArchiveFileNames.size,
         hasNameTaken = plan.songs.any { it.status == ImportPlan.Status.CONFLICTING } ||
             plan.setlists.any { it.status == ImportPlan.Status.CONFLICTING } || plan.styles.any { it.status == ImportPlan.Status.CONFLICTING },
         hasEntriesToChoose = plan.hasEntriesToChoose,

@@ -31,6 +31,7 @@ internal data class ImportReportSection(
         SKIPPED,
         OVERSIZED,
         UNREADABLE,
+        UNOPENED,
         FILES_LEFT_OUT,
         SONGS,
         SETLISTS,
@@ -92,6 +93,7 @@ internal fun importReportSections(
         ImportReportSection(ImportReportSection.Kind.SKIPPED, result.skippedFileNames.toRows()),
         ImportReportSection(ImportReportSection.Kind.OVERSIZED, result.oversizedFileNames.toRows()),
         ImportReportSection(ImportReportSection.Kind.UNREADABLE, result.unreadableDocumentFileNames.toRows()),
+        ImportReportSection(ImportReportSection.Kind.UNOPENED, result.unopenedArchiveFileNames.toRows()),
         // Each with what it came without, as the review's row said it would.
         ImportReportSection(
             ImportReportSection.Kind.FILES_LEFT_OUT,

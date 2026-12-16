@@ -87,6 +87,11 @@
         <item quantity="few">%1$d dokumenty bez čitelného textu</item>
         <item quantity="other">%1$d dokumentů bez čitelného textu</item>
     </plurals>
+    <plurals name="import_status_unopened">
+        <item quantity="one">%1$d archiv, který se nepodařilo otevřít</item>
+        <item quantity="few">%1$d archivy, které se nepodařilo otevřít</item>
+        <item quantity="other">%1$d archivů, které se nepodařilo otevřít</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d píseň bez některých obrázků nebo příloh</item>
         <item quantity="few">%1$d písně bez některých obrázků nebo příloh</item>
@@ -159,6 +164,11 @@
         <item quantity="one">Jeden dokument neobsahuje text, který Campfire dokáže přečíst (sken, chráněné PDF nebo starý formát Wordu).</item>
         <item quantity="few">%1$d dokumenty neobsahují text, který Campfire dokáže přečíst (skeny, chráněná PDF nebo starý formát Wordu).</item>
         <item quantity="other">%1$d dokumentů neobsahuje text, který Campfire dokáže přečíst (skeny, chráněná PDF nebo starý formát Wordu).</item>
+    </plurals>
+    <plurals name="import_unopened_archives">
+        <item quantity="one">Jeden archiv se nepodařilo otevřít: je poškozený, neúplný nebo chráněný heslem.</item>
+        <item quantity="few">%1$d archivy se nepodařilo otevřít: jsou poškozené, neúplné nebo chráněné heslem.</item>
+        <item quantity="other">%1$d archivů se nepodařilo otevřít: jsou poškozené, neúplné nebo chráněné heslem.</item>
     </plurals>
     <string name="import_failed">Import se nezdařil</string>
     <string name="import_interrupted">Import byl přerušen. Pro import soubory otevři znovu.</string>

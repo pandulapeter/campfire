@@ -40,6 +40,18 @@ class ImportReviewSectionsTest {
     }
 
     @Test
+    fun `an archive that could not be opened is listed and counted under a reason of its own`() {
+        val plan = PLAN.copy(unopenedArchiveFileNames = listOf("broken.zip"))
+
+        val sections = importReviewSections(plan, LIBRARY_SONGS, emptyList())
+
+        assertEquals(listOf(Kind.SKIPPED, Kind.UNOPENED), sections.map { it.kind }.takeLast(2))
+        assertEquals(listOf("broken.zip"), sections.last().rows.map { it.fileName })
+        assertEquals(listOf("cover.jpg"), sections.first { it.kind == Kind.SKIPPED }.rows.map { it.fileName })
+        assertEquals(1, importReviewSummary(plan, ImportChoices()).unopenedCount)
+    }
+
+    @Test
     fun `a taken name names the library song it is about and what is already there has no box`() {
         val sections = importReviewSections(PLAN, LIBRARY_SONGS, emptyList())
 
@@ -112,6 +124,7 @@ class ImportReviewSectionsTest {
                 skippedCount = 1,
                 oversizedCount = 0,
                 unreadableCount = 0,
+                unopenedCount = 0,
                 hasNameTaken = true,
                 hasEntriesToChoose = true,
             ),

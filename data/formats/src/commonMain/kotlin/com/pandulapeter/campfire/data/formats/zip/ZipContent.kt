@@ -29,7 +29,10 @@ data class UnreadZipEntry(
         /** Larger than the caller allows a file of that name to be, or than what is left of the archive's limit. */
         TOO_LARGE,
 
-        /** Encrypted, ZIP64, compressed with a method other than DEFLATE, or damaged. */
+        /** Protected by a password. */
+        ENCRYPTED,
+
+        /** ZIP64 with sizes that could not be resolved, compressed with a method other than DEFLATE, or damaged. */
         UNREADABLE,
     }
 }

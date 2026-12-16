@@ -35,6 +35,7 @@ internal fun ImportPlan.withImageFilesSkipped() =
 internal fun ImportPlan.pictureSong(): ImportPlan.SongEntry? {
     val first = (imageFiles.firstOrNull() ?: oversizedFileNames.firstOrNull()?.let { ImportedFile.unread(it) }) ?: return null
     if (songs.isNotEmpty() || setlists.isNotEmpty() || skippedFileNames.isNotEmpty() || unreadableDocumentFileNames.isNotEmpty()) return null
+    if (unopenedArchiveFileNames.isNotEmpty()) return null
     if (!oversizedFileNames.all(LibraryFiles::isImageFileName)) return null
     return ImportPlan.SongEntry(
         fileName = first.name,

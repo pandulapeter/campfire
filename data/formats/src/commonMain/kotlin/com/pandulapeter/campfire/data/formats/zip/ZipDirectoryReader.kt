@@ -40,10 +40,10 @@ internal suspend fun readZipDirectory(source: ZipSource, maxCentralDirectorySize
         throw ZipException("The central directory reaches past the end of the $size byte archive.")
     }
     if (centralDirectorySize > maxCentralDirectorySize) {
-        throw ZipException("The central directory of $centralDirectorySize bytes is larger than $maxCentralDirectorySize.")
+        throw ArchiveLimitException("The central directory of $centralDirectorySize bytes is larger than $maxCentralDirectorySize.")
     }
     if (bounds.entryCount > maxEntries) {
-        throw ZipException("The archive declares ${bounds.entryCount} entries, more than $maxEntries.")
+        throw ArchiveLimitException("The archive declares ${bounds.entryCount} entries, more than $maxEntries.")
     }
     // No more records are walked than the archive declares, so the count just checked also bounds what is allocated.
     val totalEntries = bounds.entryCount.toInt()
