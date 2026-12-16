@@ -129,7 +129,7 @@ private fun BackingStyleGrid(
         },
         onPatternBarsPicked = { bars ->
             println("Backing pattern made $bars bars long")
-            edits.changeStyle(merge = PatternBarSteps) { current, currentGrid -> current.withPatternBars(currentGrid, bars) }
+            edits.changePatternBars(bars)
         },
         contentPadding = contentPadding,
     )

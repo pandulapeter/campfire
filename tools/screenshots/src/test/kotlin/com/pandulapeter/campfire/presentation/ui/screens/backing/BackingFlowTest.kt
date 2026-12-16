@@ -266,6 +266,33 @@ internal class BackingFlowTest {
     }
 
     @Test
+    fun `a bar the pattern length stepper takes off comes back with the next press`() = runAppTest {
+        openBacking()
+        val bass = string(Res.string.instrument_bass)
+        fun patterns() = storedBackingDraft()?.let(BackingDraftText::styleOf)?.tracks?.map { (it.pattern as? BackingPattern.Steps)?.bars }
+        val stepsPerBar = generateSequence(1) { it + 1 }.first { onAllNodes(step(bass, it + 1)).fetchSemanticsNodes().isEmpty() }
+        val more = hasContentDescription(string(Res.string.backing_pattern_more_bars)) and hasClickAction()
+        val fewer = hasContentDescription(string(Res.string.backing_pattern_fewer_bars)) and hasClickAction()
+        onNode(more).performScrollTo()
+        tap(more)
+        waitForLibrary { patterns()?.all { it?.size == 2 } == true }
+        val lengthened = patterns()
+        // The second bar's second step made a root of its own, so that the bar is no repeat of the first.
+        val edited = step(bass, stepsPerBar + 2)
+        onNode(edited).apply { performScrollTo() }.requestFocus()
+        onNode(edited).performKeyInput { pressKey(Key.Enter) }
+        waitForLibrary { patterns() != lengthened }
+        val written = patterns()
+
+        onNode(fewer).performScrollTo()
+        tap(fewer)
+        waitForLibrary { patterns()?.all { it?.size == 1 } == true }
+        tap(more)
+        waitForLibrary { patterns()?.all { it?.size == 2 } == true }
+        assertEquals(written, patterns())
+    }
+
+    @Test
     fun `the Features switch takes the Backing screen away`() = runAppTest {
         openBacking()
         openSettingsTab(string(Res.string.settings_features))

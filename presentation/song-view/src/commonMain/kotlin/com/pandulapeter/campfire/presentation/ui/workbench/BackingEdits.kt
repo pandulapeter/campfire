@@ -43,4 +43,17 @@ class BackingEdits(
         val style = session.draft.readingOf(current).styleNamed(session.editedStyleName.value)
         if (style == null) current else BackingDraftText.withEditedStyle(current, edit(style, stepGridOf(style)))
     }
+
+    /** The style a run of [changePatternBars] began with, and the text its last press wrote. */
+    private var patternRun: Pair<BackingStyle, String>? = null
+
+    /**
+     * Makes the patterns of the style edited [bars] bars long ([withPatternBars]). A press right after another makes them
+     * from the patterns as they were before the first, so a bar one press took off comes back with the next.
+     */
+    internal fun changePatternBars(bars: Int) = change(PatternBarSteps) { current ->
+        val style = session.draft.readingOf(current).styleNamed(session.editedStyleName.value) ?: return@change current
+        val start = patternRun?.takeIf { (start, written) -> written == current && start.name == style.name }?.first ?: style
+        BackingDraftText.withEditedStyle(current, start.withPatternBars(stepGridOf(start), bars)).also { patternRun = start to it }
+    }
 }
