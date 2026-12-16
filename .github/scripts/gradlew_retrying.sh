@@ -20,7 +20,7 @@
 # Written for the bash 3.2 macOS ships and for Git Bash alike.
 
 ATTEMPTS=3
-NETWORK_ERROR="Could not (GET|HEAD) '|Received status code (408|429|5[0-9][0-9])|Read timed out|Connect timed out|Connection reset|Could not find [^ :]+:[^ :]+:[^ :]+\.$"
+NETWORK_ERROR="Could not (GET|HEAD) '|Received status code (408|429|5[0-9][0-9])|Read timed out|Connect timed out|Connection reset|Could not find [^ :]+:[^ :]+:[^ :]+"
 DAEMON_CRASH="Gradle build daemon disappeared unexpectedly"
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
