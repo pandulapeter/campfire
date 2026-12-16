@@ -55,6 +55,9 @@ internal data class KeyChipText(
         }
 }
 
+/** What the key chip names a key as that neither the song says nor its chords tell, in every language. */
+private const val UNKNOWN_KEY = "?"
+
 /**
  * The key chip of a song drawn as [model], set by [controls] (null in read only mode, which reads the values from the
  * song as the page shows it: the shapes' key where the chords are named by them, else the key that sounds). None with
@@ -66,7 +69,8 @@ internal fun keyChipTextOf(controls: SongPlayingControls?, model: SongLyricsMode
         val keyControl = controls.key
         val capo = controls.capo?.capo?.fret?.takeIf { it != 0 }
         return KeyChipText(
-            key = keyControl?.let { transpositionValue(it.transposition, it.key) },
+            // "Key 0" would read as a key: where nothing is transposed, a song whose key is not known says just that.
+            key = keyControl?.let { if (it.key.isNullOrBlank() && it.transposition == 0) UNKNOWN_KEY else transpositionValue(it.transposition, it.key) },
             capo = capo,
             opensPlaying = controls.onPlayingClicked != null,
             transposition = keyControl?.takeIf { it.transposition != 0 && !it.key.isNullOrBlank() }?.let { transpositionLabel(it.transposition, null) },

@@ -62,6 +62,12 @@ internal class KeyChipTextTest {
         assertEquals(KeyChipLine.LABELLED_SEMITONES, keyChipTextOf(controls(key = null, capo = 0, transposition = 2), model(""))?.keyLine)
 
     @Test
+    fun `a song whose key is not known names it as unknown until it is transposed`() {
+        assertEquals("?", keyChipTextOf(controls(key = null, capo = 0, transposition = 0), model(""))?.key)
+        assertEquals("+2", keyChipTextOf(controls(key = null, capo = 0, transposition = 2), model(""))?.key)
+    }
+
+    @Test
     fun `a song with no key whose chip opens the sheet reads the Key label alone`() =
         assertEquals(KeyChipLine.LABEL_ALONE, KeyChipText(key = null, capo = null, opensPlaying = true).keyLine)
 

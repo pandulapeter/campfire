@@ -16,8 +16,8 @@ internal enum class KeyChipLine {
     LABELLED_KEY,
 
     /**
-     * The semitones of a song that names no key, after the bare label ("Key +2"): the template's words around them would
-     * name "+2" as a key.
+     * The semitones of a song that names no key, after the bare label ("Key +2", "Key ?" where it is not transposed): the
+     * template's words around them would name "+2" as a key.
      */
     LABELLED_SEMITONES,
 
