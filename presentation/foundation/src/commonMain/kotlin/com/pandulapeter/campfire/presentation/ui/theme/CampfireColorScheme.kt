@@ -28,8 +28,8 @@ import androidx.compose.ui.graphics.Color
  * periwinkle blue once it is light, and with more chroma in the dark neutrals than in the light ones, which is what
  * makes the night read as violet rather than as a gray with a cast. The orange of the chords is darker than the icon's
  * in the light scheme, where #F57C00 on the cards would be under 3:1, and more vivid than the tertiary tone in the dark
- * one, and both are at least 4.5:1 against every surface a chord is drawn on. The one place the two meet is the palette's disc in the color choice, which is
- * the icon's gradient.
+ * one, and both are at least 4.5:1 against every surface a chord rests on, and 3:1 against the one it is lit with as it
+ * is played or found. The one place the two meet is the palette's disc in the color choice, which is the icon's gradient.
  */
 val CampfireColorScheme = ColorSchemePair(
     light = lightColorScheme(

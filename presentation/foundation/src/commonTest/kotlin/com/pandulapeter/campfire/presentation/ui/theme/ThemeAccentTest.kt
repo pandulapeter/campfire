@@ -53,6 +53,16 @@ class ThemeAccentTest {
     }
 
     @Test
+    fun `every accent still stands out on what lights a chord as it is played or found`() = (palettes + (ThemeColor.CAMPFIRE to CampfireColorScheme)).forEach { (themeColor, palette) ->
+        (listOf(null) + palettes.keys).forEach { accentColor ->
+            val pair = palette.withAccent(themeColor = themeColor, accentColor = accentColor)
+            listOf(pair.lightSecondAccent to pair.light.secondaryContainer, pair.darkSecondAccent to pair.dark.secondaryContainer).forEach { (color, surface) ->
+                assertTrue(contrast(color, surface) >= 3f, "${accentColor?.id} on ${themeColor.id}: ${contrast(color, surface)}")
+            }
+        }
+    }
+
+    @Test
     fun `a palette without an accent of the user’s is itself`() {
         assertSame(CampfireColorScheme, CampfireColorScheme.withAccent(themeColor = ThemeColor.CAMPFIRE, accentColor = ThemeColor.GREEN))
         assertSame(CampfireColorScheme, CampfireColorScheme.withAccent(themeColor = null, accentColor = ThemeColor.GREEN))
@@ -61,7 +71,7 @@ class ThemeAccentTest {
         assertSame(OrangeColorScheme, OrangeColorScheme.withAccent(themeColor = ThemeColor.ORANGE, accentColor = ThemeColor.ORANGE))
     }
 
-    /** What a chord, a key, or a section title is drawn on. */
+    /** What a chord, a key, or a section title rests on. */
     private fun ColorScheme.surfaces() = listOf(background, surface, surfaceContainerLowest, surfaceContainerLow, surfaceContainer, surfaceContainerHigh)
 
     private fun contrast(first: Color, second: Color): Float {
