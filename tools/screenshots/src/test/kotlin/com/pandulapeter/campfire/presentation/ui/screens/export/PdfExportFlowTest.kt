@@ -128,7 +128,14 @@ internal class PdfExportFlowTest {
                 .flatMap { it.config[SemanticsProperties.Text] }.firstNotNullOfOrNull { firstPages[it.text] } ?: 0
             pageCount > 2
         }
-        listOf(Key.PageDown to 2, Key.MoveEnd to pageCount, Key.PageUp to pageCount - 1, Key.MoveHome to 1).forEach { (key, page) ->
+        listOf(
+            Key.PageDown to 2,
+            Key.MoveEnd to pageCount,
+            Key.PageUp to pageCount - 1,
+            Key.MoveHome to 1,
+            Key.DirectionRight to 2,
+            Key.DirectionLeft to 1,
+        ).forEach { (key, page) ->
             onRoot().performKeyInput { pressKey(key) }
             awaitNode(hasText(string(Res.string.print_page, page, pageCount)))
         }
