@@ -31,6 +31,7 @@ import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_editor_find
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_and_replace
+import com.pandulapeter.campfire.presentation.resources.song_editor_find_match_count
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_query
 import com.pandulapeter.campfire.presentation.resources.song_editor_replace_all
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -42,6 +43,7 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The editor's Find and Find and replace open on what is selected in the field, also when they are picked from the menu,
@@ -79,6 +81,31 @@ internal class EditorFindTest {
     ) {
         assertKeysOpenOnSelection(Key.F)
         onNode(hasText(string(Res.string.song_editor_replace_all)) and hasAnyAncestor(isDialog())).assertDoesNotExist()
+    }
+
+    @Test
+    fun `on a desktop Enter in the query steps to the next match and Shift and Enter back`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        assertKeysOpenOnSelection(Key.F)
+        val query = onNode(hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() != null }
+        val (first, total) = matchCount()!!
+        assertTrue(total > 1, "The song holds $total matches, too few to step through.")
+        query.performKeyInput { pressKey(Key.Enter) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() == first % total + 1 to total }
+        query.performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Enter) } }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() == first to total }
+    }
+
+    /** Which match the search is on and of how many, as its sheet says. */
+    private fun AppTestScope.matchCount(): Pair<Int, Int>? {
+        val pattern = Regex(string(Res.string.song_editor_find_match_count, 1, 2).split('1', '2').joinToString("(\\d+)") { Regex.escape(it) })
+        return onAllNodes(hasAnyAncestor(isDialog()) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+            .flatMap { it.config[SemanticsProperties.Text] }
+            .firstNotNullOfOrNull { pattern.matchEntire(it.text) }
+            ?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
     }
 
     /** Presses Ctrl and [key] in the field with [SELECTED] selected, and checks the search opens on it. */
