@@ -127,11 +127,19 @@ internal object ArchiveEntryPolicy {
 
     /**
      * Hidden entries stay unreported, see [limitOf], and so do the pictures and attachments songs took ([takenEntryNames]),
-     * which their songs report; everything else that was not read is handed over by name.
+     * which their songs report; everything else that was not read is handed over by name, a nested archive that is
+     * damaged or protected by a password as one that could not be opened, as one at the top is.
      */
     fun unreadFilesOf(unread: List<UnreadZipEntry>, takenEntryNames: Set<String>) = unread
         .filterNot { it.name.isHidden || it.name in takenEntryNames }
-        .map { ImportedFile.unread(name = it.name.fileName, isTooLarge = it.reason == UnreadZipEntry.Reason.TOO_LARGE) }
+        .map {
+            ImportedFile.unread(
+                name = it.name.fileName,
+                isTooLarge = it.reason == UnreadZipEntry.Reason.TOO_LARGE,
+                isUnopenedArchive = LibraryFiles.isArchiveFileName(it.name.fileName) &&
+                    (it.reason == UnreadZipEntry.Reason.UNREADABLE || it.reason == UnreadZipEntry.Reason.ENCRYPTED),
+            )
+        }
 
     /**
      * The songs of another app's document that is not an archive, or null where [file] is not one or holds none, so

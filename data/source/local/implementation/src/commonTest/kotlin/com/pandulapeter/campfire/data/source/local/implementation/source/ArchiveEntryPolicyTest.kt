@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.formats.zip.EntryPolicy
+import com.pandulapeter.campfire.data.formats.zip.UnreadZipEntry
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,5 +45,26 @@ class ArchiveEntryPolicyTest {
     fun `the files the archiving tool wrote for itself are still skipped`() {
         assertEquals(EntryPolicy.Skip, ArchiveEntryPolicy.limitOf("styles/._folk_strum.style", declaredSize = 100))
         assertEquals(EntryPolicy.Skip, ArchiveEntryPolicy.limitOf(".Trash/folk_strum.style", declaredSize = 100))
+    }
+
+    @Test
+    fun `a nested archive that is damaged or locked is reported unopened and one too large as that`() {
+        val unread = listOf(
+            UnreadZipEntry("songs/inner.zip", UnreadZipEntry.Reason.UNREADABLE),
+            UnreadZipEntry("locked.zip", UnreadZipEntry.Reason.ENCRYPTED),
+            UnreadZipEntry("huge.zip", UnreadZipEntry.Reason.TOO_LARGE),
+            UnreadZipEntry("broken.cho", UnreadZipEntry.Reason.UNREADABLE),
+            UnreadZipEntry("taken.png", UnreadZipEntry.Reason.NOT_WANTED),
+        )
+
+        assertEquals(
+            listOf(
+                ImportedFile.unread("inner.zip", isUnopenedArchive = true),
+                ImportedFile.unread("locked.zip", isUnopenedArchive = true),
+                ImportedFile.unread("huge.zip", isTooLarge = true),
+                ImportedFile.unread("broken.cho"),
+            ),
+            ArchiveEntryPolicy.unreadFilesOf(unread, takenEntryNames = setOf("taken.png")),
+        )
     }
 }

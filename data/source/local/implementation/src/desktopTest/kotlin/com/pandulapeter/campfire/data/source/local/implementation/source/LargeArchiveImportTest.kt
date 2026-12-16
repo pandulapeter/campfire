@@ -106,7 +106,7 @@ class LargeArchiveImportTest {
             app.settle(received, plan)
 
             assertEquals(emptyList(), plan.songs)
-            assertEquals(listOf("music.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
+            assertEquals(listOf(SkippedFile("music.zip", SkippedFile.Reason.OVERSIZED)), plan.skippedFiles)
             assertEquals(emptyMap(), app.library())
             app.assertSettled()
         }
@@ -125,7 +125,7 @@ class LargeArchiveImportTest {
             val received = app.receive(past.file)
             val plan = app.prepare(received, "past.zip")
             app.settle(received, plan)
-            assertEquals(listOf("past.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
+            assertEquals(listOf(SkippedFile("past.zip", SkippedFile.Reason.OVERSIZED)), plan.skippedFiles)
             app.assertSettled()
         }
     }
@@ -138,7 +138,7 @@ class LargeArchiveImportTest {
             val plan = app.prepare(received, "declared.zip")
             app.settle(received, plan)
 
-            assertEquals(listOf("declared.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
+            assertEquals(listOf(SkippedFile("declared.zip", SkippedFile.Reason.OVERSIZED)), plan.skippedFiles)
             app.assertSettled()
         }
     }

@@ -407,7 +407,7 @@ class ArchiveLocalSourceTest {
         val files = archiveLocalSource.unpack(archive = archive, maxSize = ImportLimits.MAX_IMPORT_SIZE)
 
         assertEquals(listOf("a.cho", "more.zip"), files.map { it.name })
-        assertEquals(ImportedFile.unread("more.zip"), files.last())
+        assertEquals(ImportedFile.unread("more.zip", isUnopenedArchive = true), files.last())
     }
 
     @Test

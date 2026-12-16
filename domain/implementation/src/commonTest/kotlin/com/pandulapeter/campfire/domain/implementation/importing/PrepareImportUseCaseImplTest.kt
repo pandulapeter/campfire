@@ -119,6 +119,16 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `an archive inside an archive left unread for its size is reported as too large`() = runTest {
+        val staging = FakeStaging()
+        val archive = FakeArchiveRepository(staging = staging) { _, _ -> listOf(song("song.cho"), ImportedFile.unread("inner.zip", isTooLarge = true)) }
+
+        val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("outer.zip", byteArrayOf(1)))))
+
+        assertEquals(listOf(SkippedFile("inner.zip", SkippedFile.Reason.OVERSIZED)), plan.skippedFiles)
+    }
+
+    @Test
     fun `an archive holding more entries than an import reads is reported as too large and not as one that cannot be opened`() = runTest {
         val staging = FakeStaging()
         val limit = archiveLimitException()

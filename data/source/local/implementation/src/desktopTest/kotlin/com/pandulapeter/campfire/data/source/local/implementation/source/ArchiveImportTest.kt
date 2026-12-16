@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
-import com.pandulapeter.campfire.data.model.importing.namesOf
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.test.Test
@@ -46,7 +45,7 @@ class ArchiveImportTest {
         assertEquals(List(3) { null }, problems("attachments past 50 MiB"))
         val lie = outcomes.getValue("a nested archive lying about its size").plan
         assertEquals(listOf("a.cho"), lie?.songs?.map { it.sourceFileName })
-        assertTrue("inner.zip" in lie?.skippedFiles?.namesOf(SkippedFile.Reason.OVERSIZED).orEmpty() + lie?.skippedFiles?.namesOf(SkippedFile.Reason.UNSUPPORTED).orEmpty(), "inner.zip is reported: $lie")
+        assertEquals(listOf(SkippedFile("inner.zip", SkippedFile.Reason.OVERSIZED)), lie?.skippedFiles, "inner.zip is reported too large: $lie")
         assertEquals(List(150) { ImportedImage.Problem.UNREADABLE }, problems("pictures lying about their size"))
         report("Built archives", archives.size)
     }

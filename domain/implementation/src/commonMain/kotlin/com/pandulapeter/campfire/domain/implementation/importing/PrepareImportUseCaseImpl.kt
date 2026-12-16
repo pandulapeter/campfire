@@ -102,6 +102,8 @@ internal class PrepareImportUseCaseImpl(
                 origin == null && file.bytes.isNotEmpty() && LibraryFiles.isImageFileName(file.name) -> imageFiles += file
                 // Left unread for its size: said to be too large, rather than of a kind the import does not take.
                 origin == null && file.isTooLarge && LibraryFiles.isImageFileName(file.name) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
+                // An archive inside an archive, left unread for its size, is not of a kind the import does not take either.
+                file.isTooLarge && LibraryFiles.isArchiveFileName(file.name) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 // Kept for reading as text under a name that says nothing (see ImportedFile.isPlainTextByContent), so
                 // held to the text limit, and a song only where it has the structure of one: a README or a licence
                 // next to the songs is not one, and as a text nobody chose it must not become prose that is.
