@@ -76,6 +76,8 @@ whatever they write split back into the fields, so a header line or a style land
   from the second on; broken only between words.
 - **Mute, solo, and volume are the session's**, never written: the format has no per-track level, and the mix kept is
   the per-device one by kind. Kept per style; picking a style clears the replaced style's.
+- **What is lit is heard**: a track the mix silences (muted, or left out of a solo) is faded whole, its cells with its
+  head, and the playhead never lights it; its cells stay editable.
 - **The instrument, Add track, and Remove are written** into the style: Add track is disabled at eight tracks (the
   screen's limit, not the format's: a style with more plays as written); a melodic track moved onto a drum strikes
   where it struck and rests where it held, a drum moved onto a melodic instrument keeps its hits as chords struck.

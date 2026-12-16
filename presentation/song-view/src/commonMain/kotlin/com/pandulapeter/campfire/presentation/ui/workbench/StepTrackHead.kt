@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -25,9 +24,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -56,8 +55,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
  * a large text size. A tap selects the track where it [selects] (an editable track the strip does not serve yet), else
  * opens the track's sheet (its mute, solo, volume, and instrument), so that selecting is never a cell edited; a screen
  * reader has the other of the two as an action, and hears the head selected. A track the mix silences, muted or left
- * out of a solo, is drawn faded, so what is heard can be read off the grid, and a screen reader hears it muted,
- * soloed, or not heard. Always on the left of its row, its steps running rightwards in every language, so its gap
+ * out of a solo, has its name faded with its row ([contentAlpha]), and a screen reader hears it muted, soloed, or not
+ * heard. Always on the left of its row, its steps running rightwards in every language, so its gap
  * before the steps is on its right.
  */
 @Composable
@@ -69,6 +68,7 @@ internal fun StepTrackHead(
     selects: Boolean,
     level: BackingTrackLevel,
     isHeard: Boolean,
+    contentAlpha: () -> Float,
     onSelected: () -> Unit,
     onSettingsOpened: () -> Unit,
 ) {
@@ -91,10 +91,6 @@ internal fun StepTrackHead(
     val isOneLine = remember(name, style, room, measurer) {
         name.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }.let { (it ?: 0) > room }
     }
-    val alpha by animateFloatAsState(
-        targetValue = if (isHeard) 1f else SILENT_ALPHA,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-    )
     val state = when {
         level.isMuted -> Res.string.backing_track_muted
         level.isSoloed -> Res.string.backing_track_soloed
@@ -131,7 +127,7 @@ internal fun StepTrackHead(
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
-            modifier = Modifier.alpha(alpha),
+            modifier = Modifier.graphicsLayer { alpha = contentAlpha() },
             text = name,
             style = style,
             color = textColor,
@@ -143,6 +139,3 @@ internal fun StepTrackHead(
 
 /** What the head's text has less than the head: its gap before the steps and its padding on either side. */
 private val HEAD_TEXT_INSETS = 12.dp
-
-/** How faded the head of a track the mix silences is, as a disabled control's content. */
-private const val SILENT_ALPHA = 0.38f

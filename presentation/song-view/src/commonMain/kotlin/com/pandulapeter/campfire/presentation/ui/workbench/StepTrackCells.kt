@@ -62,7 +62,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
  * a shade apart so the beats can be counted. A tap writes the track's current value, the value strip's [stamp], and a tap
  * on a cell holding it already rests it ([stampedStep]), so that a run of steps is a tap each; a long press, a right
  * click, or Shift + F10 opens a list of what the cell can hold ([stepChoicesOf]), a pick there writing that step alone,
- * the current value left as it was. A screen reader hears what a tap sets and has every choice as an action. A track the grid
+ * the current value left as it was. The playhead lights none of a track that is not heard ([isHeard]). A screen reader hears what a tap sets and has every choice as an action. A track the grid
  * cannot edit ([bars] null) says so in place of its cells, and plays as written. Laid out left to right by its row, the
  * cells' dropdowns and the locked line take [appDirection] back.
  */
@@ -75,6 +75,7 @@ internal fun StepTrackCells(
     stepWidth: Dp,
     stamp: BackingStep,
     litStep: State<LitStep?>,
+    isHeard: Boolean,
     appDirection: LayoutDirection,
     onCellChanged: (bar: Int, step: Int, change: (BackingStep) -> BackingStep) -> Unit,
     lockedColor: Color,
@@ -103,7 +104,7 @@ internal fun StepTrackCells(
                         name = textResource(Res.string.backing_track_step, trackName, (bar * cells.size + index + 1).toString()),
                         width = stepWidth,
                         isBeatStart = index % stepsPerBeat == 0,
-                        isLit = { litStep.value?.lights(track, bar, index) == true },
+                        isLit = { isHeard && litStep.value?.lights(track, bar, index) == true },
                         instrument = track.instrument,
                         stamp = stamp,
                         choices = choices,

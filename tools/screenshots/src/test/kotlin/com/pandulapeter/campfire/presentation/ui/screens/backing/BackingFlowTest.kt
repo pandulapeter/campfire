@@ -661,6 +661,38 @@ internal class BackingFlowTest {
         waitForLibrary { storedBackingDraft()?.contains("mandolin") == true }
     }
 
+    @Test
+    fun `a muted track’s steps are faded and not lit as the backing plays until it is heard again`() = runAppTest {
+        openBacking()
+        val bass = string(Res.string.instrument_bass)
+        val mute = hasText(string(Res.string.backing_track_mute)) and isToggleable() and hasAnyAncestor(isDialog())
+        val bassStep = step(bass, 1)
+        val guitarStep = step(string(Res.string.instrument_guitar), 1)
+        val heardStep = colorOf(bassStep)
+        val unlitGuitarStep = colorOf(guitarStep)
+        openTrackSheet(bass)
+        tap(mute)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        waitForIdle()
+        val mutedStep = colorOf(bassStep)
+        assertNotEquals(heardStep, mutedStep, "The muted track's steps look as if they were heard.")
+        assertEquals(unlitGuitarStep, colorOf(guitarStep), "Muting a track faded another.")
+
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { colorOf(guitarStep) != unlitGuitarStep }
+        assertEquals(mutedStep, colorOf(bassStep), "The playhead lit a track that is not heard.")
+
+        openTrackSheet(bass)
+        tap(mute)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { colorOf(bassStep) == colorOf(guitarStep) }
+    }
+
     /** The name of the style the stored draft plays, once its write has reached the preferences. */
     private fun AppTestScope.storedStyleName() =
         storedBackingDraft()?.let(BackingDraftText::styleOf)?.name
