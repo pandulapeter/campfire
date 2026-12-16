@@ -25,7 +25,9 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
 import com.pandulapeter.campfire.presentation.resources.style_main_name
+import com.pandulapeter.campfire.presentation.resources.style_replace_title
 import com.pandulapeter.campfire.presentation.resources.style_start_from
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
@@ -35,8 +37,8 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
 
 /**
- * The head of a song's style edited (a song's style sheet, the song editor's Visual pane): Start from…, opening the
- * starting points to pour one into it ([BackingSession.pour] of [session], From scratch emptying it; one undo step, its
+ * The head of a song's style edited (a song's style sheet, the song editor's Visual pane): Replace… (Start from… on
+ * the automatic style, which holds nothing a pick would replace), opening the starting points to pour one into it ([BackingSession.pour] of [session], From scratch emptying it; one undo step, its
  * name kept), offered in the style's meter (else [timeSignature]), the swing where the style can swing, then the
  * [actions] where given (the side panel's Rename and Remove), wrapping as the row narrows.
  */
@@ -58,6 +60,7 @@ internal fun StyleStartControls(
             styles = styles,
             timeSignature = style?.let { TimeSignature(it.beats, it.unit) } ?: timeSignature,
             subtitle = subtitle,
+            replaced = style?.name,
             onPicked = { choice, tab -> session.pour(StyleStart.StartingPoint(choice, tab), mainName) },
             onBlank = { session.pour(StyleStart.Blank, mainName) },
             onDismiss = { isPickerOpen = false },
@@ -71,13 +74,13 @@ internal fun StyleStartControls(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        val label = stringResource(Res.string.style_start_from)
+        val label = stringResource(if (style == null) Res.string.style_start_from else Res.string.backing_chart_replace)
         // A plain pill, not a StylePill: it acts on the style already open here rather than picking one, so the style
         // mark would only repeat what the panel around it says.
         PickerChip(
             modifier = placement,
             text = label,
-            onClickLabel = label,
+            onClickLabel = if (style == null) label else stringResource(Res.string.style_replace_title),
             onClick = { isPickerOpen = true },
         )
         StyleSwing(modifier = placement, style = style, onSwingChanged = edits::changeSwing)

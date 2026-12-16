@@ -2011,6 +2011,7 @@
     <string name="edit_style">Edit style</string>
     <string name="style_starting_point">Starting point</string>
     <string name="style_start_from">Start from…</string>
+    <string name="style_replace_title">Replace the style</string>
     <string name="style_from_scratch">From scratch</string>
     <string name="style_of_section">%1$s style</string>
     <string name="style_main_name">Main style</string>

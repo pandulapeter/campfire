@@ -47,8 +47,9 @@ a style or a style of the library.
   alone (no `*`, no starting point named; "Song's style" on the automatic style): pinned, the workbench's transport
   (play and stop with the wait and the count-in, Undo, and Redo of a history of its own; no click, as nowhere in the
   song editor); scrolling, the
-  style part alone, with no heading of its own: the Start from… pill (a starting point poured into the style, From scratch
-  emptying it, its name kept, one undo step, `BackingSession.pour`, tested; on the automatic style it gives the song a
+  style part alone, with no heading of its own: the Replace… pill (a starting point poured into the style, From scratch
+  emptying it, its name kept, one undo step, `BackingSession.pour`, tested; named for what it does to the style, its
+  sheet naming that style; Start from… on the automatic style only, where it replaces nothing and gives the song a
   style) beside the swing, the chips of every style the song holds of its meter, played or not (always shown), ending
   in New style, the step grid, a track's sheet. A style no section plays loops over the section the sheet was opened
   for. Remove, in the header (`SheetRemoveButton`, the sheet left open, as the removal is one undo step of its own; none

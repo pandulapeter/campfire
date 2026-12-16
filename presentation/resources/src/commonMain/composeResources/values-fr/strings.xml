@@ -2006,6 +2006,7 @@
     <string name="edit_style">Modifier le style</string>
     <string name="style_starting_point">Point de départ</string>
     <string name="style_start_from">Partir de…</string>
+    <string name="style_replace_title">Remplacer le style</string>
     <string name="style_from_scratch">À partir de zéro</string>
     <string name="style_of_section">Style – %1$s</string>
     <string name="style_main_name">Style principal</string>

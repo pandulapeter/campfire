@@ -2000,6 +2000,7 @@
     <string name="edit_style">Επεξεργασία στιλ</string>
     <string name="style_starting_point">Σημείο εκκίνησης</string>
     <string name="style_start_from">Έναρξη από…</string>
+    <string name="style_replace_title">Αντικατάσταση στιλ</string>
     <string name="style_from_scratch">Από το μηδέν</string>
     <string name="style_of_section">Στιλ – %1$s</string>
     <string name="style_main_name">Κύριο στιλ</string>

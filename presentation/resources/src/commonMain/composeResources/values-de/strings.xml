@@ -2000,6 +2000,7 @@
     <string name="edit_style">Stil bearbeiten</string>
     <string name="style_starting_point">Ausgangspunkt</string>
     <string name="style_start_from">Beginnen mit…</string>
+    <string name="style_replace_title">Stil ersetzen</string>
     <string name="style_from_scratch">Ohne Vorlage</string>
     <string name="style_of_section">Stil – %1$s</string>
     <string name="style_main_name">Hauptstil</string>

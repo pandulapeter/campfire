@@ -2065,6 +2065,7 @@
     <string name="edit_style">עריכת סגנון</string>
     <string name="style_starting_point">נקודת התחלה</string>
     <string name="style_start_from">התחלה מ…</string>
+    <string name="style_replace_title">החלפת הסגנון</string>
     <string name="style_from_scratch">מאפס</string>
     <string name="style_of_section">סגנון – %1$s</string>
     <string name="style_main_name">סגנון ראשי</string>

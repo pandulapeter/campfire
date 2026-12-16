@@ -2011,6 +2011,7 @@
     <string name="edit_style">ویرایش سبک</string>
     <string name="style_starting_point">نقطهٔ شروع</string>
     <string name="style_start_from">شروع از…</string>
+    <string name="style_replace_title">جایگزینی سبک</string>
     <string name="style_from_scratch">از صفر</string>
     <string name="style_of_section">سبک %1$s</string>
     <string name="style_main_name">سبک اصلی</string>

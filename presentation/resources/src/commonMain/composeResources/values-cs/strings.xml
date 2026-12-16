@@ -2061,6 +2061,7 @@
     <string name="edit_style">Upravit styl</string>
     <string name="style_starting_point">Výchozí bod</string>
     <string name="style_start_from">Začít od…</string>
+    <string name="style_replace_title">Nahradit styl</string>
     <string name="style_from_scratch">Od nuly</string>
     <string name="style_of_section">Styl – %1$s</string>
     <string name="style_main_name">Hlavní styl</string>

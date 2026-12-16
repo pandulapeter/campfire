@@ -55,8 +55,8 @@ import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
  * untouched; not for the automatic style either). Pinned under its header, the workbench's transport
  * ([BackingTopControls]: Undo, Redo, and play and stop; no click, which the song editor never sounds) in one row, with no menu and no Visual / Text choice;
  * scrolling under it, the style part alone ([BackingEditedStyle], no heading of its own): the song's styles as chips
- * ending in New style ([SongStyleEditing.create]), the Start from… pill (a starting point poured in,
- * [BackingSession.pour], which gives the automatic style's song a style) beside the swing, and the step grid; no time
+ * ending in New style ([SongStyleEditing.create]), the Replace… pill (a starting point poured in,
+ * [BackingSession.pour]; Start from… on the automatic style, whose song it gives a style) beside the swing, and the step grid; no time
  * signature (the chart's, edited in the song editor), tempo, key, or chart. Space plays and stops the loop, as on the
  * song's screen. What the session writes stays in it until the sheet closes, which its host writes ([onDismiss]).
  */

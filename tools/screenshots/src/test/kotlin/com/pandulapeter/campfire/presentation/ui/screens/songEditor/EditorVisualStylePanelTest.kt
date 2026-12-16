@@ -41,7 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.edit_style
 import com.pandulapeter.campfire.presentation.resources.style_play
 import com.pandulapeter.campfire.presentation.resources.style_plays_in
-import com.pandulapeter.campfire.presentation.resources.style_start_from
+import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
@@ -86,7 +86,7 @@ internal class EditorVisualStylePanelTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pencil).fetchSemanticsNodes().any { it.config.getOrNull(SemanticsProperties.Disabled) == null } }
         onAllNodes(pencil).fetchSemanticsNodes().size.let { onAllNodes(pencil)[it - 1].performClick() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
-        assertTrue(onAllNodes(hasText(string(Res.string.style_start_from))).fetchSemanticsNodes().isNotEmpty(), "The panel lost its style.")
+        assertTrue(onAllNodes(hasText(string(Res.string.backing_chart_replace))).fetchSemanticsNodes().isNotEmpty(), "The panel lost its style.")
         assertTrue(onAllNodes(hasText(note)).fetchSemanticsNodes().isNotEmpty(), "The panel does not show the style the pencil named.")
         // The panel's row of the song's styles shows the one it edits picked, and a press on another edits that one.
         onNode(hasText(BASS_STYLE) and isSelected()).assertExists("The panel's row does not show its style picked.")
@@ -116,7 +116,7 @@ internal class EditorVisualStylePanelTest {
         tap(hasClickLabel(string(Res.string.backing_songs_style_choose_label)))
         tap(hasText(BASS_STYLE) and hasAnyAncestor(isPopup()))
         // The song names it as its own, and the panel edits it.
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.style_start_from))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart_replace))).fetchSemanticsNodes().isNotEmpty() }
         // Play this style starts the backing, stopped until then, and its chip stops it again.
         tap(hasText(string(Res.string.style_play)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.metronome_stop)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
@@ -143,7 +143,7 @@ internal class EditorVisualStylePanelTest {
         onNode(newStyle).assertExists("No new style is offered.")
         tap(pill(BASS_STYLE))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-            onAllNodes(hasText(string(Res.string.style_start_from)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+            onAllNodes(hasText(string(Res.string.backing_chart_replace)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
         onNode(hasText(BASS_STYLE) and isSelected() and hasAnyAncestor(isDialog())).assertExists("The style sheet is not on the pill's style.")
     }
