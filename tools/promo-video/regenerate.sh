@@ -10,9 +10,10 @@
 # Regenerates the Campfire promo videos from the app's current UI into ~/Desktop/Campfire Promo Video, the way the
 # store screenshots are exported to the Desktop. See CLAUDE.md next to this file.
 #
-#   ./regenerate.sh            everything: footage and the three videos
+#   ./regenerate.sh            everything: the music, the footage, and the three videos
+#   ./regenerate.sh music      have the app play soundtrack.cho again, and mix it
 #   ./regenerate.sh footage    record the app again and re-encode the clips and stills (the slow part)
-#   ./regenerate.sh video      render the three formats and put the soundtrack (soundtrack.m4a) on them
+#   ./regenerate.sh video      render the three formats and put the music on them
 #
 # CAMPFIRE_PROMO_OUT overrides where the videos are written.
 set -euo pipefail
@@ -23,6 +24,16 @@ OUT="${CAMPFIRE_PROMO_OUT:-$HOME/Desktop/Campfire Promo Video}"
 FORMATS=("Promo:vertical-9x16" "PromoSquare:square-1x1" "PromoLandscape:landscape-16x9")
 
 log() { printf '\n== %s\n' "$*"; }
+
+music() {
+  log "Playing soundtrack.cho in the app's engine"
+  local stems
+  stems="$(mktemp -d)/stems"
+  (cd "$REPO" && ./gradlew :tools:screenshots:run --args="--soundtrack $HERE/soundtrack.cho --out $stems" -q)
+  mkdir -p "$HERE/out"
+  "$HERE/mix_soundtrack.sh" "$stems" "$HERE/out/soundtrack.m4a"
+  rm -rf "$stems"
+}
 
 footage() {
   log "Recording the app (tools/screenshots, --only promo)"
@@ -56,7 +67,8 @@ footage() {
   cp "$REPO"/presentation/resources/src/commonMain/composeResources/font/inter_regular.ttf \
     "$REPO"/presentation/resources/src/commonMain/composeResources/font/inter_medium.ttf \
     "$REPO"/presentation/resources/src/commonMain/composeResources/font/inter_bold.ttf \
-    "$REPO"/presentation/resources/src/commonMain/composeResources/font/jetbrains_mono_bold.ttf "$HERE/public/fonts/"
+    "$REPO"/presentation/resources/src/commonMain/composeResources/font/jetbrains_mono_bold.ttf \
+    "$REPO"/presentation/resources/src/commonMain/composeResources/font/jetbrains_mono_regular.ttf "$HERE/public/fonts/"
   cp "$REPO"/app/desktop/src/main/composeResources/drawable/app_icon*.png "$HERE/public/icons/"
   # The app's own icons for the chips, its vector drawables as SVG, since the fonts have no music or interface symbols.
   python3 -I "$HERE/drawables_to_svg.py" "$REPO/presentation/resources/src/commonMain/composeResources/drawable" "$HERE/public/icons"
@@ -69,7 +81,7 @@ video() {
   for entry in "${FORMATS[@]}"; do
     local id="${entry%%:*}" name="${entry##*:}"
     (cd "$HERE" && npx remotion render src/index.ts "$id" "out/silent-$name.mp4" --codec=h264 --crf=14 --log=error)
-    ffmpeg -loglevel error -y -i "$HERE/out/silent-$name.mp4" -i "$HERE/soundtrack.m4a" \
+    ffmpeg -loglevel error -y -i "$HERE/out/silent-$name.mp4" -i "$HERE/out/soundtrack.m4a" \
       -map 0:v -map 1:a -c:v copy -c:a copy -shortest -movflags +faststart "$OUT/campfire-promo-$name.mp4"
     echo "wrote campfire-promo-$name.mp4"
   done
@@ -78,8 +90,9 @@ video() {
 mkdir -p "$OUT"
 
 case "${1:-all}" in
+  music) music ;;
   footage) footage ;;
   video) video ;;
-  all) footage; video ;;
-  *) echo "usage: $0 [all|footage|video]" >&2; exit 1 ;;
+  all) music; footage; video ;;
+  *) echo "usage: $0 [all|music|footage|video]" >&2; exit 1 ;;
 esac

@@ -1,0 +1,291 @@
+# The promo video's music: a song of Campfire's own format, played by its backing (tools/promo-video/CLAUDE.md).
+{title: House of the Rising Sun}
+{subtitle: The promo video's arrangement}
+{artist: Traditional American}
+{key: Am}
+{tempo: 240}
+{time: 6/8}
+
+{x_campfire_start_of_style: label="Campfire" time="6/8"}
+{x_campfire_track: guitar: R 3 5 8 5 3}
+{x_campfire_track: bass:   R - - - - 3}
+{x_campfire_track: kick:   x . . . . x}
+{x_campfire_track: rim:    . . . x . .}
+{x_campfire_track: shaker: x x x x x x}
+{x_campfire_track: pad:    ~}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Build 1" time="6/8"}
+{x_campfire_track: kick:   X . . . . x}
+{x_campfire_track: snare:  . . . X . .}
+{x_campfire_track: hat:    x x x x x x}
+{x_campfire_track: crash:  x . . . . .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Build 2" time="6/8"}
+{x_campfire_track: kick:   x . . . . x}
+{x_campfire_track: snare:  . . . X . .}
+{x_campfire_track: hat:    x x x x x x}
+{x_campfire_track: bass:   R - R 5 - 3}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Build 3" time="6/8"}
+{x_campfire_track: kick:   x . . . . x}
+{x_campfire_track: snare:  . . . X . .}
+{x_campfire_track: hat:    x x x x x x}
+{x_campfire_track: bass:   R - R 5 - 3}
+{x_campfire_track: guitar: R 3 5 8 5 3}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Band" time="6/8"}
+{x_campfire_track: kick:   x . . . . x}
+{x_campfire_track: snare:  . . . X . .}
+{x_campfire_track: hat:    x x x x x x}
+{x_campfire_track: bass:   R - R 5 - 3}
+{x_campfire_track: guitar: R 3 5 8 5 3}
+{x_campfire_track: organ:  ~}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Embers" time="6/8"}
+{x_campfire_track: guitar: R 3 5 8 5 3}
+{x_campfire_track: pad:    ~}
+{x_campfire_track: shaker: . . x . . x}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Ukulele" time="6/8"}
+{x_campfire_track: ukulele: X . x x u x}
+{x_campfire_track: bass:   R - - 5 - -}
+{x_campfire_track: rim:    . . . x . .}
+{x_campfire_track: shaker: x x x x x x}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Mandolin" time="6/8"}
+{x_campfire_track: mandolin: X . x x u x}
+{x_campfire_track: bass:   R - - 5 - -}
+{x_campfire_track: rim:    . . . x . .}
+{x_campfire_track: shaker: x x x x x x}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Banjo" time="6/8"}
+{x_campfire_track: banjo:  R 5 8 3 8 5}
+{x_campfire_track: bass:   R - - 5 - -}
+{x_campfire_track: rim:    . . . x . .}
+{x_campfire_track: shaker: x x x x x x}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Keyboard" time="6/8"}
+{x_campfire_track: keys:   X . 5 x . 5}
+{x_campfire_track: bass:   R - - 5 - 3}
+{x_campfire_track: rim:    . . . x . .}
+{x_campfire_track: shaker: x x x x x x}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Tuning" time="6/8"}
+{x_campfire_track: pad:    ~}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Rise" time="6/8"}
+{x_campfire_track: pad:    ~}
+{x_campfire_track: bass:   R R R R R R}
+{x_campfire_track: lowtom: . . . . . . | x . x x . x}
+{x_campfire_track: snare:  . . . . . . | . . . X X X}
+{x_campfire_track: kick:   . . . . . . | x . . x . .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Blaze" time="6/8"}
+{x_campfire_track: kick:   x . . x . x | x . . x . x}
+{x_campfire_track: snare:  . . . X . . | . . . X . x}
+{x_campfire_track: hat:    x x x x x x | x x x x x x}
+{x_campfire_track: crash:  X . . . . . | . . . . . .}
+{x_campfire_track: bass:   R R R 5 5 3 | R R R 5 5 3}
+{x_campfire_track: guitar: X . x X u x | X . x X u x}
+{x_campfire_track: keys:   R 3 5 8 5 3 | R 3 5 8 5 3}
+{x_campfire_track: organ:  ~}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Stabs" time="6/8"}
+{x_campfire_track: kick:   X . . X . .}
+{x_campfire_track: snare:  X . . X . .}
+{x_campfire_track: crash:  X . . X . .}
+{x_campfire_track: bass:   R - . R - .}
+{x_campfire_track: guitar: X - . X - .}
+{x_campfire_track: organ:  x - . x - .}
+{x_campfire_end_of_style}
+
+{x_campfire_start_of_style: label="Coda" time="6/8"}
+{x_campfire_track: crash:  X . . . . . | . . . . . . | . . . . . .}
+{x_campfire_track: kick:   X . . . . . | . . . . . . | . . . . . .}
+{x_campfire_track: bass:   R - - - - - | - - - - - - | - - - - - -}
+{x_campfire_track: guitar: X - - - - - | R 3 5 8 5 3 | X - - - - -}
+{x_campfire_track: pad:    ~ | ~ | ~}
+{x_campfire_end_of_style}
+
+{start_of_grid: Count-in}
+{x_campfire_style: none}
+| Am |
+{end_of_grid}
+
+{start_of_tab-guitar: Verse}
+{x_campfire_style: Campfire}
+  Am            C             D             F
+e|-5-----7---8-|-12----------|-10----5-----|-5-----------|
+B|-------------|-------------|-------------|-------------|
+G|-------------|-------------|-------------|-------------|
+D|-------------|-------------|-------------|-------------|
+A|-------------|-------------|-------------|-------------|
+E|-------------|-------------|-------------|-------------|
+{end_of_tab}
+
+{start_of_grid: Drums}
+{x_campfire_style: Build 1}
+| Am |
+{end_of_grid}
+
+{start_of_grid: Bass}
+{x_campfire_style: Build 2}
+| C |
+{end_of_grid}
+
+{start_of_grid: Guitar}
+{x_campfire_style: Build 3}
+| E7 |
+{end_of_grid}
+
+{start_of_grid: Organ}
+{x_campfire_style: Band}
+| E7 |
+{end_of_grid}
+
+{start_of_tab-guitar: Band}
+{x_campfire_style: Band}
+  Am            C
+e|-17----17--15|-12----------|
+B|-------------|-------------|
+G|-------------|-------------|
+D|-------------|-------------|
+A|-------------|-------------|
+E|-------------|-------------|
+{end_of_tab}
+
+{start_of_tab-guitar: Page}
+{x_campfire_style: Embers}
+  D             F             Am            E7            Am
+e|-10----5-----|-5-----------|-5-----5-----|-4-----7-----|-5-----------|
+B|-------------|-------------|-------------|-------------|-------------|
+G|-------------|-------------|-------------|-------------|-------------|
+D|-------------|-------------|-------------|-------------|-------------|
+A|-------------|-------------|-------------|-------------|-------------|
+E|-------------|-------------|-------------|-------------|-------------|
+{end_of_tab}
+
+{start_of_tab-guitar: Key 1}
+{x_campfire_style: Band}
+  Am
+e|-5---8-------|
+B|-------17----|
+G|-------------|
+D|-------------|
+A|-------------|
+E|-------------|
+{end_of_tab}
+
+{start_of_tab-guitar: Key 2}
+{x_campfire_style: Band}
+  A#m
+e|-6---9-------|
+B|-------18----|
+G|-------------|
+D|-------------|
+A|-------------|
+E|-------------|
+{end_of_tab}
+
+{start_of_tab-guitar: Key 3}
+{x_campfire_style: Band}
+  Bm
+e|-7---10------|
+B|-------19----|
+G|-------------|
+D|-------------|
+A|-------------|
+E|-------------|
+{end_of_tab}
+
+{start_of_tab-guitar: Key 4}
+{x_campfire_style: Band}
+  Cm
+e|-8---11------|
+B|-------20----|
+G|-------------|
+D|-------------|
+A|-------------|
+E|-------------|
+{end_of_tab}
+
+{start_of_grid: Ukulele}
+{x_campfire_style: Ukulele}
+| Cm |
+{end_of_grid}
+
+{start_of_grid: Mandolin}
+{x_campfire_style: Mandolin}
+| Eb |
+{end_of_grid}
+
+{start_of_grid: Banjo}
+{x_campfire_style: Banjo}
+| F |
+{end_of_grid}
+
+{start_of_grid: Keyboard}
+{x_campfire_style: Keyboard}
+| Ab |
+{end_of_grid}
+
+{start_of_grid: Tuner}
+{x_campfire_style: Tuning}
+| Cm | Eb |
+{end_of_grid}
+
+{start_of_grid: Metronome}
+{x_campfire_style: Rise}
+| G7 | G7 |
+{end_of_grid}
+
+{start_of_tab-guitar: Setlist}
+{x_campfire_style: Blaze}
+  Cm            Eb            F             Ab
+e|-8-----10--11|-15----------|-13----8-----|-8-----8---11|
+B|-------------|-------------|-------------|-------------|
+G|-------------|-------------|-------------|-------------|
+D|-------------|-------------|-------------|-------------|
+A|-------------|-------------|-------------|-------------|
+E|-------------|-------------|-------------|-------------|
+{end_of_tab}
+
+{start_of_tab-guitar: Everywhere}
+{x_campfire_style: Blaze}
+  Cm            G7
+e|-20----20--18|-15----13--10|
+B|-------------|-------------|
+G|-------------|-------------|
+D|-------------|-------------|
+A|-------------|-------------|
+E|-------------|-------------|
+{end_of_tab}
+
+{start_of_grid: Promises}
+{x_campfire_style: Stabs}
+| Cm | G7 |
+{end_of_grid}
+
+{start_of_tab-guitar: Last chord}
+{x_campfire_style: Coda}
+  Cm            Cm            Cm
+e|-8-----------|-------------|-------------|
+B|-------------|-------------|-------------|
+G|-------------|-------------|-------------|
+D|-------------|-------------|-------------|
+A|-------------|-------------|-------------|
+E|-------------|-------------|-------------|
+{end_of_tab}

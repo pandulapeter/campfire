@@ -23,7 +23,7 @@ import kotlin.system.exitProcess
  *
  * `./gradlew :tools:screenshots:run` writes them to `tools/screenshots/renders` (gitignored), replacing what an earlier
  * run left there; `--args="--out <folder>"` writes them elsewhere, and `--only <names>` (comma separated, each a device's enum name, a
- * shot's id, or `listing`, `store-banners`, `website`, `readme-banners` or `promo`) renders part of them, and `--apple-chrome true` only
+ * shot's id, or `listing`, `store-banners`, `website`, `readme-banners`, or `promo`, or one of the promo video's shots as `promo/<name>`) renders part of them, and `--apple-chrome true` only
  * the devices whose system chrome is set in Apple's own fonts ([Device.hasAppleChrome]), which only a Mac has, and
  * `--apple-chrome false` the rest, which can be rendered anywhere. `--semantics true` writes beside each render a text
  * file of what its screen shows as the app's semantics say it, for checking a state without reading the picture. `--shard <index>/<count>` renders every
@@ -35,7 +35,8 @@ import kotlin.system.exitProcess
  * listing ([frameListing]) and the stores' images laid out by hand ([frameCompositions]), of every store or only of
  * `--stores <names>` (comma separated, each a store's folder); `--frame readme` composes the
  * README's banners into `documentation/screenshots` and the website's link preview into the renders folder, beside the
- * renders it is made of, for the website-screenshots skill to copy into the website. The paths the run needs are passed in by the build as system properties.
+ * renders it is made of, for the website-screenshots skill to copy into the website. `--soundtrack <song>` plays the promo
+ * video's song into `--out`, a file per instrument ([renderPromoSoundtrack]). The paths the run needs are passed in by the build as system properties.
  */
 fun main(args: Array<String>) {
     val options = args.toList().windowed(size = 2, step = 2, partialWindows = false).associate { (key, value) -> key to value }
@@ -68,6 +69,11 @@ fun main(args: Array<String>) {
         }
         println("Framed into $output")
         exitProcess(if (missing == 0) 0 else 1)
+    }
+    options["--soundtrack"]?.let { song ->
+        val folder = requireNotNull(options["--out"]) { "--soundtrack needs --out." }
+        runBlocking { renderPromoSoundtrack(song = File(song), output = File(folder)) }
+        exitProcess(0)
     }
     val output = options["--out"]?.let(::File) ?: File(requireProperty("campfire.screenshots.renders")).apply { deleteRecursively() }
     val only = options["--only"]?.split(',')?.map(String::trim)?.toSet()
@@ -112,7 +118,7 @@ fun main(args: Array<String>) {
     // never along with its device.
     val byNameOnly = setOf("promo")
     val renders = (listingJobs + bannerJobs + websiteJobs + promoJobs)
-        .filter { if (only == null) it.set !in byNameOnly else it.set in only || (it.set !in byNameOnly && (it.device.name in only || it.shot.id in only)) }
+        .filter { if (only == null) it.set !in byNameOnly else it.set in only || "${it.set}/${it.name}" in only || (it.set !in byNameOnly && (it.device.name in only || it.shot.id in only)) }
         .filter { appleChrome == null || it.device.hasAppleChrome == appleChrome }
         .filterIndexed { index, _ -> index % shard.count == shard.index }
     if (processes > 1 && renders.size > 1) {

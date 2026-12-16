@@ -26,6 +26,9 @@ dependencies {
     implementation(project(":data:repository:api"))
     implementation(project(":domain:api"))
     implementation(project(":libs:metronome:api"))
+    // The promo video's music is the backing the app plays, mixed by its engine into a file instead of a speaker.
+    implementation(project(":libs:metronome:implementation"))
+    implementation(project(":presentation:music"))
     implementation(project(":presentation:shell"))
     // The shots and tests drive screens by their state, which lives in the features.
     implementation(project(":presentation:feature-chords"))
@@ -66,11 +69,11 @@ kotlin {
 
 // The tool is a friend of :presentation and every module it is split into, so a shot can reach the state the screens
 // keep internal (a list's scroll position, the filter's codes) rather than the app's API being widened for a tool no
-// build ships.
+// build ships; and of the click's engine, whose mixed samples the promo video's music is written from.
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
-    val presentationDirectory = rootProject.file("presentation").invariantSeparatorsPath + "/"
-    val presentation = configurations.compileClasspath.map { classpath -> classpath.files.filter { it.invariantSeparatorsPath.startsWith(presentationDirectory) } }
-    compilerOptions.freeCompilerArgs.addAll(presentation.map { files -> files.map { "-Xfriend-paths=${it.absolutePath}" } })
+    val friendDirectories = listOf("presentation", "libs/metronome/implementation").map { rootProject.file(it).invariantSeparatorsPath + "/" }
+    val friends = configurations.compileClasspath.map { classpath -> classpath.files.filter { file -> friendDirectories.any(file.invariantSeparatorsPath::startsWith) } }
+    compilerOptions.freeCompilerArgs.addAll(friends.map { files -> files.map { "-Xfriend-paths=${it.absolutePath}" } })
 }
 
 application {

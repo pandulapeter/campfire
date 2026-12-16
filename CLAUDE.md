@@ -90,7 +90,7 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
   tools:baseline-profile              Baseline Profile generator for app:android, run by hand
   tools:screenshots                   store screenshots and UI tests: the desktop build rendered offscreen
   tools/page-model                    trains the page model :libs:page-song runs (Python, private corpus)
-  tools/promo-video                   the promo video: Remotion over Promo.kt's footage and the owner's recording
+  tools/promo-video                   the promo video: Remotion over Promo.kt's footage and music the app plays
   tools/fonts                         draws ♭ ♮ ♯ into the bundled Inter and ♮ into JetBrains Mono; merges
                                       Hebrew and Arabic into both; extracts abc2svg's music glyphs for the notation drawing
   tools/abc2svg                       rebuilds the bundled abc2svg and its music glyphs from a release tag

@@ -1,6 +1,6 @@
 ---
 name: promo-video
-description: Regenerate Campfire's promotional video (three formats, over the owner's recorded soundtrack) from the app's current UI with tools/promo-video, check the result, and leave it in ~/Desktop/Campfire Promo Video. Invoke this skill WHENEVER the user asks to regenerate, re-render, refresh, or update the promo video, its soundtrack, or to change one of its scenes, clips, chips, or timings. Not for the store screenshots (that is store-screenshots) or the website and README images (that is website-screenshots).
+description: Regenerate Campfire's promotional video (three formats, over music the app plays itself) from the app's current UI with tools/promo-video, check the result, and leave it in ~/Desktop/Campfire Promo Video. Invoke this skill WHENEVER the user asks to regenerate, re-render, refresh, or update the promo video, its soundtrack, or to change one of its scenes, clips, chips, or timings. Not for the store screenshots (that is store-screenshots) or the website and README images (that is website-screenshots).
 ---
 
 <!--
@@ -30,7 +30,8 @@ How the video is built, and the owner's decisions it keeps, are in `tools/promo-
 1. **Make the change** asked for, by `tools/promo-video/CLAUDE.md`'s rules; a new or changed clip is a `PromoShot` in
    `Promo.kt` (load `code-style` first).
 2. **Run** `tools/promo-video/regenerate.sh` in the background: `all` (about 10 minutes, most of it recording the app)
-   after a change to the app or to `Promo.kt`; `video` (about 3 minutes) for `src/` or a new `soundtrack.m4a` alone.
+   after a change to the app or to `Promo.kt`; `video` (about 3 minutes) for `src/` alone; `music` (under a minute), then
+   `video`, after a change to `soundtrack.cho` or the mix.
    It writes the three `campfire-promo-*.mp4` to `~/Desktop/Campfire Promo Video`.
 3. **Look at the result**: a renamed song file, label, or destination fails the Gradle step loudly, but a changed
    layout records the wrong thing quietly. A contact sheet of each changed clip

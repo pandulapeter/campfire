@@ -10,41 +10,50 @@
 
 # tools/promo-video
 
-A 30-second promotional video in three formats over the owner's own recording (`soundtrack.m4a`). The app is recorded
-headlessly from its real UI (`PromoShot`s in `tools/screenshots`' `Promo.kt`), and the motion graphics are a Remotion
-composition (`src/`). `./regenerate.sh [all|footage|video]` builds it into `~/Desktop/Campfire Promo Video`,
-overwriting what is there; running and checking it is the `promo-video` skill. Not a Gradle module, and CI runs none of
-it.
+A 58.5-second promotional video in three formats, over music Campfire plays itself. The app is recorded headlessly from
+its real UI (`PromoShot`s in `tools/screenshots`' `Promo.kt`), the music is a song of the app's own format
+(`soundtrack.cho`) played by its backing engine (`PromoSoundtrack.kt`) and mixed by `mix_soundtrack.sh`, and the motion
+graphics are a Remotion composition (`src/`). `./regenerate.sh [all|music|footage|video]` builds it into
+`~/Desktop/Campfire Promo Video`, overwriting what is there; running and checking it is the `promo-video` skill. Not a
+Gradle module, and CI runs none of it.
 
 Remotion is not open source (free for individuals and companies of up to three people). It is a tool, never shipped,
 so the app does not credit it.
 
 ## Timing
 
-- 160 BPM in 4/4 at 60 fps: a beat is 22.5 frames, a bar 90, and the video exactly 20 bars (1800 frames), bar 1's
-  downbeat on frame 0 and bar 20's chord ringing to the end. Every scene starts on a bar or half bar (`S` in
-  `Promo.tsx`, which `cue-sheet.md` tells in words). The recording's hits fall on the same bars.
-- **A scene's length or the tempo changes `Promo.tsx`, `cue-sheet.md`, and `VIDEO_BPM` in `Promo.kt` together, and
-  needs a new recording from the owner.** A clip starts on its scene's first frame, so what it does on a beat is at a
-  frame of the clip: the frame constants in `Promo.kt` and the matching ones in `Promo.tsx` (`STEPS`, `SCROLL_AT`, the
-  chips' `at`).
+- 6/8 at 240 eighths a minute, 60 fps: an eighth is 15 frames, the half bar the music is felt in 45, a bar 90, and the
+  video exactly the song's 39 bars (3510 frames). Every scene starts on a bar (`S` in `Promo.tsx`, which `cue-sheet.md`
+  tells in words).
+- **A scene's length or the tempo changes `Promo.tsx`, `soundtrack.cho`, the bars named in `mix_soundtrack.sh` and
+  `PromoSoundtrack.kt`, `VIDEO_BPM` in `Promo.kt`, and `cue-sheet.md` together.** A clip starts on its scene's first
+  frame (the import's on its third bar), so what it does on a beat is at a frame of the clip: the frame constants in
+  `Promo.kt` and the matching ones in `Promo.tsx`.
+- What is seen is what is heard: the groovebox's tracks, the transposed key, the Chords tab's instruments, the tuner's
+  four plucks, and the metronome's click are each in the music on the bar that shows them.
+
+## The music
+
+- "Every note you just heard was played by Campfire." is on screen, so it has to stay true: the mix sets levels, places,
+  and loudness, and adds no sound of its own. The song is in the public domain.
+- In a lead line's tab, two-digit frets never stand side by side: they read as one fret.
 
 ## What assumes today's app
 
-- `Promo.kt` assumes the Songs screen's search button and House of the Rising Sun heading what "hou" finds, the
-  Chords and Scales tabs' key and scroll position and the cell it taps, the setlist's grip indexes, the drag and swipe
-  positions, the paste that opens the editor (`PastedChordSheet.kt`), and the frames above; the tuner comes into tune
-  around frame 90, bar 11's downbeat.
-- The claims on screen are text in `Promo.tsx`: the feature chips, the instruments the Chords clip switches to, the
-  transposition badge, the platform list, and "Free. No ads. No account. Offline."
+- `Promo.kt` assumes where the first verse's play chip, the key chip, and the Playing sheet's stepper are, the bar of the
+  song's loop its first verse starts on, the groovebox's track labels, the setlist's grip indexes, the drag and swipe
+  positions, where the pasted song's moved chord is drawn, and the frames above.
+- `WebPage.tsx` draws a made-up site holding the words of `PastedChordSheet.kt`: change them together.
+- The claims on screen are text in `Promo.tsx`: the feature chips, the number of built-in styles, the instruments the
+  Chords clip switches to, the transposition badge, the platform list, and "Free. No ads. No account. Offline."
 - Brand colors are the website's (`C` in `kit.tsx`); the tag colors are the app's `TagColor` dark variants. The chips'
   icons are the app's vector drawables, converted by `drawables_to_svg.py`.
 
 ## Decisions the owner made (keep them)
 
-- Features are demoed live in recorded clips (a setlist dragged, a song transposed and renotated, the Chords tab across
-  instruments, a scale's sheet opened, a chord sheet pasted into the editor, a PDF's pages swiped), not illustrated
-  with graphics.
+- Features are demoed live in recorded clips (a backing played, a groovebox's tracks unmuted, a song
+  transposed, the Chords tab across instruments, a setlist dragged, a PDF's pages swiped), not illustrated with
+  graphics. The web page a song is shared from is the one drawing, since no real site may be shown.
 - Timeless: nothing calls a feature new.
 - A static backdrop, the store listings' linear gradient (`GRADIENT`), the same through the light-theme scene; no grain.
 - Type is the app's bundled Inter, and JetBrains Mono for the badge's chord, with no fallback font: a symbol the fonts
@@ -64,17 +73,7 @@ so the app does not credit it.
 - Bold only for the name and the four promises; everything else is Regular or Medium, the badge's chord JetBrains Mono
   Bold.
 - Chips name what the clip does not already show (no "search" chip over a search), and no other app by name.
-- The music is the owner's recording, never generated; the chord chart (`cue-sheet.md`) is theirs too: the scenes are
-  fitted to the music, never the music to the scenes.
-- The first frame already shows the app (the song list, under the name), since many feeds freeze on it.
-- The transposition, the notations, the metronome, and the tuner scenes stay as they are.
-- The opening: the phone's screen fills the frame and snaps back into place by bar 1's second beat, where the icon
-  lands; the list scrolls from bar 2, and on bar 3 the phone rises over its headline while the search opens and "hou"
-  is typed on a generic keyboard, a chip with each letter, leaving the song the iPad then shows.
-- The Chords scene has one headline, with no "every", and one instrument switch, keyboard to ukulele, never a quick run
-  of them.
-- Bar 14 is one thing a beat: the laptop in dark on the downbeat (where the music goes to E), the light theme sweeping
-  across it on the second with the whoosh alone, then the iPad and the phone; bar 15 lands a platform name an eighth
-  note. The app is dark everywhere else.
-- After the light theme the pace is a scene a bar: the setlist, the import, the export, the promises, the name.
+- Playing backings and importing from websites are the features to lead with, and the music is made in Campfire.
+- The first frame already shows the app, since many feeds freeze on it.
+- The app is dark everywhere but the light theme's sweep over the laptop.
 - Apple's App Store preview videos must be screen captures of the app, so these cannot be used as those.

@@ -10,8 +10,10 @@
 import React from "react";
 import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 
-// 160 BPM at 60 fps: a beat is 22.5 frames, a bar of 4/4 is 90.
-export const BEAT = 22.5;
+// The soundtrack's 6/8 at 240 eighth notes a minute, at 60 fps: an eighth is 15 frames, half a bar (the beat the music is
+// felt in) 45, a bar 90.
+export const EIGHTH = 15;
+export const BEAT = 45;
 export const BAR = 90;
 export const beat = (n: number) => Math.round(n * BEAT);
 
@@ -32,6 +34,7 @@ export const fontFaces = `
 @font-face { font-family: Inter; font-weight: 400; src: url(${staticFile("fonts/inter_regular.ttf")}) format("truetype"); }
 @font-face { font-family: Inter; font-weight: 500; src: url(${staticFile("fonts/inter_medium.ttf")}) format("truetype"); }
 @font-face { font-family: Inter; font-weight: 700; src: url(${staticFile("fonts/inter_bold.ttf")}) format("truetype"); }
+@font-face { font-family: JBM; font-weight: 400; src: url(${staticFile("fonts/jetbrains_mono_regular.ttf")}) format("truetype"); }
 @font-face { font-family: JBM; font-weight: 700; src: url(${staticFile("fonts/jetbrains_mono_bold.ttf")}) format("truetype"); }
 `;
 

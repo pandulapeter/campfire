@@ -1,39 +1,25 @@
-# Campfire promo (updated): cue sheet
+# Campfire promo: cue sheet
 
-The soundtrack (soundtrack.m4a next to this sheet) is the owner's recording over this chart; regenerate.sh puts it on
-the three videos. The music column is what the scenes were cut to.
+The soundtrack is `soundtrack.cho`, "House of the Rising Sun" (traditional) as Campfire plays it; regenerate.sh renders,
+mixes, and puts it on the three videos.
 
-The chords, one per beat where a bar has several:
+1080 × 1920, 1080 × 1080, and 1920 × 1080, 60 fps, 58.5 s (3510 frames). 6/8 at 240 eighths a minute: an eighth is
+0.25 s, a half bar 0.75 s, a bar 1.5 s. Bar N starts at (N − 1) × 1.5 s.
 
-     1 A (ringing)        6 A A# B C        11 A A A G        16 A
-     2 A G D/F# G         7 C#              12 D              17 A G D/F# G
-     3 A                  8 D (metronome)   13 D D D G        18 A
-     4 A A A D            9 D D D G         14 E              19 A G D/F# G
-     5 A                 10 A (tuner)       15 E E E G        20 A (ringing)
-
-1080 × 1920, 60 fps, 30.0 s (1800 frames). 160 BPM in 4/4: a beat is 0.375 s, a bar is 1.5 s. The video is exactly
-20 bars: the first frame is bar 1's downbeat, and the last chord rings through bar 20. Bar N starts at (N − 1) × 1.5 s.
-Each scene's exit runs about a quarter of a second into the next, under its devices coming in.
-
-| Bar | Time | On screen | What the music does |
-|-----|------|-----------|---------------------|
-| 1 | 0:00.0 | The song list's screen filling the frame from the first frame, the phone snapping back into place by b2, where the icon lands above it, "Campfire" letters just after | A ringing: impact, crashes, a rising arpeggio |
-| 2 | 0:01.5 | The list scrolls; "Lyrics." · "Chords." · "Wherever you play.", one a beat, held still on b4 | A, G, D/F♯, G: four stabs, the third the big one |
-| 3–4½ | 0:03.0 | The phone rises, "Your whole songbook, beautifully organized." under it; the search opens on b1, the keyboard slides up, "h" "o" "u" typed on b2–b4, House of the Rising Sun on top; "Colored tags", "Language filters", "Cover art" with the letters | Groove on A (D on bar 4 b4); a pluck per chip |
-| 4½–5 | 0:05.25 | iPad zooms in on bar 4 b3, its song open; "Every chord, with diagrams" on bar 5 b1, "Scale suggestions" b2; page 2 and "Pedal & tap to turn pages" on b3 | Groove; a pluck on each chip; a tom run from the page turn into bar 6 |
-| 6 | 0:07.5 | Live: phone from the left; Country Roads transposed A → A♯ → B → C (+1 on b2, +2, +3) | Hard hits on every beat, the chord on screen |
-| 7 | 0:09.0 | Live: +4 to C♯ on b1, then Do♯ (Latin), I (Roman), 1 (Nashville), one a beat | Four hits on C♯ |
-| 8–9 | 0:10.5 | Metronome playing at 160 BPM; "Tap tempo" on bar 8 b4, "Count-ins" on bar 9 b2 | The app's own click; half time on D, G on bar 9 b4; plucks on the chips |
-| 10 | 0:13.5 | Tuner from the top; "Instrument tuner" b2, "Chromatic tuner" b3, "Alternate tunings" b4; hears A, flat | Sparse: bass, soft pad, ride on A; plucks on the chips |
-| 11 | 0:15.0 | The A string in tune on the downbeat; the Chords tab zooms in on b3, on the keyboard, "Chord diagrams for your instrument."; Keyboard (b3) | A A A G: impact; a crash on b3; a pluck on the chip |
-| 12 | 0:16.5 | Live: the diagrams turn to the ukulele on b1 and stay; Ukulele b1, Guitar b2, Mandolin b3, Banjo b4 | Groove on D; a crash on b1; a pluck per chip |
-| 13 | 0:18.0 | Live: the Scales tab from the right, in A on a guitar; A minor pentatonic tapped on b2, its sheet up over the tab by b3; "Any instrument & tuning" b3, "Notes & intervals" b4 | D D D G: a crash under the phone and one on the tap; a fill into the E; a pluck on each chip |
-| 14 | 0:19.5 | One thing a beat: the laptop from the top (b1), the light theme sweeping across it over a beat and a half (b2), the upright iPad from the left (b3), the phone from the right (b4) | E: a crash under the laptop, the whoosh alone under the sweep, a crash and a rim shot under the iPad and the phone |
-| 15 | 0:21.0 | Platform names, one an eighth note | E E E G: octave bass, high arpeggio, a fill into the A |
-| 16 | 0:22.5 | The setlist phone from the right; "Drag to reorder" on b2 as Ring of Fire is lifted; dropped in second place on b4, "Countdown" with it | A: the opening's groove, a crash on the downbeat, a tom run into the drop |
-| 17 | 0:24.0 | Live: a chord sheet pasted on the Songs screen on b1, the editor opening on it as ChordPro; "Paste from websites", "PDF & Word", "Other songbook apps", "Zip archives", one a beat | A G D/F♯ G: the groove, a crash on the downbeat, a pluck on each chip |
-| 18 | 0:25.5 | Export phone from the left; "Whole setlists" b2, "Individual songs" b3; the PDF swiped to its second page on b2, back on b4 | Groove on A on the ride; plucks on the chips; a snare build |
-| 19 | 0:27.0 | "Free." "No ads." "No account." "Offline." | Bar 2's four stabs again, A, G, D/F♯, G, one per word, a line climbing over them |
-| 20 | 0:28.5 | The icon and "Campfire" on 1, the URL on 2, the subtitle on 3, held to the end | A, ringing out and fading over the last second |
-
-Regenerating anything: see tools/promo-video/CLAUDE.md and regenerate.sh in the Campfire repository.
+| Bars | Time | On screen | What the music does |
+|------|------|-----------|---------------------|
+| 1 | 0:00.0 | The song close up, its verse counted in; "A songbook" | The app's count-in |
+| 2–5 | 0:01.5 | The phone lands; the backing lights each chord; "that plays along."; "Drums, bass, guitar, and keys", "Follows your chords"; the icon and the name on bar 4 | The band: Am C D F, the tune on the guitar |
+| 6–9 | 0:07.5 | The Backing screen, a track unmuted on each bar: drums, bass, guitar, organ; "Build a band, track by track." | Each comes in as it is unmuted: Am C E7 E7 |
+| 10–11 | 0:13.5 | "A backing for every song."; "22 built-in styles", "Or make your own" | The whole band, the tune again: Am C |
+| 12–13 | 0:16.5 | A website's chord page between advertisements; its share button pressed; "Found a song on a website?" | The breakdown: D F |
+| 14–16 | 0:19.5 | Campfire opens it in the editor, only the song left; a chord moved by hand; "Share the page. Keep just the song."; PDF & Word, copied text, other songbook apps, zip archives | Am E7 Am, building |
+| 17–20 | 0:24.0 | The song transposed while it plays, +1 a bar; "Change the key. The band follows." | Am, A♯m, Bm, Cm: the band goes up with it |
+| 21–24 | 0:30.0 | The Chords tab on ukulele, mandolin, banjo, and keyboard | Each bar played on that instrument: Cm E♭ F A♭ |
+| 25–26 | 0:36.0 | The G string tuned, in tune on the last half bar | The string plucked four times, flat to in tune, over a pad |
+| 27–28 | 0:39.0 | The metronome in 6/8 | The click, and a build on G7 |
+| 29–30 | 0:42.0 | A song dragged to second place in a setlist | The last verse, everything playing: Cm E♭ |
+| 31–32 | 0:45.0 | A song exported as a PDF, its pages swiped | F A♭ |
+| 33–34 | 0:48.0 | The laptop, the light theme sweeping over it, the iPad, the phone, and the platforms' names, one a half bar | Cm G7 |
+| 35–36 | 0:51.0 | "Free." "No ads." "No account." "Offline." | Four stabs, one each |
+| 37–39 | 0:54.0 | The icon, the name, the address, and "Every note you just heard was played by Campfire." | Cm, ringing out |

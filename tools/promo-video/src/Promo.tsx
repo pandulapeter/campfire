@@ -8,7 +8,7 @@
  * https://mozilla.org/MPL/2.0/.
  */
 import React from "react";
-import { AbsoluteFill, Easing, Freeze, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
 import {
   Backdrop,
   BAR,
@@ -19,6 +19,7 @@ import {
   CircleReveal,
   Clip,
   ease,
+  EIGHTH,
   fontFaces,
   Headline,
   MONO,
@@ -30,65 +31,44 @@ import {
   Still,
   useFormat,
 } from "./kit";
+import { WebPage } from "./WebPage";
 
-// The cue sheet: every scene starts on a bar or halfway through one (90 frames = 1.5 s at 160 BPM).
+// The cue sheet: every scene starts on a bar of the soundtrack (soundtrack.cho), 90 frames = 1.5 s each.
 const S = {
-  // The song list is on screen from the first frame, under the name and the promise, and scrolls from bar 3; the iPad,
-  // its song already open, comes in on bar 4's D.
-  opening: { from: 0, bars: 3.5 },
-  song: { from: 3.5 * BAR, bars: 1.5 },
-  transpose: { from: 5 * BAR, bars: 2 },
-  metronome: { from: 7 * BAR, bars: 2 },
-  // The tuner leaves as soon as its string is in tune, on bar 11's downbeat, and the Chords tab comes in on that bar's G.
-  tuner: { from: 9 * BAR, bars: 1.5 },
-  chords: { from: 10.5 * BAR, bars: 1.5 },
-  // The Scales tab has bar 13 to itself; the laptop comes in on bar 14, where the music goes to E, and the light sweeps
-  // across it a beat later. From the A on bar 16, a bar each: the setlist, the import on the four chords of bar 17, and
-  // the export.
-  scales: { from: 12 * BAR, bars: 1 },
-  everywhere: { from: 13 * BAR, bars: 2 },
-  setlist: { from: 15 * BAR, bars: 1 },
-  import: { from: 16 * BAR, bars: 1 },
-  export: { from: 17 * BAR, bars: 1 },
-  values: { from: 18 * BAR, bars: 1 },
-  outro: { from: 19 * BAR, bars: 1 },
+  play: { from: 0, bars: 5 },
+  groovebox: { from: 5 * BAR, bars: 6 },
+  import: { from: 11 * BAR, bars: 5 },
+  transpose: { from: 16 * BAR, bars: 4 },
+  chords: { from: 20 * BAR, bars: 4 },
+  tuner: { from: 24 * BAR, bars: 2 },
+  metronome: { from: 26 * BAR, bars: 2 },
+  setlist: { from: 28 * BAR, bars: 2 },
+  export: { from: 30 * BAR, bars: 2 },
+  everywhere: { from: 32 * BAR, bars: 2 },
+  values: { from: 34 * BAR, bars: 2 },
+  outro: { from: 36 * BAR, bars: 3 },
 };
 
-/**
- * The video is the soundtrack's 20 bars and nothing else: the first frame is bar 1's downbeat and the last chord rings
- * through bar 20 to the end, 1800 frames, 30 s. A beat is 22.5 frames, so every other beat falls halfway between two
- * frames.
- */
-export const LEAD_IN = 0;
-export const DURATION = 20 * BAR;
+/** The video is the soundtrack's 39 bars and nothing else: 3510 frames, 58.5 s. */
+export const DURATION = 39 * BAR;
 
 export const Promo: React.FC = () => (
   <AbsoluteFill style={{ background: C.bg }}>
+    <style>{fontFaces}</style>
     <Backdrop />
-    <Sequence from={LEAD_IN}>
-      <Bars />
-    </Sequence>
+    {scene(S.play, <Play />)}
+    {scene(S.groovebox, <Groovebox />)}
+    {scene(S.import, <Import />)}
+    {scene(S.transpose, <Transpose />)}
+    {scene(S.chords, <Chords />)}
+    {scene(S.tuner, <Tuner />)}
+    {scene(S.metronome, <Metronome />)}
+    {scene(S.setlist, <Setlist />)}
+    {scene(S.export, <Export />)}
+    {scene(S.everywhere, <Everywhere />)}
+    {scene(S.values, <Values />, false)}
+    {scene(S.outro, <Outro />, false)}
   </AbsoluteFill>
-);
-
-const Bars: React.FC = () => (
-    <AbsoluteFill style={{ background: C.bg }}>
-      <style>{fontFaces}</style>
-      <Backdrop />
-      {scene(S.opening, <Opening />)}
-      {scene(S.song, <Song />)}
-      {scene(S.transpose, <Transpose />)}
-      {scene(S.metronome, <Metronome />)}
-      {scene(S.tuner, <Tuner />)}
-      {scene(S.chords, <Chords />)}
-      {scene(S.scales, <Scales />)}
-      {scene(S.everywhere, <Everywhere />)}
-      {scene(S.setlist, <Setlist />)}
-      {scene(S.import, <Import />)}
-      {scene(S.export, <Export />)}
-      {scene(S.values, <Values />, false)}
-      {scene(S.outro, <Outro />, false)}
-    </AbsoluteFill>
 );
 
 /** How far into the next scene a scene's exit runs, under the next scene's devices coming in. */
@@ -164,224 +144,180 @@ const phoneTop = (y: number, height = 1180) => y - (height * 1.036) / 2;
 const slateTop = (y: number, width: number, aspect: number, laptop = false) =>
   y - (width / aspect + width * (laptop ? 0.044 + 0.035 : 0.06)) / 2;
 
-// ─── Bars 1–4½: the library on screen from the first frame, under the icon, the name, and the promise ─
+/**
+ * A phone drawn close up, its top where [Place] puts a whole one's and its lower part running off the frame: for a scene
+ * whose clip shows everything it has to in the screen's upper two thirds.
+ */
+const CloseUp: React.FC<{ y?: number; scale?: number; rotate?: number; enter?: Enter; children: React.ReactNode }> = ({ y = 1215, scale = 1.36, rotate = 0, enter, children }) => (
+  <div style={{ position: "absolute", inset: 0, transform: `scale(${scale})`, transformOrigin: `540px ${phoneTop(y)}px` }}>
+    <Place y={y} at={-6} rotate={rotate} enter={enter}>
+      <Phone height={1180}>{children}</Phone>
+    </Place>
+  </div>
+);
+
+/** A chip's spring takes about five frames to be mostly there, so a chip meant to land on [frame] starts that early. */
+const landing = (frame: number) => frame - 5;
+
+/** How long before its scene's end a headline leaves. */
+const HEADLINE_EXIT = 14;
+
+// ─── Bars 1–5: a song's backing played, counted in and then coming in with the band ───────────
 
 /**
- * The icon landing on bar 1's second beat beside the name, as the phone that filled the frame lands under it, the name
- * spelling itself in on the arpeggio from there, and "Lyrics."
- * "Chords." "Wherever you play." on bar 2's first three stabs: above the phone in the portrait frame, across the top of
- * a square one, and in the headline's column on the left of a landscape one.
+ * The phone is on screen from the first frame, which a feed may freeze on, close up while the app counts in, and lands on
+ * the second bar's downbeat with the band. The headline is finished by that downbeat, and gives way to the app's name.
  */
-const Brand: React.FC<{ exitAt: number }> = ({ exitAt }) => {
+const Play: React.FC = () => {
   const frame = useCurrentFrame();
   const format = useFormat();
-  const icon = spring({ frame: frame - ICON_AT, fps: 60, config: { damping: 9, stiffness: 120, mass: 0.7 } });
-  const ring = ease(frame, [ICON_AT, ICON_AT + 40], [0, 1], Easing.out(Easing.cubic));
-  const exit = ease(frame, [exitAt, exitAt + 14], [0, 1], Easing.in(Easing.cubic));
-  const place: React.CSSProperties = {
-    portrait: { top: 110, transform: "scale(1)" },
-    square: { top: 14, transform: "scale(0.58)" },
-    landscape: { top: 540, transform: "translate(-80px, -50%) scale(0.9)" },
-  }[format];
-  const line = (text: string, i: number) => {
-    // A stiff spring started four frames early, so each word is at full size on its stab and overshoots just after it,
-    // the punch of the hit; bar 2's fourth hit, which has no word, leaves them still.
-    const p = spring({ frame: frame - (BAR + i * BEAT - 4), fps: 60, config: { damping: 13, stiffness: 380, mass: 0.5 } });
-    return (
-      <span key={text} style={{ display: "inline-block", margin: "0 14px", transform: `scale(${p}) translateY(${(1 - p) * 30}px)`, opacity: Math.min(1, p * 2) }}>
-        {text}
-      </span>
-    );
-  };
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: 0,
-        width: 1080,
-        transformOrigin: "50% 0",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        fontFamily: SANS,
-        letterSpacing: -3,
-        opacity: 1 - exit,
-        ...place,
-        translate: `0 ${-exit * 40}px`,
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: 34 }}>
-        <div style={{ position: "relative", width: 150, height: 150 }}>
-          <div
-            style={{
-              position: "absolute",
-              inset: -120,
-              borderRadius: 999,
-              border: `5px solid ${C.white}`,
-              // Not before the icon it bursts from has a size.
-              opacity: (1 - ring) * 0.8 * Math.min(1, Math.max(0, frame - ICON_AT) / 3),
-              scale: `${0.3 + ring * 0.9}`,
-            }}
-          />
-          <Img
-            src={staticFile("icons/app_icon.png")}
-            style={{ width: 150, height: 150, transform: `scale(${icon}) rotate(${(1 - icon) * -40}deg)` }}
-          />
-        </div>
-        <div style={{ fontWeight: 700, fontSize: 132, letterSpacing: -5, color: C.white }}>
-          {"Campfire".split("").map((ch, i) => {
-            // Just after the icon, so that the letters follow it on the arpeggio's sixteenths.
-            const p = spring({ frame: frame - (ICON_AT + 4) - i * 2.4, fps: 60, config: { damping: 12, stiffness: 160, mass: 0.6 } });
-            return (
-              <span key={i} style={{ display: "inline-block", transform: `translateY(${(1 - p) * 60}px) scale(${0.6 + p * 0.4})`, opacity: p }}>
-                {ch}
-              </span>
-            );
-          })}
-        </div>
-      </div>
-      {/* Lighter than the name, so they read as its subtitle rather than as more titles; the orange line a step heavier
-          to hold its own. */}
-      <div style={{ marginTop: 18, fontSize: 92, fontWeight: 400, color: C.softWhite, whiteSpace: "nowrap" }}>
-        {line("Lyrics.", 0)}
-        {line("Chords.", 1)}
-      </div>
-      <div style={{ marginTop: 4, fontSize: 84, fontWeight: 500, color: C.white, whiteSpace: "nowrap" }}>{line("Wherever you play.", 2)}</div>
-    </div>
-  );
-};
-
-/**
- * The phone lands, and the icon with it, on bar 1's second beat (a spring is mostly there five frames after it starts);
- * the list starts scrolling on bar 2's downbeat; its search opens on bar 3's, where the phone rises over the headline.
- */
-const LANDED_AT = beat(1);
-const ICON_AT = LANDED_AT - 5;
-const SCROLL_AT = BAR;
-const SEARCH_AT = 2 * BAR;
-
-// What the Songs screen shows, a chip with each letter typed into its search (the search itself is what the phone
-// shows), right and left of the phone by turns, where it has risen to: text, icon, x, y, rotation.
-const LIBRARY_CHIPS: [string, string, number, number, number][] = [
-  ["Colored tags", "ic_label", 850, 460, 4],
-  ["Language filters", "ic_language", 259, 720, -3],
-  ["Cover art", "ic_album", 860, 980, 5],
-];
-
-const Opening: React.FC = () => {
-  const frame = useCurrentFrame();
-  const format = useFormat();
-  // The phone's screen fills the frame from its first picture, which a feed may freeze on, and snaps back into place by
-  // bar 1's second beat, fastest at first and settling with a slight overshoot, about its top edge so that the name has
-  // the room above it.
-  const zoom = ease(frame, [0, LANDED_AT], [0, 1], Easing.out(Easing.back(0.5)));
-  const shrink = interpolate(zoom, [0, 1], [2, 1]);
-  const top = interpolate(zoom, [0, 1], [-60, 600]);
-  // Only the portrait frame has room for the headline under the phone; the others keep their headline where it is.
-  const rise = format === "portrait" ? ease(frame, [SEARCH_AT - 6, SEARCH_AT + 24], [0, -440], Easing.inOut(Easing.cubic)) : 0;
+  const land = spring({ frame: frame - BAR + 4, fps: 60, config: { damping: 13, stiffness: 170, mass: 0.8 } });
+  const scale = interpolate(land, [0, 1], [1.1 + 0.08 * (frame / BAR), 1.36]);
+  const eighth = Math.floor(frame / EIGHTH);
+  const kick = frame < BAR ? pulse(frame, eighth * EIGHTH, 14) : 0;
+  const nameAt = 3 * BAR;
   return (
     <AbsoluteFill>
       <Stage band={[590, 1830]}>
-        <div style={{ position: "absolute", left: 540, top: top + rise, transform: `translateX(-50%) scale(${shrink})`, transformOrigin: "50% 0" }}>
+        <div style={{ position: "absolute", left: 540, top: 600, transform: `translateX(-50%) scale(${scale + kick * 0.008})`, transformOrigin: "50% 0" }}>
           <Phone height={1180}>
-            {/* The clip's first frame until bar 2, where the finger starts dragging the list. */}
-            <Freeze frame={SCROLL_AT} active={(f) => f < SCROLL_AT}>
-              <Sequence from={SCROLL_AT} layout="none">
-                <Clip name="songs-search" />
-              </Sequence>
-            </Freeze>
+            <Clip name="play" />
           </Phone>
         </div>
-        {/* Placed where the risen phone is, and rising with it; the other formats' phone stays down. */}
-        {LIBRARY_CHIPS.map(([text, icon, x, y, rotate], i) => (
-          <Chip key={text} at={SEARCH_AT + onBeat(i + 1)} x={x} y={y + 440 + rise} rotate={rotate} color={i % 2 ? C.lilac : C.orange} icon={icon} text={text} size={42} />
-        ))}
+        <Chip at={landing(2 * BAR)} x={380} y={1530} color={C.orange} icon="ic_backing" text="Drums, bass, guitar, and keys" size={44} rotate={-4} />
+        <Chip at={landing(2 * BAR + BEAT)} x={760} y={1700} color={C.lilac} icon="ic_chords" text="Follows your chords" size={44} rotate={4} />
       </Stage>
-      <Brand exitAt={SEARCH_AT - 14} />
-      {/* Under the risen phone in the portrait frame, above the phone elsewhere. */}
-      <Headline
-        band={[590, 1830]}
-        deviceTop={600}
-        deviceBottom={600 - 440 + 1180 * 1.036}
-        at={SEARCH_AT + 8}
-        lines={["Your whole songbook,", "beautifully organized."]}
-        size={84}
-        exitAt={S.opening.bars * BAR - 14}
-      />
+      <Headline band={[590, 1830]} deviceTop={600} at={-30} step={BAR + 24} lines={["A songbook", "that plays along."]} size={96} exitAt={nameAt - HEADLINE_EXIT} />
+      <Name at={nameAt} exitAt={S.play.bars * BAR - HEADLINE_EXIT} format={format} />
     </AbsoluteFill>
   );
 };
 
-// ─── Bars 4½–5: a song opened on the iPad, its scales suggested, its page turned ──────────────
+/** The icon and the name where the headline was. */
+const Name: React.FC<{ at: number; exitAt: number; format: ReturnType<typeof useFormat> }> = ({ at, exitAt, format }) => {
+  const frame = useCurrentFrame();
+  const icon = spring({ frame: frame - at + 4, fps: 60, config: { damping: 9, stiffness: 120, mass: 0.7 } });
+  const exit = ease(frame, [exitAt, exitAt + 14], [0, 1], Easing.in(Easing.cubic));
+  const place: React.CSSProperties = {
+    portrait: { left: 0, width: 1080, top: 300, scale: "1" },
+    square: { left: 0, width: 1080, top: 125, scale: "0.8" },
+    landscape: { left: 0, width: 1000, top: 540, scale: "1" },
+  }[format];
+  return (
+    <div style={{ position: "absolute", display: "flex", justifyContent: "center", alignItems: "center", gap: 34, height: 0, opacity: 1 - exit, translate: `0 ${-exit * 40}px`, ...place }}>
+      <Img src={staticFile("icons/app_icon.png")} style={{ width: 160, height: 160, transform: `scale(${icon}) rotate(${(1 - icon) * -40}deg)` }} />
+      <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 140, letterSpacing: -5, color: C.white }}>
+        {"Campfire".split("").map((letter, i) => {
+          const p = spring({ frame: frame - at - i * 2.4, fps: 60, config: { damping: 12, stiffness: 160, mass: 0.6 } });
+          return (
+            <span key={i} style={{ display: "inline-block", transform: `translateY(${(1 - p) * 60}px) scale(${0.6 + p * 0.4})`, opacity: p }}>
+              {letter}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
 
-const IPAD_ASPECT = 2752 / 2064;
+// ─── Bars 6–11: a style built a track at a time, each heard as it comes in ────────────────────
 
-/** A chip's spring takes about five frames to be mostly there, so a chip meant to land on [n] starts that early. */
-const onBeat = (n: number) => n * BEAT - 5;
+// What the clip unmutes on each of the first four bar lines: text, icon, x, y, rotation.
+const TRACKS: [string, string, number, number, number][] = [
+  ["Drums", "ic_metronome_body", 165, 1680, -4],
+  ["Bass", "ic_sound", 413, 1730, 3],
+  ["Guitar", "ic_tuner", 655, 1680, -3],
+  ["Organ", "ic_piano", 910, 1730, 4],
+];
 
-// The clip starts with the song open, its Scales section under its chords on the first page, and turns to its second
-// page on its 90th frame, bar 5's third beat; the page stays up, with its chip, until the scene leaves.
-const Song: React.FC = () => (
-  <AbsoluteFill>
-    <Stage band={[590, 1830]}>
-      <Place y={1150} at={-4} enter="zoom">
-        <Slate width={980} aspect={IPAD_ASPECT}>
-          <Clip name="open-song" />
-        </Slate>
-      </Place>
-      {/* Each on an edge of the tablet, near what it names: the diagrams at the top left, the scales under them on the
-          left, the page-turn button at the bottom right. */}
-      <Chip at={onBeat(2)} x={380} y={752} color={C.orange} icon="ic_chords" text="Every chord, with diagrams" size={42} rotate={-3} />
-      <Chip at={onBeat(3)} x={280} y={1250} color={C.lilac} icon="ic_scales" text="Scale suggestions" size={42} rotate={-4} />
-      <Chip at={onBeat(4)} x={720} y={1548} color={C.orange} icon="ic_next" text="Pedal & tap to turn pages" size={42} rotate={3} />
-    </Stage>
-    <Headline band={[590, 1830]} deviceTop={slateTop(1150, 980, IPAD_ASPECT)} at={0} lines={["Lyrics and chords,", "fit to any screen."]} size={84} exitAt={1.5 * BAR - 14} />
-  </AbsoluteFill>
-);
+const Groovebox: React.FC = () => {
+  const turn = 4 * BAR;
+  return (
+    <AbsoluteFill>
+      <Stage band={[590, 1830]}>
+        <CloseUp enter="zoom">
+          <Clip name="groovebox" />
+        </CloseUp>
+        {TRACKS.map(([text, icon, x, y, rotate], i) => (
+          <Chip key={text} at={landing(i * BAR)} x={x} y={y} rotate={rotate} color={i % 2 ? C.lilac : C.orange} icon={icon} text={text} size={46} exitAt={turn - 10 + i * 3} />
+        ))}
+        <Chip at={landing(turn + BEAT)} x={300} y={1650} color={C.orange} icon="ic_backing" text="22 built-in styles" size={44} rotate={-4} />
+        <Chip at={landing(turn + BAR)} x={760} y={1770} color={C.lilac} icon="ic_edit" text="Or make your own" size={44} rotate={4} />
+      </Stage>
+      <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} lines={["Build a band,", "track by track."]} size={84} exitAt={turn - HEADLINE_EXIT} />
+      <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={turn} lines={["A backing for", "every song."]} size={84} exitAt={6 * BAR - HEADLINE_EXIT} />
+    </AbsoluteFill>
+  );
+};
 
-// ─── Bars 6–7: a song transposed and then renotated live, a change a beat ─────────────────────
+// ─── Bars 12–16: a web page shared, and the song it holds open in the editor ──────────────────
 
-/**
- * What the song's first chord is on each of the scene's eight beats, and what the badge says under it: the soundtrack
- * plays A, A♯, B, and C, then C♯ four times, and the clip taps + on the second to fifth beats and switches the
- * notation on the sixth to eighth.
- */
-const STEPS: [string, string][] = [
-  ["A", "key"],
-  ["A♯", "+1"],
-  ["B", "+2"],
-  ["C", "+3"],
-  ["C♯", "+4"],
-  ["Do♯", "Latin"],
-  ["I", "Roman"],
-  ["1", "Nashville"],
+/** The page is shared on the third bar's downbeat, where the app takes its place. */
+const SHARED_AT = 2 * BAR;
+
+// What else is brought in, beside the phone: text, icon, frame, x, y, rotation.
+const SOURCES: [string, string, number, number, number, number][] = [
+  ["PDF & Word", "ic_attachment_document", 3 * BAR, 215, 860, -4],
+  ["Copied text", "ic_content_paste", 3 * BAR + BEAT, 860, 960, 4],
+  ["Other songbook apps", "ic_songs", 4 * BAR, 300, 1090, -3],
+  ["Zip archives", "ic_archive", 4 * BAR + BEAT, 840, 1210, 4],
+];
+
+const Import: React.FC = () => {
+  const frame = useCurrentFrame();
+  const t = ease(frame, [SHARED_AT - 4, SHARED_AT + 22], [0, 1], Easing.inOut(Easing.cubic));
+  return (
+    <AbsoluteFill>
+      <Stage band={[590, 1830]}>
+        <CloseUp rotate={1.5}>
+            <div style={{ position: "absolute", inset: 0, translate: `${-30 * t}% 0` }}>
+              <WebPage sharedAt={SHARED_AT} />
+            </div>
+            <div style={{ position: "absolute", inset: 0, translate: `${100 * (1 - t)}% 0` }}>
+              <Sequence from={SHARED_AT} layout="none">
+                <Clip name="import" />
+              </Sequence>
+            </div>
+        </CloseUp>
+        {SOURCES.map(([text, icon, at, x, y, rotate], i) => (
+          <Chip key={text} at={landing(at)} x={x} y={y} rotate={rotate} color={i % 2 ? C.lilac : C.orange} icon={icon} text={text} size={44} />
+        ))}
+      </Stage>
+      <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} lines={["Found a song", "on a website?"]} size={84} exitAt={SHARED_AT - HEADLINE_EXIT} />
+      <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={SHARED_AT + 8} lines={["Share the page.", "Keep just the song."]} size={84} exitAt={5 * BAR - HEADLINE_EXIT} />
+    </AbsoluteFill>
+  );
+};
+
+// ─── Bars 17–20: the song transposed, and the music with it ───────────────────────────────────
+
+/** The song's first chord in each of the scene's bars, as the soundtrack plays it, and how far it has been moved. */
+const KEYS: [string, string][] = [
+  ["Am", "key"],
+  ["A♯m", "+1"],
+  ["Bm", "+2"],
+  ["Cm", "+3"],
 ];
 
 const Transpose: React.FC = () => {
   const frame = useCurrentFrame();
-  const index = Math.min(7, Math.floor(frame / BEAT));
-  const kick = pulse(frame, beat(index), 16);
-  const p = spring({ frame: frame - beat(index) + 3, fps: 60, config: { damping: 10, stiffness: 220, mass: 0.5 } });
-  // The phone is drawn 1.4 times larger about the point 30% down its screen, so the stepper, the chord diagrams and
-  // the first verse fill the frame; the rest of it runs off the bottom.
-  const originY = 1215 - 590 + 0.3 * 1180;
-  const top = originY + (phoneTop(1215) - originY) * 1.4;
-  const [chord, label] = STEPS[index];
+  const index = Math.min(KEYS.length - 1, Math.floor(frame / BAR));
+  const kick = pulse(frame, index * BAR, 16);
+  const p = spring({ frame: frame - index * BAR + 3, fps: 60, config: { damping: 10, stiffness: 220, mass: 0.5 } });
+  const [chord, label] = KEYS[index];
   return (
     <AbsoluteFill>
-      <Stage band={[440, 1890]}>
-        <div style={{ position: "absolute", inset: 0, transform: "scale(1.4)", transformOrigin: `540px ${originY}px` }}>
-          <Place y={1215} at={-6} from={900} rotate={2} enter="left">
-            <Phone height={1180}>
-              <Clip name="transpose" />
-            </Phone>
-          </Place>
-        </div>
+      <Stage band={[590, 1830]}>
+        <Place y={1215} at={-6} rotate={2} enter="left">
+          <Phone height={1180}>
+            <Clip name="transpose" />
+          </Phone>
+        </Place>
         <div
           style={{
             position: "absolute",
-            left: 820,
-            top: 1530,
+            left: 770,
+            top: 1380,
             transform: `translate(-50%, -50%) rotate(-4deg) scale(${(0.7 + 0.3 * p) * (1 + 0.06 * kick)})`,
             opacity: Math.min(1, p * 2),
             display: "flex",
@@ -400,162 +336,124 @@ const Transpose: React.FC = () => {
           <span style={{ fontSize: 52, color: C.lilac }}>{label}</span>
         </div>
       </Stage>
-      <Headline band={[440, 1890]} deviceTop={top} at={0} step={BEAT / 2} lines={["Transpose in a tap.", "Every chord follows."]} size={84} exitAt={BAR - 14} />
-      <Headline band={[440, 1890]} deviceTop={top} at={BAR} step={BEAT / 2} lines={["Read chords", "your way."]} size={84} exitAt={2 * BAR - 14} />
+      <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} step={EIGHTH} lines={["Change the key.", "The band follows."]} size={84} exitAt={4 * BAR - HEADLINE_EXIT} />
     </AbsoluteFill>
   );
 };
 
-// ─── Bars 8–9: the metronome, playing the soundtrack's own tempo ────────────────────────────
+// ─── Bars 21–24: the Chords tab on four instruments, each the one that plays ──────────────────
 
-/**
- * Where the outlined "160 BPM" is centred, and its size: the headline is centred above its digits' tops, which stand
- * Inter's cap height (0.727 of the size) tall about that centre.
- */
-const BPM_Y = 650;
-const BPM_SIZE = 230;
-
-const Metronome: React.FC = () => {
-  const frame = useCurrentFrame();
-  const n = Math.floor(frame / BEAT);
-  const kick = pulse(frame, beat(n), 16);
-  const downbeat = n % 4 === 0;
-  return (
-    <AbsoluteFill>
-      <Stage band={[520, 1890]}>
-      <div
-        style={{
-          position: "absolute",
-          top: BPM_Y,
-          left: 0,
-          right: 0,
-          textAlign: "center",
-          fontFamily: SANS,
-          fontWeight: 700,
-          fontSize: BPM_SIZE,
-          letterSpacing: -8,
-          color: "transparent",
-          WebkitTextStroke: `4px ${C.white}`,
-          opacity: (downbeat ? 0.35 : 0.25) + 0.5 * kick,
-          transform: `translateY(-50%) scale(${1 + 0.06 * kick})`,
-        }}
-      >
-        160 BPM
-      </div>
-      <Place y={1360} at={-6} rotate={-3}>
-        <div style={{ transform: `scale(${1 + 0.012 * kick})` }}>
-          <Phone height={1000}>
-            <Clip name="metronome" />
-          </Phone>
-        </div>
-      </Place>
-      <Chip at={onBeat(3)} x={197} y={1720} color={C.orange} icon="ic_tap_tempo" text="Tap tempo" size={40} rotate={-4} />
-      <Chip at={onBeat(5)} x={880} y={1600} color={C.lilac} icon="ic_clock" text="Count-ins" size={40} rotate={4} />
-      </Stage>
-      <Headline band={[520, 1890]} deviceTop={BPM_Y - BPM_SIZE * 0.364} at={0} lines={["A metronome that", "knows every song."]} size={84} exitAt={2 * BAR - 14} />
-    </AbsoluteFill>
-  );
-};
-
-// ─── Bars 10–11: the tuner, until its string is in tune ───────────────────────────────────────
-
-const Tuner: React.FC = () => {
-  const frame = useCurrentFrame();
-  // The A string closes into tune around the clip's 90th frame, on the second bar's downbeat.
-  const inTune = pulse(frame, BAR, 40);
-  return (
-    <AbsoluteFill>
-      <Stage band={[580, 1880]}>
-      <div
-        style={{
-          position: "absolute",
-          left: 540,
-          top: 820,
-          width: 900,
-          height: 900,
-          transform: `translate(-50%, -50%) scale(${0.4 + (1 - inTune) * 1.2})`,
-          borderRadius: 999,
-          border: `8px solid ${C.white}`,
-          opacity: inTune,
-        }}
-      />
-      <Place y={1280} at={-6} from={1300} enter="top">
-        <Phone height={1180}>
-          <Clip name="tuner" />
-        </Phone>
-      </Place>
-      <Chip at={onBeat(1)} x={242} y={1010} color={C.lilac} icon="ic_tuner" text="Instrument tuner" size={38} rotate={-5} />
-      <Chip at={onBeat(2)} x={842} y={1260} color={C.orange} icon="ic_tune" text="Chromatic tuner" size={38} rotate={4} />
-      <Chip at={onBeat(3)} x={247} y={1660} color="#81C995" icon="ic_check" text="Alternate tunings" size={38} rotate={-4} />
-      </Stage>
-      <Headline
-        band={[580, 1880]}
-        deviceTop={phoneTop(1280)}
-        at={0}
-        lines={["A tuner,", "built right in."]}
-        size={84}
-        exitAt={1.5 * BAR - 14}
-      />
-    </AbsoluteFill>
-  );
-};
-
-// ─── Bars 11½–12: the Chords tab, from bar 11's third beat, on the keyboard and then the ukulele ─
-
-// Every instrument the diagrams are drawn for (the twelve-string is drawn as a guitar), one a beat on alternate sides of
-// the phone: the keyboard as the scene opens on it, the ukulele as the clip switches to it on bar 12's downbeat, which it
-// then stays on, and the rest after it; they stay until the scene leaves: text, x, y, rotation, frame.
-const INSTRUMENTS: [string, number, number, number, number][] = [
-  ["Keyboard", 189, 790, -6, 6],
-  ["Ukulele", 914, 900, 5, 45],
-  ["Guitar", 170, 1120, 4, 68],
-  ["Mandolin", 896, 1250, -5, 90],
-  ["Banjo", 190, 1460, -3, 113],
+const INSTRUMENTS: [string, number, number, number][] = [
+  ["Ukulele", 185, 820, -6],
+  ["Mandolin", 890, 1020, 5],
+  ["Banjo", 180, 1300, 4],
+  ["Keyboard", 890, 1500, -5],
 ];
 
 const Chords: React.FC = () => (
   <AbsoluteFill>
     <Stage band={[590, 1830]}>
-      <Place y={1215} at={-6} enter="zoom">
-        <Phone height={1180}>
-          <Clip name="chords" />
-        </Phone>
-      </Place>
-      {INSTRUMENTS.map(([text, x, y, rotate, at], i) => (
-        <Chip key={text} at={at - 4} x={x} y={y} rotate={rotate} color={i % 2 ? C.orange : C.lilac} text={text} size={44} />
+      <CloseUp enter="zoom">
+        <Clip name="chords" />
+      </CloseUp>
+      {INSTRUMENTS.map(([text, x, y, rotate], i) => (
+        <Chip key={text} at={landing(i * BAR)} x={x} y={y} rotate={rotate} color={i % 2 ? C.orange : C.lilac} icon="ic_chords" text={text} size={46} />
       ))}
+      <Chip at={landing(3 * BAR + BEAT)} x={235} y={1690} rotate={-4} color={C.orange} icon="ic_scales" text="Scales, too" size={46} />
     </Stage>
-    <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} lines={["Chord diagrams", "for your instrument."]} size={84} exitAt={1.5 * BAR - 14} />
+    <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} lines={["Chord diagrams", "for your instrument."]} size={84} exitAt={4 * BAR - HEADLINE_EXIT} />
   </AbsoluteFill>
 );
 
-// ─── Bar 13: the Scales tab in A, and a scale's sheet opened over it ──────────────────────────
+// ─── Bars 25–26: the tuner, its string plucked into tune ──────────────────────────────────────
 
-// The clip taps A's minor pentatonic on its 23rd frame, the second beat, and its sheet has slid up over the tab by the
-// third, where the first chip lands beside it, the second on the fourth; nothing else moves, so the diagrams can be read.
-const Scales: React.FC = () => (
+const Tuner: React.FC = () => {
+  const frame = useCurrentFrame();
+  // The fourth pluck is the one in tune.
+  const at = 3 * BEAT;
+  const inTune = pulse(frame, at, 40);
+  return (
+    <AbsoluteFill>
+      <Stage band={[580, 1880]}>
+        <div
+          style={{
+            position: "absolute",
+            left: 540,
+            top: 820,
+            width: 900,
+            height: 900,
+            transform: `translate(-50%, -50%) scale(${0.4 + (1 - inTune) * 1.2})`,
+            borderRadius: 999,
+            border: `8px solid ${C.white}`,
+            opacity: inTune,
+          }}
+        />
+        <CloseUp enter="top">
+          <Clip name="tuner" />
+        </CloseUp>
+        <Chip at={landing(BEAT)} x={300} y={1560} color={C.lilac} icon="ic_tuner" text="Chromatic tuner" size={44} rotate={-4} />
+        <Chip at={landing(2 * BEAT)} x={760} y={1730} color={C.orange} icon="ic_tune" text="Alternate tunings" size={44} rotate={4} />
+      </Stage>
+      <Headline band={[580, 1880]} deviceTop={phoneTop(1280)} at={0} lines={["A tuner,", "built right in."]} size={84} exitAt={2 * BAR - HEADLINE_EXIT} />
+    </AbsoluteFill>
+  );
+};
+
+// ─── Bars 27–28: the metronome, clicking in the soundtrack ────────────────────────────────────
+
+const Metronome: React.FC = () => {
+  return (
+    <AbsoluteFill>
+      <Stage band={[590, 1830]}>
+        <CloseUp rotate={-2}>
+          <Clip name="metronome" />
+        </CloseUp>
+        <Chip at={landing(BEAT)} x={230} y={1560} color={C.orange} icon="ic_tap_tempo" text="Tap tempo" size={44} rotate={-4} />
+        <Chip at={landing(BAR)} x={750} y={1730} color={C.lilac} icon="ic_clock" text="Any time signature" size={44} rotate={4} />
+      </Stage>
+      <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} lines={["A metronome that", "knows every song."]} size={84} exitAt={2 * BAR - HEADLINE_EXIT} />
+    </AbsoluteFill>
+  );
+};
+
+// ─── Bars 29–30: a setlist rearranged by a drag ───────────────────────────────────────────────
+
+const Setlist: React.FC = () => (
   <AbsoluteFill>
     <Stage band={[590, 1830]}>
-      <Place y={1215} at={-6} rotate={-3} enter="right">
-        <Phone height={1180}>
-          <Clip name="scales" />
-        </Phone>
-      </Place>
-      <Chip at={onBeat(2)} x={375} y={1170} color={C.orange} icon="ic_tuner" text="Any instrument & tuning" size={42} rotate={-4} />
-      <Chip at={onBeat(3)} x={813} y={1590} color={C.lilac} icon="ic_scale_degrees" text="Notes & intervals" size={42} rotate={4} />
+      <CloseUp rotate={-2} enter="right">
+        <Clip name="setlist-reorder" />
+      </CloseUp>
+      <Chip at={landing(BEAT)} x={770} y={1700} color={C.lilac} icon="ic_drag_handle" text="Drag to reorder" size={44} rotate={5} />
+      <Chip at={landing(BAR)} x={245} y={665} color={C.orange} icon="ic_calendar" text="Countdown" size={44} rotate={-5} />
     </Stage>
-    <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} lines={["Every scale and mode,", "right under your fingers."]} size={84} exitAt={BAR - 14} />
+    <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} lines={["Setlists,", "ready for the stage."]} size={84} exitAt={2 * BAR - HEADLINE_EXIT} />
   </AbsoluteFill>
 );
 
-// ─── Bars 14–15: every platform, and the light theme ──────────────────────────────────────────
+// ─── Bars 31–32: printed, or sent to the band ─────────────────────────────────────────────────
 
-// One thing a beat from bar 14's downbeat, where the soundtrack changes to E: the laptop comes in, the light theme sweeps
-// across it with the whoosh, opening fastest at first and covering the screen over a beat and a half, then the iPad,
-// then the phone.
-const DOWNBEAT = 0;
-const LIGHT_FROM = DOWNBEAT + BEAT;
-const LIGHT_TO = LIGHT_FROM + 1.6 * BEAT;
+const Export: React.FC = () => (
+  <AbsoluteFill>
+    <Stage band={[590, 1830]}>
+      <Place y={1215} at={-6} rotate={3} enter="left">
+        <Phone height={1180}>
+          <Clip name="export" />
+        </Phone>
+      </Place>
+      <Chip at={landing(BEAT)} x={245} y={1660} color={C.orange} icon="ic_setlists" text="Whole setlists" size={44} rotate={-5} />
+      <Chip at={landing(BAR)} x={735} y={800} color={C.lilac} icon="ic_link" text="Share links & QR codes" size={44} rotate={4} />
+    </Stage>
+    <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} lines={["Print it, or send it", "to the band."]} size={84} exitAt={2 * BAR - HEADLINE_EXIT} />
+  </AbsoluteFill>
+);
+
+// ─── Bars 33–34: every platform, and the light theme ──────────────────────────────────────────
+
+// One thing on each half bar: the laptop, then the light theme sweeping across it, then the iPad, then the phone, the
+// platforms' names running under them through the second bar.
+const LIGHT_FROM = BEAT;
+const LIGHT_TO = LIGHT_FROM + 36;
 
 const LAPTOP_ASPECT = 2000 / 1255;
 
@@ -567,9 +465,6 @@ const Everywhere: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage band={[450, 1850]}>
-      {/* The laptop lands dark on bar 14's downbeat and takes the light theme on its second beat; the iPad, upright and
-          near its real size beside it, and the phone land over its lower edge on the third and fourth, the two of them
-          centred under it. */}
       <Place x={540} y={760} at={-4} enter="top">
         <Slate width={860} aspect={LAPTOP_ASPECT} laptop light={t > 0.5}>
           <Still name="laptop-song-dark" />
@@ -578,20 +473,19 @@ const Everywhere: React.FC = () => {
           </CircleReveal>
         </Slate>
       </Place>
-      <Place x={414} y={1250} at={DOWNBEAT + beat(2)} rotate={-4} enter="left">
+      <Place x={414} y={1250} at={landing(BAR) - 4} rotate={-4} enter="left">
         <Slate width={520} aspect={2064 / 2752} light>
           <Still name="ipad-portrait-song-light" />
         </Slate>
       </Place>
-      <Place x={804} y={1270} at={DOWNBEAT + beat(3)} rotate={5} enter="right">
+      <Place x={804} y={1270} at={landing(BAR + 2 * EIGHTH) - 4} rotate={5} enter="right">
         <Phone height={580} light>
           <Still name="android-songs-light" />
         </Phone>
       </Place>
       <div style={{ position: "absolute", top: 1760, left: 20, right: 20, display: "flex", justifyContent: "center", gap: 22 }}>
-        {/* One an eighth note through bar 15, on the arpeggio, each started early by the frames its spring takes. */}
         {PLATFORMS.map((name, i) => {
-          const p = spring({ frame: frame - DOWNBEAT - beat(4) - (i * BEAT) / 2 + 4, fps: 60, config: { damping: 12, stiffness: 180, mass: 0.6 } });
+          const p = spring({ frame: frame - BAR - (i * EIGHTH) / 2 + 4, fps: 60, config: { damping: 12, stiffness: 180, mass: 0.6 } });
           return (
             <span key={name} style={{ fontFamily: SANS, fontWeight: 500, fontSize: 40, color: C.white, opacity: p, transform: `translateY(${(1 - p) * 30}px)`, display: "inline-block" }}>
               {name}
@@ -600,83 +494,12 @@ const Everywhere: React.FC = () => {
         })}
       </div>
       </Stage>
-      <Headline band={[450, 1850]} deviceTop={slateTop(760, 860, LAPTOP_ASPECT, true)} at={0} lines={["On every device", "you own."]} size={84} exitAt={S.everywhere.bars * BAR - 14} />
+      <Headline band={[450, 1850]} deviceTop={slateTop(760, 860, LAPTOP_ASPECT, true)} at={0} lines={["On every device", "you own."]} size={84} exitAt={2 * BAR - HEADLINE_EXIT} />
     </AbsoluteFill>
   );
 };
 
-// ─── Bar 16: a setlist rearranged by a drag ──────────────────────────────────────────────────
-
-const Setlist: React.FC = () => (
-  <AbsoluteFill>
-    <Stage band={[590, 1830]}>
-      {/* The clip lifts Ring of Fire by its grip on the second beat and drops it in second place on the fourth, at the
-          end of the soundtrack's fill. */}
-      <Place y={1215} at={-6} rotate={-3} enter="right">
-        <Phone height={1180}>
-          <Clip name="setlist-reorder" />
-        </Phone>
-      </Place>
-      <Chip at={onBeat(1)} x={820} y={1500} color={C.lilac} icon="ic_drag_handle" text="Drag to reorder" size={44} rotate={5} />
-      <Chip at={onBeat(3)} x={225} y={645} color={C.orange} icon="ic_calendar" text="Countdown" size={44} rotate={-5} />
-    </Stage>
-    <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} lines={["Setlists,", "in the order you play."]} size={84} exitAt={BAR - 14} />
-  </AbsoluteFill>
-);
-
-// ─── Bar 17: a chord sheet pasted, and the editor open on it ─────────────────────────────────
-
-// Where songs come from, one on each of bar 17's four chords, by turns beside the phone: text, icon, x, y, rotation.
-const SOURCES: [string, string, number, number, number][] = [
-  ["Paste from websites", "ic_content_paste", 302, 760, -4],
-  ["PDF & Word", "ic_import", 860, 1000, 4],
-  ["Other songbook apps", "ic_songs", 313, 1290, -3],
-  ["Zip archives", "ic_import", 850, 1560, 5],
-];
-
-// The clip pastes a chords-over-lyrics sheet on the Songs screen on its first beat, and the editor opens on it as
-// ChordPro.
-const Import: React.FC = () => (
-  <AbsoluteFill>
-    <Stage band={[590, 1830]}>
-      <Place y={1215} at={-6} rotate={2} enter="bottom">
-        <Phone height={1180}>
-          <Clip name="import" />
-        </Phone>
-      </Place>
-      {SOURCES.map(([text, icon, x, y, rotate], i) => (
-        <Chip key={text} at={onBeat(i)} x={x} y={y} rotate={rotate} color={i % 2 ? C.lilac : C.orange} icon={icon} text={text} size={42} />
-      ))}
-    </Stage>
-    <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} step={BEAT / 2} lines={["Bring your songs.", "From anywhere."]} size={84} exitAt={BAR - 14} />
-  </AbsoluteFill>
-);
-
-// ─── Bar 18: a PDF for the music stand ──────────────────────────────────────────────────────
-
-const Export: React.FC = () => {
-  const frame = useCurrentFrame();
-  // A slow push in over the bar, toward the four promises.
-  const push = ease(frame, [0, S.export.bars * BAR], [1, 1.06], Easing.in(Easing.quad));
-  return (
-    <AbsoluteFill>
-      <Stage band={[590, 1830]}>
-        <Place y={1215} at={-6} rotate={3} enter="left">
-          <div style={{ transform: `scale(${push})` }}>
-            <Phone height={1180}>
-              <Clip name="export" />
-            </Phone>
-          </div>
-        </Place>
-        <Chip at={onBeat(1)} x={247} y={900} color={C.orange} icon="ic_setlists" text="Whole setlists" size={44} rotate={-5} />
-        <Chip at={onBeat(2)} x={790} y={1560} color={C.lilac} icon="ic_songs" text="Individual songs" size={44} rotate={4} />
-      </Stage>
-      <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} step={BEAT / 2} lines={["Print-ready PDFs,", "for the music stand."]} size={84} exitAt={S.export.bars * BAR - 14} />
-    </AbsoluteFill>
-  );
-};
-
-// ─── Bar 19: four promises, one a beat ────────────────────────────────────────────────────────
+// ─── Bars 35–36: four promises, one on each of the music's four stabs ────────────────────────
 
 const Values: React.FC = () => {
   const frame = useCurrentFrame();
@@ -712,16 +535,16 @@ const Values: React.FC = () => {
   );
 };
 
-// ─── Bar 20: the icon and the name on the last hit, then the address ──────────────────────────
+// ─── Bars 37–39: the name on the last chord, the address, and what played the music ───────────
 
 const Outro: React.FC = () => {
   const frame = useCurrentFrame();
   const enter = spring({ frame, fps: 60, config: { damping: 10, stiffness: 130, mass: 0.7 } });
   const name = spring({ frame, fps: 60, config: { damping: 13, stiffness: 150, mass: 0.7 } });
   const url = spring({ frame: frame - beat(1), fps: 60, config: { damping: 13, stiffness: 150, mass: 0.7 } });
-  const sub = spring({ frame: frame - beat(2), fps: 60, config: { damping: 13, stiffness: 150, mass: 0.7 } });
+  const played = spring({ frame: frame - BAR, fps: 60, config: { damping: 13, stiffness: 150, mass: 0.7 } });
   return (
-    <Stage band={[530, 1410]} full>
+    <Stage band={[470, 1510]} full>
       <Img
         src={staticFile("icons/app_icon.png")}
         style={{
@@ -736,22 +559,13 @@ const Outro: React.FC = () => {
       <div style={{ position: "absolute", top: 950, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 150, letterSpacing: -5, color: C.white, opacity: name, transform: `translateY(${(1 - name) * 50}px)` }}>
         Campfire
       </div>
-      <div style={{ position: "absolute", top: 1150, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 400, fontSize: 50, color: C.softWhite, opacity: sub, transform: `translateY(${(1 - sub) * 30}px)` }}>
-        Free and open source songbook
+      <div style={{ position: "absolute", top: 1150, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 56, color: C.white, transform: `scale(${url})` }}>
+        campfire-songbook.com
       </div>
-      <div style={{ position: "absolute", top: 1290, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-        <div
-          style={{
-            padding: "26px 54px",
-            fontFamily: SANS,
-            fontWeight: 700,
-            fontSize: 56,
-            color: C.white,
-            transform: `scale(${url})`,
-          }}
-        >
-          campfire-songbook.com
-        </div>
+      <div style={{ position: "absolute", top: 1310, left: 0, right: 0, textAlign: "center", fontFamily: SANS, fontWeight: 400, fontSize: 46, lineHeight: 1.3, color: C.softWhite, opacity: played, transform: `translateY(${(1 - played) * 30}px)` }}>
+        Every note you just heard
+        <br />
+        was played by Campfire.
       </div>
     </Stage>
   );
