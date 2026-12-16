@@ -55,5 +55,6 @@
 - Introduces each version once, after the app is on screen and startup imports and their reviews have finished.
 - `UserPreferences.seenWhatsNewVersions` remembers every introduced version and the first installed one, which is
   skipped in favor of the onboarding.
-- An empty `whats_new_message` suppresses the dialog and still records the version; the prepare-release skill replaces
-  or clears it for every release.
+- An empty `whats_new_message` suppresses the dialog and still records the version, unless the release has a card
+  (`whats_new_card_title`, shown above the changes); the prepare-release skill replaces or clears both for every release.
+  A card only when the owner asks for one, and its button opens only a page of Campfire's own website.

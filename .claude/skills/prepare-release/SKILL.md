@@ -106,7 +106,8 @@ them. If a change has no effect a user could notice, it is not in the notes.
    - the bullets as the dialog shows them, ranked, each `**Headline**` and its description, with its word count;
    - the cluster table, marking which clusters made it and why the rest did not;
    - the stores' `whats-new en` block (**Style — the store "what's new"**) with its character count, and which
-     bullets it dropped.
+     bullets it dropped;
+   - the highlighted card, if the release has one (step 8).
 
    Then **stop and wait for the user's answer**. Revise by their feedback and show the whole changelog again, as
    many rounds as it takes. Only an explicit approval ("approved", "looks good", "go ahead") ends the review; until
@@ -135,6 +136,20 @@ them. If a change has no effect a user could notice, it is not in the notes.
    change to announce, explicitly set `<string name="whats_new_message"></string>` in **every one** of those files. Never leave
    the previous release's text behind. Blank or whitespace-only messages suppress the dialog; the app still records
    the version as handled. The first installed version is always skipped, whatever its message contains.
+
+   **The highlighted card** above the bullets is for one thing a release sets apart, such as something to get from the
+   website. It is **only there when the user asks for one**: never propose or add one unasked. It is `whats_new_card_title`,
+   `whats_new_card_message`, and `whats_new_card_button` in every `strings.xml`, and the page its button opens,
+   `WHATS_NEW_CARD_URL` in `WhatsNewCard.kt` (a page of campfire-songbook.com that is live before the release).
+   - **Asked for one:** a title of a few words, one sentence, and a button of two or three words saying what it leads to;
+     an empty button text leaves the button out. Show the English texts and the address with the changelog of step 7, and
+     once approved translate them into every language as the bullets are. Naming no platform applies to it too.
+   - **Not asked for one:** a card belongs to one release. If its English texts are the same at the last tag
+     (`git show <last tag>:presentation/resources/src/commonMain/composeResources/values/strings.xml`), it is the last
+     release's: empty all three strings in **every** file. If they were written since that tag, it was made for this
+     release: keep it, and show it with the changelog of step 7.
+   - The card is not a change: it is in neither the GitHub notes nor the stores' blocks unless the user asks.
+     With an empty changelog the dialog shows for the card alone.
 
    Once every `strings.xml` holds its final message, start the baseline profile recording (step 10) in the
    background, so it runs while the store listings are updated.
@@ -209,7 +224,7 @@ them. If a change has no effect a user could notice, it is not in the notes.
    and every store-control comment. Never write a second draft file.
    The tracked resources and generated profiles above are required changes, not extra drafts. Then tell the
    user, briefly:
-   - whether the in-app message was updated or cleared, and whether both Android profiles were regenerated;
+   - whether the in-app message and its card were updated or cleared, and whether both Android profiles were regenerated;
    - each `whats-new` block's character count;
    - which store listing files changed (each edited field, with its count), or that none needed a change, and that
      the release writes them into every store; that `<!-- <store> listings: false -->` leaves a store's listing as it

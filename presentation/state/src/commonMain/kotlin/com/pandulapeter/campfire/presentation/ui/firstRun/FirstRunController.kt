@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUse
 import com.pandulapeter.campfire.presentation.CAMPFIRE_VERSION_NAME
 import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.whats_new_card_title
 import com.pandulapeter.campfire.presentation.resources.whats_new_message
 import com.pandulapeter.campfire.presentation.ui.platform.hasPendingCrashReport
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -338,7 +339,7 @@ class FirstRunController(
      * stayed up rather than only as it closes still keeps a process ended with the dialog up after that from
      * introducing it again.
      * Keeping every introduced version also makes rolling back and returning to a version silent.
-     * An empty release message is recorded at once, so a small release introduces nothing.
+     * An empty release message without a card is recorded at once, so a small release introduces nothing.
      */
     suspend fun showWhatsNewOnVersionChange() {
         if (isFirstLaunch.await()) return
@@ -347,7 +348,7 @@ class FirstRunController(
         // An onboarding still owed is opened instead, and it introduces the app as it is now.
         if (preferences.isOnboardingPending) return recordWhatsNewVersion()
         awaitAppOnScreen()
-        if (LocalizedStrings.get(Res.string.whats_new_message).isNotBlank()) {
+        if (listOf(Res.string.whats_new_message, Res.string.whats_new_card_title).any { LocalizedStrings.get(it).isNotBlank() }) {
             awaitNothingInFront()
             if (dialogHost.showIfNoneIsShown(DialogType.WhatsNew)) {
                 // A close before the dialog's own delay ran out; being covered leaves the dialog where it is.

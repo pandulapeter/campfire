@@ -349,7 +349,7 @@ private fun CampfireDialog(
 
         DialogType.UnsavedChanges -> UnsavedChangesHost(viewModel = viewModel)
 
-        DialogType.WhatsNew -> RecordedWhatsNewDialog(viewModel)
+        DialogType.WhatsNew -> RecordedWhatsNewDialog(viewModel = viewModel, urlOpener = urlOpener)
 
         DialogType.SpreadTheWord -> SpreadTheWordHost(viewModel = viewModel, urlOpener = urlOpener)
         is DialogType.PageLink -> PageLinkHost(viewModel = viewModel, dialog = dialog, urlOpener = urlOpener)
@@ -423,7 +423,7 @@ private fun SongPlayingDialog(
 
 /** [WhatsNewDialog], recorded as seen once it has stayed up for [WHATS_NEW_SEEN_DELAY]. */
 @Composable
-private fun RecordedWhatsNewDialog(viewModel: CampfireViewModel) {
+private fun RecordedWhatsNewDialog(viewModel: CampfireViewModel, urlOpener: (String) -> Unit) {
     // Only once it has stayed up for a moment: Play's answer can arrive after the app is on screen and cover the dialog
     // with the update required screen, which takes it out of the composition and cancels this, and whose flow ends the
     // process (see FirstRunController.showWhatsNewOnVersionChange).
@@ -431,7 +431,7 @@ private fun RecordedWhatsNewDialog(viewModel: CampfireViewModel) {
         delay(WHATS_NEW_SEEN_DELAY)
         viewModel.firstRunController.onWhatsNewShown()
     }
-    WhatsNewDialog(onDismiss = viewModel.dialogHost::dismissDialog)
+    WhatsNewDialog(onOpenUrl = urlOpener, onDismiss = viewModel.dialogHost::dismissDialog)
 }
 
 /** How long What's new has to stay uncovered before it counts as seen. */

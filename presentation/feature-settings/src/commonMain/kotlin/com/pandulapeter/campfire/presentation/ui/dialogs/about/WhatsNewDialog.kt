@@ -41,11 +41,12 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.CloseWhenRequested
 /**
  * Each change gets its own row so wrapped lines stay aligned with the words rather than the bullet, a bold headline
  * with its description under it (`• **Headline** Description` in the resource; a row without the bold part is all
- * description). Only the list scrolls: the title and the way back to the songbook stay visible, even with a long
- * release or larger interface text.
+ * description), after the release's [WhatsNewCard], if it has one. Only they scroll: the title and the way back to the
+ * songbook stay visible, even with a long release or larger interface text.
  */
 @Composable
 fun WhatsNewDialog(
+    onOpenUrl: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     CloseWhenRequested(onDismiss)
@@ -72,6 +73,7 @@ fun WhatsNewDialog(
                     .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                WhatsNewCard(onOpenUrl = onOpenUrl)
                 changes.forEach { (headline, description) ->
                     Row(
                         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
