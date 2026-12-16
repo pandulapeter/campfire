@@ -10,10 +10,11 @@
 
 # tools/promo-video
 
-A 58.5-second promotional video in three formats, over music Campfire plays itself. The app is recorded headlessly from
+Two promotional videos, of 58.5 and 30 seconds, each in three formats, over music Campfire plays itself. The app is recorded headlessly from
 its real UI (`PromoShot`s in `tools/screenshots`' `Promo.kt`), the music is a song of the app's own format
-(`soundtrack.cho`) played by its backing engine (`PromoSoundtrack.kt`) and mixed by `mix_soundtrack.sh`, and the motion
-graphics are a Remotion composition (`src/`). `./regenerate.sh [all|music|footage|video]` builds it into
+(`soundtrack.cho`, and `soundtrack-short.cho` for the short one) played by its backing engine (`PromoSoundtrack.kt`) and
+mixed by the `mix_soundtrack*.sh` beside it, and the motion graphics are Remotion compositions (`src/Promo.tsx`,
+`src/PromoShort.tsx`). `./regenerate.sh [all|music|footage|video [long|short]]` builds them into
 `~/Desktop/Campfire Promo Video`, overwriting what is there; running and checking it is the `promo-video` skill. Not a
 Gradle module, and CI runs none of it.
 
@@ -32,7 +33,16 @@ so the app does not credit it.
 - What is seen is what is heard: the groovebox's tracks, the transposed key, the Chords tab's instruments, the tuner's
   four plucks, and the metronome's click are each in the music on the bar that shows them.
 
+- **The 30-second video** is 20 bars of 4/4 at 160 BPM (1800 frames), so its bars are as long as the long one's and the
+  clips that show no music serve both; the three that do are `PromoShort.kt`'s. It reuses the long video's scenes with
+  its own frames as their props: a change to a shared scene is looked at in both.
+
 ## The music
+
+- The short video's is the livelier, after the owner asked for it: a folk stomp in a major key, mixed as a record of a
+  band in a room is (two takes of every strummed instrument left and right, one reverb, highs cut above what a
+  microphone would bring). Its song in the app (`SAINTS` in `PromoShort.kt`) holds the same chords as
+  `soundtrack-short.cho`: change them together.
 
 - "Every note you just heard was played by Campfire." is on screen, so it has to stay true: the mix sets levels, places,
   and loudness, and adds no sound of its own. The song is in the public domain.

@@ -10,10 +10,10 @@
 # Regenerates the Campfire promo videos from the app's current UI into ~/Desktop/Campfire Promo Video, the way the
 # store screenshots are exported to the Desktop. See CLAUDE.md next to this file.
 #
-#   ./regenerate.sh            everything: the music, the footage, and the three videos
-#   ./regenerate.sh music      have the app play soundtrack.cho again, and mix it
+#   ./regenerate.sh            everything: the music, the footage, and the videos, a minute's and 30 seconds'
+#   ./regenerate.sh music      have the app play both songs (soundtrack*.cho) again, and mix them
 #   ./regenerate.sh footage    record the app again and re-encode the clips and stills (the slow part)
-#   ./regenerate.sh video      render the three formats and put the music on them
+#   ./regenerate.sh video      render each in three formats, with its music; `video long` or `video short` for one of the two
 #
 # CAMPFIRE_PROMO_OUT overrides where the videos are written.
 set -euo pipefail
@@ -21,18 +21,26 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 OUT="${CAMPFIRE_PROMO_OUT:-$HOME/Desktop/Campfire Promo Video}"
-FORMATS=("Promo:vertical-9x16" "PromoSquare:square-1x1" "PromoLandscape:landscape-16x9")
+# composition:file name:soundtrack
+VIDEOS=(
+  "Promo:vertical-9x16:soundtrack" "PromoSquare:square-1x1:soundtrack" "PromoLandscape:landscape-16x9:soundtrack"
+  "PromoShort:30s-vertical-9x16:soundtrack-short" "PromoShortSquare:30s-square-1x1:soundtrack-short"
+  "PromoShortLandscape:30s-landscape-16x9:soundtrack-short"
+)
 
 log() { printf '\n== %s\n' "$*"; }
 
 music() {
-  log "Playing soundtrack.cho in the app's engine"
-  local stems
-  stems="$(mktemp -d)/stems"
-  (cd "$REPO" && ./gradlew :tools:screenshots:run --args="--soundtrack $HERE/soundtrack.cho --out $stems" -q)
+  local stems song mix
   mkdir -p "$HERE/out"
-  "$HERE/mix_soundtrack.sh" "$stems" "$HERE/out/soundtrack.m4a"
-  rm -rf "$stems"
+  for song in soundtrack soundtrack-short; do
+    log "Playing $song.cho in the app's engine"
+    stems="$(mktemp -d)/stems"
+    (cd "$REPO" && ./gradlew :tools:screenshots:run --args="--soundtrack $HERE/$song.cho --out $stems" -q)
+    mix="mix_${song//-/_}.sh"
+    "$HERE/$mix" "$stems" "$HERE/out/$song.m4a"
+    rm -rf "$stems"
+  done
 }
 
 footage() {
@@ -75,13 +83,16 @@ footage() {
 }
 
 video() {
-  log "Rendering the three formats"
+  log "Rendering the videos${1:+ ($1)}"
   [ -d "$HERE/node_modules" ] || (cd "$HERE" && npm ci --silent)
   mkdir -p "$HERE/out"
-  for entry in "${FORMATS[@]}"; do
-    local id="${entry%%:*}" name="${entry##*:}"
+  local entry id name song
+  for entry in "${VIDEOS[@]}"; do
+    IFS=: read -r id name song <<<"$entry"
+    [ "${1:-}" = long ] && [ "$song" != soundtrack ] && continue
+    [ "${1:-}" = short ] && [ "$song" != soundtrack-short ] && continue
     (cd "$HERE" && npx remotion render src/index.ts "$id" "out/silent-$name.mp4" --codec=h264 --crf=14 --log=error)
-    ffmpeg -loglevel error -y -i "$HERE/out/silent-$name.mp4" -i "$HERE/out/soundtrack.m4a" \
+    ffmpeg -loglevel error -y -i "$HERE/out/silent-$name.mp4" -i "$HERE/out/$song.m4a" \
       -map 0:v -map 1:a -c:v copy -c:a copy -shortest -movflags +faststart "$OUT/campfire-promo-$name.mp4"
     echo "wrote campfire-promo-$name.mp4"
   done
@@ -92,7 +103,7 @@ mkdir -p "$OUT"
 case "${1:-all}" in
   music) music ;;
   footage) footage ;;
-  video) video ;;
+  video) video "${2:-}" ;;
   all) music; footage; video ;;
-  *) echo "usage: $0 [all|music|footage|video]" >&2; exit 1 ;;
+  *) echo "usage: $0 [all|music|footage|video [long|short]]" >&2; exit 1 ;;
 esac

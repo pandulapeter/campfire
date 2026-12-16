@@ -1,4 +1,6 @@
-# Campfire promo: cue sheet
+# Campfire promo: cue sheets
+
+## The long video
 
 The soundtrack is `soundtrack.cho`, "House of the Rising Sun" (traditional) as Campfire plays it; regenerate.sh renders,
 mixes, and puts it on the three videos.
@@ -23,3 +25,21 @@ mixes, and puts it on the three videos.
 | 33–34 | 0:48.0 | The laptop, the light theme sweeping over it, the iPad, the phone, and the platforms' names, one a half bar | Cm G7 |
 | 35–36 | 0:51.0 | "Free." "No ads." "No account." "Offline." | Four stabs, one each |
 | 37–39 | 0:54.0 | The icon, the name, the address, and "Every note you just heard was played by Campfire." | Cm, ringing out |
+
+## The 30-second video
+
+The soundtrack is `soundtrack-short.cho`, "When the Saints Go Marching In" (traditional), the whole tune once through.
+4/4 at 160 BPM, 30.0 s (1800 frames): a beat is 0.375 s, a bar 1.5 s.
+
+| Bars | Time | On screen | What the music does |
+|------|------|-----------|---------------------|
+| 1 | 0:00.0 | The song close up, its verse counted in; "A songbook" | Four clicks, the tune's pickup over them |
+| 2–4 | 0:01.5 | The phone lands; the backing lights each chord; "that plays along."; the icon and the name on bar 3's second half | The stomp: C Am Em |
+| 5–7 | 0:06.0 | The Backing screen, drums, bass, guitar, and banjo unmuted half a bar apart; "A backing for every song." | Each comes in as it is unmuted: F C Am |
+| 8–11 | 0:10.5 | A website's chord page, shared on bar 9's third beat; Campfire opens the song; a chord moved by hand; the other sources | Pulled back, a snare roll from the share, the band again: G G7 C C7 |
+| 12–13 | 0:16.5 | The song transposed while it plays, +1 on bar 12's third beat, +2 on bar 13 | F F♯, G A7: the climb into D |
+| 14 | 0:19.5 | The Chords tab, mandolin to banjo; "Tuner", "Metronome", "Scales" | The finale, everything playing: D |
+| 15 | 0:21.0 | A song dragged up a setlist, dropped on the third beat; "PDF export", "Share links & QR codes" | Bm A7 |
+| 16–17 | 0:22.5 | The laptop, the light theme, the iPad, the phone, and the platforms' names | D, G A7 |
+| 18 | 0:25.5 | "Free." "No ads." "No account." "Offline.", one a beat, staying | Four stabs: D G A7 A7 |
+| 19–20 | 0:27.0 | The icon, the name, the address, and who played the music | D with a banjo roll, and the last hit ringing out |

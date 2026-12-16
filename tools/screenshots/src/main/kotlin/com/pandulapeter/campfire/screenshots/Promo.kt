@@ -33,6 +33,7 @@ import kotlin.math.sin
  * The footage of the promotional video: clips the app is recorded playing at 60 frames a second, and stills. The video is
  * cut to the music the app itself plays for it ([renderPromoSoundtrack]), in 6/8 at an eighth note every
  * [FRAMES_PER_EIGHTH] frames, so what a clip does on a multiple of them is heard on the beat when the clip starts on a bar.
+ * The 30-second video's own clips are [shortPromoShots].
  *
  * @property isClip Whether the shot's drive records frames; a still is only the picture the shot ends on.
  */
@@ -319,16 +320,16 @@ internal val promoShots: List<PromoShot> by lazy {
                 },
             ),
         ),
-    )
+    ) + shortPromoShots
 }
 
 /** A song in one column scrolling by itself, its text large enough to be read on a phone in a video. */
-private val continuousSong = mapOf("fontScale" to JsonPrimitive(1.1f), "songLayout" to JsonPrimitive(SongLayout.CONTINUOUS.id))
+internal val continuousSong = mapOf("fontScale" to JsonPrimitive(1.1f), "songLayout" to JsonPrimitive(SongLayout.CONTINUOUS.id))
 
-private val metronome get() = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+internal val metronome get() = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
 
 /** Waits until the backing just started is on the engine, which arranges it off the main thread. */
-private suspend fun ShotScope.awaitBacking() {
+internal suspend fun ShotScope.awaitBacking() {
     withTimeoutOrNull(BACKING_TIMEOUT_MILLIS) {
         while (!viewModel.metronomeController.backingPlayer.isOnEngine) settle(FRAME_MILLIS)
     } ?: error("The backing never started.")
@@ -345,7 +346,7 @@ private suspend fun ShotScope.playVerse() {
 }
 
 /** The play chip on the line of the section headed [section]. */
-private fun ShotScope.playChipOf(section: String): Offset {
+internal fun ShotScope.playChipOf(section: String): Offset {
     val heading = checkNotNull(centerOf(section)) { "The song shows no $section." }
     return checkNotNull(centersOf(string("song_details_backing_play")).minByOrNull { abs(it.y - heading.y) }) { "No section of the song can be played." }
 }
@@ -398,10 +399,10 @@ internal fun reading(note: Int, cents: Float) = TunerReading(
 private const val VIDEO_BPM = 240
 private const val FRAMES_PER_EIGHTH = 15
 private const val EIGHTHS_PER_BAR = 6
-private const val FRAMES_PER_BAR = FRAMES_PER_EIGHTH * EIGHTHS_PER_BAR
+internal const val FRAMES_PER_BAR = FRAMES_PER_EIGHTH * EIGHTHS_PER_BAR
 
 /** How far every clip runs on past its scene, under the next one coming in. */
-private const val TAIL_FRAMES = 20
+internal const val TAIL_FRAMES = 20
 private const val BACKING_TIMEOUT_MILLIS = 20_000L
 private const val IN_TUNE_CENTS = 3f
 
@@ -410,7 +411,7 @@ private const val VERSE_Y = 0.22f
 private const val VERSE_LOOP_BAR = 13
 
 /** How the app bar's key chip starts for a screen reader; the resource takes the key, so its text is not among the plain ones. */
-private const val KEY_CHIP = "Key: "
+internal const val KEY_CHIP = "Key: "
 
 /** The bar of the groovebox's clip each of the muted tracks comes in on, by its place in [GROOVEBOX_DRAFT]'s style. */
 private val GROOVEBOX_ENTRANCES = listOf(1 to 3, 2 to 4, 3 to 5)
