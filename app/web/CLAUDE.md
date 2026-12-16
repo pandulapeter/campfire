@@ -55,6 +55,14 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   input hands a field's value to its hidden element late, after the browser applied a newer edit there (a multi-line
   insert splits the node, a deletion shortens it), and a selection past the node's end threw inside Compose, stopping the
   whole app with the typed text lost (Compose Multiplatform 1.13; remove once upstream stops applying stale values).
+- **`campfire-text-input` changes what Compose reads off key and `beforeinput` events** (tested, and in the built site
+  by `run_web_flows.mjs`'s editor flow, Chrome only): Compose 1.13 applies typing and Backspace at the browser's target
+  range, which Chrome and Safari put before a final line break the caret stands after and which is stale while Compose
+  still writes an older value, and it ignored Cmd+Backspace (CMP-11260, CMP-11268, CMP-11238). A letter typed carries
+  no range (Compose's caret); a keyboard's Backspace (one with a `code`) goes to Compose as a key, as Enter and Delete
+  do, its `beforeinput` prevented and empty; a range left to the browser is moved past a final break. Composition,
+  autocorrect, suggestions, and on-screen keyboards' Backspace are untouched. Remove it with the guard once Compose
+  edits at its own caret.
 - `#app` has `touch-action: none`, overriding Compose's `pan-x pan-y`, so the browser never takes a drag still inside
   Compose's touch slop. Set on the container because the canvas is in Compose's shadow root.
 

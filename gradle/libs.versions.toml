@@ -43,7 +43,8 @@ hyperether-localization = "2.0.1" # https://github.com/hyperether/compose-multip
 jbr-api = "1.12.0" # https://github.com/JetBrains/JetBrainsRuntimeApi/releases
 # Bumped with jetbrains-compose-material3, androidx-lifecycle, and androidx-navigation3 (their .module files' requires on
 # foundation and runtime). On every bump, check whether LazyGridPrefetch.kt's flag still exists and the bug it avoids is
-# fixed, then drop it.
+# fixed, then drop it. Also whether the web's text input still needs index.html's campfire-text-input and
+# campfire-selection-guard (CMP-11260, CMP-11268, CMP-11238): app/web/CLAUDE.md.
 jetbrains-compose = "1.13.0" # https://github.com/JetBrains/compose-multiplatform/releases
 jetbrains-compose-material3 = "1.13.0" # https://github.com/JetBrains/compose-multiplatform-core/releases (org.jetbrains.compose.material3)
 #noinspection UnusedVersionCatalogEntry

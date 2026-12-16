@@ -65,6 +65,91 @@
             };
         }(window.Selection.prototype, window.Node));
     </script>
+    <!-- Compose's web text input applies each letter typed and each Backspace at the range the browser reports for its
+         hidden element in beforeinput, not at the field's own caret, and the two disagree: Chrome and Safari measure a
+         caret standing after the text's last line break as if it stood before it (a letter typed on the empty last line
+         went onto the line above, Backspace there took a letter instead of the break), and a range measured while
+         Compose was still writing an older value into the element put fast typing out of order. A deletion to the line's
+         start (Cmd+Backspace) it did not apply at all. This changes what Compose reads off the events, before it reads
+         them. A letter typed carries no range, so Compose puts it at its own caret, as every other platform does. A
+         Backspace of a keyboard with keys (one naming its key's code) goes to Compose as a key, as Enter and Delete
+         already do, so that Compose deletes at its own caret by its own key bindings (a letter, a word with Alt, to the
+         line's start with Cmd), and its beforeinput leaves the element as it is and carries no edit. A range left to
+         the browser is moved past a final line break the caret stands after. Edits that come without their key (IME
+         composition, dead keys, autocorrect, suggestions, dictation, a phone's on-screen keys) are left as they come. -->
+    <script id="campfire-text-input" type="application/javascript">
+        (function (win) {
+            var CARET_EDITS = { insertText: true, deleteContentBackward: true, deleteWordBackward: true };
+            var keyDown = null;
+            // The element is in Compose's shadow root, so the window sees the event as its host's.
+            function isComposeInput(event) {
+                var target = event.composedPath()[0];
+                return !!target && !!target.classList && target.classList.contains('compose-backing-field');
+            }
+            function answer(event, name, value) {
+                Object.defineProperty(event, name, { value: value, configurable: true });
+            }
+            function isKeyboardBackspace(event) {
+                return event.code === 'Backspace';
+            }
+            // Where Compose last put a caret into the element: a selection it sets, as WebKit shows the window none
+            // inside a shadow root.
+            var caret = null;
+            var setBaseAndExtent = win.Selection.prototype.setBaseAndExtent;
+            win.Selection.prototype.setBaseAndExtent = function (anchorNode, anchorOffset, focusNode, focusOffset) {
+                caret = anchorNode === focusNode && anchorOffset === focusOffset ? { node: focusNode, offset: focusOffset } : null;
+                return setBaseAndExtent.apply(this, arguments);
+            };
+            // The range of an edit made at the caret, moved past a final line break when the browser put it before
+            // one Compose's caret stands after; null when the range is the browser's own.
+            function pastFinalBreak(type, range) {
+                var node = range.endContainer;
+                if (node.nodeType !== win.Node.TEXT_NODE || !caret || caret.node !== node) return null;
+                var length = node.data.length;
+                if (caret.offset !== length || range.endOffset !== length - 1 || node.data[length - 1] !== '\n') return null;
+                if (type === 'insertText' && !range.collapsed) return null;
+                return new win.StaticRange({
+                    startContainer: node,
+                    startOffset: type === 'insertText' ? length : length - 1,
+                    endContainer: node,
+                    endOffset: length
+                });
+            }
+            win.addEventListener('keydown', function (event) {
+                keyDown = isComposeInput(event) && !event.isComposing ? { key: event.key, code: event.code } : null;
+                // Compose leaves a key named Backspace to its beforeinput.
+                if (keyDown && keyDown.key === 'Backspace' && isKeyboardBackspace(event)) answer(event, 'key', 'Backspace key');
+            }, true);
+            win.addEventListener('keyup', function () {
+                keyDown = null;
+            }, true);
+            win.addEventListener('beforeinput', function (event) {
+                var key = keyDown;
+                keyDown = null;
+                if (!isComposeInput(event) || event.isComposing) return;
+                var type = event.inputType;
+                var targetRanges = event.getTargetRanges;
+                if (key && key.key === 'Backspace' && isKeyboardBackspace(key) && /^delete.*Backward$/.test(type)) {
+                    event.preventDefault();
+                    answer(event, 'getTargetRanges', function () {
+                        return [];
+                    });
+                    return;
+                }
+                var typed = type === 'insertText' && !!key && key.key === event.data;
+                if (!typed && !CARET_EDITS[type]) return;
+                // Read when Compose reads them, inside its shadow root: the window is shown no ranges there.
+                answer(event, 'getTargetRanges', function () {
+                    var ranges = targetRanges.call(event);
+                    var range = ranges[0];
+                    if (!range) return ranges;
+                    if (typed && range.collapsed) return [];
+                    var moved = pastFinalBreak(type, range);
+                    return moved ? [moved] : ranges;
+                });
+            }, true);
+        }(window));
+    </script>
     <!-- The decisions behind keeping the app in the browser and handing it shared links (see the end of the page),
          apart from everything that acts on them so that app/web/tests/offline.test.cjs can run them as they are. Plain
          functions of what the build says, what the cache holds, what the deployment answered, and what the address and

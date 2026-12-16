@@ -200,7 +200,7 @@ jobs:
       # The web build's storage worker and what keeps the build in the browser are JavaScript, tested by Node rather
       # than by Gradle.
       - name: Run the web build's JavaScript tests
-        run: node --test app/web/tests/opfs-writer.test.cjs app/web/tests/offline.test.cjs app/web/tests/selection-guard.test.cjs
+        run: node --test app/web/tests/opfs-writer.test.cjs app/web/tests/offline.test.cjs app/web/tests/selection-guard.test.cjs app/web/tests/text-input.test.cjs
 
   compile:
     name: Compile every platform

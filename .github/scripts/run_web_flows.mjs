@@ -335,6 +335,51 @@ async function type(text) {
     }
 }
 
+const KEYS = {
+    Enter: { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' },
+    // The editing command beside the key, which a Mac's headless Chrome needs to edit at all (its key bindings are the
+    // system's). A word is deleted with Alt+Backspace on a Mac, Ctrl+Backspace elsewhere, as Compose binds them.
+    Backspace: { key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8, commands: ['deleteBackward'] },
+    DeleteWord: {
+        key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8, commands: ['deleteWordBackward'],
+        modifiers: process.platform === 'darwin' ? 1 : 2,
+    },
+};
+
+/** Presses the keys one after another without waiting for the screen, a letter or a name of KEYS each. */
+async function press(...keys) {
+    for (const key of keys) {
+        const event = KEYS[key] ?? { key, text: key };
+        await page('Input.dispatchKeyEvent', { type: 'keyDown', ...event });
+        await page('Input.dispatchKeyEvent', { type: 'keyUp', key: event.key, code: event.code, windowsVirtualKeyCode: event.windowsVirtualKeyCode });
+    }
+}
+
+/** Waits for the text field's whole text, as the app holds it, to end with the text. */
+async function waitForFieldEnding(ending) {
+    const startedAt = Date.now();
+    let text;
+    for (;;) {
+        checkThrown();
+        text = await evaluate(`(() => {
+            const fields = [];
+            const walk = (scope) => scope.querySelectorAll('*').forEach((element) => {
+                if (element.getAttribute('role') === 'textbox') fields.push(element.textContent);
+                if (element.shadowRoot) walk(element.shadowRoot);
+            });
+            walk(document);
+            return fields;
+        })()`);
+        if (text.some((field) => field.endsWith(ending))) {
+            return;
+        }
+        if (Date.now() - startedAt > STEP_TIMEOUT / 3) {
+            throw new Error(`No text field ended with ${JSON.stringify(ending)}: ${JSON.stringify(text.map((field) => field.slice(-60)))}.`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+}
+
 /** Drops the files on the middle of the page, as a drag from the desktop does. */
 async function drop(...files) {
     const [width, height] = await evaluate('[innerWidth, innerHeight]');
@@ -404,7 +449,7 @@ try {
     });
 
     // A song written from the songs list: its title typed into the New song form, a line with a chord typed into the
-    // editor, saved, and there at the next visit.
+    // editor and lines typed, broken, and deleted after it, saved, and there at the next visit.
     await flow('editor', async () => {
         await tap(/^New song$/);
         await tap(/^Create a song$/);
@@ -417,6 +462,16 @@ try {
         // text. A wide window shows the editor beside the song's details, so the field is no more than its left half.
         await tap(/^\{title: Typed Song\}$/);
         await type('[G]Typed by the flow');
+        // Where each key lands, at the end of the text and with keys sent faster than frames are drawn: Compose 1.13
+        // put them at the browser's idea of the caret, which Chrome has before a final line break (index.html's
+        // campfire-text-input).
+        await waitForFieldEnding('{end_of_verse}\n[G]Typed by the flow');
+        await press('Enter', 'o', 'n', 'e', 'Enter', 't', 'w', 'o');
+        await waitForFieldEnding('flow\none\ntwo');
+        await press('Enter', 'Backspace', 'Enter', 'k', 'e', 'y', 'n', 'Backspace', 'b', 'o', 'a', 'r', 'd');
+        await waitForFieldEnding('flow\none\ntwo\nkeyboard');
+        await press('DeleteWord', 'Backspace', 'DeleteWord', 'Backspace', 'DeleteWord', 'Backspace');
+        await waitForFieldEnding('{end_of_verse}\n[G]Typed by the flow');
         await tap(/^Save$/);
         await tap(/^Close$/);
         // The first song opened asks how songs are laid out.
