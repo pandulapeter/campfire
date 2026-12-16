@@ -56,7 +56,7 @@ internal fun Modifier.highlightedLines(
         val drawn = band.value
         val firstLine = drawn?.let { fieldLayout.getLineForVerticalPosition(it.first.toFloat()) } ?: 0
         val lastLine = drawn?.let { fieldLayout.getLineForVerticalPosition(it.last.toFloat()) } ?: (fieldLayout.lineCount - 1)
-        lineLayouts.startDrawing(style = style)
+        lineLayouts.startDrawing(style = style, fieldLayout = fieldLayout)
         for (line in firstLine..lastLine) {
             val drawnLine = lineLayouts.drawnLine(fieldLayout, line) { start, end ->
                 lineSpans(

@@ -94,7 +94,7 @@ internal class DrawnLettersTest {
             constraints = Constraints(minWidth = 4_000),
         )
         val lineLayouts = LineLayouts(measurer)
-        lineLayouts.startDrawing(style = style)
+        lineLayouts.startDrawing(style = style, fieldLayout = fieldLayout)
         val search = SearchHighlights(matchStarts = listOf(text.indexOf("[C]"), text.lastIndexOf("[G]")), length = 4, currentIndex = 1)
         val problems = listOf(FieldProblem(range = text.indexOf("{start") until text.indexOf("{start") + 9, reason = REASON))
         val misplaced = mutableListOf<String>()

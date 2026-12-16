@@ -16,6 +16,8 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 
 /**
  * The layouts of the lines [highlightedLines] draws, each line laid out alone with its own styles, kept from one drawing
@@ -36,15 +38,23 @@ internal class LineLayouts(
     private var kept = HashMap<Line, TextLayoutResult>()
     private var drawn = HashMap<Line, TextLayoutResult>()
 
+    private var density: Density? = null
+    private var layoutDirection: LayoutDirection? = null
+
     /**
-     * Starts a drawing in [style], forgetting what was laid out in another. The lines are laid out in the [measurer]'s
-     * density and direction, the field's: `rememberTextMeasurer` makes a new measurer, and so new [LineLayouts], for
-     * another density, font scale, or direction.
+     * Starts a drawing in [style] of the lines of [fieldLayout], forgetting what was laid out in another style, density,
+     * or direction. The lines are laid out in the density, font scale, and direction the field's layout was, never the
+     * screen's of the moment: iOS keeps the field's layout from before a change of the text size until the text changes,
+     * and letters in the new size would stand off its caret.
      */
-    fun startDrawing(style: TextStyle) {
-        if (style != this.style) {
+    fun startDrawing(style: TextStyle, fieldLayout: TextLayoutResult) {
+        val density = fieldLayout.layoutInput.density
+        val layoutDirection = fieldLayout.layoutInput.layoutDirection
+        if (style != this.style || density != this.density || layoutDirection != this.layoutDirection) {
             kept.clear()
             this.style = style
+            this.density = density
+            this.layoutDirection = layoutDirection
         }
     }
 
@@ -83,6 +93,8 @@ internal class LineLayouts(
             // Never wrapped, as the field's lines never are, and never cut, whatever its width.
             softWrap = false,
             constraints = Constraints(),
+            layoutDirection = checkNotNull(layoutDirection),
+            density = checkNotNull(density),
         )
         drawn[line] = layout
         return layout

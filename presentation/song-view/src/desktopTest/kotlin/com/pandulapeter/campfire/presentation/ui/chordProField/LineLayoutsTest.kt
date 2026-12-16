@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.presentation.ui.registerComposeUiRuntime
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 
@@ -45,8 +46,15 @@ internal class LineLayoutsTest {
         assertNotSame(before, drawFirstLine(lineLayouts))
     }
 
-    private fun drawFirstLine(lineLayouts: LineLayouts): TextLayoutResult {
-        lineLayouts.startDrawing(style = TextStyle.Default)
+    @Test
+    fun `a line is drawn in the text size the field was laid out in, not the screen’s`() {
+        val largerField = measurer.measure("[C]Sing along\n[G]and on", density = Density(density = 1f, fontScale = 2f))
+        val layout = drawFirstLine(LineLayouts(measurer), largerField)
+        assertEquals(largerField.getLineRight(0) - largerField.getLineLeft(0), layout.size.width.toFloat(), absoluteTolerance = 1f)
+    }
+
+    private fun drawFirstLine(lineLayouts: LineLayouts, fieldLayout: TextLayoutResult = this.fieldLayout): TextLayoutResult {
+        lineLayouts.startDrawing(style = TextStyle.Default, fieldLayout = fieldLayout)
         val layout = lineLayouts.drawnLine(fieldLayout, line = 0) { _, _ -> emptyList() }.layout
         lineLayouts.finishDrawing()
         return layout
