@@ -28,20 +28,24 @@ import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll
 import com.pandulapeter.campfire.presentation.resources.songs_paste_from_clipboard
 import com.pandulapeter.campfire.presentation.resources.tuner_open_settings
 import com.pandulapeter.campfire.presentation.resources.tuner_open_sound_settings
+import com.pandulapeter.campfire.presentation.resources.visual_paste_lyrics
 
 /**
  * The controls the random walk never presses, as their labels read in every language the walk may switch to:
- * - reading the clipboard (Paste a song, a page link's Paste) asks AWT's system clipboard, which a headless JVM refuses;
- * - writing it (sharing the app where nothing can share, copying the log's address) goes through the same clipboard;
+ * - reading the clipboard (Paste a song, a page link's Paste, Paste lyrics) answers off the test's clock, so that a seed
+ *   would not take the same path twice;
+ * - writing it (sharing the app where nothing can share, copying the log's address) asks AWT's system clipboard, which a
+ *   headless JVM refuses;
  * - the tuner's way to the system's settings runs `open` or `rundll32` for real on a Mac or Windows;
  * - a song scrolling by itself awaits a frame forever, so the test never becomes idle again (`AutoScrollTest` drives it).
  *
- * A control missed here fails its step with a `HeadlessException`: a harness failure, fixed here, never in the app.
+ * One missed here is a harness failure, fixed here, never in the app.
  */
 internal fun avoidedLabels(): Set<String> {
     val resources = listOf(
         Res.string.songs_paste_from_clipboard,
         Res.string.page_link_paste,
+        Res.string.visual_paste_lyrics,
         Res.string.settings_share_app,
         Res.string.log_dialog_copy_address,
         Res.string.tuner_open_settings,
