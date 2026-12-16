@@ -42,7 +42,6 @@ internal class DrawnLettersTest {
         registerComposeUiRuntime()
     }
 
-
     @Test
     fun `the letters of a left to right song are drawn where the field lays them out`() = assertDrawnWhereLaidOut(
         text = listOf(
