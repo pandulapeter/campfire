@@ -45,8 +45,7 @@ so the app does not credit it.
 ## What assumes today's app
 
 - `Promo.kt` assumes where the chorus's play chip, the key chip, and the Playing sheet's stepper are, the order of the
-  style's tracks, the setlist's grip indexes, where the pasted song's moved chord is drawn, and the frames above. The
-  setlist is short enough not to scroll: a longer one jumps as the dragged song is dropped.
+  style's tracks, the setlist's grip indexes, where the pasted song's moved chord is drawn, and the frames above.
 - `WebPage.tsx` draws a made-up site holding the words of `PastedChordSheet.kt`: change them together.
 - The claims on screen are text in `Promo.tsx`: the feature chips, the number of built-in styles, the instruments the
   Chords clip switches to, the transposition badge, the platform list, and "Free. No ads. No account. Offline."
