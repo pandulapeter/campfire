@@ -14,6 +14,7 @@ package com.pandulapeter.campfire.metronome.implementation
 import com.pandulapeter.campfire.metronome.api.model.MetronomeAudioIssue
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -168,7 +169,8 @@ internal class WebAudioOutput : AudioOutput {
         stream.prepare(sink)
         var isRunning = isContextRunning()
         var isLost = false
-        job = scope.launch {
+        // The context's clock runs on without this job: a failure left unsaid would be a click that plays on in silence.
+        job = scope.launch(CoroutineExceptionHandler { _, _ -> listener.onLost(MetronomeStopReason.OUTPUT_FAILED) }) {
             while (isActive) {
                 stream.schedule(
                     clock = {

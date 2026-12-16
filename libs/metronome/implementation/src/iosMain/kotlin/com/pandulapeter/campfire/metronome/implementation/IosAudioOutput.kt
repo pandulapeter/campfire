@@ -134,10 +134,20 @@ internal class IosAudioOutput : AudioOutput {
         // the moment the thread got round to its first render. Here and not on the feed thread: a play() made after a
         // stop() or a configuration change stopped the engine raises an Objective-C exception, and only this coroutine
         // runs start and stop.
-        buffers.forEach { buffer -> scheduleNext(player, stream, samples, buffer, frames, freeBuffers) }
+        try {
+            buffers.forEach { buffer -> scheduleNext(player, stream, samples, buffer, frames, freeBuffers) }
+        } catch (throwable: Throwable) {
+            stop()
+            throw throwable
+        }
         player.play()
         NSThread {
-            feed(player, stream, buffers, samples, frames, freeBuffers, gapTracker)
+            // Nothing may leave the block of a thread: an exception that does ends the process on Kotlin/Native.
+            try {
+                feed(player, stream, buffers, samples, frames, freeBuffers, gapTracker)
+            } catch (_: Throwable) {
+                if (this.player === player) listener.onLost(MetronomeStopReason.OUTPUT_FAILED)
+            }
         }.apply {
             qualityOfService = NSQualityOfServiceUserInteractive
             name = "Metronome"

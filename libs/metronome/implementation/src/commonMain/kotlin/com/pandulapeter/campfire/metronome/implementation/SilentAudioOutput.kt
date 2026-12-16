@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.metronome.implementation
 
+import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,10 +40,16 @@ internal class SilentAudioOutput(
         val mark = timeSource.markNow().also { startMark = it }
         val aheadFrames = AudioOutput.queuedFrames(SAMPLE_RATE).toLong()
         job = scope.launch(dispatcher) {
-            while (isActive) {
-                val now = AudioClock.framesIn(mark.elapsedNow().inWholeMicroseconds, SAMPLE_RATE)
-                stream.schedule(nowFrame = now, untilFrame = now + aheadFrames) { _, _, _, _ -> }
-                delay((AudioOutput.CHUNK_SECONDS * 1000).toLong())
+            try {
+                while (isActive) {
+                    val now = AudioClock.framesIn(mark.elapsedNow().inWholeMicroseconds, SAMPLE_RATE)
+                    stream.schedule(nowFrame = now, untilFrame = now + aheadFrames) { _, _, _, _ -> }
+                    delay((AudioOutput.CHUNK_SECONDS * 1000).toLong())
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                listener.onLost(MetronomeStopReason.OUTPUT_FAILED)
             }
         }
         return AudioOutputStart.Started()

@@ -18,6 +18,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 class SilentAudioOutputTest {
 
@@ -32,6 +34,28 @@ class SilentAudioOutputTest {
         assertEquals(12_000L, output.heardFrame())
         output.stop()
         assertEquals(-1L, output.heardFrame())
+    }
+
+    @Test
+    fun `a click that fails to be scheduled is reported as lost`() = runTest {
+        val lost = mutableListOf<MetronomeStopReason>()
+        val listener = object : AudioOutputListener {
+            override fun onLost(reason: MetronomeStopReason) {
+                lost += reason
+            }
+
+            override fun onAudioIssueChanged(issue: MetronomeAudioIssue?) = Unit
+        }
+        val output = SilentAudioOutput(this, FailingTimeSource, StandardTestDispatcher(testScheduler))
+        output.start(isPreview = false, createStream = { ClickStream(it, MetronomePattern(bpm = 120)) }, listener = listener)
+        testScheduler.advanceUntilIdle()
+        assertEquals(listOf(MetronomeStopReason.OUTPUT_FAILED), lost)
+    }
+
+    private object FailingTimeSource : TimeSource {
+        override fun markNow() = object : TimeMark {
+            override fun elapsedNow() = error("No clock")
+        }
     }
 
     private object NoListener : AudioOutputListener {
