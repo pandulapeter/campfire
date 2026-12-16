@@ -16,6 +16,9 @@ Read from the JaCoCo report of the UI tests (`ui_test_coverage.init.gradle`), in
 - Older gaps: a slice of the other files of the shared code with lines no test runs, a different slice each run
   (`--offset`), so that what the agent cannot reach from the desktop never holds up the rest of the app.
 
+Each file is one line naming its ranges, and no change is ever cut from the list: the next run counts from this one's
+commit, so a change left out here would not come up again as one.
+
 Prints nothing when there is nothing to list, so the workflow knows the agent has nothing to do.
 """
 
@@ -35,7 +38,6 @@ COMMON_NAMES = {
     "invoke", "copy", "equals", "hashCode", "toString", "content", "values",
     "show", "hide", "start", "stop", "open", "close", "layout", "measure", "draw", "clear", "reset", "update",
 }
-MAX_PLACES = 60
 
 
 def changed_lines(diff):
@@ -88,25 +90,35 @@ def callers(sources, names):
     for path, text in sources.items():
         for number, line in enumerate(text.splitlines(), start=1):
             if call.search(line) and not DECLARATION.search(line):
-                places.append((path, number, line.strip()))
+                places.append((path, number))
     return places
 
 
 def uncovered(changed, lines_run, sources):
-    """The changed lines and the callers that no test ran, each as (path, line number, line text)."""
-    unrun_changes = []
+    """The changed lines and the callers that no test ran, each as [by_file] lists them."""
+    unrun_changes = {}
     names = set()
     for path, numbers in sorted(changed.items()):
         text = sources.get(path, "")
-        source = text.splitlines()
         ran = lines_run.get(key_of(path), {})
-        unrun_changes += [(path, number, source[number - 1].strip()) for number in sorted(numbers) if ran.get(number) is False]
+        if unrun := {number for number in numbers if ran.get(number) is False}:
+            unrun_changes[path] = unrun
         names |= touched_declarations(text, numbers)
-    unrun_callers = [
-        place for place in callers(sources, names)
-        if lines_run.get(key_of(place[0]), {}).get(place[1]) is False and place[:2] not in {change[:2] for change in unrun_changes}
-    ]
-    return unrun_changes, unrun_callers
+    unrun_callers = {}
+    for path, number in callers(sources, names):
+        if lines_run.get(key_of(path), {}).get(number) is False and number not in unrun_changes.get(path, ()):
+            unrun_callers.setdefault(path, set()).add(number)
+    return by_file(unrun_changes, lines_run), by_file(unrun_callers, lines_run)
+
+
+def by_file(places, lines_run):
+    """[places] (path to line numbers) as (path, the number of lines, their ranges), the files with the most first."""
+    files = []
+    for path, numbers in places.items():
+        # Any other line with code splits a range, one no test ran too: it is not one of the places.
+        others = {number: number not in numbers for number in lines_run.get(key_of(path), {})}
+        files.append((path, len(numbers), unrun_ranges(others)))
+    return sorted(files, key=lambda file: (-file[1], file[0]))
 
 
 def unrun_ranges(ran):
@@ -153,26 +165,23 @@ def totals(lines_run, sources):
     return code, ran
 
 
-def places(entries):
-    shown = [f"- `{path}:{number}`: `{text}`" for path, number, text in entries[:MAX_PLACES]]
-    if len(entries) > MAX_PLACES:
-        shown.append(f"- … and {len(entries) - MAX_PLACES} more.")
-    return "\n".join(shown)
-
-
 def ranges_text(ranges):
     return ", ".join(str(first) if first == last else f"{first}–{last}" for first, last in ranges)
+
+
+def files_text(files):
+    return "\n".join(
+        f"- `{path}` ({count} {'line' if count == 1 else 'lines'}): {ranges_text(ranges)}" for path, count, ranges in files)
 
 
 def markdown(unrun_changes, unrun_callers, gaps, total):
     sections = []
     if unrun_changes:
-        sections.append("## Changed lines no UI test runs\n\n" + places(unrun_changes))
+        sections.append("## Changed lines no UI test runs\n\n" + files_text(unrun_changes))
     if unrun_callers:
-        sections.append("## Callers of changed code no UI test runs\n\n" + places(unrun_callers))
+        sections.append("## Callers of changed code no UI test runs\n\n" + files_text(unrun_callers))
     if gaps:
-        sections.append("## Older gaps: lines no UI test runs\n\n" + "\n".join(
-            f"- `{path}` ({count} {'line' if count == 1 else 'lines'}): {ranges_text(ranges)}" for path, count, ranges in gaps))
+        sections.append("## Older gaps: lines no UI test runs\n\n" + files_text(gaps))
     if not sections:
         return ""
     code, ran = total

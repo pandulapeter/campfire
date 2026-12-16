@@ -81,17 +81,29 @@ class UiTestGapsTest(unittest.TestCase):
         self.addCleanup(os.remove, path)
         changes, callers = uncovered({CHOICE: {5}}, coverage(path), SOURCES)
         self.assertEqual([], changes)
-        self.assertEqual([(BUTTON, 5, "ColorChoice(modifier = Modifier)")], callers)
+        self.assertEqual([(BUTTON, 1, [(5, 5)])], callers)
 
     def test_a_changed_line_no_test_runs_is_listed_but_a_line_without_code_is_not(self):
         path = report([("com/campfire/controls", "ColorChoice.kt", 5, False)])
         self.addCleanup(os.remove, path)
         changes, _ = uncovered({CHOICE: {3, 5}}, coverage(path), SOURCES)
-        self.assertEqual([(CHOICE, 5, "modifier = modifier.forgivingRounding(),")], changes)
+        self.assertEqual([(CHOICE, 1, [(5, 5)])], changes)
+
+    def test_changes_are_listed_by_file_with_the_most_first_and_split_by_unchanged_lines_no_test_ran(self):
+        path = report(
+            [("com/campfire/controls", "ColorChoice.kt", 4, False)]
+            + [("com/campfire/labels", "TagsSheet.kt", number, False) for number in (1, 2, 4, 5)])
+        self.addCleanup(os.remove, path)
+        changes, _ = uncovered({CHOICE: {4}, SHEET: {1, 2, 5}}, coverage(path), SOURCES)
+        self.assertEqual([(SHEET, 3, [(1, 2), (5, 5)]), (CHOICE, 1, [(4, 4)])], changes)
+
+    def test_every_changed_file_is_listed_however_many_there_are(self):
+        files = [(f"F{index}.kt", 1, [(1, 1)]) for index in range(500)]
+        self.assertEqual(500, markdown(files, [], [], (1000, 500)).count("- `F"))
 
     def test_a_comparison_with_a_changed_name_is_not_a_call(self):
         sources = {SHEET: "while (Swatch < end) {}\nval row = Swatch<Int>()\nSwatch { }"}
-        self.assertEqual([2, 3], [number for _, number, _ in callers(sources, {"Swatch"})])
+        self.assertEqual([2, 3], [number for _, number in callers(sources, {"Swatch"})])
 
     def test_lines_without_code_between_two_unrun_lines_do_not_split_their_range(self):
         self.assertEqual([(3, 7), (10, 10)], unrun_ranges({3: False, 7: False, 8: True, 10: False}))
@@ -107,7 +119,7 @@ class UiTestGapsTest(unittest.TestCase):
 
     def test_nothing_is_written_when_every_place_ran(self):
         self.assertEqual("", markdown([], [], [], (10, 10)))
-        self.assertIn("TagColorButton.kt:5", markdown([], [(BUTTON, 5, "ColorChoice()")], [], (10, 9)))
+        self.assertIn("TagColorButton.kt` (1 line): 5", markdown([], [(BUTTON, 1, [(5, 5)])], [], (10, 9)))
         self.assertIn("1–4, 9", markdown([], [], [(SHEET, 5, [(1, 4), (9, 9)])], (10, 5)))
 
 

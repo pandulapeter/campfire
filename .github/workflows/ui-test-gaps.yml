@@ -112,8 +112,9 @@ jobs:
           - Group the places by what a user does to get there; one place reached covers the others on its way. Skip what
             the desktop JVM cannot reach (another platform's source set, a real account, the microphone, the network)
             and a line that is only a log or a guard against what cannot happen; name each skipped group in the report.
-          - An older gap is listed by its line ranges: read the file to see what a user does there, and reach the
-            behaviour a user would notice (a menu opened, a choice saved, an error shown), not every line.
+          - Every place is listed by its file and line ranges: read the file (and `git diff $BASE..HEAD -- <file>` for a
+            change) to see what a user does there, and reach the behaviour a user would notice (a menu opened, a choice
+            saved, an error shown), not every line.
           - Where a commit of the range fixed a bug (its message starts with "Fix"), prove the step guards it: revert
             the fix's production lines, see the step fail, and restore them.
           - A step that fails because the app is wrong is a bug found. Fix it in the same commit as its test when the
