@@ -23,8 +23,9 @@ Plain suspend functions over `:data:model` types: no flows, no platform types.
   defaults) and throws for an unreadable document, since defaults would be saved over it; a document that does not
   decode loses only its bad fields. Credentials that can never be read again count as none; ones refused for a moment (a
   refusing Keystore or Keychain, a file somebody else holds) throw `LibraryStorageException`, so nothing saves over
-  them. An editor draft that does not decode counts as none; an unreadable editor or Backing draft throws
-  `LibraryStorageException`, so that the next edit does not write over it.
+  them. An editor draft that does not decode counts as none; an unreadable one throws
+  `LibraryStorageException`, so that the next edit does not write over it. An unreadable Backing draft is set aside
+  (`backing-draft.cho.bad`) and counts as none; it throws only where it cannot be set aside.
 
 ## Sources
 
