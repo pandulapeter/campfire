@@ -150,6 +150,43 @@ class ShareLinksTest {
     }
 
     @Test
+    fun `a link to a file on the website reads back in every form`() {
+        val siteLink = SharedLink.WebsiteFile(kind = SharedLinkKind.SETLIST, name = "christmas-2026", title = "Christmas by the Campfire")
+        assertEquals("https://campfire-songbook.com/s/#2.site.setlist.christmas-2026.Christmas%20by%20the%20Campfire", siteLink.landingUrl)
+        listOf(
+            siteLink.landingUrl,
+            "https://campfire-songbook.com/app/#${siteLink.payload}",
+            "https://campfire-songbook.com/s/?fbclid=IwAR0abc#${siteLink.payload}",
+            "campfire://s/${siteLink.payload}",
+            siteLink.payload,
+        ).forEach { assertEquals(siteLink, ShareLinks.parse(it), it) }
+    }
+
+    @Test
+    fun `a file on the website downloads from its folder there and is remembered by its name`() {
+        val siteLink = ShareLinks.parse("2.site.song.silent-night.Silent%20Night") as SharedLink.Readable
+        assertEquals("https://campfire-songbook.com/shared/silent-night.zip", siteLink.downloadUrl(googleDriveApiKey = "unused"))
+        assertEquals("site:silent-night", siteLink.importKey)
+        assertEquals(2, siteLink.version)
+    }
+
+    @Test
+    fun `a crafted website payload is no link`() {
+        listOf(
+            "2.site.setlist.christmas-2026",
+            "2.site.setlist..t",
+            "2.site.setlist.-christmas.t",
+            "2.site.setlist.Christmas.t",
+            "2.site.setlist.christmas/../x.t",
+            "2.site.setlist.%2E%2E%2Fapp.t",
+            "2.site.setlist.christmas.2026.t",
+            "2.site.setlist.${"a".repeat(65)}.t",
+            "2.site.playlist.christmas.t",
+            "2.site.setlist.christmas.%FF%FE",
+        ).forEach { assertNull(ShareLinks.parse(it), it) }
+    }
+
+    @Test
     fun `a version 2 link of a service this version does not know is a newer version’s`() {
         assertEquals(SharedLink.FromNewerVersion(2), ShareLinks.parse("https://campfire-songbook.com/s/#2.onedrive.song.k3jq7abcdz2m5x6y.abc.t"))
         assertEquals(SharedLink.FromNewerVersion(3), ShareLinks.parse("campfire://s/3.gdrive.song.k3jq7abcdz2m5x6y.$DRIVE_FILE_ID.t"))

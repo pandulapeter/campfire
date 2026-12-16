@@ -19,7 +19,7 @@ class InstallReferrerLinkTest {
 
     @Test
     fun `the landing page’s referrer is the link it names`() {
-        val link = assertIs<SharedLink.Readable>(installReferrerLink("campfire_link=$PAYLOAD"))
+        val link = assertIs<SharedLink.CloudCopy>(installReferrerLink("campfire_link=$PAYLOAD"))
         assertEquals("Campfire night", link.title)
         assertEquals("abcdefghijklmnop", link.shareId)
     }

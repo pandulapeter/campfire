@@ -64,8 +64,10 @@ before Import is a `StagedFileMissingException`, thrown before anything is writt
 - `share/ShareLinks` is the one grammar of shared links (the website's landing page copies its regex): it reads every
   form a platform hands over, tells a newer format (`SharedLink.FromNewerVersion`) from no link, and builds the download
   address from the validated parts, never from the link. Dropbox's links stay version 1; version 2 names its service
-  (`2.gdrive.<kind>.<shareId>.<fileId>.<title>`), an unknown one read as a newer format. A link's `importKey` is what
-  the import remembers, Drive's prefixed `gdrive:` so two services' ids never meet. A title's control characters read
+  (`2.gdrive.<kind>.<shareId>.<fileId>.<title>`), an unknown one read as a newer format. `2.site.<kind>.<name>.<title>`
+  is a zip on the website itself (`/shared/<name>.zip`), written by hand, never made by an app. A link's
+  `importKey` is what the import remembers, Drive's prefixed `gdrive:`, the website's `site:`, so two places' ids never
+  meet. A title's control characters read
   as spaces; its format characters, the joiners aside, are dropped.
 - `hashing/Sha256` is here because both sync and local storage hash files; `Sha256.Digest` hashes one in pieces, and a
   file-sized array goes through `hashToHexYielding` on a computation dispatcher. Content names and sync fingerprints

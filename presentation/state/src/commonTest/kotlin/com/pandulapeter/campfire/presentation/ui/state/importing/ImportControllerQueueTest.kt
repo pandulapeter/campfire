@@ -1299,7 +1299,7 @@ class ImportControllerQueueTest {
         assertEquals(listOf("other.cho"), assertIs<ImportReport.Review>(reportState.importReport.value).plan.songs.map { it.fileName })
     }
 
-    private val sharedLink = assertIs<SharedLink.Readable>(
+    private val sharedLink = assertIs<SharedLink.CloudCopy>(
         ShareLinks.create(
             provider = SyncProviderId.DROPBOX,
             kind = SharedLinkKind.SONG,

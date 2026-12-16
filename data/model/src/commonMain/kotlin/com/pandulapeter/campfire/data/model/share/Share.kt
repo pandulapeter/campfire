@@ -28,7 +28,7 @@ data class Share(
     val kind: SharedLinkKind,
     val fileName: String,
     val title: String,
-    val link: SharedLink.Readable,
+    val link: SharedLink.CloudCopy,
     val sharedAt: LocalDate?,
     val state: ShareState,
     val leftOutAttachmentCount: Int = 0,

@@ -40,8 +40,8 @@ Only these, all in `:data:source:remote:implementation`, the only module that ma
   switch removes it; the web build, and a desktop without WebView2 or WebKitGTK, never read one.
 - **Shared links**: sharing a song or setlist publishes a copy (with its pictures and, within a budget, the attachments
   its songs name) as a public link in the Dropbox or Google Drive connected for Sync, kept current by sync runs; opening
-  one downloads that zip from `dl.dropboxusercontent.com` or `www.googleapis.com`, with no account, keeping nothing
-  beyond the import.
+  one downloads that zip from `dl.dropboxusercontent.com` or `www.googleapis.com` (or, for one the website itself offers,
+  from `campfire-songbook.com/shared/`), with no account, keeping nothing beyond the import.
 - **Update check** (Android, iOS, macOS, Windows, Linux; not the web): asks
   `campfire-songbook.com/latest/<platform>/<version>.json` at most once per UTC day per installation, counted there as
   one active device; the platform and version in the path (the version again in the User-Agent) are all it carries (no
