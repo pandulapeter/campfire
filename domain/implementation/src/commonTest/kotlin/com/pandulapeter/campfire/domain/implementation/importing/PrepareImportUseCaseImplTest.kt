@@ -73,6 +73,16 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `the zero bytes an old tool padded a song with are no part of it`() = runTest {
+        val padding = ByteArray(2_048)
+        val texts = listOf("{title: A}\n[G]La la\n", "{title: B}\n{start_of_chorus}\n[G]La la\n{end_of_chorus}")
+
+        val plan = prepare()(texts.mapIndexed { index, text -> ImportedFile("$index.cho", text.encodeToByteArray() + padding) })
+
+        assertEquals(prepare()(texts.mapIndexed { index, text -> ImportedFile("$index.cho", text.encodeToByteArray()) }).songs.map { it.text }, plan.songs.map { it.text })
+    }
+
+    @Test
     fun `a style beside a song is planned as a style and never as a song`() = runTest {
         val style = "{x_campfire_start_of_style: label=\"Folk strum\" time=\"4/4\"}\n{x_campfire_track: kick: x . . . x . x .}\n"
 
