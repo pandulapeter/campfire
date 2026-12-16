@@ -9,26 +9,27 @@
  */
 import React from "react";
 import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { Lights, Snow, SnowCap } from "./christmas";
 
-// The soundtrack's 6/8 at 240 eighth notes a minute, at 60 fps: an eighth is 15 frames, half a bar (the beat the music is
-// felt in) 45, a bar 90.
-export const EIGHTH = 15;
-export const BEAT = 45;
+// The soundtrack's 4/4 at 160 beats a minute, at 60 fps: a beat is 22.5 frames, half a bar 45, a bar 90.
+export const BEAT = 22.5;
+export const HALF = 45;
 export const BAR = 90;
-export const beat = (n: number) => Math.round(n * BEAT);
 
 export const C = {
-  bg: "#15121C",
-  ink: "#E3E1EA",
-  lilac: "#D0BCFF",
-  orange: "#FE851E",
+  bg: "#4A0912",
+  ink: "#F4F1E6",
+  gold: "#FFC94D",
+  green: "#A5D79B",
   white: "#FFFFFF",
-  // The lines under the name and the subtitle, a step back from the white of everything else.
-  softWhite: "rgba(255,255,255,0.8)",
+  // The lines under the name, a step back from the white of everything else.
+  softWhite: "rgba(255,255,255,0.85)",
+  // Chips and badges: the dark green of the app's own surfaces in the footage.
+  chip: "rgba(16,33,21,0.95)",
 };
 
-/** The store listings' backdrop: the app's purple into its icon's orange. */
-export const GRADIENT = "linear-gradient(135deg, #5A49CA, #F57C00)";
+/** Christmas red, deep enough at both ends for white type. */
+export const GRADIENT = "linear-gradient(135deg, #7C0E1C, #C4252C)";
 
 export const fontFaces = `
 @font-face { font-family: Inter; font-weight: 400; src: url(${staticFile("fonts/inter_regular.ttf")}) format("truetype"); }
@@ -59,66 +60,55 @@ export const pulse = (frame: number, at: number, length = 18) => {
 export const ease = (frame: number, range: [number, number], out: [number, number], easing = Easing.bezier(0.22, 1, 0.36, 1)) =>
   interpolate(frame, range, out, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing });
 
-/** The backdrop of every scene, the light theme's included: static, the same in every format. */
-export const Backdrop: React.FC = () => <AbsoluteFill style={{ background: GRADIENT }} />;
+/** The backdrop of every scene, the light theme's included: the same in every format, with the snow and the lights on it. */
+export const Backdrop: React.FC = () => (
+  <AbsoluteFill style={{ background: GRADIENT }}>
+    <Snow />
+    <Lights />
+  </AbsoluteFill>
+);
 
-/** A generic phone frame, with no camera notch or island, around a screen of the given aspect ratio, sized by its [height]. */
-export const Phone: React.FC<{ height: number; children: React.ReactNode; light?: boolean }> = ({ height, children, light }) => {
-  const aspect = 1320 / 2868;
-  const bezel = height * 0.018;
-  const width = height * aspect;
+/**
+ * A screen in its bezel. The bezel is a ring painted over the screen, which runs on under it, so that the edge where they
+ * meet is the ring's own, smooth at any angle; a screen cut to its rounded corners would show the cut as stairs.
+ */
+const Framed: React.FC<{ width: number; height: number; bezel: number; radius: number | [number, number]; light?: boolean; children: React.ReactNode }> = ({ width, height, bezel, radius, light, children }) => {
+  const [top, bottom] = typeof radius === "number" ? [radius, radius] : radius;
+  const corners = (inset: number) => [top, top, bottom, bottom].map((corner) => `${Math.max(0, corner - inset)}px`).join(" ");
+  const hidden = bezel / 2;
   return (
-    <div
-      style={{
-        width: width + bezel * 2,
-        height: height + bezel * 2,
-        padding: bezel,
-        borderRadius: height * 0.075,
-        background: light ? "#D9D5E2" : "#0A090D",
-        boxShadow: `0 0 0 3px ${light ? "#BDB7C9" : "#2E2A38"}`,
-        position: "relative",
-      }}
-    >
-      <div style={{ width, height, borderRadius: height * 0.062, overflow: "hidden", position: "relative", background: "#000" }}>
-        {children}
+    <div style={{ position: "relative", width: width + bezel * 2, height: height + bezel * 2 }}>
+      <div style={{ position: "absolute", inset: hidden, borderRadius: corners(hidden), overflow: "hidden", background: light ? "#E4E0D6" : "#0A0D0B" }}>
+        <div style={{ position: "absolute", inset: hidden - 2 }}>{children}</div>
       </div>
+      <div style={{ position: "absolute", inset: 0, borderRadius: corners(0), border: `${bezel}px solid ${light ? "#E4E0D6" : "#0A0D0B"}`, boxShadow: `0 0 0 3px ${light ? "#BDB8AA" : "#35433A"}` }} />
+      <SnowCap width={width + bezel * 2} radius={top} bezel={bezel} />
     </div>
   );
 };
 
-/** A tablet or laptop frame around a landscape screen. */
-export const Slate: React.FC<{ width: number; aspect: number; children: React.ReactNode; laptop?: boolean; light?: boolean }> = ({
-  width,
-  aspect,
-  children,
-  laptop,
-  light,
-}) => {
+/** A generic phone frame, with no camera notch or island, around a screen of the given [aspect] ratio, sized by its [height]. */
+export const Phone: React.FC<{ height: number; aspect?: number; children: React.ReactNode; light?: boolean }> = ({ height, aspect = 1320 / 2868, children, light }) => (
+  <Framed width={height * aspect} height={height} bezel={height * 0.018} radius={height * 0.075} light={light}>
+    {children}
+  </Framed>
+);
+
+/** A tablet or laptop frame, its screen [width] wide. */
+export const Slate: React.FC<{ width: number; aspect: number; children: React.ReactNode; laptop?: boolean; light?: boolean }> = ({ width, aspect, children, laptop, light }) => {
   const bezel = width * (laptop ? 0.022 : 0.03);
-  const height = width / aspect;
   return (
     <div style={{ position: "relative" }}>
-      <div
-        style={{
-          width: width + bezel * 2,
-          height: height + bezel * 2,
-          padding: bezel,
-          borderRadius: laptop ? `${width * 0.03}px ${width * 0.03}px ${width * 0.008}px ${width * 0.008}px` : width * 0.045,
-          background: light ? "#D9D5E2" : "#0A090D",
-          boxShadow: `0 0 0 3px ${light ? "#BDB7C9" : "#2E2A38"}`,
-        }}
-      >
-        <div style={{ width, height, borderRadius: laptop ? width * 0.006 : width * 0.022, overflow: "hidden", position: "relative" }}>
-          {children}
-        </div>
-      </div>
+      <Framed width={width} height={width / aspect} bezel={bezel} radius={laptop ? [width * 0.03, width * 0.008] : width * 0.045} light={light}>
+        {children}
+      </Framed>
       {laptop && (
         <div
           style={{
             width: (width + bezel * 2) * 1.12,
             height: width * 0.035,
             marginLeft: -(width + bezel * 2) * 0.06,
-            background: "linear-gradient(#C9C5D3, #8E899B)",
+            background: "linear-gradient(#D6D2C6, #9A9588)",
             borderRadius: `0 0 ${width * 0.03}px ${width * 0.03}px`,
           }}
         />
@@ -135,7 +125,6 @@ export const Still: React.FC<{ name: string; style?: React.CSSProperties }> = ({
   <Img src={staticFile(`stills/${name}.jpg`)} style={{ width: "100%", height: "100%", objectFit: "cover", ...style }} />
 );
 
-/** A headline whose lines rise into place one after another, each masked by its own line box. */
 export type Format = "portrait" | "square" | "landscape";
 
 export const useFormat = (): Format => {
@@ -193,7 +182,7 @@ export const Headline: React.FC<{
   deviceBottom?: number;
   size?: number;
   exitAt?: number;
-}> = ({ lines, at, step = BEAT, band, deviceTop, deviceBottom, size = 92, exitAt }) => {
+}> = ({ lines, at, step = HALF, band, deviceTop, deviceBottom, size = 92, exitAt }) => {
   const frame = useCurrentFrame();
   const format = useFormat();
   const { width, height } = useVideoConfig();
@@ -274,7 +263,7 @@ export const Chip: React.FC<{
         gap: size * 0.35,
         padding: `${size * 0.32}px ${size * 0.6}px`,
         borderRadius: 999,
-        background: "rgba(33,30,41,0.92)",
+        background: C.chip,
         border: `2px solid ${color}55`,
         fontFamily: SANS,
         fontWeight: 500,
@@ -286,7 +275,7 @@ export const Chip: React.FC<{
       {icon ? (
         <Icon name={icon} size={size * 1.05} color={color} />
       ) : (
-        <span style={{ width: size * 0.5, height: size * 0.5, borderRadius: 999, background: color, }} />
+        <span style={{ width: size * 0.5, height: size * 0.5, borderRadius: 999, background: color }} />
       )}
       {text}
     </div>

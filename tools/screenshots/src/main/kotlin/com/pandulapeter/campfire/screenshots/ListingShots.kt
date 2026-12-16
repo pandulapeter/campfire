@@ -19,12 +19,15 @@ import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.tuner.api.Tuner
+import com.pandulapeter.campfire.tuner.api.model.TunerReading
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import org.koin.mp.KoinPlatform
+import kotlin.math.pow
+import kotlin.math.abs
 import java.io.File
 
 /** Every screen the listing's images ([listing]) and the [banners] show. */
@@ -316,3 +319,16 @@ private val BACKING_SIXTEENTHS = """
 {x_campfire_end_of_style}
 
 """.trimStart() + BACKING_CHART
+
+/** What the microphone hears of [note] played [cents] off, at the frequency that would be. */
+private fun reading(note: Int, cents: Float) = TunerReading(
+    note = note,
+    cents = cents,
+    frequency = (440 * 2.0.pow((note - 69 + cents / 100.0) / 12)).toFloat(),
+    isInTune = abs(cents) <= IN_TUNE_CENTS,
+)
+
+private const val IN_TUNE_CENTS = 3f
+
+/** Where A is among the Scales tab's keys, from C, in every spelling of the accidentals. */
+private const val KEY_A = 9

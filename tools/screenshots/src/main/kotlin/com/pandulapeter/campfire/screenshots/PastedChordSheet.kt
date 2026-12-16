@@ -10,25 +10,29 @@
 package com.pandulapeter.campfire.screenshots
 
 /**
- * What the promo video's import clip brings in: a public domain folk song as chord sites print it, chords on lines of their
+ * What the promo video's import clip brings in: a public domain carol as chord sites print it, chords on lines of their
  * own over the lyrics, with the subject a browser's share would give it, which names the song and its artist. The video
- * draws the web page it comes from with the same words (`PAGE` in `tools/promo-video/src/Promo.tsx`).
+ * draws the web page it comes from with the same words (`PAGE` in `tools/promo-video/src/WebPage.tsx`).
  */
-internal const val PASTED_SUBJECT = "Wayfaring Stranger Chords by Traditional"
+internal const val PASTED_SUBJECT = "Deck the Halls Chords by Traditional"
 internal val PASTED_SHEET = """
     [Verse 1]
-    Am
-    I am a poor wayfaring stranger
-               Dm             Am
-    Traveling through this world below
-    Am
-    There is no sickness, no toil, nor danger
-            Dm              Am
-    In that bright land to which I go
+    C
+    Deck the halls with boughs of holly
+    G        C       G     C
+    Fa la la la la, la la la la
+    C
+    'Tis the season to be jolly
+    G        C       G     C
+    Fa la la la la, la la la la
 
-    [Chorus]
-          F                 C
-    I'm going there to see my father
-          F                    E7
-    I'm going there no more to roam
+    [Verse 2]
+    G                C
+    Don we now our gay apparel
+    Am        D7      G
+    Fa la la, la la la, la la la
+    C
+    Troll the ancient Yuletide carol
+    F        C       G     C
+    Fa la la la la, la la la la
 """.trimIndent()

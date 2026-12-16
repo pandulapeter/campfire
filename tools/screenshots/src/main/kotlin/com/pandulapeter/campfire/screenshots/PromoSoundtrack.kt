@@ -9,15 +9,11 @@
  */
 package com.pandulapeter.campfire.screenshots
 
-import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.model.TabTuning
 import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.AccompanimentHit
-import com.pandulapeter.campfire.metronome.api.model.AccompanimentTrack
-import com.pandulapeter.campfire.metronome.api.model.InstrumentHit
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.implementation.ClickStream
@@ -32,12 +28,11 @@ import javax.sound.sampled.AudioSystem
 import kotlin.random.Random
 
 /**
- * Writes the music of a promotional video into [output]: the [song], a ChordPro file with its own backing styles, as the
+ * Writes the music of the promotional video into [output]: the [song], a ChordPro file with its own backing styles, as the
  * app itself arranges and synthesizes it, a WAV file for each instrument so that the video's mix can place them. Beside
- * them, for a mix to use or leave: a second take of each strummed or picked instrument (`guitar-2.wav`, [secondTake]), as a
- * record doubles them; the tune once more on a mandolin (`lead-2.wav`); the same engine's clicks (`click.wav`); and under
- * a section labelled [TUNER_SECTION] its plucked string brought into tune (`tuner.wav`). Every file starts on the video's
- * first frame and is as long as the song.
+ * them a second take of each strummed or picked instrument (`guitar-2.wav`, [secondTake]), as a record doubles them, and
+ * the tune once more on a mandolin (`lead-2.wav`) and an octave up on bells (`lead-3.wav`). Every file starts on the
+ * video's first frame and is as long as the song.
  */
 internal suspend fun renderPromoSoundtrack(song: File, output: File) {
     val text = song.readText()
@@ -56,20 +51,19 @@ internal suspend fun renderPromoSoundtrack(song: File, output: File) {
         val stem = accompaniment.copy(tracks = accompaniment.tracks.mapIndexed { index, track -> track.copy(level = if (index in tracks) 1f else 0f) })
         write(name, stem)
         if (name in DOUBLED) write("$name-2", stem.secondTake(voice = null))
-        if (name == LEAD) write("$name-2", stem.secondTake(voice = InstrumentVoice.MANDOLIN))
+        if (name == LEAD) {
+            write("$name-2", stem.secondTake(voice = InstrumentVoice.MANDOLIN))
+            write("$name-3", stem.secondTake(voice = InstrumentVoice.VIBRAPHONE, octaves = 1))
+        }
     }
-    writeWav(File(output, "click.wav"), samplesOf(click, bars = accompaniment.bars))
-    val plays = ChordProPlays.playsOf(ChordProParser.parse(text), guitarist)
-    val tuner = plays.indexOfFirst { it.grid?.label == TUNER_SECTION }
-    if (tuner >= 0) writeWav(File(output, "tuner.wav"), tunedString(click, firstBar = plays.take(tuner).sumOf { it.bars.size }, bars = accompaniment.bars))
 }
 
 /**
- * The part played again by somebody else, or on [voice]: every hit a few milliseconds later than the first take's and a
+ * The part played again by somebody else, or on [voice] and [octaves] up: every hit a few milliseconds later than the first take's and a
  * little softer, differently each time, on an instrument tuned a hair sharper, so that the two heard left and right are
  * wide rather than one sound twice.
  */
-private fun Accompaniment.secondTake(voice: InstrumentVoice?): Accompaniment {
+private fun Accompaniment.secondTake(voice: InstrumentVoice?, octaves: Int = 0): Accompaniment {
     val random = Random(SECOND_TAKE_SEED)
     return copy(
         referencePitch = referencePitch + 1,
@@ -79,6 +73,7 @@ private fun Accompaniment.secondTake(voice: InstrumentVoice?): Accompaniment {
                     AccompanimentHit(
                         tick = tick + random.nextInt(SECOND_TAKE_TICKS),
                         hit = hit.copy(
+                            notes = hit.notes.map { it + octaves * 12 },
                             level = hit.level * (0.86f + 0.14f * random.nextFloat()),
                             voice = voice ?: hit.voice,
                             partners = if (voice == InstrumentVoice.MANDOLIN) hit.notes else hit.partners,
@@ -88,21 +83,6 @@ private fun Accompaniment.secondTake(voice: InstrumentVoice?): Accompaniment {
             )
         },
     )
-}
-
-/** The tuner scene's string from [firstBar] on: a pluck on each half bar of two, each nearer to its pitch ([TUNED_STRING]). */
-private fun tunedString(click: MetronomePattern, firstBar: Int, bars: Int): ShortArray {
-    val string = samplesOf(click.copy(volume = 0f), bars)
-    val framesPerBar = string.size / bars
-    TUNED_STRING.forEachIndexed { index, referencePitch ->
-        val pluck = AccompanimentHit(tick = 0, hit = InstrumentHit(notes = listOf(G_STRING), durationMillis = PLUCK_MILLIS))
-        val tuned = Accompaniment(tracks = listOf(AccompanimentTrack(listOf(pluck))), bars = 2, referencePitch = referencePitch, isPlayedOnce = true)
-        val start = firstBar * framesPerBar + index * framesPerBar / 2
-        samplesOf(click.copy(accompaniment = tuned, isClickSounding = false), bars = 2).forEachIndexed { frame, sample ->
-            if (start + frame < string.size) string[start + frame] = (string[start + frame] + sample).coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
-        }
-    }
-    return string
 }
 
 private fun samplesOf(pattern: MetronomePattern, bars: Int): ShortArray {
@@ -148,9 +128,3 @@ private const val LEAD = "lead"
 private val DOUBLED = setOf("guitar", "mandolin", "banjo")
 private const val SECOND_TAKE_SEED = 1964
 private const val SECOND_TAKE_TICKS = 16
-
-/** The pitch of A each pluck of the tuner scene's string is tuned against, up from flat as the scripted needle comes in (`Promo.kt`). */
-private val TUNED_STRING = listOf(431, 434, 437, 440)
-private const val TUNER_SECTION = "Tuner"
-private const val G_STRING = 55
-private const val PLUCK_MILLIS = 1_400
