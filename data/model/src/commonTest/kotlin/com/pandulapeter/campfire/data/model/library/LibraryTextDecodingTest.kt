@@ -162,12 +162,15 @@ internal class LibraryTextDecodingTest {
     }
 
     @Test
-    fun `a song padded with NUL bytes at its end holds text and one with a NUL inside does not`() {
+    fun `NUL bytes ending a file are padding under the name of a song alone and never inside its text`() {
         val song = "{title: A}\n[G]La la\n"
-        assertTrue(LibraryFiles.holdsText(song.encodeToByteArray() + ByteArray(1)))
-        assertTrue(LibraryFiles.holdsText(song.encodeToByteArray() + ByteArray(2_048)))
-        assertTrue(LibraryFiles.holdsText(utf16(song, isBigEndian = false, hasMark = true) + ByteArray(2)))
-        assertFalse(LibraryFiles.holdsText(song.encodeToByteArray() + ByteArray(1) + song.encodeToByteArray()))
+        val padded = song.encodeToByteArray() + ByteArray(2_048)
+        assertTrue(LibraryFiles.holdsText(song.encodeToByteArray() + ByteArray(1), isNamedAsSong = true))
+        assertTrue(LibraryFiles.holdsText(padded, isNamedAsSong = true))
+        assertTrue(LibraryFiles.holdsText(utf16(song, isBigEndian = false, hasMark = true) + ByteArray(2), isNamedAsSong = true))
+        assertFalse(LibraryFiles.holdsText(padded))
+        assertFalse(LibraryFiles.holdsText(ByteArray(3), isNamedAsSong = true))
+        assertFalse(LibraryFiles.holdsText(song.encodeToByteArray() + ByteArray(1) + song.encodeToByteArray(), isNamedAsSong = true))
     }
 
     private fun utf16(text: String, isBigEndian: Boolean, hasMark: Boolean): ByteArray {

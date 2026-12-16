@@ -119,7 +119,7 @@ internal class PrepareImportUseCaseImpl(
                     extension != STYLE_EXTENSION -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
                 file.isTooLarge || file.bytes.size > minOf(ImportLimits.maxSizeOf(file.name), remaining) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 // Anything else a song's name was given to (a damaged file, a picture) would be a song of scrambled letters.
-                extension in SONG_EXTENSIONS && !LibraryFiles.holdsText(file.bytes) -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
+                extension in SONG_EXTENSIONS && !LibraryFiles.holdsText(file.bytes, isNamedAsSong = true) -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
                 else -> {
                     remaining -= file.bytes.size
                     val incoming = IncomingFile(file = file, origin = origin)
