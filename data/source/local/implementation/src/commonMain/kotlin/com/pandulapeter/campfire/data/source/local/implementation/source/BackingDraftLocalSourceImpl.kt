@@ -34,17 +34,9 @@ internal class BackingDraftLocalSourceImpl(
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    override suspend fun loadBackingDraft() = try {
-        fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME)?.takeIf { it.isNotBlank() }?.let { text ->
-            val origins = loadOrigins()
-            StoredBackingDraft(text = text, origin = origins?.toModel(), styleOrigins = origins?.styles.orEmpty().mapNotNull { (name, origin) -> origin.toModel()?.let { name to it } }.toMap())
-        }
-    } catch (exception: CancellationException) {
-        throw exception
-    } catch (exception: Exception) {
-        // Only the kind of failure goes into the log: a message is free to quote what it failed on.
-        logger.log("Could not read the backing draft: ${exception::class.simpleName}")
-        null
+    override suspend fun loadBackingDraft() = fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME)?.takeIf { it.isNotBlank() }?.let { text ->
+        val origins = loadOrigins()
+        StoredBackingDraft(text = text, origin = origins?.toModel(), styleOrigins = origins?.styles.orEmpty().mapNotNull { (name, origin) -> origin.toModel()?.let { name to it } }.toMap())
     }
 
     private suspend fun loadOrigins(): BackingDraftOriginDocument? = try {

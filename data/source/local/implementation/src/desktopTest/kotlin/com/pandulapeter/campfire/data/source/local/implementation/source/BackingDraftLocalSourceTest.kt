@@ -12,7 +12,9 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
+import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.JvmFileStorage
+import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 import kotlinx.coroutines.runBlocking
 import java.io.File
@@ -20,6 +22,7 @@ import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -85,6 +88,17 @@ class BackingDraftLocalSourceTest {
         fileStorage.writeText(StorageDirectory.PREFERENCES, originName, "{not json")
 
         assertEquals(StoredBackingDraft(text = "{tempo: 96}\n", origin = null), localSource.loadBackingDraft())
+    }
+
+    @Test
+    fun `a draft that cannot be read is not taken for none`() = runBlocking<Unit> {
+        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = null))
+        val failingStorage = object : FileStorage by fileStorage {
+            override suspend fun readText(directory: StorageDirectory, name: String) =
+                if (name.endsWith(".cho")) throw LibraryStorageException("Unreadable.") else fileStorage.readText(directory, name)
+        }
+
+        assertFailsWith<LibraryStorageException> { BackingDraftLocalSourceImpl(failingStorage, Logger.Standard).loadBackingDraft() }
     }
 
     @Test

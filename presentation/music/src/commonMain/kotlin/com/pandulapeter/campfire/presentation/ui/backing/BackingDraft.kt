@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -34,6 +35,8 @@ import kotlinx.coroutines.launch
  * start of an empty history.
  *
  * @param loadStored Reads the draft and its origin a previous run left, null where there is none (`GetBackingDraftUseCase`).
+ *   Where it throws, the draft starts as it does with none, and nothing is written for the rest of the run: the stored
+ *   one is somebody's work that a later start may read, which an edit of the starting draft would write over.
  * @param storedWrite What writes the draft and its origin once they hold still, and on the way out (`PendingWrites.write`).
  * @param readBuiltInStyle Reads a built-in style by id, [BuiltInBackingStyles.read] outside the tests.
  * @param namesKey Whether an edit names the key its chords tell where the text names none ([update]): the groovebox's
@@ -50,6 +53,9 @@ class BackingDraft(
     private val namesKey: Boolean = true,
     private val field: BackingDraftField? = null,
 ) {
+    /** Set where the stored draft could not be read ([loadStored] threw), which holds every write back for the run. */
+    private var isStoredUnread = false
+
     private val _text = MutableStateFlow<String?>(null)
 
     /** The draft's text, or null until the stored one is read (and, where there is none, the starting style). */
@@ -172,7 +178,7 @@ class BackingDraft(
     fun saved(origin: StyleOrigin?, styleName: String? = null) {
         val current = current ?: return
         setOrigins(origins.with(readingOf(current), styleName, origin))
-        storedWrite(storedOf(current))
+        store(current)
     }
 
     /** The song's style's origin and the sections' styles', as one value an undo step keeps. */
@@ -204,7 +210,9 @@ class BackingDraft(
         _styleOrigins.value = origins.styles
     }
 
-    private fun storedOf(text: String) = StoredBackingDraft(text, _origin.value, _styleOrigins.value)
+    private fun store(text: String) {
+        if (!isStoredUnread) storedWrite(StoredBackingDraft(text, _origin.value, _styleOrigins.value))
+    }
 
     /** What the draft starts as with none stored, which Start over goes back to, and where its style came from. */
     suspend fun starting(): StoredBackingDraft {
@@ -276,7 +284,7 @@ class BackingDraft(
         // A typed text is not read before it settles, so the origins of the styles it names are let go of at the next edit.
         setOrigins(if (isTyped) origins else origins.keptFor(readingOf(text)))
         _text.value = text
-        storedWrite(storedOf(text))
+        store(text)
         _canUndo.value = undoTexts.isNotEmpty()
         _canRedo.value = redoTexts.isNotEmpty()
         if (!isTyped) settle(text)
@@ -302,7 +310,15 @@ class BackingDraft(
 
     init {
         scope.launch {
-            val start = loadStored() ?: starting()
+            val start = try {
+                loadStored()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                println("Backing draft: the stored one could not be read, so nothing is written this run")
+                isStoredUnread = true
+                null
+            } ?: starting()
             // A field the draft follows may have been followed before the stored text was read, which it is newer than.
             if (_text.value != null) return@launch
             // The origin first, so that the text's first reader already knows where its style came from.

@@ -100,7 +100,8 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   its style, whose Save is Save as new….
 - **The draft is a file of its own** (`preferences/backing-draft.cho`), not in the preferences document, which every
   write would rewrite and publish whole: written once it holds still and on the way out, never synced, backed up, or in
-  the library; with none stored it is a built-in over `STARTING_GRID`, written nowhere.
+  the library; with none stored it is a built-in over `STARTING_GRID`, written nowhere. One stored that cannot be read
+  starts it the same way, and nothing is written for the rest of the run, so a later start may still read it.
 - **An edit is a function of the current text**, never of what a screen last drew: two edits in one frame would
   otherwise both start from one text, the second dropping the first. An edit that changes nothing writes nothing.
 - **One reading per text**: only the last text's is kept, which every write leaves, so drawing a text and the next

@@ -20,8 +20,8 @@ import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 interface BackingDraftLocalSource {
 
     /**
-     * Null when there is none, and when the one there cannot be read: a draft is worth keeping, not failing over. An
-     * origin that cannot be read is none, the text kept.
+     * Null when there is none; one that is there and cannot be read throws [LibraryStorageException], since a draft taken
+     * for none would be written over by the next edit. An origin that cannot be read is none, the text kept.
      */
     suspend fun loadBackingDraft(): StoredBackingDraft?
 

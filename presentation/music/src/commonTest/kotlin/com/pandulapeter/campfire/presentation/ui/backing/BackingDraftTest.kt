@@ -91,6 +91,19 @@ class BackingDraftTest {
     }
 
     @Test
+    fun `a stored draft that cannot be read starts the draft over and is never written over in that run`() = runTest(UnconfinedTestDispatcher()) {
+        val draft = BackingDraft(backgroundScope, { error("unreadable") }, storedWrite::set, ::read)
+        assertEquals(BackingDraftText.of(bpm = 120, style = strum), draft.text.value)
+
+        assertEquals("edited", draft.update { "edited" })
+        draft.saved(StyleOrigin.BuiltIn("rock"))
+        storedWrite.takeWaiting()()
+
+        assertEquals("edited", draft.text.value)
+        assertEquals(emptyList(), written)
+    }
+
+    @Test
     fun `an undo restores the text before the edit and a redo the one after`() = runTest(UnconfinedTestDispatcher()) {
         val draft = storedDraft()
         draft.update { it + "a" }

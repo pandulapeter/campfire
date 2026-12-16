@@ -15,7 +15,7 @@ interface GetBackingDraftUseCase {
 
     /**
      * The Backing screen's draft and where its style came from, as a previous run left them, or null when there is no
-     * draft or it cannot be read.
+     * draft. Throws when there is one that cannot be read, which the caller must not write over.
      */
     suspend operator fun invoke(): StoredBackingDraft?
 }

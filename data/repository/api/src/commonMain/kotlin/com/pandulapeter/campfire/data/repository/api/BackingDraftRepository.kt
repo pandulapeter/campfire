@@ -17,7 +17,10 @@ import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
  */
 interface BackingDraftRepository {
 
-    /** Null when there is none, and when the one there cannot be read; an origin that cannot be read is none. */
+    /**
+     * Null when there is none; throws when the one there cannot be read, which is not none: it is kept for a later read,
+     * never written over. An origin that cannot be read is none.
+     */
     suspend fun loadBackingDraft(): StoredBackingDraft?
 
     /** Replaces the stored draft and its origin, null deleting both. Writes land in the order they were asked for. */
