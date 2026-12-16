@@ -41,7 +41,7 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
     /** The name [copySongToItsName] copies each file to; a file not in it is one whose header already gives its name. */
     val renames = mutableMapOf<String, String>()
 
-    override suspend fun loadSongs(onProgress: (List<Song>) -> Unit) = files.keys.map(::song)
+    override suspend fun loadSongs(known: List<Song>, onProgress: (List<Song>) -> Unit) = files.keys.map(::song)
 
     override suspend fun loadSongFileSizes() = files.mapValues { (_, text) -> text.length.toLong() }
 

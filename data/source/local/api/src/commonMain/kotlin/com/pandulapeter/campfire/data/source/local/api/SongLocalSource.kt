@@ -21,8 +21,13 @@ interface SongLocalSource {
      * all at the end: [onProgress] is called with everything read so far after the first batch and then whenever the list
      * has doubled, never with the last one (which is the returned list). An implementation is free to hand over one batch of everything, but not to leave
      * the caller with nothing until it has finished.
+     *
+     * @param known The songs an earlier scan read, empty for a first one. One whose file still has the size and the date
+     *   it was read with is handed back as it is, without opening the file; where nothing has changed at all the answer is
+     *   [known] itself, so that nothing downstream sorts the same library again. Good enough for a list only: a text is
+     *   always read from its file, and sync goes by content, never by a date.
      */
-    suspend fun loadSongs(onProgress: (List<Song>) -> Unit): List<Song>
+    suspend fun loadSongs(known: List<Song> = emptyList(), onProgress: (List<Song>) -> Unit): List<Song>
 
     /**
      * Every song file in the library folder with its size in bytes, whether [loadSongs] could read it or not, without

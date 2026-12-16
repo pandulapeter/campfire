@@ -64,27 +64,40 @@ internal class SongLocalSourceImpl(
      * One unreadable file, or one far too large to be a song (put there from outside the app, which is the only way one
      * gets in), must not empty the whole list, so a failure skips that song instead of propagating.
      */
-    override suspend fun loadSongs(onProgress: (List<Song>) -> Unit): List<Song> = withContext(Dispatchers.Default) {
-        coroutineScope {
-            val songs = mutableListOf<Song>()
-            val batches = fileStorage.listForScan(StorageDirectory.SONGS).filter { LibraryFiles.isSongFileName(it.name) }.chunked(BATCH_SIZE)
-            var publishedCount = 0
-            // One batch read ahead: the storage reads the next files while these are parsed. Both reads are children of
-            // this scope, so a cancelled scan cancels the one ahead too.
-            var nextRead = batches.firstOrNull()?.let { batch -> async { readBatch(batch) } }
-            batches.forEachIndexed { index, batch ->
-                val read = checkNotNull(nextRead).await()
-                nextRead = batches.getOrNull(index + 1)?.let { next -> async { readBatch(next) } }
-                songs += parseBatch(batch, read)
-                // The last batch is what the return value already says, and publishing it would only have everything
-                // downstream sort and group the same list a second time.
-                if (index < batches.lastIndex && songs.size >= publishedCount * 2) {
-                    publishedCount = songs.size
-                    onProgress(songs.toList())
-                }
-            }
-            songs
+    override suspend fun loadSongs(known: List<Song>, onProgress: (List<Song>) -> Unit): List<Song> = withContext(Dispatchers.Default) {
+        if (known.isEmpty()) {
+            readSongs(fileStorage.listForScan(StorageDirectory.SONGS).filter { LibraryFiles.isSongFileName(it.name) }, onProgress)
+        } else {
+            val knownByName = known.associateBy { it.fileName }
+            val files = fileStorage.list(StorageDirectory.SONGS).filter { LibraryFiles.isSongFileName(it.name) }
+            val (unchanged, changed) = files.partition { file -> knownByName[file.name]?.isReadFrom(file) == true }
+            val read = readSongs(changed.map { ScanEntry(name = it.name, info = it) }) {}
+            if (read.isEmpty() && unchanged.size == known.size) known else unchanged.map { knownByName.getValue(it.name) } + read
         }
+    }
+
+    /** Whether the song was read from the file as it is now. A date of zero is a storage that could not tell. */
+    private fun Song.isReadFrom(file: StoredFileInfo) = file.lastModified != 0L && file.lastModified == lastModified && file.size == size
+
+    private suspend fun readSongs(entries: List<ScanEntry>, onProgress: (List<Song>) -> Unit): List<Song> = coroutineScope {
+        val songs = mutableListOf<Song>()
+        val batches = entries.chunked(BATCH_SIZE)
+        var publishedCount = 0
+        // One batch read ahead: the storage reads the next files while these are parsed. Both reads are children of
+        // this scope, so a cancelled scan cancels the one ahead too.
+        var nextRead = batches.firstOrNull()?.let { batch -> async { readBatch(batch) } }
+        batches.forEachIndexed { index, batch ->
+            val read = checkNotNull(nextRead).await()
+            nextRead = batches.getOrNull(index + 1)?.let { next -> async { readBatch(next) } }
+            songs += parseBatch(batch, read)
+            // The last batch is what the return value already says, and publishing it would only have everything
+            // downstream sort and group the same list a second time.
+            if (index < batches.lastIndex && songs.size >= publishedCount * 2) {
+                publishedCount = songs.size
+                onProgress(songs.toList())
+            }
+        }
+        songs
     }
 
     override suspend fun loadSongFileSizes() = fileStorage.list(StorageDirectory.SONGS)

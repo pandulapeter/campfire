@@ -60,7 +60,7 @@ internal abstract class BaseLocalDataRepository<T> {
      */
     private val transformsDuringRead = MutableStateFlow<List<(T?) -> T>?>(null)
 
-    /** The state as it is at this moment, for a [WholeDocumentRepository] building a write on it. */
+    /** The state as it is at this moment, for a subclass building a write or a read on it. */
     protected val currentState get() = _dataState.value
 
     /**

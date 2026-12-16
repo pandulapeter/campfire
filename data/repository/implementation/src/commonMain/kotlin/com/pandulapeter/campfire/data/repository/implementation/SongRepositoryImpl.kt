@@ -52,7 +52,7 @@ internal class SongRepositoryImpl(
     private val nameMutex = Mutex()
 
     /** The scan hands its batches straight on, so the song list fills up while the rest of the library is read. */
-    override suspend fun loadDataFromLocalSource() = songLocalSource.loadSongs(onProgress = ::publishPartialData)
+    override suspend fun loadDataFromLocalSource() = songLocalSource.loadSongs(known = currentState.data.orEmpty(), onProgress = ::publishPartialData)
 
     override suspend fun loadSongsIfNeeded() = loadDataIfNeeded()
 
