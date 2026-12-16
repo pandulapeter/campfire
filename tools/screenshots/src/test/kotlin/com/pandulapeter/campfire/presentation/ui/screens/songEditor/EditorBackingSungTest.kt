@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onFirst
@@ -37,6 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_bars_style
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
+import com.pandulapeter.campfire.presentation.resources.backing_offer_similar
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
@@ -194,6 +196,28 @@ internal class EditorBackingSungTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_section_times)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
         assertTrue(onAllNodes(hasText(string(Res.string.backing_bars_style)) and inSheet).fetchSemanticsNodes().isEmpty(), "The part's sheet offered a style.")
+    }
+
+    @Test
+    fun `a part head’s Add backing takes the one grid its chords match, and offers the similar ones where none does`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.replace("[Am]Hold on to the [F]ember", "[G]Hold on [C]to the [G]em[D]ber").encodeToByteArray()),
+    ) {
+        openSong()
+        openEditBacking()
+        val headChip = hasText(string(Res.string.backing_add)) and hasClickAction() and !inSheet
+        onAllNodes(headChip).onFirst().performScrollTo()
+        onAllNodes(headChip).onFirst().performTouchInput { click() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        // The chorus's G C G D is one chord off the intro played twice, so its chip asks rather than taking it.
+        onAllNodes(headChip).onLast().performScrollTo()
+        onAllNodes(headChip).onLast().performTouchInput { click() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasText(string(Res.string.backing_offer_similar)) and hasAnyAncestor(isPopup())).fetchSemanticsNodes().isNotEmpty()
+        }
+        pressBack()
+        save()
+        val saved = songFile().readText()
+        assertEquals(listOf(0, null, null, null), ChordProSungSections.sectionsOf(saved).map { it.grid }, saved)
     }
 
     /** Opens the sheet of the lyric part named [title] on the chart, by its pencil. */
