@@ -74,6 +74,7 @@ internal class EditorImagesTest {
         onNodeWithContentDescription(string(Res.string.save)).performClick()
         waitForLibrary { "{image: src=$pictureName}" in houseSong() && libraryImage().exists() }
         assertTrue(libraryImage().readBytes().contentEquals(picture), "The library's copy is not the picked picture.")
+        waitForEditorSaved()
         onNodeWithContentDescription(string(Res.string.close)).performClick()
         waitForLibrary { !draftImage().exists() }
         assertTrue(libraryImage().exists(), "The saved song's picture went with the draft's.")
