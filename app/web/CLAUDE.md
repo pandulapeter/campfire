@@ -63,6 +63,7 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   do, its `beforeinput` carrying no edit but not prevented (the browser's own deletion keeps the element's caret with
   Compose's); a range left to the browser is moved past a final break. A key is stamped with the time it is dispatched:
   Compose sorts a frame's events by time, and a key's own is when it was pressed, before the letter typed ahead of it.
+  A Backspace Compose would drop, in the frame of a `compositionend` or stamped before it, is left to its `beforeinput`.
   Composition, autocorrect, suggestions, and on-screen keyboards' Backspace are untouched. Remove it with the guard once
   Compose edits at its own caret.
 - `#app` has `touch-action: none`, overriding Compose's `pan-x pan-y`, so the browser never takes a drag still inside

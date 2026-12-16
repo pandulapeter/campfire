@@ -119,18 +119,22 @@
                     endOffset: length
                 });
             }
-            // Compose drops the keys of a frame a composition ended in, so a Backspace that soon after one is left to its
-            // beforeinput, which Compose does read: as a key it would be lost, its letter gone from the element alone.
-            var COMPOSITION_FRAME = 50;
+            // Compose drops the keys of a frame a composition ended in, however long, and any key stamped before that end,
+            // so such a Backspace is left to its beforeinput, which Compose does read: as a key it would be lost, its
+            // letter gone from the element alone. Compose runs a frame's events in an animation frame, as this one ends.
+            var compositionFrame = false;
             var compositionEnd = -Infinity;
             win.addEventListener('compositionend', function (event) {
                 compositionEnd = event.timeStamp;
+                compositionFrame = true;
+                win.requestAnimationFrame(function () {
+                    compositionFrame = false;
+                });
             }, true);
             win.addEventListener('keydown', function (event) {
-                // Compose drops a key stamped before the last composition's end, as the one that ended it.
+                // Safari sends the key that ended a composition after it, under an earlier time; iOS gives a key none (0).
                 var endedComposition = event.timeStamp !== 0 && event.timeStamp < compositionEnd;
-                // Apart either way: Safari may send the key under a time before the composition's end, and iOS under none (0).
-                if (event.key === 'Backspace' && Math.abs(event.timeStamp - compositionEnd) < COMPOSITION_FRAME) {
+                if (event.key === 'Backspace' && (compositionFrame || endedComposition)) {
                     keyDown = null;
                     return;
                 }

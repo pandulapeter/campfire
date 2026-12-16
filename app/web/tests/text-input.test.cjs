@@ -31,6 +31,7 @@ const shadowHost = { classList: { contains: () => false } };
 /** Compose's hidden element holding [text] with Compose's caret at [caret], and a page running the script over it. */
 function browser(text, caret = text.length) {
     const listeners = {};
+    const frameCallbacks = [];
     const node = { nodeType: TEXT_NODE, data: text };
     function StaticRange(init) {
         Object.assign(this, init);
@@ -43,6 +44,7 @@ function browser(text, caret = text.length) {
         Selection,
         StaticRange,
         performance: { now: () => NOW },
+        requestAnimationFrame: callback => frameCallbacks.push(callback),
         addEventListener: (type, listener, capture) => {
             assert.equal(capture, true);
             listeners[type] = listener;
@@ -80,6 +82,8 @@ function browser(text, caret = text.length) {
         /** A key pressed, and the time Compose reads it was pressed at. */
         keyTime: (key, fields = {}) => press(key, fields).timeStamp,
         compositionEnd: timeStamp => listeners.compositionend({ timeStamp }),
+        /** The frame Compose runs what it has collected in. */
+        frame: () => frameCallbacks.splice(0).forEach(callback => callback()),
         keyUp: () => listeners.keyup({ target: shadowHost, composedPath: () => [composeInput, shadowHost] }),
         /** An edit the browser is about to make, and what Compose reads of it. */
         input: (inputType, range, fields = {}) => {
@@ -139,9 +143,25 @@ test('Backspace in the frame a composition ended in is left to its beforeinput',
     page.compositionEnd(1000);
     assert.equal(page.key('Backspace', { code: 'Backspace', timeStamp: 1010 }), 'Backspace');
     assert.deepEqual(page.input('deleteContentBackward', [1, 2]), { type: 'deleteContentBackward', range: [1, 2] });
+    page.frame();
     assert.notEqual(page.key('Backspace', { code: 'Backspace', timeStamp: 1100 }), 'Backspace');
     assert.notEqual(page.key('Backspace', { code: 'Backspace', timeStamp: 0 }), 'Backspace');
     assert.deepEqual(page.input('deleteContentBackward', [0, 1]), { type: 'deleteContentBackward', range: null });
+});
+
+test('Backspace late in a long frame a composition ended in is left to its beforeinput', () => {
+    const page = browser('日本');
+    page.compositionEnd(1000);
+    assert.equal(page.key('Backspace', { code: 'Backspace', timeStamp: 1150 }), 'Backspace');
+    assert.deepEqual(page.input('deleteContentBackward', [1, 2]), { type: 'deleteContentBackward', range: [1, 2] });
+});
+
+test('Backspace pressed before a composition ended is left to its beforeinput in a later frame too', () => {
+    const page = browser('日本');
+    page.compositionEnd(1000);
+    page.frame();
+    assert.equal(page.key('Backspace', { code: 'Backspace', timeStamp: 850 }), 'Backspace');
+    assert.deepEqual(page.input('deleteContentBackward', [1, 2]), { type: 'deleteContentBackward', range: [1, 2] });
 });
 
 test('a key is stamped with the time it is dispatched, after the letter typed before it', () => {
