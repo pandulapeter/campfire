@@ -220,6 +220,60 @@ class BackingPlayerTest {
     }
 
     @Test
+    fun `a click stopped while a backing is being arranged stops and the backing starts from silence`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(testPreferences().copy(backingCountInBars = 2), arrangingDispatcher = StandardTestDispatcher(testScheduler))
+        metronome.start(click)
+        player.start(draft("C . . ."))
+        player.toggleClick()
+        runCurrent()
+        assertEquals(1, metronome.stops)
+        assertTrue(metronome.updates.isEmpty())
+        assertEquals(2, metronome.starts.size)
+        assertFalse(metronome.starts.last().isClickSounding)
+        assertEquals(2, metronome.starts.last().accompaniment?.countInBars)
+        assertFalse(player.hasJoinedClick)
+    }
+
+    @Test
+    fun `a click stopped and asked for again while a backing is being arranged sounds under the backing started from silence`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val player = player(arrangingDispatcher = StandardTestDispatcher(testScheduler))
+            metronome.start(click)
+            player.start(draft("C . . ."))
+            player.toggleClick()
+            player.toggleClick()
+            runCurrent()
+            assertEquals(1, metronome.stops)
+            assertEquals(2, metronome.starts.size)
+            assertTrue(metronome.starts.last().isClickSounding)
+            assertFalse(player.hasJoinedClick)
+        }
+
+    @Test
+    fun `a click pressed just before the backing being arranged is stopped starts nothing`() = runTest {
+        val player = player()
+        player.start(draft("C . . ."))
+        player.toggleClick()
+        player.stop()
+        runCurrent()
+        assertTrue(metronome.starts.isEmpty())
+        assertFalse(player.isClickSounding.value)
+    }
+
+    @Test
+    fun `a click pressed while a backing is being arranged is dropped with the screen that stops the sound`() = runTest {
+        val clickDecisions = ClickDecisions(backgroundScope, metronome)
+        val player = player(clickDecisions = clickDecisions)
+        metronome.start(click)
+        player.start(draft("C . . ."))
+        player.toggleClick()
+        clickDecisions.cancelToggles()
+        player.cancelPendingStart()
+        runCurrent()
+        assertEquals(0, metronome.stops)
+    }
+
+    @Test
     fun `stopping a backing that joined a click whose clicks were then silenced stops the engine`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         metronome.start(click)
@@ -561,12 +615,13 @@ class BackingPlayerTest {
     private fun TestScope.player(
         preferences: UserPreferences = testPreferences(),
         arrangingDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler),
+        clickDecisions: ClickDecisions = ClickDecisions(backgroundScope, metronome),
         arrange: suspend (BackingSource, Map<String, String>, Int) -> BackingLoop? = ::backingLoopOf,
         isClickOfItsOwn: Boolean = false,
     ) = BackingPlayer(
         scope = backgroundScope,
         metronome = metronome,
-        clickDecisions = ClickDecisions(backgroundScope, metronome),
+        clickDecisions = clickDecisions,
         userPreferences = MutableStateFlow(preferences),
         mixer = mixer,
         clickPattern = { click },

@@ -287,7 +287,8 @@ class MetronomeController(
 
     /**
      * Starts a click for whatever is on screen - the song, or the Metronome tab's own pattern - or stops the one playing.
-     * Under a backing it only sounds or silences the clicks, the engine running on for the backing.
+     * Under a backing it only sounds or silences the clicks, the engine running on for the backing; a click playing while
+     * the backing is still being arranged is stopped ([BackingPlayer.toggleClick]).
      */
     fun toggleMetronome() {
         // A backing still being arranged is one too: a click started under it would be counted in over by it.

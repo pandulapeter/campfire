@@ -63,11 +63,12 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
   click** (`BackingSession`'s `isClickHeard`, its transports showing none): its backing's clicks stay silent but for the
   count-in, a click it joins included. An edit or a mixer change reaches
   the engine from the next beat, the loop keeping its place.
-- Under a backing, one still being arranged included, `toggleMetronome` only sounds or silences the clicks; stopping a
-  backing whose clicks sound and are a click of their own (one it joined, or any under a song's backing played on its
-  screen, whichever came first: `isClickOfItsOwn`) takes the loop away and leaves them playing; any other stop of the
-  backing stops the engine, a style sheet's or the editor's among them, whose clicks nothing but the backing's controls
-  could stop. The engine stopped any other way (its screen left, the media session, a call) ends the backing with it.
+- Under a backing, one still being arranged included, `toggleMetronome` only sounds or silences the clicks, but a click
+  playing while the backing is arranged is stopped, and the backing comes in from silence; stopping a backing whose
+  clicks sound and are a click of their own (one it joined, or any under a song's backing played on its screen,
+  whichever came first: `isClickOfItsOwn`) takes the loop away and leaves them playing; any other stop of the backing
+  stops the engine, a style sheet's or the editor's among them, whose clicks nothing but the backing's controls could
+  stop. The engine stopped any other way (its screen left, the media session, a call) ends the backing with it.
 - A song's backing, played once, ends at its last bar line as that stop would (the engine's: the clicks of their own
   that sound play on, back at the song's click, else it stops); the player tells the end from a stop by
   `Metronome.accompanimentEnds`, which the engine counts before it shows anything of the end.

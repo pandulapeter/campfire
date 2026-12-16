@@ -34,7 +34,7 @@ class ClickDecisions(
 ) {
     private val mutex = Mutex()
 
-    /** Where the [toggle]s not yet decided wait, so that [cancelToggles] reaches every one of them. */
+    /** Where the presses ([press], [toggle]) not yet decided wait, so that [cancelToggles] reaches every one of them. */
     private val toggles = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext.job))
 
     /** Runs [decide] with the playback every call made before it has left, and answers what it does. */
@@ -43,16 +43,18 @@ class ClickDecisions(
         decide(metronome.playback.value)
     }
 
+    /** Makes [choose] a decision of a press, dropped by [cancelToggles] while it waits. */
+    fun press(choose: (MetronomePlayback) -> Unit) {
+        toggles.launch { decide(choose) }
+    }
+
     /**
      * Stops the click where it plays by the time the calls before have taken effect, else starts it with [pattern], read
      * then: two presses in a row are a start and a stop, however soon the second one comes.
      */
-    fun toggle(pattern: () -> MetronomePattern) {
-        toggles.launch {
-            decide { playback -> if (playback is MetronomePlayback.Playing) metronome.stop() else metronome.start(pattern()) }
-        }
-    }
+    fun toggle(pattern: () -> MetronomePattern) =
+        press { playback -> if (playback is MetronomePlayback.Playing) metronome.stop() else metronome.start(pattern()) }
 
-    /** Drops every [toggle] not yet decided, for a screen that stops its click as it goes, which no press may start again. */
+    /** Drops every [press] and [toggle] not yet decided, for a screen that stops its click as it goes, which none may start again. */
     fun cancelToggles() = toggles.coroutineContext.cancelChildren()
 }

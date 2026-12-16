@@ -242,10 +242,23 @@ class BackingPlayer(
 
     /**
      * Sounds or silences the clicks under the backing on the running clock, the backing playing on; while none is on the
-     * engine, chooses whether they will sound under the next one. Nothing under a backing that sounds no click.
+     * engine, chooses whether they will sound under the next one. A click playing while the backing is still being arranged
+     * is stopped instead, the backing then coming in from silence. Nothing under a backing that sounds no click.
      */
     fun toggleClick() {
         if (_isPlaying.value && !isClickHeard) return
+        if (!_isPlaying.value || isOnEngine) return toggleClickLayer()
+        clickDecisions.press { playback ->
+            when {
+                isOnEngine -> toggleClickLayer()
+                playback is MetronomePlayback.Playing -> metronome.stop()
+                // Stopped while the press waited, the backing leaves it nothing to choose: no click may start after that stop.
+                _isPlaying.value -> toggleClickLayer()
+            }
+        }
+    }
+
+    private fun toggleClickLayer() {
         val isClickSounding = !_isClickSounding.value
         _isClickSounding.value = isClickSounding
         println(if (isClickSounding) "Backing click sounded" else "Backing click silenced")
