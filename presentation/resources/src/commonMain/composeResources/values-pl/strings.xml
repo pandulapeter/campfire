@@ -686,7 +686,7 @@
     <string name="settings_user_interface_theme_light">Jasny</string>
     <string name="settings_user_interface_theme_color">Kolor</string>
     <string name="settings_accent_color">Kolor akcentu</string>
-    <string name="settings_accent_color_description">Kolor akordów, tonacji i tytułów sekcji</string>
+    <string name="settings_accent_color_description">Kolor akordów, tonacji oraz tytułów na listach i w ustawieniach</string>
     <string name="settings_background_warmth">Sepia</string>
     <string name="settings_background_warmth_description">Nadaje tłu ciepły odcień starego papieru, który może być łagodniejszy dla oczu. Kontrast pozostaje taki sam na każdym poziomie.</string>
     <string name="settings_app_icon_launcher">Koloruj ikonę w launcherze</string>

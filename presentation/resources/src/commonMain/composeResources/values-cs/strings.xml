@@ -691,7 +691,7 @@
     <string name="settings_user_interface_theme_light">Světlý</string>
     <string name="settings_user_interface_theme_color">Barva</string>
     <string name="settings_accent_color">Barva zvýraznění</string>
-    <string name="settings_accent_color_description">Barva akordů, tónin a nadpisů oddílů</string>
+    <string name="settings_accent_color_description">Barva akordů, tónin a nadpisů v seznamech a nastavení</string>
     <string name="settings_background_warmth">Sépie</string>
     <string name="settings_background_warmth_description">Posouvá pozadí k teplé barvě starého papíru, která může být šetrnější k očím. Kontrast zůstává na každém stupni stejný.</string>
     <string name="settings_app_icon_launcher">Obarvit ikonu v launcheru</string>

@@ -651,7 +651,7 @@
     <string name="settings_user_interface_theme_light">روشن</string>
     <string name="settings_user_interface_theme_color">رنگ</string>
     <string name="settings_accent_color">رنگ تأکیدی</string>
-    <string name="settings_accent_color_description">رنگ آکوردها، گام‌ها و عنوان بخش‌ها</string>
+    <string name="settings_accent_color_description">رنگ آکوردها، گام‌ها و عنوان‌ها در فهرست‌ها و تنظیمات</string>
     <string name="settings_background_warmth">سپیا</string>
     <string name="settings_background_warmth_description">پس‌زمینه را به رنگ گرم کاغذ کهنه نزدیک می‌کند که می‌تواند برای چشم راحت‌تر باشد. کنتراست در هر مرحله یکسان می‌ماند.</string>
     <string name="settings_app_icon_launcher">رنگ کردن نماد لانچر</string>
