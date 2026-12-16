@@ -495,7 +495,7 @@ class CampfireViewModel(
         duplicateSongDialog = songMetadataEditing::duplicateSongDialog,
         openEditor = { fileName, shouldStartInsideFirstSection -> editorSession.openEditor(fileName, shouldStartInsideFirstSection) },
         clearEditorDraft = editorSession::clearEditorDraft,
-        followMetronomeRename = metronomeController::followSongRename,
+        followPlayingRename = { from, to -> metronomeController.followSongRename(from, to); overrides.followSongRename(from, to) },
         followScreensRename = navigator::followSongRename,
         closeScreensShowing = navigator::closeScreensShowing,
         followReportedFileNames = importReportState::followReportedFileNames,

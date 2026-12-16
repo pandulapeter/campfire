@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.playing
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.withSongRenamed
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
@@ -92,6 +93,29 @@ class PlayingOverridesTest {
         assertEquals(emptyMap(), preferences.value.capos)
     }
 
+    @Test
+    fun `a tempo and a capo still waiting to be written as their song’s file is renamed land on the new name`() = runTest {
+        val overrides = overrides()
+        overrides.setTempo(SONG, null, 130)
+        overrides.stepCapo(SONG, SETLIST, 2)
+        renameSong()
+        overrides.followSongRename(SONG, RENAMED)
+        settle()
+
+        assertEquals(mapOf(RENAMED to 130), preferences.value.tempos)
+        assertEquals(Setlist.Entry(songFileName = RENAMED, capo = 2), setlists.value.single().entries.single())
+        assertEquals(130, overrides.tempos.value[RENAMED, null])
+        assertEquals(2, overrides.capos.value[RENAMED, SETLIST])
+        assertNull(overrides.tempos.value[SONG, null])
+        assertEquals(emptyList(), messages())
+    }
+
+    /** What the rename's use case does to the store before the screens follow: every reference moved to the new name. */
+    private fun renameSong() {
+        preferences.update { it.withSongRenamed(SONG, RENAMED) }
+        setlists.update { all -> all.map { setlist -> setlist.copy(entries = setlist.entries.map { if (it.songFileName == SONG) it.copy(songFileName = RENAMED) else it }) } }
+    }
+
     private fun TestScope.settle() {
         advanceTimeBy(DELAY * 2)
         runCurrent()
@@ -137,6 +161,7 @@ class PlayingOverridesTest {
     private companion object {
         const val DELAY = 500L
         const val SONG = "song.cho"
+        const val RENAMED = "renamed.cho"
         const val SETLIST = "set.setlist.json"
         const val SONG_TEMPO = 120
     }

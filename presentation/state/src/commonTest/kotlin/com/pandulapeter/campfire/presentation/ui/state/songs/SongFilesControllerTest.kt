@@ -48,7 +48,7 @@ class SongFilesControllerTest {
             duplicateSongDialog = { _, _ -> error("Not used.") },
             openEditor = { _, _ -> },
             clearEditorDraft = { calls += "draft" },
-            followMetronomeRename = { _, _ -> calls += "metronome" },
+            followPlayingRename = { _, _ -> calls += "metronome" },
             followScreensRename = { _, _ ->
                 songTextKeysWhenScreensFollowed = songTextStore.songTexts.value.keys
                 calls += "screens"

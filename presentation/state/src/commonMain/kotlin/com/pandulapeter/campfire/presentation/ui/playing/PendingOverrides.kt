@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -81,6 +82,21 @@ class PendingOverrides<T : Any>(
     }
 
     /**
+     * Moves every override of the song file [from], renamed [to], to the new name and writes it there at once: the rename
+     * has moved what the store held, so one still waiting would land on the old name, and one written but not yet back
+     * from the store would wait for the old name forever. A write of the old name still running is let go of, its outcome
+     * no longer the override's.
+     */
+    fun followRename(from: String, to: String) {
+        val moved = pending.value.filterKeys { it.songFileName == from }
+        if (moved.isEmpty()) return
+        moved.keys.forEach { writeJobs.remove(it)?.cancel() }
+        val renamed = moved.entries.associate { (place, value) -> place.copy(songFileName = to) to Pending(value.value) }
+        pending.update { it - moved.keys + renamed }
+        renamed.forEach { (place, value) -> scope.launch { writeNow(place, value.value) } }
+    }
+
+    /**
      * Takes the overrides still waiting for their debounce out of it - their jobs cancelled, which only ever catches one
      * in its delay, since a job leaves its map the moment the delay ends - and returns their writes, for an owner or a
      * process that is about to go. The writes do not go through [scope], which may be cancelled by the time they run.
@@ -101,16 +117,20 @@ class PendingOverrides<T : Any>(
                     pending[place]?.takeIf { it.value == value && !it.isWritten }?.let { pending + (place to it.copy(isWritten = true)) } ?: pending
                 }
             } else {
-                pending.update { it - place }
-                onFailed()
+                fail(place, value)
             }
         } catch (exception: CancellationException) {
             throw exception
         } catch (exception: Exception) {
             println("The $name could not be written: ${exception.message}")
-            pending.update { it - place }
-            onFailed()
+            fail(place, value)
         }
+    }
+
+    /** Lets go of the override of [place] whose write of [value] failed and says so, unless a newer one has replaced it. */
+    private fun fail(place: SongPlace, value: T?) {
+        val before = pending.getAndUpdate { if (it[place]?.value == value) it - place else it }
+        if (before[place]?.value == value) onFailed()
     }
 
     /**

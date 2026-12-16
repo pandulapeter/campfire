@@ -240,6 +240,16 @@ class PlayingOverrides(
         capoOverrides.set(SongPlace(songFileName = songFileName, setlistFileName = setlistFileName), fret.takeIf { it != effective.songFret })
     }
 
+    /**
+     * Follows the song file [from] being renamed [to], once the rename has moved what the store holds: the tempos and
+     * capos set here are written under the new name ([PendingOverrides.followRename]). A transposition is written as it
+     * is stepped, so none waits.
+     */
+    fun followSongRename(from: String, to: String) {
+        tempoOverrides.followRename(from, to)
+        capoOverrides.followRename(from, to)
+    }
+
     /** Lets the tempos and capos set here go once the store says the same, see [PendingOverrides.start]. */
     private fun startSettling() {
         tempoOverrides.start()

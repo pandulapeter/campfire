@@ -23,7 +23,8 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 
 /**
  * Creating, duplicating, renaming and deleting a song file, and making everything that holds the file's name in memory
- * follow: the texts read from it, the metronome, the screens opened on it and the import report. The holders it calls are
+ * follow: the texts read from it, the metronome and the overrides it is played with, the screens opened on it and the
+ * import report. The holders it calls are
  * passed in as the narrow functions it uses of them.
  */
 class SongFilesController(
@@ -33,7 +34,7 @@ class SongFilesController(
     private val duplicateSongDialog: (song: Song, text: String) -> DialogType,
     private val openEditor: (fileName: String, shouldStartInsideFirstSection: Boolean) -> Unit,
     private val clearEditorDraft: () -> Unit,
-    private val followMetronomeRename: (from: String, to: String) -> Unit,
+    private val followPlayingRename: (from: String, to: String) -> Unit,
     private val followScreensRename: (from: String, to: String) -> Unit,
     private val closeScreensShowing: (fileName: String) -> Unit,
     private val followReportedFileNames: ((String) -> String?) -> Unit,
@@ -100,8 +101,9 @@ class SongFilesController(
             val fileName = rename.fileName
             // Only while the screen being rewritten is the one on top, which is what makes sure the context moves off
             // the old name and the entry is taken out again. Before the screens follow: the metronome reads whether
-            // the click plays for the old name from the back stack, which must still name it.
-            followMetronomeRename(song.fileName, fileName)
+            // the click plays for the old name from the back stack, which must still name it, and a tempo or capo set
+            // under the old name is on the new one by the time a screen reads it there.
+            followPlayingRename(song.fileName, fileName)
             songTextStore.updateSongTexts { texts -> texts[song.fileName]?.let { texts - song.fileName + (fileName to it) } ?: texts }
             followScreensRename(song.fileName, fileName)
             followReportedFileNames { if (it == song.fileName) fileName else it }
