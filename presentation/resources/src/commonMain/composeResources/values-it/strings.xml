@@ -652,7 +652,6 @@
     <string name="settings_user_interface_theme_color">Colore</string>
     <string name="settings_accent_color">Colore di accento</string>
     <string name="settings_accent_color_description">Il colore degli accordi, delle tonalità e dei titoli di sezione negli elenchi</string>
-    <string name="settings_accent_color_unavailable">Il colore selezionato sopra ha già il suo accento</string>
     <string name="settings_background_warmth">Seppia</string>
     <string name="settings_background_warmth_description">Porta lo sfondo verso il colore caldo della carta vecchia, che può affaticare meno la vista. Il contrasto resta lo stesso a ogni livello.</string>
     <string name="settings_app_icon_launcher">Colora l\'icona del launcher</string>

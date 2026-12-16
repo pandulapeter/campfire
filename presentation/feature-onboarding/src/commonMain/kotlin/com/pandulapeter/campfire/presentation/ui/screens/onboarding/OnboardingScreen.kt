@@ -323,10 +323,12 @@ private fun OnboardingStepPage(
             markModifier = markModifier,
             uiMode = userPreferences?.uiMode,
             themeColor = userPreferences?.themeColor,
+            accentColor = userPreferences?.accentColor,
             backgroundWarmth = userPreferences?.backgroundWarmth ?: 0,
             isCompact = isCompact,
             onUiModeSelected = holders.preferencesController::setUiMode,
             onThemeColorSelected = holders.preferencesController::setThemeColor,
+            onAccentColorSelected = holders.preferencesController::setAccentColor,
             onBackgroundWarmthChanged = holders.preferencesController::setBackgroundWarmth,
         )
 

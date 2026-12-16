@@ -695,7 +695,6 @@
     <string name="settings_user_interface_theme_color">צבע</string>
     <string name="settings_accent_color">צבע הדגשה</string>
     <string name="settings_accent_color_description">הצבע של האקורדים, של הטונליות ושל כותרות המקטעים ברשימות</string>
-    <string name="settings_accent_color_unavailable">לצבע שנבחר למעלה יש צבע הדגשה משלו</string>
     <string name="settings_background_warmth">ספיה</string>
     <string name="settings_background_warmth_description">מטה את הרקע לגוון החם של נייר ישן, שיכול להיות נעים יותר לעיניים. הניגודיות נשארת זהה בכל שלב.</string>
     <string name="settings_app_icon_launcher">צביעת סמל המשגר</string>

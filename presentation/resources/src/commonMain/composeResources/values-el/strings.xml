@@ -652,7 +652,6 @@
     <string name="settings_user_interface_theme_color">Χρώμα</string>
     <string name="settings_accent_color">Χρώμα έμφασης</string>
     <string name="settings_accent_color_description">Το χρώμα για τις συγχορδίες, τους τόνους και τους τίτλους ενοτήτων στις λίστες</string>
-    <string name="settings_accent_color_unavailable">Το χρώμα που επιλέχθηκε παραπάνω έχει τη δική του έμφαση</string>
     <string name="settings_background_warmth">Σέπια</string>
     <string name="settings_background_warmth_description">Δίνει στο φόντο το ζεστό χρώμα του παλιού χαρτιού, που μπορεί να ξεκουράζει τα μάτια. Η αντίθεση μένει ίδια σε κάθε βαθμίδα.</string>
     <string name="settings_app_icon_launcher">Χρώμα στο εικονίδιο εκκίνησης</string>

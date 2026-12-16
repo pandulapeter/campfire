@@ -40,7 +40,7 @@ Independent preferences: `themeColor` (palette), `accentColor` (second accent), 
   palette until `accentColor` names one), provided as `LocalSecondAccentColor`, faded on the same progress. It draws what is played (chords, a row's
   key, the app bar's key chip) and the lists' sticky `SectionHeader`s; every other title and control uses the
   primary.
-- **Campfire and System take no accent of the user's**: one is the app's look, the other the wallpaper's. Beside every
+- **Campfire and System take no accent of the user's**: one is the app's look, the other the wallpaper's, so the choice is not shown. Beside every
   other color any accent can be picked, close hues included: every pair is legible (tested), and at worst looks like one
   color. A fixed set, never a free color picker, is what keeps that true. The app icon follows `themeColor` alone.
 - The one gradient in the interface is the app's own disc (and ring) in the color choice; everything else is flat.

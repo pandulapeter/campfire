@@ -655,7 +655,6 @@
     <string name="settings_user_interface_theme_color">Couleur</string>
     <string name="settings_accent_color">Couleur d\'accent</string>
     <string name="settings_accent_color_description">La couleur des accords, des tonalités et des titres de section dans les listes</string>
-    <string name="settings_accent_color_unavailable">La couleur sélectionnée ci-dessus a son propre accent</string>
     <string name="settings_background_warmth">Sépia</string>
     <string name="settings_background_warmth_description">Teinte le fond vers la couleur chaude du vieux papier, ce qui peut reposer les yeux. Le contraste reste le même à chaque niveau.</string>
     <string name="settings_app_icon_launcher">Colorer l\'icône du lanceur</string>

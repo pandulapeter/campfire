@@ -652,7 +652,6 @@
     <string name="settings_user_interface_theme_color">Color</string>
     <string name="settings_accent_color">Accent color</string>
     <string name="settings_accent_color_description">The color of the chords, the keys, and the section titles in lists</string>
-    <string name="settings_accent_color_unavailable">The color selected above comes with its own accent</string>
     <string name="settings_background_warmth">Sepia</string>
     <string name="settings_background_warmth_description">Turns the background towards the warm color of old paper, which can be easier on the eyes. The contrast stays the same at every step.</string>
     <string name="settings_app_icon_launcher">Color the launcher icon</string>

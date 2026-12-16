@@ -12,8 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.settings
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -21,10 +19,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.settings
+import com.pandulapeter.campfire.presentation.resources.settings_accent_color
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_blue
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_campfire
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_orange
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_red
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_teal
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -41,12 +40,11 @@ internal class AccentColorFlowTest {
     @Test
     fun `an accent is picked beside a plain color alone, matches it until then, and is kept while Campfire is worn`() = runAppTest {
         tap(navigationItem(Res.string.settings))
-        // Campfire is drawn with its own orange, which no other accent can replace.
-        accent(Res.string.settings_user_interface_theme_color_orange).assertIsSelected().assertIsNotEnabled()
+        assertNoAccents()
 
         pick(color(Res.string.settings_user_interface_theme_color_blue))
         waitForLibrary { stored("themeColor") == "blue" }
-        accent(Res.string.settings_user_interface_theme_color_blue).assertIsSelected().assertIsEnabled()
+        accent(Res.string.settings_user_interface_theme_color_blue).assertIsSelected()
         pick(color(Res.string.settings_user_interface_theme_color_red))
         waitForLibrary { stored("themeColor") == "red" && stored("accentColor") == null }
         accent(Res.string.settings_user_interface_theme_color_red).assertIsSelected()
@@ -55,14 +53,27 @@ internal class AccentColorFlowTest {
         waitForLibrary { stored("accentColor") == "teal" }
         pick(color(Res.string.settings_user_interface_theme_color_campfire))
         waitForLibrary { stored("themeColor") != "red" }
-        accent(Res.string.settings_user_interface_theme_color_orange).assertIsSelected().assertIsNotEnabled()
+        assertNoAccents()
 
         restart()
         tap(navigationItem(Res.string.settings))
         pick(color(Res.string.settings_user_interface_theme_color_blue))
         waitForLibrary { stored("themeColor") == "blue" }
-        accent(Res.string.settings_user_interface_theme_color_teal).assertIsSelected().assertIsEnabled()
+        accent(Res.string.settings_user_interface_theme_color_teal).assertIsSelected()
     }
+
+    @Test
+    fun `the onboarding offers the accent once a plain color is picked`() = runAppTest(isFirstRun = true) {
+        tap(hasText(string(Res.string.onboarding_next)) and hasClickAction())
+        assertNoAccents()
+        pick(color(Res.string.settings_user_interface_theme_color_blue))
+        waitForLibrary { stored("themeColor") == "blue" }
+        pick(accent(Res.string.settings_user_interface_theme_color_teal))
+        waitForLibrary { stored("accentColor") == "teal" }
+        accent(Res.string.settings_user_interface_theme_color_teal).assertIsSelected()
+    }
+
+    private fun AppTestScope.assertNoAccents() = onNode(hasText(string(Res.string.settings_accent_color))).assertDoesNotExist()
 
     /** The disc of the Color row: the same names are in the Accent color row under it, but for Campfire's. */
     private fun AppTestScope.color(name: StringResource) = onAllNodes(hasContentDescription(string(name)))[0]
