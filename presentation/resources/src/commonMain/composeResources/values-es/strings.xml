@@ -651,7 +651,7 @@
     <string name="settings_user_interface_theme_light">Claro</string>
     <string name="settings_user_interface_theme_color">Color</string>
     <string name="settings_accent_color">Color de acento</string>
-    <string name="settings_accent_color_description">El color de los acordes, las tonalidades y los títulos de sección de las listas</string>
+    <string name="settings_accent_color_description">El color de los acordes, las tonalidades y los títulos de sección</string>
     <string name="settings_background_warmth">Sepia</string>
     <string name="settings_background_warmth_description">Acerca el fondo al tono cálido del papel antiguo, que puede resultar más agradable para la vista. El contraste es el mismo en cada nivel.</string>
     <string name="settings_app_icon_launcher">Colorear el icono del launcher</string>

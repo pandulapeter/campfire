@@ -178,8 +178,8 @@ fun SectionHeader(
                         text = text,
                         // The settings screen's tab labels, the other thing that stands at the top of a top level screen.
                         style = nameStyle(text, MaterialTheme.typography.titleSmall),
-                        // The palette's second accent, which is the primary color in every palette but the app's own: the
-                        // headers the list is filed under stand apart from the titles of everything around the list.
+                        // The palette's second accent, as every section's title is: the headers the list is filed under
+                        // stand apart from the controls around the list.
                         color = LocalSecondAccentColor.current,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

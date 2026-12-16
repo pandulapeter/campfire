@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Color
  * every neutral as well - a lavender paper in the light scheme and a violet night sky in the dark one - while the
  * orange is the fire: the tertiary color, and the second accent ([ColorSchemePair.lightSecondAccent] and
  * [ColorSchemePair.darkSecondAccent]), so that the chords, the key and the capo are the warm part of a page, and the
- * sticky headers the lists are filed under stand apart from every other title, which is purple.
+ * titles of sections, in the lists and in the settings, stand apart from the controls, which are purple.
  *
  * Every role is at the tone Material's own scheme puts it at (CIELAB lightness: the primary at 40 in the light scheme
  * and 80 in the dark one, the background at 98 and 6, the containers stepping by the same amounts), so the palette

@@ -191,8 +191,8 @@ class LaunchScreenColors internal constructor(
 
 /**
  * The palette's second accent, which Material has no role for: what is played rather than read on a song's page (the
- * chords, the key, the capo) and the sticky headers the lists are filed under, set apart from the primary color every
- * other title and control is drawn in. It is the primary color itself everywhere but in the app's own palette (see
+ * chords, the key, the capo) and the titles of sections, in the lists and in the settings, set apart from the primary
+ * color every control is drawn in. It is the primary color itself everywhere but in the app's own palette (see
  * [ColorSchemePair.lightSecondAccent]) and beside an accent color of the user's ([withAccent]). It is provided by [CampfireTheme]
  * and cross faded with the rest of the scheme; static, since it only ever changes together with the scheme, which
  * recomposes everything that reads a color anyway.

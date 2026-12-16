@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
+import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 
 /**
  * Title of a group of controls: the label above a [SegmentedChoice] or a set of switches, in the same color as a
@@ -39,5 +40,5 @@ fun SettingsSectionTitle(
     modifier = modifier.fillMaxWidth().padding(contentPadding).semantics { heading() },
     text = text,
     style = MaterialTheme.typography.titleSmall,
-    color = MaterialTheme.colorScheme.primary,
+    color = LocalSecondAccentColor.current,
 )

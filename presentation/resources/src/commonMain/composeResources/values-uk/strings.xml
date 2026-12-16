@@ -695,7 +695,7 @@
     <string name="settings_user_interface_theme_light">Світла</string>
     <string name="settings_user_interface_theme_color">Колір</string>
     <string name="settings_accent_color">Колір акценту</string>
-    <string name="settings_accent_color_description">Колір акордів, тональностей і заголовків розділів у списках</string>
+    <string name="settings_accent_color_description">Колір акордів, тональностей і заголовків розділів</string>
     <string name="settings_background_warmth">Сепія</string>
     <string name="settings_background_warmth_description">Надає тлу теплого відтінку старого паперу, який може бути приємнішим для очей. Контраст на кожному кроці лишається тим самим.</string>
     <string name="settings_app_icon_launcher">Колір значка в лаунчері</string>

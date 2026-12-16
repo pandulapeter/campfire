@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -28,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_songs
 import com.pandulapeter.campfire.presentation.resources.ic_toggle_on
 import com.pandulapeter.campfire.presentation.resources.ic_tuner
 import com.pandulapeter.campfire.presentation.ui.navigation.OnboardingStep
+import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.roundToInt
@@ -38,6 +40,9 @@ import kotlin.math.roundToInt
  * places of the two pages a turn is between ([frame]), so that the circle stays put while the pages slide under it and
  * only moves up or down where their places differ, its icon shrinking out as the next one grows in. All of it follows
  * the pager's own position, so that a swipe or a predictive back gesture held halfway holds the mark halfway as well.
+ *
+ * It runs from the primary color to the second accent, as the app icon does, since nothing else on the page that picks the
+ * two is drawn in the second one.
  */
 @Composable
 internal fun OnboardingMark(
@@ -46,7 +51,7 @@ internal fun OnboardingMark(
 ) = Box(
     modifier = modifier
         .size(ONBOARDING_MARK_SIZE)
-        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+        .background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary, LocalSecondAccentColor.current)), CircleShape),
     contentAlignment = Alignment.Center,
 ) {
     // The icon the turn leaves shrinks away over most of its first half and the next one grows in over most of its
@@ -73,7 +78,7 @@ private fun MarkIcon(
                 },
             painter = painterResource(icon),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = MaterialTheme.colorScheme.onPrimary,
         )
     }
 }

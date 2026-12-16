@@ -38,12 +38,13 @@ Independent preferences: `themeColor` (palette), `accentColor` (second accent), 
 - The default palette: purple primary tinting every neutral, orange as tertiary and **second accent**. Material has no
   role for it, so `ColorSchemePair` carries `lightSecondAccent` / `darkSecondAccent` (the primary in every other
   palette until `accentColor` names one), provided as `LocalSecondAccentColor`, faded on the same progress. It draws what is played (chords, a row's
-  key, the app bar's key chip) and the lists' sticky `SectionHeader`s; every other title and control uses the
-  primary.
+  key, the app bar's key chip) and the titles of sections (the lists' sticky `SectionHeader`s, `SettingsSectionTitle`),
+  so that a picked accent shows on the settings screen at once; every control uses the primary.
 - **Campfire and System take no accent of the user's**: one is the app's look, the other the wallpaper's, so the choice is not shown. Beside every
   other color any accent can be picked, close hues included: every pair is legible (tested), and at worst looks like one
   color. A fixed set, never a free color picker, is what keeps that true. The app icon follows `themeColor` alone.
-- The one gradient in the interface is the app's own disc (and ring) in the color choice; everything else is flat.
+- Two gradients in the interface, both of a theme's two colors: the app's own disc (and ring) in the color choice, and
+  the onboarding's mark, which shows a picked accent on a page with no section title. Everything else is flat.
 - `MaterialColorSchemes.kt`: seeds run through Material's tonal spot mapping and pasted in; a new color is a seed.
 - Dynamic color is Android 12+ only (no "System" swatch elsewhere). From Android 14 it reads role colors, which Samsung
   leaves at the framework's blue while recoloring the palette; where the role primary is far from the palette's tone 40,
