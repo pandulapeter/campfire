@@ -105,11 +105,11 @@ test('a letter typed over a selection keeps the browser’s range', () => {
     assert.deepEqual(page.input('insertText', [0, 1], { data: '호' }), { type: 'insertText', range: [0, 1] });
 });
 
-test('Backspace of a keyboard goes to Compose as a key and leaves the element as it is', () => {
+test('Backspace of a keyboard goes to Compose as a key and its beforeinput carries no edit', () => {
     for (const [inputType, modifier] of [['deleteContentBackward', {}], ['deleteWordBackward', { altKey: true }], ['deleteSoftLineBackward', { metaKey: true }], ['deleteHardLineBackward', { metaKey: true }]]) {
         const page = browser('one\ntwo');
         assert.notEqual(page.key('Backspace', { code: 'Backspace', ...modifier }), 'Backspace');
-        assert.deepEqual(page.input(inputType, [4, 7]), { type: inputType, range: null, prevented: true });
+        assert.deepEqual(page.input(inputType, [4, 7]), { type: inputType, range: null });
     }
 });
 

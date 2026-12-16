@@ -74,7 +74,9 @@
          them. A letter typed carries no range, so Compose puts it at its own caret, as every other platform does. A
          Backspace of a keyboard with keys (one naming its key's code) goes to Compose as a key, as Enter and Delete
          already do, so that Compose deletes at its own caret by its own key bindings (a letter, a word with Alt, to the
-         line's start with Cmd), and its beforeinput leaves the element as it is and carries no edit. A range left to
+         line's start with Cmd), and its beforeinput carries no edit: the browser still deletes in the element, which
+         keeps the element's caret where Compose's is (prevented, the browser's caret stayed behind and Compose took it
+         up from a late selection change, a letter or two off when keys come faster than frames). A range left to
          the browser is moved past a final line break the caret stands after. Edits that come without their key (IME
          composition, dead keys, autocorrect, suggestions, dictation, a phone's on-screen keys) are left as they come. -->
     <script id="campfire-text-input" type="application/javascript">
@@ -130,7 +132,6 @@
                 var type = event.inputType;
                 var targetRanges = event.getTargetRanges;
                 if (key && key.key === 'Backspace' && isKeyboardBackspace(key) && /^delete.*Backward$/.test(type)) {
-                    event.preventDefault();
                     answer(event, 'getTargetRanges', function () {
                         return [];
                     });
