@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.JvmFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
+import com.pandulapeter.campfire.data.source.local.implementation.storage.file.isInDeviceBackup
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.nio.file.Files
@@ -23,6 +24,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -91,14 +93,35 @@ class BackingDraftLocalSourceTest {
     }
 
     @Test
-    fun `a draft that cannot be read is not taken for none`() = runBlocking<Unit> {
+    fun `a draft that cannot be read is set aside out of the backup and the next one is saved where it was`() = runBlocking {
         localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = null))
-        val failingStorage = object : FileStorage by fileStorage {
-            override suspend fun readText(directory: StorageDirectory, name: String) =
-                if (name.endsWith(".cho")) throw LibraryStorageException("Unreadable.") else fileStorage.readText(directory, name)
+        val unreadable = BackingDraftLocalSourceImpl(storageFailingToRead(fileStorage), Logger.Standard)
+
+        assertNull(unreadable.loadBackingDraft())
+        unreadable.saveBackingDraft(StoredBackingDraft(text = "{tempo: 120}\n", origin = null))
+
+        assertEquals("{tempo: 120}\n", localSource.loadBackingDraft()?.text)
+        val setAside = fileStorage.listNames(StorageDirectory.PREFERENCES).single { it.endsWith(".bad") }
+        assertEquals("{tempo: 96}\n", fileStorage.readText(StorageDirectory.PREFERENCES, setAside))
+        assertFalse(isInDeviceBackup(StorageDirectory.PREFERENCES, setAside))
+    }
+
+    @Test
+    fun `a draft that can be neither read nor set aside is not taken for none`() = runBlocking<Unit> {
+        localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = null))
+        val stuckStorage = object : FileStorage by storageFailingToRead(fileStorage) {
+            override suspend fun moveInto(from: StorageDirectory, fromName: String, to: StorageDirectory, toName: String) =
+                throw LibraryStorageException("Unmovable.")
         }
 
-        assertFailsWith<LibraryStorageException> { BackingDraftLocalSourceImpl(failingStorage, Logger.Standard).loadBackingDraft() }
+        assertFailsWith<LibraryStorageException> { BackingDraftLocalSourceImpl(stuckStorage, Logger.Standard).loadBackingDraft() }
+        assertEquals("{tempo: 96}\n", localSource.loadBackingDraft()?.text)
+    }
+
+    /** [storage] with every read of a draft's text failing, as a file the device cannot read does. */
+    private fun storageFailingToRead(storage: FileStorage) = object : FileStorage by storage {
+        override suspend fun readText(directory: StorageDirectory, name: String) =
+            if (name.endsWith(".cho")) throw LibraryStorageException("Unreadable.") else storage.readText(directory, name)
     }
 
     @Test

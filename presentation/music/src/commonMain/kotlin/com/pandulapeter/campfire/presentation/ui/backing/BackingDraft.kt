@@ -35,8 +35,9 @@ import kotlinx.coroutines.launch
  * start of an empty history.
  *
  * @param loadStored Reads the draft and its origin a previous run left, null where there is none (`GetBackingDraftUseCase`).
- *   Where it throws, the draft starts as it does with none, and nothing is written for the rest of the run: the stored
- *   one is somebody's work that a later start may read, which an edit of the starting draft would write over.
+ *   Where it throws (a draft that could be neither read nor set aside), the draft starts as it does with none, and nothing
+ *   is written for the rest of the run: the stored one is somebody's work that a later start may read, which an edit of
+ *   the starting draft would write over.
  * @param storedWrite What writes the draft and its origin once they hold still, and on the way out (`PendingWrites.write`).
  * @param readBuiltInStyle Reads a built-in style by id, [BuiltInBackingStyles.read] outside the tests.
  * @param namesKey Whether an edit names the key its chords tell where the text names none ([update]): the groovebox's
@@ -315,7 +316,7 @@ class BackingDraft(
             } catch (exception: CancellationException) {
                 throw exception
             } catch (_: Exception) {
-                println("Backing draft: the stored one could not be read, so nothing is written this run")
+                println("Backing draft: the stored one could be neither read nor set aside, so nothing is written this run")
                 isStoredUnread = true
                 null
             } ?: starting()

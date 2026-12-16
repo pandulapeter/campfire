@@ -34,9 +34,37 @@ internal class BackingDraftLocalSourceImpl(
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    override suspend fun loadBackingDraft() = fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME)?.takeIf { it.isNotBlank() }?.let { text ->
+    override suspend fun loadBackingDraft(): StoredBackingDraft? {
+        val text = try {
+            fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME)
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            setAside(readFailure = exception)
+            return null
+        }
+        if (text.isNullOrBlank()) return null
         val origins = loadOrigins()
-        StoredBackingDraft(text = text, origin = origins?.toModel(), styleOrigins = origins?.styles.orEmpty().mapNotNull { (name, origin) -> origin.toModel()?.let { name to it } }.toMap())
+        return StoredBackingDraft(text = text, origin = origins?.toModel(), styleOrigins = origins?.styles.orEmpty().mapNotNull { (name, origin) -> origin.toModel()?.let { name to it } }.toMap())
+    }
+
+    /**
+     * Moves a draft that could not be read to a name of its own beside it, replacing one set aside before, so that the
+     * screen starts afresh and saves as usual without writing over somebody's work. The name stays out of the device
+     * backup, as the draft does (`isInDeviceBackup`). Where the move fails too, [readFailure] is thrown, and the caller
+     * writes nothing over the draft.
+     */
+    private suspend fun setAside(readFailure: Exception) {
+        try {
+            fileStorage.moveInto(StorageDirectory.PREFERENCES, FILE_NAME, StorageDirectory.PREFERENCES, UNREADABLE_FILE_NAME)
+        } catch (exception: CancellationException) {
+            throw exception
+        } catch (exception: Exception) {
+            logger.log("Could not read the backing draft (${readFailure::class.simpleName}) nor set it aside (${exception::class.simpleName})")
+            throw readFailure
+        }
+        // Only the kind of failure goes into the log: a message is free to quote what it failed on.
+        logger.log("Set the backing draft aside, unreadable (${readFailure::class.simpleName}), and started afresh")
     }
 
     private suspend fun loadOrigins(): BackingDraftOriginDocument? = try {
@@ -68,5 +96,6 @@ internal class BackingDraftLocalSourceImpl(
     private companion object {
         const val FILE_NAME = "backing-draft.cho"
         const val ORIGIN_FILE_NAME = "backing-draft-origin.json"
+        const val UNREADABLE_FILE_NAME = "backing-draft.cho.bad"
     }
 }

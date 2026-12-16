@@ -18,8 +18,9 @@ import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 interface BackingDraftRepository {
 
     /**
-     * Null when there is none; throws when the one there cannot be read, which is not none: it is kept for a later read,
-     * never written over. An origin that cannot be read is none.
+     * Null when there is none, and when the one there cannot be read, which is set aside rather than written over; throws
+     * where it can be neither read nor set aside, which is not none: it is kept, never written over. An origin that
+     * cannot be read is none.
      */
     suspend fun loadBackingDraft(): StoredBackingDraft?
 
