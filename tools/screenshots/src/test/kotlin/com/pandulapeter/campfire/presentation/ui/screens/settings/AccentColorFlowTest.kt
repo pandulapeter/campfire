@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.settings
@@ -75,10 +76,11 @@ internal class AccentColorFlowTest {
 
     private fun AppTestScope.assertNoAccents() = onNode(hasText(string(Res.string.settings_accent_color))).assertDoesNotExist()
 
-    /** The disc of the Color row: the same names are in the Accent color row under it, but for Campfire's. */
-    private fun AppTestScope.color(name: StringResource) = onAllNodes(hasContentDescription(string(name)))[0]
+    private fun AppTestScope.color(name: StringResource) = onNode(hasContentDescription(string(name)))
 
-    private fun AppTestScope.accent(name: StringResource) = onAllNodes(hasContentDescription(string(name)))[1]
+    /** Told apart from the theme color of the same name by the setting's own in front of it, as a screen reader says it. */
+    private fun AppTestScope.accent(name: StringResource) =
+        onNode(hasContentDescription(listOf(string(Res.string.settings_accent_color), string(name)).joinIsolated(" · ")))
 
     private fun AppTestScope.pick(disc: SemanticsNodeInteraction) {
         disc.performScrollTo()

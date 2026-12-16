@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.takesAccent
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_accent_color
@@ -72,7 +73,8 @@ fun AccentColorSetting(
                         value = color,
                         color = if (isDarkTheme) accent.light else accent.dark,
                         contentColor = if (isDarkTheme) Color.White else Color.Black,
-                        label = color.label(),
+                        // With the setting's name, as the theme colors' discs right above have the same names.
+                        label = listOf(stringResource(Res.string.settings_accent_color), color.label()).joinIsolated(" · "),
                     )
                 }
             },
