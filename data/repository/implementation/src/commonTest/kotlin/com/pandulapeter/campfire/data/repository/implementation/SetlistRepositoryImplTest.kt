@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.repository.implementation.base.RecordingLogger
 import com.pandulapeter.campfire.data.source.local.api.LibraryChanges
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
+import com.pandulapeter.campfire.data.source.local.api.NewerSetlistException
 import com.pandulapeter.campfire.data.source.local.api.SetlistLocalSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -259,6 +260,19 @@ class SetlistRepositoryImplTest {
     }
 
     @Test
+    fun `a setlist a newer version wrote is not written over`() = runTest {
+        val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
+        val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        repository.loadSetlistsIfNeeded()
+        localSource.isNewer = true
+
+        repository.updateSetlist(FILE_NAME) { it.copy(entries = it.entries + Setlist.Entry("b.cho")) }
+
+        assertEquals(emptyList(), localSource.saves)
+        assertEquals(emptyList(), repository.setlists.first().data)
+    }
+
+    @Test
     fun `the setlists naming a song are read from the files`() = runTest {
         val localSource = FakeSetlistLocalSource(listOf(setlist(FILE_NAME, "a.cho")))
         val repository = SetlistRepositoryImpl(localSource, LibraryFileLock(), LibraryChanges(), Logger.Standard)
@@ -421,6 +435,9 @@ class SetlistRepositoryImplTest {
         /** Set to make [loadSetlist] fail the way a file edited by hand into invalid JSON does. */
         var isUnreadable = false
 
+        /** Set to make [loadSetlist] fail the way a file in a later version's format does. */
+        var isNewer = false
+
         /** Left out of the listing the way the storage skips a single file it cannot read. */
         var unlistable = emptySet<String>()
 
@@ -450,6 +467,7 @@ class SetlistRepositoryImplTest {
         override suspend fun loadSetlist(fileName: String): Setlist? {
             loadGates[fileName]?.await()
             if (isUnreadable) throw IllegalStateException("Not a setlist.")
+            if (isNewer) throw NewerSetlistException()
             val setlist = files[fileName] ?: return null
             if (!undated.remove(fileName)) return setlist
             return saveSetlist(setlist.copy(date = GIVEN_DAY))

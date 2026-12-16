@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.implementation.base.LibraryListRepository
 import com.pandulapeter.campfire.data.source.local.api.LibraryChanges
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
+import com.pandulapeter.campfire.data.source.local.api.NewerSetlistException
 import com.pandulapeter.campfire.data.source.local.api.SetlistLocalSource
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -182,7 +183,8 @@ internal class SetlistRepositoryImpl(
      * The setlist as its file holds it. Sync writes setlist files without going through this repository, and the cache
      * only catches up at the next rescan: a change built on the cache in between would put the version from before the
      * run back, and the next run would upload it over the edit it had just brought in. A file that cannot be decoded
-     * (edited by hand into invalid JSON) falls back on the cache, which is what every change was built on before.
+     * (edited by hand into invalid JSON) falls back on the cache, which is what every change was built on before; one a
+     * newer version wrote does not, and is gone to this version, since a change written over it would lose what it holds.
      * Callers hold [writeMutex], so no write of this repository can be halfway to the file.
      */
     private suspend fun latest(fileName: String): Setlist? {
@@ -190,7 +192,14 @@ internal class SetlistRepositoryImpl(
         return logger.recovering(
             describe = { "Could not read the setlist \"$fileName\": ${it.message}" },
             fallback = { cached },
-        ) { setlistLocalSource.loadSetlist(fileName).also { if (it == null && cached != null) dropFromCache(fileName) } }
+        ) {
+            val setlist = try {
+                setlistLocalSource.loadSetlist(fileName)
+            } catch (_: NewerSetlistException) {
+                null
+            }
+            setlist.also { if (it == null && cached != null) dropFromCache(fileName) }
+        }
     }
 
     /**

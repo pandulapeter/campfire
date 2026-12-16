@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.model
 
 import com.pandulapeter.campfire.data.model.JsonBounds
+import com.pandulapeter.campfire.data.source.local.api.NewerSetlistException
 import kotlinx.serialization.descriptors.elementNames
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -60,7 +61,7 @@ internal object SetlistDocumentFormat {
      * [JsonBounds]' depth or [MAX_SETLIST_TOKENS] before it is parsed: the launch-time loaders read every setlist in the
      * library through here, not only an imported one.
      *
-     * Also throws on a document whose [VERSION_KEY] is a number above [FORMAT_VERSION]: one written by a later version in a
+     * Also throws ([NewerSetlistException]) on a document whose [VERSION_KEY] is a number above [FORMAT_VERSION]: one written by a later version in a
      * format this one cannot keep what it carries through. Every caller skips a document that does not decode and
      * leaves its file alone, so the gate only ever hides such a file from this version, never writes over it.
      */
@@ -68,7 +69,7 @@ internal object SetlistDocumentFormat {
         require(JsonBounds.isWithin(text, maxTokens = MAX_SETLIST_TOKENS)) { "The setlist is too large or too deeply nested to read." }
         val element = json.parseToJsonElement(text)
         val version = ((element as? JsonObject)?.get(VERSION_KEY) as? JsonPrimitive)?.takeUnless { it.isString }?.doubleOrNull
-        require(version == null || version <= FORMAT_VERSION) { "The setlist was written by a newer version of Campfire." }
+        if (version != null && version > FORMAT_VERSION) throw NewerSetlistException()
         val document = json.decodeFromJsonElement<SetlistDocument>(element)
         // The songs decode one for one from the array, so the index is what pairs each with its own leftovers.
         val songs = (element.jsonObject[SONGS_KEY] as? JsonArray).orEmpty()
