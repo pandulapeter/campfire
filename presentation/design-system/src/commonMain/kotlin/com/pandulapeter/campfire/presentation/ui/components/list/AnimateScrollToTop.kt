@@ -24,10 +24,18 @@ import kotlin.math.sqrt
  * and each frame covers the share of it the easing curve gives that frame, so a wrong estimate changes how far a frame
  * goes but never the shape of the movement, and the last frame, by when the first item is on screen and the estimate
  * is exact, lands on the top.
+ *
+ * From farther than [MAX_ANIMATED_SCREENS] it first jumps to that far from the top: a scroll composes every row it
+ * passes, all those of one frame at once, so a late frame on the way up from the end of a library of thousands would
+ * hold more rows than an Android app's memory does.
  */
 suspend fun LazyGridState.animateScrollToTop() {
     if (!canScrollBackward) return
-    val screens = distanceToTop() / layoutInfo.viewportSize.height.coerceAtLeast(1)
+    var screens = distanceToTop() / layoutInfo.viewportSize.height.coerceAtLeast(1)
+    if (screens > MAX_ANIMATED_SCREENS) {
+        scrollToItem((firstVisibleItemIndex * MAX_ANIMATED_SCREENS / screens).toInt())
+        screens = MAX_ANIMATED_SCREENS
+    }
     val durationMillis = (MIN_DURATION_MILLIS + DURATION_MILLIS_PER_SCREEN * sqrt(screens)).toInt()
     var previousRemainingFraction = 1f
     scroll {
@@ -35,7 +43,7 @@ suspend fun LazyGridState.animateScrollToTop() {
             initialValue = 0f,
             targetValue = 1f,
             animationSpec = tween(
-                durationMillis = durationMillis.coerceAtMost(MAX_DURATION_MILLIS),
+                durationMillis = durationMillis,
                 easing = FastOutSlowInEasing,
             ),
         ) { fraction, _ ->
@@ -68,4 +76,4 @@ private fun LazyGridState.distanceToTop(): Float {
 
 private const val MIN_DURATION_MILLIS = 250
 private const val DURATION_MILLIS_PER_SCREEN = 150
-private const val MAX_DURATION_MILLIS = 800
+private const val MAX_ANIMATED_SCREENS = 8f
