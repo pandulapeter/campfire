@@ -32,6 +32,7 @@ reads.
 - **Text edits keep every other byte**: every edit changes the text, never the model, since it is written straight back
   to the user's file; only a placed row of bracketed chords moves its spaces, so each bracket keeps its column.
   `ChordProLines.joinLines` keeps the file's line separator and trailing line break.
+  Every edit is listed in `LineBreakEditsTest`, which tries it on songs of Windows line breaks.
 - **A song is read with its first `MAX_TAGS` tags and `MAX_LANGUAGES` languages**; the file keeps the rest, and no edit
   drops them: `ChordProTags.addTag` scans the lines, and a language edit starts from `ChordProLanguages.declaredIn`,
   never from the parsed list.

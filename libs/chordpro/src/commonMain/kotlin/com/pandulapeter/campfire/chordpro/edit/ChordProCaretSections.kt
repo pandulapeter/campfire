@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.chordpro.grid.GridSectionHiding
 import com.pandulapeter.campfire.chordpro.grid.SectionMatches
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineOffsets
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
@@ -50,10 +51,10 @@ public object ChordProCaretSections {
      * ([ChordProBacking.songStyleIndexIn]), the caret in its value.
      */
     public fun songStyleNamed(text: String): Written {
-        val offsets = lineOffsetsOf(text)
+        val offsets = ChordProLines.lineStartOffsets(text)
         val songLines = ChordProParser.readAsWritten(text, recordsGroups = false).songStyleLines
         songLines.firstNotNullOfOrNull { line -> valueOfLine(text, offsets, line) }?.let { return it }
-        return emptyStyleLineAt(text, offsets, ChordProBacking.songStyleIndexIn(ChordProLines.splitLines(text)))
+        return emptyLineAt(text, ChordProVocabulary.STYLE, ChordProBacking.songStyleIndexIn(ChordProLines.splitLines(text)))
     }
 
     /**
@@ -63,7 +64,7 @@ public object ChordProCaretSections {
      * neither.
      */
     public fun styleNamed(text: String, caret: Int): Written? {
-        val offsets = lineOffsetsOf(text)
+        val offsets = ChordProLines.lineStartOffsets(text)
         val grid = gridAt(text, caret)
         val at = if (grid != null) {
             val span = grid.environment?.let { GridEnvironmentSpan.spansOf(text).getOrNull(it) } ?: return null
@@ -74,15 +75,20 @@ public object ChordProCaretSections {
             group.styleLines.firstOrNull()?.let { line -> return valueOfLine(text, offsets, line) }
             (group.directiveLine ?: group.directiveLines.firstOrNull())?.plus(1) ?: if (group.isParagraph) group.startLine + 1 else group.insertAt
         }
-        return emptyStyleLineAt(text, offsets, at)
+        return emptyLineAt(text, ChordProVocabulary.STYLE, at)
     }
 
-    /** [text] with an empty style line written before its written line [at] (at its end past the last), the caret in its value. */
-    private fun emptyStyleLineAt(text: String, offsets: List<Int>, at: Int): Written {
-        val offset = offsets.getOrElse(at) { text.length }
-        val opening = if (offset >= text.length && text.isNotEmpty() && !text.endsWith('\n')) "\n" else ""
-        val written = "$opening{${ChordProVocabulary.STYLE}: }" + if (opening.isEmpty()) "\n" else ""
-        return Written(text.replaceRange(offset, offset, written), offset + opening.length + ChordProVocabulary.STYLE.length + 3)
+    /**
+     * [text] with an empty directive [name] written before its written line [at] (at its end past the last), on a line of
+     * its own broken as the song breaks its lines, the caret in its value.
+     */
+    private fun emptyLineAt(text: String, name: String, at: Int): Written {
+        val offset = ChordProLineOffsets.lineStartOf(text, at)
+        val separator = ChordProLines.lineSeparatorOf(text)
+        val isAppended = offset >= text.length && text.isNotEmpty() && !ChordProLines.endsWithLineBreak(text)
+        val opening = if (isAppended) "$separator{$name: " else "{$name: "
+        val written = if (isAppended) "$opening}" else "$opening}$separator"
+        return Written(text.replaceRange(offset, offset, written), offset + opening.length)
     }
 
     /** Whose the style line on the written line [line] of [text] is, or null where it is none of these. */
@@ -97,7 +103,7 @@ public object ChordProCaretSections {
     }
 
     /** The value of the directive on the written line [line] selected, or null where it is no directive of a [Kind]. */
-    private fun valueOfLine(text: String, offsets: List<Int>, line: Int): Written? {
+    private fun valueOfLine(text: String, offsets: IntArray, line: Int): Written? {
         val directive = offsets.getOrNull(line)?.let { ChordProCaretDirectives.onLine(text, it) } ?: return null
         val part = directive.part(null) ?: return null
         return Written(text, part.start, part.end)
@@ -105,7 +111,7 @@ public object ChordProCaretSections {
 
     /** The lyric section (no grid line, never a recall) [caret] stands in, from its first line to its last, or null. */
     private fun lyricGroupAt(text: String, caret: Int): SectionGroup? {
-        val line = lineOf(text, caret)
+        val line = ChordProLineOffsets.lineOf(text, caret)
         val groups = ChordProParser.readAsWritten(text).groups
         val lyric = ChordProSungSections.sectionsOf(text, SectionMatches.NONE).filter { !it.isRecall }.map { it.section }.toSet()
         return groups.indices.firstOrNull { it in lyric && line in groups[it].firstLine..groups[it].endLine }?.let(groups::get)
@@ -118,22 +124,19 @@ public object ChordProCaretSections {
      */
     public fun sungOverStarted(text: String, caret: Int): Written? {
         val group = lyricGroupAt(text, caret) ?: return null
-        val offsets = lineOffsetsOf(text)
+        val offsets = ChordProLines.lineStartOffsets(text)
         val existing = (group.directiveLine ?: group.directiveLines.firstOrNull())?.let { offsets.getOrNull(it) }
         if (existing != null) {
             val directive = ChordProCaretDirectives.onLine(text, existing)
             val part = directive?.part(ChordProVocabulary.OVER_LABEL) ?: directive?.part(null) ?: return Written(text, existing)
             return Written(text, part.start, part.end)
         }
-        val offset = offsets.getOrElse(group.insertAt) { text.length }
-        val opening = if (offset >= text.length && text.isNotEmpty() && !text.endsWith('\n')) "\n" else ""
-        val written = "$opening{${ChordProVocabulary.OVER}: }" + if (opening.isEmpty()) "\n" else ""
-        return Written(text.replaceRange(offset, offset, written), offset + opening.length + ChordProVocabulary.OVER.length + 3)
+        return emptyLineAt(text, ChordProVocabulary.OVER, group.insertAt)
     }
 
     /** The grid [caret] stands in, its start and end lines included, or null where it stands in none. */
     public fun gridAt(text: String, caret: Int): CaretGrid? {
-        val line = lineOf(text, caret)
+        val line = ChordProLineOffsets.lineOf(text, caret)
         var open: ChordProLineScanner.ScannedLine? = null
         var found: ChordProLineScanner.ScannedLine? = null
         for (scanned in ChordProLineScanner.read(text)) {
@@ -152,7 +155,7 @@ public object ChordProCaretSections {
         val environment = GridEnvironmentSpan.spansOf(text).firstOrNull { it.start == start.index }?.environment
         val passes = environment?.let { ChordProGridSections.sectionsOf(text).firstOrNull { section -> section.environment == it }?.passes }
         val isHidden = GridEnvironmentSpan.spansOf(text).firstOrNull { it.start == start.index }?.let(GridSectionHiding::isHidden) == true
-        return CaretGrid(lineOffsetsOf(text)[start.index], isHidden, environment, passes)
+        return CaretGrid(ChordProLineOffsets.lineStartOf(text, start.index), isHidden, environment, passes)
     }
 
     /**
@@ -181,13 +184,4 @@ public object ChordProCaretSections {
         .filter { !it.isSourceComment && it.directive?.name == ChordProVocabulary.TIME }
         .mapNotNull { ChordProTime.parse(it.directive?.value) }
         .lastOrNull()
-
-    private fun lineOf(text: String, offset: Int): Int {
-        var line = 0
-        for (index in 0 until offset.coerceIn(0, text.length)) if (text[index] == '\n') line++
-        return line
-    }
-
-    /** Where each written line of [text] starts, split at `\n` as the editor's field writes it. */
-    private fun lineOffsetsOf(text: String): List<Int> = listOf(0) + text.indices.filter { text[it] == '\n' }.map { it + 1 }
 }
