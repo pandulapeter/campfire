@@ -39,7 +39,7 @@ internal class SingleLineFieldStyleTest {
                 setContent {
                     CompositionLocalProvider(LocalDensity provides Density(density)) {
                         // The theme's text style is what has a line height, which only an empty line overshoots.
-                        CampfireTheme(uiMode = null, themeColor = null, backgroundWarmth = 0) { _, _, _ ->
+                        CampfireTheme(uiMode = null, themeColor = null, accentColor = null, backgroundWarmth = 0) { _, _, _ ->
                             AddressTextField(
                                 modifier = Modifier.testTag(FIELD),
                                 value = value,

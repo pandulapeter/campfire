@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.model.TunerSet
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.takesAccent
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocument
 import kotlin.math.roundToInt
 
@@ -55,6 +56,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     setlistSortingMode = SetlistSortingMode.entries.firstOrNull { it.id == setlistSortingMode } ?: SetlistSortingMode.BY_DATE,
     uiMode = UserPreferences.UiMode.entries.firstOrNull { it.id == uiMode } ?: UserPreferences.UiMode.SYSTEM_DEFAULT,
     themeColor = UserPreferences.ThemeColor.entries.firstOrNull { it.id == themeColor } ?: UserPreferences.ThemeColor.CAMPFIRE,
+    accentColor = UserPreferences.ThemeColor.entries.firstOrNull { it.takesAccent && it.id == accentColor },
     backgroundWarmth = backgroundWarmth.coerceIn(0, UserPreferences.MAX_BACKGROUND_WARMTH),
     isAppIconThemed = isAppIconThemed,
     areTooltipsEnabled = areTooltipsEnabled,
@@ -146,6 +148,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     setlistSortingMode = setlistSortingMode.id,
     uiMode = uiMode.id,
     themeColor = themeColor.id,
+    accentColor = accentColor?.id,
     backgroundWarmth = backgroundWarmth,
     isAppIconThemed = isAppIconThemed,
     areTooltipsEnabled = areTooltipsEnabled,

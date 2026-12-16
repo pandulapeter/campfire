@@ -18,6 +18,9 @@ import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.settings_accent_color
+import com.pandulapeter.campfire.presentation.resources.settings_accent_color_description
+import com.pandulapeter.campfire.presentation.resources.settings_accent_color_unavailable
 import com.pandulapeter.campfire.presentation.resources.settings_app_icon_browser_tab
 import com.pandulapeter.campfire.presentation.resources.settings_app_icon_browser_tab_description
 import com.pandulapeter.campfire.presentation.resources.settings_app_icon_home_screen
@@ -35,12 +38,14 @@ import com.pandulapeter.campfire.presentation.resources.settings_tooltips_descri
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
+import com.pandulapeter.campfire.presentation.ui.components.preferences.AccentColorChoice
 import com.pandulapeter.campfire.presentation.ui.components.preferences.BackgroundWarmthSlider
 import com.pandulapeter.campfire.presentation.ui.components.preferences.appLanguageName
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.data.model.preferences.takesAccent
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -100,6 +105,22 @@ private fun AppearanceSection(
             onSelected = preferencesController::setThemeColor,
         )
     }
+    // Campfire, and the System color on a device that hands out none, are drawn with the app's own orange, so that is
+    // the disc marked while the choice is disabled; the System color of one that does has none of these.
+    val isCampfire = colorSchemePair(userPreferences?.themeColor) === CampfireColorScheme
+    val takesAccent = userPreferences?.themeColor?.takesAccent == true
+    SettingsSubsection(
+        title = stringResource(Res.string.settings_accent_color),
+        description = stringResource(if (takesAccent) Res.string.settings_accent_color_description else Res.string.settings_accent_color_unavailable),
+        isEnabled = takesAccent,
+    ) {
+        AccentColorChoice(
+            uiMode = userPreferences?.uiMode,
+            isEnabled = takesAccent,
+            selected = if (isCampfire) UserPreferences.ThemeColor.ORANGE else userPreferences?.accentColor.takeIf { takesAccent } ?: userPreferences?.themeColor,
+            onSelected = preferencesController::setAccentColor,
+        )
+    }
     // Named after the icon it colors, which is a different one on every platform, and described with what that
     // platform lets it do: the one thing all of them share is that a color picked here reaches the icon at all. It is
     // disabled wherever the theme is drawn in the app's own palette - that color itself, or the System color on a
@@ -107,13 +128,12 @@ private fun AppearanceSection(
     // it is honored is a color like the rest, whose launcher icon the wallpaper tints. Disabled, it shows as on, since
     // the app's own icon is then the icon of the color picked rather than the icon kept instead of it; the preference
     // itself is left as the user set it, for the next color that can reach the icon.
-    val canColorAppIcon = colorSchemePair(userPreferences?.themeColor) !== CampfireColorScheme
     appIconSurface?.let { surface ->
         SwitchListItem(
             title = surface.title(),
             description = surface.description(),
-            isChecked = !canColorAppIcon || userPreferences?.isAppIconThemed == true,
-            isEnabled = canColorAppIcon,
+            isChecked = isCampfire || userPreferences?.isAppIconThemed == true,
+            isEnabled = !isCampfire,
             onCheckedChange = preferencesController::setAppIconThemed,
         )
     }

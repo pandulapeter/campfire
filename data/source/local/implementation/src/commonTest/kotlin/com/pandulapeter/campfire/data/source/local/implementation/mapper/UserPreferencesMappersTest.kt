@@ -353,6 +353,17 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
+    fun `an accent color is stored while one that cannot be an accent is none`() {
+        val saved = UserPreferencesDocumentFormat.encode(
+            UserPreferencesDocument().toModel().copy(accentColor = UserPreferences.ThemeColor.TEAL).toDocument(),
+        )
+        assertEquals(UserPreferences.ThemeColor.TEAL, UserPreferencesDocumentFormat.decode(saved).document.toModel().accentColor)
+        listOf(null, "campfire", "system", "unheard of").forEach {
+            assertEquals(null, UserPreferencesDocument(accentColor = it).toModel().accentColor)
+        }
+    }
+
+    @Test
     fun `a stored line spacing outside the range is clamped to it`() {
         assertEquals(LineSpacing.MAX, UserPreferencesDocument(lineSpacing = 40).toModel().lineSpacing)
         assertEquals(LineSpacing.MIN, UserPreferencesDocument(lineSpacing = -40).toModel().lineSpacing)

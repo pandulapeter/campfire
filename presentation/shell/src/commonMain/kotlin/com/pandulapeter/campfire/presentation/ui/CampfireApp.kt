@@ -165,6 +165,7 @@ fun CampfireApp(
         CampfireTheme(
             uiMode = rootPreferences.uiMode,
             themeColor = rootPreferences.themeColor,
+            accentColor = rootPreferences.accentColor,
             backgroundWarmth = rootPreferences.backgroundWarmth,
         ) { areFontsIn, isThemeSettled, launchScreenColors ->
             val backgroundColor = MaterialTheme.colorScheme.background

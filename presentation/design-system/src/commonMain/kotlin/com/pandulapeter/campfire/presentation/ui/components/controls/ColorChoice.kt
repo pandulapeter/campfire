@@ -31,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Brush
@@ -58,10 +59,12 @@ fun <T> ColorChoice(
     modifier: Modifier = Modifier,
     options: List<ColorChoiceOption<T>>,
     shouldApplyPadding: Boolean = true,
+    isEnabled: Boolean = true,
     selected: T?,
     onSelected: (T) -> Unit,
 ) = FlowRow(
     modifier = modifier
+        .alpha(animateFloatAsState(targetValue = if (isEnabled) 1f else DISABLED_ALPHA).value)
         .fillMaxWidth()
         .padding(horizontal = if (shouldApplyPadding) COLOR_CHOICE_PADDING else 0.dp)
         .forgivingRounding(swatchCount = options.size),
@@ -74,6 +77,7 @@ fun <T> ColorChoice(
         ColorChoiceSwatch(
             modifier = placement,
             option = option,
+            isEnabled = isEnabled,
             isSelected = option.value == selected,
             onClick = { onSelected(option.value) },
         )
@@ -109,6 +113,7 @@ private fun Modifier.forgivingRounding(swatchCount: Int) = layout { measurable, 
 private fun <T> ColorChoiceSwatch(
     modifier: Modifier = Modifier,
     option: ColorChoiceOption<T>,
+    isEnabled: Boolean,
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -140,6 +145,7 @@ private fun <T> ColorChoiceSwatch(
             modifier = Modifier.size(SWATCH_SIZE).semantics { contentDescription = option.label },
             selected = isSelected,
             onClick = onClick,
+            enabled = isEnabled,
             shape = CircleShape,
             color = option.color,
             contentColor = option.contentColor,
@@ -219,3 +225,5 @@ private val SWATCH_RING_GAP = 2.dp
 private val SWATCH_GAP = 8.dp
 
 private val COLOR_CHOICE_PADDING = 16.dp
+
+private const val DISABLED_ALPHA = 0.38f

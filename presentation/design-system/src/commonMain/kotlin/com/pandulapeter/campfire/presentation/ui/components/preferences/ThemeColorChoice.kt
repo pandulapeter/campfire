@@ -82,7 +82,7 @@ fun ThemeColorChoice(
  * choice shows each color as itself.
  */
 @Composable
-private fun UserPreferences.ThemeColor.label() = stringResource(
+internal fun UserPreferences.ThemeColor.label() = stringResource(
     when (this) {
         UserPreferences.ThemeColor.CAMPFIRE -> Res.string.settings_user_interface_theme_color_campfire
         UserPreferences.ThemeColor.SYSTEM -> Res.string.settings_user_interface_theme_color_system

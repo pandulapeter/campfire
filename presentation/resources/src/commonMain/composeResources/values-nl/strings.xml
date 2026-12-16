@@ -650,6 +650,9 @@
     <string name="settings_user_interface_theme_dark">Donker</string>
     <string name="settings_user_interface_theme_light">Licht</string>
     <string name="settings_user_interface_theme_color">Kleur</string>
+    <string name="settings_accent_color">Accentkleur</string>
+    <string name="settings_accent_color_description">De kleur van de akkoorden, de toonsoorten en de sectietitels in lijsten</string>
+    <string name="settings_accent_color_unavailable">De kleur die hierboven is gekozen, heeft een eigen accent</string>
     <string name="settings_background_warmth">Sepia</string>
     <string name="settings_background_warmth_description">Geeft de achtergrond de warme kleur van oud papier, wat prettiger kan zijn voor de ogen. Het contrast blijft bij elke stap gelijk.</string>
     <string name="settings_app_icon_launcher">Launchericoon kleuren</string>

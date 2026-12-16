@@ -74,6 +74,11 @@ data class UserPreferences(
     val uiMode: UiMode,
     val themeColor: ThemeColor,
     /**
+     * The color of the chords and the lists' section titles, null for [themeColor] itself, whichever that is. Kept but
+     * not drawn while [themeColor] is [ThemeColor.CAMPFIRE] or [ThemeColor.SYSTEM] ([takesAccent]).
+     */
+    val accentColor: ThemeColor? = null,
+    /**
      * How far the backgrounds, the surfaces and the text on them are turned towards the warm brown of old paper, from
      * none at all to [MAX_BACKGROUND_WARMTH], in whichever palette [themeColor] picks, the light theme dimmed a little
      * with it. No contrast ratio of the palette changes with it.
@@ -383,18 +388,13 @@ data class UserPreferences(
     }
 
     /**
-     * Which set of colors the app is painted in, which is a separate question from [UiMode]: every one of these has a
-     * light and a dark scheme, and the two choices are combined rather than ranked.
+     * Which set of colors the app is painted in, each with a light and a dark scheme for [UiMode] to pick from.
      *
-     * [CAMPFIRE] is the app's own, the purple and orange of its icon, and [GRAY] the plainest of the rest. Every
-     * stored `campfire` is read as the app's own, including one written while that id stood for the gray - a
-     * preference left at the default and one that chose the gray cannot be told apart - so the gray has an id of its
-     * own and that one must not be given back to it.
+     * [CAMPFIRE] is the app's own, the purple and orange of its icon. Its id once stood for the gray, so [GRAY] has
+     * another and must not be given that one back.
      *
-     * [SYSTEM] is the scheme the operating system derives from the user's wallpaper and only exists on Android 12 and
-     * above, so it is stored like any other value but offered only where it can be honored; anywhere else it falls
-     * back to [CAMPFIRE]. [ORANGE] is the color the app icon is drawn in by hand, and every other icon is generated
-     * from.
+     * [SYSTEM] is derived from the wallpaper and only exists on Android 12 and above, so it is offered only there;
+     * anywhere else it falls back to [CAMPFIRE]. Every app icon is generated from the hand-drawn [ORANGE] one.
      */
     enum class ThemeColor(val id: String) {
         CAMPFIRE("campfire"),

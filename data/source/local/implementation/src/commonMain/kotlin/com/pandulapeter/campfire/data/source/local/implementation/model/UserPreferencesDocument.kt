@@ -44,6 +44,7 @@ internal data class UserPreferencesDocument(
     val setlistSortingMode: String = "",
     val uiMode: String = "",
     val themeColor: String = "",
+    val accentColor: String? = null,
     val backgroundWarmth: Int = 0,
     val isAppIconThemed: Boolean = true,
     val areTooltipsEnabled: Boolean = true,

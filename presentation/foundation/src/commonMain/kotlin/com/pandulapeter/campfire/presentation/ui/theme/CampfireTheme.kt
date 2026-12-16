@@ -32,8 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.platform.isStartupScreenHeldUnt
 import kotlin.math.roundToInt
 
 /**
- * Material 3 Expressive theme of the app. The three preferences behind it are independent - [themeColor] picks the
- * palette, [backgroundWarmth] how far its neutrals are turned towards sepia (see [withBackgroundWarmth]) and [uiMode]
+ * Material 3 Expressive theme of the app. The preferences behind it are independent - [themeColor] picks the palette,
+ * [accentColor] its second accent where that color takes one (see [withAccent]), [backgroundWarmth] how far its neutrals are turned towards sepia (see [withBackgroundWarmth]) and [uiMode]
  * which of its two halves is shown - and a change to any of them is animated the same way.
  *
  * The schemes are cross faded with a single progress value rather than by animating the color roles one by one:
@@ -63,6 +63,7 @@ import kotlin.math.roundToInt
 fun CampfireTheme(
     uiMode: UserPreferences.UiMode?,
     themeColor: UserPreferences.ThemeColor?,
+    accentColor: UserPreferences.ThemeColor?,
     backgroundWarmth: Int,
     content: @Composable (areFontsIn: Boolean, isThemeSettled: Boolean, launchScreenColors: LaunchScreenColors) -> Unit,
 ) {
@@ -70,7 +71,9 @@ fun CampfireTheme(
     val baseColorSchemePair = colorSchemePair(themeColor)
     // Remembered, so that the scheme is the same instance for as long as neither choice changes: the effect below
     // tells a change from a recomposition by identity.
-    val colorSchemePair = remember(baseColorSchemePair, backgroundWarmth) { baseColorSchemePair.withBackgroundWarmth(backgroundWarmth) }
+    val colorSchemePair = remember(baseColorSchemePair, themeColor, accentColor, backgroundWarmth) {
+        baseColorSchemePair.withAccent(themeColor = themeColor, accentColor = accentColor).withBackgroundWarmth(backgroundWarmth)
+    }
     val targetColorScheme = if (isDarkTheme) colorSchemePair.dark else colorSchemePair.light
     val targetSecondAccentColor = if (isDarkTheme) colorSchemePair.darkSecondAccent else colorSchemePair.lightSecondAccent
     val progress = remember { Animatable(1f) }
@@ -102,7 +105,7 @@ fun CampfireTheme(
         )
     }
     // The preferences rather than the scheme itself, which has no equality of its own to key an animation on.
-    LaunchedEffect(isDarkTheme, themeColor, backgroundWarmth) {
+    LaunchedEffect(isDarkTheme, themeColor, accentColor, backgroundWarmth) {
         // Noted before the identity check below, so that a stored theme equal to the guess still counts as the first
         // resolution and a later change is not taken for it.
         val isFirstResolution = isResolved && !hasResolved
@@ -112,8 +115,8 @@ fun CampfireTheme(
         // Two preferences can ask for the same palette - an unread one and the app's own color, a color the device
         // cannot honor and the app's own it falls back to - and arriving at the scheme that is already on screen is
         // not a change to animate. The schemes are the constants of ColorSchemes.kt, or the one warmed copy of them
-        // remembered above, so this is identity.
-        if (targetColorScheme === stop) {
+        // remembered above, so this is identity. The second accent is no part of the scheme, and can change alone.
+        if (targetColorScheme === stop && targetSecondAccentColor == secondAccentStop) {
             // A change of the preferences that leaves the scheme where it is has still cancelled the launch screen's
             // own fade, if it was running, and that fade carries on from where it stopped.
             if (launchProgress.value < 1f) launchProgress.animateTo(1f, MOTION_SCHEME.defaultEffectsSpec())
@@ -167,7 +170,8 @@ fun CampfireTheme(
                 // the fade that follows has ended, and the effect above starts that fade one frame after that
                 // composition - so the target being reached is read from the schemes rather than from the animation
                 // alone, which is not running yet in that one frame.
-                val isColorSchemeSettled = targetColorScheme === stop && !progress.isRunning && !launchProgress.isRunning
+                val isColorSchemeSettled = targetColorScheme === stop && targetSecondAccentColor == secondAccentStop &&
+                    !progress.isRunning && !launchProgress.isRunning
                 val areFontsIn = typography != null && areFallbackFontsIn
                 content(areFontsIn, areFontsIn && isColorSchemeSettled, launchScreenColors)
             }
@@ -189,7 +193,7 @@ class LaunchScreenColors internal constructor(
  * The palette's second accent, which Material has no role for: what is played rather than read on a song's page (the
  * chords, the key, the capo) and the sticky headers the lists are filed under, set apart from the primary color every
  * other title and control is drawn in. It is the primary color itself everywhere but in the app's own palette (see
- * [ColorSchemePair.lightSecondAccent]), so reading it changes nothing in any other. It is provided by [CampfireTheme]
+ * [ColorSchemePair.lightSecondAccent]) and beside an accent color of the user's ([withAccent]). It is provided by [CampfireTheme]
  * and cross faded with the rest of the scheme; static, since it only ever changes together with the scheme, which
  * recomposes everything that reads a color anyway.
  */

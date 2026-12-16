@@ -215,6 +215,9 @@ class PreferencesController(
 
     fun setThemeColor(value: UserPreferences.ThemeColor) = changeUserPreferences { copy(themeColor = value) }
 
+    /** The theme's own color picked is no accent rather than that one, so that it follows the next theme color. */
+    fun setAccentColor(value: UserPreferences.ThemeColor) = changeUserPreferences { copy(accentColor = value.takeIf { it != themeColor }) }
+
     fun setBackgroundWarmth(value: Int) = changeUserPreferences { copy(backgroundWarmth = value) }
 
     fun setLineSpacing(value: Int) = changeUserPreferences { copy(lineSpacing = value) }

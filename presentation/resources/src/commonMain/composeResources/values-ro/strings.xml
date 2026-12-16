@@ -694,6 +694,9 @@
     <string name="settings_user_interface_theme_dark">Întunecată</string>
     <string name="settings_user_interface_theme_light">Deschisă</string>
     <string name="settings_user_interface_theme_color">Culoare</string>
+    <string name="settings_accent_color">Culoare de accent</string>
+    <string name="settings_accent_color_description">Culoarea acordurilor, a tonalităților și a titlurilor de secțiune din liste</string>
+    <string name="settings_accent_color_unavailable">Culoarea selectată mai sus are propriul ei accent</string>
     <string name="settings_background_warmth">Sepia</string>
     <string name="settings_background_warmth_description">Duce fundalul spre culoarea caldă a hârtiei vechi, care poate fi mai odihnitoare pentru ochi. Contrastul rămâne același la fiecare treaptă.</string>
     <string name="settings_app_icon_launcher">Colorează pictograma din launcher</string>

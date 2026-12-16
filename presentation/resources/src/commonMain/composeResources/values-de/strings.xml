@@ -650,6 +650,9 @@
     <string name="settings_user_interface_theme_dark">Dunkel</string>
     <string name="settings_user_interface_theme_light">Hell</string>
     <string name="settings_user_interface_theme_color">Farbe</string>
+    <string name="settings_accent_color">Akzentfarbe</string>
+    <string name="settings_accent_color_description">Die Farbe der Akkorde, der Tonarten und der Abschnittstitel in Listen</string>
+    <string name="settings_accent_color_unavailable">Die oben ausgewählte Farbe hat ihren eigenen Akzent</string>
     <string name="settings_background_warmth">Sepia</string>
     <string name="settings_background_warmth_description">Färbt den Hintergrund in Richtung des warmen Tons von altem Papier, was die Augen schonen kann. Der Kontrast bleibt bei jeder Stufe gleich.</string>
     <string name="settings_app_icon_launcher">Launcher-Symbol einfärben</string>

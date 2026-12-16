@@ -32,6 +32,7 @@ internal data class RootPreferences(
     val instrument: UserPreferences.Instrument? = null,
     val uiMode: UserPreferences.UiMode? = null,
     val themeColor: UserPreferences.ThemeColor? = null,
+    val accentColor: UserPreferences.ThemeColor? = null,
     val backgroundWarmth: Int = 0,
 )
 
@@ -48,6 +49,7 @@ internal fun rememberRootPreferences(userPreferences: StateFlow<UserPreferences?
                     instrument = it.instrument,
                     uiMode = it.uiMode,
                     themeColor = it.themeColor,
+                    accentColor = it.accentColor,
                     backgroundWarmth = it.backgroundWarmth,
                 )
             } ?: RootPreferences()

@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
  *
  * @param lightSecondAccent The palette's second accent in the light half, which Material has no role for (see
  *   [LocalSecondAccentColor]). It is the primary color in every palette but the app's own, which is drawn in the two
- *   colors of its icon.
+ *   colors of its icon, until the user picks another ([withAccent]).
  * @param darkSecondAccent The same in the dark half.
  */
 data class ColorSchemePair(

@@ -651,6 +651,9 @@
     <string name="settings_user_interface_theme_dark">Escuro</string>
     <string name="settings_user_interface_theme_light">Claro</string>
     <string name="settings_user_interface_theme_color">Cor</string>
+    <string name="settings_accent_color">Cor de destaque</string>
+    <string name="settings_accent_color_description">A cor dos acordes, dos tons e dos títulos de seção nas listas</string>
+    <string name="settings_accent_color_unavailable">A cor selecionada acima tem seu próprio destaque</string>
     <string name="settings_background_warmth">Sépia</string>
     <string name="settings_background_warmth_description">Puxa o fundo para a cor quente de papel antigo, que pode ser mais confortável para os olhos. O contraste continua o mesmo em todos os níveis.</string>
     <string name="settings_app_icon_launcher">Colorir o ícone do app</string>
