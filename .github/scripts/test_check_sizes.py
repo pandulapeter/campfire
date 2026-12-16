@@ -123,6 +123,10 @@ class SizesTest(unittest.TestCase):
         sizes = sizes_of({"CLAUDE.md": "<!--\n * Mozilla Public License\n-->\n# Campfire\n"})
         self.assertEqual(2, sizes["CLAUDE.md"][0])
 
+    def test_a_claude_md_counts_its_lines_past_the_column_limit(self):
+        sizes = sizes_of({"CLAUDE.md": "w" * 120 + "\n" + "w" * 121 + "\n"})
+        self.assertEqual(1, sizes["CLAUDE.md::wide lines"][0])
+
 
 class JudgedTest(unittest.TestCase):
 
@@ -191,6 +195,16 @@ class JudgedTest(unittest.TestCase):
     def test_a_claude_md_left_as_long_or_shorter_gets_no_note_even_past_its_budget(self):
         for size in (3000, 2900):
             before, after = {"CLAUDE.md": (3000, 2500, "words")}, {"CLAUDE.md": (size, 2500, "words")}
+            self.assertEqual(([], []), judged(before, after))
+
+    def test_a_claude_md_left_with_more_wide_lines_gets_a_note(self):
+        failures, notes = judged({"CLAUDE.md::wide lines": (1, 0, "wide lines")}, {"CLAUDE.md::wide lines": (2, 0, "wide lines")})
+        self.assertEqual(([], 1), (failures, len(notes)))
+        self.assertEqual(1, len(judged({}, {"CLAUDE.md::wide lines": (1, 0, "wide lines")})[1]))
+
+    def test_a_claude_md_left_with_as_many_wide_lines_or_fewer_gets_no_note(self):
+        for count in (2, 1, 0):
+            before, after = {"CLAUDE.md::wide lines": (2, 0, "wide lines")}, {"CLAUDE.md::wide lines": (count, 0, "wide lines")}
             self.assertEqual(([], []), judged(before, after))
 
 

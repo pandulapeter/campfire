@@ -21,7 +21,8 @@ passes, so a split that moves code out of it does. Nothing is stored: the base r
 list of exceptions is kept and nothing is to be updated when a file moves or shrinks. A file git sees as renamed is
 judged against its old path, and a function or class against its old self wherever in the change it was. A CLAUDE.md
 never fails: a word count cannot tell a needed rule from narration. It holds rulings only, so one that a change leaves
-longer gets a note asking whether the words added are a ruling, an invariant, or a constraint.
+longer gets a note asking whether the words added are a ruling, an invariant, or a constraint, and one that a change
+leaves with more lines past DOC_COLUMNS columns a note to wrap them.
 
 With no arguments it judges the staged change against HEAD (.githooks/pre-commit); `--base <rev>` judges the working
 tree against that revision (tests.yml, on a pull request or a push to main). `--hook` is the Claude Code edit hook
@@ -45,6 +46,7 @@ CONSTRUCTOR_PARAMETERS = 12
 ROOT_WORDS = 2500
 MODULE_WORDS = 1500
 PACKAGE_WORDS = 1000
+DOC_COLUMNS = 120
 
 EXEMPT = (
     "*ChordTable.kt",
@@ -209,7 +211,9 @@ def measure(paths, read, is_module):
     sizes = {}
     for path in paths:
         if os.path.basename(path) == "CLAUDE.md":
-            sizes[path] = (words(read(path)), word_budget(path, is_module), "words")
+            text = read(path)
+            sizes[path] = (words(text), word_budget(path, is_module), "words")
+            sizes[f"{path}::wide lines"] = (sum(len(line) > DOC_COLUMNS for line in text.splitlines()), 0, "wide lines")
         elif is_main_kotlin(path):
             text = read(path)
             sizes[path] = (text.count("\n") + (0 if text.endswith("\n") else 1), FILE_LINES, "lines")
@@ -234,6 +238,11 @@ def judged(before, after):
             if previous is None or size > previous[0]:
                 notes.append(f"{key} grew to {size} words (budget {limit}): keep only a ruling, an invariant across "
                              "files, or a constraint the code cannot show; what a change builds is its KDoc's.")
+            continue
+        if unit == "wide lines":
+            if size > (previous[0] if previous else 0):
+                notes.append(f"{key.split('::')[0]} has {size} lines past {DOC_COLUMNS} columns: wrap them, so that grep "
+                             "and a diff still point at something readable.")
             continue
         if size <= limit:
             continue
