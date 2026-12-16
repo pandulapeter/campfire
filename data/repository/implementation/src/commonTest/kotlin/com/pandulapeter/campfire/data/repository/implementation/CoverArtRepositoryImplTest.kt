@@ -38,6 +38,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlin.time.Duration.Companion.seconds
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -295,9 +296,11 @@ class CoverArtRepositoryImplTest {
         runCurrent()
         assertEquals(5, sizes.value)
         repository.getCoverArt(URL)
+        advanceTimeBy(1.seconds)
         runCurrent()
         assertEquals(8, sizes.value)
         songs.value = DataState.Idle(listOf(song(URL)))
+        advanceTimeBy(1.seconds)
         runCurrent()
         assertEquals(3, sizes.value)
     }

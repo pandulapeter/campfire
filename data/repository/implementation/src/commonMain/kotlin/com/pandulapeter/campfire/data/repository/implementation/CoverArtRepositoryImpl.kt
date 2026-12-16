@@ -25,11 +25,13 @@ import com.pandulapeter.campfire.data.source.remote.api.CoverArtDownload
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -40,6 +42,7 @@ import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Single
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The copies are named after the SHA-256 of their address, which is a name every storage can hold whatever the
@@ -90,8 +93,12 @@ internal class CoverArtRepositoryImpl(
     /** Counts the writes and prunes of the copies, which is what makes [coverArtCacheSize] list them again. */
     private val cacheChanges = MutableStateFlow(0L)
 
-    // A StateFlow conflates what arrives while its collector is busy, which is what keeps this to one listing at a time.
-    override val coverArtCacheSize = cacheChanges.map { coverArtLocalSource.getCoverArtCacheSize() }
+    // A StateFlow conflates what arrives while its collector is busy, which is what keeps this to one listing at a time,
+    // and the pause to one a second while a list of covers downloads: a listing asks every file of the cache for its size.
+    override val coverArtCacheSize = cacheChanges.transform {
+        emit(coverArtLocalSource.getCoverArtCacheSize())
+        delay(CACHE_SIZE_INTERVAL)
+    }
 
     init {
         // Only a library that has been read to its end says which copies are wanted: the scan publishes its batches
@@ -206,5 +213,6 @@ internal class CoverArtRepositoryImpl(
         /** Low enough that the covers a list stops on are not kept waiting behind a queue of the ones it went past. */
         const val MAX_CONCURRENT_DOWNLOADS = 4
         private val UNREACHABLE_RETRY_DELAY = 1.minutes
+        private val CACHE_SIZE_INTERVAL = 1.seconds
     }
 }
