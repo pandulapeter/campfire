@@ -74,8 +74,8 @@ data class UserPreferences(
     val uiMode: UiMode,
     val themeColor: ThemeColor,
     /**
-     * The color of the chords and the lists' section titles, null for [themeColor] itself, whichever that is. Kept but
-     * not drawn while [themeColor] is [ThemeColor.CAMPFIRE] or [ThemeColor.SYSTEM] ([takesAccent]).
+     * The color of the chords, the keys, and the titles in lists and settings, null for [themeColor] itself, whichever
+     * that is. Kept but not drawn while [themeColor] is [ThemeColor.CAMPFIRE] or [ThemeColor.SYSTEM] ([takesAccent]).
      */
     val accentColor: ThemeColor? = null,
     /**

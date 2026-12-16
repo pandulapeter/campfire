@@ -188,9 +188,9 @@ private fun BeatBlock(
             BeatLevel.MUTED -> maxHeight * 0.3f
         }
     )
-    // The blocks at rest are fainter shades of the color they flash in rather than colors of their own: only the app's
-    // own palette has a second accent, every other one hands the primary color out as it, and an accent block resting
-    // in the primary color would have nothing to flash into there.
+    // The blocks at rest are fainter shades of the color they flash in rather than colors of their own: a
+    // palette with no second accent of its own or the user's hands the primary color out as it, and an accent block
+    // resting in the primary color would have nothing to flash into there.
     val flashColor = LocalSecondAccentColor.current
     val baseColor by animateColorAsState(
         when (level) {
