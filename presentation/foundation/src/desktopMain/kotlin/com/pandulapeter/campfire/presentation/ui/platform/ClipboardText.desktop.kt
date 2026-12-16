@@ -24,17 +24,19 @@ actual fun rememberClipboardTextReader(): ClipboardTextReader = remember { Clipb
 
 /**
  * The system clipboard's text, its HTML's chord sheet where it has one ([pastedText]), or null where it holds none. Read
- * off the main thread, since on X11 it is a round trip to whichever application owns the selection. The clipboard is busy while another application is writing it, which
- * AWT says with an [IllegalStateException]: it is asked once more a moment later rather than taken for empty.
+ * off the main thread, since on X11 it is a round trip to whichever application owns the selection. The clipboard is busy
+ * while another application is writing it, and its owner may be gone or have changed it before its text is converted, which
+ * AWT says with an exception of another kind for each: [read] is asked once more a moment later rather than taken for
+ * empty, and what it throws then is an empty clipboard, never a crash.
  */
-internal suspend fun awtClipboardText(): String? = withContext(Dispatchers.IO) {
+internal suspend fun awtClipboardText(read: () -> String? = ::readClipboardText): String? = withContext(Dispatchers.IO) {
     try {
-        readClipboardText()
-    } catch (_: IllegalStateException) {
+        read()
+    } catch (_: Exception) {
         delay(BUSY_CLIPBOARD_RETRY_MILLIS)
         try {
-            readClipboardText()
-        } catch (exception: IllegalStateException) {
+            read()
+        } catch (exception: Exception) {
             println("Could not read the clipboard: ${exception.message}")
             null
         }
