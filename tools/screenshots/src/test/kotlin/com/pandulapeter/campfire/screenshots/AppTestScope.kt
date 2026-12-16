@@ -201,4 +201,12 @@ internal class AppTestScope(
         val files = library.walk().filter { it.isFile }.map { it.relativeTo(library).invariantSeparatorsPath }.sorted().toList()
         throw AssertionError("The library never held what was waited for, only $files.", exception)
     }
+
+    /**
+     * Waits for the app to know that the editor's text is saved, where the file alone is there a moment earlier: until then
+     * the text still counts as unsaved, and leaving the editor asks about it.
+     */
+    fun waitForEditorSaved() = waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) {
+        !viewModel.editorSession.isSavingSong.value && !viewModel.editorSession.hasUnsavedEditorText()
+    }
 }

@@ -51,6 +51,7 @@ internal class EditorRoundTripTest {
         onNode(hasSetTextAction()).performTextInput(INSERTED)
         pressWithCtrl(Key.S)
         waitForLibrary { INSERTED in File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() }
+        waitForEditorSaved()
         onNodeWithContentDescription(string(Res.string.close)).performClick()
         waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) { isOnScreen(read) }
     }

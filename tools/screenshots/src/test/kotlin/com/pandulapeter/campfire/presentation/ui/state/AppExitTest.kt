@@ -110,6 +110,7 @@ internal class AppExitTest {
         waitForLibrary { editorDraft().let { it.isFile && TYPED_TEXT in it.readText() } }
         onNodeWithContentDescription(string(Res.string.save)).performClick()
         waitForLibrary { TYPED_TEXT in File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() }
+        waitForEditorSaved()
         waitForIdle()
         runOnIdle { viewModel.appExitController.onAppPaused() }
         waitForLibrary { !editorDraft().exists() }
