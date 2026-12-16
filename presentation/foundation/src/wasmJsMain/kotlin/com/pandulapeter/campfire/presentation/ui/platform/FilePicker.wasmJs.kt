@@ -259,6 +259,7 @@ private fun fileBytes(file: JsAny): Promise<JsAny?> = js(
     )"""
 )
 
+/** The address outlives the click by minutes, since Safari on iOS reads it only once its own question about the download is answered. */
 internal fun downloadFile(name: String, mimeType: String, blob: JsAny): Unit = js(
     """(function () {
         var url = URL.createObjectURL(new File([blob], name, { type: mimeType }));
@@ -268,7 +269,7 @@ internal fun downloadFile(name: String, mimeType: String, blob: JsAny): Unit = j
         document.body.appendChild(link);
         link.click();
         link.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 600000);
     })()"""
 )
 
