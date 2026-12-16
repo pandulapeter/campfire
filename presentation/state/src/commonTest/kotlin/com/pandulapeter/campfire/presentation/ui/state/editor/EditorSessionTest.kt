@@ -119,7 +119,8 @@ class EditorSessionTest {
                 override suspend fun invoke(text: String): Song {
                     if (isWriteFailing) throw IllegalStateException("The song could not be written.", OutOfSpaceException())
                     val title = Regex("""\{title: (.*)\}""").find(text)?.groupValues?.get(1).orEmpty()
-                    val fileName = title.lowercase().replace(' ', '_') + ".cho"
+                    val name = title.lowercase().replace(' ', '_')
+                    val fileName = generateSequence(1) { it + 1 }.map { if (it == 1) "$name.cho" else "${name}_$it.cho" }.first { it !in files }
                     files[fileName] = text
                     return Song(
                         fileName = fileName, title = title, artist = "", key = null, transpose = 0, tags = emptyList(), languages = emptyList(),
@@ -491,6 +492,20 @@ class EditorSessionTest {
         assertEquals(CampfireDestination.SongEditor(fileName = "song.cho", entryKey = entryKey), backStack.last())
         assertEquals("song.cho", fixture.session.editorDraft.value?.fileName)
         assertFalse(fixture.session.hasUnsavedEditorText())
+    }
+
+    @Test
+    fun `a new song saved again while its first save is written is one file`() = runTest {
+        val fixture = fixture()
+        val text = "{title: Song}\n[G]Hello"
+        fixture.session.openNewSongEditor(text, null)
+        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        fixture.dialogHost.showDialog(DialogType.UnsavedChanges)
+        fixture.session.saveEditorChangesAndLeave()
+        runCurrent()
+        assertEquals(setOf("song.cho"), files.keys)
+        assertEquals(listOf("song.cho"), (backStack.last() as CampfireDestination.SongDetails).songFileNames)
     }
 
     @Test

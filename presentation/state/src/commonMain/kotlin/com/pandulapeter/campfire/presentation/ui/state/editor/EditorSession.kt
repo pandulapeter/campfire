@@ -323,17 +323,19 @@ class EditorSession(
     }
 
     /**
-     * The "Save" answer of the unsaved changes dialog. The editor holds the only copy of the text until the file
-     * does, so leaving - and, where the dialog was asked by [requestExit], ending the process - is what a write that
-     * succeeded earns, not what follows one that was started. The dialog stays up while the file is written. A write
-     * that fails takes the dialog away and leaves the editor as it was, which is what the same failure does behind
-     * the editor's own Save button; a dialog dismissed in the meantime still means staying, with the text saved.
+     * The "Save" answer of the unsaved changes dialog. The editor holds the only copy of the text until the file does, so
+     * leaving - and, where the dialog was asked by [requestExit], ending the process - is what a write that succeeded earns,
+     * not what follows one that was started. The dialog stays up while the file is written. A write that fails takes the
+     * dialog away and leaves the editor as it was, as behind the editor's own Save button; a dialog dismissed meanwhile
+     * still means staying, with the text saved. A save already running is waited for: a second of a new song writes two files.
      */
     fun saveEditorChangesAndLeave() {
         if (editorLeaveJob?.isActive == true) return
-        val draft = _editorDraft.value ?: return leaveEditorWithoutSaving()
+        if (_editorDraft.value == null) return leaveEditorWithoutSaving()
+        val runningSave = currentSaveJob
         editorLeaveJob = scope.launch {
-            val isSaved = writeEditorText(fileName = draft.fileName, text = draft.text)
+            runningSave?.join()
+            val isSaved = _editorDraft.value?.takeIf { hasUnsavedEditorText() }?.let { writeEditorText(fileName = it.fileName, text = it.text) } ?: true
             when {
                 !isSaved -> dialogHost.dismissDialog()
                 dialogHost.visibleDialog.value == DialogType.UnsavedChanges -> {
@@ -356,9 +358,8 @@ class EditorSession(
     }
 
     /**
-     * The confirmed "Revert" action of the editor. Answered by the screen rather than here, because the text field
-     * belongs to it and putting the saved text back has to go through the field's own editing (and its undo
-     * history); what the text goes back to is [songTexts], which is the file as it was last read or written.
+     * The confirmed "Revert" action of the editor. Answered by the screen, because putting the saved text back has to go
+     * through its field's own editing (and undo history); the text goes back to [songTexts], the file as last read or written.
      */
     fun revertEditorChanges() {
         dialogHost.dismissDialog()
@@ -372,17 +373,17 @@ class EditorSession(
         popBackStack()
     }
 
-    /** The editor's Save action. Fire and forget: the outcome reaches the user as the editor's own state. */
-    fun saveSongContent(fileName: String, text: String) = scope.launch {
+    /** The editor's Save action, its outcome the editor's own state. A new song being written has no name to save again under. */
+    fun saveSongContent(fileName: String, text: String) {
+        if (fileName == NEW_SONG_FILE_NAME && currentSaveJob?.isActive == true) return
         println("Library: save the editor's text")
-        writeEditorText(fileName = fileName, text = text)
-    }.also { currentSaveJob = it }
+        currentSaveJob = scope.launch { writeEditorText(fileName = fileName, text = text) }
+    }
 
     /**
-     * Writes the edited text, keeps the copy the viewer renders from in step, and answers whether the file now holds
-     * it. A failure is reported from here as [Message.SaveFailed], so that every way of saving says the same thing.
-     * Runs on [NonCancellable] because the last save of an editing session can be started as the screen is going
-     * away, which cancels its scope.
+     * Writes the edited text, keeps the copy the viewer renders from in step, and answers whether the file now holds it. A
+     * failure is reported from here as [Message.SaveFailed], so that every way of saving says the same thing. [NonCancellable]
+     * because the last save of an editing session can be started as the screen is going away, which cancels its scope.
      */
     private suspend fun writeEditorText(fileName: String, text: String) = if (fileName == NEW_SONG_FILE_NAME) writeNewSong(text) else try {
         _isSavingSong.update { true }
@@ -414,10 +415,9 @@ class EditorSession(
     }
 
     /**
-     * The first Save of a song that has no file yet: the text written as it is, named by its header, and the editor
-     * going on under the file's name in place, with the song's details screen put under it. A song with no title is
-     * not written, since its title is what names the file. The draft follows the file before the editor does, so that
-     * nothing asking whether there is unsaved text in between hears that the new song was lost.
+     * The first Save of a song that has no file yet: the text written as it is, named by its header, and the editor going on
+     * under the file's name in place, with the song's details screen put under it. A song with no title is not written, since
+     * its title names the file. The draft follows the file before the editor does, so that nothing asking in between hears it lost.
      */
     private suspend fun writeNewSong(text: String): Boolean {
         val fileText = fileTextOf(text)
