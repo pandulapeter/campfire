@@ -16,11 +16,13 @@ import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
-import com.pandulapeter.campfire.chordpro.grid.SectionMatches
 import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
+import com.pandulapeter.campfire.chordpro.grid.SectionMatches
+import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SungSuggestion
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -36,6 +38,9 @@ import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOf
 class BackingDraftReading(val text: String) {
 
     val song: ChordProSong = ChordProParser.parse(text)
+
+    /** The parts of [text] as it writes them ([ChordProSongBlocks.blocksOf]), which the page and its panels each lay out. */
+    val blocks: List<SongBlock> by lazy { ChordProSongBlocks.blocksOf(text) }
 
     private val firstGrid by lazy { ChordProGrids.gridsOf(song).firstOrNull() }
 

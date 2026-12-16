@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.chart.sungPartLabelOf
@@ -26,7 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
 fun addedBackingLabelsOf(reading: BackingDraftReading): List<String> {
     val names = rememberDefaultSectionLabels()
     val parts = remember(reading, names) {
-        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), lane = null, reading.lyricSections, reading.song, names, suggestions = emptyList(), gridNames = emptyMap())
+        songChartPartsOf(reading.blocks, lane = null, reading.lyricSections, reading.song, names, suggestions = emptyList(), gridNames = emptyMap())
     }
     return reading.lyricSections.filterNot { it.isRecall }.map { sungPartLabelOf(parts, it.section) }
 }

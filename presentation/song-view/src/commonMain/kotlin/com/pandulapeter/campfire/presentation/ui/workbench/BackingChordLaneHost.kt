@@ -18,7 +18,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -109,7 +108,7 @@ internal fun BackingChordLaneHost(
         lane = lane,
         opened = openedBar,
         removedFrom = removedFrom,
-        blocksOf = { ChordProSongBlocks.blocksOf(currentReading.text) },
+        blocksOf = { currentReading.blocks },
         key = reading.key,
         keys = keys,
         notation = notation,

@@ -109,7 +109,7 @@ internal fun VisualSongHost(
 ) {
     val labels = rememberDefaultSectionLabels()
     val parts = remember(reading, lane, labels) {
-        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), lane, reading.lyricSections, reading.song, labels, reading.sungSuggestions, reading.gridNames, reading.tuneNames)
+        songChartPartsOf(reading.blocks, lane, reading.lyricSections, reading.song, labels, reading.sungSuggestions, reading.gridNames, reading.tuneNames)
             .copy(blockTimings = ChordProBlockTimings.timingsOf(reading.text))
     }
     val shownBlocks = remember(parts, lane, isBackingShown) { shownBlocksOf(parts.parts, lane, isBackingShown) }

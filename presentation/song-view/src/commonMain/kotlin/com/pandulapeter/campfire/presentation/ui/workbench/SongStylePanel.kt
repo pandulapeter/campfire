@@ -18,7 +18,6 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
 import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
 import com.pandulapeter.campfire.presentation.resources.backing_styles
-import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -149,7 +148,7 @@ internal fun SongStylePanel(
     val labels = rememberDefaultSectionLabels()
     // The page's parts, so that the note names them as the page heads them and links to them.
     val parts = remember(reading, labels) {
-        songChartPartsOf(ChordProSongBlocks.blocksOf(reading.text), chordLaneOf(reading, tabs = null), reading.lyricSections, reading.song, labels, emptyList(), emptyMap())
+        songChartPartsOf(reading.blocks, chordLaneOf(reading, tabs = null), reading.lyricSections, reading.song, labels, emptyList(), emptyMap())
     }
     val layoutDirection = LocalLayoutDirection.current
     // Any press in the panel keeps the style it shows, rather than the next one heard taking its place under the finger.
