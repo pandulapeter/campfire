@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.import_status_title
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_interrupted
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
+import com.pandulapeter.campfire.presentation.resources.import_report_left_out
 import com.pandulapeter.campfire.presentation.resources.import_result_songs
 import com.pandulapeter.campfire.presentation.resources.import_result_styles
 import com.pandulapeter.campfire.presentation.resources.import_review_already_there
@@ -139,17 +140,29 @@ internal class ImportFlowTest {
         }
 
     @Test
-    fun `a damaged archive is listed as an archive that could not be opened, with nothing to import`() = runAppTest(pickedFiles = listOf(damagedArchive)) {
-        val before = songFileNames()
-        pickFromNewMenu()
-        waitForText(string(Res.string.import_review_title_empty))
-        waitForText(pluralString(Res.plurals.import_unopened_archives, 1))
-        waitForText(pluralString(Res.plurals.import_status_unopened, 1))
-        onAllNodesWithText(pluralString(Res.plurals.import_review_skipped, 1)).assertCountEquals(0)
-        onAllNodesWithText(DAMAGED_ARCHIVE).assertCountEquals(1)
-        onAllNodesWithContentDescription(pluralString(Res.plurals.import_review_confirm, 1)).assertCountEquals(0)
-        assertEquals(before, songFileNames())
-    }
+    fun `a damaged archive is listed as an archive that could not be opened, before and after a song arriving with it is imported`() =
+        runAppTest(pickedFiles = listOf(damagedArchive)) {
+            val before = songFileNames()
+            pickFromNewMenu()
+            waitForText(string(Res.string.import_review_title_empty))
+            waitForText(pluralString(Res.plurals.import_unopened_archives, 1))
+            waitForText(pluralString(Res.plurals.import_status_unopened, 1))
+            onAllNodesWithText(pluralString(Res.plurals.import_review_skipped, 1)).assertCountEquals(0)
+            onAllNodesWithText(DAMAGED_ARCHIVE).assertCountEquals(1)
+            onAllNodesWithContentDescription(pluralString(Res.plurals.import_review_confirm, 1)).assertCountEquals(0)
+            assertEquals(before, songFileNames())
+
+            // A song arriving into the same review keeps the archive listed, through Import, in the finished report too.
+            runOnIdle { viewModel.importController.importFiles(listOf(firstSong)) }
+            waitForDescription(pluralString(Res.plurals.import_review_confirm, 1))
+            onAllNodesWithText(DAMAGED_ARCHIVE).assertCountEquals(1)
+            onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 1)).performClick()
+            waitForLibrary { songFileNames() == before + FIRST_NAME }
+            // What was left out keeps the report up, finished, rather than ending in a snackbar.
+            waitForText(string(Res.string.import_report_left_out))
+            onAllNodesWithText(pluralString(Res.plurals.import_status_unopened, 1)).assertCountEquals(1)
+            waitForText(DAMAGED_ARCHIVE)
+        }
 
     @Test
     fun `a shared page the system cannot read ends the import offering to copy the page in the browser`() =
@@ -183,7 +196,6 @@ internal class ImportFlowTest {
             .encodeToByteArray(),
     )
 
-    /** An archive's signature followed by what no archive holds, so that its entries cannot be found. */
     /** A real archive of songs cut off after 5 KB of its 20, as a broken download leaves one. */
     private val damagedArchive: ImportedFile
         get() {
