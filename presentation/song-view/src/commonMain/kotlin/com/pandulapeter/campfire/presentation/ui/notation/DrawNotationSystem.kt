@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.text.drawText
@@ -24,10 +25,13 @@ import androidx.compose.ui.text.drawText
  * tablature's frets, which are the page's [background] and cut the strings under them; the colours are only given here,
  * so a theme cross-fade draws again without anything being laid out again.
  *
+ * [onKnockouts] draws, in the system's units, what is to show in those boxes over the background: a light behind the
+ * system, which they would otherwise cut too.
+ *
  * Words were laid out at [unitSize] pixels to the unit ([NotationPainter.unitSize]), so they are scaled by what is left
  * of [scale] once that is taken out.
  */
-internal fun DrawScope.drawNotationSystem(system: NotationSystemPaint, top: Float, scale: Float, unitSize: Float, color: Color, chordColor: Color, background: Color) =
+internal fun DrawScope.drawNotationSystem(system: NotationSystemPaint, top: Float, scale: Float, unitSize: Float, color: Color, chordColor: Color, background: Color, onKnockouts: (DrawScope.() -> Unit)? = null) =
     translate(top = top) {
         scale(scale = scale, pivot = Offset.Zero) {
             drawPath(path = system.fills, color = color)
@@ -39,16 +43,22 @@ internal fun DrawScope.drawNotationSystem(system: NotationSystemPaint, top: Floa
                 )
             }
             drawPath(path = system.knockouts, color = background)
+            if (onKnockouts != null && !system.knockouts.isEmpty) clipPath(system.knockouts) { onKnockouts() }
             system.texts.forEach { text ->
-                translate(left = text.x, top = text.baseline) {
-                    scale(scale = 1f / unitSize, pivot = Offset.Zero) {
-                        drawText(
-                            textLayoutResult = text.layout,
-                            color = if (text.isChord) chordColor else color,
-                            topLeft = Offset(0f, -text.layout.firstBaseline),
-                        )
-                    }
-                }
+                drawText(text, unitSize, color = if (text.isChord) chordColor else color)
             }
+        }
+    }
+
+/** Draws [text] of a system in the system's units, its words laid out at [unitSize] pixels to the unit. */
+internal fun DrawScope.drawText(text: NotationTextPaint, unitSize: Float, color: Color, alpha: Float = 1f) =
+    translate(left = text.x, top = text.baseline) {
+        scale(scale = 1f / unitSize, pivot = Offset.Zero) {
+            drawText(
+                textLayoutResult = text.layout,
+                color = color,
+                topLeft = Offset(0f, -text.layout.firstBaseline),
+                alpha = alpha,
+            )
         }
     }

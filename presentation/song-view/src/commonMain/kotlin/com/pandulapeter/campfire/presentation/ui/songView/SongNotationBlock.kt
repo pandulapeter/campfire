@@ -20,9 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -125,13 +127,14 @@ private fun DrawScope.drawSystems(
     measuredUnitSize: Float,
     colors: NotationColors,
     isAtEnd: Boolean,
-    noteLight: Pair<GridBarLight<Set<Int>>, Color>? = null,
+    noteLight: Pair<TuneNoteLight, Color>? = null,
 ) {
     val scale = scaleAt(size.width.roundToInt(), pageWidth, unitSize)
     translate(left = runShiftAtLineEnd(isAtEnd, size.width, pageWidth * scale)) {
         var top = 0f
         systems.forEach { system ->
-            noteLight?.let { (light, color) -> drawLitNotes(system, top, scale, light, color) }
+            val litBar: (DrawScope.() -> Unit)? = noteLight?.let { (light, color) -> { drawLitBar(system, light, color) } }
+            litBar?.let { inUnitsOf(top, scale, it) }
             drawNotationSystem(
                 system = system,
                 top = top,
@@ -140,11 +143,16 @@ private fun DrawScope.drawSystems(
                 color = colors.color,
                 chordColor = colors.chordColor,
                 background = colors.background,
+                onKnockouts = litBar,
             )
+            noteLight?.let { (light, _) -> inUnitsOf(top, scale) { drawLitNotes(system, measuredUnitSize, light, colors.chordColor) } }
             top += system.height * scale
         }
     }
 }
+
+/** Draws [block] in the units of the system drawn from [top] at [scale] pixels to its unit. */
+private fun DrawScope.inUnitsOf(top: Float, scale: Float, block: DrawScope.() -> Unit) = translate(top = top) { scale(scale = scale, pivot = Offset.Zero, block = block) }
 
 /** The colours a rendering is drawn in, each faded together with the rest of it by a cross-fade. */
 private class NotationColors(val color: Color, val chordColor: Color, val background: Color) {

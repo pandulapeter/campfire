@@ -12,18 +12,20 @@ package com.pandulapeter.campfire.presentation.ui.songView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.tuneNotesHeardAt
 import com.pandulapeter.campfire.presentation.ui.notation.NotationSystemPaint
+import com.pandulapeter.campfire.presentation.ui.notation.drawText
+import com.pandulapeter.campfire.presentation.ui.notation.litBarOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -41,12 +43,16 @@ data class TuneBeatHeard(
     val beat: MetronomeBeat,
 ) {
 
+    /** Where the piece writes the notes of the bar. */
+    val barNotes get() = tune.notes.filter { it.bar == bar }.map { it.offset }.inPiece()
+
     /** Where the piece writes the notes sounding [fraction] of the way through the bar ([tuneNotesHeardAt]). */
     fun notesAt(fraction: Float): Set<Int> {
         val beats = beat.timeSignature.beats
-        return tuneNotesHeardAt(tune, bar, fraction, beatEnd = beatEndOf(beat.beatIndex, beats), meterBeats = beats)
-            .mapNotNullTo(mutableSetOf()) { offset -> (offset - pieceStart).takeIf { it in 0 until length } }
+        return tuneNotesHeardAt(tune, bar, fraction, beatEnd = beatEndOf(beat.beatIndex, beats), meterBeats = beats).inPiece()
     }
+
+    private fun Iterable<Int>.inPiece(): Set<Int> = mapNotNullTo(mutableSetOf()) { offset -> (offset - pieceStart).takeIf { it in 0 until length } }
 }
 
 /**
@@ -56,18 +62,29 @@ data class TuneBeatHeard(
 val LocalTuneNotesHeard = compositionLocalOf<((tune: String) -> TuneBeatHeard?)?> { null }
 
 /**
- * The light on the notes heard of the tune written as [tune] ([LocalTuneNotesHeard]), moving from note to note as a
- * tab's lit moment does: worked out from the beat heard and the tempo ([glideThrough]), so that every note is lit, and not
- * only those on a beat. Null where nothing plays the song's tunes.
+ * The light on a tune the song's backing plays, as a tab's is ([TabMomentLight]): its bar heard lit behind the staff
+ * ([bar]), and the notes sounding drawn in the chord colour ([notes]), each by where the tune's text writes its notes.
+ */
+@Stable
+internal class TuneNoteLight {
+    val bar = GridBarLight<Set<Int>>()
+    val notes = GridBarLight<Set<Int>>()
+}
+
+/**
+ * The [TuneNoteLight] of the tune written as [tune] ([LocalTuneNotesHeard]), moving from note to note as a tab's lit
+ * moment does: worked out from the beat heard and the tempo ([glideThrough]), so that every note is lit, and not only
+ * those on a beat. Null where nothing plays the song's tunes.
  */
 @Composable
-internal fun rememberTuneNoteLight(tune: String): GridBarLight<Set<Int>>? {
+internal fun rememberTuneNoteLight(tune: String): TuneNoteLight? {
     val heard = LocalTuneNotesHeard.current ?: return null
-    val light = remember(heard, tune) { GridBarLight<Set<Int>>() }
+    val light = remember(heard, tune) { TuneNoteLight() }
     LaunchedEffect(light) {
         val notes = MutableStateFlow<Set<Int>?>(null)
         // A note shorter than the crossfade cuts it short rather than being skipped.
-        launch { notes.collectLatest { light.moveTo(it) } }
+        launch { notes.collectLatest { light.notes.moveTo(it) } }
+        launch { snapshotFlow { heard(tune)?.barNotes?.ifEmpty { null } }.collect { light.bar.moveTo(it) } }
         snapshotFlow { heard(tune) }.collectLatest { heardBeat ->
             if (heardBeat == null) {
                 notes.value = null
@@ -79,23 +96,33 @@ internal fun rememberTuneNoteLight(tune: String): GridBarLight<Set<Int>>? {
     return light
 }
 
-/** The notes [light] lights in [system], drawn from [top] at [scale] pixels to its unit, behind its heads and stems. */
-internal fun DrawScope.drawLitNotes(system: NotationSystemPaint, top: Float, scale: Float, light: GridBarLight<Set<Int>>, color: Color) {
+/** The bar [light] lights in [system], in the system's units, from bar line to bar line behind its staves. */
+internal fun DrawScope.drawLitBar(system: NotationSystemPaint, light: TuneNoteLight, color: Color) {
     if (system.notes.isEmpty()) return
-    system.notes.forEach { box ->
-        // A note held while another voice moves on is in the notes fading in and in those fading out: drawn once, it keeps
-        // its light whole.
-        var alpha = 0f
-        light.forEachLit { offsets, offsetsAlpha -> if (box.offset in offsets) alpha += offsetsAlpha }
-        if (alpha <= 0f) return@forEach
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(box.left * scale, top + box.top * scale),
-            size = Size((box.right - box.left) * scale, (box.bottom - box.top) * scale),
-            cornerRadius = CornerRadius(LIT_NOTE_CORNER * scale),
-            alpha = alpha.coerceAtMost(1f),
-        )
+    val boxes = system.notes.map { it.box }
+    light.bar.forEachLit { offsets, alpha ->
+        val bar = system.staff.litBarOf(boxes, offsets) ?: return@forEachLit
+        drawRoundRect(color = color, topLeft = bar.topLeft, size = bar.size, cornerRadius = CornerRadius(LIT_BAR_CORNER), alpha = alpha)
     }
 }
 
-private const val LIT_NOTE_CORNER = 3f
+/**
+ * The notes [light] lights in [system], drawn in [color] over themselves as a tab's frets are: their heads and what
+ * stands by them, their stems, and a tablature's frets. [unitSize] is what its words were laid out at.
+ */
+internal fun DrawScope.drawLitNotes(system: NotationSystemPaint, unitSize: Float, light: TuneNoteLight, color: Color) = system.notes.forEach { note ->
+    // A note held while another voice moves on is in the notes fading in and in those fading out: drawn once, it keeps
+    // its light whole.
+    var lit = 0f
+    light.notes.forEachLit { offsets, offsetsAlpha -> if (note.box.offset in offsets) lit += offsetsAlpha }
+    if (lit <= 0f) return@forEach
+    val alpha = lit.coerceAtMost(1f)
+    drawPath(path = note.outline, color = color, alpha = alpha)
+    note.stems.forEach { drawLine(color = color, start = Offset(it.x, it.y), end = Offset(it.x, it.endY), strokeWidth = STEM_WIDTH, alpha = alpha) }
+    note.frets.forEach { drawText(it, unitSize, color, alpha) }
+}
+
+private const val LIT_BAR_CORNER = 3f
+
+/** abc2svg's stems', in the system's units. */
+private const val STEM_WIDTH = 0.7f

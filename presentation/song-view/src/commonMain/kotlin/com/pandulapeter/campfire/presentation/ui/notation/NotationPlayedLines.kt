@@ -11,12 +11,19 @@ package com.pandulapeter.campfire.presentation.ui.notation
 
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 
-/** Where one stroke of a bar line starts: its [x], and the [y] of the staff it is drawn down from. */
-internal data class NotationBarStroke(val x: Float, val y: Float)
+/**
+ * One upright line of a system: a stroke of a bar line, at [x] from the [y] its staff stands on to [endY] over it, or a
+ * note's stem, from its head to its other end.
+ */
+data class NotationUpright(val x: Float, val y: Float, val endY: Float = y)
 
-/** Every `M x y` move of abc2svg's bar path data; what the pattern cannot read adds nothing. */
-internal fun barStrokesOf(pathData: String): List<NotationBarStroke> = BAR_MOVE.findAllInOnePass(pathData).mapNotNull { match ->
-    NotationBarStroke(x = match.groupValues[1].toFloatOrNull() ?: return@mapNotNull null, y = match.groupValues[2].toFloatOrNull() ?: return@mapNotNull null)
+/**
+ * Every `M x y` move of abc2svg's path data of bar lines or stems, and how far it draws up or down from there; what the
+ * pattern cannot read adds nothing.
+ */
+internal fun uprightsOf(pathData: String): List<NotationUpright> = UPRIGHT.findAllInOnePass(pathData).mapNotNull { match ->
+    val y = match.groupValues[2].toFloatOrNull() ?: return@mapNotNull null
+    NotationUpright(x = match.groupValues[1].toFloatOrNull() ?: return@mapNotNull null, y = y, endY = y + (match.groupValues[3].toFloatOrNull() ?: 0f))
 }.toList()
 
 /**
@@ -35,7 +42,7 @@ internal fun isMusicGlyph(codePoint: Int): Boolean =
  * before it (`|:`, `[|`, a `|` opening the line) closes no bar, and a system of music with no bar line closing one (a
  * tune in free time) plays one.
  */
-internal fun barCountOf(barStrokes: List<NotationBarStroke>, firstMusicX: Float?): Int {
+internal fun barCountOf(barStrokes: List<NotationUpright>, firstMusicX: Float?): Int {
     if (firstMusicX == null) return 0
     val staffBars = barStrokes.groupBy { it.y }.values.map { strokes ->
         val barLines = mutableListOf<Float>()
@@ -57,7 +64,7 @@ internal fun <T> List<T>.inSlot(slot: Int, isLastSlot: Boolean) = if (isLastSlot
 
 /** abc2svg's thin-thick and repeat bars sit 3–6 units apart (`::` 6); two bars of music are never closer than 8. */
 private const val BAR_STROKE_GAP = 8f
-private val BAR_MOVE = Regex("M\\s*(-?[0-9]*\\.?[0-9]+)[\\s,]*(-?[0-9]*\\.?[0-9]+)")
+private val UPRIGHT = Regex("M\\s*(-?[0-9]*\\.?[0-9]+)[\\s,]*(-?[0-9]*\\.?[0-9]+)(?:\\s*v\\s*(-?[0-9]*\\.?[0-9]+))?")
 private const val BRACE = 0xE000
 private val CLEFS_AND_TIME_SIGNATURES = 0xE050..0xE09F
 private val ACCIDENTALS = 0xE260..0xE26F

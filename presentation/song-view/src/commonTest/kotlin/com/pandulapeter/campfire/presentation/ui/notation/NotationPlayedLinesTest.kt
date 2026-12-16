@@ -58,12 +58,12 @@ class NotationPlayedLinesTest {
     @Test
     fun `bar strokes are read from abc2svg’s path data`() {
         assertEquals(
-            listOf(NotationBarStroke(x = 10f, y = 40f), NotationBarStroke(x = 50.5f, y = 40f)),
-            barStrokesOf("M10.0 40.0v-24.0M50.5 40.0v-24.0"),
+            listOf(NotationUpright(x = 10f, y = 40f, endY = 16f), NotationUpright(x = 50.5f, y = 40f, endY = 16f)),
+            uprightsOf("M10.0 40.0v-24.0M50.5 40.0v-24.0"),
         )
     }
 
-    private fun staff(vararg xs: Float, y: Float = 40f) = xs.map { NotationBarStroke(x = it, y = y) }
+    private fun staff(vararg xs: Float, y: Float = 40f) = xs.map { NotationUpright(x = it, y = y) }
 
     @Test
     fun `a brace and clefs and signatures and repeat dots are not music`() {

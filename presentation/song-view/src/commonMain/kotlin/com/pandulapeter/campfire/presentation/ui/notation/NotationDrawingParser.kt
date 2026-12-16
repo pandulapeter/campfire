@@ -56,7 +56,8 @@ private class NotationSystemReader {
     private var shapes = mutableListOf<NotationShape>()
     private var glyphs = mutableListOf<NotationGlyph>()
     private var texts = mutableListOf<NotationText>()
-    private var barStrokes = mutableListOf<NotationBarStroke>()
+    private var barStrokes = mutableListOf<NotationUpright>()
+    private var stems = mutableListOf<NotationUpright>()
     private var notes = mutableListOf<NotationNoteBox>()
     private var firstMusicX: Float? = null
 
@@ -65,6 +66,7 @@ private class NotationSystemReader {
         glyphs = mutableListOf()
         texts = mutableListOf()
         barStrokes = mutableListOf()
+        stems = mutableListOf()
         notes = mutableListOf()
         firstMusicX = null
         // Read first wherever they stand, since an element may come before the <style> that names its class.
@@ -88,6 +90,7 @@ private class NotationSystemReader {
             texts = texts,
             bars = barCountOf(barStrokes, firstMusicX),
             notes = notes,
+            staff = NotationStaff(barLines = barStrokes, stems = stems, musicStart = firstMusicX),
         )
     } catch (_: NotationUnsupportedException) {
         null
@@ -179,10 +182,14 @@ private class NotationSystemReader {
         val path = element.attributes["d"] ?: throw NotationUnsupportedException()
         // abc2svg draws every bar line of a system as a stroke of one of these two paths, once per staff.
         if (element.classNames.any { it == BAR_CLASS || it == THICK_BAR_CLASS }) {
-            barStrokes += barStrokesOf(path).map { NotationBarStroke(x = context.transform.mapX(it.x, it.y), y = context.transform.mapY(it.x, it.y)) }
+            barStrokes += uprightsOf(path).map { it.placedBy(context.transform) }
         }
+        if (STEM_CLASS in element.classNames) stems += uprightsOf(path).map { it.placedBy(context.transform) }
         addShape(element, context, path)
     }
+
+    private fun NotationUpright.placedBy(transform: NotationTransform) =
+        NotationUpright(x = transform.mapX(x, y), y = transform.mapY(x, y), endY = transform.mapY(x, endY))
 
     /** A circle or an ellipse (a chord diagram's dots, a Clairnote note head) as the path of its two halves. */
     private fun readEllipse(element: SvgElement, context: NotationContext) {
@@ -355,6 +362,9 @@ private class NotationSystemReader {
         /** abc2svg's classes of the paths it draws a system's thin and thick bar lines with. */
         const val BAR_CLASS = "bW"
         const val THICK_BAR_CLASS = "bthW"
+
+        /** The path of every stem of a system. */
+        const val STEM_CLASS = "sW"
     }
 }
 

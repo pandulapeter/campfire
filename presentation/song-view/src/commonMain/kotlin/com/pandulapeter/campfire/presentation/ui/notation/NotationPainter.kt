@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
+import kotlin.math.abs
 
 /**
  * Turns [NotationDrawing]s into what a canvas draws ([NotationSystemPaint]), each once: the outlines of a system merged
@@ -72,6 +73,7 @@ class NotationPainter(
         }
         system.glyphs.forEach { fills.addGlyph(it.glyph, it.transform) }
         val texts = mutableListOf<NotationTextPaint>()
+        val frets = HashMap<NotationNoteBox, MutableList<NotationTextPaint>>()
         val knockouts = Path()
         system.texts.forEach { text ->
             // A lyric's font is larger than it is drawn, to leave room for the app's wider typeface (see AbcSystem).
@@ -125,7 +127,9 @@ class NotationPainter(
                         x = x,
                         baseline = text.y + run.dy,
                         isChord = run.role == NotationTextRole.CHORD,
-                    )
+                    ).also { words ->
+                        if (text.isKnockedOut) system.notes.boxOfFret(x + widths[index] / 2, words.baseline)?.let { frets.getOrPut(it) { mutableListOf() } += words }
+                    }
 
                     is NotationTextRun.Glyphs -> {
                         var glyphX = x
@@ -138,7 +142,15 @@ class NotationPainter(
                 x += widths[index]
             }
         }
-        return NotationSystemPaint(width = system.width, height = system.height, fills = fills, strokes = strokes, knockouts = knockouts, texts = texts, notes = system.notes)
+        val notes = system.notes.map { box ->
+            NotationNotePaint(
+                box = box,
+                symbols = system.glyphs.filter { box.holds(it.transform.x, it.transform.y) }.map { outlineOf(it.glyph) to it.transform },
+                stems = system.staff.stems.filter { box.holds(it.x, it.y) },
+                frets = frets[box].orEmpty(),
+            )
+        }
+        return NotationSystemPaint(width = system.width, height = system.height, fills = fills, strokes = strokes, knockouts = knockouts, texts = texts, notes = notes, staff = system.staff)
     }
 
     private fun layout(text: String, font: NotationFont, unitSize: Float): TextLayoutResult = textMeasurer.measure(
@@ -173,30 +185,16 @@ class NotationPainter(
     private fun parse(pathData: String) = pathParser.parsePathString(pathData).toPath().also { pathParser.clear() }
 
     private fun Path.addGlyph(glyph: AbcMusicGlyph, transform: NotationTransform) {
-        val outline = glyphPaths.getOrPut(glyph) { parse(glyph.path) }
-        addPath(Path().apply { addPath(outline) }.transformed(transform))
+        addPath(outlineOf(glyph).placedBy(transform))
     }
 
-    private fun Path.transformed(transform: NotationTransform) = apply {
-        if (transform != NotationTransform.IDENTITY) {
-            transform(
-                Matrix().apply {
-                    this[0, 0] = transform.a
-                    this[0, 1] = transform.b
-                    this[1, 0] = transform.c
-                    this[1, 1] = transform.d
-                    this[3, 0] = transform.x
-                    this[3, 1] = transform.y
-                },
-            )
-        }
-    }
+    private fun outlineOf(glyph: AbcMusicGlyph) = glyphPaths.getOrPut(glyph) { parse(glyph.path) }
 }
 
 /**
  * One system of a [NotationDrawing] ready to draw (see [drawNotationSystem]), in its SVG units: [knockouts] are the boxes
  * filled in the page's colour between the lines and the words, behind the texts abc2svg floods the background of;
- * [notes] are its notes' boxes ([NotationSystem.notes]), which only a light on the note heard draws.
+ * [notes] and [staff] are what only a light on the bar and the notes heard draws.
  */
 class NotationSystemPaint(
     val width: Float,
@@ -205,10 +203,55 @@ class NotationSystemPaint(
     val strokes: List<NotationStrokePaint>,
     val knockouts: Path,
     val texts: List<NotationTextPaint>,
-    val notes: List<NotationNoteBox> = emptyList(),
+    val notes: List<NotationNotePaint> = emptyList(),
+    val staff: NotationStaff = NotationStaff(),
 )
+
+/**
+ * What a light draws again of the note of [box]: its [symbols] (heads, accidentals, dots, a flag) and its [stems], a beam
+ * left as it is, and the [frets] a tablature writes it as.
+ */
+class NotationNotePaint(
+    val box: NotationNoteBox,
+    symbols: List<Pair<Path, NotationTransform>>,
+    val stems: List<NotationUpright>,
+    val frets: List<NotationTextPaint>,
+) {
+    /** Its symbols as one outline, made the first time the note is lit, as most never are. */
+    val outline by lazy(LazyThreadSafetyMode.NONE) {
+        Path().apply { symbols.forEach { (outline, transform) -> addPath(outline.placedBy(transform)) } }
+    }
+}
+
+/** Whether the point ([x], [y]) is in this box: a symbol's origin, or the end of a stem at its head. */
+private fun NotationNoteBox.holds(x: Float, y: Float) = x in left..right && y in top..bottom
+
+/**
+ * The box of the note a tablature writes as the fret at ([x], [y]): abc2svg boxes it in the fret's column but at the height
+ * a staff would write its pitch, so it is the nearest one over or under the fret, another staff's being further away.
+ */
+internal fun List<NotationNoteBox>.boxOfFret(x: Float, y: Float): NotationNoteBox? =
+    filter { x in it.left..it.right }.minByOrNull { abs((it.top + it.bottom) / 2 - y) }
 
 class NotationStrokePaint(val path: Path, val width: Float, val dashes: List<Float>?)
 
 /** Words laid out at the pixels to the unit their drawing was rendered for, their baseline's start at ([x], [baseline]) units. */
 class NotationTextPaint(val layout: TextLayoutResult, val x: Float, val baseline: Float, val isChord: Boolean)
+
+private fun Path.transformed(transform: NotationTransform) = apply {
+    if (transform != NotationTransform.IDENTITY) {
+        transform(
+            Matrix().apply {
+                this[0, 0] = transform.a
+                this[0, 1] = transform.b
+                this[1, 0] = transform.c
+                this[1, 1] = transform.d
+                this[3, 0] = transform.x
+                this[3, 1] = transform.y
+            },
+        )
+    }
+}
+
+/** A copy of this outline placed by [transform]. */
+private fun Path.placedBy(transform: NotationTransform) = Path().also { it.addPath(this) }.transformed(transform)

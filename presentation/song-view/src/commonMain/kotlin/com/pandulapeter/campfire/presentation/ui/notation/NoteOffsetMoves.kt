@@ -28,6 +28,7 @@ internal fun NotationDrawing.withNoteOffsetsMoved(engraved: String, original: St
                 texts = system.texts,
                 bars = system.bars,
                 notes = system.notes.mapNotNull { box -> moved(box.offset)?.let { box.copy(offset = it) } },
+                staff = system.staff,
             )
         },
         chordNames = chordNames,

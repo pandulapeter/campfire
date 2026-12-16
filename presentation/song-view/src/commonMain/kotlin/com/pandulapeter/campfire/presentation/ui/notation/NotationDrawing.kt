@@ -26,7 +26,8 @@ class NotationDrawing(val systems: List<NotationSystem>, val chordNames: List<St
 /**
  * One staff system (or the tune's header), [width] by [height] units, playing [bars] bars (none for a system without
  * music, see [barCountOf]), which is what a song that scrolls by itself spends its time on. [notes] are where its notes
- * stand, never drawn: what lights the one heard.
+ * stand, never drawn, and [staff] its bar lines and stems apart from the shapes drawing them: what lights the bar and the
+ * note heard.
  */
 class NotationSystem(
     val width: Float,
@@ -36,6 +37,17 @@ class NotationSystem(
     val texts: List<NotationText>,
     val bars: Int,
     val notes: List<NotationNoteBox> = emptyList(),
+    val staff: NotationStaff = NotationStaff(),
+)
+
+/**
+ * The strokes of a system's [barLines], staff by staff, its notes' [stems], and where its first note or rest stands
+ * ([musicStart]), null for none.
+ */
+class NotationStaff(
+    val barLines: List<NotationUpright> = emptyList(),
+    val stems: List<NotationUpright> = emptyList(),
+    val musicStart: Float? = null,
 )
 
 /**
