@@ -24,11 +24,8 @@ import com.pandulapeter.campfire.data.model.song.Song
  * Two entries that turn out to name one song keep the first, as a setlist naming one spelling twice is read, since the
  * rows and the pager are keyed by the song's file name.
  */
-internal fun setlistsSpeltAsLibrary(setlists: List<Setlist>, songs: List<Song>): List<Setlist> {
-    val fileNames = songs.mapTo(hashSetOf()) { it.fileName }
-    // Folding every name of the library is skipped where each entry is found as it is, which is nearly always.
-    val byIdentity by lazy { songs.associate { LibraryFiles.identityKey(it.fileName) to it.fileName } }
-    return setlists.map { setlist ->
+internal fun setlistsSpeltAsLibrary(setlists: List<Setlist>, names: SongNames): List<Setlist> = with(names) {
+    setlists.map { setlist ->
         if (setlist.entries.all { it.songFileName in fileNames }) {
             setlist
         } else {
@@ -43,4 +40,12 @@ internal fun setlistsSpeltAsLibrary(setlists: List<Setlist>, songs: List<Song>):
             )
         }
     }
+}
+
+/** The file names of [songs], worked out once for a library: the setlists are spelt again at every change but the songs' own. */
+internal class SongNames(val songs: List<Song>) {
+    val fileNames = songs.mapTo(hashSetOf()) { it.fileName }
+
+    /** Folding every name of the library is skipped where each entry is found as it is, which is nearly always. */
+    val byIdentity by lazy { songs.associate { LibraryFiles.identityKey(it.fileName) to it.fileName } }
 }

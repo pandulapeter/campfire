@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.state
 
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.library.LibraryFileSizes
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.library.SongFilter
@@ -76,7 +77,12 @@ class LibraryState(
 
     /** Every setlist, its entries naming their songs as the library does ([setlistsSpeltAsLibrary]). */
     val setlists = screenData
-        .map { setlistsSpeltAsLibrary(setlists = it.data?.setlists.orEmpty(), songs = it.data?.unfilteredSongs.orEmpty()) }
+        .runningFold(emptyList<Setlist>() to SongNames(emptyList())) { (_, names), state ->
+            val songs = state.data?.unfilteredSongs.orEmpty()
+            val currentNames = if (names.songs === songs) names else SongNames(songs)
+            setlistsSpeltAsLibrary(setlists = state.data?.setlists.orEmpty(), names = currentNames) to currentNames
+        }
+        .map { (setlists) -> setlists }
         .asState(scope, emptyList())
 
     /**

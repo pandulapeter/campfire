@@ -18,7 +18,7 @@ import kotlin.test.assertSame
 
 class SetlistSpellingsTest {
 
-    private val songs = listOf(song("artist-song.cho"), song("café.cho"), song("b.cho"))
+    private val names = SongNames(listOf(song("artist-song.cho"), song("café.cho"), song("b.cho")))
 
     @Test
     fun `an entry spelt in another case or Unicode form names the library’s file and keeps its overrides`() = assertEquals(
@@ -29,26 +29,26 @@ class SetlistSpellingsTest {
         ),
         setlistsSpeltAsLibrary(
             setlists = listOf(setlist(Setlist.Entry("Artist-Song.cho", transposition = 2), Setlist.Entry("Café.cho"), Setlist.Entry("b.cho"))),
-            songs = songs,
+            names = names,
         ).single().entries,
     )
 
     @Test
     fun `a setlist whose every entry is spelt as the library’s is the same object`() {
         val setlist = setlist(Setlist.Entry("b.cho"))
-        assertSame(setlist, setlistsSpeltAsLibrary(listOf(setlist), songs).single())
+        assertSame(setlist, setlistsSpeltAsLibrary(listOf(setlist), names).single())
     }
 
     @Test
     fun `a missing song keeps the setlist’s name`() = assertEquals(
         listOf("gone.cho", "b.cho"),
-        setlistsSpeltAsLibrary(listOf(setlist(Setlist.Entry("gone.cho"), Setlist.Entry("B.cho"))), songs).single().entries.map { it.songFileName },
+        setlistsSpeltAsLibrary(listOf(setlist(Setlist.Entry("gone.cho"), Setlist.Entry("B.cho"))), names).single().entries.map { it.songFileName },
     )
 
     @Test
     fun `two spellings of one song are listed once`() = assertEquals(
         listOf("b.cho"),
-        setlistsSpeltAsLibrary(listOf(setlist(Setlist.Entry("b.cho"), Setlist.Entry("B.cho"))), songs).single().entries.map { it.songFileName },
+        setlistsSpeltAsLibrary(listOf(setlist(Setlist.Entry("b.cho"), Setlist.Entry("B.cho"))), names).single().entries.map { it.songFileName },
     )
 
     private fun song(fileName: String) = Song(
