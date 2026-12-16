@@ -27,8 +27,7 @@ internal class LineLayoutsTest {
         registerComposeUiRuntime()
     }
 
-    private val density = Density(1f)
-    private val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), density, LayoutDirection.Ltr)
+    private val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr)
     private val fieldLayout = measurer.measure("[C]Sing along\n[G]and on")
 
     @Test
@@ -47,7 +46,7 @@ internal class LineLayoutsTest {
     }
 
     private fun drawFirstLine(lineLayouts: LineLayouts): TextLayoutResult {
-        lineLayouts.startDrawing(style = TextStyle.Default, density = density, layoutDirection = LayoutDirection.Ltr)
+        lineLayouts.startDrawing(style = TextStyle.Default)
         val layout = lineLayouts.drawnLine(fieldLayout, line = 0) { _, _ -> emptyList() }.layout
         lineLayouts.finishDrawing()
         return layout

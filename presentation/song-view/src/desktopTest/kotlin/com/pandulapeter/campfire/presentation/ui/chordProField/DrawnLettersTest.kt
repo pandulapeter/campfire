@@ -43,8 +43,6 @@ internal class DrawnLettersTest {
         registerComposeUiRuntime()
     }
 
-    private val density = Density(density = 2.625f, fontScale = 1.3f)
-    private val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), density, LayoutDirection.Ltr)
 
     @Test
     fun `the letters of a left to right song are drawn where the field lays them out`() = assertDrawnWhereLaidOut(
@@ -86,16 +84,16 @@ internal class DrawnLettersTest {
             textDirection = if (isRightToLeft) TextDirection.Rtl else TextDirection.Ltr,
         )
         val layoutDirection = if (isRightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr
+        val measurer = TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(density = 2.625f, fontScale = 1.3f), layoutDirection)
         val tokens = ChordProHighlighter.highlight(text, null).tokens
         // The field's own layout: only the kept weights and slants (FieldFontStyles), in a pane wider than the text.
         val fieldLayout = measurer.measure(
             text = AnnotatedString(text, keptFontStyles(text, tokens, STYLES)),
             style = style,
             constraints = Constraints(minWidth = 4_000),
-            layoutDirection = layoutDirection,
         )
         val lineLayouts = LineLayouts(measurer)
-        lineLayouts.startDrawing(style = style, density = density, layoutDirection = layoutDirection)
+        lineLayouts.startDrawing(style = style)
         val search = SearchHighlights(matchStarts = listOf(text.indexOf("[C]"), text.lastIndexOf("[G]")), length = 4, currentIndex = 1)
         val problems = listOf(FieldProblem(range = text.indexOf("{start") until text.indexOf("{start") + 9, reason = REASON))
         val misplaced = mutableListOf<String>()

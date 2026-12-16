@@ -16,8 +16,6 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 
 /**
  * The layouts of the lines [highlightedLines] draws, each line laid out alone with its own styles, kept from one drawing
@@ -35,18 +33,18 @@ internal class LineLayouts(
 ) {
 
     private var style: TextStyle? = null
-    private var density: Density? = null
-    private var layoutDirection: LayoutDirection? = null
     private var kept = HashMap<Line, TextLayoutResult>()
     private var drawn = HashMap<Line, TextLayoutResult>()
 
-    /** Starts a drawing in [style], forgetting what was laid out in another style, density, or direction. */
-    fun startDrawing(style: TextStyle, density: Density, layoutDirection: LayoutDirection) {
-        if (style != this.style || density != this.density || layoutDirection != this.layoutDirection) {
+    /**
+     * Starts a drawing in [style], forgetting what was laid out in another. The lines are laid out in the [measurer]'s
+     * density and direction, the field's: `rememberTextMeasurer` makes a new measurer, and so new [LineLayouts], for
+     * another density, font scale, or direction.
+     */
+    fun startDrawing(style: TextStyle) {
+        if (style != this.style) {
             kept.clear()
             this.style = style
-            this.density = density
-            this.layoutDirection = layoutDirection
         }
     }
 
@@ -85,8 +83,6 @@ internal class LineLayouts(
             // Never wrapped, as the field's lines never are, and never cut, whatever its width.
             softWrap = false,
             constraints = Constraints(),
-            layoutDirection = checkNotNull(layoutDirection),
-            density = checkNotNull(density),
         )
         drawn[line] = layout
         return layout
