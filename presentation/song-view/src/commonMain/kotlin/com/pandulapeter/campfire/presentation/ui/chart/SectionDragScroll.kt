@@ -12,8 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.chart
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
@@ -21,6 +19,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.detectHeldDrag
 import com.pandulapeter.campfire.presentation.ui.songView.pedalStepMillisOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -69,8 +68,9 @@ class SectionDragScroll(private val scrollState: ScrollState) {
 
     /**
      * A detector for a handle whose coordinates [handle] returns, pressed ([isLongPress] false) or long-pressed, as the
-     * library's own `Press` and `LongPress` are. The library may run the gesture with a detector of an earlier
-     * composition, so it captures nothing but this and [handle].
+     * library's own `Press` and `LongPress` are, the page kept still under a finger held still
+     * ([detectHeldDrag]). The library may run the gesture with a detector of an earlier composition, so it captures nothing
+     * but this and [handle].
      */
     fun detector(isLongPress: Boolean, handle: () -> LayoutCoordinates?) = DragGestureDetector { onDragStart, onDragEnd, onDragCancel, onDrag ->
         coroutineScope {
@@ -124,11 +124,7 @@ class SectionDragScroll(private val scrollState: ScrollState) {
                 stop()
                 onDragCancel()
             }
-            if (isLongPress) {
-                detectDragGesturesAfterLongPress(onStarted, onEnded, onCancelled, onDragged)
-            } else {
-                detectDragGestures(onStarted, onEnded, onCancelled, onDragged)
-            }
+            detectHeldDrag(isLongPress, onStarted, onEnded, onCancelled, onDragged)
         }
     }
 

@@ -1,0 +1,102 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.setlists
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.setlists_actions
+import com.pandulapeter.campfire.presentation.resources.setlists_reorder
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * A song of a setlist taller than the screen dragged by its handle or by a long press on it, and held still over its new place, where a touch screen
+ * goes on reporting the finger without moving it: the list stays where it is under the finger.
+ */
+internal class SetlistReorderDragTest {
+
+    @Test
+    fun `a song dragged by its handle and held still leaves the list where it is`() = assertListStaysUnderHeldSong(isLongPress = false)
+
+    @Test
+    fun `a song dragged by a long press and held still leaves the list where it is`() = assertListStaysUnderHeldSong(isLongPress = true)
+
+    private fun assertListStaysUnderHeldSong(isLongPress: Boolean) = runAppTest(
+        libraryFiles = songFiles.associate { "songs/$it" to "{title: ${titleOf(it)}}\n{artist: Nobody}\n[C]La\n".encodeToByteArray() } +
+            ("setlists/$SETLIST" to """{"title": "A Long Evening", "songs": [${songFiles.joinToString { "{\"file\": \"$it\"}" }}]}""".encodeToByteArray()),
+    ) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(titleOf(songFiles.first()), substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasContentDescription(string(Res.string.setlists_actions)))
+        tap(hasText(string(Res.string.setlists_reorder)) and hasClickAction())
+        waitForIdle()
+        // The card merges its handle's description into its own, so the handles themselves are only in the unmerged tree.
+        val grips = onAllNodes(hasContentDescription(string(Res.string.setlists_reorder)), useUnmergedTree = !isLongPress)
+            .fetchSemanticsNodes().map { it.boundsInRoot.center }
+        val from = grips[4]
+        val to = grips[2]
+        // A song the dragged one never passes, on screen before and after any scroll the drag could make.
+        val witness = songFiles[5]
+        val witnessTop = topOf(witness)
+
+        mainClock.autoAdvance = false
+        try {
+            onRoot().performTouchInput { down(from) }
+            if (isLongPress) repeat(LONG_PRESS_FRAMES) { mainClock.advanceTimeByFrame() }
+            for (step in 1..MOVE_FRAMES) {
+                onRoot().performTouchInput { moveTo(Offset(from.x, from.y + (to.y - from.y) * step / MOVE_FRAMES)) }
+                mainClock.advanceTimeByFrame()
+            }
+            repeat(HELD_FRAMES) {
+                onRoot().performTouchInput { moveTo(to) }
+                mainClock.advanceTimeByFrame()
+                assertEquals(witnessTop, topOf(witness), "The list moved under the finger held still.")
+            }
+            onRoot().performTouchInput { up() }
+        } finally {
+            mainClock.autoAdvance = true
+        }
+        waitForLibrary { storedOrder() == songFiles.toMutableList().apply { add(2, removeAt(4)) } }
+        waitForIdle()
+        assertEquals(witnessTop, topOf(witness), "The list moved as the song was dropped.")
+    }
+
+    private fun AppTestScope.topOf(songFile: String) =
+        onAllNodes(hasText(titleOf(songFile), substring = true)).fetchSemanticsNodes().firstOrNull()?.positionInRoot?.y
+
+    private fun AppTestScope.storedOrder() = storedSetlist(SETLIST).getValue("songs").jsonArray.map { it.jsonObject.getValue("file").jsonPrimitive.content }
+}
+
+private const val SETLIST = "a_long_evening.setlist.json"
+private const val TIMEOUT_MILLIS = 10_000L
+
+/** Longer than the long press that lifts a song takes, in frames. */
+private const val LONG_PRESS_FRAMES = 60
+
+/** How many frames the finger takes to the song's new place, and how many it is then held there. */
+private const val MOVE_FRAMES = 30
+private const val HELD_FRAMES = 20
+
+/** More songs than a phone's screen has room for. */
+private val songFiles = (1..9).map { "nobody-song_$it.cho" }
+
+private fun titleOf(songFile: String) = "Song " + songFile.removePrefix("nobody-song_").removeSuffix(".cho")

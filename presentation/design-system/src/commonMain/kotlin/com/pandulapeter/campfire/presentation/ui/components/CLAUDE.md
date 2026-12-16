@@ -63,6 +63,8 @@ The shared building blocks of the screens; subpackages with something to say hav
   while it fits (a scrolling container must not clip its cross axis), and never as a layer's clip, which on Android can
   keep the layer's first size. The pull a top fade follows is where the effect draws the content, never the finger
   (else the fade covers cards still in sight).
+- Something dragged inside a list or page that scrolls detects its drag with `detectHeldDrag`, never Foundation's or the
+  reorderable library's own detector: those leave a resting finger's events unconsumed, and the list jumps by the drag.
 - **A list's cards compose an animation only once its value first changes** (`ChangeAnimations.kt`:
   `AnimatedContentOnChange`, `AnimatedVisibilityOnChange`, the star's own gate), since a pop or a tab switch composes
   every card at once; `AnimatedContentOnChange`'s resting content is movable, so the arming frame keeps its state (a

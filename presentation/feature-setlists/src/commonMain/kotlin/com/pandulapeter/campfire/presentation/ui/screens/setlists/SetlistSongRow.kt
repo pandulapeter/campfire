@@ -58,6 +58,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.rememberOverflo
 import com.pandulapeter.campfire.presentation.ui.rendering.rememberSongCardKey
 import com.pandulapeter.campfire.presentation.ui.components.songCard.songCardPadding
 import com.pandulapeter.campfire.presentation.ui.components.songCard.songCardNumberDigits
+import com.pandulapeter.campfire.presentation.ui.components.detectHeldDrag
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
 import com.pandulapeter.campfire.presentation.ui.playing.soundingTransposition
@@ -66,6 +67,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistsController
+import sh.calvin.reorderable.DragGestureDetector
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 import sh.calvin.reorderable.ReorderableItem
 
@@ -202,8 +204,8 @@ internal fun LazyGridItemScope.SetlistSongRow(
 
 /**
  * What a setlist's row draws, lifted by [scope] (the `ReorderableItem` content's own receiver, null outside reorder mode)
- * while [isBeingDragged]. [scope] is what `draggableHandle` and `longPressDraggableHandle` are members of; outside
- * reorder mode [isReorderable] is always false and neither is ever called.
+ * while [isBeingDragged]. [scope] is what `draggableHandle` is a member of; outside reorder mode
+ * [isReorderable] is always false and it is never called.
  */
 @Composable
 private fun SetlistRowContent(
@@ -244,7 +246,7 @@ private fun SetlistRowContent(
         MaterialTheme.colorScheme.surfaceContainerLow
     }
     val cardModifier = modifier.let { base ->
-        if (scope == null) base else with(scope) { base.longPressDraggableHandle(enabled = isReorderable, onDragStarted = onDragStarted, onDragStopped = onDragStopped) }
+        if (scope == null) base else with(scope) { base.draggableHandle(enabled = isReorderable, onDragStarted = onDragStarted, onDragStopped = onDragStopped, dragGestureDetector = longPressDetector) }
     }
     // Keep the overflow button available on touch platforms too, including while a
     // long press belongs to reordering rather than the song's actions.
@@ -260,7 +262,7 @@ private fun SetlistRowContent(
                 hasActions = hasActions,
                 handleVisibility = handleVisibility,
                 handleModifier = if (isReorderable && scope != null) {
-                    with(scope) { Modifier.draggableHandle(onDragStarted = onDragStarted, onDragStopped = onDragStopped) }
+                    with(scope) { Modifier.draggableHandle(onDragStarted = onDragStarted, onDragStopped = onDragStopped, dragGestureDetector = pressDetector) }
                 } else {
                     Modifier
                 },
@@ -406,4 +408,12 @@ private fun moveActionsSemantics(onMoveUp: (() -> Unit)?, onMoveDown: (() -> Uni
             onMoveDown?.let { CustomAccessibilityAction(moveDownLabel) { it(); true } },
         )
     }
+}
+
+/** The library's own `Press` and `LongPress`, but for the list staying still under a finger held still ([detectHeldDrag]). */
+private val pressDetector = heldDragDetector(isLongPress = false)
+private val longPressDetector = heldDragDetector(isLongPress = true)
+
+private fun heldDragDetector(isLongPress: Boolean) = DragGestureDetector { onDragStart, onDragEnd, onDragCancel, onDrag ->
+    detectHeldDrag(isLongPress, onDragStart, onDragEnd, onDragCancel, onDrag)
 }

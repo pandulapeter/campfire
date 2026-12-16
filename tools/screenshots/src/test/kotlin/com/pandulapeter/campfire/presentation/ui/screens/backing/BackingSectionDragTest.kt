@@ -100,6 +100,42 @@ internal class BackingSectionDragTest {
         assertEquals(names, headsOnScreen(names))
     }
 
+    @Test
+    fun `a section held still in the middle of the page leaves the page where it is`() = runAppTest(
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to sixSectionsDraft()),
+    ) {
+        openBacking()
+        val dragged = head(SECTION_NAMES[2])
+        onNode(dragged).performScrollTo()
+        waitForIdle()
+        val handle = onAllNodes(hasContentDescription(string(Res.string.backing_reorder_sections)))[2].getBoundsInRoot()
+        val grab = Offset(px((handle.left + handle.right) / 2), px((handle.top + handle.bottom) / 2))
+        // Away from the zones near the page’s edges, which scroll it.
+        val held = Offset(grab.x, px(onRoot().getBoundsInRoot().bottom) / 2)
+        val first = head(SECTION_NAMES.first())
+
+        mainClock.autoAdvance = false
+        try {
+            onRoot().performTouchInput { down(grab) }
+            for (step in 1..MOVE_FRAMES) {
+                onRoot().performTouchInput { moveTo(grab + (held - grab) * (step / MOVE_FRAMES.toFloat())) }
+                mainClock.advanceTimeByFrame()
+            }
+            // The sections passed have settled into their places before the finger’s still frames are compared.
+            repeat(SETTLE_FRAMES) { mainClock.advanceTimeByFrame() }
+            val top = topOf(first)
+            repeat(HELD_FRAMES) {
+                onRoot().performTouchInput { moveTo(held) }
+                mainClock.advanceTimeByFrame()
+                assertEquals(top, topOf(first), "The page moved under the finger held still.")
+            }
+            onRoot().performTouchInput { up() }
+        } finally {
+            mainClock.autoAdvance = true
+        }
+        waitForIdle()
+    }
+
     /** A section's name on the lane, the node its long press lifts. */
     private fun head(name: String): SemanticsMatcher = hasText(name) and isHeading()
 
@@ -136,3 +172,8 @@ private const val MAX_FRAMES = 600
 
 /** How many frames in a row the first section stands still once the page is at its top. */
 private const val STILL_FRAMES = 5
+
+/** How many frames the finger takes to where it is held, how many the page then settles in, and how many it is held on. */
+private const val MOVE_FRAMES = 30
+private const val SETTLE_FRAMES = 60
+private const val HELD_FRAMES = 20
