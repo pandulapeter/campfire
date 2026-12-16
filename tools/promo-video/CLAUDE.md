@@ -51,7 +51,9 @@ so the app does not credit it.
 - The claims on screen are text in `Promo.tsx`: the feature chips, the number of built-in styles, the instruments the
   Chords clip switches to, the transposition badge, the platform list, and "Free. No ads. No account. Offline."
 - The app is recorded in its default theme, with its default icon: what a new user gets. Green was tried, and sank into
-  the painting's blue. The chips' icons are the app's vector drawables, converted by `drawables_to_svg.py`.
+  the painting's blue. Only the Backing screen is in orange: its grid is so full of color that the purple did too.
+- The line being sung stands near the top of the screen, never in its middle.
+- The chips' icons are the app's vector drawables, converted by `drawables_to_svg.py`.
 
 ## The songs on screen
 

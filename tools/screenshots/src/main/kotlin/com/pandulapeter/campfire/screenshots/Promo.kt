@@ -41,9 +41,11 @@ internal class PromoShot(
 internal val promoShots: List<PromoShot> by lazy {
     listOf(
         // The Backing screen on the song's own style and opening chords, its tracks unmuted a bar apart, where the soundtrack
-        // brings each of them in: the drums and sleigh bells alone, the bass, the guitar, and the piano and chimes.
+        // brings each of them in: the drums and sleigh bells alone, the bass, the guitar, and the piano and chimes. In orange
+        // rather than the default theme, whose purple the grid is so full of that it sinks into the video's blue painting.
         clip(
             name = "groovebox",
+            preferences = mapOf("themeColor" to JsonPrimitive(UserPreferences.ThemeColor.ORANGE.id)),
             files = mapOf("preferences/backing-draft.cho" to promoDraft),
             drive = {
                 viewModel.selectTopLevelDestination(CampfireDestination.Backing)
@@ -64,7 +66,7 @@ internal val promoShots: List<PromoShot> by lazy {
             name = "play",
             preferences = continuousSong,
             drive = {
-                playChorus()
+                playChorus(headingY = 0.2f)
                 record(frames = 3 * FRAMES_PER_BAR + TAIL_FRAMES) { frame -> hearBeat(frame, loopBar = { CHORUS_BAR + it }) }
             },
         ),
@@ -104,7 +106,7 @@ internal val promoShots: List<PromoShot> by lazy {
             preferences = continuousSong,
             drive = {
                 viewModel.preferencesController.setAccidentals(UserPreferences.Accidentals.SHARPS)
-                playChorus()
+                playChorus(headingY = 0.14f)
                 metronome.beat(beatIndex = 0, accompanimentBar = CLIMB_LOOP_BAR)
                 settle()
                 val keyChip = checkNotNull(centersOf(KEY_CHIP).firstOrNull()) { "The song shows no key." }
@@ -232,8 +234,11 @@ private suspend fun ShotScope.awaitBacking(bar: Int = 0) {
     settle()
 }
 
-/** Opens the video's song and presses its first chorus's play chip, which is then heard from its first bar. */
-private suspend fun ShotScope.playChorus() {
+/**
+ * Opens the video's song and presses its first chorus's play chip, which is then heard from its first bar, and scrolls the
+ * chorus's heading to [headingY] of the screen's height, so that what is sung is read near the top rather than in the middle.
+ */
+private suspend fun ShotScope.playChorus(headingY: Float) {
     openSong(PROMO_SONG)
     val heading = checkNotNull(centerOf("Chorus")) { "The song shows no chorus." }
     val play = checkNotNull(centersOf(string("song_details_backing_play")).minByOrNull { abs(it.y - heading.y) }) { "No section of the song can be played." }
@@ -241,6 +246,7 @@ private suspend fun ShotScope.playChorus() {
     settle(FRAME_MILLIS * 3)
     touch(PointerEventType.Release, play)
     awaitBacking(bar = CHORUS_BAR)
+    scrollTo("Chorus", y = headingY)
 }
 
 /** Reports the beat that falls on a clip's [frame] as heard, if one does, in the loop's bar [loopBar] gives for the clip's. */
