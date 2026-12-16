@@ -63,21 +63,13 @@ class PutExportedFileTest {
     fun `an export is never encrypted as its temporary file and an earlier export at its place were`() {
         val temporary = folder.resolve("temporary.zip").apply { writeText("new") }
         val target = folder.resolve("library.zip").apply { writeText("old") }
-        if (!System.getProperty("os.name").startsWith("Windows") || !encrypt(temporary) || !encrypt(target)) return
+        if (!temporary.encryptOnWindows() || !target.encryptOnWindows()) return
 
         exportOf(temporary).putAt(target.toFile())
 
         assertEquals("new", target.readText())
-        assertFalse(target.isEncrypted)
+        assertFalse(target.isEncryptedByWindows)
     }
-
-    private fun encrypt(file: Path): Boolean {
-        ProcessBuilder("cipher", "/e", "/a", file.toString()).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectErrorStream(true).start().waitFor()
-        return file.isEncrypted.also { if (!it) println("Windows could not encrypt a file here.") }
-    }
-
-    /** FILE_ATTRIBUTE_ENCRYPTED. */
-    private val Path.isEncrypted get() = (Files.getAttribute(this, "dos:attributes") as Int) and 0x4000 != 0
 
     private fun exportOf(temporary: Path) = ExportedFile(
         name = "library.zip",

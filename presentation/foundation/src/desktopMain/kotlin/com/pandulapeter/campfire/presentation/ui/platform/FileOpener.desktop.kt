@@ -37,6 +37,7 @@ private object DesktopFileOpener : FileOpener {
             is ExportedContent.TemporaryFile -> File(content.path)
             is ExportedContent.Bytes -> Files.createTempFile("campfire", file.name).toFile().apply { writeBytes(content.bytes) }
         }
+        path.removeWindowsEncryption()
         openWithAwt(path) || openWithSystemCommand(path)
     }
 

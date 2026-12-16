@@ -139,8 +139,6 @@ internal fun ExportedFile.putAt(target: File, isReplacedByNewFile: Boolean = isW
     }
 }
 
-private val isWindows get() = System.getProperty("os.name").orEmpty().startsWith("Windows")
-
 /** What a dismissed dialog leaves of a written export; the exports folder is emptied on launch should this fail. */
 private fun ExportedFile.deleteTemporaryFile() {
     (content as? ExportedContent.TemporaryFile)?.let { Files.deleteIfExists(Path.of(it.path)) }

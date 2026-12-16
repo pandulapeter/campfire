@@ -66,7 +66,7 @@ private val operatingSystem get() = System.getProperty("os.name").orEmpty().lowe
 private val isMacOs get() = operatingSystem.contains("mac") || operatingSystem.contains("darwin")
 
 // "darwin" has a "win" in it as well, so the two are not independent questions.
-private val isWindows get() = !isMacOs && operatingSystem.contains("win")
+internal val isWindows get() = !isMacOs && operatingSystem.contains("win")
 
 actual val appBuild: AppBuild
     get() = when (PlatformImpersonation.platform) {
