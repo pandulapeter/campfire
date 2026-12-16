@@ -10,12 +10,12 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.runtime.staticCompositionLocalOf
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.backing.SungWords
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
@@ -165,9 +165,10 @@ internal class BackingFollower(private val backing: GridBacking) {
 
 /**
  * The page's [BackingFollower], provided around its sections where the song drawn has a backing ([LocalGridBacking]): song
- * details', and the song editor's Visual pane's.
+ * details', and the song editor's Visual pane's. Not static: the Visual pane follows each new reading of the text with a
+ * follower of its own, which would otherwise recompose every part and line on each keystroke rather than its readers.
  */
-internal val LocalBackingFollower = staticCompositionLocalOf<BackingFollower?> { null }
+internal val LocalBackingFollower = compositionLocalOf<BackingFollower?> { null }
 
 /** The words of [words] on the line [line] of [length] characters, or null where they take none of it. */
 private fun wordsOn(line: SungLine, length: Int, words: SungWords?) = words?.takeIf { it.rangeOn(line.line, length) != null }
