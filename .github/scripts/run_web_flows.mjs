@@ -167,6 +167,16 @@ async function startApp() {
     ({ sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }));
     await page('Runtime.enable');
     await page('Page.enable');
+    // Chrome answers that a tab is closed before its page let go of the library, and a start in between is turned away as
+    // a second tab (index.html's claimLibrary). A plain file of the same origin can wait for the lock without the app.
+    await page('Page.navigate', { url: `${origin}/app/build.json` });
+    const { exceptionDetails } = await page('Runtime.evaluate', {
+        expression: `navigator.locks.request('campfire-library', { signal: AbortSignal.timeout(${STEP_TIMEOUT}) }, () => {})`,
+        awaitPromise: true,
+    });
+    if (exceptionDetails) {
+        throw new Error(`The closed tab did not let go of the library: ${exceptionDetails.exception?.description ?? exceptionDetails.text}.`);
+    }
     await page('Page.navigate', { url: `${origin}/app/` });
     // The loading screen covers the app, and takes every press, until the page takes it away.
     const startedAt = Date.now();
