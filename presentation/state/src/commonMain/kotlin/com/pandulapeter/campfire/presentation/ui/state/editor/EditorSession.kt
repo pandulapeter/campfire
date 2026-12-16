@@ -324,27 +324,19 @@ class EditorSession(
 
     /**
      * The "Save" answer of the unsaved changes dialog. The editor holds the only copy of the text until the file does, so
-     * leaving - and, where the dialog was asked by [requestExit], ending the process - is what a write that succeeded earns,
-     * not what follows one that was started. The dialog stays up while the file is written. A write that fails takes the
-     * dialog away and leaves the editor as it was, as behind the editor's own Save button; a dialog dismissed meanwhile
-     * still means staying, with the text saved. A save already running is waited for: a second of a new song writes two files.
+     * leaving (and the exit the dialog was asked by, see [requestExit]) is what a write that succeeded earns, not what follows
+     * one that was started. The dialog stays up while the file is written. A write that fails takes it away and leaves the
+     * editor as it was, as behind its own Save button; a dialog dismissed meanwhile still means staying, with the text saved.
      */
     fun saveEditorChangesAndLeave() {
         if (editorLeaveJob?.isActive == true) return
         if (_editorDraft.value == null) return leaveEditorWithoutSaving()
         val runningSave = currentSaveJob
         editorLeaveJob = scope.launch {
-            runningSave?.join()
-            val isSaved = _editorDraft.value?.takeIf { hasUnsavedEditorText() }?.let { writeEditorText(fileName = it.fileName, text = it.text) } ?: true
+            val isSaved = writeUnsavedAfter(runningSave)
             when {
                 !isSaved -> dialogHost.dismissDialog()
-                dialogHost.visibleDialog.value == DialogType.UnsavedChanges -> {
-                    // Taken before leaving, which dismisses the dialog and would otherwise report this exit as
-                    // cancelled. Asked again, for what else an exit may have to ask about (an import still being read).
-                    val exit = takePendingExit()
-                    leaveEditor()
-                    exit?.let { requestExit(it.exit, it.onCancelled) }
-                }
+                dialogHost.visibleDialog.value == DialogType.UnsavedChanges -> leaveEditor()
             }
         }.also { currentSaveJob = it }
     }
@@ -352,9 +344,7 @@ class EditorSession(
     /** The "Discard" answer of the unsaved changes dialog, and the only way typed text is ever thrown away. */
     fun leaveEditorWithoutSaving() {
         editorReturn.onDiscarded()
-        val exit = takePendingExit()
         leaveEditor()
-        exit?.let { requestExit(it.exit, it.onCancelled) }
     }
 
     /**
@@ -367,17 +357,27 @@ class EditorSession(
     }
 
     private fun leaveEditor() {
+        // Taken before the dialog is dismissed, which would otherwise report this exit as cancelled. Asked again, for what
+        // else an exit may have to ask about (an import still being read).
+        val exit = takePendingExit()
         // The draft goes first: with it still there, popping the editor would only ask the same question again.
         _editorDraft.update { null }
         dialogHost.dismissDialog()
         popBackStack()
+        exit?.let { requestExit(it.exit, it.onCancelled) }
     }
 
-    /** The editor's Save action, its outcome the editor's own state. A new song being written has no name to save again under. */
+    /** The editor's Save action, its outcome the editor's own state. */
     fun saveSongContent(fileName: String, text: String) {
-        if (fileName == NEW_SONG_FILE_NAME && currentSaveJob?.isActive == true) return
         println("Library: save the editor's text")
-        currentSaveJob = scope.launch { writeEditorText(fileName = fileName, text = text) }
+        val firstSave = currentSaveJob?.takeIf { fileName == NEW_SONG_FILE_NAME && it.isActive }
+        currentSaveJob = scope.launch { if (firstSave == null) writeEditorText(fileName = fileName, text = text) else writeUnsavedAfter(firstSave) }
+    }
+
+    /** Writes what is still unsaved once [runningSave] is over, since only that names a new song's file: saved twice as new, it is two files. */
+    private suspend fun writeUnsavedAfter(runningSave: Job?): Boolean {
+        runningSave?.join()
+        return _editorDraft.value?.takeIf { hasUnsavedEditorText() }?.let { writeEditorText(fileName = it.fileName, text = it.text) } ?: true
     }
 
     /**

@@ -509,6 +509,19 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `what is typed into a new song while its first save is written is saved by the next press into the same file`() = runTest {
+        val fixture = fixture()
+        val text = "{title: Song}\n[G]Hello"
+        fixture.session.openNewSongEditor(text, null)
+        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        fixture.session.onEditorTextChanged(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, "$text there")
+        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, "$text there")
+        runCurrent()
+        assertEquals(mapOf("song.cho" to "$text there"), files.toMap())
+        assertFalse(fixture.session.hasUnsavedEditorText())
+    }
+
+    @Test
     fun `a new song saved from the unsaved changes question leaves for its details screen`() = runTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor("{title: Song}\n[G]Hello", null)
