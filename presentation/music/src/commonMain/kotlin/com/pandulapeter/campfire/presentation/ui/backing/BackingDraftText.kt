@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
@@ -186,9 +188,11 @@ object BackingDraftText {
     /**
      * [text] moved by [semitones], the grid's chords and the `{key}` together, as the editor's transposition moves a
      * song's text: the key is what the groovebox plays its progression in, so a new one moves the progression rather
-     * than relabelling it. The style is untouched, its roles being the chord's whatever the chord is named.
+     * than relabelling it. The style is untouched, its roles being the chord's whatever the chord is named. A chord typed in
+     * Latin (`Re`) is moved as the screen reads it, written in standard notation first, as the editor writes it.
      */
-    fun withKeyMoved(text: String, semitones: Int) = ChordProTransposer.transposeText(withKeyNamed(text), semitones)
+    fun withKeyMoved(text: String, semitones: Int) =
+        ChordProTransposer.transposeText(ChordProNotation.convertText(withKeyNamed(text), ChordNotation.STANDARD, ChordNotation.STANDARD), semitones)
 
     /**
      * The key [text] is in: the `{key}` it names, else the one its chords are heard in, as a song naming none is read

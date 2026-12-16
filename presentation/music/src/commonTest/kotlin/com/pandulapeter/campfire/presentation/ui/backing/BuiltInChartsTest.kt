@@ -51,6 +51,12 @@ class BuiltInChartsTest {
     }
 
     @Test
+    fun `a progression with a chord written in Latin moves it with the rest`() {
+        val chart = chartSongOf(fileName = "latin", title = "Latin", artist = "", chart = "{key: C}\n{start_of_grid}\n| C . . . | Fa . . . | G . . . | Do . . . |\n{end_of_grid}\n")
+        assertEquals(listOf("D", "G", "A", "D"), chordsOf(chartSongInKeyOf(chart, "D")).filter { it != "." })
+    }
+
+    @Test
     fun `a progression stays as written where the draft names no key`() = runTest {
         val blues = BuiltInCharts.readAll().first { it.fileName == "twelve-bar-blues" }
         assertEquals(blues.chart, chartSongInKeyOf(blues, null).chart)

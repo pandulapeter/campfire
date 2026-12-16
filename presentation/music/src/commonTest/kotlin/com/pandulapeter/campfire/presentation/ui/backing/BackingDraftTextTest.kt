@@ -199,6 +199,12 @@ class BackingDraftTextTest {
     }
 
     @Test
+    fun `a new key moves a chord written in Latin as it moves one written in standard notation`() {
+        val text = BackingDraftText.of(bpm = 120, style = folk).replace("| G . . . | C . . . |", "| Sol . . . | Do . . . |")
+        assertTrue(BackingDraftText.withKeyMoved(text, 2).contains("| A . . . | D . . . | E . . . | A . . . |"))
+    }
+
+    @Test
     fun `a draft naming no key is in the key its chords are heard in and names it once edited`() {
         val unnamed = BackingDraftText.of(bpm = 120, style = folk).replace("{key: G}\n", "")
         assertEquals("G", BackingDraftText.keyOf(unnamed))

@@ -9,7 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
+import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.data.model.song.Song
@@ -67,7 +69,9 @@ fun chartSongInKeyOf(song: ChartSong, key: String?): ChartSong {
     val to = key?.let(ChordProChords::parse)?.root ?: return song
     val semitones = (to - from).mod(SEMITONES_IN_OCTAVE).let { if (it > SEMITONES_IN_OCTAVE / 2) it - SEMITONES_IN_OCTAVE else it }
     if (semitones == 0) return song
-    return chartSongOf(fileName = song.fileName, title = song.title, artist = song.artist, chart = ChordProTransposer.transposeText(song.chart, semitones))
+    // A chord written in Latin (`Re`) is moved as it is read, written in standard notation first, as the editor writes it.
+    val chart = ChordProNotation.convertText(song.chart, ChordNotation.STANDARD, ChordNotation.STANDARD)
+    return chartSongOf(fileName = song.fileName, title = song.title, artist = song.artist, chart = ChordProTransposer.transposeText(chart, semitones))
 }
 
 fun chartSongsMatching(songs: List<ChartSong>, query: String, normalize: (String) -> String): List<ChartSong> {
