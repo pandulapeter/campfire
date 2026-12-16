@@ -44,11 +44,11 @@ internal fun ChordProLinesField(
         text = text,
         isRightToLeft = isRightToLeft,
         isCompactTyping = false,
-        // Nothing scrolls the field downwards: the page around it does, whose drag is no drag of the field's.
+        // Nothing scrolls the field downwards: the page around it does, whose drag is no drag of the field's. Never
+        // measured, it leaves every line drawn.
         scrollState = rememberScrollState(),
         horizontalScrollState = horizontalScrollState,
-        outputTransformation = rememberChordProOutputTransformation(text, searchHighlights = NO_SEARCH, problems = problems),
-        problems = problems,
+        highlighting = rememberFieldHighlighting(text, searchHighlights = NO_SEARCH, problems = problems),
         heard = NOTHING_HEARD,
         textLayout = remember { TextLayoutHolder() },
         leftMargin = 0.dp,

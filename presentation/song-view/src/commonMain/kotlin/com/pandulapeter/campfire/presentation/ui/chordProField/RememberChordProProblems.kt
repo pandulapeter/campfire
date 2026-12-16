@@ -18,7 +18,7 @@ import androidx.compose.runtime.setValue
 
 /**
  * The problems of the backing lines and grids in [settledText] ([FieldProblems.readChordPro]), read off the main thread
- * once per version, as snapshot state for the field's output transformation: [settledText] is the text after typing
+ * once per version, as snapshot state for the field's highlighting: [settledText] is the text after typing
  * rests (the Backing draft's `settled`), so a half-typed line is not marked while it is typed. The last problems stay
  * until the next version's are read, carried over to the field's newer text by [FieldProblems.problemsIn]; null before
  * the first read.

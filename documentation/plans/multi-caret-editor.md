@@ -68,7 +68,7 @@ browser as well (step 7).
 ## Where it hooks in today
 
 - `ChordProTextField.kt` (now `:presentation:song-view`'s `ui/chordProField`, as are `PastedTextFormatting`, the arrow
-  keys, and `ChordProOutputTransformation`): the `BasicTextField(state = textFieldState, …)`, its scroll containers
+  keys, and the highlighting, `ChordProFieldStyles` and `highlightedLines`): the `BasicTextField(state = textFieldState, …)`, its scroll containers
   (`bounceVerticalScroll`, `bounceHorizontalScroll`), `fieldModifier` (the content layout inside both scrolls),
   `inputTransformation = PastedTextFormatting`, `onTextLayout` into `TextLayoutHolder`, `cursorBrush`, the
   decorator's start padding (`contentPadding` start + 16dp), and `revealOffset` for scrolling to an offset.
@@ -195,8 +195,8 @@ Tests: the key-to-action mapping is pure (`multiCaretActionOf(key, modifiers, is
   `cursorBrush` turns transparent while there are secondaries, so every caret blinks in step: one blink of 500ms on
   and 500ms off, restarted by every caret change.
 - Drawn only while the field has the focus, like the field's own caret and selection.
-- The output transformation only adds styles, so offsets are the same in the drawn text; confirm this once in
-  `ChordProOutputTransformation`.
+- The field's letters are drawn a line at a time over its plain layout (`highlightedLines`), which only adds styles,
+  so offsets are the same in the drawn text.
 
 ### 6. Adding carets
 

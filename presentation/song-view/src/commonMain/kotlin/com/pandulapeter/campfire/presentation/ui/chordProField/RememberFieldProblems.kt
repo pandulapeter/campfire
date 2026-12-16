@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.collectLatest
 
 /**
  * What the checks find in a ChordPro field's [text] (the song editor's, or the lines of an item the Visual pane types as
- * written), [CHECK_DELAY_MILLIS] after typing stops, read as snapshot state by the field's output transformation
+ * written), [CHECK_DELAY_MILLIS] after typing stops, read as snapshot state by the field's highlighting
  * ([FieldProblems]); null before the first check. The ChordPro problem reader reads the
  * backing lines and grids off the main thread (a song's chords over its lyrics are never checked), and where something
  * renders notation the notation engine's complaints about the tunes are merged in.

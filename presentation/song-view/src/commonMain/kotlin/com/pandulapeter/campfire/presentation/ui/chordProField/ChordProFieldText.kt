@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
@@ -38,11 +39,12 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 
 /**
  * The letters of a ChordPro field and what is drawn with them, the one way [ChordProTextField] and [ChordProLinesField]
- * lay them out: the monospaced text in the song's direction ([isRightToLeft]) with its highlighting
- * ([outputTransformation]), what the user types paired and formatted ([FieldInput]), and inside the margins the reason of
- * a problem a mouse rests on or the caret is in, and what a backing plays ([heard]). The scrolling around it is the
- * caller's ([modifier]), which [scrollState] and [horizontalScrollState] name so that a drag of either hides the caret's
- * tooltip.
+ * lay them out: the monospaced text in the song's direction ([isRightToLeft]), laid out by the field with next to no
+ * styles ([FieldFontStyles]) and drawn over it a line at a time with its [highlighting] ([highlightedLines]), what the
+ * user types paired and formatted ([FieldInput]), and inside the margins the reason of a problem a mouse rests on or the
+ * caret is in, and what a backing plays ([heard]). The scrolling around it is the caller's ([modifier]), which
+ * [scrollState] and [horizontalScrollState] name so that a drag of either hides the caret's tooltip, and the lines the
+ * vertical one shows are the ones drawn.
  */
 @Composable
 internal fun ChordProFieldText(
@@ -53,8 +55,7 @@ internal fun ChordProFieldText(
     isCompactTyping: Boolean,
     scrollState: ScrollState,
     horizontalScrollState: ScrollState,
-    outputTransformation: ChordProOutputTransformation,
-    problems: () -> FieldProblems?,
+    highlighting: FieldHighlighting,
     heard: () -> HeardHighlights?,
     textLayout: TextLayoutHolder,
     leftMargin: Dp,
@@ -64,17 +65,20 @@ internal fun ChordProFieldText(
     val caret = remember(textFieldState, text, scrollState, horizontalScrollState) {
         FieldCaret(textFieldState = textFieldState, text = text, scrollState = scrollState, horizontalScrollState = horizontalScrollState)
     }
+    val textStyle = fieldTextStyle(isCompactTyping = isCompactTyping, isRightToLeft = isRightToLeft)
+    val fontStyles = remember(highlighting) { FieldFontStyles(tokenCache = highlighting.tokenCache, styles = highlighting.styles) }
     ProvideFieldEnvironment(isRightToLeft = isRightToLeft) {
         BasicTextField(
             modifier = modifier,
             state = textFieldState,
             interactionSource = caret.interactionSource,
-            textStyle = fieldTextStyle(isCompactTyping = isCompactTyping, isRightToLeft = isRightToLeft),
+            // Laid out to place the caret and the selection, but never seen: the letters are drawn by highlightedLines.
+            textStyle = textStyle.copy(color = Color.Transparent),
             // Autocorrect and automatic capitalization fight with a format whose words are "[Am]" and "{start_of_verse}".
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
             lineLimits = TextFieldLineLimits.MultiLine(),
             inputTransformation = FieldInput,
-            outputTransformation = outputTransformation,
+            outputTransformation = fontStyles,
             onTextLayout = { getResult -> textLayout.getResult = getResult },
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             // The margins are part of the field rather than of the scrolling around it, so that the field starts at the
@@ -85,8 +89,15 @@ internal fun ChordProFieldText(
                     left = leftMargin,
                     right = rightMargin,
                     bottom = bottomMargin,
-                    problems = { problems()?.problemsIn(textFieldState.text).orEmpty() },
+                    problems = { highlighting.problems()?.problemsIn(textFieldState.text).orEmpty() },
                     heard = heard,
+                    letters = Modifier.highlightedLines(
+                        highlighting = highlighting,
+                        style = textStyle,
+                        scrollState = scrollState,
+                        composing = { textFieldState.composition },
+                        layout = { textLayout.getResult() },
+                    ),
                     textLayout = textLayout,
                     caret = caret,
                     innerTextField = innerTextField,
@@ -131,7 +142,8 @@ private class FieldCaret(
 
 /**
  * The field's margins around its text, with the reason of the problem a mouse rests on or the caret is in in a tooltip
- * over it and what a backing plays drawn behind it: both inside the margins, where the coordinates are the text layout's.
+ * over it, what a backing plays drawn behind it, and its [letters] drawn over it: all inside the margins, where the
+ * coordinates are the text layout's.
  */
 @Composable
 private fun FieldMargins(
@@ -140,6 +152,7 @@ private fun FieldMargins(
     bottom: Dp,
     problems: () -> List<FieldProblem>,
     heard: () -> HeardHighlights?,
+    letters: Modifier,
     textLayout: TextLayoutHolder,
     caret: FieldCaret,
     innerTextField: @Composable () -> Unit,
@@ -159,7 +172,8 @@ private fun FieldMargins(
         modifier = Modifier
             .absolutePadding(left = left, right = right, bottom = bottom)
             .problemHover(hover = problemHover, problems = problems, layout = { textLayout.getResult() })
-            .heardHighlights(heard = heard, layout = { textLayout.getResult() }),
+            .heardHighlights(heard = heard, layout = { textLayout.getResult() })
+            .then(letters),
         propagateMinConstraints = true,
     ) {
         innerTextField()

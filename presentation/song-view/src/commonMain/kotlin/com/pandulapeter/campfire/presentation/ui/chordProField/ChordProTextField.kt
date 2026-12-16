@@ -105,7 +105,7 @@ fun ChordProTextField(
     searchSheetTop: () -> Float?,
     selectionReveals: Flow<Unit>,
 ) {
-    val outputTransformation = rememberChordProOutputTransformation(text, searchHighlights, problems)
+    val highlighting = rememberFieldHighlighting(text, searchHighlights, problems)
     // The room after the last line is inside the scroll, as at the end of every list, so the text runs under the
     // navigation bar and comes clear of it once scrolled to the end. It is part of the field (its decorator), so a
     // press there still places the caret, and it never changes while the field is scrolled: a viewport resized at the
@@ -200,8 +200,7 @@ fun ChordProTextField(
         isCompactTyping = isCompactTyping,
         scrollState = scrollState,
         horizontalScrollState = horizontalScrollState,
-        outputTransformation = outputTransformation,
-        problems = problems,
+        highlighting = highlighting,
         heard = heard,
         textLayout = textLayout,
         leftMargin = leftMargin,

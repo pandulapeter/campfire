@@ -30,6 +30,13 @@ here so that every screen typing ChordPro shares it.
 
 ## Highlighting
 
+- **The field lays its text out plain and never draws it** (transparent letters): `highlightedLines` draws each line
+  alone over it, with its tokens, problems, search matches, and composition (`lineSpans`), lined up by the field's own
+  line edge and baseline, and only the lines within a viewport-tall step of the scroll and the next. A keystroke thus
+  lays out the whole song once without styles and a screenful of lines with them; a styled layout of the whole song cost
+  seconds a letter in a long one (Android draws every line of a layout whatever its clip, the web lost keys' order
+  behind such frames). A token whose letters are wider in bold or italic (Hebrew, Arabic, a system font's) keeps that
+  style in the field too (`FieldFontStyles`), so the caret stays between the drawn letters.
 - Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour, and so are the `FieldProblems` handed
   in: the notation engine's messages (the editor's) and the ChordPro problem reader's (`ChordProProblems`: backing lines
   and grids only, never chords over lyrics; a style named is the text's own or a built-in's id; tabs only in the
@@ -43,8 +50,7 @@ here so that every screen typing ChordPro shares it.
   an arrow key), never by an edit, it shows the same tooltip, gone once the text changes, the caret leaves, the field
   loses the focus, or the text is dragged.
 - **What a backing plays** (`HeardHighlights`, the Backing screen's Text side) is drawn behind the letters on the text
-  layout (`getPathForRange`), never styled: a style through the output transformation would lay the text out again on
-  every step. It is read only while drawing, so a step redraws the field alone; no colour of the letters changes and a
+  layout (`getPathForRange`), never styled: a style would lay its lines out again on every step. It is read only while drawing, so a step redraws the field alone; no colour of the letters changes and a
   screen reader hears nothing of it.
 
 ## Typing brackets
