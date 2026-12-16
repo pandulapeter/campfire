@@ -86,12 +86,12 @@ ZIP64 included; encrypted or otherwise compressed entries are left out.
 - **One reader**, a walk that never holds an archive or an entry whole unless its sink does. The caps are refused
   before anything is allocated, and every sum of declared numbers goes through `checkedSum`. A directory says what it
   cost of both caps, so a caller can carry what is left of them across nested archives.
-- **ZIP64 follows what real writers write** (`RealWriterArchives`' KDoc says what each wrote). The ZIP64 record's
-  values win over stale 32-bit ones; only the end record's own disk fields are checked (Explorer and OneDrive write wrong
-  ones in the others). An end record needing ZIP64 without a record is damaged; one needing none reads without ZIP64
-  however broken its ZIP64 record. A central header's marker without its `0x0001` value leaves the entry out; local
-  headers' ZIP64 fields and data descriptors are never read. A ZIP64 entry's data ends before the central directory. A
-  64-bit value with its top bit set is refused, and per-entry caps and the budget apply to 64-bit sizes unchanged.
+- **ZIP64 follows what real writers write** (`RealWriterArchives`' KDoc says what each wrote). The ZIP64 record's values
+  win over stale 32-bit ones; only the end record's own disk fields are checked (Explorer and OneDrive write wrong ones
+  in the others). An end record needing ZIP64 without a record is damaged; one needing none reads without ZIP64 however
+  broken its ZIP64 record. A central header's marker without its `0x0001` value leaves the entry out; local headers'
+  ZIP64 fields and data descriptors are never read. A ZIP64 entry's data ends before the central directory. A 64-bit
+  value with its top bit set is refused, and per-entry caps and the budget apply to 64-bit sizes unchanged.
 - **A file past 4 GiB with no ZIP64 locator is `WrappedArchiveException`**, a public `ZipException` a caller tells apart
   from a damaged archive: its tool wrapped every size and offset around, so it is refused, never recovered.
 - `ZipDirectory.walk` reads an entry of any 64-bit size into its sink; `ZipReader.read(source)`, which holds entries in
@@ -99,8 +99,8 @@ ZIP64 included; encrypted or otherwise compressed entries are left out.
 - **The inflater**: the PDF reader runs it without suspending (no `runBlocking` on the web), where a real suspension is
   an `AssertionError`, never a damaged PDF; zlib is the `desktopTest` oracle. A sink is ended exactly once: `close`, or
   `abandon` on any failure or cancellation.
-- An unreadable entry is left out and reported by name (the module's one print), an encrypted one as `ENCRYPTED`; only an
-  unwalkable archive is a `ZipException`, one past its caller's caps an `ArchiveLimitException`.
+- An unreadable entry is left out and reported by name (the module's one print), an encrypted one as `ENCRYPTED`; only
+  an unwalkable archive is a `ZipException`, one past its caller's caps an `ArchiveLimitException`.
 - Entry names are UTF-8 where flagged or valid (macOS does not flag), else code page 437. A backslash is a separator too
   (Windows PowerShell 5.1).
 

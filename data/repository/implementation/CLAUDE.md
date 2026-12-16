@@ -89,8 +89,8 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
   ends, for an Undo after Save or a line cut from one song and pasted into another.
 - An import, a Save, and the placeholder's Add store pictures and write their songs inside one `withImagesKept`, so a
   prune never runs between the two. A sync run holds the pruning for its whole length (`withPruningHeld`, through
-  `LibrarySyncObserver.duringRun`), its last refresh included, since its downloads write pictures before the songs naming
-  them, read only as the refreshes catch up; a prune asked for meanwhile runs once after it.
+  `LibrarySyncObserver.duringRun`), its last refresh included, since its downloads write pictures before the songs
+  naming them, read only as the refreshes catch up; a prune asked for meanwhile runs once after it.
 - The draft shelf is tidied on launch, once the app has said what a restored Attachments sheet picked (keeping what the
   saved draft and the editor name, and what this process wrote; nothing at all where the draft is there and cannot be
   read, which `EditorDraftLocalSource` throws for) and emptied by `clearDraftImages`, both sparing what an open
@@ -101,9 +101,9 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
   `libraryFilesNamedBy` / `Song.libraryFileNames`. An attachment is judged by its size and the extension it arrived with
   only (`LibraryImages.examineAttachment`). Save copies a draft file into the library by the content name it took at
   intake, checked by hashing it where it lies (`hashImage`, never a whole read), the next name where the library holds
-  other bytes under it; a copy, not a move, since the editor's Undo may bring back a line whose library file a later Save
-  pruned. Everything that hashes or examines a file runs on `environment.computation`, since the editor calls from the
-  main thread. An import's staged file is never read whole but by an import preview showing it.
+  other bytes under it; a copy, not a move, since the editor's Undo may bring back a line whose library file a later
+  Save pruned. Everything that hashes or examines a file runs on `environment.computation`, since the editor calls from
+  the main thread. An import's staged file is never read whole but by an import preview showing it.
 
 ## The import's downloads
 

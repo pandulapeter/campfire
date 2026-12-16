@@ -29,7 +29,6 @@ keep passing the same old code: that is what this one is for.
   decision, a stored or synced format, or something destructive waits for the owner, as one question with a
   recommendation.
 - **Performance is measured, never argued from reading**: a number before and one after, on the platform that is slow.
-- Quality over speed: a design that keeps producing findings is redesigned, not patched.
 
 The rest is that skill's: agents' models, verifying a finding before fixing it, tests, commits, and memory notes.
 

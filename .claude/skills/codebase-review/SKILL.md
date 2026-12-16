@@ -23,10 +23,10 @@ the `app-review` skill's: it runs the whole app instead of reading what changed.
 - Note `git rev-parse --short HEAD` and the branch; every document names that commit, and it is the start of the range
   the review's own fixes land in. If the working tree has uncommitted work, say so: fixes stage only their own paths,
   and a finding in a file with pending changes is planned rather than fixed.
-- Agree on the **angle** and the **budget** if the request leaves them open. The yield comes from a new angle (a
-  platform barely run, bad network, low-end devices, scale, stress/monkey tapping, a store's rules), not from
-  looking harder at the same code. If the user caps tokens or time ("an hour is enough"), size the fan-out to it:
-  fewer reviewers.
+- Agree on the **angle** and the **budget** if the request leaves them open. The yield comes from a new angle on the
+  code (a platform's source sets barely read, failure paths, concurrency, work repeated at scale, a store's rules), not
+  from looking harder at the same code; running the app is `app-review`'s. If the user caps tokens or time ("an hour is
+  enough"), size the fan-out to it: fewer reviewers.
 - **Pick each agent's model for its job, without being asked.** Judgement — area reviewers, plan writers, challengers,
   lane agents — runs on the most capable model. Matching text against the code — the docs check, a regression read of
   docs-only commits, applying already-written doc fixes, mechanical moves — runs on a cheaper one (`sonnet`; `haiku`

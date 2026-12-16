@@ -35,15 +35,16 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 - **A tab played at its place** (every one that sounds, unless its file says `play="false"`) is a play like a grid's.
   Its notes are one track after the styles', each ringing to the next note on its string or the bar's end, swung with
   the style under it. A style line naming `none` leaves the tab alone. **Plays are read from the parsed file, never the
-  page's moved tabs**: the loop and the page are handed the same reader. A tab alone loops, lighting nothing of the song.
+  page's moved tabs**: the loop and the page are handed the same reader. A tab alone loops, lighting nothing of the
+  song.
 - **An ABC tune played at its place** is a play like a grid's in its own meter, its pickup and short last bar named, its
   melody one track after the tabs'. A tune plays its own style as a grid does; a lyric section sung over a tune plays
   its bars and melody again in the section's style, else the tune's.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): its ids are stored, so the
-  plucked strings stay on the row whose id is `guitar`. A fader sets track levels only, arranging nothing again. Never on
-  the Metronome tab, which plays no backing. The reference pitch is written through `TunerController` so it never races
-  a tuner's pending write; no play-A toggle, a tuner's tone living only with a tuner. Breadcrumbs name a style's kind,
-  never its name.
+  plucked strings stay on the row whose id is `guitar`. A fader sets track levels only, arranging nothing again. Never
+  on the Metronome tab, which plays no backing. The reference pitch is written through `TunerController` so it never
+  races a tuner's pending write; no play-A toggle, a tuner's tone living only with a tuner. Breadcrumbs name a style's
+  kind, never its name.
 - **The groovebox's track mix is the session's**, never written: the format has no per-track level. A song on its screen
   is heard without it, whatever the screen muted. An undo or a redo keeps it in step with the tracks the draft then has.
 
@@ -81,8 +82,8 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   (one name is one style), every other line kept. On the Backing screen a block nothing plays any longer goes (every
   style line counts as played, a later version's too).
 - **A song's file keeps every style it holds** (`keepsStyles`): a section given another style never takes the one it
-  played out; only Remove does (tested: every section naming it plays the song's style, the song's own leaves the song on
-  the automatic style).
+  played out; only Remove does (tested: every section naming it plays the song's style, the song's own leaves the song
+  on the automatic style).
 - **The song editor's Backing pane edits a song's whole file the same way**, every edit going into the editor's field:
   the field's history is the only one, its Save the only write. A built-in a song names alone is read as a copy and
   named alone again while unchanged, so a file is not rewritten until its styles are edited; **a style made in a song is

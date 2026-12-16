@@ -40,7 +40,8 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   untouched**, since its URL and HTTP cache entry let `instantiateStreaming` compile while downloading and let Chromium
   cache the compiled code. It counts only what arrived, and an update and the reload it ends in are one bar
   (`campfire-update-progress` in session storage, read once). 30 s without progress only offers Retry: a slow device may
-  still be compiling, so nothing is stopped. Its texts follow `navigator.language`, and a language's block may set `dir` on the page.
+  still be compiling, so nothing is stopped. Its texts follow `navigator.language`, and a language's block may set `dir`
+  on the page.
 - `isBrowserSupported` validates two tiny modules (Wasm GC and the legacy exception handling this Kotlin emits). **If
   the compiler moves to try_table, update the probe and the named browser versions** — check `campfire.wasm` after a
   Kotlin upgrade.

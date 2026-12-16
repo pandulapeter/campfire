@@ -28,9 +28,11 @@ with no way on screen to stop it. Four rules stop it, and they are the whole lif
 - `onCleared`: the app being left (a finished Activity, not a paused one; one destroyed without finishing, as "Don't
   keep activities" does, keeps its click), where a singleton metronome would otherwise click on, notification and all.
 
-**A call chosen by what the engine plays** (the click's play or stop, a backing joining a click or starting from silence,
-a backing ending with an engine seen stopped) **is chosen in `ClickDecisions`**, once the engine has settled: the engine
-takes calls on a thread of its own, so its playback read at once answers for the state before the last press.
+**A call chosen by what the engine plays** (the click's play or stop, a backing joining a click or starting from
+silence, a backing ending with an engine seen stopped) **is chosen in `ClickDecisions`**, once the engine has settled:
+the engine takes calls on a thread of its own, so its playback read at once answers for the state before the last press.
+Not the clicks' update after a backing played to its end (`endIfPlayedOut`): an update reaching an engine that has
+stopped meanwhile does nothing.
 
 **Every one of them stops through `Metronome.stop`, which never pops**: the engine fades the clicks, the backing, and
 its room out before it lets the output go (`libs/metronome/implementation`'s "No stop is a pop"), so no stop needs a
@@ -61,11 +63,11 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
   click** (`BackingSession`'s `isClickHeard`, its transports showing none): its backing's clicks stay silent but for the
   count-in, a click it joins included. An edit or a mixer change reaches
   the engine from the next beat, the loop keeping its place.
-- Under a backing, one still being arranged included, `toggleMetronome` only sounds or silences the clicks; stopping a backing whose clicks sound and are a
-  click of their own (one it joined, or any under a song's backing played on its screen, whichever came first:
-  `isClickOfItsOwn`) takes the loop away and leaves them playing; any other stop of the backing stops the engine, a
-  style sheet's or the editor's among them, whose clicks nothing but the backing's controls could stop. The
-  engine stopped any other way (its screen left, the media session, a call) ends the backing with it.
+- Under a backing, one still being arranged included, `toggleMetronome` only sounds or silences the clicks; stopping a
+  backing whose clicks sound and are a click of their own (one it joined, or any under a song's backing played on its
+  screen, whichever came first: `isClickOfItsOwn`) takes the loop away and leaves them playing; any other stop of the
+  backing stops the engine, a style sheet's or the editor's among them, whose clicks nothing but the backing's controls
+  could stop. The engine stopped any other way (its screen left, the media session, a call) ends the backing with it.
 - A song's backing, played once, ends at its last bar line as that stop would (the engine's: the clicks of their own
   that sound play on, back at the song's click, else it stops); the player tells the end from a stop by
   `Metronome.accompanimentEnds`, which the engine counts before it shows anything of the end.
@@ -120,8 +122,8 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
   others and their buttons fade to 60 %. None in an import's preview, which has no click.
 - **While the song's backing is heard, the bar heard decides**, over the screen and a pick alike, and nothing can be
   picked: the backing plays the file's own tempo and time at every bar.
-- **In one column no page says where the reader is**, so the click follows the line being played, a third down what can be
-  read (`timingIndexAtReadingLine`, tested): it changes as the change's line comes to it, by hand or scrolling by
+- **In one column no page says where the reader is**, so the click follows the line being played, a third down what can
+  be read (`timingIndexAtReadingLine`, tested): it changes as the change's line comes to it, by hand or scrolling by
   itself, never only once that line leaves the top. The song's end is under its last change, which the reading line
   never reaches; a song that fits the screen stays in its opening. Auto scroll paces each stretch by its own bars
   (`autoScroll/CLAUDE.md`).

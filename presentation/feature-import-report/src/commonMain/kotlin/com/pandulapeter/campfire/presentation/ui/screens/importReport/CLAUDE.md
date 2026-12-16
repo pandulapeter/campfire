@@ -73,8 +73,8 @@ Importing, Finished), crossfading rather than replacing dialogs. What the review
 - Leaving in Loading cancels; in Failed or Review drops the import without confirmation (nothing written); while
   Importing lets it finish, reported by a snackbar; leaving a result lets the queue's next batch start.
 - **Never restored**: the plan is too large for saved state. Any next start after a process ended behind an import being
-  read, reviewed, or written says so once, on every platform (a closed tab and the web's reload at `/import` too); behind
-  a result or a failure it says nothing, and neither does a desktop quit, which drops a review on purpose. A view model
-  cleared with the process alive leaves a reading or writing import running (`ui/state/importing`), so the next one says
-  nothing of it and puts Loading up again; a review that was waiting is dropped and said to be interrupted, a failure
-  only dropped.
+  read, reviewed, or written says so once, on every platform (a closed tab and the web's reload at `/import` too);
+  behind a result or a failure it says nothing, and neither does a desktop quit, which drops a review on purpose. A view
+  model cleared with the process alive leaves a reading or writing import running (`ui/state/importing`), so the next
+  one says nothing of it and puts Loading up again; a review that was waiting is dropped and said to be interrupted, a
+  failure only dropped.

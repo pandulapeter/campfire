@@ -44,9 +44,10 @@ here so that every screen typing ChordPro shares it.
   Arabic or Persian song cost Android most of a second a letter.
 - Unreadable directive values (`{time: 5/7}`) are drawn whole in the error colour, and so are the `FieldProblems` handed
   in: the notation engine's messages (the editor's) and the ChordPro problem reader's (`ChordProProblems`: backing lines
-  and grids only, never chords over lyrics; a style named is the text's own or a built-in's id; tabs only in the
-  song editor, read for the reader's `TabPlayer`, never in the Backing draft), each a range and its reason. Both are read after typing rests, off the main thread (`FieldProblems.readChordPro`,
-  `rememberChordProProblems`), and carried over to newer text by `problemsIn`.
+  and grids only, never chords over lyrics; a style named is the text's own or a built-in's id; tabs only in the song
+  editor, read for the reader's `TabPlayer`, never in the Backing draft), each a range and its reason. Both are read
+  after typing rests, off the main thread (`FieldProblems.readChordPro`, `rememberChordProProblems`), and carried over
+  to newer text by `problemsIn`.
 - **A style's name is underlined** (`STYLE_NAME`), in the value's colour: a style and a grid may share a name, and
   `{x_campfire_style: Riff}` names the first where `{x_campfire_over: Riff}` names the second.
 - **A problem's reason shows where a mouse rests on it** (`ProblemHover.kt`, design-system's `HoverTooltip`), musicians'
@@ -55,8 +56,8 @@ here so that every screen typing ChordPro shares it.
   an arrow key), never by an edit, it shows the same tooltip, gone once the text changes, the caret leaves, the field
   loses the focus, or the text is dragged.
 - **What a backing plays** (`HeardHighlights`, the Backing screen's Text side) is drawn behind the letters on the text
-  layout (`getPathForRange`), never styled: a style would lay its lines out again on every step. It is read only while drawing, so a step redraws the field alone; no colour of the letters changes and a
-  screen reader hears nothing of it.
+  layout (`getPathForRange`), never styled: a style would lay its lines out again on every step. It is read only while
+  drawing, so a step redraws the field alone; no colour of the letters changes and a screen reader hears nothing of it.
 
 ## Typing brackets
 
