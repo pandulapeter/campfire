@@ -31,8 +31,9 @@ here so that every screen typing ChordPro shares it.
 ## Highlighting
 
 - **The field lays its text out plain and never draws it** (transparent letters): `highlightedLines` draws each line
-  alone over it, with its tokens, problems, search matches, and composition (`lineSpans`), lined up by the field's own
-  line edge and baseline, and only the lines within a viewport-tall step of the scroll and the next. A keystroke thus
+  alone over it, with its tokens, problems, search matches, and composition (`lineSpans`), lined up by the field's caret
+  before the line's first letter (never the line's edge, which Skia leaves short of a right-to-left line's letters) and
+  baseline, and only the lines within a viewport-tall step of the scroll and the next. A keystroke thus
   lays out the whole song once without styles and a screenful of lines with them; a styled layout of the whole song cost
   seconds a letter in a long one (Android draws every line of a layout whatever its clip, the web lost keys' order
   behind such frames). A token whose letters are wider in bold or italic (Hebrew, Arabic, a system font's) keeps that

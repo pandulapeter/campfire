@@ -15,7 +15,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -59,12 +58,8 @@ internal fun Modifier.highlightedLines(
         val lastLine = drawn?.let { fieldLayout.getLineForVerticalPosition(it.last.toFloat()) } ?: (fieldLayout.lineCount - 1)
         lineLayouts.startDrawing(style = style, density = this, layoutDirection = layoutDirection)
         for (line in firstLine..lastLine) {
-            val start = fieldLayout.getLineStart(line)
-            var end = fieldLayout.getLineEnd(line)
-            while (end > start && (text[end - 1] == '\n' || text[end - 1] == '\r')) end--
-            val lineLayout = lineLayouts.layout(
-                text = text.substring(start, end),
-                spans = lineSpans(
+            val drawnLine = lineLayouts.drawnLine(fieldLayout, line) { start, end ->
+                lineSpans(
                     start = start,
                     end = end,
                     textLength = text.length,
@@ -73,16 +68,9 @@ internal fun Modifier.highlightedLines(
                     search = search,
                     composing = composition,
                     styles = highlighting.styles,
-                ),
-            )
-            drawText(
-                textLayoutResult = lineLayout,
-                topLeft = Offset(
-                    // Lined up by the line's own edge and baseline, whatever width or height the line alone is laid out in.
-                    x = fieldLayout.getLineLeft(line) - lineLayout.getLineLeft(0),
-                    y = fieldLayout.getLineBaseline(line) - lineLayout.firstBaseline,
-                ),
-            )
+                )
+            }
+            drawText(textLayoutResult = drawnLine.layout, topLeft = drawnLine.topLeft)
         }
         lineLayouts.finishDrawing()
     }

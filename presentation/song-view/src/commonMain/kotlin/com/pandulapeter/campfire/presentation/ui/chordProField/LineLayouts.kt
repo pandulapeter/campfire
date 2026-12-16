@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chordProField
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -41,8 +42,34 @@ internal class LineLayouts(private val measurer: TextMeasurer) {
         }
     }
 
-    /** The layout of [text], one line of the field, with its [spans]. */
-    fun layout(text: String, spans: List<AnnotatedString.Range<SpanStyle>>): TextLayoutResult {
+    /**
+     * Line [line] of [fieldLayout] laid out alone, without its line break, with the [spans] of its part of the text (from
+     * where it starts to where it ends), and where it is drawn for its letters to stand where the field's do.
+     */
+    fun drawnLine(
+        fieldLayout: TextLayoutResult,
+        line: Int,
+        spans: (start: Int, end: Int) -> List<AnnotatedString.Range<SpanStyle>>,
+    ): DrawnLine {
+        val text = fieldLayout.layoutInput.text.text
+        val start = fieldLayout.getLineStart(line)
+        var end = fieldLayout.getLineEnd(line)
+        while (end > start && (text[end - 1] == '\n' || text[end - 1] == '\r')) end--
+        val lineLayout = layout(text = text.substring(start, end), spans = spans(start, end))
+        return DrawnLine(
+            layout = lineLayout,
+            // Lined up by where each puts the caret before the line's first letter, and by the baseline, whatever width or
+            // height the line alone is laid out in. Not by the line's edge: Skia gives the break after a right-to-left
+            // line a letter's width, which moves the line's letters by as much in the field and not its edge.
+            topLeft = Offset(
+                x = fieldLayout.getHorizontalPosition(start, usePrimaryDirection = true) -
+                    lineLayout.getHorizontalPosition(0, usePrimaryDirection = true),
+                y = fieldLayout.getLineBaseline(line) - lineLayout.firstBaseline,
+            ),
+        )
+    }
+
+    private fun layout(text: String, spans: List<AnnotatedString.Range<SpanStyle>>): TextLayoutResult {
         val line = Line(text, spans)
         val layout = drawn[line] ?: kept.remove(line) ?: measurer.measure(
             text = AnnotatedString(text, spans),
@@ -64,6 +91,12 @@ internal class LineLayouts(private val measurer: TextMeasurer) {
         kept = drawn
         drawn = previous
     }
+
+    /** A line of the field laid out alone ([layout]), and where its top left corner is drawn in the field's text layout. */
+    class DrawnLine(
+        val layout: TextLayoutResult,
+        val topLeft: Offset,
+    )
 
     private data class Line(
         val text: String,
