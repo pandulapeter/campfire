@@ -180,7 +180,8 @@ public object ChordProSongBlocks {
 
     /**
      * [text] without the block [block] and one blank line beside it (the one before, else the one after), so that no two
-     * blank lines are left nor one where it stood; never the song's last block.
+     * blank lines are left nor one where it stood, unless the parts on either side would be read as one; never the song's last
+     * block.
      */
     public fun withBlockRemoved(text: String, block: Int): String {
         val blocks = blocksOf(text)
@@ -191,7 +192,10 @@ public object ChordProSongBlocks {
         val blankAfter = !blankBefore && lines.getOrNull(removed.lastLine + 1)?.isBlank() == true
         val from = if (blankBefore) removed.leadLine - 1 else removed.leadLine
         val to = if (blankAfter) removed.lastLine + 1 else removed.lastLine
-        val after = ChordProLines.joinLines(lines.subList(0, from) + lines.subList(to + 1, lines.size), text)
+        // A part running on that the removed one stood after would take in the lines following it as its own.
+        val isJoining = blocks.getOrNull(block - 1)?.let(::runsOn) == true && blocks.getOrNull(block + 1)?.let(::runsOn) == true &&
+            lines.getOrNull(from - 1)?.isNotBlank() == true && lines.getOrNull(to + 1)?.isNotBlank() == true
+        val after = ChordProLines.joinLines(lines.subList(0, from) + (if (isJoining) listOf("") else emptyList()) + lines.subList(to + 1, lines.size), text)
         return ChordProBlockTimings.withTimingsKept(text, after, blocks.indices.filter { it != block })
     }
 
@@ -239,25 +243,40 @@ public object ChordProSongBlocks {
         set(at, line)
     }
 
+    /**
+     * [text] with the block [block] and the one [step] from it swapped, every block they stand beside kept a block of its
+     * own (a blank line put where a part running on would take in the one now after it); [text] where either is missing,
+     * as after an edit that changed how many blocks there are.
+     */
     private fun withNeighbourSwapped(text: String, block: Int, step: Int): String {
         val blocks = blocksOf(text)
-        val (first, second) = listOf(blocks[block], blocks[block + step]).sortedBy { it.firstLine }
+        val index = minOf(block, block + step)
+        val first = blocks.getOrNull(index) ?: return text
+        val second = blocks.getOrNull(index + 1) ?: return text
         val lines = ChordProLines.splitLines(text)
+        val before = lines.subList(0, first.leadLine)
         val between = lines.subList(first.lastLine + 1, second.leadLine)
         val after = lines.subList(second.lastLine + 1, lines.size)
-        val swapped = lines.subList(0, first.leadLine) + apart(linesOf(lines, second, second.leadLine), between.ifEmpty { lines.subList(first.leadLine, first.lastLine + 1) }) +
-            between + apart(linesOf(lines, first, first.leadLine), after) + after
+        val isBeforeRunningOn = blocks.getOrNull(index - 1)?.let(::runsOn) == true && runsOn(second) && before.lastOrNull()?.isNotBlank() == true
+        val swapped = before + (if (isBeforeRunningOn) listOf("") else emptyList()) +
+            apart(second, linesOf(lines, second, second.leadLine), between.ifEmpty { lines.subList(first.leadLine, first.lastLine + 1) }) +
+            between + apart(first, linesOf(lines, first, first.leadLine), after) + after
         return ChordProLines.joinLines(swapped, text)
     }
 
     /**
-     * [moved] with a blank line after it where it ends in no end line and [next] (what now follows it) starts with a line
-     * that is not blank: a paragraph or a Campfire 3 heading runs on into the next line written directly after it.
+     * Whether [block] takes in a line written directly after it, or may be taken in by one running on before it: a paragraph,
+     * a Campfire 3 heading, and a grid or tab outside a section (which opens a paragraph of its own), never an environment
+     * nor a recall.
      */
-    private fun apart(moved: List<String>, next: List<String>): List<String> {
-        val isOpenEnded = moved.lastOrNull()?.let(::isEndLine) != true
-        return if (isOpenEnded && next.firstOrNull()?.isNotBlank() == true) moved + "" else moved
-    }
+    private fun runsOn(block: SongBlock) = block.environment == null && block.recall == null
+
+    /**
+     * [moved], the lines of [block], with a blank line after it where it [runsOn] and [next] (what now follows it) starts
+     * with a line that is not blank.
+     */
+    private fun apart(block: SongBlock, moved: List<String>, next: List<String>): List<String> =
+        if (runsOn(block) && next.firstOrNull()?.isNotBlank() == true) moved + "" else moved
 
     /**
      * The lines of [block] from [start], closed by its `{end_of_…}` where it was left open: placed before other lines, an

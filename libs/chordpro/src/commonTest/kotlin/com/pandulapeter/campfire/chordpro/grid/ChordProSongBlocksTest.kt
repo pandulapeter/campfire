@@ -294,4 +294,26 @@ class ChordProSongBlocksTest {
         val contents = ChordProSongBlocks.blocksOf(text).single().contents
         assertEquals(listOf(SongBlockContent.Other(SongBlockContent.Kind.OTHER, selector = null, line = 2, lastLine = 2)), contents.filterIsInstance<SongBlockContent.Other>())
     }
+
+    @Test
+    fun `a grid moved past a section and a paragraph stays a part apart from the paragraph`() {
+        val text = text("{title: T}", "{start_of_grid}", "| C | G |", "{end_of_grid}", "{start_of_verse}", "[C]a", "{end_of_verse}", "[G]Line two")
+        val moved = ChordProSongBlocks.withBlockMoved(text, block = 0, offset = 2)
+        assertEquals(listOf(1, 4, 6), ChordProSongBlocks.blocksOf(moved).map { it.firstLine }, moved)
+        assertTrue(moved.indexOf("[G]Line two") < moved.indexOf("{start_of_grid}"), moved)
+    }
+
+    @Test
+    fun `a section moved from between two paragraphs leaves them two parts`() {
+        val text = text("{title: T}", "", "[C]Para one", "{start_of_verse}", "[C]a", "{end_of_verse}", "[G]Para two")
+        val moved = ChordProSongBlocks.withBlockMoved(text, block = 1, offset = 1)
+        assertEquals(text("{title: T}", "", "[C]Para one", "", "[G]Para two", "", "{start_of_verse}", "[C]a", "{end_of_verse}"), moved)
+        assertEquals(3, ChordProSongBlocks.blocksOf(moved).size, moved)
+    }
+
+    @Test
+    fun `a section removed from between two paragraphs leaves them two parts`() {
+        val text = text("[C]Para one", "", "{start_of_verse}", "[C]a", "{end_of_verse}", "[G]Para two")
+        assertEquals(text("[C]Para one", "", "[G]Para two"), ChordProSongBlocks.withBlockRemoved(text, block = 1))
+    }
 }
