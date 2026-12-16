@@ -24,7 +24,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionMeasuremen
 import com.pandulapeter.campfire.presentation.ui.songView.grid.SectionSizesPool
 import com.pandulapeter.campfire.presentation.ui.songView.grid.fitsNarrowColumns
 import com.pandulapeter.campfire.presentation.ui.songView.grid.flowLikeAMagazine
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -225,7 +226,7 @@ fun SongLyrics(
     val seenArrival = remember { SeenArrival() }
     val isNotationArriving = notationArrival != null && notationArrival !== seenArrival.value
     SideEffect { seenArrival.value = notationArrival }
-    Box(modifier = modifier) {
+    Column(modifier = modifier) {
         // The song's body is laid out in the song's direction, its columns, sections, and chord diagrams too; the first
         // section's controls are the screen's, and SongSectionItem gives them back its direction.
         CompositionLocalProvider(LocalLayoutDirection provides songLayoutDirection, LocalSongImageRoom provides songImageRoomOf(sections, availableHeight, ROW_GAP)) {
@@ -288,7 +289,7 @@ fun SongLyrics(
                 }
             }
         }
-        if (model.isCut) CutSongNotice()
+        if (model.isCut) CutSongNotice(modifier = Modifier.padding(end = stepButtonInset))
     }
 }
 

@@ -21,7 +21,10 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_cut
 import com.pandulapeter.campfire.presentation.ui.songView.model.LayoutBudget
 
-/** Where a song too long to be laid out whole stops, see [LayoutBudget]: the file is whole, and the editor shows it all. */
+/**
+ * Where a song too long to be laid out whole stops, see [LayoutBudget]: the file is whole, and the editor shows it all. It
+ * stands under the song's last line, never over its first, and its [modifier] keeps it clear of the step buttons.
+ */
 @Composable
 internal fun CutSongNotice(
     modifier: Modifier = Modifier,
