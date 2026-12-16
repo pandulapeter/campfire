@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.PhraseHit
 import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -38,6 +39,9 @@ internal class RecordingMetronome : Metronome {
     /** Whether a call reaches the playback only once the engine catches up, the calls before it first. */
     var isLagging = false
 
+    /** Why every start is refused, as during a call, or null where each one plays. */
+    var refusal: MetronomeStopReason? = null
+
     private val lagging = mutableListOf<() -> Unit>()
 
     /** The pattern heard last, whatever handed it over. */
@@ -45,7 +49,7 @@ internal class RecordingMetronome : Metronome {
 
     override fun start(pattern: MetronomePattern) {
         starts += pattern
-        takeEffect { playback.value = MetronomePlayback.Playing(pattern) }
+        takeEffect { playback.value = refusal?.let { MetronomePlayback.Stopped(it) } ?: MetronomePlayback.Playing(pattern) }
     }
 
     override fun update(pattern: MetronomePattern, fromNextBar: Boolean) {

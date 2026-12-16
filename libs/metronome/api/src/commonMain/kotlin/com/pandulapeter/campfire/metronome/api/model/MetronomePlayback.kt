@@ -12,8 +12,15 @@ package com.pandulapeter.campfire.metronome.api.model
 /** What the click is doing. */
 public sealed interface MetronomePlayback {
 
-    /** @param reason Why the click stopped (or never started) on its own; null when it was stopped on purpose. */
-    public data class Stopped(val reason: MetronomeStopReason? = null) : MetronomePlayback
+    /**
+     * Not a data class: every stop is an event of its own, so that a second refusal reaches a collector of the state as
+     * the first did, rather than being taken for the same value and dropped.
+     *
+     * @param reason Why the click stopped (or never started) on its own; null when it was stopped on purpose.
+     */
+    public class Stopped(public val reason: MetronomeStopReason? = null) : MetronomePlayback {
+        override fun toString(): String = "Stopped($reason)"
+    }
 
     /**
      * @param pattern What is heard: its tempo, time signature and subdivision are those of the clicks reaching the ear.

@@ -223,7 +223,9 @@ internal class MetronomeEngine(
             return
         }
         closeOutput()
-        _playback.value = MetronomePlayback.Stopped()
+        // Every screen left stops an engine mostly stopped already, which is no stop to tell anyone of.
+        val playback = _playback.value
+        if (playback !is MetronomePlayback.Stopped || playback.reason != null) _playback.value = MetronomePlayback.Stopped()
     }
 
     /**

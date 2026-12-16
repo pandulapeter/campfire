@@ -368,6 +368,17 @@ class BackingPlayerTest {
     }
 
     @Test
+    fun `a backing the engine refuses to start ends each time it is tried`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        metronome.refusal = MetronomeStopReason.AUDIO_REFUSED
+        repeat(2) { attempt ->
+            player.start(draft("C . . ."))
+            assertEquals(attempt + 1, metronome.starts.size)
+            assertFalse(player.isPlaying.value)
+        }
+    }
+
+    @Test
     fun `an edit while playing reaches the engine from the next beat`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         player.start(draft("C . . ."))

@@ -28,6 +28,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class MetronomeEngineTest {
@@ -63,7 +64,7 @@ class MetronomeEngineTest {
     fun `the playback read once the engine has settled answers for every call made before`() = runTest {
         val engine = engine()
         engine.start(pattern)
-        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        assertEquals(null, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
         engine.settled()
         assertEquals(MetronomePlayback.Playing(pattern, null), engine.playback.value)
 
@@ -71,7 +72,7 @@ class MetronomeEngineTest {
         engine.start(pattern.copy(bpm = 90))
         engine.stop()
         engine.settled()
-        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        assertEquals(null, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
     }
 
     @Test
@@ -100,8 +101,51 @@ class MetronomeEngineTest {
         val engine = engine()
         engine.start(pattern)
         runCurrent()
-        assertEquals(MetronomePlayback.Stopped(MetronomeStopReason.AUDIO_REFUSED), engine.playback.value)
+        assertEquals(MetronomeStopReason.AUDIO_REFUSED, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
         assertEquals(emptyList(), silentOutput.starts)
+    }
+
+    @Test
+    fun `a second refusal is told as the first was`() = runTest {
+        output.result = AudioOutputStart.Refused(MetronomeStopReason.AUDIO_REFUSED)
+        val engine = engine()
+        val stops = stopsHeardFrom(engine)
+        repeat(2) {
+            engine.start(pattern)
+            runCurrent()
+        }
+        assertEquals(listOf(null, MetronomeStopReason.AUDIO_REFUSED, MetronomeStopReason.AUDIO_REFUSED), stops)
+    }
+
+    @Test
+    fun `stopping an engine stopped already tells nobody`() = runTest {
+        val engine = engine()
+        val stops = stopsHeardFrom(engine)
+        repeat(2) {
+            engine.stop()
+            runCurrent()
+        }
+        assertEquals(listOf<MetronomeStopReason?>(null), stops)
+    }
+
+    @Test
+    fun `stops after a refusal clear its reason once`() = runTest {
+        output.result = AudioOutputStart.Refused(MetronomeStopReason.AUDIO_REFUSED)
+        val engine = engine()
+        val stops = stopsHeardFrom(engine)
+        engine.start(pattern)
+        runCurrent()
+        repeat(2) {
+            engine.stop()
+            runCurrent()
+        }
+        assertEquals(listOf(null, MetronomeStopReason.AUDIO_REFUSED, null), stops)
+    }
+
+    /** The reason of every stop a collector of the playback hears from now on, the one standing first. */
+    private fun TestScope.stopsHeardFrom(engine: MetronomeEngine) = mutableListOf<MetronomeStopReason?>().also { stops ->
+        backgroundScope.launch { engine.playback.collect { stops += assertIs<MetronomePlayback.Stopped>(it).reason } }
+        runCurrent()
     }
 
     @Test
@@ -223,7 +267,7 @@ class MetronomeEngineTest {
         assertEquals(MetronomePlayback.Playing(pattern, MetronomeAudioIssue.WAITING_FOR_GESTURE), engine.playback.value)
         output.listener!!.onLost(MetronomeStopReason.OUTPUT_DISCONNECTED)
         runCurrent()
-        assertEquals(MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_DISCONNECTED), engine.playback.value)
+        assertEquals(MetronomeStopReason.OUTPUT_DISCONNECTED, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
     }
 
     @Test
@@ -303,7 +347,7 @@ class MetronomeEngineTest {
         engine.preview(MetronomeSound.CLICK, BeatLevel.ACCENT)
         advanceTimeBy(5_000)
         runCurrent()
-        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        assertEquals(null, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
         assertEquals(0, output.stopCount)
         engine.preview(MetronomeSound.CLICK, BeatLevel.ACCENT)
         runCurrent()
@@ -321,7 +365,7 @@ class MetronomeEngineTest {
         output.playOut()
         advanceTimeBy(RELEASE_STEP_MILLIS)
         assertEquals(1, output.stopCount)
-        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        assertEquals(null, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
     }
 
     @Test
@@ -403,7 +447,7 @@ class MetronomeEngineTest {
         val engine = engine(createRenderer = ::FailingRenderer)
         engine.start(pattern.copy(accompaniment = hiHats(0).copy(referencePitch = FailingRenderer.FAILING_PITCH)))
         runCurrent()
-        assertEquals(MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED), engine.playback.value)
+        assertEquals(MetronomeStopReason.OUTPUT_FAILED, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
     }
 
     @Test
@@ -413,7 +457,7 @@ class MetronomeEngineTest {
         runCurrent()
         engine.update(pattern.copy(accompaniment = hiHats(0).copy(referencePitch = FailingRenderer.FAILING_PITCH)), fromNextBar = false)
         runCurrent()
-        assertEquals(MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED), engine.playback.value)
+        assertEquals(MetronomeStopReason.OUTPUT_FAILED, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
         assertEquals(0, output.stopCount, "The output closed before its fade was heard.")
         output.playOut()
         advanceTimeBy(RELEASE_STEP_MILLIS)

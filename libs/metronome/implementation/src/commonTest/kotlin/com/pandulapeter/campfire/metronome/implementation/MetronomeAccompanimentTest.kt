@@ -31,6 +31,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.TimeMark
@@ -230,7 +231,7 @@ class MetronomeAccompanimentTest {
         advanceTimeBy(SLOW_RENDER_MILLIS / 4)
         engine.stop()
         runCurrent()
-        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        assertEquals(null, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
         advanceTimeBy(SLOW_RENDER_MILLIS)
         // The change was abandoned before it was whole: its sounds never reach the output.
         assertEquals(0, soundsHandedOverBy(stream))

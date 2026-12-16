@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 class MetronomePhraseTest {
 
@@ -130,7 +131,7 @@ class MetronomePhraseTest {
         runCurrent()
         assertEquals(listOf(false), output.starts)
         assertEquals(0, output.stopCount)
-        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        assertEquals(null, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
         assertEquals(PhrasePlayback.Playing(), engine.phrase.value)
     }
 

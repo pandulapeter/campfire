@@ -27,6 +27,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
@@ -113,7 +114,7 @@ class MetronomeStopTest {
         output.listener!!.onLost(MetronomeStopReason.OUTPUT_FAILED)
         runCurrent()
         assertEquals(1, output.stopCount)
-        assertEquals(MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED), engine.playback.value)
+        assertEquals(MetronomeStopReason.OUTPUT_FAILED, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
     }
 
     @Test
@@ -135,7 +136,7 @@ class MetronomeStopTest {
         runCurrent()
         engine.stop()
         runCurrent()
-        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        assertEquals(null, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
         output.render(FRAMES_PER_SECOND / 10)
         assertTrue(output.render(FRAMES_PER_SECOND * 2).all { it == 0.toShort() }, "Something sounded after the stop.")
     }
@@ -170,7 +171,7 @@ class MetronomeStopTest {
         output.playOut()
         advanceTimeBy(10)
         assertEquals(listOf(false), output.starts)
-        assertEquals(MetronomePlayback.Stopped(), engine.playback.value)
+        assertEquals(null, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
     }
 
     @Test
