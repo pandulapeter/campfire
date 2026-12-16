@@ -39,9 +39,11 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.edit_style
+import com.pandulapeter.campfire.presentation.resources.style_play
 import com.pandulapeter.campfire.presentation.resources.style_plays_in
 import com.pandulapeter.campfire.presentation.resources.style_start_from
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
+import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -101,7 +103,7 @@ internal class EditorVisualStylePanelTest {
     }
 
     @Test
-    fun `a song on the automatic style is offered one of its styles as its own in the side panel`() = runAppTest(
+    fun `a song on the automatic style is offered one of its styles as its own in the side panel, which plays it alone`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
@@ -115,6 +117,11 @@ internal class EditorVisualStylePanelTest {
         tap(hasText(BASS_STYLE) and hasAnyAncestor(isPopup()))
         // The song names it as its own, and the panel edits it.
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.style_start_from))).fetchSemanticsNodes().isNotEmpty() }
+        // Play this style starts the backing, stopped until then, and its chip stops it again.
+        tap(hasText(string(Res.string.style_play)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.metronome_stop)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.metronome_stop)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.style_play)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
         tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText().lines().count { it == "{x_campfire_style: $BASS_STYLE}" } == 3 }
     }
