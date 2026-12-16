@@ -17,18 +17,14 @@ data class ImportResult(
     val importedSongFileNames: List<String> = emptyList(),
     val importedSetlistFileNames: List<String> = emptyList(),
     val importedStyleFileNames: List<String> = emptyList(),
-    val skippedFileNames: List<String> = emptyList(),
+    /** The files that brought nothing in, each with why, see [ImportPlan.skippedFiles]. */
+    val skippedFiles: List<SkippedFile> = emptyList(),
     /**
      * Files the library already had under the same name and with the same content, each named once, however many copies
      * the batch brought. Counted separately from the skipped ones: nothing went wrong with them, there was simply nothing
      * left to do, see [ImportPlan.Status].
      */
     val duplicateFileNames: List<String> = emptyList(),
-    /** Files the import would have looked inside but did not read, see [ImportPlan.oversizedFileNames]. */
-    val oversizedFileNames: List<String> = emptyList(),
-    val unreadableDocumentFileNames: List<String> = emptyList(),
-    /** Archives that could not be opened, see [ImportPlan.unopenedArchiveFileNames]. */
-    val unopenedArchiveFileNames: List<String> = emptyList(),
     /**
      * Entries the user unticked in the review, conflicting or not, named by the file each arrived in, as the review
      * listed them; separate from unsupported files.

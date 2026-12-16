@@ -31,6 +31,8 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
 import com.pandulapeter.campfire.data.model.importing.StagingRefusedException
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
+import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
@@ -58,7 +60,7 @@ class PrepareImportUseCaseImplTest {
     fun `a hidden file picked next to a song is skipped`() = runTest {
         val plan = prepare()(listOf(ImportedFile("._song.cho", byteArrayOf(0, 5, 22, 7)), song("song.cho")))
 
-        assertEquals(listOf("._song.cho"), plan.skippedFileNames)
+        assertEquals(listOf("._song.cho"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
         assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
     }
 
@@ -66,7 +68,7 @@ class PrepareImportUseCaseImplTest {
     fun `a file of random bytes under a song’s name is skipped and the rest is still planned`() = runTest {
         val plan = prepare()(listOf(ImportedFile("garbage.cho", Random(7).nextBytes(200_000)), song("song.cho")))
 
-        assertEquals(listOf("garbage.cho"), plan.skippedFileNames)
+        assertEquals(listOf("garbage.cho"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
         assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
     }
 
@@ -78,7 +80,7 @@ class PrepareImportUseCaseImplTest {
 
         assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
         assertEquals(listOf("styles/folk_strum.style"), plan.styles.map { it.sourceFileName })
-        assertEquals(emptyList(), plan.skippedFileNames)
+        assertEquals(emptyList(), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
     }
 
     @Test
@@ -88,8 +90,8 @@ class PrepareImportUseCaseImplTest {
 
         val plan = prepare()(listOf(first, second))
 
-        assertEquals(listOf("second.pdf"), plan.oversizedFileNames)
-        assertEquals(listOf("first.pdf"), plan.unreadableDocumentFileNames)
+        assertEquals(listOf("second.pdf"), plan.skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED))
+        assertEquals(listOf("first.pdf"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT))
     }
 
     @Test
@@ -99,8 +101,8 @@ class PrepareImportUseCaseImplTest {
 
         val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("broken.zip", byteArrayOf(1))), song("song.cho")))
 
-        assertEquals(listOf("broken.zip"), plan.unopenedArchiveFileNames)
-        assertTrue(plan.skippedFileNames.isEmpty())
+        assertEquals(listOf("broken.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNOPENED_ARCHIVE))
+        assertTrue(plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED).isEmpty())
         assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
     }
 
@@ -111,8 +113,8 @@ class PrepareImportUseCaseImplTest {
 
         val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("outer.zip", byteArrayOf(1)))))
 
-        assertEquals(listOf("inner.zip"), plan.unopenedArchiveFileNames)
-        assertTrue(plan.skippedFileNames.isEmpty())
+        assertEquals(listOf("inner.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNOPENED_ARCHIVE))
+        assertTrue(plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED).isEmpty())
         assertEquals(listOf("song.cho"), plan.songs.map { it.sourceFileName })
     }
 
@@ -124,8 +126,8 @@ class PrepareImportUseCaseImplTest {
 
         val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("huge.zip", byteArrayOf(1)))))
 
-        assertEquals(listOf("huge.zip"), plan.oversizedFileNames)
-        assertTrue(plan.unopenedArchiveFileNames.isEmpty())
+        assertEquals(listOf("huge.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED))
+        assertTrue(plan.skippedFiles.namesOf(SkippedFile.Reason.UNOPENED_ARCHIVE).isEmpty())
     }
 
     @Test
@@ -174,7 +176,7 @@ class PrepareImportUseCaseImplTest {
             parseSetlist = { document -> if (document == "broken") null else ParsedSetlist(testSetlist(fileName = "$document.setlist.json"), isDated = true) },
         )(files)
 
-        assertEquals(listOf("broken.setlist.json"), plan.skippedFileNames)
+        assertEquals(listOf("broken.setlist.json"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
         assertEquals(listOf("gig.setlist.json"), plan.setlists.map { it.sourceFileName })
     }
 
@@ -189,7 +191,7 @@ class PrepareImportUseCaseImplTest {
 
         val plan = prepare()(listOf(ImportedFile("long.cho", text.encodeToByteArray())))
 
-        assertEquals(listOf("long.cho"), plan.oversizedFileNames)
+        assertEquals(listOf("long.cho"), plan.skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED))
         assertTrue(plan.songs.isEmpty())
     }
 
@@ -221,7 +223,7 @@ class PrepareImportUseCaseImplTest {
         assertEquals(listOf("riverlight.songsheet"), plan.songs.map { it.sourceFileName })
         assertEquals("riverlight", plan.songs.single().title)
         assertTrue(plan.songs.single().text.contains("[G]Down"), plan.songs.single().text)
-        assertEquals(emptyList(), plan.oversizedFileNames)
+        assertEquals(emptyList(), plan.skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED))
     }
 
     @Test
@@ -230,7 +232,7 @@ class PrepareImportUseCaseImplTest {
 
         val plan = prepare()(listOf(ImportedFile("README.md", readme.encodeToByteArray(), isPlainTextByContent = true)))
 
-        assertEquals(listOf("README.md"), plan.skippedFileNames)
+        assertEquals(listOf("README.md"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
         assertTrue(plan.songs.isEmpty())
     }
 
@@ -242,7 +244,7 @@ class PrepareImportUseCaseImplTest {
 
         val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("book.epub", byteArrayOf(0x50, 0x4B, 3, 4, 0)))))
 
-        assertEquals(listOf("book.epub"), plan.skippedFileNames)
+        assertEquals(listOf("book.epub"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
         assertTrue(plan.songs.isEmpty())
     }
 
@@ -270,7 +272,7 @@ class PrepareImportUseCaseImplTest {
         val plan = prepare(archive = archive)(listOf(ImportedFile("Riverlight.onsong", "Riverlight\n\nG D\nLa".encodeToByteArray())))
 
         assertEquals(listOf("Riverlight.cho"), plan.songs.map { it.sourceFileName })
-        assertEquals(emptyList(), plan.skippedFileNames)
+        assertEquals(emptyList(), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
     }
 
     @Test

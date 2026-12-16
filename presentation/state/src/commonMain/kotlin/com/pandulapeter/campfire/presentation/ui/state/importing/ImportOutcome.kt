@@ -51,11 +51,8 @@ private fun List<ImportedFile>.arePicturesAlone() = isNotEmpty() && all { Librar
  * nothing of them is lost.
  */
 internal val ImportResult.isClean
-    get() = !isFailed && skippedFileNames.isEmpty() && leftOutFileNames.isEmpty() &&
-        oversizedFileNames.isEmpty() && unreadableDocumentFileNames.isEmpty() && unopenedArchiveFileNames.isEmpty() &&
-        songsWithFilesLeftOut.isEmpty()
+    get() = !isFailed && skippedFiles.isEmpty() && leftOutFileNames.isEmpty() && songsWithFilesLeftOut.isEmpty()
 
 /** How many files the plan has something to say about, which is what makes an import more than one file's. */
 internal val ImportPlan.entryCount
-    get() = songs.size + setlists.size + skippedFileNames.size + oversizedFileNames.size + unreadableDocumentFileNames.size +
-        unopenedArchiveFileNames.size
+    get() = songs.size + setlists.size + skippedFiles.size

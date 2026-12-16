@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 import com.pandulapeter.campfire.data.formats.zip.ZipEntry
 import com.pandulapeter.campfire.data.formats.zip.ZipWriter
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
+import com.pandulapeter.campfire.data.model.importing.namesOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -120,7 +122,7 @@ class OpenSongSetImportTest {
             val entries = written.getValue("songs").jsonArray.map { it.jsonObject.getValue("file").jsonPrimitive.content }
             // Both of the set's River Songs are the library's only one, which a setlist names once.
             assertEquals(listOf("anna_bell-river_song.cho", "Morning Light.cho", "morning light 2.cho", "Nowhere.cho"), entries)
-            assertEquals(listOf("World Night: Welcome"), outcome.plan?.skippedFileNames)
+            assertEquals(listOf("World Night: Welcome"), outcome.plan?.skippedFiles?.namesOf(SkippedFile.Reason.UNSUPPORTED))
         }
     }
 

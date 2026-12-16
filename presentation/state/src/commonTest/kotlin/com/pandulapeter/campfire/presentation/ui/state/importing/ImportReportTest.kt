@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportResult
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -67,7 +68,7 @@ class ImportReportTest {
 
     @Test
     fun `a review of several files counts them - the skipped ones included - rather than naming them`() {
-        val plan = ImportPlan(songs = listOf(song("a.cho", "Riverlight")), skippedFileNames = listOf("cover.jpg"), sourceNames = listOf("a.cho", "cover.jpg"))
+        val plan = ImportPlan(songs = listOf(song("a.cho", "Riverlight")), skippedFiles = SkippedFile.all(listOf("cover.jpg"), SkippedFile.Reason.UNSUPPORTED), sourceNames = listOf("a.cho", "cover.jpg"))
         assertNull(review(plan, sharedLinkTitle = null).subtitleName)
         assertEquals(2, review(plan, sharedLinkTitle = null).sourceCount)
         assertEquals("a.cho", review(plan.copy(sourceNames = listOf("a.cho")), sharedLinkTitle = null).subtitleName)

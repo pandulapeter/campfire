@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReviewSection.Kind
@@ -41,7 +42,7 @@ class ImportReviewSectionsTest {
 
     @Test
     fun `an archive that could not be opened is listed and counted under a reason of its own`() {
-        val plan = PLAN.copy(unopenedArchiveFileNames = listOf("broken.zip"))
+        val plan = PLAN.copy(skippedFiles = PLAN.skippedFiles + SkippedFile("broken.zip", SkippedFile.Reason.UNOPENED_ARCHIVE))
 
         val sections = importReviewSections(plan, LIBRARY_SONGS, emptyList())
 
@@ -220,7 +221,7 @@ class ImportReviewSectionsTest {
     @Test
     fun `a plan of nothing but files already there has nothing to choose`() {
         assertTrue(PLAN.hasEntriesToChoose)
-        assertFalse(ImportPlan(songs = listOf(PLAN.songs[3]), skippedFileNames = listOf("x.mp3")).hasEntriesToChoose)
+        assertFalse(ImportPlan(songs = listOf(PLAN.songs[3]), skippedFiles = SkippedFile.all(listOf("x.mp3"), SkippedFile.Reason.UNSUPPORTED)).hasEntriesToChoose)
     }
 
     private val fold: (String) -> String = { it.lowercase().filter(Char::isLetterOrDigit) }
@@ -256,7 +257,7 @@ class ImportReviewSectionsTest {
                     sourceFileName = "gig.setlist.json",
                 ),
             ),
-            skippedFileNames = listOf("cover.jpg"),
+            skippedFiles = SkippedFile.all(listOf("cover.jpg"), SkippedFile.Reason.UNSUPPORTED),
         )
 
         val LIBRARY_SONGS = listOf(librarySong("taken.cho", "The one you have"), librarySong("there.cho", "Library title"))

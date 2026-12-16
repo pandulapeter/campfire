@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.importReport.finished
 
 import com.pandulapeter.campfire.presentation.ui.state.importing.followingLibraryFileNames
 import com.pandulapeter.campfire.data.model.importing.ImportResult
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.ImportReportSection.Kind
@@ -28,9 +29,9 @@ class ImportReportSectionsTest {
             result = ImportResult(
                 importedSongFileNames = listOf("a.cho"),
                 importedSetlistFileNames = emptyList(),
-                skippedFileNames = listOf("photo.png"),
+                skippedFiles = SkippedFile.all(listOf("photo.png"), SkippedFile.Reason.UNSUPPORTED) +
+                    SkippedFile.all(listOf("broken.zip"), SkippedFile.Reason.UNOPENED_ARCHIVE),
                 duplicateFileNames = listOf("b.cho"),
-                unopenedArchiveFileNames = listOf("broken.zip"),
                 isFailed = true,
                 failedFileNames = listOf("c.txt"),
                 unprocessedFileNames = listOf("d.txt"),
@@ -48,7 +49,7 @@ class ImportReportSectionsTest {
             result = ImportResult(
                 importedSongFileNames = listOf("a.cho", "gone.cho"),
                 importedSetlistFileNames = listOf("set.setlist.json"),
-                skippedFileNames = emptyList(),
+                skippedFiles = emptyList(),
                 duplicateFileNames = emptyList(),
                 convertedSongFileNames = listOf("a.cho"),
             ),
@@ -81,7 +82,7 @@ class ImportReportSectionsTest {
         val result = ImportResult(
             importedSongFileNames = listOf("a.cho", "deleted.cho"),
             importedSetlistFileNames = listOf("deleted.setlist.json"),
-            skippedFileNames = listOf("deleted.cho"),
+            skippedFiles = SkippedFile.all(listOf("deleted.cho"), SkippedFile.Reason.UNSUPPORTED),
             duplicateFileNames = listOf("a.cho"),
             convertedSongFileNames = listOf("a.cho", "deleted.cho"),
             songsWithFilesLeftOut = listOf(
@@ -98,7 +99,7 @@ class ImportReportSectionsTest {
         assertEquals(
             ImportResult(
                 importedSongFileNames = listOf("b.cho"),
-                skippedFileNames = listOf("deleted.cho"),
+                skippedFiles = SkippedFile.all(listOf("deleted.cho"), SkippedFile.Reason.UNSUPPORTED),
                 duplicateFileNames = listOf("b.cho"),
                 convertedSongFileNames = listOf("b.cho"),
                 songsWithFilesLeftOut = listOf(ImportResult.SongWithFilesLeftOut("b.cho", pictureCount = 1, attachmentCount = 2)),
@@ -136,7 +137,7 @@ class ImportReportSectionsTest {
             result = ImportResult(
                 importedSongFileNames = emptyList(),
                 importedSetlistFileNames = emptyList(),
-                skippedFileNames = listOf("notes.png", "notes.png"),
+                skippedFiles = SkippedFile.all(listOf("notes.png", "notes.png"), SkippedFile.Reason.UNSUPPORTED),
                 duplicateFileNames = emptyList(),
             ),
             songs = emptyList(),
@@ -152,7 +153,7 @@ class ImportReportSectionsTest {
             result = ImportResult(
                 importedSongFileNames = listOf("a.cho", "b.cho"),
                 importedSetlistFileNames = emptyList(),
-                skippedFileNames = listOf("photo.png"),
+                skippedFiles = SkippedFile.all(listOf("photo.png"), SkippedFile.Reason.UNSUPPORTED),
                 duplicateFileNames = emptyList(),
             ),
             songs = listOf(song("a", artist = "Queen"), song("b")),
@@ -170,7 +171,7 @@ class ImportReportSectionsTest {
             result = ImportResult(
                 importedSongFileNames = listOf("a.cho", "b.cho"),
                 importedSetlistFileNames = emptyList(),
-                skippedFileNames = emptyList(),
+                skippedFiles = emptyList(),
                 duplicateFileNames = emptyList(),
             ),
             songs = listOf(song("a", title = "Y.M.C.A."), song("b")),

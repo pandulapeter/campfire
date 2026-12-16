@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -50,7 +51,7 @@ class NewSongFromTextTest {
     @Test
     fun `several songs or a song with something left out or are the import`() {
         assertNull(ImportPlan(songs = listOf(song("[G]One\n"), song("[G]Two\n"))).newSongOf())
-        assertNull(ImportPlan(songs = listOf(song("[G]One\n")), oversizedFileNames = listOf("big.txt")).newSongOf())
-        assertNull(ImportPlan(skippedFileNames = listOf("empty.txt")).newSongOf())
+        assertNull(ImportPlan(songs = listOf(song("[G]One\n")), skippedFiles = SkippedFile.all(listOf("big.txt"), SkippedFile.Reason.OVERSIZED)).newSongOf())
+        assertNull(ImportPlan(skippedFiles = SkippedFile.all(listOf("empty.txt"), SkippedFile.Reason.UNSUPPORTED)).newSongOf())
     }
 }

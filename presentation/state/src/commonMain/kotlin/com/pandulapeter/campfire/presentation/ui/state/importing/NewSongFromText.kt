@@ -18,8 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 /** The one song a plan comes to, where it is nothing but that song: no setlist with it and nothing left out. */
 internal val ImportPlan.loneSong: ImportPlan.SongEntry?
     get() = songs.singleOrNull()?.takeIf {
-        setlists.isEmpty() && skippedFileNames.isEmpty() && oversizedFileNames.isEmpty() && unreadableDocumentFileNames.isEmpty() &&
-            unopenedArchiveFileNames.isEmpty()
+        setlists.isEmpty() && skippedFiles.isEmpty()
     }
 
 /**

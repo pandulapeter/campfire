@@ -375,7 +375,7 @@ internal class ImportFilesUseCaseImpl(
         fun result() = ImportResult(
             importedSongFileNames = importedSongs.map { it.fileName },
             importedSetlistFileNames = importedSetlists.map { it.fileName },
-            skippedFileNames = plan.skippedFileNames,
+            skippedFiles = plan.skippedFiles,
             // One for every row the review left unticked, two files of the same name from two folders included.
             leftOutFileNames = leftOut,
             isFailed = isFailed,
@@ -385,9 +385,6 @@ internal class ImportFilesUseCaseImpl(
             // twice; and a repeat of a song or a setlist this import wrote was not in the library before it.
             duplicateFileNames = duplicateFileNames.distinct() - importedSongs.mapTo(hashSetOf()) { it.fileName } -
                 importedSetlists.mapTo(hashSetOf()) { it.fileName },
-            oversizedFileNames = plan.oversizedFileNames,
-            unreadableDocumentFileNames = plan.unreadableDocumentFileNames,
-            unopenedArchiveFileNames = plan.unopenedArchiveFileNames,
             convertedSongFileNames = convertedSongFileNames,
             songsWithFilesLeftOut = songsWithFilesLeftOut,
             restoredFileCount = restoredFileCount,

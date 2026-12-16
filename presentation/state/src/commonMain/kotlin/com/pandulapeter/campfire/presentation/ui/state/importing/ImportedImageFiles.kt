@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.importing.IncomingContent
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 
 /**
@@ -21,7 +22,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
  * a new song ([pictureSong]) is reviewed with, rather than leaving them out silently.
  */
 internal fun ImportPlan.withImageFilesSkipped() =
-    if (imageFiles.isEmpty()) this else copy(skippedFileNames = skippedFileNames + imageFiles.map { it.name }, imageFiles = emptyList())
+    if (imageFiles.isEmpty()) this else copy(skippedFiles = skippedFiles + SkippedFile.all(imageFiles.map { it.name }, SkippedFile.Reason.UNSUPPORTED), imageFiles = emptyList())
 
 /**
  * The new song a batch of pictures alone comes to, nothing else in it (no song, setlist, or file left out): the editor
@@ -33,10 +34,10 @@ internal fun ImportPlan.withImageFilesSkipped() =
  * chosen on its own (`ImportBudget.readImage`). Null for any other batch.
  */
 internal fun ImportPlan.pictureSong(): ImportPlan.SongEntry? {
-    val first = (imageFiles.firstOrNull() ?: oversizedFileNames.firstOrNull()?.let { ImportedFile.unread(it) }) ?: return null
-    if (songs.isNotEmpty() || setlists.isNotEmpty() || skippedFileNames.isNotEmpty() || unreadableDocumentFileNames.isNotEmpty()) return null
-    if (unopenedArchiveFileNames.isNotEmpty()) return null
-    if (!oversizedFileNames.all(LibraryFiles::isImageFileName)) return null
+    if (songs.isNotEmpty() || setlists.isNotEmpty()) return null
+    if (!skippedFiles.all { it.reason == SkippedFile.Reason.OVERSIZED && LibraryFiles.isImageFileName(it.name) }) return null
+    val oversizedPictures = skippedFiles.map { it.name }
+    val first = (imageFiles.firstOrNull() ?: oversizedPictures.firstOrNull()?.let { ImportedFile.unread(it) }) ?: return null
     return ImportPlan.SongEntry(
         fileName = first.name,
         text = "",
@@ -44,7 +45,7 @@ internal fun ImportPlan.pictureSong(): ImportPlan.SongEntry? {
         sourceFileName = first.name,
         title = first.baseName,
         images = imageFiles.map { ImportPlan.SongImage(source = it.name, name = null, content = IncomingContent.Bytes(it.bytes), problem = null) } +
-            oversizedFileNames.map { ImportPlan.SongImage(source = it, name = null, content = null, problem = ImportedImage.Problem.TOO_LARGE) },
+            oversizedPictures.map { ImportPlan.SongImage(source = it, name = null, content = null, problem = ImportedImage.Problem.TOO_LARGE) },
     )
 }
 

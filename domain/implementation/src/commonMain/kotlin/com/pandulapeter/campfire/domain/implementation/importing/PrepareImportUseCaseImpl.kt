@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.data.model.image.ImageIntake
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.isOutOfSpace
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
@@ -94,29 +95,29 @@ internal class PrepareImportUseCaseImpl(
             when {
                 // Picked along with the songs it sits next to by a "select all" on a volume macOS has written to. It
                 // carries the extension of the file it belongs to, and decoded as a song it would be a screen of binary.
-                LibraryFiles.isHiddenFileName(file.name) -> triage.skippedFileNames += file.name
-                file.isUnopenedArchive -> triage.unopenedArchiveFileNames += file.name
+                LibraryFiles.isHiddenFileName(file.name) -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
+                file.isUnopenedArchive -> triage.skip(file.name, SkippedFile.Reason.UNOPENED_ARCHIVE)
                 // Read only where it was chosen on its own (see ImportBudget): whether its bytes are a picture is asked
                 // once the batch is sorted, and one that is not is skipped then.
                 origin == null && file.bytes.isNotEmpty() && LibraryFiles.isImageFileName(file.name) -> imageFiles += file
                 // Left unread for its size: said to be too large, rather than of a kind the import does not take.
-                origin == null && file.isTooLarge && LibraryFiles.isImageFileName(file.name) -> triage.oversizedFileNames += file.name
+                origin == null && file.isTooLarge && LibraryFiles.isImageFileName(file.name) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 // Kept for reading as text under a name that says nothing (see ImportedFile.isPlainTextByContent), so
                 // held to the text limit, and a song only where it has the structure of one: a README or a licence
                 // next to the songs is not one, and as a text nobody chose it must not become prose that is.
                 file.isPlainTextByContent -> when {
-                    file.isTooLarge || file.bytes.size > minOf(ImportLimits.MAX_TEXT_FILE_SIZE, remaining) -> triage.oversizedFileNames += file.name
-                    !ChordSheetStructure.hasSongStructure(file.bytes.decodeLibraryText()) -> triage.skippedFileNames += file.name
+                    file.isTooLarge || file.bytes.size > minOf(ImportLimits.MAX_TEXT_FILE_SIZE, remaining) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
+                    !ChordSheetStructure.hasSongStructure(file.bytes.decodeLibraryText()) -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
                     else -> {
                         remaining -= file.bytes.size
                         songFiles += IncomingFile(file = file, origin = origin)
                     }
                 }
                 extension !in SONG_EXTENSIONS && extension !in DOCUMENT_EXTENSIONS && extension != SETLIST_EXTENSION &&
-                    extension != STYLE_EXTENSION -> triage.skippedFileNames += file.name
-                file.isTooLarge || file.bytes.size > minOf(ImportLimits.maxSizeOf(file.name), remaining) -> triage.oversizedFileNames += file.name
+                    extension != STYLE_EXTENSION -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
+                file.isTooLarge || file.bytes.size > minOf(ImportLimits.maxSizeOf(file.name), remaining) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 // Anything else a song's name was given to (a damaged file, a picture) would be a song of scrambled letters.
-                extension in SONG_EXTENSIONS && !LibraryFiles.holdsText(file.bytes) -> triage.skippedFileNames += file.name
+                extension in SONG_EXTENSIONS && !LibraryFiles.holdsText(file.bytes) -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
                 else -> {
                     remaining -= file.bytes.size
                     val incoming = IncomingFile(file = file, origin = origin)
@@ -150,13 +151,13 @@ internal class PrepareImportUseCaseImpl(
                     val songs = if (LibraryFiles.isHiddenFileName(file.name)) null else archiveRepository.songsIn(file)
                     if (songs == null) sort(file = file, origin = null) else songs.forEach { sort(file = it, origin = index) }
                 }
-                file.isTooLarge || (staged == null && file.bytes.size > ImportLimits.MAX_ARCHIVE_SIZE) -> triage.oversizedFileNames += file.name
+                file.isTooLarge || (staged == null && file.bytes.size > ImportLimits.MAX_ARCHIVE_SIZE) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 // One that was not staged holds nothing to unpack: the intake and `ImportWork` stage every archive they
                 // have bytes of, so it is one that could not be read under an archive's name, skipped as an unpack of
                 // nothing would have it.
                 staged == null -> {
                     logger.log("Could not unpack \"${file.name}\": nothing was staged.")
-                    triage.skippedFileNames += file.name
+                    triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
                 }
                 else -> try {
                     // Its pictures and attachments are staged on disk, within the staging's budget. The received archive
@@ -168,7 +169,7 @@ internal class PrepareImportUseCaseImpl(
                     if (isArchiveByName || entries.any { it.isImportable() }) {
                         entries.forEach { sort(file = it, origin = index) }
                     } else {
-                        triage.skippedFileNames += file.name
+                        triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
                     }
                 } catch (exception: CancellationException) {
                     throw exception
@@ -179,7 +180,7 @@ internal class PrepareImportUseCaseImpl(
                     // would never say.
                     if (exception.isOutOfSpace() || exception is WrappedArchiveException) throw exception
                     logger.log("Could not unpack \"${file.name}\": ${exception.message}")
-                    if (exception is ArchiveLimitException) triage.oversizedFileNames += file.name else triage.unopenedArchiveFileNames += file.name
+                    triage.skip(file.name, if (exception is ArchiveLimitException) SkippedFile.Reason.OVERSIZED else SkippedFile.Reason.UNOPENED_ARCHIVE)
                 }
             }
             unpacking.finish()
@@ -188,7 +189,7 @@ internal class PrepareImportUseCaseImpl(
         unpacking.end()
         val pictures = imageFiles.filter { file ->
             val intake = imageRepository.libraryNameOf(file.bytes)
-            (intake != ImageIntake.Refused(ImageRefusal.NOT_AN_IMAGE)).also { isPicture -> if (!isPicture) triage.skippedFileNames += file.name }
+            (intake != ImageIntake.Refused(ImageRefusal.NOT_AN_IMAGE)).also { isPicture -> if (!isPicture) triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED) }
         }
         val linkedImages = pictureLinks.planned(files = songFiles.map { it.file }, remainingImageSize = ImportLimits.MAX_IMPORT_IMAGES_SIZE, onProgress = onProgress)
         val parsedSetlists = parseSetlists(setlistFiles, triage)
@@ -202,12 +203,9 @@ internal class PrepareImportUseCaseImpl(
                 files = styleFiles,
                 libraryStyles = if (styleFiles.isEmpty()) emptyList() else styleRepository.loadStylesIfNeeded().orEmpty(),
                 parse = styleRepository::parseStyle,
-                onSkipped = { triage.skippedFileNames += it },
+                onSkipped = { triage.skip(it, SkippedFile.Reason.UNSUPPORTED) },
             ),
-            skippedFileNames = triage.skippedFileNames,
-            oversizedFileNames = triage.oversizedFileNames,
-            unreadableDocumentFileNames = triage.unreadableDocumentFileNames,
-            unopenedArchiveFileNames = triage.unopenedArchiveFileNames,
+            skippedFiles = triage.skipped,
             sourceNames = files.map { it.name },
             imageFiles = pictures,
         )
@@ -239,7 +237,7 @@ internal class PrepareImportUseCaseImpl(
                 isDocument -> {
                     val extracted = documentRepository.extract(file)
                     if (extracted == null) {
-                        triage.unreadableDocumentFileNames += file.name
+                        triage.skip(file.name, SkippedFile.Reason.UNREADABLE_DOCUMENT)
                         return@flatMapIndexed emptyList()
                     }
                     ChordSheetConverter.convert(extracted, String::normalizedToNfc, pageScores = PageDocumentCrop.scoresOf(extracted, pageCropper, logger))
@@ -264,13 +262,13 @@ internal class PrepareImportUseCaseImpl(
                 else -> listOf(original!!)
             }
             if (converted.sumOf { it.encodeToByteArray().size.toLong() } > ImportLimits.MAX_TEXT_FILE_SIZE) {
-                triage.oversizedFileNames += file.name
+                triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 return@flatMapIndexed emptyList()
             }
             val isConverted = isDocument || converted != listOf(original)
             val parts = converted.flatMap(ChordProSplitter::split)
             if (parts.isEmpty()) {
-                if (isDocument) triage.unreadableDocumentFileNames += file.name else triage.skippedFileNames += file.name
+                triage.skip(file.name, if (isDocument) SkippedFile.Reason.UNREADABLE_DOCUMENT else SkippedFile.Reason.UNSUPPORTED)
                 return@flatMapIndexed emptyList()
             }
             // Offered only to a page that is one song, which is what opens the editor where Use the whole page is.
@@ -309,7 +307,7 @@ internal class PrepareImportUseCaseImpl(
             // Formatting adds section separators and a final newline; keep the resulting text within the same
             // limit as converted input, so a file at the boundary is not written too large to read back.
             if (songs.sumOf { it.text.encodeToByteArray().size.toLong() } > ImportLimits.MAX_TEXT_FILE_SIZE) {
-                triage.oversizedFileNames += file.name
+                triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 emptyList()
             } else songs
         }
@@ -333,7 +331,7 @@ internal class PrepareImportUseCaseImpl(
     private suspend fun parseSetlists(files: List<IncomingFile>, triage: ImportTriage) = files.mapNotNull { (file, origin) ->
         yield()
         val parsed = setlistRepository.parseSetlist(file.bytes.decodeLibraryText())
-        if (parsed == null) triage.skippedFileNames += file.name
+        if (parsed == null) triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
         parsed?.let { SetlistFile(file = file, origin = origin, parsed = it) }
     }
 
@@ -391,10 +389,11 @@ internal class PrepareImportUseCaseImpl(
 
     /** The files of the batch that are left out, by why, as the preparation comes across them. */
     private class ImportTriage {
-        val skippedFileNames = mutableListOf<String>()
-        val unreadableDocumentFileNames = mutableListOf<String>()
-        val oversizedFileNames = mutableListOf<String>()
-        val unopenedArchiveFileNames = mutableListOf<String>()
+        val skipped = mutableListOf<SkippedFile>()
+
+        fun skip(name: String, reason: SkippedFile.Reason) {
+            skipped += SkippedFile(name, reason)
+        }
     }
 
     /** A file of the batch and which picked file it came out of, see [ImportPlan.SongEntry.origin]. */

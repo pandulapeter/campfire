@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.importReport.finished
 
 import com.pandulapeter.campfire.presentation.ui.state.importing.followingLibraryFileNames
 import com.pandulapeter.campfire.data.model.importing.ImportResult
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
+import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 
@@ -90,10 +92,10 @@ internal fun importReportSections(
         ImportReportSection(ImportReportSection.Kind.FAILED, result.failedFileNames.toRows()),
         ImportReportSection(ImportReportSection.Kind.UNPROCESSED, result.unprocessedFileNames.toRows()),
         ImportReportSection(ImportReportSection.Kind.LEFT_OUT, result.leftOutFileNames.toRows()),
-        ImportReportSection(ImportReportSection.Kind.SKIPPED, result.skippedFileNames.toRows()),
-        ImportReportSection(ImportReportSection.Kind.OVERSIZED, result.oversizedFileNames.toRows()),
-        ImportReportSection(ImportReportSection.Kind.UNREADABLE, result.unreadableDocumentFileNames.toRows()),
-        ImportReportSection(ImportReportSection.Kind.UNOPENED, result.unopenedArchiveFileNames.toRows()),
+        ImportReportSection(ImportReportSection.Kind.SKIPPED, result.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED).toRows()),
+        ImportReportSection(ImportReportSection.Kind.OVERSIZED, result.skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED).toRows()),
+        ImportReportSection(ImportReportSection.Kind.UNREADABLE, result.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT).toRows()),
+        ImportReportSection(ImportReportSection.Kind.UNOPENED, result.skippedFiles.namesOf(SkippedFile.Reason.UNOPENED_ARCHIVE).toRows()),
         // Each with what it came without, as the review's row said it would.
         ImportReportSection(
             ImportReportSection.Kind.FILES_LEFT_OUT,

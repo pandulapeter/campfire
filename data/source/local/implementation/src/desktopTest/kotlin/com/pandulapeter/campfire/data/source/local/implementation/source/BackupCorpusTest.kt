@@ -60,7 +60,7 @@ class BackupCorpusTest {
             val outcome = first.importPicked(name = file.name, bytes = bytes)
             val plan = outcome.plan ?: return Result(failures = listOf("the import failed: ${outcome.failure}"), summary = "")
             val summary = (listing?.let { "${it.songs.size} songs and ${it.sets.size} sets listed, " }.orEmpty()) + "${plan.songs.size} songs and " +
-                "${plan.setlists.size} setlists planned, reported ${plan.skippedFileNames + plan.oversizedFileNames + plan.unreadableDocumentFileNames}"
+                "${plan.setlists.size} setlists planned, reported ${plan.skippedFiles.map { it.name }}"
             val failures = listing?.let { missing(file.name, it, plan) }.orEmpty().toMutableList()
             if (outcome.library.isNotEmpty()) {
                 val export = first.exportLibrary()
@@ -78,7 +78,7 @@ class BackupCorpusTest {
 
     /** What [listing] names that [plan] neither plans nor names among its problems. */
     private fun missing(fileName: String, listing: BackupListing, plan: ImportPlan): List<String> {
-        val reported = (plan.skippedFileNames + plan.oversizedFileNames + plan.unreadableDocumentFileNames).toSet()
+        val reported = (plan.skippedFiles.map { it.name }).toSet()
         val isReportedWhole = fileName in reported
         val songTitles = plan.songs.map { it.title.folded() }.toMutableList()
         val setlists = plan.setlists.toMutableList()

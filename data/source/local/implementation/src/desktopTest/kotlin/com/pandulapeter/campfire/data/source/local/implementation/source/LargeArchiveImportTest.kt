@@ -12,8 +12,10 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 import com.pandulapeter.campfire.data.formats.zip.ZipEntry
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.model.importing.StagingRefusedException
+import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.isOutOfSpace
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 import com.pandulapeter.campfire.domain.api.export.ExportLibraryUseCase
@@ -90,7 +92,7 @@ class LargeArchiveImportTest {
             val result = timed("Importing ${ImportLimits.MAX_ARCHIVE_ENTRIES} entries") { app.import(archive.file) }
 
             assertEquals(archive.songCount, result.importedSongFileNames.size)
-            assertEquals(ImportLimits.MAX_ARCHIVE_ENTRIES - archive.songCount, result.skippedFileNames.size)
+            assertEquals(ImportLimits.MAX_ARCHIVE_ENTRIES - archive.songCount, result.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED).size)
             app.assertSettled()
         }
     }
@@ -104,7 +106,7 @@ class LargeArchiveImportTest {
             app.settle(received, plan)
 
             assertEquals(emptyList(), plan.songs)
-            assertEquals(listOf("music.zip"), plan.skippedFileNames)
+            assertEquals(listOf("music.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
             assertEquals(emptyMap(), app.library())
             app.assertSettled()
         }
@@ -123,7 +125,7 @@ class LargeArchiveImportTest {
             val received = app.receive(past.file)
             val plan = app.prepare(received, "past.zip")
             app.settle(received, plan)
-            assertEquals(listOf("past.zip"), plan.skippedFileNames)
+            assertEquals(listOf("past.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
             app.assertSettled()
         }
     }
@@ -136,7 +138,7 @@ class LargeArchiveImportTest {
             val plan = app.prepare(received, "declared.zip")
             app.settle(received, plan)
 
-            assertEquals(listOf("declared.zip"), plan.skippedFileNames)
+            assertEquals(listOf("declared.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
             app.assertSettled()
         }
     }

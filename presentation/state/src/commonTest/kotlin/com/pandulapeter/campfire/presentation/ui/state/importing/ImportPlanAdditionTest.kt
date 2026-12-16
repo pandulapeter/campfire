@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
+import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -111,7 +113,7 @@ class ImportPlanAdditionTest {
     @Test
     fun `only file names not skipped already are added to the skipped ones`() {
         val plan = plan(skipped = listOf("cover.jpg"))
-        assertEquals(listOf("cover.jpg", "notes.pdf"), plan.withAdded(plan(skipped = listOf("cover.jpg", "notes.pdf"))).skippedFileNames)
+        assertEquals(listOf("cover.jpg", "notes.pdf"), plan.withAdded(plan(skipped = listOf("cover.jpg", "notes.pdf"))).skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
         assertSame(plan, plan.withAdded(plan()))
     }
 
@@ -120,7 +122,7 @@ class ImportPlanAdditionTest {
         setlists: List<ImportPlan.SetlistEntry> = emptyList(),
         skipped: List<String> = emptyList(),
         sourceNames: List<String> = emptyList(),
-    ) = ImportPlan(songs = songs, setlists = setlists, skippedFileNames = skipped, sourceNames = sourceNames)
+    ) = ImportPlan(songs = songs, setlists = setlists, skippedFiles = SkippedFile.all(skipped, SkippedFile.Reason.UNSUPPORTED), sourceNames = sourceNames)
 
     private fun song(
         fileName: String,

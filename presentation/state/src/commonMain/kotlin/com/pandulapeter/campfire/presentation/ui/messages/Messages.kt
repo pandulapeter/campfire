@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.export_too_large_to_impo
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.data.model.image.ImageRefusal
 import com.pandulapeter.campfire.data.model.importing.ImportResult
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.presentation.ui.sync.providerString
@@ -301,7 +302,7 @@ private fun importCounts(result: ImportResult) = listOf(
     Res.plurals.import_result_files_restored to result.restoredFileCount,
     Res.plurals.import_result_songs_already_there to result.duplicateFileNames.count { !LibraryFiles.isSetlistFileName(it) && !LibraryFiles.isStyleFileName(it) },
     Res.plurals.import_result_setlists_already_there to result.duplicateFileNames.count(LibraryFiles::isSetlistFileName),
-    Res.plurals.import_result_skipped to result.skippedFileNames.size,
+    Res.plurals.import_result_skipped to result.skippedFiles.count { it.reason == SkippedFile.Reason.UNSUPPORTED },
     Res.plurals.import_review_images_left_out to result.songsWithFilesLeftOut.sumOf { it.pictureCount },
     Res.plurals.import_review_attachments_left_out to result.songsWithFilesLeftOut.sumOf { it.attachmentCount },
 ).filter { (_, count) -> count > 0 }

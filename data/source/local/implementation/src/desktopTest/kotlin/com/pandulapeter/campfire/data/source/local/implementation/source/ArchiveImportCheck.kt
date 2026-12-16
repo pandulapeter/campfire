@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
+import com.pandulapeter.campfire.data.model.importing.namesOf
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -57,7 +59,7 @@ internal class ArchiveImportCheck {
         songsPlanned += outcome.plan?.songs?.size ?: 0
         if (!hasZip64EndRecord(archive.bytes)) return Verdict.IMPORTED
         val plan = outcome.plan
-        val isSkippedWhole = plan != null && plan.skippedFileNames == listOf(archive.name) && plan.songs.isEmpty() && outcome.library.isEmpty()
+        val isSkippedWhole = plan != null && plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED) == listOf(archive.name) && plan.songs.isEmpty() && outcome.library.isEmpty()
         val twin = archive.twin ?: Zip64Twin.of(archive.bytes)
         if (twin == null) {
             assertTrue(isSkippedWhole, "$label: ZIP64 that cannot be written again without it, and not skipped whole\n$outcome")

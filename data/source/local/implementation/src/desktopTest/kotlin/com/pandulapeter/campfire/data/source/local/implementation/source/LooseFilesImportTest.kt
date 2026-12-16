@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.formats.zip.ZipEntry
 import com.pandulapeter.campfire.data.formats.zip.ZipWriter
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
+import com.pandulapeter.campfire.data.model.importing.namesOf
 import kotlinx.coroutines.runBlocking
 import java.util.zip.ZipInputStream
 import kotlin.test.Test
@@ -49,7 +51,7 @@ class LooseFilesImportTest {
         ImportApp().use { app ->
             val outcome = app.importPicked(files)
             assertEquals(null, outcome.failure)
-            assertEquals(emptyList(), outcome.plan?.skippedFileNames)
+            assertEquals(emptyList(), outcome.plan?.skippedFiles?.namesOf(SkippedFile.Reason.UNSUPPORTED))
             assertEquals(library, app.library(), "Imported at once")
         }
         ImportApp().use { app ->

@@ -14,6 +14,8 @@ import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
+import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 
@@ -181,12 +183,16 @@ fun importReviewSections(
                 row.copy(title = row.libraryTitle ?: row.title)
             } + styleRows(ImportReviewSection.Kind.DUPLICATES, ImportPlan.Status.IDENTICAL),
         ),
-        ImportReviewSection(ImportReviewSection.Kind.SKIPPED, plan.skippedFileNames.toReviewRows(ImportReviewSection.Kind.SKIPPED)),
-        ImportReviewSection(ImportReviewSection.Kind.OVERSIZED, plan.oversizedFileNames.toReviewRows(ImportReviewSection.Kind.OVERSIZED)),
-        ImportReviewSection(ImportReviewSection.Kind.UNREADABLE, plan.unreadableDocumentFileNames.toReviewRows(ImportReviewSection.Kind.UNREADABLE)),
-        ImportReviewSection(ImportReviewSection.Kind.UNOPENED, plan.unopenedArchiveFileNames.toReviewRows(ImportReviewSection.Kind.UNOPENED)),
+        skippedSection(plan, ImportReviewSection.Kind.SKIPPED, SkippedFile.Reason.UNSUPPORTED),
+        skippedSection(plan, ImportReviewSection.Kind.OVERSIZED, SkippedFile.Reason.OVERSIZED),
+        skippedSection(plan, ImportReviewSection.Kind.UNREADABLE, SkippedFile.Reason.UNREADABLE_DOCUMENT),
+        skippedSection(plan, ImportReviewSection.Kind.UNOPENED, SkippedFile.Reason.UNOPENED_ARCHIVE),
     ).filter { it.rows.isNotEmpty() }
 }
+
+/** The section of the files [plan] skips for [reason]. */
+private fun skippedSection(plan: ImportPlan, kind: ImportReviewSection.Kind, reason: SkippedFile.Reason) =
+    ImportReviewSection(kind, plan.skippedFiles.namesOf(reason).toReviewRows(kind))
 
 /** The rows of files left out for a reason of their own, numbered by occurrence so that each has a key of its own. */
 private fun List<String>.toReviewRows(kind: ImportReviewSection.Kind): List<ImportReviewRow> {
@@ -270,10 +276,10 @@ fun importReviewSummary(plan: ImportPlan, choices: ImportChoices): ImportReviewS
         alreadyThereCount = plan.songs.count { it.status == ImportPlan.Status.IDENTICAL && it.repeatedEntryIndex == null } +
             plan.setlists.count { it.status == ImportPlan.Status.IDENTICAL } + plan.styles.count { it.status == ImportPlan.Status.IDENTICAL },
         leftOutCount = leftOutCount,
-        skippedCount = plan.skippedFileNames.size,
-        oversizedCount = plan.oversizedFileNames.size,
-        unreadableCount = plan.unreadableDocumentFileNames.size,
-        unopenedCount = plan.unopenedArchiveFileNames.size,
+        skippedCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.UNSUPPORTED },
+        oversizedCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.OVERSIZED },
+        unreadableCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.UNREADABLE_DOCUMENT },
+        unopenedCount = plan.skippedFiles.count { it.reason == SkippedFile.Reason.UNOPENED_ARCHIVE },
         hasNameTaken = plan.songs.any { it.status == ImportPlan.Status.CONFLICTING } ||
             plan.setlists.any { it.status == ImportPlan.Status.CONFLICTING } || plan.styles.any { it.status == ImportPlan.Status.CONFLICTING },
         hasEntriesToChoose = plan.hasEntriesToChoose,

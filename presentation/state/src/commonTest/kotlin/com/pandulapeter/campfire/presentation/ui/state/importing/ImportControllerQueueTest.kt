@@ -26,9 +26,11 @@ import com.pandulapeter.campfire.data.model.importing.LoadedPage
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
 import com.pandulapeter.campfire.data.model.importing.ReceivedArchive
 import com.pandulapeter.campfire.data.model.importing.ReceivingArchive
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.model.importing.StagedFileMissingException
 import com.pandulapeter.campfire.data.model.importing.StagingRefusedException
+import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.importing.sharedLinkSetlistFileNamesWrittenBy
 import com.pandulapeter.campfire.data.model.importing.sharedLinkSongFileNamesWrittenBy
 import com.pandulapeter.campfire.data.model.setlist.Setlist
@@ -171,7 +173,7 @@ class ImportControllerQueueTest {
                         } finally {
                             onPrepareEnded()
                         }
-                        return ImportPlan(songs = nextPlans.removeFirstOrNull() ?: plannedSongs, setlists = plannedSetlists, skippedFileNames = plannedSkipped, imageFiles = plannedImages)
+                        return ImportPlan(songs = nextPlans.removeFirstOrNull() ?: plannedSongs, setlists = plannedSetlists, skippedFiles = SkippedFile.all(plannedSkipped, SkippedFile.Reason.UNSUPPORTED), imageFiles = plannedImages)
                     }
                 },
                 applyImport = object : ApplyImportUseCase {
@@ -1307,7 +1309,7 @@ class ImportControllerQueueTest {
         controller.enqueueImport(ImportSource.Files(listOf(ImportedFile(name = "new.cho", bytes = byteArrayOf(1)), plannedImages.single())))
         runCurrent()
         assertTrue(newSongPictures.isEmpty())
-        assertEquals(listOf("photo.jpg"), assertIs<ImportReport.Review>(reportState.importReport.value).plan.skippedFileNames)
+        assertEquals(listOf("photo.jpg"), assertIs<ImportReport.Review>(reportState.importReport.value).plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
     }
 
     @Test

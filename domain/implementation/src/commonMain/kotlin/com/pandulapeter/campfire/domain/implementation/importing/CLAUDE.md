@@ -37,7 +37,7 @@
   else leaves it missing. The library is read only for such a setlist.
 - An archive reaches the preparation staged and goes to the streaming unpack; the received archive stays with its
   request for Try again. An archive that cannot be opened (damaged, cut off, or with nothing but entries protected by a
-  password), nested ones too, is reported as that (`unopenedArchiveFileNames`), never as skipped; one past the entry or
+  password), nested ones too, is reported as that (`UNOPENED_ARCHIVE`), never as unsupported; one past the entry or
   directory caps (`ArchiveLimitException`) as too large; lack of space and past 4 GB without ZIP64 end the preparation.
 - **Pictures** (`IncomingImages`): a song's `src` values are rewritten to the library names of the pictures it brings
   when it is planned, so the review, the duplicate check, and the write all see the text the song will have; that is the
@@ -45,9 +45,9 @@
   arrived. A file chosen on its own that is a picture by its bytes is `ImportPlan.imageFiles`, never a song; one left
   unread for its size is oversized.
 - **Attachments** go the same way: read from the archive only for a song naming them (never read as a document of its
-  own, nor is any entry a song takes). One missing, too large, or of a refused type keeps its line as it arrived, so sync can bring the file
-  later; the review counts brought and left-out attachments apart from pictures. A file a song both shows and attaches
-  is read once, as a picture.
+  own, nor is any entry a song takes). One missing, too large, or of a refused type keeps its line as it arrived, so
+  sync can bring the file later; the review counts brought and left-out attachments apart from pictures. A file a song
+  both shows and attaches is read once, as a picture.
 - **Pictures by address** (only with their switch on) are downloaded as the batch is prepared, never re-encoded, and
   written only on Import. One that brings nothing is left out unreported, its directive kept.
 - Plain text (a `.txt`, so every paste and share) is first asked `AbcText.isAbc`: ABC is one song per tune, since the
@@ -57,7 +57,7 @@
   keeping everything, one the converter finds nothing in, or a failure converts the whole text, and so does one leaving
   out only the lines over the song the whole text's header reads, where it finds no other title. The converter's own
   header reading wins; where it reads no title, the crop is converted again guessing no title (which could then only be
-  a lyric). No readable text is `unreadableDocumentFileNames`, not unsupported.
+  a lyric). No readable text is `UNREADABLE_DOCUMENT`, not unsupported.
 - A PDF or Word document's lines are scored by the same `PageCropper`'s plain model (`PageDocumentCrop`), and the
   converter crops each of its songs by them; no model or a failure converts it whole. Its review offers no whole page.
 - All incoming songs are prettified after conversion, splitting, and notation normalization. No origin info survives in

@@ -25,13 +25,8 @@ data class ImportPlan(
     val songs: List<SongEntry> = emptyList(),
     val setlists: List<SetlistEntry> = emptyList(),
     val styles: List<StyleEntry> = emptyList(),
-    /** Files that are neither a song, a setlist, nor a style, could not be decoded, or held nothing to import. */
-    val skippedFileNames: List<String> = emptyList(),
-    /** Files the import would have looked inside but did not read, because they are larger than [ImportLimits] allows. */
-    val oversizedFileNames: List<String> = emptyList(),
-    val unreadableDocumentFileNames: List<String> = emptyList(),
-    /** Archives that could not be opened: damaged, cut off as a broken download leaves one, or protected by a password. */
-    val unopenedArchiveFileNames: List<String> = emptyList(),
+    /** The files that bring nothing in, each with why. */
+    val skippedFiles: List<SkippedFile> = emptyList(),
     /** The names of the picked files, in the order [SongEntry.origin] and [SetlistEntry.origin] count them. */
     val sourceNames: List<String> = emptyList(),
     /**

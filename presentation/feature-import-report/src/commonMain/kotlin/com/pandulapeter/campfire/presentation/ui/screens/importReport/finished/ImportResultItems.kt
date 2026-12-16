@@ -90,8 +90,7 @@ internal fun LazyListScope.finishedHeader(
 }
 
 private val ImportResult.isClean
-    get() = skippedFileNames.isEmpty() && leftOutFileNames.isEmpty() && oversizedFileNames.isEmpty() &&
-        unreadableDocumentFileNames.isEmpty() && unopenedArchiveFileNames.isEmpty() && songsWithFilesLeftOut.isEmpty()
+    get() = skippedFiles.isEmpty() && leftOutFileNames.isEmpty() && songsWithFilesLeftOut.isEmpty()
 
 /**
  * Every section with a heading and a count, and its files under it. A song the library holds opens in a pager over

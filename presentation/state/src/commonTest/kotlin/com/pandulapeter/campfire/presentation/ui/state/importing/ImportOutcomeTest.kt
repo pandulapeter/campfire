@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -73,10 +74,10 @@ class ImportOutcomeTest {
     @Test
     fun `an import that left a file out or failed is not clean`() {
         assertFalse(ImportResult(leftOutFileNames = listOf("a.cho")).isClean)
-        assertFalse(ImportResult(skippedFileNames = listOf("a.txt")).isClean)
-        assertFalse(ImportResult(oversizedFileNames = listOf("a.pdf")).isClean)
-        assertFalse(ImportResult(unreadableDocumentFileNames = listOf("a.docx")).isClean)
-        assertFalse(ImportResult(unopenedArchiveFileNames = listOf("a.zip")).isClean)
+        assertFalse(ImportResult(skippedFiles = SkippedFile.all(listOf("a.txt"), SkippedFile.Reason.UNSUPPORTED)).isClean)
+        assertFalse(ImportResult(skippedFiles = SkippedFile.all(listOf("a.pdf"), SkippedFile.Reason.OVERSIZED)).isClean)
+        assertFalse(ImportResult(skippedFiles = SkippedFile.all(listOf("a.docx"), SkippedFile.Reason.UNREADABLE_DOCUMENT)).isClean)
+        assertFalse(ImportResult(skippedFiles = SkippedFile.all(listOf("a.zip"), SkippedFile.Reason.UNOPENED_ARCHIVE)).isClean)
         assertFalse(ImportResult(isFailed = true).isClean)
         assertFalse(ImportResult(songsWithFilesLeftOut = listOf(ImportResult.SongWithFilesLeftOut("a.cho", pictureCount = 1, attachmentCount = 0))).isClean)
     }
@@ -84,10 +85,10 @@ class ImportOutcomeTest {
     @Test
     fun `a plan counts every file it has something to say about`() {
         val plan = ImportPlan(
-            skippedFileNames = listOf("a.txt"),
-            oversizedFileNames = listOf("b.pdf", "c.pdf"),
-            unreadableDocumentFileNames = listOf("d.docx"),
-            unopenedArchiveFileNames = listOf("e.zip"),
+            skippedFiles = SkippedFile.all(listOf("a.txt"), SkippedFile.Reason.UNSUPPORTED) +
+                SkippedFile.all(listOf("b.pdf", "c.pdf"), SkippedFile.Reason.OVERSIZED) +
+                SkippedFile.all(listOf("d.docx"), SkippedFile.Reason.UNREADABLE_DOCUMENT) +
+                SkippedFile.all(listOf("e.zip"), SkippedFile.Reason.UNOPENED_ARCHIVE),
         )
 
         assertEquals(5, plan.entryCount)
@@ -112,7 +113,7 @@ class ImportOutcomeTest {
     fun `a batch that only puts back missing files is not reviewed`() {
         val restoring = entry(ImportPlan.Status.IDENTICAL).copy(isRestoringFiles = true)
 
-        assertTrue(ImportPlan(songs = listOf(restoring, restoring), skippedFileNames = listOf("other.mp3")).isInLibrary)
+        assertTrue(ImportPlan(songs = listOf(restoring, restoring), skippedFiles = SkippedFile.all(listOf("other.mp3"), SkippedFile.Reason.UNSUPPORTED)).isInLibrary)
         assertFalse(ImportPlan(songs = listOf(restoring, entry(ImportPlan.Status.NEW))).isInLibrary)
         assertFalse(ImportPlan(songs = listOf(entry(ImportPlan.Status.IDENTICAL), entry(ImportPlan.Status.IDENTICAL))).isInLibrary)
     }
@@ -126,14 +127,14 @@ class ImportOutcomeTest {
         assertNull(ImportPlan(songs = listOf(entry(ImportPlan.Status.NEW)), setlists = listOf(setlist)).librarySetlist)
         assertNull(ImportPlan(setlists = listOf(setlistEntry(ImportPlan.Status.CONFLICTING))).librarySetlist)
         assertNull(ImportPlan(setlists = listOf(setlist, setlist)).librarySetlist)
-        assertNull(ImportPlan(setlists = listOf(setlist), skippedFileNames = listOf("a.txt")).librarySetlist)
+        assertNull(ImportPlan(setlists = listOf(setlist), skippedFiles = SkippedFile.all(listOf("a.txt"), SkippedFile.Reason.UNSUPPORTED)).librarySetlist)
     }
 
     @Test
     fun `a batch of one song with anything else in it is reviewed rather than previewed`() {
         assertFalse(ImportPlan(songs = listOf(entry(ImportPlan.Status.NEW), entry(ImportPlan.Status.NEW))).isPreviewed)
-        assertFalse(ImportPlan(songs = listOf(entry(ImportPlan.Status.NEW)), skippedFileNames = listOf("a.txt")).isPreviewed)
-        assertNull(ImportPlan(songs = listOf(entry(ImportPlan.Status.IDENTICAL)), unreadableDocumentFileNames = listOf("b.pdf")).librarySong)
+        assertFalse(ImportPlan(songs = listOf(entry(ImportPlan.Status.NEW)), skippedFiles = SkippedFile.all(listOf("a.txt"), SkippedFile.Reason.UNSUPPORTED)).isPreviewed)
+        assertNull(ImportPlan(songs = listOf(entry(ImportPlan.Status.IDENTICAL)), skippedFiles = SkippedFile.all(listOf("b.pdf"), SkippedFile.Reason.UNREADABLE_DOCUMENT)).librarySong)
     }
 
     private fun entry(status: ImportPlan.Status) = ImportPlan.SongEntry(fileName = "a.cho", text = "{title: A}", status = status, sourceFileName = "a.cho")
