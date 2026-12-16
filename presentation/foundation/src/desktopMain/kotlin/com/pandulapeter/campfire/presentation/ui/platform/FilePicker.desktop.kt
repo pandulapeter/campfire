@@ -119,15 +119,20 @@ object DesktopFilePicker : FilePicker {
 /**
  * Puts the export at [target], which the dialog has already asked about replacing: its bytes written, or its temporary
  * file streamed into it, so it is never held in memory. Never moved: a move keeps the temporary file's permissions (on
- * Windows its access list, which names the Store package and a local account and is not the target folder's), where a
- * file created at the target takes the folder's own.
+ * Windows its access list, which names the Store package and a local account and is not the target folder's, and its
+ * encryption), where a file created at the target takes the folder's own. A file already there is deleted first for the
+ * same reason: written over, it would keep what it has, so an export nobody can open could not be replaced by one that
+ * opens.
  */
-private fun ExportedFile.putAt(target: File) {
+internal fun ExportedFile.putAt(target: File) {
     when (val content = content) {
         is ExportedContent.Bytes -> target.writeBytes(content.bytes)
         is ExportedContent.TemporaryFile -> {
             val source = Path.of(content.path)
-            Files.newInputStream(source).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+            Files.newInputStream(source).use { input ->
+                Files.deleteIfExists(target.toPath())
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
             Files.deleteIfExists(source)
         }
     }
