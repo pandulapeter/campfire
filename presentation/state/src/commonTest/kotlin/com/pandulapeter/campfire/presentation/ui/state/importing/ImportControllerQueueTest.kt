@@ -945,6 +945,41 @@ class ImportControllerQueueTest {
     }
 
     @Test
+    fun `an import written to its end after its view model was cleared is not reported as interrupted`() = runTest {
+        val gate = CompletableDeferred<Unit>().also { writeGate = it }
+        val viewScope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        startController(viewScope)
+        enqueueTwoSongs()
+        settle()
+        controller.resolveImport()
+        settle()
+        viewScope.cancel()
+        runCurrent()
+        assertTrue(storedPreferences.preferences.value.isImportUnfinished)
+        gate.complete(Unit)
+        settle()
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+    }
+
+    @Test
+    fun `an import that fails after its view model was cleared stays marked as unfinished`() = runTest {
+        val gate = CompletableDeferred<Unit>().also { writeGate = it }
+        isImportFailing = true
+        val viewScope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        startController(viewScope)
+        enqueueTwoSongs()
+        settle()
+        controller.resolveImport()
+        settle()
+        viewScope.cancel()
+        runCurrent()
+        gate.complete(Unit)
+        settle()
+        assertTrue(storedPreferences.preferences.value.isImportUnfinished)
+        assertFalse(work.isImporting.value)
+    }
+
+    @Test
     fun `a quit with a review on screen leaves no import marked as unfinished`() = runTest {
         startController()
         enqueueTwoSongs()

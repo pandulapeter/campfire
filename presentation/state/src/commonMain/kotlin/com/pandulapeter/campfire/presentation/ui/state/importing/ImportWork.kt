@@ -64,7 +64,10 @@ class ImportWork(
     private val scope: ApplicationScope,
     /** Also what [ImportController] reads a shared link's earlier imports with. */
     val useCases: ImportUseCases,
-    /** Kept by the import screen's report, see `ImportReportState`, and cleared by [settleBeforeExit]. */
+    /**
+     * Kept by the import screen's report, see `ImportReportState`, and cleared by [settleBeforeExit], and by a [write] that
+     * outlived its view model.
+     */
     val unfinishedImportMark: UnfinishedImportMark,
 ) {
 
@@ -279,6 +282,9 @@ class ImportWork(
         } catch (exception: CancellationException) {
             if (writing.isActive) scope.launch {
                 writing.join()
+                // No report is left to clear the mark, and the next start would call an import written whole cut off. One
+                // that failed keeps it.
+                if (!writing.isCancelled) unfinishedImportMark.set(false)
                 progress.value = null
                 isImporting.value = false
             }
