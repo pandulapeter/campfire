@@ -32,7 +32,7 @@ Texty, akordy a setlisty
 ## Promotional text (170 characters max)
 
 ```
-Novinka ve verzi 6.0: doprovodné stopy, které hrají akordy tvých písní, editor, který upravuje píseň tak, jak je vykreslená, a synchronizace přes Disk Google.
+Novinka ve verzi 6.1: doprovodná kapela hraje i tabulatury a noty tvých písní, ve vykreslené písni upravíš víc a nastavíš si řádkování.
 ```
 
 ## Description (4,000 characters max)
@@ -69,7 +69,7 @@ Metronom a doprovodné stopy
 • Každá píseň má vlastní tempo, takt a přízvuky, včetně změn tempa
 • Vyťukání tempa, dělení doby a pět zvuků
 • Bliknutí na každou dobu, klikání pokračuje i při zamčené obrazovce
-• Kapela zahraje akordy písně či jakýkoli postup ve stylech, které můžeš upravit
+• Kapela hraje akordy a tabulatury písně či jiný postup v upravitelných stylech
 
 Setlisty
 • Odehraj celý set bez zastavení, tempo se změní od dalšího taktu či doby

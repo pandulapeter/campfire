@@ -66,7 +66,7 @@ Metronom
 • Un flash la fiecare bătaie, și continuă să bată cât timp folosești alte aplicații
 
 Piste de acompaniament
-• O trupă sintetizată cu tobe, bas, clape și altele cântă acordurile unui cântec din pagina lui, secțiune cu secțiune
+• O trupă sintetizată cu tobe, bas, clape și altele cântă acordurile, tabulaturile și melodiile ABC ale unui cântec din pagina lui, secțiune cu secțiune
 • Un ecran Acompaniament pentru improvizat peste o progresie, precum blues-ul de 12 măsuri, în stiluri pe care le editezi pas cu pas și le salvezi
 
 Liste
@@ -140,7 +140,7 @@ Liste cu propria tonalitate, capodastru și tempo pentru fiecare cântec, data c
 Selectează mai multe cântece deodată ca să le adaugi în liste, să le etichetezi, să le setezi limbile sau să le exporți
 ```
 ```
-Piste de acompaniament: o trupă sintetizată cântă acordurile unui cântec, iar ecranul Acompaniament improvizează peste progresii precum blues-ul de 12 măsuri
+Piste de acompaniament: o trupă sintetizată cântă acordurile, tabulaturile și melodiile ABC ale unui cântec, iar ecranul Acompaniament improvizează peste progresii precum blues-ul de 12 măsuri
 ```
 ```
 Imagini în paginile cântecului, de exemplu o fotografie a partiturii, și PDF-uri, înregistrări sau videoclipuri atașate lui

@@ -61,7 +61,7 @@ Metronom und Begleitspuren
 • Jeder Song hat sein Tempo, seine Taktart und Akzente, Tempowechsel inklusive
 • Tempo eintappen, Unterteilungen und fünf Klänge
 • Blitz auf jedem Schlag, klickt auch bei gesperrtem Bildschirm
-• Synthetische Band spielt Songakkorde oder jede Akkordfolge, in bearbeitbaren Stilen
+• Synthetische Band spielt Akkorde und Tabs oder jede Akkordfolge, in bearbeitbaren Stilen
 
 Setlists
 • Das ganze Set ohne Pause durchspielen, das Tempo wechselt zum nächsten Takt oder Schlag

@@ -66,7 +66,7 @@ Metronoom
 • Een flits op elke tel, en hij loopt door terwijl je andere apps gebruikt
 
 Begeleidingstracks
-• Een gesynthetiseerde band met drums, bas, keys en meer speelt de akkoorden van een nummer vanaf de nummerpagina, sectie voor sectie
+• Een gesynthetiseerde band met drums, bas, keys en meer speelt de akkoorden, tabs en ABC-melodieën van een nummer vanaf de nummerpagina, sectie voor sectie
 • Een scherm Begeleiding om te jammen over een akkoordenreeks zoals de twaalftaktenblues, in stijlen die je stap voor stap bewerkt en bewaart
 
 Setlists
@@ -140,7 +140,7 @@ Setlists met per nummer een eigen toonsoort, capo en tempo, een optreeddatum met
 Selecteer meerdere nummers tegelijk om ze aan setlists toe te voegen, te taggen, hun talen in te stellen of te exporteren
 ```
 ```
-Begeleidingstracks: een gesynthetiseerde band speelt de akkoorden van een nummer, en een scherm Begeleiding jamt over akkoordenreeksen zoals de twaalftaktenblues
+Begeleidingstracks: een gesynthetiseerde band speelt de akkoorden, tabs en ABC-melodieën van een nummer, en een scherm Begeleiding jamt over akkoordenreeksen zoals de twaalftaktenblues
 ```
 ```
 Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek, en gekoppelde PDF's, opnames of video's

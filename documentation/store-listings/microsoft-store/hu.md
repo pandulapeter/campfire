@@ -66,7 +66,7 @@ Metronóm
 • Villanás minden ütésre, és akkor is tovább szól, amíg más alkalmazásokat használsz
 
 Kísérősávok
-• Egy szintetizált zenekar, dobbal, basszussal, billentyűkkel és még sok mással, szakaszról szakaszra játssza egy dal akkordjait az oldaláról
+• Egy szintetizált zenekar, dobbal, basszussal, billentyűkkel és még sok mással, szakaszról szakaszra játssza egy dal akkordjait, tabjait és ABC-dallamait az oldaláról
 • Kíséret képernyő, ahol akkordmenetekre, például a 12 ütemes bluesra játszhatsz, lépésenként szerkesztett és elmentett stílusokban
 
 Listák
@@ -140,7 +140,7 @@ Listák dalonként saját hangnemmel, capóval és tempóval, a fellépés dátu
 Több dal kijelölése egyszerre, hogy listákhoz add, felcímkézd, beállítsd a nyelvüket vagy exportáld őket
 ```
 ```
-Kísérősávok: egy szintetizált zenekar játssza a dal akkordjait, a Kíséret képernyőn pedig akkordmenetekre, például a 12 ütemes bluesra játszhatsz
+Kísérősávok: egy szintetizált zenekar játssza a dal akkordjait, tabjait és ABC-dallamait, a Kíséret képernyőn pedig akkordmenetekre, például a 12 ütemes bluesra játszhatsz
 ```
 ```
 Képek a dal oldalain, például a kotta fényképe, és a dalhoz csatolt PDF-ek, felvételek vagy videók

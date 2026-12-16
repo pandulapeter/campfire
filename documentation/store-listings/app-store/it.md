@@ -32,7 +32,7 @@ Testi, accordi e scalette
 ## Promotional text (170 characters max)
 
 ```
-Novità della 6.0: basi che suonano gli accordi delle tue canzoni, un editor che modifica la canzone come appare e sincronizzazione con Google Drive.
+Novità della 6.1: la band suona anche intavolature e spartiti delle tue canzoni, più cose da modificare sulla canzone come appare e interlinea regolabile.
 ```
 
 ## Description (4,000 characters max)
@@ -69,7 +69,7 @@ Metronomo e basi
 • Ogni canzone ha tempo, indicazione di tempo e accenti propri, cambi di tempo compresi
 • Tempo battuto con un tocco, suddivisioni e cinque suoni
 • Un lampo su ogni movimento, e continua a battere a schermo bloccato
-• Una band sintetizzata suona gli accordi di una canzone o di una progressione, in stili modificabili
+• Una band suona accordi e intavolature di una canzone o una progressione, in stili modificabili
 
 Scalette
 • Suona tutta la scaletta senza pause, cambiando tempo alla battuta o al movimento successivo

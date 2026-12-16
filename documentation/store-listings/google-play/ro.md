@@ -61,7 +61,7 @@ Metronom și piste de acompaniament
 • Fiecare cântec are propriul tempo, măsură și accente, inclusiv schimbările de tempo
 • Tempo bătut, subdiviziuni și cinci sunete
 • Un flash la fiecare bătaie, și bate mai departe cu ecranul blocat
-• O trupă sintetizată cântă acordurile unui cântec sau orice progresie, în stiluri editabile
+• O trupă cântă acordurile și tabulaturile unui cântec sau orice progresie, în stiluri editabile
 
 Liste
 • Cânți tot setul fără oprire, tempoul schimbându-se la măsura sau bătaia următoare

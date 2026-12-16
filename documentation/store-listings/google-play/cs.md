@@ -61,7 +61,7 @@ Metronom a doprovodné stopy
 • Každá píseň má vlastní tempo, takt a přízvuky, včetně změn tempa
 • Vyťukání tempa, dělení doby a pět zvuků
 • Bliknutí na každou dobu, klikání pokračuje i při zamčené obrazovce
-• Kapela zahraje akordy písně či jakýkoli postup ve stylech, které můžeš upravit
+• Kapela hraje akordy a tabulatury písně či jiný postup v upravitelných stylech
 
 Setlisty
 • Odehraj celý set bez zastavení, tempo se změní od dalšího taktu či doby

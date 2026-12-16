@@ -66,7 +66,7 @@ Metronom
 • Bliknutí na každou dobu a klikání pokračuje, i když používáš jiné aplikace
 
 Doprovodné stopy
-• Syntetizovaná kapela z bicích, basy, kláves a dalších hraje akordy písně z její stránky, sekci po sekci
+• Syntetizovaná kapela z bicích, basy, kláves a dalších hraje akordy, tabulatury a melodie ABC písně z její stránky, sekci po sekci
 • Obrazovka Doprovod pro hraní nad postupem, například dvanáctitaktovým bluesem, ve stylech, které upravuješ krok za krokem a ukládáš
 
 Setlisty
@@ -140,7 +140,7 @@ Setlisty s vlastní tóninou, kapodastrem a tempem každé písně, datem koncer
 Vyber několik písní najednou a přidej je do setlistů, označ štítky, nastav jejich jazyky nebo je exportuj
 ```
 ```
-Doprovodné stopy: syntetizovaná kapela hraje akordy písně a obrazovka Doprovod hraje nad postupy, například dvanáctitaktovým bluesem
+Doprovodné stopy: syntetizovaná kapela hraje akordy, tabulatury a melodie ABC písně a obrazovka Doprovod hraje nad postupy, například dvanáctitaktovým bluesem
 ```
 ```
 Obrázky na stránkách písně, například fotka not, a k ní přiložená PDF, nahrávky nebo videa

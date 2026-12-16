@@ -66,7 +66,7 @@ Metrónomo
 • Un destello en cada pulso, y sigue sonando mientras usas otras apps
 
 Pistas de acompañamiento
-• Una banda sintetizada de batería, bajo, teclados y más toca los acordes de una canción desde su página, sección por sección
+• Una banda sintetizada de batería, bajo, teclados y más toca los acordes, las tablaturas y las melodías ABC de una canción desde su página, sección por sección
 • Una pantalla Pistas de acompañamiento para improvisar sobre una progresión como el blues de 12 compases, con estilos que editas paso a paso y guardas
 
 Repertorios
@@ -140,7 +140,7 @@ Repertorios con su propia tonalidad, capo y tempo para cada canción, fecha del 
 Selecciona varias canciones a la vez para añadirlas a repertorios, etiquetarlas, indicar sus idiomas o exportarlas
 ```
 ```
-Pistas de acompañamiento: una banda sintetizada toca los acordes de una canción, y una pantalla para improvisar sobre progresiones como el blues de 12 compases
+Pistas de acompañamiento: una banda sintetizada toca los acordes, las tablaturas y las melodías ABC de una canción, y una pantalla para improvisar sobre progresiones como el blues de 12 compases
 ```
 ```
 Imágenes en las páginas de una canción, como una foto de la partitura, y PDF, grabaciones o vídeos adjuntos a ella

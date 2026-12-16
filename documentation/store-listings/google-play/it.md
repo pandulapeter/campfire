@@ -61,7 +61,7 @@ Metronomo e basi
 • Ogni canzone ha tempo, indicazione di tempo e accenti propri, cambi di tempo compresi
 • Tempo battuto con un tocco, suddivisioni e cinque suoni
 • Un lampo su ogni movimento, e batte anche a schermo bloccato
-• Una band sintetizzata suona gli accordi di una canzone o di una progressione, in stili modificabili
+• Una band suona accordi e intavolature di una canzone o una progressione, in stili modificabili
 
 Scalette
 • Suona tutta la scaletta senza pause, cambiando tempo alla battuta o al movimento successivo

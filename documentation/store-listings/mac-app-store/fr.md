@@ -20,7 +20,7 @@ Paste into App Store Connect's French localizations: fr-FR and fr-CA.
 ## Promotional text (170 characters max)
 
 ```
-Nouveau en 6.0 : pistes d'accompagnement qui jouent les accords de tes chansons, éditeur qui modifie la chanson telle qu'elle s'affiche, et synchro via Google Drive.
+Nouveau en 6.1 : le groupe joue aussi les tablatures et partitions de tes chansons, plus à modifier sur la chanson telle qu'elle s'affiche, et interligne réglable.
 ```
 
 ## Description (4,000 characters max)
@@ -57,7 +57,7 @@ Métronome et pistes d'accompagnement
 • Chaque chanson a son tempo, sa mesure et ses accents, changements de tempo compris
 • Tap tempo, subdivisions et cinq sons
 • Un flash à chaque temps, et il tourne même derrière d'autres apps
-• Un groupe synthétisé joue les accords d'une chanson ou d'une progression, en styles modifiables
+• Un groupe joue les accords et tablatures d'une chanson ou une progression, en styles modifiables
 
 Setlists
 • Enchaîne toute la setlist, le tempo changeant à la mesure ou au temps suivant

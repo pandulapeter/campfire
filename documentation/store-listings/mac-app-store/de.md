@@ -21,7 +21,7 @@ Information stay as in the English file.
 ## Promotional text (170 characters max)
 
 ```
-Neu in 6.0: Begleitspuren, die die Akkorde deiner Songs spielen, ein Song-Editor, der den Song bearbeitet, wie er gezeichnet ist, und Sync über Google Drive.
+Neu in 6.1: eine Begleitband, die auch Tabs und Noten deiner Songs spielt, mehr Bearbeitung direkt im gezeichneten Song und einstellbarer Zeilenabstand.
 ```
 
 ## Description (4,000 characters max)
@@ -58,7 +58,7 @@ Metronom und Begleitspuren
 • Jeder Song hat sein Tempo, seine Taktart und Akzente, Tempowechsel inklusive
 • Tempo eintappen, Unterteilungen und fünf Klänge
 • Blitz auf jedem Schlag, läuft weiter, während du andere Apps nutzt
-• Synthetische Band spielt Songakkorde oder jede Akkordfolge, in bearbeitbaren Stilen
+• Synthetische Band spielt Akkorde und Tabs oder jede Akkordfolge, in bearbeitbaren Stilen
 
 Setlists
 • Das ganze Set ohne Pause durchspielen, das Tempo wechselt zum nächsten Takt oder Schlag

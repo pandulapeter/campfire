@@ -59,7 +59,7 @@ Metronome and backing tracks
 • Every song keeps its own tempo, time signature, and accents, tempo changes included
 • Tap tempo, subdivisions, and five sounds
 • A flash on every beat, and it keeps clicking with the screen locked
-• A synthesized band plays a song's chords, or any progression, in styles you can edit
+• A synthesized band plays songs' chords and tabs, or a progression, in styles you edit
 
 Setlists
 • Play through the whole set without stopping, the tempo changing on the next bar or beat

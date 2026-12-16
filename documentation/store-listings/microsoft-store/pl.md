@@ -66,7 +66,7 @@ Metronom
 • Błysk na każde uderzenie, a gdy korzystasz z innych aplikacji, klika dalej
 
 Podkłady
-• Syntezowany zespół z perkusją, basem, klawiszami i nie tylko gra akordy piosenki z jej strony, sekcja po sekcji
+• Syntezowany zespół z perkusją, basem, klawiszami i nie tylko gra akordy, tabulatury i melodie ABC piosenki z jej strony, sekcja po sekcji
 • Ekran Podkład do grania nad przebiegiem, takim jak 12-taktowy blues, w stylach, które edytujesz krok po kroku i zapisujesz
 
 Setlisty
@@ -140,7 +140,7 @@ Setlisty z własną tonacją, kapodastrem i tempem każdej piosenki, datą konce
 Zaznacz kilka piosenek naraz, by dodać je do setlist, otagować, ustawić ich języki lub wyeksportować
 ```
 ```
-Podkłady: syntezowany zespół gra akordy piosenki, a ekran Podkład gra nad przebiegami, takimi jak 12-taktowy blues
+Podkłady: syntezowany zespół gra akordy, tabulatury i melodie ABC piosenki, a ekran Podkład gra nad przebiegami, takimi jak 12-taktowy blues
 ```
 ```
 Obrazy na stronach piosenki, na przykład zdjęcie nut, oraz załączone do niej pliki PDF, nagrania lub wideo

@@ -64,7 +64,7 @@ Metronome
 • A flash on every beat, and it keeps going while you use other apps
 
 Backing tracks
-• A synthesized band of drums, bass, keys, and more plays a song's chords from its page, section by section
+• A synthesized band of drums, bass, keys, and more plays a song's chords, tabs, and ABC tunes from its page, section by section
 • A Backing screen for jamming over a progression such as the 12-bar blues, in styles you edit step by step and save
 
 Setlists
@@ -138,7 +138,7 @@ Setlists with their own key, capo, and tempo for each song, a gig date with a co
 Select several songs at once to add them to setlists, tag them, set their languages, or export them
 ```
 ```
-Backing tracks: a synthesized band plays a song's chords, and a Backing screen jams over progressions such as the 12-bar blues
+Backing tracks: a synthesized band plays a song's chords, tabs, and ABC tunes, and a Backing screen jams over progressions such as the 12-bar blues
 ```
 ```
 Pictures on a song's pages, such as a photo of the sheet music, and PDFs, recordings, or videos attached to it

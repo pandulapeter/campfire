@@ -61,7 +61,7 @@ Métronome et pistes d'accompagnement
 • Chaque chanson a son tempo, sa mesure et ses accents, changements de tempo compris
 • Tap tempo, subdivisions et cinq sons
 • Un flash à chaque temps, et il continue écran verrouillé
-• Un groupe synthétisé joue les accords d'une chanson ou d'une progression, en styles modifiables
+• Un groupe joue les accords et tablatures d'une chanson ou une progression, en styles modifiables
 
 Setlists
 • Enchaîne toute la setlist, le tempo changeant à la mesure ou au temps suivant

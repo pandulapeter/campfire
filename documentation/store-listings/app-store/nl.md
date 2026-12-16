@@ -32,7 +32,7 @@ Teksten, akkoorden en setlists
 ## Promotional text (170 characters max)
 
 ```
-Nieuw in 6.0: begeleidingstracks die de akkoorden van je nummers spelen, een nummereditor die het nummer bewerkt zoals het getekend wordt, en sync via Google Drive.
+Nieuw in 6.1: een begeleidingsband die ook de tabs en bladmuziek van je nummers speelt, meer te bewerken in het getekende nummer en instelbare regelafstand.
 ```
 
 ## Description (4,000 characters max)
@@ -69,7 +69,7 @@ Metronoom en begeleidingstracks
 • Per nummer een eigen tempo, maatsoort en accenten, tempowisselingen inbegrepen
 • Tempo tikken, onderverdelingen en vijf geluiden
 • Flits op elke tel, tikt door bij vergrendeld scherm
-• Een band speelt de akkoorden van een nummer of elke reeks, in stijlen die je bewerkt
+• Een band speelt de akkoorden en tabs van een nummer of elke reeks, in stijlen die je bewerkt
 
 Setlists
 • Speel de hele set zonder pauze, het tempo wisselt op de volgende maat of tel

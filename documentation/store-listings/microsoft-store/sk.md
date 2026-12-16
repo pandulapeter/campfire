@@ -66,7 +66,7 @@ Metronóm
 • Bliknutie na každú dobu a klikanie pokračuje, aj keď používaš iné aplikácie
 
 Sprievodné stopy
-• Syntetizovaná kapela z bicích, basy, kláves a ďalších nástrojov hrá akordy piesne priamo z jej stránky, časť po časti
+• Syntetizovaná kapela z bicích, basy, kláves a ďalších nástrojov hrá akordy, tabulatúry a melódie ABC piesne priamo z jej stránky, časť po časti
 • Obrazovka Sprievod na hranie nad sledom akordov, napríklad dvanásttaktovým bluesom, v štýloch, ktoré upravuješ krok po kroku a ukladáš
 
 Setlisty
@@ -140,7 +140,7 @@ Setlisty s vlastnou tóninou, kapodastrom a tempom každej piesne, dátumom konc
 Vyber niekoľko piesní naraz a pridaj ich do setlistov, označ štítkami, nastav ich jazyky alebo ich exportuj
 ```
 ```
-Sprievodné stopy: syntetizovaná kapela hrá akordy piesne a obrazovka Sprievod hrá nad sledmi akordov, napríklad dvanásttaktovým bluesom
+Sprievodné stopy: syntetizovaná kapela hrá akordy, tabulatúry a melódie ABC piesne a obrazovka Sprievod hrá nad sledmi akordov, napríklad dvanásttaktovým bluesom
 ```
 ```
 Obrázky na stranách piesne, napríklad fotka nôt, a k nej priložené PDF, nahrávky alebo videá

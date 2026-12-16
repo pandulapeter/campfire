@@ -18,7 +18,7 @@ sheet, or the wallpaper's colors.
 ## Promotional text (170 characters max)
 
 ```
-New in 6.0: backing tracks that play your songs' chords, a song editor that edits the song as it is drawn, and sync through Google Drive.
+New in 6.1: a backing band that plays your songs' tabs and sheet music too, more to edit on the song as it is drawn, and adjustable line spacing.
 ```
 
 ## Description (4,000 characters max)
@@ -55,7 +55,7 @@ Metronome and backing tracks
 • Every song keeps its own tempo, time signature, and accents, tempo changes included
 • Tap tempo, subdivisions, and five sounds
 • A flash on every beat, and it keeps going while you use other apps
-• A synthesized band plays a song's chords, or any progression, in styles you can edit
+• A synthesized band plays songs' chords and tabs, or a progression, in styles you edit
 
 Setlists
 • Play through the whole set without stopping, the tempo changing on the next bar or beat
@@ -102,10 +102,11 @@ tuner,metronome,chordpro,guitar,ukulele,mandolin,banjo,bass,piano,capo,transpose
 ```
 Campfire has no account and nothing to sign in to. Two public-domain demo songs and a setlist are loaded on first launch, so every feature can be reviewed without adding content. The first launch also opens a short onboarding, which can be skipped.
 
-New in 6.0.0:
-• Backing tracks (Settings → Features → Backing tracks, on by default): the new Backing screen, behind the Tools item in the navigation with Metronome, Tuner, Chords, and Scales, plays a synthesized band over a chord progression; click the play button at the bottom right. Its style and chart are edited on the screen itself (Visual, or Text for the ChordPro), and Replace… beside Chart offers progressions such as the 12-bar blues. In a song, a section played over a chord grid has a play chip that starts the backing from there; the demo "House of the Rising Sun" has one.
-• The song editor (a song's menu → Edit song file) now opens on a Visual pane that edits the song as it is drawn: click a place between letters to add a chord, drag a chord to move it, or type into a line. The Text pane is the ChordPro text, as before; the Edit, Preview, and Split modes are gone.
-• Settings → Sync → Connect Google Drive: sync and shared links through the user's own Google Drive, as with Dropbox; one service at a time, and Disconnect offers Move to another service.
+New in 6.1.0:
+• Tabs and sheet music play (Settings → Features → Backing tracks, on by default): click the play chip on the heading of "Picking pattern" in the demo "House of the Rising Sun" for a tab, or of the sheet music in the demo "Home on the Range". Each note lights up as it is heard.
+• The song editor's Visual pane (a song's menu → Edit song file) now adds and edits tabs, sheet music, pictures, notes, and tempo, time signature, and key changes: the Add button there offers them.
+• The Setlists screen opens one setlist at a time; click a header to open another.
+• Settings → Song: Line spacing and Chord change lines. Settings → General: Accent color, under every color but Campfire and System, and Persian among the languages.
 
 Files are only read and written where the user picks them in the system's open and save panels (Import files in the New button's menu on the Songs screen or in Settings → Library; Share or export in a song's or setlist's menu; Save QR code for a shared link; Files in the song editor's Image menu and Attachment), or dropped onto the window; the library itself stays inside the app's sandbox container.
 
@@ -113,7 +114,7 @@ The microphone is used only by the Tuner tab (and the tuner sheet opened from a 
 
 The one request the app makes on its own is the update check: at most once a day it downloads a small file from campfire-songbook.com (the app's own website) whose address names only the platform and the app's version, and, if a newer version is out, says so and offers to open the Mac App Store page. Nothing else is sent but the app's name and version in the request's User-Agent: no identifier and nothing of the user, the Mac, the settings, or the library. Settings → Features → Update check turns it off.
 
-Every other network use is a feature the user starts: optional sync with the user's own Dropbox or Google Drive account (Settings → Sync, not needed to review anything else); sharing a song or setlist as a public link in that same Dropbox or Google Drive; opening a shared link, which downloads it from dl.dropboxusercontent.com or www.googleapis.com with no account; cover art for songs, an image downloaded from the address a song names and a search of MusicBrainz and the iTunes Search API, opened by clicking the cover in the "About the song" sheet; the song details lookup, which searches the same two services; pictures named by an https address, downloaded once into the library when the user enters one with From a link in the editor's Image menu, clicks Download on a missing picture, or opens the review of an import whose songs name one (Settings → Features → Pictures from links turns that off); and a web page pasted as its address alone, read once on the device, offscreen in the system's own WebKit web view, keeping only its text for the import (public https hosts only, never the local network; Settings → Features → Pages from links turns that off). Everything else works offline.
+Every other network use is a feature the user starts: optional sync with the user's own Dropbox or Google Drive account (Settings → Sync, not needed to review anything else); sharing a song or setlist as a public link in that same Dropbox or Google Drive; opening a shared link, which downloads it from dl.dropboxusercontent.com, www.googleapis.com, or, for a setlist the app's own website offers, campfire-songbook.com, with no account; cover art for songs, an image downloaded from the address a song names and a search of MusicBrainz and the iTunes Search API, opened by clicking the cover in the "About the song" sheet; the song details lookup, which searches the same two services; pictures named by an https address, downloaded once into the library when the user enters one with From a link in the editor's Image menu, clicks Download on a missing picture, or opens the review of an import whose songs name one (Settings → Features → Pictures from links turns that off); and a web page pasted as its address alone, read once on the device, offscreen in the system's own WebKit web view, keeping only its text for the import (public https hosts only, never the local network; Settings → Features → Pages from links turns that off). Everything else works offline.
 ```
 
 ## App Sandbox Information
@@ -123,7 +124,7 @@ Every other network use is a feature the user starts: optional sync with the use
 ```
 
 ```
-[com.apple.security.network.client] Features the user starts: optional sync and shared links through the user's own Dropbox or Google Drive account (Settings → Sync), off until the user connects one; opening a shared link from dl.dropboxusercontent.com or www.googleapis.com; cover images a song names; pictures a song names by their https address, downloaded once into the library; searches of MusicBrainz and the iTunes Search API for cover art and song details; and a web page the user pastes as its https address alone, read once offscreen in the system's WebKit web view for its text (Settings → Features → Pages from links turns that off). On its own, only the update check: at most once a day, a small file from campfire-songbook.com, the app's own website, whose address names only the platform and the app's version (Settings → Features → Update check turns it off). Campfire has no other server of its own.
+[com.apple.security.network.client] Features the user starts: optional sync and shared links through the user's own Dropbox or Google Drive account (Settings → Sync), off until the user connects one; opening a shared link from dl.dropboxusercontent.com, www.googleapis.com, or campfire-songbook.com, the app's own website; cover images a song names; pictures a song names by their https address, downloaded once into the library; searches of MusicBrainz and the iTunes Search API for cover art and song details; and a web page the user pastes as its https address alone, read once offscreen in the system's WebKit web view for its text (Settings → Features → Pages from links turns that off). On its own, only the update check: at most once a day, a small file from campfire-songbook.com, the app's own website, whose address names only the platform and the app's version (Settings → Features → Update check turns it off). Campfire has no other server of its own.
 ```
 
 ```

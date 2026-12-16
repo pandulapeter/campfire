@@ -67,7 +67,7 @@ Metrônomo
 • Um flash a cada tempo, e ele continua tocando enquanto você usa outros apps
 
 Faixas de acompanhamento
-• Uma banda sintetizada de bateria, baixo, teclados e mais toca os acordes de uma música a partir da página dela, seção por seção
+• Uma banda sintetizada de bateria, baixo, teclados e mais toca os acordes, as tablaturas e as melodias ABC de uma música a partir da página dela, seção por seção
 • Uma tela Bases para improvisar sobre uma progressão como o blues de 12 compassos, em estilos que você edita passo a passo e salva
 
 Repertórios
@@ -141,7 +141,7 @@ Repertórios com tom, capotraste e andamento próprios para cada música, data d
 Selecione várias músicas de uma vez para adicioná-las a repertórios, marcá-las com tags, definir os idiomas ou exportá-las
 ```
 ```
-Faixas de acompanhamento: uma banda sintetizada toca os acordes de uma música, e uma tela Bases improvisa sobre progressões como o blues de 12 compassos
+Faixas de acompanhamento: uma banda sintetizada toca os acordes, as tablaturas e as melodias ABC de uma música, e uma tela Bases improvisa sobre progressões como o blues de 12 compassos
 ```
 ```
 Imagens nas páginas da música, como uma foto da partitura, e PDFs, gravações ou vídeos anexados a ela

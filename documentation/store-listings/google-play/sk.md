@@ -61,7 +61,7 @@ Metronóm a sprievodné stopy
 • Každá pieseň má vlastné tempo, takt a dôrazy, vrátane zmien tempa
 • Vyťukanie tempa, delenie doby a päť zvukov
 • Bliknutie na každú dobu a klikanie aj pri zamknutej obrazovke
-• Syntetizovaná kapela hrá akordy piesne alebo sled akordov v štýloch, ktoré upravíš
+• Kapela hrá akordy a tabulatúry piesne alebo sled akordov v štýloch, ktoré upravíš
 
 Setlisty
 • Odohraj celý set bez zastavenia, tempo sa zmení od ďalšieho taktu alebo doby

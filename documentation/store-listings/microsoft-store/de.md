@@ -66,7 +66,7 @@ Metronom
 • Ein Aufblitzen auf jedem Schlag, und es läuft weiter, während du andere Apps nutzt
 
 Begleitspuren
-• Eine synthetische Band aus Schlagzeug, Bass, Keys und mehr spielt die Akkorde eines Songs von seiner Seite aus, Abschnitt für Abschnitt
+• Eine synthetische Band aus Schlagzeug, Bass, Keys und mehr spielt die Akkorde, Tabs und ABC-Melodien eines Songs von seiner Seite aus, Abschnitt für Abschnitt
 • Ein Bildschirm „Begleitung“ zum Jammen über eine Akkordfolge wie den 12-Takte-Blues, in Stilen, die du Schritt für Schritt bearbeitest und speicherst
 
 Setlists
@@ -140,7 +140,7 @@ Setlists mit eigener Tonart, eigenem Kapodaster und Tempo für jeden Song, einem
 Wähle mehrere Songs auf einmal aus, um sie zu Setlists hinzuzufügen, zu taggen, ihre Sprachen festzulegen oder sie zu exportieren
 ```
 ```
-Begleitspuren: Eine synthetische Band spielt die Akkorde eines Songs, und ein Bildschirm „Begleitung“ jammt über Akkordfolgen wie den 12-Takte-Blues
+Begleitspuren: Eine synthetische Band spielt die Akkorde, Tabs und ABC-Melodien eines Songs, und ein Bildschirm „Begleitung“ jammt über Akkordfolgen wie den 12-Takte-Blues
 ```
 ```
 Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, und an ihn angehängte PDFs, Aufnahmen oder Videos

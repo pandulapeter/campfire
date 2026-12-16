@@ -61,7 +61,7 @@ Metrônomo e faixas de acompanhamento
 • Cada música guarda andamento, compasso e acentos, mudanças de andamento incluídas
 • Tap tempo, subdivisões e cinco sons
 • Um flash a cada tempo, e segue tocando com a tela bloqueada
-• Uma banda sintetizada toca os acordes da música, ou qualquer progressão, em estilos editáveis
+• Uma banda toca os acordes e tablaturas da música, ou qualquer progressão, em estilos editáveis
 
 Repertórios
 • Toque o repertório inteiro sem parar; o andamento muda no próximo compasso ou tempo

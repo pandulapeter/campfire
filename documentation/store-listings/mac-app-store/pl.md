@@ -21,7 +21,7 @@ Paste into App Store Connect's pl localization of the macOS version. The name an
 ## Promotional text (170 characters max)
 
 ```
-Nowość w 6.0: podkłady grające akordy twoich piosenek, edytor, który edytuje piosenkę tak, jak wygląda, i synchronizacja przez Dysk Google.
+Nowość w 6.1: zespół gra też tabulatury i nuty twoich piosenek, więcej edycji w narysowanej piosence i regulowany odstęp między wierszami.
 ```
 
 ## Description (4,000 characters max)
@@ -58,7 +58,7 @@ Metronom i podkłady
 • Każda piosenka ma własne tempo, metrum i akcenty, razem ze zmianami tempa
 • Wystukiwanie tempa, podziały i pięć dźwięków
 • Błysk na każde uderzenie i klikanie także w tle
-• Zespół gra akordy piosenki lub dowolny przebieg, w edytowalnych stylach
+• Zespół gra akordy i tabulatury piosenki lub przebieg, w edytowalnych stylach
 
 Setlisty
 • Zagraj cały set bez przerw, a tempo zmieni się od następnego taktu lub uderzenia

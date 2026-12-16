@@ -21,7 +21,7 @@ Paste into App Store Connect's pt-BR localization of the macOS version. The name
 ## Promotional text (170 characters max)
 
 ```
-Novo na 6.0: faixas de acompanhamento que tocam os acordes das suas músicas, um editor que edita a música como ela é desenhada e sincronização pelo Google Drive.
+Novo na 6.1: a banda também toca as tablaturas e partituras das suas músicas, mais para editar na música como ela é desenhada e espaçamento entre linhas ajustável.
 ```
 
 ## Description (4,000 characters max)
@@ -58,7 +58,7 @@ Metrônomo e faixas de acompanhamento
 • Cada música guarda andamento, compasso e acentos, mudanças de andamento incluídas
 • Tap tempo, subdivisões e cinco sons
 • Um flash a cada tempo, e segue tocando enquanto você usa outros apps
-• Uma banda sintetizada toca os acordes da música, ou qualquer progressão, em estilos editáveis
+• Uma banda toca os acordes e tablaturas da música, ou qualquer progressão, em estilos editáveis
 
 Repertórios
 • Toque o repertório inteiro sem parar; o andamento muda no próximo compasso ou tempo

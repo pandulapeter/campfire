@@ -61,7 +61,7 @@ Metronoom en begeleidingstracks
 • Per nummer een eigen tempo, maatsoort en accenten, tempowisselingen inbegrepen
 • Tempo tikken, onderverdelingen en vijf geluiden
 • Flits op elke tel, tikt door bij vergrendeld scherm
-• Een band speelt de akkoorden van een nummer of elke reeks, in stijlen die je bewerkt
+• Een band speelt de akkoorden en tabs van een nummer of elke reeks, in stijlen die je bewerkt
 
 Setlists
 • Speel de hele set zonder pauze, het tempo wisselt op de volgende maat of tel

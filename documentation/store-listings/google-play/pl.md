@@ -61,7 +61,7 @@ Metronom i podkłady
 • Każda piosenka ma własne tempo, metrum i akcenty, razem ze zmianami tempa
 • Wystukiwanie tempa, podziały i pięć dźwięków
 • Błysk na każde uderzenie, a przy zablokowanym ekranie klika dalej
-• Zespół gra akordy piosenki lub dowolny przebieg, w edytowalnych stylach
+• Zespół gra akordy i tabulatury piosenki lub przebieg, w edytowalnych stylach
 
 Setlisty
 • Zagraj cały set bez przerw, a tempo zmieni się od następnego taktu lub uderzenia

@@ -33,7 +33,7 @@ Letras, acordes y repertorios
 ## Promotional text (170 characters max)
 
 ```
-Novedad en 6.0: pistas de acompañamiento que tocan los acordes de tus canciones, un editor que edita la canción tal como se dibuja y sincronización con Google Drive.
+Novedad en 6.1: la banda también toca las tablaturas y partituras de tus canciones, más que editar en la canción tal como se dibuja e interlineado ajustable.
 ```
 
 ## Description (4,000 characters max)
@@ -70,7 +70,7 @@ Metrónomo y pistas de acompañamiento
 • Cada canción guarda su tempo, compás y acentos, cambios de tempo incluidos
 • Tap tempo, subdivisiones y cinco sonidos
 • Un destello en cada pulso, y sigue sonando con la pantalla bloqueada
-• Una banda sintetizada toca los acordes de una canción o una progresión, en estilos editables
+• Una banda toca los acordes y tablaturas de una canción o una progresión, en estilos editables
 
 Repertorios
 • Toca todo el repertorio sin parar; el tempo cambia en el compás o el pulso siguiente

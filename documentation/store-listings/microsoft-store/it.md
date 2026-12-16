@@ -66,7 +66,7 @@ Metronomo
 • Un lampo su ogni movimento, e continua a battere mentre usi altre app
 
 Basi di accompagnamento
-• Una band sintetizzata di batteria, basso, tastiere e altro suona gli accordi di una canzone dalla sua pagina, sezione per sezione
+• Una band sintetizzata di batteria, basso, tastiere e altro suona gli accordi, le intavolature e le melodie ABC di una canzone dalla sua pagina, sezione per sezione
 • Una schermata Basi per improvvisare su una progressione come il blues di 12 battute, in stili che modifichi passo dopo passo e salvi
 
 Scalette
@@ -140,7 +140,7 @@ Scalette con tonalità, capotasto e tempo propri per ogni canzone, la data del c
 Seleziona più canzoni insieme per aggiungerle alle scalette, assegnare loro dei tag, impostarne le lingue o esportarle
 ```
 ```
-Basi di accompagnamento: una band sintetizzata suona gli accordi di una canzone, e una schermata Basi per improvvisare su progressioni come il blues di 12 battute
+Basi di accompagnamento: una band sintetizzata suona gli accordi, le intavolature e le melodie ABC di una canzone, e una schermata Basi per improvvisare su progressioni come il blues di 12 battute
 ```
 ```
 Immagini sulle pagine di una canzone, come la foto di uno spartito, e PDF, registrazioni o video allegati

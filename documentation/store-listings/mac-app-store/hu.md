@@ -20,7 +20,7 @@ Paste into the App Store Connect localization hu (macOS).
 ## Promotional text (170 characters max)
 
 ```
-Újdonság a 6.0-ban: kísérősávok a dalaid akkordjaival, egy dalszerkesztő, amely a dalt megjelenésében szerkeszti, és szinkronizálás Google Drive-on át.
+Újdonság a 6.1-ben: a kísérőzenekar a dalaid tabjait és kottáit is játssza, több minden szerkeszthető a megrajzolt dalban, és állítható a sorköz.
 ```
 
 ## Description (4,000 characters max)
@@ -57,7 +57,7 @@ Metronóm és kísérősávok
 • Minden dalnak saját tempója, ütemmutatója és hangsúlyai vannak, tempóváltásokkal együtt
 • Tempó koppintással, felosztások és ötféle hang
 • Villanás minden ütésre, és más appok használata közben is szól
-• Szintetizált zenekar játssza egy dal vagy bármely akkordmenet akkordjait, szerkeszthető stílusokban
+• Zenekar játssza egy dal akkordjait és tabjait vagy bármely menetet, szerkeszthető stílusokban
 
 Listák
 • Játszd végig a listát megállás nélkül, a tempó a következő ütemre vagy ütésre vált

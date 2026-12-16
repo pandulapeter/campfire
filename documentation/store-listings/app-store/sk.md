@@ -32,7 +32,7 @@ Texty, akordy a setlisty
 ## Promotional text (170 characters max)
 
 ```
-Novinka v 6.0: sprievodné stopy, ktoré hrajú akordy tvojich piesní, editor, ktorý upravuje pieseň tak, ako je vykreslená, a synchronizácia cez Disk Google.
+Novinka v 6.1: sprievodná kapela hrá aj tabulatúry a noty tvojich piesní, vo vykreslenej piesni upravíš viac a nastavíš si riadkovanie.
 ```
 
 ## Description (4,000 characters max)
@@ -69,7 +69,7 @@ Metronóm a sprievodné stopy
 • Každá pieseň má vlastné tempo, takt a dôrazy, vrátane zmien tempa
 • Vyťukanie tempa, delenie doby a päť zvukov
 • Bliknutie na každú dobu a klikanie aj pri zamknutej obrazovke
-• Syntetizovaná kapela hrá akordy piesne alebo sled akordov v štýloch, ktoré upravíš
+• Kapela hrá akordy a tabulatúry piesne alebo sled akordov v štýloch, ktoré upravíš
 
 Setlisty
 • Odohraj celý set bez zastavenia, tempo sa zmení od ďalšieho taktu alebo doby

@@ -61,7 +61,7 @@ Metronóm és kísérősávok
 • Minden dalnak saját tempója, ütemmutatója és hangsúlyai vannak, tempóváltásokkal együtt
 • Tempó koppintással, felosztások és ötféle hang
 • Villanás minden ütésre, és lezárt képernyőnél is kattog
-• Szintetizált zenekar játssza egy dal vagy bármely akkordmenet akkordjait, szerkeszthető stílusokban
+• Zenekar játssza egy dal akkordjait és tabjait vagy bármely menetet, szerkeszthető stílusokban
 
 Listák
 • Játszd végig a listát megállás nélkül, a tempó a következő ütemre vagy ütésre vált

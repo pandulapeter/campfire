@@ -32,7 +32,7 @@ Versuri, acorduri și liste
 ## Promotional text (170 characters max)
 
 ```
-Nou în 6.0: piste de acompaniament care cântă acordurile cântecelor tale, un editor care editează cântecul așa cum arată și sincronizare prin Google Drive.
+Nou în 6.1: trupa cântă și tabulaturile și partiturile cântecelor tale, mai multe de editat direct în cântecul desenat și spațiere reglabilă între rânduri.
 ```
 
 ## Description (4,000 characters max)
@@ -69,7 +69,7 @@ Metronom și piste de acompaniament
 • Fiecare cântec are propriul tempo, măsură și accente, inclusiv schimbările de tempo
 • Tempo bătut, subdiviziuni și cinci sunete
 • Un flash la fiecare bătaie, și bate mai departe cu ecranul blocat
-• O trupă sintetizată cântă acordurile unui cântec sau orice progresie, în stiluri editabile
+• O trupă cântă acordurile și tabulaturile unui cântec sau orice progresie, în stiluri editabile
 
 Liste
 • Cânți tot setul fără oprire, tempoul schimbându-se la măsura sau bătaia următoare
