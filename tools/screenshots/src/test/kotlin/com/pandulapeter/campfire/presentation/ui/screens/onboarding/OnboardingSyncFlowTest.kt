@@ -21,12 +21,16 @@ import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.onboarding_sync_title
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_dropbox
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connecting
+import com.pandulapeter.campfire.presentation.resources.settings_sync_connection_failed_network
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.dsl.module
+import com.pandulapeter.campfire.data.model.sync.SyncAccount
+import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.resources.onboarding_sync_message_any
 import com.pandulapeter.campfire.presentation.resources.settings_sync_connect_google_drive
 import com.pandulapeter.campfire.screenshots.bothSyncProviders
@@ -34,7 +38,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The onboarding's Sync page: Connect waits for the consent page and Cancel leaves it, and a build offering both services
+ * The onboarding's Sync page: Connect waits for the consent page and Cancel leaves it, a failure is said under the
+ * button and an account named once connected, and a build offering both services
  * names both and connects the one picked.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -58,6 +63,23 @@ internal class OnboardingSyncFlowTest {
             waitUntilShown(connect)
             assertEquals(1, repository.cancelCount)
             onNode(hasText(string(Res.string.settings_sync_connecting))).assertDoesNotExist()
+
+            // The service answering with a failure, then with an account, as its sign-in page does.
+            tap(connect)
+            waitUntilShown(hasText(string(Res.string.settings_sync_connecting)))
+            repository.syncState.value = SyncState.ConnectionFailed(SyncProviderId.DROPBOX, SyncFailureReason.NETWORK, isStored = false)
+            waitUntilShown(hasText(string(Res.string.settings_sync_connection_failed_network)))
+            onNode(connect).assertIsDisplayed()
+            tap(connect)
+            repository.syncState.value = SyncState.Connected(
+                account = SyncAccount(providerId = SyncProviderId.DROPBOX, id = "test", displayName = ACCOUNT_NAME, email = null),
+                progress = null,
+                lastSyncedAt = null,
+                lastOutcome = null,
+                libraryMovedNotice = null,
+            )
+            waitUntilShown(hasText(ACCOUNT_NAME, substring = true))
+            onNode(hasText(string(Res.string.settings_sync_connection_failed_network))).assertDoesNotExist()
         }
     }
 
@@ -84,5 +106,6 @@ internal class OnboardingSyncFlowTest {
 
     private companion object {
         const val MAX_PAGES = 8
+        const val ACCOUNT_NAME = "Campfire Tester"
     }
 }
