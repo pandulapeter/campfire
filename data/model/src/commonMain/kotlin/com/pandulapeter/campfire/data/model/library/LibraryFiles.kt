@@ -124,34 +124,31 @@ object LibraryFiles {
         ((bytes[2] == 3.toByte() && bytes[3] == 4.toByte()) || (bytes[2] == 5.toByte() && bytes[3] == 6.toByte()))
 
     /**
-     * Whether [prefix], the first bytes of a file, read as text: a UTF-16 byte order mark (which [decodeLibraryText]
-     * decodes), or no NUL byte and at most one in fifty C0 control characters other than tab, line feed, carriage return
-     * and form feed. Asked of a file under a name the import does not know, which may still be a chord sheet.
-     */
-    fun isTextLike(prefix: ByteArray): Boolean {
-        if (prefix.size >= 2) {
-            val first = prefix[0].toInt() and 0xFF
-            val second = prefix[1].toInt() and 0xFF
-            if ((first == 0xFF && second == 0xFE) || (first == 0xFE && second == 0xFF)) return true
-        }
-        var controls = 0
-        for (byte in prefix) {
-            val value = byte.toInt() and 0xFF
-            if (value == 0) return false
-            if (value < 0x20 && value != 0x09 && value != 0x0A && value != 0x0D && value != 0x0C) controls++
-        }
-        return controls * 50 <= prefix.size
-    }
-
-    /**
-     * Whether [bytes], a file under a song's name, hold text as [decodeLibraryText] reads it (UTF-16 without a byte order
-     * mark included, which [isTextLike] takes for binary): at most one in fifty of its first characters is a control
-     * character no text needs. An empty file holds none to object to.
+     * Whether [bytes], a file or its first bytes, hold text as [decodeLibraryText] reads them, UTF-16 without a byte order
+     * mark included: none of its first [ImportLimits.SNIFF_LENGTH] bytes is a NUL, after decoding (no text holds one, and
+     * every binary format of a library's neighbourhood does, a PNG, a database, and a zip within their headers), nor is it
+     * a PDF, whose first page may be all text, and at most one in fifty of those characters is a control character no text
+     * needs (tab, line and page breaks aside). One such character is always allowed in bytes holding no NUL: a DOS end of
+     * file or a stray vertical tab in a song of a few words. An empty file holds none to object to.
      */
     fun holdsText(bytes: ByteArray): Boolean {
-        val text = bytes.copyOf(minOf(bytes.size, ImportLimits.SNIFF_LENGTH)).decodeLibraryText()
-        return text.count { it < ' ' && it != '\t' && it != '\n' && it != '\r' && it != '\u000C' } * 50 <= text.length
+        val prefix = if (bytes.size > ImportLimits.SNIFF_LENGTH) bytes.copyOf(ImportLimits.SNIFF_LENGTH) else bytes
+        if (prefix.startsWith(PDF_SIGNATURE)) return false
+        var controls = 0
+        val text = prefix.decodeLibraryText()
+        for (character in text) {
+            if (character == '\u0000') return false
+            if (character < ' ' && character != '\t' && character != '\n' && character != '\r' && character != '\u000C') controls++
+        }
+        // Allowed one only where no byte is a NUL: bytes taken for UTF-16 by their NULs, a binary header, are held to the share.
+        return (controls <= 1 && prefix.none { it == ZERO }) || controls * 50 <= text.length
     }
+
+    private fun ByteArray.startsWith(signature: ByteArray) = size >= signature.size && signature.indices.all { this[it] == signature[it] }
+
+    private val PDF_SIGNATURE = "%PDF-".encodeToByteArray()
+
+    private const val ZERO: Byte = 0
 
     /**
      * The extensions of what sits next to songs in a folder or an archive and is never text: images, recordings,

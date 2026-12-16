@@ -72,7 +72,7 @@ internal object ArchiveEntryPolicy {
     fun sniffedLimitOf(name: String, prefix: ByteArray): Long? = when {
         LibraryFiles.isZipArchive(prefix) -> ImportLimits.MAX_IMPORT_SIZE
         ImportLimits.isReadAsText(name.fileName) -> ImportLimits.MAX_TEXT_FILE_SIZE
-        ImportLimits.maxSizeOf(name.fileName) == 0L && LibraryFiles.isTextLike(prefix) -> ImportLimits.MAX_TEXT_FILE_SIZE
+        ImportLimits.maxSizeOf(name.fileName) == 0L && LibraryFiles.holdsText(prefix) -> ImportLimits.MAX_TEXT_FILE_SIZE
         else -> null
     }
 
@@ -157,7 +157,7 @@ internal object ArchiveEntryPolicy {
         if (file.bytes.isEmpty()) return null
         // Read by its name, but a photo renamed .onsong is still a photo, and is left to be reported as skipped.
         if (LibraryFiles.FOREIGN_SONG_EXTENSIONS.any { file.name.endsWith(it, ignoreCase = true) }) {
-            if (!LibraryFiles.isTextLike(file.bytes.copyOf(minOf(file.bytes.size, ImportLimits.SNIFF_LENGTH)))) return null
+            if (!LibraryFiles.holdsText(file.bytes)) return null
             val text = file.bytes.decodeLibraryText()
             if (file.name.endsWith(LibraryFiles.ABC_EXTENSION, ignoreCase = true)) return AbcFile.read(text, fallbackTitle = file.baseName).ifEmpty { null }
             val song = when {

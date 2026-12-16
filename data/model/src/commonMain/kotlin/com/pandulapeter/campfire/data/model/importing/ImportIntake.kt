@@ -59,7 +59,7 @@ object ImportIntake {
         } else {
             Decision.ReadWhole(ImportLimits.maxSizeOf(name))
         }
-        LibraryFiles.isBinaryFileName(name) || !LibraryFiles.isTextLike(head.copyOf(minOf(head.size, ImportLimits.SNIFF_LENGTH))) ->
+        LibraryFiles.isBinaryFileName(name) || !LibraryFiles.holdsText(head) ->
             if (size != null && size in 1..ImportLimits.MAX_ATTACHMENT_FILE_SIZE && LibraryFiles.isAttachmentFileName(name)) {
                 Decision.StageCompanion
             } else {

@@ -298,7 +298,7 @@ class ImportBudget {
     /** Whether [bytes] of a file called [name], a name the import does not know, are kept as a text to look at. */
     @PublishedApi
     internal fun isTextOfUnknownName(name: String, bytes: ByteArray) = bytes.size <= ImportLimits.MAX_TEXT_FILE_SIZE &&
-        !LibraryFiles.isBinaryFileName(name) && LibraryFiles.isTextLike(bytes.copyOf(minOf(bytes.size, ImportLimits.SNIFF_LENGTH)))
+        !LibraryFiles.isBinaryFileName(name) && LibraryFiles.holdsText(bytes)
 
     companion object {
 
@@ -308,6 +308,6 @@ class ImportBudget {
          * folder walks, which read nothing of a file that is not, so that a dropped folder of photos costs a peek at
          * each rather than a read of each; a file of one of the [LibraryFiles.BINARY_EXTENSIONS] is not even peeked at.
          */
-        fun isWorthReadingUnknown(head: ByteArray) = LibraryFiles.isZipArchive(head) || LibraryFiles.isTextLike(head)
+        fun isWorthReadingUnknown(head: ByteArray) = LibraryFiles.isZipArchive(head) || LibraryFiles.holdsText(head)
     }
 }

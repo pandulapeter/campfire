@@ -49,6 +49,15 @@ internal class ImportIntakeTest {
     }
 
     @Test
+    fun `an unknown loose file in UTF-16 without a byte order mark is read and a PDF under such a name is not`() {
+        val utf16 = "G   D\nDown by the river\n".flatMap { listOf(it.code.toByte(), 0) }.toByteArray()
+        val pdf = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n".encodeToByteArray()
+
+        assertEquals(Decision.ReadWhole(ImportLimits.MAX_TEXT_FILE_SIZE), ImportIntake.decide("riverlight.songsheet", utf16.size.toLong(), utf16))
+        assertEquals(Decision.LeaveUnread(isTooLarge = false), ImportIntake.decide("riverlight.songsheet", pdf.size.toLong(), pdf))
+    }
+
+    @Test
     fun `a file of an unknown type larger than a text is not read`() {
         assertEquals(Decision.LeaveUnread(isTooLarge = false), ImportIntake.decide("video.mp4", ImportLimits.MAX_ARCHIVE_SIZE + 1, ByteArray(512)))
         assertEquals(Decision.LeaveUnread(isTooLarge = false), ImportIntake.decide("notes", ImportLimits.MAX_TEXT_FILE_SIZE + 1, textHead))

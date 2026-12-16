@@ -143,6 +143,24 @@ internal class LibraryTextDecodingTest {
         assertFalse(LibraryFiles.holdsText(ByteArray(4_096)))
     }
 
+    @Test
+    fun `a picture a PDF a database and a zip never hold text`() {
+        val png = bytes(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52)
+        val pdf = "%PDF-1.7\n%\u00E2\u00E3\u00CF\u00D3\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n".encodeToByteArray()
+        val database = "SQLite format 3\u0000".encodeToByteArray() + bytes(0x10, 0x00, 0x01, 0x01, 0x00, 0x40, 0x20, 0x20)
+        val zip = bytes(0x50, 0x4B, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0x08, 0x00) + "a.cho".encodeToByteArray()
+        listOf(png, pdf, database, zip).forEach { assertFalse(LibraryFiles.holdsText(it), it.decodeToString()) }
+    }
+
+    @Test
+    fun `a short song keeps one stray control character but a few NUL bytes are no song`() {
+        assertTrue(LibraryFiles.holdsText("{title: A}\n[G]La\u001A".encodeToByteArray()))
+        assertTrue(LibraryFiles.holdsText("La\u000Bla".encodeToByteArray()))
+        assertFalse(LibraryFiles.holdsText("La\u000Bla\u001A".encodeToByteArray()))
+        assertFalse(LibraryFiles.holdsText(ByteArray(3)))
+        assertFalse(LibraryFiles.holdsText(ByteArray(1)))
+    }
+
     private fun utf16(text: String, isBigEndian: Boolean, hasMark: Boolean): ByteArray {
         val units = (if (hasMark) "\uFEFF" else "") + text
         return ByteArray(units.length * 2) { index ->
