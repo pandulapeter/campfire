@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_details
 import com.pandulapeter.campfire.presentation.resources.import_status_title
 import com.pandulapeter.campfire.presentation.resources.import_files
+import com.pandulapeter.campfire.presentation.resources.import_interrupted
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
 import com.pandulapeter.campfire.presentation.resources.import_result_songs
 import com.pandulapeter.campfire.presentation.resources.import_result_styles
@@ -47,6 +48,9 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonPrimitive
 import org.koin.dsl.module
 import java.io.File
 import kotlin.test.Test
@@ -73,8 +77,10 @@ internal class ImportFlowTest {
             runOnIdle { viewModel.importController.importFiles(listOf(secondSong)) }
             waitForDescription(pluralString(Res.plurals.import_review_confirm, 2))
 
+            // A quit drops the review on purpose, so the next start does not call the import cut off.
             restart()
             waitForDescription(string(Res.string.songs_new_song))
+            onAllNodesWithText(string(Res.string.import_interrupted)).assertCountEquals(0)
             onAllNodesWithText(string(Res.string.import_preview_title)).assertCountEquals(0)
             onAllNodesWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).assertCountEquals(0)
             assertEquals(before, songFileNames())
@@ -115,6 +121,16 @@ internal class ImportFlowTest {
             val setlistCount = File(library, "setlists").list().orEmpty().size
             openSettingsTab(string(Res.string.settings_library))
             waitForText(string(Res.string.settings_library_summary_with_styles, songFileNames().size, setlistCount, 1))
+        }
+
+    @Test
+    fun `a start after a process ended mid-import says so once`() =
+        runAppTest(extraPreferences = mapOf("isImportUnfinished" to JsonPrimitive(true))) {
+            waitForText(string(Res.string.import_interrupted))
+            waitForLibrary { storedPreferences()["isImportUnfinished"]?.jsonPrimitive?.boolean != true }
+            restart()
+            waitForDescription(string(Res.string.songs_new_song))
+            onAllNodesWithText(string(Res.string.import_interrupted)).assertCountEquals(0)
         }
 
     @Test

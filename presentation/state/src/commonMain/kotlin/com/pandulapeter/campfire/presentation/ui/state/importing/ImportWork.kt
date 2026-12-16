@@ -64,6 +64,8 @@ class ImportWork(
     private val scope: ApplicationScope,
     /** Also what [ImportController] reads a shared link's earlier imports with. */
     val useCases: ImportUseCases,
+    /** Kept by the import screen's report, see `ImportReportState`, and cleared by [settleBeforeExit]. */
+    val unfinishedImportMark: UnfinishedImportMark,
 ) {
 
     /**
@@ -173,12 +175,14 @@ class ImportWork(
      * every batch not yet settled (a review or a failure on screen, one waiting in the queue, the cancelled one, whose
      * controller settles it only a dispatch later) is settled here, and what each staged is deleted before this returns.
      * The process ends right after, and a deletion merely launched would leave an archive of up to 16 GB in the staging
-     * folder until a launch that may never come.
+     * folder until a launch that may never come. Nothing is left under way then, so the next launch is not told of an
+     * unfinished import: a quit drops a review on purpose.
      */
     internal suspend fun settleBeforeExit() {
         if (_state.value != ImportWorkState.IDLE) return
         counted.toList().forEach(::settle)
         stagingDeletions.toList().joinAll()
+        unfinishedImportMark.set(false)
     }
 
     /**

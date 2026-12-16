@@ -343,6 +343,7 @@ data class UserPreferences(
     val isSpreadTheWordShown: Boolean = false,
     /** What the update check remembers on this device, see [UpdateCheck]. Never exported or synced. */
     val updateCheck: UpdateCheck = UpdateCheck(),
+    val isImportUnfinished: Boolean = false,
 ) {
 
     companion object {

@@ -101,10 +101,11 @@ sealed interface ImportReport {
 }
 
 /**
- * Whether the import this report is about is lost with the process: every stage but [ImportReport.Finished], a report
- * still waiting behind the onboarding or a dialog to be shown included.
+ * Whether the import this report is about is cut off by the process ending: one being read, reviewed, or written, a report
+ * still waiting behind the onboarding or a dialog to be shown included. Not its result, nor a failure, which has already
+ * said that nothing was imported.
  */
-internal val ImportReport?.isUnfinished get() = this != null && this !is ImportReport.Finished
+internal val ImportReport?.isUnderWay get() = this is ImportReport.Loading || this is ImportReport.Review || this is ImportReport.Importing
 
 /**
  * Whether the import screen draws a progress line of its own while it shows this stage: reading the files

@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.lifecycle.SavedStateHandle
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
@@ -21,16 +20,20 @@ import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
+import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.ImportPreview
-import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -42,11 +45,18 @@ class ImportReportStateTest {
     private val leaves = mutableListOf<Boolean>()
     private lateinit var dialogHost: DialogHost
     private lateinit var state: ImportReportState
+    private lateinit var messageSink: MessageSink
+    private val storedPreferences = StoredPreferences()
 
-    private fun TestScope.startState() {
-        dialogHost = DialogHost(backgroundScope)
+    /**
+     * The view model's part, on [viewScope]: a test starts it again on a new scope, the last one cancelled, for the next
+     * start of the app, over the same [storedPreferences].
+     */
+    private fun TestScope.startState(viewScope: CoroutineScope = backgroundScope, isImportCarriedOver: Boolean = false) {
+        dialogHost = DialogHost(viewScope)
+        messageSink = MessageSink(viewScope)
         state = ImportReportState(
-            scope = backgroundScope,
+            scope = viewScope,
             dialogHost = dialogHost,
             backStack = backStack,
             updateBackStack = { update ->
@@ -56,10 +66,23 @@ class ImportReportStateTest {
             songTexts = MutableStateFlow(emptyMap()),
             editorDraft = MutableStateFlow<SongContent?>(null),
             hasUnsavedEditorText = { false },
-            savedStateStore = SavedStateStore(SavedStateHandle(), backgroundScope),
-            messageSink = MessageSink(backgroundScope),
-            isImportCarriedOver = false,
+            unfinishedImportMark = storedPreferences.unfinishedImportMark(),
+            messageSink = messageSink,
+            isImportCarriedOver = isImportCarriedOver,
         )
+    }
+
+    /** Ends the app's process behind [report] and starts it again, answering whether the new start said it was cut off. */
+    private fun TestScope.restartBehind(report: ImportReport?, isImportCarriedOver: Boolean = false): Boolean {
+        val process = CoroutineScope(backgroundScope.coroutineContext + Job(backgroundScope.coroutineContext[Job]))
+        startState(viewScope = process)
+        settle()
+        if (report != null) state.show(report)
+        settle()
+        process.cancel()
+        startState(isImportCarriedOver = isImportCarriedOver)
+        settle()
+        return messageSink.messageQueue.value.any { it.value == Message.ImportInterrupted }
     }
 
     private fun TestScope.settle() {
@@ -68,6 +91,31 @@ class ImportReportStateTest {
     }
 
     private val reportCount get() = backStack.count { it == CampfireDestination.ImportReport }
+
+    @Test
+    fun `the next start says that an import being read - reviewed - or written was cut off`() = runTest {
+        assertTrue(restartBehind(ImportReport.Loading(sourceName = "songs.zip")))
+        assertTrue(restartBehind(ImportReport.Review(plan = ImportPlan(), choices = ImportChoices(), isDemoLibrary = false)))
+        assertTrue(restartBehind(ImportReport.Importing))
+    }
+
+    @Test
+    fun `the next start says nothing after a result - a failure - or no import at all`() = runTest {
+        assertFalse(restartBehind(ImportReport.Finished(null)))
+        assertFalse(restartBehind(ImportReport.Failed(reason = ImportFailure.UNREADABLE, sourceName = null)))
+        assertFalse(restartBehind(null))
+    }
+
+    @Test
+    fun `an import cut off is said once and not again at the start after`() = runTest {
+        assertTrue(restartBehind(ImportReport.Importing))
+        assertFalse(restartBehind(null))
+    }
+
+    @Test
+    fun `an import the new view model takes over is not said to be cut off`() = runTest {
+        assertFalse(restartBehind(ImportReport.Importing, isImportCarriedOver = true))
+    }
 
     @Test
     fun `a report is put up only once no dialog is in the way`() = runTest {

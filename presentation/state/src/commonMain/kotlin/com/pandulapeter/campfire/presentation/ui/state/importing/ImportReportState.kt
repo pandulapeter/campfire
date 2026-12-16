@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
-import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -29,7 +28,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -40,6 +41,7 @@ import kotlinx.coroutines.launch
  *
  * @param updateBackStack Changes the back stack, see `Navigator.updateBackStack`.
  * @param hasUnsavedEditorText Whether the editor holds text that is not written yet, which the import screen waits for.
+ * @param unfinishedImportMark Kept in step with the import's report, see [startReportingInterruption].
  * @param isImportCarriedOver Whether the last view model left an import running in [ImportWork] (an Android activity
  *   destroyed while the process goes on), which this one takes over rather than calling it interrupted.
  */
@@ -51,7 +53,7 @@ class ImportReportState(
     private val songTexts: StateFlow<Map<String, String>>,
     private val editorDraft: StateFlow<SongContent?>,
     private val hasUnsavedEditorText: () -> Boolean,
-    private val savedStateStore: SavedStateStore,
+    private val unfinishedImportMark: UnfinishedImportMark,
     private val messageSink: MessageSink,
     private val isImportCarriedOver: Boolean,
 ) {
@@ -261,14 +263,18 @@ class ImportReportState(
     }
 
     /**
-     * Says that a process ended behind an unwritten import, and keeps [savedStateStore] noting whether one is. The
-     * import screen is never restored, and its plan is far too large to be saved, so a process ended behind an
-     * unwritten import says so instead. Read before the collector writes the first report over it.
+     * Says that a process, or a view model, ended behind an import under way, and keeps [unfinishedImportMark] noting
+     * whether one is. The import screen is never restored, and its plan is far too large to be saved, so the next start
+     * says so instead, once: the mark is read before the collector writes the first report over it.
      */
     private fun startReportingInterruption() {
-        val wasImportInterrupted = savedStateStore.restore<Boolean>(SavedStateStore.IMPORT_UNFINISHED_KEY) == true
-        scope.launch { importReport.collect { savedStateStore.persist(SavedStateStore.IMPORT_UNFINISHED_KEY, it.isUnfinished) } }
-        if (wasImportInterrupted && !isImportCarriedOver) messageSink.sendMessage(Message.ImportInterrupted)
+        scope.launch {
+            if (unfinishedImportMark.isSet() && !isImportCarriedOver) {
+                println("Import: the last one was cut off by the app closing")
+                messageSink.sendMessage(Message.ImportInterrupted)
+            }
+            importReport.map { it.isUnderWay }.distinctUntilChanged().collect { unfinishedImportMark.set(it) }
+        }
     }
 
     /**

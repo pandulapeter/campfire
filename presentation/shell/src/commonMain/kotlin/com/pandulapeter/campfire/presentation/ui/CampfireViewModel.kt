@@ -451,7 +451,7 @@ class CampfireViewModel(
         songTexts = songTextStore.songTexts,
         editorDraft = editorSession.editorDraft,
         hasUnsavedEditorText = { editorSession.hasUnsavedEditorText() },
-        savedStateStore = savedStateStore,
+        unfinishedImportMark = importWork.unfinishedImportMark,
         messageSink = messageSink,
         isImportCarriedOver = importWork.isImporting.value,
     )

@@ -117,6 +117,7 @@ internal data class UserPreferencesDocument(
     val latestUpdateVersion: String? = null,
     val dismissedUpdateVersion: String? = null,
     val updateDismissedAtEpochMillis: Long? = null,
+    val isImportUnfinished: Boolean = false,
 )
 
 @Serializable

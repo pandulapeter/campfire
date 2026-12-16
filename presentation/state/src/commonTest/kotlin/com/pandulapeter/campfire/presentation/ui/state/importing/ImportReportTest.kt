@@ -23,18 +23,18 @@ import kotlin.test.assertTrue
 class ImportReportTest {
 
     @Test
-    fun `every stage before the result is an import the process would lose`() {
-        assertTrue(ImportReport.Loading(sourceName = "songs.zip").isUnfinished)
-        assertTrue(ImportReport.Failed(reason = ImportFailure.UNREADABLE, sourceName = null).isUnfinished)
-        assertTrue(ImportReport.Review(plan = ImportPlan(), choices = ImportChoices(), isDemoLibrary = false).isUnfinished)
-        assertTrue(ImportReport.Importing.isUnfinished)
+    fun `an import being read - reviewed - or written is one the process ending would cut off`() {
+        assertTrue(ImportReport.Loading(sourceName = "songs.zip").isUnderWay)
+        assertTrue(ImportReport.Review(plan = ImportPlan(), choices = ImportChoices(), isDemoLibrary = false).isUnderWay)
+        assertTrue(ImportReport.Importing.isUnderWay)
     }
 
     @Test
-    fun `a result or no report at all loses nothing with the process`() {
-        assertFalse(ImportReport.Finished(ImportResult(importedSongFileNames = listOf("a.cho"))).isUnfinished)
-        assertFalse(ImportReport.Finished(null).isUnfinished)
-        assertFalse((null as ImportReport?).isUnfinished)
+    fun `a result - a failure - or no report at all is no import under way`() {
+        assertFalse(ImportReport.Finished(ImportResult(importedSongFileNames = listOf("a.cho"))).isUnderWay)
+        assertFalse(ImportReport.Finished(null).isUnderWay)
+        assertFalse(ImportReport.Failed(reason = ImportFailure.UNREADABLE, sourceName = null).isUnderWay)
+        assertFalse((null as ImportReport?).isUnderWay)
     }
 
     @Test

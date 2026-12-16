@@ -125,6 +125,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
         dismissedVersion = dismissedUpdateVersion?.takeIf { it.isNotBlank() },
         dismissedAtEpochMillis = updateDismissedAtEpochMillis,
     ),
+    isImportUnfinished = isImportUnfinished,
 )
 
 internal fun UserPreferences.toDocument() = UserPreferencesDocument(
@@ -212,6 +213,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     latestUpdateVersion = updateCheck.latestVersion,
     dismissedUpdateVersion = updateCheck.dismissedVersion,
     updateDismissedAtEpochMillis = updateCheck.dismissedAtEpochMillis,
+    isImportUnfinished = isImportUnfinished,
 )
 
 internal fun PrintSettingsDocument.toModel() = PrintSettings(

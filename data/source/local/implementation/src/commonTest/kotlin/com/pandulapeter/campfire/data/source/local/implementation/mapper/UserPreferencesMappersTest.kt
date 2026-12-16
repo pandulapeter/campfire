@@ -490,6 +490,14 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
+    fun `the unfinished import mark survives saving and reloading and an older file reads as none`() {
+        val preferences = UserPreferencesDocument().toModel().copy(isImportUnfinished = true)
+        val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel()
+        assertTrue(reloaded.isImportUnfinished)
+        assertFalse(UserPreferencesDocumentFormat.decode("{\"songOpenCount\": 3}").document.toModel().isImportUnfinished)
+    }
+
+    @Test
     fun `a metronome value out of range is held within it`() {
         val preferences = UserPreferencesDocument(metronomeSettings = MetronomeSettingsDocument(volume = 4f, bpm = 1_000), tempos = mapOf("a.cho" to 5, "b.cho" to 96))
             .toModel()

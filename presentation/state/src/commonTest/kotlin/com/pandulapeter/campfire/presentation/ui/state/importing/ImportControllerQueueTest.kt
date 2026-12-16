@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.lifecycle.SavedStateHandle
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
 import com.pandulapeter.campfire.data.model.importing.ImportBookkeeping
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
@@ -60,7 +59,6 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.ImportPreview
-import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import com.pandulapeter.campfire.presentation.ui.state.SongLookup
 import com.pandulapeter.campfire.presentation.ApplicationScope
 import kotlinx.coroutines.CompletableDeferred
@@ -136,6 +134,9 @@ class ImportControllerQueueTest {
     private lateinit var reportState: ImportReportState
 
     private lateinit var work: ImportWork
+
+    /** The device's preferences, which a write cut off by the process ending leaves its mark in. */
+    private val storedPreferences = StoredPreferences()
 
     /** Held open by a test, so that a preparation or a write is still running when it clears the view model. */
     private var prepareGate: CompletableDeferred<Unit>? = null
@@ -238,6 +239,7 @@ class ImportControllerQueueTest {
                     override suspend fun documentScoresOf(lines: List<PageLine>): List<PageLineScores>? = null
                 },
             ),
+            unfinishedImportMark = storedPreferences.unfinishedImportMark(),
         ).also { it.minimumTextLoading = Duration.ZERO }
         dialogHost = DialogHost(viewScope)
         messageSink = MessageSink(viewScope)
@@ -252,7 +254,7 @@ class ImportControllerQueueTest {
             songTexts = MutableStateFlow(emptyMap()),
             editorDraft = MutableStateFlow<SongContent?>(null),
             hasUnsavedEditorText = { false },
-            savedStateStore = SavedStateStore(SavedStateHandle(), viewScope),
+            unfinishedImportMark = work.unfinishedImportMark,
             messageSink = messageSink,
             isImportCarriedOver = work.isImporting.value,
         )
@@ -923,6 +925,31 @@ class ImportControllerQueueTest {
         settle()
         assertEquals(1, importCount)
         assertEquals(setOf(STAGED_ARCHIVE.staged!!, STAGED_PICTURE), deletedStaging.toSet())
+    }
+
+    @Test
+    fun `an import stays marked as unfinished on the device from its review through its write and no longer once written`() = runTest {
+        val gate = CompletableDeferred<Unit>().also { writeGate = it }
+        startController()
+        enqueueTwoSongs()
+        settle()
+        assertTrue(storedPreferences.preferences.value.isImportUnfinished)
+        controller.resolveImport()
+        settle()
+        assertTrue(storedPreferences.preferences.value.isImportUnfinished)
+        gate.complete(Unit)
+        settle()
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+    }
+
+    @Test
+    fun `a quit with a review on screen leaves no import marked as unfinished`() = runTest {
+        startController()
+        enqueueTwoSongs()
+        settle()
+        assertTrue(storedPreferences.preferences.value.isImportUnfinished)
+        work.settleBeforeExit()
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
     }
 
     @Test

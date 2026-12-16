@@ -22,8 +22,8 @@
   it for a new one. `SongEditor`'s `contentKey` excludes `shouldStartInsideFirstSection` (how it opens, not which
   editor); a new song's editor is keyed by its `entryKey`, so the first Save, rewriting its file name in place, is not a
   new editor sliding in.
-- `ImportReport` carries nothing (one import at a time) and is never restored; `Message.ImportInterrupted` says so where
-  the import had not been written yet (a flag saved beside the back stack). A `SongDetails` with an `importPreview` is
+- `ImportReport` carries nothing (one import at a time) and is never restored; `Message.ImportInterrupted` says so at
+  the next start (`UnfinishedImportMark`, a preference, not saved state: every platform's process can end mid-import). A `SongDetails` with an `importPreview` is
   dropped on restore the same way.
 - Top level selection resets the stack to `[home, tab?]`, so Back always returns there. **The bottom of every stack is
   the home screen** (`TopLevel.home`: the first top level screen switched on, so Settings once everything is off);
