@@ -15,7 +15,7 @@ actual val isAppleKeyboard
     get() = when (PlatformImpersonation.platform) {
         ImpersonatedPlatform.MACOS, ImpersonatedPlatform.IOS -> true
         ImpersonatedPlatform.WINDOWS, ImpersonatedPlatform.ANDROID -> false
-        null -> System.getProperty("os.name").orEmpty().lowercase().let { it.contains("mac") || it.contains("darwin") }
+        null -> isMacOs
     }
 
 @Composable

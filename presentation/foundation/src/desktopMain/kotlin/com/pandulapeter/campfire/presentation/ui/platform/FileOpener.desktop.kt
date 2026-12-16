@@ -56,10 +56,9 @@ private object DesktopFileOpener : FileOpener {
     }
 
     private fun openWithSystemCommand(file: File) = try {
-        val osName = System.getProperty("os.name").orEmpty().lowercase()
         val command = when {
-            "mac" in osName || "darwin" in osName -> listOf("open", file.absolutePath)
-            "win" in osName -> listOf("cmd", "/c", "start", "", file.absolutePath)
+            isMacOs -> listOf("open", file.absolutePath)
+            isWindows -> listOf("cmd", "/c", "start", "", file.absolutePath)
             else -> listOf("xdg-open", file.absolutePath)
         }
         ProcessBuilder(command)

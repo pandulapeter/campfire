@@ -19,11 +19,8 @@ import androidx.compose.runtime.remember
  */
 @Composable
 actual fun rememberMicrophonePermission(): MicrophonePermission = remember {
-    val operatingSystem = System.getProperty("os.name").orEmpty().lowercase()
-    val isMac = "mac" in operatingSystem || "darwin" in operatingSystem
-    val isWindows = !isMac && "win" in operatingSystem
     val settingsUrl = when {
-        isMac -> "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
+        isMacOs -> "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone"
         isWindows -> "ms-settings:privacy-microphone"
         else -> null
     }

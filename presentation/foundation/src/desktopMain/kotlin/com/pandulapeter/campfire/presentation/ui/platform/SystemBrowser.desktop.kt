@@ -36,12 +36,7 @@ internal class DesktopSystemBrowser : SystemBrowser {
  */
 fun openUrl(url: String) = (!isSystemAddress(url) && openWithAwt(url)) || openWithSystemCommand(url)
 
-private fun isSystemAddress(url: String) = (isMac() || isWindows()) && !url.startsWith("http://") && !url.startsWith("https://")
-
-private fun isMac() = System.getProperty("os.name").orEmpty().lowercase().let { "mac" in it || "darwin" in it }
-
-// "darwin" has a "win" in it as well, so the two are not independent questions.
-private fun isWindows() = !isMac() && System.getProperty("os.name").orEmpty().lowercase().contains("win")
+private fun isSystemAddress(url: String) = (isMacOs || isWindows) && !url.startsWith("http://") && !url.startsWith("https://")
 
 /** `getDesktop` throws where `isDesktopSupported` says no, so it is only asked for after that has said yes. */
 private fun openWithAwt(url: String) = try {
@@ -59,10 +54,9 @@ private fun openWithAwt(url: String) = try {
 }
 
 private fun openWithSystemCommand(url: String) = try {
-    val osName = System.getProperty("os.name").orEmpty().lowercase()
     val command = when {
-        "mac" in osName -> arrayOf("open", url)
-        "win" in osName -> arrayOf("rundll32", "url.dll,FileProtocolHandler", url)
+        isMacOs -> arrayOf("open", url)
+        isWindows -> arrayOf("rundll32", "url.dll,FileProtocolHandler", url)
         else -> arrayOf("xdg-open", url)
     }
     // Discarded rather than piped: xdg-open may become the browser itself, which then writes its log into a pipe

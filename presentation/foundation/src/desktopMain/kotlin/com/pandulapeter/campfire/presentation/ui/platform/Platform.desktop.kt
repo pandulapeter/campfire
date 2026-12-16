@@ -63,7 +63,7 @@ actual val wheelNotchDistance get() = if (isMacOs) 10.dp else 100.dp
 
 private val operatingSystem get() = System.getProperty("os.name").orEmpty().lowercase()
 
-private val isMacOs get() = operatingSystem.contains("mac") || operatingSystem.contains("darwin")
+internal val isMacOs get() = operatingSystem.contains("mac") || operatingSystem.contains("darwin")
 
 // "darwin" has a "win" in it as well, so the two are not independent questions.
 internal val isWindows get() = !isMacOs && operatingSystem.contains("win")
