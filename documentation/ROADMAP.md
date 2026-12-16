@@ -12,7 +12,6 @@
 What's planned for Campfire, grouped by area.
 
 ## In progress
-- Add an in-app link to the Christmas setlist during December
 - **The page model's retrain with Persian songs**: its corpus is ready, and the training runs on the owner's Mac, never in
   CI. Plan: [page-model-persian-retrain.md](plans/page-model-persian-retrain.md)
 
