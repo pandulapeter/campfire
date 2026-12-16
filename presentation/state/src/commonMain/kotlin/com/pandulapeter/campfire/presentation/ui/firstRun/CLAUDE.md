@@ -57,4 +57,5 @@
   skipped in favor of the onboarding.
 - An empty `whats_new_message` suppresses the dialog and still records the version, unless the release has a card
   (`whats_new_card_title`, shown above the changes); the prepare-release skill replaces or clears both for every release.
-  A card only when the owner asks for one, and its button opens only a page of Campfire's own website.
+  A card only when the owner asks for one, and its button leads only to Campfire's own website: a page there, or a zip
+  it offers (a `2.site` link), which closes the dialog and is imported in the app (`ImportRequest.isOffer`).

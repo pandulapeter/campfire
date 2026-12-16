@@ -46,7 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.CloseWhenRequested
  */
 @Composable
 fun WhatsNewDialog(
-    onOpenUrl: (String) -> Unit,
+    onOpenCard: (url: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     CloseWhenRequested(onDismiss)
@@ -73,7 +73,7 @@ fun WhatsNewDialog(
                     .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                WhatsNewCard(onOpenUrl = onOpenUrl)
+                WhatsNewCard(onOpen = onOpenCard)
                 changes.forEach { (headline, description) ->
                     Row(
                         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},

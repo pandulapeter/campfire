@@ -74,7 +74,10 @@ How files, texts, links, and pages become an import.
   stays text. Every way ends in `ImportController.importSharedLink`: a newer version's link is a snackbar, any other is
   downloaded from the address `SharedLink.Readable.downloadUrl` builds (never one the text names) and reviewed, unless
   the library holds all of it as it is: one song is then opened, one setlist scrolled to (`librarySetlist`), and a
-  snackbar says it is already there.
+  snackbar says it is already there. A link's setlist is opened once imported too, unless something was left out or the
+  import screen was left meanwhile (`itemToOpen`).
+- **Only what the app itself offers is written with no review** (`ImportRequest.isOffer`: What's new's card, never a link
+  that arrived): its contents are Campfire's own and asked for by name. A taken name still brings the review up.
 - What the review chose is written by `ApplyImportUseCase`, with what it records for the demo and each shared link;
   the link's trust rule (`sharedLinkChoices`) is `:data:model`'s.
 - Summaries report unreadable documents separately and append the number of converted songs actually written.

@@ -18,7 +18,7 @@ Importing, Finished), crossfading rather than replacing dialogs. What the review
 
 - Pushed only once no dialog is up, no editor with unsaved text is on the stack, and the onboarding is not; reading runs
   meanwhile.
-- Not reviewed: the demo library, shown only for a taken name. While the songs are on, a batch that is one song is
+- Not reviewed: the demo library and What's new's offer (`ui/state/importing`), but for a taken name. While the songs are on, a batch that is one song is
   previewed instead (`ui/screens/songDetails/CLAUDE.md`), and one the library holds as it is is opened, saying so in one
   line rather than in counts. A single song file is read behind no screen; anything else shows Loading here first.
 - **One review at a time**: a batch arriving while a review is up (dropped, opened with, shared, picked, a shared link)

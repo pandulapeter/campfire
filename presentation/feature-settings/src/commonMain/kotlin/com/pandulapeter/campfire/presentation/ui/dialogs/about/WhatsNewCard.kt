@@ -30,7 +30,10 @@ import com.pandulapeter.campfire.presentation.resources.whats_new_card_message
 import com.pandulapeter.campfire.presentation.resources.whats_new_card_title
 import com.pandulapeter.campfire.presentation.ui.platform.WEBSITE_URL
 
-/** What the card's button opens: a page of Campfire's own website, set with the card's texts for the release it is in. */
+/**
+ * What the card's button leads to, set with the card's texts for the release it is in: a page of Campfire's own website,
+ * or a link to a zip the website offers, which is imported without leaving the app.
+ */
 private const val WHATS_NEW_CARD_URL = "${WEBSITE_URL}s/#2.site.setlist.christmas-2026.Christmas%20by%20the%20Campfire"
 
 /**
@@ -40,7 +43,7 @@ private const val WHATS_NEW_CARD_URL = "${WEBSITE_URL}s/#2.site.setlist.christma
 @Composable
 internal fun WhatsNewCard(
     modifier: Modifier = Modifier,
-    onOpenUrl: (String) -> Unit,
+    onOpen: (url: String) -> Unit,
 ) {
     val title = stringResource(Res.string.whats_new_card_title)
     if (title.isBlank()) return
@@ -67,8 +70,8 @@ internal fun WhatsNewCard(
                 OutlinedButton(
                     modifier = Modifier.padding(top = 4.dp),
                     onClick = {
-                        println("What's new: opened the card's page")
-                        onOpenUrl(WHATS_NEW_CARD_URL)
+                        println("What's new: pressed the card's button")
+                        onOpen(WHATS_NEW_CARD_URL)
                     },
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalContentColor.current),
                     border = BorderStroke(width = 1.dp, color = LocalContentColor.current),

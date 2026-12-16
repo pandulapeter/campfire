@@ -163,6 +163,9 @@ class ImportController(
         }
     }
 
+    /** A zip of Campfire's own website the app itself offers (`WhatsNewCard`), see [ImportRequest.isOffer]. */
+    fun importOffer(file: SharedLink.WebsiteFile) = enqueueImport(ImportSource.SharedLink(file), shouldOpenSong = true, sharedLinkKey = file.importKey, isOffer = true)
+
     /**
      * Puts a batch at the end of [ImportWork.queue] and returns what completes once it is over: reviewed, the import the
      * review decided on written, and its result dismissed, or its new song open in the editor, whose draft holds it from
@@ -175,7 +178,7 @@ class ImportController(
      *   library holds is opened; anything else - a songbook pasted whole - is the import it would be as a file.
      * @param suggestion The title and artist a shared text's subject suggests, which the editor opened on it fills in for
      *   what the text does not declare.
-     * @param sharedLinkKey See [ImportRequest.sharedLinkKey].
+     * @param sharedLinkKey See [ImportRequest.sharedLinkKey], and [ImportRequest.isOffer] for [isOffer].
      */
     fun enqueueImport(
         source: ImportSource,
@@ -186,6 +189,7 @@ class ImportController(
         isNewSongFromText: Boolean = false,
         suggestion: PageTitle? = null,
         sharedLinkKey: String? = null,
+        isOffer: Boolean = false,
     ): CompletableDeferred<Unit> {
         val request = ImportRequest(
             source = source,
@@ -196,6 +200,7 @@ class ImportController(
             isNewSongFromText = isNewSongFromText,
             suggestion = suggestion,
             sharedLinkKey = sharedLinkKey,
+            isOffer = isOffer,
         )
         if (source.isEmpty) {
             request.settled.complete(Unit)
@@ -385,6 +390,7 @@ class ImportController(
                 val plan = outcome.plan.withImageFilesSkipped()
                 // A text is read with the import screen up (isReportedWhileRead), which its editor replaces.
                 val newSong = if ((!isReviewed || request.isReadForEditor) && areSongsEnabled) (if (request.isNewSongFromText) plan.newSongOf() else outcome.plan.pictureSong()) else null
+                val linkParts = listOfNotNull(request.sharedLinkKey?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) })
                 val isPreviewed = request.shouldReview && areSongsEnabled && !request.isNewSongFromText && plan.isPreviewed
                 if (newSong != null) {
                     // The editor is not an import, and leaving it unsaved writes nothing: no progress bar runs under it,
@@ -400,14 +406,13 @@ class ImportController(
                         plan = plan,
                         choices = ImportChoices(),
                         request = request,
-                        sharedLinkParts = listOfNotNull(request.sharedLinkKey?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) }),
+                        sharedLinkParts = linkParts,
                         isReported = isReviewed,
                         opensLibraryItem = true,
                     )
-                } else if (request.shouldReview || plan.hasConflicts) {
+                } else if (request.isReviewNeeded(plan, areSongsEnabled)) {
                     activeRequest = request
-                    // Nothing is happening while the review is on screen, and a progress bar under it would say otherwise.
-                    // The report, which is set first, is what keeps the next batch waiting from here on.
+                    // Nothing is happening while the review is on screen, whose report keeps the next batch waiting from here on.
                     // Opening a shared link again is how its recipient updates, and Keep both would leave a numbered copy of
                     // every changed song each time. Only the names this link wrote here before are its to update, though: any
                     // other taken name may be the recipient's own song, which a stranger's link must not start on Replace.
@@ -420,17 +425,19 @@ class ImportController(
                         sharedLinkUpdateCount = choices.conflictResolutions.size,
                         isSongPreview = isPreviewed,
                     )
-                    sharedLinkParts = listOfNotNull(request.sharedLinkKey?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) })
+                    sharedLinkParts = linkParts
                     if (isReviewed) reportState.showInPlace(review) else reportState.show(review)
                     _isImporting.value = false
                 } else {
-                    // Only the demo library, which is asked for by name and known, is written without being asked about.
+                    // Only what is asked for by name and known is written without being asked about, see isReviewNeeded.
+                    activeRequest = null
+                    if (isReviewed) reportState.report = ImportReport.Importing
                     applyImportPlan(
                         plan = plan,
                         choices = ImportChoices(),
                         request = request,
-                        sharedLinkParts = listOfNotNull(request.sharedLinkKey?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) }),
-                        isReported = false,
+                        sharedLinkParts = linkParts,
+                        isReported = isReviewed,
                     )
                 }
             }
@@ -552,15 +559,8 @@ class ImportController(
                 bookkeeping = (if (request.isDemoLibrary) DemoLibrary.bookkeeping else ImportBookkeeping()).copy(sharedLinkParts = sharedLinkParts),
             ) { if (request.shouldAnnounceResult) _importProgress.value = it }
             _importProgress.value = null
-            val songToOpen = songToOpen(
-                plan = plan,
-                result = result,
-                shouldOpenSong = (request.shouldOpenSong || request.isNewSongFromText || opensLibraryItem) && areSongsEnabled(),
-                isConvertedSongOpened = request.isNewSongFromText || opensLibraryItem,
-            )
-            val itemToOpen = plan.librarySetlist?.takeIf { opensLibraryItem && !result.isFailed && areSongsEnabled() }
-                ?.let { LibraryItemToOpen.Setlist(it.fileName) } ?: songToOpen?.let(LibraryItemToOpen::Song)
             val isReportShown = isReported && reportState.isOnBackStack
+            val itemToOpen = if (areSongsEnabled()) itemToOpen(plan, result, request, opensLibraryItem, isLeft = isReported && !isReportShown) else null
             val previewedSong = result.importedSongFileNames.singleOrNull()?.takeIf { !result.isFailed }
             when {
                 preview != null && isReportShown && previewedSong != null -> showImportedPreview(previewedSong, result, request)
@@ -591,7 +591,7 @@ class ImportController(
                         // import screen would, rather than going on top of its pages. Finishing the onboarding puts it in
                         // the onboarding's place itself (see `ImportReportState.screenAfterOnboarding`), which leaves
                         // nothing to open here; any other way out leaves it to this.
-                        reportState.songAfterOnboarding = songToOpen
+                        reportState.songAfterOnboarding = (itemToOpen as? LibraryItemToOpen.Song)?.fileName
                         try {
                             snapshotFlow { backStack.none { it is CampfireDestination.Onboarding } }.first { it }
                         } finally {
@@ -602,7 +602,7 @@ class ImportController(
                     if (request.shouldAnnounceResult) {
                         // A lone song or setlist opened from the library wrote nothing, which one sentence says better than counts.
                         messageSink.sendMessage(
-                            if (opensLibraryItem && result.restoredFileCount == 0) Message.AlreadyInLibrary else Message.ImportFinished(result, hasDetails = false),
+                            if (opensLibraryItem && result.restoredFileCount == 0) Message.AlreadyInLibrary else Message.ImportFinished(result, hasDetails = !opensLibraryItem && itemToOpen is LibraryItemToOpen.Setlist),
                         )
                     }
                 }

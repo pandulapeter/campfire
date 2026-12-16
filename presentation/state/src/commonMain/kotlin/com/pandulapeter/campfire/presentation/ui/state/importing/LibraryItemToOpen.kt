@@ -9,11 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
+import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.ImportResult
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * What an import that turned out to hold only what the library already has opens instead of a review, see `librarySong`
- * and `librarySetlist`.
+ * What an import opens once it is over, see [itemToOpen].
  */
 sealed interface LibraryItemToOpen {
 
@@ -22,6 +23,36 @@ sealed interface LibraryItemToOpen {
 
     /** The library's own setlist, by its file name, scrolled to on the setlists screen. */
     data class Setlist(val fileName: String) : LibraryItemToOpen
+}
+
+/**
+ * What an import of [plan] that ended in [result] opens: the one song or setlist the library already held as it is
+ * ([opensLibraryItem]), the setlist a link brought, or the one song asked for ([songToOpen]). A link's setlist is opened
+ * only where nothing of the link was left out, which the import screen lists instead.
+ *
+ * @param isLeft Whether the import screen was left while the import was written, a choice not to be taken to its setlist.
+ */
+internal fun itemToOpen(
+    plan: ImportPlan,
+    result: ImportResult,
+    request: ImportRequest,
+    opensLibraryItem: Boolean,
+    isLeft: Boolean,
+): LibraryItemToOpen? {
+    val setlistFileName = when {
+        opensLibraryItem -> plan.librarySetlist?.fileName?.takeIf { !result.isFailed }
+        request.sharedLinkKey != null && result.isClean && !isLeft -> plan.setlists.singleOrNull()?.let { setlist ->
+            // Written under the name the result tells, or found in the library as it is while some of its songs were not.
+            result.importedSetlistFileNames.singleOrNull() ?: setlist.fileName.takeIf { setlist.status == ImportPlan.Status.IDENTICAL }
+        }
+        else -> null
+    }
+    return setlistFileName?.let(LibraryItemToOpen::Setlist) ?: songToOpen(
+        plan = plan,
+        result = result,
+        shouldOpenSong = request.shouldOpenSong || request.isNewSongFromText || opensLibraryItem,
+        isConvertedSongOpened = request.isNewSongFromText || opensLibraryItem,
+    )?.let(LibraryItemToOpen::Song)
 }
 
 /**

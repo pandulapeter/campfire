@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
+import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.model.importing.StagedFileMissingException
 import com.pandulapeter.campfire.data.model.importing.sharedLinkChoices
@@ -34,6 +35,8 @@ import kotlinx.coroutines.CompletableDeferred
  *   page read by its address that came with none takes its own title (`ImportWork`).
  * @param sharedLinkKey The `importKey` of the shared link the batch is, kept past [source] being emptied: what the import
  *   writes under its own names is remembered for it, see [sharedLinkChoices].
+ * @param isOffer A file of Campfire's own website that a button of the app offers by name. It is reported like any
+ *   import while it downloads, but written without a review unless there is something to ask, see [isReviewNeeded].
  */
 class ImportRequest(
     var source: ImportSource,
@@ -44,6 +47,7 @@ class ImportRequest(
     val isNewSongFromText: Boolean = false,
     var suggestion: PageTitle? = null,
     val sharedLinkKey: String? = null,
+    val isOffer: Boolean = false,
     val settled: CompletableDeferred<Unit> = CompletableDeferred(),
 ) {
 
@@ -65,6 +69,14 @@ class ImportRequest(
      * staged file gone fails before writing anything, and Try again reads this again.
      */
     private var stagedSource: ImportSource? = null
+
+    /**
+     * Whether [plan] is put to the user before it is written: always, but for the demo library and an [isOffer], whose
+     * contents are known and were asked for by name. Those are reviewed only over a name already taken, and an offer also
+     * where a file of it could not be read or the songs are switched off, which the review warns about.
+     */
+    fun isReviewNeeded(plan: ImportPlan, areSongsEnabled: Boolean) = plan.hasConflicts ||
+        shouldReview && !(isOffer && areSongsEnabled && plan.skippedFiles.isEmpty())
 
     /** Empties [source] once its plan is made, keeping what of it was staged ([stagedSource]). */
     fun forgetSource() {

@@ -152,7 +152,7 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 
 ### Importing
 
-- Nothing from outside is written before Import (or the editor's Save); existing files are skipped, collisions numbered
+- Nothing from outside (What's new's own offer aside) is written before Import (or the editor's Save); existing files are skipped, collisions numbered
   or replaced after confirmation; files and drops are taken in read only mode too: `ui/state/importing`,
   `ui/screens/importReport`.
 - Documents, other apps' songs and backups, ABC tunes, and pasted pages are converted on the device, never uploaded, and

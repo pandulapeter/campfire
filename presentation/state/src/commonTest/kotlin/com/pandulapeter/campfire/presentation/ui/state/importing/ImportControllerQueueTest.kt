@@ -197,7 +197,11 @@ class ImportControllerQueueTest {
                             if (isKeptBoth) entry.fileName.replace(".cho", "_2.cho") else entry.fileName
                         }
                         if (isLibraryIndexedAtOnce) library.value = library.value.withSongs(written)
-                        val result = ImportResult(importedSongFileNames = written, isFailed = isResultFailed)
+                        val result = ImportResult(
+                            importedSongFileNames = written,
+                            importedSetlistFileNames = plan.setlists.filter { it.status != ImportPlan.Status.IDENTICAL }.map { it.fileName },
+                            isFailed = isResultFailed,
+                        )
                         bookkeeping.sharedLinkParts.forEach { part ->
                             val linkPlan = part.of(plan)
                             rememberedSharedLinkImports += part.linkKey to
@@ -873,6 +877,102 @@ class ImportControllerQueueTest {
     }
 
     @Test
+    fun `a shared setlist is opened once its review is imported`() = runTest {
+        download = ImportDownload.File(name = "abcdefghijklmnop.zip", bytes = ZIP_BYTES)
+        plannedSetlists = listOf(setlistEntry("gig.setlist.json", status = ImportPlan.Status.NEW))
+        startController()
+        controller.importSharedLink(sharedLink)
+        settle()
+        assertIs<ImportReport.Review>(reportState.importReport.value)
+        assertTrue(openedSetlists.isEmpty())
+        controller.confirmImport()
+        settle()
+        assertEquals(listOf("gig.setlist.json"), openedSetlists)
+        assertNull(reportState.importReport.value)
+        assertTrue(CampfireDestination.ImportReport !in backStack)
+    }
+
+    @Test
+    fun `an import screen left while a shared setlist is written is not followed by the setlist`() = runTest {
+        download = ImportDownload.File(name = "abcdefghijklmnop.zip", bytes = ZIP_BYTES)
+        plannedSetlists = listOf(setlistEntry("gig.setlist.json", status = ImportPlan.Status.NEW))
+        startController()
+        controller.importSharedLink(sharedLink)
+        settle()
+        writeGate = CompletableDeferred()
+        controller.confirmImport()
+        runCurrent()
+        leaveImportReport()
+        writeGate?.complete(Unit)
+        settle()
+        assertTrue(openedSetlists.isEmpty())
+        assertIs<Message.ImportFinished>(messageSink.messageQueue.value.single().value)
+    }
+
+    @Test
+    fun `an offer pressed in a dialog is written without a review and its setlist opened once the dialog is gone`() = runTest {
+        download = ImportDownload.File(name = "christmas-2026.zip", bytes = ZIP_BYTES)
+        plannedSetlists = listOf(setlistEntry("christmas.setlist.json", status = ImportPlan.Status.NEW))
+        prepareGate = CompletableDeferred()
+        startController()
+        dialogHost.showDialog(DialogType.WhatsNew)
+        controller.importOffer(offer)
+        dialogHost.dismissDialog()
+        settle()
+        assertIs<ImportReport.Loading>(reportState.importReport.value)
+        assertTrue(CampfireDestination.ImportReport in backStack)
+        prepareGate?.complete(Unit)
+        settle()
+        assertEquals(1, importCount)
+        assertEquals(listOf("christmas.setlist.json"), openedSetlists)
+        assertNull(reportState.importReport.value)
+        assertTrue(CampfireDestination.ImportReport !in backStack)
+    }
+
+    @Test
+    fun `an offer is reviewed where a name is taken and opened once imported`() = runTest {
+        download = ImportDownload.File(name = "christmas-2026.zip", bytes = ZIP_BYTES)
+        plannedSongs = listOf(songEntry("silent_night.cho", status = ImportPlan.Status.CONFLICTING))
+        plannedSetlists = listOf(setlistEntry("christmas.setlist.json", status = ImportPlan.Status.NEW))
+        startController()
+        controller.importOffer(offer)
+        settle()
+        val review = assertIs<ImportReport.Review>(reportState.importReport.value)
+        assertEquals(ImportConflictResolution.KEEP_BOTH, review.choices.conflictResolution)
+        assertEquals(0, importCount)
+        controller.confirmImport()
+        settle()
+        assertEquals(listOf("christmas.setlist.json"), openedSetlists)
+    }
+
+    @Test
+    fun `an offer that cannot be downloaded can be tried again`() = runTest {
+        startController()
+        controller.importOffer(offer)
+        settle()
+        assertTrue(assertIs<ImportReport.Failed>(reportState.importReport.value).canRetry)
+        download = ImportDownload.File(name = "christmas-2026.zip", bytes = ZIP_BYTES)
+        plannedSetlists = listOf(setlistEntry("christmas.setlist.json", status = ImportPlan.Status.NEW))
+        controller.retryImport()
+        settle()
+        assertEquals(listOf("christmas.setlist.json"), openedSetlists)
+    }
+
+    @Test
+    fun `an offer is reviewed with the songs switched off and opens nothing`() = runTest {
+        areSongsEnabled = false
+        download = ImportDownload.File(name = "christmas-2026.zip", bytes = ZIP_BYTES)
+        plannedSetlists = listOf(setlistEntry("christmas.setlist.json", status = ImportPlan.Status.NEW))
+        startController()
+        controller.importOffer(offer)
+        settle()
+        assertIs<ImportReport.Review>(reportState.importReport.value)
+        controller.confirmImport()
+        settle()
+        assertTrue(openedSetlists.isEmpty())
+    }
+
+    @Test
     fun `a file imported any other way keeps both by default`() = runTest {
         plannedSongs = listOf(songEntry("riverlight.cho", status = ImportPlan.Status.CONFLICTING))
         startController()
@@ -1298,6 +1398,8 @@ class ImportControllerQueueTest {
         settle()
         assertEquals(listOf("other.cho"), assertIs<ImportReport.Review>(reportState.importReport.value).plan.songs.map { it.fileName })
     }
+
+    private val offer = assertIs<SharedLink.WebsiteFile>(ShareLinks.parse("campfire://s/2.site.setlist.christmas-2026.Christmas"))
 
     private val sharedLink = assertIs<SharedLink.CloudCopy>(
         ShareLinks.create(

@@ -140,7 +140,8 @@ them. If a change has no effect a user could notice, it is not in the notes.
    **The highlighted card** above the bullets is for one thing a release sets apart, such as something to get from the
    website. It is **only there when the user asks for one**: never propose or add one unasked. It is `whats_new_card_title`,
    `whats_new_card_message`, and `whats_new_card_button` in every `strings.xml`, and the page its button opens,
-   `WHATS_NEW_CARD_URL` in `WhatsNewCard.kt` (a page of campfire-songbook.com that is live before the release).
+   `WHATS_NEW_CARD_URL` in `WhatsNewCard.kt` (a page of campfire-songbook.com, or a `/s/#2.site…` link to a
+   zip it offers, which the app imports without leaving it; live before the release).
    - **Asked for one:** a title of a few words, one sentence, and a button of two or three words saying what it leads to;
      an empty button text leaves the button out. Show the English texts and the address with the changelog of step 7, and
      once approved translate them into every language as the bullets are. Naming no platform applies to it too.

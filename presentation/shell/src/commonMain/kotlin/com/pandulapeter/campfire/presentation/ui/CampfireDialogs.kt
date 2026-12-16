@@ -55,6 +55,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.data.model.share.ShareLinks
+import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
@@ -431,7 +433,20 @@ private fun RecordedWhatsNewDialog(viewModel: CampfireViewModel, urlOpener: (Str
         delay(WHATS_NEW_SEEN_DELAY)
         viewModel.firstRunController.onWhatsNewShown()
     }
-    WhatsNewDialog(onOpenUrl = urlOpener, onDismiss = viewModel.dialogHost::dismissDialog)
+    WhatsNewDialog(
+        onOpenCard = { url ->
+            val offer = ShareLinks.parse(url) as? SharedLink.WebsiteFile
+            if (offer == null) {
+                urlOpener(url)
+            } else {
+                // Queued before the dialog closes, so that nothing waiting for a quiet moment comes up between the two;
+                // the import screen itself waits for the dialog to be gone.
+                viewModel.importController.importOffer(offer)
+                viewModel.dialogHost.dismissDialog()
+            }
+        },
+        onDismiss = viewModel.dialogHost::dismissDialog,
+    )
 }
 
 /** How long What's new has to stay uncovered before it counts as seen. */

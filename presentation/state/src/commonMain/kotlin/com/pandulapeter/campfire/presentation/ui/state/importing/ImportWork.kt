@@ -72,7 +72,7 @@ class ImportWork(
 ) {
 
     /**
-     * How long a text's loading stage stays up at least, see [prepare]: a little longer than the screen's slide in. Zero in
+     * How long a text's or an offer's loading stage stays up at least, see [prepare]: a little longer than the screen's slide in. Zero in
      * the tests that step their clock to the work's end alone.
      */
     internal var minimumTextLoading = 500.milliseconds
@@ -201,9 +201,9 @@ class ImportWork(
             // A child, so that the outcome of an interrupted preparation is only ready once it has cleaned up after
             // itself, as a cancelled one's is.
             val preparing = async {
-                // A text's loading stage is replaced by its editor, and one gone before it has finished sliding in reads
+                // A text's loading stage is replaced by its editor, an offer's by what it brought, and one gone before it has finished sliding in reads
                 // as a glitch: kept up for at least that long, it reads as a step. A failure or a Cancel is not held.
-                val floor = if (request.isReadForEditor) launch { delay(minimumTextLoading) } else null
+                val floor = if (request.isReadForEditor || request.isOffer) launch { delay(minimumTextLoading) } else null
                 prepared(request = request, count = count).also { floor?.join() }
             }
             val interrupting = launch {
