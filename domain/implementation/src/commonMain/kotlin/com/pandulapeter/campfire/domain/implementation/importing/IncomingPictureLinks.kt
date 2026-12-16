@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportProgress
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.importing.IncomingContent
-import com.pandulapeter.campfire.data.model.library.decodeLibraryText
+import com.pandulapeter.campfire.data.model.library.decodeImportedSongText
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.ImportDownloadRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
@@ -90,7 +90,7 @@ internal class IncomingPictureLinks(
     /** Every address the texts of [files] name a picture by, each once, in the order first named. */
     private fun linksIn(files: List<ImportedFile>) = files.asSequence()
         .filter { file -> file.bytes.isNotEmpty() }
-        .map { file -> file.bytes.decodeLibraryText() }
+        .map { file -> file.bytes.decodeImportedSongText() }
         // Most songs name no address at all, and reading every directive of a large collection is not free.
         .filter { text -> text.contains(PictureLinks.SCHEME_PREFIX, ignoreCase = true) }
         .flatMap { text -> ChordProImages.referencedSources(text).filter(PictureLinks::isLink) }

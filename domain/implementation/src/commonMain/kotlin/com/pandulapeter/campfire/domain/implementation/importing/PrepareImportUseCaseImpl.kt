@@ -33,6 +33,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.isOutOfSpace
+import com.pandulapeter.campfire.data.model.library.decodeImportedSongText
 import com.pandulapeter.campfire.data.model.library.decodeLibraryText
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.data.model.setlist.ParsedSetlist
@@ -232,8 +233,7 @@ internal class PrepareImportUseCaseImpl(
             // the page painting and lets a preparation nobody awaits any more notice cancellation.
             yield()
             val isDocument = index >= files.size
-            // The zero bytes ending a song are an old tool's padding, which `LibraryFiles.holdsText` lets through.
-            val original = if (isDocument) null else file.bytes.decodeLibraryText().trimEnd('\u0000')
+            val original = if (isDocument) null else file.bytes.decodeImportedSongText()
             var wholePage: List<String>? = null
             var croppedPage: PageTextCrop.ConvertedPage? = null
             val converted = when {

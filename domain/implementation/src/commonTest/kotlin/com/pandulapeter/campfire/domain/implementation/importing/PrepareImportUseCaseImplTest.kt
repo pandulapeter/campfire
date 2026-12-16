@@ -83,6 +83,18 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a picture named on the last line of a song padded with zero bytes is found beside it`() = runTest {
+        val text = "{title: A}\n[G]La la\n{image: src=cover.png}"
+        val picture = ImportedFile("cover.png", byteArrayOf(1, 2, 3))
+
+        val plan = prepare()(listOf(ImportedFile("a.cho", text.encodeToByteArray() + ByteArray(64)), picture))
+        val unpadded = prepare()(listOf(ImportedFile("a.cho", text.encodeToByteArray()), picture))
+
+        assertEquals(1, unpadded.songs.single().images.size)
+        assertEquals(unpadded.songs.single().images.map { it.source }, plan.songs.single().images.map { it.source })
+    }
+
+    @Test
     fun `a style beside a song is planned as a style and never as a song`() = runTest {
         val style = "{x_campfire_start_of_style: label=\"Folk strum\" time=\"4/4\"}\n{x_campfire_track: kick: x . . . x . x .}\n"
 

@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.data.model.importing.songFilePathKey
 import com.pandulapeter.campfire.data.model.importing.songFileReferenceKey
 import com.pandulapeter.campfire.data.model.image.ImageIntake
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
-import com.pandulapeter.campfire.data.model.library.decodeLibraryText
+import com.pandulapeter.campfire.data.model.library.decodeImportedSongText
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
@@ -61,7 +61,7 @@ internal class LooseSongFiles private constructor(
             val songs = mutableMapOf<Int, ImportedFile>()
             val songSources = files.withIndex().mapNotNull { (index, file) ->
                 if (!LibraryFiles.isSongFileName(file.name) || file.bytes.isEmpty() || file.isArchive) return@mapNotNull null
-                val text = file.bytes.decodeLibraryText()
+                val text = file.bytes.decodeImportedSongText()
                 Triple(index, ChordProImages.referencedSources(text), ChordProAttachments.referencedSources(text))
             }
             val claimed = mutableMapOf<Int, MutableSet<Int>>()

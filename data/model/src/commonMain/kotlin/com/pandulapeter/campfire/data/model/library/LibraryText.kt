@@ -28,6 +28,13 @@ fun ByteArray.decodeLibraryText(): String {
 }
 
 /**
+ * The text of a file named as a song on its way into the library: [decodeLibraryText] without the zero bytes an old tool
+ * padded it with, which [LibraryFiles.holdsText] lets through and which would keep a last line without a line break from
+ * being read as the directive it is.
+ */
+fun ByteArray.decodeImportedSongText(): String = decodeLibraryText().trimEnd('\u0000')
+
+/**
  * UTF-8 where the bytes are UTF-8. A file that is not is read through a code page, the whole of it where it is a
  * code-page file ([decodeWindows1252], or Windows-1250 where [isCentralEuropean]) - but a UTF-8 file with a few stray
  * bytes in it, a line pasted from an old document into a songbook, keeps every character that is UTF-8 and reads only

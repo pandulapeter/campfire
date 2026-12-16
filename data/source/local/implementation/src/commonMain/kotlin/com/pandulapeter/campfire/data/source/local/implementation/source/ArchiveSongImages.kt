@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.importing.IncomingContent
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
-import com.pandulapeter.campfire.data.model.library.decodeLibraryText
+import com.pandulapeter.campfire.data.model.library.decodeImportedSongText
 
 /**
  * The pictures and attachments the ChordPro songs of an archive name, read from the same archive in further walks of it,
@@ -59,7 +59,7 @@ internal object ArchiveSongImages {
     /** See [Wanted]. */
     fun wanted(entries: List<Pair<String, ByteArray?>>, unreadNames: List<String>, isHidden: (String) -> Boolean): Wanted? {
         val texts = entries.map { (name, bytes) ->
-            if (isHidden(name) || LibraryFiles.SONG_EXTENSIONS.none { name.endsWith(it, ignoreCase = true) }) null else bytes?.decodeLibraryText()
+            if (isHidden(name) || LibraryFiles.SONG_EXTENSIONS.none { name.endsWith(it, ignoreCase = true) }) null else bytes?.decodeImportedSongText()
         }
         val pictureSources = texts.map { text -> text?.let(ChordProImages::writtenSources).orEmpty().toList() }
         val attachmentSources = texts.map { text -> text?.let(ChordProAttachments::referencedSources).orEmpty().toList() }
