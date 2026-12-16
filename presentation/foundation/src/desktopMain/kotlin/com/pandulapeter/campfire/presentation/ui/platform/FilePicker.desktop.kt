@@ -53,7 +53,7 @@ object DesktopFilePicker : FilePicker {
                 isMultipleMode = true
                 if (isPicturesOnly) {
                     filenameFilter = FilenameFilter { _, name -> PICTURE_EXTENSIONS.any { name.endsWith(".$it", ignoreCase = true) } }
-                    if (System.getProperty("os.name").orEmpty().startsWith("Windows")) file = PICTURE_EXTENSIONS.joinToString(";") { "*.$it" }
+                    if (isWindows) file = PICTURE_EXTENSIONS.joinToString(";") { "*.$it" }
                 }
                 isVisible = true
                 this.files.orEmpty().toList()
@@ -120,23 +120,26 @@ object DesktopFilePicker : FilePicker {
  * Puts the export at [target], which the dialog has already asked about replacing: its bytes written, or its temporary
  * file streamed into it, so it is never held in memory. Never moved: a move keeps the temporary file's permissions (on
  * Windows its access list, which names the Store package and a local account and is not the target folder's, and its
- * encryption), where a file created at the target takes the folder's own. A file already there is deleted first for the
- * same reason: written over, it would keep what it has, so an export nobody can open could not be replaced by one that
- * opens.
+ * encryption), where a file created at the target takes the folder's own. With [isReplacedByNewFile] a file already there
+ * is deleted first for the same reason: written over, it would keep what it has, so an export nobody can open could not
+ * be replaced by one that opens. On Windows alone: elsewhere a file holds nothing of the kind, and a sandbox that let the
+ * chosen one go but not be made again would leave neither export.
  */
-internal fun ExportedFile.putAt(target: File) {
+internal fun ExportedFile.putAt(target: File, isReplacedByNewFile: Boolean = isWindows) {
     when (val content = content) {
         is ExportedContent.Bytes -> target.writeBytes(content.bytes)
         is ExportedContent.TemporaryFile -> {
             val source = Path.of(content.path)
             Files.newInputStream(source).use { input ->
-                Files.deleteIfExists(target.toPath())
+                if (isReplacedByNewFile) Files.deleteIfExists(target.toPath())
                 target.outputStream().use { output -> input.copyTo(output) }
             }
             Files.deleteIfExists(source)
         }
     }
 }
+
+private val isWindows get() = System.getProperty("os.name").orEmpty().startsWith("Windows")
 
 /** What a dismissed dialog leaves of a written export; the exports folder is emptied on launch should this fail. */
 private fun ExportedFile.deleteTemporaryFile() {

@@ -49,11 +49,35 @@ class PutExportedFileTest {
         // A second name of the old file, which shows what is written into it on every platform.
         val oldFile = Files.createLink(folder.resolve("old.zip"), target)
 
-        exportOf(temporary).putAt(target.toFile())
+        exportOf(temporary).putAt(target.toFile(), isReplacedByNewFile = true)
 
         assertEquals("new", target.readText())
         assertEquals("old", oldFile.readText())
     }
+
+    /**
+     * The Store build's own folder can be encrypted, and whoever else opens a file that kept that is refused. Encrypted
+     * here by Windows' own tool, so only Windows (an edition with encryption) can tell.
+     */
+    @Test
+    fun `an export is never encrypted as its temporary file and an earlier export at its place were`() {
+        val temporary = folder.resolve("temporary.zip").apply { writeText("new") }
+        val target = folder.resolve("library.zip").apply { writeText("old") }
+        if (!System.getProperty("os.name").startsWith("Windows") || !encrypt(temporary) || !encrypt(target)) return
+
+        exportOf(temporary).putAt(target.toFile())
+
+        assertEquals("new", target.readText())
+        assertFalse(target.isEncrypted)
+    }
+
+    private fun encrypt(file: Path): Boolean {
+        ProcessBuilder("cipher", "/e", "/a", file.toString()).redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectErrorStream(true).start().waitFor()
+        return file.isEncrypted.also { if (!it) println("Windows could not encrypt a file here.") }
+    }
+
+    /** FILE_ATTRIBUTE_ENCRYPTED. */
+    private val Path.isEncrypted get() = (Files.getAttribute(this, "dos:attributes") as Int) and 0x4000 != 0
 
     private fun exportOf(temporary: Path) = ExportedFile(
         name = "library.zip",
