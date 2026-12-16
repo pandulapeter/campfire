@@ -1003,7 +1003,8 @@ jobs:
 
   # What publish-all.yml asks rather than the workflow's result, which a job of any platform fails, and a macOS job that got
   # no runner for good even when a later try passed. It never fails itself: the failed job says why. Every macOS job with
-  # its later tries; the jobs of the part that is not run count as not passed.
+  # its later tries; the jobs of the part that is not run count as not passed, but an iOS release build left out because an
+  # earlier push started the very same files is not asked for.
   passed:
     name: Name the stores whose tests passed
     needs:
@@ -1018,6 +1019,7 @@ jobs:
       - compile-ios
       - compile-ios-again
       - compile-ios-third
+      - ios-release-inputs
       - ios-release
       - ios-release-again
       - ios-release-third
@@ -1053,6 +1055,25 @@ jobs:
           web=test,compile,test-web
           linux=test,compile,desktop-release-linux-arm64
           windows=test,compile,test-windows,desktop-release-windows
-          ios=compile-ios,ios-release
+          ios=compile-ios${{ needs.ios-release-inputs.outputs.unchanged != 'true' && ',ios-release' || '' }}
           macos=test-macos,desktop-release-macos
           >> "$GITHUB_OUTPUT"
+
+  # The verdict on a push or a pull request: the run itself is red after any job that got no runner, even where a later
+  # try passed. Not in a release, whose stores each go by their own tests and whose verdict is publish-all.yml's.
+  verdict:
+    name: Every test passed
+    needs: passed
+    if: ${{ !cancelled() && !inputs.part }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that nothing failed on its last try
+        env:
+          PASSED: ${{ toJSON(needs.passed) }}
+        run: |
+          FAILED="$(jq -r 'if .result == "success" then .outputs | to_entries | map(select(.value != "true").key) | join(", ") else "unknown" end' <<< "$PASSED")"
+          if [ -n "$FAILED" ]; then
+            echo "::error::Tests did not pass for: $FAILED. The log of 'Name the stores whose tests passed' names the jobs."
+            exit 1
+          fi
+          echo "Every job passed, on its first try or a later one."

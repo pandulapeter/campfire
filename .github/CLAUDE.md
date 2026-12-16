@@ -37,7 +37,7 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - **A macOS job GitHub finds no runner for gets two more tries** (`find-unacquired.yml`, `unacquired_jobs.py`), 20, then
   60 minutes later, since a retry made at once is cancelled too. Never by `needs.<job>.result`: dependents are told the
   undocumented `abandoned`, and `!cancelled()` stays true for them. The cancelled job fails its workflow for good, so
-  `publish-all.yml` reads outputs, never results.
+  `publish-all.yml` reads outputs, never results, and a push is judged by `tests.yml`'s `Every test passed` job.
 - **A release finishes itself**: `finish-release.yml` re-runs the latest one's failed jobs about hourly, for a day, so
   every store job must be safe to run again. It restarts itself by `workflow_dispatch`, since scheduled runs come hours
   late or never.
