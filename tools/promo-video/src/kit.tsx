@@ -9,7 +9,6 @@
  */
 import React from "react";
 import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { Lights, Snow, SnowCap } from "./christmas";
 
 // The soundtrack's 4/4 at 160 beats a minute, at 60 fps: a beat is 22.5 frames, half a bar 45, a bar 90.
 export const BEAT = 22.5;
@@ -17,19 +16,23 @@ export const HALF = 45;
 export const BAR = 90;
 
 export const C = {
-  bg: "#4A0912",
+  bg: "#06182F",
   ink: "#F4F1E6",
   gold: "#FFC94D",
   green: "#A5D79B",
-  white: "#FFFFFF",
+  // Type: a warm white, against the cold of the painting.
+  white: "#FFF7EA",
   // The lines under the name, a step back from the white of everything else.
-  softWhite: "rgba(255,255,255,0.85)",
-  // Chips and badges: the dark green of the app's own surfaces in the footage.
-  chip: "rgba(16,33,21,0.95)",
+  softWhite: "rgba(255,247,234,0.85)",
+  // The painting's credit.
+  credit: "rgba(255,247,234,0.6)",
+  // Chips and badges: the dark green of the app's own surfaces in the footage, and their thin edge.
+  chip: "#10211A",
+  chipEdge: "rgba(165,215,155,0.3)",
 };
 
-/** Christmas red, deep enough at both ends for white type. */
-export const GRADIENT = "linear-gradient(135deg, #7C0E1C, #C4252C)";
+/** The devices' shadow, which parts one from another more than from the painting: wide and faint, since a tight one would encode as a halo. */
+export const SHADOW = "0 40px 130px rgba(2,8,22,0.45)";
 
 export const fontFaces = `
 @font-face { font-family: Inter; font-weight: 400; src: url(${staticFile("fonts/inter_regular.ttf")}) format("truetype"); }
@@ -53,14 +56,6 @@ export const pulse = (frame: number, at: number, length = 18) => {
 export const ease = (frame: number, range: [number, number], out: [number, number], easing = Easing.bezier(0.22, 1, 0.36, 1)) =>
   interpolate(frame, range, out, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing });
 
-/** The backdrop of every scene, the light theme's included: the same in every format, with the snow and the lights on it. */
-export const Backdrop: React.FC = () => (
-  <AbsoluteFill style={{ background: GRADIENT }}>
-    <Snow />
-    <Lights />
-  </AbsoluteFill>
-);
-
 /**
  * A screen in its bezel. The bezel is a ring painted over the screen, which runs on under it, so that the edge where they
  * meet is the ring's own, smooth at any angle; a screen cut to its rounded corners would show the cut as stairs.
@@ -69,13 +64,15 @@ const Framed: React.FC<{ width: number; height: number; bezel: number; radius: n
   const [top, bottom] = typeof radius === "number" ? [radius, radius] : radius;
   const corners = (inset: number) => [top, top, bottom, bottom].map((corner) => `${Math.max(0, corner - inset)}px`).join(" ");
   const hidden = bezel / 2;
+  // The night's light catches the top edge and fades down the sides.
+  const rim = light ? "linear-gradient(#FFFFFF, #C3C6C6 35%, #A2A7AC)" : "linear-gradient(#9FB6D0, #4C6079 14%, #2E3C4E 35%, #243040)";
   return (
     <div style={{ position: "relative", width: width + bezel * 2, height: height + bezel * 2 }}>
+      <div style={{ position: "absolute", inset: -2.5, borderRadius: corners(-2.5), background: rim, boxShadow: SHADOW }} />
       <div style={{ position: "absolute", inset: hidden, borderRadius: corners(hidden), overflow: "hidden", background: light ? "#E4E0D6" : "#0A0D0B" }}>
         <div style={{ position: "absolute", inset: hidden - 2 }}>{children}</div>
       </div>
-      <div style={{ position: "absolute", inset: 0, borderRadius: corners(0), border: `${bezel}px solid ${light ? "#E4E0D6" : "#0A0D0B"}`, boxShadow: `0 0 0 3px ${light ? "#BDB8AA" : "#35433A"}` }} />
-      <SnowCap width={width + bezel * 2} radius={top} bezel={bezel} />
+      <div style={{ position: "absolute", inset: 0, borderRadius: corners(0), border: `${bezel}px solid ${light ? "#E4E0D6" : "#0A0D0B"}` }} />
     </div>
   );
 };
@@ -237,27 +234,28 @@ export const Chip: React.FC<{
   text: string;
   icon?: string;
   size?: number;
-  rotate?: number;
   exitAt?: number;
-}> = ({ at, x, y, color, text, icon, size = 40, rotate = 0, exitAt }) => {
+}> = ({ at, x, y, color, text, icon, size = 40, exitAt }) => {
   const frame = useCurrentFrame();
-  const p = spring({ frame: frame - at, fps: 60, config: { damping: 11, stiffness: 180, mass: 0.6 } });
+  const p = spring({ frame: frame - at, fps: 60, config: { damping: 18, stiffness: 190, mass: 0.6 } });
   const exit = exitAt === undefined ? 0 : ease(frame, [exitAt, exitAt + 12], [0, 1], Easing.in(Easing.cubic));
-  const float = Math.sin((frame - at) / 26 + x) * 8;
+  const float = Math.sin(frame / 26) * 4;
   return (
     <div
       style={{
         position: "absolute",
         left: x,
         top: y + float,
-        transform: `translate(-50%, -50%) scale(${p * (1 - exit)}) rotate(${rotate * p}deg)`,
+        transform: `translate(-50%, -50%) translateY(${(1 - p) * 34 + exit * 24}px) scale(${0.86 + 0.14 * p})`,
+        opacity: Math.min(1, p * 1.4) * (1 - exit),
         display: "flex",
         alignItems: "center",
         gap: size * 0.35,
         padding: `${size * 0.32}px ${size * 0.6}px`,
         borderRadius: 999,
         background: C.chip,
-        border: `2px solid ${color}55`,
+        border: `2px solid ${C.chipEdge}`,
+        boxShadow: "0 14px 40px rgba(2,8,22,0.45)",
         fontFamily: SANS,
         fontWeight: 500,
         fontSize: size,

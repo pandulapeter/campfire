@@ -7,7 +7,7 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 #
-# Regenerates the Campfire promo video from the app's current UI into ~/Desktop/Campfire Promo Video, the way the
+# Regenerates the Campfire promo video from the app's current UI into ~/Desktop/Campfire Promo Video (Winter Night), the way the
 # store screenshots are exported to the Desktop. See CLAUDE.md next to this file.
 #
 #   ./regenerate.sh            everything: the music, the footage, and the video in its three formats
@@ -20,7 +20,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
-OUT="${CAMPFIRE_PROMO_OUT:-$HOME/Desktop/Campfire Promo Video}"
+OUT="${CAMPFIRE_PROMO_OUT:-$HOME/Desktop/Campfire Promo Video (Winter Night)}"
 # composition:file name:width
 VIDEOS=("Promo:vertical-9x16:1080" "PromoSquare:square-1x1:1080" "PromoLandscape:landscape-16x9:1920")
 
@@ -77,12 +77,13 @@ footage() {
 video() {
   log "Rendering the video"
   [ -d "$HERE/node_modules" ] || (cd "$HERE" && npm ci --silent)
-  mkdir -p "$HERE/out"
+  mkdir -p "$HERE/out" "$HERE/public/backdrop"
+  cp "$HERE"/backdrop/*.jpg "$HERE/public/backdrop/"
   local entry id name width
   for entry in "${VIDEOS[@]}"; do
     IFS=: read -r id name width <<<"$entry"
     # Drawn at twice the size and scaled down, so that every tilted edge is smooth.
-    (cd "$HERE" && npx remotion render src/index.ts "$id" "out/silent-$name.mp4" --codec=h264 --crf=10 --scale=2 --log=error)
+    (cd "$HERE" && npx remotion render src/index.ts "$id" "out/silent-$name.mp4" --codec=h264 --crf=10 --jpeg-quality=95 --scale=2 --log=error)
     ffmpeg -loglevel error -y -i "$HERE/out/silent-$name.mp4" -i "$HERE/out/soundtrack.m4a" -map 0:v -map 1:a \
       -vf "scale=$width:-2:flags=lanczos" -c:v libx264 -crf 15 -preset slow -pix_fmt yuv420p -c:a copy \
       -movflags +faststart "$OUT/campfire-promo-$name.mp4"

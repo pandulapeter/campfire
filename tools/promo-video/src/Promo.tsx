@@ -8,10 +8,8 @@
  * https://mozilla.org/MPL/2.0/.
  */
 import React from "react";
-import { AbsoluteFill, Easing, Freeze, interpolate, Sequence, spring, useCurrentFrame } from "remotion";
-import { ChristmasIcon } from "./christmas";
+import { AbsoluteFill, Easing, Freeze, Img, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import {
-  Backdrop,
   BAR,
   BEAT,
   C,
@@ -31,6 +29,7 @@ import {
   Still,
   useFormat,
 } from "./kit";
+import { Backdrop, Rect, Staging } from "./winter";
 import { PAGE_WIDTH, SONG, SongSheet, WebPage } from "./WebPage";
 
 // The cue sheet: every scene starts on a bar of the soundtrack (soundtrack.cho), 90 frames = 1.5 s each.
@@ -49,87 +48,97 @@ const S = {
 /** The video is the soundtrack's 20 bars and nothing else: 1800 frames, 30 s. */
 export const DURATION = 20 * BAR;
 
+/** Where the headlines and the name stand in each format, and the column of the scenes that are all type. */
+const CALM: Record<ReturnType<typeof useFormat>, Staging["calm"]> = {
+  portrait: { withDevices: [[130, 190, 820, 260], [60, 1760, 960, 60]], typeOnly: [[190, 480, 700, 960]] },
+  square: { withDevices: [[190, 60, 700, 170], [240, 1000, 610, 50]], typeOnly: [[270, 90, 540, 900]] },
+  landscape: { withDevices: [[100, 400, 740, 280], [1030, 1010, 830, 60]], typeOnly: [[640, 80, 640, 920]] },
+};
+
+const staging = (calm: { withDevices: Rect[]; typeOnly: Rect[] }): Staging => ({
+  cuts: [S.import, S.transpose, S.toolbox, S.everywhere, S.promises].map(({ from }) => from),
+  typeOnly: S.promises.from,
+  lastChord: S.outro.from + BAR,
+  calm,
+});
+
 export const Promo: React.FC = () => (
   <AbsoluteFill style={{ background: C.bg }}>
     <style>{fontFaces}</style>
-    <Backdrop />
-    {scene(S.groovebox, <Groovebox />)}
+    <Backdrop staging={staging(CALM[useFormat()])} />
+    {scene(S.groovebox, <Groovebox />, "hold")}
     {scene(S.play, <Play />)}
     {scene(S.import, <Import />)}
     {scene(S.transpose, <Transpose />)}
-    {scene(S.toolbox, <Toolbox />)}
+    {scene(S.toolbox, <Toolbox />, "hold")}
     {scene(S.setlist, <Setlist />)}
     {scene(S.everywhere, <Everywhere />)}
-    {scene(S.promises, <Promises />, false)}
-    {scene(S.outro, <Outro />, false)}
+    {scene(S.promises, <Promises />, "cut")}
+    {scene(S.outro, <Outro />, "cut")}
   </AbsoluteFill>
 );
 
-/** How far into the next scene a scene's exit runs, under the next scene's devices coming in. */
-const OVERLAP = 14;
+/** How far into the next scene a scene runs on, under the next scene's devices coming in. */
+const OVERLAP = 16;
 
-const scene = (s: { from: number; bars: number }, content: React.ReactNode, exits = true) => (
-  <Sequence from={s.from} durationInFrames={Math.round(s.bars * BAR) + (exits ? OVERLAP : 0)}>
-    <Exit duration={Math.round(s.bars * BAR)} enabled={exits}>
+/**
+ * How a scene ends: it sinks out of the frame as the next one's devices blow in with the snow's gust, never fading, so that
+ * two screens are not seen through each other; it holds still where the next scene's phone stands exactly where its own
+ * does, and only the screen changes; or it is cut.
+ */
+type Ending = "sink" | "hold" | "cut";
+
+const scene = (s: { from: number; bars: number }, content: React.ReactNode, ending: Ending = "sink") => (
+  <Sequence from={s.from} durationInFrames={Math.round(s.bars * BAR) + (ending === "cut" ? 0 : OVERLAP)}>
+    <Exit duration={Math.round(s.bars * BAR)} enabled={ending === "sink"}>
       {content}
     </Exit>
   </Sequence>
 );
 
-/**
- * Every scene leaves from just before its end into the start of the next, pushed toward the viewer, blurred and faded,
- * while the next one's devices are already on their way in over it.
- */
 const Exit: React.FC<{ duration: number; enabled: boolean; children: React.ReactNode }> = ({ duration, enabled, children }) => {
   const frame = useCurrentFrame();
-  const t = enabled ? ease(frame, [duration - 6, duration + OVERLAP], [0, 1], Easing.in(Easing.quad)) : 0;
-  return (
-    <AbsoluteFill style={{ transform: `scale(${1 + t * 0.12})`, opacity: 1 - t, filter: t > 0 ? `blur(${t * 14}px)` : undefined }}>
-      {children}
-    </AbsoluteFill>
-  );
+  const { height } = useVideoConfig();
+  const t = enabled ? ease(frame, [duration - 10, duration + OVERLAP - 2], [0, 1], Easing.in(Easing.cubic)) : 0;
+  return <AbsoluteFill style={{ transform: `translateY(${t * height * 1.1}px)` }}>{children}</AbsoluteFill>;
 };
 
-type Enter = "bottom" | "top" | "left" | "right" | "zoom";
+type Enter = "bottom" | "right" | "dissolve";
+
+/** How long a screen takes to change into the next one in the same phone. */
+const DISSOLVE = 12;
 
 /**
- * Places a device centred on (x, y), springing in at [at] from the side [enter] names, or growing out of the middle,
- * with a slight turn as it lands. An [at] below zero has the device already on its way when the scene starts.
+ * Places a device centred on (x, y), gliding in at [at] from the side [enter] names without overshooting, or dissolving in
+ * over the one standing in its place. An [at] below zero has the device already on its way when the scene starts.
  */
-const Place: React.FC<{ x?: number; y: number; at: number; rotate?: number; from?: number; scale?: number; enter?: Enter; children: React.ReactNode }> = ({
+const Place: React.FC<{ x?: number; y: number; at: number; from?: number; enter?: Enter; children: React.ReactNode }> = ({
   x = 540,
   y,
   at,
-  rotate = 0,
-  from = 1100,
-  scale = 1,
-  enter = "bottom",
+  from = 1300,
+  enter = "right",
   children,
 }) => {
   const frame = useCurrentFrame();
-  const p = spring({ frame: frame - at, fps: 60, config: { damping: 15, stiffness: 90, mass: 0.9 } });
-  const away = (1 - p) * from;
-  const move = {
-    bottom: `translateY(${away}px) rotate(${rotate + (1 - p) * 10}deg)`,
-    top: `translateY(${-away}px) rotate(${rotate - (1 - p) * 10}deg)`,
-    left: `translateX(${-away}px) rotate(${rotate - (1 - p) * 12}deg)`,
-    right: `translateX(${away}px) rotate(${rotate + (1 - p) * 12}deg)`,
-    zoom: `rotate(${rotate}deg) scale(${0.55 + 0.45 * p})`,
-  }[enter];
+  const away = enter === "dissolve" ? 0 : (1 - arrival(frame, at)) * from;
   return (
     <div
       style={{
         position: "absolute",
         left: x,
         top: y,
-        transform: `translate(-50%, -50%) ${move} scale(${scale})`,
-        opacity: enter === "zoom" ? Math.min(1, p * 1.6) : p > 0.01 ? 1 : 0,
+        transform: `translate(-50%, -50%) ${enter === "bottom" ? `translateY(${away}px)` : `translateX(${away}px) rotate(${away * 0.004}deg)`}`,
+        opacity: enter === "dissolve" ? ease(frame, [0, DISSOLVE], [0, 1], Easing.inOut(Easing.quad)) : away < from ? 1 : 0,
       }}
     >
       {children}
     </div>
   );
 };
+
+/** The glide of everything that comes in: most of the way within half a beat, and a long settling. */
+const arrival = (frame: number, at: number) => ease(frame, [at, at + 40], [0, 1], Easing.bezier(0.16, 1, 0.3, 1));
 
 /** The top of a phone [height] tall, outlines included, that [Place] centres on [y]. */
 const phoneTop = (y: number, height = 1180) => y - (height * 1.036) / 2;
@@ -142,9 +151,9 @@ const slateTop = (y: number, width: number, aspect: number, laptop = false) =>
  * A phone drawn close up, its top where [Place] puts a whole one's and its lower part running off the frame: for a scene
  * whose clip shows everything it has to in the screen's upper two thirds.
  */
-const CloseUp: React.FC<{ y?: number; scale?: number; rotate?: number; enter?: Enter; children: React.ReactNode }> = ({ y = 1215, scale = 1.36, rotate = 0, enter, children }) => (
+const CloseUp: React.FC<{ y?: number; scale?: number; enter?: Enter; children: React.ReactNode }> = ({ y = 1215, scale = 1.36, enter, children }) => (
   <div style={{ position: "absolute", inset: 0, transform: `scale(${scale})`, transformOrigin: `540px ${phoneTop(y)}px` }}>
-    <Place y={y} at={-6} rotate={rotate} enter={enter}>
+    <Place y={y} at={-8} enter={enter}>
       <Phone height={1180}>{children}</Phone>
     </Place>
   </div>
@@ -158,12 +167,12 @@ const HEADLINE_EXIT = 14;
 
 // ─── Bars 1–4: the soundtrack's own style, a track unmuted a bar as the music brings it in ───
 
-// What the clip unmutes one after another, a bar each (`PROMO_ENTRANCES` in Promo.kt): text, icon, x, y, rotation.
-const TRACKS: [string, string, number, number, number][] = [
-  ["Drums", "ic_metronome_body", 165, 1700, -4],
-  ["Bass", "ic_sound", 400, 1760, 3],
-  ["Guitar", "ic_tuner", 630, 1700, -3],
-  ["Keys & bells", "ic_piano", 870, 1770, 4],
+// What the clip unmutes one after another, a bar each (`PROMO_ENTRANCES` in Promo.kt): text, icon, x, y.
+const TRACKS: [string, string, number, number][] = [
+  ["Drums", "ic_metronome_body", 168, 1745],
+  ["Bass", "ic_sound", 382, 1745],
+  ["Guitar", "ic_tuner", 591, 1745],
+  ["Keys & bells", "ic_piano", 864, 1745],
 ];
 
 /** The phone is on screen from the first frame, which a feed may freeze on, and jumps a little on every beat. */
@@ -178,8 +187,8 @@ const Groovebox: React.FC = () => {
             <Clip name="groovebox" />
           </Phone>
         </div>
-        {TRACKS.map(([text, icon, x, y, rotate], i) => (
-          <Chip key={text} at={landing(i * BAR)} x={x} y={y} rotate={rotate} color={i % 2 ? C.green : C.gold} icon={icon} text={text} size={46} />
+        {TRACKS.map(([text, icon, x, y], i) => (
+          <Chip key={text} at={landing(i * BAR)} x={x} y={y} color={i % 2 ? C.green : C.gold} icon={icon} text={text} size={36} exitAt={S.groovebox.bars * BAR - HEADLINE_EXIT} />
         ))}
       </Stage>
       <Headline band={[590, 1830]} deviceTop={604} at={-30} step={30 + BAR} lines={["Build a band,", "track by track."]} size={96} exitAt={S.groovebox.bars * BAR - HEADLINE_EXIT} />
@@ -196,11 +205,11 @@ const Play: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage band={[590, 1830]}>
-        <CloseUp enter="zoom">
+        <CloseUp enter="dissolve">
           <Clip name="play" />
         </CloseUp>
-        <Chip at={landing(BAR)} x={340} y={1600} color={C.gold} icon="ic_chords" text="Follows your chords" size={44} rotate={-4} />
-        <Chip at={landing(2 * BAR)} x={745} y={1740} color={C.green} icon="ic_backing" text="22 built-in styles" size={44} rotate={4} />
+        <Chip at={landing(BAR)} x={330} y={1690} color={C.gold} icon="ic_chords" text="Follows your chords" size={44} />
+        <Chip at={landing(2 * BAR)} x={745} y={1800} color={C.green} icon="ic_backing" text="22 built-in styles" size={44} />
       </Stage>
       <Headline band={[590, 1830]} deviceTop={604} at={0} step={BEAT} lines={["A songbook", "that plays along."]} size={96} exitAt={NAME_AT - HEADLINE_EXIT} />
       <Name at={NAME_AT} exitAt={S.play.bars * BAR - HEADLINE_EXIT} format={format} />
@@ -211,7 +220,8 @@ const Play: React.FC = () => {
 /** The icon and the name where the headline was. */
 const Name: React.FC<{ at: number; exitAt: number; format: ReturnType<typeof useFormat> }> = ({ at, exitAt, format }) => {
   const frame = useCurrentFrame();
-  const icon = spring({ frame: frame - at + 4, fps: 60, config: { damping: 9, stiffness: 120, mass: 0.7 } });
+  const icon = spring({ frame: frame - at + 4, fps: 60, config: { damping: 19, stiffness: 150, mass: 0.7 } });
+  const name = spring({ frame: frame - at, fps: 60, config: { damping: 20, stiffness: 130, mass: 0.7 } });
   const exit = ease(frame, [exitAt, exitAt + 14], [0, 1], Easing.in(Easing.cubic));
   const place: React.CSSProperties = {
     portrait: { left: 0, width: 1080, top: 320, scale: "1" },
@@ -220,18 +230,11 @@ const Name: React.FC<{ at: number; exitAt: number; format: ReturnType<typeof use
   }[format];
   return (
     <div style={{ position: "absolute", display: "flex", justifyContent: "center", alignItems: "center", gap: 34, height: 0, opacity: 1 - exit, translate: `0 ${-exit * 40}px`, ...place }}>
-      <div style={{ transform: `scale(${icon}) rotate(${(1 - icon) * -40}deg)` }}>
-        <ChristmasIcon size={160} />
+      <div style={{ opacity: icon, transform: `scale(${0.8 + 0.2 * icon})` }}>
+        <Img src={staticFile("icons/app_icon_green.png")} style={{ display: "block", width: 160, height: 160 }} />
       </div>
       <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 140, letterSpacing: -5, color: C.white }}>
-        {"Campfire".split("").map((letter, i) => {
-          const p = spring({ frame: frame - at - i * 2.4, fps: 60, config: { damping: 12, stiffness: 160, mass: 0.6 } });
-          return (
-            <span key={i} style={{ display: "inline-block", transform: `translateY(${(1 - p) * 60}px) scale(${0.6 + p * 0.4})`, opacity: p }}>
-              {letter}
-            </span>
-          );
-        })}
+        <span style={{ display: "inline-block", opacity: name, transform: `translateX(${(1 - name) * -36}px)` }}>Campfire</span>
       </div>
     </div>
   );
@@ -239,12 +242,12 @@ const Name: React.FC<{ at: number; exitAt: number; format: ReturnType<typeof use
 
 // ─── Bars 8–11: a web page shared, and the song it holds open in the editor ──────────────────
 
-// What else is brought in, beside the phone: text, icon, x, y, rotation.
-const SOURCES: [string, string, number, number, number][] = [
-  ["PDF & Word", "ic_attachment_document", 205, 1010, -4],
-  ["Copied text", "ic_content_paste", 870, 1130, 4],
-  ["Other songbook apps", "ic_songs", 285, 1270, -3],
-  ["Zip archives", "ic_archive", 855, 1410, 4],
+// What else is brought in, beside the phone: text, icon, x, y.
+const SOURCES: [string, string, number, number][] = [
+  ["PDF & Word", "ic_attachment_document", 205, 1010],
+  ["Copied text", "ic_content_paste", 870, 1130],
+  ["Other songbook apps", "ic_songs", 285, 1270],
+  ["Zip archives", "ic_archive", 855, 1410],
 ];
 
 const SHARED_AT = BAR + HALF;
@@ -261,7 +264,7 @@ const PAGE_TOP = 620;
  */
 const Import: React.FC = () => {
   const frame = useCurrentFrame();
-  const enter = spring({ frame: frame + 6, fps: 60, config: { damping: 15, stiffness: 90, mass: 0.9 } });
+  const enter = arrival(frame, -8);
   const back = ease(frame, [SHARED_AT - 2, SHARED_AT + 34], [0, 1], Easing.inOut(Easing.cubic));
   const lift = ease(frame, [SHARED_AT - 12, SHARED_AT + 2], [0, 1], Easing.out(Easing.cubic));
   const fly = ease(frame, [SHARED_AT, LANDED_AT], [0, 1], Easing.inOut(Easing.cubic));
@@ -271,11 +274,11 @@ const Import: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage band={[590, 1830]}>
-        <div style={{ position: "absolute", left: PAGE_LEFT, top: PAGE_TOP, transformOrigin: "50% 0", transform: `translateY(${(1 - enter) * 1100}px) rotate(${(1 - enter) * 8 - back * 3}deg) scale(${1 - back * 0.05 - gone * 0.12})`, opacity: 1 - gone }}>
+        <div style={{ position: "absolute", left: PAGE_LEFT, top: PAGE_TOP, transformOrigin: "50% 0", transform: `translateX(${(1 - enter) * 1300}px) translateY(${-back * 14}px) scale(${1 - back * 0.07 - gone * 0.1})`, opacity: 1 - gone }}>
           <WebPage sharedAt={SHARED_AT} />
         </div>
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${-165 * closer}px) scale(${1.16 + 0.2 * closer})`, transformOrigin: `540px ${phoneTop(1380)}px` }}>
-          <Place y={1380} at={SHARED_AT - 4} rotate={2} from={1300}>
+          <Place y={1380} at={SHARED_AT - 4} enter="bottom">
             <Phone height={1180}>
               {frame < OPENED_AT ? (
                 <Freeze frame={0}>
@@ -306,8 +309,8 @@ const Import: React.FC = () => {
             <SongSheet />
           </div>
         )}
-        {SOURCES.map(([text, icon, x, y, rotate], i) => (
-          <Chip key={text} at={landing(sources + i * BEAT)} x={x} y={y} rotate={rotate} color={i % 2 ? C.green : C.gold} icon={icon} text={text} size={44} />
+        {SOURCES.map(([text, icon, x, y], i) => (
+          <Chip key={text} at={landing(sources + i * BEAT)} x={x} y={y} color={i % 2 ? C.green : C.gold} icon={icon} text={text} size={44} />
         ))}
       </Stage>
       <Headline band={[590, 1830]} deviceTop={PAGE_TOP} at={0} lines={["Found a carol", "on a website?"]} size={84} exitAt={SHARED_AT - HEADLINE_EXIT} />
@@ -329,11 +332,11 @@ const Transpose: React.FC = () => {
   const frame = useCurrentFrame();
   const [chord, label, at] = KEYS[Math.max(0, KEYS.filter(([, , from]) => from <= frame).length - 1)];
   const kick = pulse(frame, at, 16);
-  const p = spring({ frame: frame - at + 3, fps: 60, config: { damping: 10, stiffness: 220, mass: 0.5 } });
+  const p = spring({ frame: frame - at + 3, fps: 60, config: { damping: 15, stiffness: 220, mass: 0.5 } });
   return (
     <AbsoluteFill>
       <Stage band={[590, 1830]}>
-        <Place y={1215} at={-6} rotate={2} enter="left">
+        <Place y={1215} at={-8}>
           <Phone height={1180}>
             <Clip name="transpose" />
           </Phone>
@@ -341,9 +344,9 @@ const Transpose: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: 770,
-            top: 1380,
-            transform: `translate(-50%, -50%) rotate(-4deg) scale(${(0.7 + 0.3 * p) * (1 + 0.06 * kick)})`,
+            left: 820,
+            top: 1390,
+            transform: `translate(-50%, -50%) scale(${(0.7 + 0.3 * p) * (1 + 0.06 * kick)})`,
             opacity: Math.min(1, p * 2),
             display: "flex",
             alignItems: "baseline",
@@ -351,7 +354,8 @@ const Transpose: React.FC = () => {
             padding: "18px 44px",
             borderRadius: 999,
             background: C.chip,
-            border: `2px solid ${C.gold}55`,
+            border: `2px solid ${C.chipEdge}`,
+            boxShadow: "0 14px 40px rgba(2,8,22,0.45)",
             fontFamily: SANS,
             fontWeight: 500,
             whiteSpace: "nowrap",
@@ -368,17 +372,20 @@ const Transpose: React.FC = () => {
 
 // ─── Bar 14: the Chords tab turned from the ukulele to the keyboard, and the tools beside it ──
 
+/** The tools leave with the headline, before the phone's screen changes into the next scene's. */
+const TOOLS_EXIT = BAR - HEADLINE_EXIT + 4;
+
 const Toolbox: React.FC = () => (
   <AbsoluteFill>
     <Stage band={[590, 1830]}>
-      <CloseUp enter="zoom">
+      <CloseUp>
         <Clip name="chords" />
       </CloseUp>
-      <Chip at={landing(BEAT)} x={200} y={1540} rotate={-5} color={C.gold} icon="ic_tuner" text="Tuner" size={48} />
-      <Chip at={landing(2 * BEAT)} x={810} y={1620} rotate={4} color={C.green} icon="ic_metronome_body" text="Metronome" size={48} />
-      <Chip at={landing(3 * BEAT)} x={330} y={1740} rotate={-3} color={C.gold} icon="ic_scales" text="Scales" size={48} />
+      <Chip at={landing(BEAT)} x={200} y={1540} color={C.gold} icon="ic_tuner" text="Tuner" size={48} exitAt={TOOLS_EXIT} />
+      <Chip at={landing(2 * BEAT)} x={810} y={1620} color={C.green} icon="ic_metronome_body" text="Metronome" size={48} exitAt={TOOLS_EXIT} />
+      <Chip at={landing(3 * BEAT)} x={330} y={1740} color={C.gold} icon="ic_scales" text="Scales" size={48} exitAt={TOOLS_EXIT} />
     </Stage>
-    <Headline band={[590, 1830]} deviceTop={604} at={0} step={6} lines={["Chord diagrams", "for your instrument."]} size={84} exitAt={BAR - HEADLINE_EXIT + 6} />
+    <Headline band={[590, 1830]} deviceTop={604} at={0} step={6} lines={["Chord diagrams", "for your instrument."]} size={84} exitAt={BAR - HEADLINE_EXIT} />
   </AbsoluteFill>
 );
 
@@ -387,13 +394,13 @@ const Toolbox: React.FC = () => (
 const Setlist: React.FC = () => (
   <AbsoluteFill>
     <Stage band={[590, 1830]}>
-      <CloseUp rotate={-2} enter="right">
+      <CloseUp enter="dissolve">
         <Clip name="setlist-reorder" />
       </CloseUp>
-      <Chip at={landing(BEAT)} x={245} y={1600} color={C.gold} icon="ic_attachment_document" text="PDF export" size={46} rotate={-5} />
-      <Chip at={landing(2 * BEAT)} x={735} y={1730} color={C.green} icon="ic_link" text="Share links & QR codes" size={46} rotate={4} />
+      <Chip at={landing(BEAT)} x={245} y={1600} color={C.gold} icon="ic_attachment_document" text="PDF export" size={46} />
+      <Chip at={landing(2 * BEAT)} x={735} y={1730} color={C.green} icon="ic_link" text="Share links & QR codes" size={46} />
     </Stage>
-    <Headline band={[590, 1830]} deviceTop={604} at={0} step={6} lines={["Setlists,", "ready for the party."]} size={84} exitAt={BAR - HEADLINE_EXIT + 6} />
+    <Headline band={[590, 1830]} deviceTop={604} at={0} step={6} lines={["Setlists,", "ready for the party."]} size={84} exitAt={BAR - HEADLINE_EXIT} />
   </AbsoluteFill>
 );
 
@@ -414,7 +421,7 @@ const Everywhere: React.FC = () => {
   return (
     <AbsoluteFill>
       <Stage band={[450, 1850]}>
-      <Place x={540} y={760} at={-4} enter="top">
+      <Place x={540} y={760} at={-8}>
         <Slate width={860} aspect={LAPTOP_ASPECT} laptop light={t > 0.5}>
           <Still name="laptop-song-dark" />
           <CircleReveal from={LIGHT_FROM} to={LIGHT_TO + 6} x={430} y={270} easing={Easing.out(Easing.cubic)}>
@@ -422,12 +429,12 @@ const Everywhere: React.FC = () => {
           </CircleReveal>
         </Slate>
       </Place>
-      <Place x={414} y={1250} at={landing(BAR) - 4} rotate={-4} enter="left">
+      <Place x={414} y={1250} at={landing(BAR) - 6} enter="bottom">
         <Slate width={520} aspect={2064 / 2752} light>
           <Still name="ipad-portrait-song-light" />
         </Slate>
       </Place>
-      <Place x={804} y={1270} at={landing(BAR + HALF) - 4} rotate={5} enter="right">
+      <Place x={804} y={1270} at={landing(BAR + HALF) - 6} enter="bottom">
         <Phone height={580} aspect={1080 / 2424} light>
           <Still name="android-setlist-light" />
         </Phone>
@@ -453,13 +460,13 @@ const Everywhere: React.FC = () => {
 const Promises: React.FC = () => {
   const frame = useCurrentFrame();
   return (
-    <Stage band={[440, 1480]} full>
+    <Stage band={[230, 1400]} full>
       {["Free.", "No ads.", "No account.", "Offline."].map((word, i) => {
-        const p = spring({ frame: frame - i * BEAT + 2, fps: 60, config: { damping: 11, stiffness: 240, mass: 0.5 } });
+        const p = spring({ frame: frame - i * BEAT + 2, fps: 60, config: { damping: 18, stiffness: 240, mass: 0.5 } });
         return (
           <div
             key={word}
-            style={{ position: "absolute", left: 0, right: 0, top: 560 + i * 200, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 160, lineHeight: 1.2, letterSpacing: -6, color: C.white, opacity: Math.min(1, p * 1.5), transform: `scale(${interpolate(p, [0, 1], [0.6, 1])})` }}
+            style={{ position: "absolute", left: 0, right: 0, top: 560 + i * 200, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 160, lineHeight: 1.2, letterSpacing: -6, color: C.white, opacity: Math.min(1, p * 1.5), transform: `translateY(${(1 - p) * 36}px)` }}
           >
             {word}
           </div>
@@ -473,25 +480,29 @@ const Promises: React.FC = () => {
 
 const Outro: React.FC = () => {
   const frame = useCurrentFrame();
-  const arrive = (at: number, damping = 13) => spring({ frame: frame - at, fps: 60, config: { damping, stiffness: 150, mass: 0.7 } });
-  const icon = arrive(0, 10);
+  const format = useFormat();
+  const arrive = (at: number, damping = 19) => spring({ frame: frame - at, fps: 60, config: { damping, stiffness: 150, mass: 0.7 } });
+  const icon = arrive(0);
   const name = arrive(0);
   const url = arrive(HALF);
   const last = arrive(BAR);
   const line: React.CSSProperties = { position: "absolute", left: 0, right: 0, textAlign: "center", fontFamily: SANS, color: C.white };
   return (
-    <Stage band={[280, 1520]} full>
-      <div style={{ ...line, top: 400, fontSize: 92, letterSpacing: -4.6, opacity: last, transform: `translateY(${(1 - last) * 40}px)` }}>Merry Christmas!</div>
-      <div style={{ position: "absolute", left: 540, top: 780, transform: `translate(-50%, -50%) scale(${icon})` }}>
-        <ChristmasIcon size={330} />
+    <AbsoluteFill>
+      <Stage band={[270, 1620]} full>
+      <div style={{ ...line, top: 425, fontSize: 92, letterSpacing: -4.6, opacity: last, transform: `translateY(${(1 - last) * 40}px)` }}>Merry Christmas!</div>
+      <div style={{ position: "absolute", left: 540, top: 800, transform: `translate(-50%, -50%) scale(${0.8 + 0.2 * icon})`, opacity: icon }}>
+        <Img src={staticFile("icons/app_icon_green.png")} style={{ display: "block", width: 300, height: 300 }} />
       </div>
-      <div style={{ ...line, top: 980, fontWeight: 700, fontSize: 150, letterSpacing: -5, opacity: name, transform: `translateY(${(1 - name) * 50}px)` }}>Campfire</div>
-      <div style={{ ...line, top: 1170, fontWeight: 700, fontSize: 56, transform: `scale(${url})` }}>campfire-songbook.com</div>
-      <div style={{ ...line, top: 1330, fontSize: 46, lineHeight: 1.3, color: C.softWhite, opacity: last, transform: `translateY(${(1 - last) * 30}px)` }}>
+      <div style={{ ...line, top: 965, fontWeight: 700, fontSize: 150, letterSpacing: -5, opacity: name, transform: `translateY(${(1 - name) * 50}px)` }}>Campfire</div>
+      <div style={{ ...line, top: 1148, fontWeight: 700, fontSize: 56, opacity: url, transform: `translateY(${(1 - url) * 30}px)` }}>campfire-songbook.com</div>
+      <div style={{ ...line, top: 1345, fontSize: 46, lineHeight: 1.3, color: C.softWhite, opacity: last, transform: `translateY(${(1 - last) * 30}px)` }}>
         Every note you just heard
         <br />
         was played by Campfire.
       </div>
-    </Stage>
+      </Stage>
+      <div style={{ ...line, bottom: format === "portrait" ? 84 : 34, fontSize: format === "portrait" ? 27 : 22, color: C.credit, opacity: last }}>Painting: Harald Sohlberg, Winter Night in the Mountains, 1914</div>
+    </AbsoluteFill>
   );
 };

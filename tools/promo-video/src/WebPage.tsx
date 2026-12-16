@@ -9,7 +9,7 @@
  */
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { C, Icon, MONO, pulse, SANS } from "./kit";
+import { C, Icon, MONO, pulse, SANS, SHADOW } from "./kit";
 
 /** The song as the page prints it: the words `PastedChordSheet.kt` gives the app, chords on lines of their own. */
 const PAGE: [string, boolean][] = [
@@ -103,7 +103,7 @@ export const WebPage: React.FC<{ sharedAt: number }> = ({ sharedAt }) => {
           <span style={{ background: "#4C8BF5", borderRadius: 12, padding: "18px 34px", fontWeight: 500 }}>Accept all</span>
         </div>
       </div>
-      <div style={{ position: "absolute", inset: 0, borderRadius: 26, border: "3px solid #BDB8AA" }} />
+      <div style={{ position: "absolute", inset: 0, borderRadius: 26, border: "3px solid #BDB8AA", boxShadow: SHADOW }} />
     </div>
   );
 };

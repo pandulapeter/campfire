@@ -14,7 +14,7 @@ The promotional video: 30 seconds, Christmas themed, in three formats, over musi
 recorded headlessly from its real UI (`PromoShot`s in `tools/screenshots`' `Promo.kt`), the music is a song of the app's
 own format (`soundtrack.cho`) played by its backing engine (`PromoSoundtrack.kt`) and mixed by `mix_soundtrack.sh`, and
 the motion graphics are a Remotion composition (`src/Promo.tsx`). `./regenerate.sh [all|music|footage|video]` builds it
-into `~/Desktop/Campfire Promo Video`, overwriting what is there; running and checking it is the `promo-video` skill. Not
+into `~/Desktop/Campfire Promo Video (Winter Night)`, overwriting what is there; running and checking it is the `promo-video` skill. Not
 a Gradle module, and CI runs none of it.
 
 Remotion is not open source (free for individuals and companies of up to three people). It is a tool, never shipped,
@@ -68,25 +68,31 @@ so the app does not credit it.
 - Short: the 30-second cut is the video, and the minute-long one before it is gone.
 - Features are demoed live in recorded clips, not illustrated with graphics. The web page a song is shared from is the one
   drawing, since no real site may be shown: a browser's window of its own, outside the phone.
-- Christmas: a red backdrop with snow and a string of lights, snow on the devices, a Santa hat on the icon, carols on
-  screen (`christmas.tsx`, `C` and `GRADIENT` in `kit.tsx`). Crisp shapes only, and none of them covers the app.
+- Tasteful, never an AI or stock cliché: no Santa, in the app's recordings either.
+- Christmas by a real painting, Harald Sohlberg's "Winter Night in the Mountains" (1914, in the public domain,
+  `backdrop/`), its star over the type on the last chord, and by carols on screen (`winter.tsx`). It is credited in the
+  outro. Only fine, crisp snow falls before it, off the type and behind the devices: string lights, light out of focus,
+  glows, drawn firs, and snow drawn on the devices were tried and looked like stock footage.
 - **No stairs where a recording meets its frame**: the bezel is a ring painted over a screen that runs on under it
   (`Framed` in `kit.tsx`), never a screen clipped to rounded corners, and the video is drawn at twice its size and
   scaled down.
 - Timeless: nothing calls a feature new.
-- One backdrop through every scene, the light theme's included; no grain.
+- One backdrop through every scene, the light theme's included; no grain but the canvas's own.
 - Type is the app's bundled Inter, and JetBrains Mono for the badge's chord, with no fallback font: a symbol the fonts
   lack is an icon instead.
-- No soft shadows or glows around devices, chips, or icons (they encoded as blocky halos); devices have a thin outline.
+- No glows or tight shadows around devices, chips, or icons (they encoded as blocky halos): one wide, faint shadow parts a
+  device from the one behind it, and devices have a thin outline.
+- One scene's devices sink out as the next one's glide in, or the screen changes in a phone that stays put: two screens are
+  never seen through each other.
 - Generic devices, so one video serves every store: no notch or island, and the laptop shows the app's window alone;
   the phones' and tablet's status bars stay.
 - Text animates by moving and fading together, never masked or clipped.
 - No gradient text or buttons (they read as AI-made, and neither the app nor the website has them); the URL is plain
   text with nothing behind it.
-- Headlines look exactly like the store listings', only their size differs: Inter Regular, white, letter spacing −5%
+- Headlines look exactly like the store listings', only their size differs: Inter Regular, warm white, letter spacing −5%
   of the size, line height 0.9, centred, both lines alike. In portrait and square, a headline is centred vertically in
   the gap between the frame's edge and its scene's device.
-- Type over the backdrop is white (the lines under the name at 85%). Dark green chips carry the accents, gold and green
+- Type over the backdrop is a warm white (the lines under the name at 85%). Dark green chips carry the accents, gold and green
   by turns for their icons. A chip stays at least 40 px inside the portrait frame.
 - Bold only for the name and the four promises; everything else is Regular or Medium, the badge's chord JetBrains Mono
   Bold.
