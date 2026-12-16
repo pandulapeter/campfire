@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
@@ -41,7 +42,9 @@ internal fun widgetPublications(
     preferences: Flow<UserPreferences?>,
     builders: Flow<(library: ScreenData, features: FeatureSwitches) -> WidgetSnapshot>,
 ): Flow<WidgetPublication> = combine(
-    screenData.mapNotNull { state -> (state as? DataState.Idle)?.data?.takeIf { it.isWholeLibrary } }.distinctUntilChanged(),
+    screenData.mapNotNull { state -> (state as? DataState.Idle)?.data?.takeIf { it.isWholeLibrary } }
+        // What a snapshot is built from alone: a filter changes the rest, and would have the whole library mapped again.
+        .distinctUntilChangedBy { listOf(it.setlists, it.unfilteredSongs, it.sortedSongs, it.libraryTags, it.libraryLanguages) },
     // The switches alone, not every preference: a transposition or a counted song open would rebuild the whole library's
     // snapshot otherwise.
     preferences.filterNotNull().map { FeatureSwitches.of(it) to it.isCoverArtEnabled }.distinctUntilChanged(),
