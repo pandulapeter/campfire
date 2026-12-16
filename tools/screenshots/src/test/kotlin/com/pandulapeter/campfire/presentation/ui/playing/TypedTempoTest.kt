@@ -17,26 +17,34 @@ import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.ui.components.controls.STEPPER_BUTTON_LENGTH
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.openTempoSheet
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.scrollIntoView
 import com.pandulapeter.campfire.screenshots.tap
+import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -139,6 +147,18 @@ internal class TypedTempoTest {
         assertEquals("132", tempo())
     }
 
+    @Test
+    fun `the sheet’s click plays at the typed tempo and its button stops it`() = runAppTest {
+        openSongTempo()
+        typeTempo("132")
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.bpm == 132 }
+        tap(hasContentDescription(string(Res.string.metronome_stop)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+        onNode(hasContentDescription(string(Res.string.metronome_start)) and hasAnyAncestor(isDialog())).assertExists()
+    }
+
     /** Opens the song and its Tempo sheet, where the stepper is. */
     private fun AppTestScope.openSongTempo() {
         openSong()
@@ -168,6 +188,8 @@ internal class TypedTempoTest {
 }
 
 private const val HELD_CLICK_MILLIS = 200L
+
+private const val TIMEOUT_MILLIS = 10_000L
 
 /** The demo House of the Rising Sun's `{tempo}`. */
 private const val FILE_TEMPO = "236"
