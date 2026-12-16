@@ -55,7 +55,9 @@ internal fun FoldToggleRow(
             .padding(horizontal = FOLD_TOGGLE_HORIZONTAL_PADDING, vertical = FOLD_TOGGLE_VERTICAL_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Weighted, so measured after the chevron: a long label wraps rather than squeezing it.
         Text(
+            modifier = Modifier.weight(1f, fill = false),
             text = label,
             style = style,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

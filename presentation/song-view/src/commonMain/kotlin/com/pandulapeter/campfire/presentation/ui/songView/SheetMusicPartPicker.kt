@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
@@ -69,7 +70,10 @@ internal fun HeadingWithPartPicker(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    heading()
+    // Weighted, so measured after the controls that follow it: a long heading wraps rather than squeezing them.
+    Box(modifier = Modifier.weight(1f, fill = false)) {
+        heading()
+    }
     // Kept while it leaves, so that it leaves as it was rather than as nothing. Not a state: nothing is redrawn for it.
     val lastPicker = remember { LastPartPicker() }
     picker?.let { lastPicker.value = it }

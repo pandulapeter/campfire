@@ -47,14 +47,16 @@ internal fun SectionTitle(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    // The name and what follows it take the row up to the chevron at its end; the name wraps before it pushes them out.
+    // The name and what follows it take the row up to the chevron at its end, or only their own width where the chevron
+    // follows them; either way the name wraps before it pushes what follows it out (weighted, it is measured last).
     Row(
-        modifier = if (isChevronAtEnd) Modifier.weight(1f) else Modifier,
+        modifier = Modifier.weight(1f, fill = isChevronAtEnd),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // An empty name is still laid out, so that a pill with only the chevron in it is as tall as the named ones.
         Text(
-            modifier = (if (isChevronAtEnd) Modifier.weight(1f, fill = false) else Modifier)
+            modifier = Modifier
+                .weight(1f, fill = false)
                 .then(if (header != UNNAMED_SECTION_HEADER) Modifier.semantics { heading() } else Modifier),
             text = header,
             style = style,
