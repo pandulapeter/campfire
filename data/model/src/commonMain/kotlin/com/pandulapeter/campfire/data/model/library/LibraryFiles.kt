@@ -129,13 +129,16 @@ object LibraryFiles {
      * every binary format of a library's neighbourhood does, a PNG, a database, and a zip within their headers), nor is it
      * a PDF, whose first page may be all text, and at most one in fifty of those characters is a control character no text
      * needs (tab, line and page breaks aside). One such character is always allowed in bytes holding no NUL: a DOS end of
-     * file or a stray vertical tab in a song of a few words. An empty file holds none to object to.
+     * file or a stray vertical tab in a song of a few words. NULs ending the text are an old tool's padding, not counted.
+     * An empty file holds none to object to.
      */
     fun holdsText(bytes: ByteArray): Boolean {
         val prefix = if (bytes.size > ImportLimits.SNIFF_LENGTH) bytes.copyOf(ImportLimits.SNIFF_LENGTH) else bytes
         if (prefix.startsWith(PDF_SIGNATURE)) return false
         var controls = 0
-        val text = prefix.decodeLibraryText()
+        val decoded = prefix.decodeLibraryText()
+        val text = decoded.trimEnd('\u0000')
+        if (text.isEmpty()) return decoded.isEmpty()
         for (character in text) {
             if (character == '\u0000') return false
             if (character < ' ' && character != '\t' && character != '\n' && character != '\r' && character != '\u000C') controls++

@@ -161,6 +161,15 @@ internal class LibraryTextDecodingTest {
         assertFalse(LibraryFiles.holdsText(ByteArray(1)))
     }
 
+    @Test
+    fun `a song padded with NUL bytes at its end holds text and one with a NUL inside does not`() {
+        val song = "{title: A}\n[G]La la\n"
+        assertTrue(LibraryFiles.holdsText(song.encodeToByteArray() + ByteArray(1)))
+        assertTrue(LibraryFiles.holdsText(song.encodeToByteArray() + ByteArray(2_048)))
+        assertTrue(LibraryFiles.holdsText(utf16(song, isBigEndian = false, hasMark = true) + ByteArray(2)))
+        assertFalse(LibraryFiles.holdsText(song.encodeToByteArray() + ByteArray(1) + song.encodeToByteArray()))
+    }
+
     private fun utf16(text: String, isBigEndian: Boolean, hasMark: Boolean): ByteArray {
         val units = (if (hasMark) "\uFEFF" else "") + text
         return ByteArray(units.length * 2) { index ->
