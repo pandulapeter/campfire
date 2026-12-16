@@ -25,8 +25,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
  * Draws the field's letters, highlighted, over the field, whose own are laid out plain and never drawn: each line alone,
  * with the styles of its part of the text ([lineSpans]), where the field's [layout] has it, so the caret and the
  * selection the field draws under it fall between its letters. Only the lines within [drawnBand] of the field's
- * scrolling are drawn, so a keystroke in a long song draws, and lays out anew, a screenful of lines rather than the whole
- * song, and a style or a match changing the look of a word never lays the song out again. A field nothing scrolls (its
+ * scrolling are drawn, so a keystroke in a long song draws, and lays out anew, a few screenfuls of lines rather than the
+ * whole song, and a style or a match changing the look of a word never lays the song out again. A field nothing scrolls (its
  * viewport never measured) draws every line.
  *
  * Everything is read while drawing, the layout, [highlighting]'s problems and matches, and what an input method is
@@ -77,12 +77,14 @@ internal fun Modifier.highlightedLines(
 }
 
 /**
- * The part of a field scrolled [scroll] pixels down a viewport [viewportHeight] tall whose lines are drawn: from the
- * viewport-tall step the scroll is in to the end of the next, so it covers the viewport wherever it is in that step and
- * only changes, redrawing the field, once a whole viewport has been scrolled. Null for a field nothing scrolls.
+ * The part of a field scrolled [scroll] pixels down a viewport [viewportHeight] tall whose lines are drawn: from a
+ * viewport above the viewport-tall step the scroll is in to the end of the next, so it covers the viewport wherever it is
+ * in that step and only changes, redrawing the field, once a whole viewport has been scrolled. The viewport above is for
+ * content shown lower than [scroll] says, which nothing read here redraws it for: iOS's bounce carries the content by a
+ * layer of its own, and a field's own scroll moves its text within it. Null for a field nothing scrolls.
  */
 internal fun drawnBand(scroll: Int, viewportHeight: Int): IntRange? {
     if (viewportHeight <= 0) return null
     val stepStart = scroll / viewportHeight * viewportHeight
-    return stepStart..stepStart + 2 * viewportHeight
+    return (stepStart - viewportHeight).coerceAtLeast(0)..stepStart + 2 * viewportHeight
 }

@@ -30,8 +30,17 @@ class DrawnBandTest {
     }
 
     @Test
+    fun `the lines drawn reach a viewport above the one scrolled to for content carried down past its scroll`() {
+        (0..5_000 step 37).forEach { scroll ->
+            val band = drawnBand(scroll = scroll, viewportHeight = 600)!!
+            val carriedTop = (scroll - 600).coerceAtLeast(0)
+            assertTrue(carriedTop in band, "$band leaves out some of $carriedTop to $scroll.")
+        }
+    }
+
+    @Test
     fun `the lines drawn change only once a whole viewport is scrolled`() {
         assertEquals(drawnBand(scroll = 600, viewportHeight = 600), drawnBand(scroll = 1_199, viewportHeight = 600))
-        assertEquals(1_200..2_400, drawnBand(scroll = 1_200, viewportHeight = 600))
+        assertEquals(600..2_400, drawnBand(scroll = 1_200, viewportHeight = 600))
     }
 }
