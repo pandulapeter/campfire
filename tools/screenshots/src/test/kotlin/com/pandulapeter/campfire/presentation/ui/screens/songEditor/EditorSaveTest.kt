@@ -72,6 +72,17 @@ internal class EditorSaveTest {
     }
 
     @Test
+    fun `a line typed into a song with Windows line breaks is saved with them`() = runAppTest {
+        val windowsText = houseSong().replace("\n", "\r\n")
+        File(songsFolder, HOUSE_OF_THE_RISING_SUN).writeText(windowsText)
+        openEditor()
+        typeLine()
+        onNodeWithContentDescription(string(Res.string.save)).performClick()
+        waitForLibrary { TYPED_LINE.trim() in houseSong() }
+        assertEquals(windowsText, houseSong().replaceFirst(TYPED_LINE.replace("\n", "\r\n"), ""))
+    }
+
+    @Test
     fun `a chord typed with a flat sign is saved as the file spells it and the field follows`() = runAppTest {
         openEditor()
         onNode(hasSetTextAction()).performTextInput(FLAT_LINE)

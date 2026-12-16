@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGridRowBreaks
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineBreaks
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
@@ -166,13 +167,14 @@ class SongRenderer(
 
     /**
      * The text of a file as the editor shows it: in [notation], a file written before every file was in the standard
-     * notation brought into it on the way. The last answer is kept, since the view model's `hasUnsavedEditorChanges`
+     * notation brought into it on the way, and with plain line breaks ([ChordProLineBreaks]), the only ones the field's
+     * own typing and the toolbar write. The last answer is kept, since the view model's `hasUnsavedEditorChanges`
      * asks again about the same file on every keystroke. It is only asked on the main thread, and the entry is an
      * immutable [EditorText] replaced whole, so a read sees an old or a new entry, never half of one.
      */
     fun editorTextOf(fileText: String, notation: UserPreferences.Notation): String {
         lastEditorText?.takeIf { it.fileText == fileText && it.notation == notation }?.let { return it.text }
-        return ChordProNotation.convertText(fileText, UserPreferences.Notation.STANDARD.toChordNotation(), notation.toChordNotation()).also { text ->
+        return ChordProNotation.convertText(ChordProLineBreaks.plain(fileText), UserPreferences.Notation.STANDARD.toChordNotation(), notation.toChordNotation()).also { text ->
             lastEditorText = EditorText(fileText = fileText, notation = notation, text = text)
         }
     }
@@ -185,9 +187,13 @@ class SongRenderer(
     /** A key in the standard notation, as the editor's field written in [notation] would write it. */
     fun editorKeyOf(key: String, notation: UserPreferences.Notation) = ChordProNotation.toNotation(song = keyOnly(key), notation = notation.toChordNotation()).metadata.key
 
-    /** The editor's text, written in [notation], as the file is to hold it: in the standard notation. */
-    fun fileTextOf(editorText: String, notation: UserPreferences.Notation) =
+    /**
+     * The editor's text, written in [notation], as the file is to hold it: in the standard notation, and with the line
+     * breaks of [replacedFileText], what the file holds until then, where it is about to be written.
+     */
+    fun fileTextOf(editorText: String, notation: UserPreferences.Notation, replacedFileText: String? = null) =
         ChordProNotation.convertText(editorText, notation.toChordNotation(), UserPreferences.Notation.STANDARD.toChordNotation())
+            .let { text -> if (replacedFileText == null) text else ChordProLineBreaks.asWrittenIn(fileText = replacedFileText, text = text) }
 
     /**
      * Accent and case insensitive text, for a screen that has to sort or search through something the library did

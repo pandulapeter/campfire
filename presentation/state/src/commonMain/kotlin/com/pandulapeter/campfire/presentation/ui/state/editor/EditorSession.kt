@@ -387,7 +387,7 @@ class EditorSession(
      */
     private suspend fun writeEditorText(fileName: String, text: String) = if (fileName == NEW_SONG_FILE_NAME) writeNewSong(text) else try {
         _isSavingSong.update { true }
-        val fileText = fileTextOf(text)
+        val fileText = songRenderer.fileTextOf(text, editorNotation, replacedFileText = songTextStore.songTexts.value[fileName])
         withContext(NonCancellable) {
             images.trackSave {
                 songTextStore.songWriteMutex.withLock {

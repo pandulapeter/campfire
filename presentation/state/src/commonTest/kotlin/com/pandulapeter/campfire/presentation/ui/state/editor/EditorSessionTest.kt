@@ -358,6 +358,34 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `a song with Windows line breaks is edited with plain ones and saved with its own`() = runTest {
+        files["a.cho"] = "{title: A}\r\n[Bb]One\r\n"
+        backStack += CampfireDestination.SongEditor(fileName = "a.cho")
+        val fixture = fixture(UserPreferences.Notation.GERMAN)
+        fixture.songTextStore.loadSongContent("a.cho")
+        runCurrent()
+        fixture.session.onEditorTextChanged(fileName = "a.cho", text = "{title: A}\n[B]One\n")
+        assertFalse(fixture.session.hasUnsavedEditorText())
+        fixture.session.onEditorTextChanged(fileName = "a.cho", text = "{title: A}\n[B]One\n[H]Two\n")
+        fixture.session.saveSongContent(fileName = "a.cho", text = "{title: A}\n[B]One\n[H]Two\n")
+        runCurrent()
+        assertEquals("{title: A}\r\n[Bb]One\r\n[B]Two\r\n", files["a.cho"])
+        assertFalse(fixture.session.hasUnsavedEditorText())
+    }
+
+    @Test
+    fun `a stored draft of a song with Windows line breaks is saved with them`() = runTest {
+        files["a.cho"] = "[C]One\r\n"
+        storedDraft = SongContent(fileName = "a.cho", text = "[C]One\n[C]Two\n")
+        val fixture = fixture()
+        fixture.session.startRecovery()
+        assertTrue(fixture.session.editorDraftRecovery.await())
+        fixture.session.saveSongContent(fileName = "a.cho", text = checkNotNull(fixture.session.editorDraft.value).text)
+        runCurrent()
+        assertEquals("[C]One\r\n[C]Two\r\n", files["a.cho"])
+    }
+
+    @Test
     fun `a new song opens its editor alone and with a placeholder title and unsaved and its draft on disk at once`() = runTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor("[G]Hello", null)

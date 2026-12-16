@@ -10,7 +10,8 @@
 # :presentation — ui/screens/songEditor
 
 The raw ChordPro editor. **Nothing but Save ever writes the file**: the menus' sheets, transposition, Prettify, Replace,
-and revert all edit the field (one undo step each).
+and revert all edit the field (one undo step each). The field holds plain `\n` breaks and Save writes the file's own
+(`ChordProLineBreaks`), so nothing in the editor writes a `\r`; only a file that mixes its breaks is edited as it is.
 
 ## App bar
 
