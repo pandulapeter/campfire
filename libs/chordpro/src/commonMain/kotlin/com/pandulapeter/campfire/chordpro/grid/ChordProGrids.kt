@@ -25,7 +25,12 @@ public object ChordProGrids {
      * `ChordProTransposer.transpose` with the song's `{transpose}` and the reader's transposition), they are the names
      * drawn, a mid-song `{transpose}` included.
      */
-    public fun gridsOf(song: ChordProSong): List<PlayableGrid> {
+    public fun gridsOf(song: ChordProSong): List<PlayableGrid> = gridsOf(song) { true }
+
+    /** The grid environment [environment] of [song] as [gridsOf] gives it, the others' bars left unread; null where it holds none. */
+    internal fun gridOf(song: ChordProSong, environment: Int): PlayableGrid? = gridsOf(song) { it == environment }.firstOrNull()
+
+    private fun gridsOf(song: ChordProSong, isRead: (environment: Int) -> Boolean): List<PlayableGrid> {
         val builders = linkedMapOf<Int, Builder>()
         var tempo = song.metadata.tempo
         var time = song.metadata.time
@@ -37,7 +42,7 @@ public object ChordProGrids {
                         time = block.time
                     }
                     is ChordProBlock.Section -> block.lines.forEach { line ->
-                        if (line is ChordProLine.Grid) builders.getOrPut(line.environment) { Builder(line.label, tempo, time) }.add(line)
+                        if (line is ChordProLine.Grid && isRead(line.environment)) builders.getOrPut(line.environment) { Builder(line.label, tempo, time) }.add(line)
                     }
                     is ChordProBlock.ChorusRecall -> read(block.blocks)
                     else -> Unit

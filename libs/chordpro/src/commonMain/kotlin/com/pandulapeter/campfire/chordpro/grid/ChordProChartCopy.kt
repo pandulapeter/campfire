@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.StyleLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -36,14 +37,15 @@ public object ChordProChartCopy {
         val spans = GridEnvironmentSpan.spansOf(text)
         if (spans.isEmpty()) return null
         val lines = ChordProLines.splitLines(text)
-        val timings = ChordProSectionTimings.timingsOf(text)
+        // Only the first grid's timing is copied, so only its bars are read, not every grid's.
+        val first = ChordProGrids.gridOf(ChordProParser.parse(text), spans.first().environment)
         val timingLines = ChordProLineScanner.read(text)
             .filter { it.environment == null && (it.directive?.name == ChordProVocabulary.TEMPO || it.directive?.name == ChordProVocabulary.TIME) }
             .toList()
         val written = mutableListOf<String>()
         key?.trim()?.takeIf { it.isNotEmpty() }?.let { written += "{${ChordProVocabulary.KEY}: $it}" }
-        timings.first().tempo?.let { written += "{${ChordProVocabulary.TEMPO}: $it}" }
-        timings.first().time?.let { written += "{${ChordProVocabulary.TIME}: $it}" }
+        first?.tempo?.let { written += "{${ChordProVocabulary.TEMPO}: $it}" }
+        first?.time?.let { written += "{${ChordProVocabulary.TIME}: $it}" }
         var previousEnd = Int.MAX_VALUE
         spans.forEach { span ->
             if (written.isNotEmpty()) written += ""
