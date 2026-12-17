@@ -69,8 +69,9 @@ metronome engine.
   (`WebTunerAudio`). A failed graph ends its tracks. The context is resumed by a capture-phase listener while a tuner
   screen shows (`setStartable`); an opening waits up to 0.5 s for a new context to start running, which it does a few
   frames late even where it may, so the line never flashes. Closing ends the tracks (browser indicator off); a
-  generation counter ends tracks of an answer arriving after a close. Nothing calls back into Kotlin, so ended tracks
-  and context state are read every poll. Every gain change is scheduled a device callback plus two quanta past
+  generation counter ends tracks of an answer arriving after a close. Nothing calls back into Kotlin for the input, so
+  ended tracks and context state are read every poll; a tone is told of a context that stops running under it (Safari's
+  interruption), and cut, or it would sound again by itself once the call is over. Every gain change is scheduled a device callback plus two quanta past
   `currentTime` (a ramp at `currentTime` can arrive in the past and step: pops); a stop holds the ramp by
   ending one at the computed value (never `gain.value`, a block stale; never `cancelAndHoldAtTime`, which Firefox lacks
   and Chrome leaves unanchored after an ended ramp, stepping the gain to near silence at once); the context

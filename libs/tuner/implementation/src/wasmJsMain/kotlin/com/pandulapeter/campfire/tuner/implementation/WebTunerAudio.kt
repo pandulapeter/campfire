@@ -37,12 +37,26 @@ private fun installTunerAudio(): Unit = js(
         tuner.ensureContext = function () {
             if (!AudioContextType) return null;
             try {
-                if (!tuner.context) tuner.context = new AudioContextType({ latencyHint: 'interactive' });
+                if (!tuner.context) {
+                    tuner.context = new AudioContextType({ latencyHint: 'interactive' });
+                    tuner.context.addEventListener('statechange', tuner.endLostTone);
+                }
                 if (tuner.context.state !== 'running') tuner.context.resume().catch(function () {});
             } catch (error) {
                 return null;
             }
             return tuner.context;
+        };
+        // The context is never suspended here while a tone sounds, so one that stops running under it is the browser taking
+        // the audio (Safari's interruption for a call, Siri, or another app), which would give it back by itself: the tone
+        // is cut, or it would sound again then, long after anyone asked for it.
+        tuner.endLostTone = function () {
+            var tone = tuner.tone;
+            if (!tone || !tone.hasRun || tuner.context.state === 'running') return;
+            tuner.tone = null;
+            tone.gain.disconnect();
+            tone.source.stop();
+            tone.onLost();
         };
         tuner.releaseUntil = 0;
         tuner.suspendIfIdle = function () {
@@ -228,9 +242,12 @@ internal fun createTunerToneBuffer(length: Int, sampleRate: Int): Unit = js(
 
 internal fun setTunerToneSample(index: Int, sample: Float): Unit = js("{ window.__campfireTuner.toneChannel[index] = sample; }")
 
-/** Starts the loop in [createTunerToneBuffer], crossfading from the tone playing, if any, at the same moment. */
-internal fun startTunerTone(fadeSeconds: Double): Unit = js(
-    """{
+/**
+ * Starts the loop in [createTunerToneBuffer], crossfading from the tone playing, if any, at the same moment. Resolves if
+ * the browser takes the audio while it sounds, and never otherwise.
+ */
+internal fun startTunerTone(fadeSeconds: Double): Promise<JsAny?> = js(
+    """(function () {
         var tuner = window.__campfireTuner;
         var context = tuner.context;
         var at = tuner.scheduleTime();
@@ -244,8 +261,12 @@ internal fun startTunerTone(fadeSeconds: Double): Unit = js(
         source.connect(gain);
         gain.connect(context.destination);
         source.start(at);
-        tuner.tone = { source: source, gain: gain, startAt: at };
-    }"""
+        var tone = tuner.tone = { source: source, gain: gain, startAt: at, hasRun: false, onLost: null };
+        // Resumed whatever its state reads, which may still be 'running' with a suspension sent a moment ago on its way: only
+        // once this resolves does the context not running mean that it was taken.
+        context.resume().then(function () { tone.hasRun = true; }, function () {});
+        return new Promise(function (resolve) { tone.onLost = function () { resolve(null); }; });
+    })()"""
 )
 
 internal fun stopTunerTone(fadeSeconds: Double): Unit = js(

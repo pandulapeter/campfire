@@ -7,6 +7,8 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
+@file:OptIn(ExperimentalWasmJsInterop::class)
+
 package com.pandulapeter.campfire.tuner.implementation
 
 import org.koin.core.annotation.Single
@@ -28,7 +30,10 @@ internal class WebToneOutput : ToneOutput {
         val loop = render(sampleRate)
         createTunerToneBuffer(loop.size, sampleRate)
         loop.forEachIndexed { index, sample -> setTunerToneSample(index, sample / SHORT_SCALE) }
-        startTunerTone(ToneOutput.FADE_SECONDS)
+        val _ = startTunerTone(ToneOutput.FADE_SECONDS).then {
+            onLost()
+            null
+        }
         isPlaying = true
         return true
     }
