@@ -439,14 +439,16 @@ private fun LaneEdits.linesAdded(place: PendingLine, lines: List<String>, merge:
 
 /**
  * The line at [place], every word and chord of it taken by typing, taken out of the text, one undo step with the typing
- * before it: whether its part stays, which a paragraph's only line does not, unless the paragraph holds a grid.
+ * before it: whether its part stays for typing to go on in. A paragraph's only line takes the paragraph with it, and what
+ * stood before it (a note, a picture) then belongs to the part after it, so a part counts as kept only where the text still
+ * holds as many.
  */
-private fun LaneEdits.lineEmptied(place: PendingLine, merge: Any?): Boolean {
+internal fun LaneEdits.lineEmptied(place: PendingLine, merge: Any?): Boolean {
     var isPartKept = false
     changeLineMerged(merge) { current ->
-        val block = ChordProSongBlocks.blocksOf(current).getOrNull(place.block)
-        isPartKept = block != null && (block.environment != null || block.lines.size > 1 || block.grids.isNotEmpty())
-        ChordProBlockLines.withLineRemoved(current, place.block, place.at)?.text ?: current
+        val removed = ChordProBlockLines.withLineRemoved(current, place.block, place.at)?.text
+        isPartKept = removed != null && ChordProSongBlocks.blocksOf(removed).size == ChordProSongBlocks.blocksOf(current).size
+        removed ?: current
     }
     println("Visual line removed: emptied")
     return isPartKept

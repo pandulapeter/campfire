@@ -53,12 +53,14 @@ public object ChordProBlockLines {
      * [text] without the line [line] of the block [block]: a lyric line with its chords and every written line of it, or
      * a blank line between stanzas with the blank lines beside it, joining the stanzas. A paragraph's or a Campfire 3
      * heading's only line takes the block with it ([ChordProSongBlocks.withBlockRemoved]), unless it is the song's last or
-     * the block holds a grid, which stays.
+     * the block holds anything else (a grid, a tab, a picture, a comment, a change, a `#` line), before or after the line:
+     * all of that stays, and only a blank line the line leaves doubled goes with it.
      */
     public fun withLineRemoved(text: String, block: Int, line: Int): SongBlockEdit? {
         val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
         val removed = target.lines.getOrNull(line) ?: return null
-        if (target.environment == null && target.lines.size == 1 && target.grids.isEmpty()) {
+        val isOnlyLine = target.environment == null && target.lines.size == 1
+        if (isOnlyLine && target.contents.all { it is SongBlockContent.Line }) {
             ChordProSongBlocks.withBlockRemoved(text, block).takeIf { it != text }?.let { return SongBlockEdit(it) }
         }
         val written = ChordProLines.splitLines(text)
@@ -67,6 +69,8 @@ public object ChordProBlockLines {
         if (removed.lyrics == null) {
             while (from > target.firstLine && written[from - 1].isBlank()) from--
             while (to < target.lastLine && written[to + 1].isBlank()) to++
+        } else if (isOnlyLine && target.contents.size > 1 && written.getOrNull(from - 1)?.isBlank() == true && written.getOrNull(to + 1)?.isBlank() != false) {
+            from--
         }
         return SongBlockEdit(ChordProLines.joinLines(written.subList(0, from) + written.subList(to + 1, written.size), text))
     }

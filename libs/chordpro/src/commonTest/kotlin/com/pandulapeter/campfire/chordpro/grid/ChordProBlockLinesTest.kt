@@ -134,6 +134,52 @@ class ChordProBlockLinesTest {
     }
 
     @Test
+    fun `a paragraph’s only line removed leaves everything else written with it`() {
+        val tab = "{start_of_tab}\ne|--1--|\n{end_of_tab}"
+        val others = listOf(tab, "{image: score.png}", "{comment: Slowly, watch the singer}", "# My note", "{transpose: 2}", "{define: G frets 3 2 0 0 0 3}")
+        val first = "{title: S}\n\n{start_of_verse}\nOne\n{end_of_verse}"
+        val last = "{start_of_verse}\nTwo\n{end_of_verse}\n"
+        others.forEach { other ->
+            listOf("\n", "\r\n").forEach { lineBreak ->
+                fun check(before: String, after: String, block: Int = 1) = assertEquals(
+                    "$first\n\n$after\n\n$last".replace("\n", lineBreak),
+                    removed("$first\n\n$before\n\n$last".replace("\n", lineBreak), block = block, line = 0),
+                )
+                check(before = "$other\nWords", after = other)
+                // A tab with a blank line after it is a part of its own.
+                check(before = "$other\n\nWords", after = other, block = if (other == tab) 2 else 1)
+                // A `#` line ending a paragraph is the next part's, so the paragraph goes with its blank line and the note stays.
+                if (!other.startsWith("#")) check(before = "Words\n$other", after = other)
+                check(before = "$other\nWords\n$tab", after = "$other\n$tab")
+            }
+        }
+    }
+
+    @Test
+    fun `a paragraph’s only line removed leaves the note written under it`() {
+        assertEquals(
+            text("{start_of_verse}", "One", "{end_of_verse}", "# My note", "", "{start_of_verse}", "Two", "{end_of_verse}"),
+            removed(text("{start_of_verse}", "One", "{end_of_verse}", "", "Words", "# My note", "", "{start_of_verse}", "Two", "{end_of_verse}"), block = 1, line = 0),
+        )
+    }
+
+    @Test
+    fun `the only line of the song’s last paragraph removed leaves what stands around it`() {
+        assertEquals(
+            text("{start_of_verse}", "One", "{end_of_verse}", "", "{image: a.png}", "", "# The end"),
+            removed(text("{start_of_verse}", "One", "{end_of_verse}", "", "{image: a.png}", "", "Words", "", "# The end"), block = 1, line = 0),
+        )
+    }
+
+    @Test
+    fun `a heading’s only line removed leaves the heading to the tab under it`() {
+        assertEquals(
+            text("{comment: Chorus}", "{start_of_tab}", "e|--1--|", "{end_of_tab}", "", "Words"),
+            removed(text("{comment: Chorus}", "Sing", "{start_of_tab}", "e|--1--|", "{end_of_tab}", "", "Words"), block = 0, line = 0),
+        )
+    }
+
+    @Test
     fun `a heading’s only line removed takes the heading with it`() {
         assertEquals(song.replace("{comment: Chorus}\n[D]Sing\n\n", ""), removed(song, block = 1, line = 0))
     }
