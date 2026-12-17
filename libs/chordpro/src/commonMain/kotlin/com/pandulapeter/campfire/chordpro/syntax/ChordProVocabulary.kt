@@ -81,8 +81,15 @@ public object ChordProVocabulary {
     internal const val TUNE = "x_campfire_tune"
     internal const val TUNE_INSTRUMENT_KEY = "instrument"
 
-    /** Whether [text] may hold the directive [name], in any case: the cheap search a reader makes before it walks a long text for it. */
-    internal fun mayHold(text: String, name: String): Boolean = text.contains(name, ignoreCase = true)
+    /**
+     * Whether [text] may hold the directive [name], in any case: the cheap search a reader makes before it walks a long text
+     * for it. The name is compared only from its own first letter on, `contains` comparing it in any case from every one.
+     */
+    internal fun mayHold(text: String, name: String): Boolean {
+        val lower = name.first().lowercaseChar()
+        val upper = name.first().uppercaseChar()
+        return text.indices.any { (text[it] == lower || text[it] == upper) && text.startsWith(name, it, ignoreCase = true) }
+    }
 
     /** The signs that may follow a note letter: the ASCII ones a file is written with and the typographic ones it may hold. */
     internal const val ACCIDENTALS = "#b♯♭"
