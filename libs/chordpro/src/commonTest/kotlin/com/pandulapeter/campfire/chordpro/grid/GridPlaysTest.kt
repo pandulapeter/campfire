@@ -61,6 +61,13 @@ class GridPlaysTest {
         assertTakesLessThan(times = 24, baseline = SectionMatches.NONE, input = SectionMatches.SUGGESTIONS) { ChordProSungSections.sectionsOf(text, it) }
     }
 
+    @Test
+    fun `a grid’s bars are read once for every verse sung over it`() {
+        val grid = "{start_of_grid: Riff}\n" + List(120) { "| C | G | Am | F |" }.joinToString("\n") + "\n{end_of_grid}\n\n"
+        val song = { verses: Int -> ChordProParser.parse(grid + "{start_of_verse}\n{x_campfire_over: Riff}\n[D]one [E]two\n{end_of_verse}\n\n".repeat(verses)) }
+        assertTakesLessThan(times = 24, baseline = song(1), input = song(64)) { ChordProPlays.playsOf(it, player = null) }
+    }
+
     private fun timesOnItsOwn(grid: PlayableGrid, lines: List<ChordProLine>) =
         (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, grid.passesPlayed(it)) }
 

@@ -29,7 +29,7 @@ import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
  *   tab, or null for a grid or a tab played where it is written.
  * @param styleName The style the sung section's style line names, a tab's own style line's ([PlayableTab.style]: under a
  *   section sung over the tab where the section names none), or null where it names none or a grid plays at its place.
- * @param times How many passes of the grid ([PlayableGrid.pass]) play here in a row ([ChordProPlays.timesOf]), or of a
+ * @param times How many passes of the grid ([PlayableGrid.pass]) play here in a row ([GridFinder.timesOf]), or of a
  *   tab sung over, each a time through its heard bars; 1 for a grid or a tab at its place, which plays as written, every
  *   pass of it.
  * @param tempo The `{tempo}` in force where the play is heard, as the file writes it, null where the song names none: the
@@ -151,7 +151,7 @@ public object ChordProPlays {
             val lines = sungLines[sungOver.ordinal].orEmpty()
             val grid = finder.of(sungOver)
             if (grid != null) {
-                addSung(SongPlay(PlayedGrid(grid), sung = sungOver.ordinal, styleName = sungOver.styleName, times = timesOf(sungOver, grid, lines), tempo = tempo), lines, recalledIn)
+                addSung(SongPlay(PlayedGrid(grid), sung = sungOver.ordinal, styleName = sungOver.styleName, times = finder.timesOf(sungOver, grid, lines), tempo = tempo), lines, recalledIn)
                 return
             }
             if (sungOver.isImplicit) return
@@ -204,14 +204,14 @@ public object ChordProPlays {
 
     /**
      * The fewest times through [tab], 1 to [MatchingGrid.MAX_TIMES], whose chords ([tabBarsPlayed]) the chords of [lines]
-     * match, or null: what a section sung over a tab writing no `times` plays, as over a grid ([timesOf]).
+     * match, or null: what a section sung over a tab writing no `times` plays, as over a grid ([GridFinder.timesOf]).
      */
     internal fun tabTimesOf(tab: PlayableTab, lines: List<ChordProLine>): Int? =
         (1..MatchingGrid.MAX_TIMES).firstOrNull { ChordProSungBars.matches(lines, tabBarsPlayed(tab, it)) }
 
     /**
      * The fewest times through [tune], 1 to [MatchingGrid.MAX_TIMES], whose bars the chords of [lines] match, or null: what
-     * a section sung over a tune writing no `times` plays, as over a grid ([timesOf]).
+     * a section sung over a tune writing no `times` plays, as over a grid ([GridFinder.timesOf]).
      */
     internal fun tuneTimesOf(tune: PlayableTune, lines: List<ChordProLine>): Int? =
         (1..MatchingGrid.MAX_TIMES).firstOrNull { times -> ChordProSungBars.matches(lines, List(times) { tune.bars }.flatten()) }
@@ -221,16 +221,6 @@ public object ChordProPlays {
         val once = tab.bars.map { it.chords }
         return List(times.coerceAtLeast(1)) { once }.flatten()
     }
-
-    /**
-     * How many passes of [grid] a section sung over it as [sungOver] says plays, its [lines] being every piece's in order:
-     * the directive's `times`, else the fewest passes, 1 to [MatchingGrid.MAX_TIMES], whose bars its chords match
-     * ([ChordProSungBars.matches]), else 1. What the backing plays and what the section's chords are lit by.
-     */
-    public fun timesOf(sungOver: SungOver, grid: PlayableGrid, lines: List<ChordProLine>): Int = sungOver.times ?: matchingTimesOf(grid, lines) ?: 1
-
-    /** The fewest passes of [grid], 1 to [MatchingGrid.MAX_TIMES], whose bars the chords of [lines] match, or null. */
-    internal fun matchingTimesOf(grid: PlayableGrid, lines: List<ChordProLine>): Int? = GridPlays(grid).matchingTimes(ChordProSungBars.Written(lines))
 
     /** The lines of every section of [song] sung over a grid, every piece in order, by its [SungOver.ordinal]. */
     private fun sungLinesOf(song: ChordProSong): Map<Int, List<ChordProLine>> = song.blocks.filterIsInstance<ChordProBlock.Section>()

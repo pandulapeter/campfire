@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  *   nothing was picked for it.
  * @param grid The environment of the grid [sungOver] names, or null where it names none that is there (a tab's then
  *   [tab]).
- * @param times How many passes of [grid] it plays ([ChordProPlays.timesOf]): its directive's `times`, else the fewest its
+ * @param times How many passes of [grid] it plays ([GridFinder.timesOf]): its directive's `times`, else the fewest its
  *   chords match, else 1.
  * @param isMatched Whether its chords match the bars it plays ([ChordProSungBars.matches]), so that they light while it
  *   is heard: false where it is sung over no grid.

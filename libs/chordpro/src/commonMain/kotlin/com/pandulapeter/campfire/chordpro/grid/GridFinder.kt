@@ -25,6 +25,19 @@ internal class GridFinder(song: ChordProSong) {
 
     val byEnvironment = grids.associateBy { it.environment }
 
+    /** The plays of each of [grids], in their order, each read once however many sections are matched against it. */
+    val gridPlays = grids.map(::GridPlays)
+
+    private val playsByEnvironment = gridPlays.associateBy { it.grid.environment }
+
+    /**
+     * How many passes of [grid], one of [grids], a section sung over it as [sungOver] says plays, its [lines] being every
+     * piece's in order: the directive's `times`, else the fewest passes, 1 to [MatchingGrid.MAX_TIMES], whose bars its
+     * chords match ([ChordProSungBars.matches]), else 1. What the backing plays and what the section's chords are lit by.
+     */
+    fun timesOf(sungOver: SungOver, grid: PlayableGrid, lines: List<ChordProLine>): Int =
+        sungOver.times ?: playsByEnvironment.getValue(grid.environment).matchingTimes(ChordProSungBars.Written(lines)) ?: 1
+
     /**
      * The name each grid is found by: its label, else, for an unlabelled one, the label of the section it stands in, else
      * that section's kind (`{start_of_intro}` is `intro`); null for an unlabelled one in an unnamed paragraph, and for one

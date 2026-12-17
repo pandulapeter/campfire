@@ -100,13 +100,14 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
     val sectionStyles = ChordProGridSections.stylesOf(text)
     // The tunes are numbered over the text the tunes were performed from, whatever model the page hands in with it.
     val written = if (tunes.isEmpty()) null else if (read !== song) read else ChordProParser.parse(text)
+    val timesSung = mutableMapOf<Int, Int>()
     return SongBackingPlays(
-        heard = plays.flatMapIndexed { playIndex, play ->
-            val occurrence = plays.subList(0, playIndex).count { it.sung != null && it.sung == play.sung }
+        heard = plays.asSequence().flatMap { play ->
+            val occurrence = play.sung?.let { sung -> timesSung.getOrElse(sung) { 0 }.also { timesSung[sung] = it + 1 } } ?: 0
             play.bars.mapIndexed { index, bar ->
                 SongHeardBar(play.source.environment, bar.line, bar.bar, sung = play.sung, index = index, occurrence = occurrence, isTab = play.source is PlayedTab, isTune = play.source is PlayedTune)
             }
-        }.take(MAX_LOOP_BARS),
+        }.take(MAX_LOOP_BARS).toList(),
         timeSignatures = grids.associate { grid -> grid.environment to (timeSignatureOf(grid.time) ?: TimeSignature.COMMON_TIME) },
         sungLines = SongSungLines.of(read, plays),
         gridStyles = grids.associate { grid -> grid.environment to sectionStyles.getOrNull(grid.environment) },
