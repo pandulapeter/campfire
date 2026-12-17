@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.setlist.Setlist
@@ -49,6 +50,18 @@ class ImportPlanAdditionTest {
         val plan = plan(songs = listOf(song("a.cho", text = "{title: A}")))
         val merged = plan.withAdded(plan(songs = listOf(song("a.cho", text = "{title: A}", sourceFileName = "A (copy).cho"), song("b.cho"))))
         assertEquals(listOf("a.cho", "b.cho"), merged.songs.map { it.fileName })
+    }
+
+    @Test
+    fun `a song already under review takes the files it lacks from the same song added`() {
+        fun picture(source: String, isBrought: Boolean) =
+            ImportPlan.SongImage(source, name = source.takeIf { isBrought }, content = null, problem = if (isBrought) null else ImportedImage.Problem.MISSING)
+        val plan = plan(songs = listOf(song("a.cho").copy(images = listOf(picture("one.png", isBrought = false), picture("two.png", isBrought = true)))))
+        val added = plan(songs = listOf(song("a.cho").copy(images = listOf(picture("one.png", isBrought = true), picture("two.png", isBrought = false), picture("three.png", isBrought = true)))))
+        val merged = plan.withAdded(added)
+        assertEquals(setOf("one.png", "two.png", "three.png"), merged.songs.single().images.map { it.name }.toSet())
+        assertEquals(3, merged.songs.single().images.size)
+        assertSame(merged, merged.withAdded(added))
     }
 
     @Test

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.SharedLinkPart
 import com.pandulapeter.campfire.data.model.importing.sharedLinkChoices
+import com.pandulapeter.campfire.data.model.importing.withFilesOf
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 
 /**
@@ -23,9 +24,9 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
  *
  * Whatever the review lists already is left out rather than listed again, so the same archive dropped twice changes
  * nothing: a song whose text an entry has, a setlist an entry is, a style whose text an entry has, and a file name
- * already skipped. The one exception is
- * a song a setlist of [added] names, which stays as a repeat of the entry it matches (unlisted, as a repeat within one
- * batch is), since the setlist finds its songs by the names they arrived under.
+ * already skipped. A song left out so still hands the files it brings and the entry lacks to that entry ([withFilesOf]).
+ * The one exception is a song a setlist of [added] names, which stays as a repeat of the entry it matches (unlisted, as a
+ * repeat within one batch is), since the setlist finds its songs by the names they arrived under.
  *
  * Each name taken in the library is still one question: an added entry asking about a name an entry here already asks
  * about, or whose library file either batch brings back unchanged, goes in numbered, and so does an entry here whose
@@ -39,6 +40,7 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
     songs.forEachIndexed { index, entry ->
         if (entry.repeatedEntryIndex == null) indicesByText.getOrPut(ChordProSplitter.comparable(entry.text)) { mutableListOf() } += index
     }
+    val listedSongs = songs.toMutableList()
     val addedCountByText = mutableMapOf<String, Int>()
     val matches = arrayOfNulls<Int>(added.songs.size)
     val addedSetlists = added.setlists.filter { entry -> setlists.none { it.setlist == entry.setlist && it.isDated == entry.isDated } }
@@ -57,6 +59,7 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
             indicesByText[comparable]?.getOrNull(rank)
         }
         matches[index] = match
+        if (match != null) listedSongs[match] = listedSongs[match].withFilesOf(entry)
         val shifted = entry.copy(origin = entry.origin?.plus(originOffset))
         val kept = when {
             // A repeat within the added batch keeps pointing at its own first copy, which is kept in its new place.
@@ -76,7 +79,7 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
     val addedStyles = added.styles.filter { entry -> styles.none { it.style.text == entry.style.text } }
     val newSkipped = added.skippedFiles.filterNot { it in skippedFiles }
     if (
-        addedSongs.isEmpty() && addedSetlists.isEmpty() && addedStyles.isEmpty() && newSkipped.isEmpty()
+        listedSongs == songs && addedSongs.isEmpty() && addedSetlists.isEmpty() && addedStyles.isEmpty() && newSkipped.isEmpty()
     ) {
         return this
     }
@@ -85,7 +88,7 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
     val keptLibrarySetlists = keptLibrarySetlistKeys + added.keptLibrarySetlistKeys
     val askedSetlists = setlists.filter { it.status == ImportPlan.Status.CONFLICTING }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.takenFileName) }
     return ImportPlan(
-        songs = songs.map { if (it.isConflictAbout(keptLibrarySongs)) it.numbered() else it } +
+        songs = listedSongs.map { if (it.isConflictAbout(keptLibrarySongs)) it.numbered() else it } +
             addedSongs.map { if (it.isConflictAbout(keptLibrarySongs) || it.isConflictAbout(askedSongs)) it.numbered() else it },
         setlists = setlists.map { if (it.isConflictAbout(keptLibrarySetlists)) it.numbered() else it } +
             addedSetlists.map { entry ->

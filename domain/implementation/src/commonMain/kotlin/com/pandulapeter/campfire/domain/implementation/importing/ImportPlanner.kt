@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.importing
 import com.pandulapeter.campfire.chordpro.ChordProSplitter
 import com.pandulapeter.campfire.chordpro.edit.ChordProPrettifier
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.withFilesOf
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import kotlinx.coroutines.async
@@ -181,7 +182,7 @@ internal object ImportPlanner {
         }
         val keptLibraryFileNames = libraryMatches.mapNotNullTo(hashSetOf()) { it.libraryFileName }
         val askedLibraryFileNames = hashSetOf<String>()
-        return songs.mapIndexed { index, song ->
+        val entries = songs.mapIndexed { index, song ->
             val (family, libraryComparable, libraryFileName) = libraryMatches[index]
             if (libraryFileName != null) {
                 return@mapIndexed song.toEntry(fileName = libraryFileName, status = ImportPlan.Status.IDENTICAL)
@@ -204,7 +205,10 @@ internal object ImportPlanner {
                 status = if (isConflicting) ImportPlan.Status.CONFLICTING else ImportPlan.Status.NEW,
                 replacesFileName = questionedFileName?.takeIf { isConflicting && it != song.fileName },
             )
-        }
+        }.toMutableList()
+        // Only the first of two repeats is written, so it takes along what files only the other brought.
+        entries.forEach { entry -> entry.repeatedEntryIndex?.let { entries[it] = entries[it].withFilesOf(entry) } }
+        return entries
     }
 
     /** What the first pass of [planSongs] found out about one song: the library file it already is, if any. */

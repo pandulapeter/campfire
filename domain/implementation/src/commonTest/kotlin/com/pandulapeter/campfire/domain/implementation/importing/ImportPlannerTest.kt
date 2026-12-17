@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation.importing
 
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.domain.implementation.importing.ImportPlanner.withSongFileNames
@@ -92,6 +93,16 @@ internal class ImportPlannerTest {
         // The names the headers give are read too, as the family of each; the library files are what must be read once.
         assertEquals(library.keys.sorted(), reads.filter { it in library }.sorted())
         assertTrue(maximumRunning > 1)
+    }
+
+    @Test
+    fun `a song arriving twice brings the files only its repeat came with`() = runTest {
+        val missing = ImportPlan.SongImage(source = "one.png", name = null, content = null, problem = ImportedImage.Problem.MISSING)
+        val brought = ImportPlan.SongImage(source = "one.png", name = "one.png", content = null, problem = null)
+        val plan = plan(library = emptyMap(), song(text = A, sourceFileName = "x.cho").copy(images = listOf(missing)), song(text = A, sourceFileName = "y.cho").copy(images = listOf(brought)))
+
+        assertEquals(listOf(null, 0), plan.map { it.repeatedEntryIndex })
+        assertEquals(listOf(brought), plan.first().images)
     }
 
     @Test
