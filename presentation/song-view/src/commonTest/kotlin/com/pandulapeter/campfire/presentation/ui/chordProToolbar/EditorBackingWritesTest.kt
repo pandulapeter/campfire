@@ -34,6 +34,12 @@ class EditorBackingWritesTest {
     }
 
     @Test
+    fun `chart from chords is named as the field names its chords`() {
+        val song = text("{start_of_verse: Verse}", "[C]Eins [H]zwei", "[Em]drei", "{end_of_verse}")
+        assertEquals(song + "\n{start_of_grid: Verse}\n| C | H | Em | Em |\n{end_of_grid}\n", chartFromChordsOf(song, song.indexOf("zwei"), names))
+    }
+
+    @Test
     fun `chart from chords writes nothing where the caret stands in no section with a chord`() {
         val song = text("{title: Song}", "", "Only words", "", "[G]Chords")
         assertNull(chartFromChordsOf(song, song.indexOf("Only"), names))

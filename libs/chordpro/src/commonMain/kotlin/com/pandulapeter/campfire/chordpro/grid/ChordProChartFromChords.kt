@@ -134,7 +134,8 @@ public object ChordProChartFromChords {
      * The section of [text] the caret at [offset] stands in, read as [sungSectionsOf] reads one, and the line its chart
      * goes before (the one after it), or null where it stands in none or one with no chord: an environment that is a
      * section of the song (a grid, a tab, or notation inside it being part of it, one never closed running to the
-     * text's end), else the paragraph of lines it stands in, blank lines and environments ending it.
+     * text's end), else the paragraph of lines it stands in, blank lines and environments ending it. Its chords are named as
+     * the text names them, since they are written back into it: a German `H` renamed `B` would be read as a B flat there.
      */
     public fun sectionAt(text: String, offset: Int): SectionAt? {
         val lines = ChordProLines.splitLines(text)
@@ -142,7 +143,7 @@ public object ChordProChartFromChords {
         val starts = ChordProLines.lineStartOffsets(text)
         val caretLine = (starts.indexOfLast { it <= offset.coerceIn(0, text.length) }).coerceIn(0, lines.lastIndex)
         val span = spanAt(lines, caretLine) ?: return null
-        val sung = sungSectionsOf(ChordProParser.parse(lines.subList(span.first, span.last + 1).joinToString("\n")))
+        val sung = sungSectionsOf(ChordProParser.parseAsWritten(lines.subList(span.first, span.last + 1).joinToString("\n")))
         val first = sung.firstOrNull() ?: return null
         return SectionAt(section = first.copy(lines = sung.flatMap { it.lines }), line = span.last + 1)
     }

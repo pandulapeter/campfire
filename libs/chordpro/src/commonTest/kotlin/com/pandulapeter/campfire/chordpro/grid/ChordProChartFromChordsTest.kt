@@ -187,4 +187,16 @@ class ChordProChartFromChordsTest {
         assertEquals(listOf(listOf("G", "C")), ChordProChartFromChords.sectionAt(text, text.indexOf("paragraph"))?.section?.lines)
         assertEquals(listOf(listOf("Em", "D")), ChordProChartFromChords.sectionAt(text, text.indexOf("Sing"))?.section?.lines)
     }
+
+    @Test
+    fun `the section at the caret has the chords the text names so that its chart reads back as them`() {
+        mapOf("German" to listOf("C", "H", "Em"), "Latin" to listOf("Do", "Si", "Mim"), "standard" to listOf("C", "B", "Bb")).forEach { (notation, names) ->
+            val text = text("{start_of_verse}", names.joinToString(" ") { "[$it]la" }, "{end_of_verse}")
+            val at = ChordProChartFromChords.sectionAt(text, text.indexOf("la"))!!
+            assertEquals(listOf(names), at.section.lines, notation)
+            val written = ChordProGridSections.withChartInserted(text, at.line, listOf(ChordProChartFromChords.sectionOf("Verse", at.section.lines, beatsPerBar = 4)))
+            val heard = ChordProGrids.gridsOf(ChordProParser.parse(written)).single().passesPlayed(1).flatMap { bar -> bar.chords.map { it.name } }
+            assertEquals(sungOf(text).single().lines.single(), heard.distinct(), notation)
+        }
+    }
 }

@@ -135,6 +135,9 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
 
 ## Writing: Grid from chords
 
+- **A chord written back into a text is named as that text names it**, for Grid from chords and Add backing alike: the
+  standard `B` of a German `H` would be read there as a B flat. Where the standard name is written, the whole text is
+  put in the standard notation first (the Backing screen's Visual side, a chart copied out of a song).
 - Bars are meter-free here (a compound meter's beats its groups of three). Never fewer cells than beats with a chord
   held over several: the backing would read it as a short bar. Each line starts a bar.
 - **How long a chord lasts is one rule, the only default** (`beatsOf`): a bar a chord, half a bar each on a line of more
