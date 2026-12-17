@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -160,6 +161,18 @@ internal class EditorVisualStylePanelTest {
         onNode(hasText(BASS_STYLE) and isSelected() and hasAnyAncestor(isDialog())).assertExists("The style sheet is not on the pill's style.")
     }
 
+    @Test
+    fun `the side panel scrolls a long style sideways to its last step, a fill’s single bar beside it`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to LONG_STYLE_SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        openVisualPane()
+        val last = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_bass), "32")) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(last).fetchSemanticsNodes().isNotEmpty() }
+        onNode(last).performScrollTo().assertIsDisplayed()
+    }
+
     private fun AppTestScope.openVisualPane() {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
@@ -178,6 +191,20 @@ internal class EditorVisualStylePanelTest {
         const val BASS_LINE = "{x_campfire_track: bass: R . . .}"
         const val VERSE_1 = "Verse 1"
         const val VERSE_2 = "Verse 2"
+        const val LONG_BAR = "R . . . 5 . . ."
+        val LONG_STYLE_SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+            {x_campfire_style: $BASS_STYLE}
+            {x_campfire_start_of_style: label="$BASS_STYLE"}
+            {x_campfire_track: bass: $LONG_BAR | $LONG_BAR | $LONG_BAR | $LONG_BAR}
+            {x_campfire_fill: bass: R R R R R R R R}
+            {x_campfire_end_of_style}
+
+            {start_of_verse}
+            [G]Amazing grace, how [C]sweet the sound
+            {end_of_verse}
+        """.trimIndent() + "\n"
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}

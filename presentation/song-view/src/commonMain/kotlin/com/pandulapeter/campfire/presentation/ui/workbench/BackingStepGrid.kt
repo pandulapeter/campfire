@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -185,15 +186,18 @@ private fun StepGridRow(
             )
         }
         val row = remember(track, bars) { track.rowOf(bars) }
+        // What every scrolling row is as wide as, a fill's one bar too: they share one scroll state, whose range is that of
+        // the row measured last, so a narrower one would cut it short and the rows would never settle.
+        val scrolledWidth = remember(row, bars, stepWidth) { rowWidthOf(steps = row?.first()?.size ?: 0, bars = bars, stepWidth = stepWidth) }
         StepTrackCells(
-            // Every row scrolling sideways shares one state, whose range is that of the row measured last: a locked row's
-            // short line, of no range, would leave the others unable to scroll. The scroll takes the row's own direction, and
+            // A locked row's line does not scroll, having no cells. The scroll takes the row's own direction, and
             // has no overscroll: an effect is each row's own, so a stretch or a bounce would pull the row dragged out of line.
             modifier = if (row != null) {
                 Modifier
                     .graphicsLayer { alpha = contentAlpha() }
                     .fadingHorizontalEdges(horizontalScrollState)
                     .horizontalScroll(horizontalScrollState, overscrollEffect = null)
+                    .width(scrolledWidth)
             } else {
                 Modifier.graphicsLayer { alpha = contentAlpha() }
             },
