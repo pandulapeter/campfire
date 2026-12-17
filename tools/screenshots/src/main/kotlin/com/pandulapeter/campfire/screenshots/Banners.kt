@@ -32,7 +32,8 @@ internal class Banner(
 
 /**
  * The two banners at the top of the README - the same five shots, in the dark theme from the phone to the Mac and in
- * the light one from the Mac back to the phone - Apple's product page header and search results images, the Play
+ * the light one from the Mac back to the phone, whose editor is in full screen, its side panel editing the song's
+ * backing style - Apple's product page header and search results images, the Play
  * Store's feature graphic, which is the Android phone's library
  * and song, and the website's link preview, the song on the Mac with the library on the iPhone in front of it.
  */
@@ -42,7 +43,7 @@ internal val banners: List<Banner> by lazy {
         Device.IPHONE to "tuner",
         Device.IPAD to "song",
         Device.ANDROID_SMALL_TABLET to "setlists",
-        Device.MAC to "editor",
+        Device.MAC_FULL_SCREEN to "editor",
     ).map { (device, id) -> device to shot(id) }
     listOf(
         Banner(

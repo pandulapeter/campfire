@@ -25,7 +25,7 @@ internal class ListingCanvas(
     val isLandscape get() = widthPx > heightPx
 }
 
-/** The listing canvas of a device whose shots are in the store listings, null for the website's and the video's. */
+/** The listing canvas of a device whose shots are in the store listings, null for the README's, the website's, and the video's. */
 internal val Device.listingCanvas
     get() = when (this) {
         Device.ANDROID_PHONE -> ListingCanvas(GOOGLE_PLAY, "phone", 1440, 2560, FrameKind.PHONE)
@@ -40,7 +40,7 @@ internal val Device.listingCanvas
         Device.IPAD -> ListingCanvas(APP_STORE, "ipad", 2752, 2064, FrameKind.TABLET)
         Device.MAC -> ListingCanvas("mac-app-store", "mac", 2880, 1800, FrameKind.LAPTOP)
         Device.WINDOWS -> ListingCanvas("microsoft-store", "windows", 2880, 1800, FrameKind.LAPTOP)
-        Device.IPAD_PORTRAIT, Device.LAPTOP -> null
+        Device.IPAD_PORTRAIT, Device.MAC_FULL_SCREEN, Device.LAPTOP -> null
     }
 
 /**

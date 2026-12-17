@@ -143,6 +143,17 @@ internal enum class Device(
         density = 2.7f,
         chrome = SystemChrome.MacOs,
     ),
+
+    /** The same Mac with the app in full screen, for the README's banners: the app alone, with no menu bar over it. */
+    MAC_FULL_SCREEN(
+        folder = "GitHub",
+        platform = ImpersonatedPlatform.MACOS,
+        widthPx = 3456,
+        heightPx = 2234,
+        density = 2.7f,
+        chrome = SystemChrome.None,
+        isInListing = false,
+    ),
     WINDOWS(
         folder = "Microsoft Store - Windows",
         platform = ImpersonatedPlatform.WINDOWS,
