@@ -18,13 +18,11 @@ class RestartOfferTest {
     private fun isOffered(
         hasUnsavedEditorChanges: Boolean = false,
         isSyncing: Boolean = false,
-        isImporting: Boolean = false,
         queuedImportCount: Int = 0,
         isMetronomePlaying: Boolean = false,
     ) = isRestartOffered(
         hasUnsavedEditorChanges = hasUnsavedEditorChanges,
         isSyncing = isSyncing,
-        isImporting = isImporting,
         queuedImportCount = queuedImportCount,
         isMetronomePlaying = isMetronomePlaying,
     )
@@ -33,10 +31,7 @@ class RestartOfferTest {
     fun `a restart is offered over an app at rest`() = assertTrue(isOffered())
 
     @Test
-    fun `a restart waits for an import being written`() = assertFalse(isOffered(isImporting = true))
-
-    @Test
-    fun `a restart waits for a review that has not been answered`() = assertFalse(isOffered(queuedImportCount = 1))
+    fun `a restart waits for an import being written or not yet answered`() = assertFalse(isOffered(queuedImportCount = 1))
 
     @Test
     fun `a restart waits for unsaved text and a sync run and a playing click`() {

@@ -28,7 +28,6 @@ import com.pandulapeter.campfire.presentation.ui.platform.sharedTextsToImportedF
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.NonCancellable
@@ -39,8 +38,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Single
@@ -64,11 +61,7 @@ class ImportWork(
     private val scope: ApplicationScope,
     /** Also what [ImportController] reads a shared link's earlier imports with. */
     val useCases: ImportUseCases,
-    /**
-     * Kept by the import screen's report, see `ImportReportState`, and cleared by a [write] that did not fail
-     * and by [settleBeforeExit].
-     */
-    val unfinishedImportMark: UnfinishedImportMark,
+    unfinishedImportMark: UnfinishedImportMark,
 ) {
 
     /**
@@ -95,19 +88,30 @@ class ImportWork(
      * in the meantime waits here rather than being dropped. What arrives while a review is on screen joins it instead
      * where it can, see `ImportController.awaitImportSettled`.
      */
-    internal val queue = Channel<ImportRequest>(Channel.UNLIMITED)
-
-    /** Batches that arrived during a review they could not join, taken in their order before the [queue]'s next. */
-    internal val held = ArrayDeque<ImportRequest>()
-
-    /** The batches [queuedImportCount] counts, which [settle] lets go of once each. */
-    private val counted = mutableSetOf<ImportRequest>()
+    internal val queue = Channel<ImportRequest>(Channel.UNLIMITED, onUndeliveredElement = ::hold)
 
     /**
-     * How many batches have been put into [queue] and not yet settled, so that What's new can tell a file opened with the
-     * app a moment ago, which no import has taken yet, from a launch with nothing to import.
+     * Batches that arrived during a review they could not join, or that a view model was cleared in the middle of taking,
+     * taken in their order before the [queue]'s next.
      */
-    internal val queuedImportCount = MutableStateFlow(0)
+    internal val held = ArrayDeque<ImportRequest>()
+
+    private fun hold(request: ImportRequest) {
+        held += request
+    }
+
+    internal val batches = ImportBatches(scope = scope, deleteStaging = useCases.deleteImportStaging, mark = unfinishedImportMark)
+
+    /**
+     * How many batches have arrived and are not yet finished: waiting, read, reviewed, or written, with or without a view
+     * model. So What's new can tell a file opened with the app a moment ago, which no import has taken yet, from a launch
+     * with nothing to import.
+     */
+    internal val queuedImportCount get() = batches.count
+
+    /** The batches whose plan is being written, and those of them [finished] meanwhile, see [write]. */
+    private var written = emptyList<ImportRequest>()
+    private val finishedWhileWritten = mutableListOf<ImportRequest>()
 
     /**
      * True while an import is running, which the bar along the top of the window shows (`WorkProgressBar`), and which a
@@ -141,51 +145,39 @@ class ImportWork(
     /** Whether the Import write is running, see [write]. */
     internal val isWriting get() = _state.value == ImportWorkState.WRITING
 
-    /** Puts [request] at the end of [queue], counted until it is settled. */
+    /** Puts [request] at the end of [queue]. */
     internal fun enqueue(request: ImportRequest) {
-        counted += request
-        queuedImportCount.update { it + 1 }
+        batches.arrived(request)
         queue.trySend(request)
     }
 
+    /** See [ImportBatches.handedOver]. */
+    internal fun handedOver(request: ImportRequest) = batches.handedOver(request)
+
     /**
-     * Completes [request] as over, and stops counting it if it came through [queue]: once, however often it is called.
-     * What it staged is deleted then, on [scope] so that no view model leaving takes the deletion with it: imported,
-     * cancelled, or failed and dismissed, nothing staged outlives its batch in this process.
+     * The controller is done with [request], see [ImportBatches.finished]. One whose work goes on without the view model
+     * that started it is not over: a preparation is the next view model's to take, and a write finishes its batches as
+     * it ends.
      */
-    internal fun settle(request: ImportRequest) {
-        if (counted.remove(request)) queuedImportCount.update { it - 1 }
-        request.settled.complete(Unit)
-        // A batch let go of before its preparation took its files holds them still: archives being received, and ones
-        // already staged.
-        val arrived = (request.source as? ImportSource.Files)?.files.orEmpty()
-        val receptions = arrived.mapNotNull { it.receiving }
-        request.stagedFiles += arrived.mapNotNull { it.staged }
-        stagingDeletions.removeAll { it.isCompleted }
-        if (receptions.isNotEmpty()) stagingDeletions += scope.launch { receptions.asReversed().forEach { it.discard() } }
-        if (request.stagedFiles.isNotEmpty()) {
-            val staged = request.stagedFiles.toList()
-            request.stagedFiles.clear()
-            stagingDeletions += scope.launch { useCases.deleteImportStaging(staged) }
+    internal fun finished(request: ImportRequest) {
+        when {
+            preparation?.request === request -> Unit
+            request in written -> finishedWhileWritten += request
+            else -> batches.finished(request)
         }
     }
 
-    /** The deletions [settle] started, which [settleBeforeExit] waits for. */
-    private val stagingDeletions = mutableListOf<Job>()
-
     /**
      * The import's part of a desktop process ending, once the preparation it cancelled has ended and no write is running:
-     * every batch not yet settled (a review or a failure on screen, one waiting in the queue, the cancelled one, whose
-     * controller settles it only a dispatch later) is settled here, and what each staged is deleted before this returns.
+     * every batch not yet finished (a review or a failure on screen, one waiting in the queue, the cancelled one, whose
+     * controller finishes it only a dispatch later) is dropped here, and what each staged is deleted before this returns.
      * The process ends right after, and a deletion merely launched would leave an archive of up to 16 GB in the staging
      * folder until a launch that may never come. Nothing is left under way then, so the next launch is not told of an
      * unfinished import: a quit drops a review on purpose.
      */
     internal suspend fun settleBeforeExit() {
         if (_state.value != ImportWorkState.IDLE) return
-        counted.toList().forEach(::settle)
-        stagingDeletions.toList().joinAll()
-        unfinishedImportMark.set(false)
+        batches.finishAll()
     }
 
     /**
@@ -195,6 +187,7 @@ class ImportWork(
      */
     internal fun prepare(request: ImportRequest, isReviewed: Boolean): Pending {
         isPreparationCancelled = false
+        batches.reading(request)
         val count = ++preparationCount
         val interruption = CompletableDeferred<Unit>().also { preparationInterruption = it }
         val outcome = scope.async {
@@ -259,25 +252,29 @@ class ImportWork(
     private var preparationInterruption: CompletableDeferred<Unit>? = null
 
     /**
-     * Writes what the review chose. Run on [scope] and never cancelled (the use case writes `NonCancellable` as well), so
+     * Writes what the review of [request] chose, with every batch that joined it. Run on [scope] and never cancelled (the use case writes `NonCancellable` as well), so
      * a library is never left between a song and its files; a view model cleared while it runs only stops waiting for
-     * it, and the flags that keep the next view model's queue waiting are let go of here once it ends.
+     * it, and the flags that keep the next view model's queue waiting are let go of here once it ends. What the batches
+     * staged is read as it is written, so they are finished only then. Written whole, they are handed over here too,
+     * rather than by the report, which a view model cleared meanwhile takes with it; one that failed part way is not.
      */
     internal suspend fun write(
+        request: ImportRequest,
         plan: ImportPlan,
         choices: ImportChoices,
         bookkeeping: ImportBookkeeping,
         onProgress: (ImportProgress) -> Unit,
     ): ImportResult {
         _state.value = ImportWorkState.WRITING
+        written = request.withJoined
         val writing = scope.async {
             try {
                 useCases.applyImport(plan = plan, choices = choices, bookkeeping = bookkeeping, onProgress = onProgress)
-                    // Here rather than by the report alone, which a view model cleared meanwhile takes with it: the next
-                    // start would call an import written whole cut off. One that failed part way stays marked for it.
-                    .also { result -> if (!result.isFailed) unfinishedImportMark.set(false) }
+                    .also { result -> if (!result.isFailed) written.forEach(::handedOver) }
             } finally {
                 _state.value = ImportWorkState.IDLE
+                written = emptyList()
+                finishedWhileWritten.toList().also { finishedWhileWritten.clear() }.forEach(::finished)
             }
         }
         try {

@@ -16,11 +16,11 @@ import kotlinx.coroutines.flow.first
 import org.koin.core.annotation.Factory
 
 /**
- * Whether an import was under way when the app's process last ended, kept in the device's preferences (never exported or
+ * Whether an import would have been lost when the app's process last ended, kept in the device's preferences (never exported or
  * synced) rather than in the process's saved state, which only an Android process brought back has: the system ending
  * an app in the background, the app switcher, and a closed tab all look like a fresh start, and each of them can leave
- * a library holding the first half of an import. Set while an import is read, reviewed, or written
- * ([ImportReport.isUnderWay]), and cleared once it has its result, fails, or is let go of, and by a desktop quit, which
+ * a library holding the first half of an import. Set by [ImportBatches] while any batch is at risk
+ * ([ImportRequest.isAtRisk]), one still waiting for another to be over included, and cleared by a desktop quit, which
  * lets a write finish and drops a review on purpose ([ImportWork.settleBeforeExit]).
  *
  * A process that ends between the last file written and the mark being cleared is told about an import it finished;

@@ -28,33 +28,46 @@ import kotlinx.coroutines.CompletableDeferred
  *   the library the user is about to be shown, and a snackbar or a result counting the files of it would be the app
  *   reporting on something that, as far as anyone can tell, simply came with it.
  * @param shouldOpenSong True for files the system handed over, for an address, and for a shared link, see [ImportController.importFiles].
- * @param shouldReview See [ImportController.enqueueImport].
+ * @param shouldReview False for the demo library, whose contents are known and asked for by name: it is written at
+ *   once, and only a name it finds taken puts the import screen up.
  * @param isDemoLibrary The files are [DemoLibrary]'s, and what of them is written is remembered for sync.
- * @param isNewSongFromText The one file is a text pasted or dropped as a new song, see [ImportController.enqueueImport].
- * @param suggestion What the new song is titled for what its text does not declare, see [ImportController.enqueueImport]; a
- *   page read by its address that came with none takes its own title (`ImportWork`).
+ * @param isNewSongFromText True for a text pasted, dropped, or shared as a new song: where it turns out to be one song
+ *   the library does not hold, nothing is written and the editor opens on it instead (see [newSongOf]); one the
+ *   library holds is opened; anything else - a songbook pasted whole - is the import it would be as a file.
+ * @param suggestion The title and artist a shared text's subject suggests, which the editor opened on it fills in for
+ *   what the text does not declare; a page read by its address that came with none takes its own title (`ImportWork`).
  * @param sharedLinkKey The `importKey` of the shared link the batch is, kept past [source] being emptied: what the import
  *   writes under its own names is remembered for it, see [sharedLinkChoices].
  * @param isOffer A file of Campfire's own website that a button of the app offers by name. It is reported like any
  *   import while it downloads, but written without a review unless there is something to ask, see [isReviewNeeded].
+ * @param isHeldBySender Whether whoever sent the batch keeps it until it is [settled] and offers it again at the next
+ *   start, as the iOS share extension's inbox does, so that nothing is lost should the process end before then.
+ * @property settled Completed once what the batch brought is safe or let go of, see [ImportBatches.handedOver].
  */
 class ImportRequest(
     var source: ImportSource,
-    val shouldAnnounceResult: Boolean,
-    val shouldOpenSong: Boolean,
+    val shouldAnnounceResult: Boolean = true,
+    val shouldOpenSong: Boolean = false,
     val shouldReview: Boolean = true,
     val isDemoLibrary: Boolean = false,
     val isNewSongFromText: Boolean = false,
     var suggestion: PageTitle? = null,
     val sharedLinkKey: String? = null,
     val isOffer: Boolean = false,
+    val isHeldBySender: Boolean = false,
     val settled: CompletableDeferred<Unit> = CompletableDeferred(),
 ) {
+
+    /** Whether the import screen shows what became of the batch, see [ImportBatches.outcomeShown]. */
+    var isOutcomeShown = false
+
+    /** Whether the batch would be lost, and nobody told, were the process to end now. The demo library is the app's own. */
+    val isAtRisk get() = !settled.isCompleted && !isHeldBySender && !isDemoLibrary && !isOutcomeShown
 
     /**
      * Every staged file the batch was read from or planned with (a received or downloaded archive, and the pictures and
      * attachments unpacked from it), whose staging requests are deleted once the batch has settled for good
-     * (`ImportWork.settle`), never before: Try again reads the same staged archive.
+     * ([ImportBatches.finished]), never before: Try again reads the same staged archive.
      */
     val stagedFiles = mutableSetOf<StagedFile>()
 
@@ -90,6 +103,9 @@ class ImportRequest(
      */
     private val joined = mutableListOf<ImportRequest>()
 
+    /** The batches the review of this one is about. */
+    val withJoined get() = listOf(this) + joined
+
     /**
      * Empties [source] once this batch's plan was added to the review of [lead] (`ImportController.addToReview`), and
      * makes it one of [lead]'s [joined]: Try again after an Import that finds a staged file gone reads it again too.
@@ -101,8 +117,8 @@ class ImportRequest(
 
     /**
      * The batches that had joined this one's review, let go of for Try again to send back into the queue once the review is
-     * up again, which adds them to it as it did the first time. They are neither enqueued nor settled again: they are
-     * still counted, and settled with the batch they joined.
+     * up again, which adds them to it as it did the first time. They have not arrived again: they are still counted, and
+     * finished with the batch they joined.
      */
     fun takeJoined(): List<ImportRequest> = joined.toList().also { joined.clear() }
 
@@ -115,7 +131,7 @@ class ImportRequest(
      */
     fun readAgainAfter(exception: Exception): ImportRequest? {
         if (exception !is StagedFileMissingException) return null
-        val batches = (listOf(this) + joined).filter { it.stagedSource != null }
+        val batches = withJoined.filter { it.stagedSource != null }
         joined.clear()
         val lead = batches.firstOrNull() ?: return null
         batches.forEach { batch -> batch.source = checkNotNull(batch.stagedSource) }

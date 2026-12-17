@@ -135,7 +135,7 @@ class ImportController(
             messageSink.sendMessage(Message.ImportFailed)
             return@launchFileTransfer
         }
-        enqueueImport(ImportSource.Files(files))
+        enqueueImport(ImportRequest(ImportSource.Files(files)))
     }
 
     /**
@@ -145,10 +145,11 @@ class ImportController(
      *
      * @return Completed once the batch has settled, see [enqueueImport].
      */
-    fun importFiles(files: List<ImportedFile>) = enqueueImport(ImportSource.Files(files), shouldOpenSong = true)
+    fun importFiles(files: List<ImportedFile>, isHeldBySender: Boolean = false) =
+        enqueueImport(ImportRequest(ImportSource.Files(files), shouldOpenSong = true, isHeldBySender = isHeldBySender))
 
     /** A file shared as an address, downloaded once and reviewed like any other, previewed where it is one song. */
-    fun importFromAddress(url: String) = enqueueImport(ImportSource.Address(url), shouldOpenSong = true)
+    fun importFromAddress(url: String) = enqueueImport(ImportRequest(ImportSource.Address(url), shouldOpenSong = true))
 
     /**
      * A song or setlist shared as a Campfire link, however it arrived: opened from the system, pasted, dropped, or shared
@@ -158,8 +159,10 @@ class ImportController(
      *
      * @return Completed once the link has settled, see [enqueueImport].
      */
-    fun importSharedLink(link: SharedLink): CompletableDeferred<Unit> = when (link) {
-        is SharedLink.Readable -> enqueueImport(ImportSource.SharedLink(link), shouldOpenSong = true, sharedLinkKey = link.importKey)
+    fun importSharedLink(link: SharedLink, isHeldBySender: Boolean = false): CompletableDeferred<Unit> = when (link) {
+        is SharedLink.Readable -> enqueueImport(
+            ImportRequest(ImportSource.SharedLink(link), shouldOpenSong = true, sharedLinkKey = link.importKey, isHeldBySender = isHeldBySender),
+        )
         is SharedLink.FromNewerVersion -> {
             messageSink.sendMessage(Message.SharedLinkFromNewerVersion)
             CompletableDeferred(Unit)
@@ -167,49 +170,17 @@ class ImportController(
     }
 
     /** A zip of Campfire's own website the app itself offers (`WhatsNewCard`, `ChristmasCard.kt`), see [ImportRequest.isOffer]. */
-    fun importOffer(file: SharedLink.WebsiteFile) = enqueueImport(ImportSource.SharedLink(file), shouldOpenSong = true, sharedLinkKey = file.importKey, isOffer = true)
+    fun importOffer(file: SharedLink.WebsiteFile) =
+        enqueueImport(ImportRequest(ImportSource.SharedLink(file), shouldOpenSong = true, sharedLinkKey = file.importKey, isOffer = true))
 
     /**
-     * Puts a batch at the end of [ImportWork.queue] and returns what completes once it is over: reviewed, the import the
-     * review decided on written, and its result dismissed, or its new song open in the editor, whose draft holds it from
-     * then on. An empty batch is not queued at all.
-     *
-     * @param shouldReview False for the demo library, whose contents are known and asked for by name: it is written at
-     *   once, and only a name it finds taken puts the import screen up.
-     * @param isNewSongFromText True for a text pasted, dropped or shared as a new song: where it turns out to be one song
-     *   the library does not hold, nothing is written and the editor opens on it instead (see [newSongOf]); one the
-     *   library holds is opened; anything else - a songbook pasted whole - is the import it would be as a file.
-     * @param suggestion The title and artist a shared text's subject suggests, which the editor opened on it fills in for
-     *   what the text does not declare.
-     * @param sharedLinkKey See [ImportRequest.sharedLinkKey], and [ImportRequest.isOffer] for [isOffer].
+     * Puts [request] at the end of [ImportWork.queue] and returns what completes once what it brought is safe: the import
+     * its review decided on written, its new song open in the editor, whose draft holds it from then on, or all of it let
+     * go of by the user. An empty batch is not queued at all.
      */
-    fun enqueueImport(
-        source: ImportSource,
-        shouldAnnounceResult: Boolean = true,
-        shouldOpenSong: Boolean = false,
-        shouldReview: Boolean = true,
-        isDemoLibrary: Boolean = false,
-        isNewSongFromText: Boolean = false,
-        suggestion: PageTitle? = null,
-        sharedLinkKey: String? = null,
-        isOffer: Boolean = false,
-    ): CompletableDeferred<Unit> {
-        val request = ImportRequest(
-            source = source,
-            shouldAnnounceResult = shouldAnnounceResult,
-            shouldOpenSong = shouldOpenSong,
-            shouldReview = shouldReview,
-            isDemoLibrary = isDemoLibrary,
-            isNewSongFromText = isNewSongFromText,
-            suggestion = suggestion,
-            sharedLinkKey = sharedLinkKey,
-            isOffer = isOffer,
-        )
-        if (source.isEmpty) {
-            request.settled.complete(Unit)
-        } else {
-            work.enqueue(request)
-        }
+    fun enqueueImport(request: ImportRequest): CompletableDeferred<Unit> {
+        if (request.source.isEmpty) return CompletableDeferred(Unit)
+        work.enqueue(request)
         return request.settled
     }
 
@@ -242,10 +213,15 @@ class ImportController(
             // Replace confirms the review as it stands: a batch joining under the dialog would add replacements nobody
             // confirmed, or make the confirmation do nothing while it is read. Checked again after every wait, with
             // nothing suspending between the last check and addToReview marking the batch as being added.
-            while (canJoinReview(next) && dialogHost.visibleDialog.value is DialogType.ConfirmImportReplace) {
-                combine(dialogHost.visibleDialog, reportState.importReport) { dialog, _ ->
-                    dialog !is DialogType.ConfirmImportReplace || !canJoinReview(next)
-                }.first { it }
+            try {
+                while (canJoinReview(next) && dialogHost.visibleDialog.value is DialogType.ConfirmImportReplace) {
+                    combine(dialogHost.visibleDialog, reportState.importReport) { dialog, _ ->
+                        dialog !is DialogType.ConfirmImportReplace || !canJoinReview(next)
+                    }.first { it }
+                }
+            } catch (exception: CancellationException) {
+                held += next
+                throw exception
             }
             if (canJoinReview(next)) {
                 joined += next
@@ -296,7 +272,10 @@ class ImportController(
         }
         if (work.isPreparationCancelled || reportState.report !is ImportReport.Review) return
         when (outcome) {
-            is Preparation.Failed -> messageSink.sendMessage(outcome.message)
+            is Preparation.Failed -> {
+                messageSink.sendMessage(outcome.message)
+                work.handedOver(request)
+            }
             is Preparation.Planned -> {
                 request.joinReviewOf(activeRequest)
                 val recorded = request.sharedLinkKey?.let { work.useCases.getSharedLinkImport(it) }
@@ -310,13 +289,22 @@ class ImportController(
         }
     }
 
+    /** Imports [request] before [startQueue]'s consumer takes anything, for the first run's demo library. */
+    suspend fun importAhead(request: ImportRequest) {
+        work.batches.arrived(request)
+        takeBatch(request) {
+            import(request)
+            awaitImportSettled()
+        }
+    }
+
     /**
      * The first half of an import only works out what it would do. Nothing is written until the user has reviewed or
      * previewed it and pressed Import, or, for the demo library, until the plan turns out to have no name taken - which
      * is why the plan is kept here rather than on the screen: the answer can arrive long after the screen that started
      * this was left. The new song a pasted or shared text came to is left in [newSong] for the queue.
      */
-    suspend fun import(request: ImportRequest) {
+    private suspend fun import(request: ImportRequest) {
         // Only ever called by the consumer of the queue, which waits for each import to settle before the next and
         // for any report on screen, and by the first run's demo library before that consumer takes anything, so this
         // holds by construction; it is kept so that a second caller could not start an import over a running one.
@@ -373,6 +361,7 @@ class ImportController(
                 if (isReviewed) {
                     // The source is kept, so that Try again has something to read.
                     reportState.report = outcome.reportFor(request.source)
+                    work.batches.outcomeShown(listOf(request))
                 } else {
                     // Nothing has been written, so there is nothing to list either, and one line says all there is to say.
                     if (request.shouldAnnounceResult) messageSink.sendMessage(outcome.message)
@@ -413,20 +402,10 @@ class ImportController(
                     )
                 } else if (request.isReviewNeeded(plan, areSongsEnabled)) {
                     activeRequest = request
-                    // Nothing is happening while the review is on screen, whose report keeps the next batch waiting from here on.
-                    // Opening a shared link again is how its recipient updates, and Keep both would leave a numbered copy of
-                    // every changed song each time. Only the names this link wrote here before are its to update, though: any
-                    // other taken name may be the recipient's own song, which a stranger's link must not start on Replace.
-                    val choices = request.sharedLinkKey?.let { sharedLinkChoices(plan, work.useCases.getSharedLinkImport(it)) } ?: ImportChoices()
-                    val review = ImportReport.Review(
-                        plan = plan,
-                        choices = choices,
-                        isDemoLibrary = request.isDemoLibrary,
-                        sharedLinkTitle = sharedLink?.title,
-                        sharedLinkUpdateCount = choices.conflictResolutions.size,
-                        isSongPreview = isPreviewed,
-                    )
+                    val recorded = request.sharedLinkKey?.let { work.useCases.getSharedLinkImport(it) }
+                    val review = request.reviewOf(plan = plan, recorded = recorded, sharedLinkTitle = sharedLink?.title, isSongPreview = isPreviewed)
                     sharedLinkParts = linkParts
+                    // Nothing is happening while the review is on screen, whose report keeps the next batch waiting from here on.
                     if (isReviewed) reportState.showInPlace(review) else reportState.show(review)
                     _isImporting.value = false
                 } else {
@@ -554,6 +533,7 @@ class ImportController(
     ) {
         try {
             val result = work.write(
+                request = request,
                 plan = plan,
                 choices = choices,
                 bookkeeping = (if (request.isDemoLibrary) DemoLibrary.bookkeeping else ImportBookkeeping()).copy(sharedLinkParts = sharedLinkParts),
@@ -597,6 +577,7 @@ class ImportController(
 
                 isReportShown -> {
                     reportState.report = ImportReport.Finished(result)
+                    work.batches.outcomeShown(request.withJoined)
                     itemToOpen?.let(openLibraryItem)
                 }
                 // Left while it was being written, which is a choice to hear about it the short way.
@@ -614,14 +595,17 @@ class ImportController(
         } catch (exception: Exception) {
             println("Could not import the files: ${exception.message}")
             _importProgress.value = null
+            val batches = request.withJoined
             val readAgain = if (isReported && reportState.isOnBackStack) request.readAgainAfter(exception) else null
             if (readAgain != null) {
                 activeRequest = readAgain
                 reportState.report = ImportReport.Failed(ImportFailure.UNREADABLE, readAgain.source.name, readAgain.source.fileCount)
+                work.batches.outcomeShown(batches)
             } else if (preview != null && reportState.isOnBackStack) {
                 restorePreview(preview, request, sharedLinkParts, exception)
             } else if (isReported && reportState.isOnBackStack) {
                 reportState.report = ImportReport.Finished(null)
+                work.batches.outcomeShown(batches)
             } else {
                 if (isReported) reportState.report = null
                 if (request.shouldAnnounceResult) messageSink.sendFailure(exception, Message.ImportFailed)
@@ -714,8 +698,21 @@ class ImportController(
         }
     }
 
+    /**
+     * Says, once each, that an import was cut off by the last process ending, or went with a view model. The import screen is
+     * never restored, and its plan is far too large to be saved, so this is all the user hears of it.
+     */
+    private fun startReportingInterruption() = scope.launch {
+        while (true) {
+            work.batches.awaitCutOff()
+            println("Import: the last one was cut off by the app closing")
+            messageSink.sendMessage(Message.ImportInterrupted)
+        }
+    }
+
     /** Takes the queued batches one at a time once [demoLibraryDecision] is made, [leftBehind] ahead of it. */
     fun startQueue(demoLibraryDecision: Deferred<Unit>) = scope.launch {
+        startReportingInterruption()
         leftBehind?.also { leftBehind = null }?.let { pending ->
             takeBatch(pending.request) { batches ->
                 if (pending.isReviewed && !work.isPreparationCancelled) {
@@ -741,7 +738,7 @@ class ImportController(
                     while (isDeletingLibrary.value) isDeletingLibrary.first { !it }
                 } while (reportState.report != null || _isImporting.value)
                 // Checked after the deletion wait rather than before it, so that a batch that waited one out does not
-                // start once the exit has begun. Skipping it still settles it.
+                // start once the exit has begun. Skipping it still drops it.
                 if (isLeaving()) return@takeBatch
                 import(request)
                 awaitBatchSettled(request, batches)
@@ -758,17 +755,18 @@ class ImportController(
     }
 
     /**
-     * Runs [block] on [request] and the batches that join its review, and settles them all however it ends: here rather
+     * Runs [block] on [request] and the batches that join its review, and finishes them all however it ends: here rather
      * than in import, so that the count is honest whatever that did: returned after the preparation was cancelled,
-     * failed, or left a review that was answered or abandoned. A batch added to the review is settled with it, since it
-     * is written, or dropped, with the rest. One whose preparation outlives this view model is not: the next one takes it.
+     * failed, or left a review that was answered or abandoned. By then whatever the batches brought is written, or the user
+     * has let go of it; a view model cleared before then hands nothing over, see [ImportWork.finished].
      */
     private suspend fun takeBatch(request: ImportRequest, block: suspend (batches: MutableList<ImportRequest>) -> Unit) {
         val batches = mutableListOf(request)
         try {
             block(batches)
+            batches.forEach(work::handedOver)
         } finally {
-            batches.forEach { batch -> if (work.preparation?.request !== batch) work.settle(batch) }
+            batches.forEach(work::finished)
         }
     }
 
@@ -778,16 +776,16 @@ class ImportController(
      * unsaved), says how a text was read, and, unless every picture was refused, suspends until no editor is left on the
      * back stack: the song saved and left, or discarded. It holds the queue as an unanswered review does, so that texts
      * arriving together are opened one after another rather than each replacing the editor of the one before; and since the queue's count stays up meanwhile, What's new waits for it
-     * too. The request is settled as soon as the editor is open, since the editor's draft holds the text from then on,
-     * and the iOS share extension's inbox can let go of it.
+     * too. The request is handed over as soon as the editor is open, since the editor's draft holds the text from then
+     * on. Until then only the memory does, and an editor left open under the app can hold the wait for hours.
      */
     private suspend fun showNewSongEditor(song: ImportPlan.SongEntry, request: ImportRequest) {
-        val isOpened = reportState.whileNewSongWaits {
-            // A result reopened from the snackbar's Details is a report the queue did not start; it is waited out too.
-            awaitImportSettled()
-            if (isLeaving()) null else openNewSongEditor(song, request.suggestion)
-        } ?: return
-        request.settled.complete(Unit)
+        reportState.awaitNothingInTheWay()
+        // A result reopened from the snackbar's Details is a report the queue did not start; it is waited out too.
+        awaitImportSettled()
+        if (isLeaving()) return
+        val isOpened = openNewSongEditor(song, request.suggestion)
+        work.handedOver(request)
         if (!isOpened) return
         song.newSongMessage()?.let(messageSink::sendMessage)
         snapshotFlow { backStack.none { it is CampfireDestination.SongEditor } }.first { it }

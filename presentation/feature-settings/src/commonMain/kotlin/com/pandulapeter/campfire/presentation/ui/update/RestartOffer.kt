@@ -12,12 +12,11 @@ package com.pandulapeter.campfire.presentation.ui.update
 /**
  * Whether the Restart that installs a downloaded update may be offered, which ends the process: not over anything that
  * would go with it. An import holds it from the moment its files arrive until it is over ([queuedImportCount]), the
- * review waiting for an answer included, which is never restored; [isImporting] is the one that came through no queue.
+ * review waiting for an answer included, which is never restored.
  */
 internal fun isRestartOffered(
     hasUnsavedEditorChanges: Boolean,
     isSyncing: Boolean,
-    isImporting: Boolean,
     queuedImportCount: Int,
     isMetronomePlaying: Boolean,
-) = !hasUnsavedEditorChanges && !isSyncing && !isImporting && queuedImportCount == 0 && !isMetronomePlaying
+) = !hasUnsavedEditorChanges && !isSyncing && queuedImportCount == 0 && !isMetronomePlaying

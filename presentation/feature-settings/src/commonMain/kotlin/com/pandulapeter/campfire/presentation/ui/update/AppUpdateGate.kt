@@ -81,7 +81,6 @@ fun AppUpdateGate(
     isAppOnScreenFlow: StateFlow<Boolean>,
     hasUnsavedEditorChangesFlow: StateFlow<Boolean>,
     isSyncingFlow: StateFlow<Boolean>,
-    isImportingFlow: StateFlow<Boolean>,
     queuedImportCountFlow: StateFlow<Int>,
     metronomePlaybackFlow: StateFlow<MetronomePlayback>,
     updateChecker: UpdateChecker,
@@ -94,7 +93,6 @@ fun AppUpdateGate(
     val state = controller.state
     val hasUnsavedEditorChanges by hasUnsavedEditorChangesFlow.collectAsStateWithLifecycle()
     val isSyncing by isSyncingFlow.collectAsStateWithLifecycle()
-    val isImporting by isImportingFlow.collectAsStateWithLifecycle()
     val queuedImportCount by queuedImportCountFlow.collectAsStateWithLifecycle()
     // A restart in the middle of a song being played along to cuts the click off, so it waits like it waits for a run.
     val isMetronomePlaying = metronomePlaybackFlow.collectAsStateWithLifecycle().value is MetronomePlayback.Playing
@@ -149,7 +147,6 @@ fun AppUpdateGate(
             isRestartOffered(
                 hasUnsavedEditorChanges = hasUnsavedEditorChanges,
                 isSyncing = isSyncing,
-                isImporting = isImporting,
                 queuedImportCount = queuedImportCount,
                 isMetronomePlaying = isMetronomePlaying,
             )

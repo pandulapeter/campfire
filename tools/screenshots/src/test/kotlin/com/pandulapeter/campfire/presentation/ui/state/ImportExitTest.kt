@@ -22,7 +22,6 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_exit_confirm
 import com.pandulapeter.campfire.presentation.resources.import_exit_keep
 import com.pandulapeter.campfire.presentation.resources.import_exit_title
-import com.pandulapeter.campfire.presentation.ui.state.importing.ImportSource
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWork
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWorkState
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -98,7 +97,7 @@ internal class ImportExitTest {
     private val work get() = KoinPlatform.getKoin().get<ImportWork>()
 
     private fun AppTestScope.startDownload() {
-        runOnIdle { viewModel.importController.enqueueImport(ImportSource.Address("https://example.com/library.zip")) }
+        runOnIdle { viewModel.importController.importFromAddress("https://example.com/library.zip") }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { work.state.value == ImportWorkState.DOWNLOADING }
     }
 }

@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
-import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import kotlinx.datetime.LocalDate
@@ -22,21 +21,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ImportReportTest {
-
-    @Test
-    fun `an import being read - reviewed - or written is one the process ending would cut off`() {
-        assertTrue(ImportReport.Loading(sourceName = "songs.zip").isUnderWay)
-        assertTrue(ImportReport.Review(plan = ImportPlan(), choices = ImportChoices(), isDemoLibrary = false).isUnderWay)
-        assertTrue(ImportReport.Importing.isUnderWay)
-    }
-
-    @Test
-    fun `a result - a failure - or no report at all is no import under way`() {
-        assertFalse(ImportReport.Finished(ImportResult(importedSongFileNames = listOf("a.cho"))).isUnderWay)
-        assertFalse(ImportReport.Finished(null).isUnderWay)
-        assertFalse(ImportReport.Failed(reason = ImportFailure.UNREADABLE, sourceName = null).isUnderWay)
-        assertFalse((null as ImportReport?).isUnderWay)
-    }
 
     @Test
     fun `the import screen draws its own progress only while it reads or writes the files`() {

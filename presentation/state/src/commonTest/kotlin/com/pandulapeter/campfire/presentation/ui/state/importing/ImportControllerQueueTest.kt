@@ -267,9 +267,6 @@ class ImportControllerQueueTest {
             songTexts = MutableStateFlow(emptyMap()),
             editorDraft = MutableStateFlow<SongContent?>(null),
             hasUnsavedEditorText = { false },
-            unfinishedImportMark = work.unfinishedImportMark,
-            messageSink = messageSink,
-            isImportCarriedOver = work.isImporting.value,
         )
         controller = ImportController(
             scope = viewScope,
@@ -348,7 +345,7 @@ class ImportControllerQueueTest {
         startController(
             beforeQueue = {
                 backgroundScope.launch {
-                    controller.import(
+                    controller.importAhead(
                         ImportRequest(
                             source = ImportSource.Files(listOf(ImportedFile(name = "new.cho", bytes = "{title: New}".encodeToByteArray()))),
                             shouldAnnounceResult = false,
@@ -362,11 +359,13 @@ class ImportControllerQueueTest {
             },
         )
         runCurrent()
+        assertEquals(1, controller.queuedImportCount.value)
         prepareGate?.complete(Unit)
         runCurrent()
 
         assertEquals(1, importCount)
         assertFalse(controller.isImporting.value)
+        assertEquals(0, controller.queuedImportCount.value)
     }
 
     @Test
@@ -1130,6 +1129,10 @@ class ImportControllerQueueTest {
         settle()
         assertTrue(storedPreferences.preferences.value.isImportUnfinished)
         assertFalse(work.isImporting.value)
+        startController()
+        settle()
+        assertEquals(1, messageSink.messageQueue.value.count { it.value == Message.ImportInterrupted })
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
     }
 
     @Test
@@ -1146,6 +1149,145 @@ class ImportControllerQueueTest {
         settle()
         assertEquals(listOf("[G]Hello"), newSongTexts)
         assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+    }
+
+    @Test
+    fun `what waits behind a new song’s editor is marked as unfinished until it is taken - the song in the editor not`() = runTest {
+        nextPlans += listOf(songEntry("first.cho", text = "{title: First}\n[G]Hello"))
+        nextPlans += listOf(songEntry("second.cho", text = "{title: Second}\n[G]Hello"))
+        startController()
+        enqueuePaste()
+        settle()
+        assertEquals(1, newSongTexts.size)
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+        enqueuePaste()
+        enqueueTwoSongs()
+        settle()
+        assertTrue(storedPreferences.preferences.value.isImportUnfinished)
+        leaveEditor()
+        settle()
+        assertEquals(2, newSongTexts.size)
+        assertTrue(storedPreferences.preferences.value.isImportUnfinished, "The files are still waiting behind the second text’s editor.")
+        leaveEditor()
+        settle()
+        assertIs<ImportReport.Review>(reportState.importReport.value)
+        leaveImportReport()
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+    }
+
+    @Test
+    fun `a share its sender still holds is never marked as unfinished while it waits or is reviewed`() = runTest {
+        plannedSongs = listOf(songEntry("new.cho", text = "[G]Hello"))
+        startController()
+        enqueuePaste()
+        settle()
+        controller.importFiles(listOf(ImportedFile(name = "held.cho", bytes = byteArrayOf(1))), isHeldBySender = true)
+        settle()
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+        plannedSongs = listOf(songEntry("held.cho"))
+        leaveEditor()
+        settle()
+        assertIs<ImportReport.Review>(reportState.importReport.value)
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+    }
+
+    @Test
+    fun `a failure with Try again on screen is not marked as unfinished and not let go of - and read again it is marked`() = runTest {
+        startController()
+        val settled = controller.importFromAddress("https://example.com/song.cho")
+        settle()
+        assertIs<ImportReport.Failed>(reportState.importReport.value)
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+        assertFalse(settled.isCompleted)
+        download = ImportDownload.File(name = "new.cho", bytes = "{title: New}".encodeToByteArray())
+        controller.retryImport()
+        settle()
+        assertIs<ImportReport.Review>(reportState.importReport.value)
+        assertTrue(storedPreferences.preferences.value.isImportUnfinished)
+    }
+
+    @Test
+    fun `a batch is let go of by its sender once it is written though its result is still on screen`() = runTest {
+        plannedSkipped = listOf("notes.txt")
+        isResultSkipping = true
+        startController()
+        val settled = enqueue()
+        settle()
+        assertFalse(settled.isCompleted)
+        controller.resolveImport()
+        settle()
+        assertIs<ImportReport.Finished>(reportState.importReport.value)
+        assertTrue(settled.isCompleted)
+    }
+
+    @Test
+    fun `what waits as its view model is cleared is taken by the next one and not said to be cut off`() = runTest {
+        nextPlans += listOf(songEntry("first.cho", text = "{title: First}\n[G]Hello"))
+        nextPlans += listOf(songEntry("second.cho", text = "{title: Second}\n[G]Hello"))
+        val viewScope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        startController(viewScope)
+        enqueuePaste()
+        enqueuePaste()
+        settle()
+        clearViewModelAndStartAnother(viewScope)
+        assertEquals(2, newSongTexts.size)
+        assertTrue(messageSink.messageQueue.value.none { it.value == Message.ImportInterrupted })
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+    }
+
+    @Test
+    fun `a batch arriving in the moment its view model is cleared is taken by the next one`() = runTest {
+        val viewScope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        startController(viewScope)
+        settle()
+        enqueueTwoSongs()
+        clearViewModelAndStartAnother(viewScope)
+        settle()
+        assertIs<ImportReport.Review>(reportState.importReport.value)
+        leaveImportReport()
+        assertEquals(0, controller.queuedImportCount.value)
+    }
+
+    @Test
+    fun `a batch waiting for Replace to be confirmed as its view model is cleared is taken by the next one`() = runTest {
+        plannedSkipped = listOf("notes.txt")
+        val viewScope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        startController(viewScope)
+        enqueue()
+        settle()
+        dialogHost.showDialog(DialogType.ConfirmImportReplace(1))
+        nextPlans += listOf(songEntry("other.cho"))
+        enqueue()
+        settle()
+        clearViewModelAndStartAnother(viewScope)
+        settle()
+        assertEquals(listOf("other.cho"), assertIs<ImportReport.Review>(reportState.importReport.value).plan.songs.map { it.fileName })
+        // The review that was up went with its view model.
+        assertEquals(1, messageSink.messageQueue.value.count { it.value == Message.ImportInterrupted })
+        leaveImportReport()
+        assertEquals(0, controller.queuedImportCount.value)
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+    }
+
+    @Test
+    fun `a write that goes on without its view model keeps what its batch staged until it ends`() = runTest {
+        plannedSkipped = listOf("notes.txt")
+        plannedSongs = listOf(songEntry("new.cho").withStagedPicture())
+        val gate = CompletableDeferred<Unit>().also { writeGate = it }
+        val viewScope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        startController(viewScope)
+        controller.enqueueImport(ImportSource.Files(listOf(STAGED_ARCHIVE)))
+        settle()
+        controller.resolveImport()
+        settle()
+        clearViewModelAndStartAnother(viewScope)
+        assertTrue(deletedStaging.isEmpty())
+        assertEquals(1, controller.queuedImportCount.value)
+        gate.complete(Unit)
+        settle()
+        assertEquals(setOf(STAGED_ARCHIVE.staged!!, STAGED_PICTURE), deletedStaging.toSet())
+        assertEquals(0, controller.queuedImportCount.value)
+        assertTrue(messageSink.messageQueue.value.none { it.value == Message.ImportInterrupted })
     }
 
     @Test
@@ -1883,3 +2025,23 @@ private const val PAGE = "https://example.com/riverlight"
 private val SONG_LINES = PageSongLines(keptLines = listOf(0), titleLine = null, artistLine = null, headerLines = emptyList())
 
 private val ZIP_BYTES = byteArrayOf(0x50, 0x4b, 3, 4, 20, 0)
+
+private fun ImportController.enqueueImport(
+    source: ImportSource,
+    shouldAnnounceResult: Boolean = true,
+    shouldOpenSong: Boolean = false,
+    shouldReview: Boolean = true,
+    isDemoLibrary: Boolean = false,
+    isNewSongFromText: Boolean = false,
+    suggestion: PageTitle? = null,
+) = enqueueImport(
+    ImportRequest(
+        source = source,
+        shouldAnnounceResult = shouldAnnounceResult,
+        shouldOpenSong = shouldOpenSong,
+        shouldReview = shouldReview,
+        isDemoLibrary = isDemoLibrary,
+        isNewSongFromText = isNewSongFromText,
+        suggestion = suggestion,
+    ),
+)

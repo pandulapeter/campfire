@@ -18,14 +18,17 @@ How files, texts, links, and pages become an import.
 - **The import's work belongs to the app** (`ImportWork`, a `@Single` on `ApplicationScope`, the one holder Koin builds;
   `ImportController` is its view): the next view model's `startQueue` takes a preparation left behind first and waits
   out a write. A review waiting for the user is not work and goes with its view model. What a batch staged (its
-  received or downloaded archive and the files unpacked from it, `ImportRequest.stagedFiles`) is deleted when
-  `ImportWork.settle` lets it go, never before, so Try again reads the same staged archive. An Import that finds a
+  received or downloaded archive and the files unpacked from it, `ImportRequest.stagedFiles`) is deleted once
+  it is `finished`, never before, so Try again reads the same staged archive. An Import that finds a
   staged file gone (`StagedFileMissingException`, nothing written) turns into the failure stage, whose Try again reads
   what of the batch and of every batch that joined its review was staged (`ImportRequest.readAgainAfter`) again, the
   joined ones sent back into the queue to join the new review. An archive still being received
   (`ImportedFile.receiving`, see `ui/platform`) is awaited first, as `RECEIVING` with its bytes, and the batch's source
   becomes its staged copy; a Cancel then, or a batch settled before its preparation took it, discards it. One refused
   for space fails with no Try again (`ArchiveNotReceivedException`), there being nothing left to read again.
+- **What a batch owes is kept in one place** (`ImportBatches`): `handedOver` once its content is safe (written, in the
+  editor's draft, or let go of by the user), which completes `settled`, and `finished` once the queue is done with it.
+  The mark the next start says "cut off" by is derived there from those alone; nothing else writes it.
 
 ## Text and document imports
 

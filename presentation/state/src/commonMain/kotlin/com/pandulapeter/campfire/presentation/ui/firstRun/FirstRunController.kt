@@ -126,7 +126,7 @@ class FirstRunController(
         if (files == null) {
             messageSink.sendMessage(Message.ImportFailed)
         } else {
-            importController.enqueueImport(ImportSource.Files(files), shouldReview = false, isDemoLibrary = true).await()
+            importController.enqueueImport(ImportRequest(ImportSource.Files(files), shouldReview = false, isDemoLibrary = true)).await()
         }
         // Asked of a fresh read of the library rather than of the offer, which can still be a step behind the import
         // that just finished. Where the demo is now all there, the offer is waited for until it has left the screen,
@@ -167,7 +167,7 @@ class FirstRunController(
                     // waiting; see demoLibraryDecision. An empty library has no names for it to collide with, so
                     // this never asks anything.
                     readDemoLibrary()?.let { files ->
-                        importController.import(
+                        importController.importAhead(
                             ImportRequest(
                                 source = ImportSource.Files(files),
                                 shouldAnnounceResult = false,
@@ -176,7 +176,6 @@ class FirstRunController(
                                 isDemoLibrary = true,
                             ),
                         )
-                        importController.awaitImportSettled()
                     }
                 }
                 openOnboardingOnStartUp()

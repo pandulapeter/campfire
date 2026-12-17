@@ -14,21 +14,35 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.preferences.GetUserPreferencesUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
+import kotlin.time.Duration
 
 /** The device's preferences in memory, which outlive the processes a test starts one after the other, as the file does. */
 internal class StoredPreferences {
 
     val preferences = MutableStateFlow(testPreferences())
 
+    /** What has reached the storage, which the repository writes after it has published a change, and not for one that changes nothing. */
+    var written = preferences.value
+        private set
+
+    /** How long a write takes. */
+    var writeDuration = Duration.ZERO
+
     fun unfinishedImportMark() = UnfinishedImportMark(
         getUserPreferences = object : GetUserPreferencesUseCase {
             override fun invoke() = preferences.map<UserPreferences, DataState<UserPreferences>> { DataState.Idle(it) }
         },
         updateUserPreferences = object : UpdateUserPreferencesUseCase {
-            override suspend fun invoke(update: (UserPreferences) -> UserPreferences) = preferences.update(update)
+            override suspend fun invoke(update: (UserPreferences) -> UserPreferences) {
+                val changed = update(preferences.value)
+                if (changed == preferences.value) return
+                preferences.value = changed
+                delay(writeDuration)
+                written = changed
+            }
         },
     )
 }

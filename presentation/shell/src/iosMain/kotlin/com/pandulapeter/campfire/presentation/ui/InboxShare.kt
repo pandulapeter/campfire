@@ -16,11 +16,14 @@ import kotlinx.coroutines.CompletableDeferred
 /**
  * One share the share extension left in its inbox: either [files] or [texts], since files beat text in one share.
  *
- * @param taken Completed by the app once the share has settled (reviewed and written, abandoned, or its New song form
- *   gone), which is when the app module deletes it from the inbox, so that a process ended before then offers it again.
+ * @param taken Completed by the app once the share has settled (written, abandoned, or open in the editor), which is when the app module deletes it from the inbox, so that a process ended before then offers it again.
  */
 class InboxShare(
     val files: List<ImportedFile>,
     val texts: SharedTextPayload?,
     val taken: CompletableDeferred<Unit>,
-)
+) {
+
+    /** Whether the inbox keeps all of the share until it is [taken]: an archive is moved out of it as it is received. */
+    val isWholeInInbox get() = files.none { it.receiving != null || it.staged != null }
+}

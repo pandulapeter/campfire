@@ -18,8 +18,6 @@ import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
-import com.pandulapeter.campfire.presentation.ui.messages.Message
-import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.ImportPreview
 import com.pandulapeter.campfire.presentation.ui.navigation.isUnsavedEditorOpen
@@ -28,7 +26,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -40,9 +37,6 @@ import kotlinx.coroutines.launch
  *
  * @param updateBackStack Changes the back stack, see `Navigator.updateBackStack`.
  * @param hasUnsavedEditorText Whether the editor holds text that is not written yet, which the import screen waits for.
- * @param unfinishedImportMark Kept in step with the import's report, see [startReportingInterruption].
- * @param isImportCarriedOver Whether the last view model left an import running in [ImportWork] (an Android activity
- *   destroyed while the process goes on), which this one takes over rather than calling it interrupted.
  */
 class ImportReportState(
     private val scope: CoroutineScope,
@@ -52,9 +46,6 @@ class ImportReportState(
     private val songTexts: StateFlow<Map<String, String>>,
     private val editorDraft: StateFlow<SongContent?>,
     private val hasUnsavedEditorText: () -> Boolean,
-    private val unfinishedImportMark: UnfinishedImportMark,
-    private val messageSink: MessageSink,
-    private val isImportCarriedOver: Boolean,
 ) {
 
     /**
@@ -193,24 +184,6 @@ class ImportReportState(
         }.first { it }
     }
 
-    /** Whether a text read as one new song waits for its editor, which only the memory holds until then, see [whileNewSongWaits]. */
-    private val isNewSongWaiting = MutableStateFlow(false)
-
-    /**
-     * Waits until nothing is in the way of a new song's editor and runs [open], which opens it, keeping
-     * [unfinishedImportMark] set until then: an editor left open under the app can hold the wait for hours, and a process
-     * ended meanwhile takes the song with it, which the next start then says. From then on the editor's draft holds it.
-     */
-    suspend fun <T> whileNewSongWaits(open: suspend () -> T): T {
-        isNewSongWaiting.value = true
-        awaitNothingInTheWay()
-        return try {
-            open()
-        } finally {
-            isNewSongWaiting.value = false
-        }
-    }
-
     /**
      * The file name of the song an import opens once the onboarding has left (a first run opened with one song file), set
      * by `ImportController` for as long as it waits for that, so that [screenAfterOnboarding] can hand over to it.
@@ -290,22 +263,6 @@ class ImportReportState(
     }
 
     /**
-     * Says that a process, or a view model, ended behind an import under way, and keeps [unfinishedImportMark] noting
-     * whether one is. The import screen is never restored, and its plan is far too large to be saved, so the next start
-     * says so instead, once: the mark is read before the collector writes the first report over it.
-     */
-    private fun startReportingInterruption() {
-        scope.launch {
-            if (unfinishedImportMark.isSet() && !isImportCarriedOver) {
-                println("Import: the last one was cut off by the app closing")
-                messageSink.sendMessage(Message.ImportInterrupted)
-            }
-            combine(importReport, isNewSongWaiting) { report, isWaiting -> report.isUnderWay || isWaiting }
-                .distinctUntilChanged().collect { unfinishedImportMark.set(it) }
-        }
-    }
-
-    /**
      * Notes whether the import screen is still on the back stack, clears its search field once it is not, and answers
      * whether it has just left, for `ImportController` to let go of what the screen asked.
      */
@@ -315,10 +272,6 @@ class ImportReportState(
         val hasLeft = wasOnBackStack && !isOnBackStack
         if (hasLeft) search.textFieldState.clearText()
         return hasLeft
-    }
-
-    init {
-        startReportingInterruption()
     }
 }
 

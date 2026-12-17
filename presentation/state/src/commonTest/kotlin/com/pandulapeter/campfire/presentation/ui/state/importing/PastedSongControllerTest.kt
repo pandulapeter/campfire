@@ -48,6 +48,7 @@ class PastedSongControllerTest {
     private var isPageLoadingEnabled = false
     private val suggestions = mutableListOf<PageTitle?>()
     private val links = mutableListOf<SharedLink>()
+    private val heldBySender = mutableListOf<Boolean>()
     private val importSettled = CompletableDeferred<Unit>()
     private lateinit var messageSink: MessageSink
     private lateinit var dialogHost: DialogHost
@@ -62,17 +63,19 @@ class PastedSongControllerTest {
             backStack = backStack,
             isImporting = isImporting,
             isPerformanceModeEnabled = isPerformanceModeEnabled,
-            enqueueImport = { source, isNewSongFromText, suggestion ->
-                when (source) {
-                    is ImportSource.Files -> queued += source.files to isNewSongFromText
+            enqueueImport = { request ->
+                when (val source = request.source) {
+                    is ImportSource.Files -> queued += source.files to request.isNewSongFromText
                     is ImportSource.Page -> pages += source.url
                     else -> error("Not a source a text becomes: $source")
                 }
-                suggestions += suggestion
+                suggestions += request.suggestion
+                heldBySender += request.isHeldBySender
                 importSettled
             },
-            importSharedLink = {
-                links += it
+            importSharedLink = { link, isHeldBySender ->
+                links += link
+                heldBySender += isHeldBySender
                 importSettled
             },
             canLoadPages = {
@@ -176,6 +179,22 @@ class PastedSongControllerTest {
     fun `a share of one song settles when its import does`() = runTest {
         val settled = controller().importSharedText(SharedTextPayload(texts = listOf("Am  C\nHello"), subject = null))
         assertSame(importSettled, settled)
+    }
+
+    @Test
+    fun `a share its sender still holds is queued as held whatever it becomes`() = runTest {
+        isPageLoadingEnabled = true
+        val controller = controller()
+        listOf(
+            listOf("Am  C\nHello"),
+            listOf("Am\nOne", "C\nTwo"),
+            listOf("https://example.com/song"),
+            listOf("campfire://s/2.site.setlist.christmas-2026.Christmas"),
+            listOf(" "),
+        ).forEach { controller.importSharedText(SharedTextPayload(texts = it, subject = null), isHeldBySender = true) }
+        assertEquals(List(5) { true }, heldBySender)
+        controller.newSongFromText("Am  C\nHello")
+        assertFalse(heldBySender.last())
     }
 
     @Test

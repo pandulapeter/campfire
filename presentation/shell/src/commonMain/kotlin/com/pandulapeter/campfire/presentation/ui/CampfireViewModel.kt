@@ -451,9 +451,6 @@ class CampfireViewModel(
         songTexts = songTextStore.songTexts,
         editorDraft = editorSession.editorDraft,
         hasUnsavedEditorText = { editorSession.hasUnsavedEditorText() },
-        unfinishedImportMark = importWork.unfinishedImportMark,
-        messageSink = messageSink,
-        isImportCarriedOver = importWork.isImporting.value,
     )
 
     internal val importController: ImportController = ImportController(
@@ -480,10 +477,8 @@ class CampfireViewModel(
         backStack = navigator.backStack,
         isImporting = importController.isImporting,
         isPerformanceModeEnabled = preferencesController.isPerformanceModeEnabled,
-        enqueueImport = { source, isNewSong, suggestion ->
-            importController.enqueueImport(source = source, shouldOpenSong = !isNewSong, isNewSongFromText = isNewSong, suggestion = suggestion)
-        },
-        importSharedLink = { importController.importSharedLink(it) },
+        enqueueImport = importController::enqueueImport,
+        importSharedLink = importController::importSharedLink,
         canLoadPages = { importWork.useCases.canLoadPages() },
         isPageLoadingEnabled = { preferencesController.userPreferences.value?.isPageLinkLoadingEnabled != false },
     )

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportResult
+import com.pandulapeter.campfire.data.model.importing.sharedLinkChoices
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import kotlin.uuid.Uuid
 
@@ -101,13 +102,6 @@ sealed interface ImportReport {
 }
 
 /**
- * Whether the import this report is about is cut off by the process ending: one being read, reviewed, or written, a report
- * still waiting behind the onboarding or a dialog to be shown included. Not its result, nor a failure, which has already
- * said that nothing was imported.
- */
-internal val ImportReport?.isUnderWay get() = this is ImportReport.Loading || this is ImportReport.Review || this is ImportReport.Importing
-
-/**
  * Whether the import screen draws a progress line of its own while it shows this stage: reading the files
  * ([ImportReport.Loading]) or writing them ([ImportReport.Importing]), the two stages it gives `ImportLoadingContent`. The
  * window's bar stays down meanwhile (`workProgress`'s `isProgressOnScreen`), so that it never shows two at once.
@@ -181,3 +175,22 @@ fun ImportResult.followingLibraryFileNames(fileName: (String) -> String?) = copy
     convertedSongFileNames = convertedSongFileNames.mapNotNull(fileName),
     songsWithFilesLeftOut = songsWithFilesLeftOut.mapNotNull { song -> fileName(song.fileName)?.let { song.copy(fileName = it) } },
 )
+
+/**
+ * The review of [plan], this batch's, the names an earlier import of the same shared link wrote ([recorded]) on Replace.
+ *
+ * Opening a shared link again is how its recipient updates, and Keep both would leave a numbered copy of every changed
+ * song each time. Only the names this link wrote here before are its to update, though: any other taken name may be the
+ * recipient's own song, which a stranger's link must not start on Replace.
+ */
+internal fun ImportRequest.reviewOf(plan: ImportPlan, recorded: Set<String>?, sharedLinkTitle: String?, isSongPreview: Boolean): ImportReport.Review {
+    val choices = recorded?.let { sharedLinkChoices(plan, it) } ?: ImportChoices()
+    return ImportReport.Review(
+        plan = plan,
+        choices = choices,
+        isDemoLibrary = isDemoLibrary,
+        sharedLinkTitle = sharedLinkTitle,
+        sharedLinkUpdateCount = choices.conflictResolutions.size,
+        isSongPreview = isSongPreview,
+    )
+}

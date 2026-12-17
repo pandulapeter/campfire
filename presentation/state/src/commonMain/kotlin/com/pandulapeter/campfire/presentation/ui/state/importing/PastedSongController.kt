@@ -36,10 +36,9 @@ import kotlinx.coroutines.launch
  * A text that is to become a new song: the clipboard's, through the Songs screen's Paste from clipboard or Ctrl / Cmd + V,
  * a text dropped onto the window, or one shared to Campfire on either phone. It is named and sent down the import as a
  * `.txt` file (see [sharedTextsToImportedFiles]), so it is converted, split and compared exactly as that file would be,
- * and the import decides what it comes to (see [ImportController.enqueueImport]'s `isNewSongFromText`).
+ * and the import decides what it comes to (see [ImportRequest.isNewSongFromText]).
  *
- * @param enqueueImport Queues the source, as a new song where that is true and as an ordinary import otherwise, with the
- *   title and artist the sender's subject suggests for a new song, and returns what completes once it has settled.
+ * @param enqueueImport See [ImportController.enqueueImport].
  * @param importSharedLink Imports a text that is a Campfire link as the link it is, see [sharedLinkIn].
  * @param canLoadPages Whether this platform can read a page by its address at all (`CanLoadPagesUseCase`), asked only
  *   when [isPageLoadingSupported] is read: the desktop's answer may still be on its way while the view model is built.
@@ -52,8 +51,8 @@ class PastedSongController(
     private val backStack: List<CampfireDestination>,
     private val isImporting: StateFlow<Boolean>,
     private val isPerformanceModeEnabled: StateFlow<Boolean>,
-    private val enqueueImport: (source: ImportSource, isNewSongFromText: Boolean, suggestion: PageTitle?) -> Deferred<Unit>,
-    private val importSharedLink: (SharedLink) -> Deferred<Unit>,
+    private val enqueueImport: (ImportRequest) -> Deferred<Unit>,
+    private val importSharedLink: (link: SharedLink, isHeldBySender: Boolean) -> Deferred<Unit>,
     private val canLoadPages: () -> Boolean,
     private val isPageLoadingEnabled: () -> Boolean,
 ) {
@@ -89,14 +88,14 @@ class PastedSongController(
      *   it says "<title> Chords by <artist>", for what the text does not declare.
      * @return Completed once the text has settled: at once where it is answered with a message alone.
      */
-    fun newSongFromText(text: String, subject: String? = null) = newSongFromText(text = text, subject = subject, onlyLinks = Message.PastedOnlyLinks, marks = null)
+    fun newSongFromText(text: String, subject: String? = null) = newSongFromText(text = text, subject = subject, onlyLinks = Message.PastedOnlyLinks, marks = null, isHeldBySender = false)
 
     /**
      * [newSongFromText], [onlyLinks] saying why a text of addresses alone is no song where its page is not read, and
      * [marks] the structure marks of its lines where it is a page the system's browser read (`SharedTextPayload.marks`).
      */
-    private fun newSongFromText(text: String, subject: String?, onlyLinks: Message, marks: List<PageLineMarks?>?): Deferred<Unit> {
-        sharedLinkIn(text)?.let { return importSharedLink(it) }
+    private fun newSongFromText(text: String, subject: String?, onlyLinks: Message, marks: List<PageLineMarks?>?, isHeldBySender: Boolean): Deferred<Unit> {
+        sharedLinkIn(text)?.let { return importSharedLink(it, isHeldBySender) }
         val pageAddress = pageAddressIn(text)
         return when {
             text.isBlank() -> answered(Message.ClipboardEmpty)
@@ -104,18 +103,26 @@ class PastedSongController(
                 dialogHost.showDialog(DialogType.PageLink(pageAddress))
                 CompletableDeferred(Unit)
             }
-            pageAddress != null && isPageLoadingEnabled() -> enqueueImport(ImportSource.Page(pageAddress), true, PageTitle.of(subject))
+            pageAddress != null && isPageLoadingEnabled() -> newSongImport(ImportSource.Page(pageAddress), subject, isHeldBySender)
             text.isOnlyLinks() || text.isLinkWithTitle() -> answered(onlyLinks)
             !text.fitsImport() -> answered(Message.PastedTextTooLarge)
-            else -> pageTextImport(text = text, subject = subject, marks = marks)
+            else -> pageTextImport(text = text, subject = subject, marks = marks, isHeldBySender = isHeldBySender)
         }
     }
 
     /** From a web page or another app, so its page clutter is cropped (`ImportedFile.isPageText`). */
-    private fun pageTextImport(text: String, subject: String?, marks: List<PageLineMarks?>?) = enqueueImport(
+    private fun pageTextImport(text: String, subject: String?, marks: List<PageLineMarks?>?, isHeldBySender: Boolean) = newSongImport(
         ImportSource.Files(sharedTextsToImportedFiles(listOf(text), subject).map { it.copy(isPageText = true, pageMarks = marks) }),
-        true,
-        PageTitle.of(subject),
+        subject,
+        isHeldBySender,
+    )
+
+    private fun newSongImport(source: ImportSource, subject: String?, isHeldBySender: Boolean) = enqueueImport(
+        ImportRequest(source = source, isNewSongFromText = true, suggestion = PageTitle.of(subject), isHeldBySender = isHeldBySender),
+    )
+
+    private fun filesImport(texts: List<String>, subject: String?, isHeldBySender: Boolean) = enqueueImport(
+        ImportRequest(source = ImportSource.Files(sharedTextsToImportedFiles(texts, subject)), shouldOpenSong = true, isHeldBySender = isHeldBySender),
     )
 
     /**
@@ -125,20 +132,22 @@ class PastedSongController(
      * answered with a sentence. A share with nothing in it at all still goes to the import, which reports it as skipped: the user picked
      * Campfire in a share sheet and is owed an answer.
      *
+     * @param isHeldBySender See [ImportRequest.isHeldBySender].
      * @return Completed once the share has settled, which is when iOS lets go of it in the share extension's inbox.
      */
-    fun importSharedText(payload: SharedTextPayload): Deferred<Unit> {
+    fun importSharedText(payload: SharedTextPayload, isHeldBySender: Boolean = false): Deferred<Unit> {
         val texts = payload.texts.filter { it.isNotBlank() }
         return when {
-            texts.isEmpty() -> enqueueImport(ImportSource.Files(sharedTextsToImportedFiles(payload.texts, payload.subject)), false, null)
+            texts.isEmpty() -> filesImport(payload.texts, payload.subject, isHeldBySender)
             texts.size == 1 -> newSongFromText(
                 text = texts.single(),
                 subject = payload.subject,
                 onlyLinks = Message.SharedLinkNotImported,
                 marks = payload.marks.takeIf { payload.texts.size == 1 },
+                isHeldBySender = isHeldBySender,
             )
             texts.all { it.isOnlyLinks() || it.isLinkWithTitle() } -> answered(Message.SharedLinkNotImported)
-            else -> enqueueImport(ImportSource.Files(sharedTextsToImportedFiles(texts, payload.subject)), false, null)
+            else -> filesImport(texts, payload.subject, isHeldBySender)
         }
     }
 
@@ -187,7 +196,7 @@ class PastedSongController(
             }
             println("Copied page pasted")
             onAccepted()
-            pageTextImport(text = text, subject = null, marks = null)
+            pageTextImport(text = text, subject = null, marks = null, isHeldBySender = false)
         }
     }
 
