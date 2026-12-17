@@ -26,14 +26,20 @@ only.
   and asks the unsaved changes question, then, while an import is received, downloaded, or unpacked, whether to stop
   it (`StopImportBeforeExit`; staying answers a macOS quit with `cancelQuit`). One being written asks nothing.
 - The macOS quit keeps its response and answers it later: cancelling up front aborts a logout or shutdown.
-- All end in `leave`: the other-instance listener closed, the window hidden, then `settleSynchronizationBeforeExit` — an
-  import still being read is cancelled, a writing import may finish (up to 30 s), every batch is then let go of and
-  what it staged deleted before the process ends (a review or failure on screen included; a deletion only launched
-  would lose the race with a macOS quit's `performQuit`), then the pending automatic sync run may finish (up to 15 s),
-  then it is stopped.
-- **A file or a link opened meanwhile keeps the app open** (macOS alone sends it to the closing process,
-  `RequestsWhileLeaving`): the settling is never cut short, and only then are the review dropped, the quit answered with
-  `cancelQuit`, the window shown, and the file opened.
+- All go through `DesktopExit.leave`, which asks the above, hides the window, and then runs
+  `settleSynchronizationBeforeExit` — an import still being read is cancelled, a writing import may finish (up to 30 s),
+  every batch is then let go of and what it staged deleted before the process ends (a review or failure on screen
+  included; a deletion only launched would lose the race with a macOS quit's `performQuit`), then the pending automatic
+  sync run may finish (up to 15 s), then it is stopped.
+- **Being asked for meanwhile keeps the app open**: a file, a link, or a click on the Dock icon (macOS sends all three to
+  the closing process, starting no other) or another process's hand-over. All go through `DesktopExit`, so a new way in
+  does too. The settling is never cut short for it; only then is the quit answered with `cancelQuit`, the window shown,
+  and what was asked for opened, in order.
+- A file or a link is held from the moment an exit is asked for, its save and its questions included, and opened whatever
+  is answered, since the exit would drop it unseen. A click on the Dock icon counts only once the window is gone: before,
+  it looks for the question.
+- **That cancels a logout too**: the JDK's quit event does not say who asked, and reading macOS's reason takes native code
+  within the request itself. The last thing the user did wins; a logout nobody interrupts waits and goes on.
 
 ## Window
 
@@ -72,10 +78,11 @@ only.
 - `instance.lock` via `tryLock()`; the holder listens on loopback and writes port and token to the owner-only
   `instance.endpoint`; a newcomer hands over its args and exits. On Windows the window comes forward by toggling
   `isAlwaysOnTop` (`toFront()` only flashes the taskbar). Fails open.
-- Lock held and no endpoint file means the holder is closing: wait up to 60 s, the 30 + 15 + 2 s of
-  `settleSynchronizationBeforeExit` (`MAX_EXIT_SETTLE_DURATION`) and a margin. An endpoint that doesn't answer: give up
-  after ~5 s.
-- An exiting instance stops listening but keeps the lock, so it never acknowledges files it won't open.
+- Lock held and no endpoint file means the holder is ending, or closing without having been able to listen: wait up to
+  60 s, the 30 + 15 + 2 s of `settleSynchronizationBeforeExit` (`MAX_EXIT_SETTLE_DURATION`) and a margin. An endpoint
+  that doesn't answer: give up after ~5 s.
+- A closing instance goes on listening, since a hand-over keeps it open, until it has decided to end: from then on it
+  acknowledges nothing, so a file it won't open is kept by the newcomer, which waits for the lock.
 
 ## Input
 

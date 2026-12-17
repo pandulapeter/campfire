@@ -48,6 +48,18 @@ dependencies {
     implementation(libs.koin.compose.viewmodel)
     runtimeOnly(libs.kotlin.coroutines.swing) // Provides Dispatchers.Main for viewModelScope.
     angleRuntime(libs.skiko.angle.windows.x64)
+    testImplementation(kotlin("test"))
+    testImplementation(libs.kotlin.coroutines.test)
+    testRuntimeOnly(libs.junit.platformLauncher)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+/** The name the multiplatform modules' tests run by on the desktop, so that whatever runs those runs these with them. */
+tasks.register("desktopTest") {
+    dependsOn(tasks.test)
 }
 
 val versionName = project.property("campfire.versionName").toString()
@@ -191,7 +203,7 @@ compose.desktop {
                 // every kind of file, and with no rank or content type. These are the iOS app's document types, and the
                 // answer to the export compliance question the iOS app's Info.plist gives; anything that adds encryption
                 // of its own has to change both. The URL type is the `campfire://s/` scheme the landing page's Open in
-                // Campfire opens, which reaches the app as an Apple event (OpenedFiles.listenForSystemRequests). The
+                // Campfire opens, which reaches the app as an Apple event (SystemRequests.kt). The
                 // fragments carry no comment, since every line of them lands in the bundle's Info.plist.
                 infoPlist {
                     extraKeysRawXml = listOf("document-types.plist", "export-compliance.plist", "microphone.plist", "url-types.plist")

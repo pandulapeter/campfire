@@ -138,9 +138,9 @@ fun CampfireDesktopApp(
  * which only the window turns into a back event; the shortcuts are the app's own (`appKeyboardShortcuts`), heard at the
  * root of the composition on every platform alike.
  *
- * @param onExit Closes the application, called when there is nothing left to navigate back from and the question that
- *   follows has been answered with Close, and only once a save that is still being written has finished, see
- *   `AppExitController.confirmExit` and [CampfireViewModel.requestExit].
+ * @param onExit Closes the application as its window's close button does, through [CampfireViewModel.requestExit]. Called when
+ *   there is nothing left to navigate back from and the question that follows has been answered with Close, see
+ *   `AppExitController.confirmExit`.
  */
 fun CampfireViewModel.handleKeyEvent(keyEvent: KeyEvent, onExit: () -> Unit): Boolean {
     // The shortcuts are the app's own root handler's (appKeyboardShortcuts), which every platform shares. Escape with Ctrl,

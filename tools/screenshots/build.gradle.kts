@@ -60,6 +60,7 @@ dependencies {
     testImplementation(project(":data:source:local:api"))
     testImplementation(libs.androidx.navigation3.ui)
     testImplementation(libs.compose.ui.test)
+    testImplementation(libs.kotlin.coroutines.test)
     testRuntimeOnly(libs.junit.platformLauncher)
 }
 

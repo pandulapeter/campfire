@@ -106,6 +106,7 @@ class ImportControllerQueueTest {
     private val library = MutableStateFlow(SongLookup(songsByFileName = emptyMap(), isLibraryRead = true))
     private var isLibraryIndexedAtOnce = true
     private var areSongsEnabled = true
+    private var isLeaving = false
     private var onPrepare: () -> Unit = {}
     private var plannedSongs = listOf(songEntry("new.cho"))
     private var plannedSetlists = emptyList<ImportPlan.SetlistEntry>()
@@ -292,7 +293,7 @@ class ImportControllerQueueTest {
             areSongsEnabled = { areSongsEnabled },
             songLookup = library,
             launchFileTransfer = { null },
-            isLeaving = { false },
+            isLeaving = { isLeaving },
             work = work,
             deleteLibrary = object : DeleteLibraryUseCase {
                 override suspend fun invoke() = Unit
@@ -380,6 +381,23 @@ class ImportControllerQueueTest {
         leaveImportReport()
         val report = reportState.importReport.value
         assertTrue(report is ImportReport.Loading || report is ImportReport.Review)
+        assertEquals(1, prepareCount)
+    }
+
+    @Test
+    fun `a batch that waited behind a report is not started after an exit that let go of it was called off`() = runTest {
+        startController()
+        reopenResult()
+        val settled = enqueue()
+        runCurrent()
+        isLeaving = true
+        work.settleBeforeExit()
+        isLeaving = false
+        leaveImportReport()
+        assertTrue(settled.isCompleted)
+        assertEquals(0, prepareCount)
+        enqueue()
+        runCurrent()
         assertEquals(1, prepareCount)
     }
 

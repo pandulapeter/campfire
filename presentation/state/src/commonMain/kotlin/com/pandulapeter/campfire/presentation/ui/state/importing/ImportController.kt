@@ -738,8 +738,8 @@ class ImportController(
                     while (isDeletingLibrary.value) isDeletingLibrary.first { !it }
                 } while (reportState.report != null || _isImporting.value)
                 // Checked after the deletion wait rather than before it, so that a batch that waited one out does not
-                // start once the exit has begun. Skipping it still drops it.
-                if (isLeaving()) return@takeBatch
+                // start once the exit has begun, nor one the exit let go of after it was called off. Skipping it still drops it.
+                if (isLeaving() || request.settled.isCompleted) return@takeBatch
                 import(request)
                 awaitBatchSettled(request, batches)
             }

@@ -27,6 +27,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
+import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
+import com.pandulapeter.campfire.data.model.sync.SyncProgress
+import com.pandulapeter.campfire.data.model.sync.SyncState
+import com.pandulapeter.campfire.data.repository.api.SyncRepository
 import com.pandulapeter.campfire.data.source.local.api.ImportStagingLocalSource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.cancel
@@ -37,10 +41,13 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.ConnectingSyncRepository
 import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.runAppTest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.float
 import kotlinx.serialization.json.int
@@ -49,6 +56,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.koin.core.context.GlobalContext
+import org.koin.dsl.module
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipEntry
@@ -200,6 +208,40 @@ internal class AppExitTest {
         runOnIdle { viewModel.importController.importFiles(listOf(ImportedFile(name = "opened.zip", bytes = twoSongArchive()))) }
         waitForLibrary { viewModel.importReportState.importReport.value is ImportReport.Review }
         assertEquals(true, runBlocking { viewModel.settleSynchronizationBeforeExit() })
+    }
+
+    @Test
+    fun `a sync run stopped by an exit that is then called off is started again`() {
+        val repository = EndlessRunSyncRepository()
+        runAppTest(extraFakes = listOf(module { single<SyncRepository> { repository } })) {
+            // The run the app starts with.
+            repository.events.clear()
+            // In virtual time, since the exit gives the run fifteen seconds.
+            runTest { viewModel.settleSynchronizationBeforeExit(isCalledOff = { true }) }
+            assertEquals(listOf("stopped", "started"), repository.events)
+        }
+    }
+
+    /** Connected, with a waiting run that never ends by itself once the exit starts it. */
+    private class EndlessRunSyncRepository(
+        private val connected: ConnectingSyncRepository = ConnectingSyncRepository(isConnected = true),
+    ) : SyncRepository by connected {
+
+        val events = mutableListOf<String>()
+
+        override fun startScheduledSynchronization() = SyncProgress().also(::showProgress)
+
+        override fun cancelSynchronization() {
+            events += "stopped"
+            showProgress(null)
+        }
+
+        override fun synchronize(deletionPolicy: SyncDeletionPolicy): Boolean {
+            events += "started"
+            return true
+        }
+
+        private fun showProgress(progress: SyncProgress?) = connected.syncState.update { (it as SyncState.Connected).copy(progress = progress) }
     }
 
     /** A zip of two songs, which the import reviews rather than previews. */

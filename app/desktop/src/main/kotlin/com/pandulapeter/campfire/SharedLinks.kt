@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 /**
  * Every Campfire link the operating system asks Campfire to open: the landing page's Open in Campfire, which is a
  * `campfire://s/` address. Windows and Linux start the application with it as an argument, macOS sends an Apple event
- * instead (`OpenedFiles.listenForSystemRequests`), and a second instance hands its arguments over to this one; all of
+ * instead (`listenForSystemRequests`), and a second instance hands its arguments over to this one; all of
  * them end in [open].
  *
  * A channel for the same reason as [OpenedFiles]: the first link arrives before the window exists, and is imported once.

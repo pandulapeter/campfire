@@ -191,6 +191,8 @@ jobs:
           path: |
             **/build/reports/tests/desktopTest/**
             **/build/test-results/desktopTest/*.xml
+            app/desktop/build/reports/tests/test/**
+            app/desktop/build/test-results/test/*.xml
             **/build/reports/tests/largeArchiveImportTest/**
             **/build/test-results/largeArchiveImportTest/*.xml
             tools/screenshots/build/reports/tests/test/**
@@ -710,6 +712,8 @@ jobs:
           path: |
             **/build/reports/tests/desktopTest/**
             **/build/test-results/desktopTest/*.xml
+            app/desktop/build/reports/tests/test/**
+            app/desktop/build/test-results/test/*.xml
           retention-days: 7
 
   # Kotlin/Wasm has its own regular expressions, number and text formatting, and string identity, and the browser runs
@@ -767,6 +771,8 @@ jobs:
           path: |
             **/build/reports/tests/desktopTest/**
             **/build/test-results/desktopTest/*.xml
+            app/desktop/build/reports/tests/test/**
+            app/desktop/build/test-results/test/*.xml
             tools/screenshots/build/reports/tests/test/**
             tools/screenshots/build/test-results/test/*.xml
           retention-days: 7

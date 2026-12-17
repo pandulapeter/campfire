@@ -53,8 +53,8 @@ class AppExitController(
 
     /**
      * Set once the desktop process is on its way out ([settleSynchronizationBeforeExit]) and cleared only where that exit
-     * is called off, so that the import queue's consumer starts no batch the exit would cut off halfway. Touched only on the main thread, like
-     * `ImportController.preparation`.
+     * is called off, so that the import queue's consumer starts no batch the exit would cut off halfway. Touched only on the
+     * main thread, like `ImportController.preparation`.
      */
     var isLeaving = false
         private set
@@ -130,6 +130,8 @@ class AppExitController(
      * once more than there were screens to leave. That is a habit of the hand rather than a decision, and on a music
      * stand it ends a song and a click mid-performance, so it asks first; the window's close button and the system's
      * quit are deliberate and go straight to [requestExit]. A second press while the question is up dismisses it.
+     *
+     * @param onExit Called once Close is chosen, for the same exit as theirs.
      */
     fun confirmExit(onExit: () -> Unit) {
         confirmedExit = onExit
@@ -141,7 +143,7 @@ class AppExitController(
         val exit = confirmedExit ?: return
         confirmedExit = null
         dialogHost.dismissDialog()
-        requestExit(exit)
+        exit()
     }
 
     /** The exit [DialogType.ConfirmExit] is asking about, kept only while that question is the one on screen. */
@@ -163,7 +165,8 @@ class AppExitController(
      * for its debounce (the text size, the metronome settings, the export options and the tempo and capo overrides)
      * is written, since the process ends right after.
      *
-     * @param isCalledOff Asked once everything has settled: whether something arrived meanwhile that keeps the app open.
+     * @param isCalledOff Asked once everything has settled: whether something arrived meanwhile that keeps the app open. A
+     *   run stopped for the process ending is then started again, since nobody asked for it to stop.
      * @return Whether the process is to end.
      */
     suspend fun settleSynchronizationBeforeExit(isCalledOff: () -> Boolean = { false }): Boolean {
@@ -200,6 +203,7 @@ class AppExitController(
             withTimeoutOrNull(EXIT_SYNC_STOP_GRACE) { getSyncState().first { !isSyncing(it) } }
         }
         isLeaving = !isCalledOff()
+        if (!isLeaving && !hasSettled) syncController.synchronizeLibrary()
         return isLeaving
     }
 

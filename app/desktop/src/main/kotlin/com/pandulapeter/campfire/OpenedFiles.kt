@@ -11,7 +11,6 @@ package com.pandulapeter.campfire
 
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.ui.platform.readAsImportedFiles
-import java.awt.Desktop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -39,24 +38,5 @@ internal object OpenedFiles {
     /** Safe to call from any thread, and before the window exists. */
     fun open(paths: List<String>) {
         if (paths.isNotEmpty()) requests.trySend(paths)
-    }
-
-    /**
-     * Only macOS sends these events, and only there is this worth the price: asking `Desktop` anything starts the
-     * AWT toolkit, which on Linux reads the display scale before Compose has had the chance to set it.
-     *
-     * The handlers are never taken away again. The JDK holds on to the events that arrive before the first handler is
-     * registered - the file or the `campfire://` link the app was started for - but drops every one that finds the
-     * handler gone after that. A link goes to [openLink] rather than here.
-     */
-    fun listenForSystemRequests() {
-        if ("mac" !in System.getProperty("os.name").lowercase()) return
-        val desktop = if (Desktop.isDesktopSupported()) Desktop.getDesktop() else return
-        if (desktop.isSupported(Desktop.Action.APP_OPEN_FILE)) {
-            desktop.setOpenFileHandler { event -> RequestsWhileLeaving.deliver { open(event.files.map { it.absolutePath }) } }
-        }
-        if (desktop.isSupported(Desktop.Action.APP_OPEN_URI)) {
-            desktop.setOpenURIHandler { event -> RequestsWhileLeaving.deliver { openLink(event.uri.toString()) } }
-        }
     }
 }
