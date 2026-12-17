@@ -168,9 +168,8 @@ internal fun ExportScreen(
         abcRenderer = LocalAbcRenderer.current,
     )
     // Only a document laid out from what the screen shows now may be saved: the producer restarts a frame after an option
-    // changes, and a Save in that frame would otherwise export the old options. The source is compared by identity,
-    // since it is remembered and an equality check would walk every song in it.
-    val isCurrent = laidOut.let { it != null && it.source === printedSource && it.settings == printedSettings && it.labels == labels }
+    // changes, and a Save in that frame would otherwise export the old options.
+    val isCurrent = laidOut?.isLaidOutFrom(printedSource, printedSettings, labels, renderer) == true
     // The screen stays composed while it slides away, after its settings were flushed and its drawing cancelled, so
     // nothing tapped in that moment may change an option or start an export. Equality, since an equal export opened
     // again during the slide is this one.

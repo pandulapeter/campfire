@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.print.PrintDocument
 import com.pandulapeter.campfire.presentation.ui.print.PrintLabels
+import com.pandulapeter.campfire.presentation.ui.print.PrintRenderer
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 
 /**
@@ -97,8 +98,17 @@ internal class LaidOutDocument(
     val source: PrintSource,
     val settings: PrintSettings,
     val labels: PrintLabels,
+    val renderer: PrintRenderer,
     val generation: Int,
-)
+) {
+    /**
+     * Whether laying out again would change nothing. The source is compared by identity, since it is remembered and an
+     * equality check would walk every song in it, and so is the renderer, a new one standing for new fonts: one that came
+     * after the layout changes the widths it was measured by.
+     */
+    fun isLaidOutFrom(source: PrintSource?, settings: PrintSettings, labels: PrintLabels, renderer: PrintRenderer) =
+        this.source === source && this.settings == settings && this.labels == labels && this.renderer === renderer
+}
 
 /** The format named by a saved export sheet, or null where it was removed or the saved value is damaged. */
 internal fun printFormatNamed(name: String) = PrintSettings.Format.entries.firstOrNull { it.name == name }

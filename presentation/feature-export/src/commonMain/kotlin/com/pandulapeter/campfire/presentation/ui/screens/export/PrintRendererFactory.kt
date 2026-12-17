@@ -23,6 +23,7 @@ import coil3.compose.LocalPlatformContext
 import com.pandulapeter.campfire.presentation.ui.pictures.LocalSongImageLoader
 import com.pandulapeter.campfire.presentation.ui.print.PrintPictures
 import com.pandulapeter.campfire.presentation.ui.print.PrintRenderer
+import com.pandulapeter.campfire.presentation.ui.theme.LocalFallbackFontGeneration
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 
 /**
@@ -41,7 +42,9 @@ internal fun rememberPrintRendererFactory(): () -> PrintRenderer {
     val context = LocalPlatformContext.current
     val scope = rememberCoroutineScope()
     val pictures = remember(imageLoader, context, scope) { PrintPictures(imageLoader, context, scope) }
-    return remember(fontResolver, localeList, monospaceFontFamily, textFontFamily, pictures) {
+    // A font the web falls back to that arrives later changes the widths a renderer keeps and the glyphs it drew.
+    val fallbackFontGeneration = LocalFallbackFontGeneration.current
+    return remember(fontResolver, fallbackFontGeneration, localeList, monospaceFontFamily, textFontFamily, pictures) {
         {
             PrintRenderer(
                 measurer = TextMeasurer(fontResolver, localeList, Density(1f), LayoutDirection.Ltr, cacheSize = 256),
