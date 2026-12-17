@@ -19,13 +19,13 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabe
 import com.pandulapeter.campfire.presentation.ui.players.instrumentWrittenFor
 
 /**
- * What a section is called on screen: its label, else the name of the song section holding it ([gridTitles], by
- * environment, [gridTitlesOf]; empty for a draft, whose grids stand in no song section), else its number among the
+ * What a section is called on screen: its label, else the name of the song section holding it ([gridTitle],
+ * [gridTitlesOf]; null for a draft, whose grids stand in no song section), else its number among the
  * sections; named for the instrument its start line names too, as a lyric part is ("Verse 1 · Guitar").
  */
 @Composable
-fun sectionTitleOf(section: GridSection, index: Int, gridTitles: Map<Int, String>): String {
-    val title = section.label ?: gridTitles[section.environment] ?: stringResource(Res.string.backing_section_untitled, index + 1)
+fun sectionTitleOf(section: GridSection, index: Int, gridTitle: String?): String {
+    val title = section.label ?: gridTitle ?: stringResource(Res.string.backing_section_untitled, index + 1)
     val instrument = instrumentWrittenFor(section.selector) ?: return title
     return listOf(title, instrumentLabel(instrument)).joinIsolated(" · ")
 }

@@ -9,8 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
-import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
@@ -19,19 +19,18 @@ import com.pandulapeter.campfire.presentation.ui.songView.SongPlayOrder
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
 /**
- * The order song details dims what the backing has played by ([SongPlayOrder]), for the Visual pane's [parts], each
- * named by its block: a block of grids holds the lines of its grids' bars on [lane], and a lyric section sung over a grid,
- * a tab, or an ABC tune (found among [tuneNames])
- * its lines as the backing names them (`sungLineIndicesOf`), a recall drawing none. Null where nothing is [heard].
+ * Where the Visual pane draws the lines the backing plays, each part named by its block ([visualPlayedPlacesOf]), by which
+ * it dims what was played in the order song details dims it ([SongPlayOrder]).
  */
-internal fun visualPlayOrderOf(
-    parts: List<SongPart>,
-    lane: ChordLane?,
-    song: ChordProSong,
-    heard: List<SongHeardBar>,
-    tuneNames: Map<Int, String> = emptyMap(),
-): SongPlayOrder? {
-    if (lane == null || heard.isEmpty()) return null
+@Immutable
+internal data class VisualPlayedPlaces(val gridLines: Map<GridLineKey, Int>, val sungLines: Map<SungLine, List<Int>>)
+
+/**
+ * The [VisualPlayedPlaces] of the Visual pane's [parts]: a block of grids holds the lines of its grids' bars on [lane], and
+ * a lyric section sung over a grid, a tab, or an ABC tune (found among [tuneNames]) its lines as the backing names them
+ * (`sungLineIndicesOf`), a recall drawing none.
+ */
+internal fun visualPlayedPlacesOf(parts: List<SongPart>, lane: ChordLane, song: ChordProSong, tuneNames: Map<Int, String> = emptyMap()): VisualPlayedPlaces {
     val gridLines = mutableMapOf<GridLineKey, Int>()
     val sungLines = mutableMapOf<SungLine, MutableList<Int>>()
     parts.forEach { part ->
@@ -51,5 +50,5 @@ internal fun visualPlayOrderOf(
             }
         }
     }
-    return SongPlayOrder(gridLineSections = gridLines, sungLineSections = sungLines, heard = heard)
+    return VisualPlayedPlaces(gridLines = gridLines, sungLines = sungLines)
 }

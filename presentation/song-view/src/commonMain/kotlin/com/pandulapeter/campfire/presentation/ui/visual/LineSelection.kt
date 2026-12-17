@@ -41,7 +41,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlaySta
  */
 @Composable
 internal fun rememberLineSelection(
-    editing: VisualLineEditing,
+    editing: PartLineEditing,
     row: TypedLineRow,
     edits: TypedLineEdits,
 ): Modifier {

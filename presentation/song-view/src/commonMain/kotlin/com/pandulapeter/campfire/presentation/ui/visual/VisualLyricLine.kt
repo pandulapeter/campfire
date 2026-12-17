@@ -71,7 +71,7 @@ internal fun VisualLyricLine(
     sung: SungLine?,
     notation: ChordNotation,
     styles: VisualLineStyles,
-    editing: VisualLineEditing,
+    editing: PartLineEditing,
     typing: (words: () -> String) -> LineTyping,
     edits: TypedLineEdits?,
     onChordClicked: (LyricChordPlace) -> Unit,
@@ -192,7 +192,7 @@ private fun onLineTapped(
     isOverWords: Boolean,
     position: Int?,
     chord: Int?,
-    editing: VisualLineEditing,
+    editing: PartLineEditing,
     onChordClicked: (LyricChordPlace) -> Unit,
 ) {
     when {
@@ -214,7 +214,7 @@ private fun lineSemantics(
     drawn: ChordProLine.Lyrics,
     shown: ChordProLine.Lyrics,
     styles: VisualLineStyles,
-    editing: VisualLineEditing?,
+    editing: PartLineEditing?,
     onChordClicked: (LyricChordPlace) -> Unit,
     onChordMoved: (bracket: Int, position: Int) -> Unit,
     onChordRemoved: (bracket: Int) -> Unit,

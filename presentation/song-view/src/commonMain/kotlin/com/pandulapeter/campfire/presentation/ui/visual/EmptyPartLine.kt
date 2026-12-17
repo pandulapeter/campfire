@@ -46,7 +46,7 @@ import org.jetbrains.compose.resources.painterResource
 internal fun EmptyPartLine(
     styles: VisualLineStyles,
     metadata: ChordProMetadata,
-    pictureAfter: Int,
+    pictureAfter: () -> Int,
     onStart: () -> Unit,
     onAdded: (PartAddition) -> Unit,
 ) = Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -125,7 +125,7 @@ private fun ChartSectionRow(
         (names.joinToString(" ") { laneChordNameOf(it, notation) } + if (leading.isCut) " …" else "").isolatedLeftToRight()
     }
     CheckboxListItem(
-        title = sectionTitleOf(section, index, emptyMap()),
+        title = sectionTitleOf(section, index, gridTitle = null),
         description = listOfNotNull(bars, passes, chords).joinIsolated(" · "),
         isChecked = isChecked,
         horizontalInset = DIALOG_CHECKLIST_ROW_INSET,

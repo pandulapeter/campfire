@@ -76,7 +76,7 @@ internal fun TypedLineActions(
     onFormatted: (LineFormat) -> Unit,
     isStyled: Boolean,
     onDeleted: () -> Unit,
-    pictureAfter: Int,
+    pictureAfter: () -> Int,
     pictures: OverflowMenuState,
 ) = BoxWithConstraints(modifier = modifier.fillMaxWidth().padding(vertical = 4.dp)) {
     // No action takes the focus, as the Text toolbar's buttons take none: the line's field keeps it, and with it the caret

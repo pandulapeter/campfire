@@ -65,7 +65,7 @@ internal fun rememberLyricLineField(
     state: VisualLineFieldState,
     written: ChordProLine.Lyrics,
     notation: ChordNotation,
-    editing: VisualLineEditing,
+    editing: PartLineEditing,
     typing: LineTyping,
     row: TypedLineRow? = null,
     onShortcut: ((KeyShortcut) -> Unit)? = null,

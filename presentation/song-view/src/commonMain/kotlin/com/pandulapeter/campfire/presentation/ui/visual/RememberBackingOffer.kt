@@ -12,30 +12,23 @@ package com.pandulapeter.campfire.presentation.ui.visual
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.BackingOffer
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.OfferedBars
+import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.sungChoicesOf
 
 /**
- * Add backing for the part at [block], the lyric section [lyric] headed [title]: the bars on [lane] it could be played
- * over ([offeredBarsOf] of the section as [VisualSongActions.matchedSectionOf] matches it, found by [names], titled by
- * [gridTitles]), or new bars labelled by that title.
+ * Add backing for the part at [block], the lyric section [section] headed [title]: the bars it could be played over
+ * ([VisualSongActions.barsOfferedTo]), or new bars labelled by that title.
  */
 @Composable
-internal fun rememberBackingOffer(
-    actions: VisualSongActions,
-    block: Int,
-    lyric: LyricSection,
-    title: String,
-    lane: ChordLane?,
-    names: Map<Int, String>,
-    gridTitles: Map<Int, String>,
-): BackingOffer = remember(actions, block, lyric, title, lane, names, gridTitles) {
+internal fun rememberBackingOffer(actions: VisualSongActions, block: Int, section: Int, title: String): BackingOffer = remember(actions, block, section, title) {
     BackingOffer(
-        barsOf = { lane?.let { offeredBarsOf(actions.matchedSectionOf(lyric), it, names, gridTitles) }.orEmpty() },
-        onNewBars = { label -> actions.onBackingAdded(block, lyric.section, label, null) },
-        onBarsTaken = { environment -> actions.onBackingAdded(block, lyric.section, title, environment) },
+        bars = { actions.barsOfferedTo(section) },
+        onNewBars = { label -> actions.onBackingAdded(block, section, label, null) },
+        onBarsTaken = { environment -> actions.onBackingAdded(block, section, title, environment) },
     )
 }
 
@@ -51,3 +44,9 @@ internal fun offeredBarsOf(lyric: LyricSection, lane: ChordLane, names: Map<Int,
             else -> null
         }
     }
+
+/** The bars [offeredBarsOf] offers the lyric section [section] of the song [reading] read on [lane], as its [parts] name them. */
+internal fun barsOfferedTo(section: Int, reading: BackingDraftReading, lane: ChordLane?, parts: SongChartParts): List<OfferedBars> {
+    val lyric = reading.lyricSections.firstOrNull { it.section == section && !it.isRecall } ?: return emptyList()
+    return lane?.let { offeredBarsOf(reading.matchedSectionOf(lyric), it, parts.gridNames, parts.gridTitles) }.orEmpty()
+}

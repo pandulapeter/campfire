@@ -46,7 +46,7 @@ internal fun SungSectionBacking(
 ) {
     val backing = sungBackingOf(lyric, lane, reading.tuneNames)
     val ordinal = backing.ordinal
-    val label = sungPartLabelOf(songParts, lyric.section)
+    val label = sungPartLabelOf(songParts.namedPartOf(lyric.section))
     SungSectionContent(
         choices = remember(lyric, lane, reading, songParts) {
             val matched = reading.matchedSectionOf(lyric)

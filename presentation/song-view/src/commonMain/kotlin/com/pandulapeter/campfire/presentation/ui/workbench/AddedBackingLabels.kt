@@ -27,5 +27,5 @@ fun addedBackingLabelsOf(reading: BackingDraftReading): List<String> {
     val parts = remember(reading, names) {
         songChartPartsOf(reading.blocks, lane = null, reading.lyricSections, reading.song, names, suggestions = emptyList(), gridNames = emptyMap())
     }
-    return reading.lyricSections.filterNot { it.isRecall }.map { sungPartLabelOf(parts, it.section) }
+    return reading.lyricSections.filterNot { it.isRecall }.map { sungPartLabelOf(parts.namedPartOf(it.section)) }
 }

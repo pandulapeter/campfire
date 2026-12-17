@@ -80,9 +80,11 @@ data class SongGridBacking(
     /**
      * What is sung at [bar], [fraction] of the way through it ([SongSungLines.heardAt]), or nothing while the tab
      * [tabAlone] loops alone: its last bars would otherwise light the words a section sung after its place in the song
-     * opens with, which no section sings over a tab's own loop.
+     * opens with, which no section sings over a tab's own loop. [sungLines] are handed where the words are read anew while
+     * the rest of the backing is kept.
      */
-    fun sungHeardAt(bar: SongHeardBar, fraction: Double, tabAlone: Int?): SungHeard? = if (tabAlone != null) null else sungLines.heardAt(bar, fraction)
+    fun sungHeardAt(bar: SongHeardBar, fraction: Double, tabAlone: Int?, sungLines: SongSungLines = this.sungLines): SungHeard? =
+        if (tabAlone != null) null else sungLines.heardAt(bar, fraction)
 
     /** The bar heard at the loop's bar [loopBar]: of the song's loop, or of the tab [tabAlone] looping alone ([heardOfTab]). */
     fun heardAt(loopBar: Int, tabAlone: Int?): SongHeardBar? =

@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
 import com.pandulapeter.campfire.presentation.ui.chords.libraryKeys
+import com.pandulapeter.campfire.presentation.ui.songView.rememberWhileEqual
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -167,13 +168,7 @@ internal fun BackingChordLaneHost(
     )
 }
 
-/**
- * The lane of [reading], its tabs heard as [tabs] reads them. An edit reads the draft again, so the lane is a new instance even where the chart did not change:
- * the one before is kept while it is equal, so that each section compares it by identity rather than walking the whole
- * lane. A plain holder rather than a state, as it is written while composing.
- */
+/** The lane of [reading], its tabs heard as [tabs] reads them, the one before while the chart did not change. */
 @Composable
-private fun rememberLaneOf(reading: BackingDraftReading, tabs: TabPlayer?, tunes: Map<Int, PlayableTune>): ChordLane? {
-    val lastLane = remember { arrayOfNulls<ChordLane>(1) }
-    return remember(reading, tabs, tunes) { chordLaneOf(reading, tabs, tunes).let { new -> if (new == lastLane[0]) lastLane[0] else new.also { lastLane[0] = it } } }
-}
+private fun rememberLaneOf(reading: BackingDraftReading, tabs: TabPlayer?, tunes: Map<Int, PlayableTune>): ChordLane? =
+    rememberWhileEqual(remember(reading, tabs, tunes) { chordLaneOf(reading, tabs, tunes) })

@@ -46,9 +46,13 @@ import kotlinx.coroutines.flow.filterNotNull
  * the pane how much of the window's bottom the sheet covers ([onCovered], in pixels), for the pane to make that much
  * room under its content: a line at the song's end could not be scrolled above the sheet otherwise.
  */
-internal class PickedChordPlace(val line: Int, val position: Int?, val readSheetTop: () -> Float?, val onCovered: (Float) -> Unit)
+internal class PickedChordPlace(val line: Int, val position: Int?, val readSheetTop: () -> Float?, val onCovered: (Float) -> Unit) {
 
-/** The place picked for, provided by the workbench while a lyric chord sheet is open, else null. */
+    /** This place as the part at [place] counts its lines ([PartPlace]), null where it is in another part. */
+    fun ofPart(place: PartPlace) = if (place.holds(line)) PickedChordPlace(place.ownLineOf(line), position, readSheetTop, onCovered) else null
+}
+
+/** The place picked for, provided by the workbench while a lyric chord sheet is open, and by each part as its own; else null. */
 internal val LocalPickedChordPlace = compositionLocalOf<PickedChordPlace?> { null }
 
 /**

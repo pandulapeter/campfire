@@ -170,8 +170,8 @@ internal class BackingFollower(private val backing: GridBacking) {
 
 /**
  * The page's [BackingFollower], provided around its sections where the song drawn has a backing ([LocalGridBacking]): song
- * details', and the song editor's Visual pane's. Not static: the Visual pane follows each new reading of the text with a
- * follower of its own, which would otherwise recompose every part and line on each keystroke rather than its readers.
+ * details', and the song editor's Visual pane's. Not static: the Visual pane follows each change of what the draft
+ * plays with a follower of its own, which would otherwise recompose every part and line rather than its readers.
  */
 internal val LocalBackingFollower = compositionLocalOf<BackingFollower?> { null }
 

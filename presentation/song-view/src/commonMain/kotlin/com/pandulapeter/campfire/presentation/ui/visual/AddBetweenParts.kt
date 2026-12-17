@@ -36,7 +36,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun AddBetweenParts(
     metadata: ChordProMetadata,
-    pictureAfter: Int,
+    pictureAfter: () -> Int,
     isChangeOffered: Boolean,
     onSectionAdded: (environment: String, label: String?) -> Unit,
     onChorusRepeated: (() -> Unit)?,

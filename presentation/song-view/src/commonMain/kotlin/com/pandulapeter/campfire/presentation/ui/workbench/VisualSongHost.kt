@@ -32,6 +32,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
+import com.pandulapeter.campfire.presentation.ui.backing.SongSungLines
+import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.LocalVisualBackingFollow
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
@@ -50,10 +52,14 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.songView.rememberWhileEqual
 import com.pandulapeter.campfire.presentation.ui.visual.LocalIsBarsOffered
 import com.pandulapeter.campfire.presentation.ui.visual.LocalIsPageScrolling
 import com.pandulapeter.campfire.presentation.ui.visual.LocalPickedChordPlace
-import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualDrawnContents
+import com.pandulapeter.campfire.presentation.ui.visual.VisualDrawnContents
+import com.pandulapeter.campfire.presentation.ui.visual.lineAcrossOf
+import com.pandulapeter.campfire.presentation.ui.visual.typedLinesOf
+import com.pandulapeter.campfire.presentation.ui.visual.barsOfferedTo
 import com.pandulapeter.campfire.presentation.ui.visual.rememberVisualDrawnContents
 import com.pandulapeter.campfire.presentation.ui.visual.rememberLinesMovedFromOutside
 import com.pandulapeter.campfire.presentation.ui.visual.withSourceEdited
@@ -157,8 +163,11 @@ internal fun VisualSongHost(
     val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, draftMoves = { session.moves.value }, typedLines = { editing.typedLines })
     val jumps = LocalPartJumps.current ?: remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
     KeepPagePlace(jumps = jumps, parts = parts)
+    val drawnContents = rememberVisualDrawnContents(reading.text, parts.parts, reading.song.metadata.title, reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT)
     val actions = rememberVisualSongActions(
         parts = parts,
+        shownBlocks = shownBlocks,
+        drawnContents = drawnContents,
         reading = reading,
         lane = lane,
         session = session,
@@ -169,6 +178,8 @@ internal fun VisualSongHost(
         onSectionOpened = { openedSection = it },
         jumps = jumps,
     )
+    val currentBeat by rememberUpdatedState(beat)
+    val readBeat = remember(session) { { currentBeat()?.takeIf { session.player.loop.value?.onlyTab == null } } }
     val isPageScrolling = remember(sectionDragScroll) { { sectionDragScroll.isScrolling } }
     val pageFollow = rememberPageFollow(sectionDragScroll, editing, isFollowing = gridBacking != null)
     CompositionLocalProvider(
@@ -179,18 +190,18 @@ internal fun VisualSongHost(
         LocalPickedChordPlace provides remember(sheets.chord) { sheets.pickedPlace() },
         LocalIsPageScrolling provides isPageScrolling,
         LocalIsBarsOffered provides isBackingShown,
-        LocalVisualDrawnContents provides rememberVisualDrawnContents(reading.text, parts.parts, reading.song.metadata.title, reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT),
     ) {
         VisualSong(
             modifier = modifier.placeKeptAcrossWidths(jumps, sectionDragScroll, parts).padding(bottom = rememberSheetRoom(sheets.chordSheetCovered)),
             song = reading.song,
             parts = parts,
+            drawnContents = drawnContents,
             lane = lane,
             songStyle = reading.style?.name,
             sectionDragScroll = sectionDragScroll,
             readLitBar = readLitBar,
             readLitPass = readLitPass,
-            readBeat = { beat()?.takeIf { session.player.loop.value?.onlyTab == null } },
+            readBeat = readBeat,
             readLitSung = readLitSung,
             notation = notation,
             isBackingShown = isBackingShown,
@@ -210,6 +221,8 @@ internal fun VisualSongHost(
 @Composable
 private fun rememberVisualSongActions(
     parts: SongChartParts,
+    shownBlocks: List<Int>,
+    drawnContents: VisualDrawnContents?,
     reading: BackingDraftReading,
     lane: ChordLane?,
     session: BackingSession,
@@ -221,6 +234,8 @@ private fun rememberVisualSongActions(
     jumps: PartJumps,
 ): VisualSongActions {
     val currentParts by rememberUpdatedState(parts)
+    val typedLines by rememberUpdatedState(remember(parts, shownBlocks) { typedLinesOf(shownBlocks.map(parts.parts::get)) })
+    val currentDrawnContents by rememberUpdatedState(drawnContents)
     val currentReading by rememberUpdatedState(reading)
     val currentLane by rememberUpdatedState(lane)
     val currentOnBarOpened by rememberUpdatedState(onBarOpened)
@@ -255,10 +270,12 @@ private fun rememberVisualSongActions(
                     onLineDeleted = edits::lineDeleted,
                     onLineMoved = edits::lineMoved,
                     onLineFormatted = edits::lineFormatted,
+                    lineAcross = { line, isUp -> lineAcrossOf(typedLines, line, isUp) },
                 ),
                 // The page model runs off the main thread, so the paste lands a moment later, in the part it was made in.
                 onLyricsPasted = { place, text -> scope.launch { edits.lyricsPasted(place, cropPasted?.invoke(text) ?: text) } },
                 items = VisualItemActions(
+                    sourceOf = { currentDrawnContents?.sourceOf(it) },
                     onEdited = { line, previous, edit, run -> edits.changeTextMerged(run) { current -> withSourceEdited(current, line, previous, edit) } },
                     onMoved = edits::itemMoved,
                     onRemoved = edits::itemRemoved,
@@ -293,7 +310,7 @@ private fun rememberVisualSongActions(
                 onSectionAdded = { after, environment, label -> edits.sectionInserted(after, environment, label, writingFor?.selector, "Visual section added") },
                 onChorusRepeated = edits::chorusRepeated,
             ),
-            matchedSectionOf = { lyric -> currentReading.matchedSectionOf(lyric) },
+            barsOfferedTo = { section -> barsOfferedTo(section, currentReading, currentLane, currentParts) },
         )
     }
 }
@@ -406,10 +423,16 @@ private fun rememberGridBacking(
     val tunes = session.tunes
     val opener = LocalSongStyleOpener.current
     val builtIns by styles.builtIns.collectAsStateWithLifecycle()
-    return remember(reading, tabs, tunes, play, opener, builtIns) {
-        visualGridBackingOf(reading, beat = { currentBeat() }, play = play, opener = opener, builtIns = builtIns, tabs = tabs, tunes = tunes, tabAlone = { session.player.loop.value?.onlyTab })
+    val read = remember(reading, tabs, tunes, builtIns) { songGridBackingOf(reading.song, reading.text, builtIns, tabs, tunes) }
+    // How its words are sung changes with most letters and is read as it is heard, so only the rest of it makes a new one.
+    val sungLines by rememberUpdatedState(read?.sungLines ?: NOTHING_SUNG)
+    val grids = rememberWhileEqual(read?.copy(sungLines = NOTHING_SUNG))
+    return remember(grids, play, opener, session) {
+        grids?.let { visualGridBackingOf(it, sungLines = { sungLines }, beat = { currentBeat() }, play = play, opener = opener, tabAlone = { session.player.loop.value?.onlyTab }) }
     }
 }
+
+private val NOTHING_SUNG = SongSungLines(emptyMap())
 
 private fun LaneEdits.partDragged(block: Int, offset: Int) {
     println("Visual section dragged")

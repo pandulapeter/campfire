@@ -74,7 +74,7 @@ internal fun SectionSheetHost(
         ChordProGridLengths.shorterRefusalOf(reading.text, section.environment) to ChordProGridLengths.longerRefusalOf(reading.text, section.environment)
     }
     BackingSectionSheet(
-        title = sectionTitleOf(section, index, gridTitles),
+        title = sectionTitleOf(section, index, gridTitles[section.environment]),
         label = section.label,
         styleName = section.styleName?.takeUnless { it == reading.style?.name },
         isSongStyleHeard = reading.style?.fits(reading.timeSignatureOf(section.environment)) != false,

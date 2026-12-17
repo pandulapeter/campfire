@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_section_abc
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.visual_part_repeated
 import com.pandulapeter.campfire.presentation.resources.visual_part_text_block
+import com.pandulapeter.campfire.presentation.ui.chart.NamedPart
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.sungPartLabelOf
@@ -39,7 +40,15 @@ import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
  * too; a negated or unknown selector names nothing.
  */
 @Composable
-fun visualPartTitleOf(parts: SongChartParts, part: SongPart): String = withInstrumentOf(part.songBlock, ownTitleOf(parts, part))
+fun visualPartTitleOf(parts: SongChartParts, part: SongPart): String = visualPartTitleOf(part.songBlock, part.block, namedPartOf(parts, part))
+
+/** What heads the part [songBlock], at [block] among the song's, [name] what a lyric section of words is called by; see above. */
+@Composable
+internal fun visualPartTitleOf(songBlock: SongBlock, block: Int, name: NamedPart?): String = withInstrumentOf(songBlock, ownTitleOf(songBlock, block, name))
+
+/** What names [part] where it is a lyric section written out and sung, null for a recall or any other block. */
+internal fun namedPartOf(parts: SongChartParts, part: SongPart): NamedPart? =
+    (part as? SongPart.Lyrics)?.lyric?.takeIf { !it.isRecall && part.songBlock.isLyricSection }?.let { parts.namedPartOf(it.section) }
 
 /**
  * [title] of [block], named for the instrument its start line, or the start line of the one item it is, is written for
@@ -51,22 +60,20 @@ internal fun withInstrumentOf(block: SongBlock, title: String): String {
     return listOf(title, instrumentLabel(instrument)).joinIsolated(" · ")
 }
 
-/** What heads [part] whoever it is written for, see [visualPartTitleOf]. */
+/** What heads the part [block], the song's [place]th, whoever it is written for, see [visualPartTitleOf]. */
 @Composable
-private fun ownTitleOf(parts: SongChartParts, part: SongPart): String {
-    val lyric = (part as? SongPart.Lyrics)?.lyric
-    val block = part.songBlock
+private fun ownTitleOf(block: SongBlock, place: Int, name: NamedPart?): String {
     if (block.label == null) {
         environmentNameOf(block.environment)?.let { return it }
         onlyContentKindOf(block)?.let { return otherContentNameOf(it) }
     }
-    if (lyric != null && !lyric.isRecall && block.isLyricSection) return sungPartLabelOf(parts, lyric.section)
+    if (name != null) return sungPartLabelOf(name)
     val names = sectionKindNames()
     if (block.recall != null) return textResource(Res.string.visual_part_repeated, block.label ?: names.getValue(SectionKind.CHORUS))
     return block.label
         ?: SectionKind.entries.firstOrNull { it.environment == block.environment }?.let(names::getValue)
         ?: block.environment?.replaceFirstChar { it.uppercaseChar() }
-        ?: stringResource(Res.string.backing_section_untitled, part.block + 1)
+        ?: stringResource(Res.string.backing_section_untitled, place + 1)
 }
 
 /** The one kind of content [block] holds where it has no line of words and nothing else, as a tab outside a section. */

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
@@ -27,14 +29,13 @@ import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_played_under
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over
-import com.pandulapeter.campfire.presentation.ui.chart.BackingOffer
 import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.headNoteOf
 import com.pandulapeter.campfire.presentation.ui.chart.SectionHead
 import com.pandulapeter.campfire.presentation.ui.chart.jumpTarget
-import com.pandulapeter.campfire.presentation.ui.chart.SongPart
-import com.pandulapeter.campfire.presentation.ui.chart.SungBacking
+import com.pandulapeter.campfire.presentation.ui.chart.sungPartTitleOf
+import com.pandulapeter.campfire.presentation.ui.chart.LitSung
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalSectionPlays
 import com.pandulapeter.campfire.presentation.ui.songView.SectionPlays
@@ -43,43 +44,35 @@ import com.pandulapeter.campfire.presentation.ui.songView.dimmedBy
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSectionFill
 
 /**
- * A part of a song that is no grid on the Visual pane: its head, as a grid section's (its title, and for a lyric section
+ * A part of a song that is no grid on the Visual pane, [lyrics] of [part]: its head, as a grid section's ([title], and for a lyric section
  * on a song with grids what plays under it, in a note as a grid names the parts heard under it: "Played over Intro", the
  * grid's name a link to it, its times and style on the head's line; else Add backing in the note's place where it can
  * be given backing, else "No backing"; lit while heard,
  * its pencil opening its sheet), then what it holds ([PartLines]). A part with no line
  * yet shows where its first will stand instead ([EmptyPartLine]), and Paste lyrics where the song has none at all
- * ([isPasteOffered], [PasteLyricsButton]).
+ * ([VisualPartKind.Lyrics.isPasteOffered], [PasteLyricsButton]).
  *
- * @param backing What plays under it, with the name of the grid it is sung over ([gridTitle]); null where the song has
- *   no grid to sing over, which leaves it no note.
- * @param backingOffer Add backing on its head, where it holds chords and plays nothing; null for none.
- * @param sungLines Each of its lines' index among its section's as the backing names them (`sungLineIndicesOf`).
- * @param links Its links to the tab or tune it is played over, or from the item it holds to the parts heard over it.
- * @param playOrder The order the pane dims what the backing has played by (`visualPlayOrderOf`), null while it plays nothing.
+ * @param gridTitle The title of what it is played over, null where that is nothing or the song has no grid, which leaves it no note.
+ * @param readLitSung The section heard over a grid, read here, so that a new one heard recomposes only the part it lights and
+ *   the one it leaves.
+ * @param playOrder The order the pane dims what the backing has played by, null while it plays nothing.
  * @param metadata The song's, which heads a tune added under a line.
  */
 @Composable
 internal fun VisualLyricPart(
-    part: SongPart.Lyrics,
+    part: VisualPart,
+    lyrics: VisualPartKind.Lyrics,
     title: String,
-    backing: SungBacking?,
     gridTitle: String?,
-    sungLines: List<Int?>,
-    litPass: Int?,
-    isLit: Boolean,
+    readLitSung: () -> LitSung?,
     head: Modifier,
     handle: Modifier,
     isReorderable: Boolean,
     notation: ChordNotation,
     styles: VisualLineStyles,
-    editing: VisualLineEditing,
+    editing: PartLineEditing,
     actions: VisualSongActions,
-    isPasteOffered: Boolean,
-    typedLines: List<Int>,
     playOrder: SongPlayOrder?,
-    backingOffer: BackingOffer?,
-    links: PlayedOverLinks,
     metadata: ChordProMetadata,
 ) {
     // What the backing has played of the part is dimmed as song details dims a section: the whole part once it is played,
@@ -91,55 +84,61 @@ internal fun VisualLyricPart(
     val dimming = remember(plays) { plays?.sectionDimming() }
     CompositionLocalProvider(LocalSectionPlays provides plays) {
         Column(modifier = Modifier.fillMaxWidth().jumpTarget(PartJump.Lyrics(part.block)).then(if (dimming == null) Modifier else Modifier.dimmedBy(dimming))) {
-            VisualLyricPartContent(
+            VisualLyricPartHead(
                 part = part,
+                lyrics = lyrics,
                 title = title,
-                backing = backing,
                 gridTitle = gridTitle,
-                sungLines = sungLines,
-                litPass = litPass,
-                isLit = isLit,
+                readLitSung = readLitSung,
                 head = head,
                 handle = handle,
                 isReorderable = isReorderable,
+                actions = actions,
+            )
+            PartLines(
+                block = part.block,
+                songBlock = part.songBlock,
+                sungOrdinal = lyrics.backing?.ordinal,
+                sungLines = lyrics.sungLines,
                 notation = notation,
                 styles = styles,
                 editing = editing,
                 actions = actions,
-                isPasteOffered = isPasteOffered,
-                typedLines = typedLines,
-                backingOffer = backingOffer,
-                links = links,
                 metadata = metadata,
             )
+            val block = part.songBlock
+            if (editing.pending == null && block.isLyricSection && block.recall == null && block.contents.none { it.line in block.firstLine..block.lastLine }) {
+                EmptyPartLine(
+                    styles = styles,
+                    metadata = metadata,
+                    pictureAfter = { editing.textLineOf(block.firstLine) },
+                    onStart = { editing.startPending(PendingLine(part.block, before = null)) },
+                    // A note opens the part right after its start line, anything else follows the part.
+                    onAdded = { addition -> if (addition == PartAddition.Note) actions.lines.typed.onNoteAdded(LinePlace(part.block, -1)) else actions.adding.onAdded(part.block, addition) },
+                )
+            }
+            if (lyrics.isPasteOffered) PasteLyricsButton(onPasted = { text -> actions.lines.onLyricsPasted(PendingLine(part.block, before = null), text) })
+            PartTail(block = block, notation = notation, editing = editing, actions = actions)
         }
     }
 }
 
-/** What [VisualLyricPart] draws: its head, its lines, and what it offers. */
+/** The head of [VisualLyricPart]. */
 @Composable
-private fun VisualLyricPartContent(
-    part: SongPart.Lyrics,
+private fun VisualLyricPartHead(
+    part: VisualPart,
+    lyrics: VisualPartKind.Lyrics,
     title: String,
-    backing: SungBacking?,
     gridTitle: String?,
-    sungLines: List<Int?>,
-    litPass: Int?,
-    isLit: Boolean,
+    readLitSung: () -> LitSung?,
     head: Modifier,
     handle: Modifier,
     isReorderable: Boolean,
-    notation: ChordNotation,
-    styles: VisualLineStyles,
-    editing: VisualLineEditing,
     actions: VisualSongActions,
-    isPasteOffered: Boolean,
-    typedLines: List<Int>,
-    backingOffer: BackingOffer?,
-    links: PlayedOverLinks,
-    metadata: ChordProMetadata,
 ) {
+    val backing = lyrics.backing
     val isSungOver = backing != null && gridTitle != null
+    val litSung by remember(readLitSung, backing?.ordinal) { derivedStateOf { readLitSung()?.takeIf { it.ordinal == backing?.ordinal } } }
     // A part that is one tab or tune plays it from its head, which stands for the item as a row of its own would.
     val item = rememberOnlyItemHead(part.songBlock)
     val place = backing?.ordinal?.takeIf { isSungOver }?.let(BackingPlace::Sung) ?: item?.place
@@ -152,54 +151,38 @@ private fun VisualLyricPartContent(
         styleName = null,
         // A chip over the head names each ([PartLead]).
         timing = null,
-        litPass = litPass,
-        isLit = isLit,
+        litPass = litSung?.pass?.takeIf { backing != null && backing.times > 1 },
+        isLit = litSung != null,
         isReorderable = isReorderable,
         isHidden = false,
-        notes = when {
-            links.heardUnder != null -> listOf(
-                headNoteOf(
-                    text = textResource(Res.string.backing_played_under, links.heardUnder.map { it.first }.joinIsolated(", ")),
-                    named = links.heardUnder.mapNotNull { (name, target) -> target?.let { name to it } },
-                ),
-            )
-            backing == null || part.lyric == null || backingOffer != null -> emptyList()
-            gridTitle == null -> listOf(HeadNote(stringResource(Res.string.backing_no_backing)))
-            else -> listOf(
-                headNoteOf(textResource(Res.string.backing_sung_over, gridTitle), listOfNotNull((backing.grid?.let(PartJump::Grid) ?: links.sungOver)?.let { gridTitle to it })),
-            )
-        },
+        notes = notesOf(lyrics, gridTitle),
         progress = rememberSectionFill(place),
         place = place,
-        backingOffer = backingOffer,
+        backingOffer = lyrics.offeredSection?.let { rememberBackingOffer(actions, part.block, it, title) },
         onEdit = { actions.onPartClicked(part.block) },
     )
-    PartLines(
-        block = part.block,
-        songBlock = part.songBlock,
-        sungOrdinal = backing?.ordinal,
-        sungLines = sungLines,
-        notation = notation,
-        styles = styles,
-        editing = editing,
-        actions = actions,
-        typedLines = typedLines,
-        metadata = metadata,
-    )
-    val block = part.songBlock
-    val isPending = editing.pending?.block == part.block
-    if (!isPending && block.isLyricSection && block.recall == null && block.contents.none { it.line in block.firstLine..block.lastLine }) {
-        EmptyPartLine(
-            styles = styles,
-            metadata = metadata,
-            pictureAfter = block.firstLine,
-            onStart = { editing.startPending(PendingLine(part.block, before = null)) },
-            // A note opens the part right after its start line, anything else follows the part.
-            onAdded = { addition -> if (addition == PartAddition.Note) actions.lines.typed.onNoteAdded(LinePlace(part.block, -1)) else actions.adding.onAdded(part.block, addition) },
+}
+
+/**
+ * What the head of [lyrics] says of what plays with it, each name a link: the parts heard over the tab or tune it is, else
+ * what it is played over ([gridTitle]).
+ */
+@Composable
+private fun notesOf(lyrics: VisualPartKind.Lyrics, gridTitle: String?): List<HeadNote> {
+    val backing = lyrics.backing
+    if (lyrics.heardUnder != null) {
+        val heard = lyrics.heardUnder.map { sungPartTitleOf(it) to it.block?.let(PartJump::Lyrics) }
+        return listOf(
+            headNoteOf(
+                text = textResource(Res.string.backing_played_under, heard.map { it.first }.joinIsolated(", ")),
+                named = heard.mapNotNull { (name, target) -> target?.let { name to it } },
+            ),
         )
     }
-    if (isPasteOffered) PasteLyricsButton(onPasted = { text -> actions.lines.onLyricsPasted(PendingLine(part.block, before = null), text) })
-    PartTail(block = block, notation = notation, editing = editing, actions = actions)
+    if (backing == null || lyrics.offeredSection != null) return emptyList()
+    if (gridTitle == null) return listOf(HeadNote(stringResource(Res.string.backing_no_backing)))
+    val target = backing.grid?.let(PartJump::Grid) ?: lyrics.playedOverItem?.let(PartJump::Lyrics)
+    return listOf(headNoteOf(textResource(Res.string.backing_sung_over, gridTitle), listOfNotNull(target?.let { gridTitle to it })))
 }
 
 /**

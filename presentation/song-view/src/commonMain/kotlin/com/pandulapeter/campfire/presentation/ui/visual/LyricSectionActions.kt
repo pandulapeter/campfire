@@ -38,7 +38,7 @@ internal fun LyricSectionActions(
     onSectionAdded: (environment: String, label: String?) -> Unit,
     onChorusRepeated: (() -> Unit)?,
     metadata: ChordProMetadata,
-    pictureAfter: Int,
+    pictureAfter: () -> Int,
     isBarsOffered: Boolean,
     onAdded: (PartAddition) -> Unit,
     onMerged: (() -> Unit)?,

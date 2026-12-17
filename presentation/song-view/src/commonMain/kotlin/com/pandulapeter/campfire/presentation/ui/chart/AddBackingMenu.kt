@@ -59,9 +59,10 @@ internal fun AddBackingMenu(
                 title = title,
                 style = style,
                 onClick = {
-                    val only = offer.bars.singleOrNull { it.isMatching }
+                    val bars = offer.bars()
+                    val only = bars.singleOrNull { it.isMatching }
                     when {
-                        offer.bars.isEmpty() -> isNaming = true
+                        bars.isEmpty() -> isNaming = true
                         only != null -> offer.onBarsTaken(only.environment)
                         else -> open()
                     }
@@ -79,7 +80,7 @@ internal fun AddBackingMenu(
  */
 @Composable
 private fun BarsMenuEntries(offer: BackingOffer, select: (action: () -> Unit) -> Unit, onNewBars: () -> Unit) {
-    val (matching, close) = offer.bars.partition { it.isMatching }
+    val (matching, close) = offer.bars().partition { it.isMatching }
     if (matching.isNotEmpty()) {
         MenuLabel(text = stringResource(Res.string.backing_offer_matching))
         matching.forEach { bars ->
@@ -89,7 +90,7 @@ private fun BarsMenuEntries(offer: BackingOffer, select: (action: () -> Unit) ->
             )
         }
     }
-    if (offer.isNewBarsOffered) {
+    if (matching.isEmpty()) {
         CampfireMenuItem(
             text = { Text(text = stringResource(Res.string.backing_new_bars)) },
             leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null) },

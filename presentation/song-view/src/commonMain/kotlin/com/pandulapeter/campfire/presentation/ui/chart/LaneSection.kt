@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.chart
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -32,8 +33,16 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBarProgress
 import com.pandulapeter.campfire.presentation.ui.songView.dimmedOncePlayed
 
 /**
+ * What a song says of one of its grids: the [title] of the song section holding it where it has no label of its own
+ * ([SongChartParts.gridTitles]), and the parts played over it ([playedUnder]), which its head names.
+ */
+@Immutable
+internal data class GridPartNames(val title: String?, val playedUnder: List<NamedPart>)
+
+/**
  * A grid's section: its head, then its bars. Without the backing ([isBackingShown] false, a song's grid on the Visual
- * pane) its head names no style and nothing of what is sung over it. Its head names
+ * pane) its head names no style and nothing of what is sung over it. What else the song says of it is [names], null for a
+ * draft that is no song. Its head names
  * its own tempo and time signature unless a chip over it does ([isTimingNamed] false). The bar
  * heard ([readLitBar], among the lane's bars) and its pass ([readLitPass]) are read here, each section deriving whether
  * it holds that bar, so that a beat recomposes only the section it lights and the one it leaves, never the whole lane.
@@ -48,7 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.dimmedOncePlayed
 internal fun LaneSection(
     lane: ChordLane,
     index: Int,
-    songParts: SongChartParts?,
+    names: GridPartNames?,
     songStyle: String?,
     isBackingShown: Boolean,
     readLitBar: () -> Int?,
@@ -77,8 +86,7 @@ internal fun LaneSection(
     }
     LaunchedEffect(barProgress) { barProgress.follow(litBar = { litBar }, heardBeat = { currentReadBeat() }) }
     val isPlayed = { loopBar.value?.let { lane.isSectionPlayed(index, it) } == true }
-    val sungOver = songParts?.sungOver?.get(section.environment).orEmpty()
-    val isUnsung = sungOver.isEmpty()
+    val playedUnder = names?.playedUnder.orEmpty()
     val column = Modifier.fillMaxWidth().jumpTarget(PartJump.Grid(index)).followedWhileHeard(
         part = LanePart(index),
         isHeard = { litBar != null && loopBar.value?.let(lane::isFollowedAt) == true },
@@ -87,7 +95,7 @@ internal fun LaneSection(
         SectionHead(
             modifier = headModifier,
             handleModifier = handleModifier,
-            title = sectionTitleOf(section, index, songParts?.gridTitles.orEmpty()),
+            title = sectionTitleOf(section, index, names?.title),
             passes = section.passes,
             styleName = section.styleName?.takeUnless { it == songStyle || !isBackingShown },
             timing = sectionTimingTextOf(lane.timings.getOrNull(section.environment)).takeIf { isTimingNamed },
@@ -97,15 +105,11 @@ internal fun LaneSection(
             isHidden = section.isHidden,
             notes = sectionNotesOf(
                 isHidden = section.isHidden,
-                playedUnder = if (isBackingShown) {
-                    songParts?.let { parts -> sungOver.map { sungPartTitleOf(parts, it) to parts.blockOf(it)?.let(PartJump::Lyrics) } }.orEmpty()
-                } else {
-                    null
-                },
+                playedUnder = if (isBackingShown) playedUnder.map { sungPartTitleOf(it) to it.block?.let(PartJump::Lyrics) } else null,
             ),
             progress = progress,
             // A hidden grid nothing is played over is heard nowhere, so it has nothing to play.
-            place = BackingPlace.Grids(listOf(section.environment)).takeIf { isBackingShown && !(section.isHidden && isUnsung) },
+            place = BackingPlace.Grids(listOf(section.environment)).takeIf { isBackingShown && !(section.isHidden && playedUnder.isEmpty()) },
             onEdit = { onSectionClicked(index) },
         )
         SectionBars(

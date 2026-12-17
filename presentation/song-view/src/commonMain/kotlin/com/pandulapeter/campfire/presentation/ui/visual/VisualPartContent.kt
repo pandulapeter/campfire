@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
  * a part ([onlyItemOf]) has no row of its own: its head names it.
  */
 @Composable
-internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, notation: ChordNotation, editing: VisualLineEditing, actions: VisualSongActions) {
+internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, notation: ChordNotation, editing: PartLineEditing, actions: VisualSongActions) {
     when (content) {
         is SongBlockContent.Line -> Unit
         is SongBlockContent.Comment -> VisualComment(comment = content, notation = notation, onClick = { actions.onItemClicked(content) })
@@ -68,7 +68,7 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
                         VisualSourceField(
                             modifier = Modifier.typedLineBackdrop(isTypedInto = true),
                             line = lines.first,
-                            written = drawnContents.sourceOf(lines.first until lines.first + editing.sourceLineCount).orEmpty(),
+                            written = actions.lines.items.sourceOf(lines.first until lines.first + editing.sourceLineCount).orEmpty(),
                             isRightToLeft = drawnContents.isRightToLeft,
                             drawing = LocalVisualContentDrawing.current,
                             editing = editing,
@@ -93,7 +93,7 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
  * picture between two parts), drawn a section's gap below what comes before it and moving with the part.
  */
 @Composable
-internal fun PartLead(block: SongBlock, notation: ChordNotation, editing: VisualLineEditing, actions: VisualSongActions) {
+internal fun PartLead(block: SongBlock, notation: ChordNotation, editing: PartLineEditing, actions: VisualSongActions) {
     val lead = remember(block) { block.contents.filter { it.lastLine < block.firstLine } }
     if (lead.isNotEmpty()) {
         Column(modifier = Modifier.padding(top = SECTION_GAP)) {
@@ -104,7 +104,7 @@ internal fun PartLead(block: SongBlock, notation: ChordNotation, editing: Visual
 
 /** What follows [block]'s own lines where it is the song's last: the tail of the song, drawn under all the part shows. */
 @Composable
-internal fun PartTail(block: SongBlock, notation: ChordNotation, editing: VisualLineEditing, actions: VisualSongActions) {
+internal fun PartTail(block: SongBlock, notation: ChordNotation, editing: PartLineEditing, actions: VisualSongActions) {
     val tail = remember(block) { block.contents.filter { it.line > block.lastLine } }
     tail.forEach { VisualPartContent(block = block, content = it, notation = notation, editing = editing, actions = actions) }
 }

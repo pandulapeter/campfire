@@ -70,7 +70,7 @@ internal fun VisualSourceField(
     written: String,
     isRightToLeft: Boolean,
     drawing: VisualContentDrawing?,
-    editing: VisualLineEditing,
+    editing: PartLineEditing,
     onEdited: (line: Int, previous: String, edit: TypedEdit, run: TypingRun) -> Unit,
     onMoved: (isUp: Boolean) -> Unit,
     onRemoved: () -> Unit,
@@ -98,7 +98,7 @@ internal fun VisualSourceField(
                     isEdited = true
                     println("Visual item edited as written")
                 }
-                editing.sourceLineCount = state.lineCount
+                editing.sourceTyped(state.lineCount)
                 currentOnEdited(currentLine, previous, edit, run)
                 // The item is gone with its last letter, and the item after it now starts on the same line: typing on would
                 // go into that one's first line.

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.ChordProParser
@@ -26,9 +27,11 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongPart
  * stays a quiet row named for what it is. A tab drawn is named by its environment too
  * ([tabEnvironments]), which its row's backing chips stand for and its drawing lights the backing heard in, and an ABC
  * tune by its text and name ([tunes]), which its row's style chip stands for. Each item is typed as written over the
- * draft's [lines] ([sourceOf]), in the song's direction ([isRightToLeft]).
+ * draft's [lines] ([sourceOf]), in the song's direction ([isRightToLeft]). A part is handed its own of them alone
+ * ([ofPart]), equal for as long as nothing it draws changes.
  */
-internal class VisualDrawnContents(
+@Immutable
+internal data class VisualDrawnContents(
     private val texts: Map<Int, String>,
     private val tabEnvironments: Map<Int, Int> = emptyMap(),
     private val tunes: Map<Int, VisualTune> = emptyMap(),
@@ -50,6 +53,21 @@ internal class VisualDrawnContents(
 
     /** The ABC tune [content] is drawn from, or null for no tune drawn. */
     fun tuneOf(content: SongBlockContent.Other): VisualTune? = tunes[content.line]
+
+    /** What is drawn of [block] (a block of the text) alone, its lines its own ([SongBlock.inOwnLines]). */
+    fun ofPart(block: SongBlock): VisualDrawnContents {
+        val first = block.leadLine
+        val items = block.contents.filterIsInstance<SongBlockContent.Other>().map { it.line }
+        fun <T : Any> Map<Int, T>.ofItems() = items.mapNotNull { line -> this[line]?.let { line - first to it } }.toMap()
+        return VisualDrawnContents(
+            texts = texts.ofItems(),
+            tabEnvironments = tabEnvironments.ofItems(),
+            tunes = tunes.ofItems(),
+            written = written.ofItems(),
+            lines = if (items.isEmpty()) emptyList() else lines.subList(first, minOf(pictureLineAfter(block) + 1, lines.size)).toList(),
+            isRightToLeft = isRightToLeft,
+        )
+    }
 }
 
 /**
@@ -58,7 +76,7 @@ internal class VisualDrawnContents(
  */
 internal data class VisualTune(val text: String, val name: String?)
 
-/** The draft's [VisualDrawnContents], provided by `VisualSongHost` where the editor draws them ([LocalVisualContentDrawing]). */
+/** The [VisualDrawnContents] of the part drawn ([VisualDrawnContents.ofPart]), null where the editor draws none. */
 internal val LocalVisualDrawnContents = compositionLocalOf<VisualDrawnContents?> { null }
 
 /** The [VisualDrawnContents] of [parts], written in [text], where the editor draws them ([LocalVisualContentDrawing]). */

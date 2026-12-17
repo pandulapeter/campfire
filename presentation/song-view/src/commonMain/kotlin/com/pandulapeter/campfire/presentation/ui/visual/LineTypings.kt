@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
  * and Backspace at the start joining it to [joinedTo] ([joinedLineOf]). [words] are the words as typed, which the draft may not hold yet.
  */
 internal class WrittenLineTyping(
-    private val editing: VisualLineEditing,
+    private val editing: PartLineEditing,
     private val actions: VisualLineActions,
     private val endTyping: () -> Unit,
     private val place: LinePlace,
@@ -65,7 +65,7 @@ internal class WrittenLineTyping(
  * going to [lineAbove] ([lineAboveOf]), else ending typing. [words] are the words typed so far.
  */
 internal class PendingLineTyping(
-    private val editing: VisualLineEditing,
+    private val editing: PartLineEditing,
     private val actions: VisualLineActions,
     private val endTyping: () -> Unit,
     private val place: PendingLine,

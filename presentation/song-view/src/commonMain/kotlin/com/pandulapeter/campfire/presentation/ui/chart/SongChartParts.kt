@@ -44,11 +44,21 @@ data class SongChartParts(
     val blockTimings: List<GridSectionTiming> = emptyList(),
 ) {
 
-    /** The place of the lyric section [section] among [parts], counted from 1, which names one the song names nothing. */
-    fun numberOf(section: Int) = parts.indexOfFirst { it is SongPart.Lyrics && it.lyric?.section == section && !it.lyric.isRecall } + 1
+    /** Where each lyric section is written among [parts], by its [LyricSection.section]: never where it is recalled. */
+    private val placeOfSection: Map<Int, Int> by lazy {
+        buildMap {
+            parts.forEachIndexed { place, part ->
+                val lyric = (part as? SongPart.Lyrics)?.lyric
+                if (lyric != null && !lyric.isRecall && lyric.section !in this) put(lyric.section, place)
+            }
+        }
+    }
 
-    /** Where the lyric section [section] is written among the song's blocks (not where it is recalled), if it is. */
-    fun blockOf(section: Int) = parts.firstOrNull { it is SongPart.Lyrics && it.lyric?.section == section && !it.lyric.isRecall }?.block
+    /** The lyric section [section] as another part of the song names it and links to it. */
+    fun namedPartOf(section: Int): NamedPart {
+        val place = placeOfSection[section]
+        return NamedPart(title = titles[section], number = (place ?: -1) + 1, block = place?.let { parts[it].block })
+    }
 }
 
 /**
@@ -74,15 +84,21 @@ fun songChartPartsOf(
     tuneNames = tuneNames,
 )
 
-/** What the row of the lyric section [section] is called: its name, else its first words, else its place. */
+/**
+ * A lyric section as it and the parts naming it call it ([SongChartParts.namedPartOf]): its [title], the [number] of its
+ * place among the parts, counted from 1, which names one the song names nothing, and the [block] it is written as, null
+ * where the song writes it nowhere.
+ */
+@Immutable
+data class NamedPart(val title: SungPartTitle?, val number: Int, val block: Int?)
+
+/** What the row of the lyric section [part] is called: its name, else its first words, else its place. */
 @Composable
-fun sungPartTitleOf(parts: SongChartParts, section: Int): String = parts.titles[section]?.let { it.name ?: it.firstLyric }
-    ?: stringResource(Res.string.backing_section_untitled, parts.numberOf(section))
+fun sungPartTitleOf(part: NamedPart): String = part.title?.let { it.name ?: it.firstLyric } ?: stringResource(Res.string.backing_section_untitled, part.number)
 
 /**
- * What a grid made for the lyric section [section] is named (Add backing): its name, else its place, never its first
- * words, which make a poor name to sing over.
+ * What a grid made for the lyric section [part] is named (Add backing): its name, else its place, never its first words,
+ * which make a poor name to sing over.
  */
 @Composable
-fun sungPartLabelOf(parts: SongChartParts, section: Int): String =
-    parts.titles[section]?.name ?: stringResource(Res.string.backing_section_untitled, parts.numberOf(section))
+fun sungPartLabelOf(part: NamedPart): String = part.title?.name ?: stringResource(Res.string.backing_section_untitled, part.number)

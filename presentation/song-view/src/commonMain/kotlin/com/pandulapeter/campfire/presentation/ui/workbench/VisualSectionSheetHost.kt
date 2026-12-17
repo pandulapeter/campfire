@@ -124,7 +124,7 @@ internal fun VisualSectionSheetHost(
                         null
                     },
                     metadata = reading.song.metadata,
-                    pictureAfter = pictureLineAfter(block),
+                    pictureAfter = { pictureLineAfter(block) },
                     isBarsOffered = isBackingShown,
                     onAdded = { addition ->
                         typedAfterClose = edits.partAdded(part.block, addition, selector = writingFor?.selector, onNote = onNoteAdded)?.let { { editing.startSource(it.first, it.count()) } }

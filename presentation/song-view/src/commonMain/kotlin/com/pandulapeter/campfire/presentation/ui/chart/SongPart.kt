@@ -37,18 +37,17 @@ sealed interface SongPart {
  * The parts of a song of [blocks] in order: a block holding a grid [lane] draws is its sections (its lyric lines, if any,
  * left to the text), any other its lyric section among [lyrics], found by its section or a recall by its block.
  */
-fun songPartsOf(blocks: List<SongBlock>, lane: ChordLane?, lyrics: List<LyricSection>): List<SongPart> = blocks.mapIndexed { index, block ->
-    val sections = block.grids.mapNotNull { environment ->
-        lane?.sections?.indexOfFirst { it.environment == environment }?.takeIf { it >= 0 }
-    }
-    if (sections.isNotEmpty()) {
-        SongPart.Grids(block = index, songBlock = block, sections = sections)
-    } else {
-        val lyric = if (block.recall != null) {
-            lyrics.firstOrNull { it.isRecall && it.block == block.recall }
+fun songPartsOf(blocks: List<SongBlock>, lane: ChordLane?, lyrics: List<LyricSection>): List<SongPart> {
+    val sectionOfGrid = lane?.sections.orEmpty().withIndex().reversed().associate { (index, section) -> section.environment to index }
+    val (recalls, written) = lyrics.reversed().partition { it.isRecall }
+    val recallAt = recalls.associateBy { it.block }
+    val sectionAt = written.associateBy { it.section }
+    return blocks.mapIndexed { index, block ->
+        val sections = block.grids.mapNotNull(sectionOfGrid::get)
+        if (sections.isNotEmpty()) {
+            SongPart.Grids(block = index, songBlock = block, sections = sections)
         } else {
-            lyrics.firstOrNull { !it.isRecall && it.section == block.section }
+            SongPart.Lyrics(block = index, songBlock = block, lyric = if (block.recall != null) recallAt[block.recall] else sectionAt[block.section])
         }
-        SongPart.Lyrics(block = index, songBlock = block, lyric = lyric)
     }
 }

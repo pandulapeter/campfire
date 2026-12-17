@@ -9,16 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
-import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
-import com.pandulapeter.campfire.presentation.ui.chart.sungPartTitleOf
 
 /**
  * Which part of the Visual pane holds the tab or ABC tune each lyric part is played over ([itemOf], by the lyric part's
@@ -57,26 +53,3 @@ internal fun playedOverItemsOf(parts: SongChartParts, lane: ChordLane, drawnCont
     }
     return PlayedOverItems(itemOf = itemOf, heardUnder = heardUnder)
 }
-
-/**
- * A lyric part's link to the part holding the tab or tune it is played over ([sungOver]), and an item's to the parts
- * heard over it, by their titles ([heardUnder], null where none is), as a [PlayedOverItems] names them.
- */
-@Immutable
-internal data class PlayedOverLinks(val sungOver: PartJump?, val heardUnder: List<Pair<String, PartJump?>>?)
-
-/** The [PlayedOverItems] of [parts] on [lane] (null where the backing is not shown), as the drawn contents name them. */
-@Composable
-internal fun rememberPlayedOverItems(parts: SongChartParts, lane: ChordLane?): PlayedOverItems {
-    val drawnContents = LocalVisualDrawnContents.current
-    return remember(parts, lane, drawnContents) {
-        if (lane != null && drawnContents != null) playedOverItemsOf(parts, lane, drawnContents) else PlayedOverItems()
-    }
-}
-
-/** The [PlayedOverLinks] of the part at [block] among [parts]. */
-@Composable
-internal fun playedOverLinksOf(items: PlayedOverItems, parts: SongChartParts, block: Int) = PlayedOverLinks(
-    sungOver = items.itemOf[block]?.let(PartJump::Lyrics),
-    heardUnder = items.heardUnder[block]?.map { sungPartTitleOf(parts, it) to parts.blockOf(it)?.let(PartJump::Lyrics) },
-)

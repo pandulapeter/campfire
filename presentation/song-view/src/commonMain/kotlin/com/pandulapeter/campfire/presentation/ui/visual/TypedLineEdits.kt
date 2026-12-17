@@ -39,7 +39,7 @@ internal class TypedLineEdits(
     val onMoved: (isUp: Boolean, caret: Int) -> Unit,
     val onFormatted: (format: LineFormat, selection: TextRange) -> Unit,
     val onArrow: (isUp: Boolean, caret: Int) -> Boolean,
-    val pictureAfter: Int,
+    val pictureAfter: () -> Int,
     val pictures: OverflowMenuState,
 )
 

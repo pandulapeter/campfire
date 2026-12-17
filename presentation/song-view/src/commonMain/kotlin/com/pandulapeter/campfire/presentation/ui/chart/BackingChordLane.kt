@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.chart
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -45,11 +47,12 @@ fun BackingChordLane(
     onSectionAdded: (label: String?) -> Unit,
     onSectionMoved: ((section: Int, offset: Int) -> Unit)?,
 ) = Column(modifier = modifier.fillMaxWidth()) {
+    val currentSections by rememberUpdatedState(lane.sections)
     val section = @Composable { index: Int, head: Modifier, handle: Modifier, isReorderable: Boolean ->
         LaneSection(
             lane = lane,
             index = index,
-            songParts = null,
+            names = null,
             songStyle = songStyle,
             isBackingShown = true,
             readLitBar = readLitBar,
@@ -66,7 +69,7 @@ fun BackingChordLane(
         )
     }
     ReorderableSections(
-        items = lane.sections,
+        items = { currentSections },
         sectionDragScroll = sectionDragScroll,
         onMoved = onSectionMoved,
         section = { index, _, head, handle, isReorderable -> section(index, head, handle, isReorderable) },

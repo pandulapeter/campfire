@@ -61,13 +61,12 @@ internal fun PartLines(
     sungLines: List<Int?>,
     notation: ChordNotation,
     styles: VisualLineStyles,
-    editing: VisualLineEditing,
+    editing: PartLineEditing,
     actions: VisualSongActions,
-    typedLines: List<Int>,
     metadata: ChordProMetadata,
 ) {
     val lines = songBlock.lines
-    val pending = editing.pending?.takeIf { it.block == block }
+    val pending = editing.pending
     val endTyping = rememberTypingEnd()
     val contents = remember(songBlock) { partContentsOf(songBlock) }
     // A part is cut only where the pane draws the cut: never above a grid, whose bars it draws above every line.
@@ -88,7 +87,6 @@ internal fun PartLines(
                     editing = editing,
                     actions = actions,
                     endTyping = endTyping,
-                    typedLines = typedLines,
                     environment = songBlock.environment,
                     isSplitOffered = lines.getOrNull(row.at)?.let { it.line > gridsEnd } == true,
                     metadata = metadata,
@@ -120,10 +118,9 @@ private fun PartLine(
     sung: SungLine?,
     notation: ChordNotation,
     styles: VisualLineStyles,
-    editing: VisualLineEditing,
+    editing: PartLineEditing,
     actions: VisualSongActions,
     endTyping: () -> Unit,
-    typedLines: List<Int>,
     environment: String?,
     isSplitOffered: Boolean,
     metadata: ChordProMetadata,
@@ -157,7 +154,7 @@ private fun PartLine(
                         WrittenLineTyping(editing, lineActions, endTyping, place, lines[place.at], joinedLineOf(lines, place.at), words)
                     }
                 },
-                edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines, environment, isSplitOffered, metadata) },
+                edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, environment, isSplitOffered, metadata) },
                 onChordClicked = lineActions.onChordClicked,
                 onChordMoved = { bracket, position -> line?.let { lineActions.onChordMoved(it.line, bracket, position) } },
                 onMarkMoved = { mark, position -> line?.let { lineActions.onMarkMoved(it.line, mark, position) } },
@@ -182,12 +179,11 @@ private val EMPTY_LINE = ChordProLine.Lyrics(text = "", chords = emptyList())
  * ([typedAfterDeletionOf]), else ending.
  */
 private fun typedLineEditsOf(
-    editing: VisualLineEditing,
+    editing: PartLineEditing,
     songActions: VisualSongActions,
     endTyping: () -> Unit,
     lines: List<SongBlockLine>,
     place: LinePlace,
-    typedLines: List<Int>,
     environment: String?,
     isSplitOffered: Boolean,
     metadata: ChordProMetadata,
@@ -208,7 +204,7 @@ private fun typedLineEditsOf(
                 is PartAddition.Change -> actions.typed.onChangeAdded(place, addition.setting)
                 else -> songActions.adding.onAdded(place.block, addition)
             }
-            if (addition is PartAddition.Written && editing.source == null) endTyping()
+            if (addition is PartAddition.Written && !editing.isAnyItemTyped) endTyping()
         },
         onSectionSplit = if (place.at == 0 || !isSplitOffered) {
             null
@@ -223,14 +219,14 @@ private fun typedLineEditsOf(
             actions.typed.onLineDeleted(place)
             next?.let { (written, caret) -> editing.start(written, caret) }
         },
-        canMove = { isUp -> lineAcrossOf(typedLines, line.line, isUp) != null },
+        canMove = { isUp -> actions.typed.lineAcross(line.line, isUp) != null },
         onMoved = { isUp, caret -> actions.typed.onLineMoved(place, isUp)?.let { editing.start(it, caret) } },
         // A colour written around the line moves it a line down, where typing goes on; a style moves no line, so it goes on.
         onFormatted = { format, selection ->
             actions.typed.onLineFormatted(line.line, format, selection.min, selection.max)?.takeIf { it != line.line }?.let { editing.start(it, selection.start) }
         },
-        onArrow = { isUp, caret -> lineAcrossOf(typedLines, line.line, isUp)?.let { editing.start(it, caret) } != null },
-        pictureAfter = line.lastLine,
+        onArrow = { isUp, caret -> actions.typed.lineAcross(line.line, isUp)?.let { editing.start(it, caret) } != null },
+        pictureAfter = { editing.textLineOf(line.lastLine) },
         pictures = editing.pictures,
     )
 }

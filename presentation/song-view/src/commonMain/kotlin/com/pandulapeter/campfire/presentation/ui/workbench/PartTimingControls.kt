@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockTimings
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern

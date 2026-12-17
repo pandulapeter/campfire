@@ -69,7 +69,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_section
 @Composable
 internal fun AddMenu(
     metadata: ChordProMetadata,
-    pictureAfter: Int,
+    pictureAfter: () -> Int,
     onAdded: (PartAddition) -> Unit,
     isFocusable: Boolean = true,
     isChangeOffered: Boolean = false,
@@ -114,11 +114,11 @@ internal fun AddMenu(
             button = { withSections() },
             onPick = { source ->
                 println("Visual picture added: ${source.name.lowercase()}")
-                pick.onPick(source, EditorImagePlace.After(pictureAfter))
+                pick.onPick(source, EditorImagePlace.After(pictureAfter()))
             },
             onLink = {
                 println("Visual picture added: link")
-                pick.onLink(EditorImagePlace.After(pictureAfter))
+                pick.onLink(EditorImagePlace.After(pictureAfter()))
             },
         )
     }

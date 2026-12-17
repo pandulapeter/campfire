@@ -9,17 +9,13 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
-import com.pandulapeter.campfire.chordpro.backing.BackingStyle
-import com.pandulapeter.campfire.chordpro.grid.PlayableTune
-import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
-import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
+import com.pandulapeter.campfire.presentation.ui.backing.SongSungLines
 import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
-import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionProgressOf
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongStyleOpener
 import com.pandulapeter.campfire.presentation.ui.songBacking.styleAt
@@ -28,8 +24,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.tabHeardOf
 
 /**
- * The backing the Visual pane's song is drawn under, read as song details reads its own (`rememberGridBacking`) from the
- * draft [reading] at the last [beat] heard (null while nothing plays), so that the page follows it with song details'
+ * The backing the Visual pane's song is drawn under, read as song details reads its own (`rememberGridBacking`) from what
+ * the draft plays ([grids]) and how its words are sung to it now ([sungLines], read as they are heard, since they change
+ * with most letters typed) at the last [beat] heard (null while nothing plays), so that the page follows it with song details'
  * own machinery (`BackingFollower`): the bars in the order the loop hears them ([GridBacking.heardBars], by which what was
  * played is dimmed), the chord and the words heard over a sung syllable ([GridBacking.heardSung]), how far the part heard
  * has played ([GridBacking.progressOf]), and the play buttons of the parts' heads ([play], none without the backing), each
@@ -38,21 +35,17 @@ import com.pandulapeter.campfire.presentation.ui.songView.tabHeardOf
  * lane's, which draws the pane's grids. Each part's style ([GridBacking.styleOf]) is named on a chip beside its play
  * button that opens the song's styles for it ([opener]): the one place a song's styles are picked, song details only
  * playing them. A tab's head plays the song from it where the song plays it at its place, else loops it alone
- * ([BackingSession.playTab]), its bar and moment heard lit as on song details ([GridBacking.heardTab]); its tabs are read
- * for [tabs], the reader the pane's loop is handed, its ABC tunes are [tunes], the loop's, and [tabAlone] names the tab
+ * ([BackingSession.playTab]), its bar and moment heard lit as on song details ([GridBacking.heardTab]), [tabAlone] naming the tab
  * looping alone (`BackingLoop.onlyTab`).
  */
 internal fun visualGridBackingOf(
-    reading: BackingDraftReading,
+    grids: SongGridBacking,
+    sungLines: () -> SongSungLines,
     beat: () -> MetronomeBeat?,
     play: VisualSectionPlay?,
     opener: SongStyleOpener?,
-    builtIns: List<Pair<String, BackingStyle>>?,
-    tabs: TabPlayer?,
-    tunes: Map<Int, PlayableTune>,
     tabAlone: () -> Int?,
-): GridBacking? {
-    val grids = songGridBackingOf(reading.song, reading.text, builtIns, tabs, tunes) ?: return null
+): GridBacking {
     fun heardBar() = beat()?.accompanimentBar?.let { grids.heardAt(it, tabAlone()) }
     fun tuneOf(place: BackingPlace) = (place as? BackingPlace.Tune)?.text?.let(grids::tuneWritten)
     fun playStateOf(place: BackingPlace) = play?.stateOf(place, beat(), heardBar()?.asHeardBy(place, grids), tabAlone(), tuneOf(place)) ?: BackingPlayState.Stopped
@@ -65,7 +58,7 @@ internal fun visualGridBackingOf(
         heardSung = {
             beat()?.let { heard ->
                 heardBar()?.let { bar ->
-                    grids.sungHeardAt(bar, fraction = beatFractionOf(heard.beatIndex, heard.timeSignature.beats), tabAlone = tabAlone())
+                    grids.sungHeardAt(bar, fraction = beatFractionOf(heard.beatIndex, heard.timeSignature.beats), tabAlone = tabAlone(), sungLines = sungLines())
                 }
             }
         },

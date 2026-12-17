@@ -46,7 +46,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun AddPartButtons(
     metadata: ChordProMetadata,
-    pictureAfter: Int,
+    pictureAfter: () -> Int,
     onSectionAdded: (environment: String, label: String?) -> Unit,
     onChorusRepeated: (() -> Unit)?,
     onAdded: (PartAddition) -> Unit,

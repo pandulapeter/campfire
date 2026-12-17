@@ -71,11 +71,8 @@ internal fun stylePlayersOf(
     }
     val sung = reading.lyricSections.mapNotNull { lyric ->
         val ordinal = lyric.sungOver?.ordinal ?: return@mapNotNull null
-        ordinal to StylePlayer(
-            name = parts.titles[lyric.section]?.name,
-            number = parts.numberOf(lyric.section),
-            target = parts.blockOf(lyric.section)?.let(PartJump::Lyrics),
-        )
+        val part = parts.namedPartOf(lyric.section)
+        ordinal to StylePlayer(name = part.title?.name, number = part.number, target = part.block?.let(PartJump::Lyrics))
     }.toMap()
     fun atPlace(name: String?, isLine: (ChordProLine) -> Boolean): StylePlayer? {
         val piece = reading.song.blocks.indexOfFirst { block -> block is ChordProBlock.Section && block.lines.any(isLine) }

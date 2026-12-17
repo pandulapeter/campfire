@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.runtime.Stable
-import com.pandulapeter.campfire.chordpro.grid.LyricSection
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
+import com.pandulapeter.campfire.presentation.ui.chart.OfferedBars
 
 /**
  * What the Visual pane's song asks of its host ([VisualSong]): a part's sheet opened ([onPartClicked], by its block) or
@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
  * and the grids' own, as the chord lane asks them; a lyric section that plays
  * nothing given backing ([onBackingAdded]: its block, its section, the label a grid made for it takes, and the environment
  * of bars the song holds that its chords match or come close to that it is played over instead, null for new bars), and
- * which those are ([matchedSectionOf]: the section with every grid it matches, worked out only when asked).
+ * which those are ([barsOfferedTo] a section, [offeredBarsOf], worked out only when asked).
  */
 @Stable
 internal class VisualSongActions(
@@ -34,7 +34,7 @@ internal class VisualSongActions(
     val onSuggestionTaken: (environment: Int) -> Unit,
     val onBackingAdded: (block: Int, section: Int, label: String, bars: Int?) -> Unit,
     val adding: VisualAddActions,
-    val matchedSectionOf: (LyricSection) -> LyricSection,
+    val barsOfferedTo: (section: Int) -> List<OfferedBars>,
 )
 
 /**

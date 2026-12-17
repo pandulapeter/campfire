@@ -16,10 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
-import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
@@ -27,9 +28,10 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.songView.SongPlayOrder
+import com.pandulapeter.campfire.presentation.ui.songView.rememberWhileEqual
 import com.pandulapeter.campfire.presentation.ui.components.bleedHorizontally
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
-import com.pandulapeter.campfire.presentation.ui.chart.LaneSection
 import com.pandulapeter.campfire.presentation.ui.chart.LitSung
 import com.pandulapeter.campfire.presentation.ui.chart.SECTION_CARD_OUTSET
 import com.pandulapeter.campfire.presentation.ui.chart.ReorderableSections
@@ -38,28 +40,27 @@ import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.chart.SungSuggestionCard
 import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
-import com.pandulapeter.campfire.presentation.ui.chart.canBeGivenBacking
-import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
 
 /**
  * The song of the editor's Visual pane, drawn as it is sung and edited in place: under the suggestions to sing
- * sections over a grid they match, its parts in the order the text writes them ([SongChartParts.parts]), a block of
- * grids as the chord lane's sections ([LaneSection]) with all else it holds under them ([PartLines]), any other its
- * head and lines ([VisualLyricPart]), every part
- * dragged by its head's handle or a long press on its name and under a gap to add in ([SongGap]), then Add section ([AddPartButtons]), the section added typed
+ * sections over a grid they match, its parts in the order the text writes them ([SongChartParts.parts], [VisualSongPart]), every part
+ * dragged by its head's handle or a long press on its name, then Add section ([AddPartButtons]), the section added typed
  * into at once ([editing]: a pending line in it). The bar heard is lit, read by each grid's section ([readLitBar],
- * [readLitPass]; its fill and what is played dimmed by the beat, [readBeat]) so that a beat recomposes only the section
- * it lights and the one it leaves, and the lyric section sung over a grid, read here ([readLitSung], derived by the
- * host, so only a new section sung recomposes this). Without the backing ([isBackingShown] false) the song alone is
+ * [readLitPass]; its fill and what is played dimmed by the beat, [readBeat]) and each lyric part ([readLitSung]), so that a
+ * beat recomposes only the part it lights and the one it leaves. Without the backing ([isBackingShown] false) the song alone is
  * edited: no suggestions, no Add bars, no head names a style or what is sung over what, and only the parts
  * at [shownBlocks] are drawn, a grid hidden from the song left out (`shownSectionsOf`); a part dragged over one passes it
  * ([blockOffsetOf]). Typing into a line ends where [linesMovedFromOutside] changes ([OutsideLineMoves]).
+ *
+ * Every part is composed, however long the song, since its dragging, the jumps to its parts, and a screen reader rely on
+ * all of them being there; what an edit leaves as it was is skipped ([VisualPart]).
  */
 @Composable
 internal fun VisualSong(
     modifier: Modifier = Modifier,
     song: ChordProSong,
     parts: SongChartParts,
+    drawnContents: VisualDrawnContents?,
     lane: ChordLane?,
     songStyle: String?,
     sectionDragScroll: SectionDragScroll,
@@ -77,7 +78,6 @@ internal fun VisualSong(
     // The size's animation clips, so it reaches as far into the page's margin as the parts' cards do (DraggedSection).
     modifier = modifier.fillMaxWidth().bleedHorizontally(SECTION_CARD_OUTSET).animateContentSize().padding(horizontal = SECTION_CARD_OUTSET),
 ) {
-    val styles = rememberVisualLineStyles(song.textDirection)
     val typingEndFocus = LocalTypingEndFocus.current
     // Read in the composition the change arrives in: a line's field the change takes away (an undo of the part a pending
     // line stood in) loses its focus and ends the typing before the effect runs, leaving the focus nowhere.
@@ -90,85 +90,99 @@ internal fun VisualSong(
     }
     EndTypingOfItemGone(parts = parts, editing = editing)
     if (lane != null && isBackingShown) SungSuggestions(parts = parts, lane = lane, onTake = actions.onSuggestionTaken)
-    val litSung = readLitSung()
-    val shown = remember(parts, shownBlocks) { shownBlocks.map(parts.parts::get) }
-    val pasteTarget = remember(parts) { pasteTargetOf(parts.parts) }
-    val typedLines = remember(shown) { typedLinesOf(shown) }
-    val follower = LocalBackingFollower.current
-    val heard = LocalGridBacking.current?.heardBars.orEmpty()
-    val playedOver = rememberPlayedOverItems(parts, lane.takeIf { isBackingShown })
-    val playOrder = remember(parts, lane, song, heard) { visualPlayOrderOf(parts.parts, lane, song, heard, parts.tuneNames) }
-    if (follower != null) SideEffect { follower.order = playOrder }
-    ReorderableSections(
-        items = shown,
+    val currentParts by rememberUpdatedState(parts)
+    val writtenParts = remember(parts, shownBlocks, song, lane, isBackingShown, drawnContents) { visualPartsOf(parts, shownBlocks, song, lane, isBackingShown, drawnContents) }
+    val visualParts by rememberUpdatedState(writtenParts.typedInto(parts.parts, editing))
+    VisualSongParts(
+        visualParts = { visualParts },
+        readParts = { currentParts.parts },
+        lane = lane,
+        songStyle = songStyle,
         sectionDragScroll = sectionDragScroll,
-        onMoved = { place, offset -> shown[place].block.let { block -> blockOffsetOf(shownBlocks, block, offset)?.let { actions.onPartDragged(block, it) } } },
-    ) { _, part, head, handle, isReorderable ->
-        SongGap(parts = parts, block = part.block, metadata = song.metadata, editing = editing, actions = actions)
-        PartLead(block = part.songBlock, notation = notation, editing = editing, actions = actions)
-        when (part) {
-            is SongPart.Grids -> if (lane != null) {
-                VisualGridPart(
-                    part = part,
-                    lane = lane,
-                    parts = parts,
-                    songStyle = songStyle,
-                    isBackingShown = isBackingShown,
-                    readLitBar = readLitBar,
-                    readLitPass = readLitPass,
-                    readBeat = readBeat,
-                    head = head,
-                    handle = handle,
-                    isReorderable = isReorderable,
-                    notation = notation,
-                    styles = styles,
-                    editing = editing,
-                    actions = actions,
-                    typedLines = typedLines,
-                    metadata = song.metadata,
-                )
-            }
-            is SongPart.Lyrics -> {
-                // A block handed to another program is sung over nothing the pane can show.
-                val backing = lane?.takeIf { isBackingShown && part.songBlock.isLyricSection }?.let { part.lyric?.let { lyric -> sungBackingOf(lyric, it, parts.tuneNames) } }
-                val isLit = litSung != null && litSung.ordinal == backing?.ordinal
-                val title = visualPartTitleOf(parts, part)
-                val lyric = part.lyric?.takeIf { isBackingShown && part.songBlock.isLyricSection && it.canBeGivenBacking() && backing?.tune == null }
-                VisualLyricPart(
-                    part = part,
-                    title = title,
-                    backing = backing,
-                    // A tab or a tune sung over is named by the name the directive finds it by.
-                    gridTitle = lane?.let { backing?.grid?.let { grid -> sectionTitleOf(it.sections[grid], grid, parts.gridTitles) } }
-                        ?: (backing?.tab ?: backing?.tune)?.let { part.lyric?.sungOver?.name },
-                    sungLines = remember(part, song) { sungLineIndicesOf(part.songBlock, song) },
-                    litPass = litSung?.pass?.takeIf { isLit && backing.times > 1 },
-                    isLit = isLit,
-                    head = head,
-                    handle = handle,
-                    isReorderable = isReorderable,
-                    notation = notation,
-                    styles = styles,
-                    editing = editing,
-                    actions = actions,
-                    isPasteOffered = part.block == pasteTarget,
-                    typedLines = typedLines,
-                    playOrder = playOrder,
-                    backingOffer = lyric?.let { rememberBackingOffer(actions, part.block, it, title, lane, parts.gridNames, parts.gridTitles) },
-                    links = playedOverLinksOf(playedOver, parts, part.block),
-                    metadata = song.metadata,
-                )
-            }
-        }
-    }
+        readLitBar = readLitBar,
+        readLitPass = readLitPass,
+        readBeat = readBeat,
+        readLitSung = readLitSung,
+        notation = notation,
+        styles = rememberVisualLineStyles(song.textDirection),
+        isBackingShown = isBackingShown,
+        playOrder = rememberPlayOrder(song = song, parts = parts, lane = lane),
+        actions = actions,
+        editing = editing,
+        metadata = song.metadata,
+    )
     val last = parts.parts.lastIndex.takeIf { it >= 0 }
     AddPartButtons(
         metadata = song.metadata,
-        pictureAfter = pictureLineAfter(parts.parts.lastOrNull()?.songBlock),
+        pictureAfter = { pictureLineAfter(currentParts.parts.lastOrNull()?.songBlock) },
         onSectionAdded = { environment, label -> actions.adding.onSectionAdded(last, environment, label)?.let { editing.startPending(PendingLine(block = it, before = null)) } },
         onChorusRepeated = last?.takeIf { parts.parts.any { it.songBlock.isChorus() } }?.let { after -> { actions.adding.onChorusRepeated(after) } },
         onAdded = { actions.adding.onAdded(last, it) },
     )
+}
+
+/**
+ * The song's parts ([visualParts], each a place of [readParts]), dragged among each other. Read by each part's own place
+ * ([ReorderableSections]), so that nothing here is composed again for an edit within one.
+ */
+@Composable
+private fun VisualSongParts(
+    visualParts: () -> List<VisualPart>,
+    readParts: () -> List<SongPart>,
+    lane: ChordLane?,
+    songStyle: String?,
+    sectionDragScroll: SectionDragScroll,
+    readLitBar: () -> Int?,
+    readLitPass: () -> Int?,
+    readBeat: () -> MetronomeBeat?,
+    readLitSung: () -> LitSung?,
+    notation: ChordNotation,
+    styles: VisualLineStyles,
+    isBackingShown: Boolean,
+    playOrder: SongPlayOrder?,
+    actions: VisualSongActions,
+    editing: VisualLineEditing,
+    metadata: ChordProMetadata,
+) = ReorderableSections(
+    items = visualParts,
+    sectionDragScroll = sectionDragScroll,
+    onMoved = { place, offset ->
+        val shownBlocks = visualParts().map { it.block }
+        shownBlocks.getOrNull(place)?.let { block -> blockOffsetOf(shownBlocks, block, offset)?.let { actions.onPartDragged(block, it) } }
+    },
+) { _, part, head, handle, isReorderable ->
+    VisualSongPart(
+        part = part,
+        readParts = readParts,
+        lane = lane,
+        songStyle = songStyle,
+        readLitBar = readLitBar,
+        readLitPass = readLitPass,
+        readBeat = readBeat,
+        readLitSung = readLitSung,
+        head = head,
+        handle = handle,
+        isReorderable = isReorderable,
+        notation = notation,
+        styles = styles,
+        isBackingShown = isBackingShown,
+        playOrder = playOrder,
+        songActions = actions,
+        songEditing = editing,
+        metadata = metadata,
+    )
+}
+
+/** The order the pane dims what the backing has played by, which the page's follower reads too; null where nothing is heard. */
+@Composable
+private fun rememberPlayOrder(song: ChordProSong, parts: SongChartParts, lane: ChordLane?): SongPlayOrder? {
+    val heard = LocalGridBacking.current?.heardBars.orEmpty()
+    val places = rememberWhileEqual(
+        remember(parts, lane, song, heard) { lane?.takeIf { heard.isNotEmpty() }?.let { visualPlayedPlacesOf(parts.parts, it, song, parts.tuneNames) } },
+    )
+    val order = remember(places, heard) { places?.let { SongPlayOrder(gridLineSections = it.gridLines, sungLineSections = it.sungLines, heard = heard) } }
+    LocalBackingFollower.current?.let { follower -> SideEffect { follower.order = order } }
+    return order
 }
 
 /** The suggestions to sing sections over a grid they match, a card each. */
@@ -178,90 +192,10 @@ private fun SungSuggestions(parts: SongChartParts, lane: ChordLane, onTake: (env
         val index = lane.sections.indexOfFirst { it.environment == suggestion.environment }
         SungSuggestionCard(
             count = suggestion.sections.size,
-            gridTitle = lane.sections.getOrNull(index)?.let { sectionTitleOf(it, index, parts.gridTitles) } ?: suggestion.name,
+            gridTitle = lane.sections.getOrNull(index)?.let { sectionTitleOf(it, index, parts.gridTitles[it.environment]) } ?: suggestion.name,
             onTake = { onTake(suggestion.environment) },
         )
     }
-}
-
-/** The gap over the part at [block] ([AddBetweenParts]): what is picked goes after the part before it, else opens the song. */
-@Composable
-private fun SongGap(parts: SongChartParts, block: Int, metadata: ChordProMetadata, editing: VisualLineEditing, actions: VisualSongActions) {
-    val after = (block - 1).takeIf { it >= 0 }
-    AddBetweenParts(
-        metadata = metadata,
-        pictureAfter = after?.let { pictureLineAfter(parts.parts[it].songBlock) } ?: (parts.parts[block].songBlock.leadLine - 1),
-        isChangeOffered = after != null && parts.blockTimings.getOrNull(block)?.isOpening != true,
-        onSectionAdded = { environment, label -> actions.adding.onSectionAdded(after, environment, label)?.let { editing.startPending(PendingLine(block = it, before = null)) } },
-        onChorusRepeated = after?.takeIf { parts.parts.take(block).any { it.songBlock.isChorus() } }?.let { { actions.adding.onChorusRepeated(it) } },
-        onAdded = { addition -> if (addition is PartAddition.Change) actions.adding.onChangeAddedBefore(block, addition.setting) else actions.adding.onAdded(after, addition) },
-    )
-}
-
-/**
- * A block of grids on the Visual pane: the chord lane's sections it draws ([LaneSection]), the block moving whole by the
- * head of its first, then all else it holds ([PartLines]) and, for the song's last part, its tail.
- */
-@Composable
-private fun VisualGridPart(
-    part: SongPart.Grids,
-    lane: ChordLane,
-    parts: SongChartParts,
-    songStyle: String?,
-    isBackingShown: Boolean,
-    readLitBar: () -> Int?,
-    readLitPass: () -> Int?,
-    readBeat: () -> MetronomeBeat?,
-    head: Modifier,
-    handle: Modifier,
-    isReorderable: Boolean,
-    notation: ChordNotation,
-    styles: VisualLineStyles,
-    editing: VisualLineEditing,
-    actions: VisualSongActions,
-    typedLines: List<Int>,
-    metadata: ChordProMetadata,
-) {
-    shownSectionsOf(part, lane, isBackingShown).forEachIndexed { place, section ->
-        // The block moves whole, by the head of its first grid.
-        val isFirst = place == 0
-        LaneSection(
-            lane = lane,
-            index = section,
-            songParts = parts,
-            songStyle = songStyle,
-            isBackingShown = isBackingShown,
-            readLitBar = readLitBar,
-            readLitPass = readLitPass,
-            readBeat = readBeat,
-            headModifier = if (isFirst) head else Modifier,
-            handleModifier = if (isFirst) handle else Modifier,
-            isReorderable = isReorderable && isFirst,
-            isTimingNamed = !isFirst || !part.songBlock.hasTimingInLead(),
-            notation = notation,
-            onBarClicked = actions.onBarClicked,
-            onBarAdded = actions.onBarAdded,
-            onSectionClicked = actions.onSectionClicked,
-        )
-    }
-    PartLines(
-        block = part.block,
-        songBlock = part.songBlock,
-        sungOrdinal = null,
-        sungLines = emptyList(),
-        notation = notation,
-        styles = styles,
-        editing = editing,
-        actions = actions,
-        typedLines = typedLines,
-        metadata = metadata,
-    )
-    PartTail(block = part.songBlock, notation = notation, editing = editing, actions = actions)
-}
-
-/** Whether a chip over this block's head ([PartLead]) names a tempo or a time signature, which its head would say again. */
-private fun SongBlock.hasTimingInLead() = contents.any {
-    it.line < firstLine && it is SongBlockContent.Change && (it.setting == SongBlockContent.Change.Setting.TEMPO || it.setting == SongBlockContent.Change.Setting.TIME)
 }
 
 /**
