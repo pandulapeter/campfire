@@ -2044,7 +2044,7 @@
     <string name="song_details_backing_style_choose">انتخاب سبک همراهی این بخش</string>
     <string name="backing_style_heard">در حال پخش</string>
     <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
-    <string name="style_play">پخش این سبک</string>
+    <string name="style_play">پخش مکرر این سبک</string>
     <string name="style_loop_status">فقط «%1$s» پخش می‌شود</string>
     <string name="style_loop_end">پخش کل آهنگ</string>
     <string name="shortcut_backing_save">ذخیرهٔ سبک</string>

@@ -35,7 +35,7 @@ whatever they write split back into the fields, so a header line or a style land
   style from the style chip on its head alone, its sheet offering none.
 - **The automatic style picked has no editor**: it says the song has no style of its own and offers Choose and New
   style.
-- **"Play this style"** plays the style alone (from the next beat where the song plays). Any stop ends it, so the
+- **"Play this style on repeat"** plays the style alone (from the next beat where the song plays). Any stop ends it, so the
   floating button always starts the whole song; a part's play button, the panel leaving, and Remove end it too.
 - The chip of the style heard shows a dot in its style mark's place; the parts' chips do not, their play buttons
   showing which plays.

@@ -65,7 +65,7 @@ class BackingSession(
     private val _isEditedLooped = MutableStateFlow(false)
 
     /**
-     * Whether the backing plays only the style edited ([loopEdited]): the song editor's Visual pane's "Play this style",
+     * Whether the backing plays only the style edited ([loopEdited]): the song editor's Visual pane's "Play this style on repeat",
      * for its session alone, which otherwise plays the whole song. Never written: it lasts until switched off (the backing
      * stopping too), the style removed, or the pane's side panel leaving.
      */

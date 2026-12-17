@@ -2098,7 +2098,7 @@
     <string name="song_details_backing_style_choose">Vybrať štýl sprievodu tejto časti</string>
     <string name="backing_style_heard">Hrá</string>
     <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
-    <string name="style_play">Prehrať tento štýl</string>
+    <string name="style_play">Prehrávať tento štýl dookola</string>
     <string name="style_loop_status">Hrá len „%1$s“</string>
     <string name="style_loop_end">Hrať celú pieseň</string>
     <string name="shortcut_backing_save">Uložiť štýl</string>

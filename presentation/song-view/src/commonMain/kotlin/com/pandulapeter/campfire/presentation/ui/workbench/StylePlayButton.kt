@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 
 /**
- * The side panel's "Play this style", the style sheet's play button for the style the panel shows: a press plays it
+ * The side panel's "Play this style on repeat", the style sheet's play button for the style the panel shows: a press plays it
  * alone ([BackingSession.loopEdited]), from the next beat where the song already plays, and while it plays the chip is
  * filled and stops it. The loop of one style lasts while the backing plays, so the floating play button, pressed after
  * any stop, plays the whole song again; the note beside it ([StyleLoopNote]) names the style while it plays alone. The

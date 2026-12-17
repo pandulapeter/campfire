@@ -2033,7 +2033,7 @@
     <string name="song_details_backing_style_choose">Elegir el estilo de acompañamiento de esta sección</string>
     <string name="backing_style_heard">Sonando</string>
     <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
-    <string name="style_play">Reproducir este estilo</string>
+    <string name="style_play">Reproducir este estilo en bucle</string>
     <string name="style_loop_status">Solo suena «%1$s»</string>
     <string name="style_loop_end">Tocar toda la canción</string>
     <string name="shortcut_backing_save">Guardar el estilo</string>

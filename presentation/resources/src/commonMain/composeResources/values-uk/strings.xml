@@ -2101,7 +2101,7 @@
     <string name="song_details_backing_style_choose">Вибрати стиль супроводу цієї частини</string>
     <string name="backing_style_heard">Звучить</string>
     <!-- The side panel's button playing the style it shows alone, the note beside the play button while it does, and that note's button ending it. -->
-    <string name="style_play">Відтворити цей стиль</string>
+    <string name="style_play">Відтворювати цей стиль по колу</string>
     <string name="style_loop_status">Звучить лише «%1$s»</string>
     <string name="style_loop_end">Грати всю пісню</string>
     <string name="shortcut_backing_save">Зберегти стиль</string>

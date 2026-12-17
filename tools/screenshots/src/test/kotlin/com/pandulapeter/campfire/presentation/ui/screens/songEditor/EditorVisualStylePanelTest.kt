@@ -118,7 +118,7 @@ internal class EditorVisualStylePanelTest {
         tap(hasText(BASS_STYLE) and hasAnyAncestor(isPopup()))
         // The song names it as its own, and the panel edits it.
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart_replace))).fetchSemanticsNodes().isNotEmpty() }
-        // Play this style starts the backing, stopped until then, and its chip stops it again.
+        // Play this style on repeat starts the backing, stopped until then, and its chip stops it again.
         tap(hasText(string(Res.string.style_play)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.metronome_stop)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
         tap(hasText(string(Res.string.metronome_stop)) and hasClickAction())
