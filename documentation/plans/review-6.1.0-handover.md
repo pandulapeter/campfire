@@ -22,7 +22,9 @@ complexity, find a more elegant design that still holds what was fixed.
 Their rules for the work: merge to `main` often and **push `main` after every merge**; at most 4 to 6 agents, 2 builds,
 and 1 iOS simulator at a time (the Mac was overloaded twice); post nothing on GitHub issues.
 
-Beside this page, on the owner's Mac, `~/Desktop/Campfire Review Handover` holds what is not for the repository:
+Beside this page, `~/Desktop/Campfire Review Handover` on the first Mac holds what is not for the repository. The owner copies
+it to the computer that goes on; the paths in its three scripts need changing there. Without it, only the full reports and
+the test files are missed:
 `agent-reports.md` (every agent's report in full: search it before redoing anything), `QUEUE.md` (the running log),
 `lanes/` (a note per unfinished lane), `fixtures/` (a 3,000-song library, long songs, broken files), `live/` (scripts that
 drive each platform), `84th-review.md` (the memory note), and three scripts: `gq.sh <tasks>` (a queued Gradle build that
@@ -37,24 +39,22 @@ first. Every push cancels the GitHub run before it: let the last push's run fini
 
 ## Landed so far
 
-Batches 1 to 3 are on `main` (up to `16f2b4a83f`), among them the Backing caret crash, the very long line crash, "Add
-backing" rebuilt on `BackingPlan`, and the editor's unsaved text stored while typing.
+Batches 1 to 3 and the "No tags" filter (issue #32) are on `main`, among them the Backing caret crash, the very long line
+crash, "Add backing" rebuilt on `BackingPlan`, and the editor's unsaved text stored while typing.
 
-## To land, in this order
-
-1. **"No tags" filter** (issue #32, high priority for the owner, lands alone): branch `land-32`, checked in the
-   `app-review` worktree. Read through and found good.
-2. **Batch 4**: branch `app-review`, 15 commits: page import (an Android crash, Windows bot checks), SongbookPro capos, two
-   PDF fixes, sync after a failed reconnect, the Mac app's exit, and six iOS fixes (the Ctrl + Cmd + Space crash and
-   doubled Pinyin text, both proven on a simulator). Complete; needs the rebase and `land-check.sh`. CI's Windows job is
-   the first to compile its WebView helper, and CI's Android job the first to run `WebViewBrowserTest`.
+Batch 4 is on `main` too (`c8150596bd`): page import (an Android crash, Windows bot checks), SongbookPro capos, two PDF fixes, sync after a failed
+reconnect, the Mac app's exit, and six iOS fixes. **Read the GitHub run of it first**: its Windows job is the first to
+compile the new WebView helper, and its Android job the first to run `WebViewBrowserTest`.
 
 ## Unfinished lanes
 
-Each has a worktree under `.claude/worktrees/` and a note in `lanes/`. A commit starting with "WIP" is unfinished: finish
+A commit starting with "WIP" is unfinished: finish
 it and squash it. Several start from hashes that `main` has since rewritten: use `git rebase --onto main <old base>`.
 
-All agents stopped with everything committed. In the order to finish them:
+All agents stopped with everything committed. **Each branch is on GitHub as `review/<branch>`**, and each lane's note in the
+branch `review/notes`, so any computer can go on: `git fetch`, then
+`git worktree add .claude/worktrees/lane-save -b lane-save origin/review/lane-save`. Delete a `review/` branch once its work is
+on `main`. The worktree folders named below exist only on the first Mac. In the order to finish them:
 
 | Branch (worktree) | Goal and what was decided | State |
 |---|---|---|
