@@ -33,7 +33,7 @@ class SongFilesController(
     private val showDialog: (DialogType) -> Unit,
     private val duplicateSongDialog: (song: Song, text: String) -> DialogType,
     private val openEditor: (fileName: String, shouldStartInsideFirstSection: Boolean) -> Unit,
-    private val clearEditorDraft: () -> Unit,
+    private val clearEditorDraft: (fileName: String) -> Unit,
     private val followPlayingRename: (from: String, to: String) -> Unit,
     private val followScreensRename: (from: String, to: String) -> Unit,
     private val closeScreensShowing: (fileName: String) -> Unit,
@@ -119,7 +119,7 @@ class SongFilesController(
     fun deleteSong(fileName: String) = messageSink.launchLibraryChange("delete a song") {
         val haveReferencesBeenRemoved = deleteSongFile(fileName)
         // Nobody is asked to save a file that has just been deleted, so the draft goes before the screens holding it.
-        clearEditorDraft()
+        clearEditorDraft(fileName)
         // A screen showing the file that has just gone is closed first, or it would sit there on nothing.
         closeScreensShowing(fileName)
         songTextStore.updateSongTexts { it - fileName }

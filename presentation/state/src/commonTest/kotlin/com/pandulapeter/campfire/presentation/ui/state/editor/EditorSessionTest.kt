@@ -592,6 +592,20 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `a deleted song takes its own draft and never the one of the song open by then`() = runTest {
+        val fixture = fixture()
+        fixture.session.openNewSongEditor("{title: Shared}", null)
+        runCurrent()
+        fixture.session.clearEditorDraft("gone.cho")
+        runCurrent()
+        assertTrue(fixture.session.hasUnsavedEditorText())
+        assertEquals("{title: Shared}", storedDraft?.text)
+        fixture.session.onEditorTextChanged("gone.cho", "{title: Gone}")
+        fixture.session.clearEditorDraft("gone.cho")
+        assertNull(fixture.session.editorDraft.value)
+    }
+
+    @Test
     fun `a new song saved from the unsaved changes question leaves for its details screen`() = runTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor("{title: Song}\n[G]Hello", null)

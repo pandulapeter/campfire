@@ -47,7 +47,7 @@ class SongFilesControllerTest {
             showDialog = {},
             duplicateSongDialog = { _, _ -> error("Not used.") },
             openEditor = { _, _ -> },
-            clearEditorDraft = { calls += "draft" },
+            clearEditorDraft = { calls += "draft of $it" },
             followPlayingRename = { _, _ -> calls += "metronome" },
             followScreensRename = { _, _ ->
                 songTextKeysWhenScreensFollowed = songTextStore.songTexts.value.keys
@@ -120,7 +120,7 @@ class SongFilesControllerTest {
         songTextStore.updateSongTexts { mapOf("gone.cho" to "{title: Gone}") }
         controller.deleteSong("gone.cho")
         runCurrent()
-        assertEquals(listOf("draft", "close", "reported"), calls)
+        assertEquals(listOf("draft of gone.cho", "close", "reported"), calls)
         assertTrue("gone.cho" !in songTextStore.songTexts.value)
     }
 

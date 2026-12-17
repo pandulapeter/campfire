@@ -228,7 +228,7 @@ class EditorSession(
      */
     fun onEditorClosed(fileName: String) {
         if (backStack.none { it is CampfireDestination.SongEditor && it.fileName == fileName }) {
-            _editorDraft.update { draft -> draft?.takeUnless { it.fileName == fileName } }
+            clearEditorDraft(fileName)
         }
     }
 
@@ -492,8 +492,8 @@ class EditorSession(
         }
     }
 
-    /** Lets go of the editor's text, for a song that has just been deleted, which nobody is asked to save. */
-    fun clearEditorDraft() = _editorDraft.update { null }
+    /** Lets go of the editor's text of [fileName] alone (a song just deleted, which nobody is asked to save): another song's may be open by then. */
+    fun clearEditorDraft(fileName: String) = _editorDraft.update { draft -> draft?.takeUnless { it.fileName == fileName } }
 
     /** Hands [edit] to the open editor, see [editorTextEdits]. */
     fun emitEditorTextEdit(edit: EditorTextEdit) = _editorTextEdits.tryEmit(edit)
