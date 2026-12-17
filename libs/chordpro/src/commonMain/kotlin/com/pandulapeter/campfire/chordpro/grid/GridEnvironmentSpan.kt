@@ -51,7 +51,10 @@ internal class GridEnvironmentSpan(
          * Every grid environment of [text] holding a line, in the order the text writes them, read in one walk: the one
          * reading of where a grid starts, ends, and which lines are its own, which every edit of a grid goes by.
          */
-        fun spansOf(text: String): List<GridEnvironmentSpan> {
+        fun spansOf(text: String): List<GridEnvironmentSpan> = spansOf(ChordProLineScanner.read(text).asIterable())
+
+        /** [spansOf] for the text whose lines [ChordProLineScanner.read] reads as [scanned]. */
+        fun spansOf(scanned: Iterable<ChordProLineScanner.ScannedLine>): List<GridEnvironmentSpan> {
             val spans = mutableListOf<GridEnvironmentSpan>()
             var open: ChordProLineScanner.ScannedLine? = null
             var margins: GridShapes.Margins? = null
@@ -68,7 +71,7 @@ internal class GridEnvironmentSpan(
                 lines = mutableListOf()
                 directives = mutableListOf()
             }
-            for (line in ChordProLineScanner.read(text)) {
+            for (line in scanned) {
                 lastLine = line.index + line.writtenLines.size - 1
                 if (line.isSourceComment) continue
                 val directive = line.directive

@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
-import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
@@ -38,12 +37,16 @@ public object ChordProSongBlocks {
      * [SongBlock.section] null, which the parser reads no section of), and every `{chorus}` recall standing between them,
      * in order.
      */
-    public fun blocksOf(text: String): List<SongBlock> {
-        val (song, groups) = ChordProParser.readAsWritten(text)
-        val scanned = ChordProLineScanner.read(text).toList()
-        val spans = GridEnvironmentSpan.spansOf(text)
-        val lines = ChordProLines.splitLines(text)
-        val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
+    public fun blocksOf(text: String): List<SongBlock> = ChordProTextReading(text).blocks
+
+    /** What [ChordProTextReading.blocks] holds, see [blocksOf]. */
+    internal fun readBlocks(reading: ChordProTextReading): List<SongBlock> {
+        val song = reading.songAsWritten
+        val groups = reading.groups
+        val scanned = reading.scanned
+        val spans = reading.gridSpans
+        val lines = reading.lines
+        val bodyStart = reading.bodyStart
         val colors = ColorsInForce(scanned)
         val sections = groups.mapIndexed { index, group ->
             val first = song.blocks[group.blocks.first()] as ChordProBlock.Section

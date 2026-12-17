@@ -54,6 +54,7 @@ class ChordProTuneRunsTest {
             assertEquals(ChordProTunes.stylesOf(text).size, tunes.size, text)
             val firstLines = text.lines().withIndex().filter { it.value.startsWith("X:") }.map { it.index }
             assertEquals(tunes.indices.toList(), firstLines.map { ChordProTunes.environmentAt(text, it) }, text)
+            assertEquals(tunes.indices.toList(), firstLines.map(ChordProTunes.environmentsIn(text)::get), text)
         }
     }
 

@@ -113,10 +113,10 @@ internal fun visualDrawnContentsOf(
             }
         }
     }
-    val tabEnvironments = blocks.flatMap { it.contents }.filterIsInstance<SongBlockContent.Other>()
+    val tabs = blocks.flatMap { it.contents }.filterIsInstance<SongBlockContent.Other>()
         .filter { it.kind == SongBlockContent.Kind.TAB && it.line in texts && lines.getOrNull(it.line)?.isTabStart() == true }
-        .mapNotNull { content -> ChordProTabBacking.environmentAt(text, content.line)?.let { content.line to it } }
-        .toMap()
+    val tabsByLine = if (tabs.isEmpty()) emptyMap() else ChordProTabBacking.environmentsIn(text)
+    val tabEnvironments = tabs.mapNotNull { content -> tabsByLine[content.line]?.let { content.line to it } }.toMap()
     val written = blocks.flatMap { block -> block.contents.filterIsInstance<SongBlockContent.Other>().map { block to it } }
         .filter { (block, content) ->
             content.line !in texts && content.line !in hidden && content.lastLine < lines.size &&
@@ -134,8 +134,9 @@ private fun tunesOf(text: String, blocks: List<SongBlock>, drawn: Set<Int>): Map
     val song = ChordProParser.parse(text)
     val written = ChordProTunes.tunesOf(song)
     val names = ChordProTunes.namesOf(song)
+    val tunesByLine = ChordProTunes.environmentsIn(text)
     return runs.mapNotNull { content ->
-        val environment = ChordProTunes.environmentAt(text, content.line) ?: return@mapNotNull null
+        val environment = tunesByLine[content.line] ?: return@mapNotNull null
         written.getOrNull(environment)?.let { content.line to VisualTune(it.text.trim(), names[environment]) }
     }.toMap()
 }

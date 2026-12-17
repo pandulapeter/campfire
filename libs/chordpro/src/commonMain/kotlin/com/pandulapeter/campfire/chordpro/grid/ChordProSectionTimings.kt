@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -30,10 +31,13 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 public object ChordProSectionTimings {
 
     /** The tempo and time signature of every grid of [text] holding a line, by its environment, as [GridSection]s are listed. */
-    public fun timingsOf(text: String): List<GridSectionTiming> {
-        val lines = ChordProLines.splitLines(text)
-        val inForce = inForceOf(text)
-        return GridEnvironmentSpan.spansOf(text).map { span ->
+    public fun timingsOf(text: String): List<GridSectionTiming> = timingsOf(ChordProTextReading(text))
+
+    /** [timingsOf] for the text [reading] read. */
+    public fun timingsOf(reading: ChordProTextReading): List<GridSectionTiming> {
+        val lines = reading.lines
+        val inForce = inForceOf(reading.song)
+        return reading.gridSpans.map { span ->
             val isOpening = isOpening(lines, span)
             val own = if (isOpening) emptyList() else ownLinesOf(lines, span).map { kindOf(lines[it]) }
             GridSectionTiming(
@@ -186,8 +190,10 @@ public object ChordProSectionTimings {
     }
 
     /** The tempo and time signature in force at the first line of each grid of [text] holding a bar, by its environment. */
-    private fun inForceOf(text: String): Map<Int, InForce> =
-        ChordProGrids.gridsOf(ChordProParser.parse(text)).associate { it.environment to InForce(it.tempo, it.time) }
+    private fun inForceOf(text: String): Map<Int, InForce> = inForceOf(ChordProParser.parse(text))
+
+    private fun inForceOf(song: ChordProSong): Map<Int, InForce> =
+        ChordProGrids.gridsOf(song).associate { it.environment to InForce(it.tempo, it.time) }
 
     internal class InForce(val tempo: String?, val time: String?) {
         fun of(field: Field) = if (field == Field.TEMPO) tempo else time

@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
-import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.BackingEdit
 import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
 import com.pandulapeter.campfire.chordpro.backing.StyleLines
@@ -33,17 +32,17 @@ public object ChordProSungSections {
      * Every lyric section of [text] in the order it is sung ([LyricSection]): each section holding lyrics and no grid
      * line, and each recall of such a chorus where the recall stands.
      */
-    public fun sectionsOf(text: String): List<LyricSection> = sectionsOf(SungReading(text), SectionMatches.ALL)
+    public fun sectionsOf(text: String): List<LyricSection> = sectionsOf(ChordProTextReading(text), SectionMatches.ALL)
 
     /**
      * [sectionsOf], with only the [matches] asked for worked out: trying every grid against every section is the costly
      * part of the reading, wanted only by the sheets offering a choice and by the one-press suggestions.
      */
-    public fun sectionsOf(text: String, matches: SectionMatches): List<LyricSection> = sectionsOf(SungReading(text), matches)
+    public fun sectionsOf(text: String, matches: SectionMatches): List<LyricSection> = sectionsOf(ChordProTextReading(text), matches)
 
     /** What is wrong with the grids the sections of [text] are sung over ([SungProblems]), from one parse of it. */
     internal fun problemsOf(text: String): SungProblems {
-        val reading = SungReading(text)
+        val reading = ChordProTextReading(text)
         val finder = reading.finder
         val unmatched = sectionsOf(reading, SectionMatches.NONE).filter { (it.grid != null || it.tab != null) && !it.isMatched && !it.isRecall && it.lines.isNotEmpty() }
             .map { section -> reading.groups[section.section].let { it.directiveLine ?: it.startLine } }
@@ -57,7 +56,7 @@ public object ChordProSungSections {
     /**
      * The lyric sections of [reading], each with the lists of grids and tabs [matches] asks for, the others left empty.
      */
-    internal fun sectionsOf(reading: SungReading, matches: SectionMatches): List<LyricSection> {
+    public fun sectionsOf(reading: ChordProTextReading, matches: SectionMatches): List<LyricSection> {
         val song = reading.song
         val finder = reading.finder
         val groupAt = reading.groups.withIndex().associate { (index, group) -> group.blocks.first() to index }
@@ -151,7 +150,7 @@ public object ChordProSungSections {
      * the section goes.
      */
     public fun withSungOver(text: String, section: Int, name: String?, styleName: String?, times: Int?): String {
-        val group = SungReading(text).groups.getOrNull(section) ?: return text
+        val group = ChordProTextReading(text).groups.getOrNull(section) ?: return text
         val edit = BackingEdit()
         writeSungOver(edit, group, ChordProLineScanner.read(text).associateBy { it.index }, name, styleName, times)
         return edit.applyTo(text)
@@ -210,7 +209,7 @@ public object ChordProSungSections {
      * heading it with no `{x_campfire_over}` would be the song's.
      */
     private fun withSectionStyle(text: String, section: Int, styleName: String?): String {
-        val group = SungReading(text).groups.getOrNull(section) ?: return text
+        val group = ChordProTextReading(text).groups.getOrNull(section) ?: return text
         val lines = ChordProLineScanner.read(text).associateBy { it.index }
         val edit = BackingEdit()
         val overLine = (group.directiveLine ?: group.directiveLines.firstOrNull())?.let(lines::get)
@@ -229,7 +228,7 @@ public object ChordProSungSections {
      */
     public fun withoutBacking(text: String, section: Int): String {
         val removed = withSungOver(text, section, name = null, styleName = null, times = null)
-        val isBound = SungReading(removed).groups.getOrNull(section)?.sungOver?.isImplicit == true
+        val isBound = ChordProTextReading(removed).groups.getOrNull(section)?.sungOver?.isImplicit == true
         return if (isBound) withSungOver(text, section, SungOverDirectives.NONE, styleName = null, times = null) else removed
     }
 
@@ -239,7 +238,7 @@ public object ChordProSungSections {
      * ([withSectionStyle]), its `{x_campfire_over}` as it was. Unchanged where no section has that ordinal.
      */
     public fun withSungStyle(text: String, ordinal: Int, styleName: String?): String {
-        val reading = SungReading(text)
+        val reading = ChordProTextReading(text)
         val index = reading.groups.indexOfFirst { it.sungOver?.ordinal == ordinal }.takeIf { it >= 0 } ?: return text
         val sungOver = reading.groups[index].sungOver ?: return text
         val wanted = styleName?.let(BackingNormalization::name)?.takeIf { it.isNotEmpty() }
@@ -253,7 +252,7 @@ public object ChordProSungSections {
      * where no directive has that ordinal.
      */
     public fun withSungTimes(text: String, ordinal: Int, times: Int?): String {
-        val reading = SungReading(text)
+        val reading = ChordProTextReading(text)
         val index = reading.groups.indexOfFirst { it.sungOver?.ordinal == ordinal }.takeIf { it >= 0 } ?: return text
         val sungOver = reading.groups[index].sungOver ?: return text
         if (sungOver.times == SungOverDirectives.timesOf(times)) return text
@@ -263,15 +262,21 @@ public object ChordProSungSections {
     /**
      * The name each grid of [text] is found by, by its environment ([GridFinder.findableNames]).
      */
-    public fun gridNamesOf(text: String): Map<Int, String> = SungReading(text).finder.findableNames
+    public fun gridNamesOf(text: String): Map<Int, String> = gridNamesOf(ChordProTextReading(text))
+
+    /** [gridNamesOf] for the text [reading] read. */
+    public fun gridNamesOf(reading: ChordProTextReading): Map<Int, String> = reading.finder.findableNames
 
     /**
      * The label each tab of [text] is found by where no grid answers to it ([GridFinder.tabsNamed]), by its environment:
      * only a tab that name finds first, so that a directive naming it plays it (where it is written for the reader);
      * a tab labelled `none`, an unlabelled one, and one a grid's name shadows have none.
      */
-    public fun tabNamesOf(text: String): Map<Int, String> {
-        val finder = SungReading(text).finder
+    public fun tabNamesOf(text: String): Map<Int, String> = tabNamesOf(ChordProTextReading(text))
+
+    /** [tabNamesOf] for the text [reading] read. */
+    public fun tabNamesOf(reading: ChordProTextReading): Map<Int, String> {
+        val finder = reading.finder
         return finder.tabNames.filter { (environment, name) -> finder.tabsNamed(name).firstOrNull() == environment }
     }
 
@@ -281,8 +286,11 @@ public object ChordProSungSections {
      * finds first, so that a directive naming it plays it; a tune named `none`, an unnamed one, and one a grid's or a
      * tab's name shadows have none.
      */
-    public fun tuneNamesOf(text: String): Map<Int, String> {
-        val finder = SungReading(text).finder
+    public fun tuneNamesOf(text: String): Map<Int, String> = tuneNamesOf(ChordProTextReading(text))
+
+    /** [tuneNamesOf] for the text [reading] read. */
+    public fun tuneNamesOf(reading: ChordProTextReading): Map<Int, String> {
+        val finder = reading.finder
         return finder.tuneNames.filter { (environment, name) -> finder.tunesNamed(name).firstOrNull() == environment }
     }
 
@@ -298,14 +306,17 @@ public object ChordProSungSections {
      * The style every lyric section of [text] names in its own style line, in order, each once: styles a section plays,
      * which a style nothing plays any longer is not.
      */
-    public fun stylesOf(text: String): List<String> = ChordProParser.readAsWritten(text).groups.mapNotNull { it.styleName }.distinct()
+    public fun stylesOf(text: String): List<String> = stylesOf(ChordProTextReading(text))
+
+    /** [stylesOf] for the text [reading] read. */
+    public fun stylesOf(reading: ChordProTextReading): List<String> = reading.groups.mapNotNull { it.styleName }.distinct()
 
     /**
      * [text] with every section that was sung over the grid [environment] sung over nothing, its directives taken out: what
      * removing that grid leaves of them. A section bound by a label writes no directive to take out.
      */
     internal fun withoutDirectivesFollowing(text: String, environment: Int): String {
-        val reading = SungReading(text)
+        val reading = ChordProTextReading(text)
         val following = reading.groups.indices.filter { index ->
             reading.groups[index].sungOver?.takeUnless { it.isImplicit }?.let { reading.finder.named(it.name)?.environment } == environment
         }
@@ -323,12 +334,12 @@ public object ChordProSungSections {
      * hold is left alone, and so is a section whose grid no name finds any longer (a name an earlier grid answers to).
      */
     internal fun withPlaysKept(text: String, renamed: String): String {
-        val before = SungReading(text)
-        val after = SungReading(renamed)
+        val before = ChordProTextReading(text)
+        val after = ChordProTextReading(renamed)
         if (before.groups.size != after.groups.size) return renamed
         val lines by lazy { ChordProLineScanner.read(text).associateBy { it.index } }
         fun isBoundWithoutDirective(text: String, index: Int) =
-            SungReading(withSungOver(text, index, name = null, styleName = null, times = null)).played(index) != null
+            ChordProTextReading(withSungOver(text, index, name = null, styleName = null, times = null)).played(index) != null
         // Only the line written below: one saying more, or a style beside it, is the user's own.
         fun isNoneNoLongerNeeded(index: Int): Boolean {
             val group = before.groups[index]

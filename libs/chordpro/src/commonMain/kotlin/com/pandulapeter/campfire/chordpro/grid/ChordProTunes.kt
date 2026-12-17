@@ -71,6 +71,11 @@ public object ChordProTunes {
     public fun environmentAt(text: String, line: Int): Int? =
         TuneEnvironmentSpan.spansOf(text).firstOrNull { line in it.start..it.lastLine }?.environment
 
+    /** The tune each written line of [text] stands in, as [environmentAt] finds one's. */
+    public fun environmentsIn(text: String): Map<Int, Int> = buildMap {
+        TuneEnvironmentSpan.spansOf(text).forEach { span -> (span.start..span.lastLine).forEach { put(it, span.environment) } }
+    }
+
     /**
      * [text] with the tune [environment] playing [styleName] (a style's name or a built-in's id, written as a style's name
      * is written), a `{x_campfire_style}` line inside its block, the first after its `{start_of_abc}` line, as a grid's

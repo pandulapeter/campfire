@@ -28,7 +28,6 @@ import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.edit.ChordProImages
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
-import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
@@ -232,7 +231,7 @@ internal class EditorBacking(
  * playing nothing is offered Add backing on its own head too, with or without a grid.
  */
 internal fun isAddBackingOfferedFor(reading: BackingDraftReading): Boolean =
-    ChordProGridSections.sectionsOf(reading.text).isEmpty() && ChordProChartFromChords.sungSectionsOf(reading.song).isNotEmpty()
+    reading.gridSections.isEmpty() && ChordProChartFromChords.sungSectionsOf(reading.song).isNotEmpty()
 
 /**
  * The editor's Visual pane over [editorField], whose [text] it follows, null until the built-in styles have been

@@ -92,9 +92,14 @@ public object ChordProParser {
      * [ChordProSong.blocks], and the song's own style lines: what a text edit of a section's `{x_campfire_over}` or of a
      * style line finds it by. Without [recordsGroups] no section is recorded and none is sung over: a group a section
      * holds until the parse ends, and a song of hundreds of thousands of them runs Android's heap out where only its
-     * blocks fit, so only a text that names the directive or hides a grid (which binds sections by its label) pays for them.
+     * blocks fit, so only a text that names the directive or hides a grid (which binds sections by its label) pays for them. [scanned] are
+     * the lines of [text] where they are read already.
      */
-    internal fun readAsWritten(text: String, recordsGroups: Boolean = true): SongReading {
+    internal fun readAsWritten(
+        text: String,
+        recordsGroups: Boolean = true,
+        scanned: Sequence<ChordProLineScanner.ScannedLine> = ChordProLineScanner.read(text),
+    ): SongReading {
         val metadata = MetadataBuilder()
         val blocks = mutableListOf<ChordProBlock>()
         val section = SectionBuilder(blocks, recordsGroups = recordsGroups)
@@ -103,7 +108,7 @@ public object ChordProParser {
         val images = ImageBlocks()
         // A grid is hidden by a line anywhere inside it, so which grids are must be known before their first line is read.
         val hiddenGrids = if (ChordProVocabulary.mayHold(text, HIDDEN)) GridSectionHiding.hiddenStartsIn(text) else emptySet()
-        ChordProLineScanner.read(text).forEach { line ->
+        scanned.forEach { line ->
             if (line.isSourceComment) return@forEach
             section.line = line.index
             section.lineEnd = line.index + line.writtenLines.size

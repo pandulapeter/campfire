@@ -60,10 +60,10 @@ class TabDrawnBarsTest {
     @Test
     fun `a tab is found by any of its lines and nothing else is`() {
         val text = "{title: Song}\n{start_of_tab: Riff}\ne|-0-|\n{end_of_tab}\n{start_of_tab}\nB|-1-|\n{end_of_tab}"
-        assertEquals(0, ChordProTabBacking.environmentAt(text, 1))
-        assertEquals(0, ChordProTabBacking.environmentAt(text, 2))
-        assertEquals(1, ChordProTabBacking.environmentAt(text, 5))
-        assertNull(ChordProTabBacking.environmentAt(text, 0))
+        assertEquals(0, ChordProTabBacking.environmentsIn(text)[1])
+        assertEquals(0, ChordProTabBacking.environmentsIn(text)[2])
+        assertEquals(1, ChordProTabBacking.environmentsIn(text)[5])
+        assertNull(ChordProTabBacking.environmentsIn(text)[0])
     }
 
     private fun TabPlayer.withTuning(tuning: TabTuning) = TabPlayer(selectors, tuning, hidesTabs, assumedTuning, stringName, notation)

@@ -26,7 +26,7 @@ class TabRowsTest {
         listOf(RealTabs.AMAZING_GRACE, RealTabs.HOUSE_OF_THE_RISING_SUN, RealTabs.THE_LONG_ROAD_NORTH).forEach { text ->
             val starts = text.lines().withIndex().filter { it.value.startsWith("{start_of_tab") }
             val tabs = ChordProTabPlayback.tabsOf(ChordProParser.parse(text), UNTUNED_TAB_READER)
-            assertEquals(starts.indices.toList(), starts.map { ChordProTabBacking.environmentAt(text, it.index) })
+            assertEquals(starts.indices.toList(), starts.map { ChordProTabBacking.environmentsIn(text)[it.index] })
             starts.forEachIndexed { environment, start ->
                 val tab = tabs.single { it.environment == environment }
                 assertEquals(start.value.substringAfter(": ").removeSuffix("}"), tab.label)

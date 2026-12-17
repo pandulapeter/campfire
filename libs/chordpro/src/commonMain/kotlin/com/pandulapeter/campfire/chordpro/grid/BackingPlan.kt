@@ -35,13 +35,13 @@ internal class BackingPlan(private val text: String) {
     /** The name of the grid each section given backing is sung over, by its place. */
     private val sungOver = linkedMapOf<Int, String>()
 
-    private val reading = SungReading(text)
+    private val reading = ChordProTextReading(text)
     private val scanned = ChordProLineScanner.read(text).associateBy { it.index }
 
     /** The lyric sections, recalls aside; a section keeps its place among them whatever is written, as a grid is none. */
     val sections = ChordProSungSections.sectionsOf(reading, SectionMatches.SUGGESTIONS).filterNot { it.isRecall }
     private val places = GridSectionPlaces.before(text, sections.map { groupOf(it).firstLine })
-    private val gridLines = GridEnvironmentSpan.spansOf(text).map { it.start }
+    private val gridLines = reading.gridSpans.map { it.start }
     private val sharing = sections.indices.filter(::isWaiting).groupBy { sections[it].lines.flatten() }
 
     /** The sections a grid's name would reach: by a directive naming it, or with no directive by their own name. */

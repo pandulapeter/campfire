@@ -29,7 +29,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.SectionTimingControls
  */
 @Composable
 internal fun PartTimingControls(reading: BackingDraftReading, block: Int, edits: LaneEdits, isEnabled: Boolean) {
-    val timing = remember(reading, block) { ChordProBlockTimings.timingOf(reading.text, block) } ?: return
+    val timing = reading.blockTimings.getOrNull(block) ?: return
     SectionTimingControls(
         timing = SectionTiming(
             bpm = timing.tempo?.let(ChordProTempo::parse)?.let(MetronomePattern::coerceBpm) ?: reading.songTempo,

@@ -49,7 +49,10 @@ internal object ChordProLineScanner {
      * Every line of [text] as the song reads it, one written over several lines ([ChordProContinuations]) being one line at
      * the index of its first. What edits the text scans it, since it has to find each line where the file writes it.
      */
-    fun read(text: String): Sequence<ScannedLine> = scan(ChordProLines.splitLines(text), fromIndex = 0, openEnvironment = null, joinsLines = true)
+    fun read(text: String): Sequence<ScannedLine> = read(ChordProLines.splitLines(text))
+
+    /** [read] for the text split into [lines]. */
+    fun read(lines: List<String>): Sequence<ScannedLine> = scan(lines, fromIndex = 0, openEnvironment = null, joinsLines = true)
 
     /** Every line of [text], split by [ChordProLines.splitLines]. */
     fun scan(text: String) = scan(ChordProLines.splitLines(text))

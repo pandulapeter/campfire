@@ -9,12 +9,10 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
-import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings.Field
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings.InForce
-import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
 /**
@@ -31,13 +29,14 @@ public object ChordProBlockTimings {
     public fun timingOf(text: String, block: Int): GridSectionTiming? = timingsOf(text).getOrNull(block)
 
     /** The tempo and time signature every block of [text] plays in, by its index, read in one pass ([timingOf]'s each). */
-    public fun timingsOf(text: String): List<GridSectionTiming> {
-        val blocks = ChordProSongBlocks.blocksOf(text)
-        val lines = ChordProLines.splitLines(text)
-        val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
-        val inForce = inForceOf(text, blocks)
-        return blocks.mapIndexed { index, target ->
-            val isOpening = bodyStart >= target.firstLine
+    public fun timingsOf(text: String): List<GridSectionTiming> = timingsOf(ChordProTextReading(text))
+
+    /** [timingsOf] for the text [reading] read. */
+    public fun timingsOf(reading: ChordProTextReading): List<GridSectionTiming> {
+        val lines = reading.lines
+        val inForce = inForceOf(reading)
+        return reading.blocks.mapIndexed { index, target ->
+            val isOpening = reading.bodyStart >= target.firstLine
             val own = if (isOpening) emptyList() else ownLinesOf(lines, target).map { ChordProSectionTimings.kindOf(lines[it]) }
             GridSectionTiming(inForce[index].tempo, inForce[index].time, Field.TEMPO in own, Field.TIME in own, isOpening)
         }
@@ -55,12 +54,11 @@ public object ChordProBlockTimings {
         withValue(text, block, Field.TIME, time?.trim()?.takeIf { ChordProTime.parse(it) != null }, songTime)
 
     private fun withValue(text: String, block: Int, field: Field, value: String?, songValue: String): String {
-        val blocks = ChordProSongBlocks.blocksOf(text)
-        val target = blocks.getOrNull(block) ?: return text
-        val lines = ChordProLines.splitLines(text)
-        val others = List(blocks.size) { it.takeUnless { it == block } }
-        if (ChordProHeaderLayout.bodyStartIndex(lines) >= target.firstLine) {
-            if (value == null || field.isSame(inForceOf(text, blocks)[block].of(field), value)) return text
+        val reading = ChordProTextReading(text)
+        val target = reading.blocks.getOrNull(block) ?: return text
+        val others = List(reading.blocks.size) { it.takeUnless { it == block } }
+        if (reading.bodyStart >= target.firstLine) {
+            if (value == null || field.isSame(inForceOf(reading)[block].of(field), value)) return text
             return withTimingsKept(text, ChordProSectionTimings.withHeaderValue(text, field, value), others)
         }
         // A song naming no value of [field] is given [songValue] first, which the blocks after this one then play on in.
@@ -104,20 +102,18 @@ public object ChordProBlockTimings {
         val wanted = inForceOf(before)
         var text = ChordProSectionTimings.withOpeningLinesInHeader(after) { ChordProSongBlocks.blocksOf(it).firstOrNull()?.firstLine }
         // Read again only after a line is written, so that a long song's blocks are not parsed again for each of them.
-        var blocks = ChordProSongBlocks.blocksOf(text)
-        var bodyStart = ChordProHeaderLayout.bodyStartIndex(ChordProLines.splitLines(text))
-        var inForce = inForceOf(text, blocks)
-        blocks.indices.forEach { index ->
+        var reading = ChordProTextReading(text)
+        var inForce = inForceOf(reading)
+        reading.blocks.indices.forEach { index ->
             val want = origins.getOrNull(index)?.let(wanted::getOrNull) ?: return@forEach
             Field.entries.forEach { field ->
                 val value = want.of(field) ?: return@forEach
-                val block = blocks[index]
+                val block = reading.blocks[index]
                 if (field.isSame(inForce.getOrNull(index)?.of(field), value)) return@forEach
                 // The block opening the body has no line of its own: a line before it is the header's, so the song's value is set.
-                text = if (bodyStart >= block.firstLine) ChordProSectionTimings.withHeaderValue(text, field, value) else withOwnLine(text, block, field, value)
-                blocks = ChordProSongBlocks.blocksOf(text)
-                bodyStart = ChordProHeaderLayout.bodyStartIndex(ChordProLines.splitLines(text))
-                inForce = inForceOf(text, blocks)
+                text = if (reading.bodyStart >= block.firstLine) ChordProSectionTimings.withHeaderValue(text, field, value) else withOwnLine(text, block, field, value)
+                reading = ChordProTextReading(text)
+                inForce = inForceOf(reading)
             }
         }
         return text
@@ -133,14 +129,14 @@ public object ChordProBlockTimings {
     }
 
     /** The tempo and time signature in force where each block of [text] starts, by its index, its own lines included, as the parser reads them. */
-    private fun inForceOf(text: String, blocks: List<SongBlock> = ChordProSongBlocks.blocksOf(text)): List<InForce> {
-        val metadata = ChordProParser.parse(text).metadata
-        val lines = ChordProLines.splitLines(text)
-        val bodyStart = ChordProHeaderLayout.bodyStartIndex(lines)
-        var tempo = metadata.tempo
-        var time = metadata.time
-        var read = bodyStart
-        return blocks.map { block ->
+    private fun inForceOf(text: String): List<InForce> = inForceOf(ChordProTextReading(text))
+
+    private fun inForceOf(reading: ChordProTextReading): List<InForce> {
+        val lines = reading.lines
+        var tempo = reading.song.metadata.tempo
+        var time = reading.song.metadata.time
+        var read = reading.bodyStart
+        return reading.blocks.map { block ->
             while (read < block.firstLine && read < lines.size) {
                 when (ChordProSectionTimings.kindOf(lines[read])) {
                     // A value the parser cannot read changes nothing, so it is never carried before a moved block.

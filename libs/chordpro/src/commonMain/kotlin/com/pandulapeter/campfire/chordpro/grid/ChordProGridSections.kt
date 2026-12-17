@@ -34,8 +34,11 @@ public object ChordProGridSections {
     private const val BAR_LINE = "|"
 
     /** Every grid of [text] holding a line, in the order it writes them. */
-    public fun sectionsOf(text: String): List<GridSection> = GridEnvironmentSpan.spansOf(text).map { span ->
-        val edit = GridEdit(text, span.lines)
+    public fun sectionsOf(text: String): List<GridSection> = sectionsOf(ChordProTextReading(text))
+
+    /** [sectionsOf] for the text [reading] read. */
+    public fun sectionsOf(reading: ChordProTextReading): List<GridSection> = reading.gridSpans.map { span ->
+        val edit = GridEdit(reading.text, span.lines)
         GridSection(
             environment = span.environment,
             label = GridShapes.labelOf(span.directiveValue),
@@ -54,7 +57,10 @@ public object ChordProGridSections {
      * The style each grid of [text] holding a line names ([GridSection.style]), by its environment, read without its
      * bars: what a player needs to arrange each section in its own.
      */
-    public fun stylesOf(text: String): List<String?> = GridEnvironmentSpan.spansOf(text).map(GridSectionStyles::styleOf)
+    public fun stylesOf(text: String): List<String?> = stylesOf(ChordProTextReading(text))
+
+    /** [stylesOf] for the text [reading] read. */
+    public fun stylesOf(reading: ChordProTextReading): List<String?> = reading.gridSpans.map(GridSectionStyles::styleOf)
 
     /**
      * [text] with the grid [environment] named [label], or named nothing where that is null or blank. Every lyric section

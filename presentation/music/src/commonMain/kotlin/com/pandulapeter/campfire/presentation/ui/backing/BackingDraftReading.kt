@@ -9,16 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
-import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
-import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
+import com.pandulapeter.campfire.chordpro.grid.ChordProTextReading
+import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.chordpro.grid.GridSectionTiming
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
 import com.pandulapeter.campfire.chordpro.grid.SectionMatches
@@ -37,10 +38,19 @@ import com.pandulapeter.campfire.presentation.ui.rendering.inferredKeyOf
  */
 class BackingDraftReading(val text: String) {
 
-    val song: ChordProSong = ChordProParser.parse(text)
+    /** [text] as `:libs:chordpro` reads it, once for all it is asked below. */
+    val textReading = ChordProTextReading(text)
 
-    /** The parts of [text] as it writes them ([ChordProSongBlocks.blocksOf]), which the page and its panels each lay out. */
-    val blocks: List<SongBlock> by lazy { ChordProSongBlocks.blocksOf(text) }
+    val song: ChordProSong get() = textReading.song
+
+    /** The parts of [text] as it writes them, which the page and its panels each lay out. */
+    val blocks: List<SongBlock> get() = textReading.blocks
+
+    /** The tempo and time signature each of [blocks] plays in ([ChordProBlockTimings.timingsOf]). */
+    val blockTimings: List<GridSectionTiming> by lazy { ChordProBlockTimings.timingsOf(textReading) }
+
+    /** The grids of [text], in the order it writes them ([ChordProGridSections.sectionsOf]). */
+    val gridSections: List<GridSection> by lazy { ChordProGridSections.sectionsOf(textReading) }
 
     private val firstGrid by lazy { ChordProGrids.gridsOf(song).firstOrNull() }
 
@@ -48,31 +58,31 @@ class BackingDraftReading(val text: String) {
     val style: BackingStyle? by lazy { ChordProBacking.styleNameOf(song)?.let { ChordProBacking.styleIn(text, it) } }
 
     /** The style each grid section names in its style line, by its environment; null for one playing the song's. */
-    val sectionStyles: List<String?> by lazy { ChordProGridSections.stylesOf(text) }
+    val sectionStyles: List<String?> by lazy { ChordProGridSections.stylesOf(textReading) }
 
     /** The style each lyric section sung over a grid names in its own style line, each once. */
-    val sungStyles: List<String> by lazy { ChordProSungSections.stylesOf(text) }
+    val sungStyles: List<String> by lazy { ChordProSungSections.stylesOf(textReading) }
 
     /**
      * The lyric sections of [text] in the order they are sung, each with the grid it is sung over
      * ([ChordProSungSections.sectionsOf]), matched to grids only as [sungSuggestions] needs ([SectionMatches.SUGGESTIONS]):
      * what a sheet offers a section is [matchedSectionOf]'s, worked out only when asked.
      */
-    val lyricSections: List<LyricSection> by lazy { ChordProSungSections.sectionsOf(text, SectionMatches.SUGGESTIONS) }
+    val lyricSections: List<LyricSection> by lazy { ChordProSungSections.sectionsOf(textReading, SectionMatches.SUGGESTIONS) }
 
-    private val matchedSections: List<LyricSection> by lazy { ChordProSungSections.sectionsOf(text, SectionMatches.ALL) }
+    private val matchedSections: List<LyricSection> by lazy { ChordProSungSections.sectionsOf(textReading, SectionMatches.ALL) }
 
     /** [lyric], one of [lyricSections], with every grid and tab its chords match or come close to ([SectionMatches.ALL]). */
     fun matchedSectionOf(lyric: LyricSection): LyricSection = matchedSections.firstOrNull { it.block == lyric.block } ?: lyric
 
     /** The name each grid is found by, by its environment ([ChordProSungSections.gridNamesOf]). */
-    val gridNames: Map<Int, String> by lazy { ChordProSungSections.gridNamesOf(text) }
+    val gridNames: Map<Int, String> by lazy { ChordProSungSections.gridNamesOf(textReading) }
 
     /** The label each tab is found by where no grid answers to it, by its environment ([ChordProSungSections.tabNamesOf]). */
-    val tabNames: Map<Int, String> by lazy { ChordProSungSections.tabNamesOf(text) }
+    val tabNames: Map<Int, String> by lazy { ChordProSungSections.tabNamesOf(textReading) }
 
     /** The name each ABC tune is found by where neither a grid nor a tab answers to it ([ChordProSungSections.tuneNamesOf]). */
-    val tuneNames: Map<Int, String> by lazy { ChordProSungSections.tuneNamesOf(text) }
+    val tuneNames: Map<Int, String> by lazy { ChordProSungSections.tuneNamesOf(textReading) }
 
     /** The grids some lyric sections with no backing match first ([ChordProSungSuggestions.suggestionsOf]). */
     val sungSuggestions: List<SungSuggestion> by lazy { ChordProSungSuggestions.suggestionsOf(lyricSections, gridNames) }
@@ -137,7 +147,7 @@ class BackingDraftReading(val text: String) {
     val songTimeSignature: TimeSignature by lazy { timeSignatureOf(song.metadata.time) ?: TimeSignature.COMMON_TIME }
 
     /** The tempo and time signature each grid plays in, by its environment ([ChordProSectionTimings.timingsOf]). */
-    val sectionTimings: List<GridSectionTiming> by lazy { ChordProSectionTimings.timingsOf(text) }
+    val sectionTimings: List<GridSectionTiming> by lazy { ChordProSectionTimings.timingsOf(textReading) }
 
     /** The tempo the grid [environment] plays at, as `backingLoopOf` reads it: [tempo] where it names none of its own. */
     fun tempoOf(environment: Int?): Int =

@@ -28,11 +28,15 @@ import com.pandulapeter.campfire.chordpro.tabs.TabEnvironmentSpan
 public object ChordProTabBacking {
 
     /**
-     * The tab environment of [text] the written line [line] (0-based) stands in, its `{start_of_tab}` line or one of its
-     * own lines, or null where it is in none holding a line: what names a tab found by its place in the text.
+     * The tab environment each written line (0-based) of [text] stands in, its `{start_of_tab}` line and its own lines
+     * alone, where it holds one: what names a tab found by its place in the text.
      */
-    public fun environmentAt(text: String, line: Int): Int? =
-        TabEnvironmentSpan.spansOf(text).firstOrNull { span -> line in span.start until span.start + span.startLineCount || line in span.lines }?.environment
+    public fun environmentsIn(text: String): Map<Int, Int> = buildMap {
+        TabEnvironmentSpan.spansOf(text).forEach { span ->
+            (span.start until span.start + span.startLineCount).forEach { put(it, span.environment) }
+            span.lines.forEach { put(it, span.environment) }
+        }
+    }
 
     /**
      * [text] with the tab [environment] played at its place in the song, or left out of its order: for left out, its

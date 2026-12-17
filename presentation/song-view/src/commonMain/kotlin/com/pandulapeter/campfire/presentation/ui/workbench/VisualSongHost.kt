@@ -25,7 +25,6 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
-import com.pandulapeter.campfire.chordpro.grid.ChordProBlockTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSuggestions
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
@@ -117,7 +116,7 @@ internal fun VisualSongHost(
     val labels = rememberDefaultSectionLabels()
     val parts = remember(reading, lane, labels) {
         songChartPartsOf(reading.blocks, lane, reading.lyricSections, reading.song, labels, reading.sungSuggestions, reading.gridNames, reading.tuneNames)
-            .copy(blockTimings = ChordProBlockTimings.timingsOf(reading.text))
+            .copy(blockTimings = reading.blockTimings)
     }
     val shownBlocks = remember(parts, lane, isBackingShown) { shownBlocksOf(parts.parts, lane, isBackingShown) }
     var openedBar by remember { mutableStateOf<Int?>(null) }

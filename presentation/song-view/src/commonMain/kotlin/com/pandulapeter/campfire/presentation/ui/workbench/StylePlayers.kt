@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
-import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
@@ -62,7 +61,7 @@ internal fun stylePlayersOf(
 ): List<StylePlayer> {
     val backing = songGridBackingOf(reading.song, reading.text, builtIns, tabs, tunes) ?: return emptyList()
     // Counted as the page counts them (`chordLaneOf`): a grid with no bar is no part of it.
-    val grids = ChordProGridSections.sectionsOf(reading.text).filter { it.bars.isNotEmpty() }.withIndex().associate { (index, section) ->
+    val grids = reading.gridSections.filter { it.bars.isNotEmpty() }.withIndex().associate { (index, section) ->
         section.environment to StylePlayer(
             name = section.label ?: parts.gridTitles[section.environment],
             number = index + 1,

@@ -306,6 +306,6 @@ fun chordLaneOf(text: String): ChordLane? = chordLaneOf(BackingDraftReading(text
  * ABC tunes are [tunes], the loop's.
  */
 fun chordLaneOf(reading: BackingDraftReading, tabs: TabPlayer?, tunes: Map<Int, PlayableTune> = emptyMap()): ChordLane? {
-    val sections = ChordProGridSections.sectionsOf(reading.text).filter { it.bars.isNotEmpty() }.takeIf { it.isNotEmpty() } ?: return null
+    val sections = reading.gridSections.filter { it.bars.isNotEmpty() }.takeIf { it.isNotEmpty() } ?: return null
     return ChordLane(sections = sections, heard = heardBarsOf(reading.song, tabs, tunes), timings = reading.sectionTimings)
 }
