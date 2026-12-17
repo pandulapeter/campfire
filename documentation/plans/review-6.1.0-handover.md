@@ -72,8 +72,6 @@ on `main`. The worktree folders named below exist only on the first Mac. In the 
   file: ask the owner, with the numbers.
 - Whether Compose desktop's `ComposeAccessible` has a `TODO()` that a Windows screen reader reaches, and whether the app
   can guard it.
-- The `app-review` and `platform-verification` skills say one simulator or emulator at a time, with no build beside it.
-  Relax it: never two iOS simulators; a build may run beside an app unless something is being timed.
 - A 200,000-character word took 20 s in Android's editor before batch 1: measure again.
 
 ## Still to check on real builds

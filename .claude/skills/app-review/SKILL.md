@@ -49,8 +49,8 @@ The rest is that skill's: agents' models, verifying a finding before fixing it, 
 
 ## 2. Find
 
-**Live runs**, one platform after another, never two simulators or emulators at once nor a build beside one (the Mac
-cannot carry them), each building nothing while its app runs and following `platform-verification`:
+**Live runs**, one platform after another, never two iOS simulators at once (the Mac cannot carry them), a build
+running beside an app only while nothing is being timed, each following `platform-verification`:
 
 | Axis | At least |
 |---|---|

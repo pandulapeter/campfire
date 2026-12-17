@@ -35,7 +35,7 @@ being checked:
 - **Never touch the owner's own instances or data**: their running Campfire (desktop, emulator, simulator), their real
   library, their accounts. Isolate the app's home, boot a second emulator or a throwaway simulator, and stop only the
   processes you started, by pid or serial.
-- **One simulator or emulator at a time**, across every agent of the session: shut one down before booting the next.
+- **Never two iOS simulators at once**, across every agent of the session: shut one down before booting the next.
 - **Never capture the whole screen**: capture one window, one device, or one page. Never send input that could land
   in another app (CGEvents on the Mac move the real cursor and click whatever is under it).
 - **Read state before trusting a picture**: a screen read as text (semantics, `uiautomator`, the web's accessibility
