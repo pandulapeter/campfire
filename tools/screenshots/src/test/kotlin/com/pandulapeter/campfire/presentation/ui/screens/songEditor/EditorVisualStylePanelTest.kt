@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.edit_style
 import com.pandulapeter.campfire.presentation.resources.style_play
 import com.pandulapeter.campfire.presentation.resources.style_plays_in
+import com.pandulapeter.campfire.presentation.resources.style_replace_title
 import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
@@ -122,8 +123,19 @@ internal class EditorVisualStylePanelTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.metronome_stop)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
         tap(hasText(string(Res.string.metronome_stop)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.style_play)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        // Replace… says that the starting point picked takes the place of the style edited, which keeps its name.
+        tap(hasText(string(Res.string.backing_chart_replace)) and hasClickAction())
+        val replaceTitle = hasText(string(Res.string.style_replace_title)) and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(replaceTitle).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText(BASS_STYLE) and hasAnyAncestor(isDialog() and hasAnyDescendant(replaceTitle))).assertExists("The sheet does not name the style it replaces.")
+        val folk = hasText(FOLK) and hasClickAction() and hasAnyAncestor(isDialog())
+        onNode(folk).performScrollTo()
+        tap(folk)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
         tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText().lines().count { it == "{x_campfire_style: $BASS_STYLE}" } == 3 }
+        assertTrue(BASS_LINE !in fieldText(), "The style picked did not replace the one edited.")
+        assertTrue(fieldText().contains("{x_campfire_start_of_style: label=\"$BASS_STYLE\""), "The style replaced lost its name.")
     }
 
     @Test
@@ -162,6 +174,7 @@ internal class EditorVisualStylePanelTest {
         const val TITLE = "Campfire visual style panel test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_style_panel.cho"
         const val BASS_STYLE = "Walking Bass"
+        const val FOLK = "Folk"
         const val BASS_LINE = "{x_campfire_track: bass: R . . .}"
         const val VERSE_1 = "Verse 1"
         const val VERSE_2 = "Verse 2"
