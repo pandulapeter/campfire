@@ -102,7 +102,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   (one undo step), unless another style of the draft has the new name; otherwise, and after a delete, the draft keeps
   its style, whose Save is Save as new….
 - **The draft is a file of its own** (`preferences/backing-draft.cho`), not in the preferences document, which every
-  write would rewrite and publish whole: written once it holds still and on the way out, never synced, backed up, or in
+  write would rewrite and publish whole: written once it holds still, every 10 s while it does not, and on the way out, never synced, backed up, or in
   the library; with none stored it is a built-in over `STARTING_GRID`, written nowhere. One stored that cannot be read
   is set aside (`backing-draft.cho.bad`, the last such one) and starts it the same way, saved as usual; where it cannot
   be set aside either, nothing is written for the rest of the run, so a later start may still read it.

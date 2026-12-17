@@ -102,6 +102,16 @@ class PendingWritesTest {
     }
 
     @Test
+    fun `a write made by it saves what never holds still every so often`() = runTest {
+        val draft = PendingWrites(backgroundScope, DELAY, write).write<String> { events += "file $it" }
+        repeat(50) {
+            draft.set("a$it")
+            advanceTimeBy(DELAY / 2)
+        }
+        assertEquals(1, events.size)
+    }
+
+    @Test
     fun `flushAll writes a waiting file after the preferences and nothing is written twice`() = runTest {
         val pendingWrites = PendingWrites(backgroundScope, DELAY, write)
         val fontScale = pendingWrites.preference<Float> { copy(fontScale = it) }
