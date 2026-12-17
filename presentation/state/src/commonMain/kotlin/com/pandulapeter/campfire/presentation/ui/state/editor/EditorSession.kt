@@ -17,7 +17,6 @@ import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.presentation.ui.state.importing.isPictureSong
-import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.messages.Message
@@ -35,7 +34,9 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import com.pandulapeter.campfire.presentation.ui.state.asState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,10 +45,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
@@ -62,6 +63,7 @@ import kotlinx.coroutines.withContext
  * @param requestExit Closes the application, see `CampfireViewModel.requestExit`.
  * @param followNewSongCreated Puts the song the new song's first Save wrote under its editor, see
  *   `Navigator.followNewSongCreated`.
+ * @param computation Where the draft is made ready for the disk, see [EditorDraftStore].
  * @param images The pictures the editor's text names that are not in the library yet, let go of once no editor is left.
  */
 class EditorSession(
@@ -73,7 +75,6 @@ class EditorSession(
     private val backStack: List<CampfireDestination>,
     private val userPreferences: StateFlow<UserPreferences?>,
     private val arePreferencesLoaded: StateFlow<Boolean>,
-    private val getSongContent: GetSongContentUseCase,
     private val useCases: EditorUseCases,
     val images: EditorImages,
     private val updateBackStack: (SnapshotStateList<CampfireDestination>.() -> Unit) -> Unit,
@@ -82,6 +83,7 @@ class EditorSession(
     private val takePendingExit: () -> PendingExit?,
     private val requestExit: (onExit: () -> Unit, onCancelled: () -> Unit) -> Unit,
     private val followNewSongCreated: (fileName: String) -> Unit,
+    computation: CoroutineDispatcher = Dispatchers.Default,
 ) {
 
     /**
@@ -110,13 +112,7 @@ class EditorSession(
     /** The line song details shows the song at once the editor that saved it is left, see [EditorReturn]. */
     val editorReturn = EditorReturn()
 
-    /**
-     * The draft as it was last put on disk, so that a pause that finds the same text writes nothing. Only read or written
-     * under [editorDraftStoreMutex], and only once [recoverEditorDraft] has read what a previous run left.
-     */
-    private var storedEditorDraft: SongContent? = null
-
-    private val editorDraftStoreMutex = Mutex()
+    private val draftStore = EditorDraftStore(saveEditorDraft = useCases.saveEditorDraft, unsavedDraft = ::unsavedDraft, computation = computation)
 
     /**
      * The open editor's field as its screen last saved it, by the editor's [CampfireDestination.contentKey]. The screen's
@@ -126,12 +122,8 @@ class EditorSession(
      */
     private var retainedEditorField: Pair<String, TextFieldState>? = null
 
-    /**
-     * The draft a previous run left, for the editor an Android process was restored on. Its saved state holds the text and the
-     * caret, except for a long document, which comes back with only whether anything was unsaved (see EditorFieldSaver): that one
-     * is given this instead of its file. Written at the same pause as the saved state, so it is the same text.
-     */
-    private var recoveredEditorField: Pair<String, TextFieldState>? = null
+    /** The draft a previous run left, for the editor an Android process was restored on. */
+    private var recoveredEditorField: RecoveredEditorField? = null
 
     /** True while the editor's text differs from what is on disk, which is what [navigateBack] asks before it leaves. */
     val hasUnsavedEditorChanges = combine(_editorDraft, songTextStore.songTexts, userPreferences) { draft, songTexts, _ ->
@@ -197,7 +189,7 @@ class EditorSession(
             if (lastOrNull() is CampfireDestination.SongEditor) removeAt(lastIndex)
             add(editor)
         }
-        storeEditorDraft(currentEditorDraftToStore())
+        draftStore.store()
         return true
     }
 
@@ -215,7 +207,7 @@ class EditorSession(
      */
     private fun fileNameOf(editorKey: String) = openEditors.firstOrNull { it.contentKey == editorKey }?.fileName
 
-    /** Reported by the editor on every change, see [_editorDraft]. Nothing is written here. */
+    /** Reported by the editor on every change, see [_editorDraft]. Nothing is written here; [draftStore] follows it. */
     fun onEditorTextChanged(editorKey: String, text: String) {
         fileNameOf(editorKey)?.let { _editorDraft.value = SongContent(fileName = it, text = text) }
     }
@@ -238,7 +230,11 @@ class EditorSession(
 
     fun retainedEditorField(editorKey: String) = retainedEditorField?.takeIf { it.first == editorKey }?.second
 
-    fun recoveredEditorField(editorKey: String) = recoveredEditorField?.takeIf { it.first == editorKey }?.second
+    /** What tells the draft on the device now from any other, for the screen's saved state to hold beside its own text. */
+    val storedDraftMark get() = draftStore.mark
+
+    /** See [RecoveredEditorField.fieldFor]. */
+    fun recoveredEditorField(editorKey: String, savedMark: Int? = null) = recoveredEditorField?.fieldFor(editorKey, savedMark)
 
     /** Reported by the editor when it came back from a saved state that could not hold its unsaved text. */
     fun onEditorDraftLost() {
@@ -249,21 +245,15 @@ class EditorSession(
      * The unsaved text as the file would hold it, or null when nothing is unsaved. Stored as the file would hold it rather than
      * as the field shows it, so that it means the same chords whatever the notation is by the time it is reopened.
      */
-    fun currentEditorDraftToStore() = _editorDraft.value?.takeIf { hasUnsavedEditorText() }?.let { it.copy(text = fileTextOf(it.text)) }
+    private fun unsavedDraft() = _editorDraft.value?.takeIf(::isUnsaved)?.let { it.copy(text = fileTextOf(it.text)) }
 
-    /** Not cancellable once started: a pause is often the last thing the process does. A write that fails is only a copy lost. */
-    suspend fun storeEditorDraft(draft: SongContent?) = withContext(NonCancellable) {
-        editorDraftStoreMutex.withLock {
-            if (draft == storedEditorDraft) return@withLock
-            try {
-                useCases.saveEditorDraft(draft)
-                storedEditorDraft = draft
-            } catch (exception: CancellationException) {
-                throw exception
-            } catch (exception: Exception) {
-                println("Could not store the editor's draft: ${exception::class.simpleName}")
-            }
-        }
+    /**
+     * Brings the draft on the device in line with the editor now, rather than once typing rests: what a pause and the way out
+     * do, and anything else that may end the process. Nothing before the draft a previous run left has been read, or it would
+     * be written over.
+     */
+    suspend fun storeEditorDraft() {
+        if (!_isEditorDraftRecoveryPending.value) draftStore.store()
     }
 
     /**
@@ -281,7 +271,7 @@ class EditorSession(
             println("Could not read the editor's draft: ${exception::class.simpleName}")
             null
         }
-        editorDraftStoreMutex.withLock { storedEditorDraft = draft }
+        draftStore.adopt(draft)
         if (draft == null) return false
         val isNewSong = draft.fileName == NEW_SONG_FILE_NAME
         if (backStack.any { it is CampfireDestination.SongEditor }) {
@@ -292,16 +282,16 @@ class EditorSession(
                 arePreferencesLoaded.first { it }
                 val text = editorTextOf(draft.text)
                 _editorDraft.value = SongContent(fileName = draft.fileName, text = text)
-                recoveredEditorField = editor.contentKey to TextFieldState(initialText = text)
+                recoveredEditorField = RecoveredEditorField(editor.contentKey, TextFieldState(initialText = text), draftStore.markOf(draft))
             }
             return false
         }
-        val content = if (isNewSong) null else getSongContent(draft.fileName)
+        val content = if (isNewSong) null else useCases.getSongContent(draft.fileName)
         // The draft is in the file's notation and the field shows the reader's, which only the preferences can say.
         arePreferencesLoaded.first { it }
         val text = editorTextOf(draft.text)
         if (content != null && editorTextOf(content.text) == text) {
-            storeEditorDraft(null)
+            draftStore.store()
             return false
         }
         content?.let { songTextStore.updateSongTexts { texts -> texts + (it.fileName to it.text) } }
@@ -437,6 +427,8 @@ class EditorSession(
             bringEditorTo(writtenText = editorTextOf(writtenFileText), fileName = NEW_SONG_FILE_NAME, text = text)
             _editorDraft.update { draft -> if (draft?.fileName == NEW_SONG_FILE_NAME) draft.copy(fileName = fileName) else draft }
             followNewSongCreated(fileName)
+            // What was typed meanwhile is the file's from here on: a copy still of a new song would be saved as a second one.
+            scope.launch { draftStore.store() }
             editorReturn.onSaved(fileName)
             true
         } catch (exception: CancellationException) {
@@ -457,7 +449,9 @@ class EditorSession(
     }
 
     /** [hasUnsavedEditorChanges] as of this moment, for a decision taken right after a write rather than drawn. */
-    fun hasUnsavedEditorText() = _editorDraft.value?.let { it.text != songTextStore.songTexts.value[it.fileName]?.let(::editorTextOf) } == true
+    fun hasUnsavedEditorText() = _editorDraft.value?.let(::isUnsaved) == true
+
+    private fun isUnsaved(draft: SongContent) = draft.text != songTextStore.songTexts.value[draft.fileName]?.let(::editorTextOf)
 
     /** The text of a file as the editor shows it, see [SongRenderer.editorTextOf]. */
     private fun editorTextOf(fileText: String) = songRenderer.editorTextOf(fileText, editorNotation)
@@ -466,10 +460,10 @@ class EditorSession(
     private fun fileTextOf(editorText: String) = songRenderer.fileTextOf(editorText, editorNotation)
 
     /**
-     * The editor's unsaved text as a previous run left it, when the process ended in the background (see onAppPaused). Once that
+     * The editor's unsaved text as a previous run left it, when the process ended without its way out. Once that
      * is settled, whatever leaves the editor with nothing unsaved takes the stored draft with it - a save, a discard, a revert,
-     * the song deleted - so a crash after a save never brings back text that was saved. Asked of the draft itself rather than of
-     * hasUnsavedEditorChanges alone, which may not have caught up yet with a draft this has just reopened.
+     * the song deleted - so a crash after a save never brings back text that was saved, and what is typed is kept there while
+     * it is being typed.
      */
     fun startRecovery() = scope.launch {
         try {
@@ -479,7 +473,8 @@ class EditorSession(
             _isEditorDraftRecoveryPending.value = false
         }
         images.followEditorText(_editorDraft.map { it?.text })
-        hasUnsavedEditorChanges.collect { if (!it && !hasUnsavedEditorText()) storeEditorDraft(null) }
+        launch { draftStore.follow(merge(_editorDraft, songTextStore.songTexts).map {}) }
+        hasUnsavedEditorChanges.collect { if (!it) draftStore.store() }
     }
 
     /** Drops the fields kept for an editor, and its draft pictures (see [EditorImages.onEditorsChanged]), once no editor is left. */

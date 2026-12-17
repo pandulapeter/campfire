@@ -66,12 +66,15 @@ import com.pandulapeter.campfire.chordpro.model.ChordProAttachment
 import com.pandulapeter.campfire.data.model.OutOfSpaceException
 import com.pandulapeter.campfire.domain.api.images.AddDraftAttachmentUseCase
 import com.pandulapeter.campfire.presentation.ui.pictures.AttachmentIntake
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlin.coroutines.ContinuationInterceptor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -79,6 +82,9 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** The editor's session over a library of [files] held in memory, read and written through small stand-ins for the use cases. */
 class EditorSessionTest {
@@ -87,6 +93,11 @@ class EditorSessionTest {
     private val linkedPictures = mutableMapOf<String, PictureDownload>()
     private var storedDraft: SongContent? = null
     private var isWriteFailing = false
+
+    /** Every draft written, null for one removed, how long a write takes, and whether the disk has room for none. */
+    private val draftWrites = mutableListOf<SongContent?>()
+    private var draftWriteDuration = Duration.ZERO
+    private var isDraftWriteFailing = false
     private val backStack = mutableStateListOf<CampfireDestination>(CampfireDestination.Songs)
 
     /** The pictures on the draft shelf, the ones Save moved into the library, and what the pruning was last told to hold. */
@@ -101,12 +112,16 @@ class EditorSessionTest {
             override suspend fun invoke(fileName: String) = files[fileName]?.let { SongContent(fileName = fileName, text = it) }
         }
         val useCases = EditorUseCases(
+            getSongContent = getSongContent,
             getEditorDraft = object : GetEditorDraftUseCase {
                 override suspend fun invoke() = storedDraft
             },
             saveEditorDraft = object : SaveEditorDraftUseCase {
                 override suspend fun invoke(draft: SongContent?) {
+                    delay(draftWriteDuration)
+                    if (isDraftWriteFailing) throw IllegalStateException("The disk is full.")
                     storedDraft = draft
+                    draftWrites += draft
                 }
             },
             draftSongFromText = object : DraftSongFromTextUseCase {
@@ -205,7 +220,6 @@ class EditorSessionTest {
                 backStack = backStack,
                 userPreferences = MutableStateFlow(preferences(notation)),
                 arePreferencesLoaded = MutableStateFlow(true),
-                getSongContent = getSongContent,
                 useCases = useCases,
                 images = EditorImages(
                     scope = scope,
@@ -230,6 +244,8 @@ class EditorSessionTest {
                 takePendingExit = { null },
                 requestExit = { _, _ -> },
                 followNewSongCreated = { fileName -> backStack.followNewSongCreated(fileName) },
+                // The test's own, so that a slow write takes virtual time.
+                computation = scope.coroutineContext[ContinuationInterceptor] as CoroutineDispatcher,
             )
         }
 
@@ -944,6 +960,169 @@ class EditorSessionTest {
         runCurrent()
         assertEquals(text, files["page_1.cho"])
         assertEquals(setOf("draft-1.png"), libraryImages)
+    }
+
+    @Test
+    fun `what is typed is stored once typing rests without a pause and the next start reopens the editor on it`() = runTest {
+        files["a.cho"] = "[C]One"
+        val fixture = followedEditor("a.cho")
+        advanceTimeBy(1.minutes)
+        assertEquals(emptyList(), draftWrites)
+        fixture.session.onEditorTextChanged(editorKey, "[C]Two")
+        advanceTimeBy(1.seconds)
+        fixture.session.onEditorTextChanged(editorKey, "[C]Three")
+        advanceTimeBy(1_900)
+        assertEquals(emptyList(), draftWrites)
+        advanceTimeBy(1.minutes)
+        assertEquals(listOf<SongContent?>(SongContent(fileName = "a.cho", text = "[C]Three")), draftWrites)
+        assertEquals("[C]One", files["a.cho"])
+
+        // The process is gone without a pause, and so is its back stack.
+        backStack.retainAll { it == CampfireDestination.Songs }
+        val next = fixture()
+        next.session.startRecovery()
+        assertTrue(next.session.editorDraftRecovery.await())
+        assertEquals("[C]Three", next.session.editorDraft.value?.text)
+        assertEquals(listOf<Message>(Message.EditorDraftRestored), next.messages)
+    }
+
+    @Test
+    fun `what is typed without a break is stored about every ten seconds`() = runTest {
+        files["a.cho"] = "[C]One"
+        val fixture = followedEditor("a.cho")
+        repeat(62) { index ->
+            fixture.session.onEditorTextChanged(editorKey, "[C]One $index")
+            advanceTimeBy(500)
+        }
+        assertEquals(3, draftWrites.size)
+        advanceTimeBy(3.seconds)
+        assertEquals("[C]One 61", storedDraft?.text)
+    }
+
+    @Test
+    fun `a draft being written as its text is saved or discarded or reverted or deleted does not come back`() = runTest {
+        draftWriteDuration = 5.seconds
+        val endings = listOf<Fixture.() -> Unit>(
+            { session.saveSongContent(editorKey, "[C]Two") },
+            { session.leaveEditorWithoutSaving() },
+            { session.onEditorTextChanged(editorKey, "[C]One") },
+            { session.clearEditorDraft("a.cho") },
+        )
+        endings.forEach { end ->
+            files["a.cho"] = "[C]One"
+            draftWrites.clear()
+            val fixture = followedEditor("a.cho")
+            fixture.session.onEditorTextChanged(editorKey, "[C]Two")
+            advanceTimeBy(3.seconds)
+            assertEquals(emptyList(), draftWrites)
+            fixture.end()
+            advanceTimeBy(1.minutes)
+            assertEquals(listOf(SongContent(fileName = "a.cho", text = "[C]Two"), null), draftWrites)
+            assertNull(storedDraft)
+            backStack.retainAll { it == CampfireDestination.Songs }
+        }
+    }
+
+    @Test
+    fun `a pause asked for while a draft is written and then saved stores nothing after it`() = runTest {
+        files["a.cho"] = "[C]One"
+        draftWriteDuration = 5.seconds
+        val fixture = followedEditor("a.cho")
+        fixture.session.onEditorTextChanged(editorKey, "[C]Two")
+        advanceTimeBy(3.seconds)
+        fixture.session.onEditorTextChanged(editorKey, "[C]Three")
+        val pause = launch { fixture.session.storeEditorDraft() }
+        runCurrent()
+        fixture.session.saveSongContent(editorKey, "[C]Three")
+        pause.join()
+        advanceTimeBy(1.minutes)
+        assertEquals(listOf(SongContent(fileName = "a.cho", text = "[C]Two"), null), draftWrites)
+    }
+
+    @Test
+    fun `a song opened while the draft of another is written never has its text stored as its own`() = runTest {
+        files["a.cho"] = "[C]One"
+        files["b.cho"] = "[G]Other"
+        draftWriteDuration = 5.seconds
+        val fixture = followedEditor("a.cho")
+        fixture.session.onEditorTextChanged(editorKey, "[C]Two")
+        advanceTimeBy(3.seconds)
+        fixture.session.leaveEditorWithoutSaving()
+        fixture.songTextStore.loadSongContent("b.cho")
+        fixture.openEditor("b.cho")
+        fixture.session.onEditorTextChanged(editorKey, "[G]Others")
+        advanceTimeBy(1.minutes)
+        assertEquals(SongContent(fileName = "b.cho", text = "[G]Others"), storedDraft)
+        assertTrue(draftWrites.filterNotNull().all { it.text == if (it.fileName == "a.cho") "[C]Two" else "[G]Others" })
+    }
+
+    @Test
+    fun `a new song’s draft being written as it is first saved becomes its file’s with what was typed meanwhile`() = runTest {
+        val fixture = fixture()
+        fixture.session.startRecovery()
+        val text = "{title: Song}\n[G]Hello"
+        fixture.session.openNewSongEditor(text, null)
+        runCurrent()
+        draftWriteDuration = 5.seconds
+        fixture.session.onEditorTextChanged(editorKey, "$text there")
+        advanceTimeBy(3.seconds)
+        fixture.session.saveSongContent(editorKey, "$text there")
+        fixture.session.onEditorTextChanged(editorKey, "$text there again")
+        runCurrent()
+        // As soon as the write under way is over, or the new song’s copy would be saved as a second song after a crash.
+        advanceTimeBy(4.seconds)
+        assertTrue(draftWrites.last()?.fileName == CampfireDestination.SongEditor.NEW_SONG_FILE_NAME)
+        advanceTimeBy(6.seconds)
+        assertEquals(SongContent(fileName = "song.cho", text = "$text there again"), storedDraft)
+        fixture.session.saveSongContent(editorKey, "$text there again")
+        advanceTimeBy(1.minutes)
+        assertNull(storedDraft)
+        assertEquals(mapOf("song.cho" to "$text there again"), files.toMap())
+    }
+
+    @Test
+    fun `a draft the full disk refused says nothing on screen and is stored with the next change once there is room`() = runTest {
+        files["a.cho"] = "[C]One"
+        isDraftWriteFailing = true
+        val fixture = followedEditor("a.cho")
+        fixture.session.onEditorTextChanged(editorKey, "[C]Two")
+        advanceTimeBy(1.minutes)
+        assertNull(storedDraft)
+        assertEquals(emptyList(), fixture.messages)
+        isDraftWriteFailing = false
+        fixture.session.onEditorTextChanged(editorKey, "[C]Three")
+        advanceTimeBy(3.seconds)
+        assertEquals("[C]Three", storedDraft?.text)
+    }
+
+    @Test
+    fun `a restored editor is given the draft only where it was written after the screen’s state was saved`() = runTest {
+        files["a.cho"] = "[C]One"
+        val fixture = followedEditor("a.cho")
+        fixture.session.onEditorTextChanged(editorKey, "[C]Two")
+        advanceTimeBy(3.seconds)
+        val markAtSave = fixture.session.storedDraftMark
+        val restored = fixture()
+        restored.session.startRecovery()
+        restored.session.editorDraftRecovery.await()
+        assertNull(restored.session.recoveredEditorField(editorKey, markAtSave))
+
+        fixture.session.onEditorTextChanged(editorKey, "[C]Three")
+        advanceTimeBy(3.seconds)
+        val restoredAfterTyping = fixture()
+        restoredAfterTyping.session.startRecovery()
+        restoredAfterTyping.session.editorDraftRecovery.await()
+        assertEquals("[C]Three", restoredAfterTyping.session.recoveredEditorField(editorKey, markAtSave)?.text?.toString())
+    }
+
+    /** The editor on [fileName], loaded, with the stored draft following it as it does from every start on. */
+    private suspend fun TestScope.followedEditor(fileName: String) = fixture().also {
+        it.session.startRecovery()
+        it.session.editorDraftRecovery.await()
+        it.songTextStore.loadSongContent(fileName)
+        runCurrent()
+        it.openEditor(fileName)
+        runCurrent()
     }
 
     private fun Fixture.openEditor(fileName: String) {

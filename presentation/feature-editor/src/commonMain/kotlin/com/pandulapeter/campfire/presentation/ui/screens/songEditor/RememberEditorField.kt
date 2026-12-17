@@ -38,7 +38,8 @@ internal fun rememberEditorField(
             EditorFieldSaver(
                 retain = { editorSession.retainEditorField(destination.contentKey, it) },
                 retained = { editorSession.retainedEditorField(destination.contentKey) },
-                recovered = { editorSession.recoveredEditorField(destination.contentKey) },
+                recovered = { savedMark -> editorSession.recoveredEditorField(destination.contentKey, savedMark) },
+                draftMark = editorSession::storedDraftMark,
                 fileText = { fileText },
             )
         },

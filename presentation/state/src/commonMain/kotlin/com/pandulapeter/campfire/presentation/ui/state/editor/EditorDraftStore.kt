@@ -1,0 +1,80 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.state.editor
+
+import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.domain.api.songs.SaveEditorDraftUseCase
+import com.pandulapeter.campfire.presentation.ui.state.atRest
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlin.concurrent.Volatile
+
+/**
+ * The copy of the editor's unsaved text kept on the device, in case the process ends with it. Nothing is ever handed here
+ * to be written: every write brings the copy in line with what is unsaved as the write begins, so that none can put back a
+ * text that was saved, discarded, or deleted while it waited for the one before, nor write one song's text as another's.
+ *
+ * @param unsavedDraft What is unsaved now, as its file would hold it, null for nothing.
+ * @param computation Where [unsavedDraft] is asked, which reads the whole song.
+ */
+internal class EditorDraftStore(
+    private val saveEditorDraft: SaveEditorDraftUseCase,
+    private val unsavedDraft: () -> SongContent?,
+    private val computation: CoroutineDispatcher,
+) {
+    private val mutex = Mutex()
+
+    /** The copy as it was last written, so that a pause that finds the same text writes nothing. Set under [mutex]. */
+    @Volatile
+    private var stored: SongContent? = null
+
+    /** Whether the last write failed, so that a full disk is logged once rather than for as long as one types. */
+    private var hasFailed = false
+
+    /** What tells the copy on the device now from any other, the same in every process. */
+    val mark get() = markOf(stored)
+
+    fun markOf(draft: SongContent?) = draft.hashCode()
+
+    /** Takes [draft], read from the device, for the copy there. */
+    suspend fun adopt(draft: SongContent?) = mutex.withLock { stored = draft }
+
+    /**
+     * Writes or removes the copy where it is not what is unsaved. Not cancellable once started: a pause is often the last
+     * thing the process does. A write that fails is only a copy lost, and is tried again with the next one.
+     */
+    suspend fun store() = withContext(NonCancellable + computation) {
+        mutex.withLock {
+            val draft = unsavedDraft()
+            if (draft == stored) return@withLock
+            try {
+                saveEditorDraft(draft)
+                stored = draft
+                hasFailed = false
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                if (!hasFailed) println("Could not store the editor's draft: ${exception::class.simpleName}")
+                hasFailed = true
+            }
+        }
+    }
+
+    /** Keeps the copy in line while [changes] report that the text may have changed, for a process that ends without a pause. */
+    suspend fun follow(changes: Flow<Unit>) = changes.atRest(TYPING_REST_MILLIS).collect { store() }
+}
+
+/** Short enough that a crash loses a line at most, long enough that a song is not written at every word. */
+private const val TYPING_REST_MILLIS = 2_000L

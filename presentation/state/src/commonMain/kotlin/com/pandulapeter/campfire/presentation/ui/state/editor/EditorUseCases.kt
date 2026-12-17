@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
 import com.pandulapeter.campfire.domain.api.songs.CreateSongFromTextUseCase
 import com.pandulapeter.campfire.domain.api.songs.DraftSongFromTextUseCase
 import com.pandulapeter.campfire.domain.api.songs.GetEditorDraftUseCase
+import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
 import com.pandulapeter.campfire.domain.api.songs.SaveEditorDraftUseCase
 import com.pandulapeter.campfire.presentation.localization.LocalizedStrings
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -42,6 +43,7 @@ import org.koin.core.annotation.Factory
  */
 @Factory
 class EditorUseCases(
+    internal val getSongContent: GetSongContentUseCase,
     internal val getEditorDraft: GetEditorDraftUseCase,
     internal val saveEditorDraft: SaveEditorDraftUseCase,
     internal val draftSongFromText: DraftSongFromTextUseCase,

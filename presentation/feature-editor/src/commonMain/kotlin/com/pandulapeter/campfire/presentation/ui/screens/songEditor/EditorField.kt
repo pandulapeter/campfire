@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.coerceIn
 
 /**
  * The editor's field, and what became of it on the way back from a saved state.
@@ -81,13 +82,17 @@ internal class EditorField(
  *
  * What this gives up is only ever wanted after a configuration change - a change of language or dark mode restores
  * through here as well - and the view model lives through those, so the field itself is handed to it ([retain]) and
- * taken back as it is, undo history included and however long. A new process gets the text and the caret, or for a
- * long document the draft the pause put on disk ([recovered]), or failing that the file.
+ * taken back as it is, undo history included and however long. A new process gets the text and the caret, or the draft
+ * on the device where that is newer, or for a long document that draft ([recovered]), or failing that the file.
+ *
+ * @param recovered The draft the last process left, null where it is the one the mark names.
+ * @param draftMark What names the draft on the device now, saved beside the text to tell which of the two is newer.
  */
 internal class EditorFieldSaver(
     private val retain: (TextFieldState) -> Unit,
     private val retained: () -> TextFieldState?,
-    private val recovered: () -> TextFieldState?,
+    private val recovered: (savedMark: Int?) -> TextFieldState?,
+    private val draftMark: () -> Int,
     private val fileText: () -> String,
 ) : Saver<EditorField, Any> {
 
@@ -96,7 +101,7 @@ internal class EditorFieldSaver(
         retain(textFieldState)
         val text = textFieldState.text.toString()
         return if (text.length <= LONG_DOCUMENT_LENGTH) {
-            listOf(text, textFieldState.selection.start, textFieldState.selection.end)
+            listOf(text, textFieldState.selection.start, textFieldState.selection.end, draftMark())
         } else {
             // Whether there was anything to lose, so that an untouched long file does not come back with an apology.
             listOf(text != fileText())
@@ -107,13 +112,14 @@ internal class EditorFieldSaver(
         retained()?.let { return EditorField(it) }
         val saved = value as List<*>
         return if (saved.size == 1) {
-            recovered()?.let { EditorField(it) }
+            recovered(null)?.let { EditorField(it) }
                 ?: EditorField(textFieldState = TextFieldState(initialText = fileText()), isDraftLost = saved[0] as Boolean)
         } else {
+            val text = recovered(saved.getOrNull(3) as Int?)?.text?.toString() ?: saved[0] as String
             EditorField(
                 TextFieldState(
-                    initialText = saved[0] as String,
-                    initialSelection = TextRange(start = saved[1] as Int, end = saved[2] as Int),
+                    initialText = text,
+                    initialSelection = TextRange(start = saved[1] as Int, end = saved[2] as Int).coerceIn(0, text.length),
                 )
             )
         }

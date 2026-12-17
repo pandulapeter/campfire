@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
 import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
 import com.pandulapeter.campfire.presentation.ui.tabs.readerTextOf
 import org.koin.core.annotation.Single
+import kotlin.concurrent.Volatile
 
 /**
  * What a song and its key look like on the screen, in the editor and in the PDF, and the folded text the pickers search:
@@ -169,7 +170,7 @@ class SongRenderer(
      * The text of a file as the editor shows it: in [notation], a file written before every file was in the standard
      * notation brought into it on the way, and with plain line breaks ([ChordProLineBreaks]), the only ones the field's
      * own typing and the toolbar write. The last answer is kept, since the view model's `hasUnsavedEditorChanges`
-     * asks again about the same file on every keystroke. It is only asked on the main thread, and the entry is an
+     * asks again about the same file on every keystroke, and the stored draft off the main thread. The entry is an
      * immutable [EditorText] replaced whole, so a read sees an old or a new entry, never half of one.
      */
     fun editorTextOf(fileText: String, notation: UserPreferences.Notation): String {
@@ -179,6 +180,7 @@ class SongRenderer(
         }
     }
 
+    @Volatile
     private var lastEditorText: EditorText? = null
 
     /** Follows the editor's text as it is typed, see `ChordProSummaryCache`; its key comes out in the standard notation. */

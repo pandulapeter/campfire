@@ -51,10 +51,12 @@
   stack only up to 100,000 characters of JSON (`MAX_SAVED_BACK_STACK_LENGTH`), so a huge setlist restores one screen
   short; search fields cap at 100 characters (`MAX_SEARCH_QUERY_LENGTH`, pickers included).
 - The editor field (undo included) survives configuration changes via the view model (`retainEditorField`). A long
-  document from a killed process takes its text from the draft; only if that is missing too does it open on the file,
-  with a snackbar.
-- **Editor draft**, for when no process is restored (iOS, desktop, web, a swiped-away Android task): written on every
-  pause (`onAppPaused`), removed once nothing is unsaved. On desktop quit it is settled before the process ends
+  document from a killed process takes its text from the draft, as any does whose draft was written after the state
+  was saved (`storedDraftMark`); only if that is missing too does it open on the file, with a snackbar.
+- **Editor draft**, for when no process is restored (iOS, desktop, web, a swiped-away Android task, a crash): written
+  2 s after the last change, every 10 s while typing goes on, and on every pause (`onAppPaused`), removed once nothing
+  is unsaved. Every write takes what is unsaved as it begins (`EditorDraftStore`), never a text handed to it, so none
+  brings back a saved or discarded one. A write that fails is silent. On desktop quit it is settled before the process ends
   (`settleSynchronizationBeforeExit`). A start that finds it reopens the editor on it behind the launch screen with a
   snackbar, or hands it to a restored editor (`recoveredEditorField`); kept while it holds unsaved text.
 - Confirmations, the export screen, and the tuner are never reopened.

@@ -17,8 +17,8 @@ import kotlinx.coroutines.sync.withLock
 import org.koin.core.annotation.Single
 
 /**
- * Holds no cache: the draft is read once per start and written on every pause. The lock is what keeps a pause's write
- * and the deletion that follows a save in the order they were asked for.
+ * Holds no cache: the draft is read once per start and written while the text is being typed. The lock is what keeps a
+ * write and the deletion that follows a save in the order they were asked for.
  */
 @Single
 internal class EditorDraftRepositoryImpl(

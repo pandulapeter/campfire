@@ -18,10 +18,11 @@ import kotlin.test.assertTrue
 
 class EditorFieldSaverTest {
 
-    private fun saver(recovered: () -> TextFieldState?) = EditorFieldSaver(
+    private fun saver(recovered: (savedMark: Int?) -> TextFieldState?) = EditorFieldSaver(
         retain = {},
         retained = { null },
         recovered = recovered,
+        draftMark = { MARK },
         fileText = { "file" },
     )
 
@@ -40,10 +41,22 @@ class EditorFieldSaverTest {
     }
 
     @Test
-    fun `a short document restores its own text and caret over a recovered draft`() {
-        val field = saver(recovered = { TextFieldState("draft") }).restore(listOf("short", 1, 2))
+    fun `a short document restores its own text and caret over the draft it was saved beside`() {
+        val field = saver(recovered = { mark -> TextFieldState("draft").takeIf { mark != MARK } }).restore(listOf("short", 1, 2, MARK))
         assertEquals("short", field.textFieldState.text.toString())
         assertEquals(TextRange(1, 2), field.textFieldState.selection)
         assertFalse(field.isDraftLost)
+    }
+
+    @Test
+    fun `a short document takes the draft written after it was saved with its caret where it was or at the end`() {
+        val saver = saver(recovered = { mark -> TextFieldState("new").takeIf { mark != MARK } })
+        assertEquals("new", saver.restore(listOf("older text", 1, 2, MARK + 1)).textFieldState.text.toString())
+        assertEquals(TextRange(1, 2), saver.restore(listOf("older text", 1, 2, MARK + 1)).textFieldState.selection)
+        assertEquals(TextRange(3), saver.restore(listOf("older text", 9, 9, MARK + 1)).textFieldState.selection)
+    }
+
+    private companion object {
+        const val MARK = 7
     }
 }

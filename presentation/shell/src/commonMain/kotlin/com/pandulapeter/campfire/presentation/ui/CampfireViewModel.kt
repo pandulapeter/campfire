@@ -372,7 +372,6 @@ class CampfireViewModel(
         backStack = navigator.backStack,
         userPreferences = userPreferences,
         arePreferencesLoaded = preferencesController.arePreferencesLoaded,
-        getSongContent = getSongContent,
         useCases = editorUseCases,
         images = editorUseCases.imagesFor(scope = viewModelScope, messageSink = messageSink, pictureWork = pictureWork),
         updateBackStack = { navigator.updateBackStack(update = it) },

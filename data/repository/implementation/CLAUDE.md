@@ -75,7 +75,7 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
   the import's duplicate check pass `useCache = false`. A generation counter stops a read begun before an invalidation
   from caching its text. `invalidations` is a `StateFlow`, not events, so a busy collector cannot lose one; the
   ViewModel re-reads all open texts on each value.
-- `EditorDraftRepositoryImpl`: writes serialized so a pause's write and the post-save deletion keep order.
+- `EditorDraftRepositoryImpl`: writes serialized, so one made while typing and the post-save deletion keep order.
 - `loadSongCredits` turns a failure into `SongCreditsState.Failed` (logged by class name only, like every catalogue
   failure) and null into `Unavailable`.
 
