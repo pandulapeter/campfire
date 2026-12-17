@@ -58,6 +58,10 @@ kotlin {
             // The shared link a first launch was installed from, see ui/platform/InstallReferrer.kt.
             implementation(libs.google.playInstallReferrer)
         }
+        iosTest.dependencies {
+            // A text field's hand-over to UIKit is driven through Compose's own.
+            implementation(libs.compose.ui.test)
+        }
         wasmJsMain.dependencies {
             // Opening URLs in a new tab and the browser's own file input.
             implementation(libs.kotlin.browser)

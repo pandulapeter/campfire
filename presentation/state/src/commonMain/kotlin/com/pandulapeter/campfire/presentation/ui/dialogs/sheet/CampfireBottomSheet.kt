@@ -76,7 +76,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import com.pandulapeter.campfire.presentation.ui.platform.CompactKeyboardEffect
-import com.pandulapeter.campfire.presentation.ui.platform.rememberKeyboardController
+import com.pandulapeter.campfire.presentation.ui.platform.keyboardLocals
 
 /**
  * The same surface color for every sheet and any Material container drawn inside it, including the calendar, and so
@@ -252,7 +252,7 @@ fun CampfireBottomSheet(
                         // On Android the sheet is a window whose view resolves its direction a frame after it is attached, so the
                         // first frame of a right-to-left language would be laid out left to right and its grids animate the flip.
                         LocalLayoutDirection provides currentLanguage.value.layoutDirection,
-                        LocalSoftwareKeyboardController provides rememberKeyboardController(),
+                        *keyboardLocals(),
                         LocalIsSheetClosing provides isClosing,
                         // A sheet nested inside this one's content is not the dialog the request was for.
                         LocalIsDialogCloseRequested provides false,

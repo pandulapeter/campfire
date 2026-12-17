@@ -26,8 +26,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import com.pandulapeter.campfire.presentation.ui.platform.rememberKeyboardController
+import com.pandulapeter.campfire.presentation.ui.platform.keyboardLocals
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
@@ -148,7 +147,7 @@ fun CampfireApp(
         LocalLayoutDirection provides currentLanguage.value.layoutDirection,
         LocalOverlayState provides viewModel.dialogHost.overlayState,
         LocalScreenPlayback provides viewModel.navigator.playback,
-        LocalSoftwareKeyboardController provides rememberKeyboardController(),
+        *keyboardLocals(),
         LocalPopupRoom provides rememberPopupRoom(),
         LocalTagColors provides rootPreferences.tagColors,
         LocalAreTooltipsEnabled provides rootPreferences.areTooltipsEnabled,
