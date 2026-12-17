@@ -64,7 +64,7 @@ internal class BackingWholeDraft(
     }
 
     /** The field that holds the whole draft's selection now, where the caret goes back to as the search closes. */
-    fun selectionArea(fallback: BackingDraftAreas.Area) = areaHolding(areas.value, state.selection.end) { fallback }
+    fun selectionArea() = areas.value.areaAt(state.selection.end)
 }
 
 /** The whole draft of the fields [style] and [chart], [activeArea] naming the one that last held the caret. */
@@ -81,14 +81,14 @@ internal fun rememberBackingWholeDraft(
     val typingRequest = remember(state, keyboardController) {
         TypingRequest(
             fieldFocusRequester = {
-                val text = state.text.toString()
-                areaHolding(BackingDraftAreas.split(text), state.selection.end) { activeArea.value }.let { if (it == BackingDraftAreas.Area.STYLE) style else chart }.fieldFocus
+                val area = areasOf(state.text.toString(), style.textFieldState.text.toString(), chart.textFieldState.text.toString()).areaAt(state.selection.end)
+                (if (area == BackingDraftAreas.Area.STYLE) style else chart).fieldFocus
             },
             keyboardController = keyboardController,
         )
     }
     val text = remember(state) { derivedStateOf { state.text.toString() } }
-    val areas = remember(text) { derivedStateOf { BackingDraftAreas.split(text.value) } }
+    val areas = remember(text, style, chart) { derivedStateOf { areasOf(text.value, style.text.value, chart.text.value) } }
     val search = rememberEditorSearch(textFieldState = state, text = text)
     LaunchedEffect(state) { mirrorWholeDraft(state, style, chart, activeArea) }
     return remember(state, typingRequest, search) { BackingWholeDraft(state = state, typingRequest = typingRequest, search = search, areas = areas) }
@@ -111,7 +111,7 @@ private data class SeenDrafts(
  * spans both). Else the fields or their caret moved (typing, a tap, an undo's split), and the whole draft is written from
  * them, its own history emptied, the draft's being the one.
  */
-private suspend fun mirrorWholeDraft(
+internal suspend fun mirrorWholeDraft(
     state: TextFieldState,
     style: BackingTextArea,
     chart: BackingTextArea,
@@ -131,11 +131,11 @@ private suspend fun mirrorWholeDraft(
     }.collect { seen ->
         val whole = seen.whole to seen.wholeSelection
         if (mirrored != null && whole != mirrored) {
-            val areas = BackingDraftAreas.split(seen.whole)
+            val areas = areasOf(seen.whole, seen.style, seen.chart)
             val end = seen.wholeSelection.end
-            val area = areaHolding(areas, end) { seen.activeArea }
-            val mappedEnd = areas.rangeIn(area, end until end)?.first ?: 0
-            val mappedStart = seen.wholeSelection.start.let { start -> areas.rangeIn(area, start until start)?.first } ?: mappedEnd
+            val area = areas.areaAt(end)
+            val mappedEnd = checkNotNull(areas.offsetIn(area, end))
+            val mappedStart = areas.offsetIn(area, seen.wholeSelection.start) ?: mappedEnd
             Snapshot.withMutableSnapshot {
                 listOf(style to areas.style, chart to areas.chart).forEach { (field, text) ->
                     when {
@@ -149,8 +149,8 @@ private suspend fun mirrorWholeDraft(
             mirrored = whole
             return@collect
         }
-        val joined = BackingDraftAreas.join(seen.style, seen.chart)
-        val areas = BackingDraftAreas.split(joined)
+        val areas = BackingDraftAreas.of(seen.style, seen.chart)
+        val joined = areas.draft
         val selection = TextRange(
             areas.offsetInDraft(seen.activeArea, seen.activeSelection.start),
             areas.offsetInDraft(seen.activeArea, seen.activeSelection.end),
@@ -163,6 +163,9 @@ private suspend fun mirrorWholeDraft(
     }
 }
 
-/** The area of [areas] holding the draft's offset [offset], or [fallback]'s where neither does. */
-private inline fun areaHolding(areas: BackingDraftAreas, offset: Int, fallback: () -> BackingDraftAreas.Area) =
-    BackingDraftAreas.Area.entries.firstOrNull { areas.rangeIn(it, offset until offset) != null } ?: fallback()
+/**
+ * The areas of the draft [whole] beside fields holding [style] and [chart]: the fields' own while they join to it, so that a
+ * line half typed in one stays there when a match is selected, and sorted anew once something else wrote it.
+ */
+private fun areasOf(whole: String, style: String, chart: String) =
+    BackingDraftAreas.of(style, chart).takeIf { it.draft == whole } ?: BackingDraftAreas.split(whole)

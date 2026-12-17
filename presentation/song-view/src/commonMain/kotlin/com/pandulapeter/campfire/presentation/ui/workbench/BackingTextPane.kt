@@ -145,7 +145,7 @@ internal fun BackingTextPane(
             // the editor.
             onDismiss = {
                 whole.search.close()
-                editing.areaOf(whole.selectionArea(fallback = editing.activeArea)).fieldFocus.requestFocus()
+                editing.areaOf(whole.selectionArea()).fieldFocus.requestFocus()
             },
         )
     }
