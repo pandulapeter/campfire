@@ -17,7 +17,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny
-import kotlin.time.Duration
 
 /**
  * Starts the page again once the browser has taken its graphics context away (the graphics process crashing, a driver
@@ -25,7 +24,7 @@ import kotlin.time.Duration
  * never makes another, so the app would go on running behind a blank canvas for good.
  *
  * What the page alone holds is written first, as on the way out of a desktop process, the editor's unsaved text among
- * it, which the next start restores. A sync run is stopped rather than waited for, since nothing can be seen meanwhile
+ * it, which the next start restores; an import cut off is told of there. A sync run is stopped rather than waited for, since nothing can be seen meanwhile
  * and the next start runs one. Not in the composition's own scope, which lives by the frames of that canvas.
  *
  * When the page is loaded, and whether it is, is index.html's to decide (`campfireRestart`).
@@ -40,7 +39,7 @@ internal fun GraphicsLossEffect(
     startWatchingGraphics(findAppCanvas()) {
         println("The browser took the graphics context away, starting the page again.")
         viewModel.viewModelScope.launch {
-            viewModel.appExitController.settleSynchronizationBeforeExit(syncGrace = Duration.ZERO)
+            viewModel.appExitController.settleBeforeRestart()
             restartPage(onRestarting)
         }
     }

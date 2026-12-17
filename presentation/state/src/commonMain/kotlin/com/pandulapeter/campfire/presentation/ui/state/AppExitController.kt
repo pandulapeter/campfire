@@ -160,19 +160,17 @@ class AppExitController(
      * is started next: dropped, the change made just before quitting would reach the other devices only the next time
      * this computer opens Campfire.
      * A run that is going is waited for, and so is one chained behind it, the metronome having been stopped first. Past
-     * [syncGrace] the run is stopped instead and its winding down waited for, briefly, since a stopped run writes its index and clears the marker
+     * [EXIT_SYNC_GRACE] the run is stopped instead and its winding down waited for, briefly, since a stopped run writes its index and clears the marker
      * that would otherwise have the next launch report it as interrupted and start no run of its own. Before any of
      * that, the stored editor draft is brought in line with the editor, written or removed, and what is still waiting
      * for its debounce (the text size, the metronome settings, the export options and the tempo and capo overrides)
      * is written, since the process ends right after.
      *
-     * @param syncGrace How long those runs may take: none at all for a web page that has to start again and whose next start
-     *   runs one anyway ([Duration.ZERO]).
      * @param isCalledOff Asked once everything has settled: whether something arrived meanwhile that keeps the app open. A
      *   run stopped for the process ending is then started again, since nobody asked for it to stop.
      * @return Whether the process is to end.
      */
-    suspend fun settleSynchronizationBeforeExit(syncGrace: Duration = EXIT_SYNC_GRACE, isCalledOff: () -> Boolean = { false }): Boolean {
+    suspend fun settleSynchronizationBeforeExit(isCalledOff: () -> Boolean = { false }): Boolean {
         isLeaving = true
         importWork.cancel()
         // A failure or a review that is up has written nothing and has already let the import flag go, so it is dropped
@@ -183,6 +181,35 @@ class AppExitController(
             importWork.isImporting.first { !it }
             importWork.settleBeforeExit()
         }
+        storeWhatIsHeld()
+        val hasSettled = withTimeoutOrNull(EXIT_SYNC_GRACE) {
+            // The state is the repository's own rather than syncState, which only follows it a hop to the main thread
+            // later and would still say nothing is going for a run that has just been started.
+            while (startScheduledSynchronization() != null) {
+                getSyncState().first { !it.isRunning }
+            }
+        } != null
+        if (!hasSettled) stopSynchronization()
+        isLeaving = !isCalledOff()
+        if (!isLeaving && !hasSettled) syncController.synchronizeLibrary()
+        return isLeaving
+    }
+
+    /**
+     * What a web page that has to start again by itself does first: what it alone holds is stored, and a sync run is
+     * stopped rather than waited for, since the next start runs one. Nobody chose to leave, so no import is dropped as
+     * [settleSynchronizationBeforeExit] drops them: one being written is let finish, and any other stays marked as
+     * unfinished, which the next start says. [isLeaving] stays unset for the same reason, as the queue would let go of
+     * what still waits in it.
+     */
+    suspend fun settleBeforeRestart() {
+        withTimeoutOrNull(EXIT_IMPORT_GRACE) { importWork.state.first { it != ImportWorkState.WRITING } }
+        storeWhatIsHeld()
+        stopSynchronization()
+    }
+
+    /** Stores what only the process holds, and ends what sounds or listens. */
+    private suspend fun storeWhatIsHeld() {
         // The stored draft is removed by a collector a few hops after the editor lets its text go, which a process that
         // ends now would not wait for: a Discard answered on the way out would come back as "unsaved changes restored".
         editorSession.storeEditorDraft()
@@ -193,22 +220,15 @@ class AppExitController(
         // The process ends right after this, and onCleared's detached write would race it - or, on a macOS Quit, never
         // run. Before the sync wait, so that an override written now is in the library a run that is still to start carries.
         pendingWrites.flushAll()
-        val isSyncing = { state: SyncState -> state is SyncState.Connected && state.isSyncing }
-        val hasSettled = withTimeoutOrNull(syncGrace) {
-            // The state is the repository's own rather than syncState, which only follows it a hop to the main thread
-            // later and would still say nothing is going for a run that has just been started.
-            while (startScheduledSynchronization() != null) {
-                getSyncState().first { !isSyncing(it) }
-            }
-        } != null
-        if (!hasSettled) {
-            syncController.cancelSynchronization()
-            withTimeoutOrNull(EXIT_SYNC_STOP_GRACE) { getSyncState().first { !isSyncing(it) } }
-        }
-        isLeaving = !isCalledOff()
-        if (!isLeaving && !hasSettled) syncController.synchronizeLibrary()
-        return isLeaving
     }
+
+    /** Stops a run that is going and waits, briefly, for it to wind down. */
+    private suspend fun stopSynchronization() {
+        syncController.cancelSynchronization()
+        withTimeoutOrNull(EXIT_SYNC_STOP_GRACE) { getSyncState().first { !it.isRunning } }
+    }
+
+    private val SyncState.isRunning get() = this is SyncState.Connected && isSyncing
 
     /**
      * Called by the app whenever it stops being the one in front (ON_PAUSE), which is the last moment it is certainly

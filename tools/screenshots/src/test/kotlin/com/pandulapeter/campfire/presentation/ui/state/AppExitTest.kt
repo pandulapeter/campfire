@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.float
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
@@ -200,6 +201,19 @@ internal class AppExitTest {
     }
 
     @Test
+    fun `a page starting again by itself stores the unsaved text and leaves an import to be told of as cut off`() = runAppTest {
+        openEditor()
+        typeLine()
+        runOnIdle { viewModel.importController.importFiles(listOf(ImportedFile(name = "songs.zip", bytes = twoSongArchive()))) }
+        waitForLibrary { isImportMarkedUnfinished() }
+        // Waiting behind the first, which a desktop quit drops on purpose as well.
+        runOnIdle { viewModel.importController.importFiles(listOf(ImportedFile(name = "more.zip", bytes = twoSongArchive()))) }
+        runBlocking { viewModel.appExitController.settleBeforeRestart() }
+        assertTrue(TYPED_TEXT in editorDraft().readText())
+        assertTrue(isImportMarkedUnfinished(), "The next start would not say that the import was lost.")
+    }
+
+    @Test
     fun `an exit called off by a file opened meanwhile drops the review that was up and imports the file`() = runAppTest {
         runOnIdle { viewModel.importController.importFiles(listOf(ImportedFile(name = "songs.zip", bytes = twoSongArchive()))) }
         waitForLibrary { viewModel.importReportState.importReport.value is ImportReport.Review }
@@ -254,6 +268,8 @@ internal class AppExitTest {
             }
         }
     }.toByteArray()
+
+    private fun AppTestScope.isImportMarkedUnfinished() = storedPreferences()["isImportUnfinished"]?.jsonPrimitive?.booleanOrNull == true
 
     private fun AppTestScope.stagingFolder() = File(dataDirectory, "imports")
 
