@@ -1,0 +1,68 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.abc.implementation
+
+import com.pandulapeter.campfire.abc.api.AbcPerformance
+import com.pandulapeter.campfire.abc.api.AbcRendering
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+
+/**
+ * Tunes abc2svg would never finish, refused in the real engine of each platform: on the web and iOS nothing could
+ * interrupt it, and on Android and the desktop only QuickJS's timeout would, after holding every other tune back.
+ */
+class AbcEndlessTunesTest {
+
+    private val renderer = AbcRendererImpl()
+
+    @Test
+    fun `a note length divided by zero is refused where it stands whatever the text around it`() = runTest {
+        assertRefusedAt("C/0 z//00 [CE]/0 {c/0}D|", 3 to 1, 3 to 5, 3 to 14, 3 to 19)
+        // abc2svg reads each of these as music, though an unclosed quote, decoration, or field looks like it hides the note.
+        assertRefusedAt("C ! D/0 E|", 3 to 5)
+        assertRefusedAt("C \"abc D/0 E|", 3 to 8)
+        assertRefusedAt("[C:D/0 E|", 3 to 4)
+        assertRefusedAt("   E: D/0 E|", 3 to 7)
+        assertRefusedAt("\"a\\\"b\" D/0 E|", 3 to 8)
+        assertRefusedAt("C \\% D/0 E|", 3 to 5)
+        assertRefusedAt("C ![L:1/4] D/0|", 3 to 15)
+        assertRefusedAt("%%linebreak !\nC D ! E/0 F|", 4 to 7)
+        assertRefusedAt("  %%beginps\n C/0 D|\n%%endps", 4 to 2)
+    }
+
+    @Test
+    fun `a note length too long to count is refused where it stands`() = runTest {
+        assertRefusedAt("C4294967296|", 3 to 1)
+        assertRefusedAt("C134217728|", 3 to 1)
+        assertRefusedAt("[C65536E]65536|", 3 to 2, 3 to 9)
+    }
+
+    @Test
+    fun `a zero or a long number outside a note length is drawn and heard`() = runTest {
+        listOf(
+            "C/10 D/02 E0/2 F/|",
+            "w: 1/0 99999999\n% C/0\n\"C/0\"C !1/0!D [Q:1/4=99]E F % G/0\n%%begintext\nC/0 99999999\n%%endtext",
+        ).forEach { body ->
+            val tune = "X:1\nT:1/0 99999999\nL:1/4\nK:C\n$body\n"
+            assertIs<AbcRendering.Systems>(renderer.render(tune, width = 800, transposition = 0), body)
+            assertIs<AbcPerformance.Tunes>(renderer.perform(tune, transposition = 0), body)
+        }
+    }
+
+    /** [body] under a header of three lines is neither drawn nor heard, and reported at each of [positions] alone. */
+    private suspend fun assertRefusedAt(body: String, vararg positions: Pair<Int, Int>) {
+        val tune = "X:1\nL:1/4\nK:C\n$body\n"
+        val rendering = assertIs<AbcRendering.Failed>(renderer.render(tune, width = 800, transposition = 0), body)
+        assertEquals(positions.toList(), rendering.messages.map { it.line to it.column }, body)
+        assertIs<AbcPerformance.Failed>(renderer.perform(tune, transposition = 0), body)
+    }
+}

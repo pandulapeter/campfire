@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.abc.implementation
 
-import com.pandulapeter.campfire.abc.api.AbcMessage
 import com.pandulapeter.campfire.abc.api.AbcRenderer
 import com.pandulapeter.campfire.abc.api.AbcRendering
 import kotlinx.coroutines.test.runTest
@@ -62,13 +61,6 @@ class AbcRendererMessagesTest {
         val rendering = assertIs<AbcRendering.Systems>(renderer.render("X:1\nK:C\nC !xyz! D !trill! E|\n!xyz!F +xyz+G|\n", width = 800, transposition = 0))
         val placed = rendering.messages.filter { "xyz" in it.text }.map { it.line to it.column }.toSet()
         assertEquals(setOf(2 to 2, 3 to 0, 3 to 7), placed)
-    }
-
-    @Test
-    fun `a note length divided by zero is reported where it stands never handed to abc2svg`() = runTest {
-        val rendering = assertIs<AbcRendering.Failed>(renderer.render("X:1\nK:C\nC2 D/0 E|\n", width = 800, transposition = 0))
-        assertEquals(listOf(AbcMessage(text = ZERO_DURATION_MESSAGE, line = 2, column = 4)), rendering.messages)
-        assertIs<AbcRendering.Systems>(renderer.render(TUNE, width = 800, transposition = 0))
     }
 
     @Test

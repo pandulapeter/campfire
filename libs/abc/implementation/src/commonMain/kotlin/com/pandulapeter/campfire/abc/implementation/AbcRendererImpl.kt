@@ -31,17 +31,13 @@ internal class AbcRendererImpl : AbcRenderer {
     override suspend fun render(tune: String, width: Int, transposition: Int, tablature: AbcTablature?): AbcRendering {
         if (tune.length > MAX_TUNE_LENGTH) return AbcRendering.Failed("A tune longer than $MAX_TUNE_LENGTH characters")
         if (voiceCountOf(tune) > MAX_TUNE_VOICES) return AbcRendering.Failed("A tune of more than $MAX_TUNE_VOICES voices")
-        val readable = withSeparatorsBlanked(tune)
-        val zeroDurations = zeroDurationsIn(readable)
-        if (zeroDurations.isNotEmpty()) return AbcRendering.Failed(ZERO_DURATION_MESSAGE, zeroDurations)
-        return rendered(readable, width, transposition, tablature)
+        return rendered(withSeparatorsBlanked(tune), width, transposition, tablature)
     }
 
     override suspend fun perform(tune: String, transposition: Int): AbcPerformance {
         if (tune.length > MAX_TUNE_LENGTH) return AbcPerformance.Failed("A tune longer than $MAX_TUNE_LENGTH characters")
         if (voiceCountOf(tune) > MAX_TUNE_VOICES) return AbcPerformance.Failed("A tune of more than $MAX_TUNE_VOICES voices")
         val readable = withSeparatorsBlanked(tune)
-        if (zeroDurationsIn(readable).isNotEmpty()) return AbcPerformance.Failed(ZERO_DURATION_MESSAGE)
         // The host tells a performance from a rendering by its first line, so every engine runs both through one call.
         val header = "$PERFORM_LINE\n%%transpose $transposition\n"
         return try {

@@ -33,12 +33,12 @@ var abc2svg = {
 function campfireRender() {
 	var source = hostRenderInput()
 	if (source.lastIndexOf(CAMPFIRE_PERFORM, 0) == 0) return campfirePerform(source)
-	var systems = [], errors = [], records = []
+	var systems = [], errors = [], records = [], refusals = []
 	var user = {
 		read_file: function () { return "" },
 		errmsg: function (message, line, column) {
 			errors.push(message)
-			records.push(campfireMessagePosition(line) + "\u0002" + campfireMessagePosition(column) + "\u0002" + String(message).replace(/[\u0000-\u0002]/g, " "))
+			records.push(campfireRecord(line, column, message))
 		},
 		img_out: function (svg) { systems.push(svg) },
 		// Each note drawn is boxed by an invisible rectangle naming where it is written, as abc2svg's own editor boxes
@@ -52,9 +52,25 @@ function campfireRender() {
 	}
 	// loadjs is synchronous here, so every module the text asks for has been evaluated once this returns.
 	abc2svg.modules.load(source, null, function (message) { errors.push(message) })
-	// A tune is untrusted text (a shared link, an import, a paste), and abc2svg evaluates a %%beginjs block's script as
-	// is. Its hook is replaced per instance, since the constructor sets the prototype's methods again on every call.
-	var abc = new abc2svg.Abc(user), doBeginEnd = abc.do_begin_end
+	var abc = campfireGuarded(new abc2svg.Abc(user), errors, refusals)
+	campfireFretTablature(abc, campfireTablatureOf(source))
+	campfireRead(abc, source, refusals)
+	if (refusals.length > 0) return campfireRefusal(refusals)
+	return (systems.length > 0 ? systems.join("\u0000") : "\u0000" + errors.join("\n")) + "\u0001" + records.join("\u0001")
+}
+
+// An Abc instance made safe for a tune, which is untrusted text (a shared link, an import, a paste). Its hooks are
+// replaced per instance, since the constructor sets the prototype's methods again on every call.
+//
+// abc2svg evaluates a %%beginjs block's script as is, so the block is ignored.
+//
+// abc2svg never finishes a note whose length it cannot count in whole numbers: one divided by zero, or one so long that
+// a 32-bit shift empties it. Nothing can interrupt it on the web and iOS, so such a note is never read: it is added to
+// refusals, and the tune is then refused. What is a note is abc2svg's own decision, since new_note is called where it has
+// found one; telling that from the text instead would mean reading quotes, decorations, fields, blocks, and macros
+// exactly as abc2svg does, each difference being a tune that hangs the app.
+function campfireGuarded(abc, errors, refusals) {
+	var doBeginEnd = abc.do_begin_end, newNote = abc.new_note
 	abc.do_begin_end = function (type) {
 		if (type == "js") {
 			errors.push("%%beginjs is ignored")
@@ -62,9 +78,74 @@ function campfireRender() {
 		}
 		return doBeginEnd.apply(this, arguments)
 	}
-	campfireFretTablature(abc, campfireTablatureOf(source))
-	abc.tosvg("tune", source)
-	return (systems.length > 0 ? systems.join("\u0000") : "\u0000" + errors.join("\n")) + "\u0001" + records.join("\u0001")
+	abc.new_note = function () {
+		var parse = abc.get_parse(), line = parse.line
+		var end = campfireNoteEnd(line.buffer, line.index)
+		var found = campfireEndlessLengths(line.buffer.slice(line.index, end))
+		if (found.length == 0) return newNote.apply(this, arguments)
+		found.forEach(function (length) {
+			refusals.push({ message: length.message, offset: parse.istart + line.index + length.index, file: parse.file })
+		})
+		// Past the note, as abc2svg itself goes on after one it cannot read, so that every such length is reported.
+		line.index = end
+	}
+	return abc
+}
+
+// Reads the tune. What abc2svg throws over the gap a refused note leaves says nothing about the tune, so it is dropped.
+function campfireRead(abc, source, refusals) {
+	try {
+		abc.tosvg("tune", source)
+	} catch (error) {
+		if (refusals.length == 0) throw error
+	}
+}
+
+// An index of the text that no part of the note starting at start reaches past. It may well be past the note's own end,
+// over notes that follow it and are read next: only text that is no music (a chord symbol, a lyric) must not be in it.
+function campfireNoteEnd(text, start) {
+	var end = start
+	if (text[start] == "[") {
+		end = text.indexOf("]", start) + 1
+		// A bracket inside a decoration does not end the chord, so where one may be, the chord may reach anywhere.
+		if (end == 0 || text.slice(start, end).split("!").length % 2 == 0) return text.length
+	}
+	var rest = /^[\^_=A-Ga-gxz',\/0-9]*/.exec(text.slice(end))[0]
+	return Math.max(end + rest.length, start + 1)
+}
+
+// The lengths among a note's characters that abc2svg would not finish. A chord's length multiplies its notes', and both
+// multiply a unit of at most a whole note, so this bound on each keeps the product far below 32 bits.
+var CAMPFIRE_MAX_NOTE_LENGTH = 1000
+
+function campfireEndlessLengths(note) {
+	var found = [], pattern = /(\d*)(\/*)(\d*)/g, match
+	while (pattern.lastIndex < note.length) {
+		match = pattern.exec(note)
+		if (match[0] == "") {
+			pattern.lastIndex++
+			continue
+		}
+		if (match[3] && Number(match[3]) == 0) {
+			found.push({ index: match.index + match[1].length, message: "A note length divided by zero" })
+		} else if (Number(match[1]) / (Number(match[3]) || 1) > CAMPFIRE_MAX_NOTE_LENGTH) {
+			found.push({ index: match.index, message: "A note length of more than " + CAMPFIRE_MAX_NOTE_LENGTH + " units" })
+		}
+	}
+	return found
+}
+
+// What is returned for a tune with notes that were refused: no systems, and those notes alone as the messages.
+function campfireRefusal(refusals) {
+	return "\u0000" + refusals[0].message + refusals.map(function (refusal) {
+		var before = refusal.file.slice(0, refusal.offset).split("\n")
+		return "\u0001" + campfireRecord(before.length - 1, before[before.length - 1].length, refusal.message)
+	}).join("")
+}
+
+// One message as the host reads it (campfireRender).
+function campfireRecord(line, column, message) {
+	return campfireMessagePosition(line) + "\u0002" + campfireMessagePosition(column) + "\u0002" + String(message).replace(/[\u0000-\u0002]/g, " ")
 }
 
 // The class of a note's box in a rendering, which the host reads apart from what is drawn.
@@ -85,7 +166,7 @@ var CAMPFIRE_MAX_EVENTS = 50000
 // when heard, its time in the tune, its length, its voice, its offset in the source, and its chord symbol, if any), and
 // every pitch heard ("N": when, how long, the voice, the offset, and the MIDI note), a percussion voice's left out.
 function campfirePerform(source) {
-	var errors = [], records = [], lines = [], overflow = false
+	var errors = [], records = [], refusals = [], lines = [], overflow = false
 	// Asked of this abc2svg rather than of ToAudio, which is a global of its own: a page's second engine starts with a new
 	// abc2svg object, which the generator read for the first one has given nothing.
 	if (typeof abc2svg.play_next != "function") abc2svg.loadjs("sndgen-1.js")
@@ -93,22 +174,16 @@ function campfirePerform(source) {
 		read_file: function () { return "" },
 		errmsg: function (message, line, column) {
 			errors.push(message)
-			records.push(campfireMessagePosition(line) + "\u0002" + campfireMessagePosition(column) + "\u0002" + String(message).replace(/[\u0000-\u0002]/g, " "))
+			records.push(campfireRecord(line, column, message))
 		},
 		get_abcmodel: function (first, voices) {
 			if (!overflow) overflow = !campfirePerformTune(first, voices, lines)
 		}
 	}
 	abc2svg.modules.load(source, null, function (message) { errors.push(message) })
-	var abc = new abc2svg.Abc(user), doBeginEnd = abc.do_begin_end
-	abc.do_begin_end = function (type) {
-		if (type == "js") {
-			errors.push("%%beginjs is ignored")
-			return
-		}
-		return doBeginEnd.apply(this, arguments)
-	}
-	abc.tosvg("tune", source)
+	var abc = campfireGuarded(new abc2svg.Abc(user), errors, refusals)
+	campfireRead(abc, source, refusals)
+	if (refusals.length > 0) return campfireRefusal(refusals)
 	return (overflow ? "!" : lines.join("\n")) + "\u0001" + records.join("\u0001")
 }
 
