@@ -76,12 +76,13 @@ internal object ChordProTabColumns {
     private fun contentOf(line: String, column: IntRange, replacements: List<Pair<IntRange, String>>) = buildString {
         val end = minOf(column.last + 1, line.length)
         var consumedUntil = column.first
-        replacements.forEach { (range, replacement) ->
-            if (range.first >= column.first && range.last < end) {
-                append(line, consumedUntil, range.first)
-                append(replacement)
-                consumedUntil = range.last + 1
-            }
+        // Looked up rather than looked for from the line's start: a line has a column for nearly every number it holds.
+        var index = replacements.binarySearchBy(column.first) { it.first.first }.let { if (it >= 0) it else -it - 1 }
+        while (index < replacements.size && replacements[index].first.last < end) {
+            val (range, replacement) = replacements[index++]
+            append(line, consumedUntil, range.first)
+            append(replacement)
+            consumedUntil = range.last + 1
         }
         append(line, consumedUntil, end)
     }

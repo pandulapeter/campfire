@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.tabs
 
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import kotlin.test.Test
@@ -177,4 +178,10 @@ class ChordProTabTransposerTest {
             ChordProTabTransposer.transpose(listOf("     C", "e|-9-0-|", "B|---0-|"), 1) { it },
         )
     }
+
+    @Test
+    fun `a staff of one long line is moved in time that stays in proportion to it`() =
+        assertTakesTimeInProportion(wholeSize = 64 * 256, inputOf = { frets -> listOf("e|" + "--9".repeat(frets) + "|", "B|" + "--1".repeat(frets) + "|") }) { lines ->
+            ChordProTabTransposer.transpose(lines, 1) { it }
+        }
 }
