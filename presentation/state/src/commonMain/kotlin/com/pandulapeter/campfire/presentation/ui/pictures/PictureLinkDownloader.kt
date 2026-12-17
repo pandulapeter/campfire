@@ -33,7 +33,7 @@ class PictureLinkDownloader(
      */
     suspend fun picture(url: String): ImportedFile? = when (val result = work.track { download(url) }) {
         is PictureDownload.Picture -> ImportedFile(name = url, bytes = result.bytes)
-        PictureDownload.TooLarge -> ImportedFile.unread(url, isTooLarge = true)
+        PictureDownload.TooLarge -> ImportedFile.unread(url, ImportedFile.UnreadReason.TOO_LARGE)
         PictureDownload.NotAPicture -> null.also { messageSink.sendMessage(Message.PictureLinkNotPicture) }
         PictureDownload.Missing -> null.also { messageSink.sendMessage(Message.PictureLinkMissing) }
         PictureDownload.Unreachable -> null.also { messageSink.sendMessage(Message.PictureLinkUnreachable) }

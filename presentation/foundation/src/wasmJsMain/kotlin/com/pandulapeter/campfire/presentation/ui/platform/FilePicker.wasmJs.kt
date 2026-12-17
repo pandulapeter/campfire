@@ -339,7 +339,7 @@ private suspend fun JsAny.toImportedFile(budget: ImportBudget, isInFolder: Boole
     if (isInFolder && !LibraryFiles.isImportableFileName(name) && (LibraryFiles.isBinaryFileName(name) || !isWorthReading())) {
         return ImportedFile.unread(name)
     }
-    if (receiver == null) return budget.read(name = name, size = size) { readWhole(name) }
+    if (receiver == null) return budget.read(name = name, size = size) { readWhole(name) } ?: ImportedFile.unread(name, ImportedFile.UnreadReason.COULD_NOT_READ)
     val head = try {
         fileHead(this, ImportLimits.SNIFF_LENGTH).await<JsAny?>()?.toByteArray()
     } catch (exception: CancellationException) {
@@ -347,7 +347,7 @@ private suspend fun JsAny.toImportedFile(budget: ImportBudget, isInFolder: Boole
     } catch (exception: Throwable) {
         println("Could not read \"$name\": ${exception.message}")
         null
-    } ?: return ImportedFile.unread(name)
+    } ?: return ImportedFile.unread(name, ImportedFile.UnreadReason.COULD_NOT_READ)
     val file = PickedFile(this)
     return budget.take(
         name = name,
@@ -355,7 +355,7 @@ private suspend fun JsAny.toImportedFile(budget: ImportBudget, isInFolder: Boole
         head = head,
         readBytes = { readWhole(name) },
         stage = { receiver.receive(name = name, announcedSize = size) { archive -> archive.take(file = file, size = size) {} } },
-    )
+    ) ?: ImportedFile.unread(name, ImportedFile.UnreadReason.COULD_NOT_READ)
 }
 
 private suspend fun JsAny.readWhole(name: String) = try {
@@ -365,7 +365,7 @@ private suspend fun JsAny.readWhole(name: String) = try {
 } catch (exception: Throwable) {
     println("Could not read \"$name\": ${exception.message}")
     null
-} ?: ByteArray(0)
+}
 
 private suspend fun JsAny.isWorthReading() = try {
     fileHead(this, ImportLimits.SNIFF_LENGTH).await<JsAny?>()?.toByteArray()?.let(ImportBudget::isWorthReadingUnknown) == true

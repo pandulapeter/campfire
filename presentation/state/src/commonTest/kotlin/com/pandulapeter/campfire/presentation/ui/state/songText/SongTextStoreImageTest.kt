@@ -109,7 +109,7 @@ class SongTextStoreImageTest {
         val sink = MessageSink(backgroundScope)
         val store = files.songTextStore(backgroundScope, sink)
         store.addMissingImage(FILE, missingName = "photo.jpg") { listOf(ImportedFile("notes.txt", ByteArray(0))) }
-        store.addMissingImage(FILE, missingName = "photo.jpg") { listOf(ImportedFile.unread("huge.jpg", isTooLarge = true)) }
+        store.addMissingImage(FILE, missingName = "photo.jpg") { listOf(ImportedFile.unread("huge.jpg", ImportedFile.UnreadReason.TOO_LARGE)) }
         runCurrent()
         assertEquals(emptyList(), files.writes)
         assertEquals(

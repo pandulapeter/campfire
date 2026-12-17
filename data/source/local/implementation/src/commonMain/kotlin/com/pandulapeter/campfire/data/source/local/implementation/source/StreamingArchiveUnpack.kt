@@ -199,7 +199,7 @@ internal class StreamingArchiveUnpack(
             deleteStagedSince(files = filesBefore, archives = archivesBefore)
             logger.log("Could not unpack \"$name\": ${exception.message}")
             val isPastLimits = exception is ArchiveLimitException
-            listOf(ImportedFile.unread(name, isTooLarge = isPastLimits, isUnopenedArchive = !isPastLimits))
+            listOf(ImportedFile.unread(name, if (isPastLimits) ImportedFile.UnreadReason.TOO_LARGE else ImportedFile.UnreadReason.UNOPENED_ARCHIVE))
         }
     }
 

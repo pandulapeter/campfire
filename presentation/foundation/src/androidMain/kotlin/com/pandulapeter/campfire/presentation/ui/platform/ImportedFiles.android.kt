@@ -49,7 +49,7 @@ fun List<Uri>.toImportedFiles(context: Context, receiver: ArchiveReceiver? = arc
         } catch (exception: Exception) {
             println("Could not read \"$uri\": ${exception.message}")
             null
-        } ?: ImportedFile.unread(name)
+        } ?: ImportedFile.unread(name, ImportedFile.UnreadReason.COULD_NOT_READ)
     }
 }
 

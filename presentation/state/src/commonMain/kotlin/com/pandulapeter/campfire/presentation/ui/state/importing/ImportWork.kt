@@ -448,12 +448,12 @@ class ImportWork(
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: StagingRefusedException.TooLarge) {
-        ImportedFile.unread(file.name, isTooLarge = true)
+        ImportedFile.unread(file.name, ImportedFile.UnreadReason.TOO_LARGE)
     } catch (exception: Exception) {
         // A file only a song could attach is no reason to refuse the songs it came with.
         if (exception.isOutOfSpace() && !file.isCompanion) throw ArchiveNotReceivedException(exception)
         println("Could not receive \"${file.name}\": ${exception.message}")
-        ImportedFile.unread(file.name)
+        ImportedFile.unread(file.name, ImportedFile.UnreadReason.COULD_NOT_READ)
     }
 
     /**

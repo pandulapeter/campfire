@@ -143,7 +143,7 @@ internal class IosFilePicker(
         return withContext(Dispatchers.IO) {
             val budget = ImportBudget()
             val receiver = if (isImport) archiveReceiver() else null
-            urls.mapNotNull { url ->
+            urls.map { url ->
                 val isCopy = url.isTemporaryCopy()
                 url.readImportedFile(budget, receiver = receiver, isOwnedCopy = isCopy).also {
                     // The picker was asked for copies, so this file is the app's own and nobody else's. Deleted
@@ -151,7 +151,7 @@ internal class IosFilePicker(
                     // never one of these - that path is IosFileImport's, and it makes the same distinction. An
                     // archive being received is moved into the staging folder instead, which deletes what it leaves.
                     if (isCopy && it?.receiving == null) url.deleteTemporaryFile()
-                }
+                } ?: ImportedFile.unread(url.lastPathComponent.orEmpty(), ImportedFile.UnreadReason.COULD_NOT_READ)
             }
         }
     }
@@ -306,7 +306,7 @@ internal class IosFilePicker(
  * Read through an `NSFileCoordinator`, because `LSSupportsOpeningDocumentsInPlace` means a file opened with
  * Campfire is the user's own where it lies - an iCloud Drive song that may not be on this device at all, or one
  * another app is in the middle of writing. The coordinated read is what downloads the first and waits for the
- * second; an uncoordinated one simply answers nothing, and the user is told their song was skipped. Blocking for
+ * second; an uncoordinated one simply answers nothing, and the user is told their song could not be read. Blocking for
  * as long as that takes, so not for the main thread - doubly so, since a coordinated read asked for on the main
  * thread can deadlock against a file presenter that answers on it.
  *
@@ -362,7 +362,7 @@ internal fun NSURL.readImportedFile(
                 }
             }
             // A coordination that was refused - a file that could not be downloaded, a writer that never finished -
-            // says why, which is worth the log line: the import itself can only report the file as skipped.
+            // says why, which is worth the log line: the import itself can only report that the file could not be read.
             error.value?.let { println("Could not read \"${this@readImportedFile}\": ${it.localizedDescription}") }
         }
         file

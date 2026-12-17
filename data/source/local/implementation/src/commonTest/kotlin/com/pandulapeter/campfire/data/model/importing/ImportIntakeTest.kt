@@ -139,7 +139,7 @@ internal class ImportIntakeTest {
         val song = budget.take("huge.txt", ImportLimits.MAX_TEXT_FILE_SIZE + 1, textHead, readBytes = { error("read") }, stage = { error("staged") })
         val video = budget.take("video.avi", 100, ByteArray(100), readBytes = { error("read") }, stage = { error("staged") })
 
-        assertEquals(ImportedFile.unread("huge.txt", isTooLarge = true), song)
+        assertEquals(ImportedFile.unread("huge.txt", ImportedFile.UnreadReason.TOO_LARGE), song)
         assertEquals(ImportedFile.unread("video.avi"), video)
     }
 

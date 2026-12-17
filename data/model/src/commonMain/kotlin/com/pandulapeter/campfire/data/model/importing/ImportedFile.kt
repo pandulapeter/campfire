@@ -16,10 +16,8 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
  * decided about it. [name] is a plain file name; entries coming out of an archive have their path stripped.
  *
  * A file that was not read is handed over all the same, with no bytes, so that it is reported rather than lost: one
- * the import would not look inside reads as skipped by its extension, one that could not be read holds nothing to
- * import, and one that was left unread for its size says so through [isTooLarge], see [ImportLimits]. An archive
- * nested in another that could not be opened (damaged, cut off, or protected by a password) says so through
- * [isUnopenedArchive], so that it is reported as that rather than as a file of a kind the import does not take.
+ * the import would not look inside reads as skipped by its extension, and any other says why through [unreadReason], so
+ * that it is reported as that rather than as a file of a kind the import does not take.
  *
  * [isPlainTextByContent] marks a file kept for its bytes alone, under a name the import does not know: read as plain
  * text, and only where it has the structure of a chord sheet. The flag is carried rather than the name changed, since
@@ -53,8 +51,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 data class ImportedFile(
     val name: String,
     val bytes: ByteArray,
-    val isTooLarge: Boolean = false,
-    val isUnopenedArchive: Boolean = false,
+    val unreadReason: UnreadReason? = null,
     val isPlainTextByContent: Boolean = false,
     val images: List<ImportedImage> = emptyList(),
     val staged: StagedFile? = null,
@@ -65,6 +62,20 @@ data class ImportedFile(
     val isCompanion: Boolean = false,
     val folder: String? = null,
 ) {
+
+    /** Why a file was not read, where it is not for being of a kind the import does not look inside. */
+    enum class UnreadReason {
+        /** Larger than [ImportLimits] allows. */
+        TOO_LARGE,
+
+        /** An archive nested in another that could not be opened: damaged, cut off, or protected by a password. */
+        UNOPENED_ARCHIVE,
+
+        /** There, but refused: no permission, a cloud file with no connection, a damaged or encrypted entry of an archive. */
+        COULD_NOT_READ,
+    }
+
+    val isTooLarge get() = unreadReason == UnreadReason.TOO_LARGE
 
     /**
      * [name] without its extension, which titles a song that names none itself. A file kept for its text loses only an
@@ -91,7 +102,7 @@ data class ImportedFile(
             )
 
     override fun equals(other: Any?) = this === other || (
-        other is ImportedFile && name == other.name && isTooLarge == other.isTooLarge && isUnopenedArchive == other.isUnopenedArchive &&
+        other is ImportedFile && name == other.name && unreadReason == other.unreadReason &&
             isPlainTextByContent == other.isPlainTextByContent && bytes.contentEquals(other.bytes) && images == other.images &&
             staged == other.staged && receiving == other.receiving && setlistSongTitles == other.setlistSongTitles &&
             isPageText == other.isPageText && pageMarks == other.pageMarks && isCompanion == other.isCompanion &&
@@ -99,7 +110,7 @@ data class ImportedFile(
         )
 
     override fun hashCode() =
-        31 * (31 * (31 * (31 * (31 * (31 * name.hashCode() + isTooLarge.hashCode()) + isUnopenedArchive.hashCode()) + isPlainTextByContent.hashCode()) +
+        31 * (31 * (31 * (31 * (31 * name.hashCode() + unreadReason.hashCode()) + isPlainTextByContent.hashCode()) +
             bytes.contentHashCode()) + images.hashCode()) +
             31 * (31 * staged.hashCode() + receiving.hashCode()) + 31 * setlistSongTitles.hashCode() + 31 * isPageText.hashCode() + 31 * pageMarks.hashCode() +
             folder.hashCode()
@@ -107,7 +118,6 @@ data class ImportedFile(
     companion object {
 
         /** [name] as a file nobody read, see the class. */
-        fun unread(name: String, isTooLarge: Boolean = false, isUnopenedArchive: Boolean = false) =
-            ImportedFile(name = name, bytes = ByteArray(0), isTooLarge = isTooLarge, isUnopenedArchive = isUnopenedArchive)
+        fun unread(name: String, reason: UnreadReason? = null) = ImportedFile(name = name, bytes = ByteArray(0), unreadReason = reason)
     }
 }

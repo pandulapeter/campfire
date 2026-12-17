@@ -39,7 +39,8 @@
 - An archive reaches the preparation staged and goes to the streaming unpack; the received archive stays with its
   request for Try again. An archive that cannot be opened (damaged, cut off, or with nothing but entries protected by a
   password), nested ones too, is reported as that (`UNOPENED_ARCHIVE`), never as unsupported; one past the entry or
-  directory caps (`ArchiveLimitException`) as too large; lack of space and past 4 GB without ZIP64 end the preparation.
+  directory caps (`ArchiveLimitException`) as too large; a file or entry that is there but could not be read (no
+  permission, a cloud file offline, damaged) as `UNREADABLE_FILE`; lack of space and past 4 GB without ZIP64 end the preparation.
 - **Pictures** (`IncomingImages`): a song's `src` values are rewritten to the library names of the pictures it brings
   when it is planned, so the review, the duplicate check, and the write all see the text the song will have; that is the
   one change an import makes to a song's text. A picture missing, too large, or refused leaves its directive as it

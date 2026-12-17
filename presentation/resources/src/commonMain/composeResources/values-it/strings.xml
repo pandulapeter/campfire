@@ -84,6 +84,10 @@
         <item quantity="one">%1$d archivio che non è stato possibile aprire</item>
         <item quantity="other">%1$d archivi che non è stato possibile aprire</item>
     </plurals>
+    <plurals name="import_status_not_read">
+        <item quantity="one">%1$d file che non è stato possibile leggere</item>
+        <item quantity="other">%1$d file che non è stato possibile leggere</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d canzone senza alcune immagini o allegati</item>
         <item quantity="other">%1$d canzoni senza alcune immagini o allegati</item>
@@ -149,6 +153,10 @@
     <plurals name="import_unopened_archives">
         <item quantity="one">Non è stato possibile aprire un archivio: è danneggiato, incompleto o protetto da password.</item>
         <item quantity="other">Non è stato possibile aprire %1$d archivi: sono danneggiati, incompleti o protetti da password.</item>
+    </plurals>
+    <plurals name="import_files_not_read">
+        <item quantity="one">Non è stato possibile leggere un file: è danneggiato, protetto da password o al momento non disponibile per Campfire.</item>
+        <item quantity="other">Non è stato possibile leggere %1$d file: sono danneggiati, protetti da password o al momento non disponibili per Campfire.</item>
     </plurals>
     <string name="import_failed">Importazione non riuscita</string>
     <string name="import_interrupted">L\'importazione è stata interrotta. Apri di nuovo i file per importarli.</string>

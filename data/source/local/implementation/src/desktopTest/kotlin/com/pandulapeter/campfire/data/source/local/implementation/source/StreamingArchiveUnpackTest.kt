@@ -69,7 +69,7 @@ class StreamingArchiveUnpackTest {
         assertEquals(listOf("a.cho", "b1.cho", "b2.cho", "b3.cho"), unpacks.unpack(archive(fitting)).map { it.name })
         val past = unpacks.unpack(archive(fitting + 1))
         assertEquals(listOf("a.cho", "b1.cho", "b2.cho", "three.zip"), past.map { it.name })
-        assertEquals(ImportedFile.unread("three.zip", isTooLarge = true), past.last())
+        assertEquals(ImportedFile.unread("three.zip", ImportedFile.UnreadReason.TOO_LARGE), past.last())
         assertEquals(emptyList(), unpacks.stagedNames())
     }
 
@@ -87,7 +87,7 @@ class StreamingArchiveUnpackTest {
         assertTrue(500L * nameLength < ImportLimits.MAX_CENTRAL_DIRECTORY_SIZE && 570L * nameLength > ImportLimits.MAX_CENTRAL_DIRECTORY_SIZE)
 
         assertEquals(listOf("a.cho", "b.cho"), unpacks.unpack(archive(200)).map { it.name })
-        assertEquals(listOf(ImportedFile.unread("inner.zip", isTooLarge = true)), unpacks.unpack(archive(270)).drop(1))
+        assertEquals(listOf(ImportedFile.unread("inner.zip", ImportedFile.UnreadReason.TOO_LARGE)), unpacks.unpack(archive(270)).drop(1))
         assertEquals(emptyList(), unpacks.stagedNames())
     }
 
@@ -151,7 +151,7 @@ class StreamingArchiveUnpackTest {
         val unpacked = unpacks.unpack(archive)
 
         assertEquals(listOf("a.cho", "inner.zip"), unpacked.map { it.name })
-        assertEquals(ImportedFile.unread("inner.zip", isTooLarge = true), unpacked.last())
+        assertEquals(ImportedFile.unread("inner.zip", ImportedFile.UnreadReason.TOO_LARGE), unpacked.last())
     }
 
     @Test
@@ -286,7 +286,7 @@ class StreamingArchiveUnpackTest {
 
         assertEquals(listOf("a.cho", "b.cho"), unpacked.map { it.name })
         assertTrue(unpacked.first().bytes.isNotEmpty())
-        assertEquals(ImportedFile.unread("b.cho"), unpacked.last())
+        assertEquals(ImportedFile.unread("b.cho", ImportedFile.UnreadReason.COULD_NOT_READ), unpacked.last())
     }
 
     @Test
@@ -302,7 +302,7 @@ class StreamingArchiveUnpackTest {
         val unpacked = ArchiveUnpacks(JvmFileStorage(root)).unpack(archive)
 
         assertEquals(
-            listOf(ImportedFile.unread("cut.zip", isUnopenedArchive = true), ImportedFile.unread("locked.zip", isUnopenedArchive = true)),
+            listOf(ImportedFile.unread("cut.zip", ImportedFile.UnreadReason.UNOPENED_ARCHIVE), ImportedFile.unread("locked.zip", ImportedFile.UnreadReason.UNOPENED_ARCHIVE)),
             unpacked.drop(1),
         )
         assertEquals("song.cho", unpacked.first().name)

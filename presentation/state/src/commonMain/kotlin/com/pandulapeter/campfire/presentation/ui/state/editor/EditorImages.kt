@@ -233,7 +233,7 @@ class EditorImages(
      * where every one was refused (said in a snackbar), one left unread for its size among them.
      */
     suspend fun pictureSongText(pictures: List<ImportPlan.SongImage>): String? =
-        keep(pictures.map { (it.content as? IncomingContent.Bytes)?.bytes?.let { bytes -> ImportedFile(name = it.source, bytes = bytes).withoutLocation() } ?: ImportedFile.unread(it.source, isTooLarge = true) })
+        keep(pictures.map { (it.content as? IncomingContent.Bytes)?.bytes?.let { bytes -> ImportedFile(name = it.source, bytes = bytes).withoutLocation() } ?: ImportedFile.unread(it.source, ImportedFile.UnreadReason.TOO_LARGE) })
             .takeIf { it.isNotEmpty() }
             ?.joinToString("\n", transform = ChordProImages::directive)
 

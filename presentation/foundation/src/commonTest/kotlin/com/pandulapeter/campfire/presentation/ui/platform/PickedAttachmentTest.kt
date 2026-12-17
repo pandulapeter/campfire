@@ -47,7 +47,7 @@ class PickedAttachmentTest {
     }
 
     @Test
-    fun `a file that cannot be read is handed back empty`() {
-        assertEquals(ImportedFile.unread("sheet.pdf"), pickedAttachment("sheet.pdf", size = null) { null })
+    fun `a file that cannot be read is handed back as one that could not be`() {
+        assertEquals(ImportedFile.unread("sheet.pdf", ImportedFile.UnreadReason.COULD_NOT_READ), pickedAttachment("sheet.pdf", size = null) { null })
     }
 }

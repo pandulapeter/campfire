@@ -19,7 +19,7 @@ data class SkippedFile(
 ) {
 
     enum class Reason {
-        /** Neither a song, a setlist, nor a style, could not be decoded, or held nothing to import. */
+        /** Neither a song, a setlist, nor a style, or held nothing to import. */
         UNSUPPORTED,
 
         /** One the import would have looked inside but did not read, because it is larger than [ImportLimits] allows. */
@@ -27,6 +27,9 @@ data class SkippedFile(
 
         /** A document of a format the import reads in which no readable text was found. */
         UNREADABLE_DOCUMENT,
+
+        /** One that is there but could not be read, see [ImportedFile.UnreadReason.COULD_NOT_READ]. */
+        UNREADABLE_FILE,
 
         /** An archive that could not be opened: damaged, cut off as a broken download leaves one, or protected by a password. */
         UNOPENED_ARCHIVE,

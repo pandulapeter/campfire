@@ -228,10 +228,10 @@ class ImportBudget {
         // be a backup renamed on its way over (see ImportLimits.isReadAsText). A text that is not one is then handed back
         // too large, without having cost the files after it anything.
         val limit = if (ImportLimits.isReadAsText(name)) remaining else minOf(ownLimit, remaining)
-        if (size != null && size > limit) return ImportedFile.unread(name, isTooLarge = true)
+        if (size != null && size > limit) return ImportedFile.unread(name, ImportedFile.UnreadReason.TOO_LARGE)
         val bytes = readBytes(limit) ?: return null
         if (bytes.size > limit || (bytes.size > ownLimit && !LibraryFiles.isZipArchive(bytes))) {
-            return ImportedFile.unread(name, isTooLarge = true)
+            return ImportedFile.unread(name, ImportedFile.UnreadReason.TOO_LARGE)
         }
         remaining -= bytes.size
         return ImportedFile(name = name, bytes = bytes)
@@ -254,7 +254,7 @@ class ImportBudget {
     ): ImportedFile? = when (val decision = ImportIntake.decide(name = name, size = size, head = head)) {
         ImportIntake.Decision.Stage -> stage()
         ImportIntake.Decision.StageCompanion -> stage()?.copy(isCompanion = true)
-        is ImportIntake.Decision.LeaveUnread -> ImportedFile.unread(name, isTooLarge = decision.isTooLarge)
+        is ImportIntake.Decision.LeaveUnread -> ImportedFile.unread(name, ImportedFile.UnreadReason.TOO_LARGE.takeIf { decision.isTooLarge })
         is ImportIntake.Decision.ReadWhole -> read(name = name, size = size, readBytes = readBytes)
     }
 
@@ -288,9 +288,9 @@ class ImportBudget {
     @PublishedApi
     internal inline fun readImage(name: String, size: Long?, readBytes: (limit: Long) -> ByteArray?): ImportedFile? {
         val limit = minOf(ImportLimits.MAX_PICKED_IMAGE_FILE_SIZE, remaining)
-        if (size != null && size > limit) return ImportedFile.unread(name, isTooLarge = true)
+        if (size != null && size > limit) return ImportedFile.unread(name, ImportedFile.UnreadReason.TOO_LARGE)
         val bytes = readBytes(limit) ?: return null
-        if (bytes.size > limit) return ImportedFile.unread(name, isTooLarge = true)
+        if (bytes.size > limit) return ImportedFile.unread(name, ImportedFile.UnreadReason.TOO_LARGE)
         remaining -= bytes.size
         return ImportedFile(name = name, bytes = bytes)
     }

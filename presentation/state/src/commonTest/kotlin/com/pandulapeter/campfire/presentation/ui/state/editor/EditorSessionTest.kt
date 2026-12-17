@@ -817,7 +817,7 @@ class EditorSessionTest {
         fixture.openEditor("a.cho")
         val insertions = answered<EditorImageInsertion>(fixture)
         fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.heic", bytes = byteArrayOf(HEIC))) }
-        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile.unread("huge.jpg", isTooLarge = true)) }
+        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile.unread("huge.jpg", ImportedFile.UnreadReason.TOO_LARGE)) }
         runCurrent()
         assertTrue(insertions.isEmpty())
         assertEquals(
@@ -844,7 +844,7 @@ class EditorSessionTest {
         val fixture = fixture()
         fixture.openEditor("a.cho")
         val insertions = answered<EditorAttachmentInsertion>(fixture)
-        fixture.session.images.attach(editorKey) { ImportedFile.unread("concert.mp4", isTooLarge = true) }
+        fixture.session.images.attach(editorKey) { ImportedFile.unread("concert.mp4", ImportedFile.UnreadReason.TOO_LARGE) }
         fixture.session.images.attach(editorKey) { ImportedFile.unread("setup.exe") }
         runCurrent()
         assertTrue(insertions.isEmpty())

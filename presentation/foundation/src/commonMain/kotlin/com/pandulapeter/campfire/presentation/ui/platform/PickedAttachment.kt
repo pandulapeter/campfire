@@ -24,12 +24,12 @@ fun isAttachmentFileName(name: String) = name.contains('.') && ".${name.substrin
  * not say), read with [read] only where it may be attached: one of another type is handed back unread, and one larger
  * than [ImportLimits.MAX_PICKED_ATTACHMENT_SIZE] unread and [ImportedFile.isTooLarge], whether its size said so or the
  * read did. [read] is given the limit and reads at most a byte past it, which is how a file whose size was not known
- * says it is too large; a file it cannot read (null) is handed back empty.
+ * says it is too large; a file it cannot read (null) is handed back as one that could not be read.
  */
 inline fun pickedAttachment(name: String, size: Long?, read: (limit: Long) -> ByteArray?): ImportedFile = when {
     !isAttachmentFileName(name) -> ImportedFile.unread(name)
-    size != null && size > ImportLimits.MAX_PICKED_ATTACHMENT_SIZE -> ImportedFile.unread(name, isTooLarge = true)
+    size != null && size > ImportLimits.MAX_PICKED_ATTACHMENT_SIZE -> ImportedFile.unread(name, ImportedFile.UnreadReason.TOO_LARGE)
     else -> read(ImportLimits.MAX_PICKED_ATTACHMENT_SIZE)?.let { bytes ->
-        if (bytes.size > ImportLimits.MAX_PICKED_ATTACHMENT_SIZE) ImportedFile.unread(name, isTooLarge = true) else ImportedFile(name = name, bytes = bytes)
-    } ?: ImportedFile.unread(name)
+        if (bytes.size > ImportLimits.MAX_PICKED_ATTACHMENT_SIZE) ImportedFile.unread(name, ImportedFile.UnreadReason.TOO_LARGE) else ImportedFile(name = name, bytes = bytes)
+    } ?: ImportedFile.unread(name, ImportedFile.UnreadReason.COULD_NOT_READ)
 }

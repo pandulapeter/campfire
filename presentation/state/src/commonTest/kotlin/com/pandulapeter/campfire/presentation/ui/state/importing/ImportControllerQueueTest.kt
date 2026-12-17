@@ -1921,7 +1921,7 @@ class ImportControllerQueueTest {
             ),
         )
         settle()
-        assertEquals(listOf(listOf(ImportedFile.unread("huge.zip", isTooLarge = true), ImportedFile.unread("broken.zip"))), preparedFiles)
+        assertEquals(listOf(listOf(ImportedFile.unread("huge.zip", ImportedFile.UnreadReason.TOO_LARGE), ImportedFile.unread("broken.zip", ImportedFile.UnreadReason.COULD_NOT_READ))), preparedFiles)
         leaveImportReport()
         settle()
         val full = FakeReception().apply { result.completeExceptionally(StagingRefusedException.NoSpace(neededBytes = 100)) }

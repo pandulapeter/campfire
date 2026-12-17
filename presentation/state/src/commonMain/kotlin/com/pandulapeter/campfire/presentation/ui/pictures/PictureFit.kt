@@ -53,4 +53,9 @@ sealed interface PictureFit {
     data object TooLargeToRead : NotUsable {
         override val message: Message get() = Message.ImageTooLargeToRead
     }
+
+    /** There, but the platform could not read it ([ImportedFile.UnreadReason.COULD_NOT_READ]), so never examined. */
+    data object CouldNotBeRead : NotUsable {
+        override val message: Message get() = Message.OperationFailed
+    }
 }

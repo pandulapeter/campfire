@@ -84,6 +84,10 @@
         <item quantity="one">%1$d بایگانی که باز نشد</item>
         <item quantity="other">%1$d بایگانی که باز نشد</item>
     </plurals>
+    <plurals name="import_status_not_read">
+        <item quantity="one">%1$d فایل که خوانده نشد</item>
+        <item quantity="other">%1$d فایل که خوانده نشد</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d آهنگ بدون برخی تصویرها یا پیوست‌ها</item>
         <item quantity="other">%1$d آهنگ بدون برخی تصویرها یا پیوست‌ها</item>
@@ -149,6 +153,10 @@
     <plurals name="import_unopened_archives">
         <item quantity="one">%1$d بایگانی باز نشد: آسیب دیده، ناقص یا با گذرواژه محافظت شده است.</item>
         <item quantity="other">%1$d بایگانی باز نشد: آسیب دیده‌اند، ناقص‌اند یا با گذرواژه محافظت شده‌اند.</item>
+    </plurals>
+    <plurals name="import_files_not_read">
+        <item quantity="one">%1$d فایل خوانده نشد: آسیب دیده، با گذرواژه محافظت شده یا اکنون در دسترس Campfire نیست.</item>
+        <item quantity="other">%1$d فایل خوانده نشد: آسیب دیده‌اند، با گذرواژه محافظت شده‌اند یا اکنون در دسترس Campfire نیستند.</item>
     </plurals>
     <string name="import_failed">وارد کردن ناموفق بود</string>
     <string name="import_interrupted">وارد کردن قطع شد. برای وارد کردن فایل‌ها دوباره آن‌ها را باز کنید.</string>

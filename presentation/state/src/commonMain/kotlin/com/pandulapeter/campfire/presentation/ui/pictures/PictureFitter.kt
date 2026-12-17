@@ -36,8 +36,12 @@ class PictureFitter(
 
     suspend fun fit(bytes: ByteArray): PictureFit = work.track { fitNow(bytes) }
 
-    /** [file] fitted, unless it is too large to have been read. */
-    suspend fun fit(file: ImportedFile): PictureFit = if (file.isTooLarge) PictureFit.TooLargeToRead else fit(file.bytes)
+    /** [file] fitted, unless it was never read. */
+    suspend fun fit(file: ImportedFile): PictureFit = when (file.unreadReason) {
+        ImportedFile.UnreadReason.TOO_LARGE -> PictureFit.TooLargeToRead
+        ImportedFile.UnreadReason.COULD_NOT_READ -> PictureFit.CouldNotBeRead
+        ImportedFile.UnreadReason.UNOPENED_ARCHIVE, null -> fit(file.bytes)
+    }
 
     private suspend fun fitNow(bytes: ByteArray): PictureFit {
         val reason = (examine(bytes) as? ImageIntake.Refused)?.reason ?: return PictureFit.Kept(bytes)

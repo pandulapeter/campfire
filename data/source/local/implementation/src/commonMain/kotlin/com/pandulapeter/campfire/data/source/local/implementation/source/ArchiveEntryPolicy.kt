@@ -102,7 +102,11 @@ internal object ArchiveEntryPolicy {
             SongbookProBackup.Result.Unreadable -> listOf(
                 ImportedFile.unread(
                     name = SongbookProBackup.DATA_FILE_NAME,
-                    isTooLarge = unread.any { it.name.fileName.equals(SongbookProBackup.DATA_FILE_NAME, ignoreCase = true) && it.reason == UnreadZipEntry.Reason.TOO_LARGE },
+                    reason = if (unread.any { it.name.fileName.equals(SongbookProBackup.DATA_FILE_NAME, ignoreCase = true) && it.reason == UnreadZipEntry.Reason.TOO_LARGE }) {
+                        ImportedFile.UnreadReason.TOO_LARGE
+                    } else {
+                        ImportedFile.UnreadReason.COULD_NOT_READ
+                    },
                 ),
             )
             SongbookProBackup.Result.NotABackup -> null
@@ -135,9 +139,12 @@ internal object ArchiveEntryPolicy {
         .map {
             ImportedFile.unread(
                 name = it.name.fileName,
-                isTooLarge = it.reason == UnreadZipEntry.Reason.TOO_LARGE,
-                isUnopenedArchive = LibraryFiles.isArchiveFileName(it.name.fileName) &&
-                    (it.reason == UnreadZipEntry.Reason.UNREADABLE || it.reason == UnreadZipEntry.Reason.ENCRYPTED),
+                reason = when (it.reason) {
+                    UnreadZipEntry.Reason.TOO_LARGE -> ImportedFile.UnreadReason.TOO_LARGE
+                    UnreadZipEntry.Reason.NOT_WANTED -> null
+                    UnreadZipEntry.Reason.UNREADABLE, UnreadZipEntry.Reason.ENCRYPTED ->
+                        if (LibraryFiles.isArchiveFileName(it.name.fileName)) ImportedFile.UnreadReason.UNOPENED_ARCHIVE else ImportedFile.UnreadReason.COULD_NOT_READ
+                },
             )
         }
 

@@ -52,9 +52,15 @@ class PictureFitterTest {
 
     @Test
     fun `a file too large to be read is not examined`() = runTest {
-        assertEquals(PictureFit.TooLargeToRead, fitter.fit(ImportedFile.unread("huge.jpg", isTooLarge = true)))
+        assertEquals(PictureFit.TooLargeToRead, fitter.fit(ImportedFile.unread("huge.jpg", ImportedFile.UnreadReason.TOO_LARGE)))
         assertEquals(Message.ImageTooLargeToRead, PictureFit.TooLargeToRead.message)
         assertTrue(reencoded.isEmpty())
+    }
+
+    @Test
+    fun `a picture that could not be read is not called something other than a picture`() = runTest {
+        assertEquals(PictureFit.CouldNotBeRead, fitter.fit(ImportedFile.unread("offline.jpg", ImportedFile.UnreadReason.COULD_NOT_READ)))
+        assertEquals(Message.OperationFailed, PictureFit.CouldNotBeRead.message)
     }
 
     @Test

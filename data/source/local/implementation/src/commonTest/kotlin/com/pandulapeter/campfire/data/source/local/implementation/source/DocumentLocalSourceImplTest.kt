@@ -48,7 +48,7 @@ class DocumentLocalSourceImplTest {
         assertEquals("Readable", DocxTextExtractor.extract(oversized).pages.single().lines.single().spans.single().text)
 
         assertNull(localSource.extract(ImportedFile("song.docx", oversized)))
-        assertNull(localSource.extract(ImportedFile("song.docx", docx(paragraph("Readable")), isTooLarge = true)))
+        assertNull(localSource.extract(ImportedFile("song.docx", docx(paragraph("Readable")), unreadReason = ImportedFile.UnreadReason.TOO_LARGE)))
     }
 
     @Test

@@ -112,7 +112,7 @@ private suspend fun importShare(folderPath: String) {
     val files = manifest.files.mapNotNull { path ->
         val url = urlInShare(folderPath, path) ?: return@mapNotNull null
         url.readImportedFile(budget, receiver = receiver, isOwnedCopy = true, onMoved = { forgetMovedFile(folderPath, path) })
-            ?: ImportedFile.unread(url.lastPathComponent.orEmpty())
+            ?: ImportedFile.unread(url.lastPathComponent.orEmpty(), ImportedFile.UnreadReason.COULD_NOT_READ)
     }
     val texts = manifest.texts.mapNotNull { path ->
         urlInShare(folderPath, path)?.readImportedFile(budget)?.takeIf { it.bytes.isNotEmpty() }?.bytes?.decodeToString()

@@ -92,6 +92,11 @@
         <item quantity="few">%1$d архіви, які не вдалося відкрити</item>
         <item quantity="other">%1$d архівів, які не вдалося відкрити</item>
     </plurals>
+    <plurals name="import_status_not_read">
+        <item quantity="one">%1$d файл, який не вдалося прочитати</item>
+        <item quantity="few">%1$d файли, які не вдалося прочитати</item>
+        <item quantity="other">%1$d файлів, які не вдалося прочитати</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d пісня, якій бракує зображень або вкладень</item>
         <item quantity="few">%1$d пісні, яким бракує зображень або вкладень</item>
@@ -171,6 +176,11 @@
         <item quantity="one">%1$d архів не вдалося відкрити: він пошкоджений, неповний або захищений паролем.</item>
         <item quantity="few">%1$d архіви не вдалося відкрити: вони пошкоджені, неповні або захищені паролем.</item>
         <item quantity="other">%1$d архівів не вдалося відкрити: вони пошкоджені, неповні або захищені паролем.</item>
+    </plurals>
+    <plurals name="import_files_not_read">
+        <item quantity="one">%1$d файл не вдалося прочитати: він пошкоджений, захищений паролем або зараз недоступний для Campfire.</item>
+        <item quantity="few">%1$d файли не вдалося прочитати: вони пошкоджені, захищені паролем або зараз недоступні для Campfire.</item>
+        <item quantity="other">%1$d файлів не вдалося прочитати: вони пошкоджені, захищені паролем або зараз недоступні для Campfire.</item>
     </plurals>
     <string name="import_failed">Не вдалося імпортувати</string>
     <string name="import_interrupted">Імпорт перервано. Відкрий файли ще раз, щоб імпортувати їх.</string>

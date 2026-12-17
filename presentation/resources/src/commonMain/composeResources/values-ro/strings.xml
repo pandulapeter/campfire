@@ -92,6 +92,11 @@
         <item quantity="few">%1$d arhive care nu au putut fi deschise</item>
         <item quantity="other">%1$d de arhive care nu au putut fi deschise</item>
     </plurals>
+    <plurals name="import_status_not_read">
+        <item quantity="one">%1$d fișier care nu a putut fi citit</item>
+        <item quantity="few">%1$d fișiere care nu au putut fi citite</item>
+        <item quantity="other">%1$d de fișiere care nu au putut fi citite</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d cântec fără unele imagini sau atașamente</item>
         <item quantity="few">%1$d cântece fără unele imagini sau atașamente</item>
@@ -171,6 +176,11 @@
         <item quantity="one">O arhivă nu a putut fi deschisă: este deteriorată, incompletă sau protejată cu parolă.</item>
         <item quantity="few">%1$d arhive nu au putut fi deschise: sunt deteriorate, incomplete sau protejate cu parolă.</item>
         <item quantity="other">%1$d de arhive nu au putut fi deschise: sunt deteriorate, incomplete sau protejate cu parolă.</item>
+    </plurals>
+    <plurals name="import_files_not_read">
+        <item quantity="one">Un fișier nu a putut fi citit: este deteriorat, protejat cu parolă sau indisponibil momentan pentru Campfire.</item>
+        <item quantity="few">%1$d fișiere nu au putut fi citite: sunt deteriorate, protejate cu parolă sau indisponibile momentan pentru Campfire.</item>
+        <item quantity="other">%1$d de fișiere nu au putut fi citite: sunt deteriorate, protejate cu parolă sau indisponibile momentan pentru Campfire.</item>
     </plurals>
     <string name="import_failed">Importul a eșuat</string>
     <string name="import_interrupted">Importul a fost întrerupt. Deschide din nou fișierele pentru a le importa.</string>

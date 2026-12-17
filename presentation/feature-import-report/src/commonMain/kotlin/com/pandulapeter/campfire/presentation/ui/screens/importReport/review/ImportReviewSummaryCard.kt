@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.import_files_not_read
 import com.pandulapeter.campfire.presentation.resources.import_oversized
 import com.pandulapeter.campfire.presentation.resources.import_review_already_there
 import com.pandulapeter.campfire.presentation.resources.import_review_left_out_count
@@ -76,6 +77,7 @@ internal fun ImportReviewSummaryCard(
         SummaryNote(Res.plurals.import_oversized, summary.oversizedCount)
         SummaryNote(Res.plurals.import_unreadable_documents, summary.unreadableCount)
         SummaryNote(Res.plurals.import_unopened_archives, summary.unopenedCount)
+        SummaryNote(Res.plurals.import_files_not_read, summary.notReadCount)
     }
 }
 

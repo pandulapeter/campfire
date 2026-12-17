@@ -92,6 +92,11 @@
         <item quantity="two">שני ארכיונים שלא ניתן היה לפתוח</item>
         <item quantity="other">%1$d ארכיונים שלא ניתן היה לפתוח</item>
     </plurals>
+    <plurals name="import_status_not_read">
+        <item quantity="one">קובץ אחד שלא ניתן היה לקרוא</item>
+        <item quantity="two">שני קבצים שלא ניתן היה לקרוא</item>
+        <item quantity="other">%1$d קבצים שלא ניתן היה לקרוא</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">שיר אחד שחסרות בו תמונות או קבצים מצורפים</item>
         <item quantity="two">שני שירים שחסרות בהם תמונות או קבצים מצורפים</item>
@@ -170,6 +175,11 @@
         <item quantity="one">לא ניתן היה לפתוח ארכיון אחד: הוא פגום, חלקי או מוגן בסיסמה.</item>
         <item quantity="two">לא ניתן היה לפתוח שני ארכיונים: הם פגומים, חלקיים או מוגנים בסיסמה.</item>
         <item quantity="other">לא ניתן היה לפתוח %1$d ארכיונים: הם פגומים, חלקיים או מוגנים בסיסמה.</item>
+    </plurals>
+    <plurals name="import_files_not_read">
+        <item quantity="one">לא ניתן היה לקרוא קובץ אחד: הוא פגום, מוגן בסיסמה או לא זמין כרגע ל־Campfire.</item>
+        <item quantity="two">לא ניתן היה לקרוא שני קבצים: הם פגומים, מוגנים בסיסמה או לא זמינים כרגע ל־Campfire.</item>
+        <item quantity="other">לא ניתן היה לקרוא %1$d קבצים: הם פגומים, מוגנים בסיסמה או לא זמינים כרגע ל־Campfire.</item>
     </plurals>
     <string name="import_failed">הייבוא נכשל</string>
     <string name="import_interrupted">הייבוא נקטע. כדי לייבא את הקבצים, פתחו אותם שוב.</string>

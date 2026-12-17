@@ -129,9 +129,21 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a file that could not be read is reported as that whatever its kind and the rest is still planned`() = runTest {
+        val names = listOf("song.cho", "chart.pdf", "photo.jpg", "songs.zip", "riverlight")
+        val unread = names.map { ImportedFile.unread(it, ImportedFile.UnreadReason.COULD_NOT_READ) }
+
+        val plan = prepare()(unread + song("other.cho"))
+
+        assertEquals(names, plan.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_FILE))
+        assertEquals(names.size, plan.skippedFiles.size)
+        assertEquals(listOf("other.cho"), plan.songs.map { it.sourceFileName })
+    }
+
+    @Test
     fun `an archive nested in another that cannot be opened is reported as one by its own name`() = runTest {
         val staging = FakeStaging()
-        val archive = FakeArchiveRepository(staging = staging) { _, _ -> listOf(song("song.cho"), ImportedFile.unread("inner.zip", isUnopenedArchive = true)) }
+        val archive = FakeArchiveRepository(staging = staging) { _, _ -> listOf(song("song.cho"), ImportedFile.unread("inner.zip", ImportedFile.UnreadReason.UNOPENED_ARCHIVE)) }
 
         val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("outer.zip", byteArrayOf(1)))))
 
@@ -143,7 +155,7 @@ class PrepareImportUseCaseImplTest {
     @Test
     fun `an archive inside an archive left unread for its size is reported as too large`() = runTest {
         val staging = FakeStaging()
-        val archive = FakeArchiveRepository(staging = staging) { _, _ -> listOf(song("song.cho"), ImportedFile.unread("inner.zip", isTooLarge = true)) }
+        val archive = FakeArchiveRepository(staging = staging) { _, _ -> listOf(song("song.cho"), ImportedFile.unread("inner.zip", ImportedFile.UnreadReason.TOO_LARGE)) }
 
         val plan = prepare(archive = archive)(listOf(staging.received(ImportedFile("outer.zip", byteArrayOf(1)))))
 

@@ -92,6 +92,11 @@
         <item quantity="few">%1$d archivy, které se nepodařilo otevřít</item>
         <item quantity="other">%1$d archivů, které se nepodařilo otevřít</item>
     </plurals>
+    <plurals name="import_status_not_read">
+        <item quantity="one">%1$d soubor, který se nepodařilo přečíst</item>
+        <item quantity="few">%1$d soubory, které se nepodařilo přečíst</item>
+        <item quantity="other">%1$d souborů, které se nepodařilo přečíst</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d píseň bez některých obrázků nebo příloh</item>
         <item quantity="few">%1$d písně bez některých obrázků nebo příloh</item>
@@ -169,6 +174,11 @@
         <item quantity="one">Jeden archiv se nepodařilo otevřít: je poškozený, neúplný nebo chráněný heslem.</item>
         <item quantity="few">%1$d archivy se nepodařilo otevřít: jsou poškozené, neúplné nebo chráněné heslem.</item>
         <item quantity="other">%1$d archivů se nepodařilo otevřít: jsou poškozené, neúplné nebo chráněné heslem.</item>
+    </plurals>
+    <plurals name="import_files_not_read">
+        <item quantity="one">Jeden soubor se nepodařilo přečíst: je poškozený, chráněný heslem nebo teď není pro Campfire dostupný.</item>
+        <item quantity="few">%1$d soubory se nepodařilo přečíst: jsou poškozené, chráněné heslem nebo teď nejsou pro Campfire dostupné.</item>
+        <item quantity="other">%1$d souborů se nepodařilo přečíst: jsou poškozené, chráněné heslem nebo teď nejsou pro Campfire dostupné.</item>
     </plurals>
     <string name="import_failed">Import se nezdařil</string>
     <string name="import_interrupted">Import byl přerušen. Pro import soubory otevři znovu.</string>

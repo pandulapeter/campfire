@@ -46,7 +46,7 @@ interface ArchiveLocalSource {
      * at most `ImportLimits.MAX_ARCHIVE_ENTRIES` central directory records are read and at most
      * `ImportLimits.MAX_CENTRAL_DIRECTORY_SIZE` of directories held at once; a nested archive past either is reported as
      * too large, and one damaged, cut off, or with nothing in it but entries protected by a password as one that could
-     * not be opened (`ImportedFile.isUnopenedArchive`).
+     * not be opened (`ImportedFile.UnreadReason.UNOPENED_ARCHIVE`).
      *
      * [archive] itself is left in place for its owner. Throws when it is not a readable archive (one with nothing but
      * entries protected by a password included), when the staging

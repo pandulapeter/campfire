@@ -97,7 +97,8 @@ internal class PrepareImportUseCaseImpl(
                 // Picked along with the songs it sits next to by a "select all" on a volume macOS has written to. It
                 // carries the extension of the file it belongs to, and decoded as a song it would be a screen of binary.
                 LibraryFiles.isHiddenFileName(file.name) -> triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
-                file.isUnopenedArchive -> triage.skip(file.name, SkippedFile.Reason.UNOPENED_ARCHIVE)
+                file.unreadReason == ImportedFile.UnreadReason.COULD_NOT_READ -> triage.skip(file.name, SkippedFile.Reason.UNREADABLE_FILE)
+                file.unreadReason == ImportedFile.UnreadReason.UNOPENED_ARCHIVE -> triage.skip(file.name, SkippedFile.Reason.UNOPENED_ARCHIVE)
                 // Read only where it was chosen on its own (see ImportBudget): whether its bytes are a picture is asked
                 // once the batch is sorted, and one that is not is skipped then.
                 origin == null && file.bytes.isNotEmpty() && LibraryFiles.isImageFileName(file.name) -> imageFiles += file
@@ -156,11 +157,10 @@ internal class PrepareImportUseCaseImpl(
                 }
                 file.isTooLarge || (staged == null && file.bytes.size > ImportLimits.MAX_ARCHIVE_SIZE) -> triage.skip(file.name, SkippedFile.Reason.OVERSIZED)
                 // One that was not staged holds nothing to unpack: the intake and `ImportWork` stage every archive they
-                // have bytes of, so it is one that could not be read under an archive's name, skipped as an unpack of
-                // nothing would have it.
+                // have bytes of, so it is one that could not be read under an archive's name.
                 staged == null -> {
                     logger.log("Could not unpack \"${file.name}\": nothing was staged.")
-                    triage.skip(file.name, SkippedFile.Reason.UNSUPPORTED)
+                    triage.skip(file.name, SkippedFile.Reason.UNREADABLE_FILE)
                 }
                 else -> try {
                     // Its pictures and attachments are staged on disk, within the staging's budget. The received archive

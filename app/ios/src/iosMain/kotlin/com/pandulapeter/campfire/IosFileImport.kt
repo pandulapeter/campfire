@@ -100,7 +100,7 @@ fun openUrl(url: NSURL) {
     }
     inboxScope.launch {
         val file = url.readImportedFile(ImportBudget(), receiver = receiver, isOwnedCopy = inboxPath != null, close = close)
-        pendingImports.send(listOf(file ?: ImportedFile.unread(name)))
+        pendingImports.send(listOf(file ?: ImportedFile.unread(name, ImportedFile.UnreadReason.COULD_NOT_READ)))
         if (file?.receiving == null) {
             close()
             if (file != null && inboxPath != null) NSFileManager.defaultManager.removeItemAtURL(url, error = null)

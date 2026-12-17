@@ -122,7 +122,7 @@ private fun NSItemProvider.loadFile(budget: LockedImportBudget, receiver: Archiv
     val typeIdentifier = registeredTypeIdentifiers.filterIsInstance<String>().firstOrNull()
     val name = fileNameOf(suggestedName, typeIdentifier)
     if (typeIdentifier == null) {
-        file.complete(ImportedFile.unread(name))
+        file.complete(ImportedFile.unread(name, ImportedFile.UnreadReason.COULD_NOT_READ))
         return file
     }
     loadFileRepresentationForTypeIdentifier(typeIdentifier) { url, error ->
@@ -142,7 +142,7 @@ private fun NSItemProvider.loadFile(budget: LockedImportBudget, receiver: Archiv
                 }
             }
         }
-        file.complete(read ?: ImportedFile.unread(name))
+        file.complete(read ?: ImportedFile.unread(name, ImportedFile.UnreadReason.COULD_NOT_READ))
     }
     return file
 }

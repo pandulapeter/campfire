@@ -59,10 +59,10 @@ class ArchiveEntryPolicyTest {
 
         assertEquals(
             listOf(
-                ImportedFile.unread("inner.zip", isUnopenedArchive = true),
-                ImportedFile.unread("locked.zip", isUnopenedArchive = true),
-                ImportedFile.unread("huge.zip", isTooLarge = true),
-                ImportedFile.unread("broken.cho"),
+                ImportedFile.unread("inner.zip", ImportedFile.UnreadReason.UNOPENED_ARCHIVE),
+                ImportedFile.unread("locked.zip", ImportedFile.UnreadReason.UNOPENED_ARCHIVE),
+                ImportedFile.unread("huge.zip", ImportedFile.UnreadReason.TOO_LARGE),
+                ImportedFile.unread("broken.cho", ImportedFile.UnreadReason.COULD_NOT_READ),
             ),
             ArchiveEntryPolicy.unreadFilesOf(unread, takenEntryNames = setOf("taken.png")),
         )

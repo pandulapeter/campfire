@@ -92,6 +92,11 @@
         <item quantity="few">%1$d archiwa, których nie udało się otworzyć</item>
         <item quantity="other">%1$d archiwów, których nie udało się otworzyć</item>
     </plurals>
+    <plurals name="import_status_not_read">
+        <item quantity="one">%1$d plik, którego nie udało się odczytać</item>
+        <item quantity="few">%1$d pliki, których nie udało się odczytać</item>
+        <item quantity="other">%1$d plików, których nie udało się odczytać</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d piosenka bez niektórych obrazów lub załączników</item>
         <item quantity="few">%1$d piosenki bez niektórych obrazów lub załączników</item>
@@ -168,6 +173,11 @@
         <item quantity="one">Nie udało się otworzyć jednego archiwum: jest uszkodzone, niekompletne lub chronione hasłem.</item>
         <item quantity="few">Nie udało się otworzyć %1$d archiwów: są uszkodzone, niekompletne lub chronione hasłem.</item>
         <item quantity="other">Nie udało się otworzyć %1$d archiwów: są uszkodzone, niekompletne lub chronione hasłem.</item>
+    </plurals>
+    <plurals name="import_files_not_read">
+        <item quantity="one">Nie udało się odczytać jednego pliku: jest uszkodzony, chroniony hasłem lub w tej chwili niedostępny dla Campfire.</item>
+        <item quantity="few">Nie udało się odczytać %1$d plików: są uszkodzone, chronione hasłem lub w tej chwili niedostępne dla Campfire.</item>
+        <item quantity="other">Nie udało się odczytać %1$d plików: są uszkodzone, chronione hasłem lub w tej chwili niedostępne dla Campfire.</item>
     </plurals>
     <string name="import_failed">Import nie powiódł się</string>
     <string name="import_interrupted">Import został przerwany. Otwórz pliki ponownie, aby je zaimportować.</string>

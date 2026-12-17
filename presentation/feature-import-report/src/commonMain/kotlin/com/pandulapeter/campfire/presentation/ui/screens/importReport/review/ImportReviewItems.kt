@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.presentation.resources.import_review_songs
 import com.pandulapeter.campfire.presentation.resources.import_status_duplicates
 import com.pandulapeter.campfire.presentation.resources.import_status_oversized
 import com.pandulapeter.campfire.presentation.resources.import_status_skipped
+import com.pandulapeter.campfire.presentation.resources.import_status_not_read
 import com.pandulapeter.campfire.presentation.resources.import_status_unopened
 import com.pandulapeter.campfire.presentation.resources.import_status_unreadable
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReviewSection
@@ -186,4 +187,5 @@ private val ImportReviewSection.Kind.label: PluralStringResource
         ImportReviewSection.Kind.OVERSIZED -> Res.plurals.import_status_oversized
         ImportReviewSection.Kind.UNREADABLE -> Res.plurals.import_status_unreadable
         ImportReviewSection.Kind.UNOPENED -> Res.plurals.import_status_unopened
+        ImportReviewSection.Kind.NOT_READ -> Res.plurals.import_status_not_read
     }

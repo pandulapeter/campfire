@@ -205,7 +205,7 @@ fun List<String>.readAsImportedFiles(receiver: ArchiveReceiver? = archiveReceive
             }
         } catch (exception: Exception) {
             println("Could not read \"${file.path}\": ${exception.message}")
-            ImportedFile.unread(file.name)
+            ImportedFile.unread(file.name, ImportedFile.UnreadReason.COULD_NOT_READ)
         }?.let { file to it }
     }
     return if (receiver == null) read.map { it.second } else withFilesBesideSongs(read, receiver)

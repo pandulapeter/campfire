@@ -166,7 +166,7 @@ class ImportFilesUseCaseImplTest {
         val result = ImportFilesUseCaseImpl(songs, FakeSetlistRepository(), Logger.Standard, FakeImageRepository(), importStagingRepository = FakeStaging()).invoke(plan, ImportChoices())
         assertEquals(listOf("title.cho"), result.convertedSongFileNames)
         assertEquals(plan.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT), result.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_DOCUMENT))
-        assertEquals(listOf("oversized.pdf"), prepare(songs, source)(listOf(ImportedFile.unread("oversized.pdf", isTooLarge = true))).skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED))
+        assertEquals(listOf("oversized.pdf"), prepare(songs, source)(listOf(ImportedFile.unread("oversized.pdf", ImportedFile.UnreadReason.TOO_LARGE))).skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED))
     }
 
     @Test
@@ -1321,7 +1321,7 @@ class ImportFilesUseCaseImplTest {
 
     @Test
     fun `a picture chosen on its own and left unread for its size is reported as too large`() = runTest {
-        val plan = prepare(FakeSongRepository(mutableMapOf()))(listOf(ImportedFile.unread("huge.jpg", isTooLarge = true)))
+        val plan = prepare(FakeSongRepository(mutableMapOf()))(listOf(ImportedFile.unread("huge.jpg", ImportedFile.UnreadReason.TOO_LARGE)))
 
         assertEquals(listOf("huge.jpg"), plan.skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED))
         assertTrue(plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED).isEmpty())
@@ -1339,7 +1339,7 @@ class ImportFilesUseCaseImplTest {
 
         assertEquals(0, unpacked)
         assertEquals(listOf("bigger.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.OVERSIZED))
-        assertEquals(listOf("big.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))
+        assertEquals(listOf("big.zip"), plan.skippedFiles.namesOf(SkippedFile.Reason.UNREADABLE_FILE))
     }
 
     /** Numbers a taken name the way the storage layer does, `x_2`, `x_3`…, unless told to replace it. */

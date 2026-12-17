@@ -53,6 +53,17 @@ class ImportReviewSectionsTest {
     }
 
     @Test
+    fun `a file that could not be read is listed and counted under a reason of its own`() {
+        val plan = PLAN.copy(skippedFiles = PLAN.skippedFiles + SkippedFile("offline.cho", SkippedFile.Reason.UNREADABLE_FILE))
+
+        val sections = importReviewSections(plan, LIBRARY_SONGS, emptyList())
+
+        assertEquals(listOf("offline.cho"), sections.single { it.kind == Kind.NOT_READ }.rows.map { it.fileName })
+        assertEquals(listOf("cover.jpg"), sections.single { it.kind == Kind.SKIPPED }.rows.map { it.fileName })
+        assertEquals(1, importReviewSummary(plan, ImportChoices()).notReadCount)
+    }
+
+    @Test
     fun `a taken name names the library song it is about and what is already there has no box`() {
         val sections = importReviewSections(PLAN, LIBRARY_SONGS, emptyList())
 
@@ -126,6 +137,7 @@ class ImportReviewSectionsTest {
                 oversizedCount = 0,
                 unreadableCount = 0,
                 unopenedCount = 0,
+                notReadCount = 0,
                 hasNameTaken = true,
                 hasEntriesToChoose = true,
             ),

@@ -15,7 +15,7 @@
   `play.google.com`, handed to the Play Store app by package.
 - Files from `ACTION_VIEW` and `ACTION_SEND`/`ACTION_SEND_MULTIPLE` are read off the main thread into a top level
   `Channel` (`AndroidFileImport.kt`) owned by the process, so a recreation mid-read loses nothing. An unreadable file is
-  passed on empty (reported as skipped).
+  passed on as one that could not be read.
 - **An intent is handled once**: a recreated activity (`savedInstanceState != null`) or one from Recents
   (`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`) skips it. `singleTask`, so a second file arrives at `onNewIntent`.
 - **`android:configChanges` handles most changes in place, but not locale and `uiMode`**: the System language option

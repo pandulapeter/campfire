@@ -100,6 +100,21 @@ class ReadAsImportedFilesTest {
     }
 
     @Test
+    fun `a file that may not be read says so and does not lose the one next to it`() {
+        val root = folder {
+            file("a.cho")
+            file("b.cho")
+        }
+        val locked = File(root, "a.cho").apply { setReadable(false) }
+        // Permissions mean nothing to a superuser or on Windows, and the case cannot be set up there.
+        if (locked.canRead()) return
+
+        val files = listOf(root.absolutePath).readAsImportedFiles(receiver = null)
+
+        assertEquals(listOf(ImportedFile.UnreadReason.COULD_NOT_READ, null), files.sortedBy { it.name }.map { it.unreadReason })
+    }
+
+    @Test
     fun `a file named on its own is handed over whatever it is called, to be reported as skipped`() {
         val root = folder { file("photo.jpg") }
 

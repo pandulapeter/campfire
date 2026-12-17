@@ -84,6 +84,10 @@
         <item quantity="one">%1$d archívum, amelyet nem sikerült megnyitni</item>
         <item quantity="other">%1$d archívum, amelyet nem sikerült megnyitni</item>
     </plurals>
+    <plurals name="import_status_not_read">
+        <item quantity="one">%1$d fájl, amelyet nem sikerült beolvasni</item>
+        <item quantity="other">%1$d fájl, amelyet nem sikerült beolvasni</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d dal, amelyből képek vagy csatolmányok hiányoznak</item>
         <item quantity="other">%1$d dal, amelyből képek vagy csatolmányok hiányoznak</item>
@@ -149,6 +153,10 @@
     <plurals name="import_unopened_archives">
         <item quantity="one">Egy archívumot nem sikerült megnyitni: sérült, hiányos vagy jelszóval védett.</item>
         <item quantity="other">%1$d archívumot nem sikerült megnyitni: sérültek, hiányosak vagy jelszóval védettek.</item>
+    </plurals>
+    <plurals name="import_files_not_read">
+        <item quantity="one">Egy fájlt nem sikerült beolvasni: sérült, jelszóval védett, vagy a Campfire most nem fér hozzá.</item>
+        <item quantity="other">%1$d fájlt nem sikerült beolvasni: sérültek, jelszóval védettek, vagy a Campfire most nem fér hozzájuk.</item>
     </plurals>
     <string name="import_failed">Az importálás nem sikerült</string>
     <string name="import_interrupted">Az importálás megszakadt. Nyisd meg újra a fájlokat az importáláshoz.</string>

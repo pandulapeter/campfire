@@ -84,6 +84,10 @@
         <item quantity="one">%1$d archief dat niet kon worden geopend</item>
         <item quantity="other">%1$d archieven die niet konden worden geopend</item>
     </plurals>
+    <plurals name="import_status_not_read">
+        <item quantity="one">%1$d bestand dat niet kon worden gelezen</item>
+        <item quantity="other">%1$d bestanden die niet konden worden gelezen</item>
+    </plurals>
     <plurals name="import_status_files_left_out">
         <item quantity="one">%1$d nummer mist afbeeldingen of bijlagen</item>
         <item quantity="other">%1$d nummers missen afbeeldingen of bijlagen</item>
@@ -149,6 +153,10 @@
     <plurals name="import_unopened_archives">
         <item quantity="one">Eén archief kon niet worden geopend: het is beschadigd, onvolledig of met een wachtwoord beveiligd.</item>
         <item quantity="other">%1$d archieven konden niet worden geopend: ze zijn beschadigd, onvolledig of met een wachtwoord beveiligd.</item>
+    </plurals>
+    <plurals name="import_files_not_read">
+        <item quantity="one">Eén bestand kon niet worden gelezen: het is beschadigd, met een wachtwoord beveiligd of nu niet beschikbaar voor Campfire.</item>
+        <item quantity="other">%1$d bestanden konden niet worden gelezen: ze zijn beschadigd, met een wachtwoord beveiligd of nu niet beschikbaar voor Campfire.</item>
     </plurals>
     <string name="import_failed">Importeren mislukt</string>
     <string name="import_interrupted">De import is onderbroken. Open de bestanden opnieuw om ze te importeren.</string>
