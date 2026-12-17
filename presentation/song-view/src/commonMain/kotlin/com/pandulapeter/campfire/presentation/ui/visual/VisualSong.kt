@@ -10,6 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntSize
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.language.textDirection
@@ -76,7 +82,8 @@ internal fun VisualSong(
     linesMovedFromOutside: Int,
 ) = Column(
     // The size's animation clips, so it reaches as far into the page's margin as the parts' cards do (DraggedSection).
-    modifier = modifier.fillMaxWidth().bleedHorizontally(SECTION_CARD_OUTSET).animateContentSize().padding(horizontal = SECTION_CARD_OUTSET),
+    modifier = modifier.fillMaxWidth().bleedHorizontally(SECTION_CARD_OUTSET)
+        .animateContentSize(animationSpec = rememberSizeMotion(parts.parts.size)).padding(horizontal = SECTION_CARD_OUTSET),
 ) {
     val typingEndFocus = LocalTypingEndFocus.current
     // Read in the composition the change arrives in: a line's field the change takes away (an undo of the part a pending
@@ -172,6 +179,22 @@ private fun VisualSongParts(
         metadata = metadata,
     )
 }
+
+/**
+ * How the song's size follows a change: gliding where its parts came or went ([partCount] changed in this composition),
+ * at once for any other edit, whose lines below it move at once anyway. Every frame of a glide measures the whole song
+ * again, and Compose then walks every node of every part, so a glide per line typed would cost a long song's typing in
+ * proportion to its length.
+ */
+@Composable
+private fun rememberSizeMotion(partCount: Int): FiniteAnimationSpec<IntSize> {
+    val drawnCount = remember { intArrayOf(partCount) }
+    val isPartsChanged = drawnCount[0] != partCount
+    SideEffect { drawnCount[0] = partCount }
+    return if (isPartsChanged) PARTS_CHANGED_MOTION else snap()
+}
+
+private val PARTS_CHANGED_MOTION = spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntSize.VisibilityThreshold)
 
 /** The order the pane dims what the backing has played by, which the page's follower reads too; null where nothing is heard. */
 @Composable
