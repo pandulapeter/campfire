@@ -132,12 +132,12 @@ class StepGridTest {
     }
 
     @Test
-    fun `a fill is one bar under the grid’s first named for the track it fills`() {
+    fun `a fill’s one bar is drawn under every bar of the grid and named for the track it fills`() {
         val grid = stepGridOf(style("rhythm guitar: x . u . | x . x .", "fill rhythm guitar: u u m m", "fill kick: x x x x"))
         val (guitar, guitarFill, kickFill) = grid.tracks
         assertEquals(2, grid.bars)
         assertEquals(2, guitar.rowOf(grid.bars)!!.size)
-        assertEquals(listOf(listOf(BackingStep.Upstroke, BackingStep.Upstroke, BackingStep.MutedStroke, BackingStep.MutedStroke)), guitarFill.rowOf(grid.bars))
+        assertEquals(List(2) { listOf(BackingStep.Upstroke, BackingStep.Upstroke, BackingStep.MutedStroke, BackingStep.MutedStroke) }, guitarFill.rowOf(grid.bars))
         assertEquals(true, guitarFill.isFill)
         assertEquals(BackingInstrument.GUITAR, guitarFill.instrument)
         assertEquals("rhythm", guitarFill.name)
@@ -161,11 +161,29 @@ class StepGridTest {
     }
 
     @Test
-    fun `an edit on the second page of a one bar track edits its one bar`() {
+    fun `an edit on a repeated bar writes the short track out and changes that bar alone`() {
         val original = style("kick: x . . . x . . . | x . x . x . . .", "bass: R . . . 5 . . .")
-        val edited = original.withCell(stepGridOf(original), track = 1, bar = 1, step = 2, change = { root })
+        val grid = stepGridOf(original)
+        val edited = original.withCell(grid, track = 1, bar = 1, step = 2, change = { root })
+        val bars = (edited.tracks[1].pattern as BackingPattern.Steps).bars
+        assertEquals(2, bars.size)
+        assertEquals(grid.tracks[1].bars?.single(), bars[0])
+        assertEquals(root, bars[1][2])
+        assertSame(original.tracks[0], edited.tracks[0])
+    }
+
+    @Test
+    fun `an edit of any copy of a fill edits its one bar`() {
+        val original = style("kick: x . . . | . . x .", "fill kick: x . . .")
+        val edited = original.withCell(stepGridOf(original), track = 1, bar = 1, step = 1, change = { hit })
+        assertEquals(listOf(listOf(hit, hit, rest, rest)), (edited.tracks[1].pattern as BackingPattern.Steps).bars)
+    }
+
+    @Test
+    fun `an edit on a short track’s own bar keeps it short`() {
+        val original = style("kick: x . . . x . . . | x . x . x . . .", "bass: R . . . 5 . . .")
+        val edited = original.withCell(stepGridOf(original), track = 1, bar = 0, step = 2, change = { root })
         assertEquals(1, (edited.tracks[1].pattern as BackingPattern.Steps).bars.size)
-        assertEquals(root, (edited.tracks[1].pattern as BackingPattern.Steps).bars[0][2])
     }
 
     @Test

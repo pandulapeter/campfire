@@ -50,7 +50,9 @@ whatever they write split back into the fields, so a header line or a style land
 - **All of a pattern's bars in one sideways row**, a row per track, its head pinned; a cell is at least 33 dp (a bar of
   eight beside the head at 360 dp at the default text size). The rows scroll sideways together, never paged and with
   no overscroll (which would pull one row out of line). A strummed track's cells show the song page's strokes, display
-  only: the file keeps `x u m`.
+  only: the file keeps `x u m`. A shorter track is drawn repeated to the longest one's length; editing a repeat writes
+  the track out that long, only the bar touched differing (the owner's). A fill is the exception: the file holds one bar
+  of it, so editing any copy edits that bar.
 - **One resolution for the whole style**, the coarsest the most tracks it can edit divide into, so a pick sticks. A
   coarser track is spread over it and written back as it was until it is edited; an edit writes that track at the
   grid's resolution, every other line as it was.
@@ -81,7 +83,7 @@ whatever they write split back into the fields, so a header line or a style land
 - **The instrument, Add track, Move up, Move down, and Remove are written** into the style: Add track is disabled at eight tracks (the
   screen's limit, not the format's: a style with more plays as written); a melodic track moved onto a drum strikes
   where it struck and rests where it held, a drum moved onto a melodic instrument keeps its hits as chords struck.
-- **A fill** is a row of one bar right after its track. Removing a track, moving it among the others, or moving it to
+- **A fill** is a row right after its track, its one bar drawn under every bar of the grid. Removing a track, moving it among the others, or moving it to
   another instrument takes its fills along, so a fill is never moved by itself; the pattern's length leaves a fill one bar. A track of an instrument Campfire does not play is headed by
   its header as written, and its sheet keeps the instrument choices, so it stays fixable.
 - **Swing** is shown only where the style can swing (not the automatic style, nor a resolution with no off-beats); a

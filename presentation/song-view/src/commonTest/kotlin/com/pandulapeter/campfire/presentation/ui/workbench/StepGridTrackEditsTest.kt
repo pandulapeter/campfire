@@ -203,7 +203,7 @@ class StepGridTrackEditsTest {
         val filled = style.withFill(stepGridOf(style), 0, isOn = true)
         val twoBars = filled.withPatternBars(stepGridOf(filled), 2)
         assertEquals(filled.tracks[1], twoBars.tracks[1])
-        assertEquals(1, stepGridOf(twoBars).tracks[1].rowOf(2)!!.size)
+        assertEquals(1, stepGridOf(twoBars).tracks[1].bars!!.size)
     }
 
     @Test

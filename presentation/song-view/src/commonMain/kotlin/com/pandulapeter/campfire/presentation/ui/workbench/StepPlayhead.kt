@@ -18,11 +18,11 @@ import kotlin.math.floor
 internal data class LitStep(val bar: Int, val step: Int, val isFillBar: Boolean = false)
 
 /**
- * Whether [track]'s cell [step] of its row's bar [bar] is lit: a fill's one bar only in a bar that plays the fills, the
- * track a fill replaces not there, as the arranger plays them.
+ * Whether [track]'s cell [step] of its row's bar [bar] is lit: a fill only in a bar that plays the fills, the track a
+ * fill replaces not there, as the arranger plays them.
  */
 internal fun LitStep.lights(track: StepGridTrack, bar: Int, step: Int) = when {
-    track.isFill -> isFillBar && bar == 0 && step == this.step
+    track.isFill -> isFillBar && bar == this.bar && step == this.step
     isFillBar && track.isFilled -> false
     else -> bar == this.bar && step == this.step
 }

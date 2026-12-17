@@ -21,9 +21,6 @@ import androidx.compose.ui.unit.dp
 internal fun stepWidthOf(available: Dp, steps: Int, bars: Int): Dp =
     ((available - BAR_LINE_WIDTH * (maxOf(1, bars) - 1)) / maxOf(1, steps * bars)).coerceIn(MIN_STEP_WIDTH, MAX_STEP_WIDTH)
 
-/** How wide a row of [bars] bars of [steps] cells each is, the bar lines between them included. */
-internal fun rowWidthOf(steps: Int, bars: Int, stepWidth: Dp): Dp = stepWidth * (steps * bars) + BAR_LINE_WIDTH * (maxOf(1, bars) - 1)
-
 internal val MIN_STEP_WIDTH = 33.dp
 internal val MAX_STEP_WIDTH = 56.dp
 
