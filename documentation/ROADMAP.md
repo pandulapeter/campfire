@@ -26,7 +26,7 @@ What's planned for Campfire, grouped by area.
 - **Out of memory on Android with a song of 1,000 lines or more** where the heap is 192 MB: opening the Visual pane
   and closing it, or adding backing to every section, can end the app, losing that unsaved change.
 - **Open with and double-click on Windows, for names outside the system's code page** (`ő` on a Western one,
-  Cyrillic, emoji): Java hands `main` a `?` for each such character, so Campfire can only say it could not read the
+  Cyrillic, emoji): Java hands `main` a `?` or a look-alike letter in each such character's place, so Campfire can only say it could not read the
   file. Read the command line with `GetCommandLineW` and `CommandLineToArgvW` in the web view helper, at the top of
   `main`, matching the recovered arguments to `args` from the end.
 - Add ability to make notes / markups on music
