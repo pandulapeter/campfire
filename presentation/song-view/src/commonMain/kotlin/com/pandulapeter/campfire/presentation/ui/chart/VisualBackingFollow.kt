@@ -12,9 +12,10 @@ package com.pandulapeter.campfire.presentation.ui.chart
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -22,8 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * Keeps what the song's backing plays in view on the editor's Visual pane while it plays, as song details does
@@ -31,6 +34,10 @@ import kotlinx.coroutines.flow.first
  * moving the page themselves (a drag, a fling, a wheel, a section held at an edge: any scroll of [scroll] but this one's
  * own) suspends it until another part is heard, the gestures only noticed, never taken; and nothing moves while a line
  * is typed into ([isTyping]), the field keeping its place under the caret.
+ *
+ * Every line played over a grid is followed, so they are all watched by one observer ([watchHeard]): Compose tells each
+ * observer of every change of any state and copies the list of them for each one added, so that one a line would cost a
+ * long song memory by the square of its length.
  */
 @Stable
 internal class VisualBackingFollow(
@@ -40,6 +47,33 @@ internal class VisualBackingFollow(
     private var heard: Any? = null
     private var suspendedIn: Any? = null
     private var isMoving by mutableStateOf(false)
+    private val followed = LinkedHashSet<FollowedPart>()
+
+    /** Read with [followed], which is no state itself, so that a part added while it is heard is noticed. */
+    private var followedChanges by mutableIntStateOf(0)
+
+    fun add(part: FollowedPart) {
+        followed += part
+        followedChanges++
+    }
+
+    fun remove(part: FollowedPart) {
+        followed -= part
+        followedChanges++
+    }
+
+    /** Follows each part added as it starts to be heard. */
+    suspend fun watchHeard() = coroutineScope {
+        var heardBefore = emptySet<FollowedPart>()
+        snapshotFlow {
+            followedChanges
+            followed.filterTo(mutableSetOf()) { it.isHeard() }
+        }.collect { heardNow ->
+            // Each on its own, since a move still settling must not hold back the part heard next.
+            (heardNow - heardBefore).forEach { launch { follow(it.part, it.requester) } }
+            heardBefore = heardNow
+        }
+    }
 
     /** Suspends following while the reader moves the page, until another part is heard. */
     suspend fun watchReader() = snapshotFlow { scroll.isScrolling && !isMoving }.filter { it }.collect {
@@ -49,7 +83,7 @@ internal class VisualBackingFollow(
     }
 
     /** Brings what [requester] marks of the [part] heard into view, unless the reader or the typing holds the page. */
-    suspend fun follow(part: Any, requester: BringIntoViewRequester) {
+    private suspend fun follow(part: Any, requester: BringIntoViewRequester) {
         if (part != heard) {
             heard = part
             if (suspendedIn != null && suspendedIn != part) {
@@ -69,6 +103,9 @@ internal class VisualBackingFollow(
     }
 }
 
+/** A piece of the [part] followed, brought into view by [requester] as [isHeard] turns true. */
+internal class FollowedPart(val part: Any, val requester: BringIntoViewRequester, val isHeard: () -> Boolean)
+
 /** The [VisualBackingFollow] of the Visual pane's song, provided by `VisualSongHost`; none elsewhere. */
 internal val LocalVisualBackingFollow = staticCompositionLocalOf<VisualBackingFollow?> { null }
 
@@ -79,10 +116,11 @@ internal val LocalVisualBackingFollow = staticCompositionLocalOf<VisualBackingFo
 @Composable
 internal fun Modifier.followedWhileHeard(part: Any, isHeard: () -> Boolean): Modifier {
     val follow = LocalVisualBackingFollow.current ?: return this
-    val requester = remember { BringIntoViewRequester() }
     val currentIsHeard by rememberUpdatedState(isHeard)
-    LaunchedEffect(follow, part, requester) {
-        snapshotFlow { currentIsHeard() }.filter { it }.collect { follow.follow(part, requester) }
+    val followed = remember(part) { FollowedPart(part, BringIntoViewRequester()) { currentIsHeard() } }
+    DisposableEffect(follow, followed) {
+        follow.add(followed)
+        onDispose { follow.remove(followed) }
     }
-    return bringIntoViewRequester(requester)
+    return bringIntoViewRequester(followed.requester)
 }

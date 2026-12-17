@@ -322,6 +322,7 @@ private fun rememberVisualSongActions(
 private fun rememberPageFollow(sectionDragScroll: SectionDragScroll, editing: VisualLineEditing, isFollowing: Boolean): VisualBackingFollow? {
     val follow = remember(sectionDragScroll, editing) { VisualBackingFollow(sectionDragScroll) { editing.isTyping } }.takeIf { isFollowing }
     if (follow != null) LaunchedEffect(follow) { follow.watchReader() }
+    if (follow != null) LaunchedEffect(follow) { follow.watchHeard() }
     return follow
 }
 

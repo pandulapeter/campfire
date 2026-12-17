@@ -12,10 +12,12 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -96,6 +98,33 @@ internal class EditorVisualPlayingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 1 && pixelsOf(line) != sung }
     }
 
+    @Test
+    fun `the page goes to each part as it starts to be heard and back to one heard again`() = runAppTest(
+        libraryFiles = mapOf(LONG_SONG_PATH to LONG_SONG.encodeToByteArray()),
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        tap(hasText(LONG_TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        val first = hasContentDescription("[G]Verse 1 on the [C]river")
+        val last = hasContentDescription("[G]Verse $LONG_SONG_VERSES on the [C]river")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(last).fetchSemanticsNodes().isNotEmpty() }
+        onNode(last).assertIsNotDisplayed()
+
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        repeat(2) {
+            metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS * LONG_SONG_VERSES)
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(last).isDisplayed() }
+            metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(first).isDisplayed() }
+        }
+    }
+
     private fun AppTestScope.pixelsOf(matcher: SemanticsMatcher) = onNode(matcher).captureToImage().toPixelMap().let { pixels ->
         IntArray(pixels.width * pixels.height) { pixels.buffer[it] }.toList()
     }
@@ -107,6 +136,12 @@ internal class EditorVisualPlayingTest {
         const val INTRO = "Ember intro"
         const val GRID_BARS = 2
         const val VERSE_LINE = "[G]Paper boats on the [C]river"
+        const val LONG_TITLE = "Campfire visual following test"
+        const val LONG_SONG_PATH = "songs/campfire_tests-editor_visual_following.cho"
+        const val LONG_SONG_VERSES = 12
+        val LONG_SONG = "{title: $LONG_TITLE}\n{artist: Campfire Tests}\n\n" +
+            "{start_of_grid: label=\"$INTRO\"}\n| G . . . | C . . . |\n{end_of_grid}\n" +
+            (1..LONG_SONG_VERSES).joinToString("") { "\n{start_of_verse}\n{x_campfire_over: $INTRO}\n[G]Verse $it on the [C]river\n{end_of_verse}\n" }
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}
