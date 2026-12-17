@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
+import kotlinx.datetime.LocalDate
 
 /**
  * One group of the review's list, under one heading. A type of its own rather than an `ImportReportSection`, so that a
@@ -58,6 +59,9 @@ data class ImportReviewSection(
  * @param repeatCount How many more times the batch brings the same song, each one following this row.
  * @param setlistSongCount For a setlist, how many songs it names.
  * @param setlistSongsInImport For a setlist, how many of those are songs of this import.
+ * @param setlistDate For a setlist whose name is taken, the day it arrived with, which tells it from others titled
+ *   alike; null where its file named none.
+ * @param librarySetlistDate The day of the library's setlist a taken name is about.
  * @param songIndex For a song, the place of its entry in the plan's songs, which its preview reads; one already in the
  *   library included, which has no box.
  * @param imageCount For a song, how many pictures it brings into the library.
@@ -80,6 +84,8 @@ data class ImportReviewRow(
     val repeatCount: Int = 0,
     val setlistSongCount: Int? = null,
     val setlistSongsInImport: Int? = null,
+    val setlistDate: LocalDate? = null,
+    val librarySetlistDate: LocalDate? = null,
     val songIndex: Int? = null,
     val imageCount: Int = 0,
     val leftOutImageCount: Int = 0,
@@ -133,6 +139,8 @@ fun importReviewSections(
             libraryTitle = libraryFileName?.let(setlistsByFileName::get)?.title,
             setlistSongCount = entries.size,
             setlistSongsInImport = entries.count { it.songFileName in incomingSongFileNames },
+            setlistDate = entry.setlist.date.takeIf { entry.status == ImportPlan.Status.CONFLICTING && entry.isDated },
+            librarySetlistDate = libraryFileName?.let(setlistsByFileName::get)?.date?.takeIf { entry.status == ImportPlan.Status.CONFLICTING },
         )
     }
     fun styleRows(kind: ImportReviewSection.Kind, status: ImportPlan.Status) = plan.styles.mapIndexedNotNull { index, entry ->
@@ -161,7 +169,12 @@ fun importReviewSections(
     }
     fun setlistRows(kind: ImportReviewSection.Kind, status: ImportPlan.Status) = plan.setlists.mapIndexedNotNull { index, entry ->
         if (entry.status != status) return@mapIndexedNotNull null
-        setlistRow(kind = kind, index = index, entry = entry, libraryFileName = entry.fileName.takeIf { status != ImportPlan.Status.NEW })
+        setlistRow(
+            kind = kind,
+            index = index,
+            entry = entry,
+            libraryFileName = (entry.replacesFileName ?: entry.fileName).takeIf { status != ImportPlan.Status.NEW },
+        )
     }
     return listOf(
         ImportReviewSection(

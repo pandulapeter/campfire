@@ -33,6 +33,9 @@ import kotlinx.coroutines.coroutineScope
  * the files it came from rather than replacing `x.cho` once and numbering the rest afresh. Each library file is asked
  * about once. The risk accepted with it: a loose file somebody named `x_2.cho` by hand that differs from the library's
  * `x_2.cho` asks to replace it, where it would otherwise arrive as one more numbered file.
+ *
+ * Setlists follow the same rule by their titles, except that a library setlist whose own title ends in the number
+ * (`Route 66` in `route_66`) is nobody's numbered sibling.
  */
 internal object ImportPlanner {
 
@@ -126,7 +129,11 @@ internal object ImportPlanner {
         // would be named by today (a letter the table did not know yet, or a file nobody ever renamed) is still the same
         // song when it holds the same text.
         val arrivedAsNames = songs.map { song -> song.sourceFileName?.takeIf { it != song.fileName && it in libraryFileNameSet } }
-        val numberedSiblings = songs.map { song -> song.listedNumberedSibling(familyMembers.getValue(song.fileName)) }
+        val numberedSiblings = songs.map { song ->
+            song.sourceFileName?.let { arrivedAs ->
+                listedNumberedSibling(arrivedAs, desired = song.fileName, members = familyMembers.getValue(song.fileName), extensions = LibraryFiles.SONG_EXTENSIONS)
+            }
+        }
         // Every family's library files read up front and in parallel, rather than one file after another as each family
         // comes up: a backup imported back into a large library has a family for every song of it - and where that
         // library was named by an older rule, an arrived-as file for every song of it too.
@@ -288,42 +295,64 @@ internal object ImportPlanner {
         val libraryFamilies = librarySetlists.map { it.fileName }.groupedByFamily(SETLIST_EXTENSIONS)
         val librarySetlistsByFileName = librarySetlists.associateBy { it.fileName }
         val written = incoming.map { it.setlist.withSongFileNames(songFileNames.forOrigin(it.origin)) }
+        val numberedSiblings = incoming.map { (setlist, sourceFileName) ->
+            listedNumberedSibling(
+                arrivedAs = sourceFileName,
+                desired = setlist.fileName,
+                members = setlist.fileName.familyKeys(SETLIST_EXTENSIONS).firstOrNull()?.let(libraryFamilies::get).orEmpty(),
+                extensions = SETLIST_EXTENSIONS,
+            )?.takeUnless { librarySetlistsByFileName.getValue(it).isNamedByItsTitle }
+        }
         // See planSongs: every setlist against the library first, so that a library setlist the batch brings back
         // unchanged is known before a different one wanting its name could be made a question about replacing it.
         val identicalSetlists = incoming.mapIndexed { index, (setlist, sourceFileName, _, isDated) ->
             val members = setlist.fileName.familyKeys(SETLIST_EXTENSIONS).firstOrNull()?.let(libraryFamilies::get).orEmpty()
                 .mapNotNull(librarySetlistsByFileName::get)
-            members.firstOrNull { it.holdsTheSameAs(written[index], isDated) }
-                // See planSongs: a setlist file named before today's rule, arriving under that name.
-                ?: librarySetlistsByFileName[sourceFileName]?.takeIf { it.holdsTheSameAs(written[index], isDated) }
+            // See planSongs: the file it arrived as first, which may also be one named before today's rule.
+            (listOfNotNull(numberedSiblings[index]?.let(librarySetlistsByFileName::get), librarySetlistsByFileName[sourceFileName]) + members)
+                .firstOrNull { it.holdsTheSameAs(written[index], isDated) }
         }
         val keptLibraryFileNames = identicalSetlists.mapNotNullTo(hashSetOf()) { it?.fileName }
         val plannedSetlists = mutableMapOf<String, MutableList<Setlist>>()
         val conflictingFileNames = mutableSetOf<String>()
+        fun isQuestion(fileName: String?) =
+            fileName in librarySetlistsByFileName && fileName !in keptLibraryFileNames && fileName !in conflictingFileNames
         return incoming.mapIndexed { index, (setlist, sourceFileName, origin, isDated) ->
-            fun entry(fileName: String, status: ImportPlan.Status) = ImportPlan.SetlistEntry(
+            fun entry(fileName: String, status: ImportPlan.Status, replacesFileName: String? = null) = ImportPlan.SetlistEntry(
                 fileName = fileName,
                 setlist = setlist,
                 status = status,
                 sourceFileName = sourceFileName,
                 origin = origin,
                 isDated = isDated,
+                replacesFileName = replacesFileName,
             )
             val identical = identicalSetlists[index]
             val planned = plannedSetlists.getOrPut(setlist.fileName) { mutableListOf() }
             when {
                 identical != null -> entry(fileName = identical.fileName, status = ImportPlan.Status.IDENTICAL)
-                planned.any { it.holdsTheSameAs(written[index], isDated) } -> entry(fileName = setlist.fileName, status = ImportPlan.Status.IDENTICAL)
+                // A repeat of an earlier one still goes back onto a numbered sibling of its own nothing has asked about yet.
+                !isQuestion(numberedSiblings[index]) && planned.any { it.holdsTheSameAs(written[index], isDated) } ->
+                    entry(fileName = setlist.fileName, status = ImportPlan.Status.IDENTICAL)
+
                 else -> {
                     planned += written[index]
-                    val isConflicting = setlist.fileName in librarySetlistsByFileName &&
-                        setlist.fileName !in keptLibraryFileNames &&
-                        conflictingFileNames.add(setlist.fileName)
-                    entry(fileName = setlist.fileName, status = if (isConflicting) ImportPlan.Status.CONFLICTING else ImportPlan.Status.NEW)
+                    val questionedFileName = numberedSiblings[index] ?: setlist.fileName
+                    val isConflicting = isQuestion(questionedFileName)
+                    if (isConflicting) conflictingFileNames += questionedFileName
+                    entry(
+                        fileName = setlist.fileName,
+                        status = if (isConflicting) ImportPlan.Status.CONFLICTING else ImportPlan.Status.NEW,
+                        replacesFileName = questionedFileName.takeIf { isConflicting && it != setlist.fileName },
+                    )
                 }
             }
         }
     }
+
+    /** Whether its title gives the very name its file has, any number at the end of it included. */
+    private val Setlist.isNamedByItsTitle
+        get() = fileName.isSpellingOf(LibraryFiles.normalizedName(title) + LibraryFiles.SETLIST_EXTENSION)
 
     /**
      * Every user-facing field decides whether a setlist is the same as the incoming [other], except the date of a file
@@ -399,20 +428,6 @@ internal object ImportPlanner {
         return SongFamily(takenFileName = takenFileName, libraryFileNames = libraryFileNames)
     }
 
-    /**
-     * The library file this song arrived as, where that is a numbered sibling of the name its header gives
-     * (`x_2.cho` for `x.cho`) and [members] - the library files of that name's family - list it under some spelling.
-     */
-    private fun IncomingSong.listedNumberedSibling(members: List<String>): String? {
-        val arrivedAs = sourceFileName ?: return null
-        val arrivedAsKeys = arrivedAs.familyKeys(LibraryFiles.SONG_EXTENSIONS)
-        if (arrivedAsKeys.size < 2 || arrivedAsKeys[1] != fileName.familyKeys(LibraryFiles.SONG_EXTENSIONS).firstOrNull()) return null
-        return members.firstOrNull { it == arrivedAs } ?: members.firstOrNull { it.isSpellingOf(arrivedAs) }
-    }
-
-    /** Whether this listed name is [name] as a file system that ignores case and Unicode form would read it. */
-    private fun String.isSpellingOf(name: String) = LibraryFiles.isSameLibraryName(this, name)
-
     private class SongFamily(
         /**
          * The library file under the derived name itself, as the library lists it: what makes a different song a
@@ -445,35 +460,6 @@ internal object ImportPlanner {
 
         fun plan(index: Int, text: String) {
             plannedSongs += IndexedValue(index = index, value = text)
-        }
-    }
-
-    /** The desired name and the unnumbered name a numbered sibling belongs to, without an extension. */
-    private fun String.familyKeys(extensions: List<String>): List<String> {
-        val extension = extensions.firstOrNull { endsWith(it, ignoreCase = true) } ?: return emptyList()
-        val name = LibraryFiles.identityKey(dropLast(extension.length))
-        return listOfNotNull(name, LibraryFiles.withoutCollisionSuffix(name))
-    }
-
-    /** One pass over the library's names, so that looking a family up costs nothing per incoming file. */
-    private fun Collection<String>.groupedByFamily(extensions: List<String>): Map<String, List<String>> {
-        val families = mutableMapOf<String, MutableList<String>>()
-        forEach { fileName -> fileName.familyKeys(extensions).forEach { families.getOrPut(it) { mutableListOf() } += fileName } }
-        return families
-    }
-
-    /** Keeps archive siblings in their library order while preserving the archive order of every other entry. */
-    private fun <T> List<T>.inArrivingOrder(
-        extensions: List<String>,
-        fileName: (T) -> String,
-        sourceFileName: (T) -> String?,
-    ) = sortedBy { item ->
-        val desired = fileName(item).familyKeys(extensions).firstOrNull()
-        val arrivedAs = sourceFileName(item)?.familyKeys(extensions).orEmpty()
-        if (desired == null || arrivedAs.size < 2 || arrivedAs[1] != desired) {
-            1
-        } else {
-            arrivedAs[0].removePrefix(desired).filter { it.isDigit() }.toIntOrNull() ?: Int.MAX_VALUE
         }
     }
 

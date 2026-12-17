@@ -654,6 +654,55 @@ class ImportFilesUseCaseImplTest {
         assertTrue(LibraryFiles.identityKey("first.cho") in second)
     }
 
+    /** The library holding [library] after a plan made against it, or against [plannedAgainst], is imported on Replace. */
+    private suspend fun replacingSetlists(library: List<Setlist>, vararg incoming: Pair<String, Setlist>, plannedAgainst: List<Setlist> = library): Map<String, Setlist> {
+        val setlists = FakeSetlistRepository().also { repository -> library.forEach { repository.files[it.fileName] = it } }
+        val plan = ImportPlan(
+            setlists = ImportPlanner.planSetlists(
+                incoming = incoming.map { (sourceFileName, setlist) -> ImportPlanner.IncomingSetlist(setlist = setlist, sourceFileName = sourceFileName) },
+                librarySetlists = plannedAgainst,
+                songFileNames = emptyMap(),
+            ),
+        )
+        ImportFilesUseCaseImpl(songRepository = FakeSongRepository(files = mutableMapOf()), setlistRepository = setlists, logger = Logger.Standard, imageRepository = FakeImageRepository(), importStagingRepository = FakeStaging())
+            .invoke(plan, choosing(ImportConflictResolution.REPLACE))
+        return setlists.files
+    }
+
+    @Test
+    fun `a backup restored with replace goes back onto the numbered setlists it came from`() = runTest {
+        val first = setlist(entries = listOf("a.cho")).copy(fileName = "gig.setlist.json", title = "Gig")
+        val library = listOf(first.copy(description = "edited one"), first.copy(fileName = "gig_2.setlist.json", description = "edited two"))
+
+        // Both as the backup has them, where they differ, and where they were still the same.
+        listOf("two", first.description).forEach { second ->
+            val files = replacingSetlists(library, "gig.setlist.json" to first, "gig_2.setlist.json" to first.copy(description = second))
+            assertEquals(mapOf("gig.setlist.json" to first.description, "gig_2.setlist.json" to second), files.mapValues { it.value.description })
+        }
+        // And the second on its own leaves the first alone.
+        assertEquals(
+            mapOf("gig.setlist.json" to "edited one", "gig_2.setlist.json" to "two"),
+            replacingSetlists(library, "gig_2.setlist.json" to first.copy(description = "two")).mapValues { it.value.description },
+        )
+    }
+
+    @Test
+    fun `a setlist replaces the library one it was asked about even where the batch brings it twice`() = runTest {
+        val library = setlist(entries = listOf("a.cho")).copy(fileName = "gig.setlist.json", title = "Gig")
+        val edited = library.copy(description = "edited")
+
+        assertEquals(mapOf(library.fileName to edited), replacingSetlists(listOf(library), library.fileName to edited, library.fileName to edited))
+    }
+
+    @Test
+    fun `a replacement confirmed for a setlist deleted meanwhile does not go over another one`() = runTest {
+        val first = setlist(entries = listOf("a.cho")).copy(fileName = "gig.setlist.json", title = "Gig")
+        val second = first.copy(fileName = "gig_2.setlist.json", description = "two")
+        val files = replacingSetlists(listOf(first), "gig_2.setlist.json" to first.copy(description = "edited"), plannedAgainst = listOf(first, second))
+
+        assertEquals(mapOf("gig.setlist.json" to first.description, "gig_2.setlist.json" to "edited"), files.mapValues { it.value.description })
+    }
+
     @Test
     fun `an undated setlist that replaces a library one keeps its date and one kept next to it keeps the import’s`() = runTest {
         val planned = LocalDate(2026, 1, 10)

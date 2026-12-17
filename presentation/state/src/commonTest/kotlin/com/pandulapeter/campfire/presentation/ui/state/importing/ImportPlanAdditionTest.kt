@@ -111,6 +111,21 @@ class ImportPlanAdditionTest {
     }
 
     @Test
+    fun `a question about a setlist the batch brought twice is still asked once something is added`() {
+        val question = setlist("set.setlist.json", "a.cho", status = ImportPlan.Status.CONFLICTING)
+        val plan = plan(setlists = listOf(question, question.copy(status = ImportPlan.Status.IDENTICAL)))
+        val merged = plan.withAdded(plan(songs = listOf(song("b.cho"))))
+        assertEquals(plan.setlists, merged.setlists)
+    }
+
+    @Test
+    fun `questions about two setlists titled alike are both kept`() {
+        val plan = plan(setlists = listOf(setlist("set.setlist.json", "a.cho", status = ImportPlan.Status.CONFLICTING)))
+        val second = setlist("set.setlist.json", "b.cho", status = ImportPlan.Status.CONFLICTING).copy(replacesFileName = "set_2.setlist.json")
+        assertEquals(listOf(null, "set_2.setlist.json"), plan.withAdded(plan(setlists = listOf(second))).setlists.map { it.replacesFileName })
+    }
+
+    @Test
     fun `only file names not skipped already are added to the skipped ones`() {
         val plan = plan(skipped = listOf("cover.jpg"))
         assertEquals(listOf("cover.jpg", "notes.pdf"), plan.withAdded(plan(skipped = listOf("cover.jpg", "notes.pdf"))).skippedFiles.namesOf(SkippedFile.Reason.UNSUPPORTED))

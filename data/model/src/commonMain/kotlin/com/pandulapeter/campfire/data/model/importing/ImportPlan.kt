@@ -146,6 +146,11 @@ data class ImportPlan(
         val origin: Int? = null,
         /** See [ParsedSetlist.isDated]: false where the date [setlist] carries is only the day it is imported on. */
         val isDated: Boolean = true,
+        /**
+         * For a [Status.CONFLICTING] entry that arrived as a numbered sibling of its title's name (`gig_2`) the library
+         * lists: that file, which a replacement writes over. Keeping both still writes under [fileName], numbered.
+         */
+        val replacesFileName: String? = null,
     )
 
     /**

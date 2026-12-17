@@ -292,7 +292,6 @@ internal class ImportFilesUseCaseImpl(
 
         suspend fun writeSetlists() {
             val librarySetlists = setlistRepository.loadSetlistsIfNeeded().orEmpty()
-            val replacedSetlistFileNames = mutableSetOf<String>()
             // Planned again on the names the songs actually got: a song kept next to the one it collided with is
             // numbered, and a setlist pointing at it is then no longer the library's setlist it was the same as.
             val storedSongFileNames = ImportPlanner.SongFileNames(storedSongFileNamesByOrigin)
@@ -301,31 +300,34 @@ internal class ImportFilesUseCaseImpl(
                 librarySetlists = librarySetlists,
                 songFileNames = storedSongFileNames,
             )
-            val keptSetlistFileNames = setlists.filter { it.status == ImportPlan.Status.IDENTICAL }.mapTo(hashSetOf()) { it.fileName }
             plan.setlists.zip(setlists).forEachIndexed { index, (planned, entry) ->
                 currentFileName = planned.sourceFileName
                 onProgress(ImportProgress(ImportProgress.Phase.IMPORTING, processedSongs + processedSetlists, total, currentFileName))
                 yield()
-                // A setlist the review offered no choice about goes in numbered rather than being replaced by the choice for all.
+                val replacedFileName = entry.replacesFileName ?: entry.fileName
+                // A question the review did not ask, or asked about another library file (sync may have changed the
+                // setlists meanwhile), goes in numbered rather than being replaced by an answer that was not about it.
+                val isAnswered = planned.status == ImportPlan.Status.CONFLICTING && (planned.replacesFileName ?: planned.fileName) == replacedFileName
                 val key = ImportEntryKey(ImportEntryKey.Kind.SETLIST, index)
-                val action = if (entry.status == ImportPlan.Status.CONFLICTING && planned.status != ImportPlan.Status.CONFLICTING && choices.isChosen(key)) {
+                val action = if (entry.status == ImportPlan.Status.CONFLICTING && !isAnswered && choices.isChosen(key)) {
                     Action.WRITE
                 } else {
                     action(key, entry.status)
                 }
                 when (action) {
                     Action.WRITE, Action.REPLACE -> {
-                        val shouldReplace = action == Action.REPLACE && entry.fileName !in keptSetlistFileNames &&
-                            replacedSetlistFileNames.add(entry.fileName)
+                        // The planner asks about each library setlist once, and never about one the batch brings back
+                        // unchanged; it has just planned these, so a replacement needs no second check.
+                        val shouldReplace = action == Action.REPLACE
                         // A setlist that arrived naming no day of its own carries the day it was imported on, the way a
                         // new one carries the day it was created here. Replacing a library setlist, it says nothing about
                         // that one's day or countdown, so both stay what the library had; written numbered instead, it is
                         // a new setlist and keeps the import's day.
-                        val replaced = if (shouldReplace) librarySetlists.firstOrNull { it.fileName == entry.fileName } else null
+                        val replaced = if (shouldReplace) librarySetlists.firstOrNull { it.fileName == replacedFileName } else null
                         importedSetlists += setlistRepository.importSetlist(
                             setlist = entry.setlist.withSongFileNames(storedSongFileNames.forOrigin(planned.origin)).let {
                                 if (planned.isDated || replaced == null) it else it.copy(date = replaced.date, isCountdownShown = replaced.isCountdownShown)
-                            },
+                            }.copy(fileName = if (shouldReplace) replacedFileName else entry.fileName),
                             shouldReplace = shouldReplace,
                         )
                     }

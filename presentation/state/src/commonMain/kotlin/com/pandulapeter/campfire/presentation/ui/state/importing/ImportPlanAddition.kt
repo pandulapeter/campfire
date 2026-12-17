@@ -82,8 +82,8 @@ internal fun ImportPlan.withAdded(added: ImportPlan): ImportPlan {
     }
     val keptLibrarySongs = (songs + addedSongs).filter { it.isLibraryCopy }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.fileName) }
     val askedSongs = songs.filter { it.status == ImportPlan.Status.CONFLICTING }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.takenFileName) }
-    val keptLibrarySetlists = (setlists + addedSetlists).filter { it.status == ImportPlan.Status.IDENTICAL }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.fileName) }
-    val askedSetlists = setlists.filter { it.status == ImportPlan.Status.CONFLICTING }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.fileName) }
+    val keptLibrarySetlists = keptLibrarySetlistKeys + added.keptLibrarySetlistKeys
+    val askedSetlists = setlists.filter { it.status == ImportPlan.Status.CONFLICTING }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.takenFileName) }
     return ImportPlan(
         songs = songs.map { if (it.isConflictAbout(keptLibrarySongs)) it.numbered() else it } +
             addedSongs.map { if (it.isConflictAbout(keptLibrarySongs) || it.isConflictAbout(askedSongs)) it.numbered() else it },
@@ -104,15 +104,27 @@ private val ImportPlan.SongEntry.isLibraryCopy get() = status == ImportPlan.Stat
 /** The library file a conflicting entry would replace, under the spelling the library lists it by. */
 private val ImportPlan.SongEntry.takenFileName get() = replacesFileName ?: fileName
 
+private val ImportPlan.SetlistEntry.takenFileName get() = replacesFileName ?: fileName
+
+/**
+ * The library setlists this plan brings back unchanged. An identical entry repeating an earlier one of its batch bears
+ * the name that one asks about, which the planner never asks about where the batch brings it back.
+ */
+private val ImportPlan.keptLibrarySetlistKeys: Set<String>
+    get() {
+        val asked = setlists.filter { it.status == ImportPlan.Status.CONFLICTING }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.takenFileName) }
+        return setlists.filter { it.status == ImportPlan.Status.IDENTICAL }.mapTo(hashSetOf()) { LibraryFiles.identityKey(it.fileName) } - asked
+    }
+
 private fun ImportPlan.SongEntry.isConflictAbout(identityKeys: Set<String>) =
     status == ImportPlan.Status.CONFLICTING && LibraryFiles.identityKey(takenFileName) in identityKeys
 
 private fun ImportPlan.SongEntry.numbered() = copy(status = ImportPlan.Status.NEW, replacesFileName = null)
 
 private fun ImportPlan.SetlistEntry.isConflictAbout(identityKeys: Set<String>) =
-    status == ImportPlan.Status.CONFLICTING && LibraryFiles.identityKey(fileName) in identityKeys
+    status == ImportPlan.Status.CONFLICTING && LibraryFiles.identityKey(takenFileName) in identityKeys
 
-private fun ImportPlan.SetlistEntry.numbered() = copy(status = ImportPlan.Status.NEW)
+private fun ImportPlan.SetlistEntry.numbered() = copy(status = ImportPlan.Status.NEW, replacesFileName = null)
 
 /** Whether the entry [key] names is a question about a name the library has, which only such an entry's choice answers. */
 internal fun ImportPlan.isConflicting(key: ImportEntryKey) = when (key.kind) {

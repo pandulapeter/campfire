@@ -24,7 +24,8 @@
   *title* (and a match for a library file of exactly that name with the same text: exports carry library names).
 - The planner raises one conflict per library file and leaves numbering to the write. A song arriving as a numbered
   sibling of its header's name that the library lists (`x_2.cho`) is held against that file, so a backup restored with
-  Replace goes back onto the files it came from; a hand-named loose `x_2.cho` then asks too. Recorded names are the
+  Replace goes back onto the files it came from; a hand-named loose `x_2.cho` then asks too. Setlists likewise by
+  their titles, but never against one whose own title ends in the number (`Route 66`). Recorded names are the
   library's own spellings (case / Unicode form), so no setlist points at a name the song list lacks.
 - **Songs of one archive with the same text are one song, unless a setlist of that archive names several of them**
   (`SongCopies`): a setlist names a file once, so a song played twice in a set is a copy of its file. Such copies are
@@ -81,7 +82,7 @@
   stores its pictures too: a library restored without them (Android's backup leaves them out) gets them back.
 - Songs before setlists. A disregarded duplicate maps to the library copy; a renamed collision (`x_2.cho`) makes the
   setlist naming it a different setlist, numbered rather than disregarded. A setlist that becomes a conflict only at
-  re-plan is written numbered (no choice was offered), unless unticked.
+  re-plan is written numbered (no choice was offered), unless unticked; so is one whose conflict is by then about another library file.
 - An unticked entry is left alone with its repeats; a new song left out is still pointed at by its batch's setlists
   under its arrival name (shown as missing). Identical entries are disregarded whatever the choices say.
 - The result lists songs naming files the batch left out (`songsWithFilesLeftOut`, the review's counts); what the

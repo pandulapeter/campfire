@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.export
+package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,7 +25,7 @@ import kotlinx.datetime.atStartOfDayIn
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun rememberSetlistDateText(date: LocalDate?): String? {
+fun rememberSetlistDateText(date: LocalDate?): String? {
     val languageCode = currentLanguage.value.code
     val locale = remember(languageCode) { calendarLocale(languageCode) }
     val dateFormatter = remember { DatePickerDefaults.dateFormatter() }

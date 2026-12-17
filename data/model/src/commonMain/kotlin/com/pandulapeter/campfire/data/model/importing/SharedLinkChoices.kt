@@ -30,7 +30,7 @@ fun sharedLinkChoices(plan: ImportPlan, recorded: Set<String>) = ImportChoices(
             }
         }
         plan.setlists.forEachIndexed { index, entry ->
-            if (entry.status == ImportPlan.Status.CONFLICTING && recorded.containsName(LibraryCollections.SETLISTS, entry.fileName)) {
+            if (entry.status == ImportPlan.Status.CONFLICTING && recorded.containsName(LibraryCollections.SETLISTS, entry.replacesFileName ?: entry.fileName)) {
                 put(ImportEntryKey(ImportEntryKey.Kind.SETLIST, index), ImportConflictResolution.REPLACE)
             }
         }
@@ -46,7 +46,7 @@ fun sharedLinkSongFileNamesWrittenBy(plan: ImportPlan, result: ImportResult) =
 
 /** The same for the setlists, see [sharedLinkSongFileNamesWrittenBy]. */
 fun sharedLinkSetlistFileNamesWrittenBy(plan: ImportPlan, result: ImportResult) =
-    result.importedSetlistFileNames.filter { name -> plan.setlists.any { LibraryFiles.isSameLibraryName(it.fileName, name) } }
+    result.importedSetlistFileNames.filter { name -> plan.setlists.any { LibraryFiles.isSameLibraryName(it.replacesFileName ?: it.fileName, name) } }
 
 private fun Set<String>.containsName(kind: SyncCollection, fileName: String) = any { path ->
     path.substringBefore('/') == kind.id && LibraryFiles.isSameLibraryName(path.substringAfter('/'), fileName)

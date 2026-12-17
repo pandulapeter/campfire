@@ -59,6 +59,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_artist_and_title
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.CrossfadedText
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
+import com.pandulapeter.campfire.presentation.ui.components.rememberSetlistDateText
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReviewRow
 import org.jetbrains.compose.resources.painterResource
@@ -98,13 +99,14 @@ internal fun ImportReviewRowItem(
     }
     val isChosen by remember(key) { derivedStateOf { choices().isChosen(key) } }
     val resolution by remember(key) { derivedStateOf { choices().resolutionOf(key) } }
-    val libraryName = row.libraryTitle ?: row.libraryFileName.orEmpty()
+    val libraryName = listOfNotNull(row.libraryTitle ?: row.libraryFileName, rememberSetlistDateText(row.librarySetlistDate)).joinIsolated(", ")
     val description = listOfNotNull(
         when {
             !isConflict -> null
             resolution == ImportConflictResolution.REPLACE -> textResource(Res.string.import_review_will_replace, libraryName)
             else -> stringResource(Res.string.import_review_will_be_numbered)
         },
+        rememberSetlistDateText(row.setlistDate),
         row.setlistSongCount?.let { count -> pluralTextResource(Res.plurals.import_review_setlist_songs, count, count.toString()) },
         // Said only where it differs: a setlist whose songs all arrive with it has nothing to warn about.
         row.setlistSongsInImport?.takeIf { it != row.setlistSongCount }?.let { stringResource(Res.string.import_review_setlist_songs_in_import, it) },

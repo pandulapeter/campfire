@@ -224,6 +224,23 @@ class ImportReviewSectionsTest {
         assertFalse(ImportPlan(songs = listOf(PLAN.songs[3]), skippedFiles = SkippedFile.all(listOf("x.mp3"), SkippedFile.Reason.UNSUPPORTED)).hasEntriesToChoose)
     }
 
+    @Test
+    fun `a setlist whose name is taken is told from the library’s by the days of both`() {
+        val taken = PLAN.setlists.single().copy(status = ImportPlan.Status.CONFLICTING, replacesFileName = "gig_2.setlist.json")
+        val library = listOf(
+            taken.setlist.copy(date = LocalDate(2026, 1, 1)),
+            taken.setlist.copy(fileName = "gig_2.setlist.json", date = LocalDate(2026, 2, 2)),
+        )
+        fun rowOf(entry: ImportPlan.SetlistEntry) = importReviewSections(ImportPlan(setlists = listOf(entry)), songs = emptyList(), setlists = library).single().rows.single()
+
+        rowOf(taken).let { row ->
+            assertEquals("gig_2.setlist.json", row.libraryFileName)
+            assertEquals(LocalDate(2026, 10, 13) to LocalDate(2026, 2, 2), row.setlistDate to row.librarySetlistDate)
+        }
+        // A file naming no day has only the one it is imported on.
+        assertEquals(null, rowOf(taken.copy(isDated = false)).setlistDate)
+    }
+
     private val fold: (String) -> String = { it.lowercase().filter(Char::isLetterOrDigit) }
 
     private companion object {

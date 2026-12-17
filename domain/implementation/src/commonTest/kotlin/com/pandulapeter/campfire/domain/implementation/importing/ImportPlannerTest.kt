@@ -186,6 +186,53 @@ internal class ImportPlannerTest {
         assertEquals(listOf(ImportPlan.Status.IDENTICAL), planned.map { it.status })
     }
 
+    private fun planSunday(library: List<Setlist>, vararg incoming: Pair<String, Setlist>) = ImportPlanner.planSetlists(
+        incoming = incoming.map { (sourceFileName, setlist) -> ImportPlanner.IncomingSetlist(setlist, sourceFileName) },
+        librarySetlists = library,
+        songFileNames = emptyMap(),
+    )
+
+    @Test
+    fun `a setlist arriving as a numbered sibling is held against the library file it arrived as`() {
+        val first = setlist(fileName = "sunday.setlist.json", title = "Sunday")
+        val planned = planSunday(
+            library = listOf(first, first.copy(fileName = "sunday_2.setlist.json", description = "second")),
+            "Sunday_2.setlist.json" to first.copy(description = "second, edited"),
+        )
+
+        assertEquals(listOf(ImportPlan.Status.CONFLICTING), planned.map { it.status })
+        assertEquals(listOf("sunday_2.setlist.json"), planned.map { it.replacesFileName })
+    }
+
+    @Test
+    fun `a setlist is never held against a library one whose own title ends in the number`() {
+        val route = setlist(fileName = "route.setlist.json", title = "Route")
+        val route66 = setlist(fileName = "route_66.setlist.json", title = "Route 66")
+
+        // Its own title's name, and a different title under the same file name.
+        planSunday(library = listOf(route, route66), "route_66.setlist.json" to route66.copy(description = "edited")).single().let {
+            assertEquals(ImportPlan.Status.CONFLICTING, it.status)
+            assertEquals("route_66.setlist.json", it.replacesFileName ?: it.fileName)
+        }
+        planSunday(library = listOf(route66), "route_66.setlist.json" to route).single().let {
+            assertEquals(ImportPlan.Status.NEW, it.status)
+            assertNull(it.replacesFileName)
+        }
+    }
+
+    @Test
+    fun `each library setlist is asked about once however many copies of it arrive`() {
+        val first = setlist(fileName = "sunday.setlist.json", title = "Sunday")
+        val planned = planSunday(
+            library = listOf(first, first.copy(fileName = "sunday_2.setlist.json", description = "second")),
+            "sunday_2.setlist.json" to first.copy(description = "edited"),
+            "sunday_2.setlist.json" to first.copy(description = "edited"),
+            "sunday_2.setlist.json" to first.copy(description = "edited otherwise"),
+        )
+
+        assertEquals(listOf(ImportPlan.Status.CONFLICTING, ImportPlan.Status.IDENTICAL, ImportPlan.Status.NEW), planned.map { it.status })
+    }
+
     @Test
     fun `a setlist following an edited song kept next to the library’s is a new setlist`() = runTest {
         val (songs, setlists) = planEditedSongWithItsSetlist()
