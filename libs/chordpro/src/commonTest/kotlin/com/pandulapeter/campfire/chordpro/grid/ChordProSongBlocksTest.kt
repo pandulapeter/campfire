@@ -324,4 +324,12 @@ class ChordProSongBlocksTest {
         assertEquals("{start_of_verse}\nOne \\\n\n{end_of_verse}\n", ChordProSongBlocks.withBlockRenamed("One \\\n\n", block = 0, environment = "verse", label = null))
         assertEquals(listOf(listOf("Two \\"), listOf("One")), wordsOf(ChordProSongBlocks.withBlockMoved("One\n\nTwo \\\n", block = 1, offset = -1)))
     }
+
+    @Test
+    fun `the first part removed leaves the note leading the next one apart from the header`() {
+        listOf(listOf("Two"), listOf("{start_of_verse}", "Two", "{end_of_verse}")).forEach { next ->
+            val lines = listOf("{title: S}", "", "One", "# My note", "") + next
+            assertEquals(text(*(lines - "One").toTypedArray()), ChordProSongBlocks.withBlockRemoved(text(*lines.toTypedArray()), block = 0))
+        }
+    }
 }

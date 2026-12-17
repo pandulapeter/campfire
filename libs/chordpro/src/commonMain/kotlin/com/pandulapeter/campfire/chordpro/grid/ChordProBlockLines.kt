@@ -60,8 +60,8 @@ public object ChordProBlockLines {
     public fun withLineRemoved(text: String, block: Int, line: Int): SongBlockEdit? {
         val target = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
         val removed = target.lines.getOrNull(line) ?: return null
-        val isOnlyLine = target.environment == null && target.lines.size == 1
-        if (isOnlyLine && target.contents.all { it is SongBlockContent.Line }) {
+        val isParagraph = target.environment == null
+        if (isParagraph && target.contents.size == 1) {
             ChordProSongBlocks.withBlockRemoved(text, block).takeIf { it != text }?.let { return SongBlockEdit(it) }
         }
         val written = ChordProLines.splitLines(text)
@@ -70,7 +70,7 @@ public object ChordProBlockLines {
         if (removed.lyrics == null) {
             while (from > target.firstLine && written[from - 1].isBlank()) from--
             while (to < target.lastLine && written[to + 1].isBlank()) to++
-        } else if (isOnlyLine && target.contents.size > 1 && written.getOrNull(from - 1)?.isBlank() == true && written.getOrNull(to + 1)?.isBlank() != false) {
+        } else if (isParagraph && target.contents.size > 1 && written.getOrNull(from - 1)?.isBlank() == true && written.getOrNull(to + 1)?.isBlank() != false) {
             from--
         }
         val result = ChordProLines.joinLines(written.subList(0, from) + written.subList(to + 1, written.size), text)

@@ -180,8 +180,8 @@ public object ChordProSongBlocks {
 
     /**
      * [text] without the block [block] and one blank line beside it (the one before, else the one after), so that no two
-     * blank lines are left nor one where it stood, unless the parts on either side would be read as one; never the song's last
-     * block.
+     * blank lines are left nor one where it stood, unless the parts on either side, or the header and what leads the next
+     * one, would be read as one; never the song's last block.
      */
     public fun withBlockRemoved(text: String, block: Int): String {
         val blocks = blocksOf(text)
@@ -192,8 +192,11 @@ public object ChordProSongBlocks {
         val blankAfter = !blankBefore && lines.getOrNull(removed.lastLine + 1)?.isBlank() == true
         val from = if (blankBefore) removed.leadLine - 1 else removed.leadLine
         val to = if (blankAfter) removed.lastLine + 1 else removed.lastLine
-        // A part running on that the removed one stood after would take in the lines following it as its own.
-        val isJoining = blocks.getOrNull(block - 1)?.let(::runsOn) == true && blocks.getOrNull(block + 1)?.let(::runsOn) == true &&
+        // A part running on that the removed one stood after would take in the lines following it as its own, and so would
+        // the header, the lead of the part after it included.
+        val previous = blocks.getOrNull(block - 1)
+        val next = blocks.getOrNull(block + 1)
+        val isJoining = (previous == null || runsOn(previous)) && next != null && (runsOn(next) || next.leadLine < next.firstLine) &&
             lines.getOrNull(from - 1)?.isNotBlank() == true && lines.getOrNull(to + 1)?.isNotBlank() == true
         val after = ChordProLines.joinLines(lines.subList(0, from) + (if (isJoining) listOf("") else emptyList()) + lines.subList(to + 1, lines.size), text)
         return ChordProBlockTimings.withTimingsKept(text, after, blocks.indices.filter { it != block })
