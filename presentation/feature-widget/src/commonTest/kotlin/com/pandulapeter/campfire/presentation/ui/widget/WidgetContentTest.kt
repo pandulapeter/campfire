@@ -100,7 +100,7 @@ class WidgetContentTest {
     fun `random picks draw only from the songs with a selected tag in a selected language`() {
         val library = snapshot(
             songs = listOf(song("a", tags = listOf("Folk"), languages = listOf("en")), song("b", tags = listOf("folk")), song("c", languages = listOf("en"))),
-        ).copy(tags = listOf("Folk"), languages = listOf(WidgetSnapshot.Language("en", "English"), WidgetSnapshot.Language(SongLanguage.UNKNOWN, "Unknown")))
+        ).copy(tags = listOf("Folk"), languages = listOf(WidgetSnapshot.Language("en", "English"), WidgetSnapshot.Language(SongLanguage.UNKNOWN, "No language")))
         fun drawn(filter: RandomPicksFilter) = assertIs<RandomPicksContent.Picks>(library.randomPicksContent(count = 5, seed = 0, filter = filter)).songs.map { it.title }.toSet()
         assertEquals(setOf("A", "B"), drawn(RandomPicksFilter(tags = setOf("FOLK"))))
         assertEquals(setOf("A"), drawn(RandomPicksFilter(tags = setOf("Folk"), languages = setOf("en"))))

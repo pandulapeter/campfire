@@ -20,6 +20,9 @@ data class SongLanguage(
     val songCount: Int,
 ) {
 
+    /** Whether this stands for the songs that declare no language, see [UNKNOWN]. */
+    val isNone get() = code == UNKNOWN
+
     companion object {
 
         /**

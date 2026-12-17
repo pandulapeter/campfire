@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.pickers
 
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
@@ -30,8 +28,6 @@ import com.pandulapeter.campfire.data.model.song.tagKey
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_label
-import com.pandulapeter.campfire.presentation.resources.ic_language
 import com.pandulapeter.campfire.presentation.resources.setlists_choose_songs
 import com.pandulapeter.campfire.presentation.resources.songs_empty_title
 import com.pandulapeter.campfire.presentation.resources.songs_no_search_results
@@ -44,19 +40,17 @@ import com.pandulapeter.campfire.presentation.ui.search.PickerFilterOptions
 import com.pandulapeter.campfire.presentation.ui.search.songPickerMatches
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
 import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
-import com.pandulapeter.campfire.presentation.ui.components.songFilters.CountedFilterChip
+import com.pandulapeter.campfire.presentation.ui.components.songFilters.LanguageFilterChip
+import com.pandulapeter.campfire.presentation.ui.components.songFilters.TagFilterChip
 import com.pandulapeter.campfire.presentation.ui.dialogs.pickers.SortableChipRow
 import com.pandulapeter.campfire.presentation.ui.components.checklist.ChecklistOrder
 import com.pandulapeter.campfire.presentation.ui.components.checklist.checklistItems
 import com.pandulapeter.campfire.presentation.ui.components.checklist.rememberChecklistOrder
 import com.pandulapeter.campfire.presentation.ui.components.menu.SongSortMenu
-import com.pandulapeter.campfire.presentation.ui.components.labels.languageLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.languageName
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.labels.orderedBy
-import com.pandulapeter.campfire.presentation.ui.components.labels.tagColor
 import com.pandulapeter.campfire.presentation.ui.components.SearchField
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * Every song in the library with a box each, which is how a setlist is filled from its own side: the setlist picker
@@ -249,13 +243,10 @@ private fun PickerFilters(
                 onSortingModeSelected = onTagSortingModeSelected,
             ) { tag ->
                 val key = tagKey(tag.name)
-                CountedFilterChip(
-                    label = tag.name,
-                    songCount = tag.songCount,
+                TagFilterChip(
+                    tag = tag,
                     isSelected = key in selectedTags,
                     onClick = { onTagClicked(key) },
-                    leadingIcon = painterResource(Res.drawable.ic_label),
-                    leadingIconFill = tagColor(tag.name)?.color() ?: Color.Unspecified,
                 )
             }
         }
@@ -268,12 +259,10 @@ private fun PickerFilters(
                 sortingMode = languageSortingMode,
                 onSortingModeSelected = onLanguageSortingModeSelected,
             ) { language ->
-                CountedFilterChip(
-                    label = languageLabel(language.code),
-                    songCount = language.songCount,
+                LanguageFilterChip(
+                    language = language,
                     isSelected = language.code in selectedLanguages,
                     onClick = { onLanguageClicked(language.code) },
-                    leadingIcon = painterResource(Res.drawable.ic_language),
                 )
             }
         }

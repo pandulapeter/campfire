@@ -64,7 +64,7 @@ internal fun widgetSnapshot(
         setlistsLink = AppLinks.of(BrowserRoutes.pathOf(CampfireDestination.Setlists)),
         strings = strings,
         theme = theme,
-        tags = screenData.libraryTags.map { it.name },
+        tags = screenData.libraryTags.filterNot { it.isNone }.map { it.name },
         languages = screenData.libraryLanguages.map { WidgetSnapshot.Language(code = it.code, name = languageName(it.code)) },
     )
 }

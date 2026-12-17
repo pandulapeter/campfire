@@ -42,7 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.setlists_countdown_yeste
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
 import com.pandulapeter.campfire.presentation.resources.song_details_previous_page
 import com.pandulapeter.campfire.presentation.resources.songs_languages
-import com.pandulapeter.campfire.presentation.resources.songs_languages_unknown
+import com.pandulapeter.campfire.presentation.resources.songs_languages_none
 import com.pandulapeter.campfire.presentation.resources.songs_random_picks
 import com.pandulapeter.campfire.presentation.resources.songs_random_picks_refresh
 import com.pandulapeter.campfire.presentation.resources.songs_tags
@@ -93,7 +93,7 @@ fun WidgetSnapshotEffect(
     val locale = remember(languageCode) { calendarLocale(languageCode) }
     val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
     val theme = userPreferences?.let { rememberWidgetTheme(it) }
-    val unknownLanguage = stringResource(Res.string.songs_languages_unknown)
+    val unknownLanguage = stringResource(Res.string.songs_languages_none)
     val builder = remember(strings, theme, locale, unknownLanguage, languageCode) {
         theme?.let {
             { library: ScreenData, features: FeatureSwitches ->

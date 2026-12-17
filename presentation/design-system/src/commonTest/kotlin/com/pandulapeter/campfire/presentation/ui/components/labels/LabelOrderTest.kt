@@ -47,6 +47,14 @@ class LabelOrderTest {
     }
 
     @Test
+    fun `the songs that carry no tag stay last in either order`() {
+        val tags = listOf(Tag("rock", 5), Tag("Blues", 3), Tag(Tag.NONE, 9))
+
+        assertEquals(listOf("rock", "Blues", Tag.NONE), tags.orderedBy(LabelSortingMode.BY_USAGE).map { it.name })
+        assertEquals(listOf("Blues", "rock", Tag.NONE), tags.orderedBy(LabelSortingMode.ALPHABETICAL).map { it.name })
+    }
+
+    @Test
     fun `languages ordered alphabetically keep the songs that declare none last`() {
         val languages = listOf(SongLanguage("hu", 4), SongLanguage(SongLanguage.UNKNOWN, 3), SongLanguage("en", 2), SongLanguage("de", 1))
         val names = mapOf("hu" to "Hungarian", "en" to "English", "de" to "German", SongLanguage.UNKNOWN to "Aaa")

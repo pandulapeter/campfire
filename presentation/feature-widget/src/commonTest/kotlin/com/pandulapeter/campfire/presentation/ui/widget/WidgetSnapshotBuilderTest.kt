@@ -64,7 +64,7 @@ class WidgetSnapshotBuilderTest {
         tags = emptyList(),
         languages = emptyList(),
         unfilteredSongs = listOf(a, b),
-        libraryTags = listOf(Tag(name = "Folk", songCount = 1)),
+        libraryTags = listOf(Tag(name = "Folk", songCount = 1), Tag(name = Tag.NONE, songCount = 1)),
         libraryLanguages = listOf(SongLanguage(code = "en", songCount = 1), SongLanguage(code = SongLanguage.UNKNOWN, songCount = 1)),
         sortedSongs = listOf(b, a),
     )

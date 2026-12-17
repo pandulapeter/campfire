@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /** The song picker sheet's songs and filter chips, and the chips it has ticked, which outlive the sheet for the session. */
 class SongPickerState(
@@ -77,5 +78,14 @@ class SongPickerState(
 
     fun toggleSongPickerLanguage(code: String) = _songPickerSelectedLanguages.update { selected ->
         if (code in selected) selected - code else selected + code
+    }
+
+    init {
+        scope.launch {
+            screenData.offeredNone().collect { none ->
+                _songPickerSelectedTags.update(none::tagsKeptOf)
+                _songPickerSelectedLanguages.update(none::languagesKeptOf)
+            }
+        }
     }
 }

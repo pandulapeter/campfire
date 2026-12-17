@@ -26,24 +26,24 @@ fun <T> List<T>.sortedAlphabeticallyBy(label: (T) -> String): List<T> =
 
 /**
  * The library's tags in the order the user picked for them. They arrive most used first (`ScreenData.tags`), so only
- * the alphabet has anything to do.
+ * the alphabet has anything to do. [Tag.NONE] stays last either way: it is not a tag.
  */
 fun List<Tag>.orderedBy(sortingMode: LabelSortingMode) = when (sortingMode) {
     LabelSortingMode.BY_USAGE -> this
-    LabelSortingMode.ALPHABETICAL -> sortedAlphabeticallyBy { it.name }
+    LabelSortingMode.ALPHABETICAL -> partition { !it.isNone }.let { (tags, none) -> tags.sortedAlphabeticallyBy { it.name } + none }
 }
 
 /**
  * The library's languages in the order the user picked for them, alphabetical by [label], which is the name the
  * platform gives each one in the language the app is set to. [SongLanguage.UNKNOWN] stays last either way: it is not
- * a language, and "Unknown" among the U's would read as one.
+ * a language, and "No language" among the N's would read as one.
  */
 fun List<SongLanguage>.orderedBy(
     sortingMode: LabelSortingMode,
     label: (code: String) -> String,
 ) = when (sortingMode) {
     LabelSortingMode.BY_USAGE -> this
-    LabelSortingMode.ALPHABETICAL -> partition { it.code != SongLanguage.UNKNOWN }.let { (languages, unknown) ->
+    LabelSortingMode.ALPHABETICAL -> partition { !it.isNone }.let { (languages, unknown) ->
         languages.sortedAlphabeticallyBy { label(it.code) } + unknown
     }
 }

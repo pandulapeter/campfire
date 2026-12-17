@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /**
  * The songs screen: its search, its scroll position, the tag and language filters and what the list shows.
@@ -189,6 +190,16 @@ class SongListState(
             selectedTags = filter.selectedTags.filterNotTo(mutableSetOf()) { tagKey(it) in libraryTags },
             selectedLanguages = filter.selectedLanguages.filterNotTo(mutableSetOf()) { it in libraryLanguages },
         )
+    }
+
+    init {
+        scope.launch {
+            screenData.offeredNone().collect { none ->
+                mutableSongFilter.update { filter ->
+                    filter.copy(selectedTags = none.tagsKeptOf(filter.selectedTags), selectedLanguages = none.languagesKeptOf(filter.selectedLanguages))
+                }
+            }
+        }
     }
 }
 

@@ -50,7 +50,7 @@ the song's details in place: the song starts on a phone's first screen and every
   Save), removing only tags it offered and left unticked. Tag and language sorting are shared by filters and sheets.
 - **Languages**, a category of their own: `{meta: language en}` each, lowercase ISO codes, 639-2 folded to 639-1 where
   one exists (`eng` → `en`, `rom` kept). The filter group appears only with more than one language in the library, with
-  "Unknown" for songs declaring none.
+  "No language" for songs declaring none.
 - A song shows its first `MAX_TAGS` tags and `MAX_LANGUAGES` languages; the file keeps the rest, and no edit drops them
   (a sheet takes off only what it offered).
 - **A tag's color is the library's** (`UserPreferences.tagColors`, keyed by `tagKey`: case and Unicode form share one),

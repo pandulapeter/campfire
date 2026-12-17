@@ -19,14 +19,15 @@ import com.pandulapeter.campfire.domain.api.library.SongFilter
 /**
  * Tags are matched without regard to case, here and everywhere else, so both sides are compared by `tagKey`
  * when they meet. A selected tag no song carries any more is dropped instead of emptying the list: it is kept
- * in the filter on purpose, see [SongFilter.selectedTags].
+ * in the filter on purpose, see [SongFilter.selectedTags]. [Tag.NONE] selects the songs that carry no tag, as if it were
+ * the one tag of each, so asking for every one of several selected tags never finds it next to a real one.
  */
 internal fun List<Song>.filterTags(songFilter: SongFilter, matchMode: MatchMode, tags: List<Tag>): List<Song> {
     val available = tags.mapTo(mutableSetOf()) { tagKey(it.name) }
     val selected = songFilter.selectedTags.map(::tagKey).filter { it in available }
     if (selected.isEmpty()) return this
     return filter { song ->
-        val songTags = song.tags.mapTo(mutableSetOf(), ::tagKey)
+        val songTags = song.tagKeysOrNone()
         when (matchMode) {
             MatchMode.ANY -> selected.any { it in songTags }
             MatchMode.ALL -> selected.all { it in songTags }
@@ -63,10 +64,13 @@ internal fun List<Song>.filterLanguages(songFilter: SongFilter, matchMode: Match
 internal fun List<Tag>.recountedTagsOver(songs: List<Song>, normalize: (String) -> String): List<Tag> {
     val counts = mutableMapOf<String, Int>()
     songs.forEach { song ->
-        song.tags.mapTo(mutableSetOf(), ::tagKey).forEach { tag -> counts[tag] = (counts[tag] ?: 0) + 1 }
+        song.tagKeysOrNone().forEach { tag -> counts[tag] = (counts[tag] ?: 0) + 1 }
     }
     return map { it.copy(songCount = counts[tagKey(it.name)] ?: 0) }.sortedWith(tagOrder(normalize))
 }
+
+/** The tags of a song as the filter compares them, a song without any being in [Tag.NONE]. */
+private fun Song.tagKeysOrNone() = tags.ifEmpty { listOf(Tag.NONE) }.mapTo(mutableSetOf(), ::tagKey)
 
 /** Every language of the library counted over [songs] - the ones the tag filter leaves - the way [recountedTagsOver] counts the tags. */
 internal fun List<SongLanguage>.recountedLanguagesOver(songs: List<Song>): List<SongLanguage> {
@@ -98,6 +102,9 @@ internal fun List<Song>.toLanguages(): List<SongLanguage> {
  * are one tag, shown the way the song that comes first by file name spells it - by file name rather than by where
  * the song is in the list, because the repository's list is in no particular order (a song that was just saved is
  * at its end), and the chip would change its capitals after an edit to a song and back after the next rescan.
+ *
+ * The songs that carry none come after them as [Tag.NONE], however many they are, once there is a tag for them to lack:
+ * a library nobody has tagged has nothing to filter by.
  */
 internal fun List<Song>.toTags(normalize: (String) -> String): List<Tag> {
     val tagsByName = linkedMapOf<String, SpelledTag>()
@@ -111,17 +118,20 @@ internal fun List<Song>.toTags(normalize: (String) -> String): List<Tag> {
             }
         }
     }
-    return tagsByName.values
-        .map { Tag(name = it.name, songCount = it.songCount) }
-        .sortedWith(tagOrder(normalize))
+    if (tagsByName.isEmpty()) return emptyList()
+    val untagged = Tag(name = Tag.NONE, songCount = count { it.tags.isEmpty() }).takeIf { it.songCount > 0 }
+    return (tagsByName.values.map { Tag(name = it.name, songCount = it.songCount) } + listOfNotNull(untagged)).sortedWith(tagOrder(normalize))
 }
 
 /** Most used first, and the songs that declare none last, see [toLanguages]. */
 private val languageOrder = compareBy<SongLanguage> { it.code == SongLanguage.UNKNOWN }.thenByDescending { it.songCount }.thenBy { it.code }
 
-/** Most used first. Tags fold case but not accents, so two of them can share the text they are sorted by. */
+/**
+ * Most used first, and the songs that carry none last, see [toTags]. Tags fold case but not accents, so two of them can
+ * share the text they are sorted by.
+ */
 private fun tagOrder(normalize: (String) -> String) =
-    compareByDescending<Tag> { it.songCount }.thenBy { normalize(it.name) }.thenBy { it.name }
+    compareBy<Tag> { it.isNone }.thenByDescending { it.songCount }.thenBy { normalize(it.name) }.thenBy { it.name }
 
 /**
  * A tag while it is being counted.

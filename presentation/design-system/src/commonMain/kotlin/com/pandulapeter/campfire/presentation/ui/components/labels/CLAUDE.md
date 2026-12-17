@@ -19,7 +19,7 @@
   ambiguous.
 - `TagIcon` fills the mark with the tag's color under an outline in the content color, so color never stands alone.
   `TagColor`'s ids are what devices store; an unknown id draws as no color.
-- "Unknown" language stays last in any sorting.
+- "No tags" and "No language" stay last in any sorting.
 - `LANGUAGE_CODES` (ISO 639-1 plus the 639-2/3 codes it lacks) is all the app ships, since no browser enumerates
   languages. `languageName` asks the platform in the app's language, capitalizes it (CLDR writes `angol`), falls back
   to English, then to the code in caps.

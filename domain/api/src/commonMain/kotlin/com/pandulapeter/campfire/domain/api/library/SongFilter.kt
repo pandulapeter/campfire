@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.api.library
 
 import com.pandulapeter.campfire.data.model.song.SongLanguage
+import com.pandulapeter.campfire.data.model.song.Tag
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 
 /**
@@ -22,12 +23,14 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 data class SongFilter(
     /**
      * The tags the list is narrowed to, empty when every song is shown. A tag no song carries any more is kept rather
-     * than pruned: the filter ignores it, and it starts working again the moment a song is tagged that way.
+     * than pruned: the filter ignores it, and it starts working again the moment a song is tagged that way. [Tag.NONE]
+     * stands for the songs that carry none, and is dropped once every song has a tag: the next song to arrive without
+     * one is no reason to narrow the list again.
      */
     val selectedTags: Set<String> = emptySet(),
     /**
      * The languages the list is narrowed to, empty when every song is shown, including [SongLanguage.UNKNOWN] for the
-     * songs that declare none. Kept rather than pruned like [selectedTags] is.
+     * songs that declare none. Kept, and that one value dropped, as in [selectedTags].
      */
     val selectedLanguages: Set<String> = emptySet(),
 )

@@ -25,7 +25,8 @@ past their own module. The one platform difference is `normalizedToNfc` (expect/
 - **`Setlist.unknownFields`** (and each entry's) keep members this version does not know, so a later version's field
   survives this one's save.
 - `SongLanguage.UNKNOWN` (`und`, which `:libs:chordpro` reads as no language, so no song carries it) groups songs
-  declaring none. Language display names are the platform's (`:presentation`).
+  declaring none, as `Tag.NONE` (blank, which no tag can be) groups those without a tag. Language display names are the
+  platform's (`:presentation`).
 
 ## Import
 

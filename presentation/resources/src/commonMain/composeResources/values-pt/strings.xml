@@ -411,6 +411,7 @@
     <!-- A song card's tempo and the time signature it is counted in, which the metronome mark in front of them stands for. -->
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Tags</string>
+    <string name="songs_tags_none">Sem tags</string>
     <string name="songs_filters_show_all">Mostrar todas (%1$d)</string>
     <string name="songs_filters_show_less">Mostrar menos</string>
     <string name="songs_tags_search">Buscar uma tag</string>
@@ -420,7 +421,7 @@
     <string name="songs_tags_match_mode_any">Qualquer tag</string>
     <string name="songs_tags_match_mode_all">Todas as tags</string>
     <string name="songs_languages">Idiomas</string>
-    <string name="songs_languages_unknown">Desconhecido</string>
+    <string name="songs_languages_none">Sem idioma</string>
     <string name="songs_languages_search">Buscar um idioma</string>
     <string name="songs_languages_no_search_results">Nenhum idioma corresponde a esta busca.</string>
     <string name="songs_languages_clear">Limpar seleção</string>

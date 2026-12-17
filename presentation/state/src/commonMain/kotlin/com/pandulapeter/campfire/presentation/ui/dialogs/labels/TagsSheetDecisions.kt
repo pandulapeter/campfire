@@ -17,10 +17,10 @@ import com.pandulapeter.campfire.presentation.ui.components.labels.sortedAlphabe
 /**
  * The tags [TagsSheet] offers, one per tag whatever its case: the library's in its sorting order, then the songs' own
  * and the ones created in the sheet ([ownTags]) the library does not have yet. A tag is spelled as the songs spell it
- * where that differs from the library's only by case.
+ * where that differs from the library's only by case. [Tag.NONE] is not a tag to put on a song, so it is not offered.
  */
 internal fun offeredTagsOf(libraryTags: List<Tag>, sortingMode: LabelSortingMode, ownTags: List<String>): List<String> {
-    val tags = (libraryTags.orderedBy(sortingMode).map { tag ->
+    val tags = (libraryTags.filterNot { it.isNone }.orderedBy(sortingMode).map { tag ->
         ownTags.firstOrNull { it.equals(tag.name, ignoreCase = true) } ?: tag.name
     } + ownTags).distinctBy { it.lowercase() }
     return if (sortingMode == LabelSortingMode.ALPHABETICAL) tags.sortedAlphabeticallyBy { it } else tags

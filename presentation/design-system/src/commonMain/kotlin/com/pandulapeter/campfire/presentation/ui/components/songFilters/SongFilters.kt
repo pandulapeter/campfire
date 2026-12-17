@@ -105,7 +105,7 @@ private fun FilterGroups(
             normalizeForSearch = normalizeForSearch,
         )
         // A library that sings in one language has nothing to choose between, and the one group it would offer
-        // ("Unknown", against the single language) is a question about a library nobody has filled in yet.
+        // ("No language", against the single one) is a question about a library nobody has filled in yet.
         LanguageFilters(
             lookaheadScope = lookaheadScope,
             isVisible = state.languages.size > 1,

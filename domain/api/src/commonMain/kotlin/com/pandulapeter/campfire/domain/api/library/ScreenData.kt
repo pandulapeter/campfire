@@ -36,7 +36,8 @@ data class ScreenData(
      * filter is applied and after every other one, so that selecting a tag does not empty the list of tags one could
      * select next. Every tag stays on the list even where the language filter has counted it down to nothing, with
      * a count of zero and after the rest: the controls show it disabled rather than not at all, so the chips do not
-     * come and go as the other group changes, and a selected one can still be turned off.
+     * come and go as the other group changes, and a selected one can still be turned off. The songs that carry none
+     * ([Tag.NONE]) are last, whatever their number, and only beside a real tag.
      */
     val tags: List<Tag>,
     /**

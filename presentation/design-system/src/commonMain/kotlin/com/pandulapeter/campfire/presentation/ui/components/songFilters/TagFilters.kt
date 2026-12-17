@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.presentation.ui.components.labels.orderedBy
-import com.pandulapeter.campfire.presentation.ui.components.labels.tagColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -20,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.layout.layoutId
 import com.pandulapeter.campfire.data.model.song.Tag
@@ -28,15 +26,14 @@ import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.song.tagKey
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_label
 import com.pandulapeter.campfire.presentation.resources.songs_tags
 import com.pandulapeter.campfire.presentation.resources.songs_tags_clear
 import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode
 import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode_all
 import com.pandulapeter.campfire.presentation.resources.songs_tags_match_mode_any
 import com.pandulapeter.campfire.presentation.resources.songs_tags_no_search_results
+import com.pandulapeter.campfire.presentation.resources.songs_tags_none
 import com.pandulapeter.campfire.presentation.resources.songs_tags_search
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * The tags of the library as a filter. There is no fixed set of tags to lay out: they are whatever the songs happen
@@ -46,7 +43,8 @@ import org.jetbrains.compose.resources.painterResource
  *
  * A selected tag is always among the ones shown, whatever its position: the filter that is on has to be visible to
  * be turned off. That holds while the group's search field above the chips narrows them ([chipsMatching]) to the
- * tags spelling what is typed, folded the way the song search folds it ([normalizeForSearch]).
+ * tags spelling what is typed, folded the way the song search folds it ([normalizeForSearch]). [Tag.NONE] is among them
+ * too, since it comes last, where the fold would take it away: it is the way to the songs still to be tagged.
  *
  * It is not one layout but the children of [FilterGroupsLayout] that the group is made of, since that is what shares
  * the room out between the groups' chips.
@@ -69,7 +67,10 @@ internal fun TagFilters(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val selected = remember(selectedTags) { selectedTags.mapTo(mutableSetOf(), ::tagKey) }
     val orderedTags = remember(tags, sortingMode) { tags.orderedBy(sortingMode) }
-    val searchKeys = remember(tags, normalizeForSearch) { tags.associate { it.name to listOf(normalizeForSearch(it.name)) } }
+    val noneLabel = stringResource(Res.string.songs_tags_none)
+    val searchKeys = remember(tags, noneLabel, normalizeForSearch) {
+        tags.associate { it.name to listOf(normalizeForSearch(if (it.isNone) noneLabel else it.name)) }
+    }
     val shownTags = remember(orderedTags, selected, searchKeys, searchQuery) {
         chipsMatching(
             items = orderedTags,
@@ -78,7 +79,7 @@ internal fun TagFilters(
             searchKeys = { searchKeys[it.name].orEmpty() },
         )
     }
-    val isPinned = remember(shownTags, selected) { shownTags.map { tagKey(it.name) in selected } }
+    val isPinned = remember(shownTags, selected) { shownTags.map { it.isNone || tagKey(it.name) in selected } }
     // A tag the library no longer has stays selected, and clearing deliberately leaves it alone
     // (SongListState.clearTagFilter), so what the clear action and the match mode are offered for is a selection
     // among the chips rather than whatever the filter still holds - a button that cleared nothing visible, or an
@@ -111,13 +112,10 @@ internal fun TagFilters(
         isPinned = isPinned,
         onExpandedChanged = { isExpanded = it },
     ) { tag ->
-        CountedFilterChip(
-            label = tag.name,
-            songCount = tag.songCount,
+        TagFilterChip(
+            tag = tag,
             isSelected = tagKey(tag.name) in selected,
             onClick = { onTagClicked(tag.name) },
-            leadingIcon = painterResource(Res.drawable.ic_label),
-            leadingIconFill = tagColor(tag.name)?.color() ?: Color.Unspecified,
         )
     }
     FilterSearchEmptyState(

@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
-import com.pandulapeter.campfire.presentation.ui.components.labels.languageLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.languageName
 import com.pandulapeter.campfire.presentation.ui.components.labels.orderedBy
 import androidx.compose.foundation.layout.padding
@@ -29,16 +28,14 @@ import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_language
 import com.pandulapeter.campfire.presentation.resources.songs_languages
 import com.pandulapeter.campfire.presentation.resources.songs_languages_clear
 import com.pandulapeter.campfire.presentation.resources.songs_languages_match_mode
 import com.pandulapeter.campfire.presentation.resources.songs_languages_match_mode_all
 import com.pandulapeter.campfire.presentation.resources.songs_languages_match_mode_any
 import com.pandulapeter.campfire.presentation.resources.songs_languages_no_search_results
+import com.pandulapeter.campfire.presentation.resources.songs_languages_none
 import com.pandulapeter.campfire.presentation.resources.songs_languages_search
-import com.pandulapeter.campfire.presentation.resources.songs_languages_unknown
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * The languages of the library as a filter, under the tags and laid out the way they are: a library usually sings in
@@ -67,11 +64,11 @@ internal fun LanguageFilters(
     val orderedLanguages = remember(languages, sortingMode, appLanguageCode) {
         languages.orderedBy(sortingMode) { code -> languageName(code = code, appLanguageCode = appLanguageCode) ?: code.uppercase() }
     }
-    val unknownLabel = stringResource(Res.string.songs_languages_unknown)
-    val searchKeys = remember(languages, appLanguageCode, unknownLabel, normalizeForSearch) {
+    val noneLabel = stringResource(Res.string.songs_languages_none)
+    val searchKeys = remember(languages, appLanguageCode, noneLabel, normalizeForSearch) {
         languages.associate { language ->
-            val label = if (language.code == SongLanguage.UNKNOWN) {
-                unknownLabel
+            val label = if (language.isNone) {
+                noneLabel
             } else {
                 languageName(code = language.code, appLanguageCode = appLanguageCode) ?: language.code
             }
@@ -86,7 +83,7 @@ internal fun LanguageFilters(
             searchKeys = { searchKeys[it.code].orEmpty() },
         )
     }
-    val isPinned = remember(shownLanguages, selectedLanguages) { shownLanguages.map { it.code in selectedLanguages } }
+    val isPinned = remember(shownLanguages, selectedLanguages) { shownLanguages.map { it.isNone || it.code in selectedLanguages } }
     // The chips rather than the filter, for the same reason [TagFilters] counts them that way.
     val selectedChipCount = remember(orderedLanguages, selectedLanguages) { orderedLanguages.count { it.code in selectedLanguages } }
     FilterGroupPart(isVisible = isVisible) {
@@ -116,12 +113,10 @@ internal fun LanguageFilters(
         isPinned = isPinned,
         onExpandedChanged = { isExpanded = it },
     ) { language ->
-        CountedFilterChip(
-            label = languageLabel(language.code),
-            songCount = language.songCount,
+        LanguageFilterChip(
+            language = language,
             isSelected = language.code in selectedLanguages,
             onClick = { onLanguageClicked(language.code) },
-            leadingIcon = painterResource(Res.drawable.ic_language),
         )
     }
     FilterSearchEmptyState(

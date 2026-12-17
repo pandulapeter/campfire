@@ -20,9 +20,10 @@
 - **Every order ends in the file name**: repository lists are unordered (a write moves its item to the end).
 - `ScreenData` carries the filter and preferences it was built for, so two equal lists built for different filters are
   distinct values to the final `distinctUntilChanged`.
-- Tags and languages (`SongLanguage.UNKNOWN` = declares none) are each counted over the songs the *other* group
-  leaves. Neither can empty the other: what counts as a tag/language is decided before either filter runs; a selected
-  value no song carries any more is ignored (not emptying the list); a value the other group narrowed to nothing stays
+- Tags (`Tag.NONE` = carries none, listed only beside a real tag) and languages (`SongLanguage.UNKNOWN` = declares
+  none) are each counted over the songs the *other* group leaves. Neither can empty the other: what counts as a tag/language is decided before either filter runs; a selected
+  value no song carries any more is ignored (not emptying the list), and a none
+  value is dropped once no song answers it; a value the other group narrowed to nothing stays
   with count zero, sorted last, drawn disabled, so chips hold still.
 - `ScreenData.libraryTags` / `libraryLanguages` are the whole library's counts, for controls that ignore the filters
   (the song picker); tags are compared by `tagKey` everywhere.

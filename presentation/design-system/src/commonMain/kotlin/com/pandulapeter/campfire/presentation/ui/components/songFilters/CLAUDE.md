@@ -15,8 +15,8 @@
 - **No chip in the app is a Material `FilterChip`** (its state layer hugs the label): `SelectableChip`, its
   `indication` outside the padding under a `clip`.
 - **The fold is decided by room, not a count**: groups report whole and collapsed heights as intrinsics, and
-  `chipBudgets` shares the height like vessels. Selected chips are always visible; below the minimum the content
-  scrolls. Room is shared in the lookahead pass only; moving chips use `animateBounds` in one `LookaheadScope`. A
+  `chipBudgets` shares the height like vessels. Selected chips, "No tags", and "No language" are always visible; below
+  the minimum the content scrolls. Room is shared in the lookahead pass only; moving chips use `animateBounds` in one `LookaheadScope`. A
   group's chips are walked for those intrinsics once per `FilterGroupsLayout` measure (`ChipIntrinsicsCache`, never
   longer: a count can widen a chip unseen).
 - In a sheet, the height offered is the sheet's tallest at every offset (`animateSheetContentHeight`), so the sharing
@@ -24,6 +24,8 @@
 - Nothing under the finger moves on a selection: the "any / every" choice (only with two selected) is out of the
   sharing (`FilterSlot.TRANSIENT`); a group's clear action keeps the plain title's height; the header's Reset is always
   passed and fades in place.
+- **"No tags" and "No language" are values of their groups** (`Tag.NONE`, `SongLanguage.UNKNOWN`), not switches: last in
+  either order, without the mark real values carry, and never offered where a label is put on a song.
 - The language group appears only with more than one language (no-language songs counting as one).
 - **Each group has its own search field**, always shown, never taking the caret by itself; selected chips stay in
   sight whatever the query.

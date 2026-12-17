@@ -410,6 +410,7 @@
     <!-- A song card's tempo and the time signature it is counted in, which the metronome mark in front of them stands for. -->
     <string name="songs_tempo_and_time">&#x2066;%1$s BPM %2$s&#x2069;</string>
     <string name="songs_tags">برچسب‌ها</string>
+    <string name="songs_tags_none">بدون برچسب</string>
     <string name="songs_filters_show_all">نمایش همهٔ %1$d</string>
     <string name="songs_filters_show_less">نمایش کمتر</string>
     <string name="songs_tags_search">یافتن برچسب</string>
@@ -419,7 +420,7 @@
     <string name="songs_tags_match_mode_any">هر برچسبی</string>
     <string name="songs_tags_match_mode_all">همهٔ برچسب‌ها</string>
     <string name="songs_languages">زبان‌ها</string>
-    <string name="songs_languages_unknown">نامشخص</string>
+    <string name="songs_languages_none">بدون زبان</string>
     <string name="songs_languages_search">یافتن زبان</string>
     <string name="songs_languages_no_search_results">هیچ زبانی با این جستجو جور نیست.</string>
     <string name="songs_languages_clear">پاک کردن انتخاب</string>

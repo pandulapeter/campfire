@@ -410,6 +410,7 @@
     <!-- A song card's tempo and the time signature it is counted in, which the metronome mark in front of them stands for. -->
     <string name="songs_tempo_and_time">%1$s BPM %2$s</string>
     <string name="songs_tags">Tags</string>
+    <string name="songs_tags_none">Geen tags</string>
     <string name="songs_filters_show_all">Alle %1$d tonen</string>
     <string name="songs_filters_show_less">Minder tonen</string>
     <string name="songs_tags_search">Tag zoeken</string>
@@ -419,7 +420,7 @@
     <string name="songs_tags_match_mode_any">Een van de tags</string>
     <string name="songs_tags_match_mode_all">Alle tags</string>
     <string name="songs_languages">Talen</string>
-    <string name="songs_languages_unknown">Onbekend</string>
+    <string name="songs_languages_none">Geen taal</string>
     <string name="songs_languages_search">Taal zoeken</string>
     <string name="songs_languages_no_search_results">Geen taal komt overeen met deze zoekopdracht.</string>
     <string name="songs_languages_clear">Selectie wissen</string>

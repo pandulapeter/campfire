@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -45,6 +46,8 @@ import androidx.compose.ui.unit.dp
  *   the two in one row, where nothing else tells them apart, and the song filters give them the same marks, a tag's
  *   being where its color is painted.
  * @param leadingIconFill The color a tag was given, painted inside its mark ([TagIcon]); unspecified for none.
+ * @param maxLabelWidth How much of a name is shown, which somebody may have typed at any length; unspecified for one of
+ *   the app's own, which large text would otherwise cut.
  */
 @Composable
 fun CountedFilterChip(
@@ -55,6 +58,7 @@ fun CountedFilterChip(
     onClick: () -> Unit,
     leadingIcon: Painter? = null,
     leadingIconFill: Color = Color.Unspecified,
+    maxLabelWidth: Dp = MAX_TAG_WIDTH,
 ) {
     val isEnabled = songCount > 0 || isSelected
     val colors = FilterChipDefaults.filterChipColors()
@@ -82,7 +86,7 @@ fun CountedFilterChip(
             }
         }
         Text(
-            modifier = Modifier.widthIn(max = MAX_TAG_WIDTH),
+            modifier = Modifier.widthIn(max = maxLabelWidth),
             text = label,
             style = nameStyle(label, MaterialTheme.typography.labelLarge),
             color = contentColor,
@@ -107,7 +111,7 @@ fun CountedFilterChip(
     }
 }
 
-private val MAX_TAG_WIDTH = 160.dp
+internal val MAX_TAG_WIDTH = 160.dp
 
 private val CHIP_ICON_GAP = 8.dp
 

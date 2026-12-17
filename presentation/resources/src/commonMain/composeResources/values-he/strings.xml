@@ -453,6 +453,7 @@
     <!-- A song card's tempo and the time signature it is counted in, which the metronome mark in front of them stands for. -->
     <string name="songs_tempo_and_time">&#x2066;%1$s BPM %2$s&#x2069;</string>
     <string name="songs_tags">תגיות</string>
+    <string name="songs_tags_none">ללא תגיות</string>
     <string name="songs_filters_show_all">הצגת כל ה־%1$d</string>
     <string name="songs_filters_show_less">הצגת פחות</string>
     <string name="songs_tags_search">חיפוש תגית</string>
@@ -462,7 +463,7 @@
     <string name="songs_tags_match_mode_any">תגית אחת לפחות</string>
     <string name="songs_tags_match_mode_all">את כל התגיות</string>
     <string name="songs_languages">שפות</string>
-    <string name="songs_languages_unknown">לא ידועה</string>
+    <string name="songs_languages_none">ללא שפה</string>
     <string name="songs_languages_search">חיפוש שפה</string>
     <string name="songs_languages_no_search_results">אין שפה שתואמת לחיפוש.</string>
     <string name="songs_languages_clear">ניקוי הבחירה</string>

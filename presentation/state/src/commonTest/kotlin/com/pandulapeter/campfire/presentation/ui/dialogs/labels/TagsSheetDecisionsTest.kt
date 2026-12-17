@@ -36,6 +36,14 @@ class TagsSheetDecisionsTest {
     }
 
     @Test
+    fun `the value standing for no tag is not a tag to put on a song`() {
+        LabelSortingMode.entries.forEach { sortingMode ->
+            val offered = offeredTagsOf(libraryTags = library + Tag(Tag.NONE, 5), sortingMode = sortingMode, ownTags = listOf("Folk"))
+            assertEquals(setOf("rock", "Blues", "Folk"), offered.toSet())
+        }
+    }
+
+    @Test
     fun `a typed tag ticks the offered one it spells whatever its case`() {
         assertEquals("Blues", spelledTagOf("BLUES", listOf("Rock", "Blues")))
         assertNull(spelledTagOf("Jazz", listOf("Rock", "Blues")))

@@ -15,7 +15,7 @@ import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.songs_languages_unknown
+import com.pandulapeter.campfire.presentation.resources.songs_languages_none
 import com.pandulapeter.campfire.presentation.ui.platform.languageDisplayName
 
 /**
@@ -28,7 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.languageDisplayName
  */
 @Composable
 fun languageLabel(code: String): String = if (code == SongLanguage.UNKNOWN) {
-    stringResource(Res.string.songs_languages_unknown)
+    stringResource(Res.string.songs_languages_none)
 } else {
     val appLanguageCode = currentLanguage.value.code
     remember(code, appLanguageCode) { namedLanguageLabel(code = code, appLanguageCode = appLanguageCode) }

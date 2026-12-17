@@ -56,6 +56,17 @@ class SongPickerIndexTest {
     }
 
     @Test
+    fun `the picker finds the songs without a tag`() {
+        val songs = listOf(song("tagged", tags = listOf("Rock")), song("untagged"))
+        val picker = pickerSongsOf(songs, searchable(songs), PickerSongs.Empty).list
+        assertEquals(
+            listOf("untagged"),
+            songPickerMatches(picker, normalizedQuery = "", activeTags = setOf(Tag.NONE), activeLanguages = emptySet()).map { it.song.title },
+        )
+        assertEquals(picker, songPickerMatches(picker, normalizedQuery = "", activeTags = setOf(Tag.NONE, "rock"), activeLanguages = emptySet()))
+    }
+
+    @Test
     fun `picker chips still exclude songs`() {
         val songs = listOf(
             pickable("ballad", title = "ballad", tags = listOf("love songs"), languages = listOf("en")),

@@ -61,6 +61,49 @@ class SongListStateTest {
     }
 
     @Test
+    fun `the songs without a tag are toggled and cleared like a tag`() = runTest {
+        tags.value += Tag(name = Tag.NONE, songCount = 2)
+        val state = songListState()
+        state.toggleTagFilter(Tag.NONE)
+        runCurrent()
+        assertEquals(setOf(Tag.NONE), songFilter.value.selectedTags)
+        assertTrue(state.isSongFilterActive.value)
+        state.toggleTagFilter(Tag.NONE)
+        assertEquals(emptySet(), songFilter.value.selectedTags)
+        state.toggleTagFilter(Tag.NONE)
+        state.clearSongFilter()
+        assertEquals(emptySet(), songFilter.value.selectedTags)
+    }
+
+    @Test
+    fun `no tags and no language are dropped once no song of the library is without one - a real tag is kept`() = runTest {
+        val selected = SongFilter(selectedTags = setOf(Tag.NONE, "Gone"), selectedLanguages = setOf(SongLanguage.UNKNOWN, "ru"))
+        val labelled = screenDataOf(tags = listOf(Tag("Rock", 2)), languages = listOf(SongLanguage("en", 2)))
+        val screenData = MutableStateFlow<DataState<ScreenData>>(DataState.Loading(labelled))
+        songFilter.value = selected
+        songListState(screenData = screenData)
+        runCurrent()
+        assertEquals(selected, songFilter.value, "A library still being read")
+
+        screenData.value = DataState.Failure(labelled.copy(isWholeLibrary = false))
+        runCurrent()
+        assertEquals(selected, songFilter.value, "A library not read whole")
+
+        screenData.value = DataState.Idle(
+            screenDataOf(
+                tags = listOf(Tag("Rock", 1), Tag(Tag.NONE, 1)),
+                languages = listOf(SongLanguage("en", 1), SongLanguage(SongLanguage.UNKNOWN, 1)),
+            ),
+        )
+        runCurrent()
+        assertEquals(selected, songFilter.value, "A song without either")
+
+        screenData.value = DataState.Idle(labelled)
+        runCurrent()
+        assertEquals(SongFilter(selectedTags = setOf("Gone"), selectedLanguages = setOf("ru")), songFilter.value)
+    }
+
+    @Test
     fun `the filter is active only for what the filter controls show as selected`() = runTest {
         val state = songListState()
         songFilter.value = SongFilter(selectedTags = setOf("Gone"))
@@ -157,6 +200,17 @@ class SongListStateTest {
         assertFalse(state.songGroups.first { it.groups.size == 1 && it.groups.single().header == null }.areRandomPicksAwaited, "A search open")
     }
 
+    private fun screenDataOf(tags: List<Tag>, languages: List<SongLanguage>) = ScreenData(
+        setlists = emptyList(),
+        songs = emptyList(),
+        songSections = emptyList(),
+        tags = tags,
+        languages = languages,
+        libraryTags = tags,
+        libraryLanguages = languages,
+        unfilteredSongs = emptyList(),
+    )
+
     private fun indexed(songs: List<Song>, isLibraryRead: Boolean) = LibraryState.IndexedSongs(
         sections = listOf(SongSection(header = SongSection.Header.Letter('S'), songs = songs)),
         search = SongSearchSnapshot(
@@ -185,11 +239,12 @@ class SongListStateTest {
             LibraryState.IndexedSongs(sections = emptyList(), search = SongSearchSnapshot.Empty, filterKey = "", orderKey = "", sorted = emptyList(), isLibraryRead = true),
         ),
         userPreferences: MutableStateFlow<UserPreferences?> = MutableStateFlow(null),
+        screenData: MutableStateFlow<DataState<ScreenData>> = MutableStateFlow(DataState.Loading(null)),
     ) = SongListState(
         scope = backgroundScope,
         savedStateStore = SavedStateStore(SavedStateHandle(), backgroundScope),
         mutableSongFilter = songFilter,
-        screenData = MutableStateFlow<DataState<ScreenData>>(DataState.Loading(null)),
+        screenData = screenData,
         indexedSongs = indexedSongs,
         tags = tags,
         languages = languages,

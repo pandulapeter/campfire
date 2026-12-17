@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.data.model.song.tagKey
 
 /**
  * A song of the song picker with the title and the artist its search compares, normalized, and the tags (by
- * `tagKey`) and languages ([SongLanguage.UNKNOWN] for none) its filters compare.
+ * `tagKey`, [Tag.NONE] for none) and languages ([SongLanguage.UNKNOWN] for none) its filters compare.
  */
 class PickableSong(
     val song: Song,
@@ -32,7 +32,7 @@ fun SearchableSong.toPickableSong() = PickableSong(
     song = song,
     title = title,
     artist = artist,
-    tags = song.tags.mapTo(mutableSetOf(), ::tagKey),
+    tags = song.tags.ifEmpty { listOf(Tag.NONE) }.mapTo(mutableSetOf(), ::tagKey),
     searchableTags = tags,
     languages = song.languages.ifEmpty { listOf(SongLanguage.UNKNOWN) }.toSet(),
 )

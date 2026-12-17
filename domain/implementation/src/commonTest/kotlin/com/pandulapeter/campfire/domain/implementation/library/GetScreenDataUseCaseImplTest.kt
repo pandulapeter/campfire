@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongLanguage
+import com.pandulapeter.campfire.data.model.song.Tag
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.ScreenData
@@ -241,6 +242,57 @@ class GetScreenDataUseCaseImplTest {
 
         filter.value = SongFilter(selectedLanguages = setOf("en", SongLanguage.UNKNOWN))
         assertEquals(emptyList(), latest.first { it?.data?.songs?.isEmpty() == true }?.data?.songs)
+    }
+
+    @Test
+    fun `the songs without a tag are offered last whatever their number - and only beside a real tag`() = runTest {
+        val latest = collectScreenData()
+        assertEquals(emptyList(), latest.idle().tags, "A library nobody has tagged")
+
+        songs.value = DataState.Idle(listOf(song("Yesterday", tags = listOf("Ballad")), song("Kalinka"), song("Katyusha")))
+        val partlyTagged = latest.first { it?.data?.unfilteredSongs?.size == 3 }?.data
+        assertEquals(listOf("Ballad" to 1, Tag.NONE to 2), partlyTagged?.tags?.map { it.name to it.songCount })
+        assertEquals(partlyTagged?.tags, partlyTagged?.libraryTags)
+
+        songs.value = DataState.Idle(listOf(song("Yesterday", tags = listOf("Ballad"))))
+        assertEquals(listOf("Ballad"), latest.first { it?.data?.unfilteredSongs?.size == 1 }?.data?.tags?.map { it.name }, "Every song tagged")
+    }
+
+    @Test
+    fun `the songs without a tag are selected like any tag - never beside a real one when every tag is asked for`() = runTest {
+        songs.value = DataState.Idle(listOf(song("Yesterday", tags = listOf("Ballad")), song("Kalinka", tags = listOf("Folk")), song("Katyusha")))
+        filter.value = SongFilter(selectedTags = setOf(Tag.NONE))
+        val latest = collectScreenData()
+        assertEquals(listOf("Katyusha"), latest.first { it?.data?.songs?.size == 1 }?.data?.songs?.map { it.title })
+
+        filter.value = SongFilter(selectedTags = setOf(Tag.NONE, "folk"))
+        assertEquals(listOf("Kalinka", "Katyusha"), latest.first { it?.data?.songs?.size == 2 }?.data?.songs?.map { it.title })
+
+        preferences.value = DataState.Idle(TEST_PREFERENCES.copy(tagMatchMode = MatchMode.ALL))
+        assertEquals(emptyList(), latest.first { it?.data?.songs?.isEmpty() == true }?.data?.songs)
+    }
+
+    @Test
+    fun `the language filter counts the songs without a tag down to nothing without taking them off the list`() = runTest {
+        songs.value = DataState.Idle(
+            listOf(
+                song("Yesterday", tags = listOf("Ballad"), languages = listOf("en")),
+                song("Kalinka", tags = listOf("Folk"), languages = listOf("ru")),
+                song("Katyusha", languages = listOf("ru")),
+            )
+        )
+        filter.value = SongFilter(selectedLanguages = setOf("en"))
+        val screenData = collectScreenData().first { it?.data?.songs?.size == 1 }?.data
+
+        assertEquals(listOf("Ballad" to 1, "Folk" to 0, Tag.NONE to 0), screenData?.tags?.map { it.name to it.songCount })
+    }
+
+    @Test
+    fun `the songs without a tag stay selected for nothing once every song has one`() = runTest {
+        songs.value = DataState.Idle(listOf(song("Yesterday", tags = listOf("Ballad")), song("Kalinka", tags = listOf("Folk"))))
+        filter.value = SongFilter(selectedTags = setOf(Tag.NONE))
+
+        assertEquals(listOf("Kalinka", "Yesterday"), collectScreenData().first { it?.data?.songFilter == filter.value }?.data?.songs?.map { it.title })
     }
 
     @Test

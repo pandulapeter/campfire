@@ -36,7 +36,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_label
 import com.pandulapeter.campfire.presentation.resources.ic_language
-import com.pandulapeter.campfire.presentation.resources.songs_languages_unknown
+import com.pandulapeter.campfire.presentation.resources.songs_languages_none
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SongCardPainters
 import org.jetbrains.compose.resources.painterResource
@@ -72,7 +72,7 @@ internal fun SongLabels(
     val currentFadeColor by rememberUpdatedState(fadeColor)
     val sortedTags = remember(tags) { tags.sortedAlphabeticallyBy { it } }
     val appLanguageCode = currentLanguage.value.code
-    val unknownLanguageLabel = stringResource(Res.string.songs_languages_unknown)
+    val unknownLanguageLabel = stringResource(Res.string.songs_languages_none)
     val sortedLanguages = remember(languages, appLanguageCode, unknownLanguageLabel) {
         languages.map { code ->
             code to if (code == SongLanguage.UNKNOWN) unknownLanguageLabel else namedLanguageLabel(code = code, appLanguageCode = appLanguageCode)
