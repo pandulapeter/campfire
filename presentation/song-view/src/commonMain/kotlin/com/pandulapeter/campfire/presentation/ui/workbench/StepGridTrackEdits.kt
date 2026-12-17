@@ -46,6 +46,29 @@ internal fun BackingStyle.fillsOf(index: Int): List<Int> {
 }
 
 /**
+ * The style's tracks, by their indices, once the one at [index] changes places with the one before ([offset] -1) or after
+ * it (1), or null where there is none, and for a fill, which stands with its track: a track's fills move with it, and are
+ * passed over with the track it changes places with. A fill no track has stands as a track of its own.
+ */
+internal fun BackingStyle.trackOrderMoving(index: Int, offset: Int): List<Int>? {
+    val groups = tracks.indices
+        .groupBy { at ->
+            val heads = tracks.indices.filter { tracks[at].fills(tracks[it]) }
+            heads.lastOrNull { it < at } ?: heads.firstOrNull() ?: at
+        }
+        .toList()
+        .sortedBy { (head, _) -> head }
+        .map { (head, members) -> listOf(head) + (members - head) }
+    val from = groups.indexOfFirst { it.first() == index }
+    val to = from + offset
+    if (from < 0 || to !in groups.indices) return null
+    return groups.toMutableList().apply { add(to, removeAt(from)) }.flatten()
+}
+
+/** [style] with its tracks in [order], their indices as they stand ([trackOrderMoving]). */
+internal fun BackingStyle.withTrackOrder(order: List<Int>) = copy(tracks = order.map(tracks::get))
+
+/**
  * [style] with a fill of the track at [index] (its switch on the track's sheet), right after it: the track's first bar
  * of [grid] to start from, as the fill plays it in place of the track's bar, so that an edit is heard as a change from
  * the style. Off takes every fill of the track away. Unchanged for a fill, and for a track the grid cannot edit.

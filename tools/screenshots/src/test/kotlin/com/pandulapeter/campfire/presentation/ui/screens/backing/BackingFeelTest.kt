@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -43,6 +44,9 @@ import com.pandulapeter.campfire.presentation.resources.backing_steps_per_beat
 import com.pandulapeter.campfire.presentation.resources.backing_swing_more
 import com.pandulapeter.campfire.presentation.resources.backing_track_fill
 import com.pandulapeter.campfire.presentation.resources.backing_track_fill_switch
+import com.pandulapeter.campfire.presentation.resources.backing_track_mute
+import com.pandulapeter.campfire.presentation.resources.backing_track_muted
+import com.pandulapeter.campfire.presentation.resources.setlists_move_down
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.metronome_start
@@ -84,6 +88,26 @@ internal class BackingFeelTest {
         // Two sections of two bars: the kick's last bar of each is the fill's, which starts as a copy of the kick's bar.
         assertEquals(listOf(0, 0, 2, 2), kickTrack.bars())
         assertEquals(listOf(1, 1, 3, 3), fillTrack.bars())
+    }
+
+    @Test
+    fun `a track moved in its sheet keeps its mute and can be moved again`() = runAppTest(
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to DRAFT),
+    ) {
+        openBacking()
+        val kick = string(Res.string.backing_kick)
+        openTrackSheet(kick)
+        tap(hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet)
+        val down = hasText(string(Res.string.setlists_move_down)) and hasClickAction() and inSheet
+        tap(down)
+        waitForLibrary { storedStyle()?.tracks?.map { it.instrument } == listOf("hat", "kick", "guitar") }
+        tap(down)
+        waitForLibrary { storedStyle()?.tracks?.map { it.instrument } == listOf("hat", "guitar", "kick") }
+        onNode(down).assertIsNotEnabled()
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val muted = string(Res.string.backing_track_muted)
+        assertEquals(muted, onNode(trackHead(kick)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription))
     }
 
     @Test

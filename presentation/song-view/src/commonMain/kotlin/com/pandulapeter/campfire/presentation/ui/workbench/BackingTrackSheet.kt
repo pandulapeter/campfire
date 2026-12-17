@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.ui.chart.SectionAction
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,7 +33,11 @@ import com.pandulapeter.campfire.presentation.resources.backing_track_fill_switc
 import com.pandulapeter.campfire.presentation.resources.backing_track_level
 import com.pandulapeter.campfire.presentation.resources.backing_track_mute
 import com.pandulapeter.campfire.presentation.resources.backing_track_solo
+import com.pandulapeter.campfire.presentation.resources.ic_move_down
+import com.pandulapeter.campfire.presentation.resources.ic_move_up
 import com.pandulapeter.campfire.presentation.resources.metronome_volume
+import com.pandulapeter.campfire.presentation.resources.setlists_move_down
+import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.settings_instrument
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
@@ -47,7 +52,7 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 
 /**
- * What a track's head opens: its Volume section, mute, solo, and the level (the session's, heard from the next beat and
+ * What a track's head opens: Move up and Move down among the style's tracks where it has another to pass, its Volume section, mute, solo, and the level (the session's, heard from the next beat and
  * never written), its Steps section ([TrackStepActions], each action closing the sheet so that its result is seen in the
  * grid at once), then the instrument it plays on (written into the draft's style) and its fill's switch, with Remove in
  * the header where the style keeps another track. Nothing to save: every change is made as it is picked, so the close
@@ -68,8 +73,11 @@ internal fun BackingTrackSheet(
     isFill: Boolean,
     isFillOn: Boolean?,
     canRemove: Boolean,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
     stamp: BackingStep?,
     canStampEveryBeat: Boolean,
+    onTrackMoved: (isUp: Boolean) -> Unit,
     onLevelChanged: (BackingTrackLevel) -> Unit,
     onInstrumentPicked: (BackingInstrument) -> Unit,
     onFillChanged: (Boolean) -> Unit,
@@ -100,6 +108,7 @@ internal fun BackingTrackSheet(
             .padding(contentPadding)
             .padding(bottom = 16.dp),
     ) {
+        if (canMoveUp || canMoveDown) TrackMoveActions(canMoveUp = canMoveUp, canMoveDown = canMoveDown, onMoved = onTrackMoved)
         SettingsSectionTitle(text = stringResource(Res.string.metronome_volume))
         SwitchListItem(
             title = stringResource(Res.string.backing_track_mute),
@@ -146,6 +155,17 @@ internal fun BackingTrackSheet(
             )
         }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TrackMoveActions(canMoveUp: Boolean, canMoveDown: Boolean, onMoved: (isUp: Boolean) -> Unit) = FlowRow(
+    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+) {
+    SectionAction(icon = Res.drawable.ic_move_up, label = Res.string.setlists_move_up, isEnabled = canMoveUp, onClick = { onMoved(true) })
+    SectionAction(icon = Res.drawable.ic_move_down, label = Res.string.setlists_move_down, isEnabled = canMoveDown, onClick = { onMoved(false) })
 }
 
 @OptIn(ExperimentalLayoutApi::class)

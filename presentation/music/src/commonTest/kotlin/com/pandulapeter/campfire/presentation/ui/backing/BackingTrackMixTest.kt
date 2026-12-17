@@ -65,6 +65,17 @@ class BackingTrackMixTest {
     }
 
     @Test
+    fun `a moved track keeps its mute and an undone move gives it back its place`() {
+        val style = style("Rock", "bass", "guitar", "kick")
+        val order = listOf(1, 0, 2)
+        val moved = style.copy(tracks = order.map(style.tracks::get))
+        val mix = BackingTrackMix().withTrack(0) { copy(isMuted = true) }
+        val movedMix = mix.withTrackOrder(order)
+        assertEquals(listOf(true, false, true), (0..2).map(movedMix::isHeard))
+        assertEquals(mix, movedMix.alignedTo(before = moved, after = style))
+    }
+
+    @Test
     fun `an undone style pick clears the mix`() {
         val mix = BackingTrackMix().withTrack(0) { copy(isMuted = true) }
         assertEquals(BackingTrackMix(), mix.alignedTo(before = style("Rock", "bass"), after = style("Folk", "bass")))

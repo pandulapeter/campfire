@@ -78,11 +78,11 @@ whatever they write split back into the fields, so a header line or a style land
   the per-device one by kind. Kept per style; picking a style clears the replaced style's.
 - **What is lit is heard**: a track the mix silences (muted, or left out of a solo) is faded whole, its cells with its
   head, and the playhead never lights it; its cells stay editable.
-- **The instrument, Add track, and Remove are written** into the style: Add track is disabled at eight tracks (the
+- **The instrument, Add track, Move up, Move down, and Remove are written** into the style: Add track is disabled at eight tracks (the
   screen's limit, not the format's: a style with more plays as written); a melodic track moved onto a drum strikes
   where it struck and rests where it held, a drum moved onto a melodic instrument keeps its hits as chords struck.
-- **A fill** is a row of one bar right after its track. Removing a track or moving it to another instrument takes its
-  fills along; the pattern's length leaves a fill one bar. A track of an instrument Campfire does not play is headed by
+- **A fill** is a row of one bar right after its track. Removing a track, moving it among the others, or moving it to
+  another instrument takes its fills along, so a fill is never moved by itself; the pattern's length leaves a fill one bar. A track of an instrument Campfire does not play is headed by
   its header as written, and its sheet keeps the instrument choices, so it stays fixable.
 - **Swing** is shown only where the style can swing (not the automatic style, nor a resolution with no off-beats); a
   run of presses is one undo step.

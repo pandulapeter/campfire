@@ -43,11 +43,14 @@ data class BackingTrackMix(val tracks: List<BackingTrackLevel> = emptyList()) {
     /** This mix once a track is put in at [index], heard at full volume, the tracks from it on moving down a place. */
     fun withTrackInserted(index: Int) = copy(tracks = if (index >= tracks.size) tracks else tracks.take(index) + BackingTrackLevel() + tracks.drop(index))
 
+    /** This mix once the style's tracks stand in [order], their indices as they stood: each keeps its own level. */
+    fun withTrackOrder(order: List<Int>) = copy(tracks = order.map(::of).dropLastWhile { it == BackingTrackLevel() })
+
     /**
      * This mix kept in step with a draft whose style an undo or a redo turned from [before] into [after], as the edit
      * itself kept it: another style clears it, as a style picked does; a track more or fewer of the same style puts in or
      * takes out a place where the two track lists first differ, so an undone removal gives the tracks after it their
-     * mutes back; anything else keeps it.
+     * mutes back; the same tracks in another order take their levels along; anything else keeps it.
      */
     fun alignedTo(before: BackingStyle?, after: BackingStyle?): BackingTrackMix {
         if (before?.name != after?.name) return BackingTrackMix()
@@ -57,7 +60,18 @@ data class BackingTrackMix(val tracks: List<BackingTrackLevel> = emptyList()) {
         return when (after.tracks.size - before.tracks.size) {
             1 -> withTrackInserted(index)
             -1 -> withoutTrack(index)
+            0 -> orderOf(before, after)?.let(::withTrackOrder) ?: this
             else -> this
+        }
+    }
+
+    /** The places in [before] of the tracks of [after], or null where they are not the same tracks. */
+    private fun orderOf(before: BackingStyle, after: BackingStyle): List<Int>? {
+        val left = before.tracks.indices.toMutableList()
+        return after.tracks.map { track ->
+            val index = left.firstOrNull { before.tracks[it] == track } ?: return null
+            left -= index
+            index
         }
     }
 }

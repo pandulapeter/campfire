@@ -64,6 +64,7 @@ internal fun BackingEditedStyle(
             styleName = style.name,
             player = session.player,
             stamps = stamps,
+            onMoved = { openedTrack = it },
             onStyleChanged = { edit -> edits.changeStyle(edit = edit) },
             onDismiss = { openedTrack = null },
         )

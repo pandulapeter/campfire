@@ -182,6 +182,23 @@ class StepGridTrackEditsTest {
     }
 
     @Test
+    fun `a track moved passes a whole track and takes its fill with it`() {
+        val filled = style.withFill(stepGridOf(style), 1, isOn = true)
+        val (kick, bass, fill, guitar) = filled.tracks
+        fun moved(index: Int, offset: Int) = filled.trackOrderMoving(index, offset)?.let { filled.withTrackOrder(it) }
+        assertEquals(listOf(bass, fill, kick, guitar), moved(1, -1)?.tracks)
+        assertEquals(listOf(bass, fill, kick, guitar), moved(0, 1)?.tracks)
+        assertEquals(listOf(kick, guitar, bass, fill), moved(1, 1)?.tracks)
+        assertEquals(moved(1, 1), BackingDraftText.styleOf(draftWith(moved(1, 1)!!)))
+    }
+
+    @Test
+    fun `the first track cannot move up nor the last down nor a fill by itself`() {
+        val filled = style.withFill(stepGridOf(style), 1, isOn = true)
+        assertEquals(listOf(null, null, null, null), listOf(0 to -1, 3 to 1, 2 to -1, 2 to 1).map { (index, offset) -> filled.trackOrderMoving(index, offset) })
+    }
+
+    @Test
     fun `a fill keeps its one bar when the pattern length is picked`() {
         val filled = style.withFill(stepGridOf(style), 0, isOn = true)
         val twoBars = filled.withPatternBars(stepGridOf(filled), 2)

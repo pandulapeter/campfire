@@ -28,6 +28,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
  * control inert: [index] then names the next track, whose title and mix the sheet would show, or none, which would take
  * the sheet away at once. Its Steps section writes the value strip's current value for the track ([stamps]) on every
  * step or beat, or clears it, each one undo step. A track's fill ([withFill]) is a track of its own in the mix: the places after it move with it.
+ * Moving the track up or down among the others ([trackOrderMoving]) is written too, its mix going along, the sheet staying on it
+ * ([onMoved], its new index) so that it can be moved again.
  */
 @Composable
 internal fun BackingTrackSheetHost(
@@ -38,13 +40,15 @@ internal fun BackingTrackSheetHost(
     styleName: String,
     player: BackingPlayer,
     stamps: StepStamps,
+    onMoved: (index: Int) -> Unit,
     onStyleChanged: (edit: (BackingStyle, StepGrid) -> BackingStyle) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var removed by remember { mutableStateOf<Pair<StepGridTrack, BackingTrackLevel>?>(null) }
+    var removed by remember { mutableStateOf<RemovedTrack?>(null) }
     val trackMix by player.trackMix.collectAsStateWithLifecycle()
-    val track = removed?.first ?: grid.tracks.getOrNull(index) ?: return
-    val level = removed?.second ?: trackMix.of(styleName).of(track.index)
+    val track = removed?.track ?: grid.tracks.getOrNull(index) ?: return
+    val level = removed?.level ?: trackMix.of(styleName).of(track.index)
+    val moves = removed?.moves ?: TrackMoves(up = style.trackOrderMoving(track.index, -1), down = style.trackOrderMoving(track.index, 1))
     val isRemoved = removed != null
     val stamp = track.takeIf { it.bars != null }?.let(stamps::stampOf)
     BackingTrackSheet(
@@ -54,8 +58,21 @@ internal fun BackingTrackSheetHost(
         isFill = track.isFill,
         isFillOn = if (track.isFill || track.bars == null) null else style.fillsOf(track.index).isNotEmpty(),
         canRemove = isRemoved || canRemove,
+        canMoveUp = moves.up != null,
+        canMoveDown = moves.down != null,
         stamp = stamp,
         canStampEveryBeat = canStampEveryBeat(grid),
+        onTrackMoved = onTrackMoved@{ isUp ->
+            val order = (if (isUp) moves.up else moves.down) ?: return@onTrackMoved
+            if (isRemoved) return@onTrackMoved
+            println(if (isUp) "Backing track moved up" else "Backing track moved down")
+            val index = order.indexOf(track.index)
+            player.updateTrackMix { with(styleName) { withTrackOrder(order) } }
+            onStyleChanged { current, _ -> current.withTrackOrder(order) }
+            // Its key counts the tracks of its instrument before it, so passing one of them would leave the strip on the other.
+            if (stamp != null) stamps.touch(stepGridOf(style.withTrackOrder(order)).tracks[index].key)
+            onMoved(index)
+        },
         onLevelChanged = onLevelChanged@{ changed ->
             if (isRemoved) return@onLevelChanged
             when {
@@ -90,7 +107,7 @@ internal fun BackingTrackSheetHost(
         },
         onRemove = onRemove@{
             if (isRemoved) return@onRemove
-            removed = track to level
+            removed = RemovedTrack(track, level, moves)
             println("Backing track removed")
             val gone = (style.fillsOf(track.index) + track.index).sortedDescending()
             player.updateTrackMix { with(styleName) { gone.fold(this) { mix, removedTrack -> mix.withoutTrack(removedTrack) } } }
@@ -99,3 +116,9 @@ internal fun BackingTrackSheetHost(
         onDismiss = onDismiss,
     )
 }
+
+/** The style's tracks with the sheet's moved [up] or [down] a place ([trackOrderMoving]), null where it cannot go that way. */
+private class TrackMoves(val up: List<Int>?, val down: List<Int>?)
+
+/** The track as its sheet showed it when Remove was pressed, which it shows until it has slid out. */
+private class RemovedTrack(val track: StepGridTrack, val level: BackingTrackLevel, val moves: TrackMoves)
