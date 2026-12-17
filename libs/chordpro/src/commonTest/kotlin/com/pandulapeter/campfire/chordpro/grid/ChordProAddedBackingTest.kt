@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -197,5 +198,48 @@ class ChordProAddedBackingTest {
         assertEquals(0, added.newGrids)
         assertEquals(listOf("Solo"), sungOver(added.text))
         assertEquals(1, added.text.lines().count { it == "{x_campfire_over: Solo}" })
+    }
+
+    @Test
+    fun `a later section is played over the grid written for an earlier one its chords repeat`() {
+        val text = text("[G]One [C]two", "", "[G]Three [C]four [G]five [C]six", "", "[D]Seven [A]eight")
+        val added = written(ChordProAddedBacking.withBackingAddedEverywhere(text, { "Part ${it + 1}" }, beatsPerBar = 4))
+        assertEquals(2, added.newGrids)
+        assertEquals(3, added.parts)
+        assertEquals(listOf("Part 1", "Part 1", "Part 3"), sungOver(added.text))
+    }
+
+    @Test
+    fun `a section playing a part of an earlier one’s grid has it folded and the sections after it go on`() {
+        val text = text("[G]One [C]two [G]three [C]four", "", "[G]Five [C]six", "", "[D]Seven [A]eight")
+        val added = written(ChordProAddedBacking.withBackingAddedEverywhere(text, { "Part ${it + 1}" }, beatsPerBar = 4))
+        assertEquals(listOf("Part 1", "Part 1", "Part 3"), sungOver(added.text))
+        assertEquals(listOf(2, 1, 1), ChordProSungSections.sectionsOf(added.text).map { it.times })
+        assertTrue("|: G | C :|" in added.text, added.text)
+    }
+
+    @Test
+    fun `sections asked at once for grids of one name are each given a name of their own no other answers to`() {
+        val text = text(
+            "{start_of_verse: Part}", "{x_campfire_over: Part 2}", "Only words", "{end_of_verse}", "",
+            "[G]One [C]two", "", "[D]Three [A]four",
+        )
+        val added = written(ChordProAddedBacking.withBackingAddedEverywhere(text, { "Part" }, beatsPerBar = 4))
+        assertEquals(listOf("Part 2", "Part", "Part 3"), sungOver(added.text))
+        assertEquals(listOf("Part", "Part 3"), ChordProGridSections.sectionsOf(added.text).map { it.label })
+    }
+
+    @Test
+    fun `backing is added to every section in time proportional to the song`() {
+        val roots = "ABCDEFG"
+        assertTakesTimeInProportion(
+            wholeSize = 1024,
+            inputOf = { sections ->
+                (0 until sections).joinToString("\n\n") { section ->
+                    // Every section has chords of its own, so that each is given a grid.
+                    "{start_of_verse}\n" + List(4) { digit -> "[${roots[(section shr (2 * digit)) % 4]}]words [${roots[4 + digit % 3]}m]sung" }.joinToString("\n") + "\n{end_of_verse}"
+                }
+            },
+        ) { text -> ChordProAddedBacking.withBackingAddedEverywhere(text, { "Verse ${it + 1}" }, beatsPerBar = 4) }
     }
 }

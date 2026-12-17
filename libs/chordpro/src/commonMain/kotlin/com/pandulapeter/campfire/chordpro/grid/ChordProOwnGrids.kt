@@ -24,11 +24,11 @@ public object ChordProOwnGrids {
      * section's style line named kept. A grid of no section, or of no name, is not written.
      */
     public fun withOwnGrids(text: String, grids: List<OwnGrid>): String {
-        val taken = ChordProSungSections.gridNamesOf(text).values.toMutableList()
+        val taken = ChordProSungSections.gridNamesOf(text).values.mapTo(mutableSetOf(), SungOverDirectives::nameKeyOf)
         val named = grids.filter { it.sections.isNotEmpty() }.mapNotNull { own ->
             val wanted = own.grid.label?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
             val name = uniqueNameOf(wanted, taken)
-            taken += name
+            taken += SungOverDirectives.nameKeyOf(name)
             own to name
         }
         if (named.isEmpty()) return text
@@ -60,11 +60,11 @@ public object ChordProOwnGrids {
     }
 
     /**
-     * [wanted], or it numbered from 2 on, whichever no name of [taken] is (in any case) and is not reserved
+     * [wanted], or it numbered from 2 on, whichever is no name of [taken] (by [SungOverDirectives.nameKeyOf]) and is not reserved
      * ([SungOverDirectives.isReserved]: `none` is written `none 2`).
      */
-    private fun uniqueNameOf(wanted: String, taken: List<String>): String {
-        fun isTaken(name: String) = SungOverDirectives.isReserved(name) || taken.any { SungOverDirectives.matches(name, it) }
+    internal fun uniqueNameOf(wanted: String, taken: Set<String>): String {
+        fun isTaken(name: String) = SungOverDirectives.isReserved(name) || SungOverDirectives.nameKeyOf(name) in taken
         if (!isTaken(wanted)) return wanted
         return generateSequence(2) { it + 1 }.map { "$wanted $it" }.first { !isTaken(it) }
     }

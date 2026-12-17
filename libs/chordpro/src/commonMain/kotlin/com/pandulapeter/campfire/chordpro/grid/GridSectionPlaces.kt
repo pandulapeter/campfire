@@ -52,11 +52,16 @@ internal object GridSectionPlaces {
      * Where something inserted before the line [line] goes: there, or before the start of the environment that line
      * stands in, a section's where it stands in one, so that nothing inserted ever lands inside a section or a grid.
      */
-    fun before(text: String, line: Int): Int {
+    fun before(text: String, line: Int): Int = before(text, listOf(line)).single()
+
+    /** [before] for each of [lines] (in order), the text read once for all of them. */
+    fun before(text: String, lines: List<Int>): List<Int> {
+        val places = mutableListOf<Int>()
         var sectionStart: Int? = null
         var blockStart: Int? = null
         for (scanned in ChordProLineScanner.read(text)) {
-            if (scanned.index >= line) break
+            while (places.size < lines.size && scanned.index >= lines[places.size]) places += sectionStart ?: blockStart ?: lines[places.size]
+            if (places.size == lines.size) break
             val (start, end) = environmentsOf(scanned) ?: continue
             when {
                 start != null && start.isSection() -> {
@@ -71,7 +76,8 @@ internal object GridSectionPlaces {
                 end != null -> blockStart = null
             }
         }
-        return sectionStart ?: blockStart ?: line
+        while (places.size < lines.size) places += sectionStart ?: blockStart ?: lines[places.size]
+        return places
     }
 
     /** A place in a text: the line to insert at, and the end of an environment never closed to write there first. */

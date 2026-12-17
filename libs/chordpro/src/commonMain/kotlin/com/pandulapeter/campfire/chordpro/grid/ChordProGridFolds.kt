@@ -28,7 +28,7 @@ public object ChordProGridFolds {
         val others = before.filter { it.section != section && it.grid == environment }
         if (others.any { it.times * folds > ChordProGridPlayback.MAX_COUNT }) return text
         val folded = GridFolds.withFolded(text, environment)
-        val after = ChordProSungSections.sectionsOf(folded).filterNot { it.isRecall }.associateBy { it.section }
+        val after = ChordProSungSections.sectionsOf(folded, SectionMatches.NONE).filterNot { it.isRecall }.associateBy { it.section }
         return others.fold(folded) { written, other ->
             val times = other.times * folds
             val sungOver = after[other.section]?.sungOver

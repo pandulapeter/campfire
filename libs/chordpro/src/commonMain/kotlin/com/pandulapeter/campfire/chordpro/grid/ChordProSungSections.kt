@@ -160,14 +160,19 @@ public object ChordProSungSections {
      */
     public fun withSungOver(text: String, section: Int, name: String?, styleName: String?, times: Int?): String {
         val group = Reading(text).groups.getOrNull(section) ?: return text
-        val wanted = ChordProDirectiveValues.name(name)
-        val lines = ChordProLineScanner.read(text).associateBy { it.index }
         val edit = BackingEdit()
+        writeSungOver(edit, group, ChordProLineScanner.read(text).associateBy { it.index }, name, styleName, times)
+        return edit.applyTo(text)
+    }
+
+    /** Writes into [edit] what [withSungOver] makes of the section [group] (its text's [lines] by index). */
+    internal fun writeSungOver(edit: BackingEdit, group: SectionGroup, lines: Map<Int, ChordProLineScanner.ScannedLine>, name: String?, styleName: String?, times: Int?) {
+        val wanted = ChordProDirectiveValues.name(name)
         val kept = group.directiveLine.takeIf { wanted != null }
         group.directiveLines.filter { it != kept }.forEach { index -> lines[index]?.let { edit.replace(it, newLine = null) } }
         if (wanted == null) {
             group.styleLines.forEach { index -> lines[index]?.let { edit.replace(it, newLine = null) } }
-            return edit.applyTo(text)
+            return
         }
         val line = kept?.let(lines::get)
         val over = if (line == null) {
@@ -177,7 +182,6 @@ public object ChordProSungSections {
         }
         val newStyle = writeStyle(edit, group, lines, styleName, overLine = line)
         if (line == null) edit.insert(group.insertAt, listOfNotNull(over, newStyle))
-        return edit.applyTo(text)
     }
 
     /**
