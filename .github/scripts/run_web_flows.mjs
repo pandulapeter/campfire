@@ -232,7 +232,7 @@ async function screen() {
             const x = box.x + box.width / 2;
             const y = box.y + box.height / 2;
             if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
-            nodes.push({ text, label, role: element.getAttribute('role') ?? '', x, y });
+            nodes.push({ text, label, role: element.getAttribute('role') ?? '', x, y, bottom: Math.min(box.bottom, innerHeight) });
         }
         return nodes;
     })()`).catch(() => []);
@@ -306,9 +306,9 @@ async function thumbnail() {
 /**
  * Waits for a node matching the pattern on a screen that settled - the same nodes and the same picture twice in a row, as
  * Maestro waits for the screen to settle - and presses it: a press while a sheet slides in lands on whatever is under
- * the finger then. A blinking cursor only makes it look again.
+ * the finger then. A blinking cursor only makes it look again. [at] says where on the node: its middle unless given.
  */
-async function tap(pattern) {
+async function tap(pattern, at = (node) => node) {
     const startedAt = Date.now();
     let before = null;
     for (;;) {
@@ -323,8 +323,13 @@ async function tap(pattern) {
         before = now;
         await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    const { x, y } = await waitFor(pattern);
+    const { x, y } = at(await waitFor(pattern));
     await click(x, y);
+}
+
+/** Where a press lands at the foot of a node that may run past the window's bottom. */
+function atFoot(node) {
+    return { x: node.x, y: node.bottom - 8 };
 }
 
 /**
@@ -550,9 +555,10 @@ try {
         await tap(/^Create$/);
         // The editor opens on Visual; the line is typed into the text.
         await tap(/^Text$/);
-        // The text field's middle is below the template's last line, where a press puts the cursor at the end of the
-        // text. A wide window shows the editor beside the song's details, so the field is no more than its left half.
-        await tap(/^\{title: Typed Song\}$/);
+        // A press at the text field's foot, below the template's last line, puts the cursor at the end of the text; its
+        // middle is on a line of the template where the window is short or the font tall. A wide window shows the editor
+        // beside the song's details, so the field is no more than its left half.
+        await tap(/^\{title: Typed Song\}$/, atFoot);
         await type('[G]Typed by the flow');
         // Where each key lands, at the end of the text and with keys sent faster than frames are drawn: Compose 1.13
         // put them at the browser's idea of the caret, which Chrome has before a final line break (index.html's
@@ -584,7 +590,7 @@ try {
         await tap(/^Song actions$/);
         await tap(/^Edit song file$/);
         await tap(/^Text$/);
-        await tap(/^\{title: Typed Song\}$/);
+        await tap(/^\{title: Typed Song\}$/, atFoot);
         await press('Enter');
         await waitForFieldEnding('Typed by the flow\n');
         await frames(5);
