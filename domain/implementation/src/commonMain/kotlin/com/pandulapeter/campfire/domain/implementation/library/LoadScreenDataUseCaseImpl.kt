@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.domain.implementation.library
 
 import com.pandulapeter.campfire.data.repository.api.StyleRepository
+import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
@@ -24,6 +25,7 @@ internal class LoadScreenDataUseCaseImpl(
     private val setlistRepository: SetlistRepository,
     private val songRepository: SongRepository,
     private val styleRepository: StyleRepository,
+    private val imageRepository: ImageRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
 ) : LoadScreenDataUseCase {
 
@@ -33,7 +35,8 @@ internal class LoadScreenDataUseCaseImpl(
      * its `DataState`. They run side by side in the caller's own scope, so a caller that goes away takes the reads with
      * it rather than leaving them running in a scope nothing ever cancels. The styles are read with the songs, though
      * no list screen shows them, since they are library files counted in the library's size, and a rescan that
-     * missed them would leave a style added by hand uncounted until the next launch.
+     * missed them would leave a style added by hand uncounted until the next launch. A rescan has the pictures and the
+     * attachments looked at again too, in one listing of their folder, for one put back by hand.
      */
     override suspend operator fun invoke(isRescan: Boolean) {
         coroutineScope {
@@ -44,5 +47,6 @@ internal class LoadScreenDataUseCaseImpl(
                 async { userPreferencesRepository.loadUserPreferencesIfNeeded() },
             ).awaitAll()
         }
+        if (isRescan) imageRepository.onLibraryImagesChanged()
     }
 }

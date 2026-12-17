@@ -151,7 +151,7 @@ interface ImageRepository {
      */
     suspend fun <T> withPruningHeld(block: suspend () -> T): T
 
-    /** Told about library pictures sync wrote or deleted, which changes nothing but what is shown. */
+    /** Told about library pictures sync wrote or deleted, or a rescan may find changed, which changes nothing but what is shown. */
     fun onLibraryImagesChanged()
 }
 
