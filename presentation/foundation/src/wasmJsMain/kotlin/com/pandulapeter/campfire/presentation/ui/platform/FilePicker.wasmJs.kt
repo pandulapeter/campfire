@@ -189,14 +189,14 @@ private fun String.isBareLink() = none { it.isWhitespace() } && (startsWith("htt
 
 /**
  * Resolves with the picked files (of the kinds [accept] lists, as an `<input>`'s `accept`, where it is not empty), or
- * with an empty list when the dialog was dismissed. A dismissed dialog is the input's `cancel` event where the browser
- * fires one. Where it does not, the window regaining focus without a `change` following it is taken to mean one - after
- * a wait long enough for a large selection, which some browsers deliver well after the window already has its focus
- * back, to arrive first. A click with no user activation behind it (the press long gone, or a pick started by no press)
- * opens no dialog, and then no event at all follows: it resolves with nothing picked at once, since a promise left
- * pending would hold the caller's one transfer at a time, and every later pick with it, until a reload.
+ * with an empty list when the dialog was dismissed, which is the input's `cancel` event in every browser that runs the
+ * build. Nothing else is taken for a dismissal, the window regaining its focus above all: files from a cloud folder or a
+ * large selection on a phone can arrive long after that. A click with no user activation behind it (the press long gone,
+ * or a pick started by no press) opens no dialog, and then no event at all follows: it resolves with nothing picked at
+ * once, since a promise left pending would hold the caller's one transfer at a time, and every later pick with it, until
+ * a reload.
  */
-private fun openFileInput(accept: String): Promise<JsArray<JsAny>?> = js(
+internal fun openFileInput(accept: String): Promise<JsArray<JsAny>?> = js(
     """(function () {
         return new Promise(function (resolve) {
             if (navigator.userActivation && !navigator.userActivation.isActive) {
@@ -209,20 +209,12 @@ private fun openFileInput(accept: String): Promise<JsArray<JsAny>?> = js(
             if (accept) input.accept = accept;
             input.style.display = 'none';
             document.body.appendChild(input);
-            var isDone = false;
             function finish(files) {
-                if (isDone) return;
-                isDone = true;
-                window.removeEventListener('focus', onFocus);
                 input.remove();
                 resolve(files);
             }
-            function onFocus() {
-                setTimeout(function () { finish([]); }, 1500);
-            }
             input.addEventListener('change', function () { finish(Array.prototype.slice.call(input.files)); });
             input.addEventListener('cancel', function () { finish([]); });
-            window.addEventListener('focus', onFocus);
             input.click();
         });
     })()"""
