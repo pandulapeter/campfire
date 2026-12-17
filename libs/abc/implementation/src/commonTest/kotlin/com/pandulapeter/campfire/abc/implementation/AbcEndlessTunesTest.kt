@@ -15,10 +15,14 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.measureTimedValue
 
 /**
- * Tunes abc2svg would never finish, refused in the real engine of each platform: on the web and iOS nothing could
- * interrupt it, and on Android and the desktop only QuickJS's timeout would, after holding every other tune back.
+ * Tunes abc2svg would never finish, in the real engine of each platform: the ones the host can tell are refused where
+ * they stand, at once, and the rest are given up after the engine's time limit, once per text.
  */
 class AbcEndlessTunesTest {
 
@@ -82,6 +86,17 @@ class AbcEndlessTunesTest {
     }
 
     /** [body] under a header of three lines is neither drawn nor heard, and reported at each of [positions] alone. */
+    @Test
+    fun `a tune still rendering after the time limit fails once and the engine renders the next`() = runTest(timeout = 1.minutes) {
+        // A spacer wider than the line, behind a grace note: abc2svg's line breaking never gets past it at any width.
+        val endless = "X:1\nK:C\nb{e}y2000 C\n"
+        assertIs<AbcRendering.Failed>(renderer.render(endless, width = 800, transposition = 0))
+        val (again, time) = measureTimedValue { renderer.render(endless, width = 800, transposition = 0) }
+        assertIs<AbcRendering.Failed>(again)
+        assertTrue(time < (AbcScriptEngine.TIME_LIMIT_MILLIS / 2).milliseconds, "The same text took $time again")
+        assertIs<AbcRendering.Systems>(renderer.render("X:1\nL:1/4\nK:C\nCDEF|\n", width = 800, transposition = 0))
+    }
+
     private suspend fun assertRefusedAt(body: String, vararg positions: Pair<Int, Int>) {
         val tune = "X:1\nL:1/4\nK:C\n$body\n"
         val rendering = assertIs<AbcRendering.Failed>(renderer.render(tune, width = 800, transposition = 0), body)

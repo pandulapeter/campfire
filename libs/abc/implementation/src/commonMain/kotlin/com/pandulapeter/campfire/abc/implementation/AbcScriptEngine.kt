@@ -19,10 +19,24 @@ internal interface AbcScriptEngine {
     /**
      * Runs the host's `campfireRender()` over [source] (the ABC text with the header lines [AbcRendererImpl] puts in
      * front of it) and returns what it returned. May throw, when the engine cannot start or the script fails; the
-     * renderer turns that into a failed rendering.
+     * renderer turns that into a failed rendering. A render still running after [TIME_LIMIT_MILLIS] throws
+     * [AbcScriptTimeout], and the engine renders the next source as if it had never started that one.
      */
     suspend fun render(source: String): String
+
+    companion object {
+        /**
+         * How long a render may run before it is given up: abc2svg never finishes some tunes (a spacer wider than the
+         * line, behind a grace note, loops in its line breaking), and what does is a matter of the page's width, the
+         * tune's scale, and its key, which nothing short of running it can tell. Above the ~2 s the slowest realistic tune
+         * within [AbcRendererImpl]'s caps takes on the desktop, Android and iOS's interpreter being a few times slower.
+         */
+        const val TIME_LIMIT_MILLIS = 10_000L
+    }
 }
+
+/** A render given up after [AbcScriptEngine.TIME_LIMIT_MILLIS], which the rendering reports as its failure. */
+internal class AbcScriptTimeout : Exception("abc2svg did not finish this tune within ${AbcScriptEngine.TIME_LIMIT_MILLIS / 1000} s")
 
 /** The engine of the platform, not yet started: nothing is loaded before the first tune is rendered. */
 internal expect fun createAbcScriptEngine(): AbcScriptEngine

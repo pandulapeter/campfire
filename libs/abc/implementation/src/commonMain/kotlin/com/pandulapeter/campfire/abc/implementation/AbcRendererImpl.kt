@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
 @Single
 internal class AbcRendererImpl : AbcRenderer {
 
-    private val engine = createAbcScriptEngine()
+    private val engine = AbcEndlessSources(createAbcScriptEngine())
 
     override suspend fun render(tune: String, width: Int, transposition: Int, tablature: AbcTablature?): AbcRendering {
         if (tune.length > MAX_TUNE_LENGTH) return AbcRendering.Failed("A tune longer than $MAX_TUNE_LENGTH characters")

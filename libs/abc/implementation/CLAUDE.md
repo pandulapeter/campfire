@@ -25,7 +25,7 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
   `%%beginjs` block, which abc2svg would `eval`, is ignored. On the web that script would run in the page, beside OPFS
   and the sync token. A tune over `MAX_TUNE_LENGTH` characters or `MAX_TUNE_VOICES` voices is never rendered, and a
   rendering of more than `MAX_SYSTEMS` systems is dropped: memory grows with the text, time with the voices times the
-  systems, and iOS and the web have no engine limits.
+  systems, and iOS and the web have no memory limit.
 - **A tune abc2svg would never finish is refused in the host**, where abc2svg itself reaches what it cannot finish,
   never by reading the text as abc2svg does (quotes, decorations, fields, blocks, and macros read differently are each
   a tune that hangs the app). The wrapper of each instance's `new_note` refuses a length divided by zero or over
@@ -35,6 +35,11 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
   host may read the text only generously, refusing more than abc2svg would run: any line naming `%%select`, `%%tune`,
   `%%voice`, `%%chordnames`, or `%%jazzchord` with a regular expression quantifier after it (abc2svg runs their words
   as patterns, which can backtrack for ever). The bundle is never patched for any of this, being bundled unmodified.
+- **Every other render is given up after `AbcScriptEngine.TIME_LIMIT_MILLIS`** (a spacer wider than the line behind a
+  grace note loops in abc2svg's line breaking, depending on the width, scale, and key), failing as a refusal does, and
+  the same source is then refused at once (`AbcEndlessSources`), never run again. Each engine is usable for the next
+  tune: QuickJS interrupts and restarts, the web terminates its worker, iOS abandons its thread and context (nothing
+  stops JavaScriptCore) and starts new ones. A hook in the host still comes first where it can say where the tune stops.
 - The host returns abc2svg's messages after the systems, with the line and column it passes to `errmsg`
   (`AbcMessages.kt` takes the format lines off); an unknown decoration, which it names without a position, is placed on
   every one written. The tune's U+0000 to U+0002, the output's separators, are blanked first, so positions hold.
@@ -79,7 +84,7 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
 
 - Android and desktop: `io.github.dokar3:quickjs-kt`, one engine for the process on a daemon thread of its own (a
   QuickJS context is used by one thread at a time), started by the first render or by the app's warm-up. It runs under
-  a memory limit and a per-evaluation timeout, and is restarted after any failed render (a context that ran out of
+  a memory limit and the time limit, and is restarted after any failed render (a context that ran out of
   memory fails every later evaluation, or answers `null`), never after a cancellation, which quickjs-kt turns into an
   interruption. Preferred to Rhino for being several times faster, warm and cold.
 - **Rhino is the tested fallback** should quickjs-kt stall: `org.mozilla:rhino` 1.9.x (MPL-2.0, its NOTICE adds
@@ -88,7 +93,8 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
   needs `-dontwarn java.beans.**`, `jdk.dynalink.**`, `javax.lang.model.**` and the names and constructors of
   `org.mozilla.javascript.**` kept, or it crashes at start. A `Context` is bound to its thread; compile the script once.
 - iOS: the system's JavaScriptCore, one context on a thread of its own (a context's virtual machine locks itself to
-  one thread). Web: the page's own engine, on the main thread. Both are handed the tune and the modules as values,
+  one thread). Web: a dedicated worker, made from a `blob:` address of text the binary holds, so the offline copy needs
+  no file for it; never the page's own thread, which a tune that never finishes would freeze. Both are handed the tune and the modules as values,
   never Kotlin functions; the web catches every script error on the script's side, since one thrown into Kotlin/Wasm is
   no `Exception`. Neither has resources, so the build generates the scripts' text as Kotlin from the very files in
   `jvmSharedMain/resources`.

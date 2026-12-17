@@ -11,42 +11,123 @@
 
 package com.pandulapeter.campfire.abc.implementation
 
+import kotlinx.coroutines.await
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.Promise
+
 internal actual fun createAbcScriptEngine(): AbcScriptEngine = WebAbcScriptEngine()
 
 /**
- * abc2svg in the browser's own engine, in the page's global scope: started by the first render, kept for the life of
- * the page. A render runs on the main thread, as everything of the app does in the browser, and takes a few
- * milliseconds; starting it reads abc2svg once, which is the one longer pause, on the first tune shown.
+ * abc2svg in a dedicated worker of the browser's, started by the first render and kept for the next: a script cannot be
+ * interrupted, so a render past [AbcScriptEngine.TIME_LIMIT_MILLIS] has its worker terminated, which the page's own
+ * thread could never be (the tab would freeze). The worker's script is built from text the binary holds (a `blob:`
+ * address), so nothing is downloaded for it and the offline copy needs no file of its own. Starting it reads abc2svg
+ * once, the one longer pause, on the first tune shown and after a tune that was given up.
  *
- * The tune and the modules are handed over as values ([AbcScriptGlobals]), since a Kotlin function cannot be passed to
- * the page's scripts, and every error is caught on the script's side and handed back as text: an exception thrown in a
- * script would reach Kotlin as something no `catch` of an `Exception` catches.
+ * Renders take turns, so the limit counts one render alone, and a render the caller stops waiting for has its worker
+ * terminated, since the next one would otherwise queue behind it. The tune and the modules are handed over as values
+ * ([AbcScriptGlobals]), and every error is caught on the script's side and handed back as text: an exception thrown in
+ * a script would reach Kotlin as something no `catch` of an `Exception` catches.
  */
 private class WebAbcScriptEngine : AbcScriptEngine {
 
-    private var isStarted = false
+    private val mutex = Mutex()
+    private var worker: JsAny? = null
 
-    override suspend fun render(source: String): String {
-        if (!isStarted) {
-            evaluate(AbcScriptGlobals.PRELUDE)
-            AbcScriptGlobals.modules(abcScripts).forEach { (name, script) -> putModule(name, script.value) }
-            evaluate(abcScripts.getValue(AbcScriptGlobals.HOST).value)
-            evaluate(abcScripts.getValue(AbcScriptGlobals.CORE).value)
-            isStarted = true
-        }
-        return renderInScript(source)
+    override suspend fun render(source: String): String = mutex.withLock {
+        ask(worker ?: start(), renderMessage(source)) ?: throw AbcScriptTimeout()
     }
 
-    private fun evaluate(script: String) = evaluateGlobally(script)?.let { error -> throw IllegalStateException(error) }
+    private suspend fun start(): JsAny {
+        val started = createAbcWorker().also { worker = it }
+        val modules = emptyModules()
+        AbcScriptGlobals.modules(abcScripts).forEach { (name, script) -> putModule(modules, name, script.value) }
+        val message = startMessage(
+            prelude = AbcScriptGlobals.PRELUDE,
+            modules = modules,
+            host = abcScripts.getValue(AbcScriptGlobals.HOST).value,
+            core = abcScripts.getValue(AbcScriptGlobals.CORE).value,
+        )
+        val failure = ask(started, message) ?: throw IllegalStateException("abc2svg did not start in time")
+        if (failure.isNotEmpty()) {
+            abandon()
+            throw IllegalStateException(failure.removePrefix("\u0000"))
+        }
+        return started
+    }
+
+    /** What [worker] answered [message], or null where it did not within the limit; a worker not answering is terminated. */
+    private suspend fun ask(worker: JsAny, message: JsAny): String? {
+        val reply = try {
+            askAbcWorker(worker, message, AbcScriptEngine.TIME_LIMIT_MILLIS.toInt()).await<JsString?>()
+        } catch (throwable: Throwable) {
+            abandon()
+            throw throwable
+        }
+        if (reply == null) abandon()
+        return reply?.toString()
+    }
+
+    private fun abandon() {
+        worker?.let(::terminateAbcWorker)
+        worker = null
+    }
 }
 
-/** Evaluates [code] in the page's global scope, as a script would be, returning what it threw or null. */
-@JsFun("(code) => { try { (0, eval)(code); return null; } catch (error) { return String(error); } }")
-private external fun evaluateGlobally(code: String): String?
+/**
+ * A worker that evaluates the scripts of a start message (the prelude, the modules, the host, and abc2svg, answering
+ * an empty text or the failure) and renders each later message's source, answering what `campfireRender()` returned.
+ * Its `blob:` address is made once per page and kept, as every worker started from it reads it.
+ */
+private fun createAbcWorker(): JsAny = js(
+    """{
+        if (!globalThis.__campfireAbcWorkerAddress) {
+            var script = "onmessage = function (event) {\n" +
+                "    var message = event.data, reply;\n" +
+                "    try {\n" +
+                "        if (message.scripts) {\n" +
+                "            (0, eval)(message.scripts[0]);\n" +
+                "            Object.assign(campfireModules, message.modules);\n" +
+                "            (0, eval)(message.scripts[1]);\n" +
+                "            (0, eval)(message.scripts[2]);\n" +
+                "            reply = '';\n" +
+                "        } else {\n" +
+                "            campfireRenderInput = message.source;\n" +
+                "            reply = campfireRender();\n" +
+                "        }\n" +
+                "    } catch (error) {\n" +
+                "        reply = '\\u0000' + String(error);\n" +
+                "    }\n" +
+                "    postMessage(reply);\n" +
+                "};\n";
+            globalThis.__campfireAbcWorkerAddress = URL.createObjectURL(new Blob([script], { type: 'text/javascript' }));
+        }
+        return new Worker(globalThis.__campfireAbcWorkerAddress);
+    }"""
+)
 
-@JsFun("(name, source) => { globalThis.campfireModules[name] = source; }")
-private external fun putModule(name: String, source: String)
+/** Posts [message] to [worker], resolving to its answer, or to null once [limitMillis] pass without one. */
+private fun askAbcWorker(worker: JsAny, message: JsAny, limitMillis: Int): Promise<JsString?> = js(
+    """new Promise(function (resolve) {
+        var timer = setTimeout(function () { resolve(null); }, limitMillis);
+        worker.onmessage = function (event) { clearTimeout(timer); resolve(event.data); };
+        worker.onerror = function (event) {
+            event.preventDefault();
+            clearTimeout(timer);
+            resolve('\u0000' + (event.message || 'abc2svg stopped'));
+        };
+        worker.postMessage(message);
+    })"""
+)
 
-/** `campfireRender()` over [input]; what it throws comes back as the host's failure, its message after a NUL. */
-@JsFun("(input) => { try { globalThis.campfireRenderInput = input; return globalThis.campfireRender(); } catch (error) { return '\\u0000' + String(error); } }")
-private external fun renderInScript(input: String): String
+private fun terminateAbcWorker(worker: JsAny): Unit = js("worker.terminate()")
+
+private fun emptyModules(): JsAny = js("({})")
+
+private fun putModule(modules: JsAny, name: String, source: String): Unit = js("{ modules[name] = source; }")
+
+private fun startMessage(prelude: String, modules: JsAny, host: String, core: String): JsAny = js("({ scripts: [prelude, host, core], modules: modules })")
+
+private fun renderMessage(source: String): JsAny = js("({ source: source })")

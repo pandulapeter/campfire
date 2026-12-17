@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.abc.implementation
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertFails
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 
 /** The limits QuickJS renders under, which only this engine has, set small enough to trip on a tune of test size. */
@@ -28,7 +29,7 @@ class QuickJsAbcScriptEngineTest {
     fun `a render past its time is stopped and the next one renders`() = runTest {
         val engine = QuickJsAbcScriptEngine(memoryLimitBytes = 128L * 1024 * 1024, evaluationTimeoutMillis = 1_000)
         val voices = "X:1\n%%score ${(1..400).joinToString(" ")}\nL:1/8\nK:C\n"
-        assertFails { engine.render(voices + "[V:1]C|\n".repeat((6_000 - voices.length) / 8)) }
+        assertFailsWith<AbcScriptTimeout> { engine.render(voices + "[V:1]C|\n".repeat((6_000 - voices.length) / 8)) }
         assertFalse(engine.render(REEL).startsWith('\u0000'))
     }
 

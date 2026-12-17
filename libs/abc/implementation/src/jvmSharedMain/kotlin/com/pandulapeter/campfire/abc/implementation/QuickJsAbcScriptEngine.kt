@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.abc.implementation
 
 import com.dokar.quickjs.QuickJs
+import com.dokar.quickjs.QuickJsInterruptedException
 import com.dokar.quickjs.binding.function
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -18,7 +19,7 @@ import java.util.concurrent.Executors
 
 internal actual fun createAbcScriptEngine(): AbcScriptEngine = QuickJsAbcScriptEngine(
     memoryLimitBytes = QuickJsAbcScriptEngine.MEMORY_LIMIT_BYTES,
-    evaluationTimeoutMillis = QuickJsAbcScriptEngine.EVALUATION_TIMEOUT_MILLIS,
+    evaluationTimeoutMillis = AbcScriptEngine.TIME_LIMIT_MILLIS,
 )
 
 /**
@@ -58,7 +59,7 @@ internal class QuickJsAbcScriptEngine(
             // keeps what the failed render built, so after any failure the next render starts a new one.
             engine.close()
             quickJs = null
-            throw throwable
+            throw if (throwable is QuickJsInterruptedException) AbcScriptTimeout() else throwable
         }
     }
 
@@ -87,11 +88,6 @@ internal class QuickJsAbcScriptEngine(
         /** Above the 96 MB the tune length cap of [AbcRendererImpl] was measured to let through in a realistic shape. */
         const val MEMORY_LIMIT_BYTES = 128L * 1024 * 1024
 
-        /**
-         * Above the ~2 s the slowest realistic tune within [AbcRendererImpl]'s caps takes on the desktop, Android being a
-         * few times slower; a render that loops holds the queue this long once, and the engine after it is a new one.
-         */
-        const val EVALUATION_TIMEOUT_MILLIS = 10_000L
         private const val HOST_SCRIPT = "campfire-abc-host.js"
         private const val ABC2SVG_SCRIPT = "abc2svg/abc2svg-1.js"
         private val MODULE_NAME = Regex("""[a-z0-9]+-1\.js""")
