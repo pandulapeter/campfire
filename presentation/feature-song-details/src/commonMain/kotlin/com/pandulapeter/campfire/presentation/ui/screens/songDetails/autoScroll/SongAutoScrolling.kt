@@ -143,6 +143,9 @@ internal class SongAutoScrolling(private val coroutineScope: CoroutineScope) {
         pause()
     }
 
+    /** Whether a nudge is still moving the song on screen. */
+    val isNudging get() = scroller?.isNudging == true
+
     /** Moves the song a little in [direction], answering false where it is already at that end. */
     fun nudge(direction: Int): Boolean {
         val currentScroller = scroller ?: return false

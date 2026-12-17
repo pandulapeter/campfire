@@ -87,6 +87,9 @@ internal class SongAutoScroller(
      */
     private var nudgeTarget by mutableStateOf<Int?>(null)
 
+    /** Whether a nudge is still moving the song, so that what it brings on screen has not been read yet. */
+    val isNudging get() = nudgeTarget != null
+
     private val nudgeOrigin get() = nudgeTarget ?: scrollState.value
 
     /**
