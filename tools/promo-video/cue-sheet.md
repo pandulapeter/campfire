@@ -10,7 +10,7 @@ Bar N starts at (N − 1) × 1.5 s.
 |------|------|-----------|---------------------|
 | 1–4 | 0:00.0 | The Backing screen, a track unmuted on each bar: drums, bass, guitar, keys and bells; "Build a band, track by track." | Exactly those tracks, each coming in softly as it is unmuted: C, C, C, F G7, no tune yet |
 | 5–7 | 0:06.0 | The song, its chords lit in time; "A songbook that plays along.", then the icon and the name | The tune over the same style: C Am C G |
-| 8–11 | 0:10.5 | A browser's window, a carol between advertisements; shared on bar 9's third beat, the song lifts off it into the phone and the window fades; a chord moved by hand; the other sources | Softer for two bars, then the band again: C F C D7 |
+| 8–11 | 0:10.5 | A browser's window, a carol between advertisements; shared on bar 9, the song lifts off it and the window fades; the phone rises behind the song on the third beat; the song drops into the app, which reads it and opens it in bar 10; the other sources on bar 11 | Softer for two bars, then the band again: C F C D7 |
 | 12–13 | 0:16.5 | The song transposed while it plays, +1 on bar 12's third beat, +2 on its fourth | G7 G♯7 A7, climbing into D |
 | 14 | 0:19.5 | The Chords tab, ukulele to keyboard; "Tuner", "Metronome", "Scales" | The finale, everything playing: Bm |
 | 15 | 0:21.0 | A song dragged up a setlist, dropped on the third beat; "PDF export", "Share links & QR codes" | D A |

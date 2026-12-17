@@ -73,9 +73,9 @@ class ImportWork(
 
     /**
      * How long a text's or an offer's loading stage stays up at least, see [prepare]: a little longer than the screen's slide in. Zero in
-     * the tests that step their clock to the work's end alone.
+     * the tests that step their clock to the work's end alone, and longer in the promo video's recording.
      */
-    internal var minimumTextLoading = 500.milliseconds
+    var minimumTextLoading = 500.milliseconds
 
     /**
      * One preparation: its batch, whether the import screen was put up while it is read

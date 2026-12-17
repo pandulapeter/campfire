@@ -45,8 +45,8 @@ so the app does not credit it.
 ## What assumes today's app
 
 - `Promo.kt` assumes the bar of Jingle Bells its first chorus starts on, where the chorus's play chip, the key chip, and
-  the Playing sheet's stepper are, the order of the style's tracks, the setlist's grip indexes, where the pasted song's
-  moved chord is drawn, and the frames above.
+  the Playing sheet's stepper are, the order of the style's tracks, the setlist's grip indexes, how long the
+  import's loading stage takes to record, and the frames above.
 - `WebPage.tsx` draws a made-up site holding the words of `PastedChordSheet.kt`: change them together.
 - The claims on screen are text in `Promo.tsx`: the feature chips, the number of built-in styles, the instruments the
   Chords clip switches to, the transposition badge, the platform list, and "Free. No ads. No account. Offline."
@@ -100,6 +100,8 @@ so the app does not credit it.
   Bold.
 - Chips name what the clip does not already show (no "search" chip over a search), and no other app by name.
 - Playing backings and importing from websites are the features to lead with, and the music is made in Campfire.
+- One thing happens at a time: the import's steps once overlapped, and nobody could follow them. The drawn web page leaves
+  early, and the app has the longer part of the scene.
 - The first frame already shows the app, since many feeds freeze on it.
 - The app is dark everywhere but the light theme's sweep over the laptop.
 - Apple's App Store preview videos must be screen captures of the app, so these cannot be used as those.

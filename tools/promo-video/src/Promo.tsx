@@ -151,9 +151,9 @@ const slateTop = (y: number, width: number, aspect: number, laptop = false) =>
  * A phone drawn close up, its top where [Place] puts a whole one's and its lower part running off the frame: for a scene
  * whose clip shows everything it has to in the screen's upper two thirds.
  */
-const CloseUp: React.FC<{ y?: number; scale?: number; enter?: Enter; children: React.ReactNode }> = ({ y = 1215, scale = 1.36, enter, children }) => (
+const CloseUp: React.FC<{ y?: number; scale?: number; at?: number; enter?: Enter; children: React.ReactNode }> = ({ y = 1215, scale = 1.36, at = -8, enter, children }) => (
   <div style={{ position: "absolute", inset: 0, transform: `scale(${scale})`, transformOrigin: `540px ${phoneTop(y)}px` }}>
-    <Place y={y} at={-8} enter={enter}>
+    <Place y={y} at={at} enter={enter}>
       <Phone height={1180}>{children}</Phone>
     </Place>
   </div>
@@ -250,49 +250,48 @@ const SOURCES: [string, string, number, number][] = [
   ["Zip archives", "ic_archive", 855, 1410],
 ];
 
-const SHARED_AT = BAR + HALF;
-/** The song is in the phone, and the app opens it. */
-const LANDED_AT = SHARED_AT + HALF;
-const OPENED_AT = LANDED_AT - 18;
+// One step at a time, so that each is seen: the page shared, the song left of it, the phone, the app reading it, and the song.
+const SHARED_AT = BAR;
+const PHONE_AT = SHARED_AT + 2 * BEAT;
+const DROPPED_AT = PHONE_AT + 30;
+/** The clip's first frame, a few before the app takes the song, which it does as the song is gone into it. */
+const CLIP_AT = DROPPED_AT + 4;
+const SOURCES_AT = 3 * BAR;
 const PAGE_LEFT = 540 - PAGE_WIDTH / 2;
 const PAGE_TOP = 620;
 
 /**
- * The page is a browser's window of its own. Shared, it falls back as a phone comes up in front of it, and the song alone
- * lifts off it and settles into the phone, where the app opens it. The window is gone a moment after, and the phone comes
- * closer into its place.
+ * The page is a browser's window of its own. Shared, the song lifts off it and the window goes, leaving the song alone; a
+ * phone then comes up behind it, and it drops into the app, which reads it and opens it.
  */
 const Import: React.FC = () => {
   const frame = useCurrentFrame();
   const enter = arrival(frame, -8);
-  const back = ease(frame, [SHARED_AT - 2, SHARED_AT + 34], [0, 1], Easing.inOut(Easing.cubic));
-  const lift = ease(frame, [SHARED_AT - 12, SHARED_AT + 2], [0, 1], Easing.out(Easing.cubic));
-  const fly = ease(frame, [SHARED_AT, LANDED_AT], [0, 1], Easing.inOut(Easing.cubic));
-  const gone = ease(frame, [LANDED_AT - 12, LANDED_AT + 16], [0, 1], Easing.inOut(Easing.quad));
-  const closer = ease(frame, [LANDED_AT - 12, LANDED_AT + 30], [0, 1], Easing.inOut(Easing.cubic));
-  const sources = SHARED_AT + BAR;
+  const lift = ease(frame, [SHARED_AT, SHARED_AT + 18], [0, 1], Easing.out(Easing.cubic));
+  const gone = ease(frame, [SHARED_AT + 16, SHARED_AT + 40], [0, 1], Easing.inOut(Easing.quad));
+  const center = ease(frame, [SHARED_AT + 16, SHARED_AT + 46], [0, 1], Easing.inOut(Easing.cubic));
+  const drop = ease(frame, [DROPPED_AT, DROPPED_AT + 18], [0, 1], Easing.in(Easing.cubic));
   return (
     <AbsoluteFill>
       <Stage band={[590, 1830]}>
-        <div style={{ position: "absolute", left: PAGE_LEFT, top: PAGE_TOP, transformOrigin: "50% 0", transform: `translateX(${(1 - enter) * 1300}px) translateY(${-back * 14}px) scale(${1 - back * 0.07 - gone * 0.1})`, opacity: 1 - gone }}>
-          <WebPage sharedAt={SHARED_AT} />
-        </div>
-        <div style={{ position: "absolute", inset: 0, transform: `translateY(${-165 * closer}px) scale(${1.16 + 0.23 * closer})`, transformOrigin: `540px ${phoneTop(1380)}px` }}>
-          <Place y={1380} at={SHARED_AT - 4} enter="bottom">
-            <Phone height={1180}>
-              {frame < OPENED_AT ? (
-                <Freeze frame={0}>
-                  <Clip name="import" />
-                </Freeze>
-              ) : (
-                <Sequence from={OPENED_AT} layout="none">
-                  <Clip name="import" />
-                </Sequence>
-              )}
-            </Phone>
-          </Place>
-        </div>
-        {frame >= SHARED_AT - 12 && frame < LANDED_AT + 8 && (
+        {gone < 1 && (
+          <div style={{ position: "absolute", left: PAGE_LEFT, top: PAGE_TOP, transformOrigin: "50% 50%", transform: `translateX(${(1 - enter) * 1300}px) scale(${1 - gone * 0.06})`, opacity: 1 - gone }}>
+            <WebPage sharedAt={SHARED_AT} />
+          </div>
+        )}
+        {/* A little closer than the other scenes' phones, so that the editor's message stays under the frame's edge. */}
+        <CloseUp at={PHONE_AT} scale={1.39} enter="bottom">
+          {frame < CLIP_AT ? (
+            <Freeze frame={0}>
+              <Clip name="import" />
+            </Freeze>
+          ) : (
+            <Sequence from={CLIP_AT} layout="none">
+              <Clip name="import" />
+            </Sequence>
+          )}
+        </CloseUp>
+        {frame >= SHARED_AT && drop < 1 && (
           <div
             style={{
               position: "absolute",
@@ -302,19 +301,19 @@ const Import: React.FC = () => {
               overflow: "hidden",
               border: `4px solid ${C.orange}`,
               margin: -4,
-              transform: `translate(${fly * (540 - PAGE_LEFT - SONG.x - SONG.width / 2)}px, ${-18 * lift + fly * 150}px) rotate(${-3 * lift * (1 - fly)}deg) scale(${1 + 0.05 * lift - fly * 0.2})`,
-              opacity: 1 - ease(frame, [LANDED_AT - 8, LANDED_AT + 8], [0, 1], Easing.linear),
+              transform: `translate(${center * (540 - PAGE_LEFT - SONG.x - SONG.width / 2)}px, ${-18 * lift}px) rotate(${-2 * lift * (1 - center)}deg) scale(${(1 + 0.05 * lift) * (1 - 0.5 * drop)})`,
+              opacity: 1 - drop,
             }}
           >
             <SongSheet />
           </div>
         )}
         {SOURCES.map(([text, icon, x, y], i) => (
-          <Chip key={text} at={landing(sources + i * BEAT)} x={x} y={y} icon={icon} text={text} size={44} />
+          <Chip key={text} at={landing(SOURCES_AT + (i * BEAT) / 2)} x={x} y={y} icon={icon} text={text} size={44} />
         ))}
       </Stage>
-      <Headline band={[590, 1830]} deviceTop={PAGE_TOP} at={0} lines={["Found a carol", "on a website?"]} size={84} exitAt={SHARED_AT - HEADLINE_EXIT} />
-      <Headline band={[590, 1830]} deviceTop={PAGE_TOP} at={SHARED_AT + 8} lines={["Share the page.", "Keep just the song."]} size={84} exitAt={S.import.bars * BAR - HEADLINE_EXIT} />
+      <Headline band={[590, 1830]} deviceTop={PAGE_TOP} at={0} step={16} lines={["Found a carol", "on a website?"]} size={84} exitAt={SHARED_AT - HEADLINE_EXIT} />
+      <Headline band={[590, 1830]} deviceTop={PAGE_TOP} at={SHARED_AT + 4} step={30} lines={["Share the page.", "Keep just the song."]} size={84} exitAt={S.import.bars * BAR - HEADLINE_EXIT} />
     </AbsoluteFill>
   );
 };

@@ -16,12 +16,14 @@ import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWork
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import org.koin.mp.KoinPlatform
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The footage of the promotional video: clips the app is recorded playing at 60 frames a second, and stills. The video is
@@ -69,7 +71,8 @@ internal val promoShots: List<PromoShot> by lazy {
             },
         ),
         // A carol as a web page prints it, chords over the lyrics, landing on the Songs screen: the editor opens on it as a
-        // song, its title and artist read from the subject a browser's share carries, and a chord is held and moved. The library's own copy of the carol is left out.
+        // song, its title and artist read from the subject a browser's share carries. The library's own copy of the carol is
+        // left out.
         clip(
             name = "import",
             files = mapOf("library/songs/$DECK_THE_HALLS" to null),
@@ -80,20 +83,9 @@ internal val promoShots: List<PromoShot> by lazy {
                 awaitSongGroups { it.filterKey != unfiltered }
             },
             drive = {
-                var chord = Offset.Zero
+                KoinPlatform.getKoin().get<ImportWork>().minimumTextLoading = LOADING_REAL_TIME
                 record(frames = 5 * FRAMES_PER_BAR / 2 + TAIL_FRAMES) { frame ->
                     if (frame == PASTE_FRAME) viewModel.pastedSongController.newSongFromText(PASTED_SHEET, PASTED_SUBJECT)
-                    val moved = ((frame - CHORD_MOVE_FRAME) / CHORD_MOVE_FRAMES.toFloat()).coerceIn(0f, 1f)
-                    val finger = chord + Offset(device.density * CHORD_DISTANCE * moved * moved * (3 - 2 * moved), 0f)
-                    when (frame) {
-                        CHORD_HOLD_FRAME -> {
-                            val line = checkNotNull(topLeftOf(CHORD_LINE)) { "The editor does not show the line of the moved chord." }
-                            chord = line + Offset(CHORD_X, CHORD_Y) * device.density
-                            touch(PointerEventType.Press, chord)
-                        }
-                        in CHORD_HOLD_FRAME + 1..CHORD_MOVE_FRAME + CHORD_MOVE_FRAMES + 8 -> if (frame >= CHORD_MOVE_FRAME) touch(PointerEventType.Move, finger)
-                        CHORD_MOVE_FRAME + CHORD_MOVE_FRAMES + 9 -> touch(PointerEventType.Release, finger)
-                    }
                 }
             },
         ),
@@ -288,11 +280,8 @@ private const val REORDER_START_FRAME = 9
 /** The import's song, a few frames in so that the Songs screen is seen before the editor takes it over. */
 private const val PASTE_FRAME = 10
 
-/** The import's chord, held on its second bar line and moved over the half bar after the next: its line, where it is drawn in it, and how far it goes, in dp. */
-private const val CHORD_HOLD_FRAME = 90
-private const val CHORD_MOVE_FRAME = 135
-private const val CHORD_MOVE_FRAMES = 40
-private const val CHORD_LINE = "'Tis the season"
-private const val CHORD_X = 6f
-private const val CHORD_Y = 8f
-private const val CHORD_DISTANCE = 62f
+/**
+ * How long the import's loading stage is kept up, in real time: a frame takes about twice as long to record as it is shown,
+ * so the half second a user sees would go by in the clip before the stage has slid in.
+ */
+private val LOADING_REAL_TIME = 1200.milliseconds
