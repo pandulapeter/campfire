@@ -194,14 +194,24 @@ internal class ImportFlowTest {
         }
 
     @Test
-    fun `an imported setlist is shown open on the setlists screen, an archived one too`() = runAppTest(pickedFiles = listOf(setlistArchive())) {
-        pickFromNewMenu()
-        waitForDescription(pluralString(Res.plurals.import_review_confirm, 2))
-        onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
-        waitForText(SETLIST_TITLE)
-        waitForText(FIRST_TITLE)
-        runOnIdle { assertEquals(listOf(CampfireDestination.Songs, CampfireDestination.Setlists), viewModel.navigator.backStack.toList()) }
-    }
+    fun `an imported setlist is shown open on the setlists screen, an archived one too, and again with nothing to review once it is there`() =
+        runAppTest(pickedFiles = listOf(setlistArchive())) {
+            pickFromNewMenu()
+            waitForDescription(pluralString(Res.plurals.import_review_confirm, 2))
+            onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
+            waitForText(SETLIST_TITLE)
+            waitForText(FIRST_TITLE)
+            runOnIdle { assertEquals(listOf(CampfireDestination.Songs, CampfireDestination.Setlists), viewModel.navigator.backStack.toList()) }
+
+            pressBack()
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodesWithText(SETLIST_TITLE).fetchSemanticsNodes().isEmpty() }
+            val setlistFiles = File(dataDirectory, "library/setlists").list().orEmpty().toSet()
+            pickFromNewMenu()
+            waitForText(SETLIST_TITLE)
+            waitForText(FIRST_TITLE)
+            onAllNodesWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).assertCountEquals(0)
+            assertEquals(setlistFiles, File(dataDirectory, "library/setlists").list().orEmpty().toSet())
+        }
 
     @Test
     fun `the setlist What's new offers is imported without a review and shown open`() = runAppTest(
