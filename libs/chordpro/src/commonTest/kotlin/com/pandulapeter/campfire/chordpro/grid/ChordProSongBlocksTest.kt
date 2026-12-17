@@ -316,4 +316,12 @@ class ChordProSongBlocksTest {
         val text = text("[C]Para one", "", "{start_of_verse}", "[C]a", "{end_of_verse}", "[G]Para two")
         assertEquals(text("[C]Para one", "", "[G]Para two"), ChordProSongBlocks.withBlockRemoved(text, block = 1))
     }
+
+    @Test
+    fun `a paragraph ending the song in a backslash keeps its words and its end line once renamed or moved`() {
+        fun wordsOf(text: String) = ChordProSongBlocks.blocksOf(text).map { block -> block.lines.mapNotNull { it.lyrics?.text } }
+        assertEquals("{start_of_verse}\nOne &#92;\n{end_of_verse}", ChordProSongBlocks.withBlockRenamed("One \\", block = 0, environment = "verse", label = null))
+        assertEquals("{start_of_verse}\nOne \\\n\n{end_of_verse}\n", ChordProSongBlocks.withBlockRenamed("One \\\n\n", block = 0, environment = "verse", label = null))
+        assertEquals(listOf(listOf("Two \\"), listOf("One")), wordsOf(ChordProSongBlocks.withBlockMoved("One\n\nTwo \\\n", block = 1, offset = -1)))
+    }
 }

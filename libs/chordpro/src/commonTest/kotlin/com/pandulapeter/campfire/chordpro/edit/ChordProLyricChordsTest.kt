@@ -133,4 +133,10 @@ class ChordProLyricChordsTest {
             }
         }
     }
+
+    @Test
+    fun `a line added under a last line ending in a backslash is a line of its own`() {
+        assertEquals("One &#92;\nTwo", ChordProLyricChords.withLineAdded("One \\", after = 0, words = "Two"))
+        assertEquals("One \\\nmore\nOne &#92;\nTwo\n", ChordProLyricChords.withLineAdded("One \\\nmore\nOne \\\n", after = 2, words = "Two"))
+    }
 }

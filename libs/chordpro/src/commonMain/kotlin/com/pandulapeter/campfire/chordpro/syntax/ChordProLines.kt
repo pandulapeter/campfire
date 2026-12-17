@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.syntax
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProTypedWords
+
 /** Splits a file into its lines and joins them back the way the file wrote them, see [splitLines]. */
 internal object ChordProLines {
 
@@ -60,7 +62,24 @@ internal object ChordProLines {
      */
     fun joinLines(lines: List<String>, original: String): String {
         val separator = lineSeparatorOf(original)
-        val joined = lines.joinToString(separator)
+        val joined = withLastLineEnded(lines, original).joinToString(separator)
         return if (endsWithLineBreak(original) && lines.isNotEmpty()) joined + separator else joined
+    }
+
+    /**
+     * [lines] with the last line of [original], where it ends in a backslash nothing follows ([ChordProContinuations]), still
+     * ending there wherever an edit put a line after it: the backslash, a character of the line until then, is written as
+     * a reference, or the line would go on in the one added.
+     */
+    private fun withLastLineEnded(lines: List<String>, original: String): List<String> {
+        val end = original.length - if (original.endsWith("\r\n")) 2 else if (endsWithLineBreak(original)) 1 else 0
+        if (original.getOrNull(end - 1) != ChordProContinuations.MARKER) return lines
+        val last = splitLines(original)
+        val line = last.last()
+        if (!ChordProContinuations.mayContinue(ChordProLineScanner.scan(last).last().environment)) return lines
+        // A line of the same words that does go on is told apart by the line it goes on in.
+        val goesOnIn = last.zipWithNext().filter { it.first == line }.mapTo(mutableSetOf()) { it.second }
+        val ended = line.dropLast(1) + ChordProTypedWords.referenceOf(ChordProContinuations.MARKER)
+        return lines.mapIndexed { index, written -> if (written == line && index < lines.lastIndex && lines[index + 1] !in goesOnIn) ended else written }
     }
 }
