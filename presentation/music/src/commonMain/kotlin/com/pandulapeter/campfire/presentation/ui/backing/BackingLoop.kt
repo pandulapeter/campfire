@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.chordpro.grid.PlayedGrid
 import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.grid.PlayedTune
 import com.pandulapeter.campfire.chordpro.grid.SongPlay
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
@@ -204,7 +205,8 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val song = ChordProTransposer.transpose(written, shapes)
     // The plays are found in the text as written, as the page finds them (songBackingPlaysOf): a tab whose frets were
     // moved may read otherwise, and a section's chords moved by a key change no longer match what it is sung over.
-    val allPlays = playsOf(written, source).withChordsOf(song, shapes)
+    val writtenPlays = playsOf(written, source)
+    val allPlays = writtenPlays.withChordsOf(song, shapes)
     if (allPlays.none(SongPlay::isHeard)) return null
     context.ensureActive()
     val allTimings = allPlays.map { play ->
@@ -251,7 +253,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val styles = loopedStyles.map { it.resolved?.style ?: automaticStyleOf(it.meter) }
     val styleOfSection = playedStyles.map(loopedStyles::indexOf)
     val sections = plays.map { it.bars }
-    val guitarVoicingOf = guitarVoicingsOf(song, storedShapes)
+    val guitarVoicingOf = guitarVoicingsOf(song.withChordsMovedFrom(writtenPlays, allPlays), storedShapes)
     context.ensureActive()
     val accompaniment = arrangeBacking(
         sections = sections,
@@ -310,17 +312,30 @@ private fun playsOf(song: ChordProSong, source: BackingSource): List<SongPlay> {
 /**
  * These plays of a song as written with the chords of the shapes fingered: a grid's are those of [song], the same song
  * moved by [shapes] semitones and its key changes, a tab's and a tune's are moved as that one's are (a tune's, as abc2svg
- * heard them, by its key change already). A tab's notes stay as written, and are moved as they are arranged.
+ * heard them, by its key change already). A tab's notes stay as written, and are moved as they are arranged. What a
+ * section is sung over in another key than its own is then moved into it, notes and all ([SongPlay.inKeyHeard]).
  */
 private fun List<SongPlay>.withChordsOf(song: ChordProSong, shapes: Int): List<SongPlay> {
     val grids = ChordProGrids.gridsOf(song).associateBy { it.environment }
     return map { play ->
-        when (val source = play.source) {
+        val fingered = when (val source = play.source) {
             is PlayedGrid -> play.copy(source = PlayedGrid(grids[source.environment] ?: source.grid))
             is PlayedTab -> play.copy(source = PlayedTab(source.tab.withChordsMovedBy(shapes)))
             is PlayedTune -> play.copy(source = PlayedTune(source.tune.withChordsMovedBy(shapes)))
         }
+        fingered.inKeyHeard()
     }
+}
+
+/**
+ * This song naming the chords of every section [written] says is heard in another key than what it is sung over, as the
+ * [plays] hold them, at its end: the song may write some nowhere, and a guitar plays the shape picked for each.
+ */
+private fun ChordProSong.withChordsMovedFrom(written: List<SongPlay>, plays: List<SongPlay>): ChordProSong {
+    val moved = plays.filterIndexed { index, _ -> written[index].keyChanges.isNotEmpty() }
+    if (moved.isEmpty()) return this
+    val names = moved.flatMap { play -> play.bars.flatMap { bar -> bar.chords.mapNotNull { it.name } } }.distinct()
+    return copy(blocks = blocks + names.map { ChordProBlock.ChordDiagram(name = it) })
 }
 
 /** The bar of the whole song's loop each bar of a loop of the plays [kept] of [allPlays] plays, [loopBars] long. */

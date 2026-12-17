@@ -35,6 +35,9 @@ import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
  * @param tempo The `{tempo}` in force where the play is heard, as the file writes it, null where the song names none: the
  *   source's own ([PlaySource.tempo]) at its place, the one in force at a sung section's. Its time signature is always its
  *   source's ([PlaySource.time]), the bars being its.
+ * @param keyChanges The semitones each of [bars] is heard moved by from the key its source is written in, for a section
+ *   sung in another one (after a `{transpose}`, or a chorus recalled there), so that it is played in the key its words are
+ *   drawn in; empty where it is heard as written. The bars are not moved by it: [inKeyHeard] moves them.
  */
 public data class SongPlay(
     val source: PlaySource,
@@ -42,6 +45,7 @@ public data class SongPlay(
     val styleName: String?,
     val times: Int = 1,
     val tempo: String? = source.tempo,
+    val keyChanges: List<Int> = emptyList(),
 ) {
 
     /**
@@ -59,6 +63,40 @@ public data class SongPlay(
 
     /** The grid played, or null where the play is a tab's. */
     public val grid: PlayableGrid? get() = (source as? PlayedGrid)?.grid
+
+    /**
+     * This play with its [keyChanges] made in what it plays, chords and notes alike, its source then holding every bar
+     * of it once, since one time through a grid may be in another key than the next.
+     */
+    public fun inKeyHeard(): SongPlay {
+        if (keyChanges.isEmpty()) return this
+        val moved = bars.mapIndexed { index, bar -> bar.withChordsMovedBy(keyChanges[index]) }
+        val source = when (source) {
+            is PlayedGrid -> PlayedGrid(source.grid.copy(bars = moved, pass = moved))
+            is PlayedTab -> source.tab.let { tab ->
+                PlayedTab(
+                    tab.copy(
+                        bars = moved.mapIndexed { index, chords ->
+                            val bar = tab.bars[index % tab.bars.size]
+                            bar.copy(chords = chords, keyChange = bar.keyChange + keyChanges[index])
+                        },
+                    ),
+                )
+            }
+            is PlayedTune -> source.tune.let { tune ->
+                val notesOfBar = tune.notes.groupBy { it.bar }
+                PlayedTune(
+                    tune.copy(
+                        bars = moved,
+                        notes = moved.indices.flatMap { index ->
+                            notesOfBar[index % tune.bars.size].orEmpty().map { it.copy(bar = index, midiNote = it.midiNote + keyChanges[index]) }
+                        },
+                    ),
+                )
+            }
+        }
+        return copy(source = source, times = 1, keyChanges = emptyList())
+    }
 }
 
 /** The one order a song's grids, tabs, and tunes are heard in, which the backing's loop, the song's screen, and the chord lane all read. */
@@ -69,7 +107,7 @@ public object ChordProPlays {
      * [ChordProGrids.gridsOf] orders them), and each section sung over a grid ([ChordProBlock.Section.sungOver]) that grid
      * again at the section's place, a recalled chorus sung over one playing it once more. A name no grid answers to
      * ([GridFinder.of]) plays nothing. Each grid keeps the tempo and the time in force at its own first line; a sung section
-     * plays at the tempo in force at its own place ([SongPlay.tempo]).
+     * plays at the tempo in force at its own place ([SongPlay.tempo]), in the key of its words ([SongPlay.keyChanges]).
      *
      * A tab plays at the place of its first line unless its file leaves it out ([PlayableTab.isPlayed]), read for
      * [player] ([ChordProTabPlayback.tabsOf]), where it can: one of its bars sounds ([PlayableTab.hasReadableBar]), so a
@@ -101,25 +139,30 @@ public object ChordProPlays {
         val seenTabs = mutableSetOf<Int>()
         var tempo = song.metadata.tempo
         val seenTunes = mutableSetOf<Int>()
-        fun sung(section: ChordProBlock.Section?) {
+        val keys = SungKeys.of(song)
+        fun addSung(play: SongPlay, lines: List<ChordProLine>, recalledIn: Int?) {
+            plays += if (keys == null) play else play.copy(keyChanges = keys.changesOf(play, lines, recalledIn))
+        }
+        fun sung(section: ChordProBlock.Section?, recalledIn: Int? = null) {
             val sungOver = section?.sungOver ?: return
             val lines = sungLines[sungOver.ordinal].orEmpty()
             val grid = finder.of(sungOver)
             if (grid != null) {
-                plays += SongPlay(PlayedGrid(grid), sung = sungOver.ordinal, styleName = sungOver.styleName, times = timesOf(sungOver, grid, lines), tempo = tempo)
+                addSung(SongPlay(PlayedGrid(grid), sung = sungOver.ordinal, styleName = sungOver.styleName, times = timesOf(sungOver, grid, lines), tempo = tempo), lines, recalledIn)
                 return
             }
             if (sungOver.isImplicit) return
             val tab = sungTabs?.value?.let { shown -> finder.tabsNamed(sungOver.name).firstNotNullOfOrNull(shown::get) }
             if (tab != null) {
                 val times = sungOver.times ?: tabTimesOf(tab, lines) ?: 1
-                plays += SongPlay(PlayedTab(tab), sung = sungOver.ordinal, styleName = sungOver.styleName ?: tab.style, times = times, tempo = tempo)
+                addSung(SongPlay(PlayedTab(tab), sung = sungOver.ordinal, styleName = sungOver.styleName ?: tab.style, times = times, tempo = tempo), lines, recalledIn)
                 return
             }
             val tune = finder.tunesNamed(sungOver.name).firstNotNullOfOrNull(tunes::get) ?: return
             val times = sungOver.times ?: tuneTimesOf(tune, lines) ?: 1
-            plays += SongPlay(PlayedTune(tune), sung = sungOver.ordinal, styleName = sungOver.styleName, times = times, tempo = tempo ?: tune.tempo)
+            addSung(SongPlay(PlayedTune(tune), sung = sungOver.ordinal, styleName = sungOver.styleName, times = times, tempo = tempo ?: tune.tempo), lines, recalledIn)
         }
+        var key = 0
         // A recalled chorus draws the grids it holds again, but they are heard once, where they are written.
         song.blocks.forEach { block ->
             when (block) {
@@ -139,8 +182,9 @@ public object ChordProPlays {
                         }
                     }
                 }
-                is ChordProBlock.ChorusRecall -> sung(block.blocks.firstOrNull { it is ChordProBlock.Section } as ChordProBlock.Section?)
+                is ChordProBlock.ChorusRecall -> sung(block.blocks.firstOrNull { it is ChordProBlock.Section } as ChordProBlock.Section?, recalledIn = key)
                 is ChordProBlock.Timing -> tempo = block.tempo
+                is ChordProBlock.Transpose -> key = block.semitones
                 else -> Unit
             }
         }
