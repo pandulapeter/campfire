@@ -71,8 +71,8 @@ import kotlinx.coroutines.flow.StateFlow
  * The controller says what the store has to offer and the gate decides when to act on it. Nothing that ends the
  * process is put in the user's way while the editor holds text that has not been written: the blocking screen, the
  * immediate flow it starts and the Restart offer all wait until that text has been saved or let go of, and Restart
- * waits for a sync run as well, which a required update does not - a run it cuts off is reported as interrupted the
- * ordinary way. The blocking screen goes when the update stops being required, which offline includes the user
+ * waits for a sync run and an import as well, which a required update does not - one it cuts off is reported as
+ * interrupted the ordinary way. The blocking screen goes when the update stops being required, which offline includes the user
  * choosing to continue without it, and one that comes back waits for unsaved text again.
  */
 @Composable
@@ -81,6 +81,8 @@ fun AppUpdateGate(
     isAppOnScreenFlow: StateFlow<Boolean>,
     hasUnsavedEditorChangesFlow: StateFlow<Boolean>,
     isSyncingFlow: StateFlow<Boolean>,
+    isImportingFlow: StateFlow<Boolean>,
+    queuedImportCountFlow: StateFlow<Int>,
     metronomePlaybackFlow: StateFlow<MetronomePlayback>,
     updateChecker: UpdateChecker,
     openUrl: (String) -> Unit,
@@ -92,6 +94,8 @@ fun AppUpdateGate(
     val state = controller.state
     val hasUnsavedEditorChanges by hasUnsavedEditorChangesFlow.collectAsStateWithLifecycle()
     val isSyncing by isSyncingFlow.collectAsStateWithLifecycle()
+    val isImporting by isImportingFlow.collectAsStateWithLifecycle()
+    val queuedImportCount by queuedImportCountFlow.collectAsStateWithLifecycle()
     // A restart in the middle of a song being played along to cuts the click off, so it waits like it waits for a run.
     val isMetronomePlaying = metronomePlaybackFlow.collectAsStateWithLifecycle().value is MetronomePlayback.Playing
     // A required update ends with the process being replaced, and the screen it puts up leaves no way back to
@@ -140,8 +144,16 @@ fun AppUpdateGate(
         )
 
         // Restarting is the app ending itself, so it is not offered over text that would go with it, nor over a
-        // sync run it would cut off. The offer is still there when the text is saved or the run has finished.
-        AppUpdateState.ReadyToInstall -> if (!hasUnsavedEditorChanges && !isSyncing && !isMetronomePlaying) {
+        // sync run or an import it would cut off. The offer is still there when the text is saved or the run has finished.
+        AppUpdateState.ReadyToInstall -> if (
+            isRestartOffered(
+                hasUnsavedEditorChanges = hasUnsavedEditorChanges,
+                isSyncing = isSyncing,
+                isImporting = isImporting,
+                queuedImportCount = queuedImportCount,
+                isMetronomePlaying = isMetronomePlaying,
+            )
+        ) {
             AppUpdateDialog(
                 title = stringResource(Res.string.app_update_downloaded),
                 text = stringResource(Res.string.app_update_downloaded_hint),

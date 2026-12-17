@@ -194,6 +194,8 @@ fun CampfireApp(
                                 isAppOnScreenFlow = viewModel.launchState.isAppOnScreen,
                                 hasUnsavedEditorChangesFlow = viewModel.editorSession.hasUnsavedEditorChanges,
                                 isSyncingFlow = viewModel.syncController.isSyncing,
+                                isImportingFlow = viewModel.importController.isImporting,
+                                queuedImportCountFlow = viewModel.importController.queuedImportCount,
                                 metronomePlaybackFlow = viewModel.metronomeController.metronomePlayback,
                                 updateChecker = koinInject(),
                                 openUrl = urlOpener,

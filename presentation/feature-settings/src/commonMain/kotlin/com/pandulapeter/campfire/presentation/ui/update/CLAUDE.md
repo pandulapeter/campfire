@@ -27,8 +27,8 @@ Android only; the gate wraps the whole app inside `CampfireApp`, so it uses the 
 - Dialogs, sheets, and menus are separate windows on Android that it cannot cover, so none is composed while it is up
   (`LocalIsCoveredByRequiredUpdate`); their state survives and they return if it goes.
 - The blocking screen (and the immediate flow) and the flexible update's Restart wait for an editor with unsaved text.
-  Restart also waits for a sync run and a playing click; a required update does not (a cut-off run is reported as
-  interrupted).
+  Restart also waits for a sync run, an import (its unanswered review included), and a playing click; a required update
+  does not (a cut-off run or import is reported as interrupted).
 - What Play last said is saved with the activity, so a rotation keeps the blocking screen up; a carried-over state the
   first check cannot confirm is dropped. Continue offline is saved too.
 - Play is first asked once the app is on screen (`LaunchState.isAppOnScreen`), so a cold start does not bind its service
