@@ -193,12 +193,12 @@ private fun VisualLyricPartContent(
             styles = styles,
             metadata = metadata,
             pictureAfter = block.firstLine,
-            onStart = { editing.startPending(PendingLine(part.block, 0)) },
+            onStart = { editing.startPending(PendingLine(part.block, before = null)) },
             // A note opens the part right after its start line, anything else follows the part.
-            onAdded = { addition -> if (addition == PartAddition.Note) actions.lines.typed.onNoteAdded(PendingLine(part.block, -1)) else actions.adding.onAdded(part.block, addition) },
+            onAdded = { addition -> if (addition == PartAddition.Note) actions.lines.typed.onNoteAdded(LinePlace(part.block, -1)) else actions.adding.onAdded(part.block, addition) },
         )
     }
-    if (isPasteOffered) PasteLyricsButton(onPasted = { text -> actions.lines.onLyricsPasted(PendingLine(part.block, 0), text) })
+    if (isPasteOffered) PasteLyricsButton(onPasted = { text -> actions.lines.onLyricsPasted(PendingLine(part.block, before = null), text) })
     PartTail(block = block, notation = notation, editing = editing, actions = actions)
 }
 

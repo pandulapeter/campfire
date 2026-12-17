@@ -29,17 +29,20 @@ internal sealed interface PartRow {
 }
 
 /**
- * The rows of a part holding [contents], its [lines] among them: each in order, a pending line before its line
- * [pendingAt], or last where that is past its lines, and the line of the text [typedLine] marked as typed into.
+ * The rows of a part holding [contents], its [lines] among them: each in order, the [pending] line before the written line it
+ * goes before, or last where that is past them all, and the line of the text [typedLine] marked as typed into.
  */
-internal fun partRowsOf(contents: List<SongBlockContent>, lines: List<SongBlockLine>, pendingAt: Int?, typedLine: Int?): List<PartRow> = buildList {
-    contents.forEach { content ->
+internal fun partRowsOf(contents: List<SongBlockContent>, lines: List<SongBlockLine>, pending: PendingLine?, typedLine: Int?): List<PartRow> = buildList {
+    val before = pending?.let { it.before ?: 0 }
+    val row = before?.let { PartRow.Line(at = lines.count { line -> line.line < it }, isPending = true, isTyped = true) }
+    val index = before?.let { contents.indexOfFirst { content -> content.line >= it } }
+    contents.forEachIndexed { contentIndex, content ->
+        if (row != null && contentIndex == index) add(row)
         if (content is SongBlockContent.Line) {
-            if (content.index == pendingAt) add(PartRow.Line(at = content.index, isPending = true, isTyped = true))
             add(PartRow.Line(at = content.index, isPending = false, isTyped = typedLine != null && lines.getOrNull(content.index)?.line == typedLine))
         } else {
             add(PartRow.Content(content))
         }
     }
-    if (pendingAt == lines.size) add(PartRow.Line(at = pendingAt, isPending = true, isTyped = true))
+    if (row != null && index == -1) add(row)
 }

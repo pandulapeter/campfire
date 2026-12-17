@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 class VisualLineEditingTest {
 
     private val editing = VisualLineEditing()
-    private val place = PendingLine(block = 0, at = 2)
+    private val place = PendingLine(block = 0, before = 4)
 
     @Test
     fun `a pending line is written by its first character and typing goes on in the line written in the same field`() {
@@ -54,7 +54,7 @@ class VisualLineEditingTest {
     @Test
     fun `Backspace on a pending line goes to the end of the line above`() {
         val lines = ChordProSongBlocks.blocksOf("{start_of_verse}\nOne\n\nTwo\n{end_of_verse}\n")[0].lines
-        editing.startPending(PendingLine(block = 0, at = lines.size))
+        editing.startPending(PendingLine(block = 0, before = 4))
         assertTrue(editing.pendingJoined(lineAboveOf(lines, lines.size)))
         assertEquals(3, editing.line)
         assertEquals(3, editing.caret)
@@ -65,7 +65,7 @@ class VisualLineEditingTest {
 
     @Test
     fun `Backspace on a pending line with no line above ends typing`() {
-        editing.startPending(PendingLine(block = 0, at = 0))
+        editing.startPending(PendingLine(block = 0, before = null))
         assertFalse(editing.pendingJoined(above = null))
     }
 
@@ -73,7 +73,7 @@ class VisualLineEditingTest {
     fun `a line emptied becomes a pending line at its place in the same field`() {
         editing.start(line = 4, caret = 1)
         val session = editing.session
-        assertTrue(editing.lineEmptied(place) { true })
+        assertTrue(editing.lineEmptied { place })
         assertEquals(place, editing.pending)
         assertNull(editing.line)
         assertEquals(session, editing.session)
@@ -82,7 +82,7 @@ class VisualLineEditingTest {
     @Test
     fun `a line emptied whose part goes with it ends typing`() {
         editing.start(line = 4, caret = 1)
-        assertFalse(editing.lineEmptied(place) { false })
+        assertFalse(editing.lineEmptied { null })
     }
 
     @Test

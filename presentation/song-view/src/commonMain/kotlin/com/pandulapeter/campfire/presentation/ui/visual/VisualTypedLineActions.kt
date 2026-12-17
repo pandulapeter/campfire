@@ -23,10 +23,10 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 @Stable
 internal class VisualTypedLineActions(
     val onChordAdded: (LyricChordPlace) -> Unit,
-    val onSectionSplit: (place: PendingLine, environment: String, label: String?) -> Int?,
-    val onNoteAdded: (after: PendingLine) -> Unit,
-    val onChangeAdded: (after: PendingLine, setting: SongBlockContent.Change.Setting) -> Unit,
-    val onLineDeleted: (place: PendingLine) -> Unit,
-    val onLineMoved: (place: PendingLine, isUp: Boolean) -> Int?,
+    val onSectionSplit: (place: LinePlace, environment: String, label: String?) -> Int?,
+    val onNoteAdded: (after: LinePlace) -> Unit,
+    val onChangeAdded: (after: LinePlace, setting: SongBlockContent.Change.Setting) -> Unit,
+    val onLineDeleted: (place: LinePlace) -> Unit,
+    val onLineMoved: (place: LinePlace, isUp: Boolean) -> Int?,
     val onLineFormatted: (line: Int, format: LineFormat, start: Int, end: Int) -> Int?,
 )

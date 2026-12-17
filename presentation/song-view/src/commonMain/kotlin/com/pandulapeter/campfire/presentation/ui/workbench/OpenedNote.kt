@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
-import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
+import com.pandulapeter.campfire.presentation.ui.visual.LinePlace
 
 /** What a note's sheet of the Visual pane is open on: a comment the song holds, or a new one after a line. */
 internal sealed interface OpenedNote {
@@ -19,7 +19,7 @@ internal sealed interface OpenedNote {
     data class Written(val comment: SongBlockContent.Comment) : OpenedNote
 
     /** A new comment after the line at [after] (its block, and its place among the block's lines). */
-    data class New(val after: PendingLine) : OpenedNote
+    data class New(val after: LinePlace) : OpenedNote
 
     /** A new comment on a line of its own after the part at [after] (null: before the first, after the header). */
     data class AfterPart(val after: Int?) : OpenedNote

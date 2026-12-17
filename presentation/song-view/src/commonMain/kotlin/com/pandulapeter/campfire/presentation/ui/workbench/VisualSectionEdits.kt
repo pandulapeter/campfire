@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.visual.LineFormat
 import com.pandulapeter.campfire.presentation.ui.visual.PartAddition
+import com.pandulapeter.campfire.presentation.ui.visual.LinePlace
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.onlyItemOf
 import com.pandulapeter.campfire.presentation.ui.visual.sourceLinesOf
@@ -63,7 +64,7 @@ internal fun LaneEdits.sectionSplit(block: Int, line: Int, environment: String, 
 }
 
 /** The line at [place] deleted, with its words and chords. */
-internal fun LaneEdits.lineDeleted(place: PendingLine) {
+internal fun LaneEdits.lineDeleted(place: LinePlace) {
     println("Visual line removed")
     changeText { current -> ChordProBlockLines.withLineRemoved(current, place.block, place.at)?.text ?: current }
 }
@@ -72,7 +73,7 @@ internal fun LaneEdits.lineDeleted(place: PendingLine) {
  * The line at [place] moved one place up ([isUp]) or down ([ChordProBlockLines.withLineMoved]), one undo step: the index
  * in the text written of its first written line where it moved, null where it could not.
  */
-internal fun LaneEdits.lineMoved(place: PendingLine, isUp: Boolean): Int? {
+internal fun LaneEdits.lineMoved(place: LinePlace, isUp: Boolean): Int? {
     var moved: Int? = null
     changeText { current ->
         // A line written over several moves written on one, as any edit of it writes it.
@@ -135,10 +136,10 @@ internal fun LaneEdits.chordsCopied(source: Int, target: Int) {
     changeText { current -> ChordProBlockChords.withChordsCopied(current, source, target) ?: current }
 }
 
-/** [text] pasted into the block of [place] before its line ([withLyricsPasted]), one undo step. */
+/** [text] pasted at [place] ([withLyricsPasted]), one undo step. */
 internal fun LaneEdits.lyricsPasted(place: PendingLine, text: String) {
     var pasted: PastedLyrics? = null
-    changeText { current -> withLyricsPasted(current, place.block, place.at, text)?.also { pasted = it }?.text ?: current }
+    changeText { current -> withLyricsPasted(current, place.block, place.before, text)?.also { pasted = it }?.text ?: current }
     pasted?.let {
         println(
             when (it.readAs) {
@@ -194,7 +195,7 @@ internal fun LaneEdits.noteRemoved(comment: SongBlockContent.Comment) {
 }
 
 /** A comment of [style] saying [words] after the line at [after], for the players [selector] names, one undo step. */
-internal fun LaneEdits.noteAdded(after: PendingLine, words: String, style: CommentStyle, selector: String?) {
+internal fun LaneEdits.noteAdded(after: LinePlace, words: String, style: CommentStyle, selector: String?) {
     println("Visual note added: ${style.name.lowercase()}")
     changeText { current ->
         ChordProBlockComments.withCommentAdded(current, after.block, after.at, words, style)?.text?.let { ChordProConditionals.withSelectorOnAdded(current, it, selector) } ?: current
@@ -233,7 +234,7 @@ internal fun LaneEdits.partAdded(after: Int?, addition: PartAddition, selector: 
  * one undo step, as the Shortcuts write one at the caret, never for the players Who it’s for names: the written line it
  * stands on.
  */
-internal fun LaneEdits.changeAdded(after: PendingLine, setting: SongBlockContent.Change.Setting, reading: BackingDraftReading): Int? =
+internal fun LaneEdits.changeAdded(after: LinePlace, setting: SongBlockContent.Change.Setting, reading: BackingDraftReading): Int? =
     changeWrittenBy(setting, reading) { current, songValue -> ChordProBlockChanges.withChangeAdded(current, after.block, after.at, setting, songValue) }
 
 /** A change of [setting] between the block [block] and the one before it, as [changeAdded] adds one: the one there already, where one is. */

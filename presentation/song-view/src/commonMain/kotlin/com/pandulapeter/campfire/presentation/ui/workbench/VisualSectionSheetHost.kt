@@ -112,7 +112,7 @@ internal fun VisualSectionSheetHost(
             @Composable { close ->
                 LyricSectionActions(
                     onSectionAdded = { environment, label ->
-                        typedAfterClose = edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { { editing.startPending(PendingLine(it, 0)) } }
+                        typedAfterClose = edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { { editing.startPending(PendingLine(it, before = null)) } }
                         close()
                     },
                     onChorusRepeated = if (parts.parts.take(part.block + 1).any { it.songBlock.isChorus() }) {

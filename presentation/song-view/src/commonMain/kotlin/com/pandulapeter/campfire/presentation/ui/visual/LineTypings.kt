@@ -22,7 +22,7 @@ internal class WrittenLineTyping(
     private val editing: VisualLineEditing,
     private val actions: VisualLineActions,
     private val endTyping: () -> Unit,
-    private val place: PendingLine,
+    private val place: LinePlace,
     private val line: SongBlockLine,
     private val joinedTo: SongBlockLine?,
     private val words: () -> String,
@@ -31,14 +31,14 @@ internal class WrittenLineTyping(
     override fun edited(edit: TypedEdit, run: TypingRun) = actions.onWordsEdited(line.line, edit.start, edit.end, edit.words, run)
 
     override fun emptied(run: TypingRun) {
-        if (!editing.lineEmptied(place) { actions.onLineRemoved(place, run) }) endTyping()
+        if (!editing.lineEmptied { actions.onLineRemoved(place, run) }) endTyping()
     }
 
     override fun broken(edit: TypedEdit) {
         val length = words().length
         when {
-            edit.words == "\n" && edit.start == edit.end && edit.start == length -> editing.startPending(place.copy(at = place.at + 1))
-            edit.words == "\n" && edit.start == edit.end && edit.start == 0 -> editing.startPending(place)
+            edit.words == "\n" && edit.start == edit.end && edit.start == length -> editing.startPending(PendingLine(place.block, before = line.lastLine + 1))
+            edit.words == "\n" && edit.start == edit.end && edit.start == 0 -> editing.startPending(PendingLine(place.block, before = line.line))
             else -> {
                 actions.onWordsEdited(line.line, edit.start, edit.end, edit.words, null)
                 editing.start(line.line + edit.words.count { it == '\n' }, edit.words.substringAfterLast('\n').length)
@@ -48,7 +48,7 @@ internal class WrittenLineTyping(
 
     override fun pasted(text: String) {
         endTyping()
-        actions.onLyricsPasted(place.copy(at = place.at + 1), text)
+        actions.onLyricsPasted(PendingLine(place.block, before = line.lastLine + 1), text)
     }
 
     override fun joined() {

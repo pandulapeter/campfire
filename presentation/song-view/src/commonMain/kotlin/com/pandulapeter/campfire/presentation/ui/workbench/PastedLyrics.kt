@@ -25,15 +25,15 @@ internal data class PastedLyrics(val text: String, val readAs: PastedAs)
 internal enum class PastedAs { LYRICS, CHORD_SHEET, CHORDPRO }
 
 /**
- * [text] with [pasted] put into its block [block] before its line [at] (a place among its lines), read as the Text pane
+ * [text] with [pasted] put into its block [block] before the written line [before] (null: first, `ChordProBlockLines.withLinesAdded`), read as the Text pane
  * reads a paste: ChordPro (`[Am]Words`, a directive; `ChordSheetConverter.isChordPro`) as written, its brackets chords,
  * any other text through `ChordSheetConverter.convertFragment` (chord rows over words set into them, headings made
  * sections). Where that brings sections or directives of its own, they all go after the block, and the block, if it holds
  * nothing at all ([isEmptyLyricSection]), goes: a paste into a new song's empty verse gives exactly the song pasted. Otherwise the paste is cut into
- * stanzas (`PastedStanzas`): the first one's lines go into the block at [at], every further one is a verse of its own
+ * stanzas (`PastedStanzas`): the first one's lines go into the block there, every further one is a verse of its own
  * after it, in order, for the player to rename or cut. Null where nothing was pasted.
  */
-internal fun withLyricsPasted(text: String, block: Int, at: Int, pasted: String): PastedLyrics? {
+internal fun withLyricsPasted(text: String, block: Int, before: Int?, pasted: String): PastedLyrics? {
     val isWritten = ChordSheetConverter.isChordPro(pasted)
     val converted = if (isWritten) null else ChordSheetConverter.convertFragment(pasted)
     val readAs = when {
@@ -51,12 +51,12 @@ internal fun withLyricsPasted(text: String, block: Int, at: Int, pasted: String)
     }
     val isChordPro = readAs != PastedAs.LYRICS
     val stanzas = PastedStanzas.stanzasOf(converted ?: pasted).ifEmpty { return null }
-    var written = ChordProBlockLines.withLinesAdded(text, block, at, stanzas.first(), isChordPro)?.text ?: return null
+    var written = ChordProBlockLines.withLinesAdded(text, block, before, stanzas.first(), isChordPro)?.text ?: return null
     var after = block
     stanzas.drop(1).forEach { stanza ->
         val section = ChordProBlockSections.withSectionInserted(written, after, VERSE, label = null) ?: return@forEach
         val added = section.blocks.first()
-        written = ChordProBlockLines.withLinesAdded(section.text, added, 0, stanza, isChordPro)?.text ?: section.text
+        written = ChordProBlockLines.withLinesAdded(section.text, added, before = null, stanza, isChordPro)?.text ?: section.text
         after = added
     }
     return PastedLyrics(written, readAs)

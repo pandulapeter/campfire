@@ -165,7 +165,7 @@ internal fun VisualSong(
     AddPartButtons(
         metadata = song.metadata,
         pictureAfter = pictureLineAfter(parts.parts.lastOrNull()?.songBlock),
-        onSectionAdded = { environment, label -> actions.adding.onSectionAdded(last, environment, label)?.let { editing.startPending(PendingLine(block = it, at = 0)) } },
+        onSectionAdded = { environment, label -> actions.adding.onSectionAdded(last, environment, label)?.let { editing.startPending(PendingLine(block = it, before = null)) } },
         onChorusRepeated = last?.takeIf { parts.parts.any { it.songBlock.isChorus() } }?.let { after -> { actions.adding.onChorusRepeated(after) } },
         onAdded = { actions.adding.onAdded(last, it) },
     )
@@ -192,7 +192,7 @@ private fun SongGap(parts: SongChartParts, block: Int, metadata: ChordProMetadat
         metadata = metadata,
         pictureAfter = after?.let { pictureLineAfter(parts.parts[it].songBlock) } ?: (parts.parts[block].songBlock.leadLine - 1),
         isChangeOffered = after != null && parts.blockTimings.getOrNull(block)?.isOpening != true,
-        onSectionAdded = { environment, label -> actions.adding.onSectionAdded(after, environment, label)?.let { editing.startPending(PendingLine(block = it, at = 0)) } },
+        onSectionAdded = { environment, label -> actions.adding.onSectionAdded(after, environment, label)?.let { editing.startPending(PendingLine(block = it, before = null)) } },
         onChorusRepeated = after?.takeIf { parts.parts.take(block).any { it.songBlock.isChorus() } }?.let { { actions.adding.onChorusRepeated(it) } },
         onAdded = { addition -> if (addition is PartAddition.Change) actions.adding.onChangeAddedBefore(block, addition.setting) else actions.adding.onAdded(after, addition) },
     )

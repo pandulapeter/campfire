@@ -72,15 +72,15 @@ internal fun PartLines(
     val contents = remember(songBlock) { partContentsOf(songBlock) }
     // A part is cut only where the pane draws the cut: never above a grid, whose bars it draws above every line.
     val gridsEnd = remember(songBlock) { songBlock.contents.lastOrNull { it.isGrid() }?.lastLine ?: -1 }
-    partRowsOf(contents, lines, pending?.at, editing.line).forEachIndexed { index, row ->
+    partRowsOf(contents, lines, pending, editing.line).forEachIndexed { index, row ->
         // The line typed into keeps one place in the composition, pending or written, so that its field and the text
         // input session go on as its first character writes it or its last takes it out of the text: a new session
         // would make a touch keyboard drop the word or syllable it is composing.
         key(if (row is PartRow.Line && row.isTyped) TypedRow(editing.session) else index) {
             when (row) {
                 is PartRow.Line -> PartLine(
-                    place = PendingLine(block, row.at),
-                    isPending = row.isPending,
+                    place = LinePlace(block, row.at),
+                    pending = pending?.takeIf { row.isPending },
                     lines = lines,
                     sung = sungOrdinal?.takeUnless { row.isPending }?.let { sung -> sungLines.getOrNull(row.at)?.let { SungLine(sung, it) } },
                     notation = notation,
@@ -98,7 +98,7 @@ internal fun PartLines(
         }
     }
     if (songBlock.isLyricSection && songBlock.recall == null && lines.isNotEmpty()) {
-        TextButton(modifier = Modifier.padding(top = 4.dp), onClick = { editing.startPending(PendingLine(block, lines.size)) }) {
+        TextButton(modifier = Modifier.padding(top = 4.dp), onClick = { editing.startPending(PendingLine(block, before = contents.last().lastLine + 1)) }) {
             Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
             Text(stringResource(Res.string.visual_add_line))
@@ -107,15 +107,15 @@ internal fun PartLines(
 }
 
 /**
- * The line at [place] among its part's [lines], or, where [isPending], a line not yet written there: a lyric line drawn
+ * The line at [place] among its part's [lines], or, where given, the line [pending] there, not yet written: a lyric line drawn
  * and edited in place ([VisualLyricLine], the pending one with no words, its typing [PendingLineTyping]), its typing and
  * its actions wired to [actions]; a blank line between stanzas as the room of a line. Both kinds of lyric line are the
  * one call, so that the pending line and the line it is written as are one field.
  */
 @Composable
 private fun PartLine(
-    place: PendingLine,
-    isPending: Boolean,
+    place: LinePlace,
+    pending: PendingLine?,
     lines: List<SongBlockLine>,
     sung: SungLine?,
     notation: ChordNotation,
@@ -129,7 +129,7 @@ private fun PartLine(
     metadata: ChordProMetadata,
 ) {
     val lineActions = actions.lines
-    val line = if (isPending) null else lines[place.at]
+    val line = if (pending != null) null else lines[place.at]
     val lyrics = if (line == null) EMPTY_LINE else line.lyrics
     if (lyrics == null) {
         Spacer(modifier = Modifier.height(with(LocalDensity.current) { styles.measurements.lyricsLineHeight.toDp() }))
@@ -151,10 +151,10 @@ private fun PartLine(
                 styles = styles,
                 editing = editing,
                 typing = { words ->
-                    if (line == null) {
-                        PendingLineTyping(editing, lineActions, endTyping, place, lineAboveOf(lines, place.at), words)
+                    if (pending != null) {
+                        PendingLineTyping(editing, lineActions, endTyping, pending, lineAboveOf(lines, place.at), words)
                     } else {
-                        WrittenLineTyping(editing, lineActions, endTyping, place, line, joinedLineOf(lines, place.at), words)
+                        WrittenLineTyping(editing, lineActions, endTyping, place, lines[place.at], joinedLineOf(lines, place.at), words)
                     }
                 },
                 edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, typedLines, environment, isSplitOffered, metadata) },
@@ -186,7 +186,7 @@ private fun typedLineEditsOf(
     songActions: VisualSongActions,
     endTyping: () -> Unit,
     lines: List<SongBlockLine>,
-    place: PendingLine,
+    place: LinePlace,
     typedLines: List<Int>,
     environment: String?,
     isSplitOffered: Boolean,

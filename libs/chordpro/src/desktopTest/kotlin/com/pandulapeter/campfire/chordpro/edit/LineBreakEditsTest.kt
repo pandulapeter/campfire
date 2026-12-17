@@ -84,7 +84,7 @@ class LineBreakEditsTest {
         "withTuneStyle" to { text, index -> ChordProTunes.withTuneStyle(text, index, "folk") },
         "withChordsCopied" to { text, index -> ChordProBlockChords.withChordsCopied(text, index, index + 1) },
         "withCommentAdded" to { text, index -> ChordProBlockComments.withCommentAfterBlock(text, index, "Added")?.text },
-        "withLinesAdded" to { text, index -> ChordProBlockLines.withLinesAdded(text, index, 0, listOf("One", "Two"), isChordPro = false)?.text },
+        "withLinesAdded" to { text, index -> ChordProBlockLines.withLinesAdded(text, index, before = null, listOf("One", "Two"), isChordPro = false)?.text },
         "withLineRemoved" to { text, index -> ChordProBlockLines.withLineRemoved(text, index, 0)?.text },
         "withLineMoved" to { text, index -> ChordProBlockLines.withLineMoved(text, index, 1, isUp = true)?.text },
         "withSectionInserted" to { text, index -> ChordProBlockSections.withSectionInserted(text, index, "verse", "Added")?.text },

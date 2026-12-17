@@ -37,8 +37,48 @@ class ChordProBlockLinesTest {
         "{chorus}",
     )
 
-    private fun added(text: String, block: Int, at: Int, vararg lines: String, isChordPro: Boolean = false) =
-        ChordProBlockLines.withLinesAdded(text, block, at, lines.toList(), isChordPro)
+    /** [lines] added right after the line before the block's line [at], first where that is 0. */
+    private fun added(text: String, block: Int, at: Int, vararg lines: String, isChordPro: Boolean = false): SongBlockEdit? {
+        val before = if (at == 0) null else ChordProSongBlocks.blocksOf(text).getOrNull(block)?.lines?.getOrNull(at - 1)?.let { it.lastLine + 1 } ?: Int.MAX_VALUE
+        return ChordProBlockLines.withLinesAdded(text, block, before, lines.toList(), isChordPro)
+    }
+
+    @Test
+    fun `a line taken out and written again where it stood leaves the text as it was whatever stands beside it`() {
+        val tab = "{start_of_tab}\ne|--1--|\n{end_of_tab}"
+        val items = listOf(tab, "{comment: Softly}", "# A note", "{image: a.png}", "{transpose: 2}", "{start_of_grid}\n| G |\n{end_of_grid}")
+        val parts = items.flatMap { item ->
+            listOf("$item\nOne", "$item\nOne\nTwo", "One\n$item\nTwo", "One\n$item", "One\n\n$item\nTwo\n\nThree").map { "{start_of_verse}\n$it\n{end_of_verse}" }
+        } + items.flatMap { listOf("$it\nOne\nTwo", "One\n$it\nTwo") } + "$tab\nOne" + "One\n$tab"
+        parts.forEach { part ->
+            listOf("{title: S}\n\n$part", "{title: S}\n\n$part\n\n{start_of_chorus}\nSing\n{end_of_chorus}\n").forEach { song ->
+                val blocks = ChordProSongBlocks.blocksOf(song)
+                blocks.forEachIndexed { block, written ->
+                    written.lines.forEachIndexed { index, line ->
+                        val words = line.lyrics?.text ?: return@forEachIndexed
+                        val taken = ChordProBlockLines.withLineRemoved(song, block, index)!!
+                        // A paragraph goes with its only line.
+                        if (ChordProSongBlocks.blocksOf(taken.text).size < blocks.size) return@forEachIndexed
+                        assertEquals(song, ChordProBlockLines.withLinesAdded(taken.text, block, taken.lines.single(), listOf(words), isChordPro = false)?.text, "$words of $song")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the last line of a verse with no end taken out can be written again`() {
+        listOf("{start_of_verse}\nOne\n\nTwo\n" to "{start_of_verse}\nOne\n\nNew\n", "{start_of_verse}\nOne\n\nTwo" to "{start_of_verse}\nOne\nNew\n").forEach { (song, expected) ->
+            val taken = ChordProBlockLines.withLineRemoved(song, block = 0, line = 2)!!
+            assertEquals(expected, ChordProBlockLines.withLinesAdded(taken.text, block = 0, taken.lines.single(), listOf("New"), isChordPro = false)?.text)
+        }
+    }
+
+    @Test
+    fun `no line is added inside what a part holds`() {
+        val verse = text("{start_of_verse}", "One", "{start_of_tab}", "e|--1--|", "{end_of_tab}", "{end_of_verse}")
+        assertEquals(listOf(1, 2, 5), (0..6).filter { ChordProBlockLines.withLinesAdded(verse, block = 0, before = it, listOf("Two"), isChordPro = false) != null })
+    }
 
     @Test
     fun `a line added first goes right after a start line written over several`() {

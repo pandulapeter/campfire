@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuSta
 
 /**
  * Which line of the Visual pane has its words typed into, if any: a written one ([line], its index in the text) or one
- * that exists only on the screen until its first character is typed ([pending], a place among a block's lines), and where
+ * that exists only on the screen until its first character is typed ([pending], a place in a block), and where
  * its caret starts ([caret], an offset into its words). Each start is a [session] of its own, so a field left behind by a
  * split or a join, losing its focus to the next line's, never ends the next one's. A pending line written by its first
  * character, and a line emptied into a pending one, stay in their session: they are one field on the screen
@@ -145,12 +145,12 @@ internal class VisualLineEditing {
     }
 
     /**
-     * The words and chords of the line at [place] all taken: the line taken out of the text by [remove], typing going on
-     * in a pending line at its place in the same session, or false where [remove] could not keep the part (a paragraph's
-     * only line takes the paragraph with it) and typing ends.
+     * The words and chords of the line typed into all taken: the line taken out of the text by [remove], typing going on in
+     * a pending line at the place it answers, where the line stood, in the same session, or false where [remove] could not
+     * keep the part (a paragraph's only line takes the paragraph with it) and typing ends.
      */
-    fun lineEmptied(place: PendingLine, remove: () -> Boolean): Boolean {
-        if (!remove()) return false
+    fun lineEmptied(remove: () -> PendingLine?): Boolean {
+        val place = remove() ?: return false
         caret = 0
         line = null
         pending = place
@@ -158,12 +158,19 @@ internal class VisualLineEditing {
     }
 }
 
-/** A line of the Visual pane typed into before it is written: a place among the [SongBlock.lines] of the block [block], before its line [at]. */
+/**
+ * A line of the Visual pane typed into before it is written: in the block [block], drawn and then written before the written
+ * line [before] of the text, so that what stands beside it (a comment, a tab) stays on its side of it; null puts it first.
+ */
 @Immutable
-internal data class PendingLine(val block: Int, val at: Int)
+internal data class PendingLine(val block: Int, val before: Int?)
+
+/** A line of the Visual pane that is written: the line [at] among the [SongBlock.lines] of the block [block]. */
+@Immutable
+internal data class LinePlace(val block: Int, val at: Int)
 
 /**
- * The line Backspace at the start of a pending line before line [at] of [lines] goes to: the nearest lyric line above it
+ * The line Backspace at the start of a pending line standing before line [at] of [lines] goes to: the nearest lyric line above it
  * in its part, past stanza gaps, else null.
  */
 internal fun lineAboveOf(lines: List<SongBlockLine>, at: Int): SongBlockLine? = lines.subList(0, at.coerceIn(0, lines.size)).lastOrNull { it.lyrics != null }

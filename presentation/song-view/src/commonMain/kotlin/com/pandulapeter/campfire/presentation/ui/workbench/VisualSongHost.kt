@@ -70,6 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
 import com.pandulapeter.campfire.presentation.ui.visual.VisualAddActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSongActions
 import com.pandulapeter.campfire.presentation.ui.visual.VisualTypedLineActions
+import com.pandulapeter.campfire.presentation.ui.visual.LinePlace
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
 import com.pandulapeter.campfire.presentation.ui.visual.sectionAfterMove
@@ -429,7 +430,7 @@ private fun LaneEdits.wordsEdited(line: Int, start: Int, end: Int, words: String
 private fun LaneEdits.linesAdded(place: PendingLine, lines: List<String>, merge: Any?): Int? {
     var written: Int? = null
     changeLineMerged(merge) { current ->
-        val edit = ChordProBlockLines.withLinesAdded(current, place.block, place.at, lines, isChordPro = false)
+        val edit = ChordProBlockLines.withLinesAdded(current, place.block, place.before, lines, isChordPro = false)
         written = edit?.lines?.lastOrNull()
         edit?.text ?: current
     }
@@ -439,19 +440,20 @@ private fun LaneEdits.linesAdded(place: PendingLine, lines: List<String>, merge:
 
 /**
  * The line at [place], every word and chord of it taken by typing, taken out of the text, one undo step with the typing
- * before it: whether its part stays for typing to go on in. A paragraph's only line takes the paragraph with it, and what
- * stood before it (a note, a picture) then belongs to the part after it, so a part counts as kept only where the text still
- * holds as many.
+ * before it: where it stood, for typing to go on there, or null where its part does not stay. A paragraph's only line
+ * takes the paragraph with it, and what stood before it (a note, a picture) then belongs to the part after it, so a part
+ * counts as kept only where the text still holds as many.
  */
-internal fun LaneEdits.lineEmptied(place: PendingLine, merge: Any?): Boolean {
-    var isPartKept = false
+internal fun LaneEdits.lineEmptied(place: LinePlace, merge: Any?): PendingLine? {
+    var pending: PendingLine? = null
     changeLineMerged(merge) { current ->
-        val removed = ChordProBlockLines.withLineRemoved(current, place.block, place.at)?.text
-        isPartKept = removed != null && ChordProSongBlocks.blocksOf(removed).size == ChordProSongBlocks.blocksOf(current).size
-        removed ?: current
+        val removed = ChordProBlockLines.withLineRemoved(current, place.block, place.at)
+        val isPartKept = removed != null && ChordProSongBlocks.blocksOf(removed.text).size == ChordProSongBlocks.blocksOf(current).size
+        pending = removed?.lines?.singleOrNull()?.takeIf { isPartKept }?.let { PendingLine(place.block, before = it) }
+        removed?.text ?: current
     }
     println("Visual line removed: emptied")
-    return isPartKept
+    return pending
 }
 
 private fun LaneEdits.lineJoined(line: Int) {
