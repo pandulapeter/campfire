@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -21,17 +22,25 @@ import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 
-/** The editor's transposition stepper names the key a song's chords are in where the song names none, in the reader's notation. */
+/**
+ * The editor's transposition stepper names the key a song's chords are in where the song names none, in the reader's notation,
+ * and moves the field's chords.
+ */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorStepperKeyTest {
 
     @Test
-    fun `a song naming no key shows the key of its chords on the stepper`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
+    fun `a song naming no key shows the key of its chords on the stepper, whose steps move them`() = runAppTest(libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray())) {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText("D")).fetchSemanticsNodes().isNotEmpty() }
+        // Two steps up take the field's chords, and the key the stepper names, to E.
+        val up = hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()
+        repeat(2) { tap(up) }
+        waitUntil(timeoutMillis = 10_000L) { "[E]Paper boat [A]on the [B]river [E]home" in fieldText() }
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText("E")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
