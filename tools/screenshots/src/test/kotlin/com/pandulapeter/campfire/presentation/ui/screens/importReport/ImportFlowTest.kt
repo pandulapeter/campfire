@@ -21,8 +21,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import com.pandulapeter.campfire.data.model.importing.ImportDownload
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.LoadedPage
+import com.pandulapeter.campfire.data.model.share.SharedLink
+import com.pandulapeter.campfire.data.repository.api.ImportDownloadRepository
 import com.pandulapeter.campfire.data.repository.api.PageRepository
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_details
@@ -46,11 +49,13 @@ import com.pandulapeter.campfire.presentation.resources.page_not_read
 import com.pandulapeter.campfire.presentation.resources.settings_library
 import com.pandulapeter.campfire.presentation.resources.settings_library_summary_with_styles
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
+import com.pandulapeter.campfire.presentation.resources.whats_new_card_button
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonPrimitive
@@ -62,12 +67,23 @@ import java.util.zip.ZipOutputStream
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** A system web view that reaches every page and finds no song text on any, as on a bot check. */
 private object UnreadablePages : PageRepository {
     override val canLoadPages = true
 
     override suspend fun load(address: String) = LoadedPage.NotRead(LoadedPage.NotRead.Reason.UNREADABLE)
+}
+
+/** Campfire's website, answering every shared link with [archive] and reaching nothing else. */
+private class WebsiteDownloads(private val archive: ImportedFile) : ImportDownloadRepository {
+    override suspend fun download(url: String, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) = ImportDownload.Unreachable
+
+    override suspend fun downloadSharedLink(link: SharedLink.Readable, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit) =
+        ImportDownload.File(name = archive.name, bytes = archive.bytes)
+
+    override suspend fun downloadPicture(url: String, maxSizeBytes: Long) = ImportDownload.Unreachable
 }
 
 @OptIn(ExperimentalTestApi::class)
@@ -185,6 +201,21 @@ internal class ImportFlowTest {
         waitForText(SETLIST_TITLE)
         waitForText(FIRST_TITLE)
         runOnIdle { assertEquals(listOf(CampfireDestination.Songs, CampfireDestination.Setlists), viewModel.navigator.backStack.toList()) }
+    }
+
+    @Test
+    fun `the setlist What's new offers is imported without a review and shown open`() = runAppTest(
+        extraPreferences = mapOf("seenWhatsNewVersions" to JsonArray(emptyList())),
+        extraFakes = listOf(module { single<ImportDownloadRepository> { WebsiteDownloads(setlistArchive()) } }),
+    ) {
+        // A release without a card to offer leaves its button's text empty, and then there is nothing to press.
+        val button = string(Res.string.whats_new_card_button).takeIf { it.isNotBlank() } ?: return@runAppTest
+        waitForText(button)
+        onNode(hasText(button) and hasClickAction()).performClick()
+        waitForText(SETLIST_TITLE)
+        waitForText(FIRST_TITLE)
+        assertTrue(File(dataDirectory, "library/songs/$FIRST_NAME").isFile)
+        assertEquals(1, File(dataDirectory, "library/setlists").listFiles().orEmpty().size)
     }
 
     @Test
