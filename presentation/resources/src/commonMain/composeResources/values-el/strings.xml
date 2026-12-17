@@ -1690,7 +1690,7 @@
         <item quantity="other">%1$d αρχεία δεν συγχρονίστηκαν. Ανάμεσά τους: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Οι ρυθμίσεις των τραγουδιών (αλλαγή τόνου, καπό και τέμπο) δεν συγχρονίστηκαν. Το Campfire θα δοκιμάσει ξανά την επόμενη φορά.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Κρατήθηκαν και οι δύο εκδοχές ενός αρχείου που άλλαξε σε δύο μέρη: %2$s</item>
         <item quantity="other">Κρατήθηκαν και οι δύο εκδοχές %1$d αρχείων που άλλαξαν σε δύο μέρη. Ανάμεσά τους: %2$s</item>
     </plurals>

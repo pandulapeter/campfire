@@ -1694,7 +1694,7 @@
         <item quantity="other">%1$d fichiers n\'ont pas pu être synchronisés, dont : %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Les réglages des chansons (transposition, capo et tempo) n\'ont pas pu être synchronisés. Campfire réessaiera la prochaine fois.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Les deux versions d\'un fichier modifié à deux endroits ont été conservées : %2$s</item>
         <item quantity="other">Les deux versions de %1$d fichiers modifiés à deux endroits ont été conservées, dont : %2$s</item>
     </plurals>

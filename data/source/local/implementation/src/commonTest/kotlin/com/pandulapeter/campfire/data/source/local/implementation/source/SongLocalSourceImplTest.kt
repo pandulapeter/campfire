@@ -19,7 +19,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 /** A scan of a library read before opens only the files that are not as it read them. */
@@ -71,6 +73,17 @@ class SongLocalSourceImplTest {
         storage.delete(StorageDirectory.SONGS, "a.cho")
 
         assertEquals(emptyList(), localSource.loadSongs(known = known) {})
+    }
+
+    @Test
+    fun `another version of a song is copied byte for byte under the first free number`() = runTest {
+        val bytes = byteArrayOf(0x7B, 0xFF.toByte(), 0x0D, 0x0A)
+        storage.writeBytes(StorageDirectory.SONGS, "a.cho", bytes)
+        storage.write("A (2).cho", "{title: Taken}", date = 1)
+
+        assertEquals("a (3).cho", localSource.copySongAsOtherVersion("a.cho"))
+        assertContentEquals(bytes, storage.readBytes(StorageDirectory.SONGS, "a (3).cho"))
+        assertNull(localSource.copySongAsOtherVersion("gone.cho"))
     }
 
     /** A storage whose files have the dates they are written with, telling which of them were read. */

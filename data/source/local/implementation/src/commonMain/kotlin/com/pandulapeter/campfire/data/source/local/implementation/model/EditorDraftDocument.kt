@@ -11,9 +11,10 @@ package com.pandulapeter.campfire.data.source.local.implementation.model
 
 import kotlinx.serialization.Serializable
 
-/** The on-disk shape of `editor-draft.json`: the song the editor was open on and the text it held. */
+/** The on-disk shape of `editor-draft.json`: the song the editor was open on, the text it held, and what it was typed over, see `EditorDraft`. */
 @Serializable
 internal data class EditorDraftDocument(
     val fileName: String,
     val text: String,
+    val startingTextHash: String? = null,
 )

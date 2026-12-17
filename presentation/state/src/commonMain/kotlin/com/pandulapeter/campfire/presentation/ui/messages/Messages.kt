@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.both_versions_kept
 import com.pandulapeter.campfire.presentation.resources.error_link_not_opened
 import com.pandulapeter.campfire.presentation.resources.error_operation_failed
 import com.pandulapeter.campfire.presentation.resources.error_storage_full
@@ -203,6 +204,7 @@ private fun messageText(current: Message?): String? =
         )
 
         Message.SaveFailed -> stringResource(Res.string.song_editor_save_failed)
+        is Message.OtherVersionKept -> pluralTextResource(Res.plurals.both_versions_kept, 1, "1", current.fileName)
         Message.EditorDraftLost -> stringResource(Res.string.song_editor_draft_lost)
         Message.EditorDraftRestored -> stringResource(Res.string.song_editor_draft_restored)
         Message.EditedSongFileGone -> stringResource(Res.string.song_editor_file_gone)

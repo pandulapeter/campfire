@@ -245,7 +245,9 @@ internal class RecordingSongRepository(
 
     override suspend fun adoptImported(songs: Collection<Song>) = throw UnsupportedOperationException()
 
-    override suspend fun saveSong(content: SongContent, expectedText: String?): Boolean = throw UnsupportedOperationException()
+    override suspend fun saveSong(content: SongContent, expectedText: String): Boolean = throw UnsupportedOperationException()
+
+    override suspend fun saveEditedSong(content: SongContent, startingTextHash: String?): String? = throw UnsupportedOperationException()
 
     override suspend fun createSong(title: String, artist: String, text: String): Song = throw UnsupportedOperationException()
 

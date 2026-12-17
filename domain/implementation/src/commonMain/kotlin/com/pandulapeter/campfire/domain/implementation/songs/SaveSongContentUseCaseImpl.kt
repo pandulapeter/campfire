@@ -21,6 +21,6 @@ internal class SaveSongContentUseCaseImpl(
     private val songRepository: SongRepository,
 ) : SaveSongContentUseCase {
 
-    override suspend operator fun invoke(content: SongContent, expectedText: String?) =
+    override suspend operator fun invoke(content: SongContent, expectedText: String) =
         withContext(NonCancellable) { songRepository.saveSong(content = content, expectedText = expectedText) }
 }

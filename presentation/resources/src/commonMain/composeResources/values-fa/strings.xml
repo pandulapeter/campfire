@@ -1700,7 +1700,7 @@
         <item quantity="other">%1$d فایل همگام‌سازی نشدند. از جمله: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">تنظیمات آهنگ‌ها (تغییر گام، کاپو و تمپو) همگام‌سازی نشد. Campfire دفعهٔ بعد دوباره امتحان می‌کند.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">هر دو نسخهٔ %1$d فایل که در دو جا تغییر کرده بود نگه داشته شد: %2$s</item>
         <item quantity="other">هر دو نسخهٔ %1$d فایل که در دو جا تغییر کرده بودند نگه داشته شد. از جمله: %2$s</item>
     </plurals>

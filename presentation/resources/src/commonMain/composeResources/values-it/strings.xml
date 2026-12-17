@@ -1690,7 +1690,7 @@
         <item quantity="other">Impossibile sincronizzare %1$d file, tra cui: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Impossibile sincronizzare le impostazioni delle canzoni (trasposizione, capotasto e tempo). Campfire riproverà la prossima volta.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Conservate entrambe le versioni di un file modificato in due posti: %2$s</item>
         <item quantity="other">Conservate entrambe le versioni di %1$d file modificati in due posti, tra cui: %2$s</item>
     </plurals>

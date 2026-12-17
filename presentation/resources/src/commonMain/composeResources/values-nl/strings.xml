@@ -1690,7 +1690,7 @@
         <item quantity="other">%1$d bestanden konden niet worden gesynchroniseerd, waaronder: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">De nummerinstellingen (transpositie, capo en tempo) konden niet worden gesynchroniseerd. Campfire probeert het de volgende keer opnieuw.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Beide versies bewaard van een bestand dat op twee plekken is gewijzigd: %2$s</item>
         <item quantity="other">Beide versies bewaard van %1$d bestanden die op twee plekken zijn gewijzigd, waaronder: %2$s</item>
     </plurals>

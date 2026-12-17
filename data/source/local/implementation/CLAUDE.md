@@ -92,7 +92,8 @@ names on launch.
 
 - `uniqueName`: a name is taken where a listed file has it under any case or Unicode form, on every platform: Android,
   Linux, and OPFS tell them apart, sync and the other devices do not.
-- ` (2)` is only for sync's conflict copy, whose name another device chose.
+- ` (2)` is only for the second version of a file changed in two places: sync's conflict copy, whose name another device
+  chose, and the one the editor's Save keeps.
 - `isNamed` keeps "Update file name" from offering itself to a song that was numbered aside.
 - `moveFile` writes the new file before removing the old. A new name differing only by case or Unicode form moves whole
   through a temporary name where the file system ignores that, or the deletion would remove the only copy.

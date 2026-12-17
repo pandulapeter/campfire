@@ -1700,7 +1700,7 @@
         <item quantity="other">%1$d files could not be synced. Among them: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">The song settings (transposition, capo, and tempo) could not be synced. Campfire will try again next time.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Kept both versions of a file that changed in two places: %2$s</item>
         <item quantity="other">Kept both versions of %1$d files that changed in two places. Among them: %2$s</item>
     </plurals>

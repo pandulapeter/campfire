@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.implementation
 
+import com.pandulapeter.campfire.data.model.library.conflictCopyName
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.source.local.api.SongLocalSource
@@ -38,6 +39,12 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
     /** A file whose deletion fails, as one held open by another program would on Windows. */
     var undeletableFileName: String? = null
 
+    /** Files that cannot be written, as on a full disk. */
+    val unwritableFileNames = mutableSetOf<String>()
+
+    /** Every save and copy asked for, in order, whether or not it went through. */
+    val events = mutableListOf<String>()
+
     /** The name [copySongToItsName] copies each file to; a file not in it is one whose header already gives its name. */
     val renames = mutableMapOf<String, String>()
 
@@ -58,6 +65,8 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
     }
 
     override suspend fun saveSongContent(content: SongContent) {
+        events += "write ${content.fileName}"
+        if (content.fileName in unwritableFileNames) throw IllegalStateException("The disk is full.")
         files[content.fileName] = content.text
         afterWriteGate?.await()
     }
@@ -78,6 +87,15 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
         val newName = renames[song.fileName] ?: return null
         files[newName] = files[song.fileName] ?: return null
         return song(newName)
+    }
+
+    override suspend fun copySongAsOtherVersion(fileName: String): String? {
+        val text = files[fileName] ?: return null
+        val copyName = generateSequence(2) { it + 1 }.map { conflictCopyName(fileName, it) }.first { it !in files }
+        events += "write $copyName"
+        if (copyName in unwritableFileNames) throw IllegalStateException("The disk is full.")
+        files[copyName] = text
+        return copyName
     }
 
     override suspend fun deleteSong(fileName: String) {

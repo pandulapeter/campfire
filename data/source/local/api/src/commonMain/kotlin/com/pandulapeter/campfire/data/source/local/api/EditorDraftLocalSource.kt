@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.data.source.local.api
 
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 
 /**
  * The editor's unsaved text, kept in a file of its own outside the library so that the process ending in the
@@ -22,8 +22,8 @@ interface EditorDraftLocalSource {
      * is there and cannot be read now throws `LibraryStorageException`, since whoever deletes what a draft names (its
      * pictures) must not take that moment for no draft.
      */
-    suspend fun loadEditorDraft(): SongContent?
+    suspend fun loadEditorDraft(): EditorDraft?
 
     /** Replaces the stored draft; null deletes it. */
-    suspend fun saveEditorDraft(draft: SongContent?)
+    suspend fun saveEditorDraft(draft: EditorDraft?)
 }

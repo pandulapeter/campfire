@@ -34,13 +34,28 @@ class SaveSongContentUseCaseImplTest {
     fun `a song save finishes when its caller is cancelled`() = runTest {
         val useCase = SaveSongContentUseCaseImpl(
             object : SongRepositoryStub() {
-                override suspend fun saveSong(content: SongContent, expectedText: String?): Boolean {
+                override suspend fun saveSong(content: SongContent, expectedText: String): Boolean {
                     cancelCallerAndWrite()
                     return true
                 }
             },
         )
-        caller = launch { useCase(SongContent(fileName = "a.cho", text = "[C]One")) }
+        caller = launch { useCase(SongContent(fileName = "a.cho", text = "[C]One"), expectedText = "") }
+        caller.join()
+        assertTrue(isWriteFinished)
+    }
+
+    @Test
+    fun `a save of the editor finishes when its caller is cancelled`() = runTest {
+        val useCase = SaveEditedSongUseCaseImpl(
+            object : SongRepositoryStub() {
+                override suspend fun saveEditedSong(content: SongContent, startingTextHash: String?): String {
+                    cancelCallerAndWrite()
+                    return "a (2).cho"
+                }
+            },
+        )
+        caller = launch { useCase(SongContent(fileName = "a.cho", text = "[C]One"), startingTextHash = null) }
         caller.join()
         assertTrue(isWriteFinished)
     }

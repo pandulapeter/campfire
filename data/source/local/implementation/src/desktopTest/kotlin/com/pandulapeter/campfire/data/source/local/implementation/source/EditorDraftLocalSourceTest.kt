@@ -10,7 +10,8 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
+import com.pandulapeter.campfire.data.model.song.songTextHash
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.JvmFileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 import kotlinx.coroutines.runBlocking
@@ -42,7 +43,7 @@ class EditorDraftLocalSourceTest {
 
     @Test
     fun `a saved draft is read back as it was written`() = runBlocking {
-        val draft = SongContent(fileName = "катюша.cho", text = "{title: Катюша}\n[Am]Расцвета́ли 100% яблони и груши\r\n\n")
+        val draft = EditorDraft(fileName = "катюша.cho", text = "{title: Катюша}\n[Am]Расцвета́ли 100% яблони и груши\r\n\n")
 
         localSource.saveEditorDraft(draft)
 
@@ -50,9 +51,20 @@ class EditorDraftLocalSourceTest {
     }
 
     @Test
+    fun `what a draft was typed over is read back with it and a draft without it is as older versions wrote it`() = runBlocking {
+        val draft = EditorDraft(fileName = "a.cho", text = "text", startingTextHash = songTextHash("before"))
+        localSource.saveEditorDraft(draft)
+        assertEquals(draft, localSource.loadEditorDraft())
+
+        localSource.saveEditorDraft(draft.copy(startingTextHash = null))
+        assertEquals("""{"fileName":"a.cho","text":"text"}""", fileStorage.readText(StorageDirectory.PREFERENCES, FILE_NAME))
+        assertNull(localSource.loadEditorDraft()?.startingTextHash)
+    }
+
+    @Test
     fun `saving no draft removes the file, and does not mind there being none`() = runBlocking {
         localSource.saveEditorDraft(null)
-        localSource.saveEditorDraft(SongContent(fileName = "a.cho", text = "text"))
+        localSource.saveEditorDraft(EditorDraft(fileName = "a.cho", text = "text"))
         assertTrue(fileStorage.exists(StorageDirectory.PREFERENCES, FILE_NAME))
 
         localSource.saveEditorDraft(null)
@@ -70,7 +82,7 @@ class EditorDraftLocalSourceTest {
 
     @Test
     fun `the draft is kept next to the preferences and never in the library`() = runBlocking {
-        localSource.saveEditorDraft(SongContent(fileName = "a.cho", text = "text"))
+        localSource.saveEditorDraft(EditorDraft(fileName = "a.cho", text = "text"))
 
         assertEquals(listOf(FILE_NAME), fileStorage.listNames(StorageDirectory.PREFERENCES))
         StorageDirectory.entries.filter { it != StorageDirectory.PREFERENCES }.forEach { directory ->

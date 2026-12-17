@@ -1749,7 +1749,7 @@
         <item quantity="other">%1$d קבצים לא סונכרנו. ביניהם: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">הגדרות השירים (טרנספוזיציה, קאפו וטמפו) לא סונכרנו. Campfire ינסה שוב בפעם הבאה.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">נשמרו שתי הגרסאות של קובץ שהשתנה בשני מקומות: %2$s</item>
         <item quantity="two">נשמרו שתי הגרסאות של שני קבצים שהשתנו בשני מקומות. ביניהם: %2$s</item>
         <item quantity="other">נשמרו שתי הגרסאות של %1$d קבצים שהשתנו בשני מקומות. ביניהם: %2$s</item>

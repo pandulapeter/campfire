@@ -188,14 +188,17 @@ class SongTextStore(
      *
      * @param expectedText See [SaveSongContentUseCase]: false, and nothing written, when the file no longer holds it.
      */
-    suspend fun writeSongContent(fileName: String, text: String, expectedText: String? = null) =
+    private suspend fun writeSongContent(fileName: String, text: String, expectedText: String) =
         saveSongContent.invoke(content = SongContent(fileName = fileName, text = text), expectedText = expectedText).also { isWritten ->
-            if (isWritten) {
-                inferredKeys.inferFor(listOf(fileName to text))
-                readImageSizes(listOf(text))
-                _songTexts.update { it + (fileName to text) }
-            }
+            if (isWritten) holdWritten(fileName = fileName, text = text)
         }
+
+    /** Brings [songTexts] up to date with a write of [text], the caller holding [songWriteMutex] since before it. */
+    suspend fun holdWritten(fileName: String, text: String) {
+        inferredKeys.inferFor(listOf(fileName to text))
+        readImageSizes(listOf(text))
+        _songTexts.update { it + (fileName to text) }
+    }
 
     /** The text [fileName] holds now, read from the file rather than [songTexts]; null where it is gone or unreadable. */
     suspend fun readSongText(fileName: String) = getSongContent(fileName)?.text

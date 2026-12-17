@@ -1752,7 +1752,7 @@
         <item quantity="other">Не вдалося синхронізувати %1$d файлів. Серед них: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Не вдалося синхронізувати параметри пісень (транспонування, каподастр і темп). Campfire спробує наступного разу.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Збережено обидві версії %1$d файлу, зміненого у двох місцях: %2$s</item>
         <item quantity="few">Збережено обидві версії %1$d файлів, змінених у двох місцях. Серед них: %2$s</item>
         <item quantity="other">Збережено обидві версії %1$d файлів, змінених у двох місцях. Серед них: %2$s</item>

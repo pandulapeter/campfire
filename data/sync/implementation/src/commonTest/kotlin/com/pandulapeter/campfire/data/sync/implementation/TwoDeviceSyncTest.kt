@@ -479,6 +479,54 @@ abstract class TwoDeviceSyncTest {
     }
 
     @Test
+    fun `versions the editors of both devices kept aside settle without copies of copies`() = cloudTest {
+        val (a, b) = devicesInStep()
+        // A's edit reaches B under B's open editor, whose Save keeps it aside, and B's reaches A under A's the same way.
+        a.library.files[song(1)] = "Edited on A".encodeToByteArray()
+        a.sync(cloud)
+        b.sync(cloud)
+        b.saveInEditor("Typed on B")
+        b.sync(cloud)
+        a.sync(cloud)
+        a.saveInEditor("Typed on A")
+        a.sync(cloud)
+        b.sync(cloud)
+
+        val expected = sharedContents() +
+            ("song_1.cho" to "Typed on A") +
+            ("song_1 (2).cho" to "Edited on A") +
+            ("song_1 (3).cho" to "Typed on B")
+        assertEverywhere(expected, a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
+    fun `a version the editor kept aside meets the copy sync makes of the same song without losing either`() = cloudTest {
+        val (a, b) = devicesInStep()
+        a.library.files[song(1)] = "From a folder on A".encodeToByteArray()
+        b.library.files[song(1)] = "From a folder on B".encodeToByteArray()
+        a.saveInEditor("Typed on A")
+        b.saveInEditor("Typed on B")
+        a.sync(cloud)
+        b.sync(cloud)
+        a.sync(cloud)
+        b.sync(cloud)
+
+        val versions = setOf("From a folder on A", "From a folder on B", "Typed on A", "Typed on B")
+        assertEquals(a.contents, b.contents)
+        assertEquals(sharedContents().size + 3, a.contents.size)
+        assertEquals(versions, a.contents.filterKeys { it.startsWith("song_1") && it !in sharedContents() - "song_1.cho" }.values.toSet())
+        assertConverges(a, b)
+    }
+
+    /** What a Save of the editor does to the first song where the file changed since: the copy first, then the [text]. */
+    private fun Device.saveInEditor(text: String) {
+        val copy = generateSequence(2) { it + 1 }.map { song("song_1 ($it)") }.first { it !in library.files }
+        library.files[copy] = library.files.getValue(song(1))
+        library.files[song(1)] = text.encodeToByteArray()
+    }
+
+    @Test
     fun `a setlist edited differently on both devices gets a conflict copy rather than a merge`() = cloudTest {
         val setlist = "date:2026-10-14;songs:song_1,song_2"
         val (a, b) = devicesInStep(extra = mapOf(GIG to setlist.encodeToByteArray()))

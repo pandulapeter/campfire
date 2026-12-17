@@ -63,6 +63,9 @@ sealed interface Message {
     /** The file of the song in the editor is no longer there; the editor's text is, and saving writes it back. */
     data object EditedSongFileGone : Message
 
+    /** The song just saved had changed elsewhere since the typing started, and that version is kept as [fileName]. */
+    data class OtherVersionKept(val fileName: String) : Message
+
     /** A long document's unsaved text did not survive the process being killed in the background. */
     data object EditorDraftLost : Message
 

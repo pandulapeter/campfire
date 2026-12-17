@@ -1745,7 +1745,7 @@
         <item quantity="other">%1$d souborů se nepodařilo synchronizovat. Mezi nimi: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Nastavení písní (transpozici, kapodastr a tempo) se nepodařilo synchronizovat. Campfire to zkusí znovu příště.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Zachovány obě verze souboru, který se změnil na dvou místech: %2$s</item>
         <item quantity="few">Zachovány obě verze %1$d souborů, které se změnily na dvou místech. Mezi nimi: %2$s</item>
         <item quantity="other">Zachovány obě verze %1$d souborů, které se změnily na dvou místech. Mezi nimi: %2$s</item>

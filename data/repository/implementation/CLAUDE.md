@@ -65,7 +65,11 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
   lists both, where the old file stays or cannot be deleted). Every write holds `LibraryFileLock` (so sync cannot write
   between `saveSong`'s guard and the write).
 - `saveSong(expectedText)` writes only while the file still holds exactly that text; otherwise it writes nothing, drops
-  the cached text, and returns false so the caller rebuilds the edit. The editor's explicit save passes none.
+  the cached text, and returns false so the caller rebuilds the edit.
+- `saveEditedSong`, the editor's Save, always writes the typed text under the song's name. A file holding neither what the
+  typing started from (`startingTextHash`) nor the typed text is first kept as a numbered copy, named as sync's conflict
+  copies are, so a process killed in between loses neither; a copy that cannot be written fails the Save with the file as
+  it was. An unknown start (a draft of an older version) overwrites.
 - `editSongs` reads and writes each file under `LibraryFileLock`, carries on past failures (naming them), then re-reads
   the changed files and announces once: a few hundred `saveSong`s would be as many re-sorts.
 

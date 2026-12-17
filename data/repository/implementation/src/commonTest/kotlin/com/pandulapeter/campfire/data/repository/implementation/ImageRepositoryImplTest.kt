@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.data.model.importing.StagedFileMissingException
 import com.pandulapeter.campfire.data.model.library.LibraryFileSizes
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.repository.api.EditorDraftRepository
 import com.pandulapeter.campfire.data.repository.implementation.base.RepositoryEnvironment
 import com.pandulapeter.campfire.data.repository.implementation.base.testEnvironment
@@ -308,7 +308,7 @@ class ImageRepositoryImplTest {
         local.shelves.getValue(ImageShelf.DRAFT)[other] = OTHER
         local.shelves.getValue(ImageShelf.LIBRARY)[other] = OTHER
         val draftText = "{title: Draft}\n{image: src=$NAME}\n{image: src=$other}"
-        repository(draft = SongContent(fileName = "draft.cho", text = draftText)).holdPickedAttachments(emptySet())
+        repository(draft = EditorDraft(fileName = "draft.cho", text = draftText)).holdPickedAttachments(emptySet())
         runCurrent()
 
         assertEquals(setOf(NAME, other), local.shelves.getValue(ImageShelf.DRAFT).keys)
@@ -628,7 +628,7 @@ class ImageRepositoryImplTest {
     }
 
     private fun TestScope.repository(
-        draft: SongContent? = null,
+        draft: EditorDraft? = null,
         draftReadFails: Boolean = false,
         environment: RepositoryEnvironment = testEnvironment(),
     ) = ImageRepositoryImpl(
@@ -638,7 +638,7 @@ class ImageRepositoryImplTest {
         editorDraftRepository = object : EditorDraftRepository {
             override suspend fun loadEditorDraft() = if (draftReadFails) throw LibraryStorageException("Not readable now.") else draft
 
-            override suspend fun saveEditorDraft(draft: SongContent?) = throw UnsupportedOperationException()
+            override suspend fun saveEditorDraft(draft: EditorDraft?) = throw UnsupportedOperationException()
         },
         environment = environment,
     )

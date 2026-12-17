@@ -1690,7 +1690,7 @@
         <item quantity="other">%1$d Dateien konnten nicht synchronisiert werden, darunter: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Die Song-Einstellungen (Transposition, Kapodaster und Tempo) konnten nicht synchronisiert werden. Campfire versucht es beim nächsten Mal erneut.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Beide Versionen einer Datei behalten, die an zwei Orten geändert wurde: %2$s</item>
         <item quantity="other">Beide Versionen von %1$d Dateien behalten, die an zwei Orten geändert wurden, darunter: %2$s</item>
     </plurals>

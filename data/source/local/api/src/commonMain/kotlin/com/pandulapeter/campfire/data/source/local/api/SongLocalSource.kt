@@ -96,6 +96,12 @@ interface SongLocalSource {
      */
     suspend fun copySongToItsName(song: Song): Song?
 
+    /**
+     * Copies the file, byte for byte, beside itself under the first free number, as sync numbers the second version of a
+     * file changed in two places (`conflictCopyName`), and returns the copy's name, or null where there is no file.
+     */
+    suspend fun copySongAsOtherVersion(fileName: String): String?
+
     suspend fun deleteSong(fileName: String)
 
     suspend fun exists(fileName: String): Boolean

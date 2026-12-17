@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.implementation
 
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.repository.api.EditorDraftRepository
 import com.pandulapeter.campfire.data.source.local.api.EditorDraftLocalSource
 import kotlinx.coroutines.sync.Mutex
@@ -29,5 +29,5 @@ internal class EditorDraftRepositoryImpl(
 
     override suspend fun loadEditorDraft() = mutex.withLock { editorDraftLocalSource.loadEditorDraft() }
 
-    override suspend fun saveEditorDraft(draft: SongContent?) = mutex.withLock { editorDraftLocalSource.saveEditorDraft(draft) }
+    override suspend fun saveEditorDraft(draft: EditorDraft?) = mutex.withLock { editorDraftLocalSource.saveEditorDraft(draft) }
 }

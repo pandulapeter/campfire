@@ -67,9 +67,9 @@ class FakeSongFiles(
         return content
     }
 
-    override suspend fun invoke(content: SongContent, expectedText: String?): Boolean {
+    override suspend fun invoke(content: SongContent, expectedText: String): Boolean {
         changeBeforeEveryWrite?.let { change -> files[content.fileName]?.let { files[content.fileName] = change(it) } }
-        if (expectedText != null && files[content.fileName] != expectedText) return false
+        if (files[content.fileName] != expectedText) return false
         files[content.fileName] = content.text
         writes += content.text
         return true

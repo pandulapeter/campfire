@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.songTextHash
 import com.pandulapeter.campfire.data.model.recovering
 import com.pandulapeter.campfire.data.repository.api.SongContentRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
@@ -96,8 +97,8 @@ internal class SongRepositoryImpl(
      * it, on the old version. Each of them holds [libraryFileLock] from its guard to its write, so that a sync run
      * never writes the file in between.
      */
-    override suspend fun saveSong(content: SongContent, expectedText: String?): Boolean = libraryFileLock.withLock {
-        if (expectedText != null && songLocalSource.loadSongContent(content.fileName)?.text != expectedText) {
+    override suspend fun saveSong(content: SongContent, expectedText: String): Boolean = libraryFileLock.withLock {
+        if (songLocalSource.loadSongContent(content.fileName)?.text != expectedText) {
             // The cached text is what the refused change was built on, so it goes too: the caller's next read has to
             // reach the file rather than hand the same stale text back.
             songContentRepository.invalidate(content.fileName)
@@ -105,14 +106,44 @@ internal class SongRepositoryImpl(
         } else {
             withContext(NonCancellable) {
                 songLocalSource.saveSongContent(content)
-                songContentRepository.invalidate(content.fileName)
-                songLocalSource.loadSong(content.fileName)?.let { updated ->
-                    putInCache(updated)
-                }
+                listWritten(content.fileName)
             }
             libraryChanges.onLibraryChanged()
             true
         }
+    }
+
+    /** Reads the file just written back into the list, under the caller's [libraryFileLock]. */
+    private suspend fun listWritten(fileName: String) {
+        songContentRepository.invalidate(fileName)
+        songLocalSource.loadSong(fileName)?.let { putInCache(it) }
+    }
+
+    override suspend fun saveEditedSong(content: SongContent, startingTextHash: String?): String? = libraryFileLock.withLock {
+        val otherText = startingTextHash?.let { songLocalSource.loadSongContent(content.fileName)?.text }
+            ?.takeUnless { held -> songTextHash(held).let { it == startingTextHash || it == songTextHash(content.text) } }
+        withContext(NonCancellable) {
+            // The copy before the file, so that a process that ends between the two has lost neither version.
+            val copyName = if (otherText == null) null else songLocalSource.copySongAsOtherVersion(content.fileName)
+            try {
+                songLocalSource.saveSongContent(content)
+            } catch (exception: Exception) {
+                if (copyName != null) discardCopy(copyName = copyName, fileName = content.fileName, otherText = otherText)
+                throw exception
+            }
+            copyName?.let { loadSongOrNull(it) }?.let { putInCache(it) }
+            listWritten(content.fileName)
+            libraryChanges.onLibraryChanged()
+            copyName
+        }
+    }
+
+    /** Takes back the copy of a save that failed, or each further try would leave one more, but only while the file holds it too. */
+    private suspend fun discardCopy(copyName: String, fileName: String, otherText: String?) = logger.recovering(
+        describe = { "Could not remove the unused copy \"$copyName\": ${it.message}" },
+        fallback = {},
+    ) {
+        if (songLocalSource.loadSongContent(fileName)?.text == otherText) songLocalSource.deleteSong(copyName)
     }
 
     override suspend fun editSongs(fileNames: Collection<String>, edit: (text: String) -> String): EditedSongs {

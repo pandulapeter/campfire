@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.data.repository.api
 
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 
 /**
  * The editor's unsaved text as the app last left the front, kept outside the library so that the system ending the
@@ -19,8 +19,8 @@ import com.pandulapeter.campfire.data.model.song.SongContent
 interface EditorDraftRepository {
 
     /** Null when there is none, and when the one there does not decode; throws where it is there and cannot be read now. */
-    suspend fun loadEditorDraft(): SongContent?
+    suspend fun loadEditorDraft(): EditorDraft?
 
     /** Replaces the stored draft, null deleting it. Writes land in the order they were asked for. */
-    suspend fun saveEditorDraft(draft: SongContent?)
+    suspend fun saveEditorDraft(draft: EditorDraft?)
 }

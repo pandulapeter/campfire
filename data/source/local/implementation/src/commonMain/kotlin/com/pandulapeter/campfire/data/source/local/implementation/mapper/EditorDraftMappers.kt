@@ -9,15 +9,17 @@
  */
 package com.pandulapeter.campfire.data.source.local.implementation.mapper
 
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.source.local.implementation.model.EditorDraftDocument
 
-internal fun EditorDraftDocument.toModel() = SongContent(
+internal fun EditorDraftDocument.toModel() = EditorDraft(
     fileName = fileName,
     text = text,
+    startingTextHash = startingTextHash,
 )
 
-internal fun SongContent.toEditorDraftDocument() = EditorDraftDocument(
+internal fun EditorDraft.toEditorDraftDocument() = EditorDraftDocument(
     fileName = fileName,
     text = text,
+    startingTextHash = startingTextHash,
 )

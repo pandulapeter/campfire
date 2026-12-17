@@ -20,7 +20,7 @@ import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toModel
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocument
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.JvmFileStorage
@@ -135,7 +135,7 @@ class UpgradeFrom520Test {
     @Test
     fun `the editor draft a 5_2_0 user left unsaved is restored`() = runBlocking {
         assertEquals(
-            SongContent(
+            EditorDraft(
                 fileName = SZOL_A_KAKAS,
                 text = "{title: Szól a kakas már}\n{artist: Népdal}\n{key: Dm}\n\n[Dm]Szól a kakas [A]már, majd [Dm]megvirrad már\n",
             ),

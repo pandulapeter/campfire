@@ -1749,7 +1749,7 @@
         <item quantity="other">%1$d súborov sa nepodarilo synchronizovať. Medzi nimi: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Nastavenia piesní (transpozíciu, kapodaster a tempo) sa nepodarilo synchronizovať. Campfire to skúsi znova nabudúce.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Ponechané obe verzie súboru, ktorý sa zmenil na dvoch miestach: %2$s</item>
         <item quantity="few">Ponechané obe verzie %1$d súborov, ktoré sa zmenili na dvoch miestach. Medzi nimi: %2$s</item>
         <item quantity="other">Ponechané obe verzie %1$d súborov, ktoré sa zmenili na dvoch miestach. Medzi nimi: %2$s</item>

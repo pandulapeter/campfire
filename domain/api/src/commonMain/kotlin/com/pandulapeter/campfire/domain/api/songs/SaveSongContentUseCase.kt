@@ -17,5 +17,5 @@ interface SaveSongContentUseCase {
      * See `SongRepository.saveSong`: false when the file no longer holds [expectedText], and nothing was written. Once
      * started, it finishes even if the caller is cancelled.
      */
-    suspend operator fun invoke(content: SongContent, expectedText: String? = null): Boolean
+    suspend operator fun invoke(content: SongContent, expectedText: String): Boolean
 }

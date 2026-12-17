@@ -1752,7 +1752,7 @@
         <item quantity="other">%1$d de fișiere nu au putut fi sincronizate. Printre ele: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Setările cântecelor (transpunere, capodastru și tempo) nu au putut fi sincronizate. Campfire va încerca din nou data viitoare.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Au fost păstrate ambele versiuni ale unui fișier modificat în două locuri: %2$s</item>
         <item quantity="few">Au fost păstrate ambele versiuni pentru %1$d fișiere modificate în două locuri. Printre ele: %2$s</item>
         <item quantity="other">Au fost păstrate ambele versiuni pentru %1$d de fișiere modificate în două locuri. Printre ele: %2$s</item>

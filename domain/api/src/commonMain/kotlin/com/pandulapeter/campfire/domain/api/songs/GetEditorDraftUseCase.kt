@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.api.songs
 
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 
 interface GetEditorDraftUseCase {
 
@@ -17,5 +17,5 @@ interface GetEditorDraftUseCase {
      * The editor's unsaved text a previous run left behind, or null when there is none or it does not decode. Throws where
      * the draft is there and cannot be read now.
      */
-    suspend operator fun invoke(): SongContent?
+    suspend operator fun invoke(): EditorDraft?
 }

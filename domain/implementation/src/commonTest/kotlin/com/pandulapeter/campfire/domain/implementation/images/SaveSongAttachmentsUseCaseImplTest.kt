@@ -44,7 +44,7 @@ class SaveSongAttachmentsUseCaseImplTest {
         var written: SongContent? = null
         var savedWhileKept: Boolean? = null
 
-        override suspend fun saveSong(content: SongContent, expectedText: String?): Boolean {
+        override suspend fun saveSong(content: SongContent, expectedText: String): Boolean {
             savedWhileKept = library.isKept
             if (expectedText != fileText) return false
             written = content

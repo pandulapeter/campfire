@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.convert.PageTitle
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
@@ -112,6 +113,7 @@ class EditorSession(
     /** The line song details shows the song at once the editor that saved it is left, see [EditorReturn]. */
     val editorReturn = EditorReturn()
 
+    private val songWriter = EditorSongWriter(songTextStore = songTextStore, saveEditedSong = useCases.saveEditedSong, messageSink = messageSink)
     private val draftStore = EditorDraftStore(saveEditorDraft = useCases.saveEditorDraft, unsavedDraft = ::unsavedDraft, computation = computation)
 
     /**
@@ -130,9 +132,7 @@ class EditorSession(
         draft != null && draft.text != songTexts[draft.fileName]?.let(::editorTextOf)
     }.asState(scope, false)
 
-    /**
-     * The last write of the editor's text (its Save action's or the `UnsavedChanges` dialog's), which closing the app waits for.
-     */
+    /** The last write of the editor's text (its Save action's or the `UnsavedChanges` dialog's), which closing the app waits for. */
     var currentSaveJob: Job? = null
         private set
 
@@ -207,9 +207,13 @@ class EditorSession(
      */
     private fun fileNameOf(editorKey: String) = openEditors.firstOrNull { it.contentKey == editorKey }?.fileName
 
+    private fun editorKeyOf(fileName: String) = openEditors.firstOrNull { it.fileName == fileName }?.contentKey
+
     /** Reported by the editor on every change, see [_editorDraft]. Nothing is written here; [draftStore] follows it. */
     fun onEditorTextChanged(editorKey: String, text: String) {
-        fileNameOf(editorKey)?.let { _editorDraft.value = SongContent(fileName = it, text = text) }
+        val draft = SongContent(fileName = fileNameOf(editorKey) ?: return, text = text)
+        songWriter.onTextChanged(editorKey = editorKey, fileName = draft.fileName, isUntouched = _editorDraft.value?.let { !isUnsaved(it) } ?: true || !isUnsaved(draft))
+        _editorDraft.value = draft
     }
 
     /**
@@ -237,15 +241,15 @@ class EditorSession(
     fun recoveredEditorField(editorKey: String, savedMark: Int? = null) = recoveredEditorField?.fieldFor(editorKey, savedMark)
 
     /** Reported by the editor when it came back from a saved state that could not hold its unsaved text. */
-    fun onEditorDraftLost() {
-        messageSink.sendMessage(Message.EditorDraftLost)
-    }
+    fun onEditorDraftLost() = messageSink.sendMessage(Message.EditorDraftLost)
 
     /**
      * The unsaved text as the file would hold it, or null when nothing is unsaved. Stored as the file would hold it rather than
      * as the field shows it, so that it means the same chords whatever the notation is by the time it is reopened.
      */
-    private fun unsavedDraft() = _editorDraft.value?.takeIf(::isUnsaved)?.let { it.copy(text = fileTextOf(it.text)) }
+    private fun unsavedDraft() = _editorDraft.value?.takeIf(::isUnsaved)?.let {
+        EditorDraft(fileName = it.fileName, text = fileTextOf(it.text), startingTextHash = songWriter.startingTextHash(editorKeyOf(it.fileName)))
+    }
 
     /**
      * Brings the draft on the device in line with the editor now, rather than once typing rests: what a pause and the way out
@@ -281,29 +285,31 @@ class EditorSession(
             openEditors.firstOrNull { it.fileName == draft.fileName }?.let { editor ->
                 arePreferencesLoaded.first { it }
                 val text = editorTextOf(draft.text)
+                songWriter.onRecovered(editor.contentKey, draft.startingTextHash)
                 _editorDraft.value = SongContent(fileName = draft.fileName, text = text)
                 recoveredEditorField = RecoveredEditorField(editor.contentKey, TextFieldState(initialText = text), draftStore.markOf(draft))
             }
             return false
         }
-        val content = if (isNewSong) null else useCases.getSongContent(draft.fileName)
+        val fileText = if (isNewSong) null else songTextStore.readSongText(draft.fileName)
         // The draft is in the file's notation and the field shows the reader's, which only the preferences can say.
         arePreferencesLoaded.first { it }
         val text = editorTextOf(draft.text)
-        if (content != null && editorTextOf(content.text) == text) {
+        if (fileText != null && editorTextOf(fileText) == text) {
             draftStore.store()
             return false
         }
-        content?.let { songTextStore.updateSongTexts { texts -> texts + (it.fileName to it.text) } }
+        fileText?.let { songTextStore.updateSongTexts { texts -> texts + (draft.fileName to it) } }
         // The draft is the editor's before the editor exists, so that nothing asking whether there is unsaved text in
         // the moments before it composes - a pause, the update gate - hears "no".
         _editorDraft.value = SongContent(fileName = draft.fileName, text = text)
         val editor = if (isNewSong) CampfireDestination.SongEditor.newSong() else CampfireDestination.SongEditor(fileName = draft.fileName)
+        songWriter.onRecovered(editor.contentKey, draft.startingTextHash)
         pushEditor(editor)
         // Taken by the editor as its field, see LoadedSongEditor, the same way a field it retained across a rotation is.
         retainedEditorField = editor.contentKey to TextFieldState(initialText = text)
         messageSink.sendMessage(Message.EditorDraftRestored)
-        if (content == null && !isNewSong) messageSink.sendMessage(Message.EditedSongFileGone)
+        if (fileText == null && !isNewSong) messageSink.sendMessage(Message.EditedSongFileGone)
         return true
     }
 
@@ -378,22 +384,21 @@ class EditorSession(
      */
     private suspend fun writeEditorText(fileName: String, text: String) = if (fileName == NEW_SONG_FILE_NAME) writeNewSong(text) else try {
         _isSavingSong.update { true }
+        val editorKey = editorKeyOf(fileName)
+        val startingTextHash = songWriter.startingTextHash(editorKey)
         val fileText = songRenderer.fileTextOf(text, editorNotation, replacedFileText = songTextStore.songTexts.value[fileName])
-        withContext(NonCancellable) {
+        val writtenFileText = withContext(NonCancellable) {
             images.trackSave {
                 songTextStore.songWriteMutex.withLock {
-                    useCases.saveWithDraftImages(fileText) { kept -> songTextStore.writeSongContent(fileName = fileName, text = kept) to kept }
+                    useCases.saveWithDraftImages(fileText) { kept -> kept.also { songWriter.write(editorKey, SongContent(fileName = fileName, text = it), startingTextHash) } }
                 }
             }
-        }.let { (isWritten, writtenFileText) ->
-            // A chord typed in a second spelling (a German Bb, a ♭) is written the one way the file holds it, and a picture
-            // may take another name, so the field is brought to what was written, or it would never stop being unsaved.
-            if (isWritten) {
-                editorReturn.onSaved(fileName)
-                bringEditorTo(writtenText = editorTextOf(writtenFileText), fileName = fileName, text = text)
-            }
-            isWritten
         }
+        // A chord typed in a second spelling (a German Bb, a ♭) is written the one way the file holds it, and a picture
+        // may take another name, so the field is brought to what was written, or it would never stop being unsaved.
+        editorReturn.onSaved(fileName)
+        bringEditorTo(writtenText = editorTextOf(writtenFileText), fileName = fileName, text = text)
+        true
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
@@ -427,6 +432,7 @@ class EditorSession(
             bringEditorTo(writtenText = editorTextOf(writtenFileText), fileName = NEW_SONG_FILE_NAME, text = text)
             _editorDraft.update { draft -> if (draft?.fileName == NEW_SONG_FILE_NAME) draft.copy(fileName = fileName) else draft }
             followNewSongCreated(fileName)
+            editorKeyOf(fileName)?.let { songWriter.onWritten(it, writtenFileText) }
             // What was typed meanwhile is the file's from here on: a copy still of a new song would be saved as a second one.
             scope.launch { draftStore.store() }
             editorReturn.onSaved(fileName)

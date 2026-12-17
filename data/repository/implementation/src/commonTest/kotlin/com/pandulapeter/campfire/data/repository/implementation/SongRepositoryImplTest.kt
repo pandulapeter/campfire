@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.data.repository.implementation
 
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.library.conflictCopyName
 import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.songTextHash
 import com.pandulapeter.campfire.data.repository.implementation.base.RecordingLogger
 import com.pandulapeter.campfire.data.source.local.api.LibraryChanges
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLock
@@ -75,14 +77,53 @@ class SongRepositoryImplTest {
     }
 
     @Test
-    fun `an unguarded save overwrites whatever the file holds`() = runTest {
+    fun `a save of the editor over a song changed elsewhere keeps that version as a copy written first`() = runTest {
         val localSource = FakeSongLocalSource(mapOf(FILE_NAME to "synced"))
         val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
+        repository.loadSongsIfNeeded()
 
-        val isWritten = repository.saveSong(SongContent(FILE_NAME, "the editor's draft"))
+        val copyName = repository.saveEditedSong(SongContent(FILE_NAME, "typed"), startingTextHash = songTextHash("opened"))
 
-        assertTrue(isWritten)
-        assertEquals("the editor's draft", localSource.files[FILE_NAME])
+        val expectedCopy = conflictCopyName(FILE_NAME, 2)
+        assertEquals(expectedCopy, copyName)
+        assertEquals(mapOf(FILE_NAME to "typed", expectedCopy to "synced"), localSource.files.toMap())
+        assertEquals(listOf("write $expectedCopy", "write $FILE_NAME"), localSource.events)
+        assertEquals(setOf("typed", "synced"), repository.songs.first().data?.map { it.title }?.toSet())
+
+        // The text just written is what typing starts from now.
+        assertNull(repository.saveEditedSong(SongContent(FILE_NAME, "typed more"), startingTextHash = songTextHash("typed")))
+        assertEquals(setOf(FILE_NAME, expectedCopy), localSource.files.keys.toSet())
+    }
+
+    @Test
+    fun `a save of the editor keeps no copy where nothing is lost`() = runTest {
+        val unchanged = listOf(
+            "opened" to songTextHash("opened"),
+            "op\r\nened" to songTextHash("op\nened"),
+            "typed" to songTextHash("opened"),
+            "synced" to null,
+            null to songTextHash("opened"),
+        )
+        unchanged.forEach { (held, startingTextHash) ->
+            val localSource = FakeSongLocalSource(held?.let { mapOf(FILE_NAME to it) }.orEmpty())
+            val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
+
+            assertNull(repository.saveEditedSong(SongContent(FILE_NAME, "typed"), startingTextHash))
+
+            assertEquals(mapOf(FILE_NAME to "typed"), localSource.files.toMap(), "Over $held")
+        }
+    }
+
+    @Test
+    fun `a save of the editor writes nothing over a version it cannot keep and leaves no copy where it fails itself`() = runTest {
+        listOf(FILE_NAME, conflictCopyName(FILE_NAME, 2)).forEach { unwritable ->
+            val localSource = FakeSongLocalSource(mapOf(FILE_NAME to "synced")).apply { unwritableFileNames += unwritable }
+            val repository = SongRepositoryImpl(localSource, SongContentRepositoryImpl(localSource, Logger.Standard), LibraryFileLock(), LibraryChanges(), Logger.Standard)
+
+            assertFailsWith<IllegalStateException> { repository.saveEditedSong(SongContent(FILE_NAME, "typed"), startingTextHash = songTextHash("opened")) }
+
+            assertEquals(mapOf(FILE_NAME to "synced"), localSource.files.toMap(), unwritable)
+        }
     }
 
     @Test
@@ -172,7 +213,7 @@ class SongRepositoryImplTest {
         val refresh = launch { repository.refresh(setOf("a.cho", "b.cho")) }
         runCurrent()
         localSource.loadGates.clear()
-        val save = launch { repository.saveSong(SongContent("a.cho", "new")) }
+        val save = launch { repository.saveSong(SongContent("a.cho", "new"), expectedText = "old") }
         runCurrent()
         gate.complete(Unit)
         refresh.join()
@@ -208,7 +249,7 @@ class SongRepositoryImplTest {
         launch { lock.withLock { release.await() } }
         runCurrent()
 
-        val write = launch { repository.saveSong(SongContent(FILE_NAME, "saved")) }
+        val write = launch { repository.saveSong(SongContent(FILE_NAME, "saved"), expectedText = "original") }
         runCurrent()
 
         assertEquals("original", localSource.files[FILE_NAME])
@@ -430,7 +471,7 @@ class SongRepositoryImplTest {
         val second = CompletableDeferred<Unit>().also { localSource.readGate = it }
         first.complete(Unit)
         runCurrent()
-        val save = launch { repository.saveSong(SongContent("a.cho", "retitled")) }
+        val save = launch { repository.saveSong(SongContent("a.cho", "retitled"), expectedText = "a, tagged") }
         runCurrent()
         localSource.readGate = null
         second.complete(Unit)

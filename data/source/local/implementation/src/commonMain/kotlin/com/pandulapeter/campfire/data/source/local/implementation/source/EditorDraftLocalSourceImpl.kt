@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.source
 
 import com.pandulapeter.campfire.data.model.Logger
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.source.local.api.EditorDraftLocalSource
 import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toEditorDraftDocument
@@ -47,7 +47,7 @@ internal class EditorDraftLocalSourceImpl(
      * A draft restored onto another phone would reopen an editor over a song that phone may not have, for text the user
      * left behind on the old one, so it stays out of the device backup the way the sync index does (`isInDeviceBackup`).
      */
-    override suspend fun saveEditorDraft(draft: SongContent?) {
+    override suspend fun saveEditorDraft(draft: EditorDraft?) {
         if (draft == null) {
             fileStorage.delete(StorageDirectory.PREFERENCES, FILE_NAME)
         } else {

@@ -1691,7 +1691,7 @@
         <item quantity="other">Não foi possível sincronizar %1$d arquivos. Entre eles: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">Não foi possível sincronizar as configurações das músicas (transposição, capotraste e andamento). O Campfire vai tentar de novo na próxima vez.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">As duas versões de um arquivo alterado em dois lugares foram mantidas: %2$s</item>
         <item quantity="other">As duas versões de %1$d arquivos alterados em dois lugares foram mantidas. Entre eles: %2$s</item>
     </plurals>

@@ -90,7 +90,8 @@ class SongTextStoreTest {
         files.invalidations.value++
         runCurrent()
 
-        store.writeSongContent(FILE, "{title: Saved}")
+        files.files[FILE] = "{title: Saved}"
+        store.holdWritten(FILE, "{title: Saved}")
         gate.complete(Unit)
         runCurrent()
 
@@ -107,7 +108,8 @@ class SongTextStoreTest {
         files.invalidations.value++
         runCurrent()
 
-        store.writeSongContent(FILE, "{title: Saved}")
+        files.files[FILE] = "{title: Saved}"
+        store.holdWritten(FILE, "{title: Saved}")
         gate.complete(Unit)
         runCurrent()
 

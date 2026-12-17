@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.api.songs
 
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 
 interface SaveEditorDraftUseCase {
 
@@ -17,5 +17,5 @@ interface SaveEditorDraftUseCase {
      * Keeps the editor's unsaved text outside the library, where the process ending in the background does not take it
      * along, or removes what was kept when [draft] is null. It is never exported, synced or backed up.
      */
-    suspend operator fun invoke(draft: SongContent?)
+    suspend operator fun invoke(draft: EditorDraft?)
 }

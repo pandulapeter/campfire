@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.data.source.local.api.SongLocalSource
 import com.pandulapeter.campfire.data.source.local.implementation.mapper.toSong
 import com.pandulapeter.campfire.data.source.local.implementation.copyForMove
+import com.pandulapeter.campfire.data.source.local.implementation.arrivingCollisionSuffix
 import com.pandulapeter.campfire.data.source.local.implementation.isNamed
 import com.pandulapeter.campfire.data.source.local.implementation.knownExtension
 import com.pandulapeter.campfire.data.source.local.implementation.songFileName
@@ -161,6 +162,13 @@ internal class SongLocalSourceImpl(
             null
         }
         return moved ?: song.copy(fileName = fileName, canUpdateFileName = false)
+    }
+
+    override suspend fun copySongAsOtherVersion(fileName: String): String? {
+        val bytes = fileStorage.readBytes(StorageDirectory.SONGS, fileName) ?: return null
+        val copyName = fileStorage.uniqueName(StorageDirectory.SONGS, fileName, ::arrivingCollisionSuffix)
+        fileStorage.writeBytes(StorageDirectory.SONGS, copyName, bytes)
+        return copyName
     }
 
     override suspend fun deleteSong(fileName: String) = fileStorage.delete(StorageDirectory.SONGS, fileName)

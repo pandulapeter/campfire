@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.domain.implementation.songs
 
-import com.pandulapeter.campfire.data.model.song.SongContent
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.repository.api.EditorDraftRepository
 import com.pandulapeter.campfire.domain.api.songs.SaveEditorDraftUseCase
 import org.koin.core.annotation.Factory
@@ -19,5 +19,5 @@ internal class SaveEditorDraftUseCaseImpl(
     private val editorDraftRepository: EditorDraftRepository,
 ) : SaveEditorDraftUseCase {
 
-    override suspend operator fun invoke(draft: SongContent?) = editorDraftRepository.saveEditorDraft(draft)
+    override suspend operator fun invoke(draft: EditorDraft?) = editorDraftRepository.saveEditorDraft(draft)
 }

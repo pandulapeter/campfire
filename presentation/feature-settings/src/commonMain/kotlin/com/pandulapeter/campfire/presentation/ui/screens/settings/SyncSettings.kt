@@ -42,7 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.ic_sync
 import com.pandulapeter.campfire.presentation.resources.settings_sync_cancel
 import com.pandulapeter.campfire.presentation.resources.settings_sync_checking
-import com.pandulapeter.campfire.presentation.resources.settings_sync_conflicts
+import com.pandulapeter.campfire.presentation.resources.both_versions_kept
 import com.pandulapeter.campfire.presentation.resources.settings_sync_delete_locally
 import com.pandulapeter.campfire.presentation.resources.settings_sync_delete_remotely
 import com.pandulapeter.campfire.presentation.resources.settings_sync_deletions_pending
@@ -292,7 +292,7 @@ private fun SyncState.Connected.statusText(): String = when (val current = progr
             // this line is not the place to list them.
             outcome.summary.conflicts.takeIf { it.isNotEmpty() }?.let { conflicts ->
                 pluralTextResource(
-                    Res.plurals.settings_sync_conflicts,
+                    Res.plurals.both_versions_kept,
                     conflicts.size,
                     conflicts.size.toString(),
                     conflicts.take(MAXIMUM_NAMED_FILES).joinToString(),

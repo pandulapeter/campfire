@@ -1689,7 +1689,7 @@
         <item quantity="other">%1$d fájlt nem sikerült szinkronizálni. Köztük: %2$s</item>
     </plurals>
     <string name="settings_sync_preferences_failed">A dalok beállításait (transzponálás, capo és tempó) nem sikerült szinkronizálni. A Campfire legközelebb újra megpróbálja.</string>
-    <plurals name="settings_sync_conflicts">
+    <plurals name="both_versions_kept">
         <item quantity="one">Két helyen is módosult fájl mindkét változata megmaradt: %2$s</item>
         <item quantity="other">%1$d fájl két helyen is módosult, mindkét változatuk megmaradt. Köztük: %2$s</item>
     </plurals>

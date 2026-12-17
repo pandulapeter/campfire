@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.editor
 
+import com.pandulapeter.campfire.data.model.song.EditorDraft
 import com.pandulapeter.campfire.data.model.song.SongContent
 import com.pandulapeter.campfire.domain.api.songs.SaveEditorDraftUseCase
 import com.pandulapeter.campfire.presentation.ui.state.atRest
@@ -31,14 +32,14 @@ import kotlin.concurrent.Volatile
  */
 internal class EditorDraftStore(
     private val saveEditorDraft: SaveEditorDraftUseCase,
-    private val unsavedDraft: () -> SongContent?,
+    private val unsavedDraft: () -> EditorDraft?,
     private val computation: CoroutineDispatcher,
 ) {
     private val mutex = Mutex()
 
     /** The copy as it was last written, so that a pause that finds the same text writes nothing. Set under [mutex]. */
     @Volatile
-    private var stored: SongContent? = null
+    private var stored: EditorDraft? = null
 
     /** Whether the last write failed, so that a full disk is logged once rather than for as long as one types. */
     private var hasFailed = false
@@ -46,10 +47,10 @@ internal class EditorDraftStore(
     /** What tells the copy on the device now from any other, the same in every process. */
     val mark get() = markOf(stored)
 
-    fun markOf(draft: SongContent?) = draft.hashCode()
+    fun markOf(draft: EditorDraft?) = draft?.let { SongContent(fileName = it.fileName, text = it.text) }.hashCode()
 
     /** Takes [draft], read from the device, for the copy there. */
-    suspend fun adopt(draft: SongContent?) = mutex.withLock { stored = draft }
+    suspend fun adopt(draft: EditorDraft?) = mutex.withLock { stored = draft }
 
     /**
      * Writes or removes the copy where it is not what is unsaved. Not cancellable once started: a pause is often the last

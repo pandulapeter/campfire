@@ -47,7 +47,7 @@ class SaveSongImageUseCaseImplTest {
     private class Songs(private val fileText: String, private val library: () -> Library) : SongRepositoryStub() {
         var written: SongContent? = null
 
-        override suspend fun saveSong(content: SongContent, expectedText: String?): Boolean {
+        override suspend fun saveSong(content: SongContent, expectedText: String): Boolean {
             library().savedWhileKept = library().isKept
             if (expectedText != fileText) return false
             written = content
