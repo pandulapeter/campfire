@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.platform
 
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetHtml
+import kotlin.coroutines.cancellation.CancellationException
 import org.jetbrains.compose.resources.StringResource
 
 /** What the clipboard held when it was asked for text. */
@@ -48,6 +49,17 @@ internal fun clipboardTextOf(text: String?, html: String? = null) =
 
 /**
  * The text a paste or a drop makes a song of: the chord sheet in the [html] beside the plain [text] where the HTML draws
- * chords the text lost (a page that draws its chord names with CSS, [ChordSheetHtml]), else the text, unchanged.
+ * chords the text lost (a page that draws its chord names with CSS, [ChordSheetHtml]), else the text, unchanged, as it is
+ * where the HTML could not be read: any page's HTML may come here, and the text beside it is still the song.
  */
-fun pastedText(text: String?, html: String?): String? = html?.let(ChordSheetHtml::chordSheetText) ?: text
+fun pastedText(text: String?, html: String?): String? = pastedText(text, html, ChordSheetHtml::chordSheetText)
+
+/** [pastedText], the HTML read by [chordSheetOf]. */
+internal fun pastedText(text: String?, html: String?, chordSheetOf: (html: String) -> String?): String? = try {
+    html?.let(chordSheetOf)
+} catch (exception: CancellationException) {
+    throw exception
+} catch (exception: Exception) {
+    println("Pasted HTML could not be read: ${exception::class.simpleName}")
+    null
+} ?: text

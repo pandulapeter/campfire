@@ -52,7 +52,8 @@ internal object ChordSheetHtmlRightToLeft {
         val (inLyric, pastEnd) = line.chords.sortedBy { it.first }.partition { it.first < lyric.length }
         inLyric.forEach { (index, chord) ->
             val unit = unitOf[index]
-            var start = if (units[unit][0].let { it.isLetterOrDigit() && !isStrongRtl(it.code) }) column[unit] else column[unit] + 1 - chord.length
+            // A chord longer than what is left of a Latin word at the right edge ends at that edge, the row's end.
+            var start = if (units[unit][0].let { it.isLetterOrDigit() && !isStrongRtl(it.code) }) minOf(column[unit], -chord.length) else column[unit] + 1 - chord.length
             while (true) {
                 val overlapped = placed.filter { (other, name) -> start < other + name.length + 1 && other < start + chord.length + 1 }
                 if (overlapped.isEmpty()) break

@@ -29,4 +29,9 @@ class ClipboardTextTest {
             clipboardTextOf(text = "G\nThat David played", html = "<pre>G\nThat David played</pre>"),
         )
     }
+
+    @Test
+    fun `a copy whose HTML cannot be read is pasted as its text`() {
+        assertEquals("That David played", pastedText(text = "That David played", html = "<div>", chordSheetOf = { error("unreadable") }))
+    }
 }

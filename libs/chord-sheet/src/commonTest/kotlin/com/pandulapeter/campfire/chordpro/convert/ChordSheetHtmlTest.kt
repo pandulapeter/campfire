@@ -169,4 +169,10 @@ class ChordSheetHtmlTest {
             "<span class=\"sI\"><span class=\"a\" data-a=\"G\" data-aff=\"G\" data-i=\"0\"></span></span></div>" +
             "<div class=\"pLVV\"></div><br class=\"Apple-interchange-newline\">"
     }
+
+    @Test
+    fun `a chord longer than the rest of a Latin word at the right edge of a right-to-left song ends at the edge`() {
+        val sheet = ChordSheetHtml.chordSheetText("<div><span data-chord=\"Am\"></span>שלום עולם</div><div>la la <span data-chord=\"Cmaj7\"></span>la</div>")
+        assertEquals(listOf("Cmaj7", "la la la"), sheet?.lines()?.takeLast(2)?.map { it.trim() })
+    }
 }
