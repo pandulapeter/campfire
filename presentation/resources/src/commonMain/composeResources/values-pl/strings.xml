@@ -1940,6 +1940,7 @@
     <string name="share_stop">Zakończ udostępnianie</string>
     <string name="share_stop_confirmation">Zakończyć udostępnianie „%1$s”? Link przestanie działać dla wszystkich. Kopie już zaimportowane przez innych pozostaną u nich.</string>
     <string name="share_link_copied">Skopiowano link</string>
+    <string name="share_link_not_copied">Nie udało się skopiować linku. Spróbuj ponownie.</string>
     <string name="share_qr_code_saved">Zapisano kod QR</string>
     <string name="share_stop_failed">Nie udało się zakończyć udostępniania. Link nadal działa.</string>
     <string name="share_stop_failed_network">Zakończenie udostępniania wymaga połączenia z Dropbox. Link nadal działa.</string>

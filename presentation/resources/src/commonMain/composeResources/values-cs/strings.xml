@@ -1945,6 +1945,7 @@
     <string name="share_stop">Přestat sdílet</string>
     <string name="share_stop_confirmation">Přestat sdílet „%1$s“? Odkaz přestane fungovat pro všechny. Kopie, které si už lidé importovali, jim zůstanou.</string>
     <string name="share_link_copied">Odkaz zkopírován</string>
+    <string name="share_link_not_copied">Odkaz se nepodařilo zkopírovat. Zkus to znovu.</string>
     <string name="share_qr_code_saved">QR kód uložen</string>
     <string name="share_stop_failed">Sdílení se nepodařilo zastavit. Odkaz stále funguje.</string>
     <string name="share_stop_failed_network">Zastavení sdílení vyžaduje připojení k Dropboxu. Odkaz stále funguje.</string>

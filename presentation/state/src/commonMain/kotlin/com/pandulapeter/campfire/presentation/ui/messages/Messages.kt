@@ -77,6 +77,7 @@ import com.pandulapeter.campfire.presentation.resources.shared_link_not_imported
 import com.pandulapeter.campfire.presentation.resources.share_authorization
 import com.pandulapeter.campfire.presentation.resources.share_authorization_google_drive
 import com.pandulapeter.campfire.presentation.resources.share_link_copied
+import com.pandulapeter.campfire.presentation.resources.share_link_not_copied
 import com.pandulapeter.campfire.presentation.resources.share_qr_code_saved
 import com.pandulapeter.campfire.presentation.resources.share_scope_missing
 import com.pandulapeter.campfire.presentation.resources.share_scope_missing_google_drive
@@ -260,6 +261,7 @@ private fun messageText(current: Message?): String? =
         Message.PageNotCopiedYet -> stringResource(Res.string.page_not_copied_yet)
         Message.SharedLinkFromNewerVersion -> stringResource(Res.string.shared_link_from_newer_version)
         Message.LinkCopied -> stringResource(Res.string.share_link_copied)
+        Message.LinkNotCopied -> stringResource(Res.string.share_link_not_copied)
         Message.QrCodeSaved -> stringResource(Res.string.share_qr_code_saved)
         // A connection without the permission to make links, or one the service no longer takes, is told as Share tells it,
         // since connecting again is what lets a stop through too.

@@ -1893,6 +1893,7 @@
     <string name="share_stop">توقف هم‌رسانی</string>
     <string name="share_stop_confirmation">هم‌رسانی «%1$s» متوقف شود؟ پیوند برای همه از کار می‌افتد. رونوشت‌هایی که دیگران وارد کرده‌اند برای خودشان می‌ماند.</string>
     <string name="share_link_copied">پیوند کپی شد</string>
+    <string name="share_link_not_copied">پیوند کپی نشد. دوباره امتحان کنید.</string>
     <string name="share_qr_code_saved">کد QR ذخیره شد</string>
     <string name="share_stop_failed">توقف هم‌رسانی ممکن نشد. پیوند هنوز کار می‌کند.</string>
     <string name="share_stop_failed_network">توقف هم‌رسانی به اتصال به Dropbox نیاز دارد. پیوند هنوز کار می‌کند.</string>

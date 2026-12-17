@@ -1883,6 +1883,7 @@
     <string name="share_stop">Teilen beenden</string>
     <string name="share_stop_confirmation">Teilen von „%1$s“ beenden? Der Link funktioniert dann für niemanden mehr. Bereits importierte Kopien bleiben bei ihren Empfängern.</string>
     <string name="share_link_copied">Link kopiert</string>
+    <string name="share_link_not_copied">Der Link konnte nicht kopiert werden. Versuche es noch einmal.</string>
     <string name="share_qr_code_saved">QR-Code gespeichert</string>
     <string name="share_stop_failed">Teilen konnte nicht beendet werden. Der Link funktioniert weiterhin.</string>
     <string name="share_stop_failed_network">Zum Beenden des Teilens ist eine Verbindung zu Dropbox nötig. Der Link funktioniert weiterhin.</string>

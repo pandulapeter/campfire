@@ -1952,6 +1952,7 @@
     <string name="share_stop">Oprește partajarea</string>
     <string name="share_stop_confirmation">Oprești partajarea pentru „%1$s”? Linkul nu va mai funcționa pentru nimeni. Copiile deja importate rămân ale celor care le-au importat.</string>
     <string name="share_link_copied">Link copiat</string>
+    <string name="share_link_not_copied">Linkul nu a putut fi copiat. Încearcă din nou.</string>
     <string name="share_qr_code_saved">Cod QR salvat</string>
     <string name="share_stop_failed">Partajarea nu a putut fi oprită. Linkul funcționează în continuare.</string>
     <string name="share_stop_failed_network">Pentru a opri o partajare e nevoie de o conexiune la Dropbox. Linkul funcționează în continuare.</string>

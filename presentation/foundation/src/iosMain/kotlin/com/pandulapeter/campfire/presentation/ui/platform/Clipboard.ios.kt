@@ -11,8 +11,13 @@ package com.pandulapeter.campfire.presentation.ui.platform
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.Clipboard
 
+/** The general pasteboard takes any text an app gives it, with no prompt. */
 @OptIn(ExperimentalComposeUiApi::class)
-actual fun plainTextClipEntry(text: String) = ClipEntry.withPlainText(text)
+actual suspend fun Clipboard.copyText(text: String): Boolean {
+    setClipEntry(ClipEntry.withPlainText(text))
+    return true
+}
 
 actual val isCopyConfirmedBySystem = false

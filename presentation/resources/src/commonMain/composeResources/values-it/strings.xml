@@ -1883,6 +1883,7 @@
     <string name="share_stop">Interrompi condivisione</string>
     <string name="share_stop_confirmation">Interrompere la condivisione di «%1$s»? Il link smette di funzionare per tutti. Le copie già importate restano a chi le ha.</string>
     <string name="share_link_copied">Link copiato</string>
+    <string name="share_link_not_copied">Impossibile copiare il link. Riprova.</string>
     <string name="share_qr_code_saved">Codice QR salvato</string>
     <string name="share_stop_failed">Impossibile interrompere la condivisione. Il link funziona ancora.</string>
     <string name="share_stop_failed_network">Per interrompere una condivisione serve una connessione a Dropbox. Il link funziona ancora.</string>

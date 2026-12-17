@@ -1952,6 +1952,7 @@
     <string name="share_stop">Припинити поширення</string>
     <string name="share_stop_confirmation">Припинити ділитися «%1$s»? Посилання перестане працювати для всіх. Копії, які вже імпортували інші, залишаться в них.</string>
     <string name="share_link_copied">Посилання скопійовано</string>
+    <string name="share_link_not_copied">Не вдалося скопіювати посилання. Спробуй ще раз.</string>
     <string name="share_qr_code_saved">QR-код збережено</string>
     <string name="share_stop_failed">Не вдалося припинити ділитися. Посилання досі працює.</string>
     <string name="share_stop_failed_network">Щоб припинити ділитися, потрібне підключення до Dropbox. Посилання досі працює.</string>

@@ -59,4 +59,4 @@ fun Transferable.pastedText(): String? = pastedText(
     },
 )
 
-private const val BUSY_CLIPBOARD_RETRY_MILLIS = 100L
+internal const val BUSY_CLIPBOARD_RETRY_MILLIS = 100L

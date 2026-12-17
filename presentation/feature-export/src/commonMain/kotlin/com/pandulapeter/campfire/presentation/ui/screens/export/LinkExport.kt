@@ -24,11 +24,10 @@ import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import com.pandulapeter.campfire.presentation.ui.messages.linkCopyMessageOf
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
-import com.pandulapeter.campfire.presentation.ui.platform.isCopyConfirmedBySystem
-import com.pandulapeter.campfire.presentation.ui.platform.plainTextClipEntry
+import com.pandulapeter.campfire.presentation.ui.platform.copyText
 import com.pandulapeter.campfire.presentation.ui.print.PrintSource
 import com.pandulapeter.campfire.presentation.ui.print.qrCodeFileName
 import com.pandulapeter.campfire.presentation.ui.share.QrCode
@@ -130,8 +129,7 @@ internal fun rememberLinkExport(
                 LinkAction.CREATE, LinkAction.TRY_AGAIN -> controller.create(target, title)
                 LinkAction.COPY -> link?.let {
                     scope.launch {
-                        clipboard.setClipEntry(plainTextClipEntry(it))
-                        if (!isCopyConfirmedBySystem) messageSink.sendMessage(Message.LinkCopied)
+                        linkCopyMessageOf(isCopied = clipboard.copyText(it))?.let(messageSink::sendMessage)
                     }
                 }
             }

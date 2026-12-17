@@ -1893,6 +1893,7 @@
     <string name="share_stop">Stop sharing</string>
     <string name="share_stop_confirmation">Stop sharing "%1$s"? The link stops working for everyone. Copies people already imported stay theirs.</string>
     <string name="share_link_copied">Link copied</string>
+    <string name="share_link_not_copied">The link could not be copied. Try again.</string>
     <string name="share_qr_code_saved">QR code saved</string>
     <string name="share_stop_failed">Couldn't stop sharing. The link still works.</string>
     <string name="share_stop_failed_network">Stopping a share needs a connection to Dropbox. The link still works.</string>

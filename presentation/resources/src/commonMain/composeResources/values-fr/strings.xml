@@ -1889,6 +1889,7 @@
     <string name="share_stop">Arrêter le partage</string>
     <string name="share_stop_confirmation">Arrêter le partage de « %1$s » ? Le lien cessera de fonctionner pour tout le monde. Les copies déjà importées restent à ceux qui les ont.</string>
     <string name="share_link_copied">Lien copié</string>
+    <string name="share_link_not_copied">Impossible de copier le lien. Réessaye.</string>
     <string name="share_qr_code_saved">Code QR enregistré</string>
     <string name="share_stop_failed">Impossible d\'arrêter le partage. Le lien fonctionne toujours.</string>
     <string name="share_stop_failed_network">Arrêter un partage nécessite une connexion à Dropbox. Le lien fonctionne toujours.</string>

@@ -60,9 +60,9 @@ import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
 import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.messages.Message
+import com.pandulapeter.campfire.presentation.ui.messages.linkCopyMessageOf
 import com.pandulapeter.campfire.presentation.ui.navigation.SettingsTab
-import com.pandulapeter.campfire.presentation.ui.platform.isCopyConfirmedBySystem
-import com.pandulapeter.campfire.presentation.ui.platform.plainTextClipEntry
+import com.pandulapeter.campfire.presentation.ui.platform.copyText
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsMessage
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSection
@@ -231,8 +231,7 @@ private fun ColumnScope.SharedLinks(
         canShowQrCode = { exportDialogOf(it, libraryState.songsByFileName.value, libraryState.setlists.value) != null },
         onCopy = { share ->
             scope.launch {
-                clipboard.setClipEntry(plainTextClipEntry(share.link.landingUrl))
-                if (!isCopyConfirmedBySystem) sendMessage(Message.LinkCopied)
+                linkCopyMessageOf(isCopied = clipboard.copyText(share.link.landingUrl))?.let(sendMessage)
             }
         },
         onShowQrCode = { share -> exportDialogOf(share, libraryState.songsByFileName.value, libraryState.setlists.value)?.let(showDialog) },

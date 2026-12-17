@@ -11,9 +11,13 @@ package com.pandulapeter.campfire.presentation.ui.platform
 
 import android.content.ClipData
 import android.os.Build
-import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.toClipEntry
 
-actual fun plainTextClipEntry(text: String): ClipEntry = ClipData.newPlainText(null, text).toClipEntry()
+/** The system's clipboard takes any clip an app in front gives it. */
+actual suspend fun Clipboard.copyText(text: String): Boolean {
+    setClipEntry(ClipData.newPlainText(null, text).toClipEntry())
+    return true
+}
 
 actual val isCopyConfirmedBySystem get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU

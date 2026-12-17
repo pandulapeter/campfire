@@ -1882,6 +1882,7 @@
     <string name="share_stop">Megosztás leállítása</string>
     <string name="share_stop_confirmation">Leállítod a(z) „%1$s” megosztását? A link senkinek sem fog működni. A már importált példányok azoké maradnak, akik importálták.</string>
     <string name="share_link_copied">Link kimásolva</string>
+    <string name="share_link_not_copied">A linket nem sikerült kimásolni. Próbáld újra.</string>
     <string name="share_qr_code_saved">QR-kód elmentve</string>
     <string name="share_stop_failed">Nem sikerült leállítani a megosztást. A link továbbra is működik.</string>
     <string name="share_stop_failed_network">A megosztás leállításához kapcsolat kell a Dropboxszal. A link továbbra is működik.</string>

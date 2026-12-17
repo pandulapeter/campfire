@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
+import com.pandulapeter.campfire.presentation.ui.platform.isCopyConfirmedBySystem
 import org.jetbrains.compose.resources.StringResource
 
 /** Something that has happened and is worth one line of text at the bottom of the screen. */
@@ -102,6 +103,9 @@ sealed interface Message {
 
     /** A link was put on the clipboard, which only some platforms say by themselves. */
     data object LinkCopied : Message
+
+    /** A link could not be put on the clipboard: another application held it, or the browser refused. */
+    data object LinkNotCopied : Message
 
     /** A link's QR code was saved as a picture. */
     data object QrCodeSaved : Message
@@ -192,4 +196,11 @@ sealed interface Message {
 
     /** A click that could not sound was stopped as the app left the front, see `MetronomeController.onAppStopped`. */
     data object SilentMetronomeStopped : Message
+}
+
+/** What is said once a link was put on the clipboard ([isCopied]) or not, or null where the platform says it itself. */
+fun linkCopyMessageOf(isCopied: Boolean): Message? = when {
+    !isCopied -> Message.LinkNotCopied
+    isCopyConfirmedBySystem -> null
+    else -> Message.LinkCopied
 }

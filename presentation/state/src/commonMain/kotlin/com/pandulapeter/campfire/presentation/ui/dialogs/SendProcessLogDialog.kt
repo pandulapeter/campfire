@@ -37,7 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.forgetPendingCrashReport
 import com.pandulapeter.campfire.presentation.ui.platform.isCopyConfirmedBySystem
-import com.pandulapeter.campfire.presentation.ui.platform.plainTextClipEntry
+import com.pandulapeter.campfire.presentation.ui.platform.copyText
 import com.pandulapeter.campfire.presentation.ui.platform.canShareProcessLog
 import kotlinx.coroutines.launch
 
@@ -82,8 +82,7 @@ fun SendProcessLogDialog(
                 TextButton(
                     onClick = {
                         scope.launch {
-                            clipboard.setClipEntry(plainTextClipEntry(DEVELOPER_EMAIL))
-                            if (!isCopyConfirmedBySystem) isAddressCopied = true
+                            if (clipboard.copyText(DEVELOPER_EMAIL) && !isCopyConfirmedBySystem) isAddressCopied = true
                         }
                     },
                 ) {

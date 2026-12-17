@@ -1883,6 +1883,7 @@
     <string name="share_stop">Delen stoppen</string>
     <string name="share_stop_confirmation">Stoppen met het delen van ‘%1$s’? De link werkt dan voor niemand meer. Kopieën die mensen al hebben geïmporteerd, blijven van hen.</string>
     <string name="share_link_copied">Link gekopieerd</string>
+    <string name="share_link_not_copied">De link kon niet worden gekopieerd. Probeer het opnieuw.</string>
     <string name="share_qr_code_saved">QR-code opgeslagen</string>
     <string name="share_stop_failed">Het delen kon niet worden gestopt. De link werkt nog.</string>
     <string name="share_stop_failed_network">Om het delen te stoppen is een verbinding met Dropbox nodig. De link werkt nog.</string>

@@ -9,10 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.platform
 
-import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.Clipboard
 
-/** [text] as a clip for `Clipboard.setClipEntry`, which every platform builds its own way. */
-expect fun plainTextClipEntry(text: String): ClipEntry
+/**
+ * Puts [text] on the clipboard, answering whether it is there. Compose's own `setClipEntry` says nothing when the
+ * desktop's clipboard is busy (another application writing it, often on Windows) or a browser refuses the write, and a
+ * "copied" said then would be false.
+ */
+expect suspend fun Clipboard.copyText(text: String): Boolean
 
 /**
  * Whether the platform says by itself that something was copied: Android from 13 on shows what it holds, and a

@@ -1883,6 +1883,7 @@
     <string name="share_stop">Dejar de compartir</string>
     <string name="share_stop_confirmation">¿Dejar de compartir «%1$s»? El enlace dejará de funcionar para todos. Las copias que otros ya importaron siguen siendo suyas.</string>
     <string name="share_link_copied">Enlace copiado</string>
+    <string name="share_link_not_copied">No se pudo copiar el enlace. Inténtalo de nuevo.</string>
     <string name="share_qr_code_saved">Código QR guardado</string>
     <string name="share_stop_failed">No se pudo dejar de compartir. El enlace sigue funcionando.</string>
     <string name="share_stop_failed_network">Para dejar de compartir se necesita conexión con Dropbox. El enlace sigue funcionando.</string>

@@ -1883,6 +1883,7 @@
     <string name="share_stop">Διακοπή κοινοποίησης</string>
     <string name="share_stop_confirmation">Διακοπή κοινοποίησης για «%1$s»; Ο σύνδεσμος θα πάψει να λειτουργεί για όλους. Τα αντίγραφα που έχουν ήδη εισαχθεί μένουν σε όσους τα έχουν.</string>
     <string name="share_link_copied">Ο σύνδεσμος αντιγράφηκε</string>
+    <string name="share_link_not_copied">Δεν ήταν δυνατή η αντιγραφή του συνδέσμου. Δοκίμασε ξανά.</string>
     <string name="share_qr_code_saved">Ο κωδικός QR αποθηκεύτηκε</string>
     <string name="share_stop_failed">Η κοινοποίηση δεν διακόπηκε. Ο σύνδεσμος λειτουργεί ακόμη.</string>
     <string name="share_stop_failed_network">Η διακοπή της κοινοποίησης χρειάζεται σύνδεση με το Dropbox. Ο σύνδεσμος λειτουργεί ακόμη.</string>

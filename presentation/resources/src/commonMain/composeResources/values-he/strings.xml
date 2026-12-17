@@ -1949,6 +1949,7 @@
     <string name="share_stop">הפסקת השיתוף</string>
     <string name="share_stop_confirmation">להפסיק לשתף את “%1$s”? הקישור יפסיק לעבוד לכולם. עותקים שאנשים כבר ייבאו נשארים אצלם.</string>
     <string name="share_link_copied">הקישור הועתק</string>
+    <string name="share_link_not_copied">לא ניתן היה להעתיק את הקישור. נסו שוב.</string>
     <string name="share_qr_code_saved">קוד ה-QR נשמר</string>
     <string name="share_stop_failed">לא ניתן היה להפסיק את השיתוף. הקישור עדיין עובד.</string>
     <string name="share_stop_failed_network">הפסקת שיתוף דורשת חיבור ל-Dropbox. הקישור עדיין עובד.</string>

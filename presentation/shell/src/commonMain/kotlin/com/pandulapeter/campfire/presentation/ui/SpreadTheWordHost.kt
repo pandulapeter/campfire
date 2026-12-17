@@ -16,11 +16,10 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.spread_the_word_share_text
 import com.pandulapeter.campfire.presentation.ui.dialogs.spreadTheWord.SpreadTheWordDialog
-import com.pandulapeter.campfire.presentation.ui.messages.Message
+import com.pandulapeter.campfire.presentation.ui.messages.linkCopyMessageOf
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.WEBSITE_URL
-import com.pandulapeter.campfire.presentation.ui.platform.isCopyConfirmedBySystem
-import com.pandulapeter.campfire.presentation.ui.platform.plainTextClipEntry
+import com.pandulapeter.campfire.presentation.ui.platform.copyText
 import com.pandulapeter.campfire.presentation.ui.platform.platformStore
 import com.pandulapeter.campfire.presentation.ui.platform.storeName
 import kotlinx.coroutines.launch
@@ -48,11 +47,12 @@ internal fun SpreadTheWordHost(
                 viewModel.exportController.shareLink(filePicker = filePicker, link = shareText, subject = "Campfire")
                 viewModel.dialogHost.dismissDialog()
             } else {
-                // Closed only once copied, since the copy runs in the dialog's own scope.
+                // Closed only once copied, since the copy runs in the dialog's own scope, and left open where the clipboard
+                // refused it, so that Share can be pressed again.
                 scope.launch {
-                    clipboard.setClipEntry(plainTextClipEntry(shareText))
-                    if (!isCopyConfirmedBySystem) viewModel.messageSink.sendMessage(Message.LinkCopied)
-                    viewModel.dialogHost.dismissDialog()
+                    val isCopied = clipboard.copyText(shareText)
+                    linkCopyMessageOf(isCopied)?.let(viewModel.messageSink::sendMessage)
+                    if (isCopied) viewModel.dialogHost.dismissDialog()
                 }
             }
         },

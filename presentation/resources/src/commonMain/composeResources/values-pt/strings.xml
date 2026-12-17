@@ -1884,6 +1884,7 @@
     <string name="share_stop">Parar de compartilhar</string>
     <string name="share_stop_confirmation">Parar de compartilhar “%1$s”? O link deixa de funcionar para todos. As cópias que as pessoas já importaram continuam delas.</string>
     <string name="share_link_copied">Link copiado</string>
+    <string name="share_link_not_copied">Não foi possível copiar o link. Tente novamente.</string>
     <string name="share_qr_code_saved">QR code salvo</string>
     <string name="share_stop_failed">Não foi possível parar de compartilhar. O link ainda funciona.</string>
     <string name="share_stop_failed_network">Parar um compartilhamento exige conexão com o Dropbox. O link ainda funciona.</string>

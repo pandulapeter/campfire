@@ -9,11 +9,39 @@
  */
 package com.pandulapeter.campfire.presentation.ui.platform
 
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.Clipboard
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
-@OptIn(ExperimentalComposeUiApi::class)
-actual fun plainTextClipEntry(text: String) = ClipEntry(StringSelection(text))
+/** Written through AWT rather than Compose's clipboard, which drops a busy clipboard's refusal ([awtClipboardCopy]). */
+actual suspend fun Clipboard.copyText(text: String) = awtClipboardCopy {
+    val selection = StringSelection(text)
+    Toolkit.getDefaultToolkit().systemClipboard.setContents(selection, selection)
+}
+
+/**
+ * Whether [write] put its text on the system clipboard. The clipboard is busy while another application holds it open
+ * (on Windows, any that reads or writes it), which AWT says with an `IllegalStateException`: it is written once more a
+ * moment later, as it is read ([awtClipboardText]), and a second refusal is a copy not made.
+ */
+internal suspend fun awtClipboardCopy(write: () -> Unit): Boolean = withContext(Dispatchers.IO) {
+    try {
+        write()
+        true
+    } catch (_: IllegalStateException) {
+        delay(BUSY_CLIPBOARD_RETRY_MILLIS)
+        try {
+            write()
+            true
+        } catch (exception: IllegalStateException) {
+            println("Could not copy to the clipboard: ${exception.message}")
+            false
+        }
+    }
+}
 
 actual val isCopyConfirmedBySystem = false
