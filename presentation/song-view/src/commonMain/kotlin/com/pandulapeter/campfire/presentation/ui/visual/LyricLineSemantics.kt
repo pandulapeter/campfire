@@ -50,11 +50,12 @@ internal fun Modifier.lyricLineSemantics(
     val editWords = stringResource(Res.string.visual_edit_words)
     val actions = buildList {
         add(CustomAccessibilityAction(stringResource(Res.string.visual_add_chord)) { onChordClicked(LyricChordPlace(line, null, 0, null)).let { true } })
+        val brackets = ChordProLyricChords.bracketsOf(lyrics)
         lyrics.chords.forEachIndexed { index, chord ->
             val name = shown.chords[index].name
             val change = CustomAccessibilityAction(textResource(Res.string.visual_chord_change, name)) { onChordClicked(lyricChordPlaceOf(line, lyrics, index)).let { true } }
             if (chord.isMark) add(change)
-            val bracket = ChordProLyricChords.bracketOf(lyrics, index) ?: return@forEachIndexed
+            val bracket = brackets[index] ?: return@forEachIndexed
             add(change)
             add(CustomAccessibilityAction(textResource(Res.string.song_details_attachment_remove, name)) { onChordRemoved(bracket).let { true } })
             val isRightToLeft = isRunRightToLeftAt(lyrics.text, chord.position, isLineRightToLeft)

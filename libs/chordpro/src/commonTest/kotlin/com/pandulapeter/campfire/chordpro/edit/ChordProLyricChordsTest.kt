@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -120,6 +121,13 @@ class ChordProLyricChordsTest {
         assertNull(ChordProLyricChords.wordStepOf(lyrics, 12, isForward = true))
         assertNull(ChordProLyricChords.wordStepOf(lyrics, 0, isForward = false))
     }
+
+    @Test
+    fun `every chord of one long line is placed and stepped in time that stays in proportion to the line`() =
+        assertTakesTimeInProportion(wholeSize = 64 * 256, inputOf = { chords -> ChordProParser.parseLyrics("[C]la ".repeat(chords)) }) { lyrics ->
+            ChordProLyricChords.bracketsOf(lyrics)
+            lyrics.chords.forEach { chord -> listOf(false, true).forEach { ChordProLyricChords.wordStepOf(lyrics, chord.position, isForward = it) } }
+        }
 
     @Test
     fun `a chord added after a bracket nothing closes leaves the words as they were`() {

@@ -28,9 +28,12 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 public object ChordProLyricChords {
 
     /** The place among the brackets of its line of the chord [chord] of [lyrics], or null for a mark or none at all. */
-    public fun bracketOf(lyrics: ChordProLine.Lyrics, chord: Int): Int? {
-        val named = lyrics.chords.getOrNull(chord)?.takeUnless { it.isMark } ?: return null
-        return lyrics.chords.subList(0, chord).count { !it.isMark }.takeIf { named.name.isNotEmpty() }
+    public fun bracketOf(lyrics: ChordProLine.Lyrics, chord: Int): Int? = bracketsOf(lyrics).getOrNull(chord)
+
+    /** [bracketOf] for every chord of [lyrics] in one pass, for a reader that asks about all of them. */
+    public fun bracketsOf(lyrics: ChordProLine.Lyrics): List<Int?> {
+        var count = 0
+        return lyrics.chords.map { chord -> if (chord.isMark) null else count++.takeIf { chord.name.isNotEmpty() } }
     }
 
     /**
@@ -46,8 +49,9 @@ public object ChordProLyricChords {
      */
     public fun wordStepOf(lyrics: ChordProLine.Lyrics, position: Int, isForward: Boolean): Int? {
         val words = lyrics.text
-        val starts = words.indices.filter { !words[it].isWhitespace() && (it == 0 || words[it - 1].isWhitespace()) }
-        return if (isForward) starts.firstOrNull { it > position } else starts.lastOrNull { it < position }
+        // From the chord outwards, since it is asked of every chord of a line.
+        val places = if (isForward) (position + 1).coerceAtLeast(0)..words.lastIndex else minOf(position - 1, words.lastIndex) downTo 0
+        return places.firstOrNull { !words[it].isWhitespace() && (it == 0 || words[it - 1].isWhitespace()) }
     }
 
     /** [text] with the chord [bracket] of the line [line] named [name] (written as `[name]`). */
