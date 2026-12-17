@@ -116,6 +116,9 @@ chrome.on('exit', (code) => finish(1, `Chrome exited (${code}) during ${flowName
 let nextId = 0;
 const pending = new Map();
 const thrown = [];
+// Whether the page's graphics are gone and the page has not started again: Skia then complains on the console about each
+// shader of a frame it was drawing, which is the loss itself and no failure of the app's.
+let isGraphicsLost = false;
 let buffer = '';
 chrome.stdio[4].on('data', (chunk) => {
     buffer += chunk;
@@ -131,7 +134,8 @@ chrome.stdio[4].on('data', (chunk) => {
             thrown.push(details.exception?.description ?? details.text);
         } else if (message.method === 'Runtime.consoleAPICalled') {
             const text = message.params.args.map((argument) => argument.value ?? argument.description ?? '').join(' ');
-            if (message.params.type === 'error' || message.params.type === 'assert' || text.includes('Exception')) {
+            const isFailure = message.params.type === 'error' || message.params.type === 'assert' || text.includes('Exception');
+            if (isFailure && !(isGraphicsLost && message.params.type === 'error')) {
                 thrown.push(`console.${message.params.type}: ${text}`);
             }
         }
@@ -438,6 +442,7 @@ async function waitForField(passes, words, timeout = STEP_TIMEOUT / 3) {
 
 /** Takes the app's WebGL context away, as a crash of the browser's graphics process does. */
 async function loseGraphics() {
+    isGraphicsLost = true;
     await evaluate(`(() => {
         const find = (root) => {
             for (const element of root.querySelectorAll('*')) {
@@ -447,6 +452,12 @@ async function loseGraphics() {
         };
         find(document).getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
     })()`);
+}
+
+/** Waits for the page to have started again after [loseGraphics], marked with `isBeforeRestart` before it. */
+async function waitForRestart() {
+    await waitForPage('!window.isBeforeRestart');
+    isGraphicsLost = false;
 }
 
 /** Waits for the expression to be true in the page. */
@@ -602,13 +613,13 @@ try {
         await evaluate('window.isBeforeRestart = true');
         await loseGraphics();
         // The app goes on running behind a blank canvas, its field with it, so the field alone would say nothing.
-        await waitForPage('!window.isBeforeRestart');
+        await waitForRestart();
         await waitForField((field) => field === 'x', 'held the unsaved "x" again', START_TIMEOUT);
         await loseGraphics();
         await waitForPage(`/^Campfire cannot show its screen here/.test(document.getElementById('splash-message')?.textContent)`);
         await evaluate('window.isBeforeRestart = true');
         await evaluate(`document.getElementById('splash-retry').click()`);
-        await waitForPage('!window.isBeforeRestart');
+        await waitForRestart();
         await waitForField((field) => field === 'x', 'held the unsaved "x" after trying again', START_TIMEOUT);
     });
 } catch (error) {
