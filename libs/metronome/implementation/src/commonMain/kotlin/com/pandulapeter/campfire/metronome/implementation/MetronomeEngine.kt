@@ -383,20 +383,7 @@ internal class MetronomeEngine(
             }
             val nextFrame = listOfNotNull(pending.firstOrNull()?.frame, pendingHits.firstOrNull()?.let(::releaseFrameOf)).minOrNull()
             val remainingMillis = nextFrame?.let { (it - heardFrame) * 1_000 / stream.sampleRate }
-            val wait = when {
-                // Nothing heard yet (Android before its first timestamp answers -1), or nothing released yet this session
-                // (the silent output hears frame 0 the moment it starts): poll closely.
-                heardFrame < 0 || !hasReleased -> RELEASE_INTERVAL_MILLIS
-                // A tick is rendered about a queue's depth (AudioOutput.QUEUED_SECONDS) before it is heard, so one chunk's
-                // wait never misses one arriving.
-                remainingMillis == null -> MAX_RELEASE_WAIT_MILLIS
-                // Only Android's position moves continuously; the others move in steps of up to about a chunk, and a wait
-                // computed straight to the tick could end just before the step that passes it and then wait a whole
-                // chunk more. Near the tick the loop polls closely instead, so it is released within a poll of that step.
-                remainingMillis <= NEAR_RELEASE_MILLIS -> RELEASE_INTERVAL_MILLIS
-                else -> (remainingMillis - NEAR_RELEASE_MILLIS).coerceIn(1L, MAX_RELEASE_WAIT_MILLIS)
-            }
-            delay(wait)
+            delay(releaseWaitMillis(heardFrame = heardFrame, hasReleased = hasReleased, remainingMillis = remainingMillis))
         }
     }
 
@@ -487,9 +474,6 @@ internal class MetronomeEngine(
 
     private companion object {
         const val BEAT_BUFFER = 16
-        const val RELEASE_INTERVAL_MILLIS = 5L
-        const val MAX_RELEASE_WAIT_MILLIS = (AudioOutput.CHUNK_SECONDS * 1000).toLong()
-        const val NEAR_RELEASE_MILLIS = 50L
         const val PREVIEW_HOLD_MILLIS = 1_500L
         const val CLOSE_TIMEOUT_MILLIS = 1_000L
     }
