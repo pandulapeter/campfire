@@ -116,10 +116,27 @@ function campfireLoopingSymbol(voices) {
 
 // Reads the tune. What abc2svg throws over the gap a refused note leaves says nothing about the tune, so it is dropped.
 function campfireRead(abc, source, refusals) {
+	campfireRefusePatterns(source, refusals)
+	if (refusals.length > 0) return
 	try {
 		abc.tosvg("tune", source)
 	} catch (error) {
 		if (refusals.length == 0) throw error
+	}
+}
+
+// abc2svg runs the words of %%select, %%tune, and %%voice as regular expressions, and builds one from the names
+// %%chordnames and %%jazzchord replace, over text as long as the tune: a quantifier there can backtrack for longer than
+// the app lives (`(a+)+$` over a title of forty a's), and nothing can interrupt it on the web and iOS. Where such a line
+// may be is not worth telling apart from abc2svg's reading (a comment, a lyric, an inline field), so any line naming one
+// of them with a quantifier after it is refused, which a tune drawn on one page has no use for.
+var CAMPFIRE_PATTERN_LINE = /(%%|I:)[ \t]*(select|tune|voice|chordnames|jazzchord)[^\n]*?[*+?{]/g
+
+function campfireRefusePatterns(source, refusals) {
+	var match
+	CAMPFIRE_PATTERN_LINE.lastIndex = 0
+	while ((match = CAMPFIRE_PATTERN_LINE.exec(source)) != null) {
+		refusals.push({ message: "A pattern abc2svg could search forever", offset: match.index, file: source })
 	}
 }
 

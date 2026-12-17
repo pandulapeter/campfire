@@ -31,7 +31,10 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
   a tune that hangs the app). The wrapper of each instance's `new_note` refuses a length divided by zero or over
   `CAMPFIRE_MAX_NOTE_LENGTH` units (`C/0`, `C4294967296`; its 32-bit halving loop never ends); every one is reported
   where it stands, and nothing is drawn or heard. The wrapper of `voice_adj` refuses a voice whose symbols loop back
-  (an inline key, then a `%%transpose` ending the voice), before abc2svg walks them. The bundle is not patched for it, being bundled unmodified.
+  (an inline key, then a `%%transpose` ending the voice), before abc2svg walks them. Where no hook comes first, the
+  host may read the text only generously, refusing more than abc2svg would run: any line naming `%%select`, `%%tune`,
+  `%%voice`, `%%chordnames`, or `%%jazzchord` with a regular expression quantifier after it (abc2svg runs their words
+  as patterns, which can backtrack for ever). The bundle is never patched for any of this, being bundled unmodified.
 - The host returns abc2svg's messages after the systems, with the line and column it passes to `errmsg`
   (`AbcMessages.kt` takes the format lines off); an unknown decoration, which it names without a position, is placed on
   every one written. The tune's U+0000 to U+0002, the output's separators, are blanked first, so positions hold.

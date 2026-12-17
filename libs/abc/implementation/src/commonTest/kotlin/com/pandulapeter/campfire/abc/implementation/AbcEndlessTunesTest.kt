@@ -55,6 +55,21 @@ class AbcEndlessTunesTest {
     }
 
     @Test
+    fun `a pattern with a quantifier that abc2svg would search with is refused where it is named`() = runTest {
+        val title = "T:" + "a".repeat(40) + "b"
+        listOf(
+            "%%select (a+)+$\nX:1\n$title\nK:C\nC|\n",
+            "%%tune (a+)+$\n%%scale 1\n%%tune end\nX:1\n$title\nK:C\nC|\n",
+            "X:1\n$title\nK:C\n%%voice (a+)+$\n%%scale 1\nC|\n",
+        ).forEach { tune ->
+            val rendering = assertIs<AbcRendering.Failed>(renderer.render(tune, width = 800, transposition = 0), tune)
+            assertEquals(listOf(tune.lines().indexOfFirst { "(a+)+" in it } to 0), rendering.messages.map { it.line to it.column })
+            assertIs<AbcPerformance.Failed>(renderer.perform(tune, transposition = 0), tune)
+        }
+        assertIs<AbcRendering.Systems>(renderer.render("X:1\nK:C\n%%chordnames C:Do,D:Re\n\"C\"C \"D\"D|\n", width = 800, transposition = 0))
+    }
+
+    @Test
     fun `a zero or a long number outside a note length is drawn and heard`() = runTest {
         listOf(
             "C/10 D/02 E0/2 F/|",
