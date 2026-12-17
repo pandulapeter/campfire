@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -16,16 +18,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 
 /**
  * A quiet line in a chart offering one edit it can make, never made by itself: what it would do ([text]) and the one
- * press that does it or opens its sheet ([action], [onAction]), beside it while the text's longest word still fits there,
- * else under it, so a large text size never squeezes the text to a letter a line. At most [SUGGESTION_MAX_WIDTH] wide,
- * so on a wide window the button stays by the words it answers.
+ * press that does it or opens its sheet ([action], [onAction]), beside it while the text stands there on one line, else
+ * under it: a sentence beside a button as long as itself would wrap to a word or two a line on a phone. At most
+ * [SUGGESTION_MAX_WIDTH] wide, so on a wide window the button stays by the words it answers.
  */
 @Composable
 fun SuggestionRow(
@@ -49,17 +51,17 @@ internal fun SuggestionContent(
     textColor: Color,
     action: String,
     onAction: () -> Unit,
-) = LabeledControlRow(
+) = FlowRow(
     modifier = modifier,
-    label = {
-        Text(
-            modifier = Modifier.padding(horizontal = 8.dp),
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = textColor,
-        )
-    },
+    horizontalArrangement = Arrangement.SpaceBetween,
+    itemVerticalAlignment = Alignment.CenterVertically,
 ) {
+    Text(
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = textColor,
+    )
     TextButton(onClick = onAction) {
         Text(action)
     }
