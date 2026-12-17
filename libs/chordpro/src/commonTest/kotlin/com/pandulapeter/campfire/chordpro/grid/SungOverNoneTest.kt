@@ -99,7 +99,7 @@ class SungOverNoneTest {
     fun `a reserved name is never written as a label and a hidden grid of that name is numbered`() {
         assertEquals("{start_of_grid: None 2}", ChordProSectionStarts.startOf("grid", "None"))
         assertEquals("{start_of_verse: label=\"none 2\"}", ChordProSectionStarts.startOf("verse", "none"))
-        val written = ChordProOwnGrids.withOwnGrids("[G]One [C]two", listOf(OwnGrid(NewGridSection(label = "none", bars = listOf(listOf(listOf("G")))), listOf(0))))
+        val written = (ChordProAddedBacking.withBackingAdded("[G]One [C]two", section = 0, label = "none", beatsPerBar = 4) as BackingAddition.Written).text
         assertEquals(listOf("none 2"), ChordProGridSections.sectionsOf(written).map { it.label })
         assertEquals(listOf(0), ChordProSungSections.sectionsOf(written).map { it.grid })
     }

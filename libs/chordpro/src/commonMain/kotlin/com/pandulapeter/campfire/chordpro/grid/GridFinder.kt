@@ -50,6 +50,14 @@ internal class GridFinder(song: ChordProSong) {
     /** The grids of each name ([names]) by [SungOverDirectives.nameKeyOf], in the order the file writes them. */
     private val byName = grids.filter { names[it.environment] != null }.groupBy { SungOverDirectives.nameKeyOf(names.getValue(it.environment)!!) }
 
+    /**
+     * The name of each grid that name finds, by its environment, so that a directive naming it plays it: an unnamed grid,
+     * and one a grid before it shares a name with, have none.
+     */
+    val findableNames: Map<Int, String> by lazy {
+        names.mapNotNull { (environment, name) -> name?.takeIf { named(it)?.environment == environment }?.let { environment to it } }.toMap()
+    }
+
     /** The hidden grids of each label by [SungOverDirectives.labelKeyOf], reserved and empty keys left out, in order. */
     private val hiddenByLabel = grids
         .filter { it.isHidden && it.label != null && !SungOverDirectives.isReserved(it.label) }

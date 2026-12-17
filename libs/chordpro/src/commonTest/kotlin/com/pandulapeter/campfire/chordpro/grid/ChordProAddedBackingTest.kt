@@ -242,4 +242,156 @@ class ChordProAddedBackingTest {
             },
         ) { text -> ChordProAddedBacking.withBackingAddedEverywhere(text, { "Verse ${it + 1}" }, beatsPerBar = 4) }
     }
+
+    private val versesAndChorus = "{title: Song}\n\n{start_of_verse}\n[G]One [C]two\n{end_of_verse}\n\n{x_campfire_over: label=\"Gone\"}\n{x_campfire_style: folk}\n" +
+        "[G]Three\n[C]four\n\n{start_of_chorus}\n[D]Five\n{end_of_chorus}"
+
+    private fun backed(text: String, section: Int, label: String) = written(ChordProAddedBacking.withBackingAdded(text, section, label, beatsPerBar = 4)).text
+
+    private fun backedEverywhere(text: String) = written(ChordProAddedBacking.withBackingAddedEverywhere(text, { "Part ${it + 1}" }, beatsPerBar = 4)).text
+
+    @Test
+    fun `the sections sharing a section’s chords are those with no backing whatever their line breaks`() {
+        fun given(text: String, section: Int): List<Int> {
+            val before = ChordProSungSections.sectionsOf(text)
+            val after = (ChordProAddedBacking.withBackingAdded(text, section, "Part", beatsPerBar = 4) as? BackingAddition.Written)?.text ?: text
+            return before.zip(ChordProSungSections.sectionsOf(after)).filter { (was, now) -> !was.isBacked && now.isBacked }.map { (was, _) -> was.section }
+        }
+        assertEquals(listOf(0, 1), given(versesAndChorus, section = 0))
+        assertEquals(listOf(2), given(versesAndChorus, section = 2))
+        val sung = "{start_of_grid: A}\n| G | C |\n{end_of_grid}\n\n{x_campfire_over: A}\n[G]One [C]two\n\n[G]Three [C]four"
+        assertEquals(listOf(2), given(sung, section = 2))
+        assertEquals(emptyList(), given("No chords", section = 0))
+    }
+
+    @Test
+    fun `a hidden grid is written before the first of its sections and each of them is sung over it`() {
+        val written = backed(versesAndChorus, section = 0, label = "Verse")
+        val grid = ChordProGridSections.sectionsOf(written).single()
+        assertEquals("Verse", grid.label)
+        assertTrue(grid.isHidden, written)
+        val sections = ChordProSungSections.sectionsOf(written)
+        assertEquals(listOf("Verse", "Verse", null), sections.map { it.sungOver?.name })
+        assertEquals(listOf(null, "folk", null), sections.map { it.sungOver?.styleName })
+        assertEquals(listOf(0, 0, null), sections.map { it.grid })
+        assertEquals(listOf(1, 1, 1), sections.map { it.gridsBefore })
+        val lines = written.lines()
+        assertTrue(lines.indexOf("{end_of_grid}") < lines.indexOf("{start_of_verse}"), written)
+        assertTrue(lines.indexOf("{title: Song}") < lines.indexOfFirst { it.startsWith("{start_of_grid") }, written)
+    }
+
+    @Test
+    fun `a hidden grid goes before the directive heading a paragraph and its name is made unique`() {
+        val written = backed("{start_of_grid: Verse}\n| D |\n{end_of_grid}\n\n{x_campfire_over: Nothing}\n[G]One [C]two", section = 1, label = "Verse")
+        assertEquals(listOf("Verse", "Verse 2"), ChordProGridSections.sectionsOf(written).map { it.label })
+        val lines = written.lines()
+        assertTrue(lines.lastIndexOf("{end_of_grid}") < lines.indexOfFirst { it.startsWith("{x_campfire_over") }, written)
+        assertEquals(listOf(1), ChordProSungSections.sectionsOf(written).map { it.grid })
+    }
+
+    @Test
+    fun `several hidden grids are written at once each before its own sections`() {
+        val written = written(ChordProAddedBacking.withBackingAddedEverywhere(versesAndChorus, listOf("Verse", "Verse", "Chorus")::get, beatsPerBar = 4)).text
+        assertEquals(listOf("Verse", "Chorus"), ChordProGridSections.sectionsOf(written).map { it.label })
+        assertEquals(listOf(0, 0, 1), ChordProSungSections.sectionsOf(written).map { it.grid })
+    }
+
+    @Test
+    fun `a grid of no name is not written and the sections that have one are given theirs`() {
+        assertEquals(BackingAddition.Refused(BackingAddition.Reason.NO_FREE_NAME), ChordProAddedBacking.withBackingAdded(versesAndChorus, 0, " ", 4))
+        assertEquals(BackingAddition.Refused(BackingAddition.Reason.NOTHING_TO_BACK), ChordProAddedBacking.withBackingAddedEverywhere(versesAndChorus, { "" }, 4))
+        val added = written(ChordProAddedBacking.withBackingAddedEverywhere(versesAndChorus, listOf(" ", " ", "Chorus")::get, beatsPerBar = 4))
+        assertEquals(1, added.parts)
+        assertEquals(listOf(null, "Chorus"), listOf(0, 2).map { ChordProSungSections.sectionsOf(added.text)[it].sungOver?.name })
+    }
+
+    @Test
+    fun `a grid is written in the names the song writes its chords in and read back as the section’s chords`() {
+        mapOf(
+            "German" to listOf("C", "H", "Em"),
+            "German minor" to listOf("C", "H7", "e"),
+            "Latin" to listOf("Do", "Si", "Mim"),
+            "standard" to listOf("C", "B", "Bb"),
+        ).forEach { (notation, names) ->
+            // Nothing else in the second file says which notation its first verse is in.
+            val text = text("{start_of_verse}", "[${names[0]}]One [${names[1]}]two", "[${names[2]}]three", "{end_of_verse}", "", "{start_of_chorus}", "[${names[2]}]Four [${names[0]}]five", "{end_of_chorus}")
+            listOf(backed(text, section = 0, label = "Verse 1"), backedEverywhere(text)).forEach { written ->
+                assertTrue("| ${names[0]} | ${names[1]} | ${names[2]} | ${names[2]} |" in written, "$notation: $written")
+                val verse = ChordProSungSections.sectionsOf(written).first()
+                assertTrue(verse.isMatched, "$notation: $written")
+                assertEquals(ChordProSungSections.sectionsOf(text).first().lines, verse.lines, notation)
+            }
+        }
+    }
+
+    @Test
+    fun `sections left open each play the bars of their own chords`() {
+        val text = text("{title: Song}", "", "{start_of_verse}", "[C]One [G]two", "", "{start_of_verse}", "[D]Three [A]four", "", "{start_of_chorus}", "[E]Five [F]six")
+        val everywhere = ChordProSungSections.sectionsOf(backedEverywhere(text))
+        assertEquals(listOf("Part 1", "Part 2", "Part 3"), everywhere.map { it.sungOver?.name })
+        assertEquals(listOf(true, true, true), everywhere.map { it.isMatched })
+        assertEquals(ChordProSungSections.sectionsOf(text).map { it.lines }, everywhere.map { it.lines })
+        val last = ChordProSungSections.sectionsOf(backed(text, section = 2, label = "Chorus"))
+        assertEquals(listOf(false, false, true), last.map { it.isMatched })
+    }
+
+    @Test
+    fun `a section holding several directives is left with the one it is played by`() {
+        val text = text("{start_of_verse}", "{x_campfire_over: Gone}", "{x_campfire_over: Lost}", "{x_campfire_style: folk}", "[C]One [G]two", "{end_of_verse}", "", "[D]Three [A]four")
+        val written = backedEverywhere(text)
+        assertEquals(listOf("Part 1", "Part 2"), sungOver(written))
+        assertEquals(2, written.lines().count { it.startsWith("{x_campfire_over") }, written)
+        assertEquals(listOf("folk", null), ChordProSungSections.sectionsOf(written).map { it.sungOver?.styleName })
+    }
+
+    @Test
+    fun `a section matching only a grid that cannot be folded is given bars of its own`() {
+        val text = text(
+            "{start_of_grid: Intro}", "| G | C | G | C |", "{end_of_grid}", "",
+            "{start_of_chorus}", "{x_campfire_over: label=\"Intro\" times=\"16\"}", "[D]Sing", "{end_of_chorus}", "",
+            "[G]One [C]two",
+        )
+        listOf(backed(text, section = 2, label = "Part"), backedEverywhere(text)).forEach { written ->
+            assertTrue("| G | C | G | C |" in written, written)
+            val sections = ChordProSungSections.sectionsOf(written)
+            assertEquals(listOf(16, 1), sections.map { it.times })
+            assertTrue(sections.last().isMatched, written)
+        }
+    }
+
+    @Test
+    fun `one section asked for is written as all of them are where only it waits`() {
+        val text = text("{start_of_grid: Riff}", "| G | C | G | C |", "{end_of_grid}", "", "{start_of_verse: First}", "[G]One [C]two", "{end_of_verse}", "", "Only words", "", "{chorus}")
+        val one = ChordProAddedBacking.withBackingAdded(text, section = 1, label = "Part 1", beatsPerBar = 4)
+        assertEquals(written(one), ChordProAddedBacking.withBackingAddedEverywhere(text, { "Part ${it + 1}" }, beatsPerBar = 4))
+    }
+
+    @Test
+    fun `a section saying none keeps it when every section is given backing and plays a later one’s bars only when asked for`() {
+        val text = text("{start_of_verse}", "{x_campfire_over: none}", "[G]One [C]two", "{end_of_verse}", "", "{start_of_verse}", "[G]Three [C]four", "{end_of_verse}")
+        val everywhere = backedEverywhere(text)
+        assertEquals(listOf(null, "Part 2"), sungOver(everywhere))
+        assertEquals(listOf(true, false), ChordProSungSections.sectionsOf(everywhere).map { it.isNone })
+        val verse = ChordProSungSections.sectionsOf(everywhere).first().section
+        assertEquals(listOf("Part 2", "Part 2"), sungOver(backed(everywhere, verse, label = "Verse")))
+        assertEquals(listOf("Verse", "Verse"), sungOver(backed(text, section = 0, label = "Verse")))
+    }
+
+    @Test
+    fun `a new grid takes no name a tab a section plays or a hidden grid bound by its label answers to`() {
+        val tab = text(
+            "{start_of_tab: Part 3}", "  G       C", "e|-3-3-3-3-|-0-0-0-0-|", "{end_of_tab}", "",
+            "{start_of_verse}", "{x_campfire_over: Part 3}", "[G]One [C]two", "{end_of_verse}", "",
+            "[A]Three [E]four", "", "[D]Five [A]six",
+        )
+        val written = backedEverywhere(tab)
+        assertEquals(listOf("Part 3", "Part 2", "Part 3 2"), sungOver(written))
+        assertTrue(ChordProSungSections.sectionsOf(written).all { it.isMatched }, written)
+        val bound = text(
+            "[A]Three [E]four", "", "{start_of_grid: Pre-Chorus}", "{x_campfire_hidden}", "| G | C |", "{end_of_grid}", "",
+            "{start_of_verse: Prechorus}", "[G]One [C]two", "{end_of_verse}",
+        )
+        val sections = ChordProSungSections.sectionsOf(backed(bound, section = 0, label = "Prechorus"))
+        assertEquals(listOf(true, true), sections.map { it.isMatched })
+    }
 }

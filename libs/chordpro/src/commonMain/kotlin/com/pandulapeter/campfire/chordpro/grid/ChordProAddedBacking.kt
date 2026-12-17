@@ -23,23 +23,45 @@ public object ChordProAddedBacking {
 
     /**
      * [text] with the lyric section [section] ([LyricSection.section]) given backing, a new grid labelled [label] (or the
-     * label numbered, [ChordProOwnGrids]) of bars of [beatsPerBar] beats where no grid matches it, or why not.
+     * label numbered) of bars of [beatsPerBar] beats where no grid matches it, or why not.
      */
     public fun withBackingAdded(text: String, section: Int, label: String, beatsPerBar: Int): BackingAddition {
-        val sections = ChordProSungSections.sectionsOf(text, SectionMatches.SUGGESTIONS)
-        val lyric = sections.firstOrNull { it.section == section && !it.isRecall } ?: return BackingAddition.Refused(BackingAddition.Reason.NOT_A_LYRIC_SECTION)
-        if (lyric.lines.isEmpty()) return BackingAddition.Refused(BackingAddition.Reason.NO_CHORDS)
-        if (lyric.isBacked) return BackingAddition.Refused(BackingAddition.Reason.ALREADY_BACKED)
-        val names = ChordProSungSections.gridNamesOf(text)
-        lyric.matchingGrids.firstOrNull { it.environment in names }?.let { match ->
-            return sungOver(ChordProGridFolds.withFoldFor(text, section, match.environment), section, names.getValue(match.environment), times = null)
+        val plan = BackingPlan(text)
+        val place = plan.sections.indexOfFirst { it.section == section }
+        return when {
+            place < 0 -> BackingAddition.Refused(BackingAddition.Reason.NOT_A_LYRIC_SECTION)
+            plan.sections[place].lines.isEmpty() -> BackingAddition.Refused(BackingAddition.Reason.NO_CHORDS)
+            plan.isBacked(place) -> BackingAddition.Refused(BackingAddition.Reason.ALREADY_BACKED)
+            else -> written(plan, listOf(place), { label }, beatsPerBar) ?: BackingAddition.Refused(BackingAddition.Reason.NO_FREE_NAME)
         }
-        val sung = ChordProOwnGrids.sharingChordsWith(sections, lyric).filter { index -> index == section || sections.none { it.section == index && it.isNone } }
-        val grid = ChordProChartFromChords.sectionOf(label, lyric.lines, beatsPerBar)
-        val written = labelsOf(label).firstNotNullOfOrNull { candidate ->
-            ChordProOwnGrids.withOwnGrids(text, listOf(OwnGrid(grid.copy(label = candidate), sung))).takeUnless { capturesOthers(sections, it, sung) }
-        } ?: return BackingAddition.Refused(BackingAddition.Reason.NO_FREE_NAME)
-        return BackingAddition.Written(written, newGrids = 1, parts = sung.size)
+    }
+
+    /**
+     * [text] with every lyric section that holds chords, plays nothing (no grid, tab, or tune), and does not say `none` given backing as
+     * [withBackingAdded] gives it, in the order they are sung, each labelled by [labelOf] its place among the song's
+     * lyric sections that are no recall (which no grid written moves, as a grid is no lyric section).
+     */
+    public fun withBackingAddedEverywhere(text: String, labelOf: (place: Int) -> String, beatsPerBar: Int): BackingAddition {
+        val plan = BackingPlan(text)
+        return written(plan, plan.sections.indices.filter(plan::isWaiting), labelOf, beatsPerBar) ?: BackingAddition.Refused(BackingAddition.Reason.NOTHING_TO_BACK)
+    }
+
+    /** What giving each of [places] its backing writes, one sung over the grid of a section before it passed over; null where none was given any. */
+    private fun written(start: BackingPlan, places: List<Int>, labelOf: (place: Int) -> String, beatsPerBar: Int): BackingAddition.Written? {
+        var plan = start
+        var newGrids = 0
+        var parts = 0
+        places.forEach { place ->
+            if (plan.isBacked(place)) return@forEach
+            if (plan.isFoldNeeded(place)) {
+                newGrids += plan.newGridCount
+                parts += plan.partCount
+                plan = plan.foldedFor(place)
+            }
+            plan.give(place, labelOf(place), beatsPerBar)
+        }
+        parts += plan.partCount
+        return if (parts == 0) null else BackingAddition.Written(plan.applied(), newGrids + plan.newGridCount, parts)
     }
 
     /**
@@ -65,46 +87,4 @@ public object ChordProAddedBacking {
         val styleName = ChordProParser.readAsWritten(text).groups.getOrNull(section)?.styleName
         return BackingAddition.Written(ChordProSungSections.withSungOver(text, section, name, styleName, times), newGrids = 0, parts = 1)
     }
-
-    /**
-     * [text] with every lyric section that holds chords, plays nothing (no grid, tab, or tune), and does not say `none` given backing as
-     * [withBackingAdded] gives it, in the order they are sung, each labelled by [labelOf] its place among the song's
-     * lyric sections that are no recall (which no grid written moves, as a grid is no lyric section). The song is read
-     * once for as many of them as can be written together ([AddedBackingRound]), never once for each.
-     */
-    public fun withBackingAddedEverywhere(text: String, labelOf: (place: Int) -> String, beatsPerBar: Int): BackingAddition {
-        var written = text
-        var newGrids = 0
-        var parts = 0
-        while (true) {
-            val round = AddedBackingRound(written).written(labelOf, beatsPerBar)
-            written = round.text
-            newGrids += round.newGrids
-            parts += round.parts
-            val place = round.next ?: break
-            val section = ChordProSungSections.sectionsOf(written, SectionMatches.NONE).filterNot { it.isRecall }[place].section
-            val added = withBackingAdded(written, section, labelOf(place), beatsPerBar) as? BackingAddition.Written ?: break
-            if (added.text == written) break
-            written = added.text
-            newGrids += added.newGrids
-            parts += added.parts
-        }
-        return if (parts == 0) BackingAddition.Refused(BackingAddition.Reason.NOTHING_TO_BACK) else BackingAddition.Written(written, newGrids, parts)
-    }
-
-    /** [label], then it numbered: a name the song's grids already answer to is numbered by [ChordProOwnGrids] too. */
-    internal fun labelsOf(label: String) = sequenceOf(label) + (2..MAX_LABEL_NUMBER).asSequence().map { "$label $it" }
-
-    /**
-     * Whether a section of [before] other than [sung] that played nothing plays something in [after]: bound by its label
-     * or kind's name to the grid just written ([SungOver.isImplicit]), which nobody asked for. A grid is no lyric section,
-     * so the lyric sections keep their order and count.
-     */
-    private fun capturesOthers(before: List<LyricSection>, after: String, sung: List<Int>): Boolean {
-        val shifted = ChordProSungSections.sectionsOf(after, SectionMatches.NONE)
-        return before.zip(shifted).any { (was, now) -> !was.isRecall && was.section !in sung && !was.isBacked && now.grid != null }
-    }
-
-    /** How far a label is numbered before giving up; a song never holds that many grids of one name. */
-    private const val MAX_LABEL_NUMBER = 64
 }
