@@ -58,11 +58,14 @@ internal class EditorBackingField(
         val written = fieldTextOf(text)
         val isMerged = continues(merge) && textFieldState.undoState.canUndo
         if (isMerged) textFieldState.undoState.undo()
-        if (written != textFieldState.text.toString()) {
+        val isChanged = written != textFieldState.text.toString()
+        if (isChanged) {
             summaryCache.clear()
             textFieldState.replaceChanged(written)
         }
-        lastMerge = merge
+        // An edit that leaves the field as it was (a run of steps back where it began) has no step of its own in the history,
+        // so the next one naming its merge must not take back the step before it, which is something else the player wrote.
+        lastMerge = merge.takeIf { isChanged }
         lastWritten = written
     }
 }
