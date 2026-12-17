@@ -115,6 +115,16 @@ class ReadAsImportedFilesTest {
     }
 
     @Test
+    fun `a named file that is not there says so and does not lose the one next to it`() {
+        val root = folder { file("a.cho") }
+
+        val files = listOf(File(root, "gone.cho").absolutePath, File(root, "a.cho").absolutePath).readAsImportedFiles(receiver = null)
+
+        assertEquals(listOf("gone.cho", "a.cho"), files.map { it.name })
+        assertEquals(listOf(ImportedFile.UnreadReason.COULD_NOT_READ, null), files.map { it.unreadReason })
+    }
+
+    @Test
     fun `a file named on its own is handed over whatever it is called, to be reported as skipped`() {
         val root = folder { file("photo.jpg") }
 

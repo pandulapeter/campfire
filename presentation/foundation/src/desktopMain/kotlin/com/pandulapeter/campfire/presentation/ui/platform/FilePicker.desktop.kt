@@ -171,8 +171,8 @@ private fun File.withExtensionOf(offeredName: String): File {
  * worth it (an archive or a text under another name, never a photo or a recording by its name), and otherwise handed
  * over unread, to be reported as skipped, so that a
  * folder of photos is not read whole one file at a time. A file that was named itself is read whatever it is called. A
- * file that cannot be read is handed over empty, which the import reports as skipped, as on Android; one bad file still
- * does not lose the ones next to it.
+ * file that cannot be read, or a named one that is not there, is handed over empty, which the import reports as
+ * skipped, as on Android; one bad file still does not lose the ones next to it.
  *
  * With a [receiver], an archive is not read but received into the staging folder, its copy
  * starting at once over a stream opened as it arrives (`Files.newInputStream`, which Windows opens with delete sharing,
@@ -201,7 +201,10 @@ fun List<String>.readAsImportedFiles(receiver: ArchiveReceiver? = archiveReceive
             } else if (file.isFile) {
                 budget.read(name = file.name, size = file.length()) { file.readBytes() }
             } else {
-                null
+                // Reported rather than dropped: the user asked for it by opening it. On Windows the launcher also hands
+                // over a name outside the system's code page with a question mark for every such character.
+                println("Could not find \"${file.path}\".")
+                ImportedFile.unread(file.name, ImportedFile.UnreadReason.COULD_NOT_READ)
             }
         } catch (exception: Exception) {
             println("Could not read \"${file.path}\": ${exception.message}")
