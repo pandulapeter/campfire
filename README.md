@@ -8,7 +8,8 @@
  * https://mozilla.org/MPL/2.0/.
 -->
 # Campfire
-*Your songbook, on every screen you own.*
+
+<a href="https://youtu.be/xYM8IPJQj94"><img src="documentation/images/promo_video.jpg" alt="Watch the Campfire promo video on YouTube" width="100%" /></a>
 
 [Campfire](https://campfire-songbook.com/) is a chord sheet viewer and editor built around the plain-text [ChordPro](https://www.chordpro.org/chordpro/chordpro-introduction/) format.
 It runs natively on Android, iOS, macOS, Windows, Linux, and the web. 
