@@ -213,7 +213,7 @@ public object ChordProSongBlocks {
     public fun withBlockRenamed(text: String, block: Int, environment: String, label: String?): String {
         val renamed = blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection || it.recall != null } ?: return text
         val (start, end) = environmentLinesOf(environment, label) ?: return text
-        val lines = ChordProLines.splitLines(text).toMutableList()
+        val lines = ChordProContinuations.endedAt(ChordProLines.splitLines(text), renamed.lastLine).toMutableList()
         if (renamed.recall != null) {
             val value = label?.let(::labelValueOf)
             lines.writeOver(renamed.firstLine, renamed.lastLine - renamed.firstLine + 1, if (value == null) CHORUS else "{chorus: $value}")
@@ -256,7 +256,7 @@ public object ChordProSongBlocks {
         val index = minOf(block, block + step)
         val first = blocks.getOrNull(index) ?: return text
         val second = blocks.getOrNull(index + 1) ?: return text
-        val lines = ChordProLines.splitLines(text)
+        val lines = ChordProContinuations.endedAt(ChordProLines.splitLines(text), second.lastLine)
         val before = lines.subList(0, first.leadLine)
         val between = lines.subList(first.lastLine + 1, second.leadLine)
         val after = lines.subList(second.lastLine + 1, lines.size)
@@ -286,16 +286,16 @@ public object ChordProSongBlocks {
      * open environment would take them in as its own.
      */
     internal fun linesOf(lines: List<String>, block: SongBlock, start: Int): List<String> {
-        val own = lines.subList(start, block.lastLine + 1)
-        val environment = block.environment ?: return own
-        return if (isEndLine(lines[block.lastLine])) own else own + "{end_of_$environment}"
+        val environment = block.environment
+        if (environment == null || isEndLine(lines[block.lastLine])) return lines.subList(start, block.lastLine + 1)
+        return ChordProContinuations.endedAt(lines, block.lastLine).subList(start, block.lastLine + 1) + "{end_of_$environment}"
     }
 
     /** [lines] with [added] after the line [after], a blank line between, and one after them where a line follows. */
     internal fun withLinesAfter(lines: List<String>, after: Int, added: List<String>): List<String> {
         val next = lines.getOrNull(after + 1)
         val trailing = if (next != null && next.isNotBlank()) listOf("") else emptyList()
-        return lines.subList(0, after + 1) + listOf("") + added + trailing + lines.subList(after + 1, lines.size)
+        return ChordProLines.inserted(lines, after + 1, listOf("") + added + trailing)
     }
 
     /**

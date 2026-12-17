@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.edit.ChordProTypedWords
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
 /**
@@ -42,7 +43,7 @@ public object ChordProBlockLines {
         if (target.lines.isEmpty() && target.environment != null) {
             while (after < target.lastLine && written[after].isBlank()) after++
         }
-        val result = written.subList(0, place) + added + written.subList(after, written.size)
+        val result = ChordProLines.inserted(written.subList(0, place) + written.subList(after, written.size), place, added)
         return SongBlockEdit(
             text = ChordProLines.joinLines(result, text),
             lines = added.indices.filter { added[it].isNotEmpty() }.map { place + it },
@@ -93,9 +94,9 @@ public object ChordProBlockLines {
         val blocks = ChordProSongBlocks.blocksOf(text)
         val source = blocks.getOrNull(block)?.takeIf { it.isTypedInto } ?: return null
         val moved = source.lines.getOrNull(line)?.takeIf { it.lyrics != null } ?: return null
-        val written = ChordProLines.splitLines(text)
         val step = if (isUp) -1 else 1
         val neighbour = source.lines.getOrNull(line + step)
+        val written = ChordProContinuations.endedAt(ChordProLines.splitLines(text), maxOf(moved.lastLine, neighbour?.lastLine ?: -1))
         if (neighbour?.lyrics != null) {
             // The lines swap places and whatever stands between them stays, so that a note or a change keeps its place in the stanza.
             val (upper, lower) = if (isUp) neighbour to moved else moved to neighbour

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.corpus.Corpus
 import com.pandulapeter.campfire.chordpro.grid.BackingAddition
 import com.pandulapeter.campfire.chordpro.grid.ChordProAddedBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockChanges
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockChords
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockComments
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockItems
@@ -26,6 +27,8 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
+import com.pandulapeter.campfire.chordpro.grid.NewGridSection
+import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import java.io.File
 import kotlin.test.Test
@@ -63,6 +66,7 @@ class LineBreakEditsTest {
         "withoutStyleName" to { ChordProBacking.withStyleName(it, null) },
         "withStylesAtTop" to { ChordProBacking.withStylesAtTop(it) },
         "withStandardRows" to { ChordProGridRowBreaks.withStandardRows(it) },
+        "withChartAppended" to { text -> ChordProGridSections.withChartInserted(text, text.lines().size, listOf(NewGridSection("Added", listOf(listOf(listOf("G")))))) },
         "withBackingAddedEverywhere" to { text -> (ChordProAddedBacking.withBackingAddedEverywhere(text, { "Part $it" }, 4) as? BackingAddition.Written)?.text },
     )
 
@@ -85,6 +89,13 @@ class LineBreakEditsTest {
         "withChordsCopied" to { text, index -> ChordProBlockChords.withChordsCopied(text, index, index + 1) },
         "withCommentAdded" to { text, index -> ChordProBlockComments.withCommentAfterBlock(text, index, "Added")?.text },
         "withLinesAdded" to { text, index -> ChordProBlockLines.withLinesAdded(text, index, before = null, listOf("One", "Two"), isChordPro = false)?.text },
+        "withLinesAddedLast" to { text, index -> ChordProBlockLines.withLinesAdded(text, index, before = text.lines().dropLastWhile { it.isEmpty() }.size, listOf("One"), isChordPro = false)?.text },
+        "withCommentAddedLast" to { text, index -> ChordProSongBlocks.blocksOf(text).getOrNull(index)?.let { ChordProBlockComments.withCommentAdded(text, index, it.lines.lastIndex, "Added")?.text } },
+        "withChangeAddedLast" to { text, index ->
+            ChordProSongBlocks.blocksOf(text).getOrNull(index)?.let { ChordProBlockChanges.withChangeAdded(text, index, it.lines.lastIndex, SongBlockContent.Change.Setting.TEMPO, "120")?.text }
+        },
+        "withLinesColored" to { text, line -> ChordProBlockChanges.withLinesColored(text, line..line, SongBlockContent.Change.Setting.TEXT_COLOR, "red")?.text },
+        "withChartInserted" to { text, line -> ChordProGridSections.withChartInserted(text, line, listOf(NewGridSection("Added", listOf(listOf(listOf("G")))))) },
         "withLineRemoved" to { text, index -> ChordProBlockLines.withLineRemoved(text, index, 0)?.text },
         "withLineMoved" to { text, index -> ChordProBlockLines.withLineMoved(text, index, 1, isUp = true)?.text },
         "withSectionInserted" to { text, index -> ChordProBlockSections.withSectionInserted(text, index, "verse", "Added")?.text },
@@ -98,6 +109,7 @@ class LineBreakEditsTest {
         "withBlockRemoved" to { text, index -> ChordProSongBlocks.withBlockRemoved(text, index) },
         "withBlockRenamed" to { text, index -> ChordProSongBlocks.withBlockRenamed(text, index, "bridge", "Renamed") },
         "withChordsLonger" to { text, index -> ChordProGridLengths.withChordsLonger(text, index) },
+        "withBarAppended" to { text, index -> ChordProGridSections.withBarAppended(text, index, listOf(listOf("G"))) },
         "withGridLabel" to { text, index -> ChordProGridSections.withLabel(text, index, "Renamed") },
         "withGridDuplicated" to { text, index -> ChordProGridSections.withSectionDuplicated(text, index) },
         "withGridMoved" to { text, index -> ChordProGridSections.withSectionMoved(text, index, 1) },
@@ -145,6 +157,27 @@ class LineBreakEditsTest {
         }
     }
 
+    /**
+     * A backslash the song ends in is a character of its last line, so every edit must do what it does where that line ends
+     * in any other character: the line keeps it as written while it is the last, and as a reference once another follows.
+     * The edits typing into the line itself write it anew, so they are left out.
+     */
+    @Test
+    fun `an edit of a song ending in a backslash never runs its last line into another`() {
+        val other = '§'
+        val differences = ENDINGS.flatMap { ending ->
+            val song = "{title: S}\n\n{start_of_grid: Riff}\n| G | C |\n{end_of_grid}\n\n{start_of_chorus}\n[G]Sing\n{end_of_chorus}\n\n$ending"
+            val marked = song + other
+            val edits = songEdits.map { (edit, apply) -> Triple(edit, 0) { text: String -> apply(text) } } +
+                (indexedEdits - TYPED).flatMap { (edit, apply) -> song.lines().indices.map { index -> Triple(edit, index) { text: String -> apply(text, index) } } }
+            edits.mapNotNull { (edit, index, apply) ->
+                val expected = apply(marked)?.let { text -> if (text.endsWith(other)) text.dropLast(1).replace("$other", "&#92;") + "\\" else text.replace("$other", "&#92;") }
+                differenceOf("$edit at $index in $ending", expected, apply("$song\\"))
+            }
+        }
+        assertEquals(0, differences.size, differences.joinToString("\n\n"))
+    }
+
     private fun ChordProHeader.Insertion.applyTo(text: String) =
         ChordProCaretWrites.Written(text.replaceRange(offset, offset + replacedLength, this.text), caretOffset, selectionEnd)
 
@@ -161,4 +194,20 @@ class LineBreakEditsTest {
     private fun String.windows() = replace("\n", "\r\n")
 
     private fun String.windowsOffset(offset: Int) = offset + substring(0, offset).count { it == '\n' }
+
+    private companion object {
+
+        val TYPED = setOf("withWordsEdited", "withLineBroken", "withLineJoined")
+
+        /** What the song of the backslash ends in, its last line to be given one. */
+        val ENDINGS = listOf(
+            "{start_of_grid: New}\n| C | G | C | G | Softly",
+            "[C]Words",
+            "[C]One\n[G]Two",
+            "{start_of_verse}\n[C]One\n\n[G]Two",
+            "[C]One\n\n[G]Two",
+            "{start_of_verse}\n[C]One\n{end_of_verse}\n\n{comment: Softly}\n[G]Two",
+            "{start_of_grid: New}\n| C | G | Softly",
+        )
+    }
 }

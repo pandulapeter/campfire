@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.chordpro.syntax
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProTypedWords
+
 /**
  * Lines written over several: one ending in a backslash goes on in the next, whose leading whitespace is dropped, as the
  * reference program joins them (`\\` at the end is therefore one backslash and still goes on). Reading joins: the
@@ -27,6 +29,17 @@ internal object ChordProContinuations {
         var end = index
         while (end < lines.lastIndex && lines[end].endsWith(MARKER)) end++
         return end - index + 1
+    }
+
+    /**
+     * [lines], a whole text's, for an edit putting something after the one at [index]: the last line of a text may end in
+     * a backslash with nothing to go on in, a character of it until then, which is written as a reference, or the line
+     * would go on in what is put there. Any other line is as it was.
+     */
+    fun endedAt(lines: List<String>, index: Int): List<String> {
+        if (index < 0 || index != lines.lastIndex || !lines[index].endsWith(MARKER)) return lines
+        if (!mayContinue(ChordProLineScanner.scan(lines).last().environment)) return lines
+        return lines.dropLast(1) + (lines[index].dropLast(1) + ChordProTypedWords.referenceOf(MARKER))
     }
 
     /** The line [lines] are written as. */

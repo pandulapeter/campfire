@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingNormalization
 import com.pandulapeter.campfire.chordpro.backing.StyleLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 import kotlin.math.abs
@@ -116,8 +117,7 @@ public object ChordProGridSections {
         val passes = GridSectionPasses.passesOf(edit.written)
         val unrepeated = if (passes != null && passes > 1) GridSectionPasses.withPasses(text, environment, 1) else text
         val lastLine = GridEdit(unrepeated, environment).lines.last()
-        val lines = ChordProLines.splitLines(unrepeated).toMutableList()
-        lines.add(lastLine.index + lastLine.writtenLineCount, rowOf(listOf(cells)))
+        val lines = ChordProLines.inserted(ChordProLines.splitLines(unrepeated), lastLine.index + lastLine.writtenLineCount, listOf(rowOf(listOf(cells))))
         val added = ChordProLines.joinLines(lines, unrepeated)
         return if (passes != null && passes > 1) GridSectionPasses.withPasses(added, environment, passes) else added
     }
@@ -131,11 +131,10 @@ public object ChordProGridSections {
     public fun withSectionAdded(text: String, after: Int?, label: String?, bars: List<List<List<String>>>): String {
         val spans = GridEnvironmentSpan.spansOf(text)
         val anchor = if (after == null) spans.lastOrNull() else spans.getOrNull(after) ?: return text
-        val lines = ChordProLines.splitLines(text).toMutableList()
+        val lines = ChordProLines.splitLines(text)
         val place = anchor?.let { GridSectionPlaces.after(text, it) }
         val block = listOfNotNull(place?.closing) + listOf("") + blockOf(NewGridSection(label, bars))
-        lines.addAll(place?.line ?: lines.size, block)
-        return ChordProLines.joinLines(lines, text)
+        return ChordProLines.joinLines(ChordProLines.inserted(lines, place?.line ?: lines.size, block), text)
     }
 
     /**
@@ -151,13 +150,12 @@ public object ChordProGridSections {
      */
     public fun withChartInserted(text: String, line: Int, sections: List<NewGridSection>): String {
         if (sections.isEmpty()) return text
-        val lines = ChordProLines.splitLines(text).toMutableList()
+        val lines = ChordProLines.splitLines(text)
         val at = GridSectionPlaces.before(text, line.coerceIn(0, lines.size))
         val chart = sections.flatMapIndexed { index, section -> listOfNotNull("".takeIf { index > 0 }) + blockOf(section) }
         val before = listOfNotNull("".takeIf { at > 0 && lines[at - 1].isNotBlank() })
         val after = listOfNotNull("".takeIf { at < lines.size && lines[at].isNotBlank() })
-        lines.addAll(at, before + chart + after)
-        return ChordProLines.joinLines(lines, text)
+        return ChordProLines.joinLines(ChordProLines.inserted(lines, at, before + chart + after), text)
     }
 
     /** The lines [section] is written as, as [withSectionAdded] writes it, for a caller that puts them where it decides. */
@@ -175,8 +173,9 @@ public object ChordProGridSections {
     public fun withSectionDuplicated(text: String, environment: Int): String {
         val spans = GridEnvironmentSpan.spansOf(text)
         val span = spans.getOrNull(environment) ?: return text
-        val lines = ChordProLines.splitLines(text).toMutableList()
-        lines.addAll(span.end + 1, listOf("") + lines.subList(ChordProSectionTimings.blockStartOf(lines, span), span.end + 1).toList())
+        val written = ChordProLines.splitLines(text)
+        val copy = written.subList(ChordProSectionTimings.blockStartOf(written, span), span.end + 1)
+        val lines = ChordProLines.inserted(written, span.end + 1, listOf("") + copy)
         val origins = spans.indices.flatMap { if (it == environment) listOf(it, it) else listOf(it) }
         return ChordProSectionTimings.withTimingsKept(text, ChordProLines.joinLines(lines, text), origins)
     }
@@ -207,7 +206,7 @@ public object ChordProGridSections {
         val moved = spans[environment]
         val other = spans[environment + step]
         val (first, second) = if (moved.start < other.start) moved to other else other to moved
-        val lines = ChordProLines.splitLines(text)
+        val lines = ChordProContinuations.endedAt(ChordProLines.splitLines(text), second.end)
         val firstStart = ChordProSectionTimings.blockStartOf(lines, first)
         val secondStart = ChordProSectionTimings.blockStartOf(lines, second)
         val swapped = lines.subList(0, firstStart) + blockOf(lines, second, secondStart) +

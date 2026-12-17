@@ -73,7 +73,7 @@ public object ChordProBlockComments {
         val value = valueOf(words) ?: return null
         val written = ChordProLines.splitLines(text)
         val at = lastLine + 1
-        val result = written.subList(0, at) + "{${nameOf(style, isShort = false)}: $value}" + written.subList(at, written.size)
+        val result = ChordProLines.inserted(written, at, listOf("{${nameOf(style, isShort = false)}: $value}"))
         return SongBlockEdit(ChordProLines.joinLines(result, text), lines = listOf(at))
     }
 

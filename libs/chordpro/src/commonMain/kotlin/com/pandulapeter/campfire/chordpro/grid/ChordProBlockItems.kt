@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
@@ -53,9 +54,10 @@ public object ChordProBlockItems {
             (lines.last + 1 until written.size).firstOrNull { written[it].isNotBlank() }
         } ?: return null
         val neighbour = unitOf(neighbourLine)
-        val moved = written.subList(lines.first, lines.last + 1)
-        val before = written.subList(0, lines.first)
-        val after = written.subList(lines.last + 1, written.size)
+        val ended = ChordProContinuations.endedAt(written, maxOf(lines.last, neighbour.last))
+        val moved = ended.subList(lines.first, lines.last + 1)
+        val before = ended.subList(0, lines.first)
+        val after = ended.subList(lines.last + 1, ended.size)
         // A gap the item stood alone in closes behind it, and one it leaves at the song's end goes.
         val closed = if (before.lastOrNull()?.isBlank() == true && after.firstOrNull()?.isBlank() == true) 1 else 0
         val rest = if (after.isEmpty()) before.dropLastWhile { it.isBlank() } else before + after.drop(closed)

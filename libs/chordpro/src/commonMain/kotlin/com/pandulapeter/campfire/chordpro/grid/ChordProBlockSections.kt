@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 
@@ -93,7 +94,9 @@ public object ChordProBlockSections {
         val (start, end) = ChordProSongBlocks.environmentLinesOf(environment, label) ?: return null
         val split = ChordProSongBlocks.blocksOf(text).getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
         if (line !in 1 until split.lines.size) return null
-        val lines = ChordProLines.splitLines(text)
+        val written = ChordProLines.splitLines(text)
+        // Only an environment left open has its last line stay the last.
+        val lines = if (split.environment == null) ChordProContinuations.endedAt(written, split.lastLine) else written
         // A stanza gap named is cut at the line after it, so that the blank lines stay between the two parts.
         val cut = split.lines[line].let { if (it.lyrics == null) split.lines[line + 1] else it }.line
         var firstEnd = cut
@@ -106,8 +109,8 @@ public object ChordProBlockSections {
             else -> rest
         }
         val firstPart = lines.subList(0, firstEnd) + listOfNotNull(split.environment?.let { "{end_of_$it}" })
-        val written = firstPart + gap + start + second + lines.subList(split.lastLine + 1, lines.size)
-        return SongBlockEdit(ChordProLines.joinLines(written, text), blocks = listOf(block + 1))
+        val result = firstPart + gap + start + second + lines.subList(split.lastLine + 1, lines.size)
+        return SongBlockEdit(ChordProLines.joinLines(result, text), blocks = listOf(block + 1))
     }
 
     /**
@@ -127,11 +130,12 @@ public object ChordProBlockSections {
         if (between.any { it.isNotBlank() && ChordProSectionTimings.kindOf(it) == null }) return null
         val opening = ChordProSongBlocks.openingLineOf(text, below)
         val hasEnd = below.environment != null && ChordProSongBlocks.isEndLine(lines[below.lastLine])
+        val aboveEnds = above.environment != null && ChordProSongBlocks.isEndLine(lines[above.lastLine])
+        val ended = if (aboveEnds) ChordProContinuations.endedAt(lines, below.lastLine) else lines
         val content = lines.subList(below.firstLine, ChordProSongBlocks.startLineOf(text, below)) +
-            lines.subList(opening, if (hasEnd) below.lastLine else below.lastLine + 1)
+            ended.subList(opening, if (hasEnd) below.lastLine else below.lastLine + 1)
         val joined = content.dropWhile { it.isBlank() }.dropLastWhile { it.isBlank() }
         if (above.environment == null && joined.any { it.isBlank() }) return null
-        val aboveEnds = above.environment != null && ChordProSongBlocks.isEndLine(lines[above.lastLine])
         val aboveLast = if (aboveEnds) above.lastLine - 1 else above.lastLine
         val aboveLines = lines.subList(0, aboveLast + 1).dropLastWhile { it.isBlank() }
         val written = aboveLines + between.filter { it.isNotBlank() } + joined + listOfNotNull(lines[above.lastLine].takeIf { aboveEnds }) +

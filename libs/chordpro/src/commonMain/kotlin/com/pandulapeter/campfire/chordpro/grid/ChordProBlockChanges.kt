@@ -64,7 +64,7 @@ public object ChordProBlockChanges {
         val at = (target.lines.getOrNull(after) ?: return null).lastLine + 1
         val added = addedLineOf(text, at, setting, songValue) ?: return null
         val written = ChordProLines.splitLines(text)
-        return SongBlockEdit(ChordProLines.joinLines(written.subList(0, at) + added + written.subList(at, written.size), text), lines = listOf(at))
+        return SongBlockEdit(ChordProLines.joinLines(ChordProLines.inserted(written, at, listOf(added)), text), lines = listOf(at))
     }
 
     /**
@@ -128,8 +128,8 @@ public object ChordProBlockChanges {
             return withChangeWritten(text, change, color)?.let { SongBlockEdit(it, lines = listOf(lines.first)) }
         }
         val end = valueInForce(text, before = lines.first, setting).let { if (it.isNullOrEmpty()) "{$name}" else "{$name: $it}" }
-        val colored = written.subList(0, lines.first) + "{$name: $color}" + written.subList(lines.first, lines.last + 1) + end +
-            written.subList(lines.last + 1, written.size)
+        val closed = ChordProLines.inserted(written, lines.last + 1, listOf(end))
+        val colored = closed.subList(0, lines.first) + "{$name: $color}" + closed.subList(lines.first, closed.size)
         return SongBlockEdit(ChordProLines.joinLines(colored, text), lines = listOf(lines.first + 1))
     }
 
