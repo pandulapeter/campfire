@@ -201,6 +201,9 @@ first bar plays in place of that track's bar in a section's last bar; a fill of 
 Inside a grid's block, on any line of it: the grid is neither shown nor played at its own place, only where a section
 is sung over it. Its presence alone hides the grid, whatever value it is given; a grid without one is shown.
 
+Whatever a section is sung over is heard in the key the section stands in: a `{transpose}` between the grid (or the tab, or
+the tune) and the section moves its chords and notes as it moves the section's own.
+
 A lyric section that writes no `{x_campfire_over}` (and holds no grid line) is sung over the first hidden grid whose
 label names it: the section's label, else its kind's name (`{start_of_prechorus}` is `prechorus`), compared ignoring
 case, spaces, hyphens, and underscores, so `label="Pre-chorus"` binds `{start_of_prechorus}` and `{start_of_verse: Pre
