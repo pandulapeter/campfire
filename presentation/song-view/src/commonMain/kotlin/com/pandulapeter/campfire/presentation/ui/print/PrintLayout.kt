@@ -255,17 +255,22 @@ private class PrintLayouter(
         val startOffsets = groupStartOffsetsOf(groups)
         val chordRows = entry.song?.let { diagramRows.songRows(entry.chords).withSpaceBetween(scaleRows(entry.scales)) }.orEmpty()
         val diagramStarts = groups.runningFold(0) { count, group -> count + group.count { it is ChordProBlock.ChordDiagram } }
-        fun segmentsOf(index: Int) = if (groups[index].first() is ChordProBlock.ChordDiagram) {
+        val headingHeight = heading.height() + if (heading.isEmpty()) 0f else headingGap
+        // A picture the song starts with takes what its heading leaves of a column (a point less, for what adding heights
+        // up rounds), or a tall one would leave the heading alone on a page; under a heading taller than that it would be
+        // shrunk to nothing much, and has the next column.
+        val heightUnderHeading = (capacity - headingHeight - 1f).takeIf { chordRows.isEmpty() && it >= capacity / 2 } ?: capacity
+        fun segmentsOf(index: Int, isUnderHeading: Boolean) = if (groups[index].first() is ChordProBlock.ChordDiagram) {
             listOf(diagramRows.placedRows(entry.chords, first = diagramStarts[index], count = groups[index].size))
         } else {
-            printRows.groupSegments(groups[index], columnWidth, startOffsets[index])
+            printRows.groupSegments(groups[index], columnWidth, startOffsets[index], imageHeight = if (isUnderHeading) heightUnderHeading else capacity)
         }
         var firstGroup = -1
         var firstSegment = -1
         var firstBlockRows = if (entry.song == null) printRows.wrapped(labels.missing) else emptyList()
         for ((index, group) in groups.withIndex()) {
             if (group.isBreak()) continue
-            val segments = segmentsOf(index)
+            val segments = segmentsOf(index, isUnderHeading = true)
             firstSegment = segments.indexOfFirst { it.isNotEmpty() }
             if (firstSegment >= 0) {
                 firstGroup = index
@@ -274,7 +279,6 @@ private class PrintLayouter(
             }
         }
         val firstRows = chordRows.ifEmpty { firstBlockRows }
-        val headingHeight = heading.height() + if (heading.isEmpty()) 0f else headingGap
         val keepFirstWhole = !firstRows.holdsSheetMusic() && headingHeight + firstRows.height() <= capacity
         val together = headingHeight + if (keepFirstWhole) firstRows.height() else firstRows.take(2).height()
         if (firstRows.isNotEmpty() && together <= capacity && y + together > bottom) nextColumn()
@@ -295,9 +299,9 @@ private class PrintLayouter(
                     group.isBreak() -> if (y > margin) nextColumn()
                     // A change of tempo or time is kept with what it is written above, the way a heading is; one with
                     // nothing printed after it says nothing and is left out.
-                    index > firstGroup && group.singleOrNull() is ChordProBlock.Timing -> timingRows = segmentsOf(index).single()
+                    index > firstGroup && group.singleOrNull() is ChordProBlock.Timing -> timingRows = segmentsOf(index, isUnderHeading = false).single()
                     else -> {
-                        val segments = segmentsOf(index).let { if (index == firstGroup) it.drop(firstSegment) else it }
+                        val segments = segmentsOf(index, isUnderHeading = index == firstGroup).let { if (index == firstGroup) it.drop(firstSegment) else it }
                         var hasPlaced = false
                         segments.forEachIndexed { segmentIndex, rows ->
                             // A break inside a section starts a new column whether or not anything after it prints.

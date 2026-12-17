@@ -50,6 +50,22 @@ internal class PrintImagesTest {
         assertTrue(under.index > pageIndex || under.value.texts.first { it.text == "Under" }.y > image.y + image.height)
     }
 
+    @Test fun `a tall picture a song starts with prints under its heading on the same page`() = runTest {
+        (1..2).forEach { columns ->
+            val settings = PrintSettings(columns = columns, showPageNumbers = false)
+            val document = layout("{title: Pictures}\n{image: src=tall.jpg}\n\n{image: src=tall.jpg}", mapOf("tall.jpg" to SongImageSize.Known(1200, 9000)), settings)
+            val first = document.pages.first()
+            val image = first.images.first()
+            val title = first.texts.first { it.text == "Pictures" }
+
+            assertTrue(title.x < document.width / columns && image.x < document.width / columns, "The picture is $image, away from its heading.")
+            assertTrue(image.y > first.texts.maxOf { it.y }, "The picture is $image, over its heading.")
+            assertEquals(1200f / 9000f, image.width / image.height, 0.01f)
+            // One further down the song still has a column of its own.
+            assertTrue(document.pages.flatMap { it.images }.last().height > image.height)
+        }
+    }
+
     @Test fun `a missing picture prints its sentence which stays out of the text layer`() = runTest {
         val document = layout("{title: Pictures}\n{image: src=gone.jpg}", emptyMap())
         val sentence = document.pages.flatMap { it.texts }.single { it.text == "Image not found: gone.jpg" }

@@ -102,28 +102,29 @@ internal class PrintRows(
      * The rows of a group of `joinCutSections`, in the segments the breaks inside it cut it into, a segment that prints
      * nothing being empty, so that the layout still sees every break: a page has columns to break, which the screen does
      * not. Every other cut of a section is joined over as the screen joins it, so that a section is one unit to place.
-     * [startOffset] is the key change the group starts under (`groupStartOffsetsOf`), which moves its ABC tunes.
+     * [startOffset] is the key change the group starts under (`groupStartOffsetsOf`), which moves its ABC tunes, and
+     * [imageHeight] the most of a column a picture may take.
      */
-    fun groupSegments(group: List<ChordProBlock>, width: Float, startOffset: Int): List<List<Row>> = when (val first = group.firstSection()) {
+    fun groupSegments(group: List<ChordProBlock>, width: Float, startOffset: Int, imageHeight: Float = capacity): List<List<Row>> = when (val first = group.firstSection()) {
         is ChordProBlock.Section -> sectionSegments(group, first, width, labelOverride = null, startOffset).segments
         is ChordProBlock.Comment -> listOf(commentRows(first, width))
         is ChordProBlock.ChorusRecall -> listOf(recallRows(first, width, startOffset))
         is ChordProBlock.Transpose -> listOf(keyChangeRows(first, width))
         is ChordProBlock.Timing -> listOf(timingRows(first, width))
         ChordProBlock.Break -> listOf(emptyList())
-        is ChordProBlock.Image -> listOf(imageRows(first, width))
+        is ChordProBlock.Image -> listOf(imageRows(first, width, imageHeight))
         // Set by the layout, which holds the song's diagrams; in a recalled chorus they are not repeated.
         is ChordProBlock.ChordDiagram -> listOf(emptyList())
     }
 
     /**
      * A picture as a row of its own, fitted as the screen fits it (`fittedImageSize`, a pixel a point) to the column and
-     * to a column's height, so it is never cut. One the library lacks prints the placeholder's sentence, never in the
-     * text layer: read back, it would be a line of the song.
+     * to [maxHeight], a column's at most, so it is never cut. One the library lacks prints the placeholder's sentence,
+     * never in the text layer: read back, it would be a line of the song.
      */
-    private fun imageRows(image: ChordProBlock.Image, width: Float): List<Row> {
+    private fun imageRows(image: ChordProBlock.Image, width: Float, maxHeight: Float): List<Row> {
         val size = imageSizes[image.src] as? SongImageSize.Known ?: return wrapped(labels.imageNotFound(image.src), commentStyle, width, isSelectable = false)
-        val fitted = fittedImageSize(image, size.width, size.height, unit = 1f, columnWidth = width, maxHeight = capacity)
+        val fitted = fittedImageSize(image, size.width, size.height, unit = 1f, columnWidth = width, maxHeight = maxHeight)
         if (fitted.width <= 0f || fitted.height <= 0f) return emptyList()
         val x = imageLeftEdge(image.alignment, width, fitted.width)
         return listOf(Row(parts = emptyList(), height = fitted.height, images = listOf(PrintImage(image.src, x, y = 0f, fitted.width, fitted.height))))

@@ -60,8 +60,8 @@ Campfire's PDFs back, so much here exists to keep the text layer importable.
   the song's; "2 (chords as they sound)" otherwise, read back as the shapes over the same capo; diagrams drawn above the
   printed capo); tempo and time with `showTempo`, which also prints later changes. **Values are three spaces apart**, so
   the importer reads them back one by one. A value too wide for its row wraps.
-- **A picture** is a row of its own, fitted to the column's width and height, so never cut. One the library lacks
-  prints the placeholder's sentence, never selectable (read back it would be a lyric).
+- **A picture** is a row of its own, fitted to the column's width and height, so never cut; one a song starts with to
+  the height its heading leaves, so a tall one never leaves the heading alone on a page. One the library lacks prints the placeholder's sentence, never selectable (read back it would be a lyric).
 - `showOverviewDetails` is read as `showMetadata` from a file older than it.
 
 ### Direction
