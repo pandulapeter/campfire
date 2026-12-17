@@ -26,7 +26,6 @@ import com.pandulapeter.campfire.chordpro.grid.PlayedGrid
 import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.grid.PlayedTune
 import com.pandulapeter.campfire.chordpro.grid.SongPlay
-import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
@@ -253,7 +252,10 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     val styles = loopedStyles.map { it.resolved?.style ?: automaticStyleOf(it.meter) }
     val styleOfSection = playedStyles.map(loopedStyles::indexOf)
     val sections = plays.map { it.bars }
-    val guitarVoicingOf = guitarVoicingsOf(song.withChordsMovedFrom(writtenPlays, allPlays), storedShapes)
+    // What a section is sung over in another key may be a chord the song writes nowhere.
+    val movedChords = allPlays.filterIndexed { index, _ -> writtenPlays[index].keyChanges.isNotEmpty() }
+        .flatMapTo(mutableSetOf()) { play -> play.bars.flatMap { bar -> bar.chords.mapNotNull { it.name } } }
+    val guitarVoicingOf = guitarVoicingsOf(song, movedChords, storedShapes)
     context.ensureActive()
     val accompaniment = arrangeBacking(
         sections = sections,
@@ -312,30 +314,19 @@ private fun playsOf(song: ChordProSong, source: BackingSource): List<SongPlay> {
 /**
  * These plays of a song as written with the chords of the shapes fingered: a grid's are those of [song], the same song
  * moved by [shapes] semitones and its key changes, a tab's and a tune's are moved as that one's are (a tune's, as abc2svg
- * heard them, by its key change already). A tab's notes stay as written, and are moved as they are arranged. What a
- * section is sung over in another key than its own is then moved into it, notes and all ([SongPlay.inKeyHeard]).
+ * heard them, by its key change already). A tab's notes stay as written, and are moved as they are arranged. A section
+ * of a song whose key changes is played in its own key instead, notes and all ([SongPlay.inKeyHeard]).
  */
 private fun List<SongPlay>.withChordsOf(song: ChordProSong, shapes: Int): List<SongPlay> {
     val grids = ChordProGrids.gridsOf(song).associateBy { it.environment }
     return map { play ->
-        val fingered = when (val source = play.source) {
+        if (play.keyChanges.isNotEmpty()) return@map play.inKeyHeard(shapes)
+        when (val source = play.source) {
             is PlayedGrid -> play.copy(source = PlayedGrid(grids[source.environment] ?: source.grid))
             is PlayedTab -> play.copy(source = PlayedTab(source.tab.withChordsMovedBy(shapes)))
             is PlayedTune -> play.copy(source = PlayedTune(source.tune.withChordsMovedBy(shapes)))
         }
-        fingered.inKeyHeard()
     }
-}
-
-/**
- * This song naming the chords of every section [written] says is heard in another key than what it is sung over, as the
- * [plays] hold them, at its end: the song may write some nowhere, and a guitar plays the shape picked for each.
- */
-private fun ChordProSong.withChordsMovedFrom(written: List<SongPlay>, plays: List<SongPlay>): ChordProSong {
-    val moved = plays.filterIndexed { index, _ -> written[index].keyChanges.isNotEmpty() }
-    if (moved.isEmpty()) return this
-    val names = moved.flatMap { play -> play.bars.flatMap { bar -> bar.chords.mapNotNull { it.name } } }.distinct()
-    return copy(blocks = blocks + names.map { ChordProBlock.ChordDiagram(name = it) })
 }
 
 /** The bar of the whole song's loop each bar of a loop of the plays [kept] of [allPlays] plays, [loopBars] long. */
@@ -397,13 +388,13 @@ private suspend fun readBuiltInStyle(id: String): BackingStyle? = try {
 }
 
 /**
- * The shape a guitar track plays each chord of [song] with, by the name the grid writes, as `selectShape` picks it for
+ * The shape a guitar track plays each chord of [song] and of [moreChords] with, by the name the grid writes, as `selectShape` picks it for
  * the standard guitar. A name another spelling of the same chord stands for (`(G)` beside `G`) is found by its notes.
  */
-private fun guitarVoicingsOf(song: ChordProSong, storedShapes: Map<String, String>): (String) -> ChordVoicing? {
-    val unsearched = songChordsOf(song = song, notation = ChordNotation.STANDARD, tuning = ChordTuning.GUITAR, searchesShapes = false)
+private fun guitarVoicingsOf(song: ChordProSong, moreChords: Set<String>, storedShapes: Map<String, String>): (String) -> ChordVoicing? {
+    val unsearched = songChordsOf(song = song, notation = ChordNotation.STANDARD, tuning = ChordTuning.GUITAR, searchesShapes = false, moreChords = moreChords)
     lastGuitarVoicings?.takeIf { it.chords == unsearched && it.storedShapes == storedShapes }?.let { return it.voicingOf }
-    val chords = songChordsOf(song = song, notation = ChordNotation.STANDARD, tuning = ChordTuning.GUITAR)
+    val chords = songChordsOf(song = song, notation = ChordNotation.STANDARD, tuning = ChordTuning.GUITAR, moreChords = moreChords)
         .map { chord -> chord to selectShape(chord = chord, tuning = ChordTuning.GUITAR, storedShapes = storedShapes).shape }
     val byName = chords.associate { (chord, shape) -> (chord.spelling ?: chord.name) to shape }
     val byChord = chords.associate { (chord, shape) -> chord.chord to shape }

@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.tabs
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridPlayback
+import com.pandulapeter.campfire.chordpro.grid.blockKeys
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
@@ -49,22 +50,21 @@ public object ChordProTabPlayback {
         val builders = linkedMapOf<Int, Builder>()
         var tempo = song.metadata.tempo
         var time = song.metadata.time
-        var keyChange = 0
+        val blockKeys = song.blockKeys()
         var isBroken: Boolean
         var lastEnvironment = -1
-        song.blocks.forEach { block ->
+        song.blocks.forEachIndexed { index, block ->
             isBroken = true
             when (block) {
                 is ChordProBlock.Timing -> {
                     tempo = block.tempo
                     time = block.time
                 }
-                is ChordProBlock.Transpose -> keyChange = block.semitones
                 is ChordProBlock.Section -> block.lines.forEach { line ->
                     when (line) {
                         is ChordProLine.Tab -> {
                             val builder = builders.getOrPut(line.environment) { Builder(line, tempo, time) }
-                            builder.add(line.text, keyChange, isNewRun = isBroken || lastEnvironment != line.environment)
+                            builder.add(line.text, blockKeys[index], isNewRun = isBroken || lastEnvironment != line.environment)
                             lastEnvironment = line.environment
                             isBroken = false
                         }

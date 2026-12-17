@@ -96,6 +96,8 @@ data class SongChord(
  * player's shapes are those of the chord moved down by it.
  *
  * [inferredKey] is the key the page counts a numbering from where the file names none (`SongRenderer.movedKey`).
+ * [moreChords] are names in the standard notation listed after the song's own, as they are, for a player of chords it
+ * writes nowhere.
  */
 fun songChordsOf(
     song: ChordProSong,
@@ -104,8 +106,10 @@ fun songChordsOf(
     searchesShapes: Boolean = true,
     capo: Int = 0,
     inferredKey: String? = null,
+    moreChords: Set<String> = emptySet(),
 ): List<SongChord> {
-    val shownNames = ChordProNotation.shownNames(song, notation, fallbackKey = inferredKey)
+    val songNames = ChordProNotation.shownNames(song, notation, fallbackKey = inferredKey)
+    val shownNames = songNames + moreChords.filterNot(songNames::containsKey).associateWith { it }
     val definitions = song.metadata.definitions.filter { it.instrument == tuning.instrument }.map(ChordProDefinitions::sounding)
     fun definitionOf(name: String, chord: Chord) =
         (definitions.lastOrNull { it.name == name } ?: definitions.lastOrNull { ChordProChords.parse(it.name) == chord })

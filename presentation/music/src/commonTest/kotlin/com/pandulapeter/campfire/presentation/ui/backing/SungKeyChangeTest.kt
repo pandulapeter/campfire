@@ -68,6 +68,35 @@ class SungKeyChangeTest {
     }
 
     @Test
+    fun `a grid changing key itself is played in the key of each line sung over it`() = runTest {
+        val rising = "{start_of_grid: Riff}\n| C . . . | G . . . |\n{transpose: 2}\n| C . . . | G . . . |\n{end_of_grid}\n"
+        val over = "{start_of_verse}\n{x_campfire_over: Riff}\n"
+        val changing = "{transpose: 0}\n$over[C]one [G]two\n{transpose: 2}\n[C]three [G]four\n{end_of_verse}\n"
+        assertEquals(listOf("C", "G", "D", "A", "C", "G", "D", "A"), loopOf(rising + changing).roots())
+        val falling = "$over[C]one [G]two\n{transpose: 0}\n[C]three [G]four\n{end_of_verse}\n"
+        assertEquals(listOf("C", "G", "D", "A", "D", "A", "C", "G"), loopOf(rising + falling).roots())
+        val still = "{transpose: 5}\n$over[C]one [G]two\n[C]three [G]four\n{end_of_verse}\n"
+        assertEquals(listOf("C", "G", "D", "A", "F", "C", "F", "C"), loopOf(rising + still).roots())
+        assertEquals(listOf("D", "A", "E", "B", "G", "D", "G", "D"), loopOf(rising + still, BackingPitch(shapeTransposition = 2, capo = 0)).roots())
+    }
+
+    @Test
+    fun `a bar repeated across a grid’s own key change is in the key of the line sung over it`() = runTest {
+        val repeated = "{start_of_grid: Riff}\n| C . . . |\n{transpose: 2}\n| % | G . . . |\n{end_of_grid}\n"
+        val verse = "{transpose: 5}\n{start_of_verse}\n{x_campfire_over: Riff}\n[C]one [G]two\n{end_of_verse}\n"
+        assertEquals(listOf("C", "C", "A", "F", "F", "C"), loopOf(repeated + verse).roots())
+    }
+
+    @Test
+    fun `a tab changing key itself is played in the key of the verse sung over it`() = runTest {
+        fun system(fret: Int) = "  C\ne|--$fret-----|\nB|--------|\nG|--------|\nD|--------|\nA|--------|\nE|--------|\n"
+        val tab = "{start_of_tab: Riff}\n${system(8)}{transpose: 2}\n${system(8)}{end_of_tab}\n"
+        val loop = loopOf("$tab{transpose: 5}\n{start_of_verse}\n{x_campfire_over: Riff}\n[C]one\n{end_of_verse}\n")
+        assertEquals(listOf(72, 74, 77, 77), loop.notesOf(loop.tabTrack))
+        assertEquals(listOf("C", "D", "F", "F"), loop.roots())
+    }
+
+    @Test
     fun `a guitar plays the moved chords’ shapes where the words name none of them`() = runTest {
         val silent = "{start_of_verse}\n{x_campfire_over: Riff}\nNo chords here\n{end_of_verse}\n"
         val moved = loopOf("$GRID{transpose: 2}\n$silent").accompaniment.tracks[1].hits.drop(2).map { it.hit.notes }
