@@ -52,6 +52,28 @@ class BackingWholeDraftTest {
     }
 
     @Test
+    fun `letters typed or pasted at any place of either field keep the caret in the whole draft behind them`() = runMirrored {
+        Area.entries.forEach { area ->
+            val field = (if (area == Area.STYLE) style else chart).textFieldState
+            val text = field.text.toString()
+            activeArea.value = area
+            (0..text.length).forEach { offset ->
+                listOf(1, 2, 38, 100).forEach { count ->
+                    // Ending in a letter nothing else holds, which the caret stands behind.
+                    field.edit {
+                        replace(0, length, text.substring(0, offset) + "a".repeat(count - 1) + "ő" + text.substring(offset))
+                        selection = TextRange(offset + count)
+                    }
+                    settle()
+                    assertEquals(TextRange(whole.text.indexOf("ő") + 1), whole.selection, "$count letters at $offset of $area")
+                }
+            }
+            field.edit { replace(0, length, text) }
+            settle()
+        }
+    }
+
+    @Test
     fun `a chart line typed at the end of the style keeps the caret in the whole draft behind it`() = runMirrored {
         activeArea.value = Area.STYLE
         typeIn(style, "\n| C |")
