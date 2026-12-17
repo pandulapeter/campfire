@@ -116,6 +116,8 @@ internal data class TestAppearance(
  *
  * A picked archive is received into the staging folder, as the platforms' intake receives one, and unpacked from there.
  *
+ * The window has no system bars unless [chrome] has some, reported to the app as its insets and not drawn.
+ *
  * With [onScreenTourFinished] the app is composed inside `ScreenTour`, which tours it as soon as it starts and tells
  * this what it came to.
  */
@@ -138,6 +140,7 @@ internal fun runAppTest(
     platform: ImpersonatedPlatform = ImpersonatedPlatform.ANDROID,
     libraryFiles: Map<String, ByteArray> = emptyMap(),
     extraFakes: List<Module> = emptyList(),
+    chrome: SystemChrome = SystemChrome.None,
     onScreenTourFinished: ((ScreenTourResult) -> Unit)? = null,
     test: suspend AppTestScope.() -> Unit,
 ) {
@@ -156,6 +159,7 @@ internal fun runAppTest(
         runApp(
             window = window,
             platform = platform,
+            chrome = chrome,
             pickedFiles = pickedFiles,
             pickedPhotos = pickedPhotos,
             appearance = appearance,
@@ -177,6 +181,7 @@ internal fun runAppTest(
 private fun runApp(
     window: TestWindow,
     platform: ImpersonatedPlatform,
+    chrome: SystemChrome,
     pickedFiles: List<ImportedFile>,
     pickedPhotos: List<ImportedFile>?,
     appearance: TestAppearance,
@@ -185,7 +190,7 @@ private fun runApp(
     writeData: (File) -> Unit,
     test: suspend AppTestScope.() -> Unit,
 ) = withCampfireHome(platform = platform, writeData = writeData) { dataDirectory ->
-    fun start() = startCampfireHost(dataDirectory = dataDirectory, chrome = SystemChrome.None, density = 1f).apply {
+    fun start() = startCampfireHost(dataDirectory = dataDirectory, chrome = chrome, density = 1f).apply {
         // A new graph has only Fakes.kt's, so the test's are loaded again at every start.
         koin.loadModules(fakes, allowOverride = true)
     }

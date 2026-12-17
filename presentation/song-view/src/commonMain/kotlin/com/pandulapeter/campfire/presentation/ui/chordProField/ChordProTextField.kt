@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.broughtIntoViewClearOfFades
 import com.pandulapeter.campfire.presentation.ui.components.contentEdges
 import com.pandulapeter.campfire.presentation.ui.components.fadingOverNavigationBar
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
@@ -177,12 +178,6 @@ fun ChordProTextField(
     )
     ChordProFieldText(
         modifier = modifier
-            // The keyboard reaches the field only through the content padding this screen was handed, see CampfireApp,
-            // and only once it reaches above the navigation bar it covers, which is when the padding outgrows that bar:
-            // the viewport then ends at the keyboard, so the caret the field brings into view is never behind it.
-            .padding(EditorFieldPadding(contentPadding = contentPadding, restingBottomInset = restingBottomInset))
-            .fieldEdgeFades(scrollState, edgeFadeColor, contentPadding, restingBottomInset)
-            .onGloballyPositioned { viewportTop = it.positionOnScreen().y }
             // The field's own scrolling cannot hold any room after the last line, so it is never given less height than
             // its text and the scrolling is a container around it, one per axis. The vertical one hands its viewport
             // height on as the minimum, so a short song is still a field down to the bottom of the pane. The sideways
@@ -190,7 +185,7 @@ fun ChordProTextField(
             // still passes the pane's width on as the minimum, so the whole pane stays the field and a press
             // anywhere in it places the caret. The field asks its ancestors to bring the caret into view as it moves,
             // so both follow the typing on their own.
-            .bounceVerticalScroll(scrollState)
+            .verticalFieldScroll(scrollState, edgeFadeColor, contentPadding, restingBottomInset, onTopMoved = { viewportTop = it })
             .bounceHorizontalScroll(horizontalScrollState)
             .editorArrowKeys(textFieldState = textFieldState, songDirection = { textDirection.value })
             .then(fieldModifier),
@@ -266,21 +261,34 @@ private class EditorFieldPadding(
 }
 
 /**
- * The field's edges faded out over [backgroundColor]: its top as far as it is scrolled, and its bottom over the
- * navigation bar it runs under, [restingBottomInset], while the keyboard is down. With the keyboard past that bar the
- * field ends at the keyboard (see [EditorFieldPadding]), and fades at its top only.
+ * The field's scroll downwards, reporting where its viewport's top is on the screen. The keyboard reaches the field only
+ * through the [contentPadding] its screen was handed, see CampfireApp, and only once it reaches above the navigation bar it
+ * covers, which is when the padding outgrows that bar, [restingBottomInset]: the viewport then ends at the keyboard
+ * ([EditorFieldPadding]), so the caret the field brings into view is never behind it, and fades out at its top only. Until
+ * then it fades over the bar it runs under too, and the caret is brought clear of either fade.
  */
-private fun Modifier.fieldEdgeFades(
+@Composable
+private fun Modifier.verticalFieldScroll(
     scrollState: ScrollState,
-    backgroundColor: Color,
+    edgeFadeColor: Color,
     contentPadding: PaddingValues,
     restingBottomInset: Dp,
-) = fadingOverNavigationBar(
-    scrollState = scrollState,
-    backgroundColor = backgroundColor,
-    bottomInset = restingBottomInset,
-    isBottomCovered = { contentPadding.calculateBottomPadding() > restingBottomInset },
-)
+    onTopMoved: (Float) -> Unit,
+): Modifier {
+    val isBottomCovered = remember(contentPadding, restingBottomInset) {
+        { contentPadding.calculateBottomPadding() > restingBottomInset }
+    }
+    return padding(EditorFieldPadding(contentPadding = contentPadding, restingBottomInset = restingBottomInset))
+        .fadingOverNavigationBar(
+            scrollState = scrollState,
+            backgroundColor = edgeFadeColor,
+            bottomInset = restingBottomInset,
+            isBottomCovered = isBottomCovered,
+        )
+        .onGloballyPositioned { onTopMoved(it.positionOnScreen().y) }
+        .bounceVerticalScroll(scrollState)
+        .broughtIntoViewClearOfFades(bottomInset = restingBottomInset, isBottomCovered = isBottomCovered)
+}
 
 /** Waits until what was changed in this frame has been laid out: the next frame starts before its layout. */
 private suspend fun awaitLayout() = repeat(2) { withFrameNanos { } }
