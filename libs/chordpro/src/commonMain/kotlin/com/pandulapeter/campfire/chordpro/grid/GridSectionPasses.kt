@@ -63,9 +63,9 @@ internal object GridSectionPasses {
         val lastLine = chordLines.last()
         val isRepeated = passes > 1
         val lastText = edit.textOf(lastLine) ?: return text
-        edit.write(lastLine, withEnd(lastText, closing = if (isRepeated) REPEAT_END else BAR_LINE, count = passes.takeIf { it > 2 }))
+        edit.write(lastLine, lastText.editedTo(lastText.bars.size) { withEnd(it, closing = if (isRepeated) REPEAT_END else BAR_LINE, count = passes.takeIf { count -> count > 2 }) })
         val firstText = edit.textOf(firstLine) ?: return text
-        edit.write(firstLine, withStart(firstText, opening = if (isRepeated) REPEAT_START else BAR_LINE))
+        edit.write(firstLine, firstText.editedTo(firstText.bars.size) { withStart(it, opening = if (isRepeated) REPEAT_START else BAR_LINE) })
         return edit.applied()
     }
 

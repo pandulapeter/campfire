@@ -493,4 +493,22 @@ class ChordProGridSectionsTest {
         assertEquals(listOf(0 to "A", 1 to "B"), ChordProGridSections.sectionsOf(text).map { it.environment to it.label })
         assertEquals(ChordProGrids.gridsOf(ChordProParser.parse(text)).map { it.environment }, ChordProGridSections.sectionsOf(text).map { it.environment })
     }
+
+    @Test
+    fun `a row leaving out its outer bar lines keeps every bar once it is played more often`() {
+        listOf(
+            Triple("C G Am F", 2, "|: C G Am F :|"),
+            Triple("C", 3, "|: C :| x3"),
+            Triple("C . . . | G . . . |", 3, "|: C . . . | G . . . :| x3"),
+            Triple("| C | G |\nAm F", 2, "|: C | G |\n| Am F :|"),
+            Triple("C foo\n| G |", 2, "|: C foo |\n| G :|"),
+        ).forEach { (rows, passes, expected) ->
+            val text = chart("Verse" to rows)
+            val repeated = ChordProGridSections.withPasses(text, 0, passes)
+            assertEquals(chart("Verse" to expected), repeated)
+            assertEquals(passes, ChordProGridSections.sectionsOf(repeated).single().passes)
+            val bars = ChordProGridSections.sectionsOf(text).single().bars.map { it.cells }
+            assertEquals(bars, ChordProGridSections.sectionsOf(ChordProGridSections.withPasses(repeated, 0, 1)).single().bars.map { it.cells })
+        }
+    }
 }

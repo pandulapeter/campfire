@@ -162,4 +162,13 @@ class ChordProGridWriterTest {
         assertEquals(text, ChordProGridWriter.withBar(text, 0, 0, 1, listOf(listOf("C"))))
         assertEquals(text, ChordProGridWriter.withBarAdded(text, 0, 1, 0, listOf(listOf("C"))))
     }
+
+    @Test
+    fun `a bar added to or taken from a row leaving out its outer bar lines loses no other bar`() {
+        val g = listOf(listOf("G"))
+        assertEquals(grid("| C foo | G |"), ChordProGridWriter.withBarAdded(grid("C foo"), 0, 0, 1, g))
+        assertEquals(grid("| G | C foo |"), ChordProGridWriter.withBarAdded(grid("C foo"), 0, 0, 0, g))
+        assertEquals(grid("| C :|"), ChordProGridWriter.withBarRemoved(grid("C | D :|"), 0, 0, 1))
+        assertEquals(grid("| D :|"), ChordProGridWriter.withBarRemoved(grid("C | D :|"), 0, 0, 0))
+    }
 }

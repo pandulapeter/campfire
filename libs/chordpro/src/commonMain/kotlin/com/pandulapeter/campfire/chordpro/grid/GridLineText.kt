@@ -29,6 +29,25 @@ internal class GridLineText(val raw: String, val margins: GridShapes.Margins?) {
     fun withRaw(raw: String) = GridLineText(raw, margins)
 
     /**
+     * What [edit] makes of the line, which is to hold [barCount] bars then. A row leaving out an outer bar line
+     * (`C | G |`, `C G`) has the cells there read as cells only while nothing else on it claims the margins
+     * ([ChordProTokens.parseGridTokens]), so where an edit that writes a repeat sign, a count, or the row's first bar line
+     * would make a label of them, it is made on the row with its outer bar lines written.
+     */
+    fun editedTo(barCount: Int, edit: (GridLineText) -> String?): String? {
+        val edited = edit(this) ?: return null
+        return if (withRaw(edited).bars.size == barCount) edited else edit(withOuterBarLines())
+    }
+
+    /** The line with the bar lines its first and last bars leave out written. */
+    private fun withOuterBarLines(): GridLineText {
+        val first = bars.firstOrNull() ?: return this
+        val last = bars.last()
+        val closed = if (last.closing == null) raw.insertAt(words[last.cells.last].range.last + 1, " $BAR_LINE") else raw
+        return withRaw(if (first.opening == null) closed.insertAt(words[first.cells.first].range.first, "$BAR_LINE ") else closed)
+    }
+
+    /**
      * The line with the cells of [bar] written as [cells]. Where their number is the same, each is written in place of the
      * one before it, so that every other column stays where it was, and a strum row aligned under it with it; otherwise
      * they replace the cells, one space apart. [closesOpenEnds] writes the bar line a side of the bar leaves out (`G | D`),
