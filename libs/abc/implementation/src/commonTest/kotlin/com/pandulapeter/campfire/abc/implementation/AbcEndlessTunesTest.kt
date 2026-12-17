@@ -22,7 +22,7 @@ import kotlin.time.measureTimedValue
 
 /**
  * Tunes abc2svg would never finish, in the real engine of each platform: the ones the host can tell are refused where
- * they stand, at once, and the rest are given up after the engine's time limit, once per text.
+ * they stand, at once, and the rest are given up after the engine's time limit, twice per text.
  */
 class AbcEndlessTunesTest {
 
@@ -87,10 +87,10 @@ class AbcEndlessTunesTest {
 
     /** [body] under a header of three lines is neither drawn nor heard, and reported at each of [positions] alone. */
     @Test
-    fun `a tune still rendering after the time limit fails once and the engine renders the next`() = runTest(timeout = 1.minutes) {
+    fun `a tune still rendering after the time limit fails twice and the engine renders the next`() = runTest(timeout = 1.minutes) {
         // A spacer wider than the line, behind a grace note: abc2svg's line breaking never gets past it at any width.
         val endless = "X:1\nK:C\nb{e}y2000 C\n"
-        assertIs<AbcRendering.Failed>(renderer.render(endless, width = 800, transposition = 0))
+        repeat(2) { assertIs<AbcRendering.Failed>(renderer.render(endless, width = 800, transposition = 0)) }
         val (again, time) = measureTimedValue { renderer.render(endless, width = 800, transposition = 0) }
         assertIs<AbcRendering.Failed>(again)
         assertTrue(time < (AbcScriptEngine.TIME_LIMIT_MILLIS / 2).milliseconds, "The same text took $time again")

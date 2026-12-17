@@ -11,9 +11,11 @@
 
 package com.pandulapeter.campfire.abc.implementation
 
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.await
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.Promise
 
@@ -26,8 +28,8 @@ internal actual fun createAbcScriptEngine(): AbcScriptEngine = WebAbcScriptEngin
  * address), so nothing is downloaded for it and the offline copy needs no file of its own. Starting it reads abc2svg
  * once, the one longer pause, on the first tune shown and after a tune that was given up.
  *
- * Renders take turns, so the limit counts one render alone, and a render the caller stops waiting for has its worker
- * terminated, since the next one would otherwise queue behind it. The tune and the modules are handed over as values
+ * Renders take turns, so the limit counts one render alone, and one the caller stops waiting for is still seen to its end:
+ * terminating its worker would read abc2svg again for the next tune, which every resize and scroll would pay. The tune and the modules are handed over as values
  * ([AbcScriptGlobals]), and every error is caught on the script's side and handed back as text: an exception thrown in
  * a script would reach Kotlin as something no `catch` of an `Exception` catches.
  */
@@ -37,7 +39,9 @@ private class WebAbcScriptEngine : AbcScriptEngine {
     private var worker: JsAny? = null
 
     override suspend fun render(source: String): String = mutex.withLock {
-        ask(worker ?: start(), renderMessage(source)) ?: throw AbcScriptTimeout()
+        withContext(NonCancellable) {
+            ask(worker ?: start(), renderMessage(source)) ?: throw AbcScriptTimeout()
+        }
     }
 
     private suspend fun start(): JsAny {

@@ -37,7 +37,7 @@ abc2svg (Jean-François Moine, LGPL-3.0-or-later) run in an embedded JavaScript 
   as patterns, which can backtrack for ever). The bundle is never patched for any of this, being bundled unmodified.
 - **Every other render is given up after `AbcScriptEngine.TIME_LIMIT_MILLIS`** (a spacer wider than the line behind a
   grace note loops in abc2svg's line breaking, depending on the width, scale, and key), failing as a refusal does, and
-  the same source is then refused at once (`AbcEndlessSources`), never run again. Each engine is usable for the next
+  a source given up twice is then refused at once (`AbcEndlessSources`); once may be a slow device's engine starting. Each engine is usable for the next
   tune: QuickJS interrupts and restarts, the web terminates its worker, iOS abandons its thread and context (nothing
   stops JavaScriptCore) and starts new ones. A hook in the host still comes first where it can say where the tune stops.
 - The host returns abc2svg's messages after the systems, with the line and column it passes to `errmsg`
