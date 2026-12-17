@@ -76,6 +76,9 @@
       new phone, together with the settings: see the two rules files, one per generation of Android. That copy is
       made by the system, to wherever the user's device backs up to - the app's own process still makes no request
       for it. What connects the app to a cloud folder is deliberately not on the list.
+
+      The large heap is for the editor's Visual pane, which composes every part of its song whatever is on screen: one of
+      a thousand lines with backing needs about 190 MB, all an app is otherwise given on many phones.
     -->
     <application
         android:name=".CampfireAndroidApplication"
@@ -85,6 +88,7 @@
         android:fullBackupContent="@xml/full_backup_content"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/campfire"
+        android:largeHeap="true"
         android:resizeableActivity="true"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"

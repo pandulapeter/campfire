@@ -23,8 +23,9 @@ What's planned for Campfire, grouped by area.
   `getComposedRanges` before it lands.
 - **Web start with a very large library**: 3.5 s with 3,000 songs, 15 to 23 s on slow computers; measure reading,
   parsing, and list building before choosing a fix.
-- **Out of memory on Android with a song of 1,000 lines or more** where the heap is 192 MB: opening the Visual pane
-  and closing it, or adding backing to every section, can end the app, losing that unsaved change.
+- **Memory of the Visual pane in very long songs**: it composes every part, so a song of 2,000 lines with backing on
+  every section peaks at 465 MB on Android, near the 512 MB many phones allow an app with a large heap. Compose only the
+  parts near the screen, keeping what dragging, jumps, and screen readers need of the others.
 - **Open with and double-click on Windows, for names outside the system's code page** (`ő` on a Western one,
   Cyrillic, emoji): Java hands `main` a `?` or a look-alike letter in each such character's place, so Campfire can only say it could not read the
   file. Read the command line with `GetCommandLineW` and `CommandLineToArgvW` in the web view helper, at the top of
