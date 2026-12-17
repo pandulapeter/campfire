@@ -2035,6 +2035,7 @@
     <string name="backing_songs_style_automatic">سبک همراهی آهنگ · خودکار</string>
     <string name="backing_songs_style_choose">انتخاب</string>
     <string name="backing_songs_style_choose_label">انتخاب سبک همراهی برای آهنگ</string>
+    <string name="backing_songs_style_use">استفاده برای کل آهنگ</string>
     <string name="backing_songs_style_automatic_note">هیچ سبک همراهی‌ای برای کل آهنگ تعیین نشده، پس بخش‌هایی که سبک خودشان را ندارند سبک خودکار را می‌نوازند.</string>
     <string name="song_details_backing_play">پخش همراهی</string>
     <string name="song_details_backing_stop">توقف همراهی</string>

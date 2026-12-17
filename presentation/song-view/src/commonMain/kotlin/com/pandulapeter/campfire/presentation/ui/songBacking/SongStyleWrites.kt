@@ -30,6 +30,6 @@ interface SongStyleWrites : SongStyleWriter {
     /** Plays the melody of the ABC tune [tune] (`PlayableTune.environment`) of the song [fileName] on [instrument]. */
     fun playTuneOn(fileName: String, tune: Int, instrument: BackingInstrument)
 
-    /** Makes [styleName], one the song [fileName] holds, the song's own style: a song on the automatic style given one. */
+    /** Makes [styleName], one the song [fileName] holds, the song's own style, the one it had staying in the song. */
     fun pickSongs(fileName: String, styleName: String)
 }

@@ -9,7 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.model.TabTuning
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
@@ -66,21 +69,63 @@ class StylePlayersTest {
     }
 
     @Test
+    fun `a tab playing at its place is named among the parts of its style`() {
+        val text = """
+            {title: Tab}
+            {x_campfire_start_of_style: label="$PAD"}
+            {x_campfire_track: pad: ~}
+            {x_campfire_end_of_style}
+
+            {start_of_grid: label="Verse"}
+            | D . . . |
+            {end_of_grid}
+
+            {start_of_tab: Riff}
+            {x_campfire_style: $PAD}
+            e|-0-2-3-2-|
+            B|-0-0-0-0-|
+            G|---------|
+            D|---------|
+            A|---------|
+            E|---------|
+            {end_of_tab}
+        """.trimIndent() + "\n"
+        assertEquals(listOf("Riff"), playersOf(text, styleName = PAD, tabs = READER).map { it.name })
+        assertEquals(listOf("Verse"), playersOf(text, styleName = null, tabs = READER).map { it.name })
+    }
+
+    @Test
+    fun `a style of the song’s meter may become the song’s unless it is already`() {
+        val reading = BackingDraftReading(SONG)
+        assertEquals(listOf(false, true), listOf("Song style", PAD).map { canBecomeSongs(reading, reading.styleNamed(it)) })
+        assertEquals(false, canBecomeSongs(reading, reading.styleNamed(PAD)?.copy(beats = 3)))
+        assertEquals(false, canBecomeSongs(reading, style = null))
+    }
+
+    @Test
     fun `each part named links to its place on the page`() {
         val players = playersOf(BAND_SONG, styleName = "Main style")
         assertEquals(PartJump.Grid(1), players.first().target)
         assertEquals(true, players.drop(1).all { it.target is PartJump.Lyrics })
     }
 
-    private fun playersOf(text: String, styleName: String?): List<StylePlayer> {
+    private fun playersOf(text: String, styleName: String?, tabs: TabPlayer? = null): List<StylePlayer> {
         val reading = BackingDraftReading(text)
         val parts = songChartPartsOf(ChordProSongBlocks.blocksOf(text), chordLaneOf(text), reading.lyricSections, reading.song, LABELS, emptyList(), emptyMap())
-        return stylePlayersOf(reading, styleName = styleName, builtIns = emptyList(), parts = parts)
+        return stylePlayersOf(reading, styleName = styleName, builtIns = emptyList(), parts = parts, tabs = tabs)
     }
 
     private fun namesOf(text: String, styleName: String?) = playersOf(text, styleName).map { it.name }
 
     private companion object {
+        val READER = TabPlayer(
+            selectors = listOf("guitar"),
+            tuning = null,
+            hidesTabs = false,
+            assumedTuning = { notes, _ -> TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64)).takeIf { it.strings.size == notes.size } },
+            stringName = { it.toString() },
+            notation = ChordNotation.STANDARD,
+        )
         const val PAD = "Pad"
         val LABELS = DefaultSectionLabels(
             verse = "Verse", chorus = "Chorus", bridge = "Bridge", tab = "Tab", grid = "Grid", abc = "ABC", lilyPond = "LilyPond", svg = "SVG",

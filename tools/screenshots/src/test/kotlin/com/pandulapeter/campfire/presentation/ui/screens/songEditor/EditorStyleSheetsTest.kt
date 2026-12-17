@@ -18,6 +18,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
@@ -25,8 +26,10 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_choose_label
+import com.pandulapeter.campfire.presentation.resources.backing_songs_style_use
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -69,6 +72,26 @@ internal class EditorStyleSheetsTest {
     }
 
     @Test
+    fun `a song with a style of its own takes another it holds from that style’s sheet, and the first back from the styles sheet`() = runStyleSheetsTest(TWO_STYLES_SONG) {
+        openStyleSheet("Pad")
+        val use = hasText(string(Res.string.backing_songs_style_use)) and hasClickAction() and hasAnyAncestor(isDialog())
+        onNode(use).performScrollTo()
+        tap(use)
+        // It is the song's now, so it is offered no more.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(use).fetchSemanticsNodes().isEmpty() }
+        tap(hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        assertText { songsStyle(it) == "Pad" && ChordProBacking.styleIn(it, "Main") != null }
+
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(styleChip("Pad")).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(styleChip("Pad"))[0].performScrollTo().performClick()
+        tap(hasClickLabel(string(Res.string.backing_songs_style_choose_label)) and hasAnyAncestor(isDialog()))
+        tap(hasText("Main") and hasAnyAncestor(isPopup()))
+        assertText { songsStyle(it) == "Main" && ChordProBacking.styleIn(it, "Pad") != null && ChordProGridSections.stylesOf(it) == listOf("Pad", null) }
+    }
+
+    @Test
     fun `a style renamed through its sheet’s title is renamed wherever the song names it`() = runStyleSheetsTest(RENAMED_SONG) {
         renameStyle(from = "Pad", to = "Strings")
         assertText { isRenamed(it) }
@@ -107,6 +130,8 @@ internal class EditorStyleSheetsTest {
         assertEquals(true, isWritten(fieldText()))
     }
 
+    private fun songsStyle(text: String) = ChordProBacking.styleNameOf(ChordProParser.parse(text))
+
     private fun isRenamed(text: String) = ChordProBacking.styleIn(text, "Strings") != null && ChordProBacking.styleIn(text, "Pad") == null &&
         ChordProGridSections.stylesOf(text) == listOf("Strings") && ChordProSungSections.stylesOf(text) == listOf("Strings")
 
@@ -143,6 +168,29 @@ internal class EditorStyleSheetsTest {
             {start_of_grid: label="Chorus"}
             {x_campfire_style: folk}
             | D . . . | G . . . |
+            {end_of_grid}
+        """.trimIndent() + "\n"
+
+        /** A song of two styles: its own, Main, which its verse plays, and its chorus's, Pad. */
+        val TWO_STYLES_SONG = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+            {key: G}
+            {x_campfire_style: Main}
+            {x_campfire_start_of_style: label="Main"}
+            {x_campfire_track: bass: R . . .}
+            {x_campfire_end_of_style}
+            {x_campfire_start_of_style: label="Pad"}
+            {x_campfire_track: pad: ~}
+            {x_campfire_end_of_style}
+
+            {start_of_grid: label="Chorus"}
+            {x_campfire_style: Pad}
+            | D . . . | G . . . |
+            {end_of_grid}
+
+            {start_of_grid: label="Verse"}
+            | G . . . | C . . . |
             {end_of_grid}
         """.trimIndent() + "\n"
 

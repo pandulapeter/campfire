@@ -2035,6 +2035,7 @@
     <string name="backing_songs_style_automatic">Song’s backing style · Automatic</string>
     <string name="backing_songs_style_choose">Choose</string>
     <string name="backing_songs_style_choose_label">Choose a backing style for the song</string>
+    <string name="backing_songs_style_use">Use for the whole song</string>
     <string name="backing_songs_style_automatic_note">No backing style is set for the whole song, so parts without one of their own play the automatic one.</string>
     <string name="song_details_backing_play">Play the backing</string>
     <string name="song_details_backing_stop">Stop the backing</string>

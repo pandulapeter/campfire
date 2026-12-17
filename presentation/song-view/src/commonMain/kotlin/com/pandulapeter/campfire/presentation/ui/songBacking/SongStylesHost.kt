@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songBacking
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -57,8 +59,8 @@ import org.jetbrains.compose.resources.painterResource
  * file's other styles of the section's meter by name ([songStyleRowsOf]), the one the section plays marked; one picked
  * is named on the section, written at once ([SongStyleWrites.pick]), nothing copied. Each row's Edit style opens the
  * style sheet on it (a lyric section's first row, Grid's style, the grid's), and New style, always last, the
- * start-from picker ([SongBackingControls.startFrom]); where the song plays the automatic style, the song's row offers
- * Choose instead of its Edit ([SongsStyleChoice]: a style the song holds made its own, [SongStyleWrites.pickSongs]).
+ * start-from picker ([SongBackingControls.startFrom]); the song's row offers Choose too, beside
+ * its Edit ([SongsStyleChoice]: another style the song holds made its own, [SongStyleWrites.pickSongs]).
  * All wait, disabled, for the built-ins, which the style sheet reads the song with. The title names the part
  * by its label in the text ([sectionLabelOf]: "Style for Verse 1"). A tab's lists the song's style first, as a grid's does,
  * and its header says whether the song plays it at its place ([TabPlayedChoice],
@@ -140,8 +142,8 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
                 },
                 onEdit = rows.defaultEdited?.let(::edit),
                 isEditable = isRead,
-                // A song on the automatic style is given a style of its own here, one its sections play already.
-                choice = rows.songChoices?.takeIf { it.isNotEmpty() }?.let { choices ->
+                // The song takes another of its styles as its own here, the one it had kept in its file.
+                choice = rows.songChoices.takeIf { it.isNotEmpty() }?.let { choices ->
                     {
                         SongsStyleChoice(
                             choices = choices,
@@ -183,7 +185,7 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
 
 /**
  * A style of the song: a radio row picking it for the section, with an Edit style button where it can be edited,
- * disabled until it can be opened ([isEditable]) rather than popping in, else the [choice] where there is one.
+ * disabled until it can be opened ([isEditable]) rather than popping in, after the [choice] where there is one.
  */
 @Composable
 private fun SongStyleRow(
@@ -200,16 +202,23 @@ private fun SongStyleRow(
     headlineContent = { Text(text = title, style = nameStyle(title)) },
     supportingContent = description?.let { { Text(text = it, style = nameStyle(it)) } },
     leadingContent = { RadioButton(selected = isSelected, onClick = null) },
-    trailingContent = onEdit?.let { edit ->
+    trailingContent = if (onEdit == null && choice == null) {
+        null
+    } else {
         {
-            CampfireIconButton(
-                icon = painterResource(Res.drawable.ic_edit),
-                label = stringResource(Res.string.edit_style),
-                enabled = isEditable,
-                onClick = edit,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                choice?.invoke()
+                if (onEdit != null) {
+                    CampfireIconButton(
+                        icon = painterResource(Res.drawable.ic_edit),
+                        label = stringResource(Res.string.edit_style),
+                        enabled = isEditable,
+                        onClick = onEdit,
+                    )
+                }
+            }
         }
-    } ?: choice,
+    },
     isSelected = isSelected,
     onClick = onPicked,
 )

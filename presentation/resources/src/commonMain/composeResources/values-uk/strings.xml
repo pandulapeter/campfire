@@ -2092,6 +2092,7 @@
     <string name="backing_songs_style_automatic">Стиль супроводу пісні · Автоматичний</string>
     <string name="backing_songs_style_choose">Вибрати</string>
     <string name="backing_songs_style_choose_label">Вибрати стиль супроводу для пісні</string>
+    <string name="backing_songs_style_use">Використати для всієї пісні</string>
     <string name="backing_songs_style_automatic_note">Для всієї пісні не задано стилю супроводу, тож частини без власного стилю грають автоматичний.</string>
     <string name="song_details_backing_play">Відтворити акомпанемент</string>
     <string name="song_details_backing_stop">Зупинити акомпанемент</string>

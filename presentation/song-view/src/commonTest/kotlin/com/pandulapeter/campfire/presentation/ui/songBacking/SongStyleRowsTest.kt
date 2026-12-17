@@ -98,9 +98,16 @@ class SongStyleRowsTest {
     }
 
     @Test
-    fun `a song with a style of its own offers none to become it`() {
+    fun `a song with a style of its own offers its other styles to become it`() {
         val rows = songStyleRowsOf(pick(SongGridStyle(name = null, isOwn = false, style = null, origin = null)), builtIns, AUTOMATIC)
-        assertEquals(null, rows.songChoices)
+        assertEquals(listOf("Folk", "Pad"), rows.songChoices.map { it.title })
+    }
+
+    @Test
+    fun `a section whose bars play a style of their own offers no other to the song`() {
+        val grid = SongGridStyle(name = "Pad", isOwn = true, style = null, origin = null)
+        val rows = songStyleRowsOf(pick(grid.copy(isOwn = false), place = BackingPlace.Sung(0), gridStyle = grid), builtIns, AUTOMATIC)
+        assertEquals(emptyList(), rows.songChoices)
     }
 
     private fun pick(style: SongGridStyle, place: BackingPlace = BackingPlace.Grids(listOf(0)), gridStyle: SongGridStyle? = null, text: String = this.text) = SongStylePick(

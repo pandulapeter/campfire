@@ -2030,6 +2030,7 @@
     <string name="backing_songs_style_automatic">Style d’accompagnement de la chanson · Automatique</string>
     <string name="backing_songs_style_choose">Choisir</string>
     <string name="backing_songs_style_choose_label">Choisir un style d’accompagnement pour la chanson</string>
+    <string name="backing_songs_style_use">Utiliser pour toute la chanson</string>
     <string name="backing_songs_style_automatic_note">Aucun style d’accompagnement n’est défini pour toute la chanson, donc les parties sans style à elles jouent le style automatique.</string>
     <string name="song_details_backing_play">Lire l’accompagnement</string>
     <string name="song_details_backing_stop">Arrêter l’accompagnement</string>

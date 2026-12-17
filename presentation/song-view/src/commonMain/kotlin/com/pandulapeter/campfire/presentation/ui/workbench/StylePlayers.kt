@@ -13,6 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -23,11 +27,15 @@ import com.pandulapeter.campfire.presentation.resources.style_plays_in
 import com.pandulapeter.campfire.presentation.resources.style_plays_nowhere
 import com.pandulapeter.campfire.presentation.resources.style_songs_plays_in
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
+import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
 import com.pandulapeter.campfire.presentation.ui.chart.headNoteOf
+import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
+import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 
 /**
  * A part of the song that plays a style, named as the Visual pane heads it: its [name], or, where it has none, its
@@ -40,7 +48,8 @@ internal data class StylePlayer(val name: String?, val number: Int, val target: 
  * them, each once, named as the page names them ([parts]): a grid by its own style line, else the song's, named by its
  * label, else the song section holding it ("Intro"), else its place among the grids; a lyric section by its own style,
  * else its grid's, else the song's (`songGridBackingOf`), named by its own title ("Verse 2"), never by the grid it is
- * played over, which a hidden grid's name would only repeat. A part heard twice (a repeat, a recalled chorus) and two
+ * played over, which a hidden grid's name would only repeat; a tab or a tune played at its place by the name a directive finds it
+ * by, else its part's place on the page. The tabs are read for [tabs] and the tunes are [tunes], as the loop's are. A part heard twice (a repeat, a recalled chorus) and two
  * parts the page names alike are named once.
  */
 internal fun stylePlayersOf(
@@ -48,8 +57,10 @@ internal fun stylePlayersOf(
     styleName: String?,
     builtIns: List<Pair<String, BackingStyle>>?,
     parts: SongChartParts,
+    tabs: TabPlayer? = null,
+    tunes: Map<Int, PlayableTune> = emptyMap(),
 ): List<StylePlayer> {
-    val backing = songGridBackingOf(reading.song, reading.text, builtIns, tabs = null) ?: return emptyList()
+    val backing = songGridBackingOf(reading.song, reading.text, builtIns, tabs, tunes) ?: return emptyList()
     // Counted as the page counts them (`chordLaneOf`): a grid with no bar is no part of it.
     val grids = ChordProGridSections.sectionsOf(reading.text).filter { it.bars.isNotEmpty() }.withIndex().associate { (index, section) ->
         section.environment to StylePlayer(
@@ -66,11 +77,21 @@ internal fun stylePlayersOf(
             target = parts.blockOf(lyric.section)?.let(PartJump::Lyrics),
         )
     }.toMap()
+    fun atPlace(name: String?, isLine: (ChordProLine) -> Boolean): StylePlayer? {
+        val piece = reading.song.blocks.indexOfFirst { block -> block is ChordProBlock.Section && block.lines.any(isLine) }
+        val part = parts.parts.indexOfFirst { piece in it.songBlock.pieces }.takeIf { it >= 0 } ?: return null
+        return StylePlayer(name = name ?: parts.parts[part].songBlock.label, number = part + 1, target = PartJump.Lyrics(parts.parts[part].block))
+    }
     return backing.heard
-        .distinctBy { bar -> bar.sung?.let { "sung $it" } ?: "grid ${bar.environment}" }
+        .distinctBy { bar -> bar.sung?.let { "sung $it" } ?: "${bar.isTab} ${bar.isTune} ${bar.environment}" }
         .mapNotNull { bar ->
             val sungAt = bar.sung
-            if (sungAt == null) {
+            val at = bar.environment
+            if (bar.isTab && sungAt == null) {
+                atPlace(reading.tabNames[at]) { it is ChordProLine.Tab && it.environment == at }?.takeIf { backing.tabStyles[at]?.name == styleName }
+            } else if (bar.isTune && sungAt == null) {
+                atPlace(reading.tuneNames[at]) { it is ChordProLine.Verbatim && it.tune == at }?.takeIf { backing.tuneStyles[at]?.name == styleName }
+            } else if (sungAt == null) {
                 grids[bar.environment]?.takeIf { backing.styles[bar.environment]?.name == styleName }
             } else {
                 sung[sungAt]?.takeIf { backing.styleOfSung(sungAt)?.name == styleName }
@@ -80,7 +101,7 @@ internal fun stylePlayersOf(
 }
 
 /**
- * The line under the side panel's style controls saying where the style named [styleName] plays ([stylePlayersOf]), each
+ * The line under the style controls of the side panel and the style sheet saying where the style named [styleName] plays ([stylePlayersOf]), each
  * part's name a link to it, and whether it is the song's ("Song's style · plays in Intro"), or that no part plays it.
  */
 @Composable
@@ -88,9 +109,16 @@ internal fun stylePlaysNoteOf(
     reading: BackingDraftReading,
     styleName: String?,
     builtIns: List<Pair<String, BackingStyle>>?,
-    parts: SongChartParts,
+    session: BackingSession,
 ): HeadNote {
-    val players = remember(reading, styleName, builtIns, parts) { stylePlayersOf(reading, styleName, builtIns, parts) }
+    val labels = rememberDefaultSectionLabels()
+    // The page's parts, so that the note names them as the page heads them and links to them.
+    val parts = remember(reading, labels) {
+        songChartPartsOf(reading.blocks, chordLaneOf(reading, tabs = null), reading.lyricSections, reading.song, labels, emptyList(), emptyMap())
+    }
+    val tabs = session.tabs
+    val tunes = session.tunes
+    val players = remember(reading, styleName, builtIns, parts, tabs, tunes) { stylePlayersOf(reading, styleName, builtIns, parts, tabs, tunes) }
     val isSongs = styleName == reading.style?.name
     val named = players.map { (it.name ?: stringResource(Res.string.backing_section_untitled, it.number)) to it.target }
     val names = named.map { it.first }.joinIsolated(", ")

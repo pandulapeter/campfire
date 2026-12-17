@@ -2092,6 +2092,7 @@
     <string name="backing_songs_style_automatic">Stilul de acompaniament al cântecului · Automat</string>
     <string name="backing_songs_style_choose">Alege</string>
     <string name="backing_songs_style_choose_label">Alege un stil de acompaniament pentru cântec</string>
+    <string name="backing_songs_style_use">Folosește pentru tot cântecul</string>
     <string name="backing_songs_style_automatic_note">Nu este setat niciun stil de acompaniament pentru tot cântecul, așa că părțile fără un stil propriu cântă stilul automat.</string>
     <string name="song_details_backing_play">Pornește acompaniamentul</string>
     <string name="song_details_backing_stop">Oprește acompaniamentul</string>

@@ -2024,6 +2024,7 @@
     <string name="backing_songs_style_automatic">Στιλ συνοδείας του τραγουδιού · Αυτόματος</string>
     <string name="backing_songs_style_choose">Επιλογή</string>
     <string name="backing_songs_style_choose_label">Επιλογή στιλ συνοδείας για το τραγούδι</string>
+    <string name="backing_songs_style_use">Χρήση για όλο το τραγούδι</string>
     <string name="backing_songs_style_automatic_note">Δεν έχει οριστεί στιλ συνοδείας για όλο το τραγούδι, οπότε τα μέρη χωρίς δικό τους στιλ παίζουν το αυτόματο.</string>
     <string name="song_details_backing_play">Αναπαραγωγή συνοδείας</string>
     <string name="song_details_backing_stop">Διακοπή συνοδείας</string>

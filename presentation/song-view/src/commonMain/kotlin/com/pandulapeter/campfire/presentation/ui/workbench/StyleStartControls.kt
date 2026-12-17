@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -26,12 +31,15 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
+import com.pandulapeter.campfire.presentation.resources.backing_songs_style_use
 import com.pandulapeter.campfire.presentation.resources.style_main_name
 import com.pandulapeter.campfire.presentation.resources.style_replace_title
 import com.pandulapeter.campfire.presentation.resources.style_start_from
+import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.StyleStart
+import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
@@ -39,12 +47,14 @@ import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
 /**
  * The head of a song's style edited (a song's style sheet, the song editor's Visual pane): Replace… (Start from… on
  * the automatic style, which holds nothing a pick would replace), opening the starting points to pour one into it ([BackingSession.pour] of [session], From scratch emptying it; one undo step, its
- * name kept), offered in the style's meter (else [timeSignature]), the swing where the style can swing, then the
- * [actions] where given (the side panel's Rename and Remove), wrapping as the row narrows.
+ * name kept), offered in the style's meter (else [timeSignature]), the swing where the style can swing, the
+ * [actions] where given (the side panel's Rename and Remove), then Use for the whole song where the style may become the song's of
+ * [reading] ([canBecomeSongs]), wrapping as the row narrows.
  */
 @Composable
 internal fun StyleStartControls(
     modifier: Modifier,
+    reading: BackingDraftReading,
     style: BackingStyle?,
     session: BackingSession,
     timeSignature: TimeSignature,
@@ -85,5 +95,18 @@ internal fun StyleStartControls(
         )
         StyleSwing(modifier = placement, style = style, onSwingChanged = edits::changeSwing)
         if (actions != null) Box(modifier = placement) { actions() }
+        AnimatedVisibility(
+            modifier = placement,
+            visible = canBecomeSongs(reading, style),
+            enter = fadeIn() + expandHorizontally(),
+            exit = fadeOut() + shrinkHorizontally(),
+        ) {
+            val useLabel = stringResource(Res.string.backing_songs_style_use)
+            PickerChip(text = useLabel, onClickLabel = useLabel, onClick = { style?.let { session.nameSongStyle(it.name) } })
+        }
     }
 }
+
+/** Whether [style], one the song read as [reading] holds, is not the song's own yet and is of the song's meter, so that it may be. */
+internal fun canBecomeSongs(reading: BackingDraftReading, style: BackingStyle?) =
+    style != null && style.name != reading.style?.name && style.fits(reading.timeSignature)

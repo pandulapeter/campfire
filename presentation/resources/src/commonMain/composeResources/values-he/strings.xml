@@ -2089,6 +2089,7 @@
     <string name="backing_songs_style_automatic">סגנון הליווי של השיר · אוטומטי</string>
     <string name="backing_songs_style_choose">בחירה</string>
     <string name="backing_songs_style_choose_label">בחירת סגנון ליווי לשיר</string>
+    <string name="backing_songs_style_use">שימוש לכל השיר</string>
     <string name="backing_songs_style_automatic_note">לא הוגדר סגנון ליווי לשיר כולו, ולכן חלקים ללא סגנון משלהם מנגנים את הסגנון האוטומטי.</string>
     <string name="song_details_backing_play">הפעלת הליווי</string>
     <string name="song_details_backing_stop">עצירת הליווי</string>

@@ -2023,6 +2023,7 @@
     <string name="backing_songs_style_automatic">A dal kíséretstílusa · Automatikus</string>
     <string name="backing_songs_style_choose">Kiválasztás</string>
     <string name="backing_songs_style_choose_label">Kíséretstílus kiválasztása a dalhoz</string>
+    <string name="backing_songs_style_use">Használat az egész dalhoz</string>
     <string name="backing_songs_style_automatic_note">Az egész dalhoz nincs kíséretstílus beállítva, ezért a saját stílus nélküli részek az automatikusat játsszák.</string>
     <string name="song_details_backing_play">Kíséret lejátszása</string>
     <string name="song_details_backing_stop">Kíséret leállítása</string>

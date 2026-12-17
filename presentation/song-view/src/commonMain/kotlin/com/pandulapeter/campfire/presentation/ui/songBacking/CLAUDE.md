@@ -26,9 +26,10 @@ a style or a style of the library.
   takes the section's own away, then the file's other styles of the section's meter by name (`songStylesOf`; a
   built-in named by id under its copy's name, `builtInCopiesOf`), the one played marked. A row picked is named on the
   section, written at once (`SongStyleWrites.pick`), nothing copied. Each row's Edit style opens the style sheet on
-  it; on the automatic style, which has nothing to edit, the song's row offers Choose in its place (`SongsStyleChoice`,
-  a dropdown of the styles the file holds of the song's meter, a built-in its sections name by id by its name,
-  `SongStyleRows.songChoices`): the one picked is written as the song's own style line (`SongStyleWrites.pickSongs`).
+  it; the song's row offers Choose too (`SongsStyleChoice`, a dropdown of the other styles the file holds of the
+  song's meter, a built-in its sections name by id by its name, `SongStyleRows.songChoices`; none where the row is a
+  grid's own style): the one picked is written as the song's own style line (`SongStyleWrites.pickSongs`), never
+  confirmed, since the style the song had stays in it and parts with a style of their own keep it.
   New style, always last, the Starting point picker (`SongStyleStartHost`, `StyleStartSheet`: From scratch first on
   every tab, then the starting points, none marked, browsed with no caret in the search); a start picked opens the
   style sheet on a copy that is the song's own (below). Both are disabled, not left out, until the built-ins are read.
@@ -50,7 +51,8 @@ a style or a style of the library.
   style part alone, with no heading of its own: the Replace… pill (a starting point poured into the style, From scratch
   emptying it, its name kept, one undo step, `BackingSession.pour`, tested; named for what it does to the style, its
   sheet naming that style; Start from… on the automatic style only, where it replaces nothing and gives the song a
-  style) beside the swing, the chips of every style the song holds of its meter, played or not (always shown), ending
+  style) beside the swing, Use for the whole song on a style that is not the song's (`canBecomeSongs`, one undo step), the
+  parts that play it named (`stylePlaysNoteOf`, unlinked, the page being covered), the chips of every style the song holds of its meter, played or not (always shown), ending
   in New style, the step grid, a track's sheet. A style no section plays loops over the section the sheet was opened
   for. Remove, in the header (`SheetRemoveButton`, the sheet left open, as the removal is one undo step of its own; none
   on the automatic style), takes the style edited out of the song: nothing else does, since the song keeps every style

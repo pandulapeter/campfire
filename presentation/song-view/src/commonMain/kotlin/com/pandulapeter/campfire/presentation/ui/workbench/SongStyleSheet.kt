@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.StyleStart
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyleEditing
+import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
@@ -56,7 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
  * ([BackingTopControls]: Undo, Redo, and play and stop; no click, which the song editor never sounds) in one row, with no menu and no Visual / Text choice;
  * scrolling under it, the style part alone ([BackingEditedStyle], no heading of its own): the song's styles as chips
  * ending in New style ([SongStyleEditing.create]), the Replace… pill (a starting point poured in,
- * [BackingSession.pour]; Start from… on the automatic style, whose song it gives a style) beside the swing, and the step grid; no time
+ * [BackingSession.pour]; Start from… on the automatic style, whose song it gives a style) beside the swing, Use for the whole song, which parts play the style ([stylePlaysNoteOf]), and the step grid; no time
  * signature (the chart's, edited in the song editor), tempo, key, or chart. Space plays and stops the loop, as on the
  * song's screen. What the session writes stays in it until the sheet closes, which its host writes ([onDismiss]).
  */
@@ -145,6 +146,9 @@ private fun BottomSheetContentScope.SongStyleSheetContent(
     val edits = remember(session) { BackingEdits(session) }
     val style = reading.styleNamed(editedStyleName)
     val grid = remember(style) { style?.let(::stepGridOf) }
+    val builtIns by styles.builtIns.collectAsStateWithLifecycle()
+    // Its text alone: a link would move the page the sheet covers.
+    val note = HeadNote(stylePlaysNoteOf(reading, style?.name, builtIns, session).text)
     var isNewStylePicked by remember { mutableStateOf(false) }
     BackingTopControls(
         session = session,
@@ -178,6 +182,7 @@ private fun BottomSheetContentScope.SongStyleSheetContent(
             styleControls = { modifier, _ ->
                 StyleStartControls(
                     modifier = modifier,
+                    reading = reading,
                     style = style,
                     session = session,
                     timeSignature = editing.target.timeSignature,
@@ -190,6 +195,7 @@ private fun BottomSheetContentScope.SongStyleSheetContent(
             // none is offered one, which becomes its style.
             onNewStyle = if (editing.target.isSong && reading.style != null) null else ({ isNewStylePicked = true }),
             contentPadding = PaddingValues(),
+            chipsNote = note,
         )
     }
     if (isNewStylePicked) {

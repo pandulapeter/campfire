@@ -2024,6 +2024,7 @@
     <string name="backing_songs_style_automatic">Begeleidingsstijl van het liedje · Automatisch</string>
     <string name="backing_songs_style_choose">Kiezen</string>
     <string name="backing_songs_style_choose_label">Begeleidingsstijl voor het liedje kiezen</string>
+    <string name="backing_songs_style_use">Gebruiken voor het hele liedje</string>
     <string name="backing_songs_style_automatic_note">Er is geen begeleidingsstijl ingesteld voor het hele liedje, dus delen zonder eigen stijl spelen de automatische.</string>
     <string name="song_details_backing_play">Begeleiding afspelen</string>
     <string name="song_details_backing_stop">Begeleiding stoppen</string>

@@ -25,8 +25,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
  * section's grid's, [SongStylePick.gridStyle]): what that row says it plays ([defaultDescription]), whether the
  * section plays it ([isDefaultPlayed]), and the style its Edit opens ([defaultEdited], none for the automatic style);
  * then the song's other styles of the section's meter ([styles]), the one the section plays named [played] as its file
- * names it; and where the song plays the automatic style, the styles it holds of its own meter ([songChoices]) that may
- * become its own style instead (a built-in its sections name by id among them, by its name), else null.
+ * names it; and the other styles it holds of its own meter ([songChoices]) that may become its own style instead (a
+ * built-in its sections name by id among them, by its name), none where the default row is a grid's own style, not the song's.
  */
 @Immutable
 internal data class SongStyleRows(
@@ -35,7 +35,7 @@ internal data class SongStyleRows(
     val defaultEdited: String?,
     val styles: List<SongStyle>,
     val played: String?,
-    val songChoices: List<SongStyle>?,
+    val songChoices: List<SongStyle>,
 )
 
 /** The [SongStyleRows] of [pick]'s section, the automatic style described as [automatic]. */
@@ -56,10 +56,10 @@ private fun rowsOf(pick: SongStylePick, builtIns: List<Pair<String, BackingStyle
     defaultEdited = edited,
     styles = songStylesOf(pick.text, builtIns, pick.timeSignature),
     played = pick.style.takeIf { it.isOwn }?.let { (it.origin as? StyleOrigin.BuiltIn)?.id ?: it.name },
-    songChoices = if (songsStyleOf(pick.text, builtIns) == null) {
-        songStylesOf(pick.text, builtIns, BackingDraftReading(pick.text).timeSignature)
+    songChoices = if (pick.place is BackingPlace.Sung && pick.gridStyle?.isOwn == true) {
+        emptyList()
     } else {
-        null
+        songStylesOf(pick.text, builtIns, BackingDraftReading(pick.text).timeSignature)
     },
 )
 

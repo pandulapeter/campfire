@@ -298,8 +298,8 @@ class BackingSession(
     }
 
     /**
-     * The style named [styleName], one the song holds, made the song's own (its header's `{x_campfire_style}`): a song on
-     * the automatic style given a style its sections play already, every part naming none playing it then. One undo
+     * The style named [styleName], one the song holds, made the song's own (its header's `{x_campfire_style}`), every
+     * part naming none playing it then; the style the song had stays in it, so it is never confirmed. One undo
      * step; the song's style is edited next.
      */
     fun nameSongStyle(styleName: String) {

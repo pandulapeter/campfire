@@ -2025,6 +2025,7 @@
     <string name="backing_songs_style_automatic">Estilo de acompanhamento da música · Automático</string>
     <string name="backing_songs_style_choose">Escolher</string>
     <string name="backing_songs_style_choose_label">Escolher um estilo de acompanhamento para a música</string>
+    <string name="backing_songs_style_use">Usar para a música inteira</string>
     <string name="backing_songs_style_automatic_note">Nenhum estilo de acompanhamento está definido para a música inteira, então as partes sem um estilo próprio tocam o automático.</string>
     <string name="song_details_backing_play">Tocar o acompanhamento</string>
     <string name="song_details_backing_stop">Parar o acompanhamento</string>

@@ -2085,6 +2085,7 @@
     <string name="backing_songs_style_automatic">Styl doprovodu písně · Automatický</string>
     <string name="backing_songs_style_choose">Vybrat</string>
     <string name="backing_songs_style_choose_label">Vybrat styl doprovodu pro píseň</string>
+    <string name="backing_songs_style_use">Použít pro celou píseň</string>
     <string name="backing_songs_style_automatic_note">Pro celou píseň není nastaven žádný styl doprovodu, takže části bez vlastního stylu hrají automatický.</string>
     <string name="song_details_backing_play">Přehrát doprovod</string>
     <string name="song_details_backing_stop">Zastavit doprovod</string>

@@ -28,8 +28,8 @@ import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePill
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Choose, a song on the automatic style's way of naming a style of its own: a [StylePill] opening a dropdown of the
- * styles the song holds ([choices], by title: a built-in its sections name by id, by its name), the one picked handed
+ * Choose, a song's way of naming another of its styles as its own: a [StylePill] opening a dropdown of the
+ * styles the song holds ([choices], by title, the song's own left out: a built-in its sections name by id, by its name), the one picked handed
  * to [onPicked] by the name the file names it by. The song's styles sheet has it on the song's style row, the
  * song editor's side panel under the automatic style's chip.
  */

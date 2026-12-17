@@ -14,9 +14,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedContent
-import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
-import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
-import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
 import com.pandulapeter.campfire.presentation.resources.backing_styles
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.padding
@@ -145,11 +142,6 @@ internal fun SongStylePanel(
             onDismiss = { isNewStylePicked = false },
         )
     }
-    val labels = rememberDefaultSectionLabels()
-    // The page's parts, so that the note names them as the page heads them and links to them.
-    val parts = remember(reading, labels) {
-        songChartPartsOf(reading.blocks, chordLaneOf(reading, tabs = null), reading.lyricSections, reading.song, labels, emptyList(), emptyMap())
-    }
     val layoutDirection = LocalLayoutDirection.current
     // Any press in the panel keeps the style it shows, rather than the next one heard taking its place under the finger.
     Column(modifier = Modifier.pointerInput(Unit) { pinOnPress { isPinned = true } }) {
@@ -170,7 +162,7 @@ internal fun SongStylePanel(
                 session = session,
             )
         }
-        val note = stylePlaysNoteOf(reading, style?.name, builtIns, parts)
+        val note = stylePlaysNoteOf(reading, style?.name, builtIns, session)
         // A song on the automatic style has no style to edit there: it is offered one instead.
         AnimatedContent(targetState = style == null, transitionSpec = { fadeIn() togetherWith fadeOut() }) { isAutomatic ->
             if (isAutomatic) {
@@ -225,6 +217,7 @@ private fun SongEditedStyle(
     styleControls = { modifier, _ ->
         StyleStartControls(
             modifier = modifier,
+            reading = reading,
             style = style,
             session = session,
             timeSignature = reading.timeSignature,
