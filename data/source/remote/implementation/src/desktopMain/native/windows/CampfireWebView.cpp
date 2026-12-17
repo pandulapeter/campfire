@@ -80,10 +80,10 @@ struct Page {
 
 using PageRef = std::shared_ptr<Page>;
 
-void failed(const PageRef &page, int code) {
+void failed(const PageRef &page, int code, const wchar_t *domainName = L"WebView2") {
     if (page->isClosed) return;
     JNIEnv *env = currentEnv();
-    jstring domain = javaString(env, L"WebView2");
+    jstring domain = javaString(env, domainName);
     env->CallVoidMethod(page->events, onLoadFailed, domain, static_cast<jint>(code));
     env->ExceptionClear();
     env->DeleteLocalRef(domain);
@@ -149,9 +149,15 @@ void listenTo(const PageRef &page) {
         [page](ICoreWebView2 *, ICoreWebView2NavigationCompletedEventArgs *args) -> HRESULT {
             BOOL isSuccess = FALSE;
             args->get_IsSuccess(&isSuccess);
-            if (isSuccess) {
-                notify(page, onLoadFinished);
-            } else {
+            // 0 where no answer came. A site's own 4xx or 5xx page is no success to WebView2, though it has loaded: what
+            // its status comes to is NativeLoadFailure's to say, since a bot check is such a page and clears by itself.
+            int httpStatus = 0;
+            ComPtr<ICoreWebView2NavigationCompletedEventArgs2> args2;
+            if (SUCCEEDED(args->QueryInterface(IID_PPV_ARGS(&args2)))) args2->get_HttpStatusCode(&httpStatus);
+            if (isSuccess || httpStatus >= 400) notify(page, onLoadFinished);
+            if (httpStatus >= 400) {
+                failed(page, httpStatus, L"HTTP");
+            } else if (!isSuccess) {
                 COREWEBVIEW2_WEB_ERROR_STATUS status = COREWEBVIEW2_WEB_ERROR_STATUS_UNKNOWN;
                 args->get_WebErrorStatus(&status);
                 failed(page, static_cast<int>(status));
@@ -230,6 +236,8 @@ void setUp(const PageRef &page, ICoreWebView2Controller *controller) {
     settings->put_AreDefaultContextMenusEnabled(FALSE);
     settings->put_AreHostObjectsAllowed(FALSE);
     settings->put_IsStatusBarEnabled(FALSE);
+    // An error answered with no page of its own stays blank, rather than be read as the browser's words about it.
+    settings->put_IsBuiltInErrorPageEnabled(FALSE);
     listenTo(page);
     navigate(page);
 }

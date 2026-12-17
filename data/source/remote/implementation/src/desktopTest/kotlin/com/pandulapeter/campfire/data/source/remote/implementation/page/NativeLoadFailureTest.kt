@@ -52,6 +52,14 @@ class NativeLoadFailureTest {
     }
 
     @Test
+    fun `a page answered with an error status fails only where it is gone`() {
+        assertEquals(NativeLoadFailure.NONE, NativeLoadFailure.of(NativeLoadFailure.HTTP, 403))
+        assertEquals(NativeLoadFailure.NONE, NativeLoadFailure.of(NativeLoadFailure.HTTP, 503))
+        assertEquals(NativeLoadFailure.FAILED, NativeLoadFailure.of(NativeLoadFailure.HTTP, 404))
+        assertEquals(NativeLoadFailure.FAILED, NativeLoadFailure.of(NativeLoadFailure.HTTP, 410))
+    }
+
+    @Test
     fun `a code is read only within its own domain`() {
         assertEquals(NativeLoadFailure.FAILED, NativeLoadFailure.of("g-tls-error-quark", 13))
     }

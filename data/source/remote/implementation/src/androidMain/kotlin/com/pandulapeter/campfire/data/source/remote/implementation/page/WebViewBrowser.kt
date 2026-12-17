@@ -88,7 +88,6 @@ internal class WebViewBrowser private constructor(private val webView: WebView) 
             }
 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
-                // A site's bot check answers 403 or 503 with a page that may go away by itself, so only a missing page fails.
                 if (request.isForMainFrame && errorResponse.statusCode in GONE_STATUS_CODES) hasFailed = true
             }
         }
@@ -121,8 +120,6 @@ internal class WebViewBrowser private constructor(private val webView: WebView) 
 
         /** Set once a process, on the main thread: the controller is process-wide. */
         private var isServiceWorkerGuarded = false
-
-        private val GONE_STATUS_CODES = setOf(404, 410)
 
         /**
          * The errors the network causes rather than the page: no connection (which Chromium reports as a host it could

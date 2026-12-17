@@ -12,11 +12,15 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
 /**
  * What a failed load the desktop's web view helper reports comes to. Each engine names its errors its own way, so the
  * helper hands over the error's domain and code untouched (`NSURLErrorDomain` and WebKit's own on macOS, [WEB_VIEW2]
- * with a `COREWEBVIEW2_WEB_ERROR_STATUS` on Windows, a `GError`'s domain and code on Linux) and they are read here.
+ * with a `COREWEBVIEW2_WEB_ERROR_STATUS`, or [HTTP] with the status a site answered, on Windows, a `GError`'s domain and
+ * code on Linux) and they are read here.
  */
 internal enum class NativeLoadFailure {
 
-    /** No failure at all: a load cancelled because another took its place (a script's redirect, a stop). */
+    /**
+     * No failure at all: a load cancelled because another took its place (a script's redirect, a stop), or a page the site
+     * answered with an error status, which may be a bot check that goes away by itself.
+     */
     NONE,
 
     /** The network's: no connection, a host not found, not answering, or dropping the connection, a timeout. */
@@ -31,7 +35,11 @@ internal enum class NativeLoadFailure {
         /** The domain the Windows helper names WebView2's `COREWEBVIEW2_WEB_ERROR_STATUS` codes by. */
         const val WEB_VIEW2 = "WebView2"
 
+        /** The domain the Windows helper names the HTTP status of a page answered with an error by. */
+        const val HTTP = "HTTP"
+
         fun of(domain: String, code: Int): NativeLoadFailure = when {
+            domain == HTTP -> if (code in GONE_STATUS_CODES) FAILED else NONE
             code in CANCELLED_CODES[domain].orEmpty() -> NONE
             code in UNREACHABLE_CODES[domain].orEmpty() || domain == RESOLVER_DOMAIN -> UNREACHABLE
             else -> FAILED

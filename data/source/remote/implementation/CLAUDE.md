@@ -197,7 +197,8 @@ shared link's address is its own `downloadUrl`, Drive's with the generated API k
   window and its loop) for the life of the process; the loader linked in statically from the pinned SDK (NuGet, checked
   by SHA-256; credited). Every request, frames' and workers' included, goes through `WebResourceRequested`: pictures
   and media and anything off a public `https` host get a 403, as on Android. New windows, downloads, permissions, and
-  script dialogs are refused. Its browser processes' folder is `%TEMP%\Campfire WebView2`.
+  script dialogs are refused. A page answered with an error status has loaded, and only a 404 or 410 fails, as on
+  Android. Its browser processes' folder is `%TEMP%\Campfire WebView2`.
 - **Linux**: WebKitGTK through `dlopen` (`webkit2gtk-4.1`, else 4.0; the few functions declared by hand; the `.deb`
   recommends it rather than depending on it, the AppImage cannot name it), an ephemeral context, pictures off, in a
   `GtkOffscreenWindow`, on a GTK thread of the helper's own. It iterates the default main context only while a view is

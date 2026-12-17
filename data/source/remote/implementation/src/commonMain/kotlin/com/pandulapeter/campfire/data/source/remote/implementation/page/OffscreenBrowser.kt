@@ -40,3 +40,9 @@ internal data class PageLook(
     val hasFailed: Boolean,
     val isUnreachable: Boolean,
 )
+
+/**
+ * The HTTP statuses that say there is no such page, the only ones that fail a load: a bot check answers 403 or 503 with a
+ * page that may go away by itself.
+ */
+internal val GONE_STATUS_CODES = setOf(404, 410)
