@@ -150,11 +150,13 @@ compose.desktop {
             jvmArgs("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
         }
         // The packages the JDK hands a trackpad pinch and the full screen notifications to only exist on macOS, and
-        // are not exported either (see TouchpadMagnification.kt and TitleBar.kt).
+        // are not exported either (see TouchpadMagnification.kt and TitleBar.kt), nor is the way to its main thread
+        // (see ProcessEnd.kt).
         if (isMacHost) {
             jvmArgs(
                 "--add-exports=java.desktop/com.apple.eawt=ALL-UNNAMED",
                 "--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED",
+                "--add-exports=java.desktop/sun.lwawt.macosx=ALL-UNNAMED",
             )
         }
         // The one place that names the QuickJS library file: `main` points the loader at the app resources only where

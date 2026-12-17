@@ -128,7 +128,7 @@ fun main(args: Array<String>) {
             scope.launch { desktopExit.leave(end = end, stay = stay) }
             Unit
         }
-        val exit = { leave(::exitApplication) { } }
+        val exit = { leave({ endProcess(otherwise = ::exitApplication) }) { } }
         MacQuitHandlerEffect(leave = leave)
         // Set before the window is shown, which the content cannot do (see extendContentIntoTitleBar).
         var titleBar by remember { mutableStateOf<ExtendedTitleBar?>(null) }
@@ -159,7 +159,7 @@ fun main(args: Array<String>) {
             ) {
                 val currentViewModel = koinViewModel<CampfireViewModel>()
                 SideEffect { viewModel.value = currentViewModel }
-                TrainingRunEffect(viewModel = currentViewModel, exit = exit)
+                TrainingRunEffect(viewModel = currentViewModel, exit = { leave(::exitApplication) { } })
                 titleBar?.let { TitleBarAppearance(window = window, titleBar = it, viewModel = currentViewModel) }
                 val app = @Composable {
                     CampfireDesktopApp(
@@ -210,7 +210,7 @@ private suspend fun CampfireViewModel.confirmExit() = suspendCancellableCoroutin
 /**
  * Quitting from the macOS application menu or with Cmd+Q never reaches onCloseRequest: without a handler of its own the
  * JDK answers it with System.exit. The request is kept and answered once the editor's unsaved text has been dealt with -
- * performQuit lets the logout, restart or shut down that asked carry on, and cancelQuit is said only where the user
+ * the process ending lets the logout, restart or shut down that asked carry on, and cancelQuit is said only where the user
  * actually chose to stay, by answering a question so or by asking for the app again while it was leaving ([DesktopExit]).
  * The JDK does not say whether a logout or Cmd+Q asked, so both are answered alike. Cancelling it up front would be
  * NSTerminateCancel, which aborts the whole sequence and has macOS report that Campfire interrupted it, with nothing
@@ -224,10 +224,10 @@ private fun MacQuitHandlerEffect(leave: (end: () -> Unit, stay: () -> Unit) -> U
             // The handler returns before anything is decided: what follows waits for a save, and may put a
             // dialog on screen.
             SwingUtilities.invokeLater {
-                // The process ends with the system's reply rather than with exitApplication, after the same wait
-                // for an import and for sync as `exit`. A logout or shut down that asked waits for it, which is
+                // The process ends after the same wait for an import and for sync as with `exit`, and its end is the
+                // reply: performQuit is no more than an exit either. A logout or shut down that asked waits for it, which is
                 // seconds at most but can reach the bounds of both waits together on a stalled disk or network.
-                leave(response::performQuit, response::cancelQuit)
+                leave({ endProcess(otherwise = response::performQuit) }, response::cancelQuit)
             }
         }
         onDispose { desktop?.setQuitHandler(null) }

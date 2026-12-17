@@ -29,7 +29,7 @@ only.
 - All go through `DesktopExit.leave`, which asks the above, hides the window, and then runs
   `settleSynchronizationBeforeExit` — an import still being read is cancelled, a writing import may finish (up to 30 s),
   every batch is then let go of and what it staged deleted before the process ends (a review or failure on screen
-  included; a deletion only launched would lose the race with a macOS quit's `performQuit`), then the pending automatic
+  included; a deletion only launched would lose the race with the process ending), then the pending automatic
   sync run may finish (up to 15 s), then it is stopped.
 - **Being asked for meanwhile keeps the app open**: a file, a link, or a click on the Dock icon (macOS sends all three to
   the closing process, starting no other) or another process's hand-over. All go through `DesktopExit`, so a new way in
@@ -38,6 +38,9 @@ only.
 - A file or a link is held from the moment an exit is asked for, its save and its questions included, and opened whatever
   is answered, since the exit would drop it unseen. A click on the Dock icon counts only once the window is gone: before,
   it looks for the question.
+- **On macOS the process ends from the main thread** (`endProcess`), never with `performQuit` or `exitApplication`, and no
+  thread of ours is left in native code (a blocking `accept`): the virtual machine waits 300 ms for one, during which
+  macOS hands files and links to a process that can no longer open them, and they are lost.
 - **That cancels a logout too**: the JDK's quit event does not say who asked, and reading macOS's reason takes native code
   within the request itself. The last thing the user did wins; a logout nobody interrupts waits and goes on.
 

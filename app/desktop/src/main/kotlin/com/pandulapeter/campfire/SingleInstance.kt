@@ -136,7 +136,13 @@ internal fun startListeningForOtherInstances(dataDirectory: File, onActivated: (
         val serverSocket = ServerSocket(0, BACKLOG, InetAddress.getByName(LOOPBACK_ADDRESS))
         val token = ByteArray(TOKEN_BYTES).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
         endpointFile.writeForOwnerOnly("${serverSocket.localPort}\n$token\n")
-        Runtime.getRuntime().addShutdownHook(Thread { endpointFile.delete() })
+        Runtime.getRuntime().addShutdownHook(
+            Thread {
+                endpointFile.delete()
+                // The virtual machine would wait for the thread listening on it (see endProcess).
+                serverSocket.close()
+            },
+        )
         // A daemon, so that it is never the thread that keeps a closed application alive.
         thread(isDaemon = true, name = "campfire-single-instance") { serverSocket.serve(token, onActivated) }
     } catch (exception: Exception) {
