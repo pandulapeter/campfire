@@ -80,6 +80,10 @@ The songs screen.
   fast scroller), always followed by a divider, counted as an item by the indices.
   - At a refresh (a change of search, sort, or filter, or Select all), ticked songs lead in list order, taken out of
     their sections (an emptied section goes).
+  - **The header stays while anything is ticked**, over no cards or the placeholder where a filter lists none, and says
+    how many ticked songs are hidden (`checklistHeading`, shared with the sheets). Neither listing the hidden ones nor
+    unticking on a filter change. An open search has no header (the row it gives up is what keeps the top card in
+    place), so the Done button says the hidden count there.
   - A tick since then joins the end of the group **as a copy** (its own item key) while the tapped card stays put; an
     untick stays in the group until the next refresh.
 - **Nothing on screen moves under a tick**: the first visible card outside the group is kept in place.

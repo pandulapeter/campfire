@@ -38,7 +38,7 @@ internal fun PushedSongSectionHeader(
     sectionIndex: SongSectionIndex,
     contentPadding: PaddingValues,
     endPadding: () -> Dp,
-    selectionCount: Int,
+    selectionHeading: String,
     appBarOverlap: () -> AppBarOverlap,
 ) {
     val pushed = pushedSectionHeader(listState, contentType = SONG_HEADER_CONTENT_TYPE)
@@ -46,7 +46,7 @@ internal fun PushedSongSectionHeader(
     val header = key?.let(sectionIndex::headerForKey) ?: return
     SectionHeader(
         modifier = Modifier.pushedSectionHeaderPlacement(pushed, contentPadding).fadingUpUnderStatusBar(pushed).clearAndSetSemantics {},
-        text = header.displayText(selectionCount = selectionCount),
+        text = header.displayText(selectionHeading = selectionHeading),
         // Pinned for as long as it is being pushed away: it keeps the width it had in the bar's place rather than
         // widening again as it leaves.
         state = { SectionHeaderState(visibleFraction = 1f, pinnedFraction = 1f) },

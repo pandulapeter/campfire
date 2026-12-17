@@ -450,6 +450,7 @@
     <string name="setlists_edit_details">ویرایش جزئیات فهرست اجرا</string>
     <string name="setlists_choose_songs">انتخاب آهنگ‌ها</string>
     <string name="checklist_selected">%1$d انتخاب‌شده</string>
+    <string name="checklist_hidden">%1$d پنهان</string>
     <string name="setlists_description">توضیحات (اختیاری)</string>
     <string name="setlists_date">تاریخ</string>
     <string name="setlists_date_value">%1$s-%2$s-%3$s</string>

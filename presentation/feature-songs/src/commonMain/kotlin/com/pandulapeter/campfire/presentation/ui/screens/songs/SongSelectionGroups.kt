@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.presentation.ui.components.Placeholder
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -31,13 +32,17 @@ import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroups
  *
  * The random picks follow the selection, in front of the sections, each pick its own card that a tick leaves where it
  * is. Their songs are not among the ones the selection leads with, since every pick is a copy of a song still listed in
- * its own section. With nothing to lead, the list is the one it was given, the same instance.
+ * its own section.
+ *
+ * While anything is ticked the group is there, with no songs where a filter or a search lists none of them, so that its
+ * header goes on counting what the next action reaches. With nothing to lead, the list is the one it was given, the same
+ * instance.
  */
 internal fun List<SongGroup>.withSelectionLeading(order: ChecklistOrder): List<SongGroup> {
     val picks = filter { it.isRandomPicks }
     val sections = filterNot { it.isRandomPicks }
     val selected = order.selectedGroup(sections.flatMap { it.songs }) { it.fileName }
-    if (selected.isEmpty()) return this
+    if (!order.hasHeadingWith(selected)) return this
     val selection = SongGroup(
         header = SongGroupHeader.Selection,
         songs = selected,
@@ -48,9 +53,18 @@ internal fun List<SongGroup>.withSelectionLeading(order: ChecklistOrder): List<S
     }
 }
 
-/** The grid keys of the Selection section's items, which a tick, the start and the end of the mode change. */
+/**
+ * The grid keys of the Selection section's items, which a tick, the start and the end of the mode change: its songs', or
+ * its header's where a filter lists none of them, which comes and goes alone.
+ */
 internal fun List<SongGroup>.selectionItemKeys(): List<String> =
-    firstOrNull { it.isSelection }?.let { group -> group.songs.map(group::itemKey) }.orEmpty()
+    firstOrNull { it.isSelection }?.let { group -> group.songs.map(group::itemKey).ifEmpty { listOfNotNull(group.header?.itemKey) } }.orEmpty()
+
+/**
+ * Whether the list opens with the placeholder it shows in place of songs, under no header: the Selection's stays above it
+ * while anything is ticked.
+ */
+internal fun List<SongGroup>.isLedByPlaceholder(placeholder: Placeholder?) = placeholder != null && none { it.header == SongGroupHeader.Selection }
 
 /**
  * [songGroups] with [selection] leading it ([withSelectionLeading]), refreshed whenever the search, the sorting or a

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.presentation.ui.components.Placeholder
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.presentation.ui.components.checklist.ChecklistOrder
@@ -87,6 +88,23 @@ class SongSelectionGroupsTest {
     fun `a ticked song the list does not hold is not listed`() {
         val result = groups.withSelectionLeading(ChecklistOrder(setOf("gone.cho", "b1.cho")))
         assertEquals(listOf("b1"), result.first().songs.map { it.title })
+    }
+
+    @Test
+    fun `ticked songs none of which are listed keep their header over no songs`() {
+        val result = groups.withSelectionLeading(ChecklistOrder(setOf("gone.cho")))
+        assertEquals(SongGroup(header = SongGroupHeader.Selection, songs = emptyList()), result.first())
+        assertEquals(groups, result.drop(1))
+        assertEquals(listOf(SongGroupHeader.Selection), emptyList<SongGroup>().withSelectionLeading(ChecklistOrder(setOf("gone.cho"))).map { it.header })
+        assertEquals(listOf<Any>(SongGroupHeader.Selection.itemKey), result.selectionItemKeys())
+    }
+
+    @Test
+    fun `the placeholder leads the list unless the selection’s header stands over it`() {
+        val withHeader = emptyList<SongGroup>().withSelectionLeading(ChecklistOrder(setOf("gone.cho")))
+        assertEquals(false, withHeader.isLedByPlaceholder(Placeholder.ALL_SONGS_HIDDEN))
+        assertEquals(true, emptyList<SongGroup>().isLedByPlaceholder(Placeholder.ALL_SONGS_HIDDEN))
+        assertEquals(false, groups.isLedByPlaceholder(null))
     }
 
     @Test

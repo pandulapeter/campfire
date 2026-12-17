@@ -492,6 +492,7 @@
     <string name="setlists_edit_details">Upraviť podrobnosti setlistu</string>
     <string name="setlists_choose_songs">Vybrať piesne</string>
     <string name="checklist_selected">Vybraté: %1$d</string>
+    <string name="checklist_hidden">Skryté: %1$d</string>
     <string name="setlists_description">Popis (nepovinný)</string>
     <string name="setlists_date">Dátum</string>
     <string name="setlists_date_value">%3$s. %2$s. %1$s</string>

@@ -450,6 +450,7 @@
     <string name="setlists_edit_details">Listaadatok szerkesztése</string>
     <string name="setlists_choose_songs">Dalok kiválasztása</string>
     <string name="checklist_selected">%1$d kiválasztva</string>
+    <string name="checklist_hidden">%1$d elrejtve</string>
     <string name="setlists_description">Leírás (nem kötelező)</string>
     <string name="setlists_date">Dátum</string>
     <string name="setlists_date_value">%1$s. %2$s. %3$s.</string>

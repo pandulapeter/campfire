@@ -493,6 +493,7 @@
     <string name="setlists_edit_details">עריכת פרטי הסט־ליסט</string>
     <string name="setlists_choose_songs">בחירת שירים</string>
     <string name="checklist_selected">%1$d נבחרו</string>
+    <string name="checklist_hidden">%1$d הוסתרו</string>
     <string name="setlists_description">תיאור (לא חובה)</string>
     <string name="setlists_date">תאריך</string>
     <string name="setlists_date_value">%3$s.%2$s.%1$s</string>

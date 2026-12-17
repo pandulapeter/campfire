@@ -39,9 +39,10 @@ internal fun List<SongGroup>.hasDividerAfter(index: Int) = (this[index].isSelect
  */
 internal fun List<SongGroup>.firstCardIndex(hasPlaceholder: Boolean): Int {
     var index = if (hasPlaceholder) 1 else 0
-    for (group in this) {
+    forEachIndexed { groupIndex, group ->
         if (group.header != null) index++
-        if (group.songs.isNotEmpty()) break
+        if (group.songs.isNotEmpty()) return index
+        if (hasDividerAfter(groupIndex)) index++
     }
     return index
 }

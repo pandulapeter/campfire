@@ -487,6 +487,7 @@
     <string name="setlists_edit_details">Edytuj szczegóły setlisty</string>
     <string name="setlists_choose_songs">Wybierz piosenki</string>
     <string name="checklist_selected">Wybrano: %1$d</string>
+    <string name="checklist_hidden">Ukryte: %1$d</string>
     <string name="setlists_description">Opis (opcjonalnie)</string>
     <string name="setlists_date">Data</string>
     <string name="setlists_date_value">%3$s.%2$s.%1$s</string>

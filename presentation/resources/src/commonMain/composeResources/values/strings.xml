@@ -450,6 +450,7 @@
     <string name="setlists_edit_details">Edit setlist details</string>
     <string name="setlists_choose_songs">Choose songs</string>
     <string name="checklist_selected">%1$d selected</string>
+    <string name="checklist_hidden">%1$d hidden</string>
     <string name="setlists_description">Description (optional)</string>
     <string name="setlists_date">Date</string>
     <string name="setlists_date_value">%1$s-%2$s-%3$s</string>

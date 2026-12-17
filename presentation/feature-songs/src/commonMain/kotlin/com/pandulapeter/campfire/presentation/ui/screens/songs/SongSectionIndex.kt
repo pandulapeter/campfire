@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroup
 import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroupHeader
 
@@ -46,6 +49,20 @@ internal class SongSectionIndex(groups: List<Group>) {
     }
 
     fun headerForKey(key: Any): SongGroupHeader? = headersByKey[key]
+}
+
+/** One boundary and label per group, in lazy-grid item coordinates, for the fast scroller and the pushed header. */
+@Composable
+internal fun rememberSongSectionIndex(groups: List<SongGroup>): SongSectionIndex = remember(groups) {
+    SongSectionIndex(
+        groups.mapIndexed { index, group ->
+            SongSectionIndex.Group(
+                itemCount = group.songs.size + (if (group.leadingGap > 0) 1 else 0) + (if (group.isRandomPicksQuestionAfter) 1 else 0) +
+                    if (groups.hasDividerAfter(index)) 1 else 0,
+                header = group.header,
+            )
+        },
+    )
 }
 
 /**

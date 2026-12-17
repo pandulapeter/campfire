@@ -494,6 +494,7 @@
     <string name="setlists_edit_details">Редагувати дані сетлиста</string>
     <string name="setlists_choose_songs">Вибрати пісні</string>
     <string name="checklist_selected">Вибрано: %1$d</string>
+    <string name="checklist_hidden">Приховано: %1$d</string>
     <string name="setlists_description">Опис (необов’язково)</string>
     <string name="setlists_date">Дата</string>
     <string name="setlists_date_value">%3$s.%2$s.%1$s</string>

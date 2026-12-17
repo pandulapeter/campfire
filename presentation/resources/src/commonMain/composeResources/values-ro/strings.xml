@@ -494,6 +494,7 @@
     <string name="setlists_edit_details">Editează detaliile listei</string>
     <string name="setlists_choose_songs">Alege cântecele</string>
     <string name="checklist_selected">%1$d selectate</string>
+    <string name="checklist_hidden">%1$d ascunse</string>
     <string name="setlists_description">Descriere (opțional)</string>
     <string name="setlists_date">Dată</string>
     <string name="setlists_date_value">%3$s.%2$s.%1$s</string>

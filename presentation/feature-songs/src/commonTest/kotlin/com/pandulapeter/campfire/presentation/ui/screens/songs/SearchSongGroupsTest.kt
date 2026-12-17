@@ -59,6 +59,13 @@ class SearchSongGroupsTest {
     }
 
     @Test
+    fun `a selection with none of its songs listed leaves nothing in the results`() {
+        val selection = SongGroup(header = SongGroupHeader.Selection, songs = emptyList())
+        assertEquals(emptyList(), listOf(selection).withoutSectionHeaders())
+        assertEquals(listOf(false), listOf(selection, section('A', "a1")).withoutSectionHeaders().map { it.isSelection })
+    }
+
+    @Test
     fun `results without sections are left as they are`() {
         val results = listOf(SongGroup(header = null, songs = listOf(song("a1"))))
         assertSame(results, results.withoutSectionHeaders())

@@ -44,15 +44,19 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.checklist_hidden
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.ic_check
 import com.pandulapeter.campfire.presentation.resources.songs_selection_done
 import org.jetbrains.compose.resources.painterResource
 
 /**
+ * [hiddenCount] is for where no header says how many ticked songs are not listed (an open search), 0 elsewhere.
+ *
  * What ends the selection mode, at the bottom end of the list where the setlist reorder mode has its own: "Done", and
  * after it how many songs are ticked, on a small pill in the button's content color that scales in with the first tick
  * and out with the last, its number rolling up or down as it changes. It is read out as one sentence, the count in it.
@@ -61,9 +65,12 @@ import org.jetbrains.compose.resources.painterResource
 internal fun SongSelectionDoneButton(
     modifier: Modifier = Modifier,
     count: Int,
+    hiddenCount: Int,
     onClick: () -> Unit,
 ) {
-    val description = pluralTextResource(Res.plurals.songs_selection_done, count, count.toString())
+    val done = pluralTextResource(Res.plurals.songs_selection_done, count, count.toString())
+    val hidden = if (hiddenCount > 0) stringResource(Res.string.checklist_hidden, hiddenCount) else null
+    val description = if (hidden == null) done else listOf(done, hidden).joinIsolated(" · ")
     val containerColor = FloatingActionButtonDefaults.containerColor
     // The last count is kept while the pill leaves with the last untick, rather than a zero being shown on its way out.
     var shownCount by remember { mutableIntStateOf(count) }
@@ -91,6 +98,9 @@ internal fun SongSelectionDoneButton(
                         count = shownCount,
                         textColor = containerColor,
                     )
+                }
+                if (hidden != null) {
+                    Text(modifier = Modifier.padding(start = 8.dp), text = hidden)
                 }
             }
         },

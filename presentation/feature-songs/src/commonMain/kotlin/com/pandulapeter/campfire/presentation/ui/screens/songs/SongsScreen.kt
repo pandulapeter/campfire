@@ -131,16 +131,16 @@ fun SongsScreen(
     // The widest the app bar's buttons reach in over the list, which a pinned header keeps clear of - nothing once
     // the bar has filled in and moved the list down under itself.
     var appBarReach by remember { mutableStateOf(0.dp) }
+    // The ranked results of a search come in one group with no header, and a placeholder has only the Selection's.
+    val isHeaderless = shownSongGroups.groups.run { isLedByPlaceholder(placeholder) || none { it.header != null } }
     val appBarReveal = animateAppBarReveal(
         searchState = holders.songListState.songsSearch,
-        // The ranked results of a search come in one group with no header, and a placeholder has none either.
-        isShownWithoutSearch = placeholder != null || shownSongGroups.groups.none { it.header != null },
+        isShownWithoutSearch = isHeaderless,
     )
     // Loading can replace a headerless placeholder with the first section. Before search has ever opened,
     // lay that section out fully expanded on its first frame so the grid cannot retain a collapsed first row.
     var hasOpenedSearch by remember { mutableStateOf(isSearchOpen) }
     SideEffect { if (isSearchOpen) hasOpenedSearch = true }
-    val isHeaderless = placeholder != null || shownSongGroups.groups.none { it.header != null }
     val appBarProgress = remember(appBarReveal, isSearchOpen, hasOpenedSearch, isHeaderless) {
         { if (isSearchOpen || hasOpenedSearch) appBarReveal.value else if (isHeaderless) 1f else 0f }
     }

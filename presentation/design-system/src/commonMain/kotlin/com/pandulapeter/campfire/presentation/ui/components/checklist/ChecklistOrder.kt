@@ -29,9 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.checklist_selected
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 
 /**
@@ -142,8 +139,10 @@ fun ChecklistLayout.anchorIndexAfter(previous: ChecklistLayout, anchorKey: Strin
 
 /**
  * The selected group under a heading that counts everything checked, the rows a search or a filter hides included, so
- * the number only changes with the selection; then a divider, then the rest of the rows ([ChecklistOrder]). The keys are namespaced so that a user-created tag cannot collide with the heading, the divider
- * or another action of the list, and so that a row's copy in the group is a different item from the row itself.
+ * the number only changes with the selection, and says how many of them are hidden ([checklistHeading]); then a divider,
+ * then the rest of the rows ([ChecklistOrder]). The keys are namespaced so that a user-created tag cannot collide with
+ * the heading, the divider or another action of the list, and so that a row's copy in the group is a different item
+ * from the row itself.
  */
 fun <T> LazyListScope.checklistItems(
     items: List<T>,
@@ -155,11 +154,12 @@ fun <T> LazyListScope.checklistItems(
 ) {
     val group = order.selectedGroup(items, key)
     val remaining = order.remainingRows(items, key)
+    val hiddenCount = hiddenCountOf(order.checkedKeys, items, key)
     if (order.hasHeadingWith(group)) {
         item(key = "checklist_heading") {
             SettingsSectionTitle(
                 modifier = listItemAnimation(listState),
-                text = stringResource(Res.string.checklist_selected, order.checkedKeys.size),
+                text = checklistHeading(checkedCount = order.checkedKeys.size, hiddenCount = hiddenCount),
                 contentPadding = PaddingValues(
                     start = horizontalInset + LIST_ITEM_KEYLINE,
                     end = horizontalInset + LIST_ITEM_KEYLINE,

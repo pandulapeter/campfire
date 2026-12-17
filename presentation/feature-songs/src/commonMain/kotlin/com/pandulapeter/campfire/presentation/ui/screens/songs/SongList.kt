@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
 import androidx.compose.runtime.CompositionLocalProvider
+import com.pandulapeter.campfire.presentation.ui.components.checklist.checklistHeading
+import com.pandulapeter.campfire.presentation.ui.components.checklist.hiddenCountOf
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemTrailingKeylineAdjustment
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalListItemTrailingKeylineAdjustment
 import androidx.compose.animation.core.VisibilityThreshold
@@ -33,6 +35,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -142,20 +145,12 @@ internal fun SongList(
     val cardOptions = SongCardOptions.forSongs(userPreferences = userPreferences)
     val filePicker = LocalFilePicker.current
     val clipboardReader = rememberClipboardTextReader()
-    // One boundary and label per group, in lazy-grid item coordinates, for the fast scroller and pushed header.
-    val sectionIndex = remember(groups) {
-        SongSectionIndex(
-            groups.mapIndexed { index, group ->
-                SongSectionIndex.Group(
-                    itemCount = group.songs.size + (if (group.leadingGap > 0) 1 else 0) + (if (group.isRandomPicksQuestionAfter) 1 else 0) +
-                        if (groups.hasDividerAfter(index)) 1 else 0,
-                    header = group.header,
-                )
-            },
-        )
-    }
+    val sectionIndex = rememberSongSectionIndex(groups)
+    val isLedByPlaceholder = groups.isLedByPlaceholder(placeholder)
+    val hiddenCount = remember(songGroups, selection) { hiddenCountOf(selection, songGroups.listedFileNames) { it } }
+    val selectionHeading = checklistHeading(checkedCount = selection.size, hiddenCount = hiddenCount)
     val coveredHeightFraction = remember(appBarOverlap) { { appBarOverlap().coverage } }
-    val firstCardIndex = remember(groups, placeholder) { groups.firstCardIndex(hasPlaceholder = placeholder != null) }
+    val firstCardIndex = remember(groups, isLedByPlaceholder) { groups.firstCardIndex(hasPlaceholder = isLedByPlaceholder) }
     val topFade = rememberListTopFade(
         listState = listState,
         coveredHeightFraction = coveredHeightFraction,
@@ -188,7 +183,7 @@ internal fun SongList(
         key = songGroups.filterKey,
         contents = songGroups,
         anchor = filterAnchor,
-        itemIndex = { key -> groups.itemIndexOf(key, hasPlaceholder = placeholder != null) },
+        itemIndex = { key -> groups.itemIndexOf(key, hasPlaceholder = isLedByPlaceholder) },
         topKey = songGroups.orderKey,
         topIndex = { sortChangeReveal.topIndex(orderKey = songGroups.orderKey, groups = groups) },
     )
@@ -196,7 +191,7 @@ internal fun SongList(
         listState = listState,
         songGroups = songGroups,
         groups = groups,
-        hasPlaceholder = placeholder != null,
+        hasPlaceholder = isLedByPlaceholder,
         anchor = filterAnchor,
     )
     KeepCardsInPlaceAcrossSearch(
@@ -206,7 +201,7 @@ internal fun SongList(
         groups = groups,
         opening = searchOpening,
         retained = songListState.songsSearchOpening,
-        hasPlaceholder = placeholder != null,
+        hasPlaceholder = isLedByPlaceholder,
         appBarOverlap = appBarOverlap,
         anchor = filterAnchor,
         hold = searchCardHold,
@@ -241,6 +236,22 @@ internal fun SongList(
         { scrollerColumn.width() + contentPadding.calculateEndPadding(layoutDirection) }
     }
     val trailingKeylineAdjustment = remember(scrollerColumn) { { listItemTrailingKeylineAdjustment(scrollerColumn.width()) } }
+    val placeholderItem: LazyGridScope.() -> Unit = {
+        songListPlaceholder(
+            placeholder = placeholder,
+            listState = listState,
+            hasLoadedLibrary = hasLoadedLibrary,
+            itemPlacementSpec = itemPlacementSpec,
+            isPerformanceModeEnabled = isPerformanceModeEnabled,
+            libraryState = libraryState,
+            dialogHost = dialogHost,
+            firstRunController = firstRunController,
+            importController = importController,
+            pastedSongController = pastedSongController,
+            filePicker = filePicker,
+            clipboardReader = clipboardReader,
+        )
+    }
     CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade) {
         Box(modifier = modifier) {
             LazyVerticalGrid(
@@ -257,20 +268,7 @@ internal fun SongList(
                     deferredExtraBottom = selectionBottomPadding,
                 ).withSectionStartRoom(appBarOverlap),
             ) {
-                songListPlaceholder(
-                    placeholder = placeholder,
-                    listState = listState,
-                    hasLoadedLibrary = hasLoadedLibrary,
-                    itemPlacementSpec = itemPlacementSpec,
-                    isPerformanceModeEnabled = isPerformanceModeEnabled,
-                    libraryState = libraryState,
-                    dialogHost = dialogHost,
-                    firstRunController = firstRunController,
-                    importController = importController,
-                    pastedSongController = pastedSongController,
-                    filePicker = filePicker,
-                    clipboardReader = clipboardReader,
-                )
+                if (isLedByPlaceholder) placeholderItem()
                 groups.forEachIndexed { groupIndex, group ->
                     // An open search takes the headers away, and the cards take their artists back from them.
                     val isArtistShown = isSearchOpen || (group.header as? SongGroupHeader.Section)?.header !is SongSection.Header.Artist
@@ -280,7 +278,7 @@ internal fun SongList(
                         hasLoadedLibrary = hasLoadedLibrary,
                         filterAnchor = filterAnchor,
                         headerEndPadding = headerEndPadding,
-                        selection = selection,
+                        selectionHeading = selectionHeading,
                         isSearchOpen = isSearchOpen,
                         coroutineScope = coroutineScope,
                         randomPicksDraw = randomPicksDraw,
@@ -364,6 +362,8 @@ internal fun SongList(
                         }
                     }
                 }
+                // Under the Selection's header, which goes on counting songs none of which are listed.
+                if (!isLedByPlaceholder) placeholderItem()
                 smallLibraryItems(
                     itemModifier = { listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec).fadingUnderListTop(topFade) },
                     today = today,
@@ -389,7 +389,7 @@ internal fun SongList(
                 sectionIndex = sectionIndex,
                 contentPadding = contentPadding,
                 endPadding = headerEndPadding,
-                selectionCount = selection.size,
+                selectionHeading = selectionHeading,
                 appBarOverlap = appBarOverlap,
             )
             FloatingControlVisibility(
@@ -401,6 +401,7 @@ internal fun SongList(
             ) {
                 SongSelectionDoneButton(
                     count = selection.size,
+                    hiddenCount = if (isSearchOpen) hiddenCount else 0,
                     onClick = songSelection::end,
                 )
             }

@@ -450,6 +450,7 @@
     <string name="setlists_edit_details">Editar los detalles del repertorio</string>
     <string name="setlists_choose_songs">Elegir canciones</string>
     <string name="checklist_selected">Selección: %1$d</string>
+    <string name="checklist_hidden">No visibles: %1$d</string>
     <string name="setlists_description">Descripción (opcional)</string>
     <string name="setlists_date">Fecha</string>
     <string name="setlists_date_value">%3$s/%2$s/%1$s</string>

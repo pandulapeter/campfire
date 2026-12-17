@@ -450,6 +450,7 @@
     <string name="setlists_edit_details">Setlist-Details bearbeiten</string>
     <string name="setlists_choose_songs">Songs auswählen</string>
     <string name="checklist_selected">%1$d ausgewählt</string>
+    <string name="checklist_hidden">%1$d ausgeblendet</string>
     <string name="setlists_description">Beschreibung (optional)</string>
     <string name="setlists_date">Datum</string>
     <string name="setlists_date_value">%3$s.%2$s.%1$s</string>
