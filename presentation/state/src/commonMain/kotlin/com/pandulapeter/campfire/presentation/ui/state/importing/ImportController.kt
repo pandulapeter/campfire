@@ -544,7 +544,7 @@ class ImportController(
             val previewedSong = result.importedSongFileNames.singleOrNull()?.takeIf { !result.isFailed }
             when {
                 preview != null && isReportShown && previewedSong != null -> showImportedPreview(previewedSong, result, request)
-                preview != null && isReportShown -> restorePreview(preview, request, sharedLinkParts)
+                preview != null && isReportShown -> restorePreview(preview, request, sharedLinkParts, result.failure.message)
                 // Left while it was being written, which is a choice to hear about it the short way rather than to be
                 // taken to the song after all.
                 preview != null -> {
@@ -602,7 +602,7 @@ class ImportController(
                 reportState.report = ImportReport.Failed(ImportFailure.UNREADABLE, readAgain.source.name, readAgain.source.fileCount)
                 work.batches.outcomeShown(batches)
             } else if (preview != null && reportState.isOnBackStack) {
-                restorePreview(preview, request, sharedLinkParts, exception)
+                restorePreview(preview, request, sharedLinkParts, ImportResult.Failure.of(exception).message)
             } else if (isReported && reportState.isOnBackStack) {
                 reportState.report = ImportReport.Finished(null)
                 work.batches.outcomeShown(batches)
@@ -640,11 +640,11 @@ class ImportController(
      * Puts the preview of one song back as it was where its import wrote nothing, so that its button can be pressed again:
      * the failure is a snackbar, since the preview is still the screen for the song.
      */
-    private fun restorePreview(preview: ImportReport.Review, request: ImportRequest, parts: List<SharedLinkPart>, exception: Exception? = null) {
+    private fun restorePreview(preview: ImportReport.Review, request: ImportRequest, parts: List<SharedLinkPart>, message: Message) {
         activeRequest = request
         sharedLinkParts = parts
         reportState.report = preview
-        if (request.shouldAnnounceResult) exception?.let { messageSink.sendFailure(it, Message.ImportFailed) } ?: messageSink.sendMessage(Message.ImportFailed)
+        if (request.shouldAnnounceResult) messageSink.sendMessage(message)
     }
 
     /** The snackbar's way into the import screen, for an outcome that did not need it but has more to it than one line. */

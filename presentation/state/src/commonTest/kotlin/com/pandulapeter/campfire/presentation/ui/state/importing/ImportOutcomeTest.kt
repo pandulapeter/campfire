@@ -78,7 +78,7 @@ class ImportOutcomeTest {
         assertFalse(ImportResult(skippedFiles = SkippedFile.all(listOf("a.pdf"), SkippedFile.Reason.OVERSIZED)).isClean)
         assertFalse(ImportResult(skippedFiles = SkippedFile.all(listOf("a.docx"), SkippedFile.Reason.UNREADABLE_DOCUMENT)).isClean)
         assertFalse(ImportResult(skippedFiles = SkippedFile.all(listOf("a.zip"), SkippedFile.Reason.UNOPENED_ARCHIVE)).isClean)
-        assertFalse(ImportResult(isFailed = true).isClean)
+        assertFalse(ImportResult(failure = ImportResult.Failure.OTHER).isClean)
         assertFalse(ImportResult(songsWithFilesLeftOut = listOf(ImportResult.SongWithFilesLeftOut("a.cho", pictureCount = 1, attachmentCount = 0))).isClean)
     }
 

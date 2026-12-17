@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.error_storage_full
 import com.pandulapeter.campfire.presentation.resources.ic_edit
 import com.pandulapeter.campfire.presentation.resources.import_files_empty
 import com.pandulapeter.campfire.presentation.resources.import_report_clean
@@ -73,6 +74,13 @@ internal fun LazyListScope.finishedHeader(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             warning?.let { WarningCard(text = it.text()) }
+            if (result?.failure == ImportResult.Failure.NO_SPACE) {
+                Text(
+                    text = stringResource(Res.string.error_storage_full),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             Text(
                 text = stringResource(
                     when {

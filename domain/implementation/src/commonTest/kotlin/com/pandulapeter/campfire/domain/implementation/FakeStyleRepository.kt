@@ -24,6 +24,9 @@ internal class FakeStyleRepository(
     val files: MutableMap<String, String> = mutableMapOf(),
 ) : StyleRepository {
 
+    /** What every import of a style fails with, as a full disk makes it, or null for none. */
+    var writeFailure: Exception? = null
+
     override val styles = MutableStateFlow<DataState<List<LibraryStyle>>>(DataState.Idle(emptyList()))
 
     override suspend fun loadStylesIfNeeded() = files.map { (name, text) -> styleOf(name, text) }.also { publish() }
@@ -58,8 +61,10 @@ internal class FakeStyleRepository(
         text = text,
     )
 
-    override suspend fun importStyle(style: LibraryStyle, shouldReplace: Boolean) =
-        write(if (shouldReplace) style.fileName else freeName(style.fileName), style.text)
+    override suspend fun importStyle(style: LibraryStyle, shouldReplace: Boolean): LibraryStyle {
+        writeFailure?.let { throw it }
+        return write(if (shouldReplace) style.fileName else freeName(style.fileName), style.text)
+    }
 
     override suspend fun adoptImported(styles: Collection<LibraryStyle>) = publish()
 

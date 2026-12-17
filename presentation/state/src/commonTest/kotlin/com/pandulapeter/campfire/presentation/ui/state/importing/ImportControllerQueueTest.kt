@@ -115,8 +115,8 @@ class ImportControllerQueueTest {
     private var plannedImages = emptyList<ImportedFile>()
     private var isImportFailing = false
 
-    /** Whether a write ends in a result saying that it failed, as one whose disk filled up does, rather than throwing. */
-    private var isResultFailed = false
+    /** What a write ends in a result saying it failed for, as one whose disk filled up does, rather than throwing. */
+    private var resultFailure: ImportResult.Failure? = null
 
     /** Whether a write's result names the [plannedSkipped] files, as the real one does. */
     private var isResultSkipping = false
@@ -204,7 +204,7 @@ class ImportControllerQueueTest {
                             importedSongFileNames = written,
                             importedSetlistFileNames = plan.setlists.filter { it.status != ImportPlan.Status.IDENTICAL }.map { it.fileName },
                             skippedFiles = if (isResultSkipping) plan.skippedFiles else emptyList(),
-                            isFailed = isResultFailed,
+                            failure = resultFailure,
                         )
                         bookkeeping.sharedLinkParts.forEach { part ->
                             val linkPlan = part.of(plan)
@@ -663,6 +663,18 @@ class ImportControllerQueueTest {
     }
 
     @Test
+    fun `a preview whose song the full disk refused says there is no space`() = runTest {
+        resultFailure = ImportResult.Failure.NO_SPACE
+        startController()
+        handOver()
+        settle()
+        controller.importFromPreview(ImportPreviewAction.IMPORT)
+        settle()
+        assertTrue(assertIs<ImportReport.Review>(reportState.importReport.value).isSongPreview)
+        assertEquals(listOf<Message>(Message.StorageFull), messageSink.messageQueue.value.map { it.value })
+    }
+
+    @Test
     fun `a batch arriving while a preview is up joins it - putting the import screen in its place`() = runTest {
         startController()
         handOver()
@@ -1116,7 +1128,7 @@ class ImportControllerQueueTest {
     @Test
     fun `an import that fails part way after its view model was cleared stays marked as unfinished`() = runTest {
         val gate = CompletableDeferred<Unit>().also { writeGate = it }
-        isResultFailed = true
+        resultFailure = ImportResult.Failure.OTHER
         val viewScope = CoroutineScope(backgroundScope.coroutineContext + Job())
         startController(viewScope)
         enqueueTwoSongs()

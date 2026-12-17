@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.OutOfSpaceException
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
@@ -177,10 +178,20 @@ class ImportStylesTest {
     }
 
     @Test
+    fun `a style the full disk refused says why the import stopped`() = runTest {
+        repository.writeFailure = OutOfSpaceException()
+
+        val result = write(plan(file("folk_strum.style", FOLK)))
+
+        assertEquals(ImportResult.Failure.NO_SPACE, result.failure)
+        assertEquals(listOf("folk_strum.style"), result.failedFileNames)
+    }
+
+    @Test
     fun `nothing is written after the songs failed`() = runTest {
         val plan = plan(file("folk_strum.style", FOLK))
 
-        val result = ImportStyles(repository, Logger {})(plan, ImportChoices(), ImportResult(isFailed = true))
+        val result = ImportStyles(repository, Logger {})(plan, ImportChoices(), ImportResult(failure = ImportResult.Failure.OTHER))
 
         assertEquals(listOf("folk_strum.style"), result.unprocessedFileNames)
         assertEquals(emptyMap(), repository.files)

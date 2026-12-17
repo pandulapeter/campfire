@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.data.formats.zip.WrappedArchiveException
+import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.importing.StagingRefusedException
 import com.pandulapeter.campfire.data.model.isOutOfSpace
 import com.pandulapeter.campfire.presentation.ui.messages.Message
@@ -36,7 +37,6 @@ internal fun preparationFailureOf(exception: Exception): Preparation.Failed {
     }
 }
 
-/** The snackbar a failure is told with where no import screen is up to say it in full. */
 /**
  * What a preparation fails with where an archive that arrived could not be received into the staging folder ([cause]):
  * its stream or grant is gone, so the batch cannot be read again.
@@ -54,6 +54,11 @@ internal fun Preparation.Failed.reportFor(source: ImportSource) =
         pageAddress = (source as? ImportSource.Page)?.url?.takeIf { reason == ImportFailure.PAGE_NOT_READ || reason == ImportFailure.PAGE_UNREACHABLE },
     )
 
+/** What the snackbar says of an Import that wrote nothing of the one song on screen. */
+internal val ImportResult.Failure?.message: Message
+    get() = if (this == ImportResult.Failure.NO_SPACE) Message.StorageFull else Message.ImportFailed
+
+/** The snackbar a failure is told with where no import screen is up to say it in full. */
 internal val Preparation.Failed.message get() = if (reason == ImportFailure.NO_SPACE) Message.StorageFull else Message.ImportFailed
 
 /** As deep as `isOutOfSpace` looks, so that both read the same chain. */

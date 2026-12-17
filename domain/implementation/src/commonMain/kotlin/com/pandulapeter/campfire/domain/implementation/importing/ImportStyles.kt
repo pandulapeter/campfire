@@ -53,7 +53,11 @@ internal class ImportStyles(
                 } catch (exception: Exception) {
                     logger.log("Import: could not write a style: ${exception.message}")
                     val remaining = chosen.dropWhile { it !== entry }
-                    failure = result.copy(isFailed = true, failedFileNames = listOf(entry.sourceFileName), unprocessedFileNames = remaining.drop(1).map { it.sourceFileName })
+                    failure = result.copy(
+                        failure = ImportResult.Failure.of(exception),
+                        failedFileNames = listOf(entry.sourceFileName),
+                        unprocessedFileNames = remaining.drop(1).map { it.sourceFileName },
+                    )
                     break
                 }
             }

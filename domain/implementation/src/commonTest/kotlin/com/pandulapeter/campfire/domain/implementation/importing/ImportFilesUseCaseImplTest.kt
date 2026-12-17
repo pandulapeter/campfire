@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportProgress
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.OutOfSpaceException
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongContent
@@ -802,6 +803,18 @@ class ImportFilesUseCaseImplTest {
         assertEquals(listOf("source2.txt"), result.failedFileNames)
         assertEquals(listOf("source3.txt", "source4.txt", "source.json"), result.unprocessedFileNames)
         assertTrue(setlists.files.isEmpty())
+    }
+
+    @Test
+    fun `an import stopped by a full disk says so and any other failure does not`() = runTest {
+        val plan = ImportPlan(songs = listOf(ImportPlan.SongEntry("one.cho", A, ImportPlan.Status.NEW, null)))
+        val failureFor = { exception: Exception ->
+            FakeSongRepository(mutableMapOf(), failingImport = 0, importFailure = exception).let { songs ->
+                ImportFilesUseCaseImpl(songs, FakeSetlistRepository(), Logger.Standard, FakeImageRepository(), importStagingRepository = FakeStaging())
+            }
+        }
+        assertEquals(ImportResult.Failure.NO_SPACE, failureFor(IllegalStateException("Could not write.", OutOfSpaceException()))(plan, ImportChoices()).failure)
+        assertEquals(ImportResult.Failure.OTHER, failureFor(IllegalStateException("Permission denied"))(plan, ImportChoices()).failure)
     }
 
     @Test

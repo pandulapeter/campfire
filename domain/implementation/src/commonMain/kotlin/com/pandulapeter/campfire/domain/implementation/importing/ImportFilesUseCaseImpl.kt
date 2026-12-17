@@ -139,7 +139,7 @@ internal class ImportFilesUseCaseImpl(
         private var processedSongs = 0
         private var processedSetlists = 0
         private var currentFileName: String? = null
-        private var isFailed = false
+        private var failure: ImportResult.Failure? = null
         private var failedFileNames = emptyList<String>()
         private var unprocessedFileNames = emptyList<String>()
 
@@ -351,7 +351,7 @@ internal class ImportFilesUseCaseImpl(
 
         fun failAt(exception: Exception) {
             logger.log("Could not import ${currentFileName ?: "the batch"}: ${exception.message}")
-            isFailed = true
+            failure = ImportResult.Failure.of(exception)
             failedFileNames = listOfNotNull(currentFileName)
             val remaining = plan.songs.drop(processedSongs).map { it.sourceFileName ?: it.fileName } +
                 plan.setlists.drop(processedSetlists).map { it.sourceFileName }
@@ -380,7 +380,7 @@ internal class ImportFilesUseCaseImpl(
             skippedFiles = plan.skippedFiles,
             // One for every row the review left unticked, two files of the same name from two folders included.
             leftOutFileNames = leftOut,
-            isFailed = isFailed,
+            failure = failure,
             failedFileNames = failedFileNames,
             unprocessedFileNames = unprocessedFileNames,
             // Names library files and is filled once per incoming entry, so a song the batch brings twice would be named

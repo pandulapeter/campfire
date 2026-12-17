@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.data.model.importing
 
+import com.pandulapeter.campfire.data.model.isOutOfSpace
+
 /**
  * What one import batch did, as the file names it produced. Skipped files are reported rather than hidden: a picker
  * lets the user choose anything, and silently ignoring half of it would look like the import lost them.
@@ -30,8 +32,8 @@ data class ImportResult(
      * listed them; separate from unsupported files.
      */
     val leftOutFileNames: List<String> = emptyList(),
-    /** A stopped import retains the names it wrote, so a failure never hides a partial success. */
-    val isFailed: Boolean = false,
+    /** Why the import stopped, or null where it ran to its end: it retains the names it wrote, so a failure never hides a partial success. */
+    val failure: Failure? = null,
     val failedFileNames: List<String> = emptyList(),
     val unprocessedFileNames: List<String> = emptyList(),
     /** Stored names of converted songs that were actually written by this import. */
@@ -44,6 +46,19 @@ data class ImportResult(
     /** How many files songs of the library were missing the batch put back, see [ImportPlan.SongEntry.isRestoringFiles]. */
     val restoredFileCount: Int = 0,
 ) {
+
+    val isFailed get() = failure != null
+
+    enum class Failure {
+        /** The device has no room for what was being written, which the user can do something about. */
+        NO_SPACE,
+        OTHER;
+
+        companion object {
+            /** What a write that threw [exception] stopped the import for. */
+            fun of(exception: Throwable) = if (exception.isOutOfSpace()) NO_SPACE else OTHER
+        }
+    }
 
     /** A song of [songsWithFilesLeftOut], by its library name, and how many of the files it names it came without. */
     data class SongWithFilesLeftOut(

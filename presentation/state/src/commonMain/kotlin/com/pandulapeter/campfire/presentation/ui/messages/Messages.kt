@@ -175,6 +175,7 @@ private fun messageText(current: Message?): String? =
     when (current) {
         is Message.ImportFinished -> listOfNotNull(
             if (current.result.isFailed) stringResource(Res.string.import_status_stopped) else null,
+            if (current.result.failure == ImportResult.Failure.NO_SPACE) stringResource(Res.string.error_storage_full) else null,
             importCounts(current.result),
             if (current.result.convertedSongFileNames.isNotEmpty()) stringResource(Res.string.import_converted, current.result.convertedSongFileNames.size) else null,
         ).joinToString("\n")

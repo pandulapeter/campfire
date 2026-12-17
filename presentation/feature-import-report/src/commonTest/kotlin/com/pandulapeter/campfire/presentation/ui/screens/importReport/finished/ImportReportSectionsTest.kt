@@ -32,7 +32,7 @@ class ImportReportSectionsTest {
                 skippedFiles = SkippedFile.all(listOf("photo.png"), SkippedFile.Reason.UNSUPPORTED) +
                     SkippedFile.all(listOf("broken.zip"), SkippedFile.Reason.UNOPENED_ARCHIVE),
                 duplicateFileNames = listOf("b.cho"),
-                isFailed = true,
+                failure = ImportResult.Failure.OTHER,
                 failedFileNames = listOf("c.txt"),
                 unprocessedFileNames = listOf("d.txt"),
             ),
