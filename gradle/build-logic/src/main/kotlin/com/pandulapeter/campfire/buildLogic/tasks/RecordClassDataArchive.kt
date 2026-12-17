@@ -63,6 +63,8 @@ abstract class RecordClassDataArchive : DefaultTask() {
                 // its name still trains.
                 environment["JAVA_TOOL_OPTIONS"] =
                     "-XX:ArchiveClassesAtExit=\"${archive.absolutePath}\" -Dcampfire.trainingRun=true -Duser.home=\"${home.absolutePath}\""
+                // A release image like any other: unmarked, every packaging machine would count as one active device.
+                environment["CAMPFIRE_NO_UPDATE_CHECK"] = "1"
                 if (targetsWindows.get()) {
                     // The data directory comes from %APPDATA% on Windows, not from user.home.
                     environment["APPDATA"] = home.resolve("AppData/Roaming").absolutePath

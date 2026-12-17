@@ -62,7 +62,7 @@ The web build sends none and has no switch: it updates itself from its own deplo
   (`start_android_release_build.sh`, `run_android_flows.sh`, the Baseline Profile generator); iOS: the launch argument
   `-CampfireNoUpdateCheck YES` (`start_ios_release_build.sh`, `run_ios_flows.sh`); both in the Maestro flows'
   `launchApp` arguments (`.github/flows`); desktop: `CAMPFIRE_NO_UPDATE_CHECK=1` in the environment
-  (`start_release_build.sh`). The screen tour's start is offline whatever its launch says (`loadOfflineDefinitions`).
+  (`start_release_build.sh`, and the packaging's training run, `RecordClassDataArchive`). The screen tour's start is offline whatever its launch says (`loadOfflineDefinitions`).
   A new script that starts a release build passes it too. The Android and iOS scripts check at their end that every
   process they started but the tour's logged `Update check: off for this launch` (`marked_launches.py`), so a script or
   flow added later is held to it too; that line is printed once the app composes, so a script waits for that before
