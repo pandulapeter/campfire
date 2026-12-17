@@ -241,6 +241,17 @@ class PastedSongControllerTest {
     }
 
     @Test
+    fun `the paste key is left to a field that is typed into`() = runTest {
+        val controller = controller()
+        assertTrue(controller.isNewSongPasteKeyAvailable)
+        dialogHost.overlayState.onTextInputStarted()
+        assertFalse(controller.isNewSongPasteKeyAvailable)
+        assertTrue(controller.isNewSongPasteAvailable)
+        dialogHost.overlayState.onTextInputEnded()
+        assertTrue(controller.isNewSongPasteKeyAvailable)
+    }
+
+    @Test
     fun `a dropped text is answered only on the song list with nothing over it - in read only mode too`() = runTest {
         val controller = controller()
         isPerformanceModeEnabled.value = true

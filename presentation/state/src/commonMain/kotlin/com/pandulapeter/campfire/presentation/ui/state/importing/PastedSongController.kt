@@ -70,11 +70,18 @@ class PastedSongController(
             !dialogHost.overlayState.isAnyMenuOpen
 
     /**
-     * Whether the paste shortcut is answered now: where a drop would be, except in read only mode, where a stray
-     * Ctrl / Cmd + V is not taken for a new song.
+     * Whether a paste is answered now: where a drop would be, except in read only mode, where a stray Ctrl / Cmd + V is not
+     * taken for a new song.
      */
     val isNewSongPasteAvailable
         get() = isNewSongDropAvailable && !isPerformanceModeEnabled.value
+
+    /**
+     * [isNewSongPasteAvailable] for the key, which is a focused field's own (the search's): on iOS the app hears Cmd + V
+     * even where the field pastes by it.
+     */
+    val isNewSongPasteKeyAvailable
+        get() = isNewSongPasteAvailable && !dialogHost.overlayState.isTextBeingTyped
 
     /**
      * The one way from a text to a new song, which opens the editor on it, read only mode included: a text shared there

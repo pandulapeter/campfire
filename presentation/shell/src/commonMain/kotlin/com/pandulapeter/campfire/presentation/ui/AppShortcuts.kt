@@ -124,7 +124,7 @@ internal fun appShortcutOf(shortcut: KeyShortcut): AppShortcut? = when (shortcut
 
 /**
  * Carries [shortcut] out, and answers whether it did anything, which is when the key is consumed. A paste reads the
- * clipboard with [clipboard]; a focused field took its own paste before this heard the key.
+ * clipboard with [clipboard].
  */
 internal fun CampfireViewModel.perform(shortcut: AppShortcut, clipboard: ClipboardTextReader): Boolean = when (shortcut) {
     AppShortcut.OpenSearch -> navigator.searches.openCurrentSearch()
@@ -134,7 +134,7 @@ internal fun CampfireViewModel.perform(shortcut: AppShortcut, clipboard: Clipboa
     AppShortcut.OpenTuner -> openTunerByKey()
     AppShortcut.UndoBacking -> undoBackingByKey(isRedo = false)
     is AppShortcut.RedoBacking -> undoBackingByKey(isRedo = true)
-    AppShortcut.PasteSong -> pastedSongController.isNewSongPasteAvailable.also { isAvailable ->
+    AppShortcut.PasteSong -> pastedSongController.isNewSongPasteKeyAvailable.also { isAvailable ->
         if (isAvailable) pastedSongController.newSongFromClipboard(clipboard)
     }
     AppShortcut.NewItem -> newItemByKey()
@@ -242,9 +242,12 @@ private fun CampfireViewModel.newItemByKey(): Boolean {
     return true
 }
 
-/** The selection menu's Select all, which ticks what the songs screen lists; the key is the mode's even with nothing left to tick. */
+/**
+ * The selection menu's Select all, which ticks what the songs screen lists; the key is the mode's even with nothing left to
+ * tick, but the search's while it is typed into, whose Cmd + A reaches here too on iOS.
+ */
 internal fun CampfireViewModel.selectAllSongsByKey(): Boolean {
-    if (!isUncovered || !songSelection.isSongSelecting) return false
+    if (!isUncovered || !songSelection.isSongSelecting || dialogHost.overlayState.isTextBeingTyped) return false
     val listed = songListState.songGroups.value.listedFileNames
     if (listed.any { it !in songSelection.selectedSongFileNames.orEmpty() }) songSelection.select(listed)
     return true
