@@ -125,6 +125,16 @@ test('a file is kept under the address the page asks for it with', () => {
     );
 });
 
+test('a page that lost its graphics starts again by itself once a minute at most', () => {
+    const lostAt = 1_000_000;
+    assert.equal(launch.isAfterGraphicsLoss(null, lostAt), false);
+    assert.equal(launch.isAfterGraphicsLoss(String(lostAt), lostAt + 5_000), true);
+    assert.equal(launch.isAfterGraphicsLoss(String(lostAt), lostAt + 60_000), false);
+    // A clock set back, and a note that is none of the page's.
+    assert.equal(launch.isAfterGraphicsLoss(String(lostAt), lostAt - 5_000), false);
+    assert.equal(launch.isAfterGraphicsLoss('soon', lostAt), false);
+});
+
 test('a build is missing exactly the files the cache does not hold under their own version', () => {
     const all = launch.missingFiles(FILES, [], SCOPE).map(file => file.path);
     assert.deepEqual(plain(all), ['abc.wasm', 'campfire.js', 'composeResources/x/font/inter regular.ttf']);

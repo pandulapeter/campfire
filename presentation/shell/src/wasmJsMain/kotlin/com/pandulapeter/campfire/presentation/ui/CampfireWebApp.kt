@@ -35,6 +35,7 @@ import kotlinx.browser.window
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsAny
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -47,7 +48,8 @@ import org.koin.compose.viewmodel.koinViewModel
  * the search of a list screen in place of the browser's find bar ([SearchShortcutEffect]). The browser's zoom shortcuts change the text size of the song details screen
  * instead of zooming the page ([BrowserZoomEffect]). Every screen has an address of its own, and the browser's
  * history follows the app's back stack ([BrowserHistoryEffect]). The browser's own toolbar is painted in the palette
- * the user chose ([BrowserThemeColorEffect]), and the favicon is the icon of that palette ([FaviconEffect]). The
+ * the user chose ([BrowserThemeColorEffect]), and the favicon is the icon of that palette ([FaviconEffect]). A page the
+ * browser takes the graphics from starts again ([GraphicsLossEffect]). The
  * on-screen keyboard is laid over the page and reported as an inset where the browser can say where it is
  * ([ProvideKeyboardInsets]), rather than shortening the page under the app.
  */
@@ -61,9 +63,10 @@ fun CampfireWebApp(
     // Asked as the app starts rather than as the tuner opens, so that the tab's first frame already knows the answer.
     LaunchedEffect(Unit) { refreshMicrophoneStatus() }
     LaunchedEffect(Unit) { startScalingAccessibilityMirror() }
+    GraphicsLossEffect(viewModel = viewModel, onRestarting = ::stopWarningBeforeUnload)
     DisposableEffect(Unit) {
         startNamingLettersByLayout()
-        startForwardingEscapeKey()
+        startForwardingEscapeKey(::findAppCanvas)
         startSuppressingBrowserSave()
         onDispose {
             stopNamingLettersByLayout()
@@ -212,25 +215,13 @@ private fun dismissLoadingScreen() {
  * would be another back, so holding the key a moment too long emptied the back stack and flickered the editor's
  * unsaved changes question. Being `preventDefault`ed, a stopped repeat is not forwarded either.
  */
-private fun startForwardingEscapeKey() {
+private fun startForwardingEscapeKey(findCanvas: () -> JsAny?) {
     js(
         """(function () {
-            function findCanvas(root) {
-                var canvas = root.querySelector('canvas');
-                if (canvas) return canvas;
-                var elements = root.querySelectorAll('*');
-                for (var i = 0; i < elements.length; i++) {
-                    if (elements[i].shadowRoot) {
-                        canvas = findCanvas(elements[i].shadowRoot);
-                        if (canvas) return canvas;
-                    }
-                }
-                return null;
-            }
             var canvas = null;
             window.campfireEscapeForwarder = function (event) {
                 if (event.key !== 'Escape' || event.defaultPrevented) return;
-                if (!canvas || !canvas.isConnected) canvas = findCanvas(document);
+                if (!canvas || !canvas.isConnected) canvas = findCanvas();
                 if (!canvas) return;
                 canvas.dispatchEvent(new KeyboardEvent(event.type, {
                     key: event.key,

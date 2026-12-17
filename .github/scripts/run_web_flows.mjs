@@ -9,12 +9,13 @@
  */
 
 // Drives the web distribution in headless Chrome through the three flows a user takes in the first minutes that
-// .github/flows holds for Android and iOS, for tests.yml: the first visit and a second one, two song files dropped on
-// the page (the second while the first is open), and a song typed in the editor. Maestro's web driver reads only the
-// page's DOM, and Compose draws on a canvas, so this finds what it presses as Maestro does on the phones: by what the
-// app tells screen readers, which Compose mirrors into a shadow root beside its canvas (#cmp_a11y_root). It presses and
-// types through Chrome's input events, drops files as the browser does a drag from the desktop, and starts the app
-// again by closing its tab and opening a new one on the same profile, whose OPFS library and preferences stay.
+// .github/flows holds for Android and iOS, for tests.yml: the first visit and a second one, two song files dropped
+// on the page (the second while the first is open), and a song typed in the editor; and what only a browser does,
+// taking the graphics away from the page. Maestro's web driver reads only the page's DOM, and Compose draws on a
+// canvas, so this finds what it presses as Maestro does on the phones: by what the app tells screen readers, which
+// Compose mirrors into a shadow root beside its canvas (#cmp_a11y_root). It presses and types through Chrome's input
+// events, drops files as the browser does a drag from the desktop, and starts the app again by closing its tab and
+// opening a new one on the same profile, whose OPFS library and preferences stay.
 //
 // The distribution is served under /app/ from localhost as start_web_release_build.mjs serves it, in a fresh profile.
 // Every wait is for a condition, bounded; a failure prints what the screen holds and keeps a screenshot in OUTPUT, and an
@@ -411,7 +412,7 @@ async function waitForFieldEnding(ending) {
 }
 
 /** Waits for the whole text of a text field, as the app holds it, to pass the test, whose words are for the failure. */
-async function waitForField(passes, words) {
+async function waitForField(passes, words, timeout = STEP_TIMEOUT / 3) {
     const startedAt = Date.now();
     let text;
     for (;;) {
@@ -428,8 +429,33 @@ async function waitForField(passes, words) {
         if (text.some(passes)) {
             return;
         }
-        if (Date.now() - startedAt > STEP_TIMEOUT / 3) {
+        if (Date.now() - startedAt > timeout) {
             throw new Error(`No text field ${words}: ${JSON.stringify(text.map((field) => field.slice(-60)))}.`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+}
+
+/** Takes the app's WebGL context away, as a crash of the browser's graphics process does. */
+async function loseGraphics() {
+    await evaluate(`(() => {
+        const find = (root) => {
+            for (const element of root.querySelectorAll('*')) {
+                const canvas = element.tagName === 'CANVAS' ? element : element.shadowRoot && find(element.shadowRoot);
+                if (canvas) return canvas;
+            }
+        };
+        find(document).getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
+    })()`);
+}
+
+/** Waits for the expression to be true in the page. */
+async function waitForPage(expression) {
+    const startedAt = Date.now();
+    while (!(await evaluate(expression))) {
+        checkThrown();
+        if (Date.now() - startedAt > STEP_TIMEOUT) {
+            throw new Error(`The page never had ${expression}.`);
         }
         await new Promise((resolve) => setTimeout(resolve, 100));
     }
@@ -568,6 +594,22 @@ try {
         await frames(5);
         await press('x');
         await waitForField((field) => field === 'x', 'held "x" alone');
+    });
+
+    // The browser taking the graphics away under the open editor: the page starts again by itself, asks nothing about the
+    // text that was never saved, and has it. Taken away again right after, it says so and offers to try again.
+    await flow('graphics', async () => {
+        await evaluate('window.isBeforeRestart = true');
+        await loseGraphics();
+        // The app goes on running behind a blank canvas, its field with it, so the field alone would say nothing.
+        await waitForPage('!window.isBeforeRestart');
+        await waitForField((field) => field === 'x', 'held the unsaved "x" again', START_TIMEOUT);
+        await loseGraphics();
+        await waitForPage(`/^Campfire cannot show its screen here/.test(document.getElementById('splash-message')?.textContent)`);
+        await evaluate('window.isBeforeRestart = true');
+        await evaluate(`document.getElementById('splash-retry').click()`);
+        await waitForPage('!window.isBeforeRestart');
+        await waitForField((field) => field === 'x', 'held the unsaved "x" after trying again', START_TIMEOUT);
     });
 } catch (error) {
     await finish(1, `The web release build failed a flow, ${flowName}: ${error.message}`);

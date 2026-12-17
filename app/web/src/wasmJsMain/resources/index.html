@@ -244,6 +244,15 @@
                 return share > 0 ? Math.min(share, limit) : 0;
             }
 
+            /**
+             * Whether a page started at [now] follows one that started it because its graphics were lost: [note] is when that
+             * was. Taken for the same trouble for a minute, in which a page that loses them again stops trying by itself.
+             */
+            function isAfterGraphicsLoss(note, now) {
+                var lostAt = typeof note === 'string' ? parseInt(note, 10) : NaN;
+                return now >= lostAt && now - lostAt < 60000;
+            }
+
             /** What the cache holds that the build of [files] does not name, the kept page aside. */
             function staleAddresses(files, kept, folder) {
                 var named = {};
@@ -382,6 +391,7 @@
                 retryDelay: retryDelay,
                 progressNote: progressNote,
                 resumedShare: resumedShare,
+                isAfterGraphicsLoss: isAfterGraphicsLoss,
                 staleAddresses: staleAddresses,
                 isPageOf: isPageOf,
                 parseAnswer: parseAnswer,
@@ -1064,7 +1074,7 @@
             if (isReady && shown > 0.999) {
                 splash.classList.add('is-done');
                 setTimeout(function () {
-                    if (splash.parentNode) {
+                    if (isReady && splash.parentNode) {
                         splash.parentNode.removeChild(splash);
                     }
                 }, 300);
@@ -1221,6 +1231,61 @@
             message.appendChild(apps);
             message.hidden = false;
         }
+
+        // When the page last started itself again because its graphics were lost.
+        var GRAPHICS_RESTART = 'campfire-graphics-restart';
+
+        function isAfterGraphicsLoss() {
+            try {
+                return window.campfireLaunch.isAfterGraphicsLoss(window.sessionStorage.getItem(GRAPHICS_RESTART), Date.now());
+            } catch (e) {
+                // Where nothing can be remembered, nothing would end a loop.
+                return true;
+            }
+        }
+
+        function restartForGraphics() {
+            try {
+                window.sessionStorage.setItem(GRAPHICS_RESTART, String(Date.now()));
+            } catch (e) {
+            }
+            location.reload();
+        }
+
+        /** A browser that has just taken the graphics away may give them back, so here trying again can help. */
+        function showCannotDraw(canRetry) {
+            showUnsupported(text.cannotDrawTitle, text.cannotDraw, text.cannotDrawHint);
+            if (canRetry) {
+                retry.onclick = restartForGraphics;
+                retry.hidden = false;
+            }
+        }
+
+        /** Called from Kotlin as the browser takes the app's graphics away: the loading screen stands in for its blank canvas. */
+        window.campfireGraphicsLost = function () {
+            isReady = false;
+            shown = 0;
+            lastTransform = null;
+            bar.style.transform = 'scaleX(0)';
+            splash.classList.remove('is-done');
+            document.body.appendChild(splash);
+        };
+
+        /**
+         * Called from Kotlin once the app has written what only it held. The page is loaded again as soon as it is in
+         * front, since a browser may refuse a hidden page new graphics (a phone asleep), and keeps the library until then,
+         * so no other tab can come between. One that lost them right after such a start says so instead of going round.
+         */
+        window.campfireRestart = function (onRestarting) {
+            onRestarting();
+            if (isAfterGraphicsLoss()) {
+                showCannotDraw(true);
+            } else if (document.visibilityState === 'hidden') {
+                document.addEventListener('visibilitychange', restartForGraphics, { once: true });
+            } else {
+                restartForGraphics();
+            }
+        };
 
         function element(tag, content) {
             var result = document.createElement(tag);
@@ -2019,7 +2084,7 @@
             showUnsupported(text.unsupportedTitle, text.unsupported, text.unsupportedHint,
                 [['Chrome', '119'], ['Edge', '119'], ['Firefox', '120'], ['Safari', '18.2']]);
         } else if (!canDraw()) {
-            showUnsupported(text.cannotDrawTitle, text.cannotDraw, text.cannotDrawHint);
+            showCannotDraw(isAfterGraphicsLoss());
         } else {
             claimLibrary(launch, showAlreadyOpen);
         }

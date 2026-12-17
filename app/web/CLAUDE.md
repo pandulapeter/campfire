@@ -67,6 +67,10 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   is dispatched: Compose sorts a frame's events by time, and a key's own is when it was pressed, before the letter typed
   ahead of it. A Backspace Compose would drop, in the frame of a `compositionend` or stamped before it, is left to its
   `beforeinput`. Remove it with the guard once Compose edits at its own caret.
+- **A lost graphics context starts the page again** (`GraphicsLossEffect`, then `campfireRestart` in index.html): Compose
+  draws on the one WebGL context it made and never makes another (CMP-10898; remove once it does). What only the page
+  holds is written first, the library stays claimed until the reload, a hidden page waits until it is in front, and one
+  that loses its graphics again within a minute says so with a Retry instead of going round.
 - `#app` has `touch-action: none`, overriding Compose's `pan-x pan-y`, so the browser never takes a drag still inside
   Compose's touch slop. Set on the container because the canvas is in Compose's shadow root.
 

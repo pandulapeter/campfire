@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.sync.SyncController
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -159,17 +160,19 @@ class AppExitController(
      * is started next: dropped, the change made just before quitting would reach the other devices only the next time
      * this computer opens Campfire.
      * A run that is going is waited for, and so is one chained behind it, the metronome having been stopped first. Past
-     * [EXIT_SYNC_GRACE] the run is stopped instead and its winding down waited for, briefly, since a stopped run writes its index and clears the marker
+     * [syncGrace] the run is stopped instead and its winding down waited for, briefly, since a stopped run writes its index and clears the marker
      * that would otherwise have the next launch report it as interrupted and start no run of its own. Before any of
      * that, the stored editor draft is brought in line with the editor, written or removed, and what is still waiting
      * for its debounce (the text size, the metronome settings, the export options and the tempo and capo overrides)
      * is written, since the process ends right after.
      *
+     * @param syncGrace How long those runs may take: none at all for a web page that has to start again and whose next start
+     *   runs one anyway ([Duration.ZERO]).
      * @param isCalledOff Asked once everything has settled: whether something arrived meanwhile that keeps the app open. A
      *   run stopped for the process ending is then started again, since nobody asked for it to stop.
      * @return Whether the process is to end.
      */
-    suspend fun settleSynchronizationBeforeExit(isCalledOff: () -> Boolean = { false }): Boolean {
+    suspend fun settleSynchronizationBeforeExit(syncGrace: Duration = EXIT_SYNC_GRACE, isCalledOff: () -> Boolean = { false }): Boolean {
         isLeaving = true
         importWork.cancel()
         // A failure or a review that is up has written nothing and has already let the import flag go, so it is dropped
@@ -191,7 +194,7 @@ class AppExitController(
         // run. Before the sync wait, so that an override written now is in the library a run that is still to start carries.
         pendingWrites.flushAll()
         val isSyncing = { state: SyncState -> state is SyncState.Connected && state.isSyncing }
-        val hasSettled = withTimeoutOrNull(EXIT_SYNC_GRACE) {
+        val hasSettled = withTimeoutOrNull(syncGrace) {
             // The state is the repository's own rather than syncState, which only follows it a hop to the main thread
             // later and would still say nothing is going for a run that has just been started.
             while (startScheduledSynchronization() != null) {
