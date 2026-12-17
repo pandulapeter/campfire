@@ -348,6 +348,9 @@
     <string name="songs_empty_hint">Vytvor pieseň, vlož ju zo schránky, importuj piesne, dokumenty PDF či Word a archívy zip alebo pridaj ukážkovú knižnicu.</string>
     <string name="songs_create_song">Vytvoriť pieseň</string>
     <string name="songs_paste_from_clipboard">Vložiť zo schránky</string>
+    <string name="christmas_card_title">Christmas by the Campfire</string>
+    <string name="christmas_card_message">Osem klasických kolied v angličtine s textom, akordmi a sprievodom, zadarmo na stiahnutie.</string>
+    <string name="christmas_card_button">Získať setlist</string>
     <string name="add_songs_hint_title">Pridaj vlastné piesne</string>
     <string name="add_songs_tip_paste_title">Pridaj pieseň z ľubovoľného webu</string>
     <string name="add_songs_tip_paste_hint">Skopíruj celú stránku s piesňou a vlož ju sem. Campfire si nechá len pieseň, bez reklám a zbytočností, a to priamo v tvojom zariadení.</string>

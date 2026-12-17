@@ -163,7 +163,7 @@ class ImportController(
         }
     }
 
-    /** A zip of Campfire's own website the app itself offers (`WhatsNewCard`), see [ImportRequest.isOffer]. */
+    /** A zip of Campfire's own website the app itself offers (`WhatsNewCard`, `ChristmasCard.kt`), see [ImportRequest.isOffer]. */
     fun importOffer(file: SharedLink.WebsiteFile) = enqueueImport(ImportSource.SharedLink(file), shouldOpenSong = true, sharedLinkKey = file.importKey, isOffer = true)
 
     /**

@@ -313,6 +313,9 @@
     <string name="songs_empty_hint">Crée une chanson, colle-en une depuis le presse-papiers, importe des chansons, des documents PDF ou Word et des archives zip, ou ajoute la bibliothèque de démonstration.</string>
     <string name="songs_create_song">Créer une chanson</string>
     <string name="songs_paste_from_clipboard">Coller une chanson</string>
+    <string name="christmas_card_title">Christmas by the Campfire</string>
+    <string name="christmas_card_message">Huit chants de Noël classiques en anglais avec paroles, accords et accompagnement, à télécharger gratuitement.</string>
+    <string name="christmas_card_button">Obtenir la setlist</string>
     <string name="add_songs_hint_title">Ajoute tes propres chansons</string>
     <string name="add_songs_tip_paste_title">Ajoute une chanson depuis n\'importe quel site</string>
     <string name="add_songs_tip_paste_hint">Copie la page entière d\'une chanson et colle-la ici. Campfire ne garde que la chanson, sans publicités ni superflu, directement sur ton appareil.</string>

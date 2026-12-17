@@ -346,6 +346,8 @@ data class UserPreferences(
     val songOpens: SongOpens = SongOpens(),
     /** Whether the request to spread the word has appeared on this device, which it does once. Never exported or synced. */
     val isSpreadTheWordShown: Boolean = false,
+    /** Whether the songs screen's December card offering the Christmas setlist was closed on this device, which is for good. Never exported or synced. */
+    val isChristmasCardDismissed: Boolean = false,
     /** What the update check remembers on this device, see [UpdateCheck]. Never exported or synced. */
     val updateCheck: UpdateCheck = UpdateCheck(),
     val isImportUnfinished: Boolean = false,

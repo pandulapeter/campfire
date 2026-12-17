@@ -328,6 +328,8 @@ private fun writeLibrary(
         put("isPictureLinkDownloadEnabled", false)
         put("fontScale", fontScale)
         putJsonArray("seenWhatsNewVersions") { add(JsonPrimitive(System.getProperty("campfire.screenshots.versionName"))) }
+        // Offered in December alone, and a test sees the same songs screen all year.
+        put("isChristmasCardDismissed", true)
         put("songLayout", songLayout.id)
         put("isSongLayoutChosen", true)
         put("pageTurn", pageTurn.id)

@@ -311,6 +311,9 @@
     <string name="songs_empty_hint">Δημιούργησε ένα τραγούδι, επικόλλησε ένα από το πρόχειρο, κάνε εισαγωγή τραγουδιών, εγγράφων PDF ή Word και αρχείων zip ή πρόσθεσε τη βιβλιοθήκη επίδειξης.</string>
     <string name="songs_create_song">Δημιουργία τραγουδιού</string>
     <string name="songs_paste_from_clipboard">Επικόλληση τραγουδιού</string>
+    <string name="christmas_card_title">Christmas by the Campfire</string>
+    <string name="christmas_card_message">Οκτώ κλασικά κάλαντα στα αγγλικά με στίχους, συγχορδίες και συνοδεία, με δωρεάν λήψη.</string>
+    <string name="christmas_card_button">Απόκτησε το setlist</string>
     <string name="add_songs_hint_title">Πρόσθεσε τα δικά σου τραγούδια</string>
     <string name="add_songs_tip_paste_title">Πρόσθεσε ένα τραγούδι από οποιονδήποτε ιστότοπο</string>
     <string name="add_songs_tip_paste_hint">Αντίγραψε ολόκληρη τη σελίδα ενός τραγουδιού και επικόλλησέ την εδώ. Το Campfire κρατά μόνο το τραγούδι, χωρίς διαφημίσεις και περιττά στοιχεία, και όλα γίνονται στη συσκευή σου.</string>

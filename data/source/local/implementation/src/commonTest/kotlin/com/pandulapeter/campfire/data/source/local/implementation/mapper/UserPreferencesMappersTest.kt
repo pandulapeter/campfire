@@ -502,6 +502,14 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
+    fun `the closed Christmas card survives saving and reloading and an older file reads as not closed`() {
+        val preferences = UserPreferencesDocument().toModel().copy(isChristmasCardDismissed = true)
+        val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel()
+        assertTrue(reloaded.isChristmasCardDismissed)
+        assertEquals(false, UserPreferencesDocumentFormat.decode("{}").document.toModel().isChristmasCardDismissed)
+    }
+
+    @Test
     fun `the unfinished import mark survives saving and reloading and an older file reads as none`() {
         val preferences = UserPreferencesDocument().toModel().copy(isImportUnfinished = true)
         val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel()

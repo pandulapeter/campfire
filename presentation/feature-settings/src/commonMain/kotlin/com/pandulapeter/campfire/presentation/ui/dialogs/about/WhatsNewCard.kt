@@ -9,25 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.about
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.whats_new_card_button
 import com.pandulapeter.campfire.presentation.resources.whats_new_card_message
 import com.pandulapeter.campfire.presentation.resources.whats_new_card_title
+import com.pandulapeter.campfire.presentation.ui.components.HighlightedCard
 import com.pandulapeter.campfire.presentation.ui.platform.WEBSITE_URL
 
 /**
@@ -47,38 +36,14 @@ internal fun WhatsNewCard(
 ) {
     val title = stringResource(Res.string.whats_new_card_title)
     if (title.isBlank()) return
-    val button = stringResource(Res.string.whats_new_card_button)
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = stringResource(Res.string.whats_new_card_message),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (button.isNotBlank()) {
-                OutlinedButton(
-                    modifier = Modifier.padding(top = 4.dp),
-                    onClick = {
-                        println("What's new: pressed the card's button")
-                        onOpen(WHATS_NEW_CARD_URL)
-                    },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalContentColor.current),
-                    border = BorderStroke(width = 1.dp, color = LocalContentColor.current),
-                ) {
-                    Text(button)
-                }
-            }
-        }
-    }
+    HighlightedCard(
+        modifier = modifier,
+        title = title,
+        message = stringResource(Res.string.whats_new_card_message),
+        button = stringResource(Res.string.whats_new_card_button),
+        onButtonPressed = {
+            println("What's new: pressed the card's button")
+            onOpen(WHATS_NEW_CARD_URL)
+        },
+    )
 }

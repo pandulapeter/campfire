@@ -12,11 +12,14 @@ package com.pandulapeter.campfire.presentation.ui.screens.songs
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.components.Placeholder
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.list.ListAnchor
@@ -34,6 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.firstRun.FirstRunController
 import com.pandulapeter.campfire.presentation.ui.platform.ClipboardTextReader
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
+import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 import com.pandulapeter.campfire.presentation.ui.state.importing.PastedSongController
 import com.pandulapeter.campfire.presentation.ui.state.songs.RandomPicksDraw
@@ -41,6 +45,7 @@ import com.pandulapeter.campfire.presentation.ui.state.songs.SONG_HEADER_CONTENT
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroupHeader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** [SongList]'s [placeholder], with the ways into a library it offers outside performance mode. */
 internal fun LazyGridScope.songListPlaceholder(
@@ -81,6 +86,65 @@ internal fun LazyGridScope.songListPlaceholder(
                 },
             )
         }
+    }
+}
+
+/**
+ * What [SongList] ends in while the library holds hardly any songs: in December the Christmas card, then the add songs
+ * hint. They come after the songs rather than before them, so that the item indexes the scroller, the anchors, and the
+ * search keep for the songs hold whether or not the cards are there.
+ */
+internal fun LazyGridScope.smallLibraryItems(
+    itemModifier: @Composable LazyGridItemScope.() -> Modifier,
+    today: LocalDate,
+    userPreferences: UserPreferences?,
+    librarySongCount: Int?,
+    placeholder: Placeholder?,
+    isSearchOpen: Boolean,
+    isSelecting: Boolean,
+    isPerformanceModeEnabled: Boolean,
+    isImporting: Boolean,
+    preferencesController: PreferencesController,
+    importController: ImportController,
+    pastedSongController: PastedSongController,
+    filePicker: FilePicker,
+    clipboardReader: ClipboardTextReader,
+) {
+    if (
+        isChristmasCardShown(
+            today = today,
+            // Preferences not read yet may say it was closed, and the card must not flash up until they do.
+            isDismissed = userPreferences?.isChristmasCardDismissed != false,
+            librarySongCount = librarySongCount,
+            placeholder = placeholder,
+            isSearchOpen = isSearchOpen,
+            isSelecting = isSelecting,
+            isPerformanceModeEnabled = isPerformanceModeEnabled,
+        )
+    ) {
+        christmasCardItem(
+            itemModifier = itemModifier,
+            isEnabled = !isImporting,
+            onImport = { importController.importOffer(it) },
+            onClose = { preferencesController.dismissChristmasCard() },
+        )
+    }
+    if (
+        isAddSongsHintShown(
+            librarySongCount = librarySongCount,
+            hasPlaceholder = placeholder != null,
+            isSearchOpen = isSearchOpen,
+            isSelecting = isSelecting,
+            isPerformanceModeEnabled = isPerformanceModeEnabled,
+        )
+    ) {
+        addSongsHintItem(
+            itemModifier = itemModifier,
+            isEnabled = !isImporting,
+            canReadLinks = pastedSongController.isPageLoadingSupported && userPreferences?.isPageLinkLoadingEnabled != false,
+            onPaste = { pastedSongController.newSongFromClipboard(clipboardReader) },
+            onImport = { importController.importFiles(filePicker) },
+        )
     }
 }
 

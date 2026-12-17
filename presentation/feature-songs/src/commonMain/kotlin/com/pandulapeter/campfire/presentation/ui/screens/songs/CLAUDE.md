@@ -57,6 +57,13 @@ The songs screen.
   song takes it away. Not under a placeholder, a search, the selection, or performance mode.
 - It is the last grid item, never the first, so the item and section indices need not count it.
 
+## The Christmas card
+
+- In December of every year, under the same three songs, What's new's Christmas setlist is offered above that hint, and
+  under an empty library's placeholder too. Unlike the hint it is an offer, so it has a close button, which is for good
+  (not until next December). Its texts and link are its own, since each release clears What's new's card; the website
+  has to keep the zip.
+
 ## Selecting songs
 
 - **Started only from a song's own menu** ("Select multiple", last), with that song ticked; long press and right click

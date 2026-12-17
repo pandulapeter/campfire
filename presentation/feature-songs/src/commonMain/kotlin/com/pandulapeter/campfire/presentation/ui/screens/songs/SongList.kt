@@ -82,6 +82,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.listTopFadeView
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalListTopFade
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberListTopFade
+import com.pandulapeter.campfire.presentation.ui.components.rememberToday
 import com.pandulapeter.campfire.presentation.ui.components.songCard.songCardPadding
 import com.pandulapeter.campfire.presentation.ui.components.appBar.searchTravelSpec
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
@@ -137,6 +138,7 @@ internal fun SongList(
     val songFileNamesInSetlists by libraryState.songFileNamesInSetlists.collectAsStateWithLifecycle()
     val librarySummary by libraryState.librarySummary.collectAsStateWithLifecycle()
     val isImporting by importController.isImporting.collectAsStateWithLifecycle()
+    val today by rememberToday()
     val cardOptions = SongCardOptions.forSongs(userPreferences = userPreferences)
     val filePicker = LocalFilePicker.current
     val clipboardReader = rememberClipboardTextReader()
@@ -362,25 +364,22 @@ internal fun SongList(
                         }
                     }
                 }
-                // After the songs rather than before them, so that the item indexes the scroller, the anchors, and the search
-                // keep for the songs hold whether or not the card is there.
-                if (
-                    isAddSongsHintShown(
-                        librarySongCount = librarySummary?.songCount,
-                        hasPlaceholder = placeholder != null,
-                        isSearchOpen = isSearchOpen,
-                        isSelecting = isSelecting,
-                        isPerformanceModeEnabled = isPerformanceModeEnabled,
-                    )
-                ) {
-                    addSongsHintItem(
-                        itemModifier = { listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec).fadingUnderListTop(topFade) },
-                        isEnabled = !isImporting,
-                        canReadLinks = pastedSongController.isPageLoadingSupported && userPreferences?.isPageLinkLoadingEnabled != false,
-                        onPaste = { pastedSongController.newSongFromClipboard(clipboardReader) },
-                        onImport = { importController.importFiles(filePicker) },
-                    )
-                }
+                smallLibraryItems(
+                    itemModifier = { listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec).fadingUnderListTop(topFade) },
+                    today = today,
+                    userPreferences = userPreferences,
+                    librarySongCount = librarySummary?.songCount,
+                    placeholder = placeholder,
+                    isSearchOpen = isSearchOpen,
+                    isSelecting = isSelecting,
+                    isPerformanceModeEnabled = isPerformanceModeEnabled,
+                    isImporting = isImporting,
+                    preferencesController = preferencesController,
+                    importController = importController,
+                    pastedSongController = pastedSongController,
+                    filePicker = filePicker,
+                    clipboardReader = clipboardReader,
+                )
             }
             // The grid clips at its top edge. Draw the outgoing header here while it is pushed, so its fade can continue
             // past that edge under the transparent app bar rather than ending at it; a bar that has filled in is drawn

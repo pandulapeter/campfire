@@ -122,6 +122,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     sharedLinkImports = sharedLinkImports.filterKeys { it.isNotBlank() }.mapValues { (_, paths) -> paths.filter { it.isNotBlank() } }.filterValues { it.isNotEmpty() },
     songOpens = SongOpens(count = songOpenCount.coerceAtLeast(0), dayCount = songOpenDayCount.coerceAtLeast(0), lastEpochDay = lastSongOpenEpochDay),
     isSpreadTheWordShown = isSpreadTheWordShown,
+    isChristmasCardDismissed = isChristmasCardDismissed,
     updateCheck = UpdateCheck(
         lastEpochDay = lastUpdateCheckEpochDay,
         latestVersion = latestUpdateVersion?.takeIf { it.isNotBlank() },
@@ -213,6 +214,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     songOpenDayCount = songOpens.dayCount,
     lastSongOpenEpochDay = songOpens.lastEpochDay,
     isSpreadTheWordShown = isSpreadTheWordShown,
+    isChristmasCardDismissed = isChristmasCardDismissed,
     lastUpdateCheckEpochDay = updateCheck.lastEpochDay,
     latestUpdateVersion = updateCheck.latestVersion,
     dismissedUpdateVersion = updateCheck.dismissedVersion,

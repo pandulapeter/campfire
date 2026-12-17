@@ -312,6 +312,9 @@
     <string name="songs_empty_hint">Crie uma música, cole uma da área de transferência, importe músicas, documentos PDF ou Word e arquivos zip, ou adicione a biblioteca de demonstração.</string>
     <string name="songs_create_song">Criar uma música</string>
     <string name="songs_paste_from_clipboard">Colar música</string>
+    <string name="christmas_card_title">Christmas by the Campfire</string>
+    <string name="christmas_card_message">Oito canções de Natal clássicas em inglês com letra, acordes e acompanhamento, para baixar grátis.</string>
+    <string name="christmas_card_button">Obter o repertório</string>
     <string name="add_songs_hint_title">Adicione suas próprias músicas</string>
     <string name="add_songs_tip_paste_title">Adicione uma música de qualquer site</string>
     <string name="add_songs_tip_paste_hint">Copie a página inteira de uma música e cole aqui. O Campfire fica só com a música, sem anúncios nem excessos, no seu próprio dispositivo.</string>

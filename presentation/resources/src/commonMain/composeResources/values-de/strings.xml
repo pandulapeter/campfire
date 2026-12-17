@@ -311,6 +311,9 @@
     <string name="songs_empty_hint">Erstelle einen Song, füge einen aus der Zwischenablage ein, importiere Songs, PDF- oder Word-Dokumente und Zip-Archive oder füge die Demo-Bibliothek hinzu.</string>
     <string name="songs_create_song">Song erstellen</string>
     <string name="songs_paste_from_clipboard">Song einfügen</string>
+    <string name="christmas_card_title">Christmas by the Campfire</string>
+    <string name="christmas_card_message">Acht klassische Weihnachtslieder auf Englisch mit Text, Akkorden und Begleitung, kostenlos zum Herunterladen.</string>
+    <string name="christmas_card_button">Setlist holen</string>
     <string name="add_songs_hint_title">Füge deine eigenen Songs hinzu</string>
     <string name="add_songs_tip_paste_title">Füge einen Song von einer beliebigen Website hinzu</string>
     <string name="add_songs_tip_paste_hint">Kopiere die ganze Seite eines Songs und füge sie hier ein. Campfire behält nur den Song, ohne Werbung und Ballast, direkt auf deinem Gerät.</string>

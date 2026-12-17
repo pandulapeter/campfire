@@ -311,6 +311,9 @@
     <string name="songs_empty_hint">آهنگی بسازید، آهنگی را از کلیپ‌بورد بچسبانید، آهنگ‌ها، سندهای PDF یا Word و فایل‌های zip را وارد کنید، یا کتابخانهٔ نمونه را بیفزایید.</string>
     <string name="songs_create_song">ساختن آهنگ</string>
     <string name="songs_paste_from_clipboard">چسباندن از کلیپ‌بورد</string>
+    <string name="christmas_card_title">Christmas by the Campfire</string>
+    <string name="christmas_card_message">هشت سرود کلاسیک کریسمس به زبان انگلیسی با متن، آکورد و همراهی، با دریافت رایگان.</string>
+    <string name="christmas_card_button">دریافت فهرست اجرا</string>
     <string name="add_songs_hint_title">آهنگ‌های خودتان را بیفزایید</string>
     <string name="add_songs_tip_paste_title">افزودن آهنگ از هر وب‌سایتی</string>
     <string name="add_songs_tip_paste_hint">کل صفحهٔ یک آهنگ را کپی کنید و اینجا بچسبانید. Campfire فقط خود آهنگ را نگه می‌دارد، بدون تبلیغ و شلوغی، همه روی دستگاه خودتان.</string>

@@ -350,6 +350,9 @@
     <string name="songs_empty_hint">Створи пісню, встав її з буфера обміну, імпортуй пісні, документи PDF чи Word і zip-архіви або додай демобібліотеку.</string>
     <string name="songs_create_song">Створити пісню</string>
     <string name="songs_paste_from_clipboard">Вставити з буфера обміну</string>
+    <string name="christmas_card_title">Christmas by the Campfire</string>
+    <string name="christmas_card_message">Вісім класичних різдвяних пісень англійською з текстом, акордами та акомпанементом, можна завантажити безкоштовно.</string>
+    <string name="christmas_card_button">Отримати сетлист</string>
     <string name="add_songs_hint_title">Додай власні пісні</string>
     <string name="add_songs_tip_paste_title">Додай пісню з будь-якого сайту</string>
     <string name="add_songs_tip_paste_hint">Скопіюй усю сторінку пісні й встав її сюди. Campfire залишить лише пісню, без реклами й зайвого, і все це на твоєму пристрої.</string>

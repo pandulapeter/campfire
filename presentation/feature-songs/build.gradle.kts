@@ -10,3 +10,12 @@
 plugins {
     id("campfire-presentation")
 }
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            // The Christmas card's December.
+            implementation(libs.kotlin.datetime)
+        }
+    }
+}

@@ -344,6 +344,9 @@
     <string name="songs_empty_hint">Utwórz piosenkę, wklej ją ze schowka, zaimportuj piosenki, dokumenty PDF lub Word i archiwa zip albo dodaj bibliotekę demonstracyjną.</string>
     <string name="songs_create_song">Utwórz piosenkę</string>
     <string name="songs_paste_from_clipboard">Wklej ze schowka</string>
+    <string name="christmas_card_title">Christmas by the Campfire</string>
+    <string name="christmas_card_message">Osiem klasycznych kolęd po angielsku z tekstem, akordami i podkładem, do pobrania za darmo.</string>
+    <string name="christmas_card_button">Pobierz setlistę</string>
     <string name="add_songs_hint_title">Dodaj własne piosenki</string>
     <string name="add_songs_tip_paste_title">Dodaj piosenkę z dowolnej strony</string>
     <string name="add_songs_tip_paste_hint">Skopiuj całą stronę z piosenką i wklej ją tutaj. Campfire zostawi tylko piosenkę, bez reklam i zbędnych dodatków, wprost na twoim urządzeniu.</string>
