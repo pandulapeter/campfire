@@ -50,7 +50,8 @@ internal object GridSectionPlaces {
 
     /**
      * Where something inserted before the line [line] goes: there, or before the start of the environment that line
-     * stands in, a section's where it stands in one, so that nothing inserted ever lands inside a section or a grid.
+     * stands in, a section's where it stands in one, and of every one left open before that, so that nothing inserted
+     * ever lands inside a section or a grid.
      */
     fun before(text: String, line: Int): Int = before(text, listOf(line)).single()
 
@@ -64,11 +65,12 @@ internal object GridSectionPlaces {
             if (places.size == lines.size) break
             val (start, end) = environmentsOf(scanned) ?: continue
             when {
+                // What was left open above runs up to this line, so a place before the line would still be inside it.
                 start != null && start.isSection() -> {
-                    sectionStart = scanned.index
+                    sectionStart = sectionStart ?: blockStart ?: scanned.index
                     blockStart = null
                 }
-                start != null -> blockStart = scanned.index
+                start != null -> blockStart = blockStart ?: scanned.index
                 end != null && end.isSection() -> {
                     sectionStart = null
                     blockStart = null

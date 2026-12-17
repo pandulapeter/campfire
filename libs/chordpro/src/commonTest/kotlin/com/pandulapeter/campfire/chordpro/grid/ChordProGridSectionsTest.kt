@@ -293,6 +293,13 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a chart inserted below sections left open goes before the first of them`() {
+        val song = text("{title: Song}", "", "{start_of_verse}", "[C]One", "", "{start_of_verse}", "[D]Two", "", "{start_of_chorus}", "[E]Three")
+        val inserted = ChordProGridSections.withChartInserted(song, line = 8, listOf(NewGridSection("Chorus", listOf(listOf(listOf("E"))))))
+        assertEquals(text("{title: Song}", "", "{start_of_grid: Chorus}", "| E |", "{end_of_grid}", "") + song.substringAfter("\n\n"), inserted)
+    }
+
+    @Test
     fun `a chart inserted into a text with no body goes at its end and an empty bar holds`() {
         val text = text("{title: Song}")
         val inserted = ChordProGridSections.withChartInserted(text, ChordProGridSections.chartLineOf(text), listOf(NewGridSection("Verse", List(4) { emptyList() })))
