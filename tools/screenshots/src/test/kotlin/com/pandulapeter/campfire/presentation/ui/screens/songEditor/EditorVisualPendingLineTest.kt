@@ -45,6 +45,7 @@ import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * A line of the editor's Visual pane exists only on the screen until its first character is typed: a new song's verse
@@ -113,6 +114,20 @@ internal class EditorVisualPendingLineTest {
         assertEquals(listOf("New words"), verseOf(songFile().readText()))
     }
 
+    @Test
+    fun `a paragraph’s first line emptied stays above the comment under it as it is typed again`() = runPendingLineTest(COMMENTED_SONG) {
+        startTyping(PLAIN_LINE)
+        typedLine().performTextReplacement("")
+        assertTrue(typedLine().fetchSemanticsNode().boundsInRoot.top < commentTop())
+        typedLine().performTextInput("New words")
+        assertDrawn(hasContentDescription("New words"))
+        assertTrue(typedLine().fetchSemanticsNode().boundsInRoot.top < commentTop())
+        save()
+        assertTrue("New words\n{comment: $COMMENT}\n$SECOND_LINE" in songFile().readText())
+    }
+
+    private fun AppTestScope.commentTop() = onNode(hasText(COMMENT) and !inSheet).fetchSemanticsNode().boundsInRoot.top
+
     private val typedField = hasSetTextAction() and isFocused() and !inSheet
 
     private fun AppTestScope.emptyRow() = hasText(string(Res.string.visual_type_the_words)) and hasClickAction() and !inSheet
@@ -169,9 +184,11 @@ internal class EditorVisualPendingLineTest {
         const val VERSE_LINE = "[G]Paper boat on the river"
         const val SECOND_LINE = "[C]Drifting down to the sea"
         const val PLAIN_LINE = "Plain words"
+        const val COMMENT = "Softly now"
         const val HEADER = "{title: $TITLE}\n{artist: Campfire Tests}\n\n"
         val SONG = "$HEADER{start_of_verse}\n$VERSE_LINE\n$SECOND_LINE\n$PLAIN_LINE\n{end_of_verse}\n"
         val ONE_LINE_SONG = "$HEADER{start_of_verse}\n$PLAIN_LINE\n{end_of_verse}\n"
+        val COMMENTED_SONG = "$HEADER$PLAIN_LINE\n{comment: $COMMENT}\n$SECOND_LINE\n"
 
         /** As the app writes a new song. */
         val NEW_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{key: }\n{capo: 0}\n{tempo: 120}\n{time: 4/4}\n\n{start_of_verse}\n\n{end_of_verse}\n"

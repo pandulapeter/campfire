@@ -94,7 +94,8 @@ internal fun VisualPartContent(block: SongBlock, content: SongBlockContent, nota
  */
 @Composable
 internal fun PartLead(block: SongBlock, notation: ChordNotation, editing: PartLineEditing, actions: VisualSongActions) {
-    val lead = remember(block) { block.contents.filter { it.lastLine < block.firstLine } }
+    val pending = editing.pending
+    val lead = remember(block, pending) { leadContentsOf(block, pending) }
     if (lead.isNotEmpty()) {
         Column(modifier = Modifier.padding(top = SECTION_GAP)) {
             lead.forEach { VisualPartContent(block = block, content = it, notation = notation, editing = editing, actions = actions) }

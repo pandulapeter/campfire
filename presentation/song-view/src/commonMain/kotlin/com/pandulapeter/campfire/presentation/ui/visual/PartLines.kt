@@ -26,7 +26,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
-import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
@@ -68,7 +67,7 @@ internal fun PartLines(
     val lines = songBlock.lines
     val pending = editing.pending
     val endTyping = rememberTypingEnd()
-    val contents = remember(songBlock) { partContentsOf(songBlock) }
+    val contents = remember(songBlock, pending) { partContentsOf(songBlock, pending) }
     // A part is cut only where the pane draws the cut: never above a grid, whose bars it draws above every line.
     val gridsEnd = remember(songBlock) { songBlock.contents.lastOrNull { it.isGrid() }?.lastLine ?: -1 }
     partRowsOf(contents, lines, pending, editing.line).forEachIndexed { index, row ->
@@ -230,14 +229,3 @@ private fun typedLineEditsOf(
         pictures = editing.pictures,
     )
 }
-
-/**
- * What [block] holds in order ([SongBlock.contents], its lead drawn above its head by [PartLead] and the song's tail under
- * its Add line by [PartTail]): its lines, comments, and runs of what the pane does not edit, but its grids, drawn as the
- * chord lane's sections; its lines alone where it names no contents.
- */
-private fun partContentsOf(block: SongBlock): List<SongBlockContent> = block.contents.ifEmpty {
-    block.lines.mapIndexed { index, line -> SongBlockContent.Line(index, line.line, line.lastLine) }
-}.filter { it.line in block.firstLine..block.lastLine && !it.isGrid() }
-
-private fun SongBlockContent.isGrid() = this is SongBlockContent.Other && kind == SongBlockContent.Kind.GRID

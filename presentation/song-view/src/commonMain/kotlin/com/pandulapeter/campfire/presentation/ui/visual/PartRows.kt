@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.runtime.Immutable
+import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 
@@ -46,3 +47,20 @@ internal fun partRowsOf(contents: List<SongBlockContent>, lines: List<SongBlockL
     }
     if (row != null && index == -1) add(row)
 }
+
+/**
+ * What [block] holds in order ([SongBlock.contents], its lead drawn above its head by [PartLead] and the song's tail under
+ * its Add line by [PartTail]): its lines, comments, and runs of what the pane does not edit, but its grids, drawn as the
+ * chord lane's sections; its lines alone where it names no contents. Its first line is where the part starts, the
+ * [pending] one included: a comment under a line whose words were all taken stays under it, as it stands once they are typed.
+ */
+internal fun partContentsOf(block: SongBlock, pending: PendingLine?): List<SongBlockContent> = block.contents.ifEmpty {
+    block.lines.mapIndexed { index, line -> SongBlockContent.Line(index, line.line, line.lastLine) }
+}.filter { it.line in firstLineOf(block, pending)..block.lastLine && !it.isGrid() }
+
+/** What stands before [block]'s head: its contents before the first of [partContentsOf]. */
+internal fun leadContentsOf(block: SongBlock, pending: PendingLine?): List<SongBlockContent> = block.contents.filter { it.lastLine < firstLineOf(block, pending) }
+
+internal fun SongBlockContent.isGrid() = this is SongBlockContent.Other && kind == SongBlockContent.Kind.GRID
+
+private fun firstLineOf(block: SongBlock, pending: PendingLine?) = minOf(block.firstLine, pending?.before ?: block.firstLine)
