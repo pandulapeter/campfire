@@ -25,9 +25,13 @@ keep passing the same old code: that is what this one is for.
 
 - **Nothing is settled because it is old or was once found solid.** Earlier notes are read only for decisions taken and
   findings disproven, never to skip an area.
-- **Everything proved is fixed here**, complex problems included, in lanes of their own; no plans folder. Only a product
-  decision, a stored or synced format, or something destructive waits for the owner, as one question with a
-  recommendation.
+- **Every proved finding is fixed by design, corner cases included**: at its cause, in the class whose responsibility it
+  is, with a test. A fix that needs special cases, flags, or a second path beside the old one says the design is wrong:
+  step back and find the structure in which the bug, and those fixed there before, cannot happen; their tests stay and
+  pass. Several findings in one area are one design question, not several patches. Only a case shown to be unreachable
+  is left. Only a product decision, a stored or synced format, or something destructive waits for the owner, as one
+  question with a recommendation; there is no plans folder.
+- **Nothing is left out silently**: the report names every finding not fixed, with the reason, and every area not read.
 - **Performance is measured, never argued from reading**: a number before and one after, on the platform that is slow.
 
 The rest is that skill's: agents' models, verifying a finding before fixing it, tests, commits, and memory notes.
@@ -64,7 +68,10 @@ racing, work repeated per song, per line, or per letter.
 ## 3. Fix
 
 - Data loss first, then crashes, then what is slow enough to feel, then the rest.
-- One lane a subject, each ending in tests seen failing without the fix. **What was slow gets a test that its cost stays
+- **Group the findings by the class that causes them before any fix is written**, code readers' and live runs' together:
+  one lane an owner, whose design is agreed first and replaces what it improves, never standing beside it. A slow path
+  is timed on the longest real song before a fix for it is designed.
+- Each lane ends in tests seen failing without the fix, the most for what could do the most harm. **What was slow gets a test that its cost stays
   in proportion** (`EditorTypingCostTest` is the model), so that the next review does not find it again.
 - A fix that redesigns something goes to a fresh agent that did not write it, told to break it on the platforms its
   author did not run.
