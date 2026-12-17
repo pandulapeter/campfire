@@ -9,10 +9,10 @@
 {x_campfire_style: Sleigh ride}
 
 {x_campfire_start_of_style: label="Sleigh ride" time="4/4" swing="0.25"}
-{x_campfire_track: kick:       X . . . X . x .}
+{x_campfire_track: kick:       X . . . X . . .}
 {x_campfire_track: snare:      . . X . . . X .}
 {x_campfire_track: tambourine: X x X x X x X x}
-{x_campfire_track: bass:       R . . R 5 . 3 .}
+{x_campfire_track: bass:       R . . R R . R .}
 {x_campfire_track: guitar:     X . x u . u x u}
 {x_campfire_track: keys:       . . x . . . x .}
 {x_campfire_track: vibraphone: R 5 8 5 3 5 8 5}
@@ -25,8 +25,8 @@
 {x_campfire_start_of_style: label="Fireside" time="4/4" swing="0.25"}
 {x_campfire_track: kick:       x . . . x . . .}
 {x_campfire_track: tambourine: X . x . X . x .}
-{x_campfire_track: bass:       R . . . 5 . . .}
-{x_campfire_track: guitar:     R . x . 5 . x u}
+{x_campfire_track: bass:       R . . . R . . .}
+{x_campfire_track: guitar:     R . x . R . x u}
 {x_campfire_track: vibraphone: R 5 8 5 3 5 8 5}
 {x_campfire_end_of_style}
 
@@ -41,12 +41,12 @@
 {x_campfire_end_of_style}
 
 {x_campfire_start_of_style: label="Christmas Eve" time="4/4" swing="0.25"}
-{x_campfire_track: kick:       X . . x X . x . | X . . x X . x .}
+{x_campfire_track: kick:       X . . x X . . . | X . . x X . . .}
 {x_campfire_track: snare:      . . X . . . X . | . . X . . . X x}
 {x_campfire_track: clap:       . . X . . . X . | . . X . . . X .}
 {x_campfire_track: tambourine: X x X x X x X x | X x X x X x X x}
 {x_campfire_track: crash:      X . . . . . . . | . . . . . . . .}
-{x_campfire_track: bass:       R . R 5 R . 5 3 | R . R 5 R . 5 3}
+{x_campfire_track: bass:       R . R R R . R R | R . R R R . R R}
 {x_campfire_track: guitar:     X . X u x u X u | X . X u x u X u}
 {x_campfire_track: mandolin:   . . X . . . X u | . . X . . . X u}
 {x_campfire_track: keys:       . . x . . . x . | . . x . . . x .}
