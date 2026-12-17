@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.model.GridStroke
 
 /**
@@ -54,6 +55,13 @@ public data class GridPlayedBar(
     /** Where each of [strokes] is struck and how long its part of its cell is, as fractions of the bar, in the same order. */
     val strokeSpans: List<GridBarSpan>?
         get() = strokes?.map { GridBarSpan(start = it.cell / cells, length = it.cells / cells) }
+
+    /** This bar with its chords moved by [semitones], their names only: a chord is heard for as long as it was. */
+    internal fun withChordsMovedBy(semitones: Int): GridPlayedBar = if (semitones == 0) {
+        this
+    } else {
+        copy(chords = chords.map { chord -> chord.copy(name = chord.name?.let { ChordProTransposer.transposeChord(it, semitones, preferFlats = false) }) })
+    }
 }
 
 /**

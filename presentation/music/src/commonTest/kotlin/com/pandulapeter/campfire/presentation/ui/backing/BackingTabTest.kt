@@ -78,6 +78,48 @@ class BackingTabTest {
     }
 
     @Test
+    fun `a tab after a key change keeps its bars and its time and sounds in the new key`() = runTest {
+        // Every bar gains a digit where 8 becomes 10, one bar of two does, every bar loses one where 10 becomes 8, and an
+        // open string would go below the neck, which the page puts an octave up and the band plays where it is written.
+        listOf("8" to "8", "8" to "5", "10" to "10", "0" to "3").forEach { (first, second) ->
+            val bars = listOf(first, second).joinToString("|") { fret -> "--$fret".padEnd(8, '-') + "--$fret".padEnd(8, '-') }
+            val tab = "{start_of_tab: Solo}\n  C\n" + listOf("e|$bars|", "B|", "G|", "D|", "A|", "E|")
+                .joinToString("\n") { if (it.length > 2) it else it + "-".repeat(16) + "|" + "-".repeat(16) + "|" } + "\n{end_of_tab}\n"
+            val plain = loopOf(GRID + tab + GRID)
+            val writtenNotes = listOf(first, first, second, second).map { 64 + it.toInt() }
+            assertEquals(writtenNotes, plain.tabHits().map { it.hit.notes.single() })
+            listOf(2, -2).forEach { change ->
+                listOf(BackingPitch(0, 0), BackingPitch(shapeTransposition = 3, capo = 1)).forEach { pitch ->
+                    val text = "$GRID{transpose: $change}\n$tab$GRID"
+                    val loop = loopOf(text, pitch = pitch)
+                    val heard = songBackingPlaysOf(ChordProParser.parse(text), text, player(listOf("guitar")))!!.heard
+                    assertEquals(heard.size, loop.accompaniment.bars, "Frets $first and $second moved by $change")
+                    assertEquals(plain.spans, loop.spans)
+                    assertEquals(plain.tabHits().map { it.tick }, loop.tabHits().map { it.tick })
+                    assertEquals(writtenNotes.map { it + change + pitch.shapeTransposition + pitch.capo }, loop.tabHits().map { it.hit.notes.single() })
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the chords over a tab after a key change are the band’s in the new key`() = runTest {
+        val tab = "{start_of_tab: Solo}\n  C\ne|--8-----|\nB|--------|\nG|--------|\nD|--------|\nA|--------|\nE|--------|\n{end_of_tab}\n"
+        fun songWith(opening: String) = "{time: 3/4}\n{x_campfire_style: Band}\n$STYLE$GRID$opening$tab"
+        fun BackingLoop.guitarOverTab() = accompaniment.tracks[1].hits.filter { it.tick >= 2 * 1_440 }.map { it.hit.notes.map { note -> note % 12 }.toSet() }
+        assertEquals(loopOf(songWith("").replace("  C\ne|", "  D\ne|")).guitarOverTab(), loopOf(songWith("{transpose: 2}\n")).guitarOverTab())
+        assertTrue(loopOf(songWith("{transpose: 2}\n")).guitarOverTab().isNotEmpty())
+    }
+
+    @Test
+    fun `a verse sung after a key change over a grid before it plays as many bars as the page counts`() = runTest {
+        val text = "$GRID{transpose: 2}\n{start_of_verse}\n{x_campfire_over: Verse}\n[C]one [G]two\n[C]three [G]four\n{end_of_verse}\n"
+        val heard = songBackingPlaysOf(ChordProParser.parse(text), text, player(listOf("guitar")))!!.heard
+        assertEquals(6, heard.size)
+        assertEquals(heard.size, loopOf(text).accompaniment.bars)
+    }
+
+    @Test
     fun `a mandolin tab is heard on the mandolin each note on its pair`() = runTest {
         val loop = loopOf((MANDOLIN), selectors = listOf("mandolin"))
         val hits = loop.tabHits()
@@ -374,6 +416,8 @@ class BackingTabTest {
 
         /** A bar of six even notes on the open top string of a six-string staff, which says the guitar. */
         val SIX_EIGHTHS = (listOf("e|-0-0-0-0-0-0-|") + listOf("B", "G", "D", "A", "E").map { "$it|-------------|" }).joinToString("\n")
+
+        const val GRID = "{start_of_grid: Verse}\n| C . . . | G . . . |\n{end_of_grid}\n"
 
         const val AMAZING_GRACE = """{tempo: 80}
 {time: 3/4}

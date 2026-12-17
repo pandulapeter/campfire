@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.tabs
 
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.TabTuning
 
@@ -51,4 +52,15 @@ public data class PlayableTab(
      * sounds nothing and is offered no play.
      */
     val hasReadableBar: Boolean get() = writtenBars.any { it.isReadable && it.tuning != null }
+
+    /**
+     * This tab with the chords of its heard [bars] moved by [semitones] and each bar's own [TabPlayedBar.keyChange], as
+     * [ChordProTransposer] moves a song's; its notes are moved by whoever plays them. Moving the tab's text instead could
+     * widen a column with a fret that gains a digit, and so read the bar's time otherwise than it is written.
+     */
+    public fun withChordsMovedBy(semitones: Int): PlayableTab = if (bars.all { it.keyChange == -semitones }) {
+        this
+    } else {
+        copy(bars = bars.map { bar -> bar.copy(chords = bar.chords.withChordsMovedBy(semitones + bar.keyChange)) })
+    }
 }

@@ -18,9 +18,11 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
 import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
+import com.pandulapeter.campfire.chordpro.grid.PlayedGrid
 import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.grid.PlayedTune
 import com.pandulapeter.campfire.chordpro.grid.SongPlay
@@ -197,12 +199,12 @@ data class BackingLoop(
 suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, String>, referencePitch: Int): BackingLoop? {
     // A newer edit's arrangement cancels this one, which then stops at its next stage rather than finishing for nothing.
     val context = currentCoroutineContext()
-    // The chords are moved to the shapes fingered, a tab's frets left as written (counted from a capo of as many
-    // semitones): its notes are moved by the whole pitch as they are arranged, in the octave the tab writes.
     val shapes = source.pitch.shapeTransposition
-    val song = ChordProTransposer.transpose(ChordProParser.parse(source.text).withTempo(source.tempo), shapes, capo = shapes)
-    // A tune's chords are as abc2svg heard them, moved by its key change alone: the shapes move them as they move the song's.
-    val allPlays = playsOf(song, source, tunes = source.tunes.mapValues { it.value.withChordsMovedBy(shapes) })
+    val written = ChordProParser.parse(source.text).withTempo(source.tempo)
+    val song = ChordProTransposer.transpose(written, shapes)
+    // The plays are found in the text as written, as the page finds them (songBackingPlaysOf): a tab whose frets were
+    // moved may read otherwise, and a section's chords moved by a key change no longer match what it is sung over.
+    val allPlays = playsOf(written, source).withChordsOf(song, shapes)
     if (allPlays.none(SongPlay::isHeard)) return null
     context.ensureActive()
     val allTimings = allPlays.map { play ->
@@ -299,10 +301,26 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
  * The plays [source] loops of [song]: the song's ([ChordProPlays.playsOf], its tabs read for [BackingSource.tabs]), or
  * the one tab [BackingSource.onlyTab] names alone, in its own style, none where it is not there or no reader is given.
  */
-private fun playsOf(song: ChordProSong, source: BackingSource, tunes: Map<Int, PlayableTune>): List<SongPlay> {
-    val onlyTab = source.onlyTab ?: return ChordProPlays.playsOf(song, source.tabs, tunes)
+private fun playsOf(song: ChordProSong, source: BackingSource): List<SongPlay> {
+    val onlyTab = source.onlyTab ?: return ChordProPlays.playsOf(song, source.tabs, source.tunes)
     val tab = source.tabs?.let { ChordProTabPlayback.tabsOf(song, it) }?.firstOrNull { it.environment == onlyTab } ?: return emptyList()
     return listOf(SongPlay(PlayedTab(tab), sung = null, styleName = tab.style))
+}
+
+/**
+ * These plays of a song as written with the chords of the shapes fingered: a grid's are those of [song], the same song
+ * moved by [shapes] semitones and its key changes, a tab's and a tune's are moved as that one's are (a tune's, as abc2svg
+ * heard them, by its key change already). A tab's notes stay as written, and are moved as they are arranged.
+ */
+private fun List<SongPlay>.withChordsOf(song: ChordProSong, shapes: Int): List<SongPlay> {
+    val grids = ChordProGrids.gridsOf(song).associateBy { it.environment }
+    return map { play ->
+        when (val source = play.source) {
+            is PlayedGrid -> play.copy(source = PlayedGrid(grids[source.environment] ?: source.grid))
+            is PlayedTab -> play.copy(source = PlayedTab(source.tab.withChordsMovedBy(shapes)))
+            is PlayedTune -> play.copy(source = PlayedTune(source.tune.withChordsMovedBy(shapes)))
+        }
+    }
 }
 
 /** The bar of the whole song's loop each bar of a loop of the plays [kept] of [allPlays] plays, [loopBars] long. */

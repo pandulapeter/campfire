@@ -33,6 +33,9 @@ import com.pandulapeter.campfire.chordpro.model.TabTuning
  *   none, since nothing says what they sound.
  * @property isReadable Whether its columns settle when each note is played; one they do not plays no notes but keeps its
  *   length and its chords.
+ * @property keyChange The semitones a `{transpose}` after the song has begun moves it by where it is written
+ *   ([com.pandulapeter.campfire.chordpro.model.ChordProBlock.Transpose]), in neither its notes nor its [chords], which are
+ *   as written: whoever plays them adds it ([PlayableTab.withChordsMovedBy]).
  */
 public data class TabPlayedBar(
     val system: Int,
@@ -44,6 +47,7 @@ public data class TabPlayedBar(
     val chords: GridPlayedBar,
     val tuning: TabTuning?,
     val isReadable: Boolean,
+    val keyChange: Int = 0,
 )
 
 /**

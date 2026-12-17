@@ -23,7 +23,8 @@ import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
  *
  * Each bar is heard as [tabSoundsOf] reads it, on its own system's instrument ([tabVoiceOf]; a mandolin's notes each
  * on its unison pair), every note [pitchShift] semitones above its pitch as written (`BackingPitch`: the shapes'
- * transposition and the capo, as they move a grid's chords), humanized as every track's hit is ([BackingTiming]). An
+ * transposition and the capo, as they move a grid's chords) and its bar's own key change (`TabPlayedBar.keyChange`), in
+ * the octave the tab writes wherever the page puts its frets, humanized as every track's hit is ([BackingTiming]). An
  * unreadable bar, a bar of no known tuning, and a bar of an instrument with no voice sound nothing and keep their
  * length.
  */
@@ -45,7 +46,7 @@ internal fun arrangeTabs(
         val bar = tabs[section]?.bars?.takeIf { it.isNotEmpty() }?.let { it[barsIntoSection[loopBar] % it.size] } ?: return@flatMap emptyList()
         val voice = tabVoiceOf(bar.tuning?.instrument) ?: return@flatMap emptyList()
         tabSoundsOf(bar, swings[section]).map { sound ->
-            val notes = listOf(sound.pitch + pitchShift)
+            val notes = listOf(sound.pitch + pitchShift + bar.keyChange)
             timing.hitOf(
                 track = track,
                 loopBar = loopBar,

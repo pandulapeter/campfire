@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
  *   on a step; the coarsest that places them all, unless two placements of it disagree, which makes the bar unreadable.
  * - **A note sounds its system's tuning as written** ([ChordProTabRetuner.systemsOf]: a named staff, else the standard
  *   tuning [TabPlayer.assumedTuning] picks), on its own instrument, never moved to the reader's.
+ * - **A key change** (`{transpose}` further down) is told beside each bar ([TabPlayedBar.keyChange]), never moved into it.
  * - **Repeats**: a count after a system's last bar line (`x3`) plays the system that many times, and a `|:` … `:|` pair
  *   inside a system plays its bars twice. Any other repeat sign is a bar line.
  * - **Chord names** over the staff take effect at the first step at or after their first column within their bar (a
@@ -48,6 +49,7 @@ public object ChordProTabPlayback {
         val builders = linkedMapOf<Int, Builder>()
         var tempo = song.metadata.tempo
         var time = song.metadata.time
+        var keyChange = 0
         var isBroken: Boolean
         var lastEnvironment = -1
         song.blocks.forEach { block ->
@@ -57,11 +59,12 @@ public object ChordProTabPlayback {
                     tempo = block.tempo
                     time = block.time
                 }
+                is ChordProBlock.Transpose -> keyChange = block.semitones
                 is ChordProBlock.Section -> block.lines.forEach { line ->
                     when (line) {
                         is ChordProLine.Tab -> {
                             val builder = builders.getOrPut(line.environment) { Builder(line, tempo, time) }
-                            builder.add(line.text, isNewRun = isBroken || lastEnvironment != line.environment)
+                            builder.add(line.text, keyChange, isNewRun = isBroken || lastEnvironment != line.environment)
                             lastEnvironment = line.environment
                             isBroken = false
                         }
@@ -82,15 +85,18 @@ public object ChordProTabPlayback {
 
         /** The index of each of [lines] among the tab's lines, blank ones not counted, -1 for a run's end. */
         private val tabLines = mutableListOf<Int>()
-        private var count = 0
 
-        fun add(text: String, isNewRun: Boolean) {
+        /** The key change each of the tab's lines stands in, by its index among them. */
+        private val keyChanges = mutableListOf<Int>()
+
+        fun add(text: String, keyChange: Int, isNewRun: Boolean) {
             if (isNewRun && lines.isNotEmpty()) {
                 lines += ""
                 tabLines += -1
             }
             lines += text
-            tabLines += count++
+            tabLines += keyChanges.size
+            keyChanges += keyChange
         }
 
         fun build(player: TabPlayer): PlayableTab? {
@@ -121,11 +127,13 @@ public object ChordProTabPlayback {
                 style = first.style,
                 tempo = tempo,
                 time = time,
-                writtenBars = written,
-                bars = heard.take(ChordProGridPlayback.MAX_BARS),
+                writtenBars = written.map(::inItsKey),
+                bars = heard.take(ChordProGridPlayback.MAX_BARS).map(::inItsKey),
                 plainRepeats = plainRepeats.sortedWith(compareBy({ it.lines.first }, { it.columns.first })),
             )
         }
+
+        private fun inItsKey(bar: TabPlayedBar) = keyChanges[bar.lines.first].let { if (it == 0) bar else bar.copy(keyChange = it) }
     }
 
     /**
