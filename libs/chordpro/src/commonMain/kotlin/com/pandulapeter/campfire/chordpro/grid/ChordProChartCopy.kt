@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.StyleLines
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
@@ -31,11 +33,14 @@ public object ChordProChartCopy {
      * and `{time}` lines standing between it and the grid before it, so that it plays at the tempo and in the meter it
      * did. Each is shown and plays the copy's own style (its `{x_campfire_hidden}` and style lines taken out);
      * a grid left open is closed. Nothing else is copied: no lyric, no `{x_campfire_over}`, no style of the song's own.
-     * The text as written: chord names are never moved.
+     * Its chords are never moved, and are named in the standard notation, as [key] is: what tells that a grid's `B` is a
+     * German B flat may stand in the lyrics left behind.
      */
-    public fun chartOf(text: String, key: String?): String? {
+    public fun chartOf(text: String, key: String?): String? =
+        if (GridEnvironmentSpan.spansOf(text).isEmpty()) null else standardChartOf(ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD), key)
+
+    private fun standardChartOf(text: String, key: String?): String {
         val spans = GridEnvironmentSpan.spansOf(text)
-        if (spans.isEmpty()) return null
         val lines = ChordProLines.splitLines(text)
         // Only the first grid's timing is copied, so only its bars are read, not every grid's.
         val first = ChordProGrids.gridOf(ChordProParser.parse(text), spans.first().environment)

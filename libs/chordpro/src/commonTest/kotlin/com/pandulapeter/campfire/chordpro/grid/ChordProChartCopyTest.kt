@@ -60,6 +60,13 @@ class ChordProChartCopyTest {
     }
 
     @Test
+    fun `a chart is named in the standard notation whatever the lyrics left behind say of the song’s own`() {
+        val grid = "{start_of_grid}\n| B | F |\n{end_of_grid}\n"
+        assertEquals("{start_of_grid}\n| Bb | F |\n{end_of_grid}\n", ChordProChartCopy.chartOf("[H]Words\n\n$grid", key = null))
+        assertEquals(grid, ChordProChartCopy.chartOf("[C]Words\n\n$grid", key = null))
+    }
+
+    @Test
     fun `a song with no grid has no chart and a grid left open is closed`() {
         assertNull(ChordProChartCopy.chartOf("{title: A}\n[G]Words\n", key = null))
         assertEquals("{start_of_grid}\n| G |\n{end_of_grid}\n", ChordProChartCopy.chartOf("{start_of_grid}\n| G |\n", key = null))

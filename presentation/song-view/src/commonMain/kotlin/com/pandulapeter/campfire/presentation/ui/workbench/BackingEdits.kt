@@ -31,6 +31,12 @@ class BackingEdits(
     /** Makes [text], typed on the Text side, the draft, heard once typing rests, a run of typing one undo step ([BackingDraft.type]). */
     fun type(text: String) = session.draft.type(text = text, onSettled = session::heard)
 
+    /** Names the draft's chords as the Visual side reads and writes them ([BackingDraftText.inStandardNotation]), nothing written where they are named so. */
+    fun nameChordsInStandardNotation() {
+        val typed = session.draft.current ?: return
+        if (BackingDraftText.inStandardNotation(typed) != typed) change { BackingDraftText.inStandardNotation(it) }
+    }
+
     /** The reading of [text], the draft's own where [text] is the last text it wrote ([BackingDraft.readingOf]). */
     fun readingOf(text: String) = session.draft.readingOf(text)
 

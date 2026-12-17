@@ -179,6 +179,7 @@ fun BackingWorkbench(
                 VisualTextToggle(
                     isTextShown = isTextShown,
                     onTextShownChanged = { isShown ->
+                        if (!isShown) edits.nameChordsInStandardNotation()
                         isTextShown = isShown
                         controller.setBackingTextShown(isShown)
                     },

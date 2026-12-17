@@ -192,7 +192,13 @@ object BackingDraftText {
      * Latin (`Re`) is moved as the screen reads it, written in standard notation first, as the editor writes it.
      */
     fun withKeyMoved(text: String, semitones: Int) =
-        ChordProTransposer.transposeText(ChordProNotation.convertText(withKeyNamed(text), ChordNotation.STANDARD, ChordNotation.STANDARD), semitones)
+        ChordProTransposer.transposeText(inStandardNotation(withKeyNamed(text)), semitones)
+
+    /**
+     * [text] with its chords named in the standard notation, as every edit of the Visual side writes them: one typed into
+     * a text holding a German `H` would be read in German, a `B` picked for it as a B flat.
+     */
+    fun inStandardNotation(text: String) = ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD)
 
     /**
      * The key [text] is in: the `{key}` it names, else the one its chords are heard in, as a song naming none is read

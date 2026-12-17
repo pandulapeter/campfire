@@ -133,6 +133,20 @@ internal class BackingTextTest {
     }
 
     @Test
+    fun `a German H typed in Text is named B as Visual opens so that a B picked there is no B flat`() = runAppTest {
+        openBacking()
+        tap(viewChoice(Res.string.backing_view_text))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(draftField()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(draftField()).performTextReplacement(fieldText(draftField()).replace("| C . . .", "| H . . ."))
+        waitForLibrary { storedBackingDraft()?.contains("| G . . . | H . . . |") == true }
+
+        tap(viewChoice(Res.string.backing_view_visual))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(laneBar(2)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { barChord(2) == "B" }
+        waitForLibrary { storedBackingDraft()?.contains("| G . . . | B . . . |") == true }
+    }
+
+    @Test
     fun `while the loop plays the bar heard is lit behind its text and nothing is lit while typing has not rested`() = runAppTest {
         openBacking()
         tap(viewChoice(Res.string.backing_view_text))
