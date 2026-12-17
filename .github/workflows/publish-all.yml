@@ -53,14 +53,15 @@
 # that fit.
 #
 # "screenshots: true" renders every store image, the website's screenshots and link preview, and the README banners from
-# the tag (screenshots.yml, Apple's after the macOS tests) and publishes them: each store's images are replaced (a store whose
-# listings are off keeps its own), the website gets a commit of them (website-screenshots), and so does main
-# (readme-screenshots). It is the one switch whose default is the weaker action, false: the render costs an hour of
-# macOS runners and replaces what every store shows. A language the app gained since the previous release turns it on
-# where it is absent, since a store may need the new listing's images, and stops the release where it says
-# "screenshots: false" or a store's "listings: false", either of which would leave that listing unmade. A store
-# waits for its new images, and for nothing of another store's: where they failed, it is released once a later run of
-# the failed jobs has made them. finish-release.yml starts that run, for a day, whatever kept a store from its release.
+# the tag (screenshots.yml, Apple's after the macOS tests, the website's and the README's after both) and publishes
+# them: each store's images are replaced (a store whose listings are off keeps its own), the website gets a commit of
+# them (website-screenshots), and so does main (readme-screenshots). It is the one switch whose default is the weaker
+# action, false: the render costs an hour of macOS runners and replaces what every store shows. A language the app
+# gained since the previous release turns it on where it is absent, since a store may need the new listing's images, and
+# stops the release where it says "screenshots: false" or a store's "listings: false", either of which would leave that
+# listing unmade. A store waits for its new images, and for nothing of another store's: where they failed, it is
+# released once a later run of the failed jobs has made them. finish-release.yml starts that run, for a day, whatever
+# kept a store from its release.
 
 name: 'Publish all'
 
@@ -211,13 +212,13 @@ jobs:
       release_tag: ${{ github.event.release.tag_name }}
       part: others
 
-  # The App Store's, the Mac App Store's, the website's, and the README's. After the macOS tests, which take every macOS
-  # runner the account gets at once: a job that waits for one too long is cancelled. Not where no Apple store is released.
+  # The App Store's and the Mac App Store's. After the macOS tests, which take every macOS runner the account gets at
+  # once: a job that waits for one too long is cancelled. Not where no Apple store is released.
   screenshots-apple:
     name: Apple screenshots
-    needs: [prepare, test, test-apple, screenshots]
+    needs: [prepare, test, test-apple]
     if: >-
-      ${{ !cancelled() && needs.prepare.outputs.screenshots == 'true' && needs.screenshots.outputs.ready == 'true'
+      ${{ !cancelled() && needs.prepare.outputs.screenshots == 'true'
       && needs.test.outputs.shared == 'true'
       && (needs.test-apple.outputs.ios == 'true' || needs.test-apple.outputs.macos == 'true') }}
     uses: ./.github/workflows/screenshots.yml
@@ -225,12 +226,23 @@ jobs:
       release_tag: ${{ github.event.release.tag_name }}
       part: apple
 
+  # The website's and the README's, which show devices of both parts, so framed once both are: a store waits for
+  # neither these nor the other part's renders.
+  screenshots-website:
+    name: Website and README images
+    needs: [prepare, screenshots, screenshots-apple]
+    if: ${{ !cancelled() && needs.screenshots.outputs.ready == 'true' && needs.screenshots-apple.outputs.ready == 'true' }}
+    uses: ./.github/workflows/screenshots.yml
+    with:
+      release_tag: ${{ github.event.release.tag_name }}
+      part: website
+
   # The website's images, after the render succeeded, without waiting for the stores: the website describes the app as
   # released. It shares publish-web.yml's concurrency group, so that the two commits to the website never race.
   website-screenshots:
     name: Website screenshots
-    needs: screenshots-apple
-    if: ${{ !cancelled() && needs.screenshots-apple.outputs.ready == 'true' }}
+    needs: screenshots-website
+    if: ${{ !cancelled() && needs.screenshots-website.outputs.ready == 'true' }}
     runs-on: ubuntu-latest
     concurrency:
       group: campfire-website
@@ -239,7 +251,7 @@ jobs:
       - name: Download the screenshots
         uses: actions/download-artifact@v8
         with:
-          name: screenshots-apple
+          name: screenshots-website
           path: screenshots
       - name: Check out the website repository
         uses: actions/checkout@v7
@@ -311,8 +323,8 @@ jobs:
   # push is rebased and tried again; only documentation/ changes, which never conflicts and starts no test run.
   readme-screenshots:
     name: README screenshots
-    needs: screenshots-apple
-    if: ${{ !cancelled() && needs.screenshots-apple.outputs.ready == 'true' }}
+    needs: screenshots-website
+    if: ${{ !cancelled() && needs.screenshots-website.outputs.ready == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out main
@@ -322,7 +334,7 @@ jobs:
       - name: Download the screenshots
         uses: actions/download-artifact@v8
         with:
-          name: screenshots-apple
+          name: screenshots-website
           path: ${{ runner.temp }}/screenshots
       - name: Commit and push the banners
         env:

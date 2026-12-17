@@ -29,7 +29,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - **No store waits for another platform**: each waits for the shared tests, its own, and its own images. A caller hears
   of nothing before every job it called is done, so `publish-all.yml` calls `tests.yml` and `screenshots.yml` twice
   (`part: others` and `part: apple`): a shortage of macOS runners delays only Apple's stores and the images rendered
-  there.
+  there. The website's and the README's images show devices of both parts, so they are framed in a third call
+  (`part: website`) that no store waits for.
 - A hand dispatch builds the tag's code, but `.github/scripts` and `.github/actions` come from the commit the workflow
   runs from: dispatching from a branch with `release_tag` set is how a script fix reaches an existing tag.
 - **A release carries only what no official channel offers**: the Linux `.deb` and AppImage. The MSI and the DMG still

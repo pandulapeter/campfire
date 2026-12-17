@@ -8,19 +8,20 @@
 
 # Renders every store image, the website's screenshots and link preview, and the README banners from the checked-out
 # code (tools/screenshots, from the library it commits), frames them, checks every store image against its store's
-# rules (.github/scripts/store_images.py), and uploads them as two artifacts, kept 90 days: `screenshots`, what Google Play
-# and the Microsoft Store show, which no macOS runner has a part in, and `screenshots-apple`, everything else:
+# rules (.github/scripts/store_images.py), and uploads them as three artifacts, kept 90 days: `screenshots`, what Google
+# Play and the Microsoft Store show, which no macOS runner has a part in, `screenshots-apple`, what the App Store and the
+# Mac App Store show, and `screenshots-website`, the website's and the README's, which show devices of both:
 #
 #   store/            the store images as `--frame store` writes them: <store>/<language>/<device>-<n>.png
-#   website/          the website repository's own tree: assets/screenshots/**, assets/og-image.jpg (Apple's only)
-#   readme/           documentation/screenshots/01-06.webp (Apple's only)
+#   website/          the website repository's own tree: assets/screenshots/**, assets/og-image.jpg (the website's only)
+#   readme/           documentation/screenshots/01-06.webp (the website's only)
 #   contact-sheets/   a sheet per store row and one of the website, to look at what a run publishes
 #
 # Called by publish-all.yml when a release's description says <!-- screenshots: true --> (or the app gained a
 # language), from the release's tag, once for each artifact (`part`), so that a store never waits for images it does not
 # show; the store workflows and the website and README jobs publish them. Dispatched by hand to look at what a release would publish, or to make the images a store
-# dispatched by hand takes (its screenshots_run input), it makes both; it publishes nothing either way. It needs no secret:
-# rendering reaches nothing outside (tools/screenshots' Fakes.kt), and nothing it builds ships.
+# dispatched by hand takes (its screenshots_run input), it makes all three; it publishes nothing either way. It needs no
+# secret: rendering reaches nothing outside (tools/screenshots' Fakes.kt), and nothing it builds ships.
 #
 # The devices whose system chrome is set in Apple's own fonts (SF Pro, which only macOS has: the iPhones, the iPad, and
 # the Mac) are rendered on macOS runners, three jobs, after a release's macOS tests are done, since an account runs five
@@ -38,13 +39,17 @@ on:
         type: string
         required: true
       part:
-        description: "'others' makes the screenshots artifact, 'apple' the screenshots-apple one (from the others' renders too, so after it)"
+        description: >-
+          'others' makes the screenshots artifact, 'apple' the screenshots-apple one, 'website' the screenshots-website
+          one (from both parts' renders, so after them)
         type: string
         required: true
     outputs:
       ready:
         description: "'true' once the part's artifact is uploaded"
-        value: ${{ inputs.part == 'apple' && jobs.frame-apple.outputs.ready || jobs.frame.outputs.ready }}
+        value: >-
+          ${{ inputs.part == 'apple' && jobs.frame-apple.outputs.ready
+          || inputs.part == 'website' && jobs.frame-website.outputs.ready || jobs.frame.outputs.ready }}
   workflow_dispatch:
     inputs:
       ref:
@@ -68,7 +73,7 @@ defaults:
 jobs:
   render:
     name: Render Others
-    if: ${{ inputs.part != 'apple' }}
+    if: ${{ inputs.part != 'apple' && inputs.part != 'website' }}
     runs-on: ${{ matrix.runner }}
     # A render that hangs would otherwise hold its stores' jobs for GitHub's six hours.
     timeout-minutes: 120
@@ -156,21 +161,23 @@ jobs:
           merge-multiple: true
           path: renders
       - name: Frame the store images
+        if: env.STORES != ''
         run: bash .github/scripts/gradlew_retrying.sh :tools:screenshots:run --args="--frame store --stores $STORES --renders $GITHUB_WORKSPACE/renders --out $GITHUB_WORKSPACE/screenshots/store"
       # The banners go into documentation/screenshots of the checkout, the link preview beside the renders.
       - name: Compose the README banners and the link preview
-        if: env.ARTIFACT == 'screenshots-apple'
+        if: env.ARTIFACT == 'screenshots-website'
         run: |
           bash .github/scripts/gradlew_retrying.sh :tools:screenshots:run --args="--frame readme --renders $GITHUB_WORKSPACE/renders"
           mkdir -p screenshots/readme
           cp documentation/screenshots/*.webp screenshots/readme/
       - name: Scale the website's screenshots
-        if: env.ARTIFACT == 'screenshots-apple'
+        if: env.ARTIFACT == 'screenshots-website'
         run: |
           python3 -I .claude/skills/website-screenshots/scripts/website_screenshots.py renders/Website \
             --link-preview renders/link-preview.png --website screenshots/website
       # Before the upload, so that a store never gets an image it would refuse, nor half of them.
       - name: Check every store image against its store's rules
+        if: env.STORES != ''
         run: |
           {
             echo "## Screenshots"
@@ -178,7 +185,9 @@ jobs:
             python3 .github/scripts/store_images.py --check screenshots/store --stores "$STORES" --artifact "$ARTIFACT"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Draw the contact sheets
-        run: python3 .github/scripts/contact_sheets.py screenshots/store screenshots/website screenshots/contact-sheets
+        run: |
+          mkdir -p screenshots/store
+          python3 .github/scripts/contact_sheets.py screenshots/store screenshots/website screenshots/contact-sheets
       # What .github/actions/screenshots holds another run's images against: the run's own commit is only the workflow's.
       - name: Note the commit they show
         run: git rev-parse HEAD > screenshots/commit
@@ -197,7 +206,7 @@ jobs:
 
   render-apple:
     name: Render Apple (${{ matrix.shard }}/${{ matrix.shards }})
-    if: ${{ inputs.part != 'others' }}
+    if: ${{ inputs.part != 'others' && inputs.part != 'website' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     strategy:
@@ -260,13 +269,13 @@ jobs:
     strategy: *again
     steps: *render
 
-  # Every leg rendered, whichever try it took. The README's banners and the website show Android and Windows too, whose
-  # renders are the other part's: a run dispatched by hand waits for them, and a release calls this part after that one.
+  # Every leg rendered, whichever try it took. The App Store's and the Mac App Store's images show Apple's devices alone,
+  # so they wait for no render of the other part's.
   frame-apple:
     name: Frame, check, and upload Apple's
-    needs: [ frame, render-apple, render-apple-again, render-apple-third ]
+    needs: [ render-apple, render-apple-again, render-apple-third ]
     if: >-
-      ${{ !cancelled() && inputs.part != 'others' && (needs.frame.result == 'success' || needs.frame.result == 'skipped')
+      ${{ !cancelled() && inputs.part != 'others' && inputs.part != 'website'
       && (needs.render-apple.result == 'success' || needs.render-apple-again.result == 'success'
       || needs.render-apple-third.result == 'success') }}
     runs-on: ubuntu-latest
@@ -276,4 +285,22 @@ jobs:
     env:
       STORES: app-store,mac-app-store
       ARTIFACT: screenshots-apple
+    steps: *frame
+
+  # The README's banners and the website show Android and Windows beside Apple's devices, so they are framed from both
+  # parts' renders: after both frames in a run dispatched by hand, and in a part of its own that a release calls after
+  # both, so that neither store waits for the other's renders.
+  frame-website:
+    name: Frame and upload the website's
+    needs: [ frame, frame-apple ]
+    if: >-
+      ${{ !cancelled() && (inputs.part == 'website'
+      || inputs.part != 'others' && needs.frame.result == 'success' && needs.frame-apple.result == 'success') }}
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.ready.outputs.ready }}
+    timeout-minutes: 90
+    env:
+      STORES: ''
+      ARTIFACT: screenshots-website
     steps: *frame
