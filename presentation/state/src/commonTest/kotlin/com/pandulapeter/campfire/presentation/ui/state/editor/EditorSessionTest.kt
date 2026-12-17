@@ -76,6 +76,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /** The editor's session over a library of [files] held in memory, read and written through small stand-ins for the use cases. */
@@ -548,6 +549,46 @@ class EditorSessionTest {
         runCurrent()
         assertEquals(mapOf("song.cho" to "$text there"), files.toMap())
         assertFalse(fixture.session.hasUnsavedEditorText())
+    }
+
+    @Test
+    fun `what was asked of a new song’s editor before its first save still reaches it and a picture then goes into the library`() = runTest {
+        val fixture = fixture()
+        val newSong = CampfireDestination.SongEditor.NEW_SONG_FILE_NAME
+        val text = "{title: Song}\n[G]Hello"
+        val insertions = mutableListOf<EditorImageInsertion>()
+        backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
+        val picked = CompletableDeferred<List<ImportedFile>>()
+        fixture.session.openNewSongEditor(text, null)
+        fixture.session.images.pickImages(newSong, EditorImagePlace.Caret) { picked.await() }
+        val field = fixture.session.retainedEditorField(newSong)
+        fixture.session.saveSongContent(newSong, text)
+        runCurrent()
+        picked.complete(listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))))
+        runCurrent()
+        // For the editor whichever name its screen goes by at the moment, and for no other.
+        assertTrue(fixture.session.fileNames.isSameEditor(insertions.single().fileName, "song.cho"))
+        assertTrue(fixture.session.fileNames.isSameEditor(insertions.single().fileName, newSong))
+        assertFalse(fixture.session.fileNames.isSameEditor(insertions.single().fileName, "other.cho"))
+        assertSame(field, fixture.session.retainedEditorField(newSong))
+        val withPicture = "$text\n{image: src=draft-7.png}"
+        fixture.session.onEditorTextChanged("song.cho", withPicture)
+        fixture.session.saveSongContent("song.cho", withPicture)
+        runCurrent()
+        assertEquals(withPicture, files["song.cho"])
+        assertEquals(setOf("draft-7.png"), libraryImages)
+    }
+
+    @Test
+    fun `nothing asked of a saved new song reaches the next new song’s editor`() = runTest {
+        val fixture = fixture()
+        val text = "{title: Song}\n[G]Hello"
+        fixture.session.openNewSongEditor(text, null)
+        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        runCurrent()
+        fixture.session.openNewSongEditor("{title: Other}", null)
+        assertFalse(fixture.session.fileNames.isSameEditor(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, "song.cho"))
+        assertEquals("{title: Other}", fixture.session.retainedEditorField(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME)?.text?.lines()?.first())
     }
 
     @Test

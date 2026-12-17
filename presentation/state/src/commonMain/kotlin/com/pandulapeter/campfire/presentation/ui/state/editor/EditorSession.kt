@@ -88,8 +88,7 @@ class EditorSession(
 
     /**
      * True until the draft a previous run left behind has been read and, where there was one, the editor reopened on
-     * it (see [recoverEditorDraft]). The launch screen waits for it, so that the app is uncovered on the editor rather
-     * than on the songs a moment before the editor slides in over them.
+     * it (see [recoverEditorDraft]). The launch screen waits for it, so that the app is uncovered on the editor, not the songs.
      */
     private val _isEditorDraftRecoveryPending = MutableStateFlow(true)
     val isEditorDraftRecoveryPending: StateFlow<Boolean> = _isEditorDraftRecoveryPending.asStateFlow()
@@ -98,15 +97,17 @@ class EditorSession(
     val editorDraftRecovery = CompletableDeferred<Boolean>()
 
     /**
-     * What the open editor currently has in it, reported by the screen as it is typed but never written until the
-     * user asks for it. The text itself still lives in the field's own state; this copy exists so that leaving the
-     * screen can be stopped ([navigateBack]) and the save finished from the confirmation dialog without the screen
-     * that holds the field being there any more. Null whenever no editor is open.
+     * What the open editor currently has in it, reported by the screen as it is typed but never written until the user asks for
+     * it. The text itself still lives in the field's own state; this copy exists so that leaving the screen can be stopped
+     * ([navigateBack]) and the save finished from the dialog without the screen that holds the field. Null while no editor is open.
      */
     private val _editorDraft = MutableStateFlow<SongContent?>(null)
     val editorDraft: StateFlow<SongContent?> = _editorDraft.asStateFlow()
 
     val wholePage = WholePageOffer(scope = scope, editorDraft = editorDraft, emitEdit = { emitEditorTextEdit(it) })
+
+    /** Which file what is asked of the open editor is about, see [EditorFileNames]. */
+    val fileNames = EditorFileNames()
 
     /** The line song details shows the song at once the editor that saved it is left, see [EditorReturn]. */
     val editorReturn = EditorReturn()
@@ -120,10 +121,9 @@ class EditorSession(
     private val editorDraftStoreMutex = Mutex()
 
     /**
-     * The open editor's field as its screen last saved it, by file name. The screen's saved state only holds the text,
-     * and not even that for a long document (see the editor's saver); this holds the field itself, for the
-     * restorations this object lives through - a rotation, the system changing its theme or language - where the
-     * undo history and a draft of any length can simply be handed back.
+     * The open editor's field as its screen last saved it, by file name. The screen's saved state only holds the text, and not
+     * even that for a long document (see the editor's saver); this holds the field itself, for the restorations this object lives
+     * through (a rotation, a new theme or language), where the undo history and a draft of any length can simply be handed back.
      */
     private var retainedEditorField: Pair<String, TextFieldState>? = null
 
@@ -139,9 +139,8 @@ class EditorSession(
     val editorRevertRequests = _editorRevertRequests.asSharedFlow()
 
     /**
-     * The metadata dialogs' changes to the editor's text, opened from its own overflow menu. Answered by the screen,
-     * like [editorRevertRequests], since the field is the screen's and a change made through its own editing is one
-     * more step of its undo history that Save writes with everything else typed.
+     * The metadata dialogs' changes to the editor's text, opened from its own overflow menu. Answered by the screen, since the
+     * field is the screen's and a change made through its own editing is one more step of its undo history.
      */
     private val _editorTextEdits = MutableSharedFlow<EditorTextEdit>(extraBufferCapacity = 1)
     val editorTextEdits = _editorTextEdits.asSharedFlow()
@@ -152,8 +151,7 @@ class EditorSession(
     }.asState(scope, false)
 
     /**
-     * The last write of the editor's text, from its Save action or from the `UnsavedChanges` dialog, which closing the
-     * application waits for, see [requestExit].
+     * The last write of the editor's text (its Save action's or the `UnsavedChanges` dialog's), which closing the app waits for.
      */
     var currentSaveJob: Job? = null
         private set
@@ -203,6 +201,7 @@ class EditorSession(
         arePreferencesLoaded.first { it }
         val placeholderTitle = LocalizedStrings.get(Res.string.new_song_placeholder_title)
         val draft = editorTextOf(useCases.newSongDraft(text, pageSuggestion, songRenderer::writtenKeyOfText))
+        fileNames.reset()
         onEditorTextChanged(fileName = NEW_SONG_FILE_NAME, text = draft)
         wholePage.offer(draft = draft, wholePageDraft = song.wholePageText?.let { editorTextOf(useCases.newSongDraft(it, suggestion, songRenderer::writtenKeyOfText)) })
         retainedEditorField = NEW_SONG_FILE_NAME to TextFieldState(initialText = draft, initialSelection = placeholderTitleSelection(draft, pageSuggestion?.title?.ifBlank { null } ?: placeholderTitle))
@@ -223,10 +222,9 @@ class EditorSession(
     fun onEditorTextChanged(fileName: String, text: String) = _editorDraft.update { SongContent(fileName = fileName, text = text) }
 
     /**
-     * Reported by the editor once it is gone, whatever became of the text it had. An editor that is still on the
-     * stack is only being composed again - a rotation, the system changing its theme - and its draft stands until the
-     * new composition reports it: dropped in between, the moment would read as "nothing unsaved" to everything that
-     * asks, the update gate and the way out of the editor included.
+     * Reported by the editor once it is gone, whatever became of the text it had. An editor that is still on the stack is only
+     * being composed again (a rotation, a new theme), and its draft stands until the new composition reports it: dropped in
+     * between, the moment would read as "nothing unsaved" to everything that asks, the way out of the editor included.
      */
     fun onEditorClosed(fileName: String) {
         if (backStack.none { it is CampfireDestination.SongEditor && it.fileName == fileName }) {
@@ -235,14 +233,14 @@ class EditorSession(
     }
 
     /**
-     * Called by the editor whenever its state is saved. That includes one last time as the screen leaves for good,
-     * by which time the stack has let go of it - and then there is nothing to keep the field for.
+     * Called by the editor whenever its state is saved, one last time as the screen leaves for good included, by which time the
+     * stack has let go of it, and there is nothing to keep the field for.
      */
     fun retainEditorField(fileName: String, textFieldState: TextFieldState) {
         if (backStack.any { it is CampfireDestination.SongEditor && it.fileName == fileName }) retainedEditorField = fileName to textFieldState
     }
 
-    fun retainedEditorField(fileName: String) = retainedEditorField?.takeIf { it.first == fileName }?.second
+    fun retainedEditorField(fileName: String) = retainedEditorField?.takeIf { it.first == fileNames.currentOf(fileName) }?.second
 
     fun recoveredEditorField(fileName: String) = recoveredEditorField?.takeIf { it.first == fileName }?.second
 
@@ -439,6 +437,7 @@ class EditorSession(
             if (writtenText != text) {
                 _editorTextEdits.tryEmit(EditorTextEdit(fileName = NEW_SONG_FILE_NAME) { current -> if (current == text) writtenText else current })
             }
+            fileNames.onFirstSaved(fileName)
             _editorDraft.update { draft -> if (draft?.fileName == NEW_SONG_FILE_NAME) draft.copy(fileName = fileName) else draft }
             retainedEditorField = retainedEditorField?.let { (name, field) -> (if (name == NEW_SONG_FILE_NAME) fileName else name) to field }
             followNewSongCreated(fileName)
@@ -487,6 +486,7 @@ class EditorSession(
         images.onEditorsChanged(hasEditor = hasEditor, wasEditorOnTop = previousTop is CampfireDestination.SongEditor, isUnsaved = ::hasUnsavedEditorText)
         editorReturn.onBackStackChanged((previousTop as? CampfireDestination.SongEditor)?.fileName?.takeIf { !hasEditor && isSongShownOnTop(it) }, retainedEditorField?.second, hasEditor)
         if (!hasEditor) {
+            fileNames.reset()
             retainedEditorField = null
             recoveredEditorField = null
         }

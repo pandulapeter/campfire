@@ -35,7 +35,7 @@ internal fun EditOnRequest(
     summaryCache: ChordProSummaryCache,
 ) {
     LaunchedEffect(textFieldState, fileName) {
-        editorSession.editorTextEdits.filter { it.fileName == fileName }.collect { request ->
+        editorSession.editorTextEdits.filter { editorSession.fileNames.isSameEditor(it.fileName, fileName) }.collect { request ->
             val text = textFieldState.text.toString()
             val edited = request.edit(text)
             if (edited != text) {
@@ -47,7 +47,7 @@ internal fun EditOnRequest(
     LaunchedEffect(textFieldState, fileName) {
         // Taken whichever editor it was for, so that one left behind by an editor that is gone is dropped, not kept for the next.
         editorSession.images.insertions.collect { insertion ->
-            if (insertion.fileName == fileName) {
+            if (editorSession.fileNames.isSameEditor(insertion.fileName, fileName)) {
                 summaryCache.clear()
                 textFieldState.insertImageLines(insertion.names, insertion.place)
             }
@@ -55,7 +55,7 @@ internal fun EditOnRequest(
     }
     LaunchedEffect(textFieldState, fileName) {
         editorSession.images.attachmentInsertions.collect { insertion ->
-            if (insertion.fileName == fileName) {
+            if (editorSession.fileNames.isSameEditor(insertion.fileName, fileName)) {
                 val text = textFieldState.text.toString()
                 val attachments = ChordProParser.parseMetadata(text).attachments + insertion.attachment
                 val edited = ChordProAttachments.setAttachments(text = text, attachments = attachments)
