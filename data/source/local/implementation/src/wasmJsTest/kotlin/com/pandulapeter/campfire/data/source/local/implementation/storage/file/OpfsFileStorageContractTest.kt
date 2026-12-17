@@ -78,6 +78,27 @@ class OpfsFileStorageContractTest : FileStorageContractTest() {
         assertFalse(storage.exists(StorageDirectory.IMPORTS, "archive.zip"))
     }
 
+    @Test
+    fun `a swap file left by an interrupted write is listed nowhere and gone once the directory is used`() = runTest {
+        createOpfsFile(path(StorageDirectory.SONGS), "song.cho.crswap").await<JsAny?>()
+
+        val storage = newStorage()
+        storage.writeText(StorageDirectory.SONGS, "song.cho", "{title: Song}")
+
+        assertEquals(listOf("song.cho"), storage.list(StorageDirectory.SONGS).map { it.name })
+        assertEquals("song.cho", opfsNames(path(StorageDirectory.SONGS)).await<JsString>().toString())
+    }
+
+    @Test
+    fun `a swap file that came after the directory was first used is hidden but kept`() = runTest {
+        val storage = newStorage()
+        storage.writeText(StorageDirectory.SONGS, "song.cho", "{title: Song}")
+        createOpfsFile(path(StorageDirectory.SONGS), "other.cho.crswap").await<JsAny?>()
+
+        assertEquals(listOf("song.cho"), storage.listNames(StorageDirectory.SONGS))
+        assertEquals("other.cho.crswap,song.cho", opfsNames(path(StorageDirectory.SONGS)).await<JsString>().toString())
+    }
+
     private fun path(directory: StorageDirectory) = (listOf(root) + directory.pathSegments).joinToString("/")
 }
 
@@ -99,6 +120,28 @@ private fun makeOpfsDirectory(path: String): Promise<JsAny?> = js(
         var segments = path.split('/');
         for (var i = 0; i < segments.length; i++) handle = await handle.getDirectoryHandle(segments[i], { create: true });
         return null;
+    })()"""
+)
+
+private fun createOpfsFile(path: String, name: String): Promise<JsAny?> = js(
+    """(async function () {
+        var handle = await navigator.storage.getDirectory();
+        var segments = path.split('/');
+        for (var i = 0; i < segments.length; i++) handle = await handle.getDirectoryHandle(segments[i], { create: true });
+        await handle.getFileHandle(name, { create: true });
+        return null;
+    })()"""
+)
+
+/** Every name in the directory as the browser lists them, sorted and separated by commas. */
+private fun opfsNames(path: String): Promise<JsString> = js(
+    """(async function () {
+        var handle = await navigator.storage.getDirectory();
+        var segments = path.split('/');
+        for (var i = 0; i < segments.length; i++) handle = await handle.getDirectoryHandle(segments[i]);
+        var names = [];
+        for await (var name of handle.keys()) names.push(name);
+        return names.sort().join(',');
     })()"""
 )
 

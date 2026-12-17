@@ -322,6 +322,9 @@ internal class OpfsFileStorage(private val rootSegments: List<String>) : FileSto
     private val directoryHandles = mutableMapOf<StorageDirectory, JsAny>()
     private val directoryHandlesMutex = Mutex()
 
+    /** The directories a handle was ever given out for, by which a handle resolved again after a failed write is told. */
+    private val usedDirectories = mutableSetOf<StorageDirectory>()
+
     private suspend fun directoryHandle(directory: StorageDirectory): JsAny = directoryHandles[directory] ?: directoryHandlesMutex.withLock {
         directoryHandles.getOrPut(directory) {
             if (!isOpfsAvailable()) {
@@ -332,7 +335,10 @@ internal class OpfsFileStorage(private val rootSegments: List<String>) : FileSto
             (rootSegments + directory.pathSegments).forEach { segment ->
                 handle = getDirectoryHandle(handle, segment).await() ?: throw IllegalStateException(OPFS_UNAVAILABLE)
             }
-            failingAsStorage(directory.displayName) { recoverInterruptedWrites(handle, directory.displayName).await() }
+            failingAsStorage(directory.displayName) {
+                recoverInterruptedWrites(handle, directory.displayName, isFirstUse = directory !in usedDirectories).await()
+            }
+            usedDirectories += directory
             handle
         }
     }

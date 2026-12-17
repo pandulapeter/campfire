@@ -29,8 +29,10 @@ Skipped or unreadable files are logged to the injected `Logger`.
     worker; a failed worker fails its waiting writes and the next write starts another.
   - With it, a new file is created behind an empty `<name>.campfire-new` marker, by which recovery deletes an empty
     leftover (omitted for names within 12 bytes of Safari's 255-byte limit).
-  - The journal is replayed per directory before its handle is first handed out and after a failed write. The marker
-    and journal files are hidden from every listing.
+  - The journal is replayed per directory before its handle is first handed out and after a failed write. The marker,
+    journal, and swap files are hidden from every listing.
+  - Chrome's own swap file of a write the page did not live to finish (`<name>.crswap`) is removed at the directory's
+    first use only: later, one may be a write in progress.
 - **Exports** are written front to back in place, not atomically, since nothing reads one before it is closed; an
   abandoned sink removes its file. iOS writes with C's `fwrite`, whose failure is a short count, where `NSFileHandle`
   raises an exception Kotlin cannot catch.

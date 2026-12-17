@@ -46,7 +46,7 @@ internal fun listEntries(directory: JsAny): Promise<JsString?> = js(
     """(async function () {
         var field = String.fromCharCode(0);
         var handles = [];
-        for await (var entry of directory.entries()) if (entry[1].kind === 'file' && !entry[0].endsWith('.campfire-tmp') && !entry[0].endsWith('.campfire-commit') && !entry[0].endsWith('.campfire-new')) handles.push(entry);
+        for await (var entry of directory.entries()) if (entry[1].kind === 'file' && !entry[0].endsWith('.campfire-tmp') && !entry[0].endsWith('.campfire-commit') && !entry[0].endsWith('.campfire-new') && !entry[0].endsWith('.crswap')) handles.push(entry);
         var files = await Promise.all(handles.map(function (entry) {
             return entry[1].getFile().catch(function (error) { if (error && error.name === 'NotFoundError') return null; throw error; });
         }));
@@ -59,7 +59,7 @@ internal fun listEntries(directory: JsAny): Promise<JsString?> = js(
 internal fun listEntryNames(directory: JsAny): Promise<JsString?> = js(
     """(async function () {
         var names = [];
-        for await (var name of directory.keys()) if (!name.endsWith('.campfire-tmp') && !name.endsWith('.campfire-commit') && !name.endsWith('.campfire-new')) names.push(name);
+        for await (var name of directory.keys()) if (!name.endsWith('.campfire-tmp') && !name.endsWith('.campfire-commit') && !name.endsWith('.campfire-new') && !name.endsWith('.crswap')) names.push(name);
         return names.join(String.fromCharCode(1));
     })()"""
 )

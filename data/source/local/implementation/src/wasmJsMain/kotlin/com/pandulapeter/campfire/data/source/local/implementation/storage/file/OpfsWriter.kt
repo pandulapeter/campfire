@@ -62,14 +62,21 @@ internal fun installOpfsWriter(): Unit = js(
  * under a song's name would be read as a song, and uploaded by sync as one. The other journal files are the worker's
  * (see `opfs-writer.js`), and only ever exist where the worker writes, so a browser with `createWritable()` never finds
  * any and never starts the worker for this.
+ *
+ * A browser with `createWritable()` writes into a swap file of its own, Chrome's a `<name>.crswap` beside the file, and
+ * leaves it there for good where the page is closed midway. [isFirstUse] has those removed: only before the page's first
+ * write in this directory is every one of them a leftover, since an open writable's looks the same. One that cannot be
+ * removed costs only its room, so it fails nothing.
  */
-internal fun recoverInterruptedWrites(directory: JsAny, path: String): Promise<JsAny?> = js(
+internal fun recoverInterruptedWrites(directory: JsAny, path: String, isFirstUse: Boolean): Promise<JsAny?> = js(
     """(async function () {
         var created = [];
+        var swapFiles = [];
         var hasWorkerJournal = false;
         for await (var name of directory.keys()) {
             if (name.endsWith('.campfire-new')) created.push(name.slice(0, -'.campfire-new'.length));
             else if (name.endsWith('.campfire-tmp') || name.endsWith('.campfire-commit')) hasWorkerJournal = true;
+            else if (isFirstUse && name.endsWith('.crswap')) swapFiles.push(name);
         }
         var ignoreMissing = function (error) { if (!error || error.name !== 'NotFoundError') throw error; };
         for (var i = 0; i < created.length; i++) {
@@ -78,6 +85,7 @@ internal fun recoverInterruptedWrites(directory: JsAny, path: String): Promise<J
             if (file && file.size === 0) try { await directory.removeEntry(created[i]); } catch (error) { ignoreMissing(error); }
             try { await directory.removeEntry(created[i] + '.campfire-new'); } catch (error) { ignoreMissing(error); }
         }
+        for (var j = 0; j < swapFiles.length; j++) try { await directory.removeEntry(swapFiles[j]); } catch (ignored) { }
         if (hasWorkerJournal) await window.__campfireSendToOpfsWriter({ path: path.split('/'), recover: true });
         return null;
     })()"""
