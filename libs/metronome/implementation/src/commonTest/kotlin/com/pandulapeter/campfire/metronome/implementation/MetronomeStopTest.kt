@@ -160,6 +160,43 @@ class MetronomeStopTest {
     }
 
     @Test
+    fun `a backing started during a stop’s fade and changed before it opens still counts in`() = runTest {
+        val engine = engineOn(output)
+        val counted = backing.copy(accompaniment = backing.accompaniment!!.copy(countInBars = 1))
+        val mixed = backing.copy(accompaniment = backing.accompaniment!!.copy(tracks = backing.accompaniment!!.tracks.take(1)))
+        engine.start(clicks)
+        runCurrent()
+        engine.stop()
+        engine.start(counted)
+        engine.update(mixed, fromNextBar = false)
+        runCurrent()
+        output.playOut()
+        advanceTimeBy(10)
+        assertEquals(MetronomePlayback.Playing(mixed), engine.playback.value)
+        output.render(FRAMES_PER_SECOND * 4)
+        val ticks = generateSequence { output.stream!!.renderedTicks.tryReceive().getOrNull() }.toList()
+        // A bar of 120 bpm is two seconds: one counted in with the clicks, though they are off, then one of the backing.
+        assertEquals(List(4) { null } + List(4) { 0 }, ticks.map { it.accompanimentBar })
+        assertEquals(List(4) { true } + List(4) { false }, ticks.map { it.isSounding })
+    }
+
+    @Test
+    fun `a start replacing one that waits for a fade is the one played from its first beat`() = runTest {
+        val engine = engineOn(output)
+        engine.start(clicks)
+        runCurrent()
+        engine.stop()
+        engine.start(clicks.copy(bpm = 60))
+        engine.start(clicks.copy(bpm = 240))
+        runCurrent()
+        output.playOut()
+        advanceTimeBy(10)
+        assertEquals(MetronomePlayback.Playing(clicks.copy(bpm = 240)), engine.playback.value)
+        output.render(FRAMES_PER_SECOND)
+        assertEquals(List(4) { 240 }, generateSequence { output.stream!!.renderedTicks.tryReceive().getOrNull() }.map { it.bpm }.toList())
+    }
+
+    @Test
     fun `a stop during a start that waits for a fade starts nothing`() = runTest {
         val engine = engineOn(output)
         engine.start(clicks)

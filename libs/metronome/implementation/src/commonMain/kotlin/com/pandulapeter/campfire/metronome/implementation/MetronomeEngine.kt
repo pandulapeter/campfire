@@ -57,7 +57,8 @@ import kotlinx.coroutines.withTimeoutOrNull
  * **No session ends mid-waveform** ([closeOutput]): its stream fades everything to silence from the next frame it renders,
  * and the output is stopped only once that silence is heard, the session itself having ended at once (no beat, cue, or
  * click after it). A start, phrase, or preview asked for meanwhile waits for that close, the output being one device: a
- * start shows as playing at once and opens the output once it is free, with whatever pattern it has been updated to.
+ * start shows as playing at once and opens the output once it is free, whatever it has been updated to since reaching
+ * it as any update reaches a session, which keeps the start's count-in and place.
  */
 internal class MetronomeEngine(
     private val output: AudioOutput,
@@ -84,6 +85,9 @@ internal class MetronomeEngine(
     private var renderJob: Job? = null
     private val renderers = RendererKeeper(scope, confined, createRenderer)
 
+    /** The pattern of a start asked for while an output was closing, which its session opens with once it has closed. */
+    private var pendingStart: MetronomePattern? = null
+
     /** A phrase asked for while an output was closing, played once it has closed. */
     private var pendingPhrase: (() -> Unit)? = null
     private var lastBarChangeId = 0
@@ -103,7 +107,9 @@ internal class MetronomeEngine(
         }
         // A preview's session gives the output to the click, faded out first like any other.
         if (activeOutput != null) closeOutput()
-        if (closingJob == null) startSession(pattern) else _playback.value = MetronomePlayback.Playing(pattern)
+        if (closingJob == null) return@onEngine startSession(pattern)
+        pendingStart = pattern
+        _playback.value = MetronomePlayback.Playing(pattern)
     }
 
     private fun startSession(pattern: MetronomePattern) {
@@ -149,11 +155,16 @@ internal class MetronomeEngine(
      * A change from the next bar is [MetronomePlayback.Playing.pendingPattern] until its first click is heard, and a
      * change from the next beat made meanwhile replaces it there, since it waits with it. A second change from the next
      * bar made before the first is heard queues behind it, each becoming [MetronomePlayback.Playing.pattern] with its own
-     * first heard click.
+     * first heard click. While the start still waits for an output to close there is no bar to finish: a change from the
+     * next bar is what it starts with instead.
      */
     private fun updatePlaying(pattern: MetronomePattern, fromNextBar: Boolean) {
         val playing = _playback.value as? MetronomePlayback.Playing ?: return
         when {
+            closingJob != null -> {
+                if (fromNextBar) pendingStart = pattern
+                _playback.value = playing.copy(pattern = pattern)
+            }
             fromNextBar -> {
                 val barChangeId = ++lastBarChangeId
                 pendingBarChanges.addLast(barChangeId to pattern)
@@ -441,7 +452,12 @@ internal class MetronomeEngine(
             output.stop()
             closingJob = null
             renderers.releaseLater()
-            (_playback.value as? MetronomePlayback.Playing)?.let { startSession(it.pendingPattern ?: it.pattern) }
+            val start = pendingStart
+            pendingStart = null
+            (_playback.value as? MetronomePlayback.Playing)?.let { playing ->
+                startSession(start ?: playing.pattern)
+                updatePlaying(playing.pattern, fromNextBar = false)
+            }
             pendingPhrase?.let { phrase ->
                 pendingPhrase = null
                 phrase()
