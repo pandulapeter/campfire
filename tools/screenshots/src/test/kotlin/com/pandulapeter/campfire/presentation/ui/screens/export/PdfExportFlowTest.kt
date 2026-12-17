@@ -63,7 +63,6 @@ import com.pandulapeter.campfire.screenshots.openPlayingSheet
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import com.pandulapeter.campfire.screenshots.tapScrolledTo
 import org.jetbrains.compose.resources.StringResource
 import java.io.File
 import java.text.Normalizer
@@ -72,7 +71,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
-import org.jetbrains.compose.resources.StringResource
 import kotlin.test.assertTrue
 
 /**
@@ -200,13 +198,11 @@ internal class PdfExportFlowTest {
     private suspend fun pdfLines(bytes: ByteArray) =
         PdfTextExtractor.extract(bytes).pages.flatMap { page -> page.lines.map { line -> line.spans.joinToString(separator = "") { it.text } } }
 
-    }
-
     @Test
     fun `a song transposed here is saved as ChordPro as it is played when asked`() = runAppTest {
         openSong()
         openPlayingSheet()
-        repeat(2) { tapScrolledTo(hasContentDescription(string(Res.string.song_details_transpose_up))) }
+        repeat(2) { tap(hasContentDescription(string(Res.string.song_details_transpose_up))) }
         pressBack()
         // Played as here unless asked otherwise, as the PDF prints it, saying what it changes.
         openChordProExport()
@@ -219,7 +215,7 @@ internal class PdfExportFlowTest {
 
         // As written, the file is the library's own.
         openChordProExport()
-        tapScrolledTo(hasText(string(Res.string.print_as_written)) and hasClickAction())
+        tap(hasText(string(Res.string.print_as_written)) and hasClickAction())
         awaitNode(hasText(string(Res.string.print_as_written_description)))
         assertEquals(stored, save())
     }
@@ -291,7 +287,6 @@ private val TWO_SONGS_FILES = setOf("traditional_american-home_on_the_range_my_w
 private const val A_TUNE_TITLE = "A Tune"
 private const val A_TUNE_LYRIC = "The first verse stands above the tune"
 private const val A_TUNE_ACCENTED = "A cafe\u0301 by the fire"
-private const val TWO_SONGS = "campfire_tests-two_songs.setlist.json"
 private const val TWO_SONGS_TITLE = "Two Songs"
 private const val TWO_SONGS_DESCRIPTION = "The two demo songs in the order they are sung"
 private const val HOME_TITLE = "Home on the Range"

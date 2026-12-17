@@ -17,7 +17,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performMouseInput
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.field_problem_line_outside_groove
+import com.pandulapeter.campfire.presentation.resources.field_problem_line_outside_style
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -43,7 +43,7 @@ internal class EditorProblemHoverTest {
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        val reason = hasText(string(Res.string.field_problem_line_outside_groove))
+        val reason = hasText(string(Res.string.field_problem_line_outside_style))
         val field = onNode(hasSetTextAction() and hasText(TITLE, substring = true))
         // Every line below the header is one the problem covers from end to end, so a point well inside the text rests on one.
         field.performMouseInput {

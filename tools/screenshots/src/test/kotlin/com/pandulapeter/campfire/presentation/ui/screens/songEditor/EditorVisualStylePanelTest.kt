@@ -46,7 +46,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.style_from_scratch
 import com.pandulapeter.campfire.presentation.resources.style_replace_title
-import com.pandulapeter.campfire.presentation.resources.style_reset
 import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
@@ -161,7 +160,7 @@ internal class EditorVisualStylePanelTest {
         val done = hasText(string(Res.string.done)) and hasClickAction() and hasAnyAncestor(isDialog())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isNotEmpty() }
         tap(done)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.style_reset))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart_replace))).fetchSemanticsNodes().isNotEmpty() }
         tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
         // The song holds a second style, named as the song's own beside the two parts' Walking Bass.
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
@@ -204,7 +203,7 @@ internal class EditorVisualStylePanelTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isNotEmpty() }
         tap(done)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-            onAllNodes(hasText(string(Res.string.style_reset)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+            onAllNodes(hasText(string(Res.string.backing_chart_replace)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }

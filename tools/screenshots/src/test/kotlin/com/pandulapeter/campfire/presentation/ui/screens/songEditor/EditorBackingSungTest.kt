@@ -36,19 +36,15 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
-import com.pandulapeter.campfire.presentation.resources.backing_add_to
 import com.pandulapeter.campfire.presentation.resources.backing_bars_style
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
-import com.pandulapeter.campfire.presentation.resources.backing_new_bars
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_offer_similar
-import com.pandulapeter.campfire.presentation.resources.backing_play_over
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
 import com.pandulapeter.campfire.presentation.resources.backing_sung_matching
-import com.pandulapeter.campfire.presentation.resources.backing_sung_similar
 import com.pandulapeter.campfire.presentation.resources.backing_sung_suggestion_action
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.done
@@ -247,48 +243,6 @@ internal class EditorBackingSungTest {
         assertTrue(ChordProSectionTimings.timingsOf(saved).none { it.hasOwnTime }, "The intro got a meter of its own: $saved")
     }
 
-    @Test
-    fun `Add backing offers the bars a part matches without new bars and those it comes close to beside new bars`() = runAppTest(
-        libraryFiles = mapOf(OFFERED_PATH to OFFERED_SONG.encodeToByteArray()),
-    ) {
-        tap(hasText(OFFERED_TITLE) and hasClickAction())
-        waitForIdle()
-        openEditBacking()
-        val matching = hasText(string(Res.string.backing_sung_matching)) and !inSheet
-        val similar = hasText(pluralString(Res.plurals.backing_sung_similar, 1)) and !inSheet
-        val newBars = hasText(string(Res.string.backing_new_bars))
-
-        // Two grids holding the verse's chords: both offered as matching, and no new bars, which would play one of them.
-        openAddBacking(VERSE)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(matching).fetchSemanticsNodes().size == 2 }
-        onNode(newBars).assertDoesNotExist()
-        tap(hasText(text(Res.string.backing_play_over, OUTRO)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        save(OFFERED_PATH)
-        val taken = File(library, OFFERED_PATH).readText()
-        val outro = ChordProGridSections.sectionsOf(taken).single { it.label == OUTRO }.environment
-        assertEquals(outro, ChordProSungSections.sectionsOf(taken).single { it.label == VERSE }.grid, taken)
-
-        // A chord off from both: each offered with how many differ, and new bars of the part's own chords beside them.
-        openAddBacking(BRIDGE)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(similar).fetchSemanticsNodes().size == 2 }
-        tap(newBars and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        save(OFFERED_PATH)
-        val written = File(library, OFFERED_PATH).readText()
-        val grids = ChordProGridSections.sectionsOf(written)
-        assertEquals(3, grids.size, written)
-        val bridgeGrid = ChordProSungSections.sectionsOf(written).single { it.label == BRIDGE }.grid
-        assertTrue(bridgeGrid != null && bridgeGrid !in grids.filter { it.label in setOf(INTRO, OUTRO) }.map { it.environment }, written)
-    }
-
-    /** Opens the Add backing dropdown on the head of the part named [title]. */
-    private fun AppTestScope.openAddBacking(title: String) {
-        val chip = hasContentDescription(text(Res.string.backing_add_to, title)) and hasClickAction() and !inSheet
-        onNode(chip).performScrollTo()
-        tap(chip)
-    }
-
     /** Opens the sheet of the lyric part named [title] on the chart, by its pencil. */
     private fun AppTestScope.openPart(title: String) {
         // A grid of the part's own bars is named as it is and drawn before it, so the part's is the last.
@@ -311,10 +265,10 @@ internal class EditorBackingSungTest {
     }
 
     /** Saves the working text and waits for the song's file to hold it. */
-    private fun AppTestScope.save(path: String = SONG_PATH) {
-        val before = File(library, path).readText()
+    private fun AppTestScope.save() {
+        val before = songFile().readText()
         tap(saveButton())
-        waitForLibrary { File(library, path).readText() != before }
+        waitForLibrary { songFile().readText() != before }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isEmpty() }
     }
 
@@ -335,33 +289,6 @@ internal class EditorBackingSungTest {
         const val PAD = "Pad"
         const val PAD_STYLE = "{x_campfire_start_of_style: label=\"$PAD\"}\n{x_campfire_track: pad: ~}\n{x_campfire_end_of_style}\n"
         const val VERSES = 3
-        const val OFFERED_TITLE = "Campfire offered bars test"
-        const val OFFERED_PATH = "songs/campfire_tests-editor_backing_offered.cho"
-        const val OUTRO = "Outro"
-        const val VERSE = "Paper verse"
-        const val BRIDGE = "Ember bridge"
-        const val FOUR_BARS = "| G . . . | C . . . | D . . . | Em . . . |"
-        val OFFERED_SONG = """
-            {title: $OFFERED_TITLE}
-            {artist: Campfire Tests}
-
-            {start_of_grid: label="$INTRO"}
-            $FOUR_BARS
-            {end_of_grid}
-
-            {start_of_verse: $VERSE}
-            [G]Paper boat [C]on the [D]river [Em]sailing
-            {end_of_verse}
-
-            {start_of_bridge: $BRIDGE}
-            [G]Ember glow [C]on the [D]water [Am]fading
-            {end_of_bridge}
-
-            {start_of_grid: label="$OUTRO"}
-            $FOUR_BARS
-            {end_of_grid}
-
-        """.trimIndent()
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}

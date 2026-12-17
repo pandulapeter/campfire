@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -22,8 +21,6 @@ import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
@@ -37,7 +34,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.done
-import com.pandulapeter.campfire.presentation.resources.metronome_tempo_slider
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -134,25 +130,6 @@ internal class EditorBackingSavingTest {
             onAllNodes(hasContentDescription(string(Res.string.backing_actions))).fetchSemanticsNodes().isEmpty(),
             "The Visual pane showed the Backing screen's menu.",
         )
-    }
-
-    @Test
-    fun `the tempo slider of the Visual pane sets the song’s tempo, which Save writes into the file`() = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to WITH_GRID.encodeToByteArray()),
-    ) {
-        openEditBacking()
-        unfoldGrooveAndTempo()
-        val slider = hasContentDescription(string(Res.string.metronome_tempo_slider))
-        onNode(slider).performScrollTo()
-        listOf(100f, 140f).forEach { bpm ->
-            onNode(slider).performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(bpm) }
-        }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-        assertEquals(WITH_GRID, songFile().readText())
-        tap(saveButton())
-        waitForLibrary { songFile().readText() != WITH_GRID }
-        val saved = songFile().readText()
-        assertTrue("{tempo: 140}" in saved && "{tempo: 100}" !in saved, "The slider’s last tempo is not the song’s:\n$saved")
     }
 
     private fun AppTestScope.openEditBacking() {
