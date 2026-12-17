@@ -14,8 +14,8 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 /** Where pictures picked for a view model that is gone are put, see [orphanedPicturesPlace]. */
 sealed interface OrphanedPicturesPlace {
 
-    /** At the caret of the editor of [fileName], as its Image button would have put them. */
-    data class Editor(val fileName: String) : OrphanedPicturesPlace
+    /** At the caret of the editor of [editorKey], as its Image button would have put them. */
+    data class Editor(val editorKey: String) : OrphanedPicturesPlace
 
     /** The first one, in the place of the missing picture [pick] names, as its Add image would have put it. */
     data class MissingImage(val pick: MissingImagePick) : OrphanedPicturesPlace
@@ -34,7 +34,7 @@ sealed interface OrphanedPicturesPlace {
  */
 fun orphanedPicturesPlace(top: CampfireDestination?, missingImagePick: MissingImagePick?, isReadOnly: Boolean) = when {
     isReadOnly -> OrphanedPicturesPlace.Nowhere
-    top is CampfireDestination.SongEditor -> OrphanedPicturesPlace.Editor(top.fileName)
+    top is CampfireDestination.SongEditor -> OrphanedPicturesPlace.Editor(top.contentKey)
     top is CampfireDestination.SongDetails && top.importPreview == null && missingImagePick != null && missingImagePick.fileName in top.songFileNames ->
         OrphanedPicturesPlace.MissingImage(missingImagePick)
     else -> OrphanedPicturesPlace.Nowhere

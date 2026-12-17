@@ -116,7 +116,7 @@ internal fun LoadedSongEditor(
     // open menu reads it (ActionsMenuItem.isEnabledInMenu), so typing never prettifies the whole song.
     val prettifiedText = remember(textFieldState, songRenderer) { derivedStateOf { songRenderer.prettifyText(text.value) } }
     val search = rememberEditorSearch(textFieldState = textFieldState, text = text)
-    ReportDraft(editorSession = editorSession, fileName = destination.fileName, text = text, textFieldState = textFieldState)
+    ReportDraft(editorSession = editorSession, editorKey = destination.contentKey, text = text, textFieldState = textFieldState)
 
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
     val isSaving by editorSession.isSavingSong.collectAsStateWithLifecycle()
@@ -127,14 +127,13 @@ internal fun LoadedSongEditor(
     val summaryCache = remember(textFieldState) { songRenderer.editorSummaryCache(notation) }
     val summary by remember(textFieldState) { derivedStateOf { summaryCache.summaryOf(text.value) } }
     val hasUnsavedChanges by editorSession.hasUnsavedEditorChanges.collectAsStateWithLifecycle()
-    RevertOnRequest(editorSession = editorSession, songTexts = songTexts, songRenderer = songRenderer, fileName = destination.fileName, textFieldState = textFieldState, summaryCache = summaryCache)
-    EditOnRequest(editorSession = editorSession, fileName = destination.fileName, textFieldState = textFieldState, summaryCache = summaryCache)
+    EditOnRequest(editorSession = editorSession, editorKey = destination.contentKey, textFieldState = textFieldState, summaryCache = summaryCache)
     val editorSong = editorSongOf(summary, destination)
     val latestEditorSong by rememberUpdatedState(editorSong)
-    val onOpenSongInfo = remember(dialogHost) { { dialogHost.showDialog(DialogType.SongInfo(song = latestEditorSong, target = SongEditTarget.EditorDraft(latestEditorSong.fileName))) } }
+    val onOpenSongInfo = remember(dialogHost, destination.contentKey) { { dialogHost.showDialog(DialogType.SongInfo(song = latestEditorSong, target = SongEditTarget.EditorDraft(latestEditorSong.fileName, destination.contentKey))) } }
     FollowFileWhileUntouched(editorSession = editorSession, songTexts = songTexts, songRenderer = songRenderer, fileName = destination.fileName, textFieldState = textFieldState, summaryCache = summaryCache)
     // The one way the file is ever written, reached from the app bar's button and from Ctrl / Cmd + S alike.
-    val onSaveRequested = { if (hasUnsavedChanges) editorSession.saveSongContent(destination.fileName, textFieldState.text.toString()) }
+    val onSaveRequested = { if (hasUnsavedChanges) editorSession.saveSongContent(destination.contentKey, textFieldState.text.toString()) }
     // The editor opens on whichever of Text and Visual was last picked, or on Visual where the style picker's Edit backing
     // or the Tempo sheet's offer asks for it, which the remembered choice does not follow: only a pick of the player's own is kept.
     var panes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking || destination.addsBacking || userPreferences?.isEditorVisualShown == true) EditorPanes.VISUAL else EditorPanes.EDIT) }

@@ -115,17 +115,15 @@ class SavedDialogRestorer(
     }
 
     private suspend fun reopen(saved: SavedDialog, top: CampfireDestination?): Boolean {
-        if (saved is SavedDialog.SongEdit && saved.isEditorDraft) {
-            // The editor reports its text only once it has composed, which it may never do if it is not on top.
-            if (top !is CampfireDestination.SongEditor || top.fileName != saved.songFileName) return false
-        }
+        // The editor reports its text only once it has composed, which it may never do if it is not on top.
+        if (saved is SavedDialog.SongEdit && saved.editorKey != null && top?.contentKey != saved.editorKey) return false
         // A picture's address is asked for the editor it is inserted into, which must be the one on top.
-        if (saved is SavedDialog.PictureLink && (top !is CampfireDestination.SongEditor || top.fileName != saved.editorFileName)) return false
+        if (saved is SavedDialog.PictureLink && top?.contentKey != saved.editorKey) return false
         val lookup = songLookup.first { it.isLibraryRead }
         fun songOf(fileName: String) = lookup.songsByFileName[fileName]
         fun setlistOf(fileName: String) = setlists.value.firstOrNull { it.fileName == fileName }
         if (saved is SavedDialog.SongEdit) {
-            if (saved.isEditorDraft) {
+            if (saved.editorKey != null) {
                 editorDraft.first { it?.fileName == saved.songFileName }
             } else {
                 loadSongContent(saved.songFileName).join()
@@ -145,7 +143,7 @@ class SavedDialogRestorer(
                 DialogType.SetlistPicker(song = songOf(saved.songFileName) ?: return false, setlistFileName = saved.setlistFileName),
             )
             is SavedDialog.SongEdit -> showSavedSongEdit(saved, songOf(saved.songFileName) ?: return false)
-            is SavedDialog.PictureLink -> dialogHost.showDialog(DialogType.PictureLink(saved.editorFileName, saved.place))
+            is SavedDialog.PictureLink -> dialogHost.showDialog(DialogType.PictureLink(saved.editorKey, saved.place))
         }
         // An opener that found nothing to open on puts nothing up.
         return dialogHost.visibleDialog.value != null

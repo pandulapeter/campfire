@@ -86,5 +86,6 @@ class EditorUseCases(
         clearDraftImages = clearDraftImages,
         computation = Dispatchers.Default,
         work = pictureWork,
+        requests = EditorRequests(),
     )
 }

@@ -38,7 +38,7 @@ internal fun OrphanedAttachmentsEffect(filePicker: AndroidFilePicker, viewModel:
         )
         when (place) {
             is OrphanedAttachmentPlace.Sheet -> viewModel.songAttachmentEditing.pick(place.target) { file }
-            is OrphanedAttachmentPlace.Editor -> viewModel.editorSession.images.attach(place.fileName) { file }
+            is OrphanedAttachmentPlace.Editor -> viewModel.editorSession.images.attach(place.editorKey) { file }
             OrphanedAttachmentPlace.Nowhere -> viewModel.messageSink.sendMessage(Message.AttachmentPickLost)
         }
     }

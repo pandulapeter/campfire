@@ -19,8 +19,8 @@ sealed interface OrphanedAttachmentPlace {
     /** A new row of the Attachments sheet of [target], as its Add file would have put it. */
     data class Sheet(val target: SongEditTarget) : OrphanedAttachmentPlace
 
-    /** An attachment line of the editor of [fileName], as its Attach would have put it. */
-    data class Editor(val fileName: String) : OrphanedAttachmentPlace
+    /** An attachment line of the editor of [editorKey], as its Attach would have put it. */
+    data class Editor(val editorKey: String) : OrphanedAttachmentPlace
 
     /** Nowhere: let go, with a message asking for it again. */
     data object Nowhere : OrphanedAttachmentPlace
@@ -43,7 +43,7 @@ fun orphanedAttachmentPlace(
     val sheet = openDialogs.lastOrNull { it is DialogType.SongAttachments } as DialogType.SongAttachments?
     return when {
         sheet != null -> OrphanedAttachmentPlace.Sheet(sheet.target)
-        top is CampfireDestination.SongEditor -> OrphanedAttachmentPlace.Editor(top.fileName)
+        top is CampfireDestination.SongEditor -> OrphanedAttachmentPlace.Editor(top.contentKey)
         else -> OrphanedAttachmentPlace.Nowhere
     }
 }

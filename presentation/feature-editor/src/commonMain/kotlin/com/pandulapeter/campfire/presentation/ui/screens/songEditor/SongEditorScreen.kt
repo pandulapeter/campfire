@@ -85,7 +85,7 @@ fun SongEditorScreen(
     // holds now.
     //
     // The field is in the editor's notation, so every text of the file it is compared with or replaced by is too.
-    var hasOpened by rememberSaveable(destination.fileName) { mutableStateOf(false) }
+    var hasOpened by rememberSaveable(destination.contentKey) { mutableStateOf(false) }
     val notation = holders.editorSession.editorNotation
     val editorTextOf = remember(notation) { { text: String -> holders.songRenderer.editorTextOf(text, notation) } }
     var initialText by remember(destination.fileName) {
@@ -96,7 +96,7 @@ fun SongEditorScreen(
                 null
             } else {
                 holders.songTextStore.songTexts.value[destination.fileName]?.let(editorTextOf)
-                    ?: holders.editorSession.retainedEditorField(destination.fileName)?.let { "" }
+                    ?: holders.editorSession.retainedEditorField(destination.contentKey)?.let { "" }
             }
         )
     }
@@ -116,7 +116,7 @@ fun SongEditorScreen(
     val imageMenuState = rememberOverflowMenuState()
     val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     val isAttachmentsEnabled = userPreferences?.isAttachmentsEnabled != false
-    val imagePick = remember(isPerformanceModeEnabled, isAttachmentsEnabled, destination.fileName, filePicker) {
+    val imagePick = remember(isPerformanceModeEnabled, isAttachmentsEnabled, destination.contentKey, filePicker) {
         if (isPerformanceModeEnabled) {
             null
         } else {
@@ -125,11 +125,11 @@ fun SongEditorScreen(
                 menuState = imageMenuState,
                 onPick = { source, place ->
                     // Replacing a picture takes one; anywhere else as many as are picked, a line each.
-                    holders.editorSession.images.pickImages(destination.fileName, place) { filePicker.pickPictures(source, isMultiple = place !is EditorImagePlace.Replacing) }
+                    holders.editorSession.images.pickImages(destination.contentKey, place) { filePicker.pickPictures(source, isMultiple = place !is EditorImagePlace.Replacing) }
                 },
-                onLink = { place -> holders.dialogHost.showDialog(DialogType.PictureLink(destination.fileName, place)) },
-                onDownload = { url, place -> holders.editorSession.images.downloadImage(destination.fileName, url, place) },
-                onAttach = if (isAttachmentsEnabled) ({ holders.editorSession.images.attach(destination.fileName, filePicker::pickAttachment) }) else null,
+                onLink = { place -> holders.dialogHost.showDialog(DialogType.PictureLink(destination.contentKey, place)) },
+                onDownload = { url, place -> holders.editorSession.images.downloadImage(destination.contentKey, url, place) },
+                onAttach = if (isAttachmentsEnabled) ({ holders.editorSession.images.attach(destination.contentKey, filePicker::pickAttachment) }) else null,
             )
         }
     }
@@ -165,7 +165,7 @@ fun SongEditorScreen(
                 onEditorPicked = { isVisual ->
                     holders.preferencesController.changeUserPreferences { if (isEditorVisualShown == isVisual) this else copy(isEditorVisualShown = isVisual) }
                 },
-                onOpenSongDefaults = { song -> holders.songMetadataEditing.showSongPlayingDialog(song, setlistFileName = null, target = SongEditTarget.EditorDraft(song.fileName)) },
+                onOpenSongDefaults = { song -> holders.songMetadataEditing.showSongPlayingDialog(song, setlistFileName = null, target = SongEditTarget.EditorDraft(song.fileName, destination.contentKey)) },
                 onClose = onClose,
             )
         }

@@ -38,7 +38,7 @@ class SavedDialogTest {
         size = 0,
     )
     private val file = SongEditTarget.File("a.cho")
-    private val draft = SongEditTarget.EditorDraft("a.cho")
+    private val draft = SongEditTarget.EditorDraft("a.cho", editorKey = "editor")
 
     @Test
     fun `the form sheets are saved by their file names`() {
@@ -51,24 +51,24 @@ class SavedDialogTest {
             SavedDialog.SetlistPicker(songFileName = "a.cho", setlistFileName = "s.setlist.json"),
             DialogType.SetlistPicker(song, "s.setlist.json").toSavedDialog(),
         )
-        assertEquals(SavedDialog.PictureLink("a.cho", EditorImagePlace.Replacing(2)), DialogType.PictureLink("a.cho", EditorImagePlace.Replacing(2)).toSavedDialog())
+        assertEquals(SavedDialog.PictureLink("editor", EditorImagePlace.Replacing(2)), DialogType.PictureLink("editor", EditorImagePlace.Replacing(2)).toSavedDialog())
     }
 
     @Test
     fun `a song edit sheet is saved with its kind - its target and its setlist`() {
-        fun edit(kind: SavedDialog.SongEdit.Kind, isEditorDraft: Boolean = false, setlistFileName: String? = null) =
-            SavedDialog.SongEdit(kind = kind, songFileName = "a.cho", isEditorDraft = isEditorDraft, setlistFileName = setlistFileName)
+        fun edit(kind: SavedDialog.SongEdit.Kind, editorKey: String? = null, setlistFileName: String? = null) =
+            SavedDialog.SongEdit(kind = kind, songFileName = "a.cho", editorKey = editorKey, setlistFileName = setlistFileName)
         assertEquals(edit(SavedDialog.SongEdit.Kind.TAGS), DialogType.SongTags(song, file).toSavedDialog())
-        assertEquals(edit(SavedDialog.SongEdit.Kind.TAGS, isEditorDraft = true), DialogType.SongTags(song, draft).toSavedDialog())
+        assertEquals(edit(SavedDialog.SongEdit.Kind.TAGS, editorKey = "editor"), DialogType.SongTags(song, draft).toSavedDialog())
         assertEquals(edit(SavedDialog.SongEdit.Kind.LANGUAGES), DialogType.SongLanguages(song, file).toSavedDialog())
         assertEquals(edit(SavedDialog.SongEdit.Kind.METADATA), DialogType.SongMetadata(song, emptyMap(), file).toSavedDialog())
-        assertEquals(edit(SavedDialog.SongEdit.Kind.LINKS, isEditorDraft = true), DialogType.SongLinks(song, emptyList(), draft).toSavedDialog())
+        assertEquals(edit(SavedDialog.SongEdit.Kind.LINKS, editorKey = "editor"), DialogType.SongLinks(song, emptyList(), draft).toSavedDialog())
         assertEquals(
             edit(SavedDialog.SongEdit.Kind.PLAYING, setlistFileName = "s.setlist.json"),
             DialogType.SongPlaying(song, "s.setlist.json", file, emptyMap()).toSavedDialog(),
         )
         assertEquals(edit(SavedDialog.SongEdit.Kind.COVER_ART), DialogType.CoverArtSearch(song, file).toSavedDialog())
-        assertEquals(draft, edit(SavedDialog.SongEdit.Kind.TAGS, isEditorDraft = true).target)
+        assertEquals(draft, edit(SavedDialog.SongEdit.Kind.TAGS, editorKey = "editor").target)
         assertEquals(file, edit(SavedDialog.SongEdit.Kind.TAGS).target)
     }
 
@@ -106,9 +106,9 @@ class SavedDialogTest {
             SavedDialog.DuplicateSetlist("s.setlist.json"),
             SavedDialog.SongPicker("s.setlist.json"),
             SavedDialog.SetlistPicker(songFileName = "a.cho", setlistFileName = null),
-            SavedDialog.PictureLink("a.cho"),
-            SavedDialog.PictureLink("a.cho", EditorImagePlace.After(3)),
-            SavedDialog.SongEdit(SavedDialog.SongEdit.Kind.PLAYING, songFileName = "a.cho", isEditorDraft = false, setlistFileName = "s.setlist.json"),
+            SavedDialog.PictureLink("editor"),
+            SavedDialog.PictureLink("editor", EditorImagePlace.After(3)),
+            SavedDialog.SongEdit(SavedDialog.SongEdit.Kind.PLAYING, songFileName = "a.cho", editorKey = null, setlistFileName = "s.setlist.json"),
         ).forEach { saved ->
             store.persist<SavedDialog?>(SavedStateStore.VISIBLE_DIALOG_KEY, saved)
             assertEquals(saved, store.restore<SavedDialog?>(SavedStateStore.VISIBLE_DIALOG_KEY))

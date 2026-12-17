@@ -255,7 +255,7 @@ sealed interface DialogType {
     /**
      * A dialog that edits the metadata of one song, opened from the song details overflow menu or from the editor's.
      * Opened from the editor, it changes the text being typed there rather than the file (see
-     * `EditorSession.editorTextEdits`), since nothing but Save writes the file the editor is open on.
+     * `EditorSession.requests`), since nothing but Save writes the file the editor is open on.
      */
     sealed interface SongEdit : DialogType {
         val song: Song
@@ -302,9 +302,9 @@ sealed interface DialogType {
 
     /**
      * The editor's Image menu's From a link: the address of a picture to download and write into the editor of
-     * [editorFileName] at [place], as a picked one is (`EditorImages.downloadImage`).
+     * [editorKey] at [place], as a picked one is (`EditorImages.downloadImage`).
      */
-    data class PictureLink(val editorFileName: String, val place: EditorImagePlace) : DialogType
+    data class PictureLink(val editorKey: String, val place: EditorImagePlace) : DialogType
 
     /**
      * A web page's [address] that Campfire cannot read itself (no web view on the platform, or the page not read), with

@@ -31,12 +31,10 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -56,6 +54,7 @@ import kotlinx.coroutines.withContext
  * @param attachmentIntake What a file picked by the Attach button is kept with, see [attach].
  * @param computation Where the names a text holds are read, away from the main thread: a long song is read on every
  *   pause in the typing.
+ * @param requests What a picture or a file kept for an open editor is asked to be written into its text by.
  */
 class EditorImages(
     private val scope: CoroutineScope,
@@ -68,21 +67,10 @@ class EditorImages(
     private val clearDraftImages: ClearDraftImagesUseCase,
     private val computation: CoroutineDispatcher,
     private val work: PictureWork,
+    val requests: EditorRequests,
 ) {
     private val mutex = Mutex()
     private var generation = 0
-
-    /**
-     * Pictures kept for an open editor, for it to write where it asked for them through its field's own editing (one undo step). A
-     * channel rather than a shared flow, so that an insertion arriving while the editor is being composed again (the
-     * picker answering across a rotation) waits for it rather than being lost.
-     */
-    private val _insertions = Channel<EditorImageInsertion>(Channel.BUFFERED)
-    val insertions = _insertions.receiveAsFlow()
-
-    /** Attachments kept for an open editor, for it to add to its text's header, as [insertions] are inserted. */
-    private val _attachmentInsertions = Channel<EditorAttachmentInsertion>(Channel.BUFFERED)
-    val attachmentInsertions = _attachmentInsertions.receiveAsFlow()
 
     /** Runs the editor's Save as [work], which moves the draft's files into the library and may take a while for a large one. */
     suspend fun <T> trackSave(save: suspend () -> T) = work.track(save)
@@ -105,32 +93,32 @@ class EditorImages(
 
     /**
      * The Image button: [pickImages] asks the user for pictures, each kept as a draft picture and written into the editor
-     * of [fileName] at [place], in the order picked; one refused is said why. Runs in [scope], so the picker may outlive the
+     * of [editorKey] at [place], in the order picked; one refused is said why. Runs in [scope], so the picker may outlive the
      * screen that opened it.
      */
-    fun pickImages(fileName: String, place: EditorImagePlace, pickImages: suspend () -> List<ImportedFile>) = insertImages(fileName, place) { pickImages().map { it.withoutLocation() } }
+    fun pickImages(editorKey: String, place: EditorImagePlace, pickImages: suspend () -> List<ImportedFile>) = insertImages(editorKey, place) { pickImages().map { it.withoutLocation() } }
 
-    private fun insertImages(fileName: String, place: EditorImagePlace, bringImages: suspend () -> List<ImportedFile>) {
+    private fun insertImages(editorKey: String, place: EditorImagePlace, bringImages: suspend () -> List<ImportedFile>) {
         scope.launch {
             val pickedFor = generation
             val files = bringImages()
             if (files.isEmpty()) return@launch
             val names = keep(files) { generation == pickedFor }
-            if (names.isNotEmpty()) _insertions.send(EditorImageInsertion(fileName = fileName, names = names, place = place))
+            if (names.isNotEmpty() && generation == pickedFor) requests.ask(EditorImageInsertion(editorKey = editorKey, names = names, place = place))
         }
     }
 
     /**
      * The Attach button: [pickAttachment] asks the user for a file, which is kept on the draft shelf and added to the
-     * editor of [fileName] as an attachment named as it was picked; one refused is said why. Runs in [scope], as
+     * editor of [editorKey] as an attachment named as it was picked; one refused is said why. Runs in [scope], as
      * [pickImages] does, and takes its turn with the pictures ([mutex]), a pick the editor closed under dropped.
      */
-    fun attach(fileName: String, pickAttachment: suspend () -> ImportedFile?) {
+    fun attach(editorKey: String, pickAttachment: suspend () -> ImportedFile?) {
         scope.launch {
             val pickedFor = generation
             val file = pickAttachment() ?: return@launch
             val attachment = mutex.withLock { if (generation == pickedFor) attachmentIntake.keep(file) else null } ?: return@launch
-            _attachmentInsertions.send(EditorAttachmentInsertion(fileName = fileName, attachment = attachment))
+            if (generation == pickedFor) requests.ask(EditorAttachmentInsertion(editorKey = editorKey, attachment = attachment))
         }
     }
 
@@ -144,10 +132,10 @@ class EditorImages(
 
     /**
      * The Image menu's From a link: the picture at [url], downloaded and then kept and written into the editor of
-     * [fileName] at [place] as a picked one is; one that does not arrive is said why, and its address kept in
+     * [editorKey] at [place] as a picked one is; one that does not arrive is said why, and its address kept in
      * [failedLinkAddress].
      */
-    fun downloadImage(fileName: String, url: String, place: EditorImagePlace) = insertImages(fileName, place) {
+    fun downloadImage(editorKey: String, url: String, place: EditorImagePlace) = insertImages(editorKey, place) {
         listOfNotNull(linkDownloader.picture(url)).also { failedLinkAddress = if (it.isEmpty()) url else null }
     }
 

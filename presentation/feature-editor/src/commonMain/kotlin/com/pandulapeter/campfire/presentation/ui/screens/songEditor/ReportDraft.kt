@@ -25,17 +25,17 @@ import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 @Composable
 internal fun ReportDraft(
     editorSession: EditorSession,
-    fileName: String,
+    editorKey: String,
     text: State<String>,
     textFieldState: TextFieldState,
 ) {
-    LaunchedEffect(text, fileName) {
-        snapshotFlow { text.value }.collect { editorSession.onEditorTextChanged(fileName, it) }
+    LaunchedEffect(text, editorKey) {
+        snapshotFlow { text.value }.collect { editorSession.onEditorTextChanged(editorKey, it) }
     }
     // Whatever became of the text - saved, discarded, or the song deleted - there is no draft once the editor is gone.
-    DisposableEffect(fileName, textFieldState) {
+    DisposableEffect(editorKey, textFieldState) {
         // Metadata sheets read this field at the moment they open, including edits not yet reported as a draft.
-        editorSession.retainEditorField(fileName, textFieldState)
-        onDispose { editorSession.onEditorClosed(fileName) }
+        editorSession.retainEditorField(editorKey, textFieldState)
+        onDispose { editorSession.onEditorClosed() }
     }
 }

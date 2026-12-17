@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.combine
  * it is written or kept past the process; the field takes the whole page through its own editing, one undo step.
  *
  * @param editorDraft What the open editor holds, see `EditorSession.editorDraft`.
- * @param emitEdit Hands an edit to the open editor, see `EditorSession.emitEditorTextEdit`.
+ * @param emitEdit Hands an edit to the open editor, see `EditorSession.requests`.
  */
 class WholePageOffer(
     scope: CoroutineScope,
@@ -45,23 +45,23 @@ class WholePageOffer(
     }.asState(scope, null)
 
     /**
-     * Offers [wholePageDraft] to the new song's editor that has just been given [draft], or withdraws any offer where it is
+     * Offers [wholePageDraft] to the new song's editor of [editorKey] that has just been given [draft], or withdraws any offer where it is
      * null. Called after the editor's draft is [draft], or the offer would be taken for one the text has moved away from.
      */
-    fun offer(draft: String, wholePageDraft: String?) {
-        offered.value = wholePageDraft?.takeIf { it != draft }?.let { Offer(draft = draft, wholePageDraft = it) }
+    fun offer(editorKey: String, draft: String, wholePageDraft: String?) {
+        offered.value = wholePageDraft?.takeIf { it != draft }?.let { Offer(editorKey = editorKey, draft = draft, wholePageDraft = it) }
     }
 
     /** Puts the whole page in the editor in place of the text it opened with, unless that has changed meanwhile. */
     fun use() {
         val offer = offered.value ?: return
         offered.value = null
-        emitEdit(EditorTextEdit(fileName = NEW_SONG_FILE_NAME) { current -> if (current == offer.draft) offer.wholePageDraft else current })
+        emitEdit(EditorTextEdit(offer.editorKey) { current -> if (current == offer.draft) offer.wholePageDraft else current })
     }
 
     fun dismiss() {
         offered.value = null
     }
 
-    private class Offer(val draft: String, val wholePageDraft: String)
+    private class Offer(val editorKey: String, val draft: String, val wholePageDraft: String)
 }

@@ -19,6 +19,6 @@ sealed interface SongEditTarget {
     /** The file itself, written through the `SetChordPro*` use cases. */
     data class File(override val fileName: String) : SongEditTarget
 
-    /** The editor's unsaved text, which only Save writes to the file. */
-    data class EditorDraft(override val fileName: String) : SongEditTarget
+    /** The unsaved text of the editor of [editorKey] (`EditorRequest.editorKey`), which only Save writes to the file. */
+    data class EditorDraft(override val fileName: String, val editorKey: String) : SongEditTarget
 }

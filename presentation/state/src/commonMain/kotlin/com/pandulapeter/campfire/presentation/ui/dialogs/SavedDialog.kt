@@ -49,26 +49,26 @@ sealed interface SavedDialog {
 
     /** A link's [place] defaults to the caret, as one saved before pictures were added after a line names none. */
     @Serializable
-    data class PictureLink(val editorFileName: String, val place: EditorImagePlace = EditorImagePlace.Caret) : SavedDialog
+    data class PictureLink(val editorKey: String, val place: EditorImagePlace = EditorImagePlace.Caret) : SavedDialog
 
     /**
      * One of the [DialogType.SongEdit] sheets.
      *
-     * @param isEditorDraft Whether it edits the editor's text ([SongEditTarget.EditorDraft]) rather than the file.
+     * @param editorKey The editor whose text it edits ([SongEditTarget.EditorDraft]), null where it edits the file.
      * @param setlistFileName The setlist a Song defaults sheet names the overrides of, see [DialogType.SongPlaying].
      */
     @Serializable
     data class SongEdit(
         val kind: Kind,
         val songFileName: String,
-        val isEditorDraft: Boolean,
+        val editorKey: String?,
         val setlistFileName: String?,
     ) : SavedDialog {
 
         enum class Kind { TAGS, LANGUAGES, METADATA, LINKS, ATTACHMENTS, PLAYING, COVER_ART }
 
         val target: SongEditTarget
-            get() = if (isEditorDraft) SongEditTarget.EditorDraft(songFileName) else SongEditTarget.File(songFileName)
+            get() = if (editorKey == null) SongEditTarget.File(songFileName) else SongEditTarget.EditorDraft(songFileName, editorKey)
     }
 }
 
@@ -87,7 +87,7 @@ internal fun DialogType.toSavedDialog(): SavedDialog? = when (this) {
     is DialogType.DuplicateSetlist -> SavedDialog.DuplicateSetlist(setlist.fileName)
     is DialogType.SongPicker -> SavedDialog.SongPicker(setlist.fileName)
     is DialogType.SetlistPicker -> SavedDialog.SetlistPicker(songFileName = song.fileName, setlistFileName = setlistFileName)
-    is DialogType.PictureLink -> SavedDialog.PictureLink(editorFileName, place)
+    is DialogType.PictureLink -> SavedDialog.PictureLink(editorKey, place)
     is DialogType.SongTags -> savedSongEdit(SavedDialog.SongEdit.Kind.TAGS)
     is DialogType.SongLanguages -> savedSongEdit(SavedDialog.SongEdit.Kind.LANGUAGES)
     is DialogType.SongMetadata -> savedSongEdit(SavedDialog.SongEdit.Kind.METADATA)
@@ -101,6 +101,6 @@ internal fun DialogType.toSavedDialog(): SavedDialog? = when (this) {
 private fun DialogType.SongEdit.savedSongEdit(kind: SavedDialog.SongEdit.Kind, setlistFileName: String? = null) = SavedDialog.SongEdit(
     kind = kind,
     songFileName = target.fileName,
-    isEditorDraft = target is SongEditTarget.EditorDraft,
+    editorKey = (target as? SongEditTarget.EditorDraft)?.editorKey,
     setlistFileName = setlistFileName,
 )

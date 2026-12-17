@@ -41,7 +41,7 @@ class SongMetadataEditingTest {
     private var notation = UserPreferences.Notation.STANDARD
     private var retainedField: TextFieldState? = null
     private var draft: SongContent? = null
-    private val draftTarget = SongEditTarget.EditorDraft(FILE)
+    private val draftTarget = SongEditTarget.EditorDraft(FILE, editorKey = EDITOR)
 
     @Test
     fun `a tag the sheet offered and left unticked is taken off and one it never offered stays`() = runTest {
@@ -150,7 +150,7 @@ class SongMetadataEditingTest {
     }
 
     /** What the one edit handed to the editor makes of [text]. */
-    private fun editedText(text: String) = edits.single().also { assertEquals(FILE, it.fileName) }.edit(text)
+    private fun editedText(text: String) = edits.single().also { assertEquals(EDITOR, it.editorKey) }.edit(text)
 
     private fun TestScope.editing(): SongMetadataEditing {
         val messageSink = MessageSink(backgroundScope)
@@ -160,7 +160,7 @@ class SongMetadataEditingTest {
             songTextStore = FakeSongFiles().songTextStore(backgroundScope, messageSink),
             songRenderer = testSongRenderer(),
             editorNotation = { notation },
-            retainedEditorField = { fileName -> retainedField.takeIf { fileName == FILE } },
+            retainedEditorField = { editorKey -> retainedField.takeIf { editorKey == EDITOR } },
             editorDraft = { draft },
             emitEditorTextEdit = { edits += it },
             setChordProTag = ChordProTagWriter,
@@ -169,5 +169,6 @@ class SongMetadataEditingTest {
 
     private companion object {
         const val FILE = "song.cho"
+        const val EDITOR = "editor"
     }
 }

@@ -350,7 +350,7 @@ class CampfireViewModel(
         editorNotation = { editorSession.editorNotation },
         retainedEditorField = { editorSession.retainedEditorField(it) },
         editorDraft = { editorSession.editorDraft.value },
-        emitEditorTextEdit = { editorSession.emitEditorTextEdit(it) },
+        emitEditorTextEdit = { editorSession.requests.ask(it) },
         setChordProTag = setChordProTag,
     )
 

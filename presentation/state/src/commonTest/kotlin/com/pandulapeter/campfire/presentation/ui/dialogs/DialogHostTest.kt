@@ -177,5 +177,5 @@ class DialogHostTest {
     }
 
     private val file = SongEditTarget.File(song.fileName)
-    private val draft = SongEditTarget.EditorDraft(song.fileName)
+    private val draft = SongEditTarget.EditorDraft(song.fileName, editorKey = "editor")
 }

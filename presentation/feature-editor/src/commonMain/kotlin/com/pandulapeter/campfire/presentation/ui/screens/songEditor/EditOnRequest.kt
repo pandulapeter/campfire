@@ -17,51 +17,44 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.edit.ChordProAttachments
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.insertImageLines
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorAttachmentInsertion
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImageInsertion
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorRequest
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
-import kotlinx.coroutines.flow.filter
+import com.pandulapeter.campfire.presentation.ui.state.editor.EditorTextEdit
 
 /**
- * Applies what the metadata dialogs opened from the editor's menu change, the pictures its Image button kept
- * (`EditorImages.insertions`, written at the caret, after a line, or in place of a picture), and the files its Attach button kept (`EditorImages.attachmentInsertions`,
- * an attachment line in the header, where Link writes its own), to the text being typed rather than to the file. It goes through the
- * field's own editing, as a revert does, so that the change is one more step of the undo history and is written by Save
- * together with everything else typed.
+ * Applies what the open editor is asked for ([EditorRequest]: what the metadata dialogs opened from its menu change, a
+ * revert, the pictures its Image button kept and the files its Attach button kept, an attachment line in the header, where
+ * Link writes its own) to the text being typed rather than to the file. It goes through the field's own editing rather than
+ * through a new [TextFieldState], so that the change is one more step of the undo history and is written by Save together
+ * with everything else typed.
  */
 @Composable
 internal fun EditOnRequest(
     editorSession: EditorSession,
-    fileName: String,
+    editorKey: String,
     textFieldState: TextFieldState,
     summaryCache: ChordProSummaryCache,
 ) {
-    LaunchedEffect(textFieldState, fileName) {
-        editorSession.editorTextEdits.filter { editorSession.fileNames.isSameEditor(it.fileName, fileName) }.collect { request ->
+    LaunchedEffect(textFieldState, editorKey) {
+        val replaceText = { isSelectionMapped: Boolean, edit: (String) -> String ->
             val text = textFieldState.text.toString()
-            val edited = request.edit(text)
+            val edited = edit(text)
             if (edited != text) {
                 summaryCache.clear()
-                textFieldState.replaceAll(edited, isSelectionMapped = true)
+                textFieldState.replaceAll(edited, isSelectionMapped = isSelectionMapped)
             }
         }
-    }
-    LaunchedEffect(textFieldState, fileName) {
-        // Taken whichever editor it was for, so that one left behind by an editor that is gone is dropped, not kept for the next.
-        editorSession.images.insertions.collect { insertion ->
-            if (editorSession.fileNames.isSameEditor(insertion.fileName, fileName)) {
-                summaryCache.clear()
-                textFieldState.insertImageLines(insertion.names, insertion.place)
-            }
-        }
-    }
-    LaunchedEffect(textFieldState, fileName) {
-        editorSession.images.attachmentInsertions.collect { insertion ->
-            if (editorSession.fileNames.isSameEditor(insertion.fileName, fileName)) {
-                val text = textFieldState.text.toString()
-                val attachments = ChordProParser.parseMetadata(text).attachments + insertion.attachment
-                val edited = ChordProAttachments.setAttachments(text = text, attachments = attachments)
-                if (edited != text) {
+        editorSession.requests.collectFor(editorKey) { request ->
+            when (request) {
+                is EditorTextEdit -> replaceText(request.isSelectionMapped, request.edit)
+                is EditorAttachmentInsertion -> replaceText(true) { text ->
+                    ChordProAttachments.setAttachments(text = text, attachments = ChordProParser.parseMetadata(text).attachments + request.attachment)
+                }
+                is EditorImageInsertion -> {
                     summaryCache.clear()
-                    textFieldState.replaceAll(edited, isSelectionMapped = true)
+                    textFieldState.insertImageLines(request.names, request.place)
                 }
             }
         }

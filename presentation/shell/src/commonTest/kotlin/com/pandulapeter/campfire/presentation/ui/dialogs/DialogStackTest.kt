@@ -42,7 +42,7 @@ class DialogStackTest {
 
     @Test
     fun `a dialog about another text or about nothing that is open or replaces the stack`() {
-        val draftLookup = lookup.copy(target = SongEditTarget.EditorDraft(song.fileName))
+        val draftLookup = lookup.copy(target = SongEditTarget.EditorDraft(song.fileName, editorKey = "editor"))
 
         assertEquals(emptyList(), nextUnderlyingDialogs(openDialogs = listOf(info, form), next = draftLookup))
         assertEquals(emptyList(), nextUnderlyingDialogs(openDialogs = listOf(info, form), next = DialogType.ConfirmExit))

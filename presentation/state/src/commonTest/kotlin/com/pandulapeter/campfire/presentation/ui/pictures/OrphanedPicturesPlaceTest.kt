@@ -25,7 +25,7 @@ class OrphanedPicturesPlaceTest {
     @Test
     fun `pictures go into the editor on top of the back stack`() {
         assertEquals(
-            OrphanedPicturesPlace.Editor("a.cho"),
+            OrphanedPicturesPlace.Editor(CampfireDestination.SongEditor("a.cho").contentKey),
             orphanedPicturesPlace(top = CampfireDestination.SongEditor("a.cho"), missingImagePick = pick, isReadOnly = false),
         )
     }
@@ -76,14 +76,14 @@ class OrphanedPicturesPlaceTest {
     @Test
     fun `an attachment goes into the topmost Attachments sheet - over the editor too`() {
         val file = SongEditTarget.File("b.cho")
-        val draft = SongEditTarget.EditorDraft("a.cho")
+        val draft = SongEditTarget.EditorDraft("a.cho", CampfireDestination.SongEditor("a.cho").contentKey)
         assertEquals(OrphanedAttachmentPlace.Sheet(file), attachmentPlace(top = songDetails, openDialogs = listOf(DialogType.SongInfo(song, file), attachmentsSheet(file))))
         assertEquals(OrphanedAttachmentPlace.Sheet(draft), attachmentPlace(top = CampfireDestination.SongEditor("a.cho"), openDialogs = listOf(attachmentsSheet(draft))))
     }
 
     @Test
     fun `an attachment with no Attachments sheet open goes into the editor on top and nowhere else`() {
-        assertEquals(OrphanedAttachmentPlace.Editor("a.cho"), attachmentPlace(top = CampfireDestination.SongEditor("a.cho")))
+        assertEquals(OrphanedAttachmentPlace.Editor(CampfireDestination.SongEditor("a.cho").contentKey), attachmentPlace(top = CampfireDestination.SongEditor("a.cho")))
         assertEquals(OrphanedAttachmentPlace.Nowhere, attachmentPlace(top = songDetails))
         assertEquals(OrphanedAttachmentPlace.Nowhere, attachmentPlace(top = null))
     }

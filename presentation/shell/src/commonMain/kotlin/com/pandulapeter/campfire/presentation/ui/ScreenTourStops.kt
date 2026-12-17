@@ -102,7 +102,7 @@ internal fun screenTourStops(song: Song, setlist: Setlist): List<ScreenTourStop>
         DialogType.ConfirmImportReplace(count = 2) to listOf(CampfireDestination.ImportReport),
         DialogType.ImportTags to listOf(CampfireDestination.ImportReport),
         DialogType.RevertChanges to editor,
-        DialogType.PictureLink(editorFileName = song.fileName, place = EditorImagePlace.Caret) to editor,
+        DialogType.PictureLink(editorKey = CampfireDestination.SongEditor(song.fileName).contentKey, place = EditorImagePlace.Caret) to editor,
         DialogType.PageLink(address = TOUR_PAGE_ADDRESS) to emptyList(),
         DialogType.WhatsNew to emptyList(),
         DialogType.SpreadTheWord to emptyList(),

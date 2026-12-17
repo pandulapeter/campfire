@@ -99,12 +99,12 @@ class SavedDialogRestorerTest {
     @Test
     fun `a saved picture link sheet is reopened over its own editor only`() = runTest {
         backStack.add(CampfireDestination.SongEditor("a.cho"))
-        restorer(SavedDialog.PictureLink("a.cho", EditorImagePlace.After(4))).start()
+        restorer(SavedDialog.PictureLink(CampfireDestination.SongEditor("a.cho").contentKey, EditorImagePlace.After(4))).start()
         readLibrary()
         runCurrent()
-        assertEquals(DialogType.PictureLink("a.cho", EditorImagePlace.After(4)), dialogHost.visibleDialog.value)
+        assertEquals(DialogType.PictureLink(CampfireDestination.SongEditor("a.cho").contentKey, EditorImagePlace.After(4)), dialogHost.visibleDialog.value)
 
-        restorer(SavedDialog.PictureLink("b.cho")).start()
+        restorer(SavedDialog.PictureLink(CampfireDestination.SongEditor("b.cho").contentKey)).start()
         runCurrent()
         assertNull(dialogHost.visibleDialog.value)
         assertNull(savedDialog)

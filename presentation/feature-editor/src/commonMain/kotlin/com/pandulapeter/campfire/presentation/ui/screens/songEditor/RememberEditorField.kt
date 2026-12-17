@@ -21,8 +21,9 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 
 /**
- * The editor's field, keyed on the file name so that opening another song starts a new field with its own undo history,
- * and saved so that a rotation or a trip through process death does not lose what has been typed, see EditorFieldSaver.
+ * The editor's field, keyed on the editor rather than on its file, which a new song's first Save names under it: opening
+ * another song starts a new field with its own undo history. Saved so that a rotation or a trip through process death does
+ * not lose what has been typed, see EditorFieldSaver.
  */
 @Composable
 internal fun rememberEditorField(
@@ -32,12 +33,12 @@ internal fun rememberEditorField(
 ): EditorField {
     val fileText by rememberUpdatedState(initialText)
     return rememberSaveable(
-        destination.fileName,
-        saver = remember(editorSession, destination.fileName) {
+        destination.contentKey,
+        saver = remember(editorSession, destination.contentKey) {
             EditorFieldSaver(
-                retain = { editorSession.retainEditorField(destination.fileName, it) },
-                retained = { editorSession.retainedEditorField(destination.fileName) },
-                recovered = { editorSession.recoveredEditorField(destination.fileName) },
+                retain = { editorSession.retainEditorField(destination.contentKey, it) },
+                retained = { editorSession.retainedEditorField(destination.contentKey) },
+                recovered = { editorSession.recoveredEditorField(destination.contentKey) },
                 fileText = { fileText },
             )
         },
@@ -46,7 +47,7 @@ internal fun rememberEditorField(
         // on launch. Otherwise a new one over the file's text, its caret on the line song details was reading where it was
         // opened from there, which only this first field is: one restored keeps the caret it had.
         val startLine = destination.startLine
-        editorSession.retainedEditorField(destination.fileName)?.let { EditorField(it) } ?: EditorField(
+        editorSession.retainedEditorField(destination.contentKey)?.let { EditorField(it) } ?: EditorField(
             textFieldState = TextFieldState(
                 initialText = initialText,
                 initialSelection = when {

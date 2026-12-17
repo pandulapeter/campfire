@@ -116,7 +116,7 @@ class SongAttachmentEditingTest {
         val offered = ChordProAttachment(source = "0000000000000001.pdf", name = "Old")
         val synced = ChordProAttachment(source = "0000000000000002.mp3")
         val saved = ChordProAttachment(source = "0000000000000003.mp4", name = "New")
-        editing().save(SongEditTarget.EditorDraft(FILE), attachments = listOf(saved), offered = listOf(offered))
+        editing().save(SongEditTarget.EditorDraft(FILE, editorKey = "editor"), attachments = listOf(saved), offered = listOf(offered))
         val text = ChordProAttachments.setAttachments("{title: A}", listOf(offered, synced))
         assertEquals(listOf(saved, synced), ChordProParser.parse(edits.single().edit(text)).metadata.attachments)
     }

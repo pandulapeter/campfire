@@ -46,7 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.songInfo.hasSongInfo
  * @param editorNotation The notation the editor's field is written in, see `EditorSession.editorNotation`.
  * @param retainedEditorField The open editor's field, see `EditorSession.retainedEditorField`.
  * @param editorDraft The open editor's text as it last reported it.
- * @param emitEditorTextEdit Hands an edit to the open editor, see `EditorSession.editorTextEdits`.
+ * @param emitEditorTextEdit Hands an edit to the open editor, see `EditorSession.requests`.
  */
 class SongMetadataEditing(
     private val dialogHost: DialogHost,
@@ -54,7 +54,7 @@ class SongMetadataEditing(
     private val songTextStore: SongTextStore,
     private val songRenderer: SongRenderer,
     private val editorNotation: () -> UserPreferences.Notation,
-    private val retainedEditorField: (fileName: String) -> TextFieldState?,
+    private val retainedEditorField: (editorKey: String) -> TextFieldState?,
     private val editorDraft: () -> SongContent?,
     private val emitEditorTextEdit: (EditorTextEdit) -> Unit,
     private val setChordProTag: SetChordProTagUseCase,
@@ -206,14 +206,14 @@ class SongMetadataEditing(
     fun songTextOf(target: SongEditTarget) = when (target) {
         // Read the field itself: draft reporting runs asynchronously and can still be one edit behind a tap.
         is SongEditTarget.EditorDraft ->
-            retainedEditorField(target.fileName)?.text?.toString() ?: editorDraft()?.takeIf { it.fileName == target.fileName }?.text
+            retainedEditorField(target.editorKey)?.text?.toString() ?: editorDraft()?.takeIf { it.fileName == target.fileName }?.text
         is SongEditTarget.File -> songTextStore.songTexts.value[target.fileName]
     }
 
     /** Writes [edit] into the file, or hands it to the editor where the dialog asking for it edits the editor's draft. */
     fun editSong(target: SongEditTarget, edit: (String) -> String) {
         when (target) {
-            is SongEditTarget.EditorDraft -> emitEditorTextEdit(EditorTextEdit(fileName = target.fileName, edit = edit))
+            is SongEditTarget.EditorDraft -> emitEditorTextEdit(EditorTextEdit(editorKey = target.editorKey, edit = edit))
             is SongEditTarget.File -> messageSink.launchLibraryChange("edit a song's details") { songTextStore.editSongText(target.fileName, edit) }
         }
     }

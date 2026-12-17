@@ -57,6 +57,7 @@ import com.pandulapeter.campfire.presentation.ui.pictures.PictureLinkDownloader
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureWork
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import androidx.lifecycle.SavedStateHandle
+import com.pandulapeter.campfire.presentation.ui.dialogs.SongEditTarget
 import com.pandulapeter.campfire.presentation.ui.state.songText.InferredSongKeys
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongImageAdding
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
@@ -217,6 +218,7 @@ class EditorSessionTest {
                     clearDraftImages = useCases.clearDraftImages,
                     computation = Dispatchers.Unconfined,
                     work = PictureWork(),
+                    requests = EditorRequests(),
                 ),
                 updateBackStack = { update ->
                     val top = backStack.lastOrNull()
@@ -285,8 +287,8 @@ class EditorSessionTest {
         fixture.session.startRecovery()
         assertFalse(fixture.session.editorDraftRecovery.await())
         assertEquals(CampfireDestination.SongEditor(fileName = "b.cho"), backStack.last())
-        assertNull(fixture.session.recoveredEditorField("a.cho"))
-        assertNull(fixture.session.recoveredEditorField("b.cho"))
+        assertNull(fixture.session.recoveredEditorField(CampfireDestination.SongEditor("a.cho").contentKey))
+        assertNull(fixture.session.recoveredEditorField(CampfireDestination.SongEditor("b.cho").contentKey))
         assertEquals(emptyList(), fixture.messages)
     }
 
@@ -299,7 +301,7 @@ class EditorSessionTest {
         fixture.session.startRecovery()
         assertFalse(fixture.session.editorDraftRecovery.await())
         runCurrent()
-        assertEquals("[C]Two", fixture.session.recoveredEditorField("a.cho")?.text?.toString())
+        assertEquals("[C]Two", fixture.session.recoveredEditorField(CampfireDestination.SongEditor("a.cho").contentKey)?.text?.toString())
         assertEquals("[C]Two", fixture.session.editorDraft.value?.text)
         assertEquals(SongContent(fileName = "a.cho", text = "[C]Two"), storedDraft)
         assertEquals(emptyList(), fixture.messages)
@@ -312,9 +314,9 @@ class EditorSessionTest {
         val fixture = fixture(UserPreferences.Notation.GERMAN)
         fixture.songTextStore.loadSongContent("a.cho")
         runCurrent()
-        fixture.session.onEditorTextChanged(fileName = "a.cho", text = "[B]One")
+        fixture.session.onEditorTextChanged(editorKey = editorKey, text = "[B]One")
         assertFalse(fixture.session.hasUnsavedEditorText())
-        fixture.session.onEditorTextChanged(fileName = "a.cho", text = "[H]One")
+        fixture.session.onEditorTextChanged(editorKey = editorKey, text = "[H]One")
         assertTrue(fixture.session.hasUnsavedEditorText())
     }
 
@@ -324,7 +326,7 @@ class EditorSessionTest {
         backStack += CampfireDestination.SongEditor(fileName = "a.cho")
         isWriteFailing = true
         val fixture = fixture()
-        fixture.session.onEditorTextChanged(fileName = "a.cho", text = "[C]Two")
+        fixture.session.onEditorTextChanged(editorKey = editorKey, text = "[C]Two")
         fixture.dialogHost.showDialog(DialogType.UnsavedChanges)
         fixture.session.saveEditorChangesAndLeave()
         runCurrent()
@@ -351,7 +353,7 @@ class EditorSessionTest {
         files["a.cho"] = "[C]One"
         backStack += CampfireDestination.SongEditor(fileName = "a.cho")
         val fixture = fixture()
-        fixture.session.onEditorTextChanged(fileName = "a.cho", text = "[C]Two")
+        fixture.session.onEditorTextChanged(editorKey = editorKey, text = "[C]Two")
         fixture.dialogHost.showDialog(DialogType.UnsavedChanges)
         fixture.session.saveEditorChangesAndLeave()
         runCurrent()
@@ -366,10 +368,10 @@ class EditorSessionTest {
         val fixture = fixture(UserPreferences.Notation.GERMAN)
         fixture.songTextStore.loadSongContent("a.cho")
         runCurrent()
-        fixture.session.onEditorTextChanged(fileName = "a.cho", text = "{title: A}\n[B]One\n")
+        fixture.session.onEditorTextChanged(editorKey = editorKey, text = "{title: A}\n[B]One\n")
         assertFalse(fixture.session.hasUnsavedEditorText())
-        fixture.session.onEditorTextChanged(fileName = "a.cho", text = "{title: A}\n[B]One\n[H]Two\n")
-        fixture.session.saveSongContent(fileName = "a.cho", text = "{title: A}\n[B]One\n[H]Two\n")
+        fixture.session.onEditorTextChanged(editorKey = editorKey, text = "{title: A}\n[B]One\n[H]Two\n")
+        fixture.session.saveSongContent(editorKey = editorKey, text = "{title: A}\n[B]One\n[H]Two\n")
         runCurrent()
         assertEquals("{title: A}\r\n[Bb]One\r\n[B]Two\r\n", files["a.cho"])
         assertFalse(fixture.session.hasUnsavedEditorText())
@@ -382,7 +384,7 @@ class EditorSessionTest {
         val fixture = fixture()
         fixture.session.startRecovery()
         assertTrue(fixture.session.editorDraftRecovery.await())
-        fixture.session.saveSongContent(fileName = "a.cho", text = checkNotNull(fixture.session.editorDraft.value).text)
+        fixture.session.saveSongContent(editorKey = editorKey, text = checkNotNull(fixture.session.editorDraft.value).text)
         runCurrent()
         assertEquals("[C]One\r\n[C]Two\r\n", files["a.cho"])
     }
@@ -423,10 +425,10 @@ class EditorSessionTest {
         fixture.session.openNewSongEditor(croppedPage(), null)
         runCurrent()
         assertEquals("{title: New song}\n{artist: Unknown artist}\n{key: G}\nMenu\n[G]Hello", fixture.session.wholePage.wholePageDraft.value)
-        fixture.session.onEditorTextChanged(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, "{title: Riverlight}\n[G]Hello")
+        fixture.session.onEditorTextChanged(editorKey, "{title: Riverlight}\n[G]Hello")
         runCurrent()
         assertNull(fixture.session.wholePage.wholePageDraft.value)
-        fixture.session.onEditorTextChanged(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, "{title: New song}\n{artist: Unknown artist}\n{key: G}\n[G]Hello")
+        fixture.session.onEditorTextChanged(editorKey, "{title: New song}\n{artist: Unknown artist}\n{key: G}\n[G]Hello")
         runCurrent()
         assertNull(fixture.session.wholePage.wholePageDraft.value)
     }
@@ -434,9 +436,8 @@ class EditorSessionTest {
     @Test
     fun `using the whole page hands it to the editor and ends the offer`() = runTest {
         val fixture = fixture()
-        val edits = mutableListOf<EditorTextEdit>()
-        backgroundScope.launch { fixture.session.editorTextEdits.collect { edits += it } }
         fixture.session.openNewSongEditor(croppedPage(), null)
+        val edits = answered<EditorTextEdit>(fixture)
         runCurrent()
         fixture.session.wholePage.use()
         runCurrent()
@@ -453,7 +454,7 @@ class EditorSessionTest {
         fixture.session.wholePage.dismiss()
         runCurrent()
         assertNull(fixture.session.wholePage.wholePageDraft.value)
-        fixture.session.onEditorClosed(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME)
+        fixture.session.onEditorClosed()
         fixture.session.openNewSongEditor("[G]Hello", null)
         runCurrent()
         assertNull(fixture.session.wholePage.wholePageDraft.value)
@@ -464,7 +465,7 @@ class EditorSessionTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor("[G]Hello", PageTitle(title = "Riverlight", artist = "The Invented Band"))
         assertEquals("{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n[G]Hello", fixture.session.editorDraft.value?.text)
-        val field = fixture.session.retainedEditorField(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME)
+        val field = fixture.session.retainedEditorField(editorKey)
         assertEquals(TextRange(8, 18), field?.selection)
     }
 
@@ -482,7 +483,7 @@ class EditorSessionTest {
         fixture.session.openNewSongEditor(song, PageTitle(title = "Riverlight Chords @ Site", artist = "The Invented Band"))
         runCurrent()
         assertEquals("{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n[G]Hello", fixture.session.editorDraft.value?.text)
-        assertEquals(TextRange(8, 18), fixture.session.retainedEditorField(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME)?.selection)
+        assertEquals(TextRange(8, 18), fixture.session.retainedEditorField(editorKey)?.selection)
         assertEquals(true, fixture.session.wholePage.wholePageDraft.value?.startsWith("{title: Riverlight Chords @ Site}"))
     }
 
@@ -500,7 +501,7 @@ class EditorSessionTest {
     fun `a new song with no title is not saved`() = runTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor("[G]Hello", null)
-        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, "{title: }\n[G]Hello")
+        fixture.session.saveSongContent(editorKey, "{title: }\n[G]Hello")
         runCurrent()
         assertTrue(files.isEmpty())
         assertEquals(listOf<Message>(Message.NewSongUntitled), fixture.messages)
@@ -513,8 +514,8 @@ class EditorSessionTest {
         fixture.session.openNewSongEditor("[G]Hello", null)
         val entryKey = (backStack.last() as CampfireDestination.SongEditor).entryKey
         val text = "{title: Song}\n[G]Hello"
-        fixture.session.onEditorTextChanged(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
-        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        fixture.session.onEditorTextChanged(editorKey, text)
+        fixture.session.saveSongContent(editorKey, text)
         runCurrent()
         assertEquals(text, files["song.cho"])
         val details = backStack[1] as CampfireDestination.SongDetails
@@ -529,8 +530,8 @@ class EditorSessionTest {
         val fixture = fixture()
         val text = "{title: Song}\n[G]Hello"
         fixture.session.openNewSongEditor(text, null)
-        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
-        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        fixture.session.saveSongContent(editorKey, text)
+        fixture.session.saveSongContent(editorKey, text)
         fixture.dialogHost.showDialog(DialogType.UnsavedChanges)
         fixture.session.saveEditorChangesAndLeave()
         runCurrent()
@@ -543,9 +544,9 @@ class EditorSessionTest {
         val fixture = fixture()
         val text = "{title: Song}\n[G]Hello"
         fixture.session.openNewSongEditor(text, null)
-        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
-        fixture.session.onEditorTextChanged(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, "$text there")
-        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, "$text there")
+        fixture.session.saveSongContent(editorKey, text)
+        fixture.session.onEditorTextChanged(editorKey, "$text there")
+        fixture.session.saveSongContent(editorKey, "$text there")
         runCurrent()
         assertEquals(mapOf("song.cho" to "$text there"), files.toMap())
         assertFalse(fixture.session.hasUnsavedEditorText())
@@ -554,29 +555,70 @@ class EditorSessionTest {
     @Test
     fun `what was asked of a new song’s editor before its first save still reaches it and a picture then goes into the library`() = runTest {
         val fixture = fixture()
-        val newSong = CampfireDestination.SongEditor.NEW_SONG_FILE_NAME
         val text = "{title: Song}\n[G]Hello"
-        val insertions = mutableListOf<EditorImageInsertion>()
-        backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
         val picked = CompletableDeferred<List<ImportedFile>>()
         fixture.session.openNewSongEditor(text, null)
-        fixture.session.images.pickImages(newSong, EditorImagePlace.Caret) { picked.await() }
-        val field = fixture.session.retainedEditorField(newSong)
-        fixture.session.saveSongContent(newSong, text)
+        val newSongKey = editorKey
+        val insertions = answered<EditorImageInsertion>(fixture)
+        fixture.session.images.pickImages(newSongKey, EditorImagePlace.Caret) { picked.await() }
+        val field = fixture.session.retainedEditorField(newSongKey)
+        fixture.session.saveSongContent(newSongKey, text)
         runCurrent()
         picked.complete(listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))))
         runCurrent()
-        // For the editor whichever name its screen goes by at the moment, and for no other.
-        assertTrue(fixture.session.fileNames.isSameEditor(insertions.single().fileName, "song.cho"))
-        assertTrue(fixture.session.fileNames.isSameEditor(insertions.single().fileName, newSong))
-        assertFalse(fixture.session.fileNames.isSameEditor(insertions.single().fileName, "other.cho"))
-        assertSame(field, fixture.session.retainedEditorField(newSong))
+        assertEquals(listOf("draft-7.png"), insertions.single().names)
+        assertEquals(newSongKey, editorKey)
+        assertSame(field, fixture.session.retainedEditorField(newSongKey))
         val withPicture = "$text\n{image: src=draft-7.png}"
-        fixture.session.onEditorTextChanged("song.cho", withPicture)
-        fixture.session.saveSongContent("song.cho", withPicture)
+        fixture.session.onEditorTextChanged(editorKey, withPicture)
+        fixture.session.saveSongContent(editorKey, withPicture)
         runCurrent()
         assertEquals(withPicture, files["song.cho"])
         assertEquals(setOf("draft-7.png"), libraryImages)
+    }
+
+    @Test
+    fun `an edit asked for while a new song’s first save is written reaches its editor`() = runTest {
+        val fixture = fixture()
+        val text = "{title: Song}\n[G]Hello"
+        fixture.session.openNewSongEditor(text, null)
+        val sheet = SongEditTarget.EditorDraft(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, editorKey)
+        val edits = answered<EditorTextEdit>(fixture)
+        fixture.session.saveSongContent(editorKey, text)
+        runCurrent()
+        assertTrue(edits.isEmpty())
+        // The details sheet opened before the Save, whose own Save is pressed after it.
+        fixture.session.requests.ask(EditorTextEdit(sheet.editorKey) { "$it\n[C]more" })
+        runCurrent()
+        assertEquals("$text\n[C]more", edits.single().edit(text))
+    }
+
+    @Test
+    fun `what is typed and saved right after a new song’s first save goes into its file`() = runTest {
+        val fixture = fixture()
+        val text = "{title: Song}\n[G]Hello"
+        fixture.session.openNewSongEditor(text, null)
+        val keyOnScreen = editorKey
+        fixture.session.saveSongContent(keyOnScreen, text)
+        runCurrent()
+        fixture.session.onEditorTextChanged(keyOnScreen, "$text there")
+        assertEquals(SongContent(fileName = "song.cho", text = "$text there"), fixture.session.editorDraft.value)
+        fixture.session.saveSongContent(keyOnScreen, "$text there")
+        runCurrent()
+        assertEquals(mapOf("song.cho" to "$text there"), files.toMap())
+    }
+
+    @Test
+    fun `a revert puts the file’s text back through the editor`() = runTest {
+        files["a.cho"] = "[C]One"
+        val fixture = fixture()
+        fixture.openEditor("a.cho")
+        fixture.songTextStore.loadSongContent("a.cho")
+        val edits = answered<EditorTextEdit>(fixture)
+        fixture.session.revertEditorChanges()
+        runCurrent()
+        assertEquals("[C]One", edits.single().edit("[C]Two"))
+        assertFalse(edits.single().isSelectionMapped)
     }
 
     @Test
@@ -584,11 +626,12 @@ class EditorSessionTest {
         val fixture = fixture()
         val text = "{title: Song}\n[G]Hello"
         fixture.session.openNewSongEditor(text, null)
-        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        fixture.session.saveSongContent(editorKey, text)
         runCurrent()
+        fixture.session.requests.ask(EditorTextEdit(editorKey) { "{title: Song}" })
         fixture.session.openNewSongEditor("{title: Other}", null)
-        assertFalse(fixture.session.fileNames.isSameEditor(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, "song.cho"))
-        assertEquals("{title: Other}", fixture.session.retainedEditorField(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME)?.text?.lines()?.first())
+        assertTrue(answered<EditorTextEdit>(fixture).isEmpty())
+        assertEquals("{title: Other}", fixture.session.retainedEditorField(editorKey)?.text?.lines()?.first())
     }
 
     @Test
@@ -600,7 +643,8 @@ class EditorSessionTest {
         runCurrent()
         assertTrue(fixture.session.hasUnsavedEditorText())
         assertEquals("{title: Shared}", storedDraft?.text)
-        fixture.session.onEditorTextChanged("gone.cho", "{title: Gone}")
+        files["gone.cho"] = "{title: Gone}"
+        fixture.openEditor("gone.cho")
         fixture.session.clearEditorDraft("gone.cho")
         assertNull(fixture.session.editorDraft.value)
     }
@@ -622,8 +666,8 @@ class EditorSessionTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor("[G]Hello", null)
         val text = "{title: Song}\n[G]Hello"
-        fixture.session.onEditorTextChanged(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
-        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        fixture.session.onEditorTextChanged(editorKey, text)
+        fixture.session.saveSongContent(editorKey, text)
         runCurrent()
         fixture.session.onBackStackChanged(backStack.removeAt(backStack.lastIndex))
         assertNotNull(fixture.session.editorReturn.take("song.cho"))
@@ -664,17 +708,16 @@ class EditorSessionTest {
         fixture.session.startRecovery()
         fixture.session.editorDraftRecovery.await()
         fixture.openEditor("a.cho")
-        val insertions = mutableListOf<EditorImageInsertion>()
-        backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))) }
+        val insertions = answered<EditorImageInsertion>(fixture)
+        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))) }
         runCurrent()
         assertEquals(listOf(listOf("draft-7.png")), insertions.map { it.names })
         assertEquals(setOf("draft-7.png"), draftImages)
         val text = "{title: A}\n{image: src=draft-7.png}"
-        fixture.session.onEditorTextChanged("a.cho", text)
+        fixture.session.onEditorTextChanged(editorKey, text)
         advanceTimeBy(1_000)
         assertEquals(setOf("draft-7.png"), heldImages)
-        fixture.session.saveSongContent("a.cho", text)
+        fixture.session.saveSongContent(editorKey, text)
         runCurrent()
         assertEquals(text, files["a.cho"])
         assertEquals(setOf("draft-7.png"), libraryImages)
@@ -691,9 +734,9 @@ class EditorSessionTest {
         files["a.cho"] = "{title: A}"
         val fixture = fixture()
         fixture.openEditor("a.cho")
-        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))) }
+        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = byteArrayOf(7))) }
         runCurrent()
-        fixture.session.onEditorTextChanged("a.cho", "{title: A}\n{image: src=draft-7.png}")
+        fixture.session.onEditorTextChanged(editorKey, "{title: A}\n{image: src=draft-7.png}")
         fixture.session.leaveEditorWithoutSaving()
         runCurrent()
         assertEquals(listOf<CampfireDestination>(CampfireDestination.Songs), backStack.toList())
@@ -708,10 +751,9 @@ class EditorSessionTest {
         linkedPictures["https://example.com/chart.png"] = PictureDownload.Picture(byteArrayOf(7))
         val fixture = fixture()
         fixture.openEditor("a.cho")
-        val insertions = mutableListOf<EditorImageInsertion>()
-        backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.downloadImage("a.cho", "https://example.com/chart.png", EditorImagePlace.Replacing(3))
-        fixture.session.images.downloadImage("a.cho", "https://example.com/gone.png", EditorImagePlace.Caret)
+        val insertions = answered<EditorImageInsertion>(fixture)
+        fixture.session.images.downloadImage(editorKey, "https://example.com/chart.png", EditorImagePlace.Replacing(3))
+        fixture.session.images.downloadImage(editorKey, "https://example.com/gone.png", EditorImagePlace.Caret)
         runCurrent()
         assertEquals(listOf(listOf("draft-7.png")), insertions.map { it.names })
         assertEquals(listOf<EditorImagePlace>(EditorImagePlace.Replacing(3)), insertions.map { it.place })
@@ -725,10 +767,9 @@ class EditorSessionTest {
         linkedPictures["https://example.com/photo.jpg"] = PictureDownload.Picture(PHOTO_WITH_PLACE)
         val fixture = fixture()
         fixture.openEditor("a.cho")
-        val insertions = mutableListOf<EditorImageInsertion>()
-        backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = PHOTO_WITH_PLACE)) }
-        fixture.session.images.downloadImage("a.cho", "https://example.com/photo.jpg", EditorImagePlace.Caret)
+        val insertions = answered<EditorImageInsertion>(fixture)
+        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = PHOTO_WITH_PLACE)) }
+        fixture.session.images.downloadImage(editorKey, "https://example.com/photo.jpg", EditorImagePlace.Caret)
         runCurrent()
         // Both are too large for this test's library, and named by their last byte, which is the place's closing quote.
         assertEquals(listOf(listOf("draft-${' '.code}.png"), listOf("draft-${'"'.code}.png")), insertions.map { it.names })
@@ -744,12 +785,11 @@ class EditorSessionTest {
         files["a.cho"] = "{title: A}"
         val fixture = fixture()
         fixture.openEditor("a.cho")
-        backgroundScope.launch { fixture.session.images.insertions.collect {} }
-        fixture.session.images.downloadImage("a.cho", "https://example.com/chart.png", EditorImagePlace.Caret)
+        fixture.session.images.downloadImage(editorKey, "https://example.com/chart.png", EditorImagePlace.Caret)
         runCurrent()
         assertEquals("https://example.com/chart.png", fixture.session.images.failedLinkAddress)
         linkedPictures["https://example.com/chart.png"] = PictureDownload.Picture(byteArrayOf(7))
-        fixture.session.images.downloadImage("a.cho", "https://example.com/chart.png", EditorImagePlace.Caret)
+        fixture.session.images.downloadImage(editorKey, "https://example.com/chart.png", EditorImagePlace.Caret)
         runCurrent()
         assertEquals(null, fixture.session.images.failedLinkAddress)
     }
@@ -759,10 +799,9 @@ class EditorSessionTest {
         files["a.cho"] = "{title: A}"
         val fixture = fixture()
         fixture.openEditor("a.cho")
-        val insertions = mutableListOf<EditorImageInsertion>()
-        backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.heic", bytes = byteArrayOf(HEIC))) }
-        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile.unread("huge.jpg", isTooLarge = true)) }
+        val insertions = answered<EditorImageInsertion>(fixture)
+        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.heic", bytes = byteArrayOf(HEIC))) }
+        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile.unread("huge.jpg", isTooLarge = true)) }
         runCurrent()
         assertTrue(insertions.isEmpty())
         assertEquals(
@@ -776,9 +815,8 @@ class EditorSessionTest {
         files["a.cho"] = "{title: A}"
         val fixture = fixture()
         fixture.openEditor("a.cho")
-        val insertions = mutableListOf<EditorAttachmentInsertion>()
-        backgroundScope.launch { fixture.session.images.attachmentInsertions.collect { insertions += it } }
-        fixture.session.images.attach("a.cho") { ImportedFile(name = "Rehearsal take.M4A", bytes = byteArrayOf(7)) }
+        val insertions = answered<EditorAttachmentInsertion>(fixture)
+        fixture.session.images.attach(editorKey) { ImportedFile(name = "Rehearsal take.M4A", bytes = byteArrayOf(7)) }
         runCurrent()
         assertEquals(listOf(ChordProAttachment(source = "draft-7.m4a", name = "Rehearsal take.M4A")), insertions.map { it.attachment })
         assertEquals(setOf("draft-7.m4a"), draftImages)
@@ -789,10 +827,9 @@ class EditorSessionTest {
         files["a.cho"] = "{title: A}"
         val fixture = fixture()
         fixture.openEditor("a.cho")
-        val insertions = mutableListOf<EditorAttachmentInsertion>()
-        backgroundScope.launch { fixture.session.images.attachmentInsertions.collect { insertions += it } }
-        fixture.session.images.attach("a.cho") { ImportedFile.unread("concert.mp4", isTooLarge = true) }
-        fixture.session.images.attach("a.cho") { ImportedFile.unread("setup.exe") }
+        val insertions = answered<EditorAttachmentInsertion>(fixture)
+        fixture.session.images.attach(editorKey) { ImportedFile.unread("concert.mp4", isTooLarge = true) }
+        fixture.session.images.attach(editorKey) { ImportedFile.unread("setup.exe") }
         runCurrent()
         assertTrue(insertions.isEmpty())
         assertTrue(draftImages.isEmpty())
@@ -807,9 +844,8 @@ class EditorSessionTest {
         files["a.cho"] = "{title: A}"
         val fixture = fixture()
         fixture.openEditor("a.cho")
-        val insertions = mutableListOf<EditorImageInsertion>()
-        backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = LARGE_PHOTO)) }
+        val insertions = answered<EditorImageInsertion>(fixture)
+        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { listOf(ImportedFile(name = "photo.jpg", bytes = LARGE_PHOTO)) }
         runCurrent()
         assertEquals(listOf(listOf("draft-5.png")), insertions.map { it.names })
         assertEquals(listOf<Message>(Message.ImageShrunk), fixture.messages)
@@ -820,9 +856,8 @@ class EditorSessionTest {
         files["a.cho"] = "{title: A}"
         val fixture = fixture()
         fixture.openEditor("a.cho")
-        val insertions = mutableListOf<EditorImageInsertion>()
-        backgroundScope.launch { fixture.session.images.insertions.collect { insertions += it } }
-        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) {
+        val insertions = answered<EditorImageInsertion>(fixture)
+        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) {
             listOf(ImportedFile(name = "photo.jpg", bytes = LARGE_PHOTO), ImportedFile(name = "photo.heic", bytes = byteArrayOf(HEIC)))
         }
         runCurrent()
@@ -836,7 +871,7 @@ class EditorSessionTest {
         val fixture = fixture()
         fixture.openEditor("a.cho")
         val picked = CompletableDeferred<List<ImportedFile>>()
-        fixture.session.images.pickImages("a.cho", EditorImagePlace.Caret) { picked.await() }
+        fixture.session.images.pickImages(editorKey, EditorImagePlace.Caret) { picked.await() }
         runCurrent()
         fixture.session.leaveEditorWithoutSaving()
         runCurrent()
@@ -905,7 +940,7 @@ class EditorSessionTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor(pictureSong(byteArrayOf(1)), null)
         val text = fixture.session.editorDraft.value!!.text
-        fixture.session.saveSongContent(CampfireDestination.SongEditor.NEW_SONG_FILE_NAME, text)
+        fixture.session.saveSongContent(editorKey, text)
         runCurrent()
         assertEquals(text, files["page_1.cho"])
         assertEquals(setOf("draft-1.png"), libraryImages)
@@ -914,7 +949,19 @@ class EditorSessionTest {
     private fun Fixture.openEditor(fileName: String) {
         backStack += CampfireDestination.SongEditor(fileName = fileName)
         session.onBackStackChanged(CampfireDestination.Songs)
-        session.onEditorTextChanged(fileName, files.getValue(fileName))
+        session.onEditorTextChanged(editorKey, files.getValue(fileName))
+    }
+
+    /** What the editor on top goes by, its first Save included. */
+    private val editorKey get() = backStack.last().contentKey
+
+    /** Every [R] the editor on top is asked for from now on, as its screen takes them. */
+    private inline fun <reified R : EditorRequest> TestScope.answered(fixture: Fixture): List<R> {
+        val requests = mutableListOf<R>()
+        val key = editorKey
+        backgroundScope.launch { fixture.session.requests.collectFor(key) { if (it is R) requests += it } }
+        runCurrent()
+        return requests
     }
 
     private fun pictureSong(vararg pictures: ByteArray) = ImportPlan.SongEntry(
