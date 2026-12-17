@@ -69,7 +69,8 @@ The songs screen.
 - **Started only from a song's own menu** ("Select multiple", last), with that song ticked; long press and right click
   still open the menu, and the bar gets no button for it.
 - Kept by file name, so search, sort, and filters keep the selection. A song leaving a library read whole leaves it (a
-  rescan's batches do not prune).
+  rescan's batches do not prune), and so does one that a write takes off the list shown (tagged under a filter it no
+  longer answers): left ticked out of sight, the next action would include it.
 - Ends on Done, Back, Escape (after closing an open search first), web Back, whenever Songs stops being on top, and when
   performance mode comes on. Never saved or restored. **No action ends it**, so one selection can be tagged, filed,
   then exported.

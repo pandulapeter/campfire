@@ -27,11 +27,14 @@ import kotlinx.coroutines.launch
  * a search, a sort or a filter changed in between keeps them. Snapshot state, like the setlist reorder mode, so that the
  * web's history observes it, and never saved: it ends as the songs screen stops being on top, and a process restored
  * comes back to the songs without it.
+ *
+ * @param songGroups The list as the songs screen shows it, which a ticked song leaves with a write, see [startFollowingList].
  */
 class SongSelection(
     private val scope: CoroutineScope,
     private val backStack: List<CampfireDestination>,
     private val screenData: StateFlow<DataState<ScreenData>>,
+    private val songGroups: StateFlow<SongGroups>,
 ) {
 
     /** Null while the mode is off; a set, an empty one included, while it is on. */
@@ -131,8 +134,30 @@ class SongSelection(
         }
     }
 
+    /**
+     * Unticks the songs that a change of the library takes off the list shown: one tagged while the list is narrowed to
+     * another tag would stay ticked out of sight, and the next thing done to the selection would include it. A list
+     * built for another filter, sort or search unticks nothing, and neither does one of a library still being read.
+     *
+     * Read from the list itself rather than from [screenData], since an open search matches tags too and takes songs
+     * off the list by the same writes.
+     */
+    private fun startFollowingList() = scope.launch {
+        var previous: SongGroups? = null
+        songGroups.collect { current ->
+            if (!current.isLibraryRead) return@collect
+            val before = previous?.takeIf { it.filterKey == current.filterKey }
+            previous = current
+            val selected = selectedSongFileNames
+            if (before == null || selected.isNullOrEmpty()) return@collect
+            val left = before.listedFileNames.filterTo(hashSetOf()) { it in selected } - current.listedFileNames.toSet()
+            if (left.isNotEmpty()) selectedSongFileNames = selected - left
+        }
+    }
+
     init {
         startPruning()
+        startFollowingList()
     }
 }
 

@@ -272,8 +272,6 @@ class CampfireViewModel(
         addOnBackStackChanged { _, _ -> importController.onBackStackChanged() }
     }
 
-    internal val songSelection: SongSelection = SongSelection(scope = viewModelScope, backStack = navigator.backStack, screenData = libraryState.screenData)
-
     internal val chordTools = ChordToolStates()
 
     internal val fontScaleController: FontScaleController = FontScaleController(
@@ -528,6 +526,8 @@ class CampfireViewModel(
         userPreferences = preferencesController.userPreferences,
         randomPicksSeed = randomPicksDraw.seed,
     )
+
+    internal val songSelection = SongSelection(viewModelScope, navigator.backStack, libraryState.screenData, songListState.songGroups)
 
     internal val setlistsController: SetlistsController = SetlistsController(
         scope = viewModelScope,

@@ -80,11 +80,74 @@ class SongSelectionTest {
         assertEquals(listOf("b.cho", "a.cho", "hidden.cho"), setOf("hidden.cho", "a.cho", "b.cho").inListOrder(sorted))
     }
 
-    private fun TestScope.selectionOf(screenData: StateFlow<DataState<ScreenData>>, vararg names: String) =
-        SongSelection(scope = backgroundScope, backStack = listOf(CampfireDestination.Songs), screenData = screenData).apply {
+    @Test
+    fun `a ticked song that a write takes off the list is unticked and the mode stays on`() = runTest {
+        val groups = MutableStateFlow(groupsOf("a", "b", "c"))
+        val selection = selectionOf(MutableStateFlow(screenDataOf(library + song("c"))), "a", "b", songGroups = groups)
+        runCurrent()
+        groups.value = groupsOf("b", "c")
+        runCurrent()
+        assertEquals(setOf("b.cho"), selection.selectedSongFileNames)
+
+        groups.value = groupsOf("c")
+        runCurrent()
+        assertEquals(emptySet(), selection.selectedSongFileNames, "The mode stays on with nothing ticked")
+
+        groups.value = groupsOf("a", "b", "c")
+        runCurrent()
+        assertEquals(emptySet(), selection.selectedSongFileNames, "A song listed again is not ticked again")
+    }
+
+    @Test
+    fun `a change of the filter or the sorting or the search unticks nothing - nor does a write after it`() = runTest {
+        val groups = MutableStateFlow(groupsOf("a", "b"))
+        val selection = selectionOf(MutableStateFlow(screenDataOf(library)), "a", "b", songGroups = groups)
+        runCurrent()
+        groups.value = groupsOf("b", "c", filterKey = "another")
+        runCurrent()
+        assertEquals(setOf("a.cho", "b.cho"), selection.selectedSongFileNames)
+
+        groups.value = groupsOf("b", filterKey = "another")
+        runCurrent()
+        assertEquals(setOf("a.cho", "b.cho"), selection.selectedSongFileNames)
+    }
+
+    @Test
+    fun `a library still being read unticks nothing it has not reached`() = runTest {
+        val groups = MutableStateFlow(groupsOf("a", "b"))
+        val selection = selectionOf(MutableStateFlow(screenDataOf(library)), "a", "b", songGroups = groups)
+        runCurrent()
+        groups.value = groupsOf("a", isLibraryRead = false)
+        runCurrent()
+        groups.value = groupsOf("a", "b")
+        runCurrent()
+
+        assertEquals(setOf("a.cho", "b.cho"), selection.selectedSongFileNames)
+    }
+
+    private fun TestScope.selectionOf(
+        screenData: StateFlow<DataState<ScreenData>>,
+        vararg names: String,
+        songGroups: StateFlow<SongGroups> = MutableStateFlow(groupsOf()),
+    ) = SongSelection(
+        scope = backgroundScope,
+        backStack = listOf(CampfireDestination.Songs),
+        screenData = screenData,
+        songGroups = songGroups,
+    ).apply {
         start(names.first() + ".cho")
         names.drop(1).forEach { toggle("$it.cho") }
     }
+
+    private fun groupsOf(vararg names: String, filterKey: String = "", isLibraryRead: Boolean = true) = SongGroups(
+        filterKey = filterKey,
+        orderKey = "",
+        groups = listOf(SongGroup(header = null, songs = names.map { song(it) })),
+        isLibraryRead = isLibraryRead,
+        areRandomPicksAwaited = false,
+        librarySongCount = names.size,
+        filteredSongCount = names.size,
+    )
 
     private fun screenDataOf(
         unfilteredSongs: List<Song>,
