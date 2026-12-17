@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_songs_style_use
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.close
+import com.pandulapeter.campfire.presentation.resources.edit_style
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -73,7 +74,8 @@ internal class EditorStyleSheetsTest {
 
     @Test
     fun `a song with a style of its own takes another it holds from that style’s sheet, and the first back from the styles sheet`() = runStyleSheetsTest(TWO_STYLES_SONG) {
-        openStyleSheet("Pad")
+        // The page's row of the song's styles opens the style sheet on the one pressed.
+        tap(hasText("Pad") and hasClickLabel(string(Res.string.edit_style)))
         val use = hasText(string(Res.string.backing_songs_style_use)) and hasClickAction() and hasAnyAncestor(isDialog())
         onNode(use).performScrollTo()
         tap(use)

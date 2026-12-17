@@ -104,6 +104,13 @@ class SongStyleRowsTest {
     }
 
     @Test
+    fun `a section naming the song’s style by itself is marked on the song’s row`() {
+        val rows = songStyleRowsOf(pick(SongGridStyle(name = "Kick", isOwn = true, style = null, origin = null)), builtIns, AUTOMATIC)
+        assertEquals(true, rows.isDefaultPlayed)
+        assertEquals(false, rows.styles.any { it.name == rows.played })
+    }
+
+    @Test
     fun `a section whose bars play a style of their own offers no other to the song`() {
         val grid = SongGridStyle(name = "Pad", isOwn = true, style = null, origin = null)
         val rows = songStyleRowsOf(pick(grid.copy(isOwn = false), place = BackingPlace.Sung(0), gridStyle = grid), builtIns, AUTOMATIC)

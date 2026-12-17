@@ -50,18 +50,23 @@ internal fun songStyleRowsOf(pick: SongStylePick, builtIns: List<Pair<String, Ba
     return rowsOf(pick, builtIns, description = default ?: automatic, edited = default)
 }
 
-private fun rowsOf(pick: SongStylePick, builtIns: List<Pair<String, BackingStyle>>, description: String, edited: String?) = SongStyleRows(
-    defaultDescription = description,
-    isDefaultPlayed = !pick.style.isOwn,
-    defaultEdited = edited,
-    styles = songStylesOf(pick.text, builtIns, pick.timeSignature),
-    played = pick.style.takeIf { it.isOwn }?.let { (it.origin as? StyleOrigin.BuiltIn)?.id ?: it.name },
-    songChoices = if (pick.place is BackingPlace.Sung && pick.gridStyle?.isOwn == true) {
-        emptyList()
-    } else {
-        songStylesOf(pick.text, builtIns, BackingDraftReading(pick.text).timeSignature)
-    },
-)
+private fun rowsOf(pick: SongStylePick, builtIns: List<Pair<String, BackingStyle>>, description: String, edited: String?): SongStyleRows {
+    val styles = songStylesOf(pick.text, builtIns, pick.timeSignature)
+    val played = pick.style.takeIf { it.isOwn }?.let { (it.origin as? StyleOrigin.BuiltIn)?.id ?: it.name }
+    return SongStyleRows(
+        defaultDescription = description,
+        // A section naming by itself the style that is also the song's has no row of its own for it, the song's being it.
+        isDefaultPlayed = !pick.style.isOwn || (pick.style.name == edited && styles.none { it.name == played }),
+        defaultEdited = edited,
+        styles = styles,
+        played = played,
+        songChoices = if (pick.place is BackingPlace.Sung && pick.gridStyle?.isOwn == true) {
+            emptyList()
+        } else {
+            songStylesOf(pick.text, builtIns, BackingDraftReading(pick.text).timeSignature)
+        },
+    )
+}
 
 /** The title the styles sheet lists [style], a grid's own, under ([songStylesOf]): a built-in's by its copy's name. */
 private fun titleOf(text: String, style: SongGridStyle, builtIns: List<Pair<String, BackingStyle>>): String? {
