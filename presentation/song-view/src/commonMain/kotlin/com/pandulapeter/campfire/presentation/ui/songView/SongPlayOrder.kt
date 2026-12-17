@@ -116,6 +116,13 @@ internal class SongPlayOrder(
         }
     }
 
+    /**
+     * The section drawing [line] in the [occurrence]-th play of its lyric section, the only one its light is on: a recalled
+     * chorus's own, or, where the page draws no such recall (the Visual pane draws a section once), the first drawing it.
+     * Null where none draws it.
+     */
+    fun sectionOfSungLine(line: SungLine, occurrence: Int): Int? = sungLineSections[line]?.let { it.getOrNull(occurrence) ?: it.firstOrNull() }
+
     /** The occurrence of [line]'s section the place in [section] draws, and the bars that play of it heard over. */
     private fun playOf(line: SungLine, section: Int): Pair<Int, IntRange>? {
         val occurrence = sungLineSections[line]?.indexOf(section)?.takeIf { it >= 0 } ?: return null

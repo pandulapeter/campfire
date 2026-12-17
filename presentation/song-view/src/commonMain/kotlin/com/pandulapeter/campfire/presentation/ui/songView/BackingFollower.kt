@@ -48,7 +48,7 @@ internal class BackingFollower(private val backing: GridBacking) {
     var tabPlaces by mutableStateOf<TabRunPlaces?>(null)
 
     private val gridBars = HashMap<GridLineKey, Followed<Int?, GridBarProgress>>()
-    private val sungChords = HashMap<SungLine, Followed<Int?, GridBarLight<Int>>>()
+    private val sungChords = HashMap<PlayedPart.Sung, Followed<Int?, GridBarLight<Int>>>()
     private val sungWords = HashMap<SungWordsKey, Followed<SungWords?, GridBarLight<SungWords>>>()
     private val dimmings = HashMap<PlayedPart, Followed<Boolean, PlayedDimming>>()
     private val tabLights = HashMap<Int, FollowedTab>()
@@ -62,13 +62,16 @@ internal class BackingFollower(private val backing: GridBacking) {
     /** The bar and the moment lit on the tab [environment] ([TabMomentLight]). */
     fun tabLightOf(environment: Int) = tabLight(environment).light
 
-    /** The chord lit on the line [sung] of a section sung over a grid ([rememberSungChordLight]). */
-    fun sungChordOf(sung: SungLine) = sungChord(sung).state
+    /** The chord lit on the line [sung] of a section sung over a grid, where it is drawn ([rememberSungChordLight]). */
+    fun sungChordOf(sung: PlayedPart.Sung) = sungChord(sung).state
 
-    /** The words lit on the line [sung], of [length] characters ([rememberSungWordsLight]). */
-    fun sungWordsOf(sung: SungLine, length: Int) = sungWords.getOrPut(SungWordsKey(sung, length)) {
+    /**
+     * The words lit on the line [sung], of [length] characters, where it is drawn ([rememberSungWordsLight]), lit at once
+     * where [order] has them heard there when the line is first drawn, as the page's [order] says from then on.
+     */
+    fun sungWordsOf(sung: PlayedPart.Sung, length: Int, order: SongPlayOrder) = sungWords.getOrPut(SungWordsKey(sung, length)) {
         // Read without observation, or the composition registering the line would compose again with every chord heard.
-        val words = Snapshot.withoutReadObservation { wordsOn(sung, length, backing.heardSung()?.takeIf { it.sung == sung.ordinal }?.words) }
+        val words = Snapshot.withoutReadObservation { wordsOn(sung, length, order, backing.heardSung()) }
         Followed(GridBarLight(words), words) { light, values -> values.collect { light.moveTo(it) } }
     }.state
 
@@ -132,14 +135,16 @@ internal class BackingFollower(private val backing: GridBacking) {
             }
         }
         launch {
-            var sungLine: SungLine? = null
-            snapshotFlow { backing.heardSung() }.collect { heard ->
-                val line = heard?.let { SungLine(it.sung, it.line) }
+            var sungLine: PlayedPart.Sung? = null
+            snapshotFlow { order to backing.heardSung() }.collect { (order, heard) ->
+                val line = heard?.let { SungLine(it.sung, it.line) }?.let { line ->
+                    order?.sectionOfSungLine(line, heard.occurrence)?.let { PlayedPart.Sung(it, line) }
+                }
                 if (sungLine != null && sungLine != line) sungLine?.let { sungChord(it).moveTo(scope, null) }
                 if (heard != null && line != null) sungChord(line).moveTo(scope, heard.chord)
                 sungLine = line
                 sungWords.forEach { (key, followed) ->
-                    followed.moveTo(scope, wordsOn(key.line, key.length, heard?.takeIf { it.sung == key.line.ordinal }?.words))
+                    followed.moveTo(scope, wordsOn(key.line, key.length, order, heard))
                 }
             }
         }
@@ -158,7 +163,7 @@ internal class BackingFollower(private val backing: GridBacking) {
 
     private fun tabLight(environment: Int) = tabLights.getOrPut(environment) { FollowedTab(TabMomentLight()) }
 
-    private fun sungChord(line: SungLine) = sungChords.getOrPut(line) { Followed(GridBarLight(), null) { light, chords -> chords.collect { light.moveTo(it) } } }
+    private fun sungChord(line: PlayedPart.Sung) = sungChords.getOrPut(line) { Followed(GridBarLight(), null) { light, chords -> chords.collect { light.moveTo(it) } } }
 
     private fun PlayedPart.isDimmedAt(order: SongPlayOrder, at: Int?, sung: SungHeard? = backing.heardSung()) = at != null && isDimmed(order, at, sung)
 }
@@ -170,11 +175,17 @@ internal class BackingFollower(private val backing: GridBacking) {
  */
 internal val LocalBackingFollower = compositionLocalOf<BackingFollower?> { null }
 
-/** The words of [words] on the line [line] of [length] characters, or null where they take none of it. */
-private fun wordsOn(line: SungLine, length: Int, words: SungWords?) = words?.takeIf { it.rangeOn(line.line, length) != null }
+/**
+ * The words [heard] on the line [sung] of [length] characters, or null where they take none of it, or where [order] draws
+ * the play heard in another section (a chorus and its recalls).
+ */
+private fun wordsOn(sung: PlayedPart.Sung, length: Int, order: SongPlayOrder?, heard: SungHeard?): SungWords? {
+    if (heard == null || heard.sung != sung.line.ordinal || order?.sectionOfSungLine(sung.line, heard.occurrence) != sung.section) return null
+    return heard.words?.takeIf { it.rangeOn(sung.line.line, length) != null }
+}
 
-/** A line sung over a grid with the length of its text, which decides which words heard touch it. */
-private data class SungWordsKey(val line: SungLine, val length: Int)
+/** A line sung over a grid, where it is drawn, with the length of its text, which decides which words heard touch it. */
+private data class SungWordsKey(val line: PlayedPart.Sung, val length: Int)
 
 /** How much ([fraction], 0 to 1) of the loop's bar [bar] has been heard. */
 private class BarFill(val bar: Int?, val fraction: Float)

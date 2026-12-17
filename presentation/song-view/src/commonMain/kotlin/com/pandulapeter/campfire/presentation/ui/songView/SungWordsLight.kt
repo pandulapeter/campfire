@@ -29,15 +29,16 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 /**
  * The light on the words of the lyric line [sung] that are sung to the chord the song's backing plays ([SungWords]): the
  * stretch from that chord to the next one heard, which may begin on a line before this one. It holds only words that
- * touch this line, so a chord heard elsewhere redraws nothing here. Null where the line is sung over nothing, or nothing
- * plays this song's grids; none is lit in a section whose chords do not match its grid's.
+ * touch this line, and only where the play heard is drawn (a chorus or one recall of it, [LocalSectionPlays]), so a
+ * chord heard elsewhere redraws nothing here. Null where the line is sung over nothing, or nothing plays this song's
+ * grids; none is lit in a section whose chords do not match its grid's.
  */
 @Composable
 internal fun rememberSungWordsLight(sung: SungLine?, line: ChordProLine.Lyrics): GridBarLight<SungWords>? {
-    val follower = LocalBackingFollower.current
-    if (follower == null || sung == null) return null
+    val plays = LocalSectionPlays.current
+    if (plays == null || sung == null) return null
     val length = line.text.length
-    return remember(follower, sung, length) { follower.sungWordsOf(sung, length) }
+    return remember(plays, sung, length) { plays.sungWordsLight(sung, length) }
 }
 
 /**

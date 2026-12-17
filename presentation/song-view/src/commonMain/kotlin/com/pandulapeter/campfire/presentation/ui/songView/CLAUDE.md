@@ -57,8 +57,8 @@ it draws, `grid/` places it.
   heads each with a row of its own, only with a backing. The chips never change what the song measures (a card's title
   row is as tall as them with or without them).
 - Only the section heard shows stop. A heading fills with the bars of its play heard, so a folded one can be followed;
-  it glides as the lit bar does, so a tempo change is never glided past. A recalled section fills and stops only on the
-  drawing of the play heard.
+  it glides as the lit bar does, so a tempo change is never glided past. A recalled section fills, stops, and
+  lights its chords and words only on the drawing of the play heard.
 - **What the backing has played is dimmed by the loop's order, not the page's**, so a part played again is not dimmed
   while that play is ahead; never a tab or tune while it is heard, nor a change of tempo or time while the song is
   played by it. A part has a layer only while it is dimmed or fading, so a page that has played nothing draws none.

@@ -85,6 +85,19 @@ class SongPlayOrderTest {
     }
 
     @Test
+    fun `each play of a recalled chorus is found where it is drawn`() {
+        assertEquals(1, order.sectionOfSungLine(SungLine(0, 1), occurrence = 0))
+        assertEquals(3, order.sectionOfSungLine(SungLine(0, 1), occurrence = 1))
+        assertEquals(null, order.sectionOfSungLine(SungLine(1, 0), occurrence = 0))
+    }
+
+    @Test
+    fun `a recall drawn nowhere is found where the chorus is written`() {
+        val drawnOnce = SongPlayOrder(gridLineSections = emptyMap(), sungLineSections = mapOf(SungLine(0, 0) to listOf(1)), heard = heard)
+        assertEquals(1, drawnOnce.sectionOfSungLine(SungLine(0, 0), occurrence = 1))
+    }
+
+    @Test
     fun `a section the backing skips is played once the section before it is`() {
         val lastOfFirstChorus = SungHeard(sung = 0, occurrence = 0, line = 2, chord = 0)
         assertFalse(order.isSectionPlayed(section = 2, at = recallStart - 1, sung = lastOfFirstChorus))

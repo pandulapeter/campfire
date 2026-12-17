@@ -31,9 +31,9 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * What the song's backing has played of the section [section] (its index among those laid out, by [order]), dimmed as the
- * page follows the backing ([BackingFollower.dimmingOf]): nothing while it plays nothing, so stopping it brings every
- * line back.
+ * What the song's backing plays and has played of the section [section] (its index among those laid out, by [order]), lit
+ * and dimmed as the page follows the backing ([BackingFollower]): nothing while it plays nothing, so stopping it brings
+ * every line back.
  */
 @Stable
 internal class SectionPlays(private val follower: BackingFollower, private val order: SongPlayOrder, private val section: Int) {
@@ -49,6 +49,12 @@ internal class SectionPlays(private val follower: BackingFollower, private val o
 
     /** The sung [line], dimmed by itself: sung, in a section with lines still ahead. */
     fun sungLineDimming(line: SungLine) = follower.dimmingOf(PlayedPart.Sung(section, line), order)
+
+    /** The chord lit on the sung [line] while the play this section draws is heard. */
+    fun sungChordLight(line: SungLine) = follower.sungChordOf(PlayedPart.Sung(section, line))
+
+    /** The words lit on the sung [line], of [length] characters, while the play this section draws is heard. */
+    fun sungWordsLight(line: SungLine, length: Int) = follower.sungWordsOf(PlayedPart.Sung(section, line), length, order)
 }
 
 /** What the backing has played of the section a chunk draws, provided around each chunk, and each part of the Visual pane. */
