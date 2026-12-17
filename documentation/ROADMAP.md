@@ -9,6 +9,9 @@
 -->
 # Roadmap
 
+**Read first: [the handover of the review before 6.1.0](plans/review-6.1.0-handover.md)**, which is unfinished and holds the
+release back.
+
 What's planned for Campfire, grouped by area.
 
 ## In progress
