@@ -105,6 +105,9 @@ class ImportController(
      */
     private var activeRequest: ImportRequest? = null
 
+    /** The new song the batch the queue is on came to, read at once or by [retryImport], until the queue opens the editor on it. */
+    private var newSong: ImportPlan.SongEntry? = null
+
     /** The shared links among the batches of the review on screen, and which of its entries each brought, see [addToReview]. */
     private var sharedLinkParts = emptyList<SharedLinkPart>()
 
@@ -311,16 +314,13 @@ class ImportController(
      * The first half of an import only works out what it would do. Nothing is written until the user has reviewed or
      * previewed it and pressed Import, or, for the demo library, until the plan turns out to have no name taken - which
      * is why the plan is kept here rather than on the screen: the answer can arrive long after the screen that started
-     * this was left.
-     *
-     * @return The new song a pasted or shared text came to, which the caller opens the editor on once nothing is in its
-     *   way (see [startQueue]); null for anything else, where the import has gone its own way.
+     * this was left. The new song a pasted or shared text came to is left in [newSong] for the queue.
      */
-    suspend fun import(request: ImportRequest): ImportPlan.SongEntry? {
+    suspend fun import(request: ImportRequest) {
         // Only ever called by the consumer of the queue, which waits for each import to settle before the next and
         // for any report on screen, and by the first run's demo library before that consumer takes anything, so this
         // holds by construction; it is kept so that a second caller could not start an import over a running one.
-        if (request.source.isEmpty || _isImporting.value || activeRequest != null) return null
+        if (request.source.isEmpty || _isImporting.value || activeRequest != null) return
         val isReviewed = request.isReportedWhileRead(areSongsEnabled = areSongsEnabled())
         request.isReadForEditor = request.isNewSongFromText && areSongsEnabled()
         if (isReviewed) {
@@ -328,25 +328,25 @@ class ImportController(
             // Set at once, which is what keeps the queue and What's new waiting, and pushed once nothing is in the way.
             reportState.show(request.loadingReport)
         }
-        return prepare(request = request, isReviewed = isReviewed)
+        prepare(request = request, isReviewed = isReviewed)
     }
 
     /**
      * Downloads, reads and compares the batch of [request], and hands the plan on to the preview, the review or the
-     * writing, or returns the new song it came to, see [import].
+     * writing, or leaves the [newSong] it came to, see [import].
      *
      * @param isReviewed Whether the import screen was put up while the batch was read, see [isReportedWhileRead].
      */
-    private suspend fun prepare(request: ImportRequest, isReviewed: Boolean): ImportPlan.SongEntry? {
+    private suspend fun prepare(request: ImportRequest, isReviewed: Boolean) {
         _isImporting.update { true }
-        return finishPreparation(work.prepare(request = request, isReviewed = isReviewed))
+        finishPreparation(work.prepare(request = request, isReviewed = isReviewed))
     }
 
     /**
      * Waits for [pending] and hands what it came to on, see [prepare]. A view model cleared meanwhile leaves the
      * preparation running in [work] with the flags up, and the next one's [startQueue] calls this again on it.
      */
-    private suspend fun finishPreparation(pending: ImportWork.Pending): ImportPlan.SongEntry? {
+    private suspend fun finishPreparation(pending: ImportWork.Pending) {
         val request = pending.request
         val isReviewed = pending.isReviewed
         val outcome = try {
@@ -364,7 +364,7 @@ class ImportController(
         // main thread, behind a click already queued there): it was still pressed while the screen said "reading", so it wins.
         if (work.isPreparationCancelled || outcome == null) {
             onPreparationCancelled(isReviewed)
-            return null
+            return
         }
         _importProgress.value = null
         when (outcome) {
@@ -389,16 +389,17 @@ class ImportController(
                 request.forgetSource()
                 val plan = outcome.plan.withImageFilesSkipped()
                 // A text is read with the import screen up (isReportedWhileRead), which its editor replaces.
-                val newSong = if ((!isReviewed || request.isReadForEditor) && areSongsEnabled) (if (request.isNewSongFromText) plan.newSongOf() else outcome.plan.pictureSong()) else null
+                val songForEditor = if ((!isReviewed || request.isReadForEditor) && areSongsEnabled) (if (request.isNewSongFromText) plan.newSongOf() else outcome.plan.pictureSong()) else null
                 val linkParts = listOfNotNull(request.sharedLinkKey?.let { SharedLinkPart(it, plan.songs.indices, plan.setlists.indices) })
                 val isPreviewed = request.shouldReview && areSongsEnabled && !request.isNewSongFromText && plan.isPreviewed
-                if (newSong != null) {
+                if (songForEditor != null) {
+                    // Before the flags the queue waits for go down, so that it never goes on to the next batch without it.
+                    newSong = songForEditor
                     // The editor is not an import, and leaving it unsaved writes nothing: no progress bar runs under it,
                     // and it is the queue that opens it, since it may have to wait for whatever is on screen.
                     _isImporting.value = false
                     if (isReviewed) reportState.closeLoading()
                     activeRequest = null
-                    return newSong
                 } else if (request.shouldReview && areSongsEnabled && plan.isInLibrary) {
                     // The library holds the song or the setlist as it is, so there is nothing to review and nothing to write: it is opened.
                     activeRequest = null
@@ -442,7 +443,6 @@ class ImportController(
                 }
             }
         }
-        return null
     }
 
     /** What a preparation the user cancelled leaves: nothing, the screen it was shown on included. */
@@ -578,22 +578,7 @@ class ImportController(
                     if (isReported) reportState.report = null
                     if (isReportShown) reportState.close()
                     scope.launch {
-                        // The details screen closes itself over a song the lookup does not hold once the library has been
-                        // read, and the lookup is indexed again off the main thread after this write, so a screen pushed now
-                        // could find the library read and its song not in it yet. One pushed before the library is read
-                        // waits for it by itself. Should the song never arrive (synced away meanwhile), it is not opened
-                        // at all rather than out of nowhere much later.
-                        if (itemToOpen is LibraryItemToOpen.Song) withTimeoutOrNull(SONG_LOOKUP_TIMEOUT) {
-                            songLookup.first { !it.isLibraryRead || itemToOpen.fileName in it.songsByFileName }
-                        } ?: return@launch
-                        // Follows the onboarding a first run opens, as an import screen would. Finishing it puts the song in its
-                        // place itself (see `ImportReportState.screenAfterOnboarding`); any other way out leaves it to this.
-                        reportState.songAfterOnboarding = (itemToOpen as? LibraryItemToOpen.Song)?.fileName
-                        try {
-                            snapshotFlow { backStack.none { it is CampfireDestination.Onboarding } }.first { it }
-                        } finally {
-                            reportState.songAfterOnboarding = null
-                        }
+                        if (!awaitReadyToOpen(itemToOpen, songLookup, reportState, backStack)) return@launch
                         openLibraryItem(itemToOpen)
                     }
                     if (request.shouldAnnounceResult) {
@@ -737,8 +722,8 @@ class ImportController(
                     activeRequest = pending.request
                     reportState.show(pending.request.loadingReport)
                 }
-                finishPreparation(pending)?.let { song -> showNewSongEditor(song, pending.request) }
-                awaitImportSettled(joined = batches, held = work.held)
+                finishPreparation(pending)
+                awaitBatchSettled(pending.request, batches)
             }
         }
         demoLibraryDecision.await()
@@ -758,10 +743,18 @@ class ImportController(
                 // Checked after the deletion wait rather than before it, so that a batch that waited one out does not
                 // start once the exit has begun. Skipping it still settles it.
                 if (isLeaving()) return@takeBatch
-                import(request)?.let { song -> showNewSongEditor(song, request) }
-                awaitImportSettled(joined = batches, held = work.held)
+                import(request)
+                awaitBatchSettled(request, batches)
             }
         }
+    }
+
+    /** Waits for [request] to settle, and then, where it came to a [newSong], for the editor opened on that. */
+    private suspend fun awaitBatchSettled(request: ImportRequest, batches: MutableList<ImportRequest>) {
+        awaitImportSettled(joined = batches, held = work.held)
+        val song = newSong?.also { newSong = null } ?: return
+        showNewSongEditor(song, request)
+        awaitImportSettled(joined = batches, held = work.held)
     }
 
     /**

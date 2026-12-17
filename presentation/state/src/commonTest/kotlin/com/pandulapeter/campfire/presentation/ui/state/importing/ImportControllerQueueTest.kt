@@ -1292,6 +1292,7 @@ class ImportControllerQueueTest {
         settle()
         assertEquals(listOf(PAGE, PAGE), loadedPageAddresses)
         assertEquals(1, prepareCount)
+        assertOnlyNewSongEditorIsOpen()
     }
 
     @Test
@@ -1329,10 +1330,18 @@ class ImportControllerQueueTest {
         assertEquals(PAGE, failed.pageAddress)
         assertEquals(0, prepareCount)
         loadedPage = LoadedPage.Read(text = "G\nHello", title = "Example", address = PAGE)
+        // Waiting behind the failure, and then behind the editor Try again opens.
+        enqueuePaste()
+        settle()
         controller.retryImport()
         settle()
         assertEquals(listOf(PAGE, PAGE), loadedPageAddresses)
         assertEquals(1, prepareCount)
+        assertOnlyNewSongEditorIsOpen()
+        backStack.removeAll { it is CampfireDestination.SongEditor }
+        settle()
+        assertEquals(2, prepareCount)
+        assertEquals(2, newSongTexts.size)
     }
 
     @Test
@@ -1772,6 +1781,13 @@ class ImportControllerQueueTest {
         return controller.enqueueImport(
             ImportSource.Files(listOf(ImportedFile(name = "a.cho", bytes = byteArrayOf(1)), ImportedFile(name = "b.cho", bytes = byteArrayOf(2)))),
         )
+    }
+
+    private fun assertOnlyNewSongEditorIsOpen() {
+        assertEquals(1, newSongTexts.size)
+        assertNull(reportState.importReport.value)
+        assertFalse(controller.isImporting.value)
+        assertTrue(backStack.last().let { it is CampfireDestination.SongEditor && it.isNewSong })
     }
 
     private fun enqueuePage() = controller.enqueueImport(source = ImportSource.Page(PAGE), isNewSongFromText = true)
