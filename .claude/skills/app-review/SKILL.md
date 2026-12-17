@@ -49,7 +49,8 @@ The rest is that skill's: agents' models, verifying a finding before fixing it, 
 
 ## 2. Find
 
-**Live runs**, one agent a platform, each building nothing while its app runs and following `platform-verification`:
+**Live runs**, one platform after another, never two simulators or emulators at once nor a build beside one (the Mac
+cannot carry them), each building nothing while its app runs and following `platform-verification`:
 
 | Axis | At least |
 |---|---|
@@ -71,8 +72,9 @@ racing, work repeated per song, per line, or per letter.
 - **Group the findings by the class that causes them before any fix is written**, code readers' and live runs' together:
   one lane an owner, whose design is agreed first and replaces what it improves, never standing beside it. A slow path
   is timed on the longest real song before a fix for it is designed.
-- Each lane ends in tests seen failing without the fix, the most for what could do the most harm. **What was slow gets a test that its cost stays
-  in proportion** (`EditorTypingCostTest` is the model), so that the next review does not find it again.
+- Each lane ends in tests seen failing without the fix, the most for what could do the most harm. **What was slow gets
+  a test that its cost stays in proportion** (`EditorTypingCostTest` is the model), so that the next review does not
+  find it again.
 - A fix that redesigns something goes to a fresh agent that did not write it, told to break it on the platforms its
   author did not run.
 - A bug of a dependency is searched for in its tracker, worked around here if users meet it, and prepared as a comment
