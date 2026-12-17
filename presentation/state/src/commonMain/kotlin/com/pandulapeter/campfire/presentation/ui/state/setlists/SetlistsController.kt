@@ -255,7 +255,7 @@ class SetlistsController(
 
     /** Takes back what the selection's sheet added to the setlist, and nothing else, see [addSongsToSetlist]. */
     fun takeSongsOutOfSetlist(songFileNames: Collection<String>, setlistFileName: String) = messageSink.launchLibraryChange("take ${songFileNames.size} songs out of a setlist") {
-        updateEditableSetlist(setlistFileName) { it.withSongsTakenOut(songFileNames) }
+        updateEditableSetlist(setlistFileName) { it.withSongsTakenOut(songFileNames) } ?: messageSink.sendMessage(Message.OperationFailed)
     }
 
     fun addSongToSetlist(songFileName: String, setlistFileName: String) = messageSink.launchLibraryChange("add a song to a setlist") {
@@ -265,7 +265,7 @@ class SetlistsController(
             } else {
                 setlist
             }
-        }
+        } ?: messageSink.sendMessage(Message.OperationFailed)
     }
 
     /**
@@ -336,7 +336,7 @@ class SetlistsController(
     /** Archiving is the way a setlist that has been played is put away without the songs in it being lost. */
     fun setSetlistArchived(setlist: Setlist, isArchived: Boolean) = messageSink.launchLibraryChange(if (isArchived) "archive a setlist" else "restore an archived setlist") {
         reorderingSetlistFileName = null
-        updateSetlist(setlist.fileName) { it.copy(isArchived = isArchived) }
+        updateSetlist(setlist.fileName) { it.copy(isArchived = isArchived) } ?: messageSink.sendMessage(Message.OperationFailed)
     }
 
     fun deleteSetlist(setlistFileName: String) = messageSink.launchLibraryChange("delete a setlist") {
@@ -349,7 +349,7 @@ class SetlistsController(
     fun removeSongFromSetlist(songFileName: String, setlistFileName: String) = messageSink.launchLibraryChange("remove a song from a setlist") {
         updateEditableSetlist(setlistFileName) { setlist ->
             setlist.copy(entries = setlist.entries.filterNot { LibraryFiles.isSameLibraryName(it.songFileName, songFileName) })
-        }
+        } ?: messageSink.sendMessage(Message.OperationFailed)
     }
 
     /**

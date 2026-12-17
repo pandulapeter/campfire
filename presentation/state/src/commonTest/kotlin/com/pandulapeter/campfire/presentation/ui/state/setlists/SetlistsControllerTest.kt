@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.presentation.ui.LowercaseSearchText
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
+import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
@@ -101,6 +102,28 @@ class SetlistsControllerTest {
         runCurrent()
         assertEquals(2, notWritten)
         assertEquals(listOf("a.cho", "b.cho"), songsOf(played.fileName))
+    }
+
+    @Test
+    fun `a change of a setlist that is gone says that it failed`() = runTest {
+        val messageSink = MessageSink(backgroundScope)
+        val controller = controller(messageSink)
+        val gone = gig.copy(fileName = "gone.setlist.json")
+        val changes = listOf<() -> Unit>(
+            { controller.addSongToSetlist(songFileName = "d.cho", setlistFileName = gone.fileName) },
+            { controller.removeSongFromSetlist(songFileName = "a.cho", setlistFileName = gone.fileName) },
+            { controller.takeSongsOutOfSetlist(songFileNames = listOf("a.cho"), setlistFileName = gone.fileName) },
+            { controller.setSetlistArchived(gone, isArchived = true) },
+        )
+        changes.forEachIndexed { index, change ->
+            change()
+            runCurrent()
+            assertEquals(List(index + 1) { Message.OperationFailed }, messageSink.messageQueue.value.map { it.value })
+        }
+        // One that is there but refuses the change, being archived, is no failure.
+        controller.addSongToSetlist(songFileName = "d.cho", setlistFileName = played.fileName)
+        runCurrent()
+        assertEquals(changes.size, messageSink.messageQueue.value.size)
     }
 
     @Test
@@ -201,7 +224,7 @@ class SetlistsControllerTest {
         size = 0L,
     )
 
-    private fun TestScope.controller() = SetlistsController(
+    private fun TestScope.controller(messageSink: MessageSink = MessageSink(backgroundScope)) = SetlistsController(
         scope = backgroundScope,
         savedStateStore = SavedStateStore(SavedStateHandle(), backgroundScope),
         backStack = emptyList(),
@@ -212,7 +235,7 @@ class SetlistsControllerTest {
         screenData = MutableStateFlow<DataState<ScreenData>>(DataState.Loading(null)),
         isImporting = MutableStateFlow(false),
         dialogHost = DialogHost(backgroundScope),
-        messageSink = MessageSink(backgroundScope),
+        messageSink = messageSink,
         createSetlist = files,
         saveSetlist = files,
         editSetlist = files,
