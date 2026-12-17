@@ -63,27 +63,9 @@ internal object GridSectionPasses {
         val lastLine = chordLines.last()
         val isRepeated = passes > 1
         val lastText = edit.textOf(lastLine) ?: return text
-        edit.write(lastLine, lastText.editedTo(lastText.bars.size) { withEnd(it, closing = if (isRepeated) REPEAT_END else BAR_LINE, count = passes.takeIf { count -> count > 2 }) })
+        edit.write(lastLine, lastText.withEnd(closing = if (isRepeated) REPEAT_END else BAR_LINE, count = passes.takeIf { it > 2 }))
         val firstText = edit.textOf(firstLine) ?: return text
-        edit.write(firstLine, firstText.editedTo(firstText.bars.size) { withStart(it, opening = if (isRepeated) REPEAT_START else BAR_LINE) })
+        edit.write(firstLine, firstText.withStart(opening = if (isRepeated) REPEAT_START else BAR_LINE))
         return edit.applied()
-    }
-
-    /** The line with its last bar closed by [closing], the count after it ([passesOf] allows no other text) [count]. */
-    private fun withEnd(line: GridLineText, closing: String, count: Int?): String {
-        val span = line.bars.last()
-        val closingWord = span.closing?.let(line.words::get)
-        val end = closingWord?.range?.last ?: line.words[span.cells.last].range.last
-        val head = if (closingWord == null) line.raw.substring(0, end + 1) + " " + closing else line.raw.replaceRange(closingWord.range, closing).substring(0, closingWord.range.first + closing.length)
-        return if (count == null) head else "$head x$count"
-    }
-
-    /** The line with its first bar opened by [opening], written before its first cell where it has no bar line. */
-    private fun withStart(line: GridLineText, opening: String): String {
-        val span = line.bars.first()
-        val openingWord = span.opening?.let(line.words::get)
-        if (openingWord != null) return line.raw.replaceRange(openingWord.range, opening)
-        val first = line.words[span.cells.first].range.first
-        return line.raw.substring(0, first) + opening + " " + line.raw.substring(first)
     }
 }

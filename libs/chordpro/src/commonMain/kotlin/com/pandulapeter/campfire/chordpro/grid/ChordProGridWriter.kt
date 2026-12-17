@@ -84,7 +84,7 @@ public object ChordProGridWriter {
         val isOpenEnded = if (bar < lineText.bars.size) lineText.bars[bar].opening == null else lineText.bars.last().closing == null
         val words = spread.map(::wordOf).ifEmpty { if (isOpenEnded) listOf(HOLD) else emptyList() }
         val closesOpenEnds = isOpenEnded && !words.all(ChordProTokens::isMarginCell)
-        edit.write(line, lineText.editedTo(lineText.bars.size + 1) { it.withBarAdded(bar, words, closesOpenEnds) })
+        edit.write(line, lineText.withBarAdded(bar, words, closesOpenEnds))
         if (strumRow != null && strumBar != null && bar <= strumRow.second.bars.size) {
             val strokes = strumBar.cells.map { strumRow.second.words[it].value }
             edit.write(strumRow.first, strumRow.second.withBarAdded(bar, strokes, closesOpenEnds = false))
@@ -103,7 +103,7 @@ public object ChordProGridWriter {
         if (!edit.isChordLine(line) || bar !in edit.written[line].bars.indices || edit.chordBarCount <= 1) return text
         edit.uncover(line, bar)
         val lineText = edit.textOf(line) ?: return text
-        val removed = lineText.editedTo(lineText.bars.size - 1) { it.withBarRemoved(bar) }
+        val removed = lineText.withBarRemoved(bar)
         edit.write(line, removed)
         edit.strumRowUnder(line)?.let { strumLine ->
             val strumText = edit.textOf(strumLine) ?: return@let

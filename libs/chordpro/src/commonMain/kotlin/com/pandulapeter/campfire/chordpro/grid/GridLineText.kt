@@ -14,9 +14,9 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 
 /**
- * One grid line as written, with its words, its tokens, and where each bar stands among them, and the edits of one bar
- * that [ChordProGridWriter] makes: each splices the line where the bar is written and keeps every other character of it,
- * its spacing, labels, and trailing count included.
+ * One grid line as written, with its words, its tokens, and where each bar stands among them, and the edits
+ * [ChordProGridWriter] and [GridSectionPasses] make: each splices the line where the bar is written and keeps every
+ * other character of it, its spacing, labels, and trailing count included.
  */
 internal class GridLineText(val raw: String, val margins: GridShapes.Margins?) {
     val words = ChordProTokens.words(raw)
@@ -29,14 +29,15 @@ internal class GridLineText(val raw: String, val margins: GridShapes.Margins?) {
     fun withRaw(raw: String) = GridLineText(raw, margins)
 
     /**
-     * What [edit] makes of the line, which is to hold [barCount] bars then. A row leaving out an outer bar line
-     * (`C | G |`, `C G`) has the cells there read as cells only while nothing else on it claims the margins
-     * ([ChordProTokens.parseGridTokens]), so where an edit that writes a repeat sign, a count, or the row's first bar line
-     * would make a label of them, it is made on the row with its outer bar lines written.
+     * What [edit], one of those below adding or taking bars or bar lines, makes of the line, which is to hold [barCount]
+     * bars then. A row leaving out an outer bar line (`C | G |`, `C G`) has the cells there read as cells only while
+     * nothing else on it claims the margins ([ChordProTokens.parseGridTokens]), so where an edit that writes a repeat sign,
+     * a count, or the row's first bar line would make a label of them, it is made on the row with its outer bar lines
+     * written.
      */
-    fun editedTo(barCount: Int, edit: (GridLineText) -> String?): String? {
-        val edited = edit(this) ?: return null
-        return if (withRaw(edited).bars.size == barCount) edited else edit(withOuterBarLines())
+    private fun <T : String?> editedTo(barCount: Int, edit: (GridLineText) -> T): T {
+        val edited = edit(this)
+        return if (edited == null || withRaw(edited).bars.size == barCount) edited else edit(withOuterBarLines())
     }
 
     /** The line with the bar lines its first and last bars leave out written. */
@@ -77,7 +78,9 @@ internal class GridLineText(val raw: String, val margins: GridShapes.Margins?) {
      * The line with a bar of [cells] written before [bar], taking its place and its opening bar line, or after the last bar
      * where [bar] is the number of bars, inside the bar line closing the line. [closesOpenEnds] is [withCells]'.
      */
-    fun withBarAdded(bar: Int, cells: List<String>, closesOpenEnds: Boolean): String {
+    fun withBarAdded(bar: Int, cells: List<String>, closesOpenEnds: Boolean): String = editedTo(bars.size + 1) { it.barAdded(bar, cells, closesOpenEnds) }
+
+    private fun barAdded(bar: Int, cells: List<String>, closesOpenEnds: Boolean): String {
         val body = cells.joinToString(" ")
         if (bar < bars.size) {
             val span = bars[bar]
@@ -98,7 +101,9 @@ internal class GridLineText(val raw: String, val margins: GridShapes.Margins?) {
      * one that says more than a plain `|` (a repeat, a volta, a double or final bar line, a strum row's `|S`), the closing
      * one where both do, but for a repeat of the bar alone (`|: C :|`), which goes with it.
      */
-    fun withBarRemoved(bar: Int): String? {
+    fun withBarRemoved(bar: Int): String? = editedTo(bars.size - 1) { it.barRemoved(bar) }
+
+    private fun barRemoved(bar: Int): String? {
         if (bars.size <= 1) return null
         val span = bars[bar]
         val opening = span.opening
@@ -114,6 +119,27 @@ internal class GridLineText(val raw: String, val margins: GridShapes.Margins?) {
                 raw.replaceRange(openingWord.range.first, closingWord.range.last + 1, BAR_LINE)
             else -> raw.removeRange(openingWord.range.first, closingWord.range.first)
         }
+    }
+
+    /** The line with its last bar closed by [closing] and [count], where not null, written after it in place of any text there. */
+    fun withEnd(closing: String, count: Int?): String = editedTo(bars.size) { it.endWritten(closing, count) }
+
+    private fun endWritten(closing: String, count: Int?): String {
+        val span = bars.last()
+        val closingWord = span.closing?.let(words::get)
+        val end = closingWord?.range?.last ?: words[span.cells.last].range.last
+        val head = if (closingWord == null) raw.substring(0, end + 1) + " " + closing else raw.replaceRange(closingWord.range, closing).substring(0, closingWord.range.first + closing.length)
+        return if (count == null) head else "$head x$count"
+    }
+
+    /** The line with its first bar opened by [opening], written before its first cell where it has no bar line. */
+    fun withStart(opening: String): String = editedTo(bars.size) { it.startWritten(opening) }
+
+    private fun startWritten(opening: String): String {
+        val span = bars.first()
+        val openingWord = span.opening?.let(words::get)
+        if (openingWord != null) return raw.replaceRange(openingWord.range, opening)
+        return raw.insertAt(words[span.cells.first].range.first, "$opening ")
     }
 
     private fun isRepeatOfOneBar(opening: String, closing: String) = ChordProGridBars.kindOf(opening) == GridBarLineKind.REPEAT_START &&
