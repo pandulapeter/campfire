@@ -13,6 +13,9 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -49,6 +52,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
+import java.awt.Canvas
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -157,6 +161,30 @@ internal class AppTestScope(
     fun resizeWindow(width: Dp, height: Dp) {
         windowSizeState.value = IntSize(width.value.roundToInt(), height.value.roundToInt())
         test.scene.size = windowSizeState.value
+    }
+
+    /**
+     * A Space pressed and let go of with the character it types on the press itself, as iOS sends every key; `pressKey` and
+     * the desktop's own key-down carry none. It goes to the window that has the focus, a dialog's included.
+     */
+    @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
+    fun typeSpace(isCtrlPressed: Boolean = false, isMetaPressed: Boolean = false) {
+        val typed = java.awt.event.KeyEvent(Canvas(), java.awt.event.KeyEvent.KEY_TYPED, 0L, 0, java.awt.event.KeyEvent.VK_UNDEFINED, ' ')
+        listOf(KeyEventType.KeyDown to typed, KeyEventType.KeyUp to null).forEach { (type, nativeEvent) ->
+            runOnIdle {
+                test.scene.sendKeyEvent(
+                    KeyEvent(
+                        key = Key.Spacebar,
+                        type = type,
+                        codePoint = ' '.code,
+                        isCtrlPressed = isCtrlPressed,
+                        isMetaPressed = isMetaPressed,
+                        nativeEvent = nativeEvent,
+                    ),
+                )
+            }
+        }
+        waitForIdle()
     }
 
     val songsFolder get() = File(library, "songs")

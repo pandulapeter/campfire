@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.shortcutKey
+import com.pandulapeter.campfire.presentation.ui.components.swallowCharacterPaletteKey
 import com.pandulapeter.campfire.presentation.ui.platform.rememberClipboardTextReader
 import kotlinx.coroutines.launch
 
@@ -96,6 +97,8 @@ internal fun Modifier.appKeyboardShortcuts(viewModel: CampfireViewModel): Modifi
             }
             false
         }
+        // After the held keys are noted, which count this key's press and release like any other's.
+        .swallowCharacterPaletteKey()
         .onKeyEvent { keyEvent ->
             if (keyEvent.type != KeyEventType.KeyDown || lastPress.isRepeat) return@onKeyEvent false
             val shortcut = appShortcutOf(

@@ -67,6 +67,7 @@ import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.layoutDirection
 import com.pandulapeter.campfire.presentation.ui.components.saveShortcut
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.components.swallowCharacterPaletteKey
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -224,7 +225,7 @@ fun CampfireBottomSheet(
         SheetMessages(isClosing = isClosing) {
             Column(
                 modifier = Modifier.fillMaxWidth()
-                    .keepSheetFromWheelScrolls().endingValueTypingOnPress()
+                    .keepSheetFromWheelScrolls().endingValueTypingOnPress().swallowCharacterPaletteKey()
                     .onGloballyPositioned { onTopMoved?.invoke(it.positionOnScreen().y) }
                     .saveShortcut { saveShortcut.action?.invoke() }.closeShortcut(closeShortcut, onClose = cancel).keyShortcut(keyShortcut)
                     .then(sheetFocusTarget)

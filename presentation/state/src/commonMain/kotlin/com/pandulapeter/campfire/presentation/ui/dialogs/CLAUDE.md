@@ -17,6 +17,8 @@
   the `SheetHeader` subtitle.
 - A dialog about one song is taken down by the view model when that song leaves the library. Setlist dialogs are not,
   since the song picker opens on a setlist the library has not caught up with yet.
+- **A text field in a window of its own that is no `CampfireBottomSheet`** (an `AlertDialog`, a `Dialog`, a popup) needs
+  `swallowCharacterPaletteKey` around it: on iOS, Ctrl + Cmd + Space in a field without it ends the app.
 
 ### The dialog stack
 
