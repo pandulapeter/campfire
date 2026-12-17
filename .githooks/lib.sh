@@ -22,7 +22,9 @@ sweep_dead_worktrees() {
         directory=${directory%/}
         [ -d "$directory" ] || continue
         printf '%s\n' "$live" | grep -qxF "$directory" && continue
-        [ -z "$(find "$directory" -type f -print -quit)" ] && rm -rf "$directory"
+        # On Windows a folder a running process still stands in (a session's shell) cannot be removed yet; a later run
+        # sweeps it, rather than this one failing the commit.
+        [ -z "$(find "$directory" -type f -print -quit)" ] && { rm -rf "$directory" 2>/dev/null || :; }
     done
     return 0
 }
