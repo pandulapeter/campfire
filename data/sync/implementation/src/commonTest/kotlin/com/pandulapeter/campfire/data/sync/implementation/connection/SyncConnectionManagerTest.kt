@@ -442,6 +442,27 @@ class SyncConnectionManagerTest {
     }
 
     @Test
+    fun `a reconnect that fails before its tokens are asked for keeps the working connection and its runs`() = runTest {
+        val failures = mapOf(
+            "no browser" to FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Cancelled("The browser could not be opened.")),
+            "refused" to FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Received("campfire://sync?error=server_error&state=state")),
+            "another's answer" to FakeSyncAuthenticator(outcome = SyncAuthenticator.AuthorizationOutcome.Received("campfire://sync?code=c&state=forged")),
+            "offline" to FakeSyncAuthenticator(onAuthorize = { throw SyncNetworkException("offline") }),
+        )
+        failures.forEach { (name, authenticator) ->
+            val provider = FakeSyncProvider(account = TEST_ACCOUNT)
+            val repository = syncRepository(provider = provider, authenticator = authenticator)
+            repository.restore {}
+
+            assertFalse(repository.connect(SyncProviderId.DROPBOX, TEST_COMPLETION_PAGE), name)
+
+            assertEquals(TEST_ACCOUNT, assertIs<SyncState.Connected>(repository.syncState.value, name).account)
+            advanceTimeBy(AUTOMATIC_RUN_DELAY + MARGIN)
+            assertEquals(1, provider.listCount, name)
+        }
+    }
+
+    @Test
     fun `a first connection whose token exchange cannot reach the service still forgets what it stored`() = runTest {
         val provider = FakeSyncProvider().apply {
             connected = false

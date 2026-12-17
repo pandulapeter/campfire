@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.data.sync.implementation.connection
 
+import com.pandulapeter.campfire.data.model.sync.SyncFailureReason
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.sync.implementation.SyncStateHolder
@@ -65,6 +66,22 @@ internal class ConnectionBeforeConnecting(
         stateHolder.update { if (it is SyncState.Connecting) after else it }
         forget()
         scheduler.schedule(reason = SyncRunScheduler.RunReason.CONNECTION)
+    }
+
+    /**
+     * Ends an attempt to connect [provider] that failed before any token of it was stored, and answers false. A connection
+     * that worked before therefore works still, and is gone back to, its runs with it. Anything else shows the failure: of
+     * a failed connection that kept its old credentials, or of a first one that left none behind.
+     */
+    suspend fun fail(provider: SyncProvider, reason: SyncFailureReason): Boolean {
+        if (state is SyncState.Connected && provider.hasStoredCredentials()) {
+            backOut()
+        } else {
+            forget()
+            val isStored = provider.mayHoldStoredCredentials()
+            stateHolder.update { SyncState.ConnectionFailed(provider.id, reason, isStored) }
+        }
+        return false
     }
 }
 

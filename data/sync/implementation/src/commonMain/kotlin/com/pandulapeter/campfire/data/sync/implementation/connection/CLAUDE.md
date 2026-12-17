@@ -28,7 +28,8 @@
   stays connected, its index kept (`ConnectionBeforeConnecting`).
 - `connect` from a stored connection first stops the running run, a waiting one, and the account refresh (after
   remembering the state, so backing out shows what the user saw); backing out asks for a run again. A reconnect whose
-  token exchange fails backs out too, keeping the working tokens (a provider stores nothing before the exchange). A
+  token exchange fails backs out too, keeping the working tokens (a provider stores nothing before the exchange), and so
+  does one of a working connection that fails before it (no browser, a refused write, an answer that is none). A
   reconnect finished at a later start (web, Android after process death) remembers nothing, so it forgets them as a
   first connection does.
 - `connect` never throws but cancellation; every exit not ending connected forgets the credentials the authorization

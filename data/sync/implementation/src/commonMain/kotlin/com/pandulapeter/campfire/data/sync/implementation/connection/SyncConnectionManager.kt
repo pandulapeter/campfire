@@ -291,8 +291,7 @@ internal class SyncConnectionManager(
                     if (outcome.message == null) {
                         connectionBefore.backOut()
                     } else {
-                        failed(provider, SyncFailureReason.UNKNOWN)
-                        connectionBefore.forget()
+                        connectionBefore.fail(provider, SyncFailureReason.UNKNOWN)
                     }
                     false
                 }
@@ -308,18 +307,8 @@ internal class SyncConnectionManager(
         } catch (exception: Exception) {
             environment.logger.log("Could not connect to $providerId: ${exception.message}")
             cleanUp.discardPendingAuthorization()
-            failed(provider, exception.toFailureReason())
+            connectionBefore.fail(provider, exception.toFailureReason())
         }
-    }
-
-    /**
-     * Shows that connecting [provider] failed, as a failed reconnect that kept its old credentials or as a first connection
-     * that left none behind, and answers false.
-     */
-    private suspend fun failed(provider: SyncProvider, reason: SyncFailureReason): Boolean {
-        val isStored = provider.mayHoldStoredCredentials()
-        stateHolder.update { SyncState.ConnectionFailed(provider.id, reason, isStored) }
-        return false
     }
 
     suspend fun cancelConnection() {
@@ -465,19 +454,15 @@ internal class SyncConnectionManager(
                 connectionBefore.backOut()
                 false
             }
-            code == null -> stateHolder.fail(
-                providerId = pending.providerId,
-                reason = SyncFailureReason.AUTHORIZATION,
-                isStored = provider.mayHoldStoredCredentials(),
-                message = "The service refused the authorization: ${parameters["error"].orEmpty()}",
-            )
+            code == null -> {
+                environment.logger.log("The service refused the authorization: ${parameters["error"].orEmpty()}")
+                connectionBefore.fail(provider, SyncFailureReason.AUTHORIZATION)
+            }
             // The value the app generated has to come back untouched, or this redirect was not asked for by it.
-            state != pending.state -> stateHolder.fail(
-                providerId = pending.providerId,
-                reason = SyncFailureReason.UNKNOWN,
-                isStored = provider.mayHoldStoredCredentials(),
-                message = "The redirect does not belong to the authorization that was started.",
-            )
+            state != pending.state -> {
+                environment.logger.log("The redirect does not belong to the authorization that was started.")
+                connectionBefore.fail(provider, SyncFailureReason.UNKNOWN)
+            }
             else -> completion.complete(provider) {
                 provider.completeAuthorization(
                     response = RemoteAuthorizationResponse(code = code, state = state),
