@@ -189,13 +189,16 @@ private fun nextStepTargetOnce(scroll: Int, rows: SongRows, viewportHeight: Int,
     // they were laid out for another scroll, as a song turned by column is laid out down the screen for the frame its
     // sideways scroll waits for the layout to say it is no strip, and a step to where the scroll already is moves nothing.
     if (maxValue <= scroll + POSITION_TOLERANCE) return null
-    val next = nextStepOffset(scroll, rows.stepOffsets, maxValue)
+    // Near the end of the song the next stop is further than the scroll goes. What is read before it ends at the stop's own
+    // place, not at the one the scroll can bring it to.
+    val nextStop = nextStepOffset(scroll, rows.stepOffsets, maxValue = Int.MAX_VALUE)
+    val next = nextStop?.coerceAtMost(maxValue)
     var limit = minOf(maxValue, next ?: Int.MAX_VALUE)
     // Where the last of the stop's content is at the bottom of what can be read, from which on there is nothing left to
     // page to. Past the last stop that is short of the end of the song by the space after it, so that a fling that
     // stopped a few pixels short has shown all there is and the next press goes on to the next song rather than
     // nudging this one; a page that reaches that space still goes on to the end, where the song always ends.
-    var lastContent = if (next != null) next - window.visibleHeight(viewportHeight) else maxValue - window.end
+    var lastContent = if (nextStop != null) nextStop - window.visibleHeight(viewportHeight) else maxValue - window.end
     if (rows.isSteppedByRow) {
         val stop = stopAt(scroll, rows.stepOffsets)
         val bottom = if (stop >= 0) rows.bottoms.getOrNull(stop) else null
@@ -230,7 +233,7 @@ internal fun previousStepTarget(scroll: Int, rows: SongRows, viewportHeight: Int
     while (scroll - target < window.lineHeight) {
         // Only the very top of the song hands off backwards, so a step that finds nothing further keeps the one it has.
         val further = previousStepTargetOnce(target, rows, viewportHeight, window, maxValue) ?: break
-        if (further < scroll - window.visibleHeight(viewportHeight)) break
+        if (further < scroll - wholeStepBack(scroll, rows, viewportHeight, window)) break
         target = further
     }
     return target
@@ -241,11 +244,8 @@ private fun previousStepTargetOnce(scroll: Int, rows: SongRows, viewportHeight: 
     if (rows.stepOffsets.isEmpty()) return null
     val previous = previousStepOffset(scroll, rows.stepOffsets, maxValue) ?: return null
     val pageHeight = window.pageHeight(viewportHeight)
-    // Everything between the two is in view from the stop before. Resting on a stop, the top edge fades nothing of the
-    // song, but inside one it fades part of it, and a line it cuts across is read whole only from a view that reaches
-    // past it by as much as a page does: the stop before is stepped to straight away only from as close as a page.
-    val isOnStop = rows.stepOffsets.any { abs(it.coerceIn(0, maxValue) - scroll) <= POSITION_TOLERANCE }
-    if (scroll - previous <= if (isOnStop) window.visibleHeight(viewportHeight) else pageHeight) return previous
+    // Everything between the two is in view from the stop before.
+    if (scroll - previous <= wholeStepBack(scroll, rows, viewportHeight, window)) return previous
     // A page back begins with a whole line as well: the one nearest to a page above, but never further than that.
     var lineStart: Int? = null
     for (top in rows.lineTops) {
@@ -259,6 +259,17 @@ private fun previousStepTargetOnce(scroll: Int, rows: SongRows, viewportHeight: 
         if (bottom != null) target = minOf(target, maxOf(previous, bottom - (viewportHeight - window.bottom)))
     }
     return target.coerceIn(0, maxValue)
+}
+
+/**
+ * How far back from [scroll] a step may go with every line between the two whole on one of them. Resting on a stop, the
+ * top edge fades nothing of the song, but inside one it fades part of it, and a line it cuts across is read whole only
+ * from a view that reaches past it by as much as a page does. The end of the song is inside one where it is short of the
+ * last stops, whose tops are then further down the screen.
+ */
+private fun wholeStepBack(scroll: Int, rows: SongRows, viewportHeight: Int, window: ReadingWindow): Int {
+    val isOnStop = rows.stepOffsets.any { abs(it.coerceAtLeast(0) - scroll) <= POSITION_TOLERANCE }
+    return if (isOnStop) window.visibleHeight(viewportHeight) else window.pageHeight(viewportHeight)
 }
 
 /** Whether [offset] is where a stop of [rows] is rested on, the top of the song counting as one. */
