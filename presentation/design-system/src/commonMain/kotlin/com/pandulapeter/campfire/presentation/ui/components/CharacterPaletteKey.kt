@@ -25,9 +25,9 @@ import com.pandulapeter.campfire.presentation.ui.platform.AppBuild
 import com.pandulapeter.campfire.presentation.ui.platform.appBuild
 
 /**
- * Keeps Ctrl + Cmd + Space, the Mac's key for its emoji and symbols, from every text field under this on iOS, where it
- * then does nothing. A Compose text field reads it on iOS as on a Mac and asks for the character palette, which Compose
- * does not implement there: the call throws, and the app ends. It can go once Compose has a palette on iOS.
+ * Keeps Ctrl + Cmd + Space, the Mac's key for its emoji and symbols, from every text field under this on iOS, which leaves
+ * it to iPadOS's own emoji palette. A Compose text field reads it on iOS as on a Mac and asks for a character palette,
+ * which Compose does not implement there: the call throws, and the app ends. It can go once Compose has a palette on iOS.
  *
  * Keys travel only within the window that has the focus, so this is on each window a field can be in: the app's root and
  * `CampfireBottomSheet`. A dialog of another kind that holds a field needs it too. It cannot be left to a key command of
