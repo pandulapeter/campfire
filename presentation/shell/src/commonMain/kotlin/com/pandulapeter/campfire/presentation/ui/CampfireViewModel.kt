@@ -725,8 +725,8 @@ class CampfireViewModel(
 
     fun requestExit(onExit: () -> Unit, onCancelled: () -> Unit = {}) = appExitController.requestExit(onExit, onCancelled)
 
-    /** See [AppExitController.settleSynchronizationBeforeExit]. */
-    suspend fun settleSynchronizationBeforeExit() = appExitController.settleSynchronizationBeforeExit()
+    /** See [AppExitController.settleSynchronizationBeforeExit]. Called off, it has let go of the batch a review on screen is about. */
+    suspend fun settleSynchronizationBeforeExit(isCalledOff: () -> Boolean = { false }) = appExitController.settleSynchronizationBeforeExit(isCalledOff).also { isEnding -> if (!isEnding) importReportState.close() }
 
     /** See [AppExitController.onCleared]. */
     override fun onCleared() = appExitController.onCleared()

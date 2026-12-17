@@ -53,10 +53,10 @@ internal object OpenedFiles {
         if ("mac" !in System.getProperty("os.name").lowercase()) return
         val desktop = if (Desktop.isDesktopSupported()) Desktop.getDesktop() else return
         if (desktop.isSupported(Desktop.Action.APP_OPEN_FILE)) {
-            desktop.setOpenFileHandler { event -> open(event.files.map { it.absolutePath }) }
+            desktop.setOpenFileHandler { event -> RequestsWhileLeaving.deliver { open(event.files.map { it.absolutePath }) } }
         }
         if (desktop.isSupported(Desktop.Action.APP_OPEN_URI)) {
-            desktop.setOpenURIHandler { event -> openLink(event.uri.toString()) }
+            desktop.setOpenURIHandler { event -> RequestsWhileLeaving.deliver { openLink(event.uri.toString()) } }
         }
     }
 }

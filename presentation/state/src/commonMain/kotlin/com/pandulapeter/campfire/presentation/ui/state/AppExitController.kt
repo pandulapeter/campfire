@@ -52,8 +52,8 @@ class AppExitController(
 ) {
 
     /**
-     * Set once the desktop process is on its way out ([settleSynchronizationBeforeExit]) and never cleared, so that the
-     * import queue's consumer starts no batch the exit would cut off halfway. Touched only on the main thread, like
+     * Set once the desktop process is on its way out ([settleSynchronizationBeforeExit]) and cleared only where that exit
+     * is called off, so that the import queue's consumer starts no batch the exit would cut off halfway. Touched only on the main thread, like
      * `ImportController.preparation`.
      */
     var isLeaving = false
@@ -162,8 +162,11 @@ class AppExitController(
      * that, the stored editor draft is brought in line with the editor, written or removed, and what is still waiting
      * for its debounce (the text size, the metronome settings, the export options and the tempo and capo overrides)
      * is written, since the process ends right after.
+     *
+     * @param isCalledOff Asked once everything has settled: whether something arrived meanwhile that keeps the app open.
+     * @return Whether the process is to end.
      */
-    suspend fun settleSynchronizationBeforeExit() {
+    suspend fun settleSynchronizationBeforeExit(isCalledOff: () -> Boolean = { false }): Boolean {
         isLeaving = true
         importWork.cancel()
         // A failure or a review that is up has written nothing and has already let the import flag go, so it is dropped
@@ -196,6 +199,8 @@ class AppExitController(
             syncController.cancelSynchronization()
             withTimeoutOrNull(EXIT_SYNC_STOP_GRACE) { getSyncState().first { !isSyncing(it) } }
         }
+        isLeaving = !isCalledOff()
+        return isLeaving
     }
 
     /**

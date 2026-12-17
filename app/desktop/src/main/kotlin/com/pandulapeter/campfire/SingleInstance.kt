@@ -82,7 +82,7 @@ internal fun claimSingleInstance(
         }
         if (lock != null) {
             heldLock = lock
-            startListening(dataDirectory, onActivated)
+            startListeningForOtherInstances(dataDirectory, onActivated)
             return true
         }
         if (sendArguments(dataDirectory, arguments)) return false
@@ -134,7 +134,8 @@ private var listeningSocket: ServerSocket? = null
 
 private var listeningEndpointFile: File? = null
 
-private fun startListening(dataDirectory: File, onActivated: (arguments: List<String>) -> Unit) {
+/** Accepts other processes' files, also again after an exit that [stopListeningForOtherInstances] began was called off. */
+internal fun startListeningForOtherInstances(dataDirectory: File, onActivated: (arguments: List<String>) -> Unit) {
     val endpointFile = File(dataDirectory, ENDPOINT_FILE_NAME)
     try {
         // Whatever is there was written by a process that is gone, and a newcomer that read it would knock on a

@@ -31,6 +31,9 @@ only.
   what it staged deleted before the process ends (a review or failure on screen included; a deletion only launched
   would lose the race with a macOS quit's `performQuit`), then the pending automatic sync run may finish (up to 15 s),
   then it is stopped.
+- **A file or a link opened meanwhile keeps the app open** (macOS alone sends it to the closing process,
+  `RequestsWhileLeaving`): the settling is never cut short, and only then are the review dropped, the quit answered with
+  `cancelQuit`, the window shown, and the file opened.
 
 ## Window
 

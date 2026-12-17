@@ -191,6 +191,17 @@ internal class AppExitTest {
         assertEquals(emptyList(), stagingFolder().list().orEmpty().toList())
     }
 
+    @Test
+    fun `an exit called off by a file opened meanwhile drops the review that was up and imports the file`() = runAppTest {
+        runOnIdle { viewModel.importController.importFiles(listOf(ImportedFile(name = "songs.zip", bytes = twoSongArchive()))) }
+        waitForLibrary { viewModel.importReportState.importReport.value is ImportReport.Review }
+        assertEquals(false, runBlocking { viewModel.settleSynchronizationBeforeExit(isCalledOff = { true }) })
+        waitForLibrary { viewModel.importReportState.importReport.value == null }
+        runOnIdle { viewModel.importController.importFiles(listOf(ImportedFile(name = "opened.zip", bytes = twoSongArchive()))) }
+        waitForLibrary { viewModel.importReportState.importReport.value is ImportReport.Review }
+        assertEquals(true, runBlocking { viewModel.settleSynchronizationBeforeExit() })
+    }
+
     /** A zip of two songs, which the import reviews rather than previews. */
     private fun twoSongArchive() = ByteArrayOutputStream().also { bytes ->
         ZipOutputStream(bytes).use { zip ->

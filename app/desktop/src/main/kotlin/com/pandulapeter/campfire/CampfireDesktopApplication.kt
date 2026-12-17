@@ -54,7 +54,6 @@ import java.io.File
 import javax.swing.SwingUtilities
 import kotlin.system.exitProcess
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.mp.KoinPlatform
 
@@ -71,13 +70,15 @@ fun main(args: Array<String>) {
     val arguments = if (isScreenTour) emptyList() else args.toList()
     configureBeforeToolkit()
     val activations = Channel<Unit>(Channel.CONFLATED)
+    val onActivated = { handedOver: List<String> ->
+        openLaunchArguments(handedOver)
+        activations.trySend(Unit)
+        Unit
+    }
     val isFirstInstance = claimSingleInstance(
         dataDirectory = desktopDataDirectory(),
         arguments = arguments.withAbsolutePaths(),
-        onActivated = { arguments ->
-            openLaunchArguments(arguments)
-            activations.trySend(Unit)
-        },
+        onActivated = onActivated,
     )
     // Nothing has been started yet, so there is nothing to wind down - and Koin must not be, since its singletons
     // are what would read the library a second time.
@@ -112,33 +113,24 @@ fun main(args: Array<String>) {
         // The view model is created inside the window (which owns the ViewModelStore), but the key handler needs it here.
         val viewModel = remember { mutableStateOf<CampfireViewModel?>(null) }
         val scope = rememberCoroutineScope()
-        var isLeaving by remember { mutableStateOf(false) }
-        // Every way out ends here, once the editor's unsaved text has been dealt with. The window goes at once, and the
-        // process a little later: an import that is being written, and then the sync run an edit made just before asked
-        // for, or one that is going, are let finish first (CampfireViewModel.settleSynchronizationBeforeExit, bounded). From the moment the app decides to go,
-        // another process's files are not accepted any more: this one would only acknowledge them and exit. The lock
-        // stays until the process is gone, so a newcomer waits for it, for longer than this bounded wait (claimSingleInstance).
-        val leave = { end: () -> Unit ->
-            if (!isLeaving) {
-                isLeaving = true
-                stopListeningForOtherInstances()
-                scope.launch {
-                    viewModel.value?.settleSynchronizationBeforeExit()
-                    end()
-                }
-            }
+        val desktopExit = remember {
+            DesktopExit(
+                scope = scope,
+                settle = { isCalledOff -> viewModel.value?.settleSynchronizationBeforeExit(isCalledOff) != false },
+                onActivated = onActivated,
+            )
         }
-        val exit = { leave(::exitApplication) }
+        val exit = { desktopExit.leave(end = ::exitApplication, stay = {}) }
         // Closing the window leaves the editor as surely as Escape does, so it asks about unsaved text the same way,
         // and it waits for a save that is still being written, since exitApplication ends the process.
         val requestExit = { viewModel.value?.requestExit(exit) ?: exit() }
-        MacQuitHandlerEffect(viewModel = viewModel, leave = leave)
+        MacQuitHandlerEffect(viewModel = viewModel, leave = desktopExit::leave)
         // Set before the window is shown, which the content cannot do (see extendContentIntoTitleBar).
         var titleBar by remember { mutableStateOf<ExtendedTitleBar?>(null) }
         // Window itself, with a hook for the window before it is shown.
         SwingWindow(
             state = windowState,
-            visible = !isLeaving,
+            visible = !desktopExit.isLeaving,
             title = "Campfire",
             onCloseRequest = requestExit,
             icon = appIcon(viewModel.value),
@@ -215,7 +207,7 @@ private fun configureBeforeToolkit() {
 @Composable
 private fun MacQuitHandlerEffect(
     viewModel: State<CampfireViewModel?>,
-    leave: (end: () -> Unit) -> Unit,
+    leave: (end: () -> Unit, stay: () -> Unit) -> Unit,
 ) {
     DisposableEffect(Unit) {
         val desktop = if (Desktop.isDesktopSupported()) Desktop.getDesktop().takeIf { it.isSupported(Desktop.Action.APP_QUIT_HANDLER) } else null
@@ -226,7 +218,7 @@ private fun MacQuitHandlerEffect(
                 // The process ends with the system's reply rather than with exitApplication, after the same wait
                 // for an import and for sync as `exit`. A logout or shut down that asked waits for it, which is
                 // seconds at most but can reach the bounds of both waits together on a stalled disk or network.
-                val performQuit = { leave(response::performQuit) }
+                val performQuit = { leave(response::performQuit, response::cancelQuit) }
                 viewModel.value?.requestExit(onExit = performQuit, onCancelled = response::cancelQuit) ?: performQuit()
             }
         }
