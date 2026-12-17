@@ -91,8 +91,8 @@ class UserPreferencesSongMapsTest {
         autoScrollSpeeds = mapOf(fileName to 150),
         tagMatchMode = MatchMode.ANY,
         languageMatchMode = MatchMode.ANY,
-        tagSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
-        languageSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
+        tagSortingMode = LabelSortingMode.BY_USAGE,
+        languageSortingMode = LabelSortingMode.BY_USAGE,
     )
 
     private companion object {

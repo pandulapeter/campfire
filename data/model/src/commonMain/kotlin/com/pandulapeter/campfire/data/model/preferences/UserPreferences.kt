@@ -367,15 +367,6 @@ data class UserPreferences(
         const val MAX_BACKGROUND_WARMTH = 4
     }
 
-    /**
-     * How the values of a filter group are ordered: [BY_USAGE] puts the ones the most songs carry first, which is what a
-     * large library is filtered by, and [ALPHABETICAL] is for looking one up by its name.
-     */
-    enum class LabelSortingMode(val id: String) {
-        BY_USAGE("by_usage"),
-        ALPHABETICAL("alphabetical"),
-    }
-
     enum class SortingMode(val id: String) {
         BY_TITLE("by_title"),
         BY_ARTIST("by_artist"),

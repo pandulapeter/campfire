@@ -13,7 +13,7 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.data.model.song.Tag
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 
 /** Everything [SongFilters] shows: what the library can be filtered by, what is selected, and how. */
 @Immutable
@@ -24,7 +24,7 @@ data class SongFilterUiState(
     val selectedLanguages: Set<String> = emptySet(),
     val tagMatchMode: MatchMode = MatchMode.ANY,
     val languageMatchMode: MatchMode = MatchMode.ANY,
-    val tagSortingMode: UserPreferences.LabelSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
-    val languageSortingMode: UserPreferences.LabelSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
+    val tagSortingMode: LabelSortingMode = LabelSortingMode.BY_USAGE,
+    val languageSortingMode: LabelSortingMode = LabelSortingMode.BY_USAGE,
     val isActive: Boolean = false,
 )

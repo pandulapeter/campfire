@@ -31,6 +31,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.model.PrintSet
 import com.pandulapeter.campfire.data.source.local.implementation.model.TunerSettingsDocument
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.takesAccent
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocument
@@ -109,8 +110,8 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     foldedSections = foldedSections.mapValues { (_, keys) -> keys.toSet() }.filterValues { it.isNotEmpty() },
     tagMatchMode = MatchMode.entries.firstOrNull { it.id == tagMatchMode } ?: MatchMode.ANY,
     languageMatchMode = MatchMode.entries.firstOrNull { it.id == languageMatchMode } ?: MatchMode.ANY,
-    tagSortingMode = UserPreferences.LabelSortingMode.entries.firstOrNull { it.id == tagSortingMode } ?: UserPreferences.LabelSortingMode.BY_USAGE,
-    languageSortingMode = UserPreferences.LabelSortingMode.entries.firstOrNull { it.id == languageSortingMode } ?: UserPreferences.LabelSortingMode.BY_USAGE,
+    tagSortingMode = LabelSortingMode.entries.firstOrNull { it.id == tagSortingMode } ?: LabelSortingMode.BY_USAGE,
+    languageSortingMode = LabelSortingMode.entries.firstOrNull { it.id == languageSortingMode } ?: LabelSortingMode.BY_USAGE,
     tagColors = tagColors.filterValues { it.isNotBlank() },
     printSettings = printSettings.toModel(),
     metronomeSettings = metronomeSettings.toModel(),

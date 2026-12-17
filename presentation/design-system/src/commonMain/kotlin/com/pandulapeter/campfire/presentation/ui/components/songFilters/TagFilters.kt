@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.layout.layoutId
 import com.pandulapeter.campfire.data.model.song.Tag
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.song.tagKey
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -58,11 +58,11 @@ internal fun TagFilters(
     tags: List<Tag>,
     selectedTags: Set<String>,
     matchMode: MatchMode,
-    sortingMode: UserPreferences.LabelSortingMode,
+    sortingMode: LabelSortingMode,
     onTagClicked: (String) -> Unit,
     onClear: () -> Unit,
     onMatchModeSelected: (MatchMode) -> Unit,
-    onSortingModeSelected: (UserPreferences.LabelSortingMode) -> Unit,
+    onSortingModeSelected: (LabelSortingMode) -> Unit,
     normalizeForSearch: (String) -> String,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }

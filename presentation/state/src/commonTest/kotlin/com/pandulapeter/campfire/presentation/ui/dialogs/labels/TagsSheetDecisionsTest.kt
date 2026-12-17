@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences.LabelSortingMode
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.song.Tag
 import kotlin.test.Test
 import kotlin.test.assertEquals

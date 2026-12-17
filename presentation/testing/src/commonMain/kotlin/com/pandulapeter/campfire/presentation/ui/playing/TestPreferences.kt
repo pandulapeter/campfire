@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.playing
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 
 /** Preferences with every feature on and nothing set, for a test to copy what it is about into. */
@@ -35,6 +36,6 @@ fun testPreferences() = UserPreferences(
     foldedSections = emptyMap(),
     tagMatchMode = MatchMode.ANY,
     languageMatchMode = MatchMode.ANY,
-    tagSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
-    languageSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
+    tagSortingMode = LabelSortingMode.BY_USAGE,
+    languageSortingMode = LabelSortingMode.BY_USAGE,
 )

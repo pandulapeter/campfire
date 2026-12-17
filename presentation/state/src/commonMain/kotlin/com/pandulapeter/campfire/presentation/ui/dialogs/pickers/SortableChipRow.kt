@@ -41,7 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.unit.Dp
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.presentation.ui.components.bounceHorizontalScroll
 
 /**
@@ -65,8 +65,8 @@ internal fun <T : Any> SortableChipRow(
     key: (T) -> String,
     order: ChecklistOrder,
     refreshKey: Any?,
-    sortingMode: UserPreferences.LabelSortingMode,
-    onSortingModeSelected: (UserPreferences.LabelSortingMode) -> Unit,
+    sortingMode: LabelSortingMode,
+    onSortingModeSelected: (LabelSortingMode) -> Unit,
     chip: @Composable (T) -> Unit,
 ) = Box(
     modifier = modifier.fillMaxWidth(),

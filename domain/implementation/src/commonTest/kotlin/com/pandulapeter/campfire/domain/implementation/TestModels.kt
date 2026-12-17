@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import kotlinx.datetime.LocalDate
 
@@ -77,6 +78,6 @@ internal val TEST_PREFERENCES = UserPreferences(
     foldedSections = emptyMap(),
     tagMatchMode = MatchMode.ANY,
     languageMatchMode = MatchMode.ANY,
-    tagSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
-    languageSortingMode = UserPreferences.LabelSortingMode.BY_USAGE,
+    tagSortingMode = LabelSortingMode.BY_USAGE,
+    languageSortingMode = LabelSortingMode.BY_USAGE,
 )

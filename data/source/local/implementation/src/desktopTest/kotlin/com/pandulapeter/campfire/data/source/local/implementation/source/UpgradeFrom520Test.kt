@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.preferences.PrintSettings
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.TunerSettings
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.SongContent
@@ -197,8 +198,8 @@ class UpgradeFrom520Test {
             foldedSections = mapOf(WONDERWALL to setOf("chorus#1")),
             tagMatchMode = MatchMode.ALL,
             languageMatchMode = MatchMode.ALL,
-            tagSortingMode = UserPreferences.LabelSortingMode.ALPHABETICAL,
-            languageSortingMode = UserPreferences.LabelSortingMode.ALPHABETICAL,
+            tagSortingMode = LabelSortingMode.ALPHABETICAL,
+            languageSortingMode = LabelSortingMode.ALPHABETICAL,
             tagColors = mapOf("folk" to "green", "wedding" to "pink"),
             printSettings = PrintSettings(
                 format = PrintSettings.Format.PDF,

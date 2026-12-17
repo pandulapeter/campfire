@@ -45,7 +45,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -107,7 +107,7 @@ internal fun TagsSheet(
 ) {
     val libraryTags by libraryTagsFlow.collectAsStateWithLifecycle()
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
-    val sortingMode = userPreferences?.tagSortingMode ?: UserPreferences.LabelSortingMode.BY_USAGE
+    val sortingMode = userPreferences?.tagSortingMode ?: LabelSortingMode.BY_USAGE
     val tagColors = userPreferences?.tagColors.orEmpty()
     var query by rememberSaveable { mutableStateOf("") }
     // Saved, since the sheet outlives a recreated Activity and a row's next tap is written relative to it.

@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.tagKey
@@ -201,7 +202,7 @@ class PreferencesController(
 
     fun setSortingMode(value: UserPreferences.SortingMode) = changeUserPreferences { copy(sortingMode = value) }
 
-    fun setTagSortingMode(value: UserPreferences.LabelSortingMode) = changeUserPreferences { copy(tagSortingMode = value) }
+    fun setTagSortingMode(value: LabelSortingMode) = changeUserPreferences { copy(tagSortingMode = value) }
 
     /** [colorId] null puts the tag back to the default, which is no entry rather than an entry saying so. */
     fun setTagColor(tag: String, colorId: String?) = changeUserPreferences {
@@ -209,7 +210,7 @@ class PreferencesController(
         copy(tagColors = if (colorId == null) tagColors - key else tagColors + (key to colorId))
     }
 
-    fun setLanguageSortingMode(value: UserPreferences.LabelSortingMode) = changeUserPreferences { copy(languageSortingMode = value) }
+    fun setLanguageSortingMode(value: LabelSortingMode) = changeUserPreferences { copy(languageSortingMode = value) }
 
     fun setUiMode(value: UserPreferences.UiMode) = changeUserPreferences { copy(uiMode = value) }
 

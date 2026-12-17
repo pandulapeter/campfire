@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.song.SongLanguage
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -101,7 +101,7 @@ internal fun LanguagesSheet(
     val appLanguageCode = currentLanguage.value.code
     val libraryLanguages by libraryLanguagesFlow.collectAsStateWithLifecycle()
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
-    val sortingMode = userPreferences?.languageSortingMode ?: UserPreferences.LabelSortingMode.BY_USAGE
+    val sortingMode = userPreferences?.languageSortingMode ?: LabelSortingMode.BY_USAGE
     var query by rememberSaveable { mutableStateOf("") }
     // Saved, since the sheet outlives a recreated Activity and a row's next tap is written relative to it.
     var draft by rememberSaveable(sheetKey, stateSaver = BulkLabelDraft.saver) { mutableStateOf(BulkLabelDraft.of(songs.map { it.languages })) }
@@ -111,8 +111,8 @@ internal fun LanguagesSheet(
         val libraryCodes = libraryLanguages.map { it.code }.filterNot { it == SongLanguage.UNKNOWN }.inHeldOrder(heldLibraryCodes)
         val pickable = pickableLanguages(appLanguageCode = appLanguageCode, alsoOffer = declared + libraryCodes, normalize = songRenderer::normalize)
         val leading = when (sortingMode) {
-            UserPreferences.LabelSortingMode.BY_USAGE -> libraryCodes.distinct()
-            UserPreferences.LabelSortingMode.ALPHABETICAL -> emptyList()
+            LabelSortingMode.BY_USAGE -> libraryCodes.distinct()
+            LabelSortingMode.ALPHABETICAL -> emptyList()
         }
         leading.mapNotNull { code -> pickable.firstOrNull { it.code == code } } + pickable.filterNot { it.code in leading }
     }

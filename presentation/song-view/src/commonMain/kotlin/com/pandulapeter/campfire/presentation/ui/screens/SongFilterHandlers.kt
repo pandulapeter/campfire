@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.components.songFilters.SongFilterActions
 import com.pandulapeter.campfire.presentation.ui.components.songFilters.SongFilterUiState
@@ -45,8 +46,8 @@ fun rememberSongFilterUiState(
             selectedLanguages = songFilter.selectedLanguages,
             tagMatchMode = userPreferences?.tagMatchMode ?: MatchMode.ANY,
             languageMatchMode = userPreferences?.languageMatchMode ?: MatchMode.ANY,
-            tagSortingMode = userPreferences?.tagSortingMode ?: UserPreferences.LabelSortingMode.BY_USAGE,
-            languageSortingMode = userPreferences?.languageSortingMode ?: UserPreferences.LabelSortingMode.BY_USAGE,
+            tagSortingMode = userPreferences?.tagSortingMode ?: LabelSortingMode.BY_USAGE,
+            languageSortingMode = userPreferences?.languageSortingMode ?: LabelSortingMode.BY_USAGE,
             isActive = isSongFilterActive,
         )
     }
@@ -71,7 +72,7 @@ fun rememberSongFilterActions(
             songListState.setTagMatchMode(value)
         }
 
-        override fun setTagSortingMode(value: UserPreferences.LabelSortingMode) {
+        override fun setTagSortingMode(value: LabelSortingMode) {
             preferencesController.setTagSortingMode(value)
         }
 
@@ -87,7 +88,7 @@ fun rememberSongFilterActions(
             songListState.setLanguageMatchMode(value)
         }
 
-        override fun setLanguageSortingMode(value: UserPreferences.LabelSortingMode) {
+        override fun setLanguageSortingMode(value: LabelSortingMode) {
             preferencesController.setLanguageSortingMode(value)
         }
 

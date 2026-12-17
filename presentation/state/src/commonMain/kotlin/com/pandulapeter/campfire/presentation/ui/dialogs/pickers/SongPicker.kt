@@ -25,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.song.tagKey
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -164,8 +164,8 @@ fun SongPicker(
                         tagOrder = tagChipOrder,
                         languageOrder = languageChipOrder,
                         refreshKey = chipRefreshKey,
-                        tagSortingMode = userPreferences?.tagSortingMode ?: UserPreferences.LabelSortingMode.BY_USAGE,
-                        languageSortingMode = userPreferences?.languageSortingMode ?: UserPreferences.LabelSortingMode.BY_USAGE,
+                        tagSortingMode = userPreferences?.tagSortingMode ?: LabelSortingMode.BY_USAGE,
+                        languageSortingMode = userPreferences?.languageSortingMode ?: LabelSortingMode.BY_USAGE,
                         onTagClicked = songPickerState::toggleSongPickerTag,
                         onLanguageClicked = songPickerState::toggleSongPickerLanguage,
                         onTagSortingModeSelected = preferencesController::setTagSortingMode,
@@ -223,12 +223,12 @@ private fun PickerFilters(
     tagOrder: ChecklistOrder,
     languageOrder: ChecklistOrder,
     refreshKey: Any?,
-    tagSortingMode: UserPreferences.LabelSortingMode,
-    languageSortingMode: UserPreferences.LabelSortingMode,
+    tagSortingMode: LabelSortingMode,
+    languageSortingMode: LabelSortingMode,
     onTagClicked: (String) -> Unit,
     onLanguageClicked: (String) -> Unit,
-    onTagSortingModeSelected: (UserPreferences.LabelSortingMode) -> Unit,
-    onLanguageSortingModeSelected: (UserPreferences.LabelSortingMode) -> Unit,
+    onTagSortingModeSelected: (LabelSortingMode) -> Unit,
+    onLanguageSortingModeSelected: (LabelSortingMode) -> Unit,
 ) {
     val appLanguageCode = currentLanguage.value.code
     val tags = remember(filters.tags, tagSortingMode) { filters.tags.orderedBy(tagSortingMode) }

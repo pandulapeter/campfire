@@ -25,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.layout.layoutId
 import com.pandulapeter.campfire.data.model.song.SongLanguage
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -54,11 +54,11 @@ internal fun LanguageFilters(
     languages: List<SongLanguage>,
     selectedLanguages: Set<String>,
     matchMode: MatchMode,
-    sortingMode: UserPreferences.LabelSortingMode,
+    sortingMode: LabelSortingMode,
     onLanguageClicked: (String) -> Unit,
     onClear: () -> Unit,
     onMatchModeSelected: (MatchMode) -> Unit,
-    onSortingModeSelected: (UserPreferences.LabelSortingMode) -> Unit,
+    onSortingModeSelected: (LabelSortingMode) -> Unit,
     normalizeForSearch: (String) -> String,
 ) {
     var isExpanded by rememberSaveable { mutableStateOf(false) }

@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.components.labels
 
 import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.data.model.song.Tag
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -42,8 +42,8 @@ class LabelOrderTest {
     fun `tags ordered by usage keep the order the library counted them in`() {
         val tags = listOf(Tag("rock", 5), Tag("Blues", 3), Tag("ács", 1))
 
-        assertEquals(tags, tags.orderedBy(UserPreferences.LabelSortingMode.BY_USAGE))
-        assertEquals(listOf("ács", "Blues", "rock"), tags.orderedBy(UserPreferences.LabelSortingMode.ALPHABETICAL).map { it.name })
+        assertEquals(tags, tags.orderedBy(LabelSortingMode.BY_USAGE))
+        assertEquals(listOf("ács", "Blues", "rock"), tags.orderedBy(LabelSortingMode.ALPHABETICAL).map { it.name })
     }
 
     @Test
@@ -51,10 +51,10 @@ class LabelOrderTest {
         val languages = listOf(SongLanguage("hu", 4), SongLanguage(SongLanguage.UNKNOWN, 3), SongLanguage("en", 2), SongLanguage("de", 1))
         val names = mapOf("hu" to "Hungarian", "en" to "English", "de" to "German", SongLanguage.UNKNOWN to "Aaa")
 
-        assertEquals(languages, languages.orderedBy(UserPreferences.LabelSortingMode.BY_USAGE) { names.getValue(it) })
+        assertEquals(languages, languages.orderedBy(LabelSortingMode.BY_USAGE) { names.getValue(it) })
         assertEquals(
             listOf("en", "de", "hu", SongLanguage.UNKNOWN),
-            languages.orderedBy(UserPreferences.LabelSortingMode.ALPHABETICAL) { names.getValue(it) }.map { it.code },
+            languages.orderedBy(LabelSortingMode.ALPHABETICAL) { names.getValue(it) }.map { it.code },
         )
     }
 }

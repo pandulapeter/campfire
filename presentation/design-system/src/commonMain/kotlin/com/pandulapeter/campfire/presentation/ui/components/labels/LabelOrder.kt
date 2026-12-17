@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.components.labels
 
 import com.pandulapeter.campfire.data.model.song.SongLanguage
 import com.pandulapeter.campfire.data.model.song.Tag
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.library.isCombiningMark
 import com.pandulapeter.campfire.data.model.library.withoutAccent
 
@@ -28,9 +28,9 @@ fun <T> List<T>.sortedAlphabeticallyBy(label: (T) -> String): List<T> =
  * The library's tags in the order the user picked for them. They arrive most used first (`ScreenData.tags`), so only
  * the alphabet has anything to do.
  */
-fun List<Tag>.orderedBy(sortingMode: UserPreferences.LabelSortingMode) = when (sortingMode) {
-    UserPreferences.LabelSortingMode.BY_USAGE -> this
-    UserPreferences.LabelSortingMode.ALPHABETICAL -> sortedAlphabeticallyBy { it.name }
+fun List<Tag>.orderedBy(sortingMode: LabelSortingMode) = when (sortingMode) {
+    LabelSortingMode.BY_USAGE -> this
+    LabelSortingMode.ALPHABETICAL -> sortedAlphabeticallyBy { it.name }
 }
 
 /**
@@ -39,11 +39,11 @@ fun List<Tag>.orderedBy(sortingMode: UserPreferences.LabelSortingMode) = when (s
  * a language, and "Unknown" among the U's would read as one.
  */
 fun List<SongLanguage>.orderedBy(
-    sortingMode: UserPreferences.LabelSortingMode,
+    sortingMode: LabelSortingMode,
     label: (code: String) -> String,
 ) = when (sortingMode) {
-    UserPreferences.LabelSortingMode.BY_USAGE -> this
-    UserPreferences.LabelSortingMode.ALPHABETICAL -> partition { it.code != SongLanguage.UNKNOWN }.let { (languages, unknown) ->
+    LabelSortingMode.BY_USAGE -> this
+    LabelSortingMode.ALPHABETICAL -> partition { it.code != SongLanguage.UNKNOWN }.let { (languages, unknown) ->
         languages.sortedAlphabeticallyBy { label(it.code) } + unknown
     }
 }

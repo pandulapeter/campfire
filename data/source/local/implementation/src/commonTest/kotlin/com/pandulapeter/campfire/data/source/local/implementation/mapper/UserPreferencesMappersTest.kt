@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.model.TunerSet
 import com.pandulapeter.campfire.data.source.local.implementation.model.PrintSettingsDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocumentFormat
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
+import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.source.local.implementation.model.UserPreferencesDocument
 import kotlin.test.Test
@@ -324,15 +325,15 @@ internal class UserPreferencesMappersTest {
             tagMatchMode = "sometimes",
             languageMatchMode = MatchMode.ALL.id,
             tagSortingMode = "by_color",
-            languageSortingMode = UserPreferences.LabelSortingMode.ALPHABETICAL.id,
+            languageSortingMode = LabelSortingMode.ALPHABETICAL.id,
         ).toModel()
 
         assertEquals(UserPreferences.SortingMode.BY_ARTIST, preferences.sortingMode)
         assertEquals(UserPreferences.UiMode.DARK, preferences.uiMode)
         assertEquals(MatchMode.ANY, preferences.tagMatchMode)
         assertEquals(MatchMode.ALL, preferences.languageMatchMode)
-        assertEquals(UserPreferences.LabelSortingMode.BY_USAGE, preferences.tagSortingMode)
-        assertEquals(UserPreferences.LabelSortingMode.ALPHABETICAL, preferences.languageSortingMode)
+        assertEquals(LabelSortingMode.BY_USAGE, preferences.tagSortingMode)
+        assertEquals(LabelSortingMode.ALPHABETICAL, preferences.languageSortingMode)
     }
 
     @Test
