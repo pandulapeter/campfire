@@ -144,6 +144,23 @@ data class SongGridBacking(
             else -> styles[it.environment]
         }
     }
+
+    /**
+     * The name of each of the song's own styles in the order the backing first plays it, null standing for the automatic
+     * style; a built-in named by its id alone, which the song does not hold, is left out.
+     */
+    fun styleNamesInPlayOrder(): List<String?> = heard
+        .mapNotNull { bar ->
+            when {
+                bar.sung != null -> sungStyles[bar.sung]
+                bar.isTab -> tabStyles[bar.environment]
+                bar.isTune -> tuneStyles[bar.environment]
+                else -> styles[bar.environment]
+            }
+        }
+        .filter { it.origin == null }
+        .map { it.style?.name ?: it.name }
+        .distinct()
 }
 
 /**

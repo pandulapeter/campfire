@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_automatic
@@ -46,7 +48,7 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The song's styles in one line scrolling sideways at the head of the song editor's Visual pane, each a [StyleNameChip]
- * naming it in full as the parts' heads do (the song's first, "Automatic" where the song names none), then New style
+ * naming it in full as the parts' heads do, in the order the song first plays them ("Automatic" the song's where it names none), then New style
  * ([onNewStyle]). Each end fades out while there are styles past it, masked, the row standing on the page or on the side
  * panel. Where [selected] is given (the side panel's row) the chips are a radio group, the style the panel
  * edits filled in the accent (the song's where null); else each is a button opening that style ([onPicked]).
@@ -64,7 +66,9 @@ internal fun SongStylesRow(
     onNewStyle: (() -> Unit)?,
 ) {
     val builtIns by styles.builtIns.collectAsStateWithLifecycle()
-    val chips = remember(reading, builtIns) { songStyleChipsOf(reading, builtIns) }
+    val tabs = session.tabs
+    val tunes = session.tunes
+    val chips = remember(reading, builtIns, tabs, tunes) { songStyleChipsOf(reading, builtIns, tabs, tunes) }
     val heard by rememberHeardStyle(session)
     val automatic = stringResource(Res.string.backing_songs_style_automatic)
     val editLabel = stringResource(Res.string.edit_style)
@@ -103,9 +107,13 @@ internal fun SongStylesRow(
 internal data class StyleRowSelection(val styleName: String?)
 
 /** The song's styles the row lists: every one it holds ([styleChipsOf]), or the automatic style alone where it holds none. */
-internal fun songStyleChipsOf(reading: BackingDraftReading, builtIns: List<Pair<String, BackingStyle>>?) =
-    styleChipsOf(reading, songOrigin = null, styleOrigins = emptyMap(), builtIns = builtIns, isSongs = true)
-        .ifEmpty { listOf(StyleChip(name = null, isEdited = false)) }
+internal fun songStyleChipsOf(
+    reading: BackingDraftReading,
+    builtIns: List<Pair<String, BackingStyle>>?,
+    tabs: TabPlayer?,
+    tunes: Map<Int, PlayableTune>,
+) = styleChipsOf(reading, songOrigin = null, styleOrigins = emptyMap(), builtIns = builtIns, tabs = tabs, tunes = tunes, isSongs = true)
+    .ifEmpty { listOf(StyleChip(name = null, isEdited = false)) }
 
 /** New style at the end of the row: an outlined chip of the styles' height holding a plus. */
 @Composable

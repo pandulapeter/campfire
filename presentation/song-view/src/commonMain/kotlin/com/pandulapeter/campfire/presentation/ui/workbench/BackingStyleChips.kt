@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.grid.PlayableTune
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -57,6 +59,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.backing.isStyleEdited
+import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.controls.CHIP_GAP
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
@@ -65,7 +68,7 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The chart's styles as one line of chips scrolling sideways, a radio group, shown only where sections play more than
- * one: the song's first, then each style a section plays, the one picked being the style the step grid edits and the
+ * one, in the order the song first plays them, the one picked being the style the step grid edits and the
  * saves act on ([BackingSession.edit]). Each carries its own name and `*` while it differs from the version it was picked
  * or saved as (none for a song's own styles, [isSongs], which have no saved version), and the one heard is marked while
  * the loop plays. A chip coming or going slides in or out of the row. Where [onNewStyle] is given (a song's style
@@ -85,7 +88,11 @@ internal fun BackingStyleChips(
     onNewStyle: (() -> Unit)?,
 ) {
     val builtIns by styles.builtIns.collectAsStateWithLifecycle()
-    val chips = remember(reading, songOrigin, styleOrigins, builtIns, isSongs) { styleChipsOf(reading, songOrigin, styleOrigins, builtIns, isSongs) }
+    val tabs = session.tabs
+    val tunes = session.tunes
+    val chips = remember(reading, songOrigin, styleOrigins, builtIns, tabs, tunes, isSongs) {
+        styleChipsOf(reading, songOrigin, styleOrigins, builtIns, tabs, tunes, isSongs)
+    }
     val heard by rememberHeardStyle(session)
     // The chips are kept while the row slides away, so that it leaves with what it showed.
     val shown = remember { ShownChips() }
@@ -165,24 +172,30 @@ private class ShownChips {
 }
 
 /**
- * The chips of the styles [reading] plays: the song's first (by its name, or none where the song plays the automatic
- * style), then each a section plays, edited where it differs from the version its origin names; in a song's file
- * ([isSongs]), which keeps every style it holds, then the styles of the song's meter nothing plays.
+ * The chips of the styles [reading] plays, the song's (of no name where it plays the automatic style) among them, each
+ * edited where it differs from the version its origin names; in a song's file ([isSongs]), which keeps every style it
+ * holds, the styles of the song's meter nothing plays too. They stand in the order the backing first plays them, its tabs
+ * read for [tabs] and its ABC tunes being [tunes], as the loop's are; those it plays nowhere follow, the song's first.
  */
 internal fun styleChipsOf(
     reading: BackingDraftReading,
     songOrigin: StyleOrigin?,
     styleOrigins: Map<String, StyleOrigin>,
     builtIns: List<Pair<String, BackingStyle>>?,
+    tabs: TabPlayer? = null,
+    tunes: Map<Int, PlayableTune> = emptyMap(),
     isSongs: Boolean = false,
 ): List<StyleChip> {
     val songs = reading.style
     val styles = if (isSongs) reading.heldStyles.filter { it in reading.styles || it.fits(reading.timeSignature) } else reading.styles
     val automatic = if (songs == null && styles.isNotEmpty()) listOf(StyleChip(name = null, isEdited = false)) else emptyList()
-    return automatic + styles.map { style ->
+    val chips = automatic + styles.map { style ->
         val origin = if (style.name == songs?.name) songOrigin else styleOrigins[style.name]
         StyleChip(name = style.name, isEdited = isStyleEdited(style = style, origin = origin, builtIns = builtIns))
     }
+    if (chips.size < 2) return chips
+    val played = songGridBackingOf(reading.song, reading.text, builtIns, tabs, tunes)?.styleNamesInPlayOrder().orEmpty()
+    return chips.sortedBy { chip -> played.indexOf(chip.name).let { if (it < 0) played.size else it } }
 }
 
 /** The New style chip's key, which no style's name can be: a name never holds a control character. */
