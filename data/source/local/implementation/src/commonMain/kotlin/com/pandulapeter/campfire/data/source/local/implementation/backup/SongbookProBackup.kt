@@ -40,7 +40,8 @@ import kotlinx.serialization.json.JsonPrimitive
  * own text is already ChordPro; what SongbookPro keeps beside it (the title, the artist, the key, the capo, the tempo,
  * the time signature, the duration, the copyright, a link, the folders it is filed in) is written into its header,
  * except where the text declares the same thing itself. What has no place in a file - a transposition, which Campfire
- * keeps per device, the zoom, the drawings - is not carried over.
+ * keeps per device, the zoom, the drawings - is not carried over. A set that plays a song at another capo does move its
+ * shapes, see [setlistSong].
  */
 internal object SongbookProBackup {
 
@@ -100,11 +101,12 @@ internal object SongbookProBackup {
             // A song that is a PDF or a picture in SongbookPro keeps its file outside the backup, and has no text here.
             if (song.isDeleted || content == null) return@mapNotNull null
             val title = song.text("name")
+            val declaresCapo = ChordProParser.parseMetadata(content).capo != null
             val file = ImportedFile(
                 name = ForeignSongHeader.uniqueName(base = title ?: "untitled", extension = LibraryFiles.SONG_EXTENSION, usedNames = usedNames),
-                bytes = songText(song = song, title = title, content = content, folderNames = folderNames).encodeToByteArray(),
+                bytes = songText(song = song, title = title, content = content, declaresCapo = declaresCapo, folderNames = folderNames).encodeToByteArray(),
             )
-            song.int("Id")?.let { id -> songFiles[id] = SongFile(name = file.name, capo = song.capo ?: 0) }
+            song.int("Id")?.let { id -> songFiles[id] = SongFile(name = file.name, capo = song.capo ?: 0, declaresCapo = declaresCapo) }
             file
         }
         val setlists = library.array("sets").orEmpty().mapIndexedNotNull { index, element ->
@@ -120,11 +122,7 @@ internal object SongbookProBackup {
                 .mapNotNull { it as? JsonObject }
                 .filter { !it.isDeleted && (it.int("ItemType") ?: SONG_ITEM_TYPE) == SONG_ITEM_TYPE }
                 .sortedBy { it.int("Order") ?: Int.MAX_VALUE }
-                .mapNotNull { entry ->
-                    val song = entry.int("SongId")?.let(songFiles::get) ?: return@mapNotNull null
-                    // Only a capo the set plays the song with differently is an override; the song's own is in its file.
-                    SetlistSongDocument(file = song.name, capo = entry.int("Capo")?.takeIf { it in Song.CAPO_RANGE && it != song.capo })
-                }
+                .mapNotNull { entry -> entry.int("SongId")?.let(songFiles::get)?.let { song -> setlistSong(song, capo = entry.capo) } }
             ImportedFile(
                 name = ForeignSongHeader.uniqueName(base = title, extension = LibraryFiles.SETLIST_EXTENSION, usedNames = usedNames),
                 bytes = SetlistDocumentFormat.encode(SetlistDocument(title = title, date = date, songs = entries)).encodeToByteArray(),
@@ -148,8 +146,11 @@ internal object SongbookProBackup {
 
     private fun parseObject(text: String) = ShallowJson.parse(text) as? JsonObject
 
-    private fun songText(song: JsonObject, title: String?, content: String, folderNames: Map<Int, String>): String {
-        val shift = shapesShift(content, capo = song.capo ?: 0)
+    private fun songText(song: JsonObject, title: String?, content: String, declaresCapo: Boolean, folderNames: Map<Int, String>): String {
+        // SongbookPro keeps a song's chords and key as they sound and shows them moved down by its capo (a song in Am with a
+        // capo on 2 reads "Am (Gm)" and is played in Gm shapes), where a Campfire file's chords and {key} are the shapes its
+        // capo raises. A capo the text declares itself is the text's own statement about its chords, so it is left as written.
+        val shift = if (declaresCapo) 0 else -(song.capo ?: 0)
         return ForeignSongHeader.songText(content.shapes(shift)) {
             directive("title", title, "t")
             directive("subtitle", song.text("subTitle"), "st", "su")
@@ -168,12 +169,15 @@ internal object SongbookProBackup {
     }
 
     /**
-     * How far [content]'s chords move to be the ones the hands play under [capo]. SongbookPro keeps a song's chords and
-     * key as they sound and shows them moved down by its capo (a song in Am with a capo on 2 reads "Am (Gm)" and is
-     * played in Gm shapes), where a Campfire file's chords and `{key}` are the shapes its capo raises. A capo the text
-     * declares itself is the text's own statement about its chords, so such a text is left as written.
+     * [song] as a set plays it at [capo]. Only a capo other than the song's own, which is in its file, is an override. It
+     * leaves what sounds as it is in SongbookPro, where Campfire's would raise it, so the file's shapes move by as much the
+     * other way: a song in Am written as Gm above its capo of 2 is played as Em (three lower) at 5, and as Am (two higher)
+     * at 0. Shapes a text's own `{capo}` left as written are not known to be lowered by it, so they stay.
      */
-    private fun shapesShift(content: String, capo: Int) = if (capo == 0 || ChordProParser.parse(content).metadata.capo != null) 0 else -capo
+    private fun setlistSong(song: SongFile, capo: Int?): SetlistSongDocument {
+        val playedAt = capo?.takeIf { it != song.capo } ?: return SetlistSongDocument(file = song.name)
+        return SetlistSongDocument(file = song.name, transposition = if (song.declaresCapo) 0 else song.capo - playedAt, capo = playedAt)
+    }
 
     /** The text moved by [shift]; tab frets are counted from the capo, so they stay. */
     private fun String.shapes(shift: Int) = if (shift == 0) this else ChordProTransposer.transposeText(this, semitones = shift, capo = shift)
@@ -212,7 +216,8 @@ internal object SongbookProBackup {
         }
     }
 
-    private class SongFile(val name: String, val capo: Int)
+    /** @param declaresCapo Whether the song's text names its capo itself, its chords then being written as that capo's shapes. */
+    private class SongFile(val name: String, val capo: Int, val declaresCapo: Boolean)
 
     /** The keys in the order SongbookPro numbers them, from A, spelled the way the charts of those keys usually are. */
     private val KEYS = listOf("A", "Bb", "B", "C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab")

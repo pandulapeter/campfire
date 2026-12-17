@@ -137,7 +137,8 @@ with type but on iOS, for the share extension. Input shapes are in each reader's
 - Songs are named by title, numbered within the batch, which is what the setlists point at. Transpositions are not
   carried over.
 - **SongbookPro's chords and key are what sounds**: a song with a capo has its chords and key moved down into the shapes
-  Campfire's capo raises, unless its text declares a `{capo}` itself.
+  Campfire's capo raises, unless its text declares a `{capo}` itself. A set's other capo keeps the key there, so its
+  entry is transposed by the difference the other way.
 - JSON is bounded in depth and tokens before parsing (deeper overflows the parser's stack, more builds a tree past the
   heap) and when walked. Only OpenSong's sets become setlists. JustChords' `.justchords` is read as JSON by its name,
   never sniffed.

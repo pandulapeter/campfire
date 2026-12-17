@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.source.local.implementation.model.SetlistDocumentFormat
 import kotlin.test.Test
@@ -155,6 +156,36 @@ internal class SongbookProBackupTest {
         assertEquals("2021-08-08", document.title)
         assertEquals("2021-08-08", document.date)
         assertEquals(listOf("Second.cho" to 3, "First.cho" to null), document.songs.map { it.file to it.capo })
+    }
+
+    /**
+     * A song SongbookPro keeps in Am is in Am whatever its capo: at 2 its file is written in Gm shapes. A set playing it at
+     * 5 shows Em shapes there, so the file's shapes go down three for Campfire's capo to raise back to Am; one playing it
+     * open shows Am itself, so they go up two.
+     */
+    @Test
+    fun `a song a set plays at another capo keeps sounding in its key with the shapes of that capo`() {
+        val files = read(
+            """{"Id": 1, "name": "Lower", "key": 15, "Capo": 2, "content": "[Am]La"}""",
+            """{"Id": 2, "name": "Open", "key": 15, "Capo": 2, "content": "[Am]La"}""",
+            """{"Id": 3, "name": "Put on", "key": 15, "Capo": 0, "content": "[Am]La"}""",
+            """{"Id": 4, "name": "Own", "key": 15, "Capo": 2, "content": "{capo: 2}\n[Am]La"}""",
+            sets = """[{"details": {"Id": 7, "name": "Set", "Deleted": 0}, "contents": [
+                {"Order": 0, "SongId": 1, "Capo": 5, "ItemType": 1, "Deleted": 0},
+                {"Order": 1, "SongId": 2, "Capo": 0, "ItemType": 1, "Deleted": 0},
+                {"Order": 2, "SongId": 3, "Capo": 2, "ItemType": 1, "Deleted": 0},
+                {"Order": 3, "SongId": 4, "Capo": 5, "ItemType": 1, "Deleted": 0}
+            ]}]""",
+        )
+
+        val entries = SetlistDocumentFormat.decode(files.single { it.name.endsWith(".setlist.json") }.bytes.decodeToString()).songs
+        val shapes = entries.map { entry ->
+            val text = files.single { it.name == entry.file }.bytes.decodeToString()
+            Regex("""\[(\w+)]""").find(ChordProTransposer.transposeText(text, semitones = entry.transposition))!!.groupValues[1]
+        }
+        assertEquals(listOf("Em", "Am", "Gm", "Am"), shapes)
+        assertEquals(listOf<Int?>(5, 0, 2, 5), entries.map { it.capo })
+        assertEquals(listOf(-3, 2, -2, 0), entries.map { it.transposition })
     }
 
     @Test
