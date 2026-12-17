@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.IncomingContent
 import com.pandulapeter.campfire.data.model.importing.StagedFile
 import com.pandulapeter.campfire.data.model.importing.StagedFileMissingException
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.library.LibraryFileSizes
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.recovering
@@ -29,6 +30,7 @@ import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.implementation.base.RepositoryEnvironment
 import com.pandulapeter.campfire.data.source.local.api.ImageLocalSource
 import com.pandulapeter.campfire.data.source.local.api.ImageShelf
+import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,13 +51,15 @@ import org.koin.core.annotation.Single
  * would prune the pictures of songs not read yet). Unlike a cover, a picture exists nowhere else once deleted here and
  * synced, so a prune deletes only where it is sure: under [keeping], which every write of a picture and the songs naming
  * it holds, from the songs as the repository holds them at that moment, and only once every song file of the folder is
- * among them (one that could not be read may name the picture). A sync run writes pictures before the songs naming them,
+ * among them (one that could not be read may name the picture) and the folder itself is there (one moved away from outside
+ * the app lists as empty, and comes back naming every picture it did). A sync run writes pictures before the songs naming them,
  * read only as its refreshes catch up, so it holds the pruning for its whole length ([withPruningHeld]).
  */
 @Single
 internal class ImageRepositoryImpl(
     private val imageLocalSource: ImageLocalSource,
     private val songRepository: SongRepository,
+    private val libraryFileLocalSource: LibraryFileLocalSource,
     private val editorDraftRepository: EditorDraftRepository,
     private val environment: RepositoryEnvironment,
 ) : ImageRepository {
@@ -447,6 +451,10 @@ internal class ImageRepositoryImpl(
             if (named == prunedFor && !mayHaveStrays) return@withLock
             val unnamed = imageLocalSource.listImageNames(ImageShelf.LIBRARY).filter { it !in named && it !in editorImages }
             if (unnamed.isNotEmpty()) {
+                if (libraryFileLocalSource.isFolderMissing(LibraryCollections.SONGS)) {
+                    environment.logger.log("Kept ${unnamed.size} files no song names: the songs' folder is missing.")
+                    return@withLock
+                }
                 val read = songs.mapTo(mutableSetOf()) { it.fileName }
                 val unread = songRepository.loadSongFileSizes().keys.filter { it !in read }
                 if (unread.isNotEmpty()) {

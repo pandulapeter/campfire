@@ -84,7 +84,7 @@ New cached repositories extend it. `commonTest` covers these rules, none visible
 - `ImageRepositoryImpl` prunes like the covers (after a finished read, skipped when the named set is unchanged and no
   picture was written or let go since), but only under `withImagesKept`'s lock, from `loadSongsIfNeeded` (never the
   state that asked), and never while a song file of the folder is missing from the list (unreadable or too large: it may
-  name the picture). The editor's held names (or, until it reports, its saved draft's) are kept too. What the editor's
+  name the picture) or the songs' folder itself is missing (moved away in a file manager, it lists as empty). The editor's held names (or, until it reports, its saved draft's) are kept too. What the editor's
   text has named since it opened is copied to the draft shelf before it is pruned, and kept there until the process
   ends, for an Undo after Save or a line cut from one song and pasted into another.
 - An import, a Save, and the placeholder's Add store pictures and write their songs inside one `withImagesKept`, so a

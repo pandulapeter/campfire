@@ -41,6 +41,7 @@ class ImageRepositoryImplTest {
     private val local = FakeImageLocalSource()
     private val songs = MutableStateFlow<DataState<List<Song>>>(DataState.Idle(emptyList()))
     private var songFiles = emptySet<String>()
+    private var isSongFolderMissing = false
 
     @Test
     fun `a picture is named by its content and its format whatever it arrived as`() = runTest {
@@ -259,6 +260,21 @@ class ImageRepositoryImplTest {
         runCurrent()
 
         assertTrue(NAME in local.shelves.getValue(ImageShelf.LIBRARY))
+    }
+
+    @Test
+    fun `nothing is pruned while the songs’ folder is gone - and pruning resumes once it is back`() = runTest {
+        repository()
+        local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
+        isSongFolderMissing = true
+        publish()
+        runCurrent()
+        assertTrue(NAME in local.shelves.getValue(ImageShelf.LIBRARY))
+
+        isSongFolderMissing = false
+        publish(song("a.cho"))
+        runCurrent()
+        assertTrue(NAME !in local.shelves.getValue(ImageShelf.LIBRARY))
     }
 
     @Test
@@ -618,6 +634,7 @@ class ImageRepositoryImplTest {
     ) = ImageRepositoryImpl(
         imageLocalSource = local,
         songRepository = RecordingSongRepository(songs = songs, songFileNames = { songFiles }),
+        libraryFileLocalSource = FakeSongFolder(isMissing = { isSongFolderMissing }),
         editorDraftRepository = object : EditorDraftRepository {
             override suspend fun loadEditorDraft() = if (draftReadFails) throw LibraryStorageException("Not readable now.") else draft
 
