@@ -49,14 +49,23 @@ class WriteListingTest(unittest.TestCase):
 
     def run_listing(self, platform="IOS", locales=("en-US", "de-DE", "de-AT"), info_locales=None,
                     info_state="PREPARE_FOR_SUBMISSION", has_earlier=True, write_listings=True, refuse=None,
-                    pages=()):
+                    pages=(), conflicting=(), created_elsewhere=()):
         calls = []
         info_locales = locales if info_locales is None else info_locales
 
         def request(method, path, body=None, missing_ok=False, conflict_ok=False):
+            nonlocal info_locales
             calls.append((method, path, body))
             if refuse and method == "PATCH" and path.startswith(refuse):
                 raise SystemExit(1)
+            if method == "POST" and path == "/appInfoLocalizations":
+                # The other platform's job creates its languages first; App Store Connect answers 409 to the second.
+                info_locales = tuple(info_locales) + tuple(created_elsewhere)
+                if body["data"]["attributes"]["locale"] in conflicting:
+                    if not conflict_ok:
+                        raise SystemExit(1)
+                    return None
+                return {"data": {"id": "created"}}
             if path.endswith("/appStoreVersionLocalizations"):
                 return {"data": [{"id": f"v-{locale}", "attributes": {"locale": locale}} for locale in locales]}
             if path.endswith("/appInfos"):
@@ -156,6 +165,17 @@ class WriteListingTest(unittest.TestCase):
         self.assertFalse(failed)
         self.assertNotIn("/appInfoLocalizations", posts)
         self.assertEqual(1, len(posts["/appStoreVersionLocalizations"]))
+
+    def test_a_language_the_other_platforms_job_created_meanwhile_is_no_failure(self):
+        _, _, failed, posts = self.run_listing(
+            platform="MAC_OS", locales=("en-US",), info_locales=("en-US",), conflicting=("de-DE",), created_elsewhere=("de-DE",),
+        )
+        self.assertFalse(failed)
+        self.assertEqual(["de-DE"], [item["attributes"]["locale"] for item in posts["/appInfoLocalizations"]])
+
+    def test_a_language_still_missing_after_a_conflict_fails_the_run(self):
+        _, _, failed, _ = self.run_listing(locales=("en-US",), info_locales=("en-US",), conflicting=("de-DE",))
+        self.assertTrue(failed)
 
     def test_the_mac_creates_a_language_with_the_ios_urls_and_name(self):
         _, _, failed, posts = self.run_listing(platform="MAC_OS", locales=("en-US",), info_locales=("en-US",))

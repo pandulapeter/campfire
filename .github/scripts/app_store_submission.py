@@ -268,12 +268,20 @@ def create_app_info_localizations(info, localizations, missing, listings):
         privacy_policy = own if page_exists(own) else english
         if privacy_policy:
             attributes["privacyPolicyUrl"] = privacy_policy
-        # A name another app holds is refused here with Apple's message, which fails the run before the submission.
-        request("POST", "/appInfoLocalizations", {"data": {
+        # The iOS and the Mac jobs share the app info and run at once, so the other one may have created the language since
+        # it was read: a conflict is a failure only where the language is still missing then. A name another app holds is
+        # refused with a conflict too, Apple's message printed above, which fails the run before the submission.
+        created = request("POST", "/appInfoLocalizations", {"data": {
             "type": "appInfoLocalizations", "attributes": attributes,
             "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info["id"]}}},
-        }})
-        print(f"Created the app info's {locale} localization, for the app's {code}, its privacy policy {privacy_policy}.")
+        }}, conflict_ok=True)
+        if created is not None:
+            print(f"Created the app info's {locale} localization, for the app's {code}, its privacy policy {privacy_policy}.")
+        elif any(item["attributes"]["locale"] == locale
+                 for item in request("GET", f"/appInfos/{info['id']}/appInfoLocalizations")["data"]):
+            print(f"The app info's {locale} localization, for the app's {code}, was created by the other platform's job.")
+        else:
+            fail(f"The app info's {locale} localization could not be created; App Store Connect's answer is above.")
 
 
 def app_info_localizations(app_id):
