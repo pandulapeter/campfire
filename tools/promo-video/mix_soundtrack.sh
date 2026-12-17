@@ -73,5 +73,6 @@ premix="$STEMS/premix.wav"
 ffmpeg -loglevel error -y "${inputs[@]}" -filter_complex "$graph" -map "[mix]" -t "$(python3 -c "print(20 * $BAR)")" -c:a pcm_f32le "$premix"
 loudness="$(ffmpeg -i "$premix" -af ebur128 -f null - 2>&1 | awk '/I:/ { value = $2 } END { print value }')"
 gain="$(python3 -c "print(-13.5 - ($loudness))")"
-ffmpeg -loglevel error -y -i "$premix" -c:a aac -b:a 256k \
+# macOS's own AAC encoder: ffmpeg's left a full-scale click in the finale's first bar.
+ffmpeg -loglevel error -y -i "$premix" -c:a aac_at -b:a 256k \
   -af "volume=${gain}dB,aresample=192000,alimiter=limit=0.7:attack=3:release=60:level=disabled,aresample=48000,afade=t=out:st=$(python3 -c "print(20 * $BAR - 0.8)"):d=0.8" "$OUT"
