@@ -15,6 +15,8 @@ import com.pandulapeter.campfire.data.source.local.implementation.storage.file.F
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.ScanEntry
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StorageDirectory
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StoredFileInfo
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -74,6 +76,7 @@ class SongLocalSourceImplTest {
     /** A storage whose files have the dates they are written with, telling which of them were read. */
     private class DatedStorage(private val files: InMemoryFileStorage = InMemoryFileStorage()) : FileStorage by files {
         private val dates = mutableMapOf<String, Long>()
+        private val readNamesLock = Mutex()
         val readNames = mutableListOf<String>()
 
         suspend fun write(name: String, text: String, date: Long) {
@@ -85,7 +88,9 @@ class SongLocalSourceImplTest {
 
         override suspend fun info(directory: StorageDirectory, name: String) = files.info(directory, name)?.let(::dated)
 
-        override suspend fun readText(directory: StorageDirectory, name: String) = files.readText(directory, name).also { readNames += name }
+        // The source reads its files in parallel on Dispatchers.Default, so two reads can land here at once.
+        override suspend fun readText(directory: StorageDirectory, name: String) =
+            files.readText(directory, name).also { readNamesLock.withLock { readNames += name } }
 
         override suspend fun listForScan(directory: StorageDirectory) = super.listForScan(directory)
 
