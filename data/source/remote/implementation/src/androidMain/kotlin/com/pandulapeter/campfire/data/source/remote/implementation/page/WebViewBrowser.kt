@@ -14,6 +14,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ServiceWorkerClient
 import android.webkit.ServiceWorkerController
 import android.webkit.WebResourceError
@@ -24,11 +25,11 @@ import android.webkit.WebStorage
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.pandulapeter.campfire.data.source.remote.implementation.network.isPublicHttpsAddress
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlin.coroutines.resume
 
 /**
  * A page in a `WebView` laid out at the screen's size but attached to no window, so it is drawn as a phone would show it
@@ -40,7 +41,9 @@ import kotlin.coroutines.resume
  * [WebViewClient.shouldInterceptRequest] (and a service worker's in its [ServiceWorkerClient]), `data:` and `blob:`
  * addresses aside, which go nowhere. Cookies are the app's own `WebView` jar, which nothing else in the app uses;
  * third-party ones are refused. The jar, the page's storage, and the cache are process-wide and kept on disk, so [close]
- * empties them: nothing a page left outlives its read.
+ * empties them: nothing a page left outlives its read. The page's process may die under it (it crashed, or the system took
+ * its memory), which is a page that failed to load; of its view nothing may be asked from then on but [WebView.destroy], so
+ * the cache alone waits for the next read's [close].
  */
 @SuppressLint("SetJavaScriptEnabled")
 internal class WebViewBrowser private constructor(private val webView: WebView) : OffscreenBrowser {
@@ -53,6 +56,9 @@ internal class WebViewBrowser private constructor(private val webView: WebView) 
 
     @Volatile
     private var isUnreachable = false
+
+    /** Completed once the page's process has ended, after which no script is ever answered; main thread only. */
+    private val rendererGone = CompletableDeferred<Unit>()
 
     init {
         webView.settings.apply {
@@ -90,6 +96,13 @@ internal class WebViewBrowser private constructor(private val webView: WebView) 
             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
                 if (request.isForMainFrame && errorResponse.statusCode in GONE_STATUS_CODES) hasFailed = true
             }
+
+            /** Answered as handled, since the system otherwise ends the app along with the page's process. */
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                hasFailed = true
+                rendererGone.complete(Unit)
+                return true
+            }
         }
     }
 
@@ -98,18 +111,28 @@ internal class WebViewBrowser private constructor(private val webView: WebView) 
     }
 
     override suspend fun look(): PageLook = withContext(Dispatchers.Main) {
-        val json = suspendCancellableCoroutine { continuation ->
-            webView.evaluateJavascript(PAGE_SNAPSHOT_SCRIPT) { result -> continuation.resume(result) }
-        }
+        val json = if (rendererGone.isCompleted) null else evaluateSnapshotScript()
         // The script's string comes back as a JSON literal of that string, "null" where it threw.
         val snapshot = json?.takeIf { it != "null" }?.let { literal -> runCatching { Json.decodeFromString<String>(literal) }.getOrNull() }
         PageLook(snapshot = PageSnapshot.decode(snapshot), isLoaded = isLoaded, hasFailed = hasFailed, isUnreachable = isUnreachable)
     }
 
+    /** What the script answers, or null where the page's process ends before it does. */
+    private suspend fun evaluateSnapshotScript(): String? {
+        val answer = CompletableDeferred<String?>()
+        webView.evaluateJavascript(PAGE_SNAPSHOT_SCRIPT) { result -> answer.complete(result) }
+        return select {
+            answer.onAwait { it }
+            rendererGone.onAwait { null }
+        }
+    }
+
     override suspend fun close() = withContext(Dispatchers.Main) {
-        webView.stopLoading()
-        webView.clearCache(true)
-        webView.clearHistory()
+        if (!rendererGone.isCompleted) {
+            webView.stopLoading()
+            webView.clearCache(true)
+            webView.clearHistory()
+        }
         // The removal runs asynchronously, so the jar is written to disk once it has finished, not before.
         CookieManager.getInstance().removeAllCookies { CookieManager.getInstance().flush() }
         WebStorage.getInstance().deleteAllData()
