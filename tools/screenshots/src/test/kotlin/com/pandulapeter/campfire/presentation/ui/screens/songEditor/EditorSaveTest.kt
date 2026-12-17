@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_attachment
 import com.pandulapeter.campfire.presentation.resources.song_editor_prettify
+import com.pandulapeter.campfire.presentation.resources.song_editor_revert
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_create_song
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -119,6 +120,18 @@ internal class EditorSaveTest {
         waitForLibrary { GAPPED_LINE.trim() in houseSong() }
         assertFalse("\n\n\n" in houseSong(), houseSong())
         assertTrue("| C | D | E | F |" in houseSong(), houseSong())
+    }
+
+    @Test
+    fun `Revert picked from the menu and confirmed puts the saved text back in the field`() = runAppTest {
+        openEditor()
+        typeLine()
+        tap(hasContentDescription(string(Res.string.songs_actions)) and hasClickAction() and !hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.song_editor_revert)) and hasClickAction() and hasAnyAncestor(isPopup()))
+        tap(hasText(string(Res.string.song_editor_revert)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        waitUntil { TYPED_LINE !in fieldText() }
+        assertTrue(RISING_SUN_TITLE in fieldText(), fieldText())
+        assertEquals(demoSongText(HOUSE_OF_THE_RISING_SUN), houseSong())
     }
 
     @Test
