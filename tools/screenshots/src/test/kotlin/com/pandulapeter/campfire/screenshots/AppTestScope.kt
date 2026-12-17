@@ -54,6 +54,7 @@ import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
 import java.awt.Canvas
 import java.io.File
+import java.io.IOException
 import kotlin.math.roundToInt
 
 /**
@@ -224,7 +225,14 @@ internal class AppTestScope(
 
     /** Waits for the app to write [condition] true of the library, which it does off the main thread. */
     fun waitForLibrary(condition: () -> Boolean) = try {
-        waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS, condition = condition)
+        // Windows refuses to read a file while it is being replaced, so such a look is taken again.
+        waitUntil(timeoutMillis = WRITE_TIMEOUT_MILLIS) {
+            try {
+                condition()
+            } catch (exception: IOException) {
+                false
+            }
+        }
     } catch (exception: ComposeTimeoutException) {
         val files = library.walk().filter { it.isFile }.map { it.relativeTo(library).invariantSeparatorsPath }.sorted().toList()
         throw AssertionError("The library never held what was waited for, only $files.", exception)
