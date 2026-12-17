@@ -7,25 +7,29 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
 -->
-# Campfire
-
 <a href="https://youtu.be/xYM8IPJQj94"><img src="documentation/images/promo_video.jpg" alt="Watch the Campfire promo video on YouTube" width="100%" /></a>
 
-[Campfire](https://campfire-songbook.com/) is a chord sheet viewer and editor built around the plain-text [ChordPro](https://www.chordpro.org/chordpro/chordpro-introduction/) format.
-It runs natively on Android, iOS, macOS, Windows, Linux, and the web. 
+[Campfire](https://campfire-songbook.com/) is a songbook app for people who play music. It keeps your lyrics and chords in one place, lays them out to be read while your hands are busy with an instrument, and can play along with a backing band that follows the chords. It runs on Android, iOS, macOS, Windows, Linux, and the web.
+
+The app doesn't come with a song catalogue: you fill it with your own songs, written in the built-in editor or imported from the files, websites, and apps you already use. Every song is saved as a plain-text [ChordPro](https://www.chordpro.org/chordpro/chordpro-introduction/) file, so your library is never locked in.
 
 <img src="documentation/screenshots/01.webp" width="32%" /> <img src="documentation/screenshots/02.webp" width="32%" /> <img src="documentation/screenshots/03.webp" width="32%" />
 
-The interface is built for real use: organizing a song library, building setlists, and playing on stage.
-Chord sheets can be pasted, shared from other apps, or imported from PDF, Word, and other songbook apps' backups, and are converted to ChordPro on the device.
-Songs adapt to the screen with multi-column layouts, transpose on the fly, have a lyrics-only view for singers, and show chord diagrams for guitar, ukulele, mandolin, banjo, and keyboard, in alternate tunings too.
-Any song with chords can play along with a backing band: drums, bass, guitar, keys, and more follow its chords section by section, in a style picked from the built-in ones or drawn step by step on a grid, and saved in the song's own file. A Backing screen sketches a chord progression and its style of its own.
-A built-in metronome, a tuner, and a library of scales and modes drawn on your instrument are always at hand, setlists keep each song's own key, capo, and tempo, and songs and setlists are shared as printable PDFs, ChordPro files, or links.
+- **Import:** paste or share a chord sheet, or open PDF, Word, and ChordPro files and other songbook apps' backups. Everything is converted on your device.
+- **Read:** songs fill the screen in as many columns as fit. Turn pages with a tap, a key, or a pedal, or let the song scroll by itself. Singers can hide the chords.
+- **Play:** change the key or set a capo, and see chord diagrams for guitar, ukulele, mandolin, banjo, or keyboard, in alternate tunings too.
+- **Backing:** drums, bass, guitar, keys, and more follow a song's chords. Pick a built-in style, or draw your own step by step on a grid.
+- **Practice:** a metronome, a tuner, and a library of scales drawn on your instrument.
+- **Setlists:** put songs in order for a gig, each with its own key, capo, and tempo.
+- **Share:** send songs and setlists as printable PDFs, ChordPro files, or links.
 
 <img src="documentation/screenshots/04.webp" width="32%" /> <img src="documentation/screenshots/05.webp" width="32%" /> <img src="documentation/screenshots/06.webp" width="32%" />
 
-The app works offline (the web app after its first visit), requires no account, and doesn't rely on a central server. Syncing the library across devices is handled directly through your own Dropbox or Google Drive storage, which can also share a song or setlist as a link and a QR code that anyone opens in Campfire, with no account needed.
-Campfire is free, open-source, and has no ads or tracking. The only thing it lets the author count is an anonymous [update check](https://campfire-songbook.com/privacy/#update-check), at most once a day, seen only as daily totals by country, platform, and version, which Settings → Features turns off. Check out the [Privacy Policy](https://campfire-songbook.com/privacy/) for more information.
+Campfire is **Free and open source**, with no ads and no tracking. **No account** is needed to use it. Your library stays on your device and works offline (on the web, after the first visit).
+**Optional sync** is possible through your own Dropbox or Google Drive. Connecting either allows sharing songs or setlists as a link or QR code that anyone can open in Campfire without an account.
+
+The only form or analytics is counting the anonymous calls for the [update check](https://campfire-songbook.com/privacy/#update-check), at most once a day, which you can turn off in Settings → Features.
+The [Privacy Policy](https://campfire-songbook.com/privacy/) has the details.
 
 ## Get Campfire
 
