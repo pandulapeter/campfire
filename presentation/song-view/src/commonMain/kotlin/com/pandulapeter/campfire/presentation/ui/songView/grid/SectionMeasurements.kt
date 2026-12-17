@@ -39,14 +39,14 @@ internal class SectionMeasurements(
     /** The minimum intrinsic width of the section at [index], which no width changes. */
     fun minWidth(index: Int, measure: (Int) -> Int): Int {
         val sectionSizes = sizes[index]
-        if (sectionSizes.minWidth == UNMEASURED) sectionSizes.minWidth = measure(Constraints.Infinity)
+        if (sectionSizes.minWidth == UNMEASURED) sectionSizes.minWidth = measurableWidth(measure(Constraints.Infinity))
         return sectionSizes.minWidth
     }
 
     /** The maximum intrinsic width of the section at [index], which is how wide a card around it grows. */
     fun maxWidth(index: Int, measure: (Int) -> Int): Int {
         val sectionSizes = sizes[index]
-        if (sectionSizes.maxWidth == UNMEASURED) sectionSizes.maxWidth = measure(Constraints.Infinity)
+        if (sectionSizes.maxWidth == UNMEASURED) sectionSizes.maxWidth = measurableWidth(measure(Constraints.Infinity))
         return sectionSizes.maxWidth
     }
 
@@ -63,6 +63,14 @@ internal class SectionMeasurements(
         return lastGrid
     }
 }
+
+/**
+ * [width], or the widest one a section can be measured at where it is wider: what a line takes unwrapped has no limit (a
+ * song pasted without its line breaks is one line), while [Constraints] hold no width past some 262,000 pixels. Every
+ * column is far narrower than that, so such a line wraps in all of them, as it would by its full width.
+ */
+private fun measurableWidth(width: Int) =
+    Constraints.fitPrioritizingWidth(minWidth = 0, maxWidth = width, minHeight = 0, maxHeight = Constraints.Infinity).maxWidth
 
 /** What one section measures, kept for as long as a section equal to it is on the page. */
 internal class SectionSizes {

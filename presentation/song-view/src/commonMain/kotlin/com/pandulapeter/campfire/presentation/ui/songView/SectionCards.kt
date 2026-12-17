@@ -42,7 +42,7 @@ internal fun SectionCards(
                     .layout { measurable, constraints ->
                         val sizeOffset = if (isLookingAhead || sectionGlides == null) IntOffset.Zero else sectionGlides.sizeOffsetOf(cardKey)
                         val placeable = measurable.measure(
-                            Constraints.fixed(
+                            cardConstraints(
                                 width = (constraints.maxWidth + sizeOffset.x).coerceAtLeast(0),
                                 height = (constraints.maxHeight + sizeOffset.y).coerceAtLeast(0),
                             ),
@@ -59,5 +59,12 @@ internal fun SectionCards(
         }
     }
 }
+
+/**
+ * What a card [width] wide and [height] tall is measured with: as tall as [Constraints] can hold where its section is taller
+ * (some 262,000 pixels, hundreds of screens), under whose first hundreds of screens it then stands.
+ */
+internal fun cardConstraints(width: Int, height: Int) =
+    Constraints.fitPrioritizingWidth(minWidth = width, maxWidth = width, minHeight = height, maxHeight = height)
 
 private val CARD_ELEVATION = 1.dp

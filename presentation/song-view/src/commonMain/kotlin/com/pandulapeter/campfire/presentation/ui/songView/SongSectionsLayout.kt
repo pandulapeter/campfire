@@ -266,7 +266,7 @@ internal fun SongSectionsLayout(
                 ),
             )
         }
-        val cardPlaceables = cards.map { (card, bounds) -> cardMeasurables[card].measure(Constraints.fixed(bounds.width, bounds.height)) }
+        val cardPlaceables = cards.map { (card, bounds) -> cardMeasurables[card].measure(cardConstraints(bounds.width, bounds.height)) }
         val dividerTopsNow = arrangement.dividerTops.take((grid.pageCount - 1).coerceAtLeast(0))
         if (isLookingAhead && sectionGlides != null) {
             sectionGlides.followPlacement(

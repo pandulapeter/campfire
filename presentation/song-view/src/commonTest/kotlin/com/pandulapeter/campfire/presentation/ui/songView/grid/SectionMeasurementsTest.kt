@@ -10,8 +10,10 @@
 package com.pandulapeter.campfire.presentation.ui.songView.grid
 
 import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.unit.Constraints
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class SectionMeasurementsTest {
 
@@ -63,6 +65,19 @@ class SectionMeasurementsTest {
         val measurements = SectionMeasurements(listOf(SectionSizes()), booleanArrayOf(false))
         listOf(120, 150, 300).forEach { measurements.height(0, it, section) }
         assertEquals(listOf(120, 150, 300), section.heightsAskedAt)
+    }
+
+    @Test
+    fun `a section wider than a layout can be is only ever measured at widths a layout can have`() = listOf(true, false).forEach { isFlat ->
+        val section = Section(maxWidth = 1_315_514)
+        val measurements = SectionMeasurements(listOf(SectionSizes()), booleanArrayOf(isFlat))
+        val widest = measurements.maxWidth(0, section::maxIntrinsicWidth)
+        measurements.height(0, widest, section)
+        measurements.height(0, measurements.minWidth(0, section::minIntrinsicWidth), section)
+        measurements.height(0, 400, section)
+        // Throws for a width it cannot hold, which is what Compose asks a section's height with.
+        section.heightsAskedAt.forEach { assertEquals(it, Constraints(maxWidth = it).maxWidth) }
+        assertTrue(400 in section.heightsAskedAt)
     }
 
     /** A section [maxWidth] wide at most, as tall as the width it is asked about, which it remembers. */
