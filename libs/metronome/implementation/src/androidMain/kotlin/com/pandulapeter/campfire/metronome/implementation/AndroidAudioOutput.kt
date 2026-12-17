@@ -110,7 +110,7 @@ internal class AndroidAudioOutput(
             abandonFocus()
             return AudioOutputStart.Unavailable
         }
-        if (!isPreview) registerNoisyReceiver(listener)
+        registerNoisyReceiver(listener)
         this.track = track
         lastTimestampFrame = -1L
         track.play()

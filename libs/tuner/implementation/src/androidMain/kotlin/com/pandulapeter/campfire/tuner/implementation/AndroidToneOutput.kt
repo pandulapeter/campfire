@@ -9,13 +9,17 @@
  */
 package com.pandulapeter.campfire.tuner.implementation
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.media.VolumeShaper
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -26,7 +30,7 @@ import org.koin.core.annotation.Single
  * A static `AudioTrack` looping the one buffer for ever (`setLoopPoints`), at the device's own output rate, with a
  * `VolumeShaper` for the fades. Tones take transient audio focus, as a notification sound does, held for as long as one
  * follows another and given back when they stop or it is lost; a loss stops the tone rather than leaving it to come back
- * on its own.
+ * on its own. So do the headphones being pulled, after which it would play on through the speaker.
  */
 @Single
 internal class AndroidToneOutput(
@@ -35,7 +39,8 @@ internal class AndroidToneOutput(
     @Provided context: Context,
 ) : ToneOutput {
 
-    private val audioManager = context.applicationContext.getSystemService(AudioManager::class.java)
+    private val context = context.applicationContext
+    private val audioManager = this.context.getSystemService(AudioManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -43,6 +48,9 @@ internal class AndroidToneOutput(
         .build()
     private var track: AudioTrack? = null
     private var focusRequest: AudioFocusRequest? = null
+
+    /** Registered for as long as [focusRequest] is held, which is as long as tones sound. */
+    private var noisyReceiver: BroadcastReceiver? = null
 
     /**
      * The onLost of the tone sounding now, which the focus listener calls rather than that of the tone that asked for the
@@ -79,6 +87,7 @@ internal class AndroidToneOutput(
                 .build()
             if (audioManager.requestAudioFocus(focusRequest) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false
             this.focusRequest = focusRequest
+            registerNoisyReceiver()
         }
         val sampleRate = audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: ToneOutput.DEFAULT_SAMPLE_RATE
         val loop = render(sampleRate)
@@ -163,7 +172,24 @@ internal class AndroidToneOutput(
         .setDuration(FADE_MILLIS)
         .build()
 
+    private fun registerNoisyReceiver() {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) this@AndroidToneOutput.onLost()
+            }
+        }
+        val filter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            context.registerReceiver(receiver, filter)
+        }
+        noisyReceiver = receiver
+    }
+
     private fun abandonFocus() {
+        noisyReceiver?.let(context::unregisterReceiver)
+        noisyReceiver = null
         focusRequest?.let(audioManager::abandonAudioFocusRequest)
         focusRequest = null
     }

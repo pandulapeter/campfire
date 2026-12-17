@@ -19,7 +19,7 @@ internal interface ToneOutput {
 
     /**
      * Plays the loop [render] writes for the output's own sample rate until [stop], replacing one already playing.
-     * Returns whether it plays; [onLost] is called from any thread if the platform takes the sound away (audio focus).
+     * Returns whether it plays; [onLost] is called from any thread if the platform takes the sound away (audio focus, pulled headphones).
      */
     fun play(render: (sampleRate: Int) -> ShortArray, onLost: () -> Unit): Boolean
 

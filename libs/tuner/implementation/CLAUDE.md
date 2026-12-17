@@ -49,7 +49,8 @@ only once its fade has been played. The tones are the tuner's alone; the scale a
 metronome engine.
 
 - **Android**: `AudioRecord`, `UNPROCESSED` where available else `VOICE_RECOGNITION`; silenced by a call is busy. Tone:
-  static `AudioTrack` with loop points and a `VolumeShaper` under transient focus (loss ends it), held while one tone
+  static `AudioTrack` with loop points and a `VolumeShaper` under transient focus (a loss ends it, and so do pulled
+  headphones), held while one tone
   replaces another, since giving focus back between notes resumes and pauses another app's music; stopped only once
   the fade-out shaper reads silence (≤ 1 s), since the mixer applies fades late and an early stop pops.
 - **iOS**: `IosTunerSession`, shared by input and tone: `playAndRecord` / `measurement` / defaultToSpeaker, no
