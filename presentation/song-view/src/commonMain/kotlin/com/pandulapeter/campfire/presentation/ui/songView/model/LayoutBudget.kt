@@ -29,6 +29,12 @@ internal object LayoutBudget {
     const val MAX_CHARACTERS = 200_000
 
     /**
+     * The longest run of characters with no space in it that is laid out. Breaking one takes time out of all proportion to
+     * its length, on the main thread: one of 200 000 holds it for over a minute. No word, address, or tab line comes near.
+     */
+    const val MAX_UNBROKEN_CHARACTERS = 10_000
+
+    /**
      * The sections that fit the budget, and whether anything was left out. It stops at the end of the last section
      * that fits, so that what is shown ends where the song pauses; only a first section that does not fit on its own -
      * a file with no blank line in it, which the parser takes for one paragraph - is cut inside, at a line.
@@ -45,7 +51,7 @@ internal object LayoutBudget {
                 is RenderSection.Timing -> section.time.length + (section.tempo?.length ?: 0)
                 is RenderSection.Chords, is RenderSection.Image -> 0
             }
-            if (lines + sectionLines > MAX_LINES || characters + sectionCharacters > MAX_CHARACTERS) {
+            if (lines + sectionLines > MAX_LINES || characters + sectionCharacters > MAX_CHARACTERS || section.hasUnbrokenRun()) {
                 return if (index == 0 && section is RenderSection.Lines) listOf(section.cut()) to true else sections.subList(0, index) to true
             }
             lines += sectionLines
@@ -63,7 +69,7 @@ internal object LayoutBudget {
             when (part) {
                 is RenderSection.Comment -> {
                     characters += part.text.length
-                    if (characters > MAX_CHARACTERS) break
+                    if (characters > MAX_CHARACTERS || part.text.isUnbrokenTooLong()) break
                     keptParts += part
                 }
                 is RenderSection.KeyChange -> {
@@ -75,7 +81,7 @@ internal object LayoutBudget {
                     val keptLines = part.lines.takeWhile { line ->
                         lines++
                         characters += line.characterCount()
-                        lines <= MAX_LINES && characters <= MAX_CHARACTERS
+                        lines <= MAX_LINES && characters <= MAX_CHARACTERS && !line.hasUnbrokenRun()
                     }
                     if (keptLines.isNotEmpty()) keptParts += SectionPart.Lines(keptLines, part.tuneOffset)
                     if (keptLines.size < part.lines.size) break
@@ -83,6 +89,34 @@ internal object LayoutBudget {
             }
         }
         return copy(parts = keptParts)
+    }
+
+    private fun RenderSection.hasUnbrokenRun() = when (this) {
+        is RenderSection.Lines -> parts.any { part ->
+            when (part) {
+                is RenderSection.Comment -> part.text.isUnbrokenTooLong()
+                is SectionPart.Lines -> part.lines.any { it.hasUnbrokenRun() }
+                is RenderSection.KeyChange -> false
+            }
+        }
+        is RenderSection.Comment -> text.isUnbrokenTooLong()
+        is RenderSection.KeyChange, is RenderSection.Timing, is RenderSection.Chords, is RenderSection.Image -> false
+    }
+
+    private fun ChordProLine.hasUnbrokenRun() = when (this) {
+        is ChordProLine.Lyrics -> text.isUnbrokenTooLong()
+        is ChordProLine.Tab -> text.isUnbrokenTooLong()
+        is ChordProLine.Verbatim -> text.isUnbrokenTooLong()
+        is ChordProLine.Grid, ChordProLine.Blank -> false
+    }
+
+    private fun String.isUnbrokenTooLong(): Boolean {
+        if (length <= MAX_UNBROKEN_CHARACTERS) return false
+        var run = 0
+        return any { character ->
+            run = if (character.isWhitespace()) 0 else run + 1
+            run > MAX_UNBROKEN_CHARACTERS
+        }
     }
 
     private fun ChordProLine.characterCount(): Int = when (this) {

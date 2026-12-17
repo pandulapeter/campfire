@@ -66,10 +66,22 @@ class LayoutBudgetTest {
         assertTrue(isCut)
     }
 
-    private fun section(lines: Int, lineLength: Int = 10) = RenderSection.Lines(
+    @Test
+    fun `a word too long to break is not laid out while a long spaced line is`() {
+        val word = "x".repeat(LayoutBudget.MAX_UNBROKEN_CHARACTERS + 1)
+        val spaced = section(lines = 1, line = "word ".repeat(LayoutBudget.MAX_UNBROKEN_CHARACTERS / 2))
+
+        assertFalse(LayoutBudget.fit(listOf(spaced)).second)
+        assertEquals(listOf(spaced) to true, LayoutBudget.fit(listOf(spaced, section(lines = 1, line = word))))
+        val (fitting, isCut) = LayoutBudget.fit(listOf(section(lines = 2, line = word)))
+        assertTrue((fitting.single() as RenderSection.Lines).lines.isEmpty())
+        assertTrue(isCut)
+    }
+
+    private fun section(lines: Int, lineLength: Int = 10, line: String = "x".repeat(lineLength)) = RenderSection.Lines(
         header = null,
         foldKey = "verse#1",
-        parts = listOf(SectionPart.Lines(List(lines) { ChordProLine.Lyrics(text = "x".repeat(lineLength), chords = emptyList()) })),
+        parts = listOf(SectionPart.Lines(List(lines) { ChordProLine.Lyrics(text = line, chords = emptyList()) })),
         isOnCard = false,
     )
 }
