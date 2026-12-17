@@ -2093,6 +2093,8 @@
     <string name="delete_style_confirmation">Smazat „%1$s“? Odstraní se z knihovny; písně, které ho hrají, si ponechají vlastní kopii.</string>
     <string name="backing_nothing_to_play">Zatím není co přehrát. Nejdřív přidej takt s akordem.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">Zahodit změny?</string>
+    <string name="backing_discard_changes_text">Vaše změny ve stylu %1$s budou ztraceny.</string>
     <string name="backing_songs_style">Styl doprovodu písně</string>
     <string name="backing_style_automatic">Automatický</string>
     <string name="backing_tab_played">Hrát v písni</string>

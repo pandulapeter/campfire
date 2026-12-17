@@ -2100,6 +2100,8 @@
     <string name="delete_style_confirmation">Ștergi „%1$s”? Este eliminat din biblioteca ta; cântecele care îl cântă își păstrează propria copie.</string>
     <string name="backing_nothing_to_play">Încă nu e nimic de redat. Adaugă mai întâi o măsură cu un acord.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">Renunți la modificări?</string>
+    <string name="backing_discard_changes_text">Modificările aduse stilului %1$s se vor pierde.</string>
     <string name="backing_songs_style">Stilul de acompaniament al cântecului</string>
     <string name="backing_style_automatic">Automat</string>
     <string name="backing_tab_played">Cântă în cântec</string>

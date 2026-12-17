@@ -2030,6 +2030,8 @@
     <string name="delete_style_confirmation">¿Eliminar «%1$s»? Se quitará de tu biblioteca; las canciones que lo tocan conservan su propia copia.</string>
     <string name="backing_nothing_to_play">Todavía no hay nada que reproducir. Añade primero un compás con un acorde.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">¿Descartar los cambios?</string>
+    <string name="backing_discard_changes_text">Se perderán tus cambios en %1$s.</string>
     <string name="backing_songs_style">Estilo de acompañamiento de la canción</string>
     <string name="backing_style_automatic">Automático</string>
     <string name="backing_tab_played">Tocar en la canción</string>

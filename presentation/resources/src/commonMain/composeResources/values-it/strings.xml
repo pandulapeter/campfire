@@ -2030,6 +2030,8 @@
     <string name="delete_style_confirmation">Eliminare «%1$s»? Viene rimosso dalla tua libreria; le canzoni che lo suonano ne conservano una copia propria.</string>
     <string name="backing_nothing_to_play">Ancora niente da riprodurre. Aggiungi prima una battuta con un accordo.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">Scartare le modifiche?</string>
+    <string name="backing_discard_changes_text">Le modifiche a %1$s andranno perse.</string>
     <string name="backing_songs_style">Stile di accompagnamento della canzone</string>
     <string name="backing_style_automatic">Automatico</string>
     <string name="backing_tab_played">Suona nella canzone</string>

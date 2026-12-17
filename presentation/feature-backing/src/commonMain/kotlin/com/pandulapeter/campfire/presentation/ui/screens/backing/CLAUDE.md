@@ -57,7 +57,8 @@
   silent. It never starts a click alone, which would count the Metronome tab's tempo, not the draft's.
 - **The style picker** lists only the grid's meter. A pick loads a copy, never a link. A row is marked only while the
   draft plays it unchanged and from there, so picking it again is the reset. None is refitted. The sheet keeps its
-  tallest height, so no search or tab moves it, the caret left out of the search.
+  tallest height, so no search or tab moves it, the caret left out of the search. While the style shows `*`, a pick
+  or New style from the picker asks before the changes are discarded (the owner's).
 - **Undo and Redo** never act while a value is typed; no snackbar, no confirmation.
 - **A song's backing** is edited on the song editor's Visual pane; the retired route `song/…/backing` opens the editor
   there.

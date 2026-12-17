@@ -98,6 +98,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
+import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.tools
@@ -483,6 +484,10 @@ internal class BackingFlowTest {
         tap(stylePill(BOOM_CHUCK))
         assertTrue(onAllNodes(hasText(BOOM_CHUCK) and isSelected() and inSheet).fetchSemanticsNodes().isEmpty(), "An edited style is marked as the built-in.")
         tap(hasText(FOLK) and hasClickAction() and inSheet)
+        // The edited style is discarded only once that is confirmed.
+        val discard = hasText(string(Res.string.song_editor_discard)) and hasClickAction() and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(discard).fetchSemanticsNodes().isNotEmpty() }
+        tap(discard)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedStyleName() == FOLK && onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
 
         tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())

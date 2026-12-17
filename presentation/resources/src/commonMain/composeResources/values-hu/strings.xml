@@ -2029,6 +2029,8 @@
     <string name="delete_style_confirmation">Törlöd a(z) „%1$s” stílust? Kikerül a könyvtáradból; az ezt játszó dalok megtartják a saját másolatukat.</string>
     <string name="backing_nothing_to_play">Még nincs mit lejátszani. Előbb adj hozzá egy ütemet akkorddal.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">Elveted a módosításokat?</string>
+    <string name="backing_discard_changes_text">A(z) %1$s stíluson végzett módosításaid elvesznek.</string>
     <string name="backing_songs_style">A dal kíséretstílusa</string>
     <string name="backing_style_automatic">Automatikus</string>
     <string name="backing_tab_played">Lejátszás a dalban</string>

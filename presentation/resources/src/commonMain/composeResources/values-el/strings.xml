@@ -2030,6 +2030,8 @@
     <string name="delete_style_confirmation">Να διαγραφεί το στιλ «%1$s»; Αφαιρείται από τη βιβλιοθήκη σου· τα τραγούδια που το παίζουν κρατούν το δικό τους αντίγραφο.</string>
     <string name="backing_nothing_to_play">Δεν υπάρχει ακόμη τίποτα για αναπαραγωγή. Πρόσθεσε πρώτα ένα μέτρο με συγχορδία.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">Απόρριψη των αλλαγών;</string>
+    <string name="backing_discard_changes_text">Οι αλλαγές σου στο %1$s θα χαθούν.</string>
     <string name="backing_songs_style">Στιλ συνοδείας του τραγουδιού</string>
     <string name="backing_style_automatic">Αυτόματος</string>
     <string name="backing_tab_played">Παίξιμο στο τραγούδι</string>

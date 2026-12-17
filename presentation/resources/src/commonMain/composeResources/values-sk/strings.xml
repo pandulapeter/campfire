@@ -2097,6 +2097,8 @@
     <string name="delete_style_confirmation">Odstrániť „%1$s“? Odstráni sa z knižnice; piesne, ktoré ho hrajú, si ponechajú vlastnú kópiu.</string>
     <string name="backing_nothing_to_play">Zatiaľ nie je čo prehrať. Najprv pridaj takt s akordom.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">Zahodiť zmeny?</string>
+    <string name="backing_discard_changes_text">Vaše zmeny v štýle %1$s sa stratia.</string>
     <string name="backing_songs_style">Štýl sprievodu piesne</string>
     <string name="backing_style_automatic">Automatický</string>
     <string name="backing_tab_played">Hrať v piesni</string>

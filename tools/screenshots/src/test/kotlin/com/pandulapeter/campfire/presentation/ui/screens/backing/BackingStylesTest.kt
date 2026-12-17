@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_actions
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
+import com.pandulapeter.campfire.presentation.resources.backing_discard_changes_title
 import com.pandulapeter.campfire.presentation.resources.backing_style_another_name
 import com.pandulapeter.campfire.presentation.resources.backing_style_built_in
 import com.pandulapeter.campfire.presentation.resources.backing_style_name_edited
@@ -52,6 +53,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_songs_style
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
+import com.pandulapeter.campfire.presentation.resources.cancel
 import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.delete
 import com.pandulapeter.campfire.presentation.resources.delete_style
@@ -61,6 +63,7 @@ import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.rename_style
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.songPieces
@@ -243,6 +246,28 @@ internal class BackingStylesTest {
     }
 
     @Test
+    fun `picking over a changed style asks first and keeps it on Cancel`() = runAppTest {
+        openBacking()
+        editFirstBassStep()
+        assertNamed(BOOM_CHUCK, isEdited = true)
+        val question = hasText(string(Res.string.backing_discard_changes_title)) and inSheet
+        fun pickFolk() {
+            tap(hasText(text(Res.string.backing_style_name_edited, BOOM_CHUCK)) and hasClickAction() and !inSheet)
+            tap(hasText(FOLK) and hasClickAction() and inSheet)
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
+        }
+
+        pickFolk()
+        tap(hasText(string(Res.string.cancel)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        assertNamed(BOOM_CHUCK, isEdited = true)
+
+        pickFolk()
+        tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and inSheet)
+        assertNamed(FOLK, isEdited = false)
+    }
+
+    @Test
     fun `Ctrl or Cmd with Shift and S saves the style as new`() = runAppTest(
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
@@ -342,6 +367,7 @@ internal class BackingStylesTest {
         const val BOOM_CHUCK = "Boom-chuck"
         const val MY_STYLE = "Campfire style"
         const val SHUFFLE = "Shuffle"
+        const val FOLK = "Folk"
         const val RENAMED = "Fireside style"
         const val SHUFFLE_FILE = "Shuffle.style"
         const val CONFLICT_FILE = "Shuffle (conflicted copy).style"

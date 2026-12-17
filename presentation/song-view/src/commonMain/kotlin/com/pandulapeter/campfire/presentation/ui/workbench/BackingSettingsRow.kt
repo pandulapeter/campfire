@@ -26,13 +26,17 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_discard_changes_text
+import com.pandulapeter.campfire.presentation.resources.backing_discard_changes_title
 import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.resources.backing_style_name_edited
+import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.StyleChoice
 import com.pandulapeter.campfire.presentation.ui.backing.StyleChoices
 import com.pandulapeter.campfire.presentation.ui.backing.StylePickerTab
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
+import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
 import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePickerSheet
 import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePill
 
@@ -64,6 +68,11 @@ internal fun BackingSettingsRow(
     onSwingChanged: (Int) -> Unit,
 ) {
     var isPickerOpen by remember { mutableStateOf(false) }
+    // The load asked for over a style changed since it was picked or saved, held until the loss is confirmed.
+    var pendingLoad by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun loadOrAsk(load: () -> Unit) {
+        if (isEdited) pendingLoad = load else load()
+    }
     if (isPickerOpen) {
         StylePickerSheet(
             choices = choices,
@@ -71,10 +80,23 @@ internal fun BackingSettingsRow(
             origin = origin,
             timeSignature = styleTimeSignature,
             normalizeForSearch = normalizeForSearch,
-            onPicked = onStylePicked,
-            onNewStyle = onNewStyle,
+            onPicked = { choice, tab -> loadOrAsk { onStylePicked(choice, tab) } },
+            onNewStyle = { loadOrAsk(onNewStyle) },
             libraryStyles = libraryStyles,
             onDismiss = { isPickerOpen = false },
+        )
+    }
+    pendingLoad?.let { load ->
+        ConfirmationDialog(
+            title = stringResource(Res.string.backing_discard_changes_title),
+            text = textResource(Res.string.backing_discard_changes_text, style?.name.orEmpty()),
+            confirmLabel = stringResource(Res.string.song_editor_discard),
+            onDismiss = { pendingLoad = null },
+            onConfirm = {
+                pendingLoad = null
+                println("Backing style changes discarded")
+                load()
+            },
         )
     }
     // A row that wraps rather than cuts a pill short, the swing going to a line of its own first, its items travelling to

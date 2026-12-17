@@ -2100,6 +2100,8 @@
     <string name="delete_style_confirmation">Видалити «%1$s»? Його буде видалено з бібліотеки; пісні, що його грають, зберігають власну копію.</string>
     <string name="backing_nothing_to_play">Поки що нічого відтворювати. Спершу додай такт з акордом.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">Відкинути зміни?</string>
+    <string name="backing_discard_changes_text">Ваші зміни в %1$s буде втрачено.</string>
     <string name="backing_songs_style">Стиль супроводу пісні</string>
     <string name="backing_style_automatic">Автоматичний</string>
     <string name="backing_tab_played">Грати в пісні</string>

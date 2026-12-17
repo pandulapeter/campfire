@@ -2036,6 +2036,8 @@
     <string name="delete_style_confirmation">Supprimer « %1$s » ? Il sera retiré de la bibliothèque ; les chansons qui le jouent gardent leur propre copie.</string>
     <string name="backing_nothing_to_play">Rien à jouer pour l’instant. Ajoutez d’abord une mesure avec un accord.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">Abandonner les modifications ?</string>
+    <string name="backing_discard_changes_text">Vos modifications de %1$s seront perdues.</string>
     <string name="backing_songs_style">Style d’accompagnement de la chanson</string>
     <string name="backing_style_automatic">Automatique</string>
     <string name="backing_tab_played">Jouer dans la chanson</string>

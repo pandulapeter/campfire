@@ -2041,6 +2041,8 @@
     <string name="delete_style_confirmation">«%1$s» حذف شود؟ از کتابخانهٔ شما برداشته می‌شود؛ آهنگ‌هایی که آن را می‌نوازند رونوشت خودشان را نگه می‌دارند.</string>
     <string name="backing_nothing_to_play">هنوز چیزی برای نواختن نیست. اول میزانی با یک آکورد بیفزایید.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">تغییرات دور انداخته شود؟</string>
+    <string name="backing_discard_changes_text">تغییرات شما در %1$s از بین می‌رود.</string>
     <string name="backing_songs_style">سبک همراهی آهنگ</string>
     <string name="backing_style_automatic">خودکار</string>
     <string name="backing_tab_played">نواختن در آهنگ</string>

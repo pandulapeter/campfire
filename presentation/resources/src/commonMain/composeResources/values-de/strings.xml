@@ -2030,6 +2030,8 @@
     <string name="delete_style_confirmation">„%1$s“ löschen? Er wird aus deiner Bibliothek entfernt; Songs, die ihn spielen, behalten ihre eigene Kopie.</string>
     <string name="backing_nothing_to_play">Noch nichts zum Abspielen. Füge zuerst einen Takt mit einem Akkord hinzu.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">Änderungen verwerfen?</string>
+    <string name="backing_discard_changes_text">Deine Änderungen an %1$s gehen verloren.</string>
     <string name="backing_songs_style">Begleitstil des Lieds</string>
     <string name="backing_style_automatic">Automatisch</string>
     <string name="backing_tab_played">Im Lied spielen</string>

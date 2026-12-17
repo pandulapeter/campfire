@@ -2030,6 +2030,8 @@
     <string name="delete_style_confirmation">‘%1$s’ verwijderen? Hij wordt uit je bibliotheek verwijderd; nummers die hem spelen houden hun eigen kopie.</string>
     <string name="backing_nothing_to_play">Nog niets om af te spelen. Voeg eerst een maat met een akkoord toe.</string>
     <string name="backing_style_name_edited">%1$s *</string>
+    <string name="backing_discard_changes_title">Wijzigingen weggooien?</string>
+    <string name="backing_discard_changes_text">Je wijzigingen in %1$s gaan verloren.</string>
     <string name="backing_songs_style">Begeleidingsstijl van het liedje</string>
     <string name="backing_style_automatic">Automatisch</string>
     <string name="backing_tab_played">Spelen in het liedje</string>
