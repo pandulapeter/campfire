@@ -47,6 +47,14 @@ class AbcEndlessTunesTest {
     }
 
     @Test
+    fun `a voice ending in a transposition after an inline key is refused at the key`() = runTest {
+        assertRefusedAt("C D|\n[K:G]d e|\n%%transpose -2", 4 to 0)
+        assertRefusedAt("V:1\nC D|\nV:2\n[K:G]E F|\n%%transpose 2", 6 to 0)
+        val goingOn = "X:1\nL:1/4\nK:C\nC D|\n[K:G]d e|\n%%transpose -2\nC D|\n"
+        assertIs<AbcRendering.Systems>(renderer.render(goingOn, width = 800, transposition = 0))
+    }
+
+    @Test
     fun `a zero or a long number outside a note length is drawn and heard`() = runTest {
         listOf(
             "C/10 D/02 E0/2 F/|",

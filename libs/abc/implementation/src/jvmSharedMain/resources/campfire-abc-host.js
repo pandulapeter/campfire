@@ -69,8 +69,12 @@ function campfireRender() {
 // refusals, and the tune is then refused. What is a note is abc2svg's own decision, since new_note is called where it has
 // found one; telling that from the text instead would mean reading quotes, decorations, fields, blocks, and macros
 // exactly as abc2svg does, each difference being a tune that hangs the app.
+//
+// abc2svg walks each voice's symbols to their end, which a voice whose symbols loop back never reaches (an inline key
+// then a %%transpose ending the voice links a copy of the key that still points back into it). Whatever made the loop,
+// voice_adj, which abc2svg calls before laying out the voices, refuses the tune before any walk starts.
 function campfireGuarded(abc, errors, refusals) {
-	var doBeginEnd = abc.do_begin_end, newNote = abc.new_note
+	var doBeginEnd = abc.do_begin_end, newNote = abc.new_note, voiceAdj = abc.voice_adj
 	abc.do_begin_end = function (type) {
 		if (type == "js") {
 			errors.push("%%beginjs is ignored")
@@ -89,7 +93,25 @@ function campfireGuarded(abc, errors, refusals) {
 		// Past the note, as abc2svg itself goes on after one it cannot read, so that every such length is reported.
 		line.index = end
 	}
+	abc.voice_adj = function () {
+		var looping = campfireLoopingSymbol(abc.get_voice_tb())
+		if (looping == null) return voiceAdj.apply(this, arguments)
+		refusals.push({ message: "Symbols abc2svg would lay out forever", offset: looping.istart, file: abc.get_parse().file })
+		throw new Error("refused")
+	}
 	return abc
+}
+
+// The last symbol before a voice's symbols loop back to one already passed, or null where every voice ends.
+function campfireLoopingSymbol(voices) {
+	for (var v = 0; v < voices.length; v++) {
+		var passed = new Set()
+		for (var symbol = voices[v].sym; symbol; symbol = symbol.next) {
+			passed.add(symbol)
+			if (symbol.next && passed.has(symbol.next)) return symbol
+		}
+	}
+	return null
 }
 
 // Reads the tune. What abc2svg throws over the gap a refused note leaves says nothing about the tune, so it is dropped.
