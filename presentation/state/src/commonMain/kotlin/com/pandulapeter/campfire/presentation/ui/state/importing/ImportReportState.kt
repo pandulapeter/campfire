@@ -30,7 +30,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -194,6 +193,24 @@ class ImportReportState(
         }.first { it }
     }
 
+    /** Whether a text read as one new song waits for its editor, which only the memory holds until then, see [whileNewSongWaits]. */
+    private val isNewSongWaiting = MutableStateFlow(false)
+
+    /**
+     * Waits until nothing is in the way of a new song's editor and runs [open], which opens it, keeping
+     * [unfinishedImportMark] set until then: an editor left open under the app can hold the wait for hours, and a process
+     * ended meanwhile takes the song with it, which the next start then says. From then on the editor's draft holds it.
+     */
+    suspend fun <T> whileNewSongWaits(open: suspend () -> T): T {
+        isNewSongWaiting.value = true
+        awaitNothingInTheWay()
+        return try {
+            open()
+        } finally {
+            isNewSongWaiting.value = false
+        }
+    }
+
     /**
      * The file name of the song an import opens once the onboarding has left (a first run opened with one song file), set
      * by `ImportController` for as long as it waits for that, so that [screenAfterOnboarding] can hand over to it.
@@ -283,7 +300,8 @@ class ImportReportState(
                 println("Import: the last one was cut off by the app closing")
                 messageSink.sendMessage(Message.ImportInterrupted)
             }
-            importReport.map { it.isUnderWay }.distinctUntilChanged().collect { unfinishedImportMark.set(it) }
+            combine(importReport, isNewSongWaiting) { report, isWaiting -> report.isUnderWay || isWaiting }
+                .distinctUntilChanged().collect { unfinishedImportMark.set(it) }
         }
     }
 

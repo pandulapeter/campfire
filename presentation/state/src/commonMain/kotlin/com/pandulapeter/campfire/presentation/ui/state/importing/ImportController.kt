@@ -775,18 +775,18 @@ class ImportController(
     /**
      * Opens the editor on the new song of a pasted or shared text, or of pictures that arrived alone, once nothing is in its
      * way, as the import screen waits (see [ImportReportState.awaitNothingInTheWay]: an editor it replaces has nothing
-     * unsaved), says how a text was read, and, unless every picture was refused, suspends until no editor is left on the back stack: the song saved and left, or discarded. It holds the
-     * queue as an unanswered review does, so that texts arriving together are opened one after another rather than each
-     * replacing the editor of the one before; and since the queue's count stays up meanwhile, What's new waits for it
+     * unsaved), says how a text was read, and, unless every picture was refused, suspends until no editor is left on the
+     * back stack: the song saved and left, or discarded. It holds the queue as an unanswered review does, so that texts
+     * arriving together are opened one after another rather than each replacing the editor of the one before; and since the queue's count stays up meanwhile, What's new waits for it
      * too. The request is settled as soon as the editor is open, since the editor's draft holds the text from then on,
      * and the iOS share extension's inbox can let go of it.
      */
     private suspend fun showNewSongEditor(song: ImportPlan.SongEntry, request: ImportRequest) {
-        reportState.awaitNothingInTheWay()
-        // A result reopened from the snackbar's Details is a report the queue did not start; it is waited out too.
-        awaitImportSettled()
-        if (isLeaving()) return
-        val isOpened = openNewSongEditor(song, request.suggestion)
+        val isOpened = reportState.whileNewSongWaits {
+            // A result reopened from the snackbar's Details is a report the queue did not start; it is waited out too.
+            awaitImportSettled()
+            if (isLeaving()) null else openNewSongEditor(song, request.suggestion)
+        } ?: return
         request.settled.complete(Unit)
         if (!isOpened) return
         song.newSongMessage()?.let(messageSink::sendMessage)

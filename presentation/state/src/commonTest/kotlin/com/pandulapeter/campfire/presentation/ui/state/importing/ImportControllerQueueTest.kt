@@ -1133,6 +1133,22 @@ class ImportControllerQueueTest {
     }
 
     @Test
+    fun `a new song waiting for its editor is marked as unfinished until the editor has it`() = runTest {
+        plannedSongs = listOf(songEntry("new.cho", text = "[G]Hello"))
+        startController()
+        dialogHost.showDialog(DialogType.ConfirmExit)
+        enqueuePaste()
+        settle()
+        assertEquals(emptyList(), newSongTexts)
+        assertNull(reportState.importReport.value)
+        assertTrue(storedPreferences.preferences.value.isImportUnfinished)
+        dialogHost.dismissDialog()
+        settle()
+        assertEquals(listOf("[G]Hello"), newSongTexts)
+        assertFalse(storedPreferences.preferences.value.isImportUnfinished)
+    }
+
+    @Test
     fun `a quit with a review on screen leaves no import marked as unfinished`() = runTest {
         startController()
         enqueueTwoSongs()
