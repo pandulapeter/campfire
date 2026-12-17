@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.ImportPreview
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -77,6 +78,40 @@ class SongTextStoreTest {
         assertEquals(emptyList(), files.writes)
         assertNull(store.songTexts.value[FILE])
         assertEquals(emptyList(), sink.messageQueue.value)
+    }
+
+    @Test
+    fun `a save finishing while the files are read again keeps its text`() = runTest {
+        val files = FakeSongFiles(mapOf(FILE to "{title: Old}", "other.cho" to "{title: Synced}"))
+        val store = files.songTextStore(backgroundScope, MessageSink(backgroundScope))
+        store.updateSongTexts { mapOf(FILE to "{title: Old}", "other.cho" to "{title: Other}") }
+        runCurrent()
+        val gate = CompletableDeferred<Unit>().also { files.readGate = it }
+        files.invalidations.value++
+        runCurrent()
+
+        store.writeSongContent(FILE, "{title: Saved}")
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals(mapOf(FILE to "{title: Saved}", "other.cho" to "{title: Synced}"), store.songTexts.value)
+    }
+
+    @Test
+    fun `a save putting a deleted file back while the files are read again keeps its text`() = runTest {
+        val files = FakeSongFiles()
+        val store = files.songTextStore(backgroundScope, MessageSink(backgroundScope))
+        store.updateSongTexts { mapOf(FILE to "{title: Old}") }
+        runCurrent()
+        val gate = CompletableDeferred<Unit>().also { files.readGate = it }
+        files.invalidations.value++
+        runCurrent()
+
+        store.writeSongContent(FILE, "{title: Saved}")
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals("{title: Saved}", store.songTexts.value[FILE])
     }
 
     @Test

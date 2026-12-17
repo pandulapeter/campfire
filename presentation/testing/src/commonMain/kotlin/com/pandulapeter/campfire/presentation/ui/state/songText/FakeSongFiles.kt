@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.pictures.PictureLinkDownloader
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureWork
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore
 import androidx.lifecycle.SavedStateHandle
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,7 +58,14 @@ class FakeSongFiles(
     /** Every text that reached a file. */
     val writes = mutableListOf<String>()
 
-    override suspend fun invoke(fileName: String) = files[fileName]?.let { SongContent(fileName = fileName, text = it) }
+    /** Awaited by every read between taking the file's text and returning it, where a test holds reads up. */
+    var readGate: CompletableDeferred<Unit>? = null
+
+    override suspend fun invoke(fileName: String): SongContent? {
+        val content = files[fileName]?.let { SongContent(fileName = fileName, text = it) }
+        readGate?.await()
+        return content
+    }
 
     override suspend fun invoke(content: SongContent, expectedText: String?): Boolean {
         changeBeforeEveryWrite?.let { change -> files[content.fileName]?.let { files[content.fileName] = change(it) } }
@@ -67,7 +75,10 @@ class FakeSongFiles(
         return true
     }
 
-    override fun invoke() = MutableStateFlow(0L)
+    /** Raised by a test to say the files changed. */
+    val invalidations = MutableStateFlow(0L)
+
+    override fun invoke() = invalidations
 
     val textsReadForImages = mutableListOf<String>()
 

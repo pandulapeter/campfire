@@ -131,20 +131,23 @@ class SongTextStore(
     }
 
     /**
-     * Reads the held texts of [fileNames] - every held one for null - back from the files, and applies them in one
-     * update, so that the screens reading [songTexts] recompose once rather than once per file. Only to texts that are
-     * still held when the reads are done, so that one pruned meanwhile is not brought back.
+     * Reads every held text back from the files, and applies them in one update, so that the screens reading [songTexts]
+     * recompose once rather than once per file. Only to texts still held as they were when the reads began: one pruned
+     * meanwhile is not brought back, and one written meanwhile is newer than what was read. The reads do not hold
+     * [songWriteMutex], which would keep a save waiting for every one of them; a write during them is followed by an
+     * invalidation of its own, and so by another reread.
      */
     private suspend fun rereadSongTexts() {
-        val affected = _songTexts.value.keys
-        if (affected.isEmpty()) return
-        val results = affected.map { name -> name to getSongContent(name)?.text }
+        val held = _songTexts.value
+        if (held.isEmpty()) return
+        val read = held.keys.map { name -> name to getSongContent(name)?.text }
+        val results = read.filter { (name, _) -> _songTexts.value[name] == held[name] }
         inferredKeys.inferFor(results.mapNotNull { (name, text) -> text?.let { name to it } })
         readImageSizes(results.mapNotNull { it.second })
         _songTexts.update { texts ->
             results.fold(texts) { updated, (name, text) ->
                 when {
-                    name !in updated -> updated
+                    updated[name] != held[name] -> updated
                     text == null -> updated - name
                     else -> updated + (name to text)
                 }
@@ -153,7 +156,7 @@ class SongTextStore(
         // The editor keeps what it has, and with no text to compare it to that now counts as unsaved. It is said out
         // loud because saving is what puts the file back, which the user would otherwise have no reason to do.
         results.forEach { (name, text) ->
-            if (text == null && editorDraftFileName() == name) {
+            if (text == null && editorDraftFileName() == name && name !in _songTexts.value) {
                 messageSink.sendMessage(Message.EditedSongFileGone)
             }
         }
