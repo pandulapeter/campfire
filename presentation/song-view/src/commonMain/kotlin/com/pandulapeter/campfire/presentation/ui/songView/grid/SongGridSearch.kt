@@ -122,8 +122,17 @@ internal class SongGridSearch(
         maxOf(widthColumnCountFor(totalWidth), (totalWidth + columnGapPx) / (spec.narrowColumnWidth + columnGapPx))
     }
     private fun columnWidthFor(totalWidth: Int, columnCount: Int) = ((totalWidth - columnGapPx * (columnCount - 1)) / columnCount).coerceIn(0, maxColumnWidthPx)
-    fun unitsOf(section: Int) = units.sectionStarts[section] until units.sectionStarts[section + 1]
+    private fun unitsOf(section: Int) = units.sectionStarts[section] until units.sectionStarts[section + 1]
     fun maxWidthOf(unit: Int) = metrics.maxWidth(unit)
+
+    // Asked for by every unit of a section at every width tried, so each is worked out once, when first asked for: over
+    // the section's units every time, a section of a whole song would cost its length squared.
+    private val sectionMaxWidths = arrayOfNulls<Int>(sectionCount)
+    private val sectionMinWidths = arrayOfNulls<Int>(sectionCount)
+    fun sectionMaxWidthOf(section: Int) =
+        sectionMaxWidths[section] ?: unitsOf(section).maxOf(::maxWidthOf).also { sectionMaxWidths[section] = it }
+    private fun sectionMinWidthOf(section: Int) =
+        sectionMinWidths[section] ?: unitsOf(section).maxOf(metrics::minWidth).also { sectionMinWidths[section] = it }
 
     // A card is as wide as its widest line, up to the width of its column, so that a short chorus does not stretch a wide
     // empty surface across the column, and every chunk of it is laid out at that width, so that its pieces are as wide
@@ -131,22 +140,20 @@ internal class SongGridSearch(
     fun unitWidthFor(unit: Int, columnWidth: Int): Int {
         val section = units.unitSections[unit]
         if (units.cardStarts[section] < 0) return columnWidth
-        return minOf(columnWidth, unitsOf(section).maxOf(::maxWidthOf))
+        return minOf(columnWidth, sectionMaxWidthOf(section))
     }
 
     // The width of a row the section has to itself, or null where that would be no
     // wider than a column: a section can be narrower than its minimum intrinsic width only by breaking the lines that
     // do not wrap (a staff of tablature, the bars of a grid), while everything else in it wraps as a column's would.
-    private fun wideWidthFor(section: Int, totalWidth: Int) = unitsOf(section)
-        .maxOf { metrics.minWidth(it) }
+    private fun wideWidthFor(section: Int, totalWidth: Int) = sectionMinWidthOf(section)
         .takeIf { it > maxColumnWidthPx && totalWidth > maxColumnWidthPx }
         ?.let { minOf(it, totalWidth) }
 
     // A section is narrow where every line of it fits half the column without wrapping, so that setting it beside
     // another costs it nothing. A change of tempo or time is never one: it says how what is under it is played, so
     // nothing stands beside it.
-    private fun isNarrowSection(section: Int, halfColumnWidth: Int) = !units.isTiming(section) &&
-        unitsOf(section).all { maxWidthOf(it) <= halfColumnWidth }
+    private fun isNarrowSection(section: Int, halfColumnWidth: Int) = !units.isTiming(section) && sectionMaxWidthOf(section) <= halfColumnWidth
 
     // A wide row is a single column in which every section is as wide as it needs: the ones whose lines do not wrap as
     // wide as those lines, and the rest as wide as a single column, so that what wraps is not read in lines longer
@@ -161,7 +168,7 @@ internal class SongGridSearch(
     // up to the screen less a gap, so a step slides the strip by that column's own width rather than breaking the staff.
     private fun stripColumnWidthOf(unit: Int, totalWidth: Int, columnCount: Int) = maxOf(
         columnWidthFor(totalWidth, columnCount),
-        unitsOf(units.unitSections[unit]).maxOf { metrics.minWidth(it) }.coerceAtMost(totalWidth - columnGapPx),
+        sectionMinWidthOf(units.unitSections[unit]).coerceAtMost(totalWidth - columnGapPx),
     )
 
     // A chorded line that wraps counts twice, since its continuation carries a row of chords too. A line no wider than

@@ -69,7 +69,7 @@ internal fun SongGridSearch.sectionWidthsOf(decided: DecidedGrid, layoutWidth: I
         val section = units.unitSections[unit]
         when {
             units.cardStarts[section] >= 0 -> unitWidthFor(unit, columnWidths[unit])
-            grid.wideRows[grid.rows[unit]] -> unitsOf(section).maxOf { minOf(columnWidths[it], maxWidthOf(it)) }
+            grid.wideRows[grid.rows[unit]] -> minOf(columnWidths[unit], sectionMaxWidthOf(section))
             else -> cellWidths[grid.rows[unit]][grid.columns[unit]]
         }
     }

@@ -86,6 +86,7 @@ internal class ColumnFlow(
     fun program(choices: ColumnChoices, until: Int, columnCounts: IntRange, paidColumns: Int, cap: Int): ColumnPlacement? {
         val from = choices.from
         val size = until - from
+        val fewestColumns = fewestColumnsFrom(choices, until)
         var costs = DoubleArray(size + 1) { Double.POSITIVE_INFINITY }.also { it[0] = 0.0 }
         var nextCosts = DoubleArray(size + 1)
         // starts[k][i] is where the column k + 1 starts in the cheapest setting of the first i units in k + 1 columns.
@@ -98,7 +99,9 @@ internal class ColumnFlow(
             var isReachable = false
             for (start in 0 until size) {
                 val base = costs[start]
-                if (base == Double.POSITIVE_INFINITY) continue
+                // A start too far from the end to reach it in the columns left is in no setting, and nor is any column it
+                // leads to: without this every column tries nearly every start before it, the song's length squared.
+                if (base == Double.POSITIVE_INFINITY || fewestColumns[start] > columnCounts.last - column) continue
                 val ends = choices.ends[start]
                 val heights = choices.heights[start]
                 for (choice in ends.indices) {
@@ -134,6 +137,23 @@ internal class ColumnFlow(
             end = start
         }
         return ColumnPlacement(cells = cells, columnCount = bestCount, cutCost = cutCost, columnHeights = columnHeights)
+    }
+
+    /**
+     * The fewest columns the units from each one [choices] hold until [until] can be set in, by its distance from where
+     * they start, [Int.MAX_VALUE] where none can: what may start a column depends on the ones after it alone.
+     */
+    private fun fewestColumnsFrom(choices: ColumnChoices, until: Int): IntArray {
+        val size = until - choices.from
+        val fewest = IntArray(size + 1) { Int.MAX_VALUE }.also { it[size] = 0 }
+        for (start in size - 1 downTo 0) {
+            for (end in choices.ends[start]) {
+                if (end > until) break
+                val after = fewest[end - choices.from]
+                if (after < fewest[start] - 1) fewest[start] = after + 1
+            }
+        }
+        return fewest
     }
 
     /**

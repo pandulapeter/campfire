@@ -96,6 +96,30 @@ class SongGridSearchTest {
     }
 
     @Test
+    fun `a song of many verses is searched in proportion to its length`() = assertSearchedInProportion { lines -> List(50) { lines / 50 } }
+
+    @Test
+    fun `a single long section is searched in proportion to its length`() = assertSearchedInProportion { lines -> listOf(lines) }
+
+    @Test
+    fun `a single long section on a card is searched in proportion to its length`() = assertSearchedInProportion(isOnCard = true) { lines -> listOf(lines) }
+
+    /** Searches songs of sections of [sizesOf] lines, on a screen so low that the short one is stepped through as well. */
+    private fun assertSearchedInProportion(isOnCard: Boolean = false, sizesOf: (lines: Int) -> List<Int>) = listOf(false, true).forEach { turnsByColumn ->
+        assertTakesTimeInProportion(
+            wholeSize = 6_400,
+            inputOf = { lines ->
+                val sections = sizesOf(lines).map { size -> List(size) { line -> listOf(200 + line * 37 % 200) } }
+                sections to songUnitsOf(sections, cardSections = if (isOnCard) sections.indices.toSet() else emptySet())
+            },
+            read = { (sections, units) ->
+                val search = SongGridSearch(units, FakeSectionMetrics(unitLinesOf(sections)), spec(availableHeight = 500, turnsByColumn = turnsByColumn))
+                search.sectionWidthsOf(search.decide(settledWidth = 1_300), layoutWidth = 1_300)
+            },
+        )
+    }
+
+    @Test
     fun `narrow columns are taken only where they save a page`() {
         val narrowLines = search(song(count = 9, lines = 4, lineWidth = 250), spec(availableHeight = 700)).decide(settledWidth = 1_000).grid
         assertEquals(3, narrowLines.columnCounts.max())
