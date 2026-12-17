@@ -9,9 +9,6 @@
 -->
 # Roadmap
 
-**Read first: [the handover of the review before 6.1.0](plans/review-6.1.0-handover.md)**, which is unfinished and holds the
-release back.
-
 What's planned for Campfire, grouped by area.
 
 ## In progress
@@ -20,6 +17,14 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
+- **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0
+  (Compose 1.13, CMP-11260, CMP-11268, CMP-11238). A fix is on the branch `web-typing-after-6.1.0`, tried in Chrome
+  alone; it needs phone keyboards, Safari, and Firefox, a check of `event.cancelable`, and a `try` around
+  `getComposedRanges` before it lands.
+- **Web start with a very large library**: 3.5 s with 3,000 songs, 15 to 23 s on slow computers; measure reading,
+  parsing, and list building before choosing a fix.
+- **Out of memory on Android with a song of 1,000 lines or more** where the heap is 192 MB: opening the Visual pane
+  and closing it, or adding backing to every section, can end the app, losing that unsaved change.
 - Add ability to make notes / markups on music
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
