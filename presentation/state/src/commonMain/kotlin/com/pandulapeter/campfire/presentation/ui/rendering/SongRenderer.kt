@@ -191,11 +191,20 @@ class SongRenderer(
 
     /**
      * The editor's text, written in [notation], as the file is to hold it: in the standard notation, and with the line
-     * breaks of [replacedFileText], what the file holds until then, where it is about to be written.
+     * breaks of [replacedFileText], what the file holds until then, where it is about to be written. The last answer in
+     * the standard notation is kept as [editorTextOf]'s is: an edit on the Visual pane reads the field's text that the
+     * draft followed a moment before, and each reading parses the whole song.
      */
-    fun fileTextOf(editorText: String, notation: UserPreferences.Notation, replacedFileText: String? = null) =
-        ChordProNotation.convertText(editorText, notation.toChordNotation(), UserPreferences.Notation.STANDARD.toChordNotation())
-            .let { text -> if (replacedFileText == null) text else ChordProLineBreaks.asWrittenIn(fileText = replacedFileText, text = text) }
+    fun fileTextOf(editorText: String, notation: UserPreferences.Notation, replacedFileText: String? = null): String {
+        val text = lastFileText?.takeIf { it.text == editorText && it.notation == notation }?.fileText
+            ?: ChordProNotation.convertText(editorText, notation.toChordNotation(), UserPreferences.Notation.STANDARD.toChordNotation()).also { fileText ->
+                lastFileText = EditorText(fileText = fileText, notation = notation, text = editorText)
+            }
+        return if (replacedFileText == null) text else ChordProLineBreaks.asWrittenIn(fileText = replacedFileText, text = text)
+    }
+
+    @Volatile
+    private var lastFileText: EditorText? = null
 
     /**
      * Accent and case insensitive text, for a screen that has to sort or search through something the library did
