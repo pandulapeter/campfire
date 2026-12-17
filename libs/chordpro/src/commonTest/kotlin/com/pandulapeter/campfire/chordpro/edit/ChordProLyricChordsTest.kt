@@ -120,4 +120,17 @@ class ChordProLyricChordsTest {
         assertNull(ChordProLyricChords.wordStepOf(lyrics, 12, isForward = true))
         assertNull(ChordProLyricChords.wordStepOf(lyrics, 0, isForward = false))
     }
+
+    @Test
+    fun `a chord added after a bracket nothing closes leaves the words as they were`() {
+        assertEquals("a &#91;Am b[F#m]", ChordProLyricChords.withChordAdded("a [Am b", line = 0, position = 7, name = "F#m"))
+        listOf("a [Am b", "[", "[G]oh [la [la").forEach { raw ->
+            val lyrics = ChordProParser.parseLyrics(raw)
+            for (position in 0..lyrics.text.length) {
+                val added = ChordProParser.parseLyrics(ChordProLyricChords.withChordAdded(raw, line = 0, position = position, name = "F#m"))
+                assertEquals(lyrics.text, added.text, "$raw at $position")
+                assertEquals(lyrics.chords.map { it.name } + "F#m", added.chords.map { it.name }.sortedBy { it == "F#m" }, "$raw at $position")
+            }
+        }
+    }
 }

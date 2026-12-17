@@ -136,9 +136,18 @@ public object ChordProLyricChords {
         val stripped = ChordProMarkup.strip(written)
         val target = position.coerceIn(0, stripped.text.length)
         val placeOf = { index: Int -> if (index >= written.length) stripped.text.length else stripped.offsetOf(index) }
-        bracketEnds.lastOrNull { placeOf(it.first) == target }?.let { return raw.substring(0, it.second) + bracket + raw.substring(it.second) }
+        bracketEnds.lastOrNull { placeOf(it.first) == target }?.let { return withBracketAt(raw, it.second, bracket) }
         val at = ChordProLyricColumns.atoms(written).map { it.start }.firstOrNull { stripped.offsetOf(it) >= target } ?: written.length
-        val rawOffset = rawOf.getOrNull(at) ?: raw.length
-        return raw.substring(0, rawOffset) + bracket + raw.substring(rawOffset)
+        return withBracketAt(raw, rawOf.getOrNull(at) ?: raw.length, bracket)
+    }
+
+    /**
+     * [raw] with [bracket] at [offset], outside its brackets. A `[` before it that nothing closes is a character of the
+     * lyric, which the end of [bracket] would close, so it is written as a reference.
+     */
+    private fun withBracketAt(raw: String, offset: Int, bracket: String): String {
+        val before = raw.substring(0, offset)
+        val closedEnd = ChordProDirectives.brackets(before).lastOrNull()?.let { it.range.last + 1 } ?: 0
+        return before.substring(0, closedEnd) + before.substring(closedEnd).replace("[", ChordProTypedWords.referenceOf('[')) + bracket + raw.substring(offset)
     }
 }
