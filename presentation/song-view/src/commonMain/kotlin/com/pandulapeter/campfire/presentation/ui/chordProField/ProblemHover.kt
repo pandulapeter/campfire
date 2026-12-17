@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.chordProField
 
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,9 +24,10 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.areAnyPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Constraints
 import com.pandulapeter.campfire.presentation.ui.components.HoverTooltip
 import kotlin.math.roundToInt
 
@@ -98,7 +98,8 @@ private fun Rect.spanning(other: Rect) = Rect(minOf(left, other.left), minOf(top
 
 /**
  * [hover]'s reason in a tooltip over the hovered part of its line, or the caret's, in a box whose coordinates are the
- * text layout's.
+ * text layout's. Measured on its own, never as large as that box: a long text is larger than the fixed size Compose can
+ * hand a child.
  */
 @Composable
 internal fun BoxScope.ProblemTooltip(hover: ProblemHover) {
@@ -108,7 +109,13 @@ internal fun BoxScope.ProblemTooltip(hover: ProblemHover) {
         // Absolute, as the layout's pixels are from the left whatever direction the field is laid out in.
         modifier = Modifier
             .align(AbsoluteAlignment.TopLeft)
-            .absoluteOffset { IntOffset(hovered.bounds.left.roundToInt(), hovered.bounds.top.roundToInt()) }
+            .layout { measurable, constraints ->
+                val placeable = measurable.measure(Constraints())
+                // The smallest size allowed is the pane's, handed on to the field: one smaller still would be centred in it.
+                layout(constraints.minWidth, constraints.minHeight) {
+                    placeable.place(hovered.bounds.left.roundToInt(), hovered.bounds.top.roundToInt())
+                }
+            }
             .requiredSize(size),
         label = hovered.reason.text(),
     )

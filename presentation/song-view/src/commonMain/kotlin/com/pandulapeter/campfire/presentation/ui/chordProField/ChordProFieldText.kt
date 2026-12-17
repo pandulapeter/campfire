@@ -177,7 +177,7 @@ private fun FieldMargins(
         propagateMinConstraints = true,
     ) {
         innerTextField()
-        Box(modifier = Modifier.matchParentSize()) { ProblemTooltip(problemHover) }
+        ProblemTooltip(problemHover)
     }
 }
 
