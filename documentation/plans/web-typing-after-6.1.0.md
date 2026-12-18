@@ -9,9 +9,22 @@
 -->
 # Plan: typing in long songs on the web
 
-**Status (2026-12-18):** not ready to land, and left out of 6.1.0. The fix is on the branch `web-typing-after-6.1.0`,
-rebased on `main`, its Gradle checks deferred (`.githooks/verify --branch` before landing). What is left is Safari and an
-iPhone, on a Mac, and one open defect on Android's keyboard that decides whether the approach stands at all.
+**Status (2026-12-18):** parked, and left out of 6.1.0, which ships `main`'s script as 6.0.0 did. The fix is on the
+branch `web-typing-after-6.1.0`, rebased on `main` and pushed, its Gradle checks deferred (`.githooks/verify --branch`
+before landing). The owner does not want a larger workaround to maintain, so the branch lands only if upstream stays
+silent and the fault proves common; until then the work is to know what `main` does in Safari and to get it fixed in
+Compose.
+
+## Upstream
+
+Compose Multiplatform 1.13.0 is the newest stable release (2026-12-01), and 6.0.0 already shipped on it. CMP-11260
+(text typed after Enter lands before the line break; "Open", Major), CMP-11268 (Cmd+Backspace), and CMP-11238 (Select
+All and Backspace) have no fix version, and the notes of 1.14.0-alpha01 (2026-12-17) name no fix to the web's text
+input, so no update fixes it today. `main`'s script exists for those three, which every user would meet; none of them
+reports what is left on `main`: Compose reading a field's events a frame late and sorted by time, so that in a frame
+longer than a letter two letters change places (seen once in eighteen runs of the web flows on a loaded machine), and
+a letter typed over a selected line leaving a letter of it in Chrome. `type_in_a_browser.mjs` on the branch reproduces
+both and is what a report upstream needs. On every Compose update, run it against a build without the script.
 
 ## What the branch does
 
@@ -81,8 +94,9 @@ for half a second after a key it answered with nothing), and a dead key (Option+
 
 ## Deciding
 
-If Safari or the iPhone scramble words as Gboard does, the approach is the defect, not its cases: stop patching, keep
-`main`'s script, and take its two known faults (the rare swap in a long frame, the letter over a selected line in
-Chrome) as bugs of their own to fix there or to report upstream with the script's repro. If only Gboard does, look at
+First on the Mac: the run against `main`'s script in Safari (the second block above), which says what 6.1.0 does
+there. The branch's own runs and the iPhone list matter only if it is taken up again. If Safari or the iPhone scramble
+words with the branch as Gboard does, the approach is the defect, not its cases: delete the branch, keeping its script
+`type_in_a_browser.mjs` and the arrow keys in the web flows, which serve `main` as well. If only Gboard does, look at
 what a composition's steps do once Compose reads them at once (`isComposedUnanswered`, the held selection changes)
 before anything else. Either way the web publishes by itself (`publish-web.yml` by hand), so nothing waits for a store.
