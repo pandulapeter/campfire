@@ -53,6 +53,8 @@ ASKED = PLATFORMS
 # The job of each workflow that holds a Play edit open: publish-android.yml's, alone or called by publish-all.yml (whose
 # web job has the same name of its own).
 PLAY_PUBLISHING_JOBS = {"publish-android.yml": "Build and Publish", "publish-all.yml": "Android / Build and Publish"}
+# How many of a workflow's newest runs are asked for a job publishing to Play: far more than are ever unfinished at once.
+RUNS_ASKED = 30
 # The .deb of each architecture publish-linux.yml attaches, which the one Linux entry tells every installation of.
 LINUX_PACKAGES = ("-linux-amd64.deb", "-linux-arm64.deb")
 # The platforms whose apps request an answer file; the web app checks its own build.json instead.
@@ -211,8 +213,12 @@ def is_publishing_to_play(repository):
     token = os.environ["GITHUB_TOKEN"]
     api = f"https://api.github.com/repos/{repository}/actions"
     for workflow in PLAY_PUBLISHING_JOBS:
-        runs = request_json("GET", f"{api}/workflows/{workflow}/runs?status=in_progress&per_page=100", lambda: token)
+        # The newest runs, whatever GitHub calls them: a run with a job still waiting for a runner is "queued" or
+        # "waiting", not "in_progress", while its Android job publishes (which once cost a release its Play edit).
+        runs = request_json("GET", f"{api}/workflows/{workflow}/runs?per_page={RUNS_ASKED}", lambda: token)
         for run in runs["workflow_runs"]:
+            if run["status"] == "completed":
+                continue
             page = 1
             while True:
                 jobs = request_json("GET", f"{api}/runs/{run['id']}/jobs?per_page=100&page={page}", lambda: token)["jobs"]

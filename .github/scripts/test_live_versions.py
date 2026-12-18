@@ -198,6 +198,27 @@ class LiveVersionsTest(unittest.TestCase):
         self.assertFalse(live_versions.holds_play_edit("publish-all.yml", [job("Web / Build and Publish")]))
         self.assertFalse(live_versions.holds_play_edit("publish-all.yml", [job("Android / Build and Publish", "completed")]))
 
+    def test_a_release_whose_run_is_queued_for_another_job_still_holds_its_play_edit(self):
+        def answer(method, url, token):
+            if "/workflows/publish-all.yml/runs" in url:
+                self.assertNotIn("status=", url)
+                return {"workflow_runs": [{"id": 2, "status": "queued"}, {"id": 1, "status": "completed"}]}
+            if "/workflows/" in url:
+                return {"workflow_runs": []}
+            self.assertIn("/runs/2/jobs", url)
+            return {"jobs": [{"name": "Android / Build and Publish", "status": "in_progress"}]}
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "token"}), \
+                mock.patch.object(live_versions, "request_json", side_effect=answer):
+            self.assertTrue(live_versions.is_publishing_to_play("owner/repository"))
+
+    def test_a_finished_run_is_not_asked_for_its_jobs(self):
+        def answer(method, url, token):
+            self.assertIn("/workflows/", url)
+            return {"workflow_runs": [{"id": 1, "status": "completed"}]}
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "token"}), \
+                mock.patch.object(live_versions, "request_json", side_effect=answer):
+            self.assertFalse(live_versions.is_publishing_to_play("owner/repository"))
+
 
 if __name__ == "__main__":
     unittest.main()
