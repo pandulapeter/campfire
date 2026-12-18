@@ -133,9 +133,6 @@ class FakeDrive {
         it.isFolder && !it.trashed && it.appProperties[CAMPFIRE_MARK] == value && it.id !in missedBySearch
     }
 
-    /** The live files named [name] under [parentId], whatever any knob says. */
-    fun liveNamed(parentId: String, name: String) = files.values.filter { parentId in it.parents && !it.trashed && it.name == name }
-
     fun changesFrom(token: Int) = changes.drop(token).map { id -> id to files[id] }
 
     val startPageToken get() = changes.size
