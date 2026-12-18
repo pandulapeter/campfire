@@ -63,10 +63,12 @@ def upload_image(library_id, path, category):
     """Reserves, uploads, and commits one image into the app's asset library, returning its ID."""
     path = Path(path)
     data = path.read_bytes()
+    # The library keeps every earlier release's images, and refuses a reference name it already has.
+    reference_name = f"{path.parent.name} {path.stem} {time.time_ns()}"
     reserved = request("POST", "/appAssetLibraryImages", {"data": {
         "type": "appAssetLibraryImages",
         "attributes": {"fileName": path.name, "fileSize": len(data), "category": category,
-                       "referenceName": f"{path.parent.name} {path.stem}"},
+                       "referenceName": reference_name},
         "relationships": {"assetLibrary": {"data": {"type": "appAssetLibraries", "id": library_id}}},
     }})["data"]
     for operation in reserved["attributes"]["uploadOperations"]:

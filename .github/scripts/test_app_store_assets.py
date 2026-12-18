@@ -60,6 +60,11 @@ class PlaceImagesTest(unittest.TestCase):
         one = [("APP_SCREENSHOT", "n1"), ("APP_SCREENSHOT", "n2"), ("PRODUCT_PAGE_HEADER_ASSET", "n3")]
         self.assertEqual([(locale, *item) for locale in ("v-es-ES", "v-es-MX") for item in one], placed)
 
+    def test_an_image_uploaded_again_gets_a_reference_name_of_its_own(self):
+        names = [body["data"]["attributes"]["referenceName"] for calls, _ in (self.place(), self.place())
+                 for method, path, body in calls if (method, path) == ("POST", "/appAssetLibraryImages")]
+        self.assertEqual(6, len(set(names)))
+
     def test_the_old_placements_go_only_after_every_image_is_processed(self):
         calls, _ = self.place()
         first_delete = next(index for index, (method, _, _) in enumerate(calls) if method == "DELETE")
