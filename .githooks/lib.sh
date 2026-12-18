@@ -29,7 +29,8 @@ sweep_dead_worktrees() {
     return 0
 }
 
-# The checks tests.yml runs that take seconds.
+# The checks tests.yml runs that take seconds, and two that only a staged change can be judged by: a name a CLAUDE.md
+# newly gives that the code lacks, and a deleted iOS run configuration.
 fast_checks() {
     python3 .github/scripts/check_license_headers.py
     python3 .github/scripts/check_sizes.py
