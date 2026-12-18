@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_section_name
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over_title
 import com.pandulapeter.campfire.presentation.resources.backing_swing_title
 import com.pandulapeter.campfire.presentation.resources.backing_track_fill
@@ -91,7 +91,7 @@ internal fun caretContextInsertions(
         // A menu with no entries would draw as a button of its own; the built-ins are left out until they are read.
         val fallback = context.scope?.takeIf { it != ChordProCaretSections.StyleScope.SONG }?.let { scope ->
             // Named for what the section then plays: a grid's style falls back to the song's, a sung part's to its grid's.
-            val label = stringResource(if (scope == ChordProCaretSections.StyleScope.GRID) Res.string.backing_songs_style else Res.string.backing_grids_style)
+            val label = stringResource(if (scope == ChordProCaretSections.StyleScope.GRID) Res.string.style_default else Res.string.backing_grids_style)
             EditorInsertion.action(label, action = actions::onStyleRemoved)
         }
         listOfNotNull(

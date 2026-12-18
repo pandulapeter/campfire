@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -29,6 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_choose_label
 import com.pandulapeter.campfire.presentation.resources.style_default
+import com.pandulapeter.campfire.presentation.resources.style_default_other_meter
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.close
@@ -93,6 +95,16 @@ internal class EditorStyleSheetsTest {
         tap(hasClickLabel(string(Res.string.backing_songs_style_choose_label)) and hasAnyAncestor(isDialog()))
         tap(hasText("Main") and hasAnyAncestor(isPopup()))
         assertText { songsStyle(it) == "Main" && ChordProBacking.styleIn(it, "Pad") != null && ChordProGridSections.stylesOf(it) == listOf("Pad", null) }
+    }
+
+    @Test
+    fun `a style of another meter than the song’s has Default style greyed out and says why`() = runStyleSheetsTest(
+        TWO_STYLES_SONG.replace("label=\"Pad\"", "label=\"Pad\" time=\"3/4\"").replace("{x_campfire_style: Pad}\n", ""),
+    ) {
+        tap(hasText("Pad") and hasClickLabel(string(Res.string.edit_style)))
+        val default = hasText(string(Res.string.style_default)) and hasAnyAncestor(isDialog())
+        onNode(default).performScrollTo().assertIsNotEnabled().assertIsNotSelected()
+        onNode(hasText(text(Res.string.style_default_other_meter, "3/4", "4/4")) and hasAnyAncestor(isDialog())).assertExists()
     }
 
     @Test

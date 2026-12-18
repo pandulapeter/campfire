@@ -52,7 +52,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style_heard
 import com.pandulapeter.campfire.presentation.resources.backing_style_name_edited
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
@@ -103,7 +103,7 @@ internal fun BackingStyleChips(
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
-        val songsStyle = stringResource(Res.string.backing_songs_style)
+        val songsStyle = stringResource(Res.string.style_default)
         val heardDescription = stringResource(Res.string.backing_style_heard)
         LazyRow(
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).selectableGroup(),
@@ -173,7 +173,8 @@ private class ShownChips {
 /**
  * The chips of the styles [reading] plays, the song's (of no name where it plays the automatic style) among them, each
  * edited where it differs from the version its origin names; in a song's file ([isSongs]), which keeps every style it
- * holds, the styles of the song's meter nothing plays too. They stand in the order the backing first plays them, its tabs
+ * holds, the styles nothing plays too, whatever their meter: one a section's new meter left behind is still found,
+ * given to a section of its meter, or removed. They stand in the order the backing first plays them, its tabs
  * read for [tabs] and its ABC tunes being [tunes], as the loop's are; those it plays nowhere follow, the song's first.
  */
 internal fun styleChipsOf(
@@ -186,7 +187,7 @@ internal fun styleChipsOf(
     isSongs: Boolean = false,
 ): List<StyleChip> {
     val songs = reading.style
-    val styles = if (isSongs) reading.heldStyles.filter { it in reading.styles || it.fits(reading.timeSignature) } else reading.styles
+    val styles = if (isSongs) reading.heldStyles else reading.styles
     val automatic = if (songs == null && styles.isNotEmpty()) listOf(StyleChip(name = null, isEdited = false)) else emptyList()
     val chips = automatic + styles.map { style ->
         val origin = if (style.name == songs?.name) songOrigin else styleOrigins[style.name]

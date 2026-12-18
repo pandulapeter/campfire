@@ -49,7 +49,7 @@ import com.pandulapeter.campfire.presentation.resources.style_own_name
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_song
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
@@ -317,7 +317,7 @@ internal class BackingStylesTest {
         val edit = hasContentDescription(text(Res.string.backing_section_edit, VERSE)) and hasClickAction()
         onNode(edit).performScrollTo()
         tap(edit)
-        tap(hasText(string(Res.string.backing_songs_style)) and hasClickAction() and inSheet)
+        tap(hasText(string(Res.string.style_default)) and hasClickAction() and inSheet)
         tap(hasText(string(Res.string.backing_style_yours)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(SHUFFLE) and hasClickAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodes(rowMenu).fetchSemanticsNodes().isEmpty(), "A section's picker's Yours row has a menu in read only mode.")

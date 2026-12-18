@@ -26,7 +26,7 @@ import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style_name
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.name_style
 import com.pandulapeter.campfire.presentation.resources.rename_style
@@ -76,7 +76,7 @@ fun SongStyleSheet(
     var renamed by remember { mutableStateOf<String?>(null) }
     val renameLabel = stringResource(Res.string.rename_style)
     CampfireBottomSheet(
-        title = name ?: stringResource(Res.string.backing_songs_style),
+        title = name ?: stringResource(Res.string.style_default),
         keyShortcut = KeyShortcut.PLAY to session::toggle,
         // The automatic style has no style to name.
         titleEdit = name?.let { TitleEdit(label = renameLabel, onClick = { renamed = it }) },

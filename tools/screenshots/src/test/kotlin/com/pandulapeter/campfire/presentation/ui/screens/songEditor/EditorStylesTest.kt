@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_automatic
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.backing_swing
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -70,7 +70,7 @@ internal class EditorStylesTest {
         val editStyle = string(Res.string.edit_style)
         tap(hasText(string(Res.string.backing_songs_style_automatic)) and SemanticsMatcher("edits the style") { it.config.getOrNull(SemanticsActions.OnClick)?.label == editStyle })
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
-            onAllNodes(hasText(string(Res.string.backing_songs_style)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
+            onAllNodes(hasText(string(Res.string.style_default)) and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty()
         }
         // The automatic style has no style to write a swing in, so the sheet offers none.
         onNode(hasText(text(Res.string.backing_swing, "0%")) and hasAnyAncestor(isDialog())).assertDoesNotExist()

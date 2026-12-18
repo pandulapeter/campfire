@@ -11,11 +11,13 @@ package com.pandulapeter.campfire.presentation.ui.songBacking
 
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.SongBackingText
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridStyle
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyle
+import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.backing.songStylesOf
 import com.pandulapeter.campfire.presentation.ui.backing.songsStyleOf
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
@@ -27,6 +29,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
  * then the song's other styles of the section's meter ([styles]), the one the section plays named [played] as its file
  * names it; and the other styles it holds of its own meter ([songChoices]) that may become its own style instead (a
  * built-in its sections name by id among them, by its name), none where the default row is a grid's own style, not the song's.
+ * [unfitDefault] is the song's own style where the section cannot play it, being of another meter than the section: the
+ * default row then says the automatic style plays in its place, and why.
  */
 @Immutable
 internal data class SongStyleRows(
@@ -36,18 +40,23 @@ internal data class SongStyleRows(
     val styles: List<SongStyle>,
     val played: String?,
     val songChoices: List<SongStyle>,
+    val unfitDefault: String? = null,
 )
 
 /** The [SongStyleRows] of [pick]'s section, the automatic style described as [automatic]. */
 internal fun songStyleRowsOf(pick: SongStylePick, builtIns: List<Pair<String, BackingStyle>>, automatic: String): SongStyleRows {
-    val songs = songsStyleOf(pick.text, builtIns)?.title
+    val songsStyle = songsStyleOf(pick.text, builtIns)
+    val songs = songsStyle?.title
     val default = when (pick.place) {
         // A lyric section's default is its grid's style: the grid's own, else the song's.
         is BackingPlace.Sung -> pick.gridStyle?.takeIf { it.isOwn }?.let { grid -> titleOf(pick.text, grid, builtIns) } ?: songs
         // A section playing the song's style plays nothing where the song plays the automatic style.
         is BackingPlace.Grids, is BackingPlace.Tab, is BackingPlace.Tune -> if (pick.style.isOwn) songs else pick.style.name?.let { songs ?: it }
     }
-    return rowsOf(pick, builtIns, description = default ?: automatic, edited = default)
+    // A section in a meter of its own plays the automatic style under a default written in the song's.
+    val unfit = songsStyle?.takeIf { pick.place !is BackingPlace.Sung }
+        ?.takeIf { ChordProBacking.styleIn(pick.text, it.name)?.fits(pick.timeSignature) == false }
+    return rowsOf(pick, builtIns, description = default ?: automatic, edited = default).copy(unfitDefault = unfit?.title)
 }
 
 private fun rowsOf(pick: SongStylePick, builtIns: List<Pair<String, BackingStyle>>, description: String, edited: String?): SongStyleRows {

@@ -117,6 +117,13 @@ class SongStyleRowsTest {
         assertEquals(emptyList(), rows.songChoices)
     }
 
+    @Test
+    fun `a section in another meter than the song’s style names that style as the one it cannot play`() {
+        val automatic = SongGridStyle(name = null, isOwn = false, style = null, origin = null)
+        assertEquals("Kick", songStyleRowsOf(pick(automatic).copy(timeSignature = TimeSignature(3, 4)), builtIns, AUTOMATIC).unfitDefault)
+        assertEquals(null, songStyleRowsOf(pick(automatic), builtIns, AUTOMATIC).unfitDefault)
+    }
+
     private fun pick(style: SongGridStyle, place: BackingPlace = BackingPlace.Grids(listOf(0)), gridStyle: SongGridStyle? = null, text: String = this.text) = SongStylePick(
         fileName = "song.cho",
         text = text,

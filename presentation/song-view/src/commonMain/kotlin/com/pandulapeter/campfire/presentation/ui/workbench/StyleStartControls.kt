@@ -11,11 +11,14 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,10 +38,13 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
 import com.pandulapeter.campfire.presentation.resources.ic_check
 import com.pandulapeter.campfire.presentation.resources.style_default
+import com.pandulapeter.campfire.presentation.resources.style_default_other_meter
+import com.pandulapeter.campfire.presentation.resources.style_default_unfit
 import com.pandulapeter.campfire.presentation.resources.style_main_name
 import com.pandulapeter.campfire.presentation.resources.style_replace_title
 import com.pandulapeter.campfire.presentation.resources.style_start_from
@@ -57,8 +63,8 @@ import org.jetbrains.compose.resources.painterResource
  * The head of a song's style edited (a song's style sheet, the song editor's Visual pane): Replace… (Start from… on
  * the automatic style, which holds nothing a pick would replace), opening the starting points to pour one into it ([BackingSession.pour] of [session], From scratch emptying it; one undo step, its
  * name kept), offered in the style's meter (else [timeSignature]), the swing where the style can swing, the
- * [actions] where given (the side panel's Rename and Remove), then Default style where the style may be the default of
- * [reading] ([canBeDefault]), wrapping as the row narrows.
+ * [actions] where given (the side panel's Rename and Remove), then Default style on every style, greyed out where
+ * its meter is not the song's ([defaultStyleFitOf]), wrapping as the row narrows; under them, what such a meter means.
  */
 @Composable
 internal fun StyleStartControls(
@@ -87,44 +93,68 @@ internal fun StyleStartControls(
     }
     // Wrapping rather than cutting the pill short, as the workbench's row does.
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
-    FlowRow(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        val label = stringResource(if (style == null) Res.string.style_start_from else Res.string.backing_chart_replace)
-        // A plain pill, not a StylePill: it acts on the style already open here rather than picking one, so the style
-        // mark would only repeat what the panel around it says.
-        PickerChip(
-            modifier = placement,
-            text = label,
-            onClickLabel = if (style == null) label else stringResource(Res.string.style_replace_title),
-            onClick = { isPickerOpen = true },
-        )
-        StyleSwing(modifier = placement, style = style, onSwingChanged = edits::changeSwing)
-        if (actions != null) Box(modifier = placement) { actions() }
-        AnimatedVisibility(
-            modifier = placement,
-            visible = canBeDefault(reading, style),
-            enter = fadeIn() + expandHorizontally(),
-            exit = fadeOut() + shrinkHorizontally(),
+    val fit = defaultStyleFitOf(reading, style)
+    Column(modifier = modifier) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            DefaultStyleChip(
-                isDefault = style != null && style.name == reading.style?.name,
-                onChanged = { isDefault -> style?.let { if (isDefault) session.nameSongStyle(it.name) else session.clearSongStyle() } },
+            val label = stringResource(if (style == null) Res.string.style_start_from else Res.string.backing_chart_replace)
+            // A plain pill, not a StylePill: it acts on the style already open here rather than picking one, so the style
+            // mark would only repeat what the panel around it says.
+            PickerChip(
+                modifier = placement,
+                text = label,
+                onClickLabel = if (style == null) label else stringResource(Res.string.style_replace_title),
+                onClick = { isPickerOpen = true },
+            )
+            StyleSwing(modifier = placement, style = style, onSwingChanged = edits::changeSwing)
+            if (actions != null) Box(modifier = placement) { actions() }
+            AnimatedVisibility(modifier = placement, visible = style != null, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
+                DefaultStyleChip(
+                    isDefault = fit != DefaultStyleFit.OTHER_METER && style != null && style.name == reading.style?.name,
+                    isEnabled = fit != DefaultStyleFit.OTHER_METER,
+                    onChanged = { isDefault -> style?.let { if (isDefault) session.nameSongStyle(it.name) else session.clearSongStyle() } },
+                )
+            }
+        }
+        DefaultStyleMeterNote(fit = fit, style = style, songs = reading.timeSignature)
+    }
+}
+
+/** Why Default style is greyed out, or why the default checked plays nowhere: the style's meter is not the song's ([fit]). */
+@Composable
+private fun DefaultStyleMeterNote(fit: DefaultStyleFit?, style: BackingStyle?, songs: TimeSignature) {
+    val unfit = style?.takeIf { fit == DefaultStyleFit.OTHER_METER || fit == DefaultStyleFit.UNFIT_DEFAULT }
+    AnimatedVisibility(visible = unfit != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+        // Kept while it leaves, so that it leaves saying what it said. Not a state: nothing is redrawn for it.
+        val shown = remember { arrayOfNulls<String>(1) }
+        if (unfit != null) {
+            shown[0] = textResource(
+                if (fit == DefaultStyleFit.OTHER_METER) Res.string.style_default_other_meter else Res.string.style_default_unfit,
+                TimeSignature(unfit.beats, unfit.unit).toString(),
+                songs.toString(),
             )
         }
+        Text(
+            modifier = Modifier.padding(top = 8.dp),
+            text = shown[0].orEmpty(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
 /**
  * Default style, a checkbox rather than a button, so that the song's default shows it too: checked on the style every
- * part naming none plays, where a press leaves the song with no default (those parts then play the automatic style).
+ * part naming none plays, where a press leaves the song with no default (those parts then play the automatic style);
+ * greyed out, never left out, on a style that cannot be the default ([DefaultStyleMeterNote] saying why).
  */
 @Composable
-private fun DefaultStyleChip(isDefault: Boolean, onChanged: (isDefault: Boolean) -> Unit) = SelectableChip(
+private fun DefaultStyleChip(isDefault: Boolean, isEnabled: Boolean, onChanged: (isDefault: Boolean) -> Unit) = SelectableChip(
     isSelected = isDefault,
+    isEnabled = isEnabled,
     role = Role.Checkbox,
     onClick = { onChanged(!isDefault) },
 ) { contentColor ->
@@ -139,9 +169,23 @@ private fun DefaultStyleChip(isDefault: Boolean, onChanged: (isDefault: Boolean)
     Text(text = stringResource(Res.string.style_default), style = MaterialTheme.typography.labelLarge, color = contentColor)
 }
 
-/**
- * Whether [style], one the song read as [reading] holds, may be the song's default: it is of the song's meter, or is
- * the default already (which can always be unchecked).
- */
-internal fun canBeDefault(reading: BackingDraftReading, style: BackingStyle?) =
-    style != null && (style.name == reading.style?.name || style.fits(reading.timeSignature))
+/** How a style's meter stands to its song's, which decides what Default style offers and says. */
+internal enum class DefaultStyleFit {
+
+    /** Of the song's meter: it may be the default, or is. */
+    FITS,
+
+    /** Of another meter and not the default: it cannot be, since only a section of its meter can play it. */
+    OTHER_METER,
+
+    /** The default, of another meter than the song's now: no part plays it, and it can still be unchecked. */
+    UNFIT_DEFAULT,
+}
+
+/** The [DefaultStyleFit] of [style], one the song read as [reading] holds; null for the automatic style, which is no style. */
+internal fun defaultStyleFitOf(reading: BackingDraftReading, style: BackingStyle?) = when {
+    style == null -> null
+    style.fits(reading.timeSignature) -> DefaultStyleFit.FITS
+    style.name == reading.style?.name -> DefaultStyleFit.UNFIT_DEFAULT
+    else -> DefaultStyleFit.OTHER_METER
+}

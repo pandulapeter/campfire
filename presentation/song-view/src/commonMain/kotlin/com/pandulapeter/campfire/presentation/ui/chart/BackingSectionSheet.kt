@@ -32,7 +32,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song_off
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
@@ -140,7 +140,7 @@ fun BackingSectionSheet(
             SettingsSectionTitle(text = styleTitle)
             StylePill(
                 modifier = Modifier.padding(horizontal = 16.dp),
-                text = styleName ?: stringResource(if (isSongStyleHeard) Res.string.backing_songs_style else Res.string.backing_style_automatic),
+                text = styleName ?: stringResource(if (isSongStyleHeard) Res.string.style_default else Res.string.backing_style_automatic),
                 onClickLabel = styleTitle,
                 onClick = onStyleClicked,
             )

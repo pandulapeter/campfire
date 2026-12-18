@@ -44,7 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_style_yours
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_empty
 import com.pandulapeter.campfire.presentation.resources.backing_style_yours_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.delete
 import com.pandulapeter.campfire.presentation.resources.delete_style
 import com.pandulapeter.campfire.presentation.resources.delete_style_confirmation
@@ -144,7 +144,7 @@ fun StylePickerSheet(
             },
             songsStyle = onSongsStylePicked?.let { picked ->
                 SongsStyle(
-                    title = defaultStyleTitle ?: stringResource(Res.string.backing_songs_style),
+                    title = defaultStyleTitle ?: stringResource(Res.string.style_default),
                     isPicked = isSongsStylePicked,
                     onPicked = {
                         isPicked[0] = true

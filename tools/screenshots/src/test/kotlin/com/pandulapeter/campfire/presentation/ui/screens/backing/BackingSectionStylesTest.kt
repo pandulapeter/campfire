@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
@@ -63,7 +63,7 @@ internal class BackingSectionStylesTest {
     ) {
         openBacking()
         openSheetOf(CHORUS)
-        tap(hasText(string(Res.string.backing_songs_style)) and hasClickAction() and inSheet)
+        tap(hasText(string(Res.string.style_default)) and hasClickAction() and inSheet)
         tap(hasText(BOOM_CHUCK) and hasClickAction() and inSheet)
         waitForLibrary { stylesInDraft() == listOf(null, BOOM_CHUCK) }
 

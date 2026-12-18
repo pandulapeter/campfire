@@ -27,7 +27,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
@@ -65,7 +65,7 @@ internal class BackingSectionTimingTest {
         assertEquals(VERSE_TIMING, ChordProSectionTimings.timingsOf(storedBackingDraft()!!).first().let { it.tempo to it.time }, "The verse was moved too.")
 
         // The section's style picker offers the styles of its own meter.
-        tap(hasText(string(Res.string.backing_songs_style)) and hasClickAction() and inSheet)
+        tap(hasText(string(Res.string.style_default)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(WALTZ) and inSheet).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodes(hasText(BOOM_CHUCK) and inSheet).fetchSemanticsNodes().isEmpty(), "A style of another meter was offered.")
         pressBack()

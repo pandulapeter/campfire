@@ -35,7 +35,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_style_for_part
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
+import com.pandulapeter.campfire.presentation.resources.style_default
+import com.pandulapeter.campfire.presentation.resources.style_default_automatic_instead
 import com.pandulapeter.campfire.presentation.resources.edit_style
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_edit
@@ -131,10 +132,10 @@ fun SongStylesHost(controls: SongBackingControls?, writes: SongStyleWrites) {
                 title = stringResource(
                     when (pick.place) {
                         is BackingPlace.Sung -> Res.string.backing_bars_style
-                        is BackingPlace.Grids, is BackingPlace.Tab, is BackingPlace.Tune -> Res.string.backing_songs_style
+                        is BackingPlace.Grids, is BackingPlace.Tab, is BackingPlace.Tune -> Res.string.style_default
                     },
                 ),
-                description = rows.defaultDescription,
+                description = rows.unfitDefault?.let { textResource(Res.string.style_default_automatic_instead, it, pick.timeSignature.toString()) } ?: rows.defaultDescription,
                 isSelected = rows.isDefaultPlayed,
                 onPicked = {
                     writes.pick(pick, styleName = null)
