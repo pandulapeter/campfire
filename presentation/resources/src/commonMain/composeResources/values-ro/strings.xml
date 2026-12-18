@@ -2075,6 +2075,8 @@
     <string name="backing_start_over">Ia-o de la capăt</string>
     <string name="backing_new_style">Stil nou</string>
     <string name="backing_save_as_new_title">Salvează ca stil nou</string>
+    <string name="style_save_to_yours">Salvează în stilurile tale…</string>
+    <string name="style_save_to_yours_title">Salvează în stilurile tale</string>
     <string name="backing_save_as_song_title">Salvează ca cântec</string>
     <string name="backing_style_name">Nume</string>
     <string name="backing_style_name_taken_title">„%1$s” există deja</string>

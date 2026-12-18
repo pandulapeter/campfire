@@ -2062,6 +2062,8 @@
     <string name="backing_start_over">Zacznij od nowa</string>
     <string name="backing_new_style">Nowy styl</string>
     <string name="backing_save_as_new_title">Zapisz jako nowy styl</string>
+    <string name="style_save_to_yours">Zapisz w swoich stylach…</string>
+    <string name="style_save_to_yours_title">Zapisz w swoich stylach</string>
     <string name="backing_save_as_song_title">Zapisz jako piosenkę</string>
     <string name="backing_style_name">Nazwa</string>
     <string name="backing_style_name_taken_title">„%1$s” już istnieje</string>

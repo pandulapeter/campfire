@@ -2005,6 +2005,8 @@
     <string name="backing_start_over">Ricomincia</string>
     <string name="backing_new_style">Nuovo stile</string>
     <string name="backing_save_as_new_title">Salva come nuovo stile</string>
+    <string name="style_save_to_yours">Salva tra i tuoi stili…</string>
+    <string name="style_save_to_yours_title">Salva tra i tuoi stili</string>
     <string name="backing_save_as_song_title">Salva come canzone</string>
     <string name="backing_style_name">Nome</string>
     <string name="backing_style_name_taken_title">«%1$s» esiste già</string>

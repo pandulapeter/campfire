@@ -52,7 +52,7 @@ import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
  * song, titled by the style's name alone (a song's style has no saved version to differ from, so there is no `*`; the automatic style, which
  * has none, is the song's style), which a press renames wherever the song names it ([StyleNameSheet],
  * [SongStyleEditing.rename]), Remove in its header taking the style out of the song
- * ([BackingSession.remove], one undo step; not offered for the automatic style), and Save style as new… before it, keeping the style as a library style ([BackingStyles.saveAsNew], the song
+ * ([BackingSession.remove], one undo step; not offered for the automatic style), and Save to your styles… before it, keeping the style as a library style ([BackingStyles.saveAsNew], the song
  * untouched; not for the automatic style either). Pinned under its header, the workbench's transport
  * ([BackingTopControls]: Undo, Redo, and play and stop; no click, which the song editor never sounds) in one row, with no menu and no Visual / Text choice;
  * scrolling under it, the style part alone ([BackingEditedStyle], no heading of its own): the song's styles as chips

@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_style_name_taken
 import com.pandulapeter.campfire.presentation.resources.backing_style_save_over
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new_title
+import com.pandulapeter.campfire.presentation.resources.style_save_to_yours_title
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_song_title
 import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.import_conflicts_replace
@@ -40,16 +41,23 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.ConfirmationDialog
 /**
  * The question a save of the style waits on ([BackingStyles.saving]), each answered there: a name for Save as new… or
  * Save as song…; Replace, Another name, or Cancel where the library already has a style of the name; and Save over it, Save as
- * new…, or Cancel where the style's file changed since the draft took it, never written over unasked.
+ * new…, or Cancel where the style's file changed since the draft took it, never written over unasked. A style saved out
+ * of a song ([isOutOfSong], the song editor's) is named under Save to your styles, as its button there reads.
  */
 @Composable
-fun StyleSavingHost(styles: BackingStyles) {
+fun StyleSavingHost(styles: BackingStyles, isOutOfSong: Boolean = false) {
     val saving by styles.saving.collectAsStateWithLifecycle()
     when (val question = saving) {
         null -> Unit
         is StyleSaving.Naming -> key(question) {
             StyleNameSheet(
-                title = stringResource(if (question.isSong) Res.string.backing_save_as_song_title else Res.string.backing_save_as_new_title),
+                title = stringResource(
+                    when {
+                        question.isSong -> Res.string.backing_save_as_song_title
+                        isOutOfSong -> Res.string.style_save_to_yours_title
+                        else -> Res.string.backing_save_as_new_title
+                    },
+                ),
                 label = stringResource(if (question.isSong) Res.string.songs_new_song_title else Res.string.backing_style_name),
                 name = question.name,
                 confirmLabel = stringResource(if (question.isSong) Res.string.create else Res.string.save),

@@ -70,7 +70,7 @@ import kotlinx.coroutines.flow.StateFlow
  * page is Visual alone, headed by its styles (its key being the editor's stepper, its capo, tempo, and time signature the
  * row the song editor pins over the page, [SongValuesRow], so that the page edits none of them a second time)
  * and no [menu] given, its play and stop the editor's floating button at the song's bottom end ([BackingPlayFab]): the editor's bar
- * has its text's history and Save, and the style's own Save as new… is the style sheet's and the side panel's. The chart has no key (the editor's
+ * has its text's history and Save, and the style's own Save to your styles… is the style sheet's and the side panel's. The chart has no key (the editor's
  * stepper is the song's), and the sections keep their order. With the Backing tracks switched off ([isBackingShown] false, a song
  * only) the page is the chart alone, the song edited as it is drawn: no style or tempo, and nothing of the chart's backing.
  * The [chartLead] heads the chart's sections (the song editor's offer of Add backing to every section); the Backing screen has none.

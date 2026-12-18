@@ -29,5 +29,5 @@ internal fun EditorStyleSheets(backing: EditorBacking) {
         tabs = backing.session.tabs,
         tunes = backing.session.tunes,
     )
-    StyleSavingHost(styles = backing.styles)
+    StyleSavingHost(styles = backing.styles, isOutOfSong = true)
 }

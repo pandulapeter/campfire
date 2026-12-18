@@ -271,7 +271,7 @@ private fun songTargetOf(reading: BackingDraftReading) =
     SongStyleTarget(environments = emptyList(), sung = null, timeSignature = reading.timeSignature, isAutomatic = reading.style == null)
 
 /**
- * The style's pencil, renaming it, Save style as new…, and Remove, taking it out of the song (one undo step, as on its
+ * The style's pencil, renaming it, Save to your styles…, and Remove, taking it out of the song (one undo step, as on its
  * sheet).
  */
 @Composable

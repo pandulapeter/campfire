@@ -2011,6 +2011,8 @@
     <string name="backing_start_over">Recommencer</string>
     <string name="backing_new_style">Nouveau style</string>
     <string name="backing_save_as_new_title">Enregistrer comme nouveau style</string>
+    <string name="style_save_to_yours">Enregistrer dans vos styles…</string>
+    <string name="style_save_to_yours_title">Enregistrer dans vos styles</string>
     <string name="backing_save_as_song_title">Enregistrer comme chanson</string>
     <string name="backing_style_name">Nom</string>
     <string name="backing_style_name_taken_title">« %1$s » existe déjà</string>

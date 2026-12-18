@@ -2005,6 +2005,8 @@
     <string name="backing_start_over">Opnieuw beginnen</string>
     <string name="backing_new_style">Nieuwe stijl</string>
     <string name="backing_save_as_new_title">Opslaan als nieuwe stijl</string>
+    <string name="style_save_to_yours">Opslaan bij je stijlen…</string>
+    <string name="style_save_to_yours_title">Opslaan bij je stijlen</string>
     <string name="backing_save_as_song_title">Opslaan als liedje</string>
     <string name="backing_style_name">Naam</string>
     <string name="backing_style_name_taken_title">‘%1$s’ bestaat al</string>

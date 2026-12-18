@@ -2075,6 +2075,8 @@
     <string name="backing_start_over">Почати спочатку</string>
     <string name="backing_new_style">Новий стиль</string>
     <string name="backing_save_as_new_title">Зберегти як новий стиль</string>
+    <string name="style_save_to_yours">Зберегти до ваших стилів…</string>
+    <string name="style_save_to_yours_title">Зберегти до ваших стилів</string>
     <string name="backing_save_as_song_title">Зберегти як пісню</string>
     <string name="backing_style_name">Назва</string>
     <string name="backing_style_name_taken_title">«%1$s» вже існує</string>

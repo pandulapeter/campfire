@@ -13,15 +13,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
+import com.pandulapeter.campfire.presentation.resources.style_save_to_yours
 import com.pandulapeter.campfire.presentation.resources.ic_duplicate
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Save style as new… beside a song's style in the song editor (the style sheet's header, the side panel's title):
- * the style kept as a library style, the song untouched. Its [shortcut] where the key reaches it, the side panel's,
+ * Save to your styles… beside a song's style in the song editor (the style sheet's header, the side panel's title):
+ * the style kept as a library style, the song untouched, which its label says: a new style would read as one of the song's. Its [shortcut] where the key reaches it, the side panel's,
  * none in a sheet, over which the app's root does not hear the key; sized as the icons beside it ([iconModifier]).
  */
 @Composable
@@ -31,7 +31,7 @@ internal fun SaveStyleAsNewButton(
     iconModifier: Modifier = Modifier,
 ) = CampfireIconButton(
     icon = painterResource(Res.drawable.ic_duplicate),
-    label = stringResource(Res.string.backing_save_as_new),
+    label = stringResource(Res.string.style_save_to_yours),
     shortcut = shortcut,
     onClick = onClick,
     iconModifier = iconModifier,

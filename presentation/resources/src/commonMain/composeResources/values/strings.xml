@@ -2016,6 +2016,8 @@
     <string name="backing_start_over">Start over</string>
     <string name="backing_new_style">New style</string>
     <string name="backing_save_as_new_title">Save as new style</string>
+    <string name="style_save_to_yours">Save to your styles…</string>
+    <string name="style_save_to_yours_title">Save to your styles</string>
     <string name="backing_save_as_song_title">Save as song</string>
     <string name="backing_style_name">Name</string>
     <string name="backing_style_name_taken_title">“%1$s” already exists</string>

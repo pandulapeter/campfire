@@ -2072,6 +2072,8 @@
     <string name="backing_start_over">התחלה מחדש</string>
     <string name="backing_new_style">סגנון חדש</string>
     <string name="backing_save_as_new_title">שמירה כסגנון חדש</string>
+    <string name="style_save_to_yours">שמירה בסגנונות שלך…</string>
+    <string name="style_save_to_yours_title">שמירה בסגנונות שלך</string>
     <string name="backing_save_as_song_title">שמירה כשיר</string>
     <string name="backing_style_name">שם</string>
     <string name="backing_style_name_taken_title">“%1$s” כבר קיים</string>

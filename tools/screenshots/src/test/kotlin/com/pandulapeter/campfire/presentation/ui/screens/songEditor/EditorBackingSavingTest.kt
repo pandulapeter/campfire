@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere
 import com.pandulapeter.campfire.presentation.resources.backing_add_everywhere_suggestion
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
-import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
+import com.pandulapeter.campfire.presentation.resources.style_save_to_yours
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.save
@@ -111,7 +111,7 @@ internal class EditorBackingSavingTest {
         openEditBacking()
         // The Style part's pill, the first of the song's styles named on the pane.
         onAllNodes(hasText(STYLE) and hasClickAction() and !inSheet).onFirst().performClick()
-        val saveAsNew = hasContentDescription(string(Res.string.backing_save_as_new)) and hasClickAction() and inSheet
+        val saveAsNew = hasContentDescription(string(Res.string.style_save_to_yours)) and hasClickAction() and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveAsNew).fetchSemanticsNodes().isNotEmpty() }
         tap(saveAsNew)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }

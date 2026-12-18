@@ -2072,6 +2072,8 @@
     <string name="backing_start_over">Začať znova</string>
     <string name="backing_new_style">Nový štýl</string>
     <string name="backing_save_as_new_title">Uložiť ako nový štýl</string>
+    <string name="style_save_to_yours">Uložiť medzi vaše štýly…</string>
+    <string name="style_save_to_yours_title">Uložiť medzi vaše štýly</string>
     <string name="backing_save_as_song_title">Uložiť ako pieseň</string>
     <string name="backing_style_name">Názov</string>
     <string name="backing_style_name_taken_title">„%1$s“ už existuje</string>

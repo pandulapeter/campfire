@@ -2016,6 +2016,8 @@
     <string name="backing_start_over">شروع از نو</string>
     <string name="backing_new_style">سبک تازه</string>
     <string name="backing_save_as_new_title">ذخیره به‌عنوان سبک تازه</string>
+    <string name="style_save_to_yours">ذخیره در سبک‌های شما…</string>
+    <string name="style_save_to_yours_title">ذخیره در سبک‌های شما</string>
     <string name="backing_save_as_song_title">ذخیره به‌عنوان آهنگ</string>
     <string name="backing_style_name">نام</string>
     <string name="backing_style_name_taken_title">«%1$s» از قبل وجود دارد</string>
