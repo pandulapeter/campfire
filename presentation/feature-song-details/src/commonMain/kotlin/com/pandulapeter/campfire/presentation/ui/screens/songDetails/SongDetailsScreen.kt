@@ -231,7 +231,7 @@ fun SongDetailsScreen(
                 PagesAbovePreviewBar(
                     modifier = Modifier.weight(1f).fillMaxWidth().readAfterDock(),
                     baseBottom = baseBottom,
-                    bar = { PreviewCard(holders, importPreview, pagerState.currentPage, songPadding, baseBottom) },
+                    bar = { SongPreviewBar(holders, importPreview, pagerState.currentPage, songPadding, baseBottom) },
                 ) { bottomPadding ->
                     // A preview's pictures are the ones its review brings, which no shelf keeps before Import.
                     CompositionLocalProvider(LocalSongImageLoader provides (importPreview?.images ?: LocalSongImageLoader.current), LocalSongBackingControls provides backingControls) {
@@ -302,7 +302,7 @@ private fun rememberSetlistSlots(setlist: Setlist?, songs: List<Song>) =
 
 /** [SongDetailsPreviewBar] for [importPreview] on the page the pager is on ([currentPage]), padded by [contentPadding]. */
 @Composable
-private fun PreviewCard(
+private fun SongPreviewBar(
     holders: SongDetailsHolders,
     importPreview: ImportPreviewState?,
     currentPage: Int,

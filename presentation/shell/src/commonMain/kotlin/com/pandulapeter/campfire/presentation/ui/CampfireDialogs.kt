@@ -194,7 +194,7 @@ private fun CampfireDialog(
 
         is DialogType.SongInfo -> SongInfoDialog(viewModel = viewModel, dialog = dialog, onDismiss = dismissSheet, urlOpener = urlOpener)
 
-        is DialogType.ChordShape, is DialogType.Playing, is DialogType.Tempo -> SongPlayingDialog(viewModel = viewModel, dialog = dialog)
+        is DialogType.ChordShape, is DialogType.Playing, is DialogType.Tempo -> SongPlayingSheets(viewModel = viewModel, dialog = dialog)
 
         is DialogType.ChordReference -> ChordReferenceSheet(preferencesController, viewModel.metronomeController.phrasePlayer, dialogHost, dialog)
 
@@ -382,7 +382,7 @@ private fun SongFiltersDialog(viewModel: CampfireViewModel) = SongFiltersSheet(
 
 /** The sheets about how a song is played where it is read: one of its chords, its Playing sheet, and its Tempo sheet. */
 @Composable
-private fun SongPlayingDialog(
+private fun SongPlayingSheets(
     viewModel: CampfireViewModel,
     dialog: DialogType,
 ) {
