@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -34,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
 import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
+import com.pandulapeter.campfire.presentation.ui.components.playInvitation
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.NEW_BUTTON_Z_INDEX
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeContent
@@ -75,6 +77,8 @@ fun MetronomePanel(
     val layoutDirection = LocalLayoutDirection.current
     MetronomePanelRow(
         modifier = modifier
+            // Over the page under the row, which the play button's halo (playInvitation) reaches into.
+            .zIndex(1f)
             .fillMaxWidth()
             .padding(
                 start = contentPadding.calculateStartPadding(layoutDirection) + PANEL_HORIZONTAL_PADDING,
@@ -110,6 +114,7 @@ fun MetronomePanel(
             )
             FilledIconButton(
                 modifier = Modifier
+                    .playInvitation(isStopped = !isPlaying, chrome = chrome)
                     .sharedTabChrome(chrome = chrome, zIndex = NEW_BUTTON_Z_INDEX, isContainerDrawnOutsideSwaps = true)
                     .size(PANEL_HEIGHT)
                     .semantics { contentDescription = label },

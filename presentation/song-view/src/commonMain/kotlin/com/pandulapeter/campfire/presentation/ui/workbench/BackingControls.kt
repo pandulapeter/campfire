@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_click_silence
@@ -92,6 +93,8 @@ internal fun BackingControls(
     val layoutDirection = LocalLayoutDirection.current
     Row(
         modifier = modifier
+            // Over the page under the row, which the play button's halo (playInvitation) reaches into.
+            .zIndex(1f)
             .fillMaxWidth()
             .padding(
                 start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,

@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.withStopPreviewed
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
+import com.pandulapeter.campfire.presentation.ui.components.playInvitation
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.NEW_BUTTON_Z_INDEX
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeContent
@@ -57,6 +58,7 @@ fun BackingPlayStopButton(
         )
         FilledIconButton(
             modifier = Modifier
+                .playInvitation(isStopped = !isPlaying, chrome = chrome)
                 .sharedTabChrome(chrome = chrome, zIndex = NEW_BUTTON_Z_INDEX, isContainerDrawnOutsideSwaps = true)
                 .size(NEW_ITEM_BUTTON_SIZE)
                 .semantics { contentDescription = label },
