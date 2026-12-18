@@ -52,6 +52,15 @@ internal class LongLineFlowTest {
     @Test
     fun `a song of one endless word is opened and edited and deleted`() = runWith("l".repeat(200_000)) { assertEditedAndDeleted() }
 
+    /** The song is shown up to the comment, which no layout could wrap, and the editor still has all of it. */
+    @Test
+    fun `a song with a comment of one endless word is shown up to it, and edited and deleted`() =
+        runWith("$BEFORE\n{comment: ${"l".repeat(200_000)}}\n$AFTER") {
+            awaitNode(hasText(BEFORE) and !hasSetTextAction())
+            onNode(hasText(AFTER) and !hasSetTextAction()).assertDoesNotExist()
+            assertEditedAndDeleted()
+        }
+
     @Test
     fun `a song of one long staff is opened and saved as a PDF`() =
         runWith("{sot}\n" + listOf("e", "B", "G").joinToString("\n") { "$it|" + "--0--2--|".repeat(4_000) } + "\n{eot}") {
@@ -105,4 +114,6 @@ internal class LongLineFlowTest {
 private const val TITLE = "A song of one line"
 private const val FILE_NAME = "campfire_tests-a_song_of_one_line.cho"
 private const val TYPED = "Typed "
+private const val BEFORE = "A line before the word"
+private const val AFTER = "A line after the word"
 private const val TIMEOUT_MILLIS = 60_000L
