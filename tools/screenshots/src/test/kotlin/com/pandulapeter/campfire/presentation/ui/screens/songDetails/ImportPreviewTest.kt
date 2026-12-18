@@ -13,12 +13,16 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -36,6 +40,7 @@ import com.pandulapeter.campfire.presentation.resources.import_preview_choices
 import com.pandulapeter.campfire.presentation.resources.import_preview_import
 import com.pandulapeter.campfire.presentation.resources.import_preview_import_as_copy
 import com.pandulapeter.campfire.presentation.resources.import_preview_include
+import com.pandulapeter.campfire.presentation.resources.import_preview_left_out
 import com.pandulapeter.campfire.presentation.resources.import_preview_name_taken
 import com.pandulapeter.campfire.presentation.resources.import_preview_name_taken_choice
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
@@ -152,6 +157,37 @@ internal class ImportPreviewTest {
         waitForText(pluralString(Res.plurals.import_replace_title, 1))
         onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
         waitForLibrary { NEW_SONG in songFileNames() && File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() == resourceText("songs/$COLLISION") }
+    }
+
+    @Test
+    fun `a taken name's page of the review is unticked, ticked, and set to Replace on its card, which Import then does`() = runAppTest(
+        pickedFiles = listOf(newSong, collision),
+    ) {
+        val original = File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText()
+        pickFiles()
+        val reviewImport = pluralString(Res.plurals.import_review_confirm, 2)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodesWithContentDescription(reviewImport).fetchSemanticsNodes().isNotEmpty() }
+        val collisionRow = hasText(COLLISION_TITLE, substring = true) and hasClickAction()
+        onNode(hasScrollToNodeAction()).performScrollToNode(collisionRow)
+        onNode(collisionRow).performClick()
+        waitForText(string(Res.string.import_preview_name_taken))
+        val include = hasText(string(Res.string.import_preview_include)) and isToggleable()
+        onNode(include).assertIsOn()
+
+        onNode(include).performClick()
+        waitForText(string(Res.string.import_preview_left_out))
+        onNode(include).assertIsOff()
+        onNode(include).performClick()
+        onNode(include).assertIsOn()
+        onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and !hasAnyAncestor(isDialog())).performClick()
+        onNode(hasText(string(Res.string.import_conflicts_replace)) and isSelected()).assertExists()
+        assertEquals(original, File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText())
+
+        onNode(hasText(reviewImport) and hasClickAction()).performClick()
+        waitForText(pluralString(Res.plurals.import_replace_title, 1))
+        onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        waitForLibrary { NEW_SONG in songFileNames() && File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() == resourceText("songs/$COLLISION") }
+        assertTrue(NUMBERED_COLLISION !in songFileNames())
     }
 
     @Test
