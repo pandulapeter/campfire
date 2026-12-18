@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.metronome.implementation
 
 import kotlin.math.abs
-import kotlin.math.atanh
 import kotlin.math.tanh
 import kotlin.math.withSign
 
@@ -32,13 +31,6 @@ internal object SoftClip {
         val magnitude = abs(sample)
         if (magnitude <= KNEE) return sample
         return (KNEE + (1 - KNEE) * tanh((magnitude - KNEE) / (1 - KNEE))).withSign(sample)
-    }
-
-    /** The sample [of] shapes into [shaped], which is below 1 in magnitude. */
-    fun inverseOf(shaped: Float): Float {
-        val magnitude = abs(shaped)
-        if (magnitude <= KNEE) return shaped
-        return (KNEE + (1 - KNEE) * atanh((magnitude - KNEE) / (1 - KNEE))).withSign(shaped)
     }
 
     fun webCurve() = FloatArray(WEB_CURVE_POINTS) { of(-WEB_CURVE_SPAN + 2 * WEB_CURVE_SPAN * it / (WEB_CURVE_POINTS - 1)) }

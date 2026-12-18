@@ -25,6 +25,8 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.math.abs
+import kotlin.math.atanh
+import kotlin.math.withSign
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -254,7 +256,7 @@ class MetronomeStopTest {
             val level = (1f - index.toFloat() / fadeFrames).coerceAtLeast(0f)
             // The fade is applied before the mix's soft knee, so the ramp is through it: the loudest mix the played
             // sample can have come from (a sample truncates), faded, then shaped.
-            val mix = SoftClip.inverseOf(((abs(played[index].toInt()) + 1f) / Short.MAX_VALUE).coerceAtMost(MAX_SHAPED))
+            val mix = unshaped(((abs(played[index].toInt()) + 1f) / Short.MAX_VALUE).coerceAtMost(MAX_SHAPED))
             val ramp = SoftClip.of(mix * level) * Short.MAX_VALUE
             assertTrue(abs(faded[index].toInt()) <= ramp + 1, "Frame $index of the fade is louder than its ramp: ${faded[index]} of ${played[index]}.")
         }
@@ -265,6 +267,13 @@ class MetronomeStopTest {
         output.heardFrame = Long.MAX_VALUE
         advanceTimeBy(10)
         if (isClosed) assertEquals(1, output.stopCount)
+    }
+
+    /** The sample [SoftClip.of] shapes into [shaped], which is below 1 in magnitude. */
+    private fun unshaped(shaped: Float): Float {
+        val magnitude = abs(shaped)
+        if (magnitude <= SoftClip.KNEE) return shaped
+        return (SoftClip.KNEE + (1 - SoftClip.KNEE) * atanh((magnitude - SoftClip.KNEE) / (1 - SoftClip.KNEE))).withSign(shaped)
     }
 
     private companion object {
