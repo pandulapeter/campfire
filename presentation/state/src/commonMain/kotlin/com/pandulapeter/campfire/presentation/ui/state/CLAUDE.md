@@ -12,7 +12,7 @@
 
 The holders `CampfireViewModel` (`:presentation:shell`) builds, and the rules they share with it.
 
-- State lives in plain `internal` holders it builds (not Koin definitions), each taking `viewModelScope`, its use cases,
+- State lives in plain holders it builds (not Koin definitions) and exposes as `internal val`s, each taking `viewModelScope`, its use cases,
   and narrow lambdas for the holders it calls, so no cycles. Holders start their own collectors in one `init` at the end
   of their class body and are built so that nothing they start reaches a holder built later; a listener that only calls
   its own holder is registered by it. The cross-holder lifetime rules are policies registered in the view model in one
