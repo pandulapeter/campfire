@@ -967,7 +967,6 @@
     <string name="backing_played_under">Zní pod: %1$s</string>
     <string name="backing_go_to_part">Přejít na: %1$s</string>
     <string name="style_plays_in">Zní v částech: %1$s</string>
-    <string name="style_songs_plays_in">Styl doprovodu písně · zní v částech: %1$s</string>
     <string name="style_plays_nowhere">Žádná část ho nehraje</string>
     <string name="backing_show_in_song">Zobrazit v písni</string>
     <string name="backing_show_in_song_off">Skrytá: zní jen pod částmi, které se na ni hrají.</string>
@@ -2103,8 +2102,8 @@
     <string name="backing_songs_style_automatic">Styl doprovodu písně · Automatický</string>
     <string name="backing_songs_style_choose">Vybrat</string>
     <string name="backing_songs_style_choose_label">Vybrat styl doprovodu pro píseň</string>
-    <string name="backing_songs_style_use">Použít pro celou píseň</string>
-    <string name="backing_songs_style_automatic_note">Pro celou píseň není nastaven žádný styl doprovodu, takže části bez vlastního stylu hrají automatický.</string>
+    <string name="style_default">Výchozí styl</string>
+    <string name="backing_songs_style_automatic_note">Píseň nemá výchozí styl, takže části bez vlastního stylu hrají automatický.</string>
     <string name="song_details_backing_play">Přehrát doprovod</string>
     <string name="song_details_backing_stop">Zastavit doprovod</string>
     <string name="song_details_backing_heard_part">Hraje: %1$s</string>

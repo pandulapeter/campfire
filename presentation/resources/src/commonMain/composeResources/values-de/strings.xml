@@ -922,7 +922,6 @@
     <string name="backing_played_under">Zu hören unter %1$s</string>
     <string name="backing_go_to_part">Zu %1$s springen</string>
     <string name="style_plays_in">Spielt in %1$s</string>
-    <string name="style_songs_plays_in">Begleitstil des Lieds · spielt in %1$s</string>
     <string name="style_plays_nowhere">Kein Teil spielt ihn</string>
     <string name="backing_show_in_song">Im Lied anzeigen</string>
     <string name="backing_show_in_song_off">Verborgen: klingt nur unter den Teilen, die darüber gespielt werden.</string>
@@ -2040,8 +2039,8 @@
     <string name="backing_songs_style_automatic">Begleitstil des Lieds · Automatisch</string>
     <string name="backing_songs_style_choose">Auswählen</string>
     <string name="backing_songs_style_choose_label">Begleitstil für das Lied auswählen</string>
-    <string name="backing_songs_style_use">Für das ganze Lied verwenden</string>
-    <string name="backing_songs_style_automatic_note">Für das ganze Lied ist kein Begleitstil festgelegt, daher spielen Teile ohne eigenen Stil den automatischen.</string>
+    <string name="style_default">Standardstil</string>
+    <string name="backing_songs_style_automatic_note">Das Lied hat keinen Standardstil, daher spielen Teile ohne eigenen Stil den automatischen.</string>
     <string name="song_details_backing_play">Begleitung abspielen</string>
     <string name="song_details_backing_stop">Begleitung stoppen</string>
     <string name="song_details_backing_heard_part">Läuft: %1$s</string>

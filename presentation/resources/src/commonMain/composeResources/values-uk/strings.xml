@@ -971,7 +971,6 @@
     <string name="backing_played_under">Звучать під: %1$s</string>
     <string name="backing_go_to_part">Перейти до: %1$s</string>
     <string name="style_plays_in">Звучить у частинах: %1$s</string>
-    <string name="style_songs_plays_in">Стиль супроводу пісні · звучить у частинах: %1$s</string>
     <string name="style_plays_nowhere">Жодна частина його не грає</string>
     <string name="backing_show_in_song">Показувати в пісні</string>
     <string name="backing_show_in_song_off">Прихована: звучить лише під частинами, що на ній граються.</string>
@@ -2110,8 +2109,8 @@
     <string name="backing_songs_style_automatic">Стиль супроводу пісні · Автоматичний</string>
     <string name="backing_songs_style_choose">Вибрати</string>
     <string name="backing_songs_style_choose_label">Вибрати стиль супроводу для пісні</string>
-    <string name="backing_songs_style_use">Використати для всієї пісні</string>
-    <string name="backing_songs_style_automatic_note">Для всієї пісні не задано стилю супроводу, тож частини без власного стилю грають автоматичний.</string>
+    <string name="style_default">Типовий стиль</string>
+    <string name="backing_songs_style_automatic_note">Пісня не має типового стилю, тож частини без власного стилю грають автоматичний.</string>
     <string name="song_details_backing_play">Відтворити акомпанемент</string>
     <string name="song_details_backing_stop">Зупинити акомпанемент</string>
     <string name="song_details_backing_heard_part">Звучить: %1$s</string>

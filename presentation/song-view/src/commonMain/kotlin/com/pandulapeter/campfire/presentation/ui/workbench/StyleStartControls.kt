@@ -17,7 +17,12 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,13 +30,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style_use
+import com.pandulapeter.campfire.presentation.resources.ic_check
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.style_main_name
 import com.pandulapeter.campfire.presentation.resources.style_replace_title
 import com.pandulapeter.campfire.presentation.resources.style_start_from
@@ -42,14 +49,16 @@ import com.pandulapeter.campfire.presentation.ui.backing.StyleStart
 import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
+import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * The head of a song's style edited (a song's style sheet, the song editor's Visual pane): Replace… (Start from… on
  * the automatic style, which holds nothing a pick would replace), opening the starting points to pour one into it ([BackingSession.pour] of [session], From scratch emptying it; one undo step, its
  * name kept), offered in the style's meter (else [timeSignature]), the swing where the style can swing, the
- * [actions] where given (the side panel's Rename and Remove), then Use for the whole song where the style may become the song's of
- * [reading] ([canBecomeSongs]), wrapping as the row narrows.
+ * [actions] where given (the side panel's Rename and Remove), then Default style where the style may be the default of
+ * [reading] ([canBeDefault]), wrapping as the row narrows.
  */
 @Composable
 internal fun StyleStartControls(
@@ -97,16 +106,42 @@ internal fun StyleStartControls(
         if (actions != null) Box(modifier = placement) { actions() }
         AnimatedVisibility(
             modifier = placement,
-            visible = canBecomeSongs(reading, style),
+            visible = canBeDefault(reading, style),
             enter = fadeIn() + expandHorizontally(),
             exit = fadeOut() + shrinkHorizontally(),
         ) {
-            val useLabel = stringResource(Res.string.backing_songs_style_use)
-            PickerChip(text = useLabel, onClickLabel = useLabel, onClick = { style?.let { session.nameSongStyle(it.name) } })
+            DefaultStyleChip(
+                isDefault = style != null && style.name == reading.style?.name,
+                onChanged = { isDefault -> style?.let { if (isDefault) session.nameSongStyle(it.name) else session.clearSongStyle() } },
+            )
         }
     }
 }
 
-/** Whether [style], one the song read as [reading] holds, is not the song's own yet and is of the song's meter, so that it may be. */
-internal fun canBecomeSongs(reading: BackingDraftReading, style: BackingStyle?) =
-    style != null && style.name != reading.style?.name && style.fits(reading.timeSignature)
+/**
+ * Default style, a checkbox rather than a button, so that the song's default shows it too: checked on the style every
+ * part naming none plays, where a press leaves the song with no default (those parts then play the automatic style).
+ */
+@Composable
+private fun DefaultStyleChip(isDefault: Boolean, onChanged: (isDefault: Boolean) -> Unit) = SelectableChip(
+    isSelected = isDefault,
+    role = Role.Checkbox,
+    onClick = { onChanged(!isDefault) },
+) { contentColor ->
+    AnimatedVisibility(visible = isDefault, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
+        Icon(
+            modifier = Modifier.padding(end = 8.dp).size(FilterChipDefaults.IconSize),
+            painter = painterResource(Res.drawable.ic_check),
+            contentDescription = null,
+            tint = contentColor,
+        )
+    }
+    Text(text = stringResource(Res.string.style_default), style = MaterialTheme.typography.labelLarge, color = contentColor)
+}
+
+/**
+ * Whether [style], one the song read as [reading] holds, may be the song's default: it is of the song's meter, or is
+ * the default already (which can always be unchecked).
+ */
+internal fun canBeDefault(reading: BackingDraftReading, style: BackingStyle?) =
+    style != null && (style.name == reading.style?.name || style.fits(reading.timeSignature))

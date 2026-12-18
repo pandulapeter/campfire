@@ -51,7 +51,8 @@ a style or a style of the library.
   style part alone, with no heading of its own: the Replace… pill (a starting point poured into the style, From scratch
   emptying it, its name kept, one undo step, `BackingSession.pour`, tested; named for what it does to the style, its
   sheet naming that style; Start from… on the automatic style only, where it replaces nothing and gives the song a
-  style) beside the swing, Use for the whole song on a style that is not the song's (`canBecomeSongs`, one undo step), the
+  style) beside the swing, Default style, a checkbox on every style that may be the song's (`canBeDefault`; never a button that leaves the
+  song's own style: unchecked, the song has none; one undo step), the
   parts that play it named (`stylePlaysNoteOf`, unlinked, the page being covered), the chips of every style the song holds of its meter, played or not (always shown), ending
   in New style, the step grid, a track's sheet. A style no section plays loops over the section the sheet was opened
   for. Remove, in the header (`SheetRemoveButton`, the sheet left open, as the removal is one undo step of its own; none

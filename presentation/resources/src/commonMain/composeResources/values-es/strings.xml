@@ -922,7 +922,6 @@
     <string name="backing_played_under">Suenan bajo %1$s</string>
     <string name="backing_go_to_part">Ir a %1$s</string>
     <string name="style_plays_in">Suena en %1$s</string>
-    <string name="style_songs_plays_in">Estilo de acompañamiento de la canción · suena en %1$s</string>
     <string name="style_plays_nowhere">Ninguna sección lo toca</string>
     <string name="backing_show_in_song">Mostrar en la canción</string>
     <string name="backing_show_in_song_off">Oculta: solo suena bajo las partes que se tocan sobre ella.</string>
@@ -2040,8 +2039,8 @@
     <string name="backing_songs_style_automatic">Estilo de acompañamiento de la canción · Automático</string>
     <string name="backing_songs_style_choose">Elegir</string>
     <string name="backing_songs_style_choose_label">Elegir un estilo de acompañamiento para la canción</string>
-    <string name="backing_songs_style_use">Usar para toda la canción</string>
-    <string name="backing_songs_style_automatic_note">No hay ningún estilo de acompañamiento para toda la canción, así que las partes sin uno propio tocan el automático.</string>
+    <string name="style_default">Estilo predeterminado</string>
+    <string name="backing_songs_style_automatic_note">La canción no tiene un estilo predeterminado, así que las partes sin uno propio tocan el automático.</string>
     <string name="song_details_backing_play">Reproducir el acompañamiento</string>
     <string name="song_details_backing_stop">Detener el acompañamiento</string>
     <string name="song_details_backing_heard_part">Sonando: %1$s</string>

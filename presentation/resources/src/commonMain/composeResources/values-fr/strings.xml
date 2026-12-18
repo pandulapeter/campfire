@@ -925,7 +925,6 @@
     <string name="backing_played_under">Entendues sous %1$s</string>
     <string name="backing_go_to_part">Aller à %1$s</string>
     <string name="style_plays_in">Joué dans %1$s</string>
-    <string name="style_songs_plays_in">Style d’accompagnement de la chanson · joué dans %1$s</string>
     <string name="style_plays_nowhere">Aucune section ne le joue</string>
     <string name="backing_show_in_song">Afficher dans la chanson</string>
     <string name="backing_show_in_song_off">Masquée : ne s’entend que sous les parties jouées dessus.</string>
@@ -2046,8 +2045,8 @@
     <string name="backing_songs_style_automatic">Style d’accompagnement de la chanson · Automatique</string>
     <string name="backing_songs_style_choose">Choisir</string>
     <string name="backing_songs_style_choose_label">Choisir un style d’accompagnement pour la chanson</string>
-    <string name="backing_songs_style_use">Utiliser pour toute la chanson</string>
-    <string name="backing_songs_style_automatic_note">Aucun style d’accompagnement n’est défini pour toute la chanson, donc les parties sans style à elles jouent le style automatique.</string>
+    <string name="style_default">Style par défaut</string>
+    <string name="backing_songs_style_automatic_note">La chanson n’a pas de style par défaut, donc les parties sans style à elles jouent le style automatique.</string>
     <string name="song_details_backing_play">Lire l’accompagnement</string>
     <string name="song_details_backing_stop">Arrêter l’accompagnement</string>
     <string name="song_details_backing_heard_part">En cours : %1$s</string>

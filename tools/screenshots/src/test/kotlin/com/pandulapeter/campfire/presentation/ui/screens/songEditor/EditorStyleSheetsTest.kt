@@ -10,12 +10,14 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.chordpro.ChordProParser
@@ -26,7 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_choose_label
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style_use
+import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.close
@@ -76,11 +78,11 @@ internal class EditorStyleSheetsTest {
     fun `a song with a style of its own takes another it holds from that style’s sheet, and the first back from the styles sheet`() = runStyleSheetsTest(TWO_STYLES_SONG) {
         // The page's row of the song's styles opens the style sheet on the one pressed.
         tap(hasText("Pad") and hasClickLabel(string(Res.string.edit_style)))
-        val use = hasText(string(Res.string.backing_songs_style_use)) and hasClickAction() and hasAnyAncestor(isDialog())
-        onNode(use).performScrollTo()
-        tap(use)
-        // It is the song's now, so it is offered no more.
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(use).fetchSemanticsNodes().isEmpty() }
+        val default = hasText(string(Res.string.style_default)) and hasAnyAncestor(isDialog())
+        onNode(default).performScrollTo().assertIsNotSelected()
+        tap(default)
+        // It is the song's now, which its checkbox goes on saying.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(default and isSelected()).fetchSemanticsNodes().isNotEmpty() }
         tap(hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog()))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
         assertText { songsStyle(it) == "Pad" && ChordProBacking.styleIn(it, "Main") != null }

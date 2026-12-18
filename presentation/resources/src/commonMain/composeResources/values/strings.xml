@@ -927,7 +927,6 @@
     <string name="backing_played_under">Heard under %1$s</string>
     <string name="backing_go_to_part">Go to %1$s</string>
     <string name="style_plays_in">Plays in %1$s</string>
-    <string name="style_songs_plays_in">Song’s backing style · plays in %1$s</string>
     <string name="style_plays_nowhere">No section plays it</string>
     <string name="backing_show_in_song">Show in the song</string>
     <string name="backing_show_in_song_off">Hidden: heard only under the parts played over them.</string>
@@ -2051,8 +2050,8 @@
     <string name="backing_songs_style_automatic">Song’s backing style · Automatic</string>
     <string name="backing_songs_style_choose">Choose</string>
     <string name="backing_songs_style_choose_label">Choose a backing style for the song</string>
-    <string name="backing_songs_style_use">Use for the whole song</string>
-    <string name="backing_songs_style_automatic_note">No backing style is set for the whole song, so parts without one of their own play the automatic one.</string>
+    <string name="style_default">Default style</string>
+    <string name="backing_songs_style_automatic_note">The song has no default style, so parts without a style of their own play the automatic one.</string>
     <string name="song_details_backing_play">Play the backing</string>
     <string name="song_details_backing_stop">Stop the backing</string>
     <string name="song_details_backing_heard_part">Playing: %1$s</string>

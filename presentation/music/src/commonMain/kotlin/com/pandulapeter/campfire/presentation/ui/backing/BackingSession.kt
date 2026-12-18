@@ -310,6 +310,18 @@ class BackingSession(
     }
 
     /**
+     * The song left with no style of its own (its header's `{x_campfire_style}` taken out), every part naming none
+     * playing the automatic style then; the style it had stays in it and stays the one edited. One undo step.
+     */
+    fun clearSongStyle() {
+        val name = draft.current?.let(draft::readingOf)?.style?.name ?: return
+        println("Backing song's style cleared")
+        val written = draft.update { ChordProBacking.withStyleName(it, name = null) } ?: return
+        setEdited(name)
+        heard(written)
+    }
+
+    /**
      * Remove: the style named [styleName] taken out of the draft ([BackingDraftText.withStyleRemoved]), every section naming
      * it falling back to the song's style, the song's own leaving the song on the automatic style; one undo step, never
      * confirmed. The song's style is edited next, and the session's mix of the style removed is cleared.

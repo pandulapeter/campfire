@@ -971,7 +971,6 @@
     <string name="backing_played_under">Se aud sub %1$s</string>
     <string name="backing_go_to_part">Mergi la %1$s</string>
     <string name="style_plays_in">Se aude în %1$s</string>
-    <string name="style_songs_plays_in">Stilul de acompaniament al cântecului · se aude în %1$s</string>
     <string name="style_plays_nowhere">Nicio secțiune nu îl cântă</string>
     <string name="backing_show_in_song">Afișează în cântec</string>
     <string name="backing_show_in_song_off">Ascunsă: se aude doar sub părțile acompaniate de ea.</string>
@@ -2110,8 +2109,8 @@
     <string name="backing_songs_style_automatic">Stilul de acompaniament al cântecului · Automat</string>
     <string name="backing_songs_style_choose">Alege</string>
     <string name="backing_songs_style_choose_label">Alege un stil de acompaniament pentru cântec</string>
-    <string name="backing_songs_style_use">Folosește pentru tot cântecul</string>
-    <string name="backing_songs_style_automatic_note">Nu este setat niciun stil de acompaniament pentru tot cântecul, așa că părțile fără un stil propriu cântă stilul automat.</string>
+    <string name="style_default">Stil implicit</string>
+    <string name="backing_songs_style_automatic_note">Cântecul nu are un stil implicit, așa că părțile fără un stil propriu cântă stilul automat.</string>
     <string name="song_details_backing_play">Pornește acompaniamentul</string>
     <string name="song_details_backing_stop">Oprește acompaniamentul</string>
     <string name="song_details_backing_heard_part">Se aude: %1$s</string>

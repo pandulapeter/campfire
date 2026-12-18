@@ -922,7 +922,6 @@
     <string name="backing_played_under">Ακούγονται κάτω από: %1$s</string>
     <string name="backing_go_to_part">Μετάβαση σε: %1$s</string>
     <string name="style_plays_in">Παίζει σε: %1$s</string>
-    <string name="style_songs_plays_in">Στιλ συνοδείας του τραγουδιού · παίζει σε: %1$s</string>
     <string name="style_plays_nowhere">Κανένα μέρος δεν το παίζει</string>
     <string name="backing_show_in_song">Εμφάνιση στο τραγούδι</string>
     <string name="backing_show_in_song_off">Κρυφό: ακούγεται μόνο κάτω από τα μέρη που παίζονται πάνω του.</string>
@@ -2040,8 +2039,8 @@
     <string name="backing_songs_style_automatic">Στιλ συνοδείας του τραγουδιού · Αυτόματος</string>
     <string name="backing_songs_style_choose">Επιλογή</string>
     <string name="backing_songs_style_choose_label">Επιλογή στιλ συνοδείας για το τραγούδι</string>
-    <string name="backing_songs_style_use">Χρήση για όλο το τραγούδι</string>
-    <string name="backing_songs_style_automatic_note">Δεν έχει οριστεί στιλ συνοδείας για όλο το τραγούδι, οπότε τα μέρη χωρίς δικό τους στιλ παίζουν το αυτόματο.</string>
+    <string name="style_default">Προεπιλεγμένο στιλ</string>
+    <string name="backing_songs_style_automatic_note">Το τραγούδι δεν έχει προεπιλεγμένο στιλ, οπότε τα μέρη χωρίς δικό τους στιλ παίζουν το αυτόματο.</string>
     <string name="song_details_backing_play">Αναπαραγωγή συνοδείας</string>
     <string name="song_details_backing_stop">Διακοπή συνοδείας</string>
     <string name="song_details_backing_heard_part">Παίζει: %1$s</string>

@@ -84,6 +84,18 @@ class BackingSessionTest {
         assertEquals(3, session.player.loop.value?.accompaniment?.bars)
     }
 
+    @Test
+    fun `the default style unchecked leaves the song with none and the style still edited`() = runTest(UnconfinedTestDispatcher()) {
+        val session = fieldSession(opened = songOf("bass"))
+        session.clearSongStyle()
+        val reading = session.draft.readingOf(session.draft.current.orEmpty())
+        assertEquals(null, reading.style)
+        assertEquals("Rock", session.editedStyle()?.name)
+        session.nameSongStyle("Rock")
+        assertEquals("Rock", session.draft.readingOf(session.draft.current.orEmpty()).style?.name)
+        assertEquals(null, session.editedStyleName.value)
+    }
+
     private fun songOf(vararg instruments: String, styleName: String = "Rock") = (
         listOf("{title: Song}", "{x_campfire_style: $styleName}", "{x_campfire_start_of_style: label=\"$styleName\" time=\"4/4\"}") +
             instruments.map { "{x_campfire_track: $it: ${if (it == "kick") "x . x ." else "R . 5 ."}}" } +

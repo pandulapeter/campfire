@@ -21,10 +21,8 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
-import com.pandulapeter.campfire.presentation.resources.backing_songs_style
 import com.pandulapeter.campfire.presentation.resources.style_plays_in
 import com.pandulapeter.campfire.presentation.resources.style_plays_nowhere
-import com.pandulapeter.campfire.presentation.resources.style_songs_plays_in
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.songGridBackingOf
@@ -98,7 +96,7 @@ internal fun stylePlayersOf(
 
 /**
  * The line under the style controls of the side panel and the style sheet saying where the style named [styleName] plays ([stylePlayersOf]), each
- * part's name a link to it, and whether it is the song's ("Song's style · plays in Intro"), or that no part plays it.
+ * part's name a link to it, or that no part plays it (the head's Default style says whether it is the song's).
  */
 @Composable
 internal fun stylePlaysNoteOf(
@@ -115,13 +113,12 @@ internal fun stylePlaysNoteOf(
     val tabs = session.tabs
     val tunes = session.tunes
     val players = remember(reading, styleName, builtIns, parts, tabs, tunes) { stylePlayersOf(reading, styleName, builtIns, parts, tabs, tunes) }
-    val isSongs = styleName == reading.style?.name
     val named = players.map { (it.name ?: stringResource(Res.string.backing_section_untitled, it.number)) to it.target }
     val names = named.map { it.first }.joinIsolated(", ")
     return when {
-        players.isEmpty() -> HeadNote(stringResource(if (isSongs) Res.string.backing_songs_style else Res.string.style_plays_nowhere))
+        players.isEmpty() -> HeadNote(stringResource(Res.string.style_plays_nowhere))
         else -> headNoteOf(
-            text = textResource(if (isSongs) Res.string.style_songs_plays_in else Res.string.style_plays_in, names),
+            text = textResource(Res.string.style_plays_in, names),
             named = named.mapNotNull { (name, target) -> target?.let { name to it } },
         )
     }

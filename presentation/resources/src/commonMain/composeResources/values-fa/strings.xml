@@ -927,7 +927,6 @@
     <string name="backing_played_under">شنیده زیر %1$s</string>
     <string name="backing_go_to_part">رفتن به %1$s</string>
     <string name="style_plays_in">نواخته در %1$s</string>
-    <string name="style_songs_plays_in">سبک همراهی آهنگ · نواخته در %1$s</string>
     <string name="style_plays_nowhere">هیچ بخشی آن را نمی‌نوازد</string>
     <string name="backing_show_in_song">نمایش در آهنگ</string>
     <string name="backing_show_in_song_off">پنهان: فقط زیر بخش‌هایی شنیده می‌شود که رویشان نواخته می‌شوند.</string>
@@ -2051,8 +2050,8 @@
     <string name="backing_songs_style_automatic">سبک همراهی آهنگ · خودکار</string>
     <string name="backing_songs_style_choose">انتخاب</string>
     <string name="backing_songs_style_choose_label">انتخاب سبک همراهی برای آهنگ</string>
-    <string name="backing_songs_style_use">استفاده برای کل آهنگ</string>
-    <string name="backing_songs_style_automatic_note">هیچ سبک همراهی‌ای برای کل آهنگ تعیین نشده، پس بخش‌هایی که سبک خودشان را ندارند سبک خودکار را می‌نوازند.</string>
+    <string name="style_default">سبک پیش‌فرض</string>
+    <string name="backing_songs_style_automatic_note">آهنگ سبک پیش‌فرض ندارد، پس بخش‌هایی که سبک خودشان را ندارند سبک خودکار را می‌نوازند.</string>
     <string name="song_details_backing_play">پخش همراهی</string>
     <string name="song_details_backing_stop">توقف همراهی</string>
     <string name="song_details_backing_heard_part">در حال پخش: %1$s</string>

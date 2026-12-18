@@ -95,11 +95,12 @@ class StylePlayersTest {
     }
 
     @Test
-    fun `a style of the song’s meter may become the song’s unless it is already`() {
+    fun `a style of the song’s meter may be its default and the default always`() {
         val reading = BackingDraftReading(SONG)
-        assertEquals(listOf(false, true), listOf("Song style", PAD).map { canBecomeSongs(reading, reading.styleNamed(it)) })
-        assertEquals(false, canBecomeSongs(reading, reading.styleNamed(PAD)?.copy(beats = 3)))
-        assertEquals(false, canBecomeSongs(reading, style = null))
+        assertEquals(listOf(true, true), listOf("Song style", PAD).map { canBeDefault(reading, reading.styleNamed(it)) })
+        assertEquals(false, canBeDefault(reading, reading.styleNamed(PAD)?.copy(beats = 3)))
+        assertEquals(true, canBeDefault(reading, reading.styleNamed("Song style")?.copy(beats = 3)))
+        assertEquals(false, canBeDefault(reading, style = null))
     }
 
     @Test

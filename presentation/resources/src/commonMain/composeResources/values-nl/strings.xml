@@ -922,7 +922,6 @@
     <string name="backing_played_under">Te horen onder %1$s</string>
     <string name="backing_go_to_part">Ga naar %1$s</string>
     <string name="style_plays_in">Speelt in %1$s</string>
-    <string name="style_songs_plays_in">Begeleidingsstijl van het liedje · speelt in %1$s</string>
     <string name="style_plays_nowhere">Geen deel speelt hem</string>
     <string name="backing_show_in_song">Tonen in het lied</string>
     <string name="backing_show_in_song_off">Verborgen: klinkt alleen onder de delen die erover worden gespeeld.</string>
@@ -2040,8 +2039,8 @@
     <string name="backing_songs_style_automatic">Begeleidingsstijl van het liedje · Automatisch</string>
     <string name="backing_songs_style_choose">Kiezen</string>
     <string name="backing_songs_style_choose_label">Begeleidingsstijl voor het liedje kiezen</string>
-    <string name="backing_songs_style_use">Gebruiken voor het hele liedje</string>
-    <string name="backing_songs_style_automatic_note">Er is geen begeleidingsstijl ingesteld voor het hele liedje, dus delen zonder eigen stijl spelen de automatische.</string>
+    <string name="style_default">Standaardstijl</string>
+    <string name="backing_songs_style_automatic_note">Het liedje heeft geen standaardstijl, dus delen zonder eigen stijl spelen de automatische.</string>
     <string name="song_details_backing_play">Begeleiding afspelen</string>
     <string name="song_details_backing_stop">Begeleiding stoppen</string>
     <string name="song_details_backing_heard_part">Speelt: %1$s</string>
