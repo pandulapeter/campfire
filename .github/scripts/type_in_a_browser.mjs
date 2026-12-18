@@ -8,18 +8,22 @@
  * https://mozilla.org/MPL/2.0/.
  */
 
-// Types into the editor of the web distribution in Firefox or Safari, by hand, where run_web_flows.mjs types in Chrome
-// alone: index.html's campfire-text-input rests on what each browser does with its keys, edits, and selection changes,
+// Types into the editor of the web distribution in Firefox, Safari, or Chrome, by hand, where run_web_flows.mjs types in
+// Chrome alone, and faster than a person: index.html's campfire-text-input rests on what each browser does with its keys, edits, and selection changes,
 // and each does it differently. A song of two thousand lines is put into the library, opened in the editor, and typed
 // into at its end and inside a line, key by key, faster than the page answers, and while a frame is long; every step
 // is checked against the text the app holds.
 //
 // The browser is driven through its WebDriver, which needs nothing beyond Node itself: geckodriver (GECKODRIVER, else
-// the PATH's; FIREFOX_BIN names a Firefox that is not installed) or macOS's safaridriver (`safaridriver --enable` once).
-// Safari shows its window; Firefox runs headless unless HEADED is set. Every step is printed, and the run goes on after
+// the PATH's; FIREFOX_BIN names a Firefox that is not installed), macOS's safaridriver (`safaridriver --enable` once), or
+// chromedriver (CHROMEDRIVER, CHROME_BIN). Safari shows its window; the others run headless unless HEADED is set. Every step is printed, and the run goes on after
 // a failed one, since what each browser gets wrong is what the run is for.
 //
-//     node .github/scripts/type_in_a_browser.mjs app/web/build/dist/wasmJs/productionExecutable firefox|safari
+// With `serve` for the browser, the distribution is only served, at the address printed, until the script is stopped:
+// for a browser nothing can drive, a phone's with its own keyboard (the iOS simulator's Safari reaches the Mac's
+// localhost).
+//
+//     node .github/scripts/type_in_a_browser.mjs app/web/build/dist/wasmJs/productionExecutable firefox|safari|chrome|serve
 
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -65,8 +69,9 @@ const CAPABILITIES = {
 };
 
 const [distribution, browserName] = process.argv.slice(2);
-if (!distribution || !existsSync(join(distribution, 'index.html')) || !Object.hasOwn(DRIVERS, browserName)) {
-    console.error('Usage: node type_in_a_browser.mjs <web distribution> firefox|safari|chrome');
+const isServing = browserName === 'serve';
+if (!distribution || !existsSync(join(distribution, 'index.html')) || !(isServing || Object.hasOwn(DRIVERS, browserName))) {
+    console.error('Usage: node type_in_a_browser.mjs <web distribution> firefox|safari|chrome|serve');
     process.exit(2);
 }
 const isMac = process.platform === 'darwin';
@@ -82,8 +87,13 @@ const server = createServer((request, response) => {
     response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' });
     response.end(readFileSync(file));
 });
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+// A port of its own when only serving: the library a browser keeps belongs to the address, so the next run finds it.
+await new Promise((resolve) => server.listen(isServing ? 8089 : 0, '127.0.0.1', resolve));
 const origin = `http://localhost:${server.address().port}`;
+if (isServing) {
+    console.log(`Serving ${distribution} at ${origin}/app/ until stopped.`);
+    await new Promise(() => {});
+}
 const driver = DRIVERS[browserName]();
 
 let session = '';
