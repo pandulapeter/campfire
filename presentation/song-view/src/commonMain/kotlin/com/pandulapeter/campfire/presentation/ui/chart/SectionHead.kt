@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.HEADER_GAP
 import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -73,10 +74,12 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * A section, head and bars, lifted off the lane while it is dragged, as a setlist's row is.
  *
- * At rest the card is the page's own background rather than clear: a shadow is drawn under the whole shape, so under a
- * fill still fading in from clear the first frames of the lift would show it through the card, its rim around the
- * section reading as a border. Opaque from the first frame, only the card's edge casts it. The fill is a progress
- * rather than an animated color, so it follows a theme change at once instead of chasing it.
+ * At rest the card is clear, so that what the screen draws behind its page (the Backing screen's halo around its play
+ * button) is not cut out by every section. Lifted, it sets out from the page's own background rather than from clear: a
+ * shadow is drawn under the whole shape, so under a fill still fading in from clear the first frames of the lift would
+ * show it through the card, its rim around the section reading as a border. Opaque from the lift's first frame, only
+ * the card's edge casts it. The fill is a progress rather than an animated color, so it follows a theme change at once
+ * instead of chasing it.
  *
  * The lift and the drop take [LIFT_DURATION_MILLIS], slower than a setlist's row: a section is a large card whose whole
  * fill changes tone, which a quick fade turns into a flash. The shadow keeps the fill's pace, so the two read as one
@@ -95,7 +98,7 @@ internal fun DraggedSection(
     Surface(
         modifier = Modifier.bleedHorizontally(SECTION_CARD_OUTSET),
         shape = MaterialTheme.shapes.medium,
-        color = lerp(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerHigh, lift),
+        color = if (lift == 0f) Color.Transparent else lerp(MaterialTheme.colorScheme.background, MaterialTheme.colorScheme.surfaceContainerHigh, lift),
         shadowElevation = elevation,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = SECTION_CARD_OUTSET)) { content() }
