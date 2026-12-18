@@ -91,9 +91,6 @@ internal data class DriveUser(
 )
 
 @Serializable
-internal data class DrivePermission(val id: String = "")
-
-@Serializable
 internal data class DriveErrorResponse(val error: DriveErrorBody = DriveErrorBody())
 
 @Serializable
