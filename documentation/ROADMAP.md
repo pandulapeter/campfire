@@ -20,8 +20,8 @@ What's planned for Campfire, grouped by area.
 - **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0
   (Compose 1.13, CMP-11260, CMP-11268, CMP-11238, none fixed upstream yet). A larger workaround is parked on the branch
   `web-typing-after-6.1.0`: it passes in Chrome and Firefox on the desktop but scrambles words typed on Android's
-  on-screen keyboard, and is untried in Safari and on an iPhone. Next is a report upstream and a run of `main` in
-  Safari. Plan: [web-typing-after-6.1.0.md](plans/web-typing-after-6.1.0.md)
+  on-screen keyboard, and is untried in Safari and on an iPhone. The fix belongs to Compose, where it is reported and
+  reproduced; next is a run of `main` in Safari. Plan: [web-typing-after-6.1.0.md](plans/web-typing-after-6.1.0.md)
 - **Web start with a very large library**: 3,000 songs take 3 s more than an empty library in Chrome (5.8 s against
   2.6 s; 23 s at a quarter of the speed). Measured on 2026-12-18: listing the folder 1.2 s, reading 0.6 s, parsing
   2.8 s, building the lists under 0.2 s. Of the parsing, most is the chart copy of the songs holding a grid

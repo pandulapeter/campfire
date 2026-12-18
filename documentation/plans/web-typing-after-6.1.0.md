@@ -17,14 +17,22 @@ Compose.
 
 ## Upstream
 
-Compose Multiplatform 1.13.0 is the newest stable release (2026-12-01), and 6.0.0 already shipped on it. CMP-11260
-(text typed after Enter lands before the line break; "Open", Major), CMP-11268 (Cmd+Backspace), and CMP-11238 (Select
-All and Backspace) have no fix version, and the notes of 1.14.0-alpha01 (2026-12-17) name no fix to the web's text
-input, so no update fixes it today. `main`'s script exists for those three, which every user would meet; none of them
-reports what is left on `main`: Compose reading a field's events a frame late and sorted by time, so that in a frame
-longer than a letter two letters change places (seen once in eighteen runs of the web flows on a loaded machine), and
-a letter typed over a selected line leaving a letter of it in Chrome. `type_in_a_browser.mjs` on the branch reproduces
-both and is what a report upstream needs. On every Compose update, run it against a build without the script.
+All of it is a regression of Compose Multiplatform 1.13.0, the newest stable release (2026-12-01), on which 6.0.0
+already shipped; 1.12.2 is fine. Three reports hold it, each with a project that reproduces it, and JetBrains has
+reproduced the first two:
+
+- **CMP-11260** ("Open", Major): text typed after Enter lands before the line break, Backspace takes a letter instead
+  of the break, and, as its symptoms 3 and 4, letters typed within a long frame change places, which is this roadmap
+  item. The owner's comment of 2026-12-16 adds WebKit and the long frame of a 2,000-line field at an ordinary typing speed.
+- **CMP-11268**: Cmd+Backspace leaves the deleted text; confirmed as a regression by JetBrains.
+- **CMP-11238**: Select All and Backspace; the owner's comment of 2026-12-16 gives a script that reproduces it each time.
+
+None has a fix version, and the notes of 1.14.0-alpha01 (2026-12-17) name no fix to the web's text input, so no update
+fixes it today. `main`'s script covers what every user would meet (the line break, Backspace, Cmd+Backspace); what it
+leaves is CMP-11260's symptom 3, seen once in eighteen runs of the web flows on a loaded machine, and a letter typed
+over a selected line leaving a letter of it in Chrome, not yet traced to one of the three. On a Compose update that
+names any of them, run the web flows and `type_in_a_browser.mjs` (on the branch) against a build without the scripts
+`campfire-text-input` and `campfire-selection-guard`, and remove what is no longer needed.
 
 ## What the branch does
 
