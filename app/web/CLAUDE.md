@@ -68,6 +68,12 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   is dispatched: Compose sorts a frame's events by time, and a key's own is when it was pressed, before the letter typed
   ahead of it. A Backspace Compose would drop, in the frame of a `compositionend` or stamped before it, is left to its
   `beforeinput`. Remove it with the guard once Compose edits at its own caret.
+  **It grows no further** (the owner's ruling, 2026-12-18): what it leaves, letters changing places within a long frame,
+  waits for Compose. Having Compose read each event at once, by an override of `requestAnimationFrame`, was tried and
+  dropped: Compose then writes before the browser acts, so each thing the browser does by itself happens twice until a
+  case is added for it (arrows, Delete), and a phone keyboard's composition, which cannot be kept from the browser, came
+  out scrambled. **On a Compose update naming one of the three reports**, take both scripts out of a built `index.html`
+  and run the web flows and `type_in_a_browser.mjs` against it: a script it passes without is removed, with its tests.
 - **A lost graphics context starts the page again** (`GraphicsLossEffect`, then `campfireRestart` in index.html): Compose
   draws on the one WebGL context it made and never makes another (CMP-10898; remove once it does). What only the page
   holds is written first, the library stays claimed until the reload, a hidden page waits until it is in front, and one
