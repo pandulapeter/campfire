@@ -1,0 +1,88 @@
+<!--
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+-->
+# Plan: typing in long songs on the web
+
+**Status (2026-12-18):** not ready to land, and left out of 6.1.0. The fix is on the branch `web-typing-after-6.1.0`,
+rebased on `main`, its Gradle checks deferred (`.githooks/verify --branch` before landing). What is left is Safari and an
+iPhone, on a Mac, and one open defect on Android's keyboard that decides whether the approach stands at all.
+
+## What the branch does
+
+Compose 1.13 keeps a web text field in a hidden editable element that the browser and Compose both write, and reads the
+browser's events a frame late; in a frame longer than a letter, letters change places. `main`'s `campfire-text-input`
+script (`app/web/src/wasmJsMain/resources/index.html`) corrects what Compose reads off the events. The branch replaces
+it: Compose reads each event at once (an override of `requestAnimationFrame` inside the field's own listeners), so it
+writes before the browser acts, and everything the browser would then do a second time has to be kept from it. That is
+the weak point: every browser default the script does not know of acts twice. `app/web/CLAUDE.md` holds the rules.
+
+## What was found on 2026-12-18 (Windows; Chrome 159, Firefox 162, Android Chrome 124 with Gboard)
+
+- **Fixed on the branch**: as it stood, every arrow key moved the caret two places, Shift+Home lost its selection, and
+  Delete left the element a letter short of Compose's text, in Chrome and Firefox alike. No test pressed those keys. A
+  key that types nothing and that Compose has answered by writing is now kept from the browser, and the web flows press
+  arrows at a person's pace (they fail without the fix).
+- **Fixed on the branch**: an edit the browser cannot be kept from (`cancelable` false) is read a frame late, as on
+  `main`; `getComposedRanges` is asked for in both of its forms inside a `try`.
+- **Open, and it blocks landing**: on the Android emulator's Chrome, words typed on Gboard into the demo song's text
+  come out scrambled from the first word ("hello" as "hlole", then "hlo oldrwle" for "hello world"). `main`'s script
+  on the same emulator typed "hello" right and misplaced one letter of the next word ("hello orldw"). Gboard types by
+  composition (`insertCompositionText`, key 229), which the script cannot keep from the browser. The emulator draws in
+  software, so its frames are long: this is the case the fix is for, and it is worse there than `main`.
+- Passing with the branch: the Node tests (78), `WebTextInputOrderTest`, `run_web_flows.mjs` three times, and
+  `type_in_a_browser.mjs` three times each in Chrome and Firefox (12 steps over a song of 2,000 lines). With `main`'s
+  script the same run passes in Firefox and fails four steps in Chrome, from a letter typed over a selected line
+  leaving one letter of it.
+
+## On the Mac
+
+The production build takes 20 to 35 minutes; a change to the script alone needs no rebuild (below).
+
+```
+git fetch && git checkout web-typing-after-6.1.0
+./gradlew :app:web:wasmJsBrowserDistribution
+safaridriver --enable        # once, asks for the password
+node .github/scripts/type_in_a_browser.mjs app/web/build/dist/wasmJs/productionExecutable safari
+```
+
+It prints one line per step and goes on after a failure; the failing line holds the end of the text the app has. A
+failure is judged against `main`'s script in the same build, which also tries a script edit without a rebuild (the
+built page is not a copy of the source, so only the script block is swapped; name the worktree's file instead of
+`main:` for an edit):
+
+```
+cp -R app/web/build/dist/wasmJs/productionExecutable /tmp/dist-main
+git show main:app/web/src/wasmJsMain/resources/index.html > /tmp/page.html
+node -e 'const fs=require("fs"),re=/<script id="campfire-text-input"[^>]*>[\s\S]*?<\/script>/,d="/tmp/dist-main/index.html";fs.writeFileSync(d,fs.readFileSync(d,"utf8").replace(re,()=>fs.readFileSync("/tmp/page.html","utf8").match(re)[0]))'
+node .github/scripts/type_in_a_browser.mjs /tmp/dist-main safari
+```
+
+For an iPhone, `node .github/scripts/type_in_a_browser.mjs <distribution> serve` serves the build at
+`http://localhost:8089/app/`, which the iOS simulator's Safari opens (a real phone on the network cannot: the library
+needs a secure address). With the on-screen keyboard (I/O, Keyboard, uncheck Connect Hardware Keyboard), in a song's
+editor on Text, each of these is typed at the end of the text and again in the middle of a line, and the text read back:
+
+- two words and a full stop, at a normal pace and as fast as the keys take it;
+- a word mistyped and corrected by the suggestion bar, and one corrected by itself on the space;
+- Backspace held down over two words; Return on the last line, then a word on the new, empty last line;
+- a chord, `[Am]`: the app closes the bracket itself, and the `]` typed lands on it;
+- the caret moved by a press elsewhere and by a drag on the space bar, then a word typed;
+- a word dictated; a word in a second keyboard that composes (Japanese or Korean).
+
+With a hardware keyboard in Safari on the Mac, beyond what the script presses: Ctrl+A, Ctrl+E, Ctrl+F, and Ctrl+B move
+the caret once each (the browser moves it for a key Compose does not bind, and a selection change is kept from Compose
+for half a second after a key it answered with nothing), and a dead key (Option+E, then E) types one accented letter.
+
+## Deciding
+
+If Safari or the iPhone scramble words as Gboard does, the approach is the defect, not its cases: stop patching, keep
+`main`'s script, and take its two known faults (the rare swap in a long frame, the letter over a selected line in
+Chrome) as bugs of their own to fix there or to report upstream with the script's repro. If only Gboard does, look at
+what a composition's steps do once Compose reads them at once (`isComposedUnanswered`, the held selection changes)
+before anything else. Either way the web publishes by itself (`publish-web.yml` by hand), so nothing waits for a store.
