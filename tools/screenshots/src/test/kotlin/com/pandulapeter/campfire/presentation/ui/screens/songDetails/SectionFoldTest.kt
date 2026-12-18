@@ -10,15 +10,24 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.song_details_section_expand
+import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.resourceText
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -38,6 +47,24 @@ internal class SectionFoldTest {
         tap(header)
         waitForIdle()
         waitUntil { !isIntroFolded() }
+    }
+
+    @Test
+    fun `a header of a song previewed for import folds and unfolds too, writing nothing`() = runAppTest(
+        pickedFiles = listOf(ImportedFile(name = "previewed.cho", bytes = resourceText("songs/$LONG_SONG_FILE").encodeToByteArray())),
+    ) {
+        val before = songFileNames()
+        onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
+        onNode(hasText(string(Res.string.import_files)) and hasAnyAncestor(isPopup())).performClick()
+        val header = hasText(INTRO) and hasClickAction()
+        waitUntil { onAllNodes(header).fetchSemanticsNodes().isNotEmpty() }
+        tap(header)
+        waitForIdle()
+        waitUntil { isIntroFolded() }
+        tap(header)
+        waitForIdle()
+        waitUntil { !isIntroFolded() }
+        assertEquals(before, songFileNames())
     }
 
     @Test
