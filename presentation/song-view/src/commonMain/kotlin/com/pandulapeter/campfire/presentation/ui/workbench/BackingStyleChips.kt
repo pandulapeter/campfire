@@ -137,11 +137,10 @@ internal fun BackingStyleChips(
 }
 
 /**
- * The chip ending a row of a song's styles (a song's style sheet, the Visual page's head): New style, from the
- * start-from picker.
+ * The chip ending the row of a song's styles in its style sheet: New style, from the start-from picker.
  */
 @Composable
-internal fun NewStyleChip(modifier: Modifier, onClick: () -> Unit) {
+private fun NewStyleChip(modifier: Modifier, onClick: () -> Unit) {
     val label = stringResource(Res.string.backing_new_style)
     CampfireTooltip(modifier = modifier, label = label) {
         SelectableChip(isSelected = false, role = Role.Button, onClick = onClick) { contentColor ->
