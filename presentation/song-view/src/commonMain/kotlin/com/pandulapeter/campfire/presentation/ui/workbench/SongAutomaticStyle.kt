@@ -75,5 +75,5 @@ internal fun SongAutomaticStyle(
 }
 
 /** The styles [reading] holds that may become the song's own: each of the song's meter, by name. */
-internal fun songStyleChoicesOf(reading: BackingDraftReading): List<SongStyle> =
+private fun songStyleChoicesOf(reading: BackingDraftReading): List<SongStyle> =
     reading.heldStyles.filter { it.fits(reading.timeSignature) }.map { SongStyle(name = it.name, title = it.name) }.sortedBy { it.title.lowercase() }

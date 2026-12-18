@@ -28,7 +28,7 @@ class PickableSong(
 )
 
 /** The [PickableSong] of a song as the library's search index already folded it. */
-fun SearchableSong.toPickableSong() = PickableSong(
+private fun SearchableSong.toPickableSong() = PickableSong(
     song = song,
     title = title,
     artist = artist,

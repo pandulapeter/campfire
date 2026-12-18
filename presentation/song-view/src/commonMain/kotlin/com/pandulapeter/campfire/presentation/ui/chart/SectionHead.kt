@@ -194,7 +194,7 @@ internal fun SectionHead(
  * at the head's edge, under the handle rather than the pill, on the keyline the bars and the lyrics start on. A row that is a button itself merges it instead ([isMerged] false), a merged node inside a button being read apart.
  */
 @Composable
-internal fun SectionName(
+private fun SectionName(
     modifier: Modifier,
     title: String,
     passes: Int?,

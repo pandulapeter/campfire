@@ -142,7 +142,7 @@ internal class SongPlayOrder(
  * The last section each change of tempo or time signature in [sections] is in force for, by the change's own section: the
  * one before the next change, or the song's last. A change with no section after it has none.
  */
-internal fun timingStretchEndsOf(sections: List<RenderSection>): Map<Int, Int> {
+private fun timingStretchEndsOf(sections: List<RenderSection>): Map<Int, Int> {
     val changes = sections.indices.filter { sections[it] is RenderSection.Timing }
     return changes.mapIndexedNotNull { index, section ->
         val end = (changes.getOrNull(index + 1) ?: sections.size) - 1

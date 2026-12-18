@@ -65,7 +65,7 @@ internal fun balancedRowStarts(cellWidths: FloatArray, gap: Float, width: Float)
 }
 
 /** Where each row of [cellWidths] starts when every row takes as many cells as fit in [width] before the next begins. */
-internal fun greedyRowStarts(cellWidths: FloatArray, gap: Float, width: Float): IntArray {
+private fun greedyRowStarts(cellWidths: FloatArray, gap: Float, width: Float): IntArray {
     if (cellWidths.isEmpty()) return IntArray(0)
     val starts = mutableListOf(0)
     var used = cellWidths[0]

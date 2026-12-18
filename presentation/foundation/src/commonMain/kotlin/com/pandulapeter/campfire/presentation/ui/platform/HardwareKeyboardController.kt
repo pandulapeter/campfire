@@ -27,7 +27,7 @@ fun rememberKeyboardController(): SoftwareKeyboardController? {
 }
 
 /** A [SoftwareKeyboardController] that only ever shows the keyboard, which starts the typing in a field. */
-internal class HardwareKeyboardController(private val controller: SoftwareKeyboardController) : SoftwareKeyboardController {
+private class HardwareKeyboardController(private val controller: SoftwareKeyboardController) : SoftwareKeyboardController {
 
     override fun show() = controller.show()
 

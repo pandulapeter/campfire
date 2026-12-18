@@ -99,7 +99,7 @@ fun FloatingControlVisibility(
 }
 
 /** A floating action button's elevation at rest, which the controls draw none of themselves. */
-internal val FLOATING_CONTROL_ELEVATION = 6.dp
+private val FLOATING_CONTROL_ELEVATION = 6.dp
 
 /** How far past a floating control its shadow is drawn, which the layer fading it has to hold. */
 private val SHADOW_ROOM = 16.dp

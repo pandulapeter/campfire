@@ -74,7 +74,7 @@ private fun String.codePointAt(index: Int): Int {
 }
 
 /** A strong left-to-right character that draws nothing. */
-internal const val LEFT_TO_RIGHT_MARK = '‎'
+private const val LEFT_TO_RIGHT_MARK = '‎'
 
 /** A strong right-to-left character that draws nothing. */
-internal const val RIGHT_TO_LEFT_MARK = '‏'
+private const val RIGHT_TO_LEFT_MARK = '‏'

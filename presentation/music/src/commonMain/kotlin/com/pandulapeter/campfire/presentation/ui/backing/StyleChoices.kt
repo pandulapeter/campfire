@@ -108,7 +108,7 @@ fun styleChoicesOf(builtIns: List<Pair<String, BackingStyle>>, styles: List<Libr
  * The style the draft's [origin] was saved as, which its `*` compares it with: a built-in's (null until [builtIns] are
  * read), or the one its library file held; none where the draft has no origin.
  */
-fun savedStyleOf(origin: StyleOrigin?, builtIns: List<Pair<String, BackingStyle>>?): BackingStyle? = when (origin) {
+private fun savedStyleOf(origin: StyleOrigin?, builtIns: List<Pair<String, BackingStyle>>?): BackingStyle? = when (origin) {
     is StyleOrigin.BuiltIn -> builtIns?.firstOrNull { it.first == origin.id }?.second
     is StyleOrigin.Library -> ChordProBacking.stylesIn(origin.text).firstOrNull()
     null -> null
