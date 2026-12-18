@@ -31,7 +31,7 @@ import kotlin.test.assertTrue
 /**
  * Shift + the arrow keys turn to the song of the setlist lying that way in the pager. The setlist has Home on the Range before
  * House of the Rising Sun, so the song before the one opened lies on the left in a left-to-right layout and on the right
- * in a right-to-left one, and nothing lies past it.
+ * in a right-to-left one, and nothing lies past it. Home takes the song read back to its top.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongArrowKeysTest {
@@ -60,6 +60,28 @@ internal class SongArrowKeysTest {
         assertTrue(!isTitleOnScreen(RISING_SUN_TITLE), "The song opened is still on screen after Shift + Right.")
     }
 
+    @Test
+    fun `Home takes a song stepped down through back to its top`() = runAppTest(songs = listOf(LONG_SONG_FILE)) {
+        tap(hasText(LONG_SONG_TITLE) and hasClickAction())
+        waitUntil { isTextShown(FIRST_SECTION) }
+        repeat(4) {
+            onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+            waitForIdle()
+        }
+        waitUntil { !isTextShown(FIRST_SECTION) }
+        onRoot().performKeyInput { pressKey(Key.MoveHome) }
+        waitForIdle()
+        waitUntil { isTextShown(FIRST_SECTION) }
+    }
+
+    /** Whether [text] lies within the window from top to bottom. */
+    private fun AppTestScope.isTextShown(text: String): Boolean {
+        val window = onRoot().fetchSemanticsNode().boundsInRoot
+        return onAllNodes(hasText(text, substring = true), useUnmergedTree = true).fetchSemanticsNodes().any { node ->
+            node.boundsInRoot.top >= window.top && node.boundsInRoot.bottom <= window.bottom && !node.boundsInRoot.isEmpty
+        }
+    }
+
     private fun AppTestScope.openRisingSunFromSetlist() {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
         // A setlist's row is numbered, which its text starts with.
@@ -75,5 +97,10 @@ internal class SongArrowKeysTest {
     }
 }
 
+private const val LONG_SONG_FILE = "campfire_tests-the_long_road_north.cho"
+private const val LONG_SONG_TITLE = "The Long Road North"
+
+/** The heading of the long song's first section. */
+private const val FIRST_SECTION = "Intro riff"
 private const val PREVIOUS_SONG_TITLE = "Home on the Range"
 private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
