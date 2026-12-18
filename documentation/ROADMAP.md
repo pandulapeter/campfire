@@ -13,6 +13,13 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
+- **Exact chord positions from pages that mark them** (top priority; issue #33): laminor.org draws a line at every chord
+  change, an empty inline `<span>` between the lyric's letters, which the page reader ignores, setting each chord by its
+  name's right edge instead, a letter or so early. Where a lyric row holds as many such markers as the chord row over it
+  has chords, pair them by where they are drawn, from the right, and set the chords there; otherwise place them as now.
+  Goes into `chordRowOver` (`PageDrawnLinesScript.kt`) and its copy in the iOS share extension (`PageText.js`), with a
+  test in `PageSnapshotScriptTest`; no rule names the site. Links and shared pages only: copied text has no markers.
+  Pages that only space their chords stay as they are.
 - **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0: a
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
