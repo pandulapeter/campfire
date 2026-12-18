@@ -389,6 +389,19 @@ async function press(...keys) {
 }
 
 /**
+ * Presses the keys at a person's pace, each drawn before the next. Keys sent faster than the page draws its frames can
+ * change places, and the app then takes up a caret the browser held in between: Compose 1.13's, which the page's
+ * script is not to work around any further (app/web/CLAUDE.md), and which failed one run in forty here and one in ten
+ * on a slow machine. type_in_a_browser.mjs types faster than the page answers, by hand.
+ */
+async function pressAtPace(...keys) {
+    for (const key of keys) {
+        await press(key);
+        await frames(5);
+    }
+}
+
+/**
  * Presses the keys while a frame of the page is long: all of them, 80 ms apart, are in the browser before the page takes
  * the first, so nothing here waits for a key to be taken, as press does.
  */
@@ -562,29 +575,23 @@ try {
         // beside the song's details, so the field is no more than its left half.
         await tap(/^\{title: Typed Song\}$/, atFoot);
         await type('[G]Typed by the flow');
-        // Where each key lands, at the end of the text and with keys sent faster than frames are drawn: Compose 1.13
-        // put them at the browser's idea of the caret, which Chrome has before a final line break (index.html's
-        // campfire-text-input).
+        // Where each key lands at the end of the text: Compose 1.13 put them at the browser's idea of the caret, which
+        // Chrome has before a final line break (index.html's campfire-text-input).
         await waitForFieldEnding('{end_of_verse}\n[G]Typed by the flow');
-        await press('Enter', 'o', 'n', 'e', 'Enter', 't', 'w', 'o');
+        await pressAtPace('Enter', 'o', 'n', 'e', 'Enter', 't', 'w', 'o');
         await waitForFieldEnding('flow\none\ntwo');
-        await press('Enter', 'Backspace', 'Enter', 'k', 'e', 'y', 'n', 'Backspace', 'b', 'o', 'a', 'r', 'd');
+        await pressAtPace('Enter', 'Backspace', 'Enter', 'k', 'e', 'y', 'n', 'Backspace', 'b', 'o', 'a', 'r', 'd');
         await waitForFieldEnding('flow\none\ntwo\nkeyboard');
         // A Backspace pressed in a long frame must not overtake the letter before it; the letter after both shows where
         // they landed.
         await pressInLongFrame('x', 'Backspace');
         await press('s');
         await waitForFieldEnding('flow\none\ntwo\nkeyboards');
-        // An arrow moves the caret one place, and a letter typed there stays there. At a person's pace, each press drawn
-        // before the next: the browser tells of its own caret a moment after a key, and keys sent back to back never let
-        // the app take up a wrong one.
-        for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'x', 'Backspace', 'ArrowRight', 'ArrowRight', 'ArrowRight']) {
-            await press(key);
-            await frames(5);
-            if (key === 'x') {
-                await waitForFieldEnding('flow\none\ntwo\nkeyboaxrds');
-            }
-        }
+        // An arrow moves the caret one place, and a letter typed there stays there: the browser tells of its own caret
+        // a moment after a key, which the app must not take up as a wrong one.
+        await pressAtPace('ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'x');
+        await waitForFieldEnding('flow\none\ntwo\nkeyboaxrds');
+        await pressAtPace('Backspace', 'ArrowRight', 'ArrowRight', 'ArrowRight');
         await press('DeleteWord', 'Backspace', 'DeleteWord', 'Backspace', 'DeleteWord', 'Backspace');
         await waitForFieldEnding('{end_of_verse}\n[G]Typed by the flow');
         await tap(/^Save$/);
