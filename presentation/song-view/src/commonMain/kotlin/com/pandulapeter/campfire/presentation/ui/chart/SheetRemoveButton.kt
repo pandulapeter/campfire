@@ -25,12 +25,14 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.LocalIsSheetClosi
  */
 @Composable
 fun SheetRemoveButton(
+    modifier: Modifier = Modifier,
     onRemove: () -> Unit,
     close: () -> Unit,
     iconModifier: Modifier = Modifier,
 ) {
     val isClosing = LocalIsSheetClosing.current
     RemoveButton(
+        modifier = modifier,
         label = stringResource(Res.string.song_file_remove),
         onClick = {
             if (!isClosing()) {

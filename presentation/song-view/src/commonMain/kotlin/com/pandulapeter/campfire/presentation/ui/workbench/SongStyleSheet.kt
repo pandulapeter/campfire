@@ -38,7 +38,9 @@ import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingVerticalEdges
+import com.pandulapeter.campfire.presentation.ui.components.menu.ACTION_BUTTON_OVERLAP
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
+import com.pandulapeter.campfire.presentation.ui.components.menu.overlappingAction
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.BottomSheetContentScope
@@ -85,7 +87,7 @@ fun SongStyleSheet(
         actions = name?.let { removed ->
             {
                 SaveStyleAsNewButton(onClick = { styles.saveAsNew(from = session) })
-                SheetRemoveButton(onRemove = { session.remove(removed) }, close = {})
+                SheetRemoveButton(modifier = Modifier.overlappingAction(start = ACTION_BUTTON_OVERLAP, end = 0.dp), onRemove = { session.remove(removed) }, close = {})
             }
         },
         onDismiss = onDismiss,

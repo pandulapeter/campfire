@@ -26,10 +26,12 @@ import org.jetbrains.compose.resources.painterResource
  */
 @Composable
 internal fun SaveStyleAsNewButton(
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
     shortcut: KeyShortcut? = null,
     iconModifier: Modifier = Modifier,
 ) = CampfireIconButton(
+    modifier = modifier,
     icon = painterResource(Res.drawable.ic_duplicate),
     label = stringResource(Res.string.style_save_to_yours),
     shortcut = shortcut,

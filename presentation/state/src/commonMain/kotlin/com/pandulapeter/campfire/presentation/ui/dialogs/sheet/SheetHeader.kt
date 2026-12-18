@@ -49,7 +49,8 @@ import org.jetbrains.compose.resources.painterResource
  * short. A sheet about one song or one setlist names it in the subtitle ([songLabel], or the setlist's title), even
  * where the screen behind it is that very song: it is opened from rows of other lists as readily as from the thing
  * itself, and one that named what its boxes are about only some of the time would read as two different sheets. A sheet
- * that cannot be dismissed ([onClose] null) has no close button, only its actions.
+ * that cannot be dismissed ([onClose] null) has no close button, only its actions. Icon buttons side by side among the
+ * [actions] reach into each other as a screen's bar's do (`Modifier.overlappingAction`, the later into the one before).
  */
 @Composable
 internal fun SheetHeader(

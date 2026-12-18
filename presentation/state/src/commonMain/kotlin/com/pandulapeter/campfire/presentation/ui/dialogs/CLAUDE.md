@@ -15,6 +15,7 @@
   A new confirmation deliberately does not: an unanswered question is not one to put back.
 - **A dialog or sheet is titled with the label of the entry that opened it**; one about one song or setlist names it in
   the `SheetHeader` subtitle.
+- **Icon buttons side by side in a sheet's header** are as far apart as a screen's bar's (`ACTION_BUTTON_OVERLAP`).
 - A dialog about one song is taken down by the view model when that song leaves the library. Setlist dialogs are not,
   since the song picker opens on a setlist the library has not caught up with yet.
 - **A text field in a window of its own that is no `CampfireBottomSheet`** (an `AlertDialog`, a `Dialog`, a popup) needs

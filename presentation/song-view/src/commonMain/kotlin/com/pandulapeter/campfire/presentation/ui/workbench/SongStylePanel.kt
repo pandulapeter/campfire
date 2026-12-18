@@ -57,6 +57,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.isStyleNameFree
 import com.pandulapeter.campfire.presentation.ui.backing.renameSongStyle
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.chart.EditPencil
+import com.pandulapeter.campfire.presentation.ui.components.menu.ACTION_BUTTON_OVERLAP
+import com.pandulapeter.campfire.presentation.ui.components.menu.overlappingAction
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
 import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongStyleOpener
@@ -272,14 +274,23 @@ private fun songTargetOf(reading: BackingDraftReading) =
 
 /**
  * The style's pencil, renaming it, Save to your styles…, and Remove, taking it out of the song (one undo step, as on its
- * sheet).
+ * sheet): one group, its small icons as far apart as a screen's are, and as near the controls on either side of it.
  */
 @Composable
 private fun StyleActions(onRename: () -> Unit, onSaveAsNew: () -> Unit, onRemove: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
-    EditPencil(label = stringResource(Res.string.rename_style), onClick = onRename)
-    SaveStyleAsNewButton(onClick = onSaveAsNew, shortcut = KeyShortcut.SAVE_AS_NEW, iconModifier = Modifier.size(18.dp))
-    SheetRemoveButton(onRemove = onRemove, close = {}, iconModifier = Modifier.size(18.dp))
+    val reach = Modifier.overlappingAction(start = STYLE_ACTION_OVERLAP / 2, end = STYLE_ACTION_OVERLAP / 2)
+    EditPencil(modifier = reach, label = stringResource(Res.string.rename_style), onClick = onRename)
+    SaveStyleAsNewButton(modifier = reach, onClick = onSaveAsNew, shortcut = KeyShortcut.SAVE_AS_NEW, iconModifier = Modifier.size(STYLE_ACTION_ICON_SIZE))
+    SheetRemoveButton(modifier = reach, onRemove = onRemove, close = {}, iconModifier = Modifier.size(STYLE_ACTION_ICON_SIZE))
 }
+
+private val STYLE_ACTION_ICON_SIZE = 18.dp
+
+/**
+ * How far the panel's style actions reach into each other: [ACTION_BUTTON_OVERLAP] and what their icons are smaller
+ * than a bar's by, which leaves the icons as far apart as a bar's are.
+ */
+private val STYLE_ACTION_OVERLAP = ACTION_BUTTON_OVERLAP + (24.dp - STYLE_ACTION_ICON_SIZE)
 
 /**
  * Shows the style heard while the backing plays ([BackingSession.edit]), as the loop moves between styles, until the
