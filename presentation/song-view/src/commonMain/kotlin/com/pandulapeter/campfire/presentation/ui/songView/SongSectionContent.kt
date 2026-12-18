@@ -262,7 +262,7 @@ private fun SectionHeading(
                 start = CARD_PADDING,
                 top = (if (hasBody) CARD_PADDING else HEADER_VERTICAL_PADDING) - BACKING_CHIP_VERTICAL_PADDING,
                 end = CARD_PADDING,
-                bottom = (if (hasBody) HEADER_GAP else HEADER_VERTICAL_PADDING) - BACKING_CHIP_VERTICAL_PADDING,
+                bottom = (if (hasBody) CARD_HEADER_GAP else HEADER_VERTICAL_PADDING) - BACKING_CHIP_VERTICAL_PADDING,
             ),
             header = header,
             toggle = toggle,

@@ -15,6 +15,12 @@ internal val CARD_PADDING = 12.dp
 
 internal val HEADER_GAP = 4.dp
 
+/**
+ * Under a card's title: more than [HEADER_GAP], since the title has no pill whose own padding would set its name apart
+ * from the first line. Every chorus pays it in height: 8 dp already costs a long song a page in a small desktop window.
+ */
+internal val CARD_HEADER_GAP = 6.dp
+
 /** How far apart two sections of a song are, which the song editor's Visual pane keeps between its parts too. */
 internal val SECTION_GAP = 16.dp
 
