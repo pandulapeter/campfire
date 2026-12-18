@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartCopy
+import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
 import com.pandulapeter.campfire.chordpro.model.displayTitle
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
@@ -71,7 +72,7 @@ private fun Song.playedAs(summary: ChordProSummary, text: String): Song {
         time = summary.metadata.time?.takeIf { it.isNotBlank() },
         capo = summary.metadata.capo,
         capoChartKey = capoChartKeyOf(key, summary.metadata.capo, text),
-        backingChart = backingChartOf(text, key),
+        backingChart = backingChartOf(text, summary.metadata),
     )
 }
 
@@ -109,7 +110,7 @@ private fun StoredFileInfo.toSongAsWritten(summary: ChordProSummary, text: Strin
         sortTitle = summary.metadata.sortTitle?.takeIf { it.isNotBlank() },
         sortArtist = summary.metadata.sortArtist?.takeIf { it.isNotBlank() },
         backingStyles = backingStylesOf(text),
-        backingChart = backingChartOf(text, key),
+        backingChart = backingChartOf(text, summary.metadata),
     )
 }
 
@@ -122,7 +123,7 @@ private fun capoChartKeyOf(key: String?, capo: Int?, text: String) =
 
 private val Song.isCapoChart get() = key != null && (capo ?: 0) != 0
 
-private fun backingChartOf(text: String, key: String?) = if (ChordProChartCopy.mayHoldGrid(text)) ChordProChartCopy.chartOf(text, key) else null
+private fun backingChartOf(text: String, metadata: ChordProMetadata) = if (ChordProChartCopy.mayHoldGrid(text)) ChordProChartCopy.chartOf(text, metadata) else null
 
 /**
  * The styles [text] defines that a picker could offer (a name and a track each), as a style file holds them, or null.

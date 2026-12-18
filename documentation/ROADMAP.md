@@ -23,9 +23,10 @@ What's planned for Campfire, grouped by area.
   (`app/web/CLAUDE.md`). What 6.1.0 does in Safari and on an iPhone is untried (`type_in_a_browser.mjs`).
 - **Web start with a very large library**: 3,000 songs take 3 s more than an empty library in Chrome (5.8 s against
   2.6 s; 23 s at a quarter of the speed). Measured on 2026-12-18: listing the folder 1.2 s, reading 0.6 s, parsing
-  2.8 s, building the lists under 0.2 s. Of the parsing, most is the chart copy of the songs holding a grid
-  (`ChordProChartCopy.chartOf` parses the whole song again for its first grid's tempo and meter): read those without
-  a parse first, then look at the listing (`OpfsFileStorage.listForScan`).
+  2.8 s, building the lists under 0.2 s. Of the parsing, most is the chart copy of the songs holding a grid: its
+  second parse, for the first grid's tempo and meter, is gone since (a song changing neither on the way), and the one
+  left tells the notation its chords are written in (`ChordProNotation.convertText`), four times the summary's walk:
+  tell that from the lines, then look at the listing (`OpfsFileStorage.listForScan`).
 - **Memory of the Visual pane in very long songs**: it composes every part, so a song of 2,000 lines with backing on
   every section peaks at 465 MB on Android, near the 512 MB many phones allow an app with a large heap. Compose only the
   parts near the screen, keeping what dragging, jumps, and screen readers need of the others.

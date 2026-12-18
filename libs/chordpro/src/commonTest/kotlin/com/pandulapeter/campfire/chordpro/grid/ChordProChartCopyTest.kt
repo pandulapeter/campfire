@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -56,21 +57,47 @@ class ChordProChartCopyTest {
             "{end_of_grid}",
             "",
         ).joinToString("\n")
-        assertEquals(expected, ChordProChartCopy.chartOf(song, key = "Am"))
+        assertEquals(expected, chartOf(song))
     }
 
     @Test
     fun `a chart is named in the standard notation whatever the lyrics left behind say of the song’s own`() {
         val grid = "{start_of_grid}\n| B | F |\n{end_of_grid}\n"
-        assertEquals("{start_of_grid}\n| Bb | F |\n{end_of_grid}\n", ChordProChartCopy.chartOf("[H]Words\n\n$grid", key = null))
-        assertEquals(grid, ChordProChartCopy.chartOf("[C]Words\n\n$grid", key = null))
+        assertEquals("{start_of_grid}\n| Bb | F |\n{end_of_grid}\n", chartOf("[H]Words\n\n$grid"))
+        assertEquals(grid, chartOf("[C]Words\n\n$grid"))
     }
 
     @Test
     fun `a song with no grid has no chart and a grid left open is closed`() {
-        assertNull(ChordProChartCopy.chartOf("{title: A}\n[G]Words\n", key = null))
-        assertEquals("{start_of_grid}\n| G |\n{end_of_grid}\n", ChordProChartCopy.chartOf("{start_of_grid}\n| G |\n", key = null))
+        assertNull(chartOf("{title: A}\n[G]Words\n"))
+        assertEquals("{start_of_grid}\n| G |\n{end_of_grid}\n", chartOf("{start_of_grid}\n| G |\n"))
     }
+
+    @Test
+    fun `a chart opens in the tempo and the time signature its first grid is played in wherever the song writes them`() {
+        val grid = "{start_of_grid}\n| G |\n{end_of_grid}"
+        val timings = listOf("", "{tempo: 96}", "{time: 3/4}", "{tempo: 96}\n{time: 3/4}", "{meta: tempo 120}", "{tempo: fast}", "{time: C}", "{tempo: 140}\n{time: 6/8}")
+        timings.forEach { header ->
+            timings.forEach { before ->
+                timings.forEach { after ->
+                    val song = listOf("{title: Song}", header, "[C]Words", before, grid, after, "[G]More", grid).filter { it.isNotEmpty() }.joinToString("\n")
+                    val parsed = ChordProParser.parse(song)
+                    val timing = ChordProGrids.gridsOf(parsed).first()
+                    val expected = listOfNotNull(timing.tempo?.let { "{tempo: $it}" }, timing.time?.let { "{time: $it}" })
+                    assertEquals(expected, chartOf(song)!!.lines().takeWhile { it.startsWith("{tempo") || it.startsWith("{time") }, song)
+                    assertEquals(chartOf(song), ChordProChartCopy.chartOf(song, parsed.metadata), song)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a chart whose first grid holds no bar still opens in the song’s tempo`() {
+        assertEquals("{tempo: 96}", chartOf("{tempo: 96}\n{start_of_grid}\nwords\n{end_of_grid}\n{start_of_grid}\n| G |\n{end_of_grid}")!!.lines().first())
+    }
+
+    /** The chart of [song] as a walk of a library reads it: with the metadata of the song's summary. */
+    private fun chartOf(song: String) = ChordProChartCopy.chartOf(song, ChordProParser.summarize(song).metadata)
 
     @Test
     fun `only a text naming a grid may hold one`() {

@@ -25,12 +25,17 @@ public object ChordProGrids {
      * `ChordProTransposer.transpose` with the song's `{transpose}` and the reader's transposition), they are the names
      * drawn, a mid-song `{transpose}` included.
      */
-    public fun gridsOf(song: ChordProSong): List<PlayableGrid> = gridsOf(song) { true }
+    public fun gridsOf(song: ChordProSong): List<PlayableGrid> =
+        buildersOf(song) { true }.entries.sortedBy { it.key }.mapNotNull { (environment, builder) -> builder.build(environment) }
 
-    /** The grid environment [environment] of [song] as [gridsOf] gives it, the others' bars left unread; null where it holds none. */
-    internal fun gridOf(song: ChordProSong, environment: Int): PlayableGrid? = gridsOf(song) { it == environment }.firstOrNull()
+    /**
+     * The tempo and the time signature in force where the grid environment [environment] of [song] starts, whether it
+     * holds a bar or not; null where the song holds no line of it.
+     */
+    internal fun timingAt(song: ChordProSong, environment: Int): ChordProBlock.Timing? =
+        buildersOf(song) { it == environment }[environment]?.let { ChordProBlock.Timing(tempo = it.tempo, time = it.time) }
 
-    private fun gridsOf(song: ChordProSong, isRead: (environment: Int) -> Boolean): List<PlayableGrid> {
+    private fun buildersOf(song: ChordProSong, isRead: (environment: Int) -> Boolean): Map<Int, Builder> {
         val builders = linkedMapOf<Int, Builder>()
         var tempo = song.metadata.tempo
         var time = song.metadata.time
@@ -50,7 +55,7 @@ public object ChordProGrids {
             }
         }
         read(song.blocks)
-        return builders.entries.sortedBy { it.key }.mapNotNull { (environment, builder) -> builder.build(environment) }
+        return builders
     }
 
     /** One grid environment's lines as they are found, each line once. */
