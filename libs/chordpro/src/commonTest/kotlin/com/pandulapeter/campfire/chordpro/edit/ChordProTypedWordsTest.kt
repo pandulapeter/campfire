@@ -109,15 +109,6 @@ class ChordProTypedWordsTest {
     }
 
     @Test
-    fun `a line added holds words only and stays a lyric line`() {
-        listOf("{chorus}", "# note", "end \\", "[Am]words", "<b>x</b>").forEach { words ->
-            val added = ChordProLyricChords.withLineAdded(song, after = 2, words = words)
-            assertEquals(listOf("Hello #world", words.filter { it != '[' && it != ']' }), sung(added), words)
-            assertEquals("{end_of_verse}", added.lines()[4], words)
-        }
-    }
-
-    @Test
     fun `right-to-left and emoji words are written as typed`() {
         val typed = ChordProLyricWords.withWordsEdited(song, line = 2, start = 6, end = 12, words = "שָׁלוֹם 👍🏽")
         assertEquals("[G]Hello שָׁלוֹם 👍🏽", typed.lines()[2])

@@ -83,13 +83,6 @@ class ChordProLyricChordsTest {
     }
 
     @Test
-    fun `a line added goes under the line named as one line whatever was typed`() {
-        val added = ChordProLyricChords.withLineAdded(song, after = 1, words = "Down the\nstream")
-        assertEquals("{title: Song}\r\n[G]Paper boat on the [C]river\r\nDown the stream\r\nNo chords here\r\n", added)
-        assertEquals(song, ChordProLyricChords.withLineAdded(song, after = 1, words = "  "))
-    }
-
-    @Test
     fun `a chord added where another stands inside markup follows it`() {
         assertEquals("<i>[G][C]ooh</i>", ChordProLyricChords.withChordAdded("<i>[G]ooh</i>\n", line = 0, position = 0, name = "C").lines()[0])
         assertEquals("<b>Oh</b>[G][C]yeah", ChordProLyricChords.withChordAdded("<b>Oh</b>[G]yeah\n", line = 0, position = 2, name = "C").lines()[0])
@@ -140,11 +133,5 @@ class ChordProLyricChordsTest {
                 assertEquals(lyrics.chords.map { it.name } + "F#m", added.chords.map { it.name }.sortedBy { it == "F#m" }, "$raw at $position")
             }
         }
-    }
-
-    @Test
-    fun `a line added under a last line ending in a backslash is a line of its own`() {
-        assertEquals("One &#92;\nTwo", ChordProLyricChords.withLineAdded("One \\", after = 0, words = "Two"))
-        assertEquals("One \\\nmore\nOne &#92;\nTwo\n", ChordProLyricChords.withLineAdded("One \\\nmore\nOne \\\n", after = 2, words = "Two"))
     }
 }

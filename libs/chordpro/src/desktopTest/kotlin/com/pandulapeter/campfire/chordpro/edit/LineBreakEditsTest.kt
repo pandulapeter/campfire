@@ -75,7 +75,6 @@ class LineBreakEditsTest {
         "withChordAdded" to { text, line -> ChordProLyricChords.withChordAdded(text, line, 1, "Am") },
         "withChordRemoved" to { text, line -> ChordProLyricChords.withChordRemoved(text, line, 0) },
         "withChordMoved" to { text, line -> ChordProLyricChords.withChordMoved(text, line, 0, 2) },
-        "withLyricLineAdded" to { text, line -> ChordProLyricChords.withLineAdded(text, line, "Added words") },
         "withWordsEdited" to { text, line -> ChordProLyricWords.withWordsEdited(text, line, 0, 0, "Typed") },
         "withLineBroken" to { text, line -> ChordProLyricWords.withWordsEdited(text, line, 1, 1, "\n") },
         "withLineJoined" to { text, line -> ChordProLyricWords.withLineJoined(text, line) },

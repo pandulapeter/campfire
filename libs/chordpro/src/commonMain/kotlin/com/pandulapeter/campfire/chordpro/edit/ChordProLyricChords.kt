@@ -87,19 +87,6 @@ public object ChordProLyricChords {
         return withLine(text, line) { raw -> insertedAt(raw, position, "[$written]") }
     }
 
-    /**
-     * [text] with a line of [words] (one line, its breaks made spaces) right under the written line [after], written as
-     * typed words are ([ChordProTypedWords]): a lyric line reading them back, never a chord.
-     */
-    public fun withLineAdded(text: String, after: Int, words: String): String {
-        val lines = ChordProLines.splitLines(text)
-        if (after !in lines.indices) return text
-        val typed = words.map { if (it == '\n' || it == '\r') ' ' else it }.joinToString("").trimEnd()
-        val line = ChordProTypedWords.keptLyric(ChordProTypedWords.escaped(typed))
-        if (line.isBlank()) return text
-        return ChordProLines.joinLines(ChordProLines.inserted(lines, after + 1, listOf(line)), text)
-    }
-
     private fun isMarkedRowAt(text: String, line: Int) = ChordProLines.splitLines(text).getOrNull(line)?.let(ChordProRowTokens::isMarkedRow) == true
 
     private fun withLine(text: String, line: Int, edit: (String) -> String): String {
