@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.presentation.resources.import_review_confirm
 import com.pandulapeter.campfire.presentation.resources.import_review_skipped
 import com.pandulapeter.campfire.presentation.resources.import_review_styles
 import com.pandulapeter.campfire.presentation.resources.import_review_title_empty
+import com.pandulapeter.campfire.presentation.resources.import_status_not_read
 import com.pandulapeter.campfire.presentation.resources.import_status_unopened
 import com.pandulapeter.campfire.presentation.resources.import_unopened_archives
 import com.pandulapeter.campfire.presentation.resources.page_link_intro
@@ -54,6 +55,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.resources.whats_new_card_button
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.platform.SharedTextPayload
+import com.pandulapeter.campfire.presentation.ui.platform.readAsImportedFiles
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.resourceText
@@ -268,6 +270,22 @@ internal class ImportFlowTest {
         waitForLibrary { songFileNames().size == before.size + 2 }
         val written = (songFileNames() - before).map { File(songsFolder, it).readText() }
         assertTrue(listOf("Amber Hill", "Cedar Ford").all { title -> written.any { "{title: $title}" in it } }, "$written")
+    }
+
+    @Test
+    fun `a file asked to be opened that is gone is reported as not read, beside the songs imported with it`() = runAppTest {
+        val before = songFileNames()
+        val folder = File(dataDirectory, "opened").apply { mkdirs() }
+        listOf(firstSong, secondSong).forEach { File(folder, it.name).writeBytes(it.bytes) }
+        // As the desktop app reads the paths it was started with or a drop names, one of them moved away in the meantime.
+        val files = listOf(FIRST_NAME, SECOND_NAME, "moved_away.cho").map { File(folder, it).absolutePath }.readAsImportedFiles(receiver = null)
+        runOnIdle { viewModel.importController.importFiles(files) }
+        waitForDescription(pluralString(Res.plurals.import_review_confirm, 2))
+        waitForText(pluralString(Res.plurals.import_status_not_read, 1))
+        onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
+        waitForLibrary { songFileNames() == before + FIRST_NAME + SECOND_NAME }
+        waitForText(string(Res.string.import_report_left_out))
+        waitForText(pluralString(Res.plurals.import_status_not_read, 1))
     }
 
     private fun AppTestScope.pickFromNewMenu() {
