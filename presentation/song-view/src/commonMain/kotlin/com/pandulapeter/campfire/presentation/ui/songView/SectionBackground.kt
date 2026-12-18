@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 
@@ -18,3 +20,11 @@ import androidx.compose.ui.graphics.Color
  * a box on a card.
  */
 internal val LocalSectionBackground = compositionLocalOf { Color.Unspecified }
+
+/**
+ * The fill of what a song raises off its page: a chorus's card and every section's header pill, one color so that a
+ * folded chorus matches the folded sections around it. A step below the dock's `surfaceContainer`, which has no divider
+ * or shadow and would run into a card scrolled against it.
+ */
+internal val sectionContainerColor: Color
+    @Composable get() = MaterialTheme.colorScheme.surfaceContainerLow

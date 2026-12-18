@@ -120,7 +120,7 @@ private fun LinesSectionItem(
     val zeroCorner = CornerSize(0.dp)
     val isFirstChunk = items.first == 0
     val isLastChunk = items.last >= section.itemCount - 1
-    val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val cardColor = sectionContainerColor
     CompositionLocalProvider(LocalContentColor provides contentColorFor(cardColor), LocalSectionBackground provides cardColor) {
         SongSectionContent(
             modifier = modifier.clip(

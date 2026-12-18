@@ -34,7 +34,7 @@ internal fun SectionCards(
     sectionGlides: SectionGlides?,
 ) {
     val cardShape = MaterialTheme.shapes.large
-    val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val cardColor = sectionContainerColor
     cardKeys.forEach { cardKey ->
         key(cardKey) {
             Box(

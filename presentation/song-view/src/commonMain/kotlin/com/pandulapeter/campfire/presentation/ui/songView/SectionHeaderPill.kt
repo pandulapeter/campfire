@@ -45,7 +45,7 @@ internal fun SectionHeaderPill(
         Surface(
             modifier = modifier.offset(x = -HEADER_HORIZONTAL_PADDING),
             shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = sectionContainerColor,
             shadowElevation = HEADER_ELEVATION,
         ) {
             SectionTitle(

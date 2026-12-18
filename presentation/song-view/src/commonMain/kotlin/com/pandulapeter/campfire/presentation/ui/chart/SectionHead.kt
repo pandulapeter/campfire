@@ -67,6 +67,7 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERT
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.songView.HEADER_ELEVATION
 import com.pandulapeter.campfire.presentation.ui.songView.HEADER_HORIZONTAL_PADDING
+import com.pandulapeter.campfire.presentation.ui.songView.sectionContainerColor
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -213,7 +214,6 @@ internal fun SectionName(
 ) = Column(
     modifier = modifier.then(if (isMerged) Modifier.semantics(mergeDescendants = true) {} else Modifier),
 ) {
-    val colors = MaterialTheme.colorScheme
     // The pill is centred on the head's top line, where the handle and the pencil are, whatever lines follow it.
     Row(modifier = Modifier.heightIn(min = SECTION_HEAD_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
         if (handle != null) Box(modifier = Modifier.align(Alignment.Top)) { handle() }
@@ -221,7 +221,7 @@ internal fun SectionName(
             // The pill gives way to the pencil, so that a long name wraps inside it rather than pushing the pencil out.
             modifier = Modifier.weight(1f, fill = false),
             shape = MaterialTheme.shapes.large,
-            color = colors.surfaceContainerHigh,
+            color = sectionContainerColor,
             shadowElevation = HEADER_ELEVATION,
         ) {
             Row(
