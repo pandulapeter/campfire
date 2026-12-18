@@ -70,7 +70,7 @@ import org.koin.mp.KoinPlatform
 fun main(args: Array<String>) {
     // The tour's argument is never a file or a link to hand over, so it leaves nothing for either.
     val isScreenTour = args.toList() == listOf(SCREEN_TOUR_ARGUMENT)
-    val arguments = if (isScreenTour) emptyList() else args.toList()
+    val arguments = if (isScreenTour) emptyList() else WindowsCommandLine.recovered(args.toList())
     configureBeforeToolkit()
     val activations = Channel<Unit>(Channel.CONFLATED)
     // The view model is created inside the window (which owns the ViewModelStore), but the exit and the key handler need it.

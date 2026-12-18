@@ -30,10 +30,6 @@ What's planned for Campfire, grouped by area.
 - **Memory of the Visual pane in very long songs**: it composes every part, so a song of 2,000 lines with backing on
   every section peaks at 465 MB on Android, near the 512 MB many phones allow an app with a large heap. Compose only the
   parts near the screen, keeping what dragging, jumps, and screen readers need of the others.
-- **Open with and double-click on Windows, for names outside the system's code page** (`ő` on a Western one,
-  Cyrillic, emoji): Java hands `main` a `?` or a look-alike letter in each such character's place, so Campfire can only say it could not read the
-  file. Read the command line with `GetCommandLineW` and `CommandLineToArgvW` in the web view helper, at the top of
-  `main`, matching the recovered arguments to `args` from the end.
 - Add ability to make notes / markups on music
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)

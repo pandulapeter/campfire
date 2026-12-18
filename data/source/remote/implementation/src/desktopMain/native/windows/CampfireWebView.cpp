@@ -19,6 +19,7 @@
 // missing, isEngineAvailable says so and pages are not read.
 
 #include <windows.h>
+#include <shellapi.h>
 #include <wrl.h>
 #include <jni.h>
 #include <functional>
@@ -413,6 +414,27 @@ JNIEXPORT void BINDING(close)(JNIEnv *, jclass, jlong view) {
     PageRef page = *handle;
     delete handle;
     runOnEngine([page] { closePage(page); });
+}
+
+// The command line as Windows holds it, in UTF-16, for the desktop's WindowsCommandLine: Java's launcher reads it through
+// the system's code page, which has no place for most of what a file can be named with.
+JNIEXPORT jobjectArray JNICALL Java_com_pandulapeter_campfire_WindowsCommandLine_arguments(JNIEnv *env, jclass) {
+    int count = 0;
+    LPWSTR *arguments = CommandLineToArgvW(GetCommandLineW(), &count);
+    if (arguments == nullptr) return nullptr;
+    jclass stringClass = env->FindClass("java/lang/String");
+    jobjectArray result = stringClass == nullptr ? nullptr : env->NewObjectArray(count, stringClass, nullptr);
+    for (int index = 0; result != nullptr && index < count; index++) {
+        jstring argument = javaString(env, arguments[index]);
+        if (argument == nullptr) {
+            result = nullptr;
+            break;
+        }
+        env->SetObjectArrayElement(result, index, argument);
+        env->DeleteLocalRef(argument);
+    }
+    LocalFree(arguments);
+    return result;
 }
 
 } // extern "C"

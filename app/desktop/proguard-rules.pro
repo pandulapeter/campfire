@@ -76,3 +76,5 @@
 # library would refuse to load (JNI_OnLoad looks every one of them up), leaving pages unread.
 -keep class com.pandulapeter.campfire.data.source.remote.implementation.page.NativeWebView { native <methods>; }
 -keep class com.pandulapeter.campfire.data.source.remote.implementation.page.NativeWebViewEvents { public <methods>; }
+# The same library reads the command line for the desktop's entry point.
+-keep class com.pandulapeter.campfire.WindowsCommandLine { native <methods>; }
