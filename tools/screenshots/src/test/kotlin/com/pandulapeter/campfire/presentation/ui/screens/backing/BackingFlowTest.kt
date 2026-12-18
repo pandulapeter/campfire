@@ -93,6 +93,7 @@ import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.metronome_volume
+import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.shortcut_backing_play
@@ -627,6 +628,29 @@ internal class BackingFlowTest {
         val head = onNode(second).getBoundsInRoot()
         val words = onNode(hasText(string(Res.string.backing_track_numbered, guitar, 2)) and !hasClickAction(), useUnmergedTree = true).getBoundsInRoot()
         assertTrue(head.height >= words.height, "The head cuts its name at a large text size.")
+    }
+
+    @Test
+    fun `a muted track moved up keeps its mute, and so does the move undone`() = runAppTest {
+        openBacking()
+        val bass = string(Res.string.instrument_bass)
+        val guitar = string(Res.string.instrument_guitar)
+        val muted = string(Res.string.backing_track_muted)
+        val inSheet = hasAnyAncestor(isDialog())
+        fun stateOf(head: String) = onNode(trackHead(head)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        fun heads() = onAllNodes(isTrackHead()).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].joinToString() }
+        openTrackSheet(guitar)
+        tap(hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet)
+        tap(hasText(string(Res.string.setlists_move_up)) and hasClickAction() and inSheet)
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() && heads() == listOf(guitar, bass) }
+        assertEquals(muted, stateOf(guitar))
+        assertEquals(null, stateOf(bass))
+
+        tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { heads() == listOf(bass, guitar) }
+        assertEquals(muted, stateOf(guitar), "The mute stayed in the moved track's place.")
+        assertEquals(null, stateOf(bass))
     }
 
     @Test
