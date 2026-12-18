@@ -42,7 +42,8 @@ import kotlinx.coroutines.flow.drop
 /**
  * A page's song as its backing plays it: its file's [text], at the pitch and tempo of its [playback], its tabs read for
  * [tabs], the reader the page draws them for (`TabReading.player`), and its ABC tunes as [tunes] heard them
- * ([rememberPlayableTunes]), as its model's plays were (`songBackingPlaysOf`).
+ * ([rememberPlayableTunes]), as its model's plays were (`songBackingPlaysOf`), or are still to hear them
+ * ([areTunesPending]).
  */
 @Immutable
 data class SongPageBacking(
@@ -51,6 +52,7 @@ data class SongPageBacking(
     val playback: SongPlayback,
     val tabs: TabPlayer?,
     val tunes: Map<Int, PlayableTune> = emptyMap(),
+    val areTunesPending: Boolean = false,
 )
 
 /**

@@ -43,7 +43,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.SongGridStyle
  * bar (the count-in's beat), and on the editor's Visual pane the style the section plays, which opens the song's styles
  * for it ([GridBacking.onStyleSelected]; song details only plays). Both are chips no taller than the heading they stand
  * beside, so the section is as tall with them as without them and the song takes no page more; they come and go
- * travelling sideways.
+ * travelling sideways. A tune's heading whose song's tunes are still to be heard ([LocalTunesPending]) holds the play
+ * chip's place with one that cannot be pressed yet ([PendingPlayChip]).
  *
  * The chips are the same beside every heading: a card's title, a line of text alone, keeps room for them
  * ([backingChipHeight]) whether they are there or not.
@@ -59,16 +60,22 @@ internal fun GridBackingControls(
 ) {
     val backing = LocalGridBacking.current
     val gridStyle = place?.let { backing?.styleOf(it) }
+    val isPending = gridStyle == null && place is BackingPlace.Tune && LocalTunesPending.current
     AnimatedVisibility(
         modifier = modifier,
-        visible = backing != null && gridStyle != null,
+        visible = (backing != null && gridStyle != null) || isPending,
         enter = fadeIn() + expandHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
         exit = fadeOut() + shrinkHorizontally(animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()),
     ) {
         // Kept while it leaves, so that it leaves as it was rather than as nothing.
-        val shownBacking = remember { LastShown<GridBacking>() }.keep(backing) ?: return@AnimatedVisibility
-        val shownStyle = remember { LastShown<SongGridStyle>() }.keep(gridStyle) ?: return@AnimatedVisibility
+        val shownBacking = remember { LastShown<GridBacking>() }.keep(backing)
+        val shownStyle = remember { LastShown<SongGridStyle>() }.keep(gridStyle)
         val shownPlace = remember { LastShown<BackingPlace>() }.keep(place) ?: return@AnimatedVisibility
+        // A tune never heard has only ever waited: it waits, and leaves where its song turns out not to play it, as it was.
+        if (shownBacking == null || shownStyle == null) {
+            PendingPlayChip(modifier = Modifier.padding(start = CHIP_GAP), style = style)
+            return@AnimatedVisibility
+        }
         Row(
             modifier = Modifier.padding(start = CHIP_GAP),
             horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),

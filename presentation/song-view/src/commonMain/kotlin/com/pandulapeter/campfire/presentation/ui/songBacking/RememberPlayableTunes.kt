@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songBacking
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import com.pandulapeter.campfire.abc.api.AbcPerformance
@@ -24,21 +25,29 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The ABC tunes of the song [text] as its backing plays them, by `PlayableTune.environment`: each performed by the app's
- * renderer at its key change (`WrittenTune.transpose`), the backing moving it to the song's pitch. Empty until they are
- * heard, as a tune's drawing arrives, and for a tune the backing cannot play (no meter, refused), which then plays
- * nothing; the page's plays and its backing are both handed this one map. A text heard before has its tunes from the
- * first composition, so a song opened again is built once, with its tunes' play buttons. None is performed where the
- * song's backing is not [isPlayed] at all (the Backing tracks switch off).
+ * The ABC tunes of a song as its backing plays them ([tunes], by `PlayableTune.environment`), and whether they are
+ * still to be heard ([isPending]): a page then holds the place of what they bring (`LocalTunesPending`).
+ */
+@Immutable
+data class SongTunes(val tunes: Map<Int, PlayableTune>, val isPending: Boolean)
+
+/**
+ * The ABC tunes of the song [text] as its backing plays them: each performed by the app's renderer at its key change
+ * (`WrittenTune.transpose`), the backing moving it to the song's pitch. None, and pending, until they are heard, as a
+ * tune's drawing arrives; none for a tune the backing cannot play (no meter, refused), which then plays nothing; the
+ * page's plays and its backing are both handed this one map. A text heard before has its tunes from the first
+ * composition, so a song opened again is built once, with its tunes' play buttons. None is performed where the song's
+ * backing is not [isPlayed] at all (the Backing tracks switch off).
  */
 @Composable
-fun rememberPlayableTunes(text: String, isPlayed: Boolean = true): Map<Int, PlayableTune> {
+fun rememberPlayableTunes(text: String, isPlayed: Boolean = true): SongTunes {
     val renderer = LocalAbcRenderer.current
-    val isHeard = isPlayed && renderer != null
-    val tunes by produceState(initialValue = if (isHeard) PlayableTunes.heardIn(text).orEmpty() else emptyMap(), text, renderer, isPlayed) {
+    val performer = renderer?.takeIf { isPlayed && text.contains(ABC, ignoreCase = true) }
+    val initial = (if (performer != null) PlayableTunes.heardIn(text) else emptyMap())?.let { SongTunes(it, isPending = false) } ?: SongTunes(emptyMap(), isPending = true)
+    val tunes by produceState(initialValue = initial, text, renderer, isPlayed) {
         // The tunes of the text before stay until these are heard, so a tune being edited keeps playing; a text with none
         // left has none at once, or its page would go on naming tunes it no longer holds.
-        value = renderer?.takeIf { isPlayed && text.contains(ABC, ignoreCase = true) }?.let { PlayableTunes.of(text, it) } ?: emptyMap()
+        value = SongTunes(performer?.let { PlayableTunes.of(text, it) } ?: emptyMap(), isPending = false)
     }
     return tunes
 }

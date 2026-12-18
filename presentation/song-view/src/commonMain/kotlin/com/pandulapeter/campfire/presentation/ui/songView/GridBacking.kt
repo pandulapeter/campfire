@@ -72,6 +72,13 @@ class GridBacking(
 val LocalGridBacking = compositionLocalOf<GridBacking?> { null }
 
 /**
+ * Whether the ABC tunes of the song drawn are still to be heard (`rememberPlayableTunes`), which a tune's heading waits
+ * for with a play chip that cannot be pressed yet, rather than with none: a chip arriving a moment after the page
+ * moves the eye more than one that was there. Song details provides it beside [LocalGridBacking].
+ */
+val LocalTunesPending = compositionLocalOf { false }
+
+/**
  * The grid environment these lines start in, where the song drawn has a backing that plays it ([LocalGridBacking]);
  * null for lines of no grid, and wherever no backing is drawn.
  */
@@ -98,21 +105,25 @@ internal fun List<ChordProLine>.backedTabEnvironment(): Int? {
  * over ([RenderSection.Lines.sung]); null for none. The heading is the section's, so a verse written as a grid row over
  * each of its lines plays and styles as one verse. A run of a grid with a heading of its own is not the section's: its
  * heading plays it. A section of one tab alone (a paragraph headed "Tab", an intro holding a riff) plays that tab, and an
- * ABC tune's the tune ([BackingPlace.Tune]).
+ * ABC tune's the tune ([BackingPlace.Tune]), also while the song's tunes are still to be heard ([LocalTunesPending]),
+ * with or without a backing of anything else.
  */
 @Composable
 internal fun RenderSection.Lines.headedBackingPlace(): BackingPlace? {
-    val backing = LocalGridBacking.current ?: return null
-    return remember(this, backing) {
-        if (wholeFoldableKind == FoldableKind.TAB) {
-            val tab = lines.firstNotNullOfOrNull { (it as? ChordProLine.Tab)?.environment }
-            return@remember tab?.let(BackingPlace::Tab)?.takeIf { backing.styleOf(it) != null }
-        }
+    val backing = LocalGridBacking.current
+    val areTunesPending = LocalTunesPending.current
+    if (backing == null && !areTunesPending) return null
+    return remember(this, backing, areTunesPending) {
         // A block of tunes parted by blank lines has no one kind, which folding reads, yet is the tunes' own section.
         val isTunes = lines.all { it is ChordProLine.Verbatim || it is ChordProLine.Blank } && lines.any { it is ChordProLine.Verbatim }
         if (wholeFoldableKind == FoldableKind.VERBATIM || isTunes) {
             val tune = sectionItems.firstNotNullOfOrNull { (it as? SectionItem.RunSlot)?.tune }
-            return@remember tune?.text?.let(BackingPlace::Tune)?.takeIf { backing.styleOf(it) != null }
+            return@remember tune?.text?.let(BackingPlace::Tune)?.takeIf { areTunesPending || backing?.styleOf(it) != null }
+        }
+        if (backing == null) return@remember null
+        if (wholeFoldableKind == FoldableKind.TAB) {
+            val tab = lines.firstNotNullOfOrNull { (it as? ChordProLine.Tab)?.environment }
+            return@remember tab?.let(BackingPlace::Tab)?.takeIf { backing.styleOf(it) != null }
         }
         val environments = when (wholeFoldableKind) {
             FoldableKind.GRID -> lines.mapNotNull { (it as? ChordProLine.Grid)?.environment }.distinct()

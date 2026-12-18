@@ -400,13 +400,10 @@ private fun rememberPageChordDiagrams(
 
 /** A page's backing over its [text]: its ABC tunes are performed only where the Backing tracks switch has a backing play at all. */
 @Composable
-private fun rememberPageBacking(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, userPreferences: UserPreferences?) = SongPageBacking(
-    fileName = fileName,
-    text = text,
-    playback = playback,
-    tabs = tabs,
-    tunes = rememberPlayableTunes(text, isPlayed = userPreferences?.areBackingTracksEnabled != false),
-)
+private fun rememberPageBacking(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, userPreferences: UserPreferences?): SongPageBacking {
+    val tunes = rememberPlayableTunes(text, isPlayed = userPreferences?.areBackingTracksEnabled != false)
+    return SongPageBacking(fileName = fileName, text = text, playback = playback, tabs = tabs, tunes = tunes.tunes, areTunesPending = tunes.isPending)
+}
 
 /**
  * What the scale suggestions of every page are drawn with, null where they are off: with the chords, since the scales

@@ -78,6 +78,17 @@ internal class SongTuneBackingTest {
     }
 
     @Test
+    fun `a tune the backing cannot play keeps no play button waiting for it`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.replace("M:3/4\n", "M:none\n").encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription("Amazing Grace", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        // The grid's alone: the one that waited for the tune to be heard leaves once it is, playing nothing.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_details_backing_play))).fetchSemanticsNodes().size == 1 }
+        onNode(playButton()).assertExists()
+    }
+
+    @Test
     fun `a verse sung over a tune plays the tune again under its lyrics`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SUNG_SONG.encodeToByteArray()),
     ) {
