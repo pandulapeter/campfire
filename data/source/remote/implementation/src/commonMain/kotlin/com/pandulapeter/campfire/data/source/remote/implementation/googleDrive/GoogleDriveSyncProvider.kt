@@ -320,8 +320,9 @@ internal class GoogleDriveSyncProvider(
 }
 
 /**
- * The one public way to a Google Drive provider: the app's wiring builds it here, and so do the tests of other modules,
- * over `FakeDrive` (`:data:source:remote:testing`), so that the engine's own suites run against the real provider. The
+ * The one public way to a Google Drive provider: the tests of other modules build it here, over `FakeDrive`
+ * (`:data:source:remote:testing`), so that the engine's own suites run against the real provider; the app's wiring
+ * builds the class, since its providers share one client and one credentials store. The
  * class stays internal, and so does everything it is built of, so this signature is all a consumer of the provider
  * depends on: what the sync library extraction keeps public when the provider becomes a module of its own.
  *

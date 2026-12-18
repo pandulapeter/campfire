@@ -88,7 +88,8 @@ where the platform's keys are complete (the module's `CLAUDE.md`).
   for every later token (`PlatformTokens`). Either way the answer must name `drive.file` and the account is read
   (`about.get`, retried like any call) before anything is stored, and a connection made or ended forgets this process's
   folders, names, ids, and overlay, which belong to the account before.
-- **`googleDriveSyncProvider` is the one public way in**, for the app's wiring and other modules' tests alike; the class
+- **`googleDriveSyncProvider` is the one public way in**, for other modules' tests (the app's wiring builds the class,
+  its providers sharing one client and one credentials store); the class
   and its parts stay internal (the provider's surface once it is a library, `sync-library-extraction.md`).
 - Tests run the real provider over `FakeDrive` (`:data:source:remote:testing`), which answers the REST calls in Drive's
   own shapes and can lag, hide, lose answers, and race a request (`beforeRequest`).
