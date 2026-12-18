@@ -95,14 +95,14 @@ class CoverArtSearchController(
      * sheet once it is composed, so that its first frame already says that the search is running instead of
      * crossfading from the hint to it while it slides up.
      */
-    fun onOpenDialogsChanged(before: List<DialogType>, after: List<DialogType>) {
+    private fun onOpenDialogsChanged(before: List<DialogType>, after: List<DialogType>) {
         if (after.none { it is DialogType.CoverArtSearch }) clearCoverArtSearch()
         after.filter { dialog -> before.none { it.slotKey == dialog.slotKey } }
             .filterIsInstance<DialogType.CoverArtSearch>()
             .forEach { searchCoverArt(coverArtQueryOf(song = it.song, target = it.target)) }
     }
 
-    fun clearCoverArtSearch() {
+    private fun clearCoverArtSearch() {
         coverArtSearchJob?.cancel()
         coverArtSearchJob = null
         _coverArtSearch.value = CoverArtSearchState.Idle

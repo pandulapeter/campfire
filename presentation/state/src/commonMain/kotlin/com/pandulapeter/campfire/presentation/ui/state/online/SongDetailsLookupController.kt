@@ -27,8 +27,9 @@ import kotlinx.coroutines.launch
 /**
  * The song details lookup sheet's search, and the songwriters of the recording open in its review. Held here rather than
  * by the sheet so that both survive the Android activity being recreated under it, and cleared with their requests
- * cancelled whenever the sheet stops being the dialog on screen ([DialogType.SongDetailsLookup], see
- * [DialogHost.setVisibleDialog]): a search nobody is waiting for still counts against MusicBrainz's one request a second.
+ * cancelled once the sheet ([DialogType.SongDetailsLookup]) is nowhere among the open dialogs, a question over it
+ * keeping them ([onOpenDialogsChanged]): a search nobody is waiting for still counts against MusicBrainz's one request
+ * a second.
  */
 class SongDetailsLookupController(
     private val scope: CoroutineScope,
@@ -87,14 +88,14 @@ class SongDetailsLookupController(
      * lookup sheet is open, and asked as one is put up, from the form's draft, so that its first frame already says
      * that the search is running.
      */
-    fun onOpenDialogsChanged(before: List<DialogType>, after: List<DialogType>) {
+    private fun onOpenDialogsChanged(before: List<DialogType>, after: List<DialogType>) {
         if (after.none { it is DialogType.SongDetailsLookup }) clear()
         after.filter { dialog -> before.none { it.slotKey == dialog.slotKey } }
             .filterIsInstance<DialogType.SongDetailsLookup>()
             .forEach { searchSongDetails(songDetailsQueryOf(song = it.song, draft = it.draft)) }
     }
 
-    fun clear() {
+    private fun clear() {
         searchJob?.cancel()
         searchJob = null
         _songDetailsLookup.value = SongDetailsLookupState.Idle
