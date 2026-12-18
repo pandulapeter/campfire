@@ -56,7 +56,8 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   insert splits the node, a deletion shortens it), and a selection past the node's end threw inside Compose, stopping the
   whole app with the typed text lost (Compose Multiplatform 1.13; remove once upstream stops applying stale values).
 - **`campfire-text-input` changes Compose's hidden input element and what Compose reads off key and `beforeinput`
-  events** (tested, and in the built site by `run_web_flows.mjs`'s editor flow, Chrome only): Compose 1.13 applies
+  events** (tested, and in the built site by `run_web_flows.mjs`'s editor flow, Chrome only; `type_in_a_browser.mjs`
+  types in Firefox and Safari too, by hand, before a change to the script and on a Compose update): Compose 1.13 applies
   typing, composed text, and Backspace at the browser's target range, which Chrome and Safari put before a final line
   break the caret stands after and which is stale while Compose still writes an older value, and it ignored
   Cmd+Backspace (CMP-11260, CMP-11268, CMP-11238). A text ending in a line break is given one

@@ -31,7 +31,7 @@ None has a fix version, and the notes of 1.14.0-alpha01 (2026-12-17) name no fix
 fixes it today. `main`'s script covers what every user would meet (the line break, Backspace, Cmd+Backspace); what it
 leaves is CMP-11260's symptom 3, seen once in eighteen runs of the web flows on a loaded machine, and a letter typed
 over a selected line leaving a letter of it in Chrome, not yet traced to one of the three. On a Compose update that
-names any of them, run the web flows and `type_in_a_browser.mjs` (on the branch) against a build without the scripts
+names any of them, run the web flows and `.github/scripts/type_in_a_browser.mjs` against a build without the scripts
 `campfire-text-input` and `campfire-selection-guard`, and remove what is no longer needed.
 
 ## What the branch does
@@ -63,10 +63,12 @@ the weak point: every browser default the script does not know of acts twice. `a
 
 ## On the Mac
 
+The script that types is on `main`, with the arrow keys in the web flows; only the larger workaround is on the branch.
+What 6.1.0 does in Safari is the first block run on `main`; the branch is checked out only to take it up again.
+
 The production build takes 20 to 35 minutes; a change to the script alone needs no rebuild (below).
 
 ```
-git fetch && git checkout web-typing-after-6.1.0
 ./gradlew :app:web:wasmJsBrowserDistribution
 safaridriver --enable        # once, asks for the password
 node .github/scripts/type_in_a_browser.mjs app/web/build/dist/wasmJs/productionExecutable safari
@@ -102,9 +104,8 @@ for half a second after a key it answered with nothing), and a dead key (Option+
 
 ## Deciding
 
-First on the Mac: the run against `main`'s script in Safari (the second block above), which says what 6.1.0 does
-there. The branch's own runs and the iPhone list matter only if it is taken up again. If Safari or the iPhone scramble
-words with the branch as Gboard does, the approach is the defect, not its cases: delete the branch, keeping its script
-`type_in_a_browser.mjs` and the arrow keys in the web flows, which serve `main` as well. If only Gboard does, look at
+First on the Mac: the run on `main` in Safari, which says what 6.1.0 does there. The branch's own runs, the comparison
+against `main`'s script, and the iPhone list matter only if the branch is taken up again. If Safari or the iPhone scramble
+words with the branch as Gboard does, the approach is the defect, not its cases: delete the branch. If only Gboard does, look at
 what a composition's steps do once Compose reads them at once (`isComposedUnanswered`, the held selection changes)
 before anything else. Either way the web publishes by itself (`publish-web.yml` by hand), so nothing waits for a store.
