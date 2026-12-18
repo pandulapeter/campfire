@@ -81,18 +81,20 @@ internal class GridBarProgress {
 }
 
 /**
- * Hands [fill] how far into its bar the backing is, one frame at a time from the moment [beat] is heard to the beat's end
- * by its tempo ([barFractionOf]), where it stops until the next beat is heard: a late beat holds it, and a tempo change
- * mid-bar is never glided past.
+ * Hands [fill] how far into its bar the backing is, at once as [beat] is heard and then one frame at a time to the beat's
+ * end by its tempo ([barFractionOf]), where it stops until the next beat is heard: a late beat holds it, and a tempo
+ * change mid-bar is never glided past.
  */
 internal suspend fun glideThrough(beat: MetronomeBeat, fill: (fraction: Float) -> Unit) {
     val beatMillis = beatMillisOf(beat.bpm)
+    // The beat's start is handed over before any frame is waited for, so that what sounds on the beat is drawn on the
+    // frame the beat is heard in rather than on the one after it.
+    fill(barFractionOf(beat.beatIndex, beat.timeSignature.beats, millisSinceBeat = 0, beat.bpm))
     val heardAt = withFrameMillis { it }
     var millisSinceBeat = 0L
-    while (true) {
-        fill(barFractionOf(beat.beatIndex, beat.timeSignature.beats, millisSinceBeat, beat.bpm))
-        if (millisSinceBeat >= beatMillis) break
+    while (millisSinceBeat < beatMillis) {
         millisSinceBeat = withFrameMillis { it } - heardAt
+        fill(barFractionOf(beat.beatIndex, beat.timeSignature.beats, millisSinceBeat, beat.bpm))
     }
 }
 

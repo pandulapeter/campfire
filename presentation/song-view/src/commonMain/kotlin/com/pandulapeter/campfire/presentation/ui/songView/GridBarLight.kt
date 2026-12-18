@@ -21,22 +21,27 @@ import androidx.compose.runtime.setValue
  * a [T], which moves from one to the next as a short crossfade. Its state is read only by the line's drawing ([alphaOf],
  * [forEachLit]), so a bar heard redraws the line and recomposes nothing. It starts with [initial] lit whole: a line drawn
  * while its light is already on shows it at once rather than fading it in.
+ *
+ * A light that [isStruck] is whole from the moment it moves, only the one it leaves fading out: a plucked note sounds at
+ * once, and a fret's digit fading into another colour is first seen near the fade's end, which reads as the light being
+ * late.
  */
-internal class GridBarLight<T : Any>(initial: T? = null) {
+internal class GridBarLight<T : Any>(initial: T? = null, private val isStruck: Boolean = false) {
     private var current by mutableStateOf(initial)
     private var previous by mutableStateOf<T?>(null)
     private val progress = Animatable(1f)
+    private val arriving get() = if (isStruck) 1f else progress.value
 
     /** How lit [value] (a bar's or a chord's index in the line) is, from 0 to 1. */
     fun alphaOf(value: T): Float = when (value) {
-        current -> progress.value
+        current -> arriving
         previous -> 1f - progress.value
         else -> 0f
     }
 
     /** Hands [action] each thing lit, the one fading in and the one fading out, with how lit it is. */
     fun forEachLit(action: (value: T, alpha: Float) -> Unit) {
-        current?.let { action(it, progress.value) }
+        current?.let { action(it, arriving) }
         previous?.let { action(it, 1f - progress.value) }
     }
 

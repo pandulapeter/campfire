@@ -14,13 +14,14 @@ import androidx.compose.runtime.Stable
 
 /**
  * The light on the tab a song's backing plays, one per tab drawn ([BackingFollower.tabLightOf]): its bar heard lit as
- * [GridBarLight] lights a grid's ([bar]), and the frets of the moment heard drawn in the chord colour ([moment]), each
- * moving from one to the next as a short crossfade and read only by the run's drawing ([SongTabBlock]).
+ * [GridBarLight] lights a grid's ([bar]), moving from one to the next as a short crossfade, and the frets of the moment
+ * heard drawn in the chord colour ([moment]), lit at once as the note is struck while those of the moment before fade
+ * out; each is read only by the run's drawing ([SongTabBlock]).
  */
 @Stable
 internal class TabMomentLight {
     val bar = GridBarLight<TabLitBar>()
-    val moment = GridBarLight<TabLitMoment>()
+    val moment = GridBarLight<TabLitMoment>(isStruck = true)
 }
 
 /** A tab's bar lit: the [bar]th of its [system]th system holding a staff ([TabHeard]). */
