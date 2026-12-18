@@ -48,9 +48,12 @@ import com.pandulapeter.campfire.presentation.resources.page_link_title
 import com.pandulapeter.campfire.presentation.resources.page_not_read
 import com.pandulapeter.campfire.presentation.resources.settings_library
 import com.pandulapeter.campfire.presentation.resources.settings_library_summary_with_styles
+import com.pandulapeter.campfire.presentation.resources.song_editor_discard
+import com.pandulapeter.campfire.presentation.resources.song_editor_unsaved_changes
 import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.resources.whats_new_card_button
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.presentation.ui.platform.SharedTextPayload
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.resourceText
@@ -241,6 +244,32 @@ internal class ImportFlowTest {
         runOnIdle { assertEquals(listOf(CampfireDestination.Songs, CampfireDestination.Setlists), viewModel.navigator.backStack.toList()) }
     }
 
+    @Test
+    fun `one text shared to Campfire opens the editor on it unsaved, and two are reviewed and imported as songs`() = runAppTest {
+        val before = songFileNames()
+        // As a phone's share sheet hands texts over.
+        runOnIdle { viewModel.pastedSongController.importSharedText(SharedTextPayload(listOf(sharedSong("Silver Lake")), subject = null)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasSetTextAction() and hasText("{title: Silver Lake}", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(before, songFileNames())
+        pressBack()
+        waitForText(string(Res.string.song_editor_unsaved_changes))
+        onNode(hasText(string(Res.string.song_editor_discard)) and hasClickAction()).performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodesWithText(string(Res.string.song_editor_unsaved_changes)).fetchSemanticsNodes().isEmpty() }
+        assertEquals(before, songFileNames())
+
+        runOnIdle {
+            viewModel.pastedSongController.importSharedText(SharedTextPayload(listOf(sharedSong("Amber Hill"), sharedSong("Cedar Ford")), subject = null))
+        }
+        waitForDescription(pluralString(Res.plurals.import_review_confirm, 2))
+        assertEquals(before, songFileNames())
+        onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
+        waitForLibrary { songFileNames().size == before.size + 2 }
+        val written = (songFileNames() - before).map { File(songsFolder, it).readText() }
+        assertTrue(listOf("Amber Hill", "Cedar Ford").all { title -> written.any { "{title: $title}" in it } }, "$written")
+    }
+
     private fun AppTestScope.pickFromNewMenu() {
         onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
         // In the menu's popup: the demo library is two songs, so the list under it ends in a hint with the same button.
@@ -293,6 +322,9 @@ internal class ImportFlowTest {
         }
         return ImportedFile(name = "zenith_night.zip", bytes = archive.toByteArray())
     }
+
+    /** A chord sheet as a page or a note holds one, chords over the words. */
+    private fun sharedSong(title: String) = "$title\n\nG          C\nDown by the $title\nD             G\nWe sang until the dawn\n"
 
     private val secondSong get() = ImportedFile(name = SECOND_NAME, bytes = resourceText("songs/$SECOND_NAME").encodeToByteArray())
 }
