@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -17,6 +18,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeysDown
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_capo
@@ -24,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_capo_increa
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_reset
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_down
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openPlayingSheet
@@ -82,6 +88,28 @@ internal class TranspositionFlowTest {
         assertEquals(null, override("transpositions"))
         assertEquals(null, override("capos"))
         assertEquals(resourceText("songs/$SONG"), File(songsFolder, SONG).readText())
+    }
+
+    @Test
+    fun `Ctrl Shift and the arrows transpose the song read on a desktop, and back again`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        songs = listOf(SONG),
+    ) {
+        openTheSong()
+        val chordLine = description(VERSE_WORDS)
+        repeat(2) { transposeByKeys(Key.DirectionUp) }
+        waitForLibrary { override("transpositions") == 2 }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { description(VERSE_WORDS).startsWith(TRANSPOSED_START) }
+        repeat(2) { transposeByKeys(Key.DirectionDown) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { description(VERSE_WORDS) == chordLine }
+        waitForLibrary { override("transpositions") == null }
+        assertEquals(resourceText("songs/$SONG"), File(songsFolder, SONG).readText())
+    }
+
+    private fun AppTestScope.transposeByKeys(arrow: Key) {
+        onRoot().performKeyInput { withKeysDown(listOf(Key.CtrlLeft, Key.ShiftLeft)) { pressKey(arrow) } }
+        waitForIdle()
     }
 
     private fun AppTestScope.openTheSong() {
