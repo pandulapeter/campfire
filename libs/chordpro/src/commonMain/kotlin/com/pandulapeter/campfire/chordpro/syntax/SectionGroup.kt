@@ -96,7 +96,7 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val sta
          * [blocks] (the parser's top-level ones, before choruses are recalled) with each section of [groups] carrying the
          * grid it is sung over, unless a piece of it holds a grid line of its own: its first readable directive (none where
          * that names [SungOverDirectives.NONE]), else, where it writes no directive at all and holds lyrics, the first hidden grid whose label names it (its label,
-         * else its kind's name, [SungOverDirectives.bindsByLabel]). Numbered in the order the file writes them, the
+         * else its kind's name, [SungOverDirectives.labelKeyOf]). Numbered in the order the file writes them, the
          * directives first, so that a binding by label coming or going renumbers no directive; every piece of a section
          * shares its number.
          */

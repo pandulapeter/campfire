@@ -75,7 +75,7 @@ internal object SungOverDirectives {
     const val NONE = "none"
 
     /**
-     * Whether [name] is [NONE] as a label is compared ([bindsByLabel]: any case, spaces, hyphens, and underscores
+     * Whether [name] is [NONE] as a label is compared ([labelKeyOf]: any case, spaces, hyphens, and underscores
      * ignored): a name no grid is found by and no hidden grid binds by, so that `{x_campfire_over: none}` always means
      * nothing, and one the app never gives a section.
      */
@@ -89,14 +89,10 @@ internal object SungOverDirectives {
         candidate != null && !isReserved(candidate) && name.trim().equals(candidate.trim(), ignoreCase = true)
 
     /**
-     * Whether a section named [name] (its label, else its kind's) is sung over a hidden grid labelled [label] with no
-     * directive: any case, spaces, hyphens, and underscores ignored, so `Pre-chorus` binds `{start_of_prechorus}`; never a
-     * reserved label ([isReserved]).
+     * [name] as a section's name (its label, else its kind's) and a hidden grid's label are compared where the section is
+     * sung over the grid with no directive: spaces, hyphens, and underscores dropped, lowercased, so `Pre-chorus` binds
+     * `{start_of_prechorus}`.
      */
-    fun bindsByLabel(name: String, label: String?) =
-        label != null && !isReserved(label) && labelKeyOf(name).let { it.isNotEmpty() && it == labelKeyOf(label) }
-
-    /** [name] as [bindsByLabel] compares it: spaces, hyphens, and underscores dropped, lowercased. */
     fun labelKeyOf(name: String) = name.filterNot { it.isWhitespace() || it == '-' || it == '_' }.lowercase()
 
     /**
