@@ -24,8 +24,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data class UserPreferencesDocument(
     val isPerformanceModeEnabled: Boolean = false,
-    // On by default: a song created in the app starts out as a title and an artist, so hiding songs without chords
-    // would hide every new song right after it was made.
     val shouldShowArchivedSetlists: Boolean = false,
     // The inverse of UserPreferences.areChordsEnabled, stored under the name the switch had before, so that a document
     // written either way still says the same thing.
