@@ -360,6 +360,8 @@ const KEYS = {
     // The editing command beside the key, which a Mac's headless Chrome needs to edit at all (its key bindings are the
     // system's). A word is deleted with Alt+Backspace on a Mac, Ctrl+Backspace elsewhere, as Compose binds them.
     Backspace: { key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8, commands: ['deleteBackward'] },
+    ArrowLeft: { key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37, commands: ['moveLeft'] },
+    ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, commands: ['moveRight'] },
     DeleteWord: {
         key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8, commands: ['deleteWordBackward'],
         modifiers: process.platform === 'darwin' ? 1 : 2,
@@ -573,6 +575,16 @@ try {
         await pressInLongFrame('x', 'Backspace');
         await press('s');
         await waitForFieldEnding('flow\none\ntwo\nkeyboards');
+        // An arrow moves the caret one place, and a letter typed there stays there. At a person's pace, each press drawn
+        // before the next: the browser tells of its own caret a moment after a key, and keys sent back to back never let
+        // the app take up a wrong one.
+        for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'x', 'Backspace', 'ArrowRight', 'ArrowRight', 'ArrowRight']) {
+            await press(key);
+            await frames(5);
+            if (key === 'x') {
+                await waitForFieldEnding('flow\none\ntwo\nkeyboaxrds');
+            }
+        }
         await press('DeleteWord', 'Backspace', 'DeleteWord', 'Backspace', 'DeleteWord', 'Backspace');
         await waitForFieldEnding('{end_of_verse}\n[G]Typed by the flow');
         await tap(/^Save$/);
