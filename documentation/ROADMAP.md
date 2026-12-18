@@ -21,8 +21,11 @@ What's planned for Campfire, grouped by area.
   (Compose 1.13, CMP-11260, CMP-11268, CMP-11238). A fix is on the branch `web-typing-after-6.1.0`, tried in Chrome
   alone; it needs phone keyboards, Safari, and Firefox, a check of `event.cancelable`, and a `try` around
   `getComposedRanges` before it lands.
-- **Web start with a very large library**: 3.5 s with 3,000 songs, 15 to 23 s on slow computers; measure reading,
-  parsing, and list building before choosing a fix.
+- **Web start with a very large library**: 3,000 songs take 3 s more than an empty library in Chrome (5.8 s against
+  2.6 s; 23 s at a quarter of the speed). Measured on 2026-12-18: listing the folder 1.2 s, reading 0.6 s, parsing
+  2.8 s, building the lists under 0.2 s. Of the parsing, most is the chart copy of the songs holding a grid
+  (`ChordProChartCopy.chartOf` parses the whole song again for its first grid's tempo and meter): read those without
+  a parse first, then look at the listing (`OpfsFileStorage.listForScan`).
 - **Memory of the Visual pane in very long songs**: it composes every part, so a song of 2,000 lines with backing on
   every section peaks at 465 MB on Android, near the 512 MB many phones allow an app with a large heap. Compose only the
   parts near the screen, keeping what dragging, jumps, and screen readers need of the others.
