@@ -88,7 +88,7 @@ internal class SetlistMappersTest {
 
     @Test
     fun `a date that is not one is no date and the setlist gets the day it is handed`() {
-        (listOf("next friday", "2026-02-30", "", "2026-13-01T10:00", "T") + null).forEach { text ->
+        (listOf("next friday", "2026-02-30", "", "2026-13-01T10:00", "T", "--02-30", "--13-01", "--12-24T10:00", "-12-24", "--1-1") + null).forEach { text ->
             val document = SetlistDocument(title = "Summer", date = text)
 
             assertFalse(document.isDated)
@@ -103,6 +103,32 @@ internal class SetlistMappersTest {
 
         assertTrue(document.isDated)
         assertEquals(LocalDate(2026, 10, 6), document.toModel("summer.setlist.json", size = 0, undatedDay = DAY).date)
+    }
+
+    @Test
+    fun `a date without a year is the first such day from the day the setlist is read on`() {
+        listOf(
+            LocalDate(2026, 12, 18) to LocalDate(2026, 12, 24),
+            LocalDate(2026, 12, 24) to LocalDate(2026, 12, 24),
+            LocalDate(2026, 12, 25) to LocalDate(2027, 12, 24),
+            LocalDate(2027, 1, 1) to LocalDate(2027, 12, 24),
+        ).forEach { (today, expected) ->
+            val document = SetlistDocument(title = "Christmas", date = " --12-24 ")
+
+            assertTrue(document.isDated)
+            val setlist = document.toModel("christmas.setlist.json", size = 0, undatedDay = today)
+            assertEquals(expected, setlist.date)
+            assertEquals(expected.toString(), setlist.toDocument().date)
+        }
+    }
+
+    @Test
+    fun `February 29 without a year waits for a leap year`() {
+        val document = SetlistDocument(title = "Leap", date = "--02-29")
+
+        assertTrue(document.isDated)
+        assertEquals(LocalDate(2028, 2, 29), document.toModel("leap.setlist.json", size = 0, undatedDay = LocalDate(2026, 12, 18)).date)
+        assertEquals(LocalDate(2104, 2, 29), document.toModel("leap.setlist.json", size = 0, undatedDay = LocalDate(2096, 3, 1)).date)
     }
 
     private companion object {

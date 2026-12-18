@@ -85,7 +85,7 @@ internal fun isChristmasCardShown(
 /** The zip the card's button imports. The website has to keep offering it for as long as the card is in the app. */
 internal fun christmasSetlist() = ShareLinks.parse(CHRISTMAS_SETLIST_URL) as? SharedLink.WebsiteFile
 
-private const val CHRISTMAS_SETLIST_URL = "${WEBSITE_URL}s/#2.site.setlist.christmas-2026.Christmas%20by%20the%20Campfire"
+private const val CHRISTMAS_SETLIST_URL = "${WEBSITE_URL}s/#2.site.setlist.christmas.Christmas%20by%20the%20Campfire"
 
 /** The key of the card's item. */
 private const val CHRISTMAS_CARD_KEY = "christmas_card"

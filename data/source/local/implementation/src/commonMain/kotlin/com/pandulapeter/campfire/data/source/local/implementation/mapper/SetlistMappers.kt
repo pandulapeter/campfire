@@ -16,14 +16,21 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
-/** Whether the document names a day that reads as one. [toModel] gives one that does not the day it is handed. */
-internal val SetlistDocument.isDated get() = date?.toLocalDate() != null
+/**
+ * Whether the document names a day that reads as one, a day of every year (`--12-24`) included. [toModel] gives one
+ * that does not the day it is handed.
+ */
+internal val SetlistDocument.isDated get() = date?.let { it.toLocalDate() ?: it.toYearlessDay() } != null
 
+/**
+ * [undatedDay] is today: the day of a document that names none, and the day a day of every year is counted from, which
+ * is that day itself or the first one after it.
+ */
 internal fun SetlistDocument.toModel(fileName: String, size: Long, undatedDay: LocalDate) = Setlist(
     fileName = fileName,
     title = title,
     description = description,
-    date = date?.toLocalDate() ?: undatedDay,
+    date = date?.let { it.toLocalDate() ?: it.toYearlessDay()?.firstFrom(undatedDay) } ?: undatedDay,
     isCountdownShown = isCountdownShown,
     isArchived = isArchived,
     // A document that was edited by hand can leave a blank entry behind or name the same song twice. The second
@@ -55,6 +62,32 @@ private fun String.toLocalDate() = try {
 } catch (_: IllegalArgumentException) {
     null
 }
+
+/**
+ * The month and day of an ISO date without a year (`--12-24`), which names that day of every year: what a setlist
+ * offered year after year, such as the website's Christmas one, is dated with. Only ever read: [toDocument] writes the
+ * day it stood for.
+ */
+private fun String.toYearlessDay() = YEARLESS_DAY.matchEntire(trim())
+    ?.let { match -> match.groupValues[1].toInt() to match.groupValues[2].toInt() }
+    ?.takeIf { (month, day) -> dayOf(year = LEAP_YEAR, month = month, day = day) != null }
+
+/** The first such day that is not before [today]; February 29 waits for its year. */
+private fun Pair<Int, Int>.firstFrom(today: LocalDate) = (today.year..today.year + YEARS_BETWEEN_LEAP_DAYS).firstNotNullOfOrNull { year ->
+    dayOf(year = year, month = first, day = second)?.takeIf { it >= today }
+}
+
+private fun dayOf(year: Int, month: Int, day: Int) = try {
+    LocalDate(year, month, day)
+} catch (_: IllegalArgumentException) {
+    null
+}
+
+private val YEARLESS_DAY = Regex("""--(\d{2})-(\d{2})""")
+private const val LEAP_YEAR = 2000
+
+/** 2096 to 2104: a century that is no leap year puts eight years between two of them. */
+private const val YEARS_BETWEEN_LEAP_DAYS = 8
 
 private fun JsonObject.toFieldsText() = if (isEmpty()) "" else toString()
 

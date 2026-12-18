@@ -35,7 +35,7 @@ internal data class SetlistDocument(
     val description: String = "",
     /**
      * An ISO date (`2026-09-28`), kept as text so that one written by hand that does not read as a date, or is not text at
-     * all, loses only itself.
+     * all, loses only itself. One without a year (`--12-24`) is that day of every year, read as the next one to come.
      */
     @Serializable(with = OptionalTextSerializer::class)
     val date: String? = null,

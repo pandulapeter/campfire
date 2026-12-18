@@ -990,7 +990,7 @@ class ImportControllerQueueTest {
 
     @Test
     fun `an offer pressed in a dialog is written without a review and its setlist opened once the dialog is gone`() = runTest {
-        download = ImportDownload.File(name = "christmas-2026.zip", bytes = ZIP_BYTES)
+        download = ImportDownload.File(name = "christmas.zip", bytes = ZIP_BYTES)
         plannedSetlists = listOf(setlistEntry("christmas.setlist.json", status = ImportPlan.Status.NEW))
         prepareGate = CompletableDeferred()
         startController()
@@ -1010,7 +1010,7 @@ class ImportControllerQueueTest {
 
     @Test
     fun `an offer is reviewed where a name is taken and opened once imported`() = runTest {
-        download = ImportDownload.File(name = "christmas-2026.zip", bytes = ZIP_BYTES)
+        download = ImportDownload.File(name = "christmas.zip", bytes = ZIP_BYTES)
         plannedSongs = listOf(songEntry("silent_night.cho", status = ImportPlan.Status.CONFLICTING))
         plannedSetlists = listOf(setlistEntry("christmas.setlist.json", status = ImportPlan.Status.NEW, songFileName = "silent_night.cho"))
         startController()
@@ -1030,7 +1030,7 @@ class ImportControllerQueueTest {
         controller.importOffer(offer)
         settle()
         assertTrue(assertIs<ImportReport.Failed>(reportState.importReport.value).canRetry)
-        download = ImportDownload.File(name = "christmas-2026.zip", bytes = ZIP_BYTES)
+        download = ImportDownload.File(name = "christmas.zip", bytes = ZIP_BYTES)
         plannedSetlists = listOf(setlistEntry("christmas.setlist.json", status = ImportPlan.Status.NEW))
         controller.retryImport()
         settle()
@@ -1040,7 +1040,7 @@ class ImportControllerQueueTest {
     @Test
     fun `an offer is reviewed with the songs switched off and opens nothing`() = runTest {
         areSongsEnabled = false
-        download = ImportDownload.File(name = "christmas-2026.zip", bytes = ZIP_BYTES)
+        download = ImportDownload.File(name = "christmas.zip", bytes = ZIP_BYTES)
         plannedSetlists = listOf(setlistEntry("christmas.setlist.json", status = ImportPlan.Status.NEW))
         startController()
         controller.importOffer(offer)
@@ -1646,7 +1646,7 @@ class ImportControllerQueueTest {
         assertEquals(listOf("other.cho"), assertIs<ImportReport.Review>(reportState.importReport.value).plan.songs.map { it.fileName })
     }
 
-    private val offer = assertIs<SharedLink.WebsiteFile>(ShareLinks.parse("campfire://s/2.site.setlist.christmas-2026.Christmas"))
+    private val offer = assertIs<SharedLink.WebsiteFile>(ShareLinks.parse("campfire://s/2.site.setlist.christmas.Christmas"))
 
     private val sharedLink = assertIs<SharedLink.CloudCopy>(
         ShareLinks.create(

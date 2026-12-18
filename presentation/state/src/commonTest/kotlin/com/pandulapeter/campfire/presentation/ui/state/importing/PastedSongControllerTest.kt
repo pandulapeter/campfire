@@ -189,7 +189,7 @@ class PastedSongControllerTest {
             listOf("Am  C\nHello"),
             listOf("Am\nOne", "C\nTwo"),
             listOf("https://example.com/song"),
-            listOf("campfire://s/2.site.setlist.christmas-2026.Christmas"),
+            listOf("campfire://s/2.site.setlist.christmas.Christmas"),
             listOf(" "),
         ).forEach { controller.importSharedText(SharedTextPayload(texts = it, subject = null), isHeldBySender = true) }
         assertEquals(List(5) { true }, heldBySender)

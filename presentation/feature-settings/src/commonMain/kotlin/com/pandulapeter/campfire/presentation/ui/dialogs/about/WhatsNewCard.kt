@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.presentation.ui.platform.WEBSITE_URL
  * What the card's button leads to, set with the card's texts for the release it is in: a page of Campfire's own website,
  * or a link to a zip the website offers, which is imported without leaving the app.
  */
-private const val WHATS_NEW_CARD_URL = "${WEBSITE_URL}s/#2.site.setlist.christmas-2026.Christmas%20by%20the%20Campfire"
+private const val WHATS_NEW_CARD_URL = "${WEBSITE_URL}s/#2.site.setlist.christmas.Christmas%20by%20the%20Campfire"
 
 /**
  * The one thing a release sets apart from its list of changes, such as something to get from the website. A release

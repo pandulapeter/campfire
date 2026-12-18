@@ -151,8 +151,8 @@ class ShareLinksTest {
 
     @Test
     fun `a link to a file on the website reads back in every form`() {
-        val siteLink = SharedLink.WebsiteFile(kind = SharedLinkKind.SETLIST, name = "christmas-2026", title = "Christmas by the Campfire")
-        assertEquals("https://campfire-songbook.com/s/#2.site.setlist.christmas-2026.Christmas%20by%20the%20Campfire", siteLink.landingUrl)
+        val siteLink = SharedLink.WebsiteFile(kind = SharedLinkKind.SETLIST, name = "christmas", title = "Christmas by the Campfire")
+        assertEquals("https://campfire-songbook.com/s/#2.site.setlist.christmas.Christmas%20by%20the%20Campfire", siteLink.landingUrl)
         listOf(
             siteLink.landingUrl,
             "https://campfire-songbook.com/app/#${siteLink.payload}",
@@ -173,7 +173,7 @@ class ShareLinksTest {
     @Test
     fun `a crafted website payload is no link`() {
         listOf(
-            "2.site.setlist.christmas-2026",
+            "2.site.setlist.christmas",
             "2.site.setlist..t",
             "2.site.setlist.-christmas.t",
             "2.site.setlist.Christmas.t",
