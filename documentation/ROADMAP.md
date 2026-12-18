@@ -13,6 +13,9 @@ What's planned for Campfire, grouped by area.
 
 ## Short-term
 
+- White Room "Chorus style" - why only some of the tracks get lit up during playback?
+- How to change style time signature in the visual editor?
+- Sheet music / tab playback: bars that have already been played should be dimmed
 - **Exact chord positions from pages that mark them** (top priority; issue #33): laminor.org draws a line at every chord
   change, an empty inline `<span>` between the lyric's letters, which the page reader ignores, setting each chord by its
   name's right edge instead, a letter or so early. Where a lyric row holds as many such markers as the chord row over it
