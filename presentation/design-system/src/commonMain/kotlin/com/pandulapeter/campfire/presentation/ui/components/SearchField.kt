@@ -10,11 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.components
 
 import com.pandulapeter.campfire.presentation.ui.components.appBar.SearchableTopAppBar
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,12 +22,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,23 +35,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.ic_search
-import com.pandulapeter.campfire.presentation.resources.songs_clear
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.SharedTabChrome
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TOOL_LINE_Z_INDEX
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.TabChromeElement
@@ -100,7 +86,7 @@ fun SearchField(
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 8.dp)
             .sharedTabChrome(chrome = chrome, zIndex = TOOL_LINE_Z_INDEX, isContainerDrawnOutsideSwaps = true)
-            .height(FIELD_HEIGHT),
+            .height(SEARCH_FIELD_HEIGHT),
         shape = CircleShape,
         color = chrome.drawnContainerColor(containerColor),
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -184,9 +170,11 @@ private fun SearchFieldContent(
                     }
                     innerTextField()
                 }
-                ClearButton(
+                // It takes no focus, so that Tab leaves the field for what follows it rather than stopping at the button.
+                SearchClearButton(
                     modifier = Modifier.tabChromeDiffering(chrome),
                     isVisible = query.isNotEmpty(),
+                    isFocusable = false,
                     onClear = { onQueryChange("") },
                 )
             }
@@ -194,39 +182,7 @@ private fun SearchFieldContent(
     )
 }
 
-/** The bar search's button that empties the field, offered only once there is something to clear. */
-@Composable
-private fun ClearButton(
-    modifier: Modifier = Modifier,
-    isVisible: Boolean,
-    onClear: () -> Unit,
-) = AnimatedVisibility(
-    modifier = modifier,
-    visible = isVisible,
-    enter = fadeIn() + scaleIn(),
-    exit = fadeOut() + scaleOut(),
-) {
-    // The pill is shorter than a touch target, so the button is laid out at its own size as the bar's is. It takes no
-    // focus, so that Tab leaves the field for what follows it rather than stopping at the button.
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-        // The text field would otherwise show the text cursor over the button on desktop.
-        CampfireIconButton(
-            modifier = Modifier
-                .size(CLEAR_BUTTON_SIZE)
-                .pointerHoverIcon(PointerIcon.Default, overrideDescendants = true)
-                .focusProperties { canFocus = false },
-            icon = painterResource(Res.drawable.ic_clear),
-            label = stringResource(Res.string.songs_clear),
-            onClick = onClear,
-            iconModifier = Modifier.size(CLEAR_ICON_SIZE),
-        )
-    }
-}
-
-private val FIELD_HEIGHT = 40.dp
 private val SEARCH_ICON_SIZE = 20.dp
 
 /** How far a hint that does not fit shrinks before it is cut. */
 private const val MIN_PLACEHOLDER_SCALE = 0.75f
-private val CLEAR_BUTTON_SIZE = 32.dp
-private val CLEAR_ICON_SIZE = 18.dp

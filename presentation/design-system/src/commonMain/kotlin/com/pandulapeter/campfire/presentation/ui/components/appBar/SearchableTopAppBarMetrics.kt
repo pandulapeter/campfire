@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.components.appBar
 
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.SEARCH_FIELD_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.list.FastScroller
 import com.pandulapeter.campfire.presentation.ui.components.menu.ACTION_BUTTON_OVERLAP
 import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
@@ -34,7 +35,7 @@ internal val ACTIONS_PILL_PADDING = 0.dp
  * The height of the pill behind the closed bar's buttons: as tall as the search field it turns into, so that it only
  * grows and shrinks along the bar, and short enough to read as the quieter of the bar's two shapes beside the New button.
  */
-internal val CLOSED_PILL_HEIGHT = FIELD_HEIGHT
+internal val CLOSED_PILL_HEIGHT = SEARCH_FIELD_HEIGHT
 
 /**
  * The gap seen between the closed bar's pill and the New button's circle, as wide as the circle's distance from the end

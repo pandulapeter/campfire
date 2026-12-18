@@ -9,23 +9,18 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.appBar
 
-import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.MAX_SEARCH_QUERY_LENGTH
+import com.pandulapeter.campfire.presentation.ui.components.SEARCH_FIELD_HEIGHT
+import com.pandulapeter.campfire.presentation.ui.components.SearchClearButton
 import com.pandulapeter.campfire.presentation.ui.components.SearchField
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -36,12 +31,10 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.placeCursorAtEnd
 import androidx.compose.foundation.text.input.selectAll
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -51,20 +44,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_clear
-import com.pandulapeter.campfire.presentation.resources.songs_clear
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * The part of a list screen's app bar the search field opens into, between the search action at the start of the bar
@@ -153,7 +138,7 @@ private fun SearchField(
     recession: SearchRecession,
 ) = Surface(
     modifier = modifier
-        .height(FIELD_HEIGHT)
+        .height(SEARCH_FIELD_HEIGHT)
         .graphicsLayer { this.alpha = alpha() * (1f - recession.progress.value * RECEDED_ALPHA_LOSS) },
     shape = CircleShape,
     color = Color.Transparent,
@@ -224,24 +209,11 @@ private fun SearchField(
             )
             // Emptying the field and leaving the search are two different things, and the one that keeps the field
             // open belongs inside the pill. It is only offered once there is something to clear.
-            AnimatedVisibility(
-                visible = searchState.textFieldState.text.isNotEmpty(),
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut(),
-            ) {
-                // The pill is shorter than a touch target, so the button is laid out at its own size the way the
-                // section header pills' actions are.
-                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                    // The text field would otherwise show the text cursor over the button on desktop.
-                    CampfireIconButton(
-                        modifier = Modifier.size(CLEAR_BUTTON_SIZE).pointerHoverIcon(PointerIcon.Default, overrideDescendants = true),
-                        icon = painterResource(Res.drawable.ic_clear),
-                        label = stringResource(Res.string.songs_clear),
-                        onClick = { searchState.textFieldState.clearText() },
-                        iconModifier = Modifier.size(CLEAR_ICON_SIZE),
-                    )
-                }
-            }
+            SearchClearButton(
+                isVisible = searchState.textFieldState.text.isNotEmpty(),
+                isFocusable = true,
+                onClear = { searchState.textFieldState.clearText() },
+            )
         }
     }
 }
@@ -255,7 +227,3 @@ object TruncateSearchQuery : InputTransformation {
 
 /** How much of the opacity of what the field holds a back gesture dragged all the way takes away before it is let go of. */
 private const val RECEDED_ALPHA_LOSS = 0.5f
-
-internal val FIELD_HEIGHT = 40.dp
-private val CLEAR_BUTTON_SIZE = 32.dp
-private val CLEAR_ICON_SIZE = 18.dp

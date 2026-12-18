@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.toSize
+import com.pandulapeter.campfire.presentation.ui.components.SEARCH_FIELD_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.menu.ACTION_BUTTON_OVERLAP
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.NEW_BUTTON_Z_INDEX
 import com.pandulapeter.campfire.presentation.ui.components.tabChrome.SharedTabChrome
@@ -62,7 +63,7 @@ fun FloatingPill(
     val pill = remember { SearchPill() }
     val overflow = remember { PillOverflow() }
     val pillColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    val height = with(LocalDensity.current) { FIELD_HEIGHT.toPx() }
+    val height = with(LocalDensity.current) { SEARCH_FIELD_HEIGHT.toPx() }
     val layoutDirection = LocalLayoutDirection.current
     val bounds = { pill.closedBounds(height = height, detachProgress = 0f, layoutDirection = layoutDirection) }
     CompositionLocalProvider(LocalSearchPill provides pill) {
@@ -94,7 +95,7 @@ fun FloatingPill(
             Box(
                 modifier = Modifier
                     .sharedTabChrome(chrome = sharedTabChrome, zIndex = sharedTabChromeZIndex, isContainerDrawnOutsideSwaps = false)
-                    .overflowingPill(overflow, FIELD_HEIGHT),
+                    .overflowingPill(overflow, SEARCH_FIELD_HEIGHT),
             ) {
                 // The actions of a top app bar are drawn in a quieter color than its content, as the bar's own are.
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
