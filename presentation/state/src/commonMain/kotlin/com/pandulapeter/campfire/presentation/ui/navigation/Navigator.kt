@@ -209,7 +209,7 @@ class Navigator(
      * then comes back one screen short, which beats one that crashes as it is sent to the background: the saved state
      * crosses to the system in a single transaction of at most a megabyte.
      */
-    fun persistBackStack() {
+    private fun persistBackStack() {
         val stack = backStack.toList()
         // The stack is a few screens deep at most, so encoding it once per screen is nothing, and the first one fits
         // in every case but the pathological one.

@@ -103,7 +103,7 @@ class ExportController(
      * [FontScaleController.fontScalePreference] is: once they have held still, or at once when the screen goes (see [DialogHost.setVisibleDialog]). A
      * screen composed again within that moment, as a rotation does, starts from this rather than a step back.
      */
-    val printSettingsPreference = pendingWrites.preference<PrintSettings> { copy(printSettings = it) }
+    private val printSettingsPreference = pendingWrites.preference<PrintSettings> { copy(printSettings = it) }
 
     private val saver = ExportSaver(messageSink = messageSink, discardExportedFile = useCases.discardExportedFile)
 

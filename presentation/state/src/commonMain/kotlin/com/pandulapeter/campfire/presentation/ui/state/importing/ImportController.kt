@@ -191,7 +191,7 @@ class ImportController(
      * for this before taking a batch as well as after it, since a result reopened from the snackbar's Details is a
      * report the queue did not start.
      */
-    suspend fun awaitImportSettled() {
+    private suspend fun awaitImportSettled() {
         combine(reportState.importReport, _isImporting) { report, isImporting -> report != null || isImporting }.first { !it }
     }
 

@@ -126,7 +126,7 @@ class FontScaleController(
      * The value set on this device and not yet written to the preferences. For as long as there is one it wins over
      * the stored value; once it is saved, whatever the preferences hold wins again.
      */
-    val fontScalePreference = pendingWrites.preference<Float> { copy(fontScale = it) }
+    private val fontScalePreference = pendingWrites.preference<Float> { copy(fontScale = it) }
 
     private val settledFontScaleState = mutableFloatStateOf(UserPreferences.DEFAULT_FONT_SCALE)
 
