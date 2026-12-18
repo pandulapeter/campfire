@@ -31,7 +31,8 @@ whatever they write split back into the fields, so a header line or a style land
   the pane's pinned row (`SongValuesRow`), so the page has no Tempo part or time signature pill of its own. The
   Styles part is always shown whole (nothing folds).
 - **From `WindowSize.EXPANDED`, with the backing shown**, the Styles part is a pinned side panel at the end edge, the
-  song scrolling beside it on its own; crossing the width travels in stages (`SongPanelMotion`). A song's part picks its
+  song scrolling beside it on its own; crossing the width travels in stages (`SongPanelMotion`). A style sheet open as
+  the panel arrives closes itself, its edits written, and the panel shows its style: never one style in both. A song's part picks its
   style from the style chip on its head alone, its sheet offering none.
 - **The automatic style picked has no editor**: it says the song has no style of its own and offers Choose and New
   style.

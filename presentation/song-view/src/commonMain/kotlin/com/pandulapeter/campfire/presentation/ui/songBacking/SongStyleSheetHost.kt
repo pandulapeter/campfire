@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songBacking
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,6 +28,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyleEditing
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyleTarget
+import com.pandulapeter.campfire.presentation.ui.dialogs.LocalIsDialogCloseRequested
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.workbench.SongStyleSheet
@@ -37,7 +39,10 @@ import com.pandulapeter.campfire.presentation.ui.workbench.SongStyleSheet
  * here and started by an effect, gone with the sheet. However the sheet goes (its close button, a swipe, Escape, back, or
  * the screen leaving with it), its loop stops and the styles edited are written once ([SongStyleEditing.close]), as they
  * are when the app is paused meanwhile, through [writes]; the screen then draws the song as after a style picked. Its
- * loop hears the song's tabs as [tabs] reads them, and its ABC tunes as [tunes] heard them.
+ * loop hears the song's tabs as [tabs] reads them, and its ABC tunes as [tunes] heard them. Where the styles come to be
+ * edited in place while it is open ([SongBackingControls.inPlace]: the window widened, the Visual pane's side panel
+ * arriving), the sheet closes itself, since the two would show one style twice, each from a text of its own, and hands
+ * the style it showed over once its edits are written.
  */
 @Composable
 fun SongStyleSheetHost(
@@ -84,13 +89,25 @@ fun SongStyleSheetHost(
     }
     DisposableEffect(editing) {
         editing.start()
-        onDispose { editing.close(writes) }
+        onDispose {
+            val shown = editing.session.editedStyleName.value
+            editing.close(writes) {
+                // Only after the write, as the style may be one made in the sheet, which the song did not hold until now.
+                controls.inPlace?.let { edit ->
+                    println("Song style sheet's style handed to the side panel")
+                    edit(SongStyleOpening(opening.pick, styleName = shown, start = null))
+                }
+            }
+        }
     }
-    SongStyleSheet(
-        editing = editing,
-        styles = styles,
-        onDismiss = { controls.styleSheet = null },
-    )
+    // Asked as the stack of dialogs asks one of its sheets, so that it slides away, and the sheets over it with it.
+    CompositionLocalProvider(LocalIsDialogCloseRequested provides (LocalIsDialogCloseRequested.current || controls.inPlace != null)) {
+        SongStyleSheet(
+            editing = editing,
+            styles = styles,
+            onDismiss = { controls.styleSheet = null },
+        )
+    }
 }
 
 /** The section [pick] names, which a style created on its style sheet is given. */

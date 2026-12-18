@@ -255,6 +255,28 @@ internal class EditorVisualStylePanelTest {
         }
     }
 
+    @Test
+    fun `a style sheet open as the window widens closes itself, and the side panel shows its style with the step edited in it`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.PHONE,
+        platform = ImpersonatedPlatform.ANDROID,
+    ) {
+        openVisualPane()
+        tap(hasText(BASS_STYLE) and hasClickLabel(string(Res.string.edit_style)))
+        val step = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_bass), "2")) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(step and hasAnyAncestor(isDialog())).fetchSemanticsNodes().isNotEmpty() }
+        onNode(step and hasAnyAncestor(isDialog())).performScrollTo().performTouchInput { click() }
+        waitForIdle()
+
+        resizeWindow(TestWindow.DESKTOP.width, TestWindow.DESKTOP.height)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        // The panel is on the sheet's style, not the song's own (the automatic one, which has no Replace…).
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart_replace))).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText(BASS_STYLE) and isSelected()).assertExists("The panel does not show the style the sheet showed.")
+        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText().lines().any { it.startsWith("{x_campfire_track: bass:") && it != BASS_LINE } }
+    }
+
     private fun AppTestScope.openVisualPane() {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()

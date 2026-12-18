@@ -130,13 +130,16 @@ class SongStyleEditing(
     /**
      * Stops the sheet's loop, puts the player's track mix back, and writes the styles edited into the song's file through
      * [writer], once, and only where they changed ([songStyleWriteOf]), launched where the write outlives the sheet
-     * ([SongStyleWriter.launch]), never on [scope], which ends with the sheet.
+     * ([SongStyleWriter.launch]), never on [scope], which ends with the sheet; [onWritten] once the song holds them.
      */
-    fun close(writer: SongStyleWriter) {
+    fun close(writer: SongStyleWriter, onWritten: () -> Unit = {}) {
         if (player.isPlaying.value) player.stop()
         heldMix?.let { held -> player.updateTrackMix { held } }
         val edit = SongStyleEdit(fileName, fileText, openedText, draft.current ?: openedText, builtIns, copies)
-        writer.launch { writer.writeEdited(edit) }
+        writer.launch {
+            writer.writeEdited(edit)
+            onWritten()
+        }
     }
 }
 
