@@ -93,7 +93,6 @@ compose-material3 = { module = "org.jetbrains.compose.material3:material3", vers
 compose-reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "compose-reorderable" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "jetbrains-compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "jetbrains-compose" }
-compose-ui-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "jetbrains-compose" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "jetbrains-compose" }
 google-playAppUpdate = { module = "com.google.android.play:app-update", version.ref = "google-playAppUpdate" }
 google-playInstallReferrer = { module = "com.android.installreferrer:installreferrer", version.ref = "google-playInstallReferrer" }
