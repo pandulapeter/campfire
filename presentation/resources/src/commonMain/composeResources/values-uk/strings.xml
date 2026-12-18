@@ -2112,6 +2112,7 @@
     <string name="backing_songs_style_choose_label">Вибрати типовий стиль пісні</string>
     <string name="style_default">Типовий стиль</string>
     <string name="style_default_for_song">Типовий стиль пісні</string>
+    <string name="style_default_named">Типовий стиль · %1$s</string>
     <string name="style_default_other_meter">Цей стиль у розмірі %1$s, а пісня в розмірі %2$s, тож грати його може лише частина в розмірі %1$s.</string>
     <string name="style_default_unfit">Цей стиль у розмірі %1$s, а пісня в розмірі %2$s, тож частини без власного стилю грають автоматичний.</string>
     <string name="style_default_automatic_instead">Автоматичний, бо «%1$s» не в розмірі %2$s</string>

@@ -2043,6 +2043,7 @@
     <string name="backing_songs_style_choose_label">Escolher o estilo padrão da música</string>
     <string name="style_default">Estilo padrão</string>
     <string name="style_default_for_song">Estilo padrão da música</string>
+    <string name="style_default_named">Estilo padrão · %1$s</string>
     <string name="style_default_other_meter">Este estilo está em %1$s e a música em %2$s, então só uma seção em %1$s pode tocá-lo.</string>
     <string name="style_default_unfit">Este estilo está em %1$s e a música em %2$s, então as seções sem um estilo próprio tocam o automático.</string>
     <string name="style_default_automatic_instead">Automático, pois “%1$s” não está em %2$s</string>

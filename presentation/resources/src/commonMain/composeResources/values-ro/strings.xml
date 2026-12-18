@@ -2112,6 +2112,7 @@
     <string name="backing_songs_style_choose_label">Alege stilul implicit al cântecului</string>
     <string name="style_default">Stil implicit</string>
     <string name="style_default_for_song">Stilul implicit al cântecului</string>
+    <string name="style_default_named">Stil implicit · %1$s</string>
     <string name="style_default_other_meter">Acest stil este în %1$s, iar cântecul în %2$s, așa că îl poate cânta doar o secțiune în %1$s.</string>
     <string name="style_default_unfit">Acest stil este în %1$s, iar cântecul în %2$s, așa că secțiunile fără un stil propriu cântă stilul automat.</string>
     <string name="style_default_automatic_instead">Automat, deoarece „%1$s” nu este în %2$s</string>

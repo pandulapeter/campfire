@@ -30,8 +30,10 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_automatic
+import com.pandulapeter.campfire.presentation.resources.style_default_named
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
 import com.pandulapeter.campfire.presentation.resources.edit_style
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -85,7 +87,13 @@ internal fun SongStylesRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items(chips, key = { it.name.orEmpty() }) { chip ->
-            val name = chip.name ?: automatic
+            // The song's default says so before its name, as the automatic style does while the song has none.
+            val styleName = chip.name
+            val name = when (styleName) {
+                null -> automatic
+                reading.style?.name -> textResource(Res.string.style_default_named, styleName)
+                else -> styleName
+            }
             val isSelected = selected?.let { chip.name == (it.styleName ?: reading.style?.name) }
             StyleNameChip(
                 modifier = Modifier.animateItem(),

@@ -53,6 +53,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_style_heard
 import com.pandulapeter.campfire.presentation.resources.backing_style_name_edited
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
 import com.pandulapeter.campfire.presentation.resources.style_default
+import com.pandulapeter.campfire.presentation.resources.style_default_named
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
@@ -69,7 +70,8 @@ import org.jetbrains.compose.resources.painterResource
  * The chart's styles as one line of chips scrolling sideways, a radio group, shown only where sections play more than
  * one, in the order the song first plays them, the one picked being the style the step grid edits and the
  * saves act on ([BackingSession.edit]). Each carries its own name and `*` while it differs from the version it was picked
- * or saved as (none for a song's own styles, [isSongs], which have no saved version), and the one heard is marked while
+ * or saved as (none for a song's own styles, [isSongs], which have no saved version; a song's default is led by Default
+ * style instead), and the one heard is marked while
  * the loop plays. A chip coming or going slides in or out of the row. Where [onNewStyle] is given (a song's style
  * sheet) the row is always shown, even with one style, and ends in a New style chip.
  */
@@ -112,6 +114,8 @@ internal fun BackingStyleChips(
             items(shown.chips, key = { it.name.orEmpty() }) { chip ->
                 val isHeard = heard?.let { it.name == chip.name } == true
                 val name = chip.name ?: songsStyle
+                // A song's default says so before its name, as the rows of its styles on the page do.
+                val isNamedDefault = isSongs && chip.name != null && chip.name == reading.style?.name
                 SelectableChip(
                     modifier = Modifier
                         .animateItem()
@@ -122,8 +126,13 @@ internal fun BackingStyleChips(
                 ) { contentColor ->
                     HeardMark(isHeard = isHeard, color = contentColor)
                     Text(
-                        text = if (chip.isEdited && !isSongs) textResource(Res.string.backing_style_name_edited, name) else name,
-                        style = nameStyle(name, MaterialTheme.typography.labelLarge),
+                        text = when {
+                            isNamedDefault -> textResource(Res.string.style_default_named, name)
+                            chip.isEdited && !isSongs -> textResource(Res.string.backing_style_name_edited, name)
+                            else -> name
+                        },
+                        // A sentence around the name reads in the app's direction, the name isolated in it.
+                        style = if (isNamedDefault) MaterialTheme.typography.labelLarge else nameStyle(name, MaterialTheme.typography.labelLarge),
                         color = contentColor,
                     )
                 }

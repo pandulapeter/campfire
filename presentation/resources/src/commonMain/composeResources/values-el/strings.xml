@@ -2042,6 +2042,7 @@
     <string name="backing_songs_style_choose_label">Επιλογή του προεπιλεγμένου στιλ του τραγουδιού</string>
     <string name="style_default">Προεπιλεγμένο στιλ</string>
     <string name="style_default_for_song">Προεπιλεγμένο στιλ του τραγουδιού</string>
+    <string name="style_default_named">Προεπιλεγμένο στιλ · %1$s</string>
     <string name="style_default_other_meter">Αυτό το στιλ είναι σε %1$s και το τραγούδι σε %2$s, οπότε μπορεί να το παίξει μόνο ένα μέρος σε %1$s.</string>
     <string name="style_default_unfit">Αυτό το στιλ είναι σε %1$s και το τραγούδι σε %2$s, οπότε τα μέρη χωρίς δικό τους στιλ παίζουν το αυτόματο.</string>
     <string name="style_default_automatic_instead">Αυτόματο, επειδή το «%1$s» δεν είναι σε %2$s</string>
