@@ -2104,12 +2104,12 @@
     <string name="backing_tab_played">לנגן בשיר</string>
     <string name="backing_tab_not_played">לא מנוגן בשיר</string>
     <string name="backing_tab_played_choose">בחירה אם הטאב הזה מנוגן בשיר</string>
-    <string name="backing_songs_style_automatic">סגנון ברירת המחדל · אוטומטי</string>
+    <string name="backing_songs_style_automatic">ברירת מחדל · אוטומטי</string>
     <string name="backing_songs_style_choose">בחירה</string>
     <string name="backing_songs_style_choose_label">בחירת סגנון ברירת המחדל של השיר</string>
     <string name="style_default">סגנון ברירת המחדל</string>
     <string name="style_default_for_song">סגנון ברירת המחדל של השיר</string>
-    <string name="style_default_named">סגנון ברירת המחדל · %1$s</string>
+    <string name="style_default_named">ברירת מחדל · %1$s</string>
     <string name="style_default_other_meter">הסגנון הזה במשקל %1$s והשיר במשקל %2$s, ולכן רק חלק במשקל %1$s יכול לנגן אותו.</string>
     <string name="style_default_unfit">הסגנון הזה במשקל %1$s והשיר במשקל %2$s, ולכן חלקים ללא סגנון משלהם מנגנים את הסגנון האוטומטי.</string>
     <string name="style_default_automatic_instead">אוטומטי, כי „%1$s” אינו במשקל %2$s</string>

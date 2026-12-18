@@ -71,7 +71,7 @@ import org.jetbrains.compose.resources.painterResource
  * one, in the order the song first plays them, the one picked being the style the step grid edits and the
  * saves act on ([BackingSession.edit]). Each carries its own name and `*` while it differs from the version it was picked
  * or saved as (none for a song's own styles, [isSongs], which have no saved version; a song's default is led by Default
- * style instead), and the one heard is marked while
+ * instead), and the one heard is marked while
  * the loop plays. A chip coming or going slides in or out of the row. Where [onNewStyle] is given (a song's style
  * sheet) the row is always shown, even with one style, and ends in a New style chip.
  */

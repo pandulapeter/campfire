@@ -2037,12 +2037,12 @@
     <string name="backing_tab_played">Tocar en la canción</string>
     <string name="backing_tab_not_played">No se toca en la canción</string>
     <string name="backing_tab_played_choose">Elige si la canción toca esta tablatura</string>
-    <string name="backing_songs_style_automatic">Estilo predeterminado · Automático</string>
+    <string name="backing_songs_style_automatic">Predeterminado · Automático</string>
     <string name="backing_songs_style_choose">Elegir</string>
     <string name="backing_songs_style_choose_label">Elegir el estilo predeterminado de la canción</string>
     <string name="style_default">Estilo predeterminado</string>
     <string name="style_default_for_song">Estilo predeterminado de la canción</string>
-    <string name="style_default_named">Estilo predeterminado · %1$s</string>
+    <string name="style_default_named">Predeterminado · %1$s</string>
     <string name="style_default_other_meter">Este estilo está en %1$s y la canción en %2$s, así que solo puede tocarlo una sección en %1$s.</string>
     <string name="style_default_unfit">Este estilo está en %1$s y la canción en %2$s, así que las secciones sin estilo propio tocan el automático.</string>
     <string name="style_default_automatic_instead">Automático, porque «%1$s» no está en %2$s</string>

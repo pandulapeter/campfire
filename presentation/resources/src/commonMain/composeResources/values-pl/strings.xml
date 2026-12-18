@@ -2094,12 +2094,12 @@
     <string name="backing_tab_played">Graj w piosence</string>
     <string name="backing_tab_not_played">Nie grana w piosence</string>
     <string name="backing_tab_played_choose">Wybierz, czy piosenka gra tę tabulaturę</string>
-    <string name="backing_songs_style_automatic">Styl domyślny · Automatyczny</string>
+    <string name="backing_songs_style_automatic">Domyślny · Automatyczny</string>
     <string name="backing_songs_style_choose">Wybierz</string>
     <string name="backing_songs_style_choose_label">Wybierz styl domyślny piosenki</string>
     <string name="style_default">Styl domyślny</string>
     <string name="style_default_for_song">Styl domyślny piosenki</string>
-    <string name="style_default_named">Styl domyślny · %1$s</string>
+    <string name="style_default_named">Domyślny · %1$s</string>
     <string name="style_default_other_meter">Ten styl jest w metrum %1$s, a piosenka w %2$s, więc może go grać tylko sekcja w metrum %1$s.</string>
     <string name="style_default_unfit">Ten styl jest w metrum %1$s, a piosenka w %2$s, więc sekcje bez własnego stylu grają automatyczny.</string>
     <string name="style_default_automatic_instead">Automatyczny, bo „%1$s” nie jest w metrum %2$s</string>

@@ -2100,12 +2100,12 @@
     <string name="backing_tab_played">Hrát v písni</string>
     <string name="backing_tab_not_played">Nehraje se v písni</string>
     <string name="backing_tab_played_choose">Vyber, zda píseň tuto tabulaturu hraje</string>
-    <string name="backing_songs_style_automatic">Výchozí styl · Automatický</string>
+    <string name="backing_songs_style_automatic">Výchozí · Automatický</string>
     <string name="backing_songs_style_choose">Vybrat</string>
     <string name="backing_songs_style_choose_label">Vybrat výchozí styl písně</string>
     <string name="style_default">Výchozí styl</string>
     <string name="style_default_for_song">Výchozí styl písně</string>
-    <string name="style_default_named">Výchozí styl · %1$s</string>
+    <string name="style_default_named">Výchozí · %1$s</string>
     <string name="style_default_other_meter">Tento styl je v taktu %1$s a píseň v taktu %2$s, takže ho může hrát jen část v taktu %1$s.</string>
     <string name="style_default_unfit">Tento styl je v taktu %1$s a píseň v taktu %2$s, takže části bez vlastního stylu hrají automatický.</string>
     <string name="style_default_automatic_instead">Automatický, protože „%1$s“ není v taktu %2$s</string>

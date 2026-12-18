@@ -2036,12 +2036,12 @@
     <string name="backing_tab_played">Lejátszás a dalban</string>
     <string name="backing_tab_not_played">Nem szól a dalban</string>
     <string name="backing_tab_played_choose">Válaszd ki, szóljon-e ez a tab a dalban</string>
-    <string name="backing_songs_style_automatic">Alapértelmezett stílus · Automatikus</string>
+    <string name="backing_songs_style_automatic">Alapértelmezett · Automatikus</string>
     <string name="backing_songs_style_choose">Kiválasztás</string>
     <string name="backing_songs_style_choose_label">A dal alapértelmezett stílusának kiválasztása</string>
     <string name="style_default">Alapértelmezett stílus</string>
     <string name="style_default_for_song">A dal alapértelmezett stílusa</string>
-    <string name="style_default_named">Alapértelmezett stílus · %1$s</string>
+    <string name="style_default_named">Alapértelmezett · %1$s</string>
     <string name="style_default_other_meter">Ez a stílus %1$s-es, a dal pedig %2$s-es, ezért csak %1$s-es rész játszhatja.</string>
     <string name="style_default_unfit">Ez a stílus %1$s-es, a dal pedig %2$s-es, ezért a saját stílus nélküli részek az automatikusat játsszák.</string>
     <string name="style_default_automatic_instead">Automatikus, mert a(z) „%1$s” nem %2$s-es</string>
