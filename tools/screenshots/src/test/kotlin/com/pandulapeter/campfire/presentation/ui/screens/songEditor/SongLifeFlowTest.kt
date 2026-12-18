@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
@@ -38,6 +39,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_update_file_name
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOME_ON_THE_RANGE
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
+import com.pandulapeter.campfire.screenshots.openEditor
 import com.pandulapeter.campfire.screenshots.openNewSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -45,6 +47,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 internal class SongLifeFlowTest {
@@ -109,6 +112,25 @@ internal class SongLifeFlowTest {
         assertEquals(setOf(HOUSE_OF_THE_RISING_SUN, HOME_ON_THE_RANGE), songFileNames())
     }
 
+    @Test
+    fun `a song saved after its file changed elsewhere keeps both versions and says where the other one is`() = runAppTest {
+        openEditor()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+        val field = onAllNodes(hasSetTextAction()).onFirst()
+        field.performTextInputSelection(TextRange(field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.length))
+        field.performTextInput("\n$LINE")
+        val song = File(songsFolder, HOUSE_OF_THE_RISING_SUN)
+        // As a sync run or another app writes it while the editor is open.
+        song.writeText(song.readText() + "\n$ELSEWHERE\n")
+        val before = songFileNames()
+
+        tap(hasContentDescription(string(Res.string.save)))
+        waitForLibrary { LINE in song.readText() && songFileNames().size == before.size + 1 }
+        val copy = (songFileNames() - before).single()
+        assertTrue(ELSEWHERE in File(songsFolder, copy).readText() && ELSEWHERE !in song.readText())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodesWithText(copy, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     private fun AppTestScope.awaitText(text: String) {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
@@ -121,5 +143,6 @@ private const val NAME = "campfire_tests-a_flow_song.cho"
 private const val NEW_TITLE = "A Renamed Flow Song"
 private const val NEW_NAME = "campfire_tests-a_renamed_flow_song.cho"
 private const val LINE = "Sung by a flow test"
+private const val ELSEWHERE = "Written on another device"
 private const val HOUSE_TITLE = "House of the Rising Sun"
 private const val TIMEOUT_MILLIS = 10_000L
