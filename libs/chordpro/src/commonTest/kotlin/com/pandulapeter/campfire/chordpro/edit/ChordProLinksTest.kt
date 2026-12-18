@@ -38,33 +38,6 @@ class ChordProLinksTest {
     }
 
     @Test
-    fun `a link is added after the header and next to the other links`() {
-        val text = "{title: T}\n{tag: Rock}\n\n[C]Line"
-
-        val withOne = ChordProLinks.addLink(text, video)
-        val withTwo = ChordProLinks.addLink(withOne, tab)
-
-        assertEquals("{title: T}\n{tag: Rock}\n{meta: link $video}\n\n[C]Line", withOne)
-        assertEquals("{title: T}\n{tag: Rock}\n{meta: link $video}\n{meta: link $tab}\n\n[C]Line", withTwo)
-    }
-
-    @Test
-    fun `adding a link the song already has or an unusable one or changes nothing`() {
-        val text = "{title: T}\n{meta: link $video}\n"
-
-        assertSame(text, ChordProLinks.addLink(text, " $video "))
-        assertSame(text, ChordProLinks.addLink(text, "not a link"))
-    }
-
-    @Test
-    fun `removing a link drops every line naming it and nothing else`() {
-        val text = "{title: T}\n{meta: link $video}\n{meta: link $tab}\n{meta:   link   $video}\n\n[C]Line"
-
-        assertEquals("{title: T}\n{meta: link $tab}\n\n[C]Line", ChordProLinks.removeLink(text, video))
-        assertSame(text, ChordProLinks.removeLink(text, "https://example.com/other"))
-    }
-
-    @Test
     fun `an address typed without its scheme is taken as https`() {
         assertEquals("https://youtu.be/abc", ChordProLinks.usableUrl(" youtu.be/abc "))
         assertEquals("http://example.com", ChordProLinks.usableUrl("http://example.com"))
@@ -164,7 +137,6 @@ class ChordProLinksTest {
     fun `a link written over several lines is removed`() {
         val text = "{title: T}\n{meta: link https://example.com/\\\n   tabs/song}\n\n[C]Line"
 
-        assertEquals("{title: T}\n\n[C]Line", ChordProLinks.removeLink(text, tab))
         assertEquals("{title: T}\n\n[C]Line", ChordProLinks.setLinks(text, emptyList()))
     }
 

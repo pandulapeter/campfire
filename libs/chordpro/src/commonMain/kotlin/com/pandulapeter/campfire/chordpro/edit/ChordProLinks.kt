@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
-import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProLink
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
@@ -26,26 +25,6 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
  * it is on: the library is the user's, and so are the addresses written into it.
  */
 public object ChordProLinks {
-
-    /**
-     * Writes a link line for [url], after the last link the file already has or, where it has none, into the header.
-     * An address [usableUrl] does not take, or one the song already links to, returns the text unchanged.
-     */
-    internal fun addLink(text: String, url: String): String {
-        val link = usableUrl(url) ?: return text
-        if (ChordProParser.parseMetadata(text).links.any { it.url == link }) return text
-        val lines = linesOf(text).toMutableList()
-        lines.add(ChordProHeaderLayout.metadataInsertionIndex(lines, ChordProMetaItems.LINK_NAME), "{meta: ${ChordProMetaItems.LINK_NAME} $link}")
-        return ChordProLines.joinLines(lines, text)
-    }
-
-    /** Drops every link line naming [url], which is more than one only in a file written by hand. */
-    internal fun removeLink(text: String, url: String): String {
-        val link = ChordProMetaItems.webUrl(url) ?: return text
-        val lines = linesOf(text)
-        val kept = lines.filterNot { line -> ChordProDirectives.matchDirective(line.trim())?.let(ChordProMetaItems::link)?.url == link }
-        return if (kept.size == lines.size) text else ChordProLines.joinLines(kept, text)
-    }
 
     /**
      * Makes [links] the links the file carries, in the order of [links], preserving every unrelated byte and the line
@@ -90,7 +69,7 @@ public object ChordProLinks {
     internal fun value(link: ChordProLink): String = ChordProDirectiveValues.name(link.name)?.let { "${link.url} $it" } ?: link.url
 
     /**
-     * [value] as the address [addLink] would write, or null where it would write nothing: trimmed, and only an `http`
+     * [value] as the address [setLinks] would write, or null where it would write nothing: trimmed, and only an `http`
      * or `https` address with no whitespace in it. An address typed without its scheme (`youtu.be/…`), which is how a
      * browser's address bar shows most of them, is taken as `https`, since a page that is only served over plain
      * `http` is rare enough to be typed out in full. That is only done where the text starts with a host, though: one
