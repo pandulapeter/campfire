@@ -34,7 +34,7 @@ The prepare-release skill regenerates it before every release. A stale profile i
 ## Recording it
 
 1. Boot the emulator: `~/Library/Android/sdk/emulator/emulator -avd Resizable_Experimental -no-snapshot-load
-   -no-boot-anim`; wait for `adb shell getprop sys.boot_completed` to be `1`. Set `ANDROID_SERIAL` if another emulator
+   -no-boot-anim -no-audio` (with sound, the tuner's step can hang the emulator on the Mac's microphone); wait for `adb shell getprop sys.boot_completed` to be `1`. Set `ANDROID_SERIAL` if another emulator
    runs. The emulator must be in English.
 2. **Uninstall `com.pandulapeter.campfire`** (never the `.debug` one): the generator installs over that id, and another
    signature or an existing library fails the install or skips the first run.
