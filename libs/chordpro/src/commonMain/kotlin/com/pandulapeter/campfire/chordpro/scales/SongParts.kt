@@ -12,13 +12,9 @@ package com.pandulapeter.campfire.chordpro.scales
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.model.Chord
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
-import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
-import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
-import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
-import com.pandulapeter.campfire.chordpro.tabs.ChordProTabTransposer
 
 /** A song read into the parts [SongScaleGroups] fits scales to: its chorded sections, their chords, and their keys. */
 internal object SongParts {
@@ -82,16 +78,8 @@ internal object SongParts {
     }
 
     /** The chords [sections] play, in order, each read once. */
-    fun playedIn(sections: List<ChordProBlock.Section>) = sections.flatMap { it.lines.flatMap { line -> line.chordNames() } }.mapNotNull { name ->
+    fun playedIn(sections: List<ChordProBlock.Section>) = sections.flatMap { it.lines.flatMap(ChordProChords::chordNamesOn) }.mapNotNull { name ->
         ChordProChords.parse(name)?.let { chord -> rootOf(name)?.let { PlayedChord(name, it, chord) } }
-    }
-
-    /** The chord names one line plays, by what kind of line it is: the walk `ChordProChords.namesIn` takes. */
-    private fun ChordProLine.chordNames(): List<String> = when (this) {
-        is ChordProLine.Lyrics -> chords.filter { !it.isAnnotation }.map { it.name }
-        is ChordProLine.Grid -> tokens.filterIsInstance<GridToken.Chord>().flatMap { ChordProTokens.cellChords(it.name) }
-        is ChordProLine.Tab -> ChordProTabTransposer.chordNames(listOf(text))
-        is ChordProLine.Verbatim, ChordProLine.Blank -> emptyList()
     }
 
     /**

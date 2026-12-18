@@ -185,7 +185,7 @@ public object ChordProChords {
         val deferred = mutableListOf<Pair<ChordProLine, Int>>()
         fun visitAll(names: List<String>, at: Int = offset) = names.all { visit(it, at) }
         fun visitBrackets(text: String?, at: Int = offset) = !includeBracketedText || text == null || visitAll(bracketedNames(text), at)
-        fun visitLine(line: ChordProLine, at: Int) = visitBrackets(line.environmentLabel, at) && visitAll(line.chordNames(), at)
+        fun visitLine(line: ChordProLine, at: Int) = visitBrackets(line.environmentLabel, at) && visitAll(chordNamesOn(line), at)
         fun visitBlocks(blocks: List<ChordProBlock>): Boolean = blocks.all { block ->
             when (block) {
                 is ChordProBlock.Section -> visitBrackets(block.label) && block.lines.all { line ->
@@ -220,11 +220,11 @@ public object ChordProChords {
             else -> null
         }
 
-    /** The chord names one line plays, by what kind of line it is. */
-    private fun ChordProLine.chordNames(): List<String> = when (this) {
-        is ChordProLine.Lyrics -> chords.filter { !it.isAnnotation }.map { it.name }
-        is ChordProLine.Grid -> tokens.filterIsInstance<GridToken.Chord>().flatMap { ChordProTokens.cellChords(it.name) }
-        is ChordProLine.Tab -> ChordProTabTransposer.chordNames(listOf(text))
+    /** The chord names [line] plays, by what kind of line it is. */
+    internal fun chordNamesOn(line: ChordProLine): List<String> = when (line) {
+        is ChordProLine.Lyrics -> line.chords.filter { !it.isAnnotation }.map { it.name }
+        is ChordProLine.Grid -> line.tokens.filterIsInstance<GridToken.Chord>().flatMap { ChordProTokens.cellChords(it.name) }
+        is ChordProLine.Tab -> ChordProTabTransposer.chordNames(listOf(line.text))
         is ChordProLine.Verbatim, ChordProLine.Blank -> emptyList()
     }
 
