@@ -708,9 +708,6 @@ class CampfireViewModel(
         if (!wasTunerShown && navigator.backStack.lastOrNull() == CampfireDestination.Tuner) tunerController.markOpenedByTap()
     }
 
-    /** See [Navigator.openOnboarding]; the settings screen's way into it, a first run's being [FirstRunController]'s. */
-    fun openOnboarding() = navigator.openOnboarding(isOpenedFromSettings = true)
-
     /** The pages the onboarding shows with the features as they are now, see [onboardingSteps]. */
     internal fun onboardingSteps(preferences: UserPreferences?) = onboardingSteps(
         canConnectSync = syncController.syncProviders.isNotEmpty(),

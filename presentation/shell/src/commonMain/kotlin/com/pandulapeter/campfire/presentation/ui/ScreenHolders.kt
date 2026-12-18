@@ -128,7 +128,7 @@ internal fun CampfireViewModel.settingsHolders() = SettingsHolders(
     userPreferences = userPreferences,
     connectSyncProvider = ::connectSyncProvider,
     exportLibrary = exportController::exportLibrary,
-    openOnboarding = this::openOnboarding,
+    openOnboarding = { navigator.openOnboarding(isOpenedFromSettings = true) },
     shareLink = exportController::shareLink,
 )
 
