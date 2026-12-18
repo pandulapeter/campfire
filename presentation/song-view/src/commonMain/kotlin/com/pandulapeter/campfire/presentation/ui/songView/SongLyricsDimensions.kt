@@ -16,8 +16,8 @@ internal val CARD_PADDING = 12.dp
 internal val HEADER_GAP = 4.dp
 
 /**
- * Under a card's title: more than [HEADER_GAP], since the title has no pill whose own padding would set its name apart
- * from the first line. Every chorus pays it in height: 8 dp already costs a long song a page in a small desktop window.
+ * Under a card's title row, outside what its backing's progress fills, so that the fill never touches the light of the
+ * first line's words. Every chorus pays it in height: 8 dp already costs a long song a page in a small desktop window.
  */
 internal val CARD_HEADER_GAP = 6.dp
 

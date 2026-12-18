@@ -255,15 +255,8 @@ private fun SectionHeading(
         }
 
         isOnCard -> CardTitleRow(
-            // The gap under the title belongs to the lines under it. A folded card is only its title, padded above and
-            // below as a header pill is, so that a folded chorus is as tall as the folded sections around it. The row is
-            // as tall as the backing's chips, which take their padding out of the card's, so the card is as tall as ever.
-            modifier = Modifier.padding(
-                start = CARD_PADDING,
-                top = (if (hasBody) CARD_PADDING else HEADER_VERTICAL_PADDING) - BACKING_CHIP_VERTICAL_PADDING,
-                end = CARD_PADDING,
-                bottom = (if (hasBody) CARD_HEADER_GAP else HEADER_VERTICAL_PADDING) - BACKING_CHIP_VERTICAL_PADDING,
-            ),
+            // The gap under the title belongs to the lines under it, so it is outside the row. A folded card is only its title.
+            modifier = Modifier.padding(bottom = if (hasBody) CARD_HEADER_GAP else 0.dp),
             header = header,
             toggle = toggle,
             style = style,
@@ -423,7 +416,9 @@ private fun SectionRun(
  * as [FoldGestures] says. It is as wide as the card and pressed as a whole, with the chevron at its far end, since a
  * card has no pill to press. What it plays ([backingPlace]) has its backing's controls after its name ([controlsPlace]),
  * as they stand beside every heading; the row keeps their height with or without them, so that they
- * never make the card taller, and shows how far it has played as a header pill does ([sectionProgress]).
+ * never make the card taller, and shows how far it has played as a header pill does ([sectionProgress]). Folded or not,
+ * it is padded above and below as a header pill is, so that its name is centered in the progress and a folded chorus is as
+ * tall as the folded sections around it.
  */
 @Composable
 private fun CardTitleRow(
@@ -436,12 +431,13 @@ private fun CardTitleRow(
     controlsPlace: BackingPlace?,
 ) = FoldGestures(toggle = toggle) { gestures ->
     SectionTitle(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .then(gestures)
             // Before the padding, so that the row fills from the card's own edge, top and start, as a pill does from its.
             .sectionProgress(backingPlace)
-            .then(modifier)
+            // The backing's chips, which the row is as tall as, take their padding out of the row's.
+            .padding(horizontal = CARD_PADDING, vertical = HEADER_VERTICAL_PADDING - BACKING_CHIP_VERTICAL_PADDING)
             .heightIn(min = backingChipHeight(style)),
         header = header,
         toggle = toggle,
