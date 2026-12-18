@@ -751,7 +751,8 @@ internal class BackingFlowTest {
 
     /** Scrolls the Backing screen's page to its part named [name], the style (headed by its name too) or the chart. */
     private fun AppTestScope.scrollToPart(name: StringResource) {
-        onNode(hasText(string(name), substring = true)).performScrollTo()
+        // Not the pill under the Chart heading, which names the chart too (in Hebrew in the heading's own form).
+        onNode(hasText(string(name), substring = true) and !hasClickAction()).performScrollTo()
         waitForIdle()
     }
 
