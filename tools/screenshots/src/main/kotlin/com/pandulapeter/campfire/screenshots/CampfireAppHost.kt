@@ -40,6 +40,7 @@ import coil3.annotation.DelicateCoilApi
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
 import com.pandulapeter.campfire.presentation.ui.CampfireApp
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
+import com.pandulapeter.campfire.presentation.ui.components.LocalIsPlayInvitationShown
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.presentation.ui.platform.LocalFilePicker
@@ -164,6 +165,8 @@ internal class CampfireAppHost(
         LocalSavedStateRegistryOwner provides owner,
         LocalFilePicker provides filePicker,
         LocalPlatformWindowInsets provides DeviceInsets(chrome, density, keyboardHeight),
+        // The rings go on until something plays, and nothing rendered here could then come to rest.
+        LocalIsPlayInvitationShown provides false,
     ) {
         val viewModel = koinViewModel<CampfireViewModel>()
         SideEffect { onViewModel(viewModel) }

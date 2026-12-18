@@ -53,6 +53,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProToolbar.rememberSheetMu
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.only
+import com.pandulapeter.campfire.presentation.ui.components.playInvitation
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import kotlinx.coroutines.flow.StateFlow
 
@@ -174,7 +175,7 @@ fun BackingWorkbench(
             )
         }
     } else {
-        Column(modifier = outer) {
+        Column(modifier = outer.playInvitation(isStopped = !isPlaying, contentPadding = contentPadding)) {
             if (isBackingShown) transport {
                 VisualTextToggle(
                     isTextShown = isTextShown,

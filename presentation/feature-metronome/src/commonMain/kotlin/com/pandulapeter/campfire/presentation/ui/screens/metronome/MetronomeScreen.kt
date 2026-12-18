@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.navigation.ScrollToTopOnRequest
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
 import com.pandulapeter.campfire.presentation.ui.components.only
+import com.pandulapeter.campfire.presentation.ui.components.playInvitation
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomePanel
 import com.pandulapeter.campfire.presentation.ui.components.controls.TimeSignaturePicker
@@ -80,7 +81,11 @@ fun MetronomeScreen(
     Column(
         // A metronome is practised with both hands on the instrument, and a screen that dims and locks takes the beat row
         // with it.
-        modifier = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(contentPadding.only(top = true))
+            .playInvitation(isStopped = !isPlaying, contentPadding = contentPadding)
+            .then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
     ) {
         val panel = rememberMetronomePanelState(holders.metronomeController, holders.libraryState, holders.songTextStore)
         MetronomePanel(
