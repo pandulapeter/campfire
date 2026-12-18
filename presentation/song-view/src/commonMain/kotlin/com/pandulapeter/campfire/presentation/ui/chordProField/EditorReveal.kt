@@ -12,6 +12,20 @@ package com.pandulapeter.campfire.presentation.ui.chordProField
 import kotlin.math.roundToInt
 
 /**
+ * How a sheet over the editor's field divides the field's pane: its top [uncoveredHeight] and the [coveredRoom] under the
+ * sheet, never negative. The two are measured together: the pane can be resized (the window, the keyboard) while a
+ * measurement waits to settle, and the room worked out from the height of one pane and the viewport of another can be less
+ * than nothing, which no padding can be.
+ */
+internal data class UncoveredPane(val uncoveredHeight: Float, val coveredRoom: Float)
+
+/** The [UncoveredPane] of a pane [viewportHeight] tall from [viewportTop], under a sheet from [sheetTop], both on the screen. */
+internal fun uncoveredPane(sheetTop: Float, viewportTop: Float, viewportHeight: Int): UncoveredPane {
+    val uncoveredHeight = (sheetTop - viewportTop).coerceIn(0f, viewportHeight.toFloat())
+    return UncoveredPane(uncoveredHeight = uncoveredHeight, coveredRoom = viewportHeight - uncoveredHeight)
+}
+
+/**
  * Where to scroll the editor's field so that the line from [lineTop] to [lineBottom] is inside the top [uncoveredHeight]
  * of the pane, the part a sheet over the field leaves uncovered, or null where the line is there already (a match on the
  * screen does not move the text under the eye that has found it) or where there is no room at all. The line is put

@@ -136,11 +136,11 @@ fun ChordProTextField(
         val currentMatch = snapshotFlow { searchHighlights()?.let { it.matchStarts.getOrNull(it.currentIndex) } }
         // Settled before it counts, so that the sheet sliding in and the keyboard animating do not start a scroll on
         // every frame. A new match is revealed at once.
-        val uncoveredHeight = snapshotFlow {
-            searchSheetTop()?.let { (it - viewportTop).coerceIn(0f, scrollState.viewportSize.toFloat()) }
+        val uncoveredPane = snapshotFlow {
+            searchSheetTop()?.let { uncoveredPane(sheetTop = it, viewportTop = viewportTop, viewportHeight = scrollState.viewportSize) }
         }.debounce(UNCOVERED_HEIGHT_SETTLING_MILLIS)
-        combine(currentMatch, uncoveredHeight, ::Pair).collectLatest { (offset, height) ->
-            val room = height?.let { scrollState.viewportSize - it } ?: 0f
+        combine(currentMatch, uncoveredPane, ::Pair).collectLatest { (offset, pane) ->
+            val room = pane?.coveredRoom ?: 0f
             if (room > coveredRoom) {
                 // Grown before the reveal: a scroll is clamped to the maximum of each of its frames, and one started
                 // before the room is laid out stops short of it.
@@ -153,7 +153,7 @@ fun ChordProTextField(
                 if (scrollState.value > newMax) scrollState.animateScrollTo(newMax)
                 coveredRoom = room
             }
-            if (offset == null || height == null) return@collectLatest
+            if (offset == null || pane == null) return@collectLatest
             val layout = textLayout.getResult() ?: return@collectLatest
             revealOffset(
                 offset = offset,
@@ -162,7 +162,7 @@ fun ChordProTextField(
                 horizontalScrollState = horizontalScrollState,
                 textLeft = textLeft,
                 isRightToLeft = isLatestRightToLeft,
-                uncoveredHeight = height,
+                uncoveredHeight = pane.uncoveredHeight,
                 margin = margin,
             )
         }

@@ -16,6 +16,17 @@ import kotlin.test.assertNull
 class EditorRevealTest {
 
     @Test
+    fun `a sheet divides the pane between the part above it and the room under it`() {
+        assertEquals(UncoveredPane(uncoveredHeight = 324f, coveredRoom = 196f), uncoveredPane(sheetTop = 444f, viewportTop = 120f, viewportHeight = 520))
+    }
+
+    @Test
+    fun `a sheet below the pane covers nothing and one above it covers all of it`() {
+        assertEquals(UncoveredPane(uncoveredHeight = 240f, coveredRoom = 0f), uncoveredPane(sheetTop = 640f, viewportTop = 120f, viewportHeight = 240))
+        assertEquals(UncoveredPane(uncoveredHeight = 0f, coveredRoom = 240f), uncoveredPane(sheetTop = 100f, viewportTop = 120f, viewportHeight = 240))
+    }
+
+    @Test
     fun `a line inside the uncovered strip is not moved`() {
         assertNull(revealTarget(lineTop = 1_050f, lineBottom = 1_100f, scroll = 1_000, uncoveredHeight = 200f, margin = 48f))
     }

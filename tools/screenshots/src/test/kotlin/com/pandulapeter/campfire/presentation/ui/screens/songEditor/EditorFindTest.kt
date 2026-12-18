@@ -22,16 +22,19 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_editor_find
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_and_replace
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_match_count
+import com.pandulapeter.campfire.presentation.resources.song_editor_find_previous
 import com.pandulapeter.campfire.presentation.resources.song_editor_find_query
 import com.pandulapeter.campfire.presentation.resources.song_editor_replace_all
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -99,6 +102,27 @@ internal class EditorFindTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() == first to total }
     }
 
+    @Test
+    fun `stepping to the previous match right after the window has become shorter keeps the editor open`() = runAppTest {
+        assertMenuEntryOpensOnSelection(Res.string.song_editor_find)
+        val field = onNode(hasSetTextAction() and !hasAnyAncestor(isDialog()))
+        resizeWindow(TALL_WINDOW.width, TALL_WINDOW.height)
+        waitForIdle()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() != null }
+        val (first, total) = matchCount()!!
+        // The field makes room under its last line for the sheet once that has settled, after a delay in real time.
+        val height = field.fetchSemanticsNode().size.height
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { field.fetchSemanticsNode().size.height > height }
+        // Stepped by hand, so that the match changes before the search has settled on how much of the shorter pane it leaves.
+        mainClock.autoAdvance = false
+        resizeWindow(TestWindow.PHONE_ON_ITS_SIDE.width, TestWindow.PHONE_ON_ITS_SIDE.height)
+        repeat(3) { mainClock.advanceTimeByFrame() }
+        onNode(hasContentDescription(string(Res.string.song_editor_find_previous)) and hasClickAction()).performClick()
+        repeat(3) { mainClock.advanceTimeByFrame() }
+        mainClock.autoAdvance = true
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() == (first - 2).mod(total) + 1 to total }
+    }
+
     /** Which match the search is on and of how many, as its sheet says. */
     private fun AppTestScope.matchCount(): Pair<Int, Int>? {
         val pattern = Regex(string(Res.string.song_editor_find_match_count, 1, 2).split('1', '2').joinToString("(\\d+)") { Regex.escape(it) })
@@ -152,6 +176,7 @@ internal class EditorFindTest {
     }
 }
 
+private val TALL_WINDOW = TestWindow(width = 800.dp, height = 1280.dp)
 private const val RISING_SUN_TITLE = "House of the Rising Sun"
 private const val SELECTED = "Rising"
 private const val TIMEOUT_MILLIS = 10_000L
