@@ -59,6 +59,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.songView.GridBarProgress
+import com.pandulapeter.campfire.presentation.ui.songView.LIT_TRACK_ALPHA
 import com.pandulapeter.campfire.presentation.ui.songView.dimmedOncePlayed
 import org.jetbrains.compose.resources.painterResource
 
@@ -221,9 +222,6 @@ private val LANE_CELL_MIN_WIDTH = 16.dp
 private val LANE_CELL_PADDING = 2.dp
 private val LANE_BAR_CORNER = 8.dp
 private val LANE_BAR_SHAPE = RoundedCornerShape(LANE_BAR_CORNER)
-
-/** How strong the track of a bar heard is against its fill, as song details draws a grid's. */
-private const val LIT_TRACK_ALPHA = 0.4f
 
 /** The room either end of a bar keeps for a repeat sign, so that every bar is laid out alike whether it has one or not. */
 private val REPEAT_SIGN_ROOM = 6.dp

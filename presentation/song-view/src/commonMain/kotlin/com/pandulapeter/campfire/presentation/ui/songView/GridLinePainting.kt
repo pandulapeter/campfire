@@ -145,4 +145,5 @@ private fun DrawScope.drawVolta(label: TextLayoutResult, placed: PlacedGridBar, 
     drawText(label, color = color, topLeft = Offset(placed.x + metrics.segmentPadding, y + (bottom - y - label.size.height) / 2))
 }
 
-private const val LIT_TRACK_ALPHA = 0.4f
+/** How strong the track of a bar heard is against its fill, in a song's grid and in a style's lane alike. */
+internal const val LIT_TRACK_ALPHA = 0.4f

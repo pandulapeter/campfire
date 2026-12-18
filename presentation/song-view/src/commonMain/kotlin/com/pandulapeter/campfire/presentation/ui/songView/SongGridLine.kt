@@ -95,4 +95,5 @@ internal fun SongGridLine(
 }
 
 private const val HOLD_ALPHA = 0.35f
-private const val VOLTA_TEXT_SCALE = 0.6f
+/** How large a volta's number is drawn against the grid's text, on the page and in the PDF alike. */
+internal const val VOLTA_TEXT_SCALE = 0.6f

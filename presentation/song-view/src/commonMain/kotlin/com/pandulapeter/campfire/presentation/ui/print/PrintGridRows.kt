@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.PlacedGridBar
 import com.pandulapeter.campfire.presentation.ui.songLayout.gridBarLinesOf
 import com.pandulapeter.campfire.presentation.ui.songLayout.gridSegmentLabel
 import com.pandulapeter.campfire.presentation.ui.songLayout.repeatSpan
+import com.pandulapeter.campfire.presentation.ui.songView.VOLTA_TEXT_SCALE
 
 /**
  * A run of grid lines drawn as the screen draws them, by the same [GridBarLayout] in points: a row per line, its bars
@@ -173,7 +174,6 @@ private fun ChordProLine.Grid.writtenText() = tokens.joinToString(" ") { token -
 
 /** The height of one line of text in ems, which the texts are centred in their boxes by. */
 private const val TEXT_HEIGHT = 1.2f
-private const val VOLTA_TEXT_SCALE = 0.6f
 private const val FILL_GRAY = 245
 private const val BOX_GRAY = 160
 private const val DIVIDER_GRAY = 215
