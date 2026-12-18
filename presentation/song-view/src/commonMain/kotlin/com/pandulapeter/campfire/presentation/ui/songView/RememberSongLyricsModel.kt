@@ -35,6 +35,8 @@ import kotlinx.coroutines.withContext
  * searched shapes the in-place one went without. Every later model is built on [Dispatchers.Default] whole, with the
  * one before it staying on screen until it is ready. A change that arrives meanwhile cancels the wait, although not the
  * parse or the search itself, which are not cooperative: that one finishes in the background and its result is dropped.
+ * Inputs that differ from the ones on screen only in their tunes (a tune heard after its page opened) build no song
+ * again: the model on screen is given its plays anew ([SongLyricsModel.withBackingTunes]), its sections the very same.
  *
  * The background result is applied once the screen is quiet ([SongModelBuild.isQuiet]): built early, it stays off the main
  * thread, and applied late, its layout stays off the frames of the push and of a swipe. Held meanwhile, it is what a
@@ -67,7 +69,9 @@ fun rememberSongLyricsModel(
         val built = state.value
         val model = when {
             built == null || built.first != inputs ->
-                cache?.get(inputs)?.takeUnless { it.hasPendingShapes } ?: withContext(Dispatchers.Default) { latestPrepare(inputs, true) }
+                cache?.get(inputs)?.takeUnless { it.hasPendingShapes } ?: withContext(Dispatchers.Default) {
+                    built?.takeIf { it.first.copy(tunes = inputs.tunes) == inputs }?.second?.withTunesOf(inputs) ?: latestPrepare(inputs, true)
+                }
             built.second.hasPendingShapes -> withContext(Dispatchers.Default) { built.second.withSearchedShapes() }
             else -> return@LaunchedEffect
         }
@@ -89,3 +93,7 @@ private class InPlaceSongLyricsModel {
     var built: Pair<SongLyricsInputs, SongLyricsModel>? = null
     var held: Pair<SongLyricsInputs, SongLyricsModel>? = null
 }
+
+/** This model, its shapes searched, with the plays of [inputs]' tunes: what [inputs] build where only their tunes are new. */
+private fun SongLyricsModel.withTunesOf(inputs: SongLyricsInputs) =
+    (if (hasPendingShapes) withSearchedShapes() else this).withBackingTunes(inputs.text, inputs.tabs?.player, inputs.tunes)

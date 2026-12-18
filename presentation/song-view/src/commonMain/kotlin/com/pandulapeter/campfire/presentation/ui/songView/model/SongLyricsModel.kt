@@ -84,29 +84,28 @@ class SongLyricsModel(
      * This model with its pending shapes found: the very same song and sections, so that only the Chords section is
      * measured again, at the size it already had.
      */
-    fun withSearchedShapes() = SongLyricsModel(
-        song = song,
-        sections = sections,
-        isCut = isCut,
-        shouldShowChords = shouldShowChords,
-        notation = notation,
-        chords = chordTuning?.let { chords.withSearchedShapes(it) } ?: chords,
-        chordTuning = chordTuning,
-        hasChords = hasChords,
-        scaleGroups = scaleGroups,
-        notationChords = notationChords,
-        capoNaming = capoNaming,
-        joinedTimings = joinedTimings,
-        backingPlays = backingPlays,
-    )
+    fun withSearchedShapes() = with(chords = chordTuning?.let { chords.withSearchedShapes(it) } ?: chords)
 
     /**
      * This model with no section headed, for a piece of a song drawn under a name of its own (the editor's Visual pane's
      * tabs and tunes): a section nothing but tablature or notation is then headed by nothing, as no fold toggle is offered.
      */
-    fun withoutHeaders() = SongLyricsModel(
+    fun withoutHeaders() = with(sections = sections.map { if (it is RenderSection.Lines) it.copy(header = null) else it })
+
+    /**
+     * This model with its backing's plays read again of the song's [text] and [tabs] once its ABC [tunes] are heard
+     * ([songBackingPlaysOf]): the very same song and sections, so that a tune arriving after its page builds no song
+     * again and lays nothing out but the play buttons it brings.
+     */
+    fun withBackingTunes(text: String, tabs: TabPlayer?, tunes: Map<Int, PlayableTune>) = with(backingPlays = songBackingPlaysOf(song, text, tabs, tunes))
+
+    private fun with(
+        sections: List<RenderSection> = this.sections,
+        chords: List<SongChord> = this.chords,
+        backingPlays: SongBackingPlays? = this.backingPlays,
+    ) = SongLyricsModel(
         song = song,
-        sections = sections.map { if (it is RenderSection.Lines) it.copy(header = null) else it },
+        sections = sections,
         isCut = isCut,
         shouldShowChords = shouldShowChords,
         notation = notation,

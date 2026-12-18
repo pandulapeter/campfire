@@ -27,34 +27,46 @@ import kotlinx.coroutines.withContext
  * The ABC tunes of the song [text] as its backing plays them, by `PlayableTune.environment`: each performed by the app's
  * renderer at its key change (`WrittenTune.transpose`), the backing moving it to the song's pitch. Empty until they are
  * heard, as a tune's drawing arrives, and for a tune the backing cannot play (no meter, refused), which then plays
- * nothing; the page's plays and its backing are both handed this one map. None is performed where the song's backing
- * is not [isPlayed] at all (the Backing tracks switch off).
+ * nothing; the page's plays and its backing are both handed this one map. A text heard before has its tunes from the
+ * first composition, so a song opened again is built once, with its tunes' play buttons. None is performed where the
+ * song's backing is not [isPlayed] at all (the Backing tracks switch off).
  */
 @Composable
 fun rememberPlayableTunes(text: String, isPlayed: Boolean = true): Map<Int, PlayableTune> {
     val renderer = LocalAbcRenderer.current
-    val tunes by produceState(initialValue = emptyMap(), text, renderer, isPlayed) {
+    val isHeard = isPlayed && renderer != null
+    val tunes by produceState(initialValue = if (isHeard) PlayableTunes.heardIn(text).orEmpty() else emptyMap(), text, renderer, isPlayed) {
         // The tunes of the text before stay until these are heard, so a tune being edited keeps playing; a text with none
         // left has none at once, or its page would go on naming tunes it no longer holds.
-        value = if (isPlayed && renderer != null && text.contains(ABC, ignoreCase = true)) playableTunesOf(text, renderer) else emptyMap()
+        value = renderer?.takeIf { isPlayed && text.contains(ABC, ignoreCase = true) }?.let { PlayableTunes.of(text, it) } ?: emptyMap()
     }
     return tunes
 }
 
-private suspend fun playableTunesOf(text: String, renderer: AbcRenderer): Map<Int, PlayableTune> {
-    val written = withContext(Dispatchers.Default) { ChordProTunes.tunesOf(ChordProParser.parse(text)) }
-    return written.withIndex().mapNotNull { (environment, tune) -> PlayableTunes.of(tune, renderer)?.copy(environment = environment) }.associateBy { it.environment }
-}
-
 /**
  * The tunes heard so far, the app's, by their text and key change, so that a song played again, or another page of the
- * same song, performs none again. In the order last used, as `NotationCache` keeps its renderings; a tune the backing
- * cannot play is kept too, as null.
+ * same song, performs none again, and the last songs' own by their whole text ([heardIn]). In the order last used, as
+ * `NotationCache` keeps its renderings; a tune the backing cannot play is kept too, as null. Read and written on the
+ * main thread alone, as compositions and their effects are.
  */
 private object PlayableTunes {
     private val heard = LinkedHashMap<WrittenTune, PlayableTune?>()
+    private val songs = LinkedHashMap<String, Map<Int, PlayableTune>>()
 
-    suspend fun of(tune: WrittenTune, renderer: AbcRenderer): PlayableTune? {
+    /** The tunes of the song [text] as [of] last heard them, null where it has not been heard. */
+    fun heardIn(text: String): Map<Int, PlayableTune>? = songs[text]
+
+    /** The tunes of the song [text] by their environment, each performed by [renderer] unless heard before. */
+    suspend fun of(text: String, renderer: AbcRenderer): Map<Int, PlayableTune> {
+        val written = withContext(Dispatchers.Default) { ChordProTunes.tunesOf(ChordProParser.parse(text)) }
+        val tunes = written.withIndex().mapNotNull { (environment, tune) -> of(tune, renderer)?.copy(environment = environment) }.associateBy { it.environment }
+        songs.remove(text)
+        songs[text] = tunes
+        while (songs.size > MAX_SONGS) songs.remove(songs.keys.first())
+        return tunes
+    }
+
+    private suspend fun of(tune: WrittenTune, renderer: AbcRenderer): PlayableTune? {
         if (tune in heard) return heard.remove(tune).also { heard[tune] = it }
         val playable = when (val performance = renderer.perform(tune.text, tune.transpose)) {
             is AbcPerformance.Tunes -> playableTuneOf(environment = 0, tunes = performance.tunes).also { playable ->
@@ -74,3 +86,6 @@ private object PlayableTunes {
 
 private const val ABC = "abc"
 private const val MAX_TUNES = 32
+
+/** The songs whose tunes are kept by their text: a setlist's page and its neighbours, plus a few opened again, as the models kept. */
+private const val MAX_SONGS = 8
