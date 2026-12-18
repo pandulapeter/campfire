@@ -15,11 +15,16 @@
 set -e
 cd "$(git rev-parse --show-toplevel)"
 . "$(dirname "$0")/lib.sh"
+# Whether files besides Markdown are untracked or differ from the index, or from the commit given: Gradle builds the
+# working tree, so such a file would be built along with what is being checked.
+differs_beyond_markdown() {
+    ! git diff --quiet "$@" -- . ':(exclude)*.md' ||
+        [ -n "$(git ls-files --others --exclude-standard | grep -vE '\.md$' || true)" ]
+}
 # --branch checks the commit checked out instead, for commits made with CAMPFIRE_DEFER_GRADLE=1 (pre-commit): run once
 # on the last of them, with nothing staged or changed beside it, before they land.
 if [ "${1:-}" = --branch ]; then
-    if ! git diff --quiet HEAD -- . ':(exclude)*.md' ||
-        [ -n "$(git ls-files --others --exclude-standard | grep -vE '\.md$' || true)" ]; then
+    if differs_beyond_markdown HEAD; then
         echo "Files besides Markdown differ from the commit checked out and would be built along with it; commit or move them first." >&2
         exit 1
     fi
@@ -33,8 +38,7 @@ if [ -z "$(staged_code)" ]; then
     exit 0
 fi
 # Gradle builds the working tree, so what it checked is the staged tree only while nothing else is there to build.
-if ! git diff --quiet -- . ':(exclude)*.md' ||
-    [ -n "$(git ls-files --others --exclude-standard | grep -vE '\.md$' || true)" ]; then
+if differs_beyond_markdown; then
     echo "Unstaged or untracked files besides Markdown would be built along with the staged ones; stage or move them first." >&2
     git diff --name-only -- . ':(exclude)*.md' >&2
     git ls-files --others --exclude-standard | grep -vE '\.md$' >&2 || true
