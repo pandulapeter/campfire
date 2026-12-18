@@ -70,9 +70,9 @@ it draws, `grid/` places it.
 - **A tab's backing**: its chip plays the song from it unless its file leaves it out (`play="false"`), else loops it
   alone. Every fret, as every note of a tune, is lit in its turn by the beat heard and the tempo, and never past the
   beat heard; a fret is lit whole at once, as it is struck, only the one before it fading out (a digit crossfading
-  into its colour reads as late), a tune's note crossfades, one shorter than the crossfade cutting it short; a moment the move to the reader's strings dropped is not
-  lit. A section sung over a tab lights its own chords, never the tab. A tab looping alone dims nothing and lights no
-  section's words: its loop counts bars of its own.
+  into its colour reads as late), a tune's note crossfades, one shorter than the crossfade cutting it short; a moment
+  the move to the reader's strings dropped is not lit. A section sung over a tab lights its own chords, never the tab.
+  A tab looping alone dims nothing and lights no section's words: its loop counts bars of its own.
 
 ### The song's chords and scales
 
