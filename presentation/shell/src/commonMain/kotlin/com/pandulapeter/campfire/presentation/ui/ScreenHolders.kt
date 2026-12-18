@@ -67,8 +67,10 @@ internal fun CampfireViewModel.metronomeHolders() = MetronomeHolders(
     libraryState = libraryState,
     metronomeController = metronomeController,
     navigator = navigator,
+    preferencesController = preferencesController,
     songTextStore = songTextStore,
     selectTopLevelDestination = this::selectTopLevelDestination,
+    userPreferences = userPreferences,
 )
 
 /** The holders the Backing screen takes. */
@@ -77,6 +79,7 @@ internal fun CampfireViewModel.backingHolders() = BackingHolders(
     dialogHost = dialogHost,
     metronomeController = metronomeController,
     navigator = navigator,
+    preferencesController = preferencesController,
     userPreferences = userPreferences,
     selectTopLevelDestination = this::selectTopLevelDestination,
 )

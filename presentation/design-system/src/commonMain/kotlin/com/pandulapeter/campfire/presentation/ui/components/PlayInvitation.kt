@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -41,28 +43,34 @@ val LocalIsPlayInvitationShown = staticCompositionLocalOf { true }
  * Draws the eye to the play button of a top level screen whose main action it is, standing on the New button's spot at
  * the window's end, far from what a wide window shows in its middle: a halo around the button as large as the screen,
  * behind its content, of discs in the primary color laid one over the other, each closing in on the button, so that
- * the halo is the deeper the nearer the button is. For the screen's root, inside its top inset, so that the halo is
+ * the halo is the deeper the nearer the button is. For the screen's root, outside its top inset, so that the halo is
  * behind everything the screen draws.
  *
- * The halo is the screen's from its first frame, arriving with it, never faded in after it. It goes on until something
- * plays (the owner's), and then drains into the button, each disc by its own way there, the nearest first; it is over
- * for as long as the screen is shown, since whoever started the sound knows where the button is. It keeps a pace of its
- * own, since a silent pulse in the click's tempo would read as a click playing muted. The Tuner's reference tone, on the
- * same spot, has none: it is not its screen's main action.
+ * The halo is the screen's from its first frame, arriving with it, never faded in after it. It is onboarding (the
+ * owner's): it goes on until the screen first plays, then drains into the button, each disc by its own way there, the
+ * nearest first, and is never drawn on that screen again, since whoever started the sound knows where the button is. It
+ * keeps a pace of its own, since a silent pulse in the click's tempo would read as a click playing muted. The Tuner's
+ * reference tone, on the same spot, has none: it is not its screen's main action.
  *
+ * @param isInvited Whether the screen has never played on this device, as its caller remembers it.
  * @param isStopped Whether the button would start the sound, which is when it is worth pointing at.
- * @param contentPadding The screen's insets, whose end one the button keeps clear of.
+ * @param onPlayed Called once the screen first plays, for the caller to remember it.
+ * @param contentPadding The screen's insets, whose top and end ones the button keeps clear of.
  */
 @Composable
 fun Modifier.playInvitation(
+    isInvited: Boolean,
     isStopped: Boolean,
+    onPlayed: () -> Unit,
     contentPadding: PaddingValues,
 ): Modifier {
     if (!LocalIsPlayInvitationShown.current) return this
     val closing = remember { Animatable(0f) }
     // How much of the way from the screen's furthest corner to the button the discs have been drained by: all of it
-    // from the start on a screen opened playing, which has no halo.
-    val drained = remember { Animatable(if (isStopped) 0f else 1f) }
+    // from the start on a screen that has played before or is opened playing, which has no halo.
+    val drained = remember { Animatable(if (isInvited && isStopped) 0f else 1f) }
+    val currentIsInvited by rememberUpdatedState(isInvited)
+    val currentOnPlayed by rememberUpdatedState(onPlayed)
     LaunchedEffect(isStopped) {
         if (isStopped && drained.value == 0f) {
             // Each disc shrinks to the size of the next one in and the round starts over, which no eye can tell from
@@ -72,6 +80,7 @@ fun Modifier.playInvitation(
                 closing.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = DISC_MILLIS, easing = LinearEasing))
             }
         } else {
+            if (!isStopped && currentIsInvited) currentOnPlayed()
             // Also for a sound stopped again before the halo had drained, which would else stand half drained.
             drained.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = DRAIN_MILLIS, easing = FastOutLinearInEasing))
         }
@@ -82,7 +91,7 @@ fun Modifier.playInvitation(
         val fromEnd = (contentPadding.calculateEndPadding(layoutDirection) + NEW_ITEM_BUTTON_END_INSET + NEW_ITEM_BUTTON_SIZE / 2).toPx()
         val center = Offset(
             x = if (layoutDirection == LayoutDirection.Ltr) size.width - fromEnd else fromEnd,
-            y = (NEW_ITEM_BUTTON_TOP_INSET + NEW_ITEM_BUTTON_SIZE / 2).toPx(),
+            y = (contentPadding.calculateTopPadding() + NEW_ITEM_BUTTON_TOP_INSET + NEW_ITEM_BUTTON_SIZE / 2).toPx(),
         )
         // As far as the corner furthest from the button, so that the halo leaves no part of the screen out.
         val reach = hypot(max(center.x, size.width - center.x), max(center.y, size.height - center.y))

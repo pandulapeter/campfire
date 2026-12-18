@@ -10,11 +10,14 @@
 package com.pandulapeter.campfire.presentation.ui.screens.metronome
 
 import androidx.compose.runtime.Immutable
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
+import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * What the Metronome screen uses of the view model, which the shell hands it so that no file of the screen takes the view
@@ -25,6 +28,8 @@ data class MetronomeHolders(
     val libraryState: LibraryState,
     val metronomeController: MetronomeController,
     val navigator: Navigator,
+    val preferencesController: PreferencesController,
     val songTextStore: SongTextStore,
     val selectTopLevelDestination: (CampfireDestination.TopLevel) -> Unit,
+    val userPreferences: StateFlow<UserPreferences?>,
 )

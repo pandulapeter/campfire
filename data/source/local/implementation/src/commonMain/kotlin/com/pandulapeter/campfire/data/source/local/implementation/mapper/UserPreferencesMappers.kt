@@ -123,6 +123,8 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     songOpens = SongOpens(count = songOpenCount.coerceAtLeast(0), dayCount = songOpenDayCount.coerceAtLeast(0), lastEpochDay = lastSongOpenEpochDay),
     isSpreadTheWordShown = isSpreadTheWordShown,
     isChristmasCardDismissed = isChristmasCardDismissed,
+    isMetronomePlayed = isMetronomePlayed,
+    isBackingPlayed = isBackingPlayed,
     updateCheck = UpdateCheck(
         lastEpochDay = lastUpdateCheckEpochDay,
         latestVersion = latestUpdateVersion?.takeIf { it.isNotBlank() },
@@ -215,6 +217,8 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     lastSongOpenEpochDay = songOpens.lastEpochDay,
     isSpreadTheWordShown = isSpreadTheWordShown,
     isChristmasCardDismissed = isChristmasCardDismissed,
+    isMetronomePlayed = isMetronomePlayed,
+    isBackingPlayed = isBackingPlayed,
     lastUpdateCheckEpochDay = updateCheck.lastEpochDay,
     latestUpdateVersion = updateCheck.latestVersion,
     dismissedUpdateVersion = updateCheck.dismissedVersion,

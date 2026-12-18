@@ -436,6 +436,19 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
+    fun `a first play on the Metronome and Backing screens survives saving and reloading`() {
+        val fresh = UserPreferencesDocumentFormat.decode("{}").document.toModel()
+        assertEquals(false, fresh.isMetronomePlayed)
+        assertEquals(false, fresh.isBackingPlayed)
+        val metronome = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(fresh.copy(isMetronomePlayed = true).toDocument())).document.toModel()
+        assertEquals(true, metronome.isMetronomePlayed)
+        assertEquals(false, metronome.isBackingPlayed)
+        val backing = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(fresh.copy(isBackingPlayed = true).toDocument())).document.toModel()
+        assertEquals(true, backing.isBackingPlayed)
+        assertEquals(false, backing.isMetronomePlayed)
+    }
+
+    @Test
     fun `the Backing screen starts on Visual and its Text survives saving and reloading`() {
         assertEquals(false, UserPreferencesDocumentFormat.decode("{}").document.toModel().isBackingTextShown)
         val preferences = UserPreferencesDocument().toModel().copy(isBackingTextShown = true)

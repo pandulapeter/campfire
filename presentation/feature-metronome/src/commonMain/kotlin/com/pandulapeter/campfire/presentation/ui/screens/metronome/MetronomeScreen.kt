@@ -70,6 +70,7 @@ fun MetronomeScreen(
 ) {
     val playback by holders.metronomeController.metronomePlayback.collectAsStateWithLifecycle()
     val isPlaying = playback is MetronomePlayback.Playing
+    val preferences by holders.userPreferences.collectAsStateWithLifecycle()
     val scrollState = rememberRetainedScrollState(scrollPosition)
     StopSoundOnBack(controller = holders.metronomeController, playback = holders.navigator.playback)
     ScrollToTopOnRequest(
@@ -83,8 +84,13 @@ fun MetronomeScreen(
         // with it.
         modifier = modifier
             .fillMaxSize()
+            .playInvitation(
+                isInvited = preferences?.isMetronomePlayed == false,
+                isStopped = !isPlaying,
+                onPlayed = holders.preferencesController::rememberMetronomePlayed,
+                contentPadding = contentPadding,
+            )
             .padding(contentPadding.only(top = true))
-            .playInvitation(isStopped = !isPlaying, contentPadding = contentPadding)
             .then(if (isPlaying) Modifier.keepScreenOn() else Modifier),
     ) {
         val panel = rememberMetronomePanelState(holders.metronomeController, holders.libraryState, holders.songTextStore)

@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
+import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -29,6 +30,7 @@ data class BackingHolders(
     val dialogHost: DialogHost,
     val metronomeController: MetronomeController,
     val navigator: Navigator,
+    val preferencesController: PreferencesController,
     val userPreferences: StateFlow<UserPreferences?>,
     val selectTopLevelDestination: (CampfireDestination.TopLevel) -> Unit,
 )

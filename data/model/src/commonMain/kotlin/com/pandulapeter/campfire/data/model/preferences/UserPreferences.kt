@@ -348,6 +348,13 @@ data class UserPreferences(
     val isSpreadTheWordShown: Boolean = false,
     /** Whether the songs screen's December card offering the Christmas setlist was closed on this device, which is for good. Never exported or synced. */
     val isChristmasCardDismissed: Boolean = false,
+    /**
+     * Whether a click was ever started on the Metronome tab on this device, after which the halo pointing at its play
+     * button is never drawn again. Never exported or synced.
+     */
+    val isMetronomePlayed: Boolean = false,
+    /** [isMetronomePlayed] for the Backing screen and its backing. Never exported or synced. */
+    val isBackingPlayed: Boolean = false,
     /** What the update check remembers on this device, see [UpdateCheck]. Never exported or synced. */
     val updateCheck: UpdateCheck = UpdateCheck(),
     val isImportUnfinished: Boolean = false,

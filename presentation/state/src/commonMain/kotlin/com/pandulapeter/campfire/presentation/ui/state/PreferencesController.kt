@@ -173,6 +173,12 @@ class PreferencesController(
     /** Closes the Christmas card of the songs screen for good, next December's included. */
     fun dismissChristmasCard() = changeUserPreferences { copy(isChristmasCardDismissed = true) }
 
+    /** Remembers on this device that the Metronome tab has played, which ends the halo around its play button for good. */
+    fun rememberMetronomePlayed() = changeUserPreferences { copy(isMetronomePlayed = true) }
+
+    /** [rememberMetronomePlayed] for the Backing screen. */
+    fun rememberBackingPlayed() = changeUserPreferences { copy(isBackingPlayed = true) }
+
     fun setMetronomeEnabled(value: Boolean) = changeUserPreferences { copy(isMetronomeEnabled = value) }
 
     fun setTunerEnabled(value: Boolean) = changeUserPreferences { copy(isTunerEnabled = value) }

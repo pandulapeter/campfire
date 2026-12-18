@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.metronome.StopSoundOnBack
 import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
+import com.pandulapeter.campfire.presentation.ui.components.playInvitation
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
@@ -58,8 +59,15 @@ fun BackingScreen(
     )
     StopSoundOnBack(controller = controller, playback = holders.navigator.playback)
     StyleSavingHost(styles = styles)
+    val isPlaying by session.player.isPlaying.collectAsStateWithLifecycle()
+    val preferences by holders.userPreferences.collectAsStateWithLifecycle()
     BackingWorkbench(
-        modifier = modifier,
+        modifier = modifier.playInvitation(
+            isInvited = preferences?.isBackingPlayed == false,
+            isStopped = !isPlaying,
+            onPlayed = holders.preferencesController::rememberBackingPlayed,
+            contentPadding = contentPadding,
+        ),
         session = session,
         styles = styles,
         controller = controller,
