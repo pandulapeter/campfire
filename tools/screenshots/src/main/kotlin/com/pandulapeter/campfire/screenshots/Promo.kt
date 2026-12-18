@@ -83,7 +83,7 @@ internal val promoShots: List<PromoShot> by lazy {
                 awaitSongGroups { it.filterKey != unfiltered }
             },
             drive = {
-                KoinPlatform.getKoin().get<ImportWork>().minimumTextLoading = LOADING_REAL_TIME
+                KoinPlatform.getKoin().get<ImportWork>().minimumLoading = LOADING_REAL_TIME
                 record(frames = 5 * FRAMES_PER_BAR / 2 + TAIL_FRAMES) { frame ->
                     if (frame == PASTE_FRAME) viewModel.pastedSongController.newSongFromText(PASTED_SHEET, PASTED_SUBJECT)
                 }

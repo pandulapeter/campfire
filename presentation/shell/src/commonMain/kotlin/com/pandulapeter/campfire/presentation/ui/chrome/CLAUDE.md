@@ -21,8 +21,9 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
   `veilOut` / `unveilIn` of the transition itself, the only kind Google's NavDisplay moves with the finger). Predictive
   pops use linear specs; going back from Setlists/Settings to Songs is a cross fade (a fade through held halfway would
   show neither screen). `navigationTransition` decides push vs. pop from scene depth itself, because Navigation 3's
-  detection is wrong after an interrupted transition and leaves an invisible screen swallowing clicks. A finished
-  onboarding is the one exception: zoomed away, no scrim.
+  detection is wrong after an interrupted transition and leaves an invisible screen swallowing clicks. A card replaced
+  by a tab (an import opening its setlist) is taken off it, a pop: a tab is never dealt. A finished onboarding is the
+  one exception: zoomed away, no scrim.
 - **A tab swap carries the New button, the search pill, and the tools' instrument pill, capo, key, and search over**
   (`components/tabChrome`), drawn by one overlay, never a shared transition layout, whose lookahead measures every
   screen twice; cards are not marked, so their parts move with their screen.

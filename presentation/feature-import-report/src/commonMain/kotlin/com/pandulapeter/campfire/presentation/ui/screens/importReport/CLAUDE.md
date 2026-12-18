@@ -33,6 +33,10 @@ Importing, Finished), crossfading rather than replacing dialogs. What the review
 
 - **Loading**: Cancel only while the phase only reads; Close does the same. Progress is said at most four times a
   second, with no timer.
+- **Loading gives way only once its screen has slid in** (half a second from going up; a failure and Cancel are not
+  held), and what opens instead of the review (a preview, the editor, a song or setlist the library holds) replaces the
+  screen in one back stack change: taken off first, it slides away as if the user had dismissed it. A stage that is
+  over keeps its last progress while it fades or slides.
 - **Failed**: one sentence and **Try again** (a failed download is downloaded again; once downloaded or received, the
   same staged copy is read again). A page not read also offers **Copy from your browser** under it (the page link sheet,
   `ui/state/importing`). A shared link answering 4xx, or anything but a zip (a page in its place), "no longer works";

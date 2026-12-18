@@ -84,7 +84,9 @@ internal fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.navigati
         !isAppShown -> ContentTransform(EnterTransition.None, ExitTransition.None)
         isOnboardingFinishing -> onboardingFinishTransition(motionScheme)
         from != null && to != null -> tabTransition()
-        targetState.zIndex < initialState.zIndex -> popTransition(motionScheme, scrimColor)
+        targetState.zIndex < initialState.zIndex -> popTransition(motionScheme, scrimColor, targetState.zIndex)
+        // A card replaced by a tab (an import that opens its setlist): a tab is never dealt, so the card is taken off it.
+        to != null && targetState.zIndex == initialState.zIndex -> popTransition(motionScheme, scrimColor, targetState.zIndex - 0.5f)
         else -> pushTransition(motionScheme, scrimColor)
     }
 }
@@ -114,12 +116,14 @@ private fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.pushTrans
 
 /**
  * The top card slides away while the screen underneath follows it from a shorter offset, clearing as it is uncovered.
- * The z indices keep the card that is leaving above the screen it reveals.
+ * The z indices keep the card that is leaving above the screen it reveals, which [targetZIndex] is for: of two screens
+ * with the same one, the arriving one is drawn on top.
  */
 @OptIn(ExperimentalAnimationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 private fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.popTransition(
     motionScheme: MotionScheme,
     scrimColor: Color,
+    targetZIndex: Float,
 ): ContentTransform {
     val direction = AnimatedContentTransitionScope.SlideDirection.End
     val spec = motionScheme.slideSpec()
@@ -130,7 +134,7 @@ private fun AnimatedContentTransitionScope<Scene<CampfireDestination>>.popTransi
             initialOffset = ::backgroundSlideOffset,
         ) + unveilIn(motionScheme.veilSpec(), scrimColor),
         initialContentExit = slideOutOfContainer(towards = direction, animationSpec = spec),
-        targetContentZIndex = targetState.zIndex,
+        targetContentZIndex = targetZIndex,
     )
 }
 

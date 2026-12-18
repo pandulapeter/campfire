@@ -314,7 +314,7 @@ class ImportController(
         if (isReviewed) {
             activeRequest = request
             // Set at once, which is what keeps the queue and What's new waiting, and pushed once nothing is in the way.
-            reportState.show(request.loadingReport)
+            reportState.show(request.loadingReport, landingTime = work.minimumLoading)
         }
         prepare(request = request, isReviewed = isReviewed)
     }
@@ -338,7 +338,7 @@ class ImportController(
         val request = pending.request
         val isReviewed = pending.isReviewed
         val outcome = try {
-            pending.outcome.await()
+            pending.outcome.await().also { if (isReviewed && it is Preparation.Planned) reportState.awaitLanded() }
         } catch (exception: CancellationException) {
             // The user's Cancel cancels only the outcome; the consumer itself still being active is what tells the two apart.
             if (!work.isPreparationCancelled || !currentCoroutineContext().isActive) throw exception
@@ -387,7 +387,7 @@ class ImportController(
                     // The editor is not an import, and leaving it unsaved writes nothing: no progress bar runs under it,
                     // and it is the queue that opens it, since it may have to wait for whatever is on screen.
                     _isImporting.value = false
-                    if (isReviewed) reportState.closeLoading()
+                    if (isReviewed) reportState.leaveLoadingToEditor()
                     activeRequest = null
                 } else if (request.shouldReview && areSongsEnabled && plan.isInLibrary) {
                     // The library holds the song or the setlist as it is, so there is nothing to review and nothing to write: it is opened.
@@ -554,12 +554,12 @@ class ImportController(
 
                 // What the user was after, and the review has been answered: the import screen gives way to it.
                 itemToOpen != null && (opensLibraryItem || itemToOpen is LibraryItemToOpen.Song || result.isClean) -> {
-                    // Let go of first, since a report that still says it is being written outlives its screen.
-                    if (isReported) reportState.report = null
-                    if (isReportShown) reportState.close()
+                    val leaveReport = if (isReported) reportState.handOver() else null
                     scope.launch {
-                        if (!awaitReadyToOpen(itemToOpen, songLookup, reportState, backStack)) return@launch
-                        openLibraryItem(itemToOpen)
+                        val isReady = awaitReadyToOpen(itemToOpen, songLookup, reportState, backStack)
+                        // In one step, so that the import screen gives way to the item rather than leaving before it arrives.
+                        leaveReport?.invoke()
+                        if (isReady) openLibraryItem(itemToOpen)
                     }
                     if (request.shouldAnnounceResult) {
                         // A lone song or setlist opened from the library wrote nothing, which one sentence says better than counts.
@@ -717,7 +717,7 @@ class ImportController(
             takeBatch(pending.request) { batches ->
                 if (pending.isReviewed && !work.isPreparationCancelled) {
                     activeRequest = pending.request
-                    reportState.show(pending.request.loadingReport)
+                    reportState.show(pending.request.loadingReport, landingTime = work.minimumLoading)
                 }
                 finishPreparation(pending)
                 awaitBatchSettled(pending.request, batches)
@@ -783,10 +783,10 @@ class ImportController(
         reportState.awaitNothingInTheWay()
         // A result reopened from the snackbar's Details is a report the queue did not start; it is waited out too.
         awaitImportSettled()
-        if (isLeaving()) return
+        if (isLeaving()) return reportState.close()
         val isOpened = openNewSongEditor(song, request.suggestion)
         work.handedOver(request)
-        if (!isOpened) return
+        if (!isOpened) return reportState.close()
         song.newSongMessage()?.let(messageSink::sendMessage)
         snapshotFlow { backStack.none { it is CampfireDestination.SongEditor } }.first { it }
     }

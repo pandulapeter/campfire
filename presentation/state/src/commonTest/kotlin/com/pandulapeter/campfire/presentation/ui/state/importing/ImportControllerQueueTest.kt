@@ -254,7 +254,7 @@ class ImportControllerQueueTest {
                 },
             ),
             unfinishedImportMark = storedPreferences.unfinishedImportMark(),
-        ).also { it.minimumTextLoading = Duration.ZERO }
+        ).also { it.minimumLoading = Duration.ZERO }
         dialogHost = DialogHost(viewScope)
         messageSink = MessageSink(viewScope)
         reportState = ImportReportState(
@@ -286,8 +286,9 @@ class ImportControllerQueueTest {
                 newSongTexts += song.text
                 newSongSuggestions += suggestion
                 newSongPictures += song.images.map { it.source }
-                backStack.removeAll { it is CampfireDestination.SongEditor }
+                backStack.removeAll { it is CampfireDestination.SongEditor || it == CampfireDestination.ImportReport }
                 backStack += CampfireDestination.SongEditor.newSong()
+                controller.onBackStackChanged()
                 true
             },
             areSongsEnabled = { areSongsEnabled },
@@ -434,15 +435,62 @@ class ImportControllerQueueTest {
     fun `a pasted text keeps its loading screen up for half a second before its editor takes its place`() = runTest {
         plannedSongs = listOf(songEntry("new.cho", text = "[G]Hello"))
         startController()
-        work.minimumTextLoading = 500.milliseconds
+        work.minimumLoading = 500.milliseconds
         enqueuePaste()
         runCurrent()
         assertEquals(ImportReport.Loading(sourceName = null, isText = true), reportState.importReport.value)
         advanceTimeBy(499.milliseconds)
         assertTrue(newSongTexts.isEmpty())
+        assertEquals(CampfireDestination.ImportReport, backStack.last())
         advanceTimeBy(2.milliseconds)
         assertEquals(listOf("[G]Hello"), newSongTexts)
         assertNull(reportState.importReport.value)
+        assertTrue(CampfireDestination.ImportReport !in backStack)
+    }
+
+    @Test
+    fun `a review takes the place of its loading stage only once the screen has slid in`() = runTest {
+        startController()
+        work.minimumLoading = 500.milliseconds
+        enqueueTwoSongs()
+        settle()
+        advanceTimeBy(499.milliseconds)
+        assertIs<ImportReport.Loading>(reportState.importReport.value)
+        advanceTimeBy(2.milliseconds)
+        assertIs<ImportReport.Review>(reportState.importReport.value)
+    }
+
+    @Test
+    fun `a loading stage cancelled while its screen slides in opens nothing`() = runTest {
+        plannedSongs = listOf(songEntry("new.cho", text = "[G]Hello"))
+        startController()
+        work.minimumLoading = 500.milliseconds
+        enqueuePaste()
+        settle()
+        advanceTimeBy(100.milliseconds)
+        controller.cancelImportPreparation()
+        advanceTimeBy(500.milliseconds)
+        settle()
+        assertTrue(newSongTexts.isEmpty())
+        assertNull(reportState.importReport.value)
+        assertEquals(listOf<CampfireDestination>(CampfireDestination.Songs), backStack.toList())
+    }
+
+    @Test
+    fun `the import screen of a shared song the library holds stays up until the song opens in its place`() = runTest {
+        download = ImportDownload.File(name = "abcdefghijklmnop.zip", bytes = ZIP_BYTES)
+        plannedSongs = listOf(songEntry("riverlight.cho", status = ImportPlan.Status.IDENTICAL))
+        isLibraryIndexedAtOnce = false
+        startController()
+        controller.importSharedLink(sharedLink)
+        settle()
+        assertTrue(openedSongs.isEmpty())
+        assertEquals(CampfireDestination.ImportReport, backStack.last())
+        library.value = library.value.withSongs(listOf("riverlight.cho"))
+        settle()
+        assertEquals(listOf("riverlight.cho"), openedSongs)
+        assertNull(reportState.importReport.value)
+        assertTrue(CampfireDestination.ImportReport !in backStack)
     }
 
     @Test

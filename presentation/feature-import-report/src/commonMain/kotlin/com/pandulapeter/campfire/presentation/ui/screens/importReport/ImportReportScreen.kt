@@ -150,15 +150,13 @@ fun ImportReportScreen(
                 contentKey = { it::class },
             ) { stage ->
                 when (stage) {
-                    is ImportReport.Loading -> Box(
-                        modifier = Modifier.fillMaxSize().padding(contentPadding.only(bottom = true)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ImportLoadingContent(
-                            progress = progress ?: ImportProgress(ImportProgress.Phase.UNPACKING),
-                            onCancel = holders.importController::cancelImportPreparation,
-                        )
-                    }
+                    is ImportReport.Loading -> ImportLoadingContent(
+                        contentPadding = contentPadding,
+                        // Only its own: fading out, it does not follow the stage that took its place.
+                        progress = progress.takeIf { shown is ImportReport.Loading },
+                        initialPhase = ImportProgress.Phase.UNPACKING,
+                        onCancel = holders.importController::cancelImportPreparation,
+                    )
 
                     is ImportReport.Failed -> Box(
                         modifier = Modifier.fillMaxSize().padding(contentPadding.only(bottom = true)),
@@ -191,16 +189,13 @@ fun ImportReportScreen(
                         )
                     }
 
-                    ImportReport.Importing -> Box(
-                        modifier = Modifier.fillMaxSize().padding(contentPadding.only(bottom = true)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        ImportLoadingContent(
-                            // The comparison before the first entry is reported is part of writing the import too.
-                            progress = progress ?: ImportProgress(ImportProgress.Phase.IMPORTING),
-                            onCancel = null,
-                        )
-                    }
+                    ImportReport.Importing -> ImportLoadingContent(
+                        contentPadding = contentPadding,
+                        progress = progress.takeIf { shown == ImportReport.Importing },
+                        // The comparison before the first entry is reported is part of writing the import too.
+                        initialPhase = ImportProgress.Phase.IMPORTING,
+                        onCancel = null,
+                    )
 
                     is ImportReport.Finished -> ReportList(
                         contentPadding = listPadding,

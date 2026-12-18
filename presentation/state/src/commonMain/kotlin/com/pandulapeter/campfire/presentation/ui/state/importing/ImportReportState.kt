@@ -22,6 +22,8 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.ImportPreview
 import com.pandulapeter.campfire.presentation.ui.navigation.isUnsavedEditorOpen
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
 
 /**
  * What the import screen shows and whether it is up: the report from the files being read through the review to the
@@ -83,6 +86,9 @@ class ImportReportState(
      */
     private var request = 0
 
+    /** Runs from the import screen going up until it has slid in, see [awaitLanded]. */
+    private var landing: Job? = null
+
     /**
      * Sets [report] at once, which is what keeps the next batch waiting, and puts the import screen on top of whatever
      * is on screen once nothing else is in its way: a dialog, whose input would otherwise be left under the screen, or
@@ -90,8 +96,10 @@ class ImportReportState(
      * would be one closed window away from being lost under it, or the onboarding, which a first run opens even while a
      * file the app was opened with is read behind it, and which the import screen follows as it closes. Launched rather
      * than awaited, so that the import that asked can finish meanwhile.
+     *
+     * @param landingTime How long the screen takes to slide in, which [awaitLanded] waits out.
      */
-    fun show(report: ImportReport) {
+    fun show(report: ImportReport, landingTime: Duration = Duration.ZERO) {
         val request = ++request
         _importReport.value = report
         scope.launch {
@@ -99,8 +107,18 @@ class ImportReportState(
             val shown = _importReport.value
             if (this@ImportReportState.request == request && shown != null && !isOnBackStack) {
                 updateBackStack { add(screenOf(shown)) }
+                landing = launch { delay(landingTime) }
             }
         }
+    }
+
+    /**
+     * Suspends until the import screen [show] put up has slid in, at once where it has, or has not gone up yet. What the
+     * loading stage gives way to waits for this: a stage crossfading, or its screen replaced or taken off again, while it
+     * is still on its way in reads as a glitch, and after it has landed as a step. A failure and a Cancel are not held.
+     */
+    suspend fun awaitLanded() {
+        landing?.join()
     }
 
     /**
@@ -219,12 +237,32 @@ class ImportReportState(
     }
 
     /**
-     * Takes the loading stage down for what the batch came to instead (a text's or a page's song, which opens in the editor): let go
-     * of first, so that the screen leaving cancels nothing.
+     * Lets go of the loading stage for the editor its text's or page's song opens in. The screen stays up, for the editor
+     * to take its place in one step (`EditorSession.openNewSongEditor`): taken off here, it would slide away as if the
+     * user had dismissed it, and the editor would slide in over whatever was under it a moment later. Not under a dialog,
+     * which the editor waits for: the screen would say it is still reading for as long as the dialog stays.
      */
-    fun closeLoading() {
+    fun leaveLoadingToEditor() {
         report = null
-        close()
+        if (dialogHost.visibleDialog.value != null) close()
+    }
+
+    /**
+     * Lets go of the import for a song or setlist about to be opened in its place, and answers with what takes the import
+     * screen off the back stack, to be called in the very step that opens it: the two are then one transition, where a
+     * screen closed any earlier slides away as if dismissed before the next one arrives. While the screen is up the
+     * report is kept until then, so that the queue's next batch is never shown on a screen about to close.
+     */
+    fun handOver(): () -> Unit {
+        val held = _importReport.value?.takeIf { isOnBackStack }
+        if (held == null) _importReport.value = null
+        // Left meanwhile, a loading stage has let go of its report already, and the screen up by now is another import's.
+        return {
+            if (held != null && _importReport.value === held) {
+                _importReport.value = null
+                close()
+            }
+        }
     }
 
     /** A group's box, over the rows the screen shows, which is only the matching ones while a search narrows them. */

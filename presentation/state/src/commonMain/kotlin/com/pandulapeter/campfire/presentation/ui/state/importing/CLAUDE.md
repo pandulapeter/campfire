@@ -35,8 +35,8 @@ How files, texts, links, and pages become an import.
 - A pasted, dropped, or shared text goes down the import as a `.txt` (`isNewSongFromText`), marked as a page's
   (`ImportedFile.isPageText`) where it is one text, so its page clutter is cropped on the device before it is converted
   (any failure, unreadable weights included, keeps the whole text). Several shared texts are not cropped. One text is
-  read with the import screen's loading stage up, since the crop takes seconds on a phone, kept up at least half a
-  second so that its editor never replaces it mid-slide. One song the library does not hold (a taken name included) opens
+  read with the import screen's loading stage up, since the crop takes seconds on a phone, which its editor replaces in
+  one step (`ui/screens/importReport`). One song the library does not hold (a taken name included) opens
   the editor on it, unwritten (`EditorSession.openNewSongEditor`), read only mode too when shared, with a snackbar
   saying how the text was read (chords over lyrics, ChordPro, lyrics only, or an ABC tune's or block's notation kept),
   and **Use the whole page** where the crop left lines out; one the library holds is opened; anything else (several ABC

@@ -166,11 +166,11 @@ class EditorSession(
      * arrived alone ([ImportPlan.SongEntry.images], titled by the first one's name, kept as draft pictures; a text's own
      * pictures, which its import downloaded from the addresses it names, are kept as draft pictures too), with no file until its
      * first Save ([CampfireDestination.SongEditor.NEW_SONG_FILE_NAME]): shaped like a new song, with the [suggestion]'s title and
-     * artist, or placeholders, for what it does not declare, the title selected to be typed over. An editor it replaces on top
-     * has nothing unsaved: the import queue waits that out. The draft goes to disk at once, as the only copy of a share the iOS
-     * share extension's inbox lets go of. False, opening nothing, where every picture was refused. A page's text the import
-     * cropped offers its whole page ([WholePageOffer]), which keeps its header lines and so is suggested only the subject's
-     * title; the crop's song takes the title and artist those lines name first ([ImportPlan.SongEntry.pageTitle]).
+     * artist, or placeholders, for what it does not declare, the title selected to be typed over. It replaces an editor on top
+     * (nothing unsaved: the import queue waits that out) or the import screen it was read under. The draft goes to disk at once, as
+     * the only copy of a share the iOS share extension's inbox lets go of. False, opening nothing, where every picture was refused. A
+     * page's text the import cropped offers its whole page ([WholePageOffer]), which keeps its header lines and so is suggested only
+     * the subject's title; the crop's song takes the title and artist those lines name first ([ImportPlan.SongEntry.pageTitle]).
      */
     suspend fun openNewSongEditor(song: ImportPlan.SongEntry, suggestion: PageTitle?): Boolean {
         val isPictureSong = song.isPictureSong
@@ -186,7 +186,7 @@ class EditorSession(
         wholePage.offer(editorKey = editor.contentKey, draft = draft, wholePageDraft = song.wholePageText?.let { editorTextOf(useCases.newSongDraft(it, suggestion, songRenderer::writtenKeyOfText)) })
         retainedEditorField = editor.contentKey to TextFieldState(initialText = draft, initialSelection = placeholderTitleSelection(draft, pageSuggestion?.title?.ifBlank { null } ?: placeholderTitle))
         updateBackStack {
-            if (lastOrNull() is CampfireDestination.SongEditor) removeAt(lastIndex)
+            if (lastOrNull().let { it is CampfireDestination.SongEditor || it == CampfireDestination.ImportReport }) removeAt(lastIndex)
             add(editor)
         }
         draftStore.store()
