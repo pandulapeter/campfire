@@ -317,7 +317,7 @@ internal fun SongDetailsPage(
             val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays)) {
+            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()

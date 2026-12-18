@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -22,6 +23,8 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_organ
@@ -30,14 +33,17 @@ import com.pandulapeter.campfire.presentation.resources.backing_sung_over
 import com.pandulapeter.campfire.presentation.resources.backing_vibraphone
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
+import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import org.koin.mp.KoinPlatform
 import java.io.File
 import kotlin.math.abs
 import kotlin.test.Test
@@ -109,6 +115,36 @@ internal class EditorVisualTuneTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(head, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test
+    fun `the note heard is lit in a tune drawn on the Visual pane`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openVisualPane()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(songStyleChip()).fetchSemanticsNodes().size == 2 }
+        // The engraved tune, as wide as its part, not its head's play button, which names it too.
+        val tune = hasContentDescription(TUNE, substring = true) and SemanticsMatcher("wider than a button") { it.boundsInRoot.width > 100f }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(tune).fetchSemanticsNodes().isNotEmpty() }
+        onNode(tune).performScrollTo()
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        // Both bars are the tune's, so the page rests where the first brought it, and nothing but the bar and the note
+        // lit tells the staff of one from the other's.
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        val first = pixelsOf(tune)
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS + 1)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { pixelsOf(tune) != first }
+    }
+
+    /** The pixels of the tune's first slot and of the staff under it. */
+    private fun AppTestScope.pixelsOf(tune: SemanticsMatcher): List<Int> {
+        val bounds = onNode(tune).fetchSemanticsNode().boundsInRoot
+        val window = captureWindow().toPixelMap()
+        return (bounds.top.toInt() until minOf(bounds.bottom.toInt() + STAFF_HEIGHT, window.height)).flatMap { y -> (bounds.left.toInt() until bounds.right.toInt()).map { x -> window[x, y].hashCode() } }
+    }
+
     private fun AppTestScope.songStyleChip() = hasContentDescription(text(Res.string.song_details_backing_style, PAD)) and hasClickAction()
 
     /** The style chip level with the row named [name]: the grid's head has one of the same style. */
@@ -135,6 +171,8 @@ internal class EditorVisualTuneTest {
         const val PAD = "Arpeggio Pad"
         const val KICK = "Kick"
         const val TUNE = "Little tune"
+        const val GRID_BARS = 2
+        const val STAFF_HEIGHT = 80
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}

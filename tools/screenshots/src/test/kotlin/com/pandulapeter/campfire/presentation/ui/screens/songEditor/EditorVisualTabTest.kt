@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -86,6 +87,33 @@ internal class EditorVisualTabTest {
         }
     }
 
+    @Test
+    fun `the bar heard is lit in a tab drawn on the Visual pane`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openVisualPane()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        tabPlayChip().performScrollTo().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        // Both bars are the tab's, so the page rests where the first brought it, and nothing but the bar lit tells the
+        // tab under its head of one from the other's.
+        metronome.beat(beatIndex = 0, accompanimentBar = VERSE_BARS)
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        val first = tabPixels()
+        metronome.beat(beatIndex = 0, accompanimentBar = VERSE_BARS + 1)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { tabPixels() != first }
+        stop(metronome)
+    }
+
+    /** The pixels of the tab drawn under its head, which the stop chip stands on while it plays. */
+    private fun AppTestScope.tabPixels(): List<Int> {
+        val head = onAllNodes(hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()).onLast().fetchSemanticsNode().boundsInRoot
+        val window = captureWindow().toPixelMap()
+        val top = head.bottom.toInt() + HEAD_GAP
+        return (top until minOf(top + TAB_HEIGHT, window.height)).flatMap { y -> (0 until window.width).map { x -> window[x, y].hashCode() } }
+    }
+
     private fun AppTestScope.stop(metronome: SilentMetronome) {
         onAllNodes(hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()).onLast().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
@@ -119,6 +147,8 @@ internal class EditorVisualTabTest {
         const val TAB_LABEL = "Picking pattern"
         const val TAB_BARS = 3
         const val VERSE_BARS = 2
+        const val HEAD_GAP = 8
+        const val TAB_HEIGHT = 100
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}

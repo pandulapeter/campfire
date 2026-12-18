@@ -47,10 +47,13 @@ import com.pandulapeter.campfire.presentation.ui.chart.songChartPartsOf
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongStyleOpener
+import com.pandulapeter.campfire.presentation.ui.songBacking.rememberTuneNotesHeard
 import com.pandulapeter.campfire.presentation.ui.songView.BackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.songView.LocalTuneNotesHeard
+import com.pandulapeter.campfire.presentation.ui.songView.TuneBeatHeard
 import com.pandulapeter.campfire.presentation.ui.songView.rememberWhileEqual
 import com.pandulapeter.campfire.presentation.ui.visual.LocalIsBarsOffered
 import com.pandulapeter.campfire.presentation.ui.visual.LocalIsPageScrolling
@@ -155,7 +158,7 @@ internal fun VisualSongHost(
         shownBlocks = shownBlocks,
         builtInOf = { id -> styles.builtIns.value?.firstOrNull { it.first == id }?.second },
     )
-    val gridBacking = rememberGridBacking(reading, beat, session, rememberVisualSectionPlay(session).takeIf { isBackingShown }, styles)
+    val (gridBacking, tuneNotesHeard) = rememberGridBacking(reading, beat, session, rememberVisualSectionPlay(session).takeIf { isBackingShown }, styles)
     // The page follows the backing once, as song details' does, each line taking its light, fill, or dimming from it.
     val follower = remember(gridBacking) { gridBacking?.let(::BackingFollower) }
     if (follower != null) LaunchedEffect(follower) { follower.follow() }
@@ -183,6 +186,7 @@ internal fun VisualSongHost(
     val pageFollow = rememberPageFollow(sectionDragScroll, editing, isFollowing = gridBacking != null)
     CompositionLocalProvider(
         LocalGridBacking provides gridBacking,
+        LocalTuneNotesHeard provides tuneNotesHeard,
         LocalBackingFollower provides follower,
         LocalVisualBackingFollow provides pageFollow,
         LocalPartJumps provides jumps,
@@ -408,7 +412,9 @@ private fun GridSheetHosts(
  * while stopped. Its style chips open the song's styles ([LocalSongStyleOpener]), a built-in a
  * song names by its id named as [styles] name it. Its tabs are read for the [session]'s reader, its tunes are the
  * session's, and a tab
- * looping alone (`BackingLoop.onlyTab`) is lit alone, the lane's bars, which are the song's, not at all.
+ * looping alone (`BackingLoop.onlyTab`) is lit alone, the lane's bars, which are the song's, not at all. With it, what
+ * lights the notes heard in the tunes drawn ([LocalTuneNotesHeard]), which a drawn part reads beside the backing it is
+ * drawn without.
  */
 @Composable
 private fun rememberGridBacking(
@@ -417,7 +423,7 @@ private fun rememberGridBacking(
     session: BackingSession,
     play: VisualSectionPlay?,
     styles: BackingStyles,
-): GridBacking? {
+): Pair<GridBacking?, ((tune: String) -> TuneBeatHeard?)?> {
     val currentBeat by rememberUpdatedState(beat)
     val tabs = session.tabs
     val tunes = session.tunes
@@ -427,9 +433,10 @@ private fun rememberGridBacking(
     // How its words are sung changes with most letters and is read as it is heard, so only the rest of it makes a new one.
     val sungLines by rememberUpdatedState(read?.sungLines ?: NOTHING_SUNG)
     val grids = rememberWhileEqual(read?.copy(sungLines = NOTHING_SUNG))
-    return remember(grids, play, opener, session) {
+    val backing = remember(grids, play, opener, session) {
         grids?.let { visualGridBackingOf(it, sungLines = { sungLines }, beat = { currentBeat() }, play = play, opener = opener, tabAlone = { session.player.loop.value?.onlyTab }) }
     }
+    return backing to rememberTuneNotesHeard(backing, grids?.tunes.orEmpty(), grids?.tuneTexts.orEmpty())
 }
 
 private val NOTHING_SUNG = SongSungLines(emptyMap())
