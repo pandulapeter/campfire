@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
-import com.pandulapeter.campfire.chordpro.chords.ChordProChordNames
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 
 /**
@@ -34,7 +33,7 @@ public object ChordSheetStructure {
     }
 
     private fun hasChordAgainstSyllable(line: String) = ChordProDirectives.brackets(line).any { bracket ->
-        bracket.content.isNotEmpty() && bracket.content.none(Char::isWhitespace) && isChordOrLatinName(bracket.content) &&
+        bracket.content.isNotEmpty() && bracket.content.none(Char::isWhitespace) && ChordSheetChordWords.isChordOrLatinName(bracket.content) &&
             line.getOrNull(bracket.range.last + 1)?.isLetter() == true
     }
 
@@ -46,10 +45,8 @@ public object ChordSheetStructure {
     }
 
     private fun chordCount(line: String) = line.split(' ', '\t').count { word ->
-        word.isNotEmpty() && isChordOrLatinName(word.replace('♯', '#').replace('♭', 'b').removeSurrounding("(", ")"))
+        word.isNotEmpty() && ChordSheetChordWords.isChordOrLatinName(word.replace('♯', '#').replace('♭', 'b').removeSurrounding("(", ")"))
     }
-
-    private fun isChordOrLatinName(name: String) = ChordProChordNames.isChordName(name) || ChordProChordNames.latinExpanded(name) != null
 
     private const val MAX_LINES = 400
 }
