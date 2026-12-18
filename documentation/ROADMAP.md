@@ -11,10 +11,6 @@
 
 What's planned for Campfire, grouped by area.
 
-## In progress
-- **The page model's retrain with Persian songs**: its corpus is ready, and the training runs on the owner's Mac, never in
-  CI. Plan: [page-model-persian-retrain.md](plans/page-model-persian-retrain.md)
-
 ## Short-term
 
 - **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0: a

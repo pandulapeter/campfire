@@ -78,8 +78,8 @@ Two folders feed it, both named in `local.properties`:
   documents hold up against the last model's (the plain one's gated with `--no-marks`, the marked one's without): how
   many song pages the crop beats keeping everything on, mean line F1, pages and lines of the song lost, pages with no
   song told as such, and title and artist hits. Its `unsure` crop is the rule the app runs (`CropRule.kt`). The
-  baselines in `.runs/` are the shipped models' gates, gate-plain-indian-s7 and -s11 for the plain model and
-  gate-marked-indian-s7 and -s11 for the marked one, compared page by page on the pages both sides scored; give each
+  baselines in `.runs/` are the shipped models' gates, gate-plain-persian-s7 and -s11 for the plain model and
+  gate-marked-persian-s7 and -s11 for the marked one, compared page by page on the pages both sides scored; give each
   run its own `--out`.
 - **One training proves little**: seeds of one recipe differ by up to 0.02 F1 and tens of lost song lines; compare
   the mean of two seeds or more (`--seed`), the spread beside the difference. If that is too slow, make training faster
