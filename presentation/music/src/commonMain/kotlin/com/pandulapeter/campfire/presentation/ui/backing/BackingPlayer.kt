@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
 import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
-import com.pandulapeter.campfire.tuner.api.Pitch
+import com.pandulapeter.campfire.presentation.ui.tuner.heardReferencePitch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -350,7 +350,7 @@ class BackingPlayer(
 
     private fun countInBars() = (userPreferences.value?.backingCountInBars ?: BackingCountIn.DEFAULT_BARS).coerceIn(BackingCountIn.BARS)
 
-    private fun referencePitch() = (userPreferences.value?.tunerSettings?.referencePitch ?: Pitch.DEFAULT_REFERENCE_PITCH).coerceIn(Pitch.REFERENCE_PITCH_RANGE)
+    private fun referencePitch() = userPreferences.value.heardReferencePitch()
 
     private fun startArranging() = scope.launch {
         // Only the latest request is arranged: edits faster than a loop arranges replace one another.

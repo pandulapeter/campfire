@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.courses
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
 import com.pandulapeter.campfire.presentation.ui.scales.SCALE_NOTE_LEAD_MILLIS
 import com.pandulapeter.campfire.presentation.ui.scales.scalePhraseOf
-import com.pandulapeter.campfire.tuner.api.Pitch
+import com.pandulapeter.campfire.presentation.ui.tuner.heardReferencePitch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -120,7 +120,7 @@ class PhrasePlayer(
         _isChordPlaying.value = false
     }
 
-    private fun referencePitch() = (userPreferences.value?.tunerSettings?.referencePitch ?: Pitch.DEFAULT_REFERENCE_PITCH).coerceIn(Pitch.REFERENCE_PITCH_RANGE)
+    private fun referencePitch() = userPreferences.value.heardReferencePitch()
 
     /**
      * Follows the engine's phrase: a note cued moves the scale's circle on, and an ending (the last note struck, a refusal,
