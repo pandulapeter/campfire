@@ -2054,6 +2054,7 @@
     <string name="backing_style_no_search_results">Tomuto hledání neodpovídá žádný styl.</string>
     <string name="backing_chart_replace">Nahradit…</string>
     <string name="backing_chart_replace_title">Nahradit akordy</string>
+    <string name="backing_chart_replace_chart">Nahradit akordy…</string>
     <string name="backing_chart_progressions">Postupy</string>
     <string name="backing_chart_progressions_none_for_meter">Žádný akordový postup není napsaný v taktu %1$s. Změň takt, abys mohl použít jeden z těchto.</string>
     <string name="backing_chart_search">Najít akordy</string>

@@ -1991,6 +1991,7 @@
     <string name="backing_style_no_search_results">Geen stijl past bij deze zoekopdracht.</string>
     <string name="backing_chart_replace">Vervangen…</string>
     <string name="backing_chart_replace_title">Akkoorden vervangen</string>
+    <string name="backing_chart_replace_chart">Akkoorden vervangen…</string>
     <string name="backing_chart_progressions">Progressies</string>
     <string name="backing_chart_progressions_none_for_meter">Geen progressie is in %1$s geschreven. Wijzig de maatsoort om er een van te gebruiken.</string>
     <string name="backing_chart_search">Akkoorden zoeken</string>

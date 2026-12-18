@@ -43,12 +43,12 @@ import kotlinx.coroutines.flow.StateFlow
  * The chart, the page's last part: the draft's key, the editor's text transposition stepper, which moves every section's
  * chords as the editor moves a file, never the style, and beside it the draft's [tempo] (the Backing screen's alone), in
  * a row that wraps rather than cuts a pill short, over the draft's sections ([BackingChordLaneHost]). The key and the tempo
- * belong to the progression, so Replace… sets them both right under it. On a song
+ * belong to the progression, so Replace the chart… leads their row and sets them both. On a song
  * ([isSong]) there is no key pill, the song editor's own stepper above the page being the song's key, and the sections
  * keep their order, and the heading waits for a grid, the song's words being no chart; without the backing
  * ([isBackingShown]) nothing is lit, nothing playing, and no heading: the page is the song alone, with nothing of a chart
  * beside it to tell apart. The [lead] heads the sections: the song editor's offer of Chart
- * from chords. The Backing screen's heading ends in Replace… ([onReplace], [ChartReplaceButton]); a song's has none.
+ * from chords. Only the Backing screen has Replace the chart… ([onReplace], [ChartReplaceButton]).
  */
 @Composable
 internal fun BackingChartPart(
@@ -70,7 +70,6 @@ internal fun BackingChartPart(
     modifier = modifier,
     title = if (isBackingShown && (!isSong || reading.sectionStyles.isNotEmpty())) stringResource(Res.string.backing_chart) else null,
     contentPadding = contentPadding,
-    action = onReplace?.let { { ChartReplaceButton(onClick = it) } },
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val loop by player.loop.collectAsStateWithLifecycle()
@@ -81,7 +80,7 @@ internal fun BackingChartPart(
         ),
     ) {
         lead()
-        if (!isSong) BackingKeyAndTempo(reading = reading, edits = edits, tempo = tempo)
+        if (!isSong) BackingKeyAndTempo(reading = reading, edits = edits, onReplace = onReplace, tempo = tempo)
         BackingChordLaneHost(
             reading = reading,
             sectionDragScroll = sectionDragScroll,
@@ -98,11 +97,15 @@ internal fun BackingChartPart(
     }
 }
 
-/** The draft's key and [tempo], wrapping, each pill whole, travelling to its new place as the row wraps. */
+/**
+ * Replace the chart… ([onReplace]) leading the draft's key and [tempo], which it sets, right under the heading it acts on;
+ * wrapping, each pill whole, travelling to its new place as the row wraps.
+ */
 @Composable
 private fun BackingKeyAndTempo(
     reading: BackingDraftReading,
     edits: BackingEdits,
+    onReplace: (() -> Unit)?,
     tempo: (@Composable () -> Unit)?,
 ) = FlowRow(
     modifier = Modifier.padding(top = 8.dp),
@@ -111,6 +114,7 @@ private fun BackingKeyAndTempo(
     itemVerticalAlignment = Alignment.CenterVertically,
 ) {
     val placement = Modifier.animatePlacement(MaterialTheme.motionScheme.defaultSpatialSpec())
+    if (onReplace != null) ChartReplaceButton(modifier = placement, onClick = onReplace)
     TextTranspositionControls(
         modifier = placement,
         key = reading.key,

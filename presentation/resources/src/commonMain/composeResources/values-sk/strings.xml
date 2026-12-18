@@ -2058,6 +2058,7 @@
     <string name="backing_style_no_search_results">Tomuto hľadaniu nezodpovedá žiadny štýl.</string>
     <string name="backing_chart_replace">Nahradiť…</string>
     <string name="backing_chart_replace_title">Nahradiť akordy</string>
+    <string name="backing_chart_replace_chart">Nahradiť akordy…</string>
     <string name="backing_chart_progressions">Postupy</string>
     <string name="backing_chart_progressions_none_for_meter">Žiadny akordový postup nie je napísaný v takte %1$s. Zmeň takt, aby si mohol použiť jeden z týchto.</string>
     <string name="backing_chart_search">Nájsť akordy</string>

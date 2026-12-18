@@ -9,18 +9,30 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
+import com.pandulapeter.campfire.presentation.resources.backing_chart_replace_chart
+import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 
-/** The chart's heading's Replace…, on the Backing screen only, opening [ChartPickerSheet]. */
+/**
+ * Replace the chart…, on the Backing screen only, opening [ChartPickerSheet]: a pill as the style's Replace… is, naming
+ * what it replaces, since it stands beside the key and the tempo (and, over the text, beside the heading alone).
+ */
 @Composable
-internal fun ChartReplaceButton(onClick: () -> Unit) = TextButton(
-    onClick = {
-        println("Backing chart picker opened")
-        onClick()
-    },
-) { Text(stringResource(Res.string.backing_chart_replace)) }
+internal fun ChartReplaceButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val label = stringResource(Res.string.backing_chart_replace_chart)
+    PickerChip(
+        modifier = modifier,
+        text = label,
+        onClickLabel = label,
+        onClick = {
+            println("Backing chart picker opened")
+            onClick()
+        },
+    )
+}

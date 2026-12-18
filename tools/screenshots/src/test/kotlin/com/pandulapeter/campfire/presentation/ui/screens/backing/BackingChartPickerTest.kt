@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart_no_search_results
-import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
+import com.pandulapeter.campfire.presentation.resources.backing_chart_replace_chart
 import com.pandulapeter.campfire.presentation.resources.backing_chart_song_other_meter
 import com.pandulapeter.campfire.presentation.resources.backing_chart_songs_none_for_meter
 import com.pandulapeter.campfire.presentation.resources.backing_chart_take
@@ -121,7 +121,7 @@ internal class BackingChartPickerTest {
         waitForLibrary { storedBackingDraft()?.let { ChordProGridSections.sectionsOf(it).map { section -> section.label } } == listOf("Riff") }
     }
 
-    private fun AppTestScope.openReplace() = tap(hasText(string(Res.string.backing_chart_replace)) and hasClickAction())
+    private fun AppTestScope.openReplace() = tap(hasText(string(Res.string.backing_chart_replace_chart)) and hasClickAction())
 
     private fun AppTestScope.openFromSongs() {
         openReplace()

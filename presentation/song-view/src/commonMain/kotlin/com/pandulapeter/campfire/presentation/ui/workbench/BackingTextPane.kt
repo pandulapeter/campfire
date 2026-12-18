@@ -70,7 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.components.only
  *   never scrolled to, which would pull the field away from the caret.
  * @param userPreferences What the Shortcuts rows read the player's instrument from ([EditorToolbar]).
  * @param sheetMusicHeader The lines the rows' Sheet music button writes (`rememberSheetMusicHeader`).
- * @param onChartReplace Opens Replace… ([ChartReplaceButton], at the end of the Chart heading).
+ * @param onChartReplace Opens Replace the chart… ([ChartReplaceButton], right after the Chart heading).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
