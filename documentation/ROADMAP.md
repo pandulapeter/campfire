@@ -20,6 +20,13 @@ What's planned for Campfire, grouped by area.
   Goes into `chordRowOver` (`PageDrawnLinesScript.kt`) and its copy in the iOS share extension (`PageText.js`), with a
   test in `PageSnapshotScriptTest`; no rule names the site. Links and shared pages only: copied text has no markers.
   Pages that only space their chords stay as they are.
+- **No empty pill with collapsible sections off** (issue #33): a section with no name keeps its header pill, without the
+  chevron it is there for, once "Collapsible sections" is off (`isHeaderShown` in `SongSectionContent.kt`). Leave the
+  pill out while the setting is off; read only mode keeps it while the setting is on, so that the song does not move as
+  that mode is switched.
+- **Bold lyrics** (issue #33): a switch beside Line spacing, off by default, drawing every song's lyrics in bold for
+  reading from a distance. Display only, the song files untouched. Chords are bold already, so check that they still
+  stand out by their color and place alone.
 - **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0: a
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
