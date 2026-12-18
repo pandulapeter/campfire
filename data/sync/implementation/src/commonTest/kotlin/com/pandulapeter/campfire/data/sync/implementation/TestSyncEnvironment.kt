@@ -22,7 +22,7 @@ import kotlin.time.Instant
 internal val TEST_NOW: Instant = Instant.fromEpochMilliseconds(1_760_000_000_000)
 
 /**
- * Runs a repository on the test's scheduler: whatever it launches is cancelled with [TestScope.backgroundScope] at the
+ * Runs one of sync's collaborators on the test's scheduler: whatever it launches is cancelled with [TestScope.backgroundScope] at the
  * end of the test, and every delay and time mark it takes is virtual.
  */
 internal fun TestScope.testEnvironment(

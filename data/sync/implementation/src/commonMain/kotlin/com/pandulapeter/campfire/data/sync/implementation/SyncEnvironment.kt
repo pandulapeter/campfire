@@ -11,7 +11,6 @@
 
 package com.pandulapeter.campfire.data.sync.implementation
 
-import com.pandulapeter.campfire.data.sync.implementation.run.plus
 import com.pandulapeter.campfire.data.model.Logger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -39,7 +38,7 @@ internal class SyncEnvironment(
 ) {
 
     /**
-     * A scope of its own for one repository. Nothing launched there has anybody to throw to, and an exception that
+     * A scope of its own for one of sync's collaborators. Nothing launched there has anybody to throw to, and an exception that
      * leaves a job with no handler ends the process on Android and iOS: every job is written not to throw, and the
      * handler is there for the one that one day does, logging it as "A [name] job ended in an exception nothing caught".
      */
