@@ -154,6 +154,8 @@ internal val isMacOs = System.getProperty("os.name").orEmpty().lowercase().conta
 
 internal val isWindows = System.getProperty("os.name").orEmpty().lowercase().contains("windows")
 
+internal val isLinux = System.getProperty("os.name").orEmpty().lowercase().contains("linux")
+
 /**
  * The height of a macOS title bar without a toolbar, in points, which is what a dp is at the window's own density.
  */

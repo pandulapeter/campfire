@@ -350,7 +350,7 @@ private fun ComposeWindow.bringForward() {
  * Linux it reads the display scale when it starts, so this has to come after `configureSwingGlobalsForCompose`.
  */
 private fun setLinuxWindowClassName() {
-    if (!System.getProperty("os.name").orEmpty().lowercase().contains("linux")) return
+    if (!isLinux) return
     val _ = runCatching {
         val toolkit = Toolkit.getDefaultToolkit()
         toolkit.javaClass.getDeclaredField("awtAppClassName").apply {

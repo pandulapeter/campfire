@@ -24,7 +24,7 @@ import java.awt.desktop.AppReopenedListener
  * registered - those the app was started for - but drops every one that finds the handler gone after that.
  */
 internal fun listenForSystemRequests(desktopExit: DesktopExit) {
-    if ("mac" !in System.getProperty("os.name").lowercase()) return
+    if (!isMacOs) return
     val desktop = if (Desktop.isDesktopSupported()) Desktop.getDesktop() else return
     if (desktop.isSupported(Desktop.Action.APP_OPEN_FILE)) {
         desktop.setOpenFileHandler { event -> desktopExit.open { OpenedFiles.open(event.files.map { it.absolutePath }) } }
