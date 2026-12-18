@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -20,10 +21,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
@@ -41,8 +44,7 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart_replace
-import com.pandulapeter.campfire.presentation.resources.ic_check
-import com.pandulapeter.campfire.presentation.resources.style_default
+import com.pandulapeter.campfire.presentation.resources.style_default_for_song
 import com.pandulapeter.campfire.presentation.resources.style_default_other_meter
 import com.pandulapeter.campfire.presentation.resources.style_default_unfit
 import com.pandulapeter.campfire.presentation.resources.style_main_name
@@ -54,16 +56,15 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.StyleStart
 import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
+import com.pandulapeter.campfire.presentation.ui.components.controls.PICKER_CHIP_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
-import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.stylePicker.StyleStartSheet
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * The head of a song's style edited (a song's style sheet, the song editor's Visual pane): Replace… (Start from… on
  * the automatic style, which holds nothing a pick would replace), opening the starting points to pour one into it ([BackingSession.pour] of [session], From scratch emptying it; one undo step, its
  * name kept), offered in the style's meter (else [timeSignature]), the swing where the style can swing, the
- * [actions] where given (the side panel's Rename and Remove), then Default style on every style, greyed out where
+ * [actions] where given (the side panel's Rename and Remove), then Default style for the song on every style, greyed out where
  * its meter is not the song's ([defaultStyleFitOf]), wrapping as the row narrows; under them, what such a meter means.
  */
 @Composable
@@ -112,7 +113,7 @@ internal fun StyleStartControls(
             StyleSwing(modifier = placement, style = style, onSwingChanged = edits::changeSwing)
             if (actions != null) Box(modifier = placement) { actions() }
             AnimatedVisibility(modifier = placement, visible = style != null, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
-                DefaultStyleChip(
+                DefaultStyleCheckbox(
                     isDefault = fit != DefaultStyleFit.OTHER_METER && style != null && style.name == reading.style?.name,
                     isEnabled = fit != DefaultStyleFit.OTHER_METER,
                     onChanged = { isDefault -> style?.let { if (isDefault) session.nameSongStyle(it.name) else session.clearSongStyle() } },
@@ -147,27 +148,32 @@ private fun DefaultStyleMeterNote(fit: DefaultStyleFit?, style: BackingStyle?, s
 }
 
 /**
- * Default style, a checkbox rather than a button, so that the song's default shows it too: checked on the style every
- * part naming none plays, where a press leaves the song with no default (those parts then play the automatic style);
- * greyed out, never left out, on a style that cannot be the default ([DefaultStyleMeterNote] saying why).
+ * Default style for the song, a checkbox rather than a button, so that the song's default shows it too: checked on the
+ * style every part naming none plays, where a press leaves the song with no default (those parts then play the automatic
+ * style); greyed out, never left out, on a style that cannot be the default ([DefaultStyleMeterNote] saying why). A box
+ * with its label, as tall as the pills beside it, rather than a chip, whose check arriving would move its label. The
+ * label toggles the box too, so the whole row is the one control a screen reader lands on.
  */
 @Composable
-private fun DefaultStyleChip(isDefault: Boolean, isEnabled: Boolean, onChanged: (isDefault: Boolean) -> Unit) = SelectableChip(
-    isSelected = isDefault,
-    isEnabled = isEnabled,
-    role = Role.Checkbox,
-    onClick = { onChanged(!isDefault) },
-) { contentColor ->
-    AnimatedVisibility(visible = isDefault, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
-        Icon(
-            modifier = Modifier.padding(end = 8.dp).size(FilterChipDefaults.IconSize),
-            painter = painterResource(Res.drawable.ic_check),
-            contentDescription = null,
-            tint = contentColor,
-        )
-    }
-    Text(text = stringResource(Res.string.style_default), style = MaterialTheme.typography.labelLarge, color = contentColor)
+private fun DefaultStyleCheckbox(isDefault: Boolean, isEnabled: Boolean, onChanged: (isDefault: Boolean) -> Unit) = Row(
+    modifier = Modifier
+        .clip(MaterialTheme.shapes.small)
+        .toggleable(value = isDefault, enabled = isEnabled, role = Role.Checkbox, onValueChange = onChanged)
+        .height(PICKER_CHIP_HEIGHT)
+        .padding(start = 4.dp, end = 12.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Checkbox(checked = isDefault, onCheckedChange = null, enabled = isEnabled)
+    Text(
+        text = stringResource(Res.string.style_default_for_song),
+        style = MaterialTheme.typography.labelLarge,
+        color = animateColorAsState(MaterialTheme.colorScheme.onSurface.copy(alpha = if (isEnabled) 1f else DISABLED_LABEL_ALPHA)).value,
+    )
 }
+
+/** Material's own fade of a disabled control's label. */
+private const val DISABLED_LABEL_ALPHA = 0.38f
 
 /** How a style's meter stands to its song's, which decides what Default style offers and says. */
 internal enum class DefaultStyleFit {

@@ -51,7 +51,7 @@ a style or a style of the library.
   style part alone, with no heading of its own: the Replace… pill (a starting point poured into the style, From scratch
   emptying it, its name kept, one undo step, `BackingSession.pour`, tested; named for what it does to the style, its
   sheet naming that style; Start from… on the automatic style only, where it replaces nothing and gives the song a
-  style) beside the swing, Default style, a checkbox on every style (never a button that leaves the song's own style: unchecked, the song
+  style) beside the swing, Default style for the song, a checkbox with its label on every style (never a chip, whose check moves its label, nor a button that leaves the song's own style: unchecked, the song
   has none; one undo step), greyed out with its reason under it, never left out, on a style of another meter than the
   song's (`defaultStyleFitOf`), the
   parts that play it named (`stylePlaysNoteOf`, unlinked, the page being covered), the chips of every style the song holds, played or not, whatever its meter (always shown), ending

@@ -2039,6 +2039,7 @@
     <string name="backing_songs_style_choose">Elegir</string>
     <string name="backing_songs_style_choose_label">Elegir el estilo predeterminado de la canción</string>
     <string name="style_default">Estilo predeterminado</string>
+    <string name="style_default_for_song">Estilo predeterminado de la canción</string>
     <string name="style_default_other_meter">Este estilo está en %1$s y la canción en %2$s, así que solo puede tocarlo una sección en %1$s.</string>
     <string name="style_default_unfit">Este estilo está en %1$s y la canción en %2$s, así que las secciones sin estilo propio tocan el automático.</string>
     <string name="style_default_automatic_instead">Automático, porque «%1$s» no está en %2$s</string>

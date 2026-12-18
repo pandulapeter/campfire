@@ -2106,6 +2106,7 @@
     <string name="backing_songs_style_choose">בחירה</string>
     <string name="backing_songs_style_choose_label">בחירת סגנון ברירת המחדל של השיר</string>
     <string name="style_default">סגנון ברירת המחדל</string>
+    <string name="style_default_for_song">סגנון ברירת המחדל של השיר</string>
     <string name="style_default_other_meter">הסגנון הזה במשקל %1$s והשיר במשקל %2$s, ולכן רק חלק במשקל %1$s יכול לנגן אותו.</string>
     <string name="style_default_unfit">הסגנון הזה במשקל %1$s והשיר במשקל %2$s, ולכן חלקים ללא סגנון משלהם מנגנים את הסגנון האוטומטי.</string>
     <string name="style_default_automatic_instead">אוטומטי, כי „%1$s” אינו במשקל %2$s</string>

@@ -2050,6 +2050,7 @@
     <string name="backing_songs_style_choose">انتخاب</string>
     <string name="backing_songs_style_choose_label">انتخاب سبک پیش‌فرض آهنگ</string>
     <string name="style_default">سبک پیش‌فرض</string>
+    <string name="style_default_for_song">سبک پیش‌فرض آهنگ</string>
     <string name="style_default_other_meter">این سبک در %1$s است و آهنگ در %2$s، پس فقط بخشی در %1$s می‌تواند آن را بنوازد.</string>
     <string name="style_default_unfit">این سبک در %1$s است و آهنگ در %2$s، پس بخش‌هایی که سبک خودشان را ندارند سبک خودکار را می‌نوازند.</string>
     <string name="style_default_automatic_instead">خودکار، چون «%1$s» در %2$s نیست</string>
