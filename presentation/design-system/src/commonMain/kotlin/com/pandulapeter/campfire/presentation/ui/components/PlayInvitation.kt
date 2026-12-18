@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,27 +18,18 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
 import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
-import com.pandulapeter.campfire.presentation.ui.components.tabChrome.LocalTabChromeScope
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 /**
  * Whether [playInvitation] draws at all. It never rests by itself, so whatever renders the app and waits for it to come
@@ -47,14 +39,16 @@ val LocalIsPlayInvitationShown = staticCompositionLocalOf { true }
 
 /**
  * Draws the eye to the play button of a top level screen whose main action it is, standing on the New button's spot at
- * the window's end, far from what a wide window shows in its middle: rings in the primary color, one inside the other
- * over the whole screen and behind its content, close in on the button, the stronger the nearer they are to it. For the
- * screen's root, inside its top inset, so that the rings are behind everything the screen draws.
+ * the window's end, far from what a wide window shows in its middle: a halo around the button as large as the screen,
+ * behind its content, of discs in the primary color laid one over the other, each closing in on the button, so that
+ * the halo is the deeper the nearer the button is. For the screen's root, inside its top inset, so that the halo is
+ * behind everything the screen draws.
  *
- * The rings go on until something plays (the owner's), then are over for as long as the screen is shown: whoever started
- * the sound knows where the button is. They keep a pace of their own, since a silent pulse in the click's tempo would
- * read as a click playing muted. The Tuner's reference tone, on the same spot, has none: it is not its screen's main
- * action.
+ * The halo is the screen's from its first frame, arriving with it, never faded in after it. It goes on until something
+ * plays (the owner's), and then drains into the button, each disc by its own way there, the nearest first; it is over
+ * for as long as the screen is shown, since whoever started the sound knows where the button is. It keeps a pace of its
+ * own, since a silent pulse in the click's tempo would read as a click playing muted. The Tuner's reference tone, on the
+ * same spot, has none: it is not its screen's main action.
  *
  * @param isStopped Whether the button would start the sound, which is when it is worth pointing at.
  * @param contentPadding The screen's insets, whose end one the button keeps clear of.
@@ -66,59 +60,57 @@ fun Modifier.playInvitation(
 ): Modifier {
     if (!LocalIsPlayInvitationShown.current) return this
     val closing = remember { Animatable(0f) }
-    val strength = remember { Animatable(0f) }
-    var isSpent by remember { mutableStateOf(false) }
-    val tabChromeScope = LocalTabChromeScope.current
+    // How much of the way from the screen's furthest corner to the button the discs have been drained by: all of it
+    // from the start on a screen opened playing, which has no halo.
+    val drained = remember { Animatable(if (isStopped) 0f else 1f) }
     LaunchedEffect(isStopped) {
-        if (!isStopped) {
-            isSpent = true
-            strength.animateTo(targetValue = 0f, animationSpec = tween(durationMillis = FADE_OUT_MILLIS))
-        } else if (!isSpent) {
-            delay(ARRIVAL_MILLIS)
-            snapshotFlow { tabChromeScope?.isSwapping == true }.first { !it }
-            launch { strength.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = FADE_IN_MILLIS)) }
-            // Each ring travels to where the next one in stood and the round starts over, which no eye can tell from
-            // rings closing in forever.
+        if (isStopped && drained.value == 0f) {
+            // Each disc shrinks to the size of the next one in and the round starts over, which no eye can tell from
+            // discs closing in forever.
             while (true) {
                 closing.snapTo(0f)
-                closing.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = RING_MILLIS, easing = LinearEasing))
+                closing.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = DISC_MILLIS, easing = LinearEasing))
             }
+        } else {
+            // Also for a sound stopped again before the halo had drained, which would else stand half drained.
+            drained.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = DRAIN_MILLIS, easing = FastOutLinearInEasing))
         }
     }
     val color = MaterialTheme.colorScheme.primary
     return drawBehind {
-        val shown = strength.value
-        if (shown <= 0f) return@drawBehind
+        if (drained.value >= 1f) return@drawBehind
         val fromEnd = (contentPadding.calculateEndPadding(layoutDirection) + NEW_ITEM_BUTTON_END_INSET + NEW_ITEM_BUTTON_SIZE / 2).toPx()
         val center = Offset(
             x = if (layoutDirection == LayoutDirection.Ltr) size.width - fromEnd else fromEnd,
             y = (NEW_ITEM_BUTTON_TOP_INSET + NEW_ITEM_BUTTON_SIZE / 2).toPx(),
         )
-        // As far as the corner furthest from the button, so that the rings leave no part of the screen out.
+        // As far as the corner furthest from the button, so that the halo leaves no part of the screen out.
         val reach = hypot(max(center.x, size.width - center.x), max(center.y, size.height - center.y))
-        val gap = RING_GAP.toPx()
-        val stroke = Stroke(width = RING_WIDTH.toPx())
-        var radius = gap * (1f - closing.value)
-        while (radius < reach) {
-            drawCircle(
-                color = color.copy(alpha = RING_ALPHA * shown * (1f - radius / reach)),
-                radius = radius,
-                center = center,
-                style = stroke,
-            )
-            radius += gap
+        val step = DISC_STEP.toPx()
+        // Draining takes every disc the same way in, as far as the outermost has to go, and lets no new one in.
+        val drain = drained.value * (reach + step)
+        var resting = step * (1f - closing.value)
+        while (resting < reach) {
+            val radius = resting - drain
+            if (radius > 0f) {
+                drawCircle(
+                    color = color.copy(alpha = DISC_EDGE_ALPHA + DISC_ALPHA * (1f - radius / reach)),
+                    radius = radius,
+                    center = center,
+                )
+            }
+            resting += step
         }
     }
 }
 
-private val RING_GAP = 96.dp
-private val RING_WIDTH = 10.dp
-private const val RING_ALPHA = 0.25f
+/** How much smaller each disc is than the one around it. */
+private val DISC_STEP = 144.dp
 
-/** How long a ring takes to travel one [RING_GAP] inwards. */
-private const val RING_MILLIS = 2200
-private const val FADE_IN_MILLIS = 600
-private const val FADE_OUT_MILLIS = 300
+/** A disc's own share of the halo's depth at the button, and what the outermost still has, so that it shows at all. */
+private const val DISC_ALPHA = 0.06f
+private const val DISC_EDGE_ALPHA = 0.012f
 
-/** The wait before the rings show, for the screen to have arrived and been looked at. */
-private const val ARRIVAL_MILLIS = 600L
+/** How long a disc takes to shrink by one [DISC_STEP]. */
+private const val DISC_MILLIS = 2400
+private const val DRAIN_MILLIS = 500
