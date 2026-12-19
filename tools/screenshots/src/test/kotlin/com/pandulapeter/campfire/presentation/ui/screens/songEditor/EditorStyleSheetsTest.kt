@@ -12,12 +12,14 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -77,7 +79,7 @@ internal class EditorStyleSheetsTest {
     }
 
     @Test
-    fun `a song with a style of its own takes another it holds from that style’s sheet, and the first back from the styles sheet`() = runStyleSheetsTest(TWO_STYLES_SONG) {
+    fun `a song with a style of its own takes another it holds from that style’s sheet, the first back from the styles sheet, and none once unticked`() = runStyleSheetsTest(TWO_STYLES_SONG) {
         // The page's row of the song's styles opens the style sheet on the one pressed.
         tap(hasText("Pad") and hasClickLabel(string(Res.string.edit_style)))
         val default = hasText(string(Res.string.style_default_for_song)) and hasAnyAncestor(isDialog())
@@ -95,6 +97,19 @@ internal class EditorStyleSheetsTest {
         tap(hasClickLabel(string(Res.string.backing_songs_style_choose_label)) and hasAnyAncestor(isDialog()))
         tap(hasText("Main") and hasAnyAncestor(isPopup()))
         assertText { songsStyle(it) == "Main" && ChordProBacking.styleIn(it, "Pad") != null && ChordProGridSections.stylesOf(it) == listOf("Pad", null) }
+
+        // Unticked, the song names no style of its own, every part naming none on the automatic one, and the style stays.
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
+        // The song's default style leads its chip with Default.
+        val main = hasText("Main", substring = true) and hasClickLabel(string(Res.string.edit_style))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(main).fetchSemanticsNodes().isNotEmpty() }
+        tap(main)
+        onNode(default).performScrollTo().assertIsOn()
+        tap(default)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(default and isOff()).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        assertText { songsStyle(it) == null && ChordProBacking.styleIn(it, "Main") != null && ChordProGridSections.stylesOf(it) == listOf("Pad", null) }
     }
 
     @Test
