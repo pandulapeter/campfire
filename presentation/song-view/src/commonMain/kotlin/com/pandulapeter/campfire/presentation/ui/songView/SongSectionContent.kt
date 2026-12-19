@@ -92,6 +92,7 @@ internal fun SongSectionContent(
     textMeasurements: SongTextMeasurements,
     notations: SongNotations,
     foldedRuns: FoldedRuns?,
+    headsUnnamedSections: Boolean,
     defaultLabels: DefaultSectionLabels,
     notation: ChordNotation,
     fontScale: Float,
@@ -104,10 +105,8 @@ internal fun SongSectionContent(
     fun foldToggle(key: String) = foldedRuns?.let { FoldToggle(isExpanded = it.isShownExpanded(key), onToggled = { it.toggle(key) }) }
     // A header over nothing (a recalled chorus with nothing left to show) has nothing to fold.
     val sectionToggle = if (section.parts.isNotEmpty() && (header != null || wholeSectionKind != null)) foldToggle(sectionFold) else null
-    // An unnamed section is headed even where nothing folds (performance mode), by a pill as wide as the one with the
-    // chevron in it, so that the song is laid out the way it is where it folds — unless it is nothing
-    // but tablature or a grid, which the toggle row named after that heads instead.
-    val isHeaderShown = header != null && (header != UNNAMED_SECTION_HEADER || wholeSectionKind == null)
+    val backingPlace = section.headedBackingPlace()
+    val isHeaderShown = isSectionHeaderShown(header, wholeSectionKind, hasBackingPlace = backingPlace != null, headsUnnamedSections)
     val hasBody = section.parts.isNotEmpty() && (sectionToggle == null || foldedRuns?.isCollapsed(sectionFold) != true)
     val chevronSize = FOLD_CHEVRON_SIZE * fontScale
     val isFirstChunk = items.first == 0
@@ -126,6 +125,7 @@ internal fun SongSectionContent(
     if (isFirstChunk) SectionHeading(
         section = section,
         isHeaderShown = isHeaderShown,
+        backingPlace = backingPlace,
         isOnCard = isOnCard,
         hasBody = hasBody,
         toggle = sectionToggle,
@@ -219,6 +219,7 @@ internal fun SongSectionContent(
 private fun SectionHeading(
     section: RenderSection.Lines,
     isHeaderShown: Boolean,
+    backingPlace: BackingPlace?,
     isOnCard: Boolean,
     hasBody: Boolean,
     toggle: FoldToggle?,
@@ -229,7 +230,6 @@ private fun SectionHeading(
 ) {
     val header = section.header
     val wholeSectionKind = section.wholeFoldableKind
-    val backingPlace = section.headedBackingPlace()
     // Grids headed by rows of their own (headedGrids) take the play chip over while the section is open; folded, its heading
     // keeps play alone, from its first grid, so that it is still played. Its name fills with all of its grids' bars.
     val isGridsHeaded = section.headedGrids() != null

@@ -26,8 +26,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.fitsNarrowColumns
 import com.pandulapeter.campfire.presentation.ui.songView.grid.flowLikeAMagazine
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
@@ -41,15 +39,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.ui.components.scaled
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 
 /**
@@ -87,6 +79,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
  * [SongSectionContent]), which are saved per song, and [onFoldToggled] is handed each key a fold toggles to save it.
  * Null where nothing folds: the editor's Visual pane, there to show what is being written, where a section folded on
  * the details screen would hide the lines being typed into it, and performance mode, where nothing may go missing on stage.
+ * @param headsUnnamedSections Whether a section the file gives no name keeps its pill where nothing folds: off with
+ * Collapsible sections off, where it would be an empty one ([isSectionHeaderShown]).
  * @param onRowsPlaced Handed the rows of the song ([SongRows]: where a scroll comes to rest on each - the
  * bottom edge of the divider above it, so that the divider itself is just out of view - and where its content ends),
  * and the stops the song is stepped through, measured from the top of this composable's content, every time they are
@@ -129,6 +123,7 @@ fun SongLyrics(
     lineSpacing: Float = 1f,
     foldedSections: Set<String> = emptySet(),
     onFoldToggled: ((key: String) -> Unit)? = null,
+    headsUnnamedSections: Boolean = true,
     onRowsPlaced: ((SongRows) -> Unit)? = null,
     rowViewportHeight: () -> Dp = { Dp.Unspecified },
     rowViewportTopPadding: Dp = 0.dp,
@@ -148,28 +143,9 @@ fun SongLyrics(
     val sectionGlides = if (sectionMotion == SectionMotion.NONE) null else remember(glideScope) { SectionGlides(glideScope, SongMotionSpec) }
     val density = LocalDensity.current
     val foldedRuns = rememberFoldedRuns(foldedSections = foldedSections, scope = glideScope, onFoldToggled = onFoldToggled)
-    // The styles the lines are measured with carry no color, which is given where the text is drawn instead: every
-    // line of the song is measured again whenever a key of its measurement changes, and the color scheme changes on
-    // every frame of a theme cross-fade while the size of the text does not.
-    // Every lyric line is a paragraph in the song's one direction rather than its own content's or the app's, so that in
-    // a Hebrew or Arabic song a line opening with a Latin word, or holding only chords, still starts at the right edge
-    // with the chords above it hanging leftwards, as the lines around it do. The interface's own sentences in the song
-    // (a change of tempo) take their direction from their text instead. Chord
-    // names, and the annotations in their row, are music, read from the left whatever the song or the app.
-    // Remembered, so that every comparison of them below and in the sections is one of identity (TextStyle.equals checks
-    // that first) rather than a deep one on every composition.
     val screenLayoutDirection = LocalLayoutDirection.current
     val songLayoutDirection = if (model.textDirection == WritingDirection.RIGHT_TO_LEFT) LayoutDirection.Rtl else LayoutDirection.Ltr
-    val localTextStyle = LocalTextStyle.current
-    val typography = MaterialTheme.typography
-    val sentenceStyle = remember(localTextStyle, typography, fontScale, lineSpacing) { sentenceStyleOf(localTextStyle.merge(typography.bodyLarge), fontScale, lineSpacing) }
-    val lyricsStyle = remember(sentenceStyle, songLayoutDirection) {
-        sentenceStyle.copy(textDirection = if (songLayoutDirection == LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr)
-    }
-    val headerStyle = remember(typography, fontScale) { typography.titleSmall.scaled(fontScale) }
-    val chordStyle = remember(lyricsStyle) { lyricsStyle.copy(fontWeight = FontWeight.Bold, textDirection = TextDirection.Ltr) }
-    // Annotations ([*text]) sit in the chord row but are not chords, so they are drawn in the lyrics' colour.
-    val annotationStyle = remember(lyricsStyle) { lyricsStyle.copy(fontStyle = FontStyle.Italic, textDirection = TextDirection.Ltr) }
+    val (sentenceStyle, lyricsStyle, headerStyle, chordStyle, annotationStyle) = rememberSongStyles(fontScale, lineSpacing, songLayoutDirection)
     // App-wide per style set, so a song opened after another at this size finds what that one measured; read here, under
     // the screen's direction rather than the song's, as the measurer always was.
     val textMeasurements = rememberSongTextMeasurements(lyricsStyle, chordStyle, annotationStyle)
@@ -184,7 +160,7 @@ fun SongLyrics(
     // sections it changed; whether a backing heads grids with rows of their own (headedGrids) is one. The folds are not one
     // of its keys but part of each chunk's content (UnitContent.foldedKeys), so a fold only measures its own section
     // again, and so is what a tune draws, so a rendering arriving only measures the chunks that draw a tune again.
-    val sectionSizesPool = remember(fontScale, density, textMeasurements, lyricsStyle, headerStyle, defaultLabels, songImageRoomOf(sections, availableHeight, ROW_GAP), LocalGridBacking.current != null) { SectionSizesPool<UnitContent>() }
+    val sectionSizesPool = remember(fontScale, density, textMeasurements, lyricsStyle, headerStyle, defaultLabels, songImageRoomOf(sections, availableHeight, ROW_GAP), LocalGridBacking.current != null, headsUnnamedSections) { SectionSizesPool<UnitContent>() }
     // Every section that may be cut is composed as the chunks it may be cut into, which the layout keeps together unless
     // it cuts between two of them (see flowLikeAMagazine): its lines, and the Chords sections' slots, one per
     // row of diagrams. A folded section is one, since what is left of it is its header.
@@ -283,6 +259,7 @@ fun SongLyrics(
                         textMeasurements = textMeasurements,
                         notations = notations,
                         foldedRuns = foldedRuns,
+                        headsUnnamedSections = headsUnnamedSections,
                         defaultLabels = defaultLabels,
                         fontScale = fontScale,
                     )
@@ -307,16 +284,3 @@ internal val NARROW_COLUMN_WIDTH = 288.dp
 internal val MAX_COLUMN_WIDTH = 560.dp
 
 private val ROW_GAP = 16.dp
-
-/**
- * The style of the song's lines of text, from [base], at [fontScale] and [lineSpacing]. The line spacing reaches the
- * chords' row through the lyrics' style, so a chorded line's chords and words move apart or together with its lines; the
- * headers, the cards, and the gaps between sections keep their room.
- */
-private fun sentenceStyleOf(base: TextStyle, fontScale: Float, lineSpacing: Float) = base.scaled(fontScale).let { scaled ->
-    scaled.copy(
-        lineHeight = scaled.lineHeight * lineSpacing,
-        color = Color.Unspecified,
-        textDirection = TextDirection.Content,
-    )
-}

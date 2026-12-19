@@ -37,11 +37,13 @@ internal class SongFrame(
     val shouldShowTempo: Boolean,
     val foldedSections: Set<String>,
     val onFoldToggled: ((key: String) -> Unit)?,
+    /** Whether a section with no name keeps its pill where nothing folds (`SongLyrics`' `headsUnnamedSections`). */
+    val headsUnnamedSections: Boolean,
 )
 
 /**
  * How a song is shown: the song preferences, the metronome, and whether its sections fold ([isFoldable], not in read only
- * mode, which also unfolds them), whose switching is narrated as a [SongChange].
+ * mode, which also unfolds them) and whether a section with no name keeps its pill, whose switching is narrated as a [SongChange].
  */
 internal data class SongLook(
     val shouldShowChords: Boolean,
@@ -60,6 +62,7 @@ internal data class SongLook(
     val shouldNumberSections: Boolean,
     val shouldShowTempo: Boolean,
     val isFoldable: Boolean,
+    val headsUnnamedSections: Boolean,
 )
 
 /** The look of [frame], written with [shouldShowChords], [showsDegrees], [chordSpelling], and [shouldNumberSections]. */
@@ -78,6 +81,7 @@ internal fun songLookOf(
     shouldNumberSections = shouldNumberSections,
     shouldShowTempo = frame.shouldShowTempo,
     isFoldable = frame.onFoldToggled != null,
+    headsUnnamedSections = frame.headsUnnamedSections,
 )
 
 /** What a change from the [shown] look to the [target] one takes off the page. */

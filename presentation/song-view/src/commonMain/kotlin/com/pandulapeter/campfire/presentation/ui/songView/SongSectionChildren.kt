@@ -64,6 +64,7 @@ internal fun SongSectionChildren(
     textMeasurements: SongTextMeasurements,
     notations: SongNotations,
     foldedRuns: FoldedRuns?,
+    headsUnnamedSections: Boolean,
     defaultLabels: DefaultSectionLabels,
     fontScale: Float,
 ) {
@@ -123,6 +124,7 @@ internal fun SongSectionChildren(
                     textMeasurements = textMeasurements,
                     notations = notations,
                     foldedRuns = foldedRuns,
+                    headsUnnamedSections = headsUnnamedSections,
                     defaultLabels = defaultLabels,
                     fontScale = fontScale,
                 )

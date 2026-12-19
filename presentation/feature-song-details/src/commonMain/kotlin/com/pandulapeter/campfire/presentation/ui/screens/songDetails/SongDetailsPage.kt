@@ -180,6 +180,7 @@ internal fun SongDetailsPage(
     keepsStepButtonInset: Boolean,
     foldedSections: Set<String>,
     onFoldToggled: ((key: String) -> Unit)?,
+    headsUnnamedSections: Boolean,
     chordSpelling: UserPreferences.ChordSpelling,
     settledWidth: Dp,
     contentPadding: PaddingValues,
@@ -249,6 +250,7 @@ internal fun SongDetailsPage(
                 shouldShowTempo = shouldShowTempo,
                 foldedSections = foldedSections,
                 onFoldToggled = onFoldToggled,
+                headsUnnamedSections = headsUnnamedSections,
             ),
             shouldShowChords = shouldShowChords,
             showsDegrees = showsDegrees,
@@ -260,13 +262,7 @@ internal fun SongDetailsPage(
         val model = frame.model
         SideEffect { onDockContent(frame.dockContent(metronomeTool)) }
         if (model.song.blocks.isEmpty()) {
-            // The file exists and could be read, it just has nothing in it yet - a newly created song, typically.
-            CenteredInPage(contentPadding) {
-                EmptyState(
-                    icon = painterResource(Res.drawable.ic_songs),
-                    title = stringResource(Res.string.song_details_empty),
-                )
-            }
+            SongEmpty(contentPadding)
             return@AnimatedContent
         }
         val topPadding = contentPadding.calculateTopPadding() + PAGE_TOP_PADDING
@@ -334,6 +330,7 @@ internal fun SongDetailsPage(
                     lineSpacing = lineSpacing,
                     foldedSections = frame.foldedSections,
                     onFoldToggled = frame.onFoldToggled,
+                    headsUnnamedSections = frame.headsUnnamedSections,
                     // The padding is inside the scroll, so a row is at the top of the viewport once the song is scrolled by
                     // its position plus the padding above it - all but the first, which is read at the top of the song.
                     onRowsPlaced = { rows ->
@@ -382,6 +379,15 @@ private fun Density.readingWindowOf(bottomPadding: Dp, lyricsLineHeight: TextUni
     // top of the next page.
     overlap = lyricsLineHeight.roundToPx() * 2,
 )
+
+/** A song whose file exists and could be read but has nothing in it yet: a newly created song, typically. */
+@Composable
+private fun SongEmpty(contentPadding: PaddingValues) = CenteredInPage(contentPadding) {
+    EmptyState(
+        icon = painterResource(Res.drawable.ic_songs),
+        title = stringResource(Res.string.song_details_empty),
+    )
+}
 
 @Composable
 private fun SongTextMissing(hasFailed: Boolean, contentPadding: PaddingValues, onRetry: () -> Unit) = CenteredInPage(contentPadding) {

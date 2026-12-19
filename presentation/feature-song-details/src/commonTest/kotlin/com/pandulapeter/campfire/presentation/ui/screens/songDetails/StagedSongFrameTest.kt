@@ -33,6 +33,7 @@ class StagedSongFrameTest {
         shouldNumberSections = false,
         shouldShowTempo = true,
         isFoldable = true,
+        headsUnnamedSections = true,
     )
 
     private val labels = DefaultSectionLabels(
@@ -73,6 +74,7 @@ class StagedSongFrameTest {
             shouldShowTempo = true,
             foldedSections = emptySet(),
             onFoldToggled = null,
+            headsUnnamedSections = true,
         ),
         shouldShowChords = true,
         showsDegrees = false,

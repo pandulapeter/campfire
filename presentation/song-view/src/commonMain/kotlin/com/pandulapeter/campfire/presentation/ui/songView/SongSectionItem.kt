@@ -49,6 +49,7 @@ internal fun SongSectionItem(
     textMeasurements: SongTextMeasurements,
     notations: SongNotations,
     foldedRuns: FoldedRuns?,
+    headsUnnamedSections: Boolean,
     defaultLabels: DefaultSectionLabels,
     fontScale: Float,
 ) = when (section) {
@@ -93,6 +94,7 @@ internal fun SongSectionItem(
         textMeasurements = textMeasurements,
         notations = notations,
         foldedRuns = foldedRuns,
+        headsUnnamedSections = headsUnnamedSections,
         defaultLabels = defaultLabels,
         fontScale = fontScale,
     )
@@ -111,6 +113,7 @@ private fun LinesSectionItem(
     textMeasurements: SongTextMeasurements,
     notations: SongNotations,
     foldedRuns: FoldedRuns?,
+    headsUnnamedSections: Boolean,
     defaultLabels: DefaultSectionLabels,
     fontScale: Float,
 ) = if (section.isOnCard) {
@@ -140,6 +143,7 @@ private fun LinesSectionItem(
             textMeasurements = textMeasurements,
             notations = notations,
             foldedRuns = foldedRuns,
+            headsUnnamedSections = headsUnnamedSections,
             defaultLabels = defaultLabels,
             notation = notation,
             fontScale = fontScale,
@@ -159,6 +163,7 @@ private fun LinesSectionItem(
         textMeasurements = textMeasurements,
         notations = notations,
         foldedRuns = foldedRuns,
+        headsUnnamedSections = headsUnnamedSections,
         defaultLabels = defaultLabels,
         notation = notation,
         fontScale = fontScale,

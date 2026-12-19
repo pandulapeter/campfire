@@ -88,7 +88,8 @@ it draws, `grid/` places it.
 
 - Every section with a header folds, and every tab or grid run in one but a lone unnamed grid row. Saved per song in
   `UserPreferences.foldedSections`, the reader's: never in a setlist, an export, or sync; a rename carries it.
-  Performance mode folds nothing but draws the pill, so it lays out alike.
+  Performance mode folds nothing but draws the pill, so it lays out alike; with Collapsible sections off an unnamed
+  section has no pill unless it holds a play button (an empty one is only a gap).
 - **A tap, click, or right click on a header folds or unfolds it at once**, with no menu between; on song details the
   header keeps that tap, so it never steps the song. Where there is no toggle the header steps like the rest. Buttons
   inside the song keep their taps.

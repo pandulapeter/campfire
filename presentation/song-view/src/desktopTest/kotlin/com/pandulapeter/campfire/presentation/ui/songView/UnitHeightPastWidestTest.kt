@@ -114,6 +114,7 @@ internal class UnitHeightPastWidestTest {
                                     textMeasurements = textMeasurements,
                                     notations = SongNotations.NONE,
                                     foldedRuns = foldedRuns,
+                                    headsUnnamedSections = true,
                                     defaultLabels = labels,
                                     fontScale = 1f,
                                 )
