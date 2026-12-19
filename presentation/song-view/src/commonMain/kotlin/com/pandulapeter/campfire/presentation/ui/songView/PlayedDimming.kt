@@ -131,5 +131,6 @@ internal fun Modifier.dimmedOncePlayed(isDimmed: () -> Boolean): Modifier {
     return graphicsLayer { this.alpha = alpha.value }
 }
 
-private const val PLAYED_ALPHA = 0.45f
+/** How opaque a part of the page the backing has played is drawn, a line or a bar of a tab or tune heard. */
+internal const val PLAYED_ALPHA = 0.45f
 private const val DIMMING_MILLIS = 400

@@ -53,8 +53,8 @@ import kotlin.math.roundToInt
  * a layout with no children answers every intrinsic measurement by running its measure block, so the height it
  * reports for a candidate width already counts the rows the tab would wrap into at that width.
  *
- * Where the song's backing plays the tab ([light]), its bar heard is lit behind the staff and the frets of its moment
- * heard are drawn in the chords' colour ([TabMomentLight]).
+ * Where the song's backing plays the tab ([light]), its bar heard is lit behind the staff, the frets of its moment
+ * heard are drawn in the chords' colour ([TabMomentLight]), and the bars of the tab before it are dimmed as played.
  *
  * In a right-to-left song ([isAtEnd]) the rows are drawn moved to the line's end by the run's widest row, every slot by
  * the same amount, so that the slots of one run stay lined up wherever the page puts them ([runShiftAtLineEnd]).
@@ -89,16 +89,20 @@ internal fun SongTabBlock(
                 val width = size.width.roundToInt()
                 translate(left = runShiftAtLineEnd(isAtEnd, size.width, if (isAtEnd) rows.extentAt(width) else 0f)) {
                     var y = 0f
+                    val played = light?.playedBars().orEmpty()
                     slotRows(width).first.forEach { row ->
-                        light?.let { drawLitBar(row = row, top = y, columnWidth = rows.columnWidth, light = it, color = litColor) }
-                        drawStaff(row = row, top = y, columnWidth = rows.columnWidth, stringOffset = rows.stringOffset, color = staffColor)
                         val top = y
-                        row.lines.forEach { line ->
-                            line.texts.forEach { text -> drawText(textLayoutResult = text.layout, color = if (text.isChord) chordColor else color, topLeft = Offset(text.x, y + text.y)) }
-                            y += line.height
+                        drawDimmingPlayedBars(row = row, top = top, columnWidth = rows.columnWidth, played = played) {
+                            light?.let { drawLitBar(row = row, top = top, columnWidth = rows.columnWidth, light = it, color = litColor) }
+                            drawStaff(row = row, top = top, columnWidth = rows.columnWidth, stringOffset = rows.stringOffset, color = staffColor)
+                            var lineTop = top
+                            row.lines.forEach { line ->
+                                line.texts.forEach { text -> drawText(textLayoutResult = text.layout, color = if (text.isChord) chordColor else color, topLeft = Offset(text.x, lineTop + text.y)) }
+                                lineTop += line.height
+                            }
+                            light?.let { drawLitFrets(row = row, top = top, light = it, color = chordColor) }
                         }
-                        light?.let { drawLitFrets(row = row, top = top, light = it, color = chordColor) }
-                        y += rows.rowGap
+                        y += row.lines.sumOf { it.height } + rows.rowGap
                     }
                 }
             },

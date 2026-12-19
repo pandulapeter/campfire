@@ -24,9 +24,11 @@ internal class TabMomentLight {
     val moment = GridBarLight<TabLitMoment>(isStruck = true)
 }
 
-/** A tab's bar lit: the [bar]th of its [system]th system holding a staff ([TabHeard]). */
+/** A tab's bar lit: the [bar]th of its [system]th system holding a staff ([TabHeard]), in the order the tab writes them. */
 @Immutable
-internal data class TabLitBar(val system: Int, val bar: Int)
+internal data class TabLitBar(val system: Int, val bar: Int) : Comparable<TabLitBar> {
+    override fun compareTo(other: TabLitBar) = compareValuesBy(this, other, { it.system }, { it.bar })
+}
 
 /**
  * A tab's moment lit: the [moment]th of the [count] of its bar ([TabHeard.moments]), in the heard bar [index] (a repeat

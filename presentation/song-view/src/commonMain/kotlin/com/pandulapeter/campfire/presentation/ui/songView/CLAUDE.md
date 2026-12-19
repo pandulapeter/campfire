@@ -72,7 +72,8 @@ it draws, `grid/` places it.
   beat heard; a fret is lit whole at once, as it is struck, only the one before it fading out (a digit crossfading
   into its colour reads as late), a tune's note crossfades, one shorter than the crossfade cutting it short; a moment
   the move to the reader's strings dropped is not lit. A section sung over a tab lights its own chords, never the tab.
-  A tab looping alone dims nothing and lights no section's words: its loop counts bars of its own.
+  A tab looping alone dims no line and lights no section's words: its loop counts bars of its own. In a tab or tune heard
+  (alone too), the bars written before the lit one are dimmed by position, with its light: a repeat or loop undims.
 
 ### The song's chords and scales
 

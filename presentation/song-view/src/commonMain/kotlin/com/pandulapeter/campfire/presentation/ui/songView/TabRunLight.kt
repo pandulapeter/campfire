@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -29,6 +30,14 @@ internal class TabRunLight(val light: TabMomentLight, private val firstSystem: I
 
     /** The drawn bar [lit] names, or null where it is another run's. */
     fun barOf(lit: TabLitBar): TabDrawnBar? = bars.firstOrNull { it.system == lit.system - firstSystem && it.bar == lit.bar }
+
+    /** The run's bars with how dimmed each is as played ([playedDimmingOf]), those not dimmed at all left out. */
+    fun playedBars(): List<Pair<TabDrawnBar, Float>> {
+        val lit = mutableListOf<Pair<TabLitBar, Float>>()
+        light.bar.forEachLit { bar, alpha -> lit += bar to alpha }
+        if (lit.isEmpty()) return emptyList()
+        return bars.mapNotNull { bar -> playedDimmingOf(TabLitBar(bar.system + firstSystem, bar.bar), lit).takeIf { it > 0f }?.let { bar to it } }
+    }
 }
 
 /**
@@ -57,6 +66,26 @@ internal fun DrawScope.drawLitBar(row: TabRow, top: Float, columnWidth: Float, l
             alpha = alpha,
         )
     }
+}
+
+/**
+ * Draws [content], the row [row] drawn from [top], with the bars of it [played] ([TabRunLight.playedBars]) dimmed, each
+ * from bar line to bar line as its light is ([drawLitBar]), so that two bars side by side dim their bar line half each.
+ */
+internal fun DrawScope.drawDimmingPlayedBars(row: TabRow, top: Float, columnWidth: Float, played: List<Pair<TabDrawnBar, Float>>, content: DrawScope.() -> Unit) {
+    if (row.source.isEmpty() || played.isEmpty()) return content()
+    val tops = row.lines.runningFold(top) { lineTop, line -> lineTop + line.height }
+    val boxes = played.mapNotNull { (bar, dimming) ->
+        val box = tabLitBoxOf(row.source, bar) ?: return@mapNotNull null
+        Rect(
+            left = (box.fromColumn - HALF_COLUMN) * columnWidth,
+            top = tops[box.fromLine],
+            right = (box.toColumn + HALF_COLUMN) * columnWidth,
+            bottom = tops[box.toLine + 1],
+        ) to dimming
+    }
+    // The row's text may reach a little past its staff, so the layer is as wide as the block on either side of it.
+    drawDimmingPlayed(bounds = Rect(-size.width, top, 2 * size.width, tops.last()), played = boxes, content = content)
 }
 
 /** The frets of the moment [light] lights in [row], drawn from [top] over their own text in [color]. */

@@ -1,0 +1,62 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.songView
+
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.DrawScope
+
+/**
+ * How dimmed a bar of a tab or a tune heard is, from 0 (not at all) to 1 (as a played line, [PLAYED_ALPHA]), where [lit]
+ * are the bars its light shows with how lit each is ([GridBarLight.forEachLit]): played wherever a bar lit comes after
+ * it, so the bars before the one heard dim as its light arrives, a repeat jumping back or a loop starting again brings
+ * the bars after it back, and nothing is dimmed once the light has gone out.
+ */
+internal fun <T : Comparable<T>> playedDimmingOf(at: T, lit: List<Pair<T, Float>>): Float =
+    lit.sumOf { (bar, alpha) -> if (bar > at) alpha.toDouble() else 0.0 }.toFloat().coerceIn(0f, 1f)
+
+/** A stretch of a line of music, from [from] to [to], dimmed by [dimming] ([playedDimmingOf]). */
+internal data class PlayedSpan(val from: Float, val to: Float, val dimming: Float)
+
+/**
+ * The stretches of a line of music from [start] to [end] played as its light moves along it: [edges] are where each bar
+ * lit starts on the line (past [end] where it is on a later line), with how lit it is. Each stretch is dimmed by the
+ * lights after it ([playedDimmingOf]), and the stretches never overlap, so no part of the line is dimmed twice.
+ */
+internal fun playedSpansOf(start: Float, end: Float, edges: List<Pair<Float, Float>>): List<PlayedSpan> {
+    val after = edges.filter { (x, _) -> x > start }.sortedBy { (x, _) -> x }
+    val spans = mutableListOf<PlayedSpan>()
+    var from = start
+    after.forEachIndexed { index, (x, _) ->
+        val to = x.coerceAtMost(end)
+        val dimming = after.subList(index, after.size).sumOf { (_, alpha) -> alpha.toDouble() }.toFloat().coerceIn(0f, 1f)
+        if (to > from && dimming > 0f) spans += PlayedSpan(from, to, dimming)
+        from = maxOf(from, to)
+    }
+    return spans
+}
+
+/**
+ * Draws [content], with each of [played] (a part of it and how dimmed it is, [playedDimmingOf]) faded to [PLAYED_ALPHA]
+ * as far as it is dimmed: in a layer the size of [bounds], which must hold all of [content], erased there by the dimming,
+ * so that the part is faded whatever is behind the section. Only while something is dimmed is there a layer.
+ */
+internal fun DrawScope.drawDimmingPlayed(bounds: Rect, played: List<Pair<Rect, Float>>, content: DrawScope.() -> Unit) {
+    val dimmed = played.filter { (_, dimming) -> dimming > 0f }
+    if (dimmed.isEmpty()) return content()
+    drawContext.canvas.saveLayer(bounds, Paint())
+    content()
+    dimmed.forEach { (rect, dimming) ->
+        drawRect(color = Color.Black, topLeft = rect.topLeft, size = rect.size, alpha = dimming * (1f - PLAYED_ALPHA), blendMode = BlendMode.DstOut)
+    }
+    drawContext.canvas.restore()
+}

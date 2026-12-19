@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
@@ -104,6 +105,25 @@ internal fun DrawScope.drawLitBar(system: NotationSystemPaint, light: TuneNoteLi
         val bar = system.staff.litBarOf(boxes, offsets) ?: return@forEachLit
         drawRoundRect(color = color, topLeft = bar.topLeft, size = bar.size, cornerRadius = CornerRadius(LIT_BAR_CORNER), alpha = alpha)
     }
+}
+
+/**
+ * The parts of the system at [index] of [systems], a tune's, played as [light] moves through the tune, in the system's
+ * units, with how dimmed each is ([playedSpansOf]): a system before the one of the bar lit from its music's start to its
+ * end, and that one up to the bar lit, from bar line to bar line as its light is. A system drawing no music (a title,
+ * words printed after the tune) is never dimmed.
+ */
+internal fun playedPartsOf(systems: List<NotationSystemPaint>, index: Int, light: TuneNoteLight): List<Pair<Rect, Float>> {
+    val system = systems.getOrNull(index)?.takeIf { it.notes.isNotEmpty() } ?: return emptyList()
+    val edges = mutableListOf<Pair<Float, Float>>()
+    light.bar.forEachLit { offsets, alpha ->
+        val litSystem = systems.indexOfFirst { other -> other.notes.any { it.box.offset in offsets } }
+        when {
+            litSystem > index -> edges += system.width to alpha
+            litSystem == index -> system.staff.litBarOf(system.notes.map { it.box }, offsets)?.let { edges += it.left to alpha }
+        }
+    }
+    return playedSpansOf(start = system.staff.musicStart ?: 0f, end = system.width, edges = edges).map { Rect(it.from, 0f, it.to, system.height) to it.dimming }
 }
 
 /**
