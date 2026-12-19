@@ -150,13 +150,10 @@ class BackingSession(
     }
 
     /**
-     * Gives the section of the grid [environment] a copy of [choice]'s style, or the song's where that is null, its
+     * Gives the sections of the grids [environments] a copy of [choice]'s style, or the song's where that is null, its
      * origin the choice's, one undo step; the style edited becomes the one picked. Breadcrumb: the [tab], or that the
      * section's style was cleared.
      */
-    fun pickForSection(environment: Int, choice: StyleChoice?, tab: StylePickerTab?) = pickForSections(listOf(environment), choice, tab)
-
-    /** [pickForSection] for every grid of [environments] at once (a section's lone rows), one undo step. */
     fun pickForSections(environments: List<Int>, choice: StyleChoice?, tab: StylePickerTab?, merge: Any? = null) {
         println(if (choice == null) "Backing section's style cleared" else "Backing section's style picked: ${tab?.name?.lowercase() ?: "blank"}")
         pickFor(choice, merge) { text -> environments.fold(text) { written, environment -> BackingDraftText.withSectionStyle(written, environment, choice?.style, keepsStyles) } }
@@ -164,7 +161,7 @@ class BackingSession(
 
     /**
      * Gives the lyric section whose `{x_campfire_over}` is [ordinal] a copy of [choice]'s style, or its grid's where that
-     * is null, as [pickForSection] gives a grid's section one. Breadcrumb: the [tab], or that its style was cleared.
+     * is null, as [pickForSections] gives a grid's section one. Breadcrumb: the [tab], or that its style was cleared.
      */
     fun pickForSung(ordinal: Int, choice: StyleChoice?, tab: StylePickerTab?, merge: Any? = null) {
         println(if (choice == null) "Backing part's style cleared" else "Backing part's style picked: ${tab?.name?.lowercase() ?: "blank"}")

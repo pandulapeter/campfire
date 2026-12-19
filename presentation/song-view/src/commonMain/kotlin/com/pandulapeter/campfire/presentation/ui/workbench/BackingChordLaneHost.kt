@@ -126,7 +126,6 @@ internal fun BackingChordLaneHost(
         openedSection = openedSection,
         gridTitles = emptyMap(),
         styles = styles,
-        session = session,
         change = lanes::changeMerged,
         isSong = false,
         isBackingShown = true,

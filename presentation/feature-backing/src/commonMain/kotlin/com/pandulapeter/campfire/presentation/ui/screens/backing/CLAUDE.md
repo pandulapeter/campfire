@@ -31,7 +31,9 @@
   instead. A name a style has asks Replace, Another name, or Cancel. Save as song… leaves the draft as it is.
 - **New style** keeps the chart, tempo, key, and time signature; no origin, so Save asks a name. One undo step, never
   confirmed. It plays silence (a style of the meter is never the automatic one).
-- **A style per section**: the style part edits the style of the section last opened or picked, and the grid lights
+- **One style for the chart** (the owner's): a section's sheet offers no style, so no style is given to one section
+  alone. A draft whose sections already name others keeps them as written and plays them: its style chips and the
+  section last opened pick the style the style part edits and a pick replaces, wherever it plays, and the grid lights
   only bars playing it.
 - **The style's name** heads the Style part, `*` beside it while it differs from the version picked or saved, none for
   a song's style, which has no saved version.

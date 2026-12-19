@@ -26,7 +26,6 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
@@ -48,8 +47,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_new_style
 import com.pandulapeter.campfire.presentation.resources.style_own_name
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_song
-import com.pandulapeter.campfire.presentation.resources.backing_section_edit
-import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
@@ -311,16 +308,6 @@ internal class BackingStylesTest {
         tap(hasText(string(Res.string.backing_style_yours)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(SHUFFLE) and hasClickAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodes(rowMenu).fetchSemanticsNodes().isEmpty(), "The style picker's Yours row has a menu in read only mode.")
-        pressBack()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-
-        val edit = hasContentDescription(text(Res.string.backing_section_edit, VERSE)) and hasClickAction()
-        onNode(edit).performScrollTo()
-        tap(edit)
-        tap(hasText(string(Res.string.style_default)) and hasClickAction() and inSheet)
-        tap(hasText(string(Res.string.backing_style_yours)) and hasClickAction() and inSheet)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(SHUFFLE) and hasClickAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
-        assertTrue(onAllNodes(rowMenu).fetchSemanticsNodes().isEmpty(), "A section's picker's Yours row has a menu in read only mode.")
     }
 
     /** The Backing screen from the desktop's navigation rail, where the tools are buttons of their own. */

@@ -29,7 +29,6 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chords_longer
 import com.pandulapeter.campfire.presentation.resources.backing_chords_shorter
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
-import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
 import com.pandulapeter.campfire.presentation.resources.backing_step_third
 import com.pandulapeter.campfire.presentation.resources.backing_track_step
@@ -49,10 +48,11 @@ import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 /**
- * A style of a section's own on the Backing screen: picked in the section's sheet, written on its grid, played in its
- * bars alone, kept through a move; and the chart's styles as chips over the step grid, the one picked being the style
+ * A style of a section's own on the Backing screen, written in the draft: never offered by the section's sheet, played in
+ * its bars alone, kept through a move; and the chart's styles as chips over the step grid, the one picked being the style
  * edited.
  */
 internal class BackingSectionStylesTest {
@@ -60,23 +60,23 @@ internal class BackingSectionStylesTest {
     private val inSheet = hasAnyAncestor(isDialog())
 
     @Test
-    fun `a section given another style plays it in its own bars and keeps it when moved`() = runAppTest(
-        preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(chorusStyle = null)),
+    fun `a section naming a style of its own is offered no style but plays it in its own bars and keeps it when moved`() = runAppTest(
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(chorusStyle = PAD)),
     ) {
         openBacking()
         openSheetOf(CHORUS)
-        tap(hasText(string(Res.string.style_default)) and hasClickAction() and inSheet)
-        tap(hasText(BOOM_CHUCK) and hasClickAction() and inSheet)
-        waitForLibrary { stylesInDraft() == listOf(null, BOOM_CHUCK) }
+        val picksStyle = string(Res.string.backing_style)
+        val stylePill = SemanticsMatcher("picks the style") { it.config.getOrNull(SemanticsActions.OnClick)?.label == picksStyle }
+        assertTrue(onAllNodes(stylePill and inSheet).fetchSemanticsNodes().isEmpty(), "The section's sheet offered a style.")
 
         tap(hasText(string(Res.string.setlists_move_up)) and hasClickAction() and inSheet)
-        waitForLibrary { stylesInDraft() == listOf(BOOM_CHUCK, null) }
+        waitForLibrary { stylesInDraft() == listOf(PAD, null) }
         assertEquals(listOf(CHORUS, VERSE), ChordProGridSections.sectionsOf(storedBackingDraft()!!).map { it.label })
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
 
         val loop = runBlocking { backingLoopOf(BackingSource(storedBackingDraft()!!), emptyMap(), referencePitch = 440) }!!
-        assertEquals(listOf(KICK, BOOM_CHUCK), loop.styles.map { it.name })
+        assertEquals(listOf(KICK, PAD), loop.styles.map { it.name })
         assertEquals(listOf(1, 0), loop.spans.map { it.styleIndex }, "The moved section does not play its own style.")
         tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
@@ -156,6 +156,5 @@ internal class BackingSectionStylesTest {
         const val CHORUS = "Chorus"
         const val KICK = "Kick"
         const val PAD = "Pad"
-        const val BOOM_CHUCK = "Boom-chuck"
     }
 }

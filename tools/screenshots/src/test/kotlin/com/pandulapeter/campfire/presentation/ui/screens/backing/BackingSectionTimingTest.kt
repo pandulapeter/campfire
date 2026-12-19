@@ -27,7 +27,6 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
-import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
@@ -39,11 +38,10 @@ import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /**
  * A section's own tempo and time signature on the Backing screen: set in its sheet, written as the `{tempo}` and
- * `{time}` lines before its grid, named on its head, offering the styles of its meter, and played from its first bar,
+ * `{time}` lines before its grid, named on its head, and played from its first bar,
  * its bars lit as they are heard.
  */
 internal class BackingSectionTimingTest {
@@ -63,12 +61,6 @@ internal class BackingSectionTimingTest {
         tap(hasContentDescription(string(Res.string.song_details_tempo_increase)) and hasClickAction() and inSheet)
         waitForLibrary { chorusTiming()?.let { it.tempo == "121" && it.hasOwnTempo } == true }
         assertEquals(VERSE_TIMING, ChordProSectionTimings.timingsOf(storedBackingDraft()!!).first().let { it.tempo to it.time }, "The verse was moved too.")
-
-        // The section's style picker offers the styles of its own meter.
-        tap(hasText(string(Res.string.style_default)) and hasClickAction() and inSheet)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(WALTZ) and inSheet).fetchSemanticsNodes().isNotEmpty() }
-        assertTrue(onAllNodes(hasText(BOOM_CHUCK) and inSheet).fetchSemanticsNodes().isEmpty(), "A style of another meter was offered.")
-        pressBack()
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         val head = string(Res.string.song_details_tempo, "121")
@@ -110,8 +102,6 @@ internal class BackingSectionTimingTest {
         const val TIMEOUT_MILLIS = 10_000L
         const val VERSE = "Verse"
         const val CHORUS = "Chorus"
-        const val WALTZ = "Waltz"
-        const val BOOM_CHUCK = "Boom-chuck"
         val VERSE_TIMING = "120" to "4/4"
         val DRAFT = listOf(
             "{key: G}",

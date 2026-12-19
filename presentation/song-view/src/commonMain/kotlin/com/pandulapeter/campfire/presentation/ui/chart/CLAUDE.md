@@ -21,7 +21,7 @@ screen's chart part and the song editor's Visual pane (`ui/visual`).
   where a name is asked before anything is written. **A grid has no kind**: a kind is read back from a label that is a
   kind's name, localized or English.
 - Its **Tempo and time signature** are written as the `{tempo}` and `{time}` lines before its grid (keeping every other
-  section in its own), placed before the Style since the meter decides the styles offered; the opening section's are
+  section in its own); the sheet offers no style (`ui/screens/backing`, `ui/workbench`); the opening section's are
   the song's, with no reset. Half as long and Twice as long leave the tempo untouched; a refusal disables its pill and
   says why. The sheet follows a moved section.
 - **A section is dragged** as a setlist's row is but slower; the move is written on the drop, one edit.

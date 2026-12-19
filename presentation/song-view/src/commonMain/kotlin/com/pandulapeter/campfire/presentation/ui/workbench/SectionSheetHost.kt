@@ -24,17 +24,15 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
-import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
-import com.pandulapeter.campfire.presentation.ui.backing.fits
 import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
 
 /**
  * The sheet of the section at [openedSection] of [lane], moved where [onMoved] is given (by its caller, which has the
- * sheet follow it) as far as [canMove] lets it, and its
- * style picker: on the Backing screen the library's ([SectionStylePicker]), on a song the song's own styles, their sheets
- * ([LocalSongStyleOpener]), and on a song who the grid is for ([VisualPartPlayers], written at once on its start line);
- * its timing whatever the Backing tracks switch says, which the dock and the metronome read without the backing too, and
- * its style and Show in the song only with the backing ([isBackingShown]). Once Remove is pressed it shows the section as it was until it
+ * sheet follow it) as far as [canMove] lets it; on a song who the grid is for ([VisualPartPlayers], written at once on its
+ * start line); its timing whatever the Backing tracks switch says, which the dock and the metronome read without the
+ * backing too, and Show in the song only with the backing ([isBackingShown]). It offers no style: the Backing screen's
+ * draft plays the one style its Style part picks, a section naming another keeping it as written, and a song's part
+ * picks its own from the style chip on its head. Once Remove is pressed it shows the section as it was until it
  * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none. It is titled
  * as the section's head is ([sectionTitleOf] with [gridTitles]).
  */
@@ -45,7 +43,6 @@ internal fun SectionSheetHost(
     openedSection: Int?,
     gridTitles: Map<Int, String>,
     styles: BackingStyles,
-    session: BackingSession,
     change: (merge: Any?, edit: ChordLane.(String) -> String) -> Unit,
     isSong: Boolean,
     isBackingShown: Boolean,
@@ -54,20 +51,10 @@ internal fun SectionSheetHost(
     onDismiss: () -> Unit,
 ) {
     var removed by remember { mutableStateOf<Pair<Int, GridSection>?>(null) }
-    var isPickingStyle by remember { mutableStateOf(false) }
     var timeOpening by remember { mutableStateOf<Pair<Any, SectionTimeSignatureOpening>?>(null) }
     val index = removed?.first ?: openedSection ?: return
     val section = removed?.second ?: lane.sections.getOrNull(index) ?: return
     val isRemoved = removed != null
-    if (isPickingStyle && !isRemoved) {
-        SectionStylePicker(
-            section = section,
-            reading = reading,
-            styles = styles,
-            session = session,
-            onDismiss = { isPickingStyle = false },
-        )
-    }
     val editMerged = { merge: Any?, action: ChordLane.(String) -> String -> if (!isRemoved) change(merge, action) }
     val edit = { action: ChordLane.(String) -> String -> editMerged(null, action) }
     val refusals = remember(reading.text, section.environment) {
@@ -76,8 +63,6 @@ internal fun SectionSheetHost(
     BackingSectionSheet(
         title = sectionTitleOf(section, index, gridTitles[section.environment]),
         label = section.label,
-        styleName = section.styleName?.takeUnless { it == reading.style?.name },
-        isSongStyleHeard = reading.style?.fits(reading.timeSignatureOf(section.environment)) != false,
         passes = section.passes,
         isShown = (!section.isHidden).takeIf { isSong && isBackingShown },
         timing = sectionTimingOf(reading, section.environment),
@@ -92,12 +77,6 @@ internal fun SectionSheetHost(
         },
         // A run of typing into one section's name is one undo step, as a typed line is.
         onLabelTyped = { label -> editMerged(SectionNameEdit(section.environment)) { current -> withLabel(current, index, label) } },
-        // A song's part picks its style from the style chip on its head alone.
-        onStyleClicked = if (isBackingShown && !isSong) {
-            { if (!isRemoved) isPickingStyle = true }
-        } else {
-            null
-        },
         onPassesChanged = { passes ->
             println("Backing section played $passes times")
             edit { current -> withPasses(current, index, passes) }

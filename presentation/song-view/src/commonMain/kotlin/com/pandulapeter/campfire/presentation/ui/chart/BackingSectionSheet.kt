@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
-import com.pandulapeter.campfire.presentation.ui.stylePicker.StylePill
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridLengths.Refusal
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -26,13 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_style
-import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.backing_section_repeats_written
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song
 import com.pandulapeter.campfire.presentation.resources.backing_show_in_song_off
-import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.ui.components.SwitchListItem
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
@@ -50,22 +46,18 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * What a section's head opens: its name (typed in place, a kind's chip filling it, [SectionNames]), who it is for
  * ([players], a song's grid's), whether the song shows it where that can be chosen,
- * its tempo and time signature (the song's own stepper and picker, [SectionTiming]), the style it plays (a pill naming
- * its [styleName], or the song's, that opens the caller's style picker, offering the styles of its meter, which is why it
- * comes after the time signature), its chords made half or twice as long ([SectionLengthControls]), how many times it plays (where its repeats are not written in its
- * bars, which it then says), Duplicate, Move up and Move down where the section can move, with
- * Remove in the header while another section is left. Nothing to save: every pick is written at once and heard from the
- * next beat, so the close button only closes it.
+ * its tempo and time signature (the song's own stepper and picker, [SectionTiming]), its chords made half or twice as
+ * long ([SectionLengthControls]), how many times it plays (where its repeats are not written in its bars, which it then
+ * says), Duplicate, Move up and Move down where the section can move, with Remove in the header while another section is
+ * left. No style: the Backing screen's chart plays the one its Style part picks, and a song's part picks its own from
+ * the style chip on its head. Nothing to save: every pick is written at once and heard from the next beat, so the close
+ * button only closes it.
  *
- * @param style The name of the style it plays, or null where it plays the song's.
- * @param isSongStyleHeard Whether the song's style is what a section naming none plays: not where it is of another meter
- *   than the section's, which then plays the automatic one, as the pill says.
  * @param passes The times it plays, or null where its repeats are its own ([com.pandulapeter.campfire.chordpro.grid.GridSection.passes]).
  * @param isShown Whether the song draws and plays it by itself (not [com.pandulapeter.campfire.chordpro.grid.GridSection.isHidden]),
  *   or null where that is not offered: the Backing screen's own draft, which is no song.
  * @param timing Its tempo and time signature, and which of them are its own, or null where they are not offered: a song's
  *   grid with the Backing tracks switched off.
- * @param onStyleClicked Opens its style picker, or null where no style is offered (the Backing tracks switched off).
  * @param onTempoChanged Sets its tempo, or takes its own away where that is null.
  * @param shorterRefusal Why its chords cannot be made half as long, or null where they can; [longerRefusal] likewise.
  * @param onMoved Moves it by a place (-1 up, 1 down), or null where sections keep their order.
@@ -74,8 +66,6 @@ import org.jetbrains.compose.resources.painterResource
 fun BackingSectionSheet(
     title: String,
     label: String?,
-    styleName: String?,
-    isSongStyleHeard: Boolean,
     passes: Int?,
     isShown: Boolean?,
     timing: SectionTiming?,
@@ -86,7 +76,6 @@ fun BackingSectionSheet(
     longerRefusal: Refusal?,
     onLabelChanged: (String?) -> Unit,
     onLabelTyped: (String?) -> Unit,
-    onStyleClicked: (() -> Unit)?,
     onPassesChanged: (Int) -> Unit,
     onShownChanged: (Boolean) -> Unit,
     onTempoChanged: (bpm: Int?) -> Unit,
@@ -135,16 +124,6 @@ fun BackingSectionSheet(
             SectionTimingControls(timing = timing, onTempoChanged = onTempoChanged, onTimeSignatureChanged = onTimeSignatureChanged)
         }
         SectionLengthControls(shorterRefusal = shorterRefusal, longerRefusal = longerRefusal, onShorter = onShorter, onLonger = onLonger)
-        if (onStyleClicked != null) {
-            val styleTitle = stringResource(Res.string.backing_style)
-            SettingsSectionTitle(text = styleTitle)
-            StylePill(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                text = styleName ?: stringResource(if (isSongStyleHeard) Res.string.style_default else Res.string.backing_style_automatic),
-                onClickLabel = styleTitle,
-                onClick = onStyleClicked,
-            )
-        }
         SettingsSectionTitle(text = stringResource(Res.string.backing_section_times))
         if (passes == null) {
             SettingsMessage(text = stringResource(Res.string.backing_section_repeats_written))

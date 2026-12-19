@@ -35,7 +35,6 @@ What's planned for Campfire, grouped by area.
   items of some 66 dp at 360 dp, where labels are cut even at 75 % (`NavigationLabelsTest`): "Backing" in Romanian,
   French, and Ukrainian at the default text size, some twenty labels at 1.3×. To be decided first: its own item only
   on rails, a lower `MIN_NAVIGATION_LABEL_SCALE`, a label on the selected item alone, or shorter translations.
-- The Backings screen's section editor should not allow changing the backing... Or should we allow multiple styles inside a backing instead?
 - **Windows: close Campfire after the Store opens for an update**: not done, because the app cannot prove that the
   Store's page opened: the Store's process and window can already exist, and asking which window is in front needs
   native calls (no JNA; FFM is a preview on JDK 21). Unknown: whether the Store's update closes the packaged Campfire
