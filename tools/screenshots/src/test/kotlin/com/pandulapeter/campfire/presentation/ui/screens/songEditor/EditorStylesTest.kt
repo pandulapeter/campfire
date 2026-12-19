@@ -23,7 +23,6 @@ import androidx.compose.ui.test.performScrollTo
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_songs_style_automatic
 import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.backing_swing
@@ -37,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_backing_sto
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.hasClickLabel
@@ -62,7 +62,7 @@ internal class EditorStylesTest {
     ) {
         openEditor()
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
         // The editor's title is the one way to the About the song sheet, whose Song defaults are the tempo and the time
         // signature, edited nowhere on the pane.
         assertEquals(1, onAllNodes(hasClickLabel(string(Res.string.song_details_song_info))).fetchSemanticsNodes().size, "The pane showed a card of the song.")

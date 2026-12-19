@@ -156,9 +156,9 @@ internal fun BackingChordLaneHost(
             // The style part edits the style of the section last opened.
             session.edit(lane.sections.getOrNull(index)?.styleName?.takeUnless { it == currentReading.style?.name })
         },
-        onSectionAdded = { label ->
-            println("Backing section added")
-            lanes.change { current -> withSectionAdded(current, label) }
+        onSectionAdded = { at, label ->
+            println("Backing section added ${if (at == lane.sections.size) "last" else "at ${at + 1} of ${lane.sections.size + 1}"}")
+            lanes.change { current -> withSectionAdded(current, at, label) }
         },
         onSectionMoved = { section, offset ->
             println("Backing section dragged")

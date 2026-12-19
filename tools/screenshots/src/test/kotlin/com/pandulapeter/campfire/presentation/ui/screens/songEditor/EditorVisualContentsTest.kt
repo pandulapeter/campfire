@@ -26,6 +26,9 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -36,7 +39,6 @@ import com.pandulapeter.campfire.presentation.resources.instrument_bass
 import com.pandulapeter.campfire.presentation.resources.instrument_guitar
 import com.pandulapeter.campfire.presentation.resources.instrument_mandolin
 import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -50,6 +52,7 @@ import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.resources.visual_content_other
 import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
 import com.pandulapeter.campfire.presentation.resources.visual_note
@@ -125,7 +128,7 @@ internal class EditorVisualContentsTest {
     fun `Add’s Note under a line typed into adds a comment in the look picked after it`() = runContentsTest {
         onNode(hasContentDescription(VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
         typedLine()
-        // The line's Add, named in words or by its icon, stands above the song end's.
+        // The line's Add, named in words or by its icon, the first of the page.
         val add = (hasText(string(Res.string.visual_add)) or hasContentDescription(string(Res.string.visual_add))) and hasClickAction() and !inSheet and !inMenu
         onAllNodes(add).onFirst().performTouchInput { click() }
         tap(hasText(string(Res.string.visual_note)) and inMenu)
@@ -141,15 +144,18 @@ internal class EditorVisualContentsTest {
 
     @Test
     fun `Add at the song’s end writes a note after the last part then a tab after it`() = runContentsTest(LEAD_SONG) {
-        val add = hasText(string(Res.string.visual_add)) and hasClickAction() and !inMenu
-        tap(add)
+        fun add() {
+            onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction() and !inSheet and !inMenu).onLast().performScrollTo().performClick()
+            waitForIdle()
+        }
+        add()
         tap(hasText(string(Res.string.visual_note)) and inMenu)
         val field = hasSetTextAction() and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
         onNode(field).performTextInput("Fade out")
         tap(hasText(string(Res.string.save)) and hasClickAction() and inSheet)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
-        tap(add)
+        add()
         tap(hasText(string(Res.string.song_editor_section_tab)) and inMenu)
         save()
         val written = songFile().readText()
@@ -241,7 +247,7 @@ internal class EditorVisualContentsTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
         block()
     }
 

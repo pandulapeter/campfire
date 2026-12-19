@@ -37,7 +37,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.duplicate
@@ -48,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.song_file_remove
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_chord
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.resources.visual_add_line
 import com.pandulapeter.campfire.presentation.resources.visual_part_repeated
 import com.pandulapeter.campfire.presentation.resources.visual_section_repeat
@@ -224,7 +224,7 @@ internal class EditorVisualTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
         assertDrawn(hasContentDescription(VERSE_LINE))
         block()
     }

@@ -239,6 +239,30 @@ class ChordProGridSectionsTest {
     }
 
     @Test
+    fun `a section added before the first or between two lands there and plays in its place`() {
+        val text = chart("Verse" to "| G | C |", "Chorus" to "| D | G |")
+        val intro = ChordProGridSections.withSectionAddedBefore(text, before = 0, label = "Intro", bars = listOf(listOf(listOf("Em"))))
+        assertEquals(text("{title: Song}", "", "{start_of_grid: Intro}", "| Em |", "{end_of_grid}", "", "{start_of_grid: label=\"Verse\"}", "| G | C |", "{end_of_grid}", "", "{start_of_grid: label=\"Chorus\"}", "| D | G |", "{end_of_grid}"), intro)
+        val bridge = ChordProGridSections.withSectionAddedBefore(text, before = 1, label = "Bridge", bars = listOf(listOf(listOf("Em"))))
+        assertEquals(listOf("Verse" to "G C", "Bridge" to "Em", "Chorus" to "D G"), heard(bridge))
+        assertEquals(text, ChordProGridSections.withSectionAddedBefore(text, before = 2, label = "Outro", bars = listOf(listOf(listOf("Em")))))
+    }
+
+    @Test
+    fun `a section added before another plays in what is in force there and leaves every other section’s tempo and meter`() {
+        val text = text(
+            "{title: Song}", "{tempo: 90}", "{time: 4/4}", "{start_of_grid: Verse}", "| G |", "{end_of_grid}",
+            "", "{tempo: 140}", "{time: 3/4}", "{start_of_grid: Chorus}", "| D |", "{end_of_grid}",
+        )
+        fun timings(text: String) = ChordProGrids.gridsOf(ChordProParser.parse(text)).map { Triple(it.label, it.tempo, it.time) }
+        val bridge = ChordProGridSections.withSectionAddedBefore(text, before = 1, label = "Bridge", bars = listOf(listOf(listOf("Em"))))
+        assertEquals(listOf(Triple("Verse", "90", "4/4"), Triple("Bridge", "90", "4/4"), Triple("Chorus", "140", "3/4")), timings(bridge))
+        val intro = ChordProGridSections.withSectionAddedBefore(text, before = 0, label = "Intro", bars = listOf(listOf(listOf("Em"))))
+        assertEquals(listOf(Triple("Intro", "90", "4/4"), Triple("Verse", "90", "4/4"), Triple("Chorus", "140", "3/4")), timings(intro))
+        assertEquals(text("{title: Song}", "{tempo: 90}", "{time: 4/4}", "", "{start_of_grid: Intro}", "| Em |", "{end_of_grid}", ""), intro.lines().take(8).joinToString("\n", postfix = "\n"))
+    }
+
+    @Test
     fun `a section added after a grid inside a chorus goes after the chorus whatever ends it`() {
         val bars = listOf(listOf(listOf("A")))
         val closed = text("{title: Song}", "{start_of_chorus}", "Sing along", "{start_of_grid: Chorus}", "| G | C |", "{end_of_grid}", "La la", "{end_of_chorus}", "", "Last words")
@@ -355,6 +379,7 @@ class ChordProGridSectionsTest {
         val text = chart("Verse" to "| G | C | D | G |", "Chorus" to "| D | G |")
         val edits = listOf<(String) -> String>(
             { ChordProGridSections.withSectionAdded(it, after = 0, label = "Bridge", bars = listOf(listOf(listOf("Em")))) },
+            { ChordProGridSections.withSectionAddedBefore(it, before = 0, label = "Intro", bars = listOf(listOf(listOf("Em")))) },
             { ChordProGridSections.withSectionDuplicated(it, 0) },
             { ChordProGridSections.withSectionMoved(it, 1, -1) },
             { ChordProGridSections.withSectionRemoved(it, 0) },

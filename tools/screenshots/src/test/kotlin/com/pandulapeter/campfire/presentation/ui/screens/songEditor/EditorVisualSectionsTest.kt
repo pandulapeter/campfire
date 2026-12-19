@@ -22,6 +22,8 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -31,7 +33,6 @@ import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -40,10 +41,11 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_section_brid
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
-import com.pandulapeter.campfire.presentation.resources.visual_add
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.resources.visual_bars
 import com.pandulapeter.campfire.presentation.resources.visual_add_section_below
 import com.pandulapeter.campfire.presentation.resources.visual_merge_above
+import com.pandulapeter.campfire.presentation.resources.visual_section
 import com.pandulapeter.campfire.presentation.resources.visual_use_chords_of
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -71,17 +73,19 @@ internal class EditorVisualSectionsTest {
     fun `the Chart heading stands over the song only once it holds a grid`() = runSectionsTest {
         val chart = hasText(string(Res.string.backing_chart)) and !inSheet
         assertEquals(0, onAllNodes(chart).fetchSemanticsNodes().size, "The Chart heading stood over a song of words alone.")
-        tap(hasText(string(Res.string.visual_add)) and hasClickAction() and !inSheet and !inMenu)
+        // The song end's line, the same as over every part.
+        onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction() and !inSheet and !inMenu).onLast().performScrollTo().performClick()
+        waitForIdle()
         tap(hasText(string(Res.string.visual_bars)) and hasClickAction() and inMenu)
         tap(hasText(string(Res.string.song_editor_section_bridge)) and hasClickAction() and inMenu)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chart).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
-    fun `Add section adds a chorus at the song’s end which is typed into at once`() = runSectionsTest {
-        val add = hasText(string(Res.string.backing_add_section)) and hasClickAction() and !inSheet and !inMenu
-        onNode(add).performScrollTo()
-        tap(add)
+    fun `the line after the last part adds a chorus at the song’s end which is typed into at once`() = runSectionsTest {
+        onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction() and !inSheet and !inMenu).onLast().performScrollTo().performClick()
+        waitForIdle()
+        tap(hasText(string(Res.string.visual_section)) and hasClickAction() and inMenu)
         tap(hasText(string(Res.string.song_editor_section_chorus)) and hasClickAction() and inMenu)
         typeAndLeave("Chorus words")
         save()
@@ -210,7 +214,7 @@ internal class EditorVisualSectionsTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
         block()
     }
 

@@ -25,6 +25,11 @@ screen's chart part and the song editor's Visual pane (`ui/visual`).
   section's are the song's, with no reset. Half as long and Twice as long leave the tempo untouched; a refusal disables
   its pill and says why. The sheet follows a moved section.
 - **A section is dragged** as a setlist's row is but slower; the move is written on the drop, one edit.
+- **One control adds a section at a place** (the owner's): `AddHereLine`, a plus on a hairline before the first
+  section, between every two, and after the last, on the Visual pane and the Backing screen alike, always shown (touch
+  has no hover); only the menu hung from it differs. No other Add section button. A section added before another writes
+  no tempo or time signature, playing in what is in force there, every other section keeping its own; it holds the chord
+  sounding there, the first the chord the lane opens on.
 - **A lyric section's backing** (on the Visual pane): No backing writes `none` only where a hidden grid's label would
   bind the part otherwise. A tab offered is never folded. A tune is never marked matching: only the tune's performance could tell. Parts are numbered
   whatever the reader's setting. An edit the chart offers rather than makes is a

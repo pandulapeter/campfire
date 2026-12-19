@@ -19,10 +19,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
@@ -34,6 +35,8 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_section_chor
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
+import com.pandulapeter.campfire.presentation.resources.visual_section
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.hasClickLabel
@@ -74,11 +77,13 @@ internal class EditorWritingForTest {
         assertTrue("{start_of_tab-ukulele}\n" in field, field)
 
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        val add = hasText(string(Res.string.backing_add_section)) and hasClickAction() and !inMenu and !inSheet
+        val add = hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction() and !inMenu and !inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(add).fetchSemanticsNodes().isNotEmpty() }
+        // Who it’s for stands under the song end's line.
         onNode(setButton).performScrollTo()
-        onNode(add).performScrollTo()
-        tap(add)
+        onAllNodes(add).onLast().performScrollTo().performClick()
+        waitForIdle()
+        tap(hasText(string(Res.string.visual_section)) and hasClickAction() and inMenu)
         tap(hasText(string(Res.string.song_editor_section_chorus)) and hasClickAction() and inMenu)
         waitForIdle()
         val file = File(library, SONG_PATH)

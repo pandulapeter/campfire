@@ -23,7 +23,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -33,11 +35,12 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
+import com.pandulapeter.campfire.presentation.resources.visual_section
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -90,9 +93,9 @@ internal class EditorVisualTypingTest {
         assertDrawn(hasContentDescription("Big $VERSE_LINE"))
         typedLine().performKeyInput { pressKey(Key.Escape) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
-        val add = hasText(string(Res.string.backing_add_section)) and hasClickAction() and !inSheet and !inMenu
-        onNode(add).performScrollTo()
-        tap(add)
+        onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction() and !inSheet and !inMenu).onLast().performScrollTo().performClick()
+        waitForIdle()
+        tap(hasText(string(Res.string.visual_section)) and hasClickAction() and inMenu)
         tap(hasText(string(Res.string.song_editor_section_chorus)) and hasClickAction() and inMenu)
         typedLine()
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
@@ -131,7 +134,7 @@ internal class EditorVisualTypingTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
         assertDrawn(hasContentDescription(VERSE_LINE))
         block()
     }

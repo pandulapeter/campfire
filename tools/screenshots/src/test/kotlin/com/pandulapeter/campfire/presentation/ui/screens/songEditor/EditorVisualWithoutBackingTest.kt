@@ -38,7 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_te
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
-import com.pandulapeter.campfire.presentation.resources.visual_add
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.resources.visual_bars
 import com.pandulapeter.campfire.presentation.resources.visual_note
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
@@ -118,7 +118,7 @@ internal class EditorVisualWithoutBackingTest {
         assertTrue(Regex("\\{tempo: \\d+\\}").containsMatchIn(saved), saved)
 
         // Add at the song's end offers no bars, which only the backing plays.
-        onAllNodes(hasText(string(Res.string.visual_add)) and hasClickAction() and !inSheet).onLast().performScrollTo().performClick()
+        onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction() and !inSheet).onLast().performScrollTo().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_note))).fetchSemanticsNodes().isNotEmpty() }
         assertNoneShown(hasText(string(Res.string.visual_bars)), "Add offered bars.")
     }

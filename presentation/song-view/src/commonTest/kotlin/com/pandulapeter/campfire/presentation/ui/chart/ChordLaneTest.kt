@@ -242,9 +242,21 @@ class ChordLaneTest {
         val text = chartOf("Verse" to "| C . | G . |", "Chorus" to "| F . |")
         val lane = chordLaneOf(text)!!
         assertEquals(listOf(3, 1), chordLaneOf(lane.withBarAdded(text, 0))!!.sections.map { it.bars.size })
-        val added = chordLaneOf(lane.withSectionAdded(text, "Bridge"))!!
+        val added = chordLaneOf(lane.withSectionAdded(text, at = 2, label = "Bridge"))!!
         assertEquals(listOf("Verse", "Chorus", "Bridge"), added.sections.map { it.label })
         assertEquals(List(4) { listOf(listOf("F")) }, added.sections.last().bars.map { it.cells })
+    }
+
+    @Test
+    fun `a section added between two holds the chord sounding there and one added first the chord the lane opens on`() {
+        val text = chartOf("Verse" to "| C . | G . |", "Chorus" to "| F . |")
+        val lane = chordLaneOf(text)!!
+        val between = chordLaneOf(lane.withSectionAdded(text, at = 1, label = "Bridge"))!!
+        assertEquals(listOf("Verse", "Bridge", "Chorus"), between.sections.map { it.label })
+        assertEquals(List(4) { listOf(listOf("G")) }, between.sections[1].bars.map { it.cells })
+        val first = chordLaneOf(lane.withSectionAdded(text, at = 0, label = "Intro"))!!
+        assertEquals(listOf("Intro", "Verse", "Chorus"), first.sections.map { it.label })
+        assertEquals(List(4) { listOf(listOf("C")) }, first.sections[0].bars.map { it.cells })
     }
 
     @Test

@@ -12,12 +12,15 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.picture_source_files
 import com.pandulapeter.campfire.presentation.resources.song_details_attachment_picture
 import com.pandulapeter.campfire.presentation.resources.song_image
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.resources.visual_picture_medium
 import com.pandulapeter.campfire.presentation.resources.visual_picture_replace
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
@@ -32,7 +35,6 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isPopup
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.save
@@ -133,11 +135,13 @@ internal class EditorVisualAddTest {
         assertEquals(1, lines.count { it.startsWith("{image:") }, lines.joinToString("\n"))
     }
 
+    /** Opens the Add of the song end's line, the same as over every part. */
     private fun AppTestScope.openSongEndAdd() {
-        tap(hasText(string(Res.string.visual_add)) and hasClickAction() and !inMenu)
+        onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction() and !inMenu).onLast().performScrollTo().performClick()
+        waitForIdle()
     }
 
-    /** Opens the Add of the line typed into, above the song end's. */
+    /** Opens the Add of the line typed into, the first of the page. */
     private fun AppTestScope.openLineAdd() {
         onAllNodes((hasText(string(Res.string.visual_add)) or hasContentDescription(string(Res.string.visual_add))) and hasClickAction() and !inMenu)
             .onFirst().performClick()
@@ -158,7 +162,7 @@ internal class EditorVisualAddTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
         block()
     }
 

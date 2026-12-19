@@ -25,7 +25,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
@@ -37,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.song_editor_unsaved_chan
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.resources.visual_bars
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -63,7 +63,7 @@ internal class EditorBackingTest {
         pressBack()
         onNode(hasText(string(Res.string.song_editor_unsaved_changes_confirmation))).assertExists("Leaving with changes asked nothing.")
         tap(hasText(string(Res.string.song_editor_discard)) and hasClickAction() and hasAnyAncestor(isDialog()))
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isEmpty() }
         assertEquals(SONG, songFile().readText())
     }
 
@@ -77,7 +77,7 @@ internal class EditorBackingTest {
 
         restart()
         // The draft reopens the editor as any draft does, on Visual, the editor last picked.
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sectionOf(bridge)).fetchSemanticsNodes().size == 2 }
         assertEquals(SONG, songFile().readText())
@@ -120,7 +120,7 @@ internal class EditorBackingTest {
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
         tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { storedPreferences()["isEditorVisualShown"]?.toString() == "false" }
         restart()
@@ -129,7 +129,7 @@ internal class EditorBackingTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         waitForIdle()
-        assertTrue(onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isEmpty(), "Text picked, the editor opened on Visual.")
+        assertTrue(onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isEmpty(), "Text picked, the editor opened on Visual.")
     }
 
     private fun AppTestScope.openBacking() {
@@ -138,7 +138,7 @@ internal class EditorBackingTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Adds a Bridge of bars after the chorus from its line's Add, which the editor's text holds once it is written. */
@@ -146,7 +146,7 @@ internal class EditorBackingTest {
         onNode(hasContentDescription(CHORUS_LINE)).performScrollTo().performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
         val inMenu = hasAnyAncestor(isPopup())
         val add = string(Res.string.visual_add)
-        // The line's own Add, above the song end's.
+        // The line's own Add, the first of the page.
         onAllNodes((hasText(add) or hasContentDescription(add)) and hasClickAction() and !inMenu).onFirst().performScrollTo().performClick()
         waitForIdle()
         tap(hasText(string(Res.string.visual_bars)) and hasClickAction() and inMenu)

@@ -144,6 +144,21 @@ public object ChordProGridSections {
     }
 
     /**
+     * [text] with a new section as [withSectionAdded] writes one, before the grid [before]: above the `{tempo}` and
+     * `{time}` lines that are that grid's own ([ChordProSectionTimings]), never inside a section of the song, a blank line
+     * on either side. It writes no tempo or time signature, playing in those in force where it lands (the song's, where it
+     * comes to open the body), and every other section keeps playing in its own. Unchanged where there is no such grid.
+     */
+    public fun withSectionAddedBefore(text: String, before: Int, label: String?, bars: List<List<List<String>>>): String {
+        val spans = GridEnvironmentSpan.spansOf(text)
+        val span = spans.getOrNull(before) ?: return text
+        val start = ChordProSectionTimings.blockStartOf(ChordProLines.splitLines(text), span)
+        val added = withChartInserted(text, start, listOf(NewGridSection(label, bars)))
+        val origins = spans.indices.flatMap { if (it == before) listOf(null, it) else listOf(it) }
+        return ChordProSectionTimings.withTimingsKept(text, added, origins)
+    }
+
+    /**
      * The line a chart written for a song goes above ([withChartInserted]): the song's first section, the first line of
      * its body (lyrics, an environment's start, or a directive that makes a block), or past the end of one with none.
      */

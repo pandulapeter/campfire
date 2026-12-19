@@ -52,7 +52,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
 /**
  * The song of the editor's Visual pane, drawn as it is sung and edited in place: under the suggestions to sing
  * sections over a grid they match, its parts in the order the text writes them ([SongChartParts.parts], [VisualSongPart]), every part
- * dragged by its head's handle or a long press on its name, then Add section ([AddPartButtons]), the section added typed
+ * dragged by its head's handle or a long press on its name, then the same gap after the last ([SongEnd]), a section added typed
  * into at once ([editing]: a pending line in it). The bar heard is lit, read by each grid's section ([readLitBar],
  * [readLitPass]; its fill and what is played dimmed by the beat, [readBeat]) and each lyric part ([readLitSung]), so that a
  * beat recomposes only the part it lights and the one it leaves. Without the backing ([isBackingShown] false) the song alone is
@@ -125,7 +125,7 @@ internal fun VisualSong(
         metadata = song.metadata,
     )
     val last = parts.parts.lastIndex.takeIf { it >= 0 }
-    AddPartButtons(
+    SongEnd(
         metadata = song.metadata,
         pictureAfter = { pictureLineAfter(currentParts.parts.lastOrNull()?.songBlock) },
         onSectionAdded = { environment, label -> actions.adding.onSectionAdded(last, environment, label)?.let { editing.startPending(PendingLine(block = it, before = null)) } },

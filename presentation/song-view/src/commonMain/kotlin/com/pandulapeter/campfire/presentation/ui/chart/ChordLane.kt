@@ -183,12 +183,18 @@ data class ChordLane(
         sections.getOrNull(section)?.let { ChordProGridSections.withPasses(text, it.environment, passes) } ?: text
 
     /**
-     * The text with a section named [label] after the last, of [NEW_SECTION_BARS] bars each holding the chord the lane
-     * ends on, so it starts from what was playing and every bar is there to be picked for.
+     * The text with a section named [label] at the lane's place [at] (0 before the first section, `sections.size` after
+     * the last), of [NEW_SECTION_BARS] bars each holding the chord sounding where it lands, so it starts from what was
+     * playing and every bar is there to be picked for; one added before the first holds the chord the lane opens on,
+     * leading into it. It writes no tempo or time signature, playing in those in force there, and every other section
+     * keeps its own ([ChordProGridSections.withSectionAddedBefore]).
      */
-    fun withSectionAdded(text: String, label: String?): String {
-        val chord = chordBefore(bars, bars.size, 0)
-        return ChordProGridSections.withSectionAdded(text, after = null, label = label, bars = List(NEW_SECTION_BARS) { listOf(listOfNotNull(chord)) })
+    fun withSectionAdded(text: String, at: Int, label: String?): String {
+        val place = at.coerceIn(0, sections.size)
+        val chord = chordBefore(bars, firstBarOf(place), 0) ?: bars.firstNotNullOfOrNull { bar -> bar.cells.firstOrNull { it.isNotEmpty() }?.first() }
+        val added = List(NEW_SECTION_BARS) { listOf(listOfNotNull(chord)) }
+        val next = sections.getOrNull(place) ?: return ChordProGridSections.withSectionAdded(text, after = null, label = label, bars = added)
+        return ChordProGridSections.withSectionAddedBefore(text, before = next.environment, label = label, bars = added)
     }
 
     /**

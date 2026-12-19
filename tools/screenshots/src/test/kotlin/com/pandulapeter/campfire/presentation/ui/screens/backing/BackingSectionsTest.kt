@@ -28,10 +28,11 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
+import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_bar
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_bar_halves
 import com.pandulapeter.campfire.presentation.resources.backing_reorder_sections
@@ -44,9 +45,11 @@ import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.duplicate
 import com.pandulapeter.campfire.presentation.resources.setlists_move_down
 import com.pandulapeter.campfire.presentation.resources.setlists_move_up
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_intro
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_outro
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
@@ -59,7 +62,7 @@ import kotlin.test.assertTrue
 
 /**
  * The chart's sections edited on the Backing screen: moved in their sheet, which goes with them, removed with the sheet
- * sliding out on the section it was opened for, dragged one place as one edit, and added from Add section's dropdown,
+ * sliding out on the section it was opened for, dragged one place as one edit, and added at a place from the dropdown of the line with a plus there,
  * each written into the stored draft and taken back by Undo; and the pencils opening the sheets in one column, whatever
  * the names.
  */
@@ -151,39 +154,41 @@ internal class BackingSectionsTest {
     }
 
     @Test
-    fun `Add section offers the kinds and adds four bars of the last chord`() = runAppTest {
+    fun `a section is added before the first, between two, and after the last from the line at each place`() = runAppTest(
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(VERSE, CHORUS)),
+    ) {
         openBacking()
-        val chorus = string(Res.string.song_editor_section_chorus)
-        val addSection = hasText(string(Res.string.backing_add_section)) and hasClickAction()
-        onNode(addSection).performScrollTo()
-        tap(addSection)
-        tap(hasText(chorus) and hasClickAction() and hasAnyAncestor(isPopup()))
-        waitForLibrary { draft()?.let { ChordProGridSections.sectionsOf(it) }?.size == 2 }
-        val added = ChordProGridSections.sectionsOf(draft()!!).last()
-        assertEquals(chorus, added.label)
-        assertEquals(List(4) { listOf(listOf("G")) }, added.bars.map { it.cells })
-        val first = string(Res.string.backing_section_untitled, 1)
-        assertEquals(listOf(first, chorus), headsOnLane(first, chorus))
+        val intro = string(Res.string.song_editor_section_intro)
+        val outro = string(Res.string.song_editor_section_outro)
+        // Lines before Verse, between the two, and after Chorus: the last holds the chord the lane ends on.
+        addSectionAt(2) { tap(hasText(outro) and hasClickAction() and hasAnyAncestor(isPopup())) }
+        waitForLibrary { labelsInDraft() == listOf(VERSE, CHORUS, outro) }
+        assertEquals(List(4) { listOf(listOf("C")) }, sections().last().bars.map { it.cells })
+        // The first leads into the chord the lane opens on.
+        addSectionAt(0) { tap(hasText(intro) and hasClickAction() and hasAnyAncestor(isPopup())) }
+        waitForLibrary { labelsInDraft() == listOf(intro, VERSE, CHORUS, outro) }
+        assertEquals(List(4) { listOf(listOf("G")) }, sections().first().bars.map { it.cells })
+        // Other asks for a name of the player's own, typed in a sheet; between Verse and Chorus it holds what Verse ends on.
+        addSectionAt(2) {
+            tap(hasText(string(Res.string.backing_section_other_name)) and hasClickAction() and hasAnyAncestor(isPopup()))
+            onNode(hasSetTextAction() and inSheet).performTextInput(BRIDGE)
+            tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
+        }
+        val order = listOf(intro, VERSE, BRIDGE, CHORUS, outro)
+        waitForLibrary { labelsInDraft() == order }
+        assertEquals(List(4) { listOf(listOf("C")) }, sections()[2].bars.map { it.cells })
+        assertEquals(order, headsOnLane(*order.toTypedArray()))
+        assertEquals(order, ChordProPlays.playsOf(ChordProParser.parse(draft()!!), player = null).map { it.grid?.label })
 
         undo()
-        waitForLibrary { draft()?.let { ChordProGridSections.sectionsOf(it) }?.size == 1 }
-        assertEquals(listOf(first), headsOnLane(first, chorus))
-
-        // Other asks for a name of the player's own, typed in a sheet, which is the new section's label.
-        onNode(addSection).performScrollTo()
-        tap(addSection)
-        tap(hasText(string(Res.string.backing_section_other_name)) and hasClickAction() and hasAnyAncestor(isPopup()))
-        onNode(hasSetTextAction() and inSheet).performTextInput(BRIDGE)
-        tap(hasText(string(Res.string.done)) and hasClickAction() and inSheet)
-        waitForLibrary { draft()?.let { ChordProGridSections.sectionsOf(it) }?.map { it.label }?.let { it.size == 2 && it.last() == BRIDGE } == true }
-        assertEquals(listOf(first, BRIDGE), headsOnLane(first, BRIDGE))
+        waitForLibrary { labelsInDraft() == listOf(intro, VERSE, CHORUS, outro) }
+        assertEquals(listOf(intro, VERSE, CHORUS, outro), headsOnLane(intro, VERSE, BRIDGE, CHORUS, outro))
     }
 
     @Test
     fun `a section played twice is duplicated and its bars are added to, divided, halved, and repeated`() = runAppTest {
         openBacking()
         val first = string(Res.string.backing_section_untitled, 1)
-        fun sections() = draft()?.let { ChordProGridSections.sectionsOf(it) }.orEmpty()
         openSheetOf(first)
         tap(choice(2))
         onNode(choice(2)).assertIsSelected()
@@ -256,6 +261,17 @@ internal class BackingSectionsTest {
         .map { it.first }
 
     private fun laneHeading(name: String) = hasText(name) and isHeading() and !inSheet
+
+    /** Opens the menu of the line with a plus at the chart's place [index] (0 before the first section) and picks from it. */
+    private fun AppTestScope.addSectionAt(index: Int, pick: AppTestScope.() -> Unit) {
+        val line = onAllNodes(hasContentDescription(string(Res.string.visual_add_here)) and hasClickAction() and !inSheet)[index]
+        line.performScrollTo()
+        line.performClick()
+        waitForIdle()
+        pick()
+    }
+
+    private fun AppTestScope.sections() = draft()?.let { ChordProGridSections.sectionsOf(it) }.orEmpty()
 
     /** The section names in the order the stored draft writes their grids. */
     private fun AppTestScope.labelsInDraft() = draft()?.let { text -> ChordProGridSections.sectionsOf(text).map { it.label } }

@@ -43,8 +43,8 @@ to Text or is transposed.
 
 - **A part's sheet has nothing to save.** Kind chips clear a label that only repeats a kind; a part removed or merged
   is drawn inert until the sheet has slid out.
-- **Add is one menu wherever it stands** (`AddMenu`: a selected line's, a part sheet's, an empty part's, the song
-  end's, the gap's over a part): a note and a picture go after the line (an empty part's after its start), all else after the part, and what
+- **Add is one menu wherever it stands** (`AddMenu`: a selected line's, a part sheet's, an empty part's, a gap's over
+  a part or after the last, the chart's line with a plus, `ui/chart`): a note and a picture go after the line (an empty part's after its start), all else after the part, and what
   is added is selected at once (a note's sheet, a tab or tune typed as written; a picture lands once the editor keeps
   it, so it is not). It takes **Who it’s for** where its start line
   takes a selector; a split, a recall, and Add backing do not.

@@ -9,17 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
@@ -27,12 +21,10 @@ import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_key_change
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_abc
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.song_image
-import com.pandulapeter.campfire.presentation.resources.visual_add
 import com.pandulapeter.campfire.presentation.resources.visual_add_bars
 import com.pandulapeter.campfire.presentation.resources.visual_bars
 import com.pandulapeter.campfire.presentation.resources.visual_add_tempo_change
@@ -48,7 +40,6 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.rememberOverflo
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorImagePlace
 import com.pandulapeter.campfire.presentation.ui.tabs.emptyTabStaffFor
 import com.pandulapeter.campfire.presentation.ui.tabs.tabInstruments
-import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.resources.visual_section
 
 /**
@@ -61,10 +52,11 @@ import com.pandulapeter.campfire.presentation.resources.visual_section
  * too, and under a line ([isChangeOffered]) a tempo, time signature, or key change, as the Shortcuts write one at the
  * caret: a line is a place in the song's flow, a part's own tempo and time signature are its sheet's, and a change
  * at the song's end would change nothing. Between two parts ([AddBetweenParts]) changes are offered too, holding from the
- * part under it on, and so is a section ([onSectionAdded]), its kinds' popup ([LyricSectionKindMenu], with Repeat chorus
- * where [onChorusRepeated] is given) opening in Add's place; elsewhere Add section is a button of its own. Its [button] is the song end's own, a part sheet's action, an empty part's, or
- * a line's ([TypedLineActions]), where it is not [isFocusable], so that the line's typing goes on under it; a line's
- * holds the picture menu's [pictures] state, which Ctrl / Cmd + Shift + I opens.
+ * part under it on. A gap's, over a part or after the last ([SongEnd]), offers a section too ([onSectionAdded]), its kinds'
+ * popup ([LyricSectionKindMenu], with Repeat chorus where [onChorusRepeated] is given) opening in Add's place. Its
+ * [button] is a gap's plus (`AddHereLine`), a part sheet's action, an empty part's, or a line's ([TypedLineActions]),
+ * where it is not [isFocusable], so that the line's typing goes on under it; a line's holds the picture menu's
+ * [pictures] state, which Ctrl / Cmd + Shift + I opens.
  */
 @Composable
 internal fun AddMenu(
@@ -76,7 +68,7 @@ internal fun AddMenu(
     onSectionAdded: ((environment: String, label: String?) -> Unit)? = null,
     onChorusRepeated: (() -> Unit)? = null,
     pictures: OverflowMenuState = rememberOverflowMenuState(),
-    button: @Composable (open: () -> Unit) -> Unit = { open -> AddButton(onClick = open) },
+    button: @Composable (open: () -> Unit) -> Unit,
 ) {
     val pick = LocalVisualPicturePick.current
     val onPicture = pick?.let { pictures::open }
@@ -184,11 +176,3 @@ private val CHANGES = listOf(
     Res.string.visual_add_time_change to SongBlockContent.Change.Setting.TIME,
     Res.string.song_editor_insert_key_change to SongBlockContent.Change.Setting.KEY_CHANGE,
 )
-
-/** The button Add stands as at the song's end, as Add section's beside it. */
-@Composable
-private fun AddButton(onClick: () -> Unit) = FilledTonalButton(onClick = onClick) {
-    Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)
-    Spacer(modifier = Modifier.width(8.dp))
-    Text(stringResource(Res.string.visual_add))
-}
