@@ -47,13 +47,6 @@ What's planned for Campfire, grouped by area.
 - Backings screen, Chart region: the "Add section" button should look more like the visual editor's
 - Add a way to change the style's time signature in the visual editor
 - Check that deleting an image / attachment reference in text mode also removes the file
-- **Exact chord positions from pages that mark them** (GitHub issue #33): laminor.org draws a line at every chord
-  change, an empty inline `<span>` between the lyric's letters, which the page reader ignores, setting each chord by its
-  name's right edge instead, a letter or so early. Where a lyric row holds as many such markers as the chord row over it
-  has chords, pair them by where they are drawn, from the right, and set the chords there; otherwise place them as now.
-  Goes into `chordRowOver` (`PageDrawnLinesScript.kt`) and its copy in the iOS share extension (`PageText.js`), with a
-  test in `PageSnapshotScriptTest`; no rule names the site. Links and shared pages only: copied text has no markers.
-  Pages that only space their chords stay as they are.
 - **Bold lyrics** (GitHub issue #33): a switch beside Line spacing, off by default, drawing every song's lyrics in bold for
   reading from a distance. Display only, the song files untouched. Chords are bold already, so check that they still
   stand out by their color and place alone.
