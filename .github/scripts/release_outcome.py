@@ -28,8 +28,9 @@ a fix on main reaches it, and a test that passed on a later try is never repeate
    for the tag that made them; without either, one is dispatched (twice at most), and the stores that show images wait
    for it (the web and Linux, which show none, do not, as in publish-all.yml).
 3. Each store, by its latest attempt (the release run's jobs, then each run dispatched for the tag, found by its run
-   name): not run, without a runner, or waiting for the store to take another version, it is dispatched from main;
-   after any other failure once more, which may have been the network's. An App Store build already uploaded is not built again. The website's and the
+   name; one that has not ended is running, whatever jobs the API lists for it yet): not run, without a runner, or
+   waiting for the store to take another version, it is dispatched from main; after any other failure once more, which
+   may have been the network's. An App Store build already uploaded is not built again. The website's and the
    README's images likewise, from the run that framed them.
 
 The switches come from the release-plan artifact publish-all.yml's prepare job left; a run without one stopped before
@@ -153,7 +154,8 @@ def next_step(repo, now):
     verdict, judged = tests_verdict(expected_tests(repo.workflow_text(tag)), sources)
     if verdict == FAILED:
         return "finished", []
-    if verdict == RUNNING:
+    # A dispatched run not yet ended may not list its jobs yet: dispatching its tests again would run them twice.
+    if verdict == RUNNING or verdict != PASSED and any(tests["status"] != "completed" for tests in dispatched_tests):
         return "wait", []
     if verdict != PASSED:
         retest = [unit for unit, state in judged.items() if state != PASSED]
@@ -183,7 +185,8 @@ def next_step(repo, now):
         states = [outcome(attempt) for attempt in attempts]
         for dispatched in repo.dispatched(store.workflow, created, title=f"{store.title} {tag}"):
             attempts.append(units(repo.jobs(dispatched["id"], dispatched["run_attempt"])))
-            states.append(outcome(attempts[-1]))
+            # Not ended, it may not list its jobs yet: dispatching it again would publish twice.
+            states.append(outcome(attempts[-1]) if dispatched["status"] == "completed" else RUNNING)
         last = states[-1] if states else None
         if last == PASSED:
             continue

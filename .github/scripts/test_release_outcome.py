@@ -203,6 +203,14 @@ class NextStepTest(unittest.TestCase):
         failed = [("screenshots.yml", [], {"display_title": "Screenshots of 6.1.0"})] * 2
         self.assertEqual(["publish-web.yml", "publish-linux.yml"], workflows(self.next_step(Repo(jobs, plan=plan, dispatched=failed))[1]))
 
+    def test_a_dispatched_run_not_yet_ended_is_never_dispatched_again(self):
+        jobs = replace(passed_tests() + store_jobs(), "iOS / Build and Upload the iOS App", unacquired("iOS / Build and Upload the iOS App"))
+        queued = [("publish-ios.yml", [], {"display_title": "Publish iOS 6.1.0", "status": "queued"})]
+        self.assertEqual(("wait", []), self.next_step(Repo(jobs, dispatched=queued)))
+        tests = [job("Tests / Run the tests"), unacquired("Tests / Run the unit and UI tests on macOS")]
+        queued = [("tests.yml", [], {"head_sha": "abc", "status": "queued"})]
+        self.assertEqual(("wait", []), self.next_step(Repo(tests, dispatched=queued)))
+
     def test_the_stores_take_the_images_of_the_run_that_made_them(self):
         plan = {**PLAN, "screenshots": "true"}
         jobs = passed_tests() + [entry for entry in store_jobs() if not entry["name"].startswith("Windows")]
