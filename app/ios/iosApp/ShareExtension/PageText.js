@@ -23,6 +23,9 @@ function readPage() {
     const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
     const wideCharacter = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uA960-\uA97F\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE19\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6\u{16FE0}-\u{18CFF}\u{1B000}-\u{1B2FF}\u{20000}-\u{3FFFD}]/u;
     const noColumn = /[\p{Mn}\p{Me}\p{Cf}\p{Cc}\u1160-\u11FF\uD7B0-\uD7FB\uFF9E\uFF9F]/u;
+    // The one range every box is measured with: a document keeps each range made in it up to date on every change of its
+    // nodes until the collector takes the range, so one made for each chord would make each sentinel set later cost their number.
+    const measured = document.createRange();
     const shown = document.createElement('style');
     shown.textContent = '*, ::before, ::after { content-visibility: visible !important; }';
     (document.head || document.documentElement).appendChild(shown);
@@ -51,10 +54,9 @@ function readPage() {
                 if (at < 0 || at >= text.length) { if (text.includes('\n') && !/^(normal|nowrap)/.test(getComputedStyle(node.parentElement).whiteSpace)) return null; continue; }
                 const between = back ? text.slice(at + 1) : text.slice(0, at);
                 if (blockOf(node.parentElement) !== blockOf(element) || (between.includes('\n') && !/^(normal|nowrap)/.test(getComputedStyle(node.parentElement).whiteSpace))) return null;
-                const range = document.createRange();
-                range.setStart(node, at);
-                range.setEnd(node, at + 1);
-                const box = range.getBoundingClientRect();
+                measured.setStart(node, at);
+                measured.setEnd(node, at + 1);
+                const box = measured.getBoundingClientRect();
                 return box.height ? box : null;
             }
             return null;
@@ -66,11 +68,10 @@ function readPage() {
             for (let node = walker.nextNode(); node; node = walker.nextNode()) {
                 const text = node.textContent;
                 if (element.contains(node) || !text.length) continue;
-                const range = document.createRange();
                 const at = text.trim() ? text.length - text.trimStart().length : 0;
-                range.setStart(node, at);
-                range.setEnd(node, at + 1);
-                const box = range.getBoundingClientRect();
+                measured.setStart(node, at);
+                measured.setEnd(node, at + 1);
+                const box = measured.getBoundingClientRect();
                 if (box.height && (box.width || text.trim())) return {node: node, box: box};
             }
             return null;
@@ -84,9 +85,8 @@ function readPage() {
         const lifts = new Set();
         const chordBox = (element) => {
             if (!isChordName(element.textContent.trim())) return null;
-            const glyphs = document.createRange();
-            glyphs.selectNodeContents(element);
-            const box = glyphs.getBoundingClientRect();
+            measured.selectNodeContents(element);
+            const box = measured.getBoundingClientRect();
             return box.height ? box : null;
         };
         // The element a chord's whole name is set in (its root and quality set apart), kept for isChordRun's walks: asked
@@ -139,13 +139,11 @@ function readPage() {
             let host = element.parentElement;
             while (host && getComputedStyle(host).display === 'contents') host = host.parentElement;
             if (!host || /flex|grid/.test(getComputedStyle(host).display)) return false;
-            const glyphs = document.createRange();
-            glyphs.selectNodeContents(element);
-            const before = glyphs.getBoundingClientRect();
-            const first = document.createRange();
-            first.setStart(node, 0);
-            first.setEnd(node, 1);
-            const after = first.getBoundingClientRect();
+            measured.selectNodeContents(element);
+            const before = measured.getBoundingClientRect();
+            measured.setStart(node, 0);
+            measured.setEnd(node, 1);
+            const after = measured.getBoundingClientRect();
             const style = getComputedStyle(element);
             const gap = style.direction === 'rtl' ? before.left - after.right : after.left - before.right;
             const level = Math.min(before.bottom, after.bottom) - Math.max(before.top, after.top) >= Math.min(before.height, after.height) / 2;
@@ -190,7 +188,7 @@ function readPage() {
             }
             return whole;
         };
-        const wholeBox = (element) => { const glyphs = document.createRange(); glyphs.selectNodeContents(element); return glyphs.getBoundingClientRect(); };
+        const wholeBox = (element) => { measured.selectNodeContents(element); return measured.getBoundingClientRect(); };
         const stackedIn = (element, row) => { for (let at = element; at && at !== row.parentElement; at = at.parentElement) if (stacked.has(at)) return at; return null; };
         const holdsText = (element) => { for (let at = element.firstElementChild; at; at = at.nextElementSibling) if (at.textContent.length || at.nodeName === 'BR') return true; return false; };
         const isOver = (box, line) => line !== null && (box.top + box.bottom) / 2 <= line.top && box.bottom >= line.top - line.height;
@@ -221,9 +219,8 @@ function readPage() {
             if (!under || block(under.node.parentElement) === block(whole) || !isOver(box, under.box)) continue;
             // A chunk read from the right starts at its right edge; a chord centred over a chunk of one line stands over it
             // wherever the chunk starts.
-            const chunk = document.createRange();
-            chunk.selectNodeContents(under.node);
-            const chunkBox = chunk.getClientRects().length === 1 ? chunk.getBoundingClientRect() : null;
+            measured.selectNodeContents(under.node);
+            const chunkBox = measured.getClientRects().length === 1 ? measured.getBoundingClientRect() : null;
             const starts = getComputedStyle(under.node.parentElement).direction === 'rtl' ? Math.abs(under.box.right - box.right) <= box.height : isAt(box, under.box, false);
             if (starts || (chunkBox && Math.abs(chunkBox.left + chunkBox.right - box.left - box.right) <= box.height)) stacked.set(whole, under.box.bottom - box.top);
         }
@@ -544,13 +541,12 @@ function readPage() {
         let pieces = [];
         let lastChord = null;
         const late = (name, middle) => {
-            const range = document.createRange();
             for (let p = pieces.length - 1; p >= 0; p--) {
                 const data = pieces[p].node.data;
                 for (let at = 0; at < data.length; at++) {
-                    range.setStart(pieces[p].node, at);
-                    range.setEnd(pieces[p].node, at + 1);
-                    const box = range.getBoundingClientRect();
+                    measured.setStart(pieces[p].node, at);
+                    measured.setEnd(pieces[p].node, at + 1);
+                    const box = measured.getBoundingClientRect();
                     if (!box.width || middle < box.left || middle > box.right) continue;
                     const index = pieces[p].start + data.slice(0, at).replace(/\s+/g, ' ').trimStart().length;
                     const marker = '\uE005' + name + '\uE001';
@@ -572,16 +568,15 @@ function readPage() {
                 lastChord = chordOver;
                 continue;
             }
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            const box = range.getBoundingClientRect();
+            measured.selectNodeContents(node);
+            const box = measured.getBoundingClientRect();
             if (!box.height || !box.width) continue;
             const style = getComputedStyle(parent);
             let piece = node.textContent.replace(/\s+/g, ' ');
             if (style.textTransform === 'uppercase') piece = piece.toUpperCase();
             if (style.textTransform === 'lowercase') piece = piece.toLowerCase();
             const blank = !piece.trim();
-            if (!blank && range.getClientRects().length !== 1) return null;
+            if (!blank && measured.getClientRects().length !== 1) return null;
             const name = piece.trim();
             const match = line && box.bottom <= line.top + 2 && name.length <= 12 && chord.exec(name);
             // A chord whose name is set in items of its own, drawn above the line after the chunk it stands over, or over no
@@ -1024,7 +1019,6 @@ function readPage() {
         // character read after it.
         const ticks = [];
         const isTick = (element) => !element.firstChild && element.getClientRects().length && ['::before', '::after'].some((pseudo) => !/^(none|normal)$/.test(getComputedStyle(element, pseudo).content));
-        const range = document.createRange();
         const walker = document.createTreeWalker(region.element, region.preformatted ? NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT : NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
             if (node.nodeType === Node.ELEMENT_NODE) {
@@ -1038,9 +1032,9 @@ function readPage() {
                 const start = offset;
                 offset += character.length;
                 if (character === '\n') { if (region.preformatted) units.push(null); continue; }
-                range.setStart(node, start);
-                range.setEnd(node, offset);
-                const box = range.getClientRects().length ? range.getBoundingClientRect() : null;
+                measured.setStart(node, start);
+                measured.setEnd(node, offset);
+                const box = measured.getClientRects().length ? measured.getBoundingClientRect() : null;
                 if (!box || !box.height || !box.width) continue;
                 // A character held in an embedding or override of its own is drawn by that one's direction, and written without it.
                 const held = /^[\u202A-\u202E\u2066-\u2068][\s\S]*[\u202C\u2069]$/.test(character);
