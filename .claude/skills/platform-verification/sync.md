@@ -20,7 +20,8 @@ Seed a test folder from the demo library or a copy of the owner's songs.
   signed in to, never by its label. A consent page expires in about five minutes; a subagent that reaches one stops
   with "tab open" so it can be clicked at once.
 - **Desktop instances**: `createDistributable`, then start `Campfire.app/Contents/MacOS/Campfire` with
-  `JAVA_TOOL_OPTIONS=-Duser.home=<scratch>/homes/X`, one home per device. A temporary command-file driver (a
+  `JAVA_TOOL_OPTIONS=-Duser.home=<scratch>/homes/X`, one home per device (on Windows `APPDATA` and `LOCALAPPDATA` set
+  under it too, `desktop.md`). A temporary command-file driver (a
   `TestDriver.kt` in `app/desktop`, a `LaunchedEffect` beside the view model's, with a temporary
   `:data:source:remote:api` dependency) runs sync, stop, save, delete, connect, and disconnect and logs the sync
   controller's `syncState`. A temporary hook in `DesktopSyncAuthenticator.kt` writes the sign-in address to

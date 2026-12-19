@@ -18,8 +18,12 @@ window at all, render offscreen (`tools/screenshots/CLAUDE.md`).
 ## Launching
 
 - `./gradlew :app:desktop:run --quiet > log 2>&1` in the background. Isolate the library with
-  `jvmArgs += "-Duser.home=<scratch dir>"` in `app/desktop/build.gradle.kts`'s `application` block (everything derives
-  from `user.home`); never touch the real library. Without editing tracked files, an init script works only if it
+  `jvmArgs += "-Duser.home=<scratch dir>"` in `app/desktop/build.gradle.kts`'s `application` block (on macOS everything
+  derives from `user.home`); never touch the real library. **On Windows `user.home` isolates nothing**: the data folder
+  is under `%APPDATA%` (a Store package's under `%LOCALAPPDATA%`, `DesktopDataDirectory.kt`), so set both `APPDATA` and
+  `LOCALAPPDATA` in the launching process to folders under the scratch home, as `RecordClassDataArchive.kt` does (on
+  Linux, `XDG_DATA_HOME`), and check the data folder appeared there before driving the app; an agent following
+  `user.home` alone opened the owner's real library. Without editing tracked files, an init script works only if it
   appends the argument in the `run` task's `doFirst`: set at configuration time, the Compose plugin overrides it and
   the app opens the real `Campfire Debug` folder. Confirm the pid's command line with `ps` before driving it.
 - **The owner may run their own Campfire** (same main class `CampfireDesktopApplicationKt`, real library): pick the pid
