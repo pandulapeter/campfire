@@ -169,9 +169,15 @@ public object ChordProPlays {
         song.blocks.forEachIndexed { index, block ->
             when (block) {
                 is ChordProBlock.Section -> {
-                    // A tune's own section plays its tune alone; one holding a tune among its lines is sung as any other.
-                    if (!block.isContinuation && !block.isTuneOwn) sung(block)
+                    // A tune's own section plays its tune alone; one holding a tune among its lines is sung as any other,
+                    // from its first line of words, so that a tab or a tune written above them plays first, where it is
+                    // read. One between two lines of words still plays after the whole sung play, which is one.
+                    var isSungPending = !block.isContinuation && !block.isTuneOwn
                     block.lines.forEach { line ->
+                        if (isSungPending && line is ChordProLine.Lyrics) {
+                            isSungPending = false
+                            sung(block)
+                        }
                         if (line is ChordProLine.Grid && seen.add(line.environment)) {
                             finder.byEnvironment[line.environment]?.takeUnless { it.isHidden }?.let { plays += SongPlay(PlayedGrid(it), sung = null, styleName = null) }
                         }
@@ -183,6 +189,7 @@ public object ChordProPlays {
                             tunes[written]?.let { tune -> plays += SongPlay(PlayedTune(tune), sung = null, styleName = null, tempo = tempo ?: tune.tempo) }
                         }
                     }
+                    if (isSungPending) sung(block)
                 }
                 is ChordProBlock.ChorusRecall -> sung(block.blocks.firstOrNull { it is ChordProBlock.Section } as ChordProBlock.Section?, recalledIn = blockKeys[index])
                 is ChordProBlock.Timing -> tempo = block.tempo

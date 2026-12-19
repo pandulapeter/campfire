@@ -92,6 +92,13 @@ class ChordProTabPlaysTest {
         assertEquals(plays.size, plays.named().distinct().size)
     }
 
+    @Test
+    fun `a riff written above a sung section’s words plays before them`() {
+        val text = "{start_of_grid: Intro}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}\n\n" +
+            "{start_of_verse}\n{x_campfire_over: Intro}\n{start_of_tab: Riff}\n$STAFF\n{end_of_tab}\n[C]Words\n{end_of_verse}"
+        assertEquals(listOf(Triple("tab", 0, null), Triple("grid", 0, 0)), playsOf(text).named())
+    }
+
     private fun List<SongPlay>.named() = map { play -> Triple(if (play.source is PlayedTab) "tab" else "grid", play.source.environment, play.sung) }
 
     private fun playsOf(text: String, selectors: List<String> = listOf("guitar")) = ChordProPlays.playsOf(ChordProParser.parse(text), player(selectors))
