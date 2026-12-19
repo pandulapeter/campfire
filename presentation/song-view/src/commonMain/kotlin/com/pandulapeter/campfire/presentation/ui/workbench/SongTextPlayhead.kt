@@ -146,7 +146,7 @@ class SongTextPlayhead internal constructor(
             ranges = read,
             step = step,
             songBar = playing?.songBarOf(step.loopBar) ?: step.loopBar,
-            fraction = beat?.let { beatFractionOf(it.beatIndex, it.timeSignature.beats) } ?: 0.0,
+            fraction = beat?.let { playing.beatFractionOf(step.loopBar, it) } ?: 0.0,
             heardStyle = style?.takeIf { it.kind == BackingStyleKind.CUSTOM }?.name,
             isTabAlone = playing?.onlyTab != null,
         )

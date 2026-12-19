@@ -58,7 +58,9 @@ internal class SongPageHearing(
     override fun heardSung(): SungHeard? {
         val beat = heardBeat() ?: return null
         val bar = heardBar() ?: return null
-        return grids.sungHeardAt(bar, fraction = beatFractionOf(beat.beatIndex, beat.timeSignature.beats), tabAlone = tabAlone.value)
+        // Read in the loop's own bar, which knows how long it lasts; a held beat is its bar's first, whatever the bar.
+        val loopBar = this.beat.value?.takeIf { heldBeatOf(held.value, fileName) == null && isThisSong() }?.accompanimentBar
+        return grids.sungHeardAt(bar, fraction = loop.value.beatFractionOf(loopBar, beat), tabAlone = tabAlone.value)
     }
 
     override fun heardTab() = heardBar()?.let { bar -> tabHeardOf(bar, grids.tabs[bar.environment], isAlone = tabAlone.value != null) }

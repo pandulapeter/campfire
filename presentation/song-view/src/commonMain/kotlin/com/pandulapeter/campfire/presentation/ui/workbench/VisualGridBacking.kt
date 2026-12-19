@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridBacking
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
 import com.pandulapeter.campfire.presentation.ui.backing.SongSungLines
+import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
 import com.pandulapeter.campfire.presentation.ui.backing.beatFractionOf
 import com.pandulapeter.campfire.presentation.ui.backing.songSectionProgressOf
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongStyleOpener
@@ -37,7 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.tabHeardOf
  * button that opens the song's styles for it ([opener]): the one place a song's styles are picked, song details only
  * playing them. A tab's head plays the song from it where the song plays it at its place, else loops it alone
  * ([BackingSession.playTab]), its bar and moment heard lit as on song details ([GridBacking.heardTab]), [tabAlone] naming the tab
- * looping alone (`BackingLoop.onlyTab`).
+ * looping alone (`BackingLoop.onlyTab`), and [loop] the loop playing, which knows how long each of its bars lasts.
  */
 internal fun visualGridBackingOf(
     grids: SongGridBacking,
@@ -46,6 +47,7 @@ internal fun visualGridBackingOf(
     play: VisualSectionPlay?,
     opener: SongStyleOpener?,
     tabAlone: () -> Int?,
+    loop: () -> BackingLoop?,
 ): GridBacking {
     fun heardBar() = beat()?.accompanimentBar?.let { grids.heardAt(it, tabAlone()) }
     fun tuneOf(place: BackingPlace) = (place as? BackingPlace.Tune)?.text?.let(grids::tuneWritten)
@@ -59,7 +61,10 @@ internal fun visualGridBackingOf(
             sung = {
                 beat()?.let { heard ->
                     heardBar()?.let { bar ->
-                        grids.sungHeardAt(bar, fraction = beatFractionOf(heard.beatIndex, heard.timeSignature.beats), tabAlone = tabAlone(), sungLines = sungLines())
+                        // The beat names the song's bar; how long it lasts is the loop's to say, by the loop's own bar.
+                        val playing = loop()
+                        val loopBar = heard.accompanimentBar?.let { playing?.loopBarOf(it) }
+                        grids.sungHeardAt(bar, fraction = playing.beatFractionOf(loopBar, heard), tabAlone = tabAlone(), sungLines = sungLines())
                     }
                 }
             },

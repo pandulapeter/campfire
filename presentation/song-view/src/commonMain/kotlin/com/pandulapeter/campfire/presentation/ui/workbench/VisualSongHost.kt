@@ -431,7 +431,7 @@ private fun rememberGridBacking(
     val sungLines by rememberUpdatedState(read?.sungLines ?: NOTHING_SUNG)
     val grids = rememberWhileEqual(read?.copy(sungLines = NOTHING_SUNG))
     val backing = remember(grids, play, opener, session) {
-        grids?.let { visualGridBackingOf(it, sungLines = { sungLines }, beat = { currentBeat() }, play = play, opener = opener, tabAlone = { session.player.loop.value?.onlyTab }) }
+        grids?.let { visualGridBackingOf(it, sungLines = { sungLines }, beat = { currentBeat() }, play = play, opener = opener, tabAlone = { session.player.loop.value?.onlyTab }, loop = { session.player.loop.value }) }
     }
     return backing to rememberTuneNotesHeard(backing, grids?.tunes.orEmpty(), grids?.tuneTexts.orEmpty())
 }

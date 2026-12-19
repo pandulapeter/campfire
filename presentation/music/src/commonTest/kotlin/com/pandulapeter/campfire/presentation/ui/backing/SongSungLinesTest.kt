@@ -10,6 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.backing
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -54,6 +57,19 @@ class SongSungLinesTest {
         assertEquals(0.5, beatFractionOf(2, beats = 4))
         assertEquals(0.0, beatFractionOf(0, beats = 0))
         assertEquals(true, beatFractionOf(5, beats = 4) < 1.0)
+    }
+
+    @Test
+    fun `a short bar lights its last chord on its own beat`() = runTest {
+        val text = listOf(
+            "{time: 4/4}", "{start_of_grid: Verse}", "{x_campfire_hidden}", "| C . . . | G . D |", "| C . . . | C . . . |", "{end_of_grid}",
+            "{start_of_verse: Verse}", "[C]Morning has [G]come and [D]gone a-[C]gain", "{end_of_verse}",
+        ).joinToString("\n")
+        val backing = songGridBackingOf(ChordProParser.parse(text), text, builtIns = emptyList(), tabs = null)!!
+        val loop = backingLoopOf(BackingSource(text = text), emptyMap(), referencePitch = 440)
+        val beat = MetronomeBeat(beatIndex = 2, barIndex = 0, level = BeatLevel.NORMAL, isSubdivision = false, accompanimentBar = 1)
+        val heard = backing.sungLines.heardAt(backing.heardAt(1)!!, loop.beatFractionOf(loopBar = 1, beat = beat))
+        assertEquals(SungHeard(sung = 0, occurrence = 0, line = 0, chord = 2), heard?.copy(words = null))
     }
 
     @Test

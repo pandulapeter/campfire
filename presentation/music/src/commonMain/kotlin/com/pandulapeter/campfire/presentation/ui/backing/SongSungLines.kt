@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.chordpro.grid.SungBars
 import com.pandulapeter.campfire.chordpro.grid.SungChord
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 
 /**
  * What is heard in a lyric section sung over a grid: the section's directive's ordinal [sung], which of its plays it is
@@ -155,9 +156,26 @@ data class SungLeadInHeard(val sung: Int, val occurrence: Int, val from: SungBar
 
 /**
  * How far into its bar the beat [beatIndex] of a bar of [beats] beats is heard, from 0 to under 1: where in a bar a chord
- * over a sung syllable is looked up ([SongSungLines.heardAt]). A short bar's beats count as the meter's.
+ * over a sung syllable is looked up ([SongSungLines.heardAt]), for a bar as long as its meter; a bar of the loop is read
+ * by the loop's own (`BackingLoop?.beatFractionOf`).
  */
 fun beatFractionOf(beatIndex: Int, beats: Int): Double = if (beats <= 0) 0.0 else (beatIndex.toDouble() / beats).coerceIn(0.0, MAX_FRACTION)
+
+/**
+ * How far into its bar [beat], heard at the loop's bar [loopBar], is ([beatFractionOf]), counted in the bar's own beats:
+ * a short bar (`Accompaniment.shortBars`, a chart's bar of fewer beats, a tune's short last bar) ends at its last beat
+ * rather than part of the way through, as its chords are spread over its own cells, and a pickup's beats
+ * (`Accompaniment.pickupBars`) are the end of the meter's, as the engine clicks them. The meter's beats where there is
+ * no loop or no bar of it to read, which a held beat, its bar's first, needs no more.
+ */
+fun BackingLoop?.beatFractionOf(loopBar: Int?, beat: MetronomeBeat): Double {
+    val meterBeats = beat.timeSignature.beats
+    val accompaniment = this?.accompaniment?.takeIf { it.bars > 0 && loopBar != null } ?: return beatFractionOf(beat.beatIndex, meterBeats)
+    val bar = checkNotNull(loopBar).mod(accompaniment.bars)
+    val beats = accompaniment.shortBars[bar]?.takeIf { it in 1 until meterBeats } ?: meterBeats
+    val firstBeat = if (bar in accompaniment.pickupBars) meterBeats - beats else 0
+    return beatFractionOf(beat.beatIndex - firstBeat, beats)
+}
 
 private const val MAX_FRACTION = 0.999
 
