@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.actions
 
+import com.pandulapeter.campfire.presentation.ui.components.menu.rememberOverflowMenuState
+import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
 import com.pandulapeter.campfire.presentation.resources.ic_widgets
 import com.pandulapeter.campfire.presentation.resources.setlists_add_to_home_screen
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenu
@@ -53,6 +55,7 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param modifier Put on the whole row of buttons, whose largest width is the room the actions may take.
  * @param buttonModifier Put on every button.
+ * @param state Whether the menu is open, hoisted by a header that opens it from a right click anywhere on it as well.
  * @param isDecorative Draws the icons alone, for the header's copy that is being pushed away.
  * @param onReorder Toggles reordering mode when this setlist has enough songs to reorder.
  * @param isExportShortcut Whether Ctrl / Cmd + S shares or exports this setlist, the one the screen is about, which its
@@ -64,6 +67,7 @@ fun SetlistActions(
     buttonModifier: Modifier = Modifier,
     actions: SetlistActionHandler,
     setlist: Setlist,
+    state: OverflowMenuState = rememberOverflowMenuState(),
     isDecorative: Boolean = false,
     onReorder: (() -> Unit)? = null,
     isReordering: Boolean = false,
@@ -73,6 +77,7 @@ fun SetlistActions(
     ActionsMenu(
         modifier = modifier,
         buttonModifier = buttonModifier,
+        state = state,
         contentDescription = stringResource(Res.string.setlists_actions),
         // Only ever on a section header's pill.
         isOnPill = true,

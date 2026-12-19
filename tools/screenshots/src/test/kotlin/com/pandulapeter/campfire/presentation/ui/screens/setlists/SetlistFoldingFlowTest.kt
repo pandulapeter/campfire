@@ -16,11 +16,14 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.rightClick
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.section_header_collapsed
 import com.pandulapeter.campfire.presentation.resources.section_header_expanded
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.resources.setlists_duplicate_setlist
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.DATED_SETLIST
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -67,6 +70,30 @@ internal class SetlistFoldingFlowTest {
         // header, which screen readers do not know as a button: pressed by place, under the header's end.
         onNode(header(folded, isExpanded = false)).performTouchInput { click(bottomRight + Offset(-24f, 16f)) }
         awaitHeader(folded, isExpanded = true)
+    }
+
+    @Test
+    fun `a right click on a setlist’s header opens its menu and leaves it folded`() = runAppTest(setlists = listOf(TWO_SONGS_SETLIST, DATED_SETLIST)) {
+        val folded = foldedSetlist()
+        onNode(header(folded, isExpanded = false)).performMouseInput { rightClick(center) }
+        awaitCount(hasText(string(Res.string.setlists_duplicate_setlist)), 1)
+        awaitHeader(folded, isExpanded = false)
+    }
+
+    @Test
+    fun `a right click on the summary under a setlist’s header opens its menu too`() = runAppTest(setlists = listOf(TWO_SONGS_SETLIST, DATED_SETLIST)) {
+        val folded = foldedSetlist()
+        onNode(header(folded, isExpanded = false)).performMouseInput { rightClick(bottomRight + Offset(-24f, 16f)) }
+        awaitCount(hasText(string(Res.string.setlists_duplicate_setlist)), 1)
+        awaitHeader(folded, isExpanded = false)
+    }
+
+    /** Opens the Setlists screen and names the setlist it shows folded. */
+    private fun AppTestScope.foldedSetlist(): String {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        awaitHeader(TWO_SONGS_TITLE)
+        awaitHeader(EVENING_TITLE)
+        return if (onAllNodes(header(TWO_SONGS_TITLE, isExpanded = false)).fetchSemanticsNodes().isNotEmpty()) TWO_SONGS_TITLE else EVENING_TITLE
     }
 
     private fun AppTestScope.header(title: String, isExpanded: Boolean? = null) = (hasText(title) and hasClickAction()).let { matcher ->

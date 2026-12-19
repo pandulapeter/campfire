@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -25,7 +24,8 @@ import kotlinx.datetime.LocalDate
 
 /**
  * A setlist's header and the summary under it in [SetlistList], which read as one row: a click anywhere on either opens
- * or folds the setlist, and a press lights both up through the one [interactionSource] they share.
+ * or folds the setlist, and a press lights both up through the one press they share ([shared]); a right click on
+ * either opens the header's menu.
  *
  * @param isExpanded As [setlistHeader] takes it; the summary takes the click only where it folds the setlist.
  */
@@ -34,7 +34,7 @@ internal fun LazyGridScope.setlistHeading(
     isOpen: Boolean,
     isExpanded: Boolean?,
     onToggle: () -> Unit,
-    interactionSource: MutableInteractionSource,
+    shared: SetlistHeadingShared,
     listState: LazyGridState,
     hasLoadedLibrary: Boolean,
     isReordering: Boolean,
@@ -67,7 +67,8 @@ internal fun LazyGridScope.setlistHeading(
         folding = folding,
         isExpanded = isExpanded,
         onToggle = onToggle,
-        interactionSource = interactionSource,
+        interactionSource = shared.press,
+        menuState = shared.menu,
         hasSummary = setlistWithSongs.hasSummary(isOpen),
         onReorderingSetlistChanged = onReorderingSetlistChanged,
         appBarOverlap = appBarOverlap,
@@ -77,7 +78,8 @@ internal fun LazyGridScope.setlistHeading(
         isOpen = isOpen,
         isExpanded = isExpanded,
         onToggle = onToggle,
-        interactionSource = interactionSource,
+        interactionSource = shared.press,
+        menuState = shared.menu,
         listState = listState,
         hasLoadedLibrary = hasLoadedLibrary,
         topFade = topFade,

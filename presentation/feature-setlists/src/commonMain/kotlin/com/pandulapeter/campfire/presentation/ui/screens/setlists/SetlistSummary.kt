@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -69,6 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_T
  * @param onClick What a click on the summary does, the header's own click, its press drawn with the header's through
  *   their shared [interactionSource]; null where the summary takes no click. The countdown takes its own, the description
  *   only while a tap opens it or closes it, and screen readers and the keyboard find the click on the header alone.
+ * @param onContextClick Opens the header's menu on a right click anywhere on the summary; null where there is none.
  */
 @Composable
 internal fun SetlistSummary(
@@ -82,8 +84,9 @@ internal fun SetlistSummary(
     isSizeAnimated: Boolean,
     onClick: (() -> Unit)?,
     interactionSource: MutableInteractionSource,
+    onContextClick: (() -> Unit)?,
 ) = Box(
-    modifier = modifier,
+    modifier = modifier.onContextClick(onContextClick),
 ) {
     if (onClick != null) {
         SectionHeaderTouchArea(

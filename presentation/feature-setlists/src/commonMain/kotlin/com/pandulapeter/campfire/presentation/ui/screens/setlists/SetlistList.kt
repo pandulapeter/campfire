@@ -13,7 +13,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemTrailingKeylineAdjustment
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalListItemTrailingKeylineAdjustment
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -187,8 +186,8 @@ internal fun SetlistList(
     val coroutineScope = rememberCoroutineScope()
     val rowsCache = rememberSetlistRowsCache(setlistsWithSongs)
     val folding = rememberSetlistFolding(listState, setlistsController)
-    // One press per setlist, shared by its header and the summary under it, which are items of their own.
-    val headerPresses = remember { mutableMapOf<String, MutableInteractionSource>() }
+    // One press and one menu per setlist, shared by its header and the summary under it, which are items of their own.
+    val headings = remember { mutableMapOf<String, SetlistHeadingShared>() }
     val openFileName = listedSetlists.openSetlistFileName(setlistsController.setlistExpansion, reorderingSetlistFileName.takeIf { isReordering })
     val shownOpenFileName = folding.shownOpenFileName(openFileName, isReordering)
 
@@ -266,7 +265,7 @@ internal fun SetlistList(
                                     isAnimated = hasLoadedLibrary,
                                 )
                             },
-                            interactionSource = headerPresses.getOrPut(setlistWithSongs.setlist.fileName) { MutableInteractionSource() },
+                            shared = headings.getOrPut(setlistWithSongs.setlist.fileName) { SetlistHeadingShared() },
                             listState = listState,
                             hasLoadedLibrary = hasLoadedLibrary,
                             isReordering = isReordering,

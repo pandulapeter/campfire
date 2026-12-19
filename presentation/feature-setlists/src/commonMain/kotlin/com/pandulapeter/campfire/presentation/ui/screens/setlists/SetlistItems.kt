@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
@@ -50,6 +51,7 @@ internal fun LazyGridScope.setlistSummary(
     isExpanded: Boolean?,
     onToggle: () -> Unit,
     interactionSource: MutableInteractionSource,
+    menuState: OverflowMenuState,
     listState: LazyGridState,
     hasLoadedLibrary: Boolean,
     topFade: ListTopFade,
@@ -80,6 +82,7 @@ internal fun LazyGridScope.setlistSummary(
             isSizeAnimated = scrollerColumn.hasMeasuredWidth,
             onClick = onToggle.takeIf { isExpanded != null },
             interactionSource = interactionSource,
+            onContextClick = if (isPerformanceModeEnabled) null else menuState::open,
         )
     }
 }

@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
+import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -60,6 +62,7 @@ internal fun LazyGridScope.setlistHeader(
     isExpanded: Boolean?,
     onToggle: () -> Unit,
     interactionSource: MutableInteractionSource,
+    menuState: OverflowMenuState,
     hasSummary: Boolean,
     onReorderingSetlistChanged: (String?) -> Unit,
     appBarOverlap: () -> AppBarOverlap,
@@ -74,7 +77,7 @@ internal fun LazyGridScope.setlistHeader(
     SectionHeader(
         modifier = Modifier.pinnedOverList().then(
             if (folding.isStaging && isBelowPinnedPlace) listItemAnimation(listState, hasLoadedLibrary) else pinnedItemAnimation(listState, hasLoadedLibrary),
-        ).heldAtTopWhilePulled(headerIndex),
+        ).heldAtTopWhilePulled(headerIndex).onContextClick(if (isPerformanceModeEnabled) null else menuState::open),
         state = { headerState.value },
         // The card fade and animated placement can settle on different frames near the top.
         // Keep the pinned row opaque throughout reordering.
@@ -96,6 +99,7 @@ internal fun LazyGridScope.setlistHeader(
                     buttonModifier = buttonModifier,
                     actions = setlistActions,
                     setlist = setlistWithSongs.setlist,
+                    state = menuState,
                     isReordering = isReordering && reorderingSetlistFileName == setlistWithSongs.setlist.fileName,
                     isExportShortcut = exportShortcutFileName == setlistWithSongs.setlist.fileName,
                     onReorder = if (setlistWithSongs.entries.size > 1) {
