@@ -100,7 +100,7 @@ internal class SyncEngine(
 ) {
 
     private val conflictResolver = ConflictResolver(libraryFileLocalSource, libraryFileLock, conflictPolicies, plantedContentHash, logger)
-    private val imageTransfers = ImageTransfers(libraryFileLocalSource, libraryFileLock, references, logger, imageWritesGate)
+    private val imageTransfers = ImageTransfers(libraryFileLocalSource, libraryFileLock, references, logger, imageWritesGate, READ_BATCH_SIZE)
     private val lostFileRestorer = LostFileRestorer(libraryFileLocalSource, collections, references, logger)
     private val documentTransfers = DocumentTransfers(libraryFileLocalSource, libraryFileLock, conflictResolver, logger)
 
@@ -484,7 +484,7 @@ internal class SyncEngine(
     private companion object {
         const val MAXIMUM_PASSES = 2
 
-        /** How many library files are read and hashed at once while the run is preparing. */
+        /** How many library files are read at once: hashed while the run prepares, checked before pictures are deleted. */
         const val READ_BATCH_SIZE = 64
 
         /**

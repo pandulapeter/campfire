@@ -33,7 +33,7 @@ import kotlin.time.ExperimentalTime
  */
 internal class FakeLibraryFileLocalSource(
     files: Map<SyncKey, ByteArray> = emptyMap(),
-    var onRead: (SyncKey) -> Unit = {},
+    var onRead: suspend (SyncKey) -> Unit = {},
     var onWrite: suspend (SyncKey) -> Unit = {},
     var onDelete: suspend (SyncKey) -> Unit = {},
     var onDeleted: (SyncKey) -> Unit = {},

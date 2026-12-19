@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.sync.SyncDeletionPolicy
 import com.pandulapeter.campfire.data.source.remote.api.hashing.localContentHash
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import kotlin.random.Random
@@ -25,6 +26,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -104,6 +106,20 @@ class ImageSyncTest {
 
         assertNull(b.library.files[PHOTO.key])
         assertNull(cloud.files[PHOTO.key])
+    }
+
+    @Test
+    fun `the songs checked before a picture is deleted are read several at a time`() = runTest {
+        val a = pictureLeftOnlyOnA(otherSongs = SONGS_READ_AT_ONCE * 2)
+        val songCount = a.library.files.keys.count { it.kind == LibraryCollections.SONGS }
+        a.library.onRead = { delay(READ_TIME) }
+        val start = testScheduler.currentTime
+
+        a.sync(cloud)
+
+        assertNull(a.library.files[PHOTO.key])
+        // The listing reads them a batch at a time too, so read one after another the check alone would take longer.
+        assertTrue(testScheduler.currentTime - start < songCount * READ_TIME.inWholeMilliseconds / 2)
     }
 
     @Test
@@ -501,8 +517,8 @@ class ImageSyncTest {
     }
 
     /** With a few other songs, so that the deletions of a test are not the whole library, which the guard asks about. */
-    private suspend fun inStep(files: Map<SyncKey, ByteArray>): Pair<Device, Device> {
-        val a = Device(librarySongs(3).mapKeys { (key, _) -> song("other_${key.name.removeSuffix(".cho")}") } + files)
+    private suspend fun inStep(files: Map<SyncKey, ByteArray>, otherSongs: Int = 3): Pair<Device, Device> {
+        val a = Device(librarySongs(otherSongs).mapKeys { (key, _) -> song("other_${key.name.removeSuffix(".cho")}") } + files)
         val b = Device()
         a.sync(cloud)
         b.sync(cloud)
@@ -510,8 +526,8 @@ class ImageSyncTest {
     }
 
     /** A device whose song naming [PHOTO] another device deleted with the picture: its next run alone deletes the picture. */
-    private suspend fun pictureLeftOnlyOnA(): Device {
-        val (a, b) = inStep(mapOf(song(1) to naming(PHOTO), PHOTO.key to PHOTO.bytes))
+    private suspend fun pictureLeftOnlyOnA(otherSongs: Int = 3): Device {
+        val (a, b) = inStep(mapOf(song(1) to naming(PHOTO), PHOTO.key to PHOTO.bytes), otherSongs)
         b.library.files -= song(1)
         b.library.files -= PHOTO.key
         b.sync(cloud)
@@ -553,6 +569,11 @@ class ImageSyncTest {
     private companion object {
 
         const val MAXIMUM_ROUNDS = 5
+
+        /** As many as the engine reads at once, so that two batches' worth of songs tell reading them together from one at a time. */
+        const val SONGS_READ_AT_ONCE = 64
+
+        val READ_TIME = 10.milliseconds
 
         /**
          * Hashing files this large takes an unoptimized iOS test binary on a busy CI runner past `runTest`'s default minute,

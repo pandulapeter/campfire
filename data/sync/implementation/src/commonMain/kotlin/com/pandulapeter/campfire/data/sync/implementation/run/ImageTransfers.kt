@@ -22,6 +22,9 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.sync.implementation.SyncOperation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -44,6 +47,7 @@ internal class ImageTransfers(
     private val references: Map<SyncCollection, SyncReferences>,
     private val logger: Logger,
     private val imageWritesGate: suspend (suspend (held: Set<String>) -> Unit) -> Unit,
+    private val batchSize: Int,
 ) {
 
     /**
@@ -91,14 +95,20 @@ internal class ImageTransfers(
         return SyncEngine.OperationOutcome(removals = setOf(key), summary = SyncSummary(deletedLocally = 1))
     }
 
-    /** Every content file a document here names as the files are now ([references]), or null where one cannot be read. */
+    /**
+     * Every content file a document here names as the files are now ([references]), or null where one cannot be read. Read
+     * [batchSize] at a time, as [readLocalListing] reads them, since an editor's Save waits on the locks this runs under.
+     */
     private suspend fun namedNow(): Set<String>? = try {
-        libraryFileLocalSource.loadLibraryFiles()
-            .flatMapTo(mutableSetOf()) { file ->
-                val namedBy = references[file.kind] ?: return@flatMapTo emptySet()
-                if (file.size > file.kind.maxSize) return null
-                libraryFileLocalSource.readLibraryFile(file.kind, file.name)?.let(namedBy::of).orEmpty()
+        val documents = libraryFileLocalSource.loadLibraryFiles().filter { it.kind in references }
+        if (documents.any { it.size > it.kind.maxSize }) return null
+        coroutineScope {
+            documents.chunked(batchSize).flatMapTo(mutableSetOf()) { batch ->
+                batch.map { file ->
+                    async { libraryFileLocalSource.readLibraryFile(file.kind, file.name)?.let(references.getValue(file.kind)::of).orEmpty() }
+                }.awaitAll().flatten()
             }
+        }
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
