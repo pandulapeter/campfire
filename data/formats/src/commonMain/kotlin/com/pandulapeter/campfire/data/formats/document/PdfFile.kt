@@ -317,20 +317,18 @@ internal class PdfFile(input: ByteArray) {
  * precedes it, to one past its end for the `\b` after it: a match starting inside another one is only the same marker
  * one line break later, ending where it does, and any other starts after it, where the walk goes on.
  */
-internal fun nextMarker(markers: Iterator<MatchResult>, marker: Regex, text: String, at: Int): MatchResult? {
+internal fun nextMarker(markers: Iterator<MatchResult>, marker: Regex, text: String, at: Int): MarkerMatch? {
     while (markers.hasNext()) {
         val match = markers.next()
-        if (match.range.first >= at) return match
+        if (match.range.first >= at) return MarkerMatch(match.range, match.groupValues)
         if (match.range.last >= at) {
             val windowStart = at - 1
             val window = text.substring(windowStart, minOf(text.length, match.range.last + 2))
-            marker.find(window, 1)?.let { return MarkerInWindow(it, windowStart) }
+            marker.find(window, 1)?.let { return MarkerMatch((it.range.first + windowStart)..(it.range.last + windowStart), it.groupValues) }
         }
     }
     return null
 }
 
-/** A match found in a window of the text, its range told in the whole text's positions. */
-private class MarkerInWindow(private val match: MatchResult, private val offset: Int) : MatchResult by match {
-    override val range get() = (match.range.first + offset)..(match.range.last + offset)
-}
+/** A marker [nextMarker] found: its [range] in the whole text's positions, and its [groupValues] as [MatchResult]'s. */
+internal class MarkerMatch(val range: IntRange, val groupValues: List<String>)
