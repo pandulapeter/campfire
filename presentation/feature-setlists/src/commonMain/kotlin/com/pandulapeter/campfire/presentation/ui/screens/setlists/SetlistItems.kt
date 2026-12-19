@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -26,6 +27,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerCol
 import com.pandulapeter.campfire.presentation.ui.components.list.ListTopFade
 import com.pandulapeter.campfire.presentation.ui.components.list.fadingUnderListTop
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
+import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
@@ -105,7 +107,11 @@ internal fun LazyGridScope.chooseSongsItem(
         visible = !setlistWithSongs.setlist.isArchived,
     ) {
         ActionListItem(
-            modifier = Modifier.graphicsLayer { alpha = folding.contentAlpha(setlistWithSongs.setlist.fileName) }.fadingUnderListTop(topFade),
+            // Its press keeps as far from the last card above it and from the next header's as two cards are apart.
+            modifier = Modifier
+                .graphicsLayer { alpha = folding.contentAlpha(setlistWithSongs.setlist.fileName) }
+                .fadingUnderListTop(topFade)
+                .padding(vertical = SONG_CARD_VERTICAL_PADDING),
             title = stringResource(Res.string.setlists_choose_songs),
             icon = painterResource(Res.drawable.ic_add),
             onClick = { dialogHost.showDialog(DialogType.SongPicker(setlistWithSongs.setlist)) },

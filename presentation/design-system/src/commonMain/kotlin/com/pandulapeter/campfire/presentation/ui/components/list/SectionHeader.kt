@@ -16,10 +16,8 @@ import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActio
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_OUTER_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_CONTENT_PADDING
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,17 +28,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -83,8 +78,7 @@ import kotlin.math.roundToInt
  * @param isExpanded Whether the section's content is shown under it, for a header whose click folds it away or opens it
  *   ([SectionHeaderChevron]); null for one whose content is always shown.
  * @param interactionSource The press of the row, shared with what a section shows under its header as a part of it.
- * @param pressPart Which part of the row the header is, deciding the corners of its ripple; null for a header pressed
- *   without one, its name fading instead as a screen's title does: a list's plain headings are not rows to light up.
+ * @param pressPart Which part of the row the header is, deciding the corners of its press.
  * @param backgroundColor Optional backing for transitions in which cards' placement and fades can settle separately.
  * @param action The buttons at the end of the pill, a setlist's [SetlistActions]: handed the modifier that decides how
  *   much of the pill they may take, and the one that keeps each of them from taking the focus ([unfocusable]). The room
@@ -105,7 +99,7 @@ fun SectionHeader(
     onClick: (() -> Unit)?,
     isExpanded: Boolean? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    pressPart: SectionHeaderPressPart? = null,
+    pressPart: SectionHeaderPressPart = SectionHeaderPressPart.WHOLE,
     action: (@Composable (modifier: Modifier, buttonModifier: Modifier) -> Unit)? = null,
     opacity: () -> Float = { 1f },
     contentOpacity: () -> Float = { 1f },
@@ -121,8 +115,6 @@ fun SectionHeader(
     contentAlignment = Alignment.CenterStart,
 ) {
     val hasAction = action != null
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val nameAlpha by animateFloatAsState(if (isPressed && pressPart == null) PRESSED_HEADING_ALPHA else 1f)
     val trailingKeylineAdjustment = LocalListItemTrailingKeylineAdjustment.current
     val actionEndPadding = remember(trailingKeylineAdjustment) { { sectionHeaderPillActionEndPadding(trailingKeylineAdjustment()) } }
     if (onClick != null) {
@@ -131,6 +123,7 @@ fun SectionHeader(
             modifier = Modifier.matchParentSize().deferredEndPadding(endPadding),
             interactionSource = interactionSource,
             part = pressPart,
+            settling = { pillSettling(state()) },
             onClick = onClick,
         )
     }
@@ -158,7 +151,6 @@ fun SectionHeader(
                     .weight(1f)
                     .heightIn(min = SECTION_HEADER_PILL_HEIGHT)
                     .then(if (onClick == null) Modifier else Modifier.sectionHeaderClickable(interactionSource, isExpanded, onClick))
-                    .graphicsLayer { alpha = nameAlpha }
                     .padding(start = SONG_CARD_CONTENT_PADDING, end = if (hasAction) SECTION_HEADER_TEXT_GAP else SONG_CARD_CONTENT_PADDING),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -265,17 +257,6 @@ private fun Modifier.extendIntoEndPadding(endPadding: () -> Dp) = layout { measu
     val width = constraints.maxWidth
     val placeable = measurable.measure(constraints.copy(minWidth = width + extraWidth, maxWidth = width + extraWidth))
     layout(width, placeable.height) { placeable.placeRelative(0, 0) }
-}
-
-/**
- * The room a [SectionHeader] leaves between its text and the bottom of its row, where an item under it starts: the text
- * is centered in a row at least [SECTION_HEADER_ROW_HEIGHT] tall, so the room is whatever its line leaves of that, at the
- * text size the system asks for.
- */
-@Composable
-fun sectionHeaderBottomGap(): Dp {
-    val nameHeight = with(LocalDensity.current) { MaterialTheme.typography.titleSmall.lineHeight.toDp() }
-    return ((SECTION_HEADER_ROW_HEIGHT - nameHeight) / 2).coerceAtLeast(0.dp)
 }
 
 /**

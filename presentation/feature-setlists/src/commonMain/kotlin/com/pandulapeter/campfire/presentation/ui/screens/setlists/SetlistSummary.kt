@@ -52,7 +52,6 @@ import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabelMark
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderPressPart
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderTouchArea
-import com.pandulapeter.campfire.presentation.ui.components.list.sectionHeaderBottomGap
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_TEXT_KEYLINE
 
@@ -68,8 +67,8 @@ import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_T
  * @param isSizeAnimated False while the list's width is still being found ([FastScrollerColumn.hasMeasuredWidth]): the
  *   description reflowing to it is not a change to animate, and would push the cards under it down over several frames.
  * @param onClick What a click on the summary does, the header's own click, its press drawn with the header's through
- *   their shared [interactionSource]; null where the summary takes no click. Its labels and description take their own,
- *   and screen readers and the keyboard find the click on the header alone.
+ *   their shared [interactionSource]; null where the summary takes no click. The countdown takes its own, the description
+ *   only while a tap opens it or closes it, and screen readers and the keyboard find the click on the header alone.
  */
 @Composable
 internal fun SetlistSummary(
@@ -103,10 +102,8 @@ internal fun SetlistSummary(
     val isCompactHeight by remember(windowInfo, contentPadding) {
         derivedStateOf { windowInfo.containerDpSize.height - contentPadding.calculateBottomPadding() < SHORT_WINDOW_HEIGHT }
     }
-    // The summary stands as far from the first card as from the header's text above it, which is centered in a row of
-    // a fixed height, so the room above depends on the text size. The card's
-    // own padding counts towards it.
-    val gap = sectionHeaderBottomGap() + SUMMARY_BOTTOM_PADDING
+    // Whether the description is cut short, which is when a tap on it has something to open.
+    var isDescriptionCut by remember { mutableStateOf(false) }
     // The outset leaves the countdown's pressed highlight the room above it that animateContentSize would clip away,
     // without moving anything in the list.
     Column(
@@ -117,7 +114,9 @@ internal fun SetlistSummary(
                 start = SONG_CARD_TEXT_KEYLINE,
                 top = LABEL_TOUCH_VERTICAL_PADDING,
                 end = SONG_CARD_TEXT_KEYLINE,
-                bottom = (gap - SONG_CARD_VERTICAL_PADDING).coerceAtLeast(0.dp) + LABEL_TOUCH_VERTICAL_PADDING,
+                // The press ends a card's padding above the item's end ([SectionHeaderTouchArea]), and the summary
+                // ends as far above that as the press does above the first card, which is how far apart two cards are.
+                bottom = SONG_CARD_VERTICAL_PADDING * 3 + LABEL_TOUCH_VERTICAL_PADDING,
             ),
     ) {
         Row {
@@ -128,7 +127,19 @@ internal fun SetlistSummary(
         if (description.isNotBlank()) {
             Text(
                 // Capped where a wide window would otherwise run a line across every column of cards, too long to read.
-                modifier = Modifier.graphicsLayer { alpha = descriptionAlpha() }.widthIn(max = DESCRIPTION_MAX_WIDTH).clip(MaterialTheme.shapes.small).clickable(enabled = isCompactHeight) { isDescriptionExpanded = !isDescriptionExpanded },
+                modifier = Modifier
+                    .graphicsLayer { alpha = descriptionAlpha() }
+                    .widthIn(max = DESCRIPTION_MAX_WIDTH)
+                    // No click of its own unless it has one to take, a disabled one included: it would keep the
+                    // touch from the summary's behind it.
+                    .then(
+                        if (isCompactHeight && (isDescriptionCut || isDescriptionExpanded)) {
+                            Modifier.clip(MaterialTheme.shapes.small).clickable { isDescriptionExpanded = !isDescriptionExpanded }
+                        } else {
+                            Modifier
+                        },
+                    ),
+                onTextLayout = { isDescriptionCut = it.hasVisualOverflow },
                 maxLines = if (isCompactHeight && !isDescriptionExpanded) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
                 text = description,
@@ -183,9 +194,6 @@ private fun Modifier.outset(horizontal: Dp = 0.dp, vertical: Dp) = layout { meas
         placeable.placeRelative(-horizontalOutset, -verticalOutset)
     }
 }
-
-/** The room between the summary and the first card under it, on top of what the header's row leaves. */
-private val SUMMARY_BOTTOM_PADDING = 8.dp
 
 /** The room between the labels and the description under them. */
 private val SUMMARY_LINE_GAP = 8.dp

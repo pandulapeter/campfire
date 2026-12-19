@@ -28,9 +28,15 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.pandulapeter.campfire.presentation.ui.components.ROW_SHAPE_INSET
+import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
+import kotlin.math.roundToInt
 
 /**
  * The click of a [SectionHeader] as screen readers and tests know it, on its name: the one node that says the header is a
@@ -72,15 +78,22 @@ enum class SectionHeaderPressPart {
  * semantics, since the header's name is already its one button for screen readers and the keyboard.
  *
  * The ripple keeps [ROW_SHAPE_INSET] off the edges, in the theme's medium shape every row's feedback takes, its corners
- * rounded only at the ends of the row ([part]). It is tinted with the palette's second accent, the color of the name
- * it lights up: a ripple of the content color is the tone of the app bar's pill of buttons, which a pinned header
- * stands next to, and the two read as one shape. No [part] draws none, for a header whose name shows its press.
+ * rounded only at the ends of the row ([part]). Those ends keep [SONG_CARD_VERTICAL_PADDING] off the items before and
+ * after the row, the room a card keeps around itself, so the ripple stands as far from a card as two cards do from
+ * each other, and a header's name, centered in its row, is centered in its ripple. It is tinted with the palette's
+ * second accent, the color of the name it lights up: a ripple of the content color is the tone of the app bar's pill of
+ * buttons, which a pinned header stands next to, and the two read as one shape.
+ *
+ * @param settling How far down the row's content is drawn from where the row is laid out, read while it is placed: the
+ *   ripple is drawn as far down, so a pinned header settling onto the bar's center line stays centered in it.
+ *   A [SectionHeaderPressPart.TOP] moves only its top edge, staying joined to the part under it, which does not settle.
  */
 @Composable
 fun SectionHeaderTouchArea(
     modifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource,
-    part: SectionHeaderPressPart?,
+    part: SectionHeaderPressPart,
+    settling: Density.() -> Float = { 0f },
     onClick: () -> Unit,
 ) {
     val currentOnClick by rememberUpdatedState(onClick)
@@ -89,7 +102,6 @@ fun SectionHeaderTouchArea(
             SectionHeaderPressPart.WHOLE -> it
             SectionHeaderPressPart.TOP -> it.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
             SectionHeaderPressPart.BOTTOM -> it.copy(topStart = ZeroCornerSize, topEnd = ZeroCornerSize)
-            null -> null
         }
     }
     Box(
@@ -104,16 +116,31 @@ fun SectionHeaderTouchArea(
                     },
                     onTap = { currentOnClick() },
                 )
-            }
-            .then(
-                if (shape == null) {
-                    Modifier
-                } else {
-                    Modifier
-                        .padding(horizontal = ROW_SHAPE_INSET)
-                        .clip(shape)
-                        .indication(interactionSource, ripple(color = LocalSecondAccentColor.current))
-                },
-            ),
-    )
+            },
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .settled(part, settling)
+                .padding(
+                    start = ROW_SHAPE_INSET,
+                    top = if (part == SectionHeaderPressPart.BOTTOM) 0.dp else SONG_CARD_VERTICAL_PADDING,
+                    end = ROW_SHAPE_INSET,
+                    bottom = if (part == SectionHeaderPressPart.TOP) 0.dp else SONG_CARD_VERTICAL_PADDING,
+                )
+                .clip(shape)
+                .indication(interactionSource, ripple(color = LocalSecondAccentColor.current)),
+        )
+    }
+}
+
+/** Draws a press [settling] lower, as its row's content is: all of it, or the top edge alone of one that goes on under its row. */
+private fun Modifier.settled(part: SectionHeaderPressPart, settling: Density.() -> Float) = if (part == SectionHeaderPressPart.TOP) {
+    layout { measurable, constraints ->
+        val offset = settling().roundToInt()
+        val placeable = measurable.measure(constraints.offset(vertical = -offset))
+        layout(placeable.width, constraints.maxHeight) { placeable.place(0, offset) }
+    }
+} else {
+    placedLayer(read = settling) { translationY = it }
 }
