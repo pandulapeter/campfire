@@ -61,8 +61,10 @@ internal fun PushedSetlistHeader(
         endPadding = endPadding,
         icon = if (setlist.isArchived) painterResource(Res.drawable.ic_archive) else null,
         onClick = null,
-        // The header it copies, chevron included, as [setlistHeader] decides it.
+        // The header it copies, chevron included, as [setlistHeader] decides it: the open one pushed away is scrolled
+        // past, and shows none.
         isExpanded = (setlist.fileName == shownOpenFileName).takeIf { setlistsWithSongs.size > 1 && reorderingSetlistFileName == null && !isPerformanceModeEnabled },
+        isChevronShown = setlist.fileName != shownOpenFileName,
         action = if (isPerformanceModeEnabled) null else {
             { actionModifier, _ ->
                 SetlistActions(

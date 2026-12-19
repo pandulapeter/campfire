@@ -77,6 +77,8 @@ import kotlin.math.roundToInt
  *
  * @param isExpanded Whether the section's content is shown under it, for a header whose click folds it away or opens it
  *   ([SectionHeaderChevron]); null for one whose content is always shown.
+ * @param isChevronShown False while a click does something other than fold the section away or open it, as on a header
+ *   pinned over its open section, where it goes to the section's top: the chevron would promise the fold.
  * @param interactionSource The press of the row, shared with what a section shows under its header as a part of it,
  *   which the header's ripple is drawn over too ([SectionHeaderState.continuedPx]).
  * @param isPressDrawn False for a header that takes its click without lighting up.
@@ -99,6 +101,7 @@ fun SectionHeader(
     iconContentDescription: String? = null,
     onClick: (() -> Unit)?,
     isExpanded: Boolean? = null,
+    isChevronShown: Boolean = true,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     isPressDrawn: Boolean = true,
     action: (@Composable (modifier: Modifier, buttonModifier: Modifier) -> Unit)? = null,
@@ -172,7 +175,7 @@ fun SectionHeader(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                isExpanded?.let { SectionHeaderChevron(isExpanded = it) }
+                isExpanded?.let { SectionHeaderChevron(isExpanded = it, isShown = isChevronShown) }
             }
             action?.invoke(
                 Modifier.layout { measurable, constraints ->

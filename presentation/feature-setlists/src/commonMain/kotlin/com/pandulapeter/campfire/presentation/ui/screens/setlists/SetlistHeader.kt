@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActio
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.animateScrollToHeader
+import com.pandulapeter.campfire.presentation.ui.components.list.isScrolledPastHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedOverList
@@ -71,6 +72,8 @@ internal fun LazyGridScope.setlistHeader(
     val headerState = rememberSectionHeaderState(listState, headerIndex, continuationContentType = SetlistItemKey.SUMMARY_CONTENT_TYPE)
     // Only below the pinned place, whose header a placement animation would leave displaced (pinnedItemAnimation).
     val isBelowPinnedPlace by remember(listState, headerIndex) { derivedStateOf { headerIndex > listState.firstVisibleItemIndex } }
+    // The open setlist read from inside it: a click goes to its top rather than folding it ([SetlistFolding.toggle]).
+    val isScrolledPast by remember(listState, headerIndex) { derivedStateOf { listState.isScrolledPastHeader(headerIndex) } }
     val scrollToHeader: () -> Unit = { coroutineScope.launch { listState.animateScrollToHeader(headerIndex) } }
     SectionHeader(
         modifier = Modifier.pinnedOverList().then(
@@ -88,6 +91,7 @@ internal fun LazyGridScope.setlistHeader(
         iconContentDescription = stringResource(Res.string.setlists_archived),
         onClick = if (isExpanded == null) scrollToHeader else onToggle,
         isExpanded = isExpanded,
+        isChevronShown = !(isExpanded == true && isScrolledPast),
         interactionSource = interactionSource,
         action = if (isPerformanceModeEnabled) null else {
             { actionModifier, buttonModifier ->

@@ -61,12 +61,19 @@ internal fun SectionHeaderIcon(icon: Painter?, contentDescription: String?) {
 
 /**
  * The chevron after a folding [SectionHeader]'s name, the app bar title's own, pointing down while the section is folded
- * away and turning to point up as it opens.
+ * away and turning to point up as it opens. It leaves, giving its room to the name, while a click would not fold the
+ * section ([isShown]), and is back once one would.
  */
 @Composable
-internal fun SectionHeaderChevron(isExpanded: Boolean) {
+internal fun SectionHeaderChevron(isExpanded: Boolean, isShown: Boolean) {
     val rotation by animateFloatAsState(if (isExpanded) 180f else 0f)
-    AppBarTitleChevron(modifier = Modifier.padding(start = 2.dp).graphicsLayer { rotationZ = rotation })
+    AnimatedVisibility(
+        visible = isShown,
+        enter = fadeIn() + expandHorizontally(),
+        exit = fadeOut() + shrinkHorizontally(),
+    ) {
+        AppBarTitleChevron(modifier = Modifier.padding(start = 2.dp).graphicsLayer { rotationZ = rotation })
+    }
 }
 
 /** What a screen reader says about the section under a folding header: whether it is open. Null for one that does not fold. */
