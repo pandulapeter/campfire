@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class MicrosoftStoreLinkTest {
+class StoreAppLinkTest {
 
     private val listing = Distribution.MICROSOFT_STORE.listingUrl!!
     private val storeAppUri = "ms-windows-store://pdp/?ProductId=9MSR62F288M1"
@@ -23,6 +23,19 @@ class MicrosoftStoreLinkTest {
     fun `the Microsoft Store listing becomes the Store app’s product page`() {
         assertEquals(storeAppUri, microsoftStoreAppUri(listing))
         assertEquals(storeAppUri, microsoftStoreAppUri("$listing?hl=en-us&gl=US"))
+    }
+
+    @Test
+    fun `the Mac App Store listing becomes the App Store app’s product page`() {
+        assertEquals("macappstore://apps.apple.com/app/id6815160850", macAppStoreAppUri(Distribution.MAC_APP_STORE.listingUrl!!))
+    }
+
+    @Test
+    fun `no other address has an App Store app address`() {
+        assertNull(macAppStoreAppUri("https://campfire-songbook.com"))
+        assertNull(macAppStoreAppUri(listing))
+        assertNull(macAppStoreAppUri("http://apps.apple.com/app/id6815160850"))
+        assertNull(macAppStoreAppUri("https://apps.apple.com.example.com/app/id6815160850"))
     }
 
     @Test

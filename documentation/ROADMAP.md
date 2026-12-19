@@ -39,13 +39,6 @@ What's planned for Campfire, grouped by area.
   on rails, a lower `MIN_NAVIGATION_LABEL_SCALE`, a label on the selected item alone, or shorter translations.
 - Allow Backing charts to change tempo and time signature more than once
 - The Backings screen's section editor should not allow changing the backing... Or should we allow multiple styles inside a backing instead?
-- **Mac App Store update link opens the browser**: on macOS the update offer and the rating link hand
-  `https://apps.apple.com/app/id6815160850` to `Desktop.browse`, so a default browser other than Safari shows the web
-  page and needs one more press. Open `macappstore://apps.apple.com/app/id6815160850` through `/usr/bin/open`, waiting
-  (bounded) for its exit status, and fall back to the https page when it is not zero, like `MicrosoftStoreLink.kt` on
-  Windows. Needs a check on a Mac, in the sandboxed store build, that `open` both opens the App Store on the product
-  page and reports an unknown scheme with a non-zero exit; and whether the App Store's update quits a running Campfire
-  by itself, or the offer needs the Windows wording (`isClosingBeforeUpdateAsked`).
 - **Windows: close Campfire after the Store opens for an update**: not done, because the app cannot prove that the
   Store's page opened: the Store's process and window can already exist, and asking which window is in front needs
   native calls (no JNA; FFM is a preview on JDK 21). Unknown: whether the Store's update closes the packaged Campfire

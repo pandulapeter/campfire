@@ -22,10 +22,17 @@ internal fun microsoftStoreAppUri(url: String): String? = MICROSOFT_STORE_LISTIN
     ?.let { productId -> "ms-windows-store://pdp/?ProductId=$productId" }
 
 /**
- * Opens a Microsoft Store listing in the Store app under [storeAppUri], or, where the Store app cannot take it, [url] in
- * the browser as before. The https page stays the fallback because the Store app can be missing (removed, or never
- * there, as on LTSC editions), and a launch of a scheme nothing claims shows Windows' "Pick an app" dialog rather than
- * failing: so the scheme's registration is asked first, and only a launch that reports success is trusted.
+ * The App Store app's own address of the App Store listing [url] names, or null for any other address. macOS hands the
+ * https listing to the default browser, and only Safari passes it on to the App Store.
+ */
+internal fun macAppStoreAppUri(url: String): String? =
+    if (url.startsWith(APP_STORE_LISTING_PREFIX)) "macappstore://${url.removePrefix("https://")}" else null
+
+/**
+ * Opens a store's listing in the store's app under [storeAppUri], or, where that app cannot take it, [url] in the
+ * browser. The https page stays the fallback because the Microsoft Store app can be missing (removed, or never there,
+ * as on LTSC editions), and a launch of a scheme nothing claims shows Windows' "Pick an app" dialog rather than failing:
+ * so the scheme's registration is asked first, and only a launch that reports success is trusted.
  */
 internal fun openStoreListing(
     url: String,
@@ -35,12 +42,12 @@ internal fun openStoreListing(
     openInBrowser: (String) -> Boolean,
 ): Boolean {
     when {
-        !isStoreSchemeRegistered() -> println("Microsoft Store listing: no app claims the Store's scheme, opening the web page")
+        !isStoreSchemeRegistered() -> println("Store listing: no app claims the store's scheme, opening the web page")
         launchInStoreApp(storeAppUri) -> {
-            println("Microsoft Store listing: opened in the Store app")
+            println("Store listing: opened in the store's app")
             return true
         }
-        else -> println("Microsoft Store listing: the Store app did not take it, opening the web page")
+        else -> println("Store listing: the store's app did not take it, opening the web page")
     }
     return openInBrowser(url)
 }
@@ -58,6 +65,9 @@ internal fun isMicrosoftStoreSchemeRegistered() = runAndWait("reg", "query", "HK
  */
 internal fun launchInMicrosoftStoreApp(uri: String) = runAndWait("rundll32", "url.dll,FileProtocolHandler", uri)
 
+/** Hands [uri] to the App Store app; `open` waits for the launch, and exits with 1 for a scheme nothing claims. */
+internal fun launchInMacAppStoreApp(uri: String) = runAndWait("/usr/bin/open", uri)
+
 private fun runAndWait(vararg command: String) = try {
     val process = ProcessBuilder(*command)
         .redirectOutput(ProcessBuilder.Redirect.DISCARD)
@@ -65,10 +75,12 @@ private fun runAndWait(vararg command: String) = try {
         .start()
     process.waitFor(COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS) && process.exitValue() == 0
 } catch (exception: Exception) {
-    println("Microsoft Store listing: ${command.first()} could not run: ${exception.message}")
+    println("Store listing: ${command.first()} could not run: ${exception.message}")
     false
 }
 
 private val MICROSOFT_STORE_LISTING = Regex("https://apps\\.microsoft\\.com/detail/([A-Za-z0-9]+)/?(?:\\?.*)?")
+
+private const val APP_STORE_LISTING_PREFIX = "https://apps.apple.com/"
 
 private const val COMMAND_TIMEOUT_SECONDS = 10L
