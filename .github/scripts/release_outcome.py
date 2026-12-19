@@ -31,7 +31,7 @@ a fix on main reaches it, and a test that passed on a later try is never repeate
    name; one that has not ended is running, whatever jobs the API lists for it yet): not run, without a runner, or
    waiting for the store to take another version, it is dispatched from main; after any other failure once more, which
    may have been the network's. An App Store build already uploaded is not built again. The website's and the
-   README's images likewise, from the run that framed them.
+   README's images likewise, from the run that framed them, rendered again (twice at most) where no run framed them.
 
 The switches come from the release-plan artifact publish-all.yml's prepare job left; a run without one stopped before
 any test (unreadable notes, a wrong version) and is left alone.
@@ -176,9 +176,14 @@ def next_step(repo, now):
                 actions.append(dispatch("screenshots.yml", MAIN, {"ref": tag, "part": "all"}))
         else:
             screenshots_run = str(found)
-            website_run, _ = images_run(repo, run, tag, {WEBSITE_IMAGES})
+            website_run, website_renders = images_run(repo, run, tag, {WEBSITE_IMAGES})
             if website_run is not None:
                 stores.append(WEBSITE)
+            # The website's frame failed where the stores' did not: rendered again like them, by the same bound.
+            elif any(render["status"] != "completed" for render in website_renders):
+                waiting = True
+            elif len(website_renders) < MOST_RENDERS:
+                actions.append(dispatch("screenshots.yml", MAIN, {"ref": tag, "part": "all"}))
 
     for store in stores:
         attempts = [found for found in [units(release_jobs, f"{store.caller} / ")] if outcome(found) is not None]

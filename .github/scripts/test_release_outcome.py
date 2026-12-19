@@ -218,6 +218,14 @@ class NextStepTest(unittest.TestCase):
         _, actions = self.next_step(Repo(jobs, plan=plan, dispatched=render))
         self.assertEqual({"publish-windows.yml": "2", "website-images.yml": "2"}, {action["workflow"]: action["inputs"]["screenshots_run"] for action in actions})
 
+    def test_a_failed_website_frame_is_rendered_again_twice_at_most(self):
+        plan = {**PLAN, "screenshots": "true"}
+        jobs = passed_tests() + store_jobs()
+        repo = Repo(jobs, plan=plan, artifacts=["screenshots", "screenshots-apple"])
+        self.assertEqual(["screenshots.yml"], workflows(self.next_step(repo)[1]))
+        failed = [("screenshots.yml", [], {"display_title": "Screenshots of 6.1.0"})] * 2
+        self.assertEqual(("finished", []), self.next_step(Repo(jobs, plan=plan, artifacts=["screenshots", "screenshots-apple"], dispatched=failed)))
+
     def test_every_dispatched_input_is_one_its_workflow_takes(self):
         plan = {**PLAN, "screenshots": "true"}
         _, actions = self.next_step(Repo(passed_tests(), plan=plan, artifacts=["screenshots", "screenshots-apple", "screenshots-website"]))
