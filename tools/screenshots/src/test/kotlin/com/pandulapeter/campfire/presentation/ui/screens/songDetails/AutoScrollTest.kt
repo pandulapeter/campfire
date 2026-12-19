@@ -13,6 +13,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasAnyAncestor
@@ -39,10 +40,16 @@ import kotlinx.serialization.json.JsonPrimitive
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_lead_in
+import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_play
 import com.pandulapeter.campfire.presentation.resources.song_details_section_collapse
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
+import java.awt.Color
+import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
+import javax.imageio.ImageIO
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -233,6 +240,40 @@ internal class AutoScrollTest {
         }
     }
 
+    @Test
+    fun `a song of pictures alone scrolls by itself to its end, turned on its side too`() {
+        val pictures = listOf(60, 120, 180).map(::portraitPng)
+        val names = pictures.map { picture -> MessageDigest.getInstance("SHA-256").digest(picture).joinToString("") { "%02x".format(it) }.take(16) + ".png" }
+        val song = "{title: $PICTURES_TITLE}\n{artist: Campfire Tests}\n" + names.joinToString("") { "{image: src=$it}\n" }
+        runAppTest(
+            window = TestWindow.PHONE,
+            songLayout = SongLayout.CONTINUOUS,
+            extraPreferences = NO_LEAD_IN,
+            libraryFiles = mapOf("songs/$PICTURES_FILE" to song.encodeToByteArray()) + names.zip(pictures).associate { (name, bytes) -> "files/$name" to bytes },
+        ) {
+            openSong(PICTURES_TITLE)
+            val play = hasContentDescription(string(Res.string.song_details_auto_scroll_play)) and hasClickAction()
+            onNode(play).assertIsEnabled()
+            mainClock.autoAdvance = false
+            try {
+                onNode(play).performTouchInput { click() }
+                mainClock.advanceTimeBy(SHEET_MILLIS)
+                val played = scroll()
+                assertTrue(played > 0f, "A song of pictures alone did not scroll by itself.")
+                resizeWindow(TestWindow.PHONE_ON_ITS_SIDE.width, TestWindow.PHONE_ON_ITS_SIDE.height)
+                mainClock.advanceTimeBy(FOLDED_MILLIS)
+                val turned = scroll()
+                mainClock.advanceTimeBy(SHEET_MILLIS)
+                assertTrue(scroll() > turned, "The song of pictures stopped scrolling once the window was turned on its side.")
+                repeat(MAX_WAITS) { if (onAllNodes(play).fetchSemanticsNodes().isEmpty()) mainClock.advanceTimeBy(WAIT_MILLIS * 2) }
+                assertTrue(onAllNodes(play).fetchSemanticsNodes().isNotEmpty(), "The song of pictures did not stop at its end.")
+            } finally {
+                mainClock.advanceTimeByFrame()
+                mainClock.autoAdvance = true
+            }
+        }
+    }
+
     /**
      * Opens the setlist's first song, plays it, moves on to the next with Shift + Down, and answers how far that one has
      * scrolled a while later.
@@ -312,6 +353,13 @@ internal class AutoScrollTest {
     }
 }
 
+/** A PNG twice as tall as it is wide, so that a page of a scanned sheet fitted to a phone's column is taller than its screen. */
+private fun portraitPng(blue: Int) = ByteArrayOutputStream().also { output ->
+    val image = BufferedImage(300, 600, BufferedImage.TYPE_INT_RGB)
+    for (y in 0 until 600) for (x in 0 until 300) image.setRGB(x, y, Color(x * 255 / 300, y * 255 / 600, blue).rgb)
+    ImageIO.write(image, "png", output)
+}.toByteArray()
+
 /** Turns the lead-in off for the tests of what playing does once the song moves, so that it moves at once. */
 private val NO_LEAD_IN = mapOf("isAutoScrollLeadInEnabled" to JsonPrimitive(false))
 
@@ -319,6 +367,10 @@ private val NO_LEAD_IN = mapOf("isAutoScrollLeadInEnabled" to JsonPrimitive(fals
 private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
 private const val FIRST_SETLIST_SONG_TITLE = "Home on the Range"
 private const val OPEN_MILLIS = 10_000L
+
+/** A song that is its scanned sheet: three pictures, each taller than the phone is wide, and no line. */
+private const val PICTURES_FILE = "campfire_tests-a_scanned_sheet.cho"
+private const val PICTURES_TITLE = "A Scanned Sheet"
 
 /** A setlist ending in a song with nothing but its title, after one that scrolls at the phone window. */
 private const val EMPTY_LAST_SETLIST = "campfire_tests-ends_empty.setlist.json"

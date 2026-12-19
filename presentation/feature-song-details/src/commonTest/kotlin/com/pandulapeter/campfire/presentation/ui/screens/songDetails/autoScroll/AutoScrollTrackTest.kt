@@ -75,6 +75,22 @@ internal class AutoScrollTrackTest {
     }
 
     @Test
+    fun `a song with no line to play passes a screen height in a line’s time`() {
+        val rows = SongRows(lineTops = listOf(0, 1000, 2000), lineBottoms = listOf(1000, 2000, 3000), lineSections = listOf(0, 1, 2), playedLines = listOf(0, 0, 0))
+        val track = AutoScrollTrack.of(rows, screenHeight = { 1000 })!!
+        assertEquals(3.0, track.lineCount)
+        assertEquals(250f, track.speedAt(position = 333f, secondsPerLine = 4.0))
+    }
+
+    @Test
+    fun `rows with no height or no screen measured give no track`() {
+        val flat = SongRows(lineTops = listOf(0, 0), lineBottoms = listOf(0, 0), lineSections = listOf(0, 1), playedLines = listOf(0, 0))
+        assertNull(AutoScrollTrack.of(flat, screenHeight = { 1000 }))
+        val pictures = SongRows(lineTops = listOf(0, 1000), lineBottoms = listOf(1000, 2000), lineSections = listOf(0, 1), playedLines = listOf(0, 0))
+        assertNull(AutoScrollTrack.of(pictures, screenHeight = { 0 }))
+    }
+
+    @Test
     fun `a song’s own duration is shared out over its lines and without one two bars a line are played at its tempo`() {
         assertEquals(5.0, ownSecondsPerLine(duration = 3.minutes, lineCount = 36.0, bpm = 120, beatsPerBar = 4))
         assertEquals(4.0, ownSecondsPerLine(duration = null, lineCount = 36.0, bpm = 120, beatsPerBar = 4))

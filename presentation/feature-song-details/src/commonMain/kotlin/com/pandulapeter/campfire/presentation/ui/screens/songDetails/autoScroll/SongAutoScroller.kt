@@ -32,7 +32,13 @@ internal class SongAutoScroller(
     private val scrollState: ScrollState,
     private val flingBehavior: RowSnapFlingBehavior,
 ) {
-    private val track by derivedStateOf { AutoScrollTrack.of(flingBehavior.rows, stretchWeights = timings.map { (section, timing) -> section to pace.weightOf(timing) }) }
+    private val track by derivedStateOf {
+        AutoScrollTrack.of(
+            rows = flingBehavior.rows,
+            stretchWeights = timings.map { (section, timing) -> section to pace.weightOf(timing) },
+            screenHeight = { scrollState.viewportSize },
+        )
+    }
 
     /** What the song's own pace is worked out from, which its page writes whenever any of it changes. */
     var pace by mutableStateOf(OwnPace())

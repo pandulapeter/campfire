@@ -30,6 +30,7 @@ the next share a height, so any motion takes away what is still to be read.
 
 - **Time is spent on lines, not pixels**: each line takes the same time, its chunk's height moving past the reading line
   (a third down) in it; what plays no line (a folded section, a chunk of no height) passes at the song's average speed.
+  A song with no line to play at all (its pictures alone, every section folded) passes a screen height in a line's time.
   A pinch, a resize, or a wrapped line changes the speed on screen, never the pace through the song.
 - **A line's time**: the file's `{duration}` shared over its lines, else two bars at the playing tempo (overrides
   included) and the file's time signature, four seconds with neither.

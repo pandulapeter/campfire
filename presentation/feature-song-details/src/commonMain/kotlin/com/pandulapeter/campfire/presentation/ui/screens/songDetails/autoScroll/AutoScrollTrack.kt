@@ -79,17 +79,22 @@ internal class AutoScrollTrack private constructor(
          * [stretchWeights] are how much longer than the opening's a line takes after each of the song's changes of tempo
          * or time signature, by the section the change is in force from, ascending; none where the song is played at one
          * pace throughout.
+         *
+         * A song with height but no line to play at all (its pictures alone, every section folded) passes a [screenHeight]
+         * in a line's time instead, the screen standing in for the line: a `{duration}` is then shared over its screen
+         * heights. Read only for such a song, so that the track of one with lines is not built again as the screen
+         * changes; none while no screen is measured.
          */
-        fun of(rows: SongRows, stretchWeights: List<Pair<Int, Double>> = emptyList()): AutoScrollTrack? {
+        fun of(rows: SongRows, stretchWeights: List<Pair<Int, Double>> = emptyList(), screenHeight: () -> Int = { 0 }): AutoScrollTrack? {
             if (!rows.hasLines || rows.playedLines.size != rows.lineTops.size) return null
             val tops = rows.lineTops
             val spans = IntArray(tops.size) { index -> ((tops.getOrNull(index + 1) ?: rows.lineBottoms[index]) - tops[index]).coerceAtLeast(0) }
             val playedLines = IntArray(tops.size) { index -> if (spans[index] > 0) rows.playedLines[index] else 0 }
             val playedLineCount = playedLines.sum()
-            if (playedLineCount == 0) return null
             val weights = DoubleArray(tops.size) { index ->
                 stretchWeights.lastOrNull { it.first <= rows.lineSections[index] }?.second?.takeIf { it > 0.0 } ?: 1.0
             }
+            if (playedLineCount == 0) return screenTrackOf(tops, spans, playedLines, weights, screenHeight)
             val playedSpan = tops.indices.filter { playedLines[it] > 0 }.sumOf { spans[it].toLong() }
             return AutoScrollTrack(
                 tops = tops,
@@ -99,6 +104,21 @@ internal class AutoScrollTrack private constructor(
                 firstLineTop = tops[tops.indices.first { playedLines[it] > 0 }],
                 lineCount = tops.indices.sumOf { playedLines[it] * weights[it] },
                 averageLineSpan = playedSpan.toDouble() / playedLineCount,
+            )
+        }
+
+        /** The track of chunks none of which plays a line, each passing a [screenHeight] in a line's time; see [of]. */
+        private fun screenTrackOf(tops: List<Int>, spans: IntArray, playedLines: IntArray, weights: DoubleArray, screenHeight: () -> Int): AutoScrollTrack? {
+            if (spans.sum() <= 0) return null
+            val screen = screenHeight().takeIf { it > 0 }?.toDouble() ?: return null
+            return AutoScrollTrack(
+                tops = tops,
+                spans = spans,
+                playedLines = playedLines,
+                weights = weights,
+                firstLineTop = tops.first(),
+                lineCount = tops.indices.sumOf { spans[it] / screen * weights[it] },
+                averageLineSpan = screen,
             )
         }
     }
