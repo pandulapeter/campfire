@@ -27,6 +27,9 @@ internal class SetlistItemKey(val string: String?) {
         /** What a setlist's header is to the grid, and to the cards' fade, which is measured from the setlist being read. */
         const val HEADER_CONTENT_TYPE = "setlist_header"
 
+        /** What a setlist's summary is to the grid, and to its header, whose press is drawn over it too. */
+        const val SUMMARY_CONTENT_TYPE = "setlist_summary"
+
         private const val HEADER_PREFIX = "setlist_"
         private const val SUMMARY_PREFIX = "summary_"
         private const val CHOOSE_SONGS_PREFIX = "choose_songs_"

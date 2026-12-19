@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimati
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedOverList
 import com.pandulapeter.campfire.presentation.ui.components.list.heldAtTopWhilePulled
+import com.pandulapeter.campfire.presentation.ui.components.list.animateScrollToHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberSectionHeaderState
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -178,7 +179,7 @@ internal fun LazyGridScope.songGroupHeader(
                 state = { headerState.value },
                 endPadding = headerEndPadding,
                 text = header.displayText(selectionHeading = selectionHeading),
-                onClick = if (isSearchOpen) null else { { coroutineScope.launch { listState.animateScrollToItem(headerIndex) } } },
+                onClick = if (isSearchOpen) null else { { coroutineScope.launch { listState.animateScrollToHeader(headerIndex) } } },
                 isPressDrawn = false,
                 action = if (header == SongGroupHeader.RandomPicks) {
                     { actionModifier, buttonModifier ->

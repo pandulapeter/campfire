@@ -32,11 +32,15 @@ import androidx.compose.ui.unit.offset
  * @param belowPinnedPlacePx How much lower the row is laid out than a header stuck at the very top, weighted by
  *   [pinnedFraction]: a section's start is the room lower, and the row's content is drawn that much higher to stand
  *   level with the bar's buttons all the same.
+ * @param continuedPx How far the header's row goes on past the header's end, in the item after it that is a part of the
+ *   row: all of that item under a header in its place, less as a pinned header has it scrolled away under itself, and
+ *   nothing once it is behind the header.
  */
 data class SectionHeaderState(
     val visibleFraction: Float,
     val pinnedFraction: Float,
     val belowPinnedPlacePx: Float = 0f,
+    val continuedPx: Float = 0f,
 )
 
 /** The outgoing pinned header's position in the grid, including the part already above its viewport. */
@@ -97,10 +101,16 @@ fun Modifier.pushedSectionHeaderPlacement(
  * The scroll fractions that hide the outgoing header as the next one pushes it away, and narrow a pinned one. A state
  * rather than its value for the reason [pushedSectionHeader] is: [SectionHeader] reads it while it is laid out and
  * drawn, and the header item is not recomposed on every frame of a push.
+ *
+ * @param continuationContentType The content type of the item after the header that is a part of its row, where it has one.
  */
 @Composable
-fun rememberSectionHeaderState(listState: LazyGridState, headerIndex: Int): State<SectionHeaderState> =
-    remember(listState, headerIndex) {
+fun rememberSectionHeaderState(
+    listState: LazyGridState,
+    headerIndex: Int,
+    continuationContentType: Any? = null,
+): State<SectionHeaderState> =
+    remember(listState, headerIndex, continuationContentType) {
         derivedStateOf {
             val layoutInfo = listState.layoutInfo
             val header = layoutInfo.visibleItemsInfo.firstOrNull { it.index == headerIndex }
@@ -111,10 +121,15 @@ fun rememberSectionHeaderState(listState: LazyGridState, headerIndex: Int): Stat
                 // reaches into.
                 val pinnedFraction = 1f - (header.offset.y.toFloat() / header.size.height).coerceIn(0f, 1f)
                 val stuckDistance = (-header.offset.y).coerceIn(0, layoutInfo.beforeContentPadding)
+                val continuation = continuationContentType?.let { type ->
+                    layoutInfo.visibleItemsInfo.firstOrNull { it.index == headerIndex + 1 && it.contentType == type }
+                }
                 SectionHeaderState(
                     visibleFraction = pushedHeaderVisibleFraction(header.offset.y, header.size.height, layoutInfo.beforeContentPadding),
                     pinnedFraction = pinnedFraction,
                     belowPinnedPlacePx = layoutInfo.beforeContentPadding * pinnedFraction - stuckDistance,
+                    // The grid says where it pinned the header, never where the header's place in the list has scrolled to.
+                    continuedPx = continuation?.let { (it.offset.y + it.size.height - header.offset.y - header.size.height).coerceAtLeast(0).toFloat() } ?: 0f,
                 )
             }
         }

@@ -11,12 +11,12 @@ package com.pandulapeter.campfire.presentation.ui.components.list
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -24,15 +24,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import com.pandulapeter.campfire.presentation.ui.components.ROW_SHAPE_INSET
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
@@ -58,61 +58,54 @@ internal fun Modifier.sectionHeaderClickable(
     .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)
     .stateDescriptionOf(expansionStateDescription(isExpanded))
 
-/** Which part of a pressed header's row a [SectionHeaderTouchArea] is, deciding which of its corners are rounded. */
-enum class SectionHeaderPressPart {
-    /** A header with nothing of its row under it. */
-    WHOLE,
-
-    /** A header whose row goes on under it, in a [BOTTOM]. */
-    TOP,
-
-    /** What a section shows under its header as part of the header's row (a setlist's countdown and running time). */
-    BOTTOM,
-}
-
 /**
  * The touch of a header's whole row, laid behind its content, and the ripple of every press of it, the name's included
- * ([sectionHeaderClickable], through the shared [interactionSource]): handed one source, a header and the part of its row
- * under it light up together. Behind rather than around the content, the buttons on the row are never under a click
- * of their own: a pointer only reaches the area where nothing in front of it takes the touch. It takes no part in the
- * semantics, since the header's name is already its one button for screen readers and the keyboard.
+ * ([sectionHeaderClickable], through the shared [interactionSource]). Behind rather than around the content, the buttons
+ * on the row are never under a click of their own: a pointer only reaches the area where nothing in front of it takes
+ * the touch. It takes no part in the semantics, since the header's name is already its one button for screen readers
+ * and the keyboard, but it does say that the pointer is over it, or the row would light up under the name alone.
  *
- * The ripple keeps [ROW_SHAPE_INSET] off the edges, in the theme's medium shape every row's feedback takes, its corners
- * rounded only at the ends of the row ([part]). Those ends keep [SONG_CARD_VERTICAL_PADDING] off the items before and
- * after the row, the room a card keeps around itself, so the ripple stands as far from a card as two cards do from
- * each other, and a header's name, centered in its row, is centered in its ripple. It is tinted with the palette's
- * second accent, the color of the name it lights up: a ripple of the content color is the tone of the app bar's pill of
- * buttons, which a pinned header stands next to, and the two read as one shape.
+ * A row that goes on under its header in an item of its own (a setlist's countdown and running time) has one ripple all
+ * the same, the header's, drawn [continued] past the header's end: the item under a pinned header scrolls up beneath it,
+ * and a ripple of its own would go with it, cut off by the fade that takes the item's content away there
+ * ([fadingUnderListTop]) and coming apart from the header's half. Drawn by the header, which the grid draws over the
+ * items scrolling under it ([pinnedOverList]), the ripple is one shape that only gets shorter as the row is scrolled
+ * away under the header, down to the header's own, with the fade painted beneath it. The item takes its touches with an
+ * area of its own that draws nothing ([isPressDrawn]) and says where it stands ([pressOrigin]).
+ *
+ * The ripple keeps [ROW_SHAPE_INSET] off the edges, in the theme's medium shape every row's feedback takes. Its ends
+ * keep [SONG_CARD_VERTICAL_PADDING] off the items before and after the row, the room a card keeps around itself, so the
+ * ripple stands as far from a card as two cards do from each other, and a header's name, centered in its row, is
+ * centered in its ripple. It is tinted with the palette's second accent, the color of the name it lights up: a ripple
+ * of the content color is the tone of the app bar's pill of buttons, which a pinned header stands next to, and the two
+ * read as one shape.
  *
  * @param isPressDrawn False where the row takes its touch and draws nothing for it.
- * @param settling How far down the row's content is drawn from where the row is laid out, read while it is placed: the
- *   ripple is drawn as far down, so a pinned header settling onto the bar's center line stays centered in it.
- *   A [SectionHeaderPressPart.TOP] moves only its top edge, staying joined to the part under it, which does not settle.
+ * @param settling How far down the row's content is drawn from where the row is laid out, read while it is laid out: the
+ *   ripple starts as far down, so a pinned header settling onto the bar's center line stays centered in it.
+ * @param continued How far the row goes on past the end of the area, read while it is laid out.
+ * @param pressOrigin Where the area's top left is in the area that draws its press, read as a press starts.
  */
 @Composable
 fun SectionHeaderTouchArea(
     modifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource,
-    part: SectionHeaderPressPart,
     isPressDrawn: Boolean = true,
     settling: Density.() -> Float = { 0f },
+    continued: () -> Float = { 0f },
+    pressOrigin: () -> Offset = { Offset.Zero },
     onClick: () -> Unit,
 ) {
     val currentOnClick by rememberUpdatedState(onClick)
-    val shape = MaterialTheme.shapes.medium.let {
-        when (part) {
-            SectionHeaderPressPart.WHOLE -> it
-            SectionHeaderPressPart.TOP -> it.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
-            SectionHeaderPressPart.BOTTOM -> it.copy(topStart = ZeroCornerSize, topEnd = ZeroCornerSize)
-        }
-    }
+    val currentPressOrigin by rememberUpdatedState(pressOrigin)
     Box(
         modifier = modifier
             .pointerHoverIcon(PointerIcon.Hand)
+            .hoverable(interactionSource)
             .pointerInput(interactionSource) {
                 detectTapGestures(
                     onPress = { offset ->
-                        val press = PressInteraction.Press(offset)
+                        val press = PressInteraction.Press(offset + currentPressOrigin())
                         interactionSource.emit(press)
                         interactionSource.emit(if (tryAwaitRelease()) PressInteraction.Release(press) else PressInteraction.Cancel(press))
                     },
@@ -124,27 +117,24 @@ fun SectionHeaderTouchArea(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .settled(part, settling)
-                    .padding(
-                        start = ROW_SHAPE_INSET,
-                        top = if (part == SectionHeaderPressPart.BOTTOM) 0.dp else SONG_CARD_VERTICAL_PADDING,
-                        end = ROW_SHAPE_INSET,
-                        bottom = if (part == SectionHeaderPressPart.TOP) 0.dp else SONG_CARD_VERTICAL_PADDING,
-                    )
-                    .clip(shape)
+                    .pressBounds(settling, continued)
+                    .padding(horizontal = ROW_SHAPE_INSET, vertical = SONG_CARD_VERTICAL_PADDING)
+                    .clip(MaterialTheme.shapes.medium)
                     .indication(interactionSource, ripple(color = LocalSecondAccentColor.current)),
             )
         }
     }
 }
 
-/** Draws a press [settling] lower, as its row's content is: all of it, or the top edge alone of one that goes on under its row. */
-private fun Modifier.settled(part: SectionHeaderPressPart, settling: Density.() -> Float) = if (part == SectionHeaderPressPart.TOP) {
-    layout { measurable, constraints ->
-        val offset = settling().roundToInt()
-        val placeable = measurable.measure(constraints.offset(vertical = -offset))
-        layout(placeable.width, constraints.maxHeight) { placeable.place(0, offset) }
-    }
-} else {
-    placedLayer(read = settling) { translationY = it }
+/**
+ * Lays a press out from [settling] below its row's top to the end of what the row [continued] into, or to as far below
+ * the row's own end as its top is below the row's, whichever is lower: a row with nothing left under it settles whole.
+ * The row's own size is what it answers with, so the press takes no room.
+ */
+private fun Modifier.pressBounds(settling: Density.() -> Float, continued: () -> Float) = layout { measurable, constraints ->
+    val top = settling().roundToInt()
+    val rowHeight = constraints.maxHeight
+    val height = maxOf(rowHeight, rowHeight - top + continued().roundToInt())
+    val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth, height))
+    layout(constraints.maxWidth, rowHeight) { placeable.place(0, top) }
 }

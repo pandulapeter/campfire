@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
@@ -51,7 +52,6 @@ import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabelMark
-import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderPressPart
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderTouchArea
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_TEXT_KEYLINE
@@ -67,9 +67,10 @@ import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_T
  * @param runningTime How long the setlist's songs take ([runningTimeText]), after the countdown.
  * @param isSizeAnimated False while the list's width is still being found ([FastScrollerColumn.hasMeasuredWidth]): the
  *   description reflowing to it is not a change to animate, and would push the cards under it down over several frames.
- * @param onClick What a click on the summary does, the header's own click, its press drawn with the header's through
- *   their shared [interactionSource]; null where the summary takes no click. The countdown takes its own, the description
+ * @param onClick What a click on the summary does, the header's own click, its press drawn by the header over both
+ *   through their shared [interactionSource]; null where the summary takes no click. The countdown takes its own, the description
  *   only while a tap opens it or closes it, and screen readers and the keyboard find the click on the header alone.
+ * @param pressOrigin Where the summary is from its header, which is where a press on it starts in the header's ripple.
  * @param onContextClick Opens the header's menu on a right click anywhere on the summary; null where there is none.
  */
 @Composable
@@ -84,6 +85,7 @@ internal fun SetlistSummary(
     isSizeAnimated: Boolean,
     onClick: (() -> Unit)?,
     interactionSource: MutableInteractionSource,
+    pressOrigin: () -> Offset,
     onContextClick: (() -> Unit)?,
 ) = Box(
     modifier = modifier.onContextClick(onContextClick),
@@ -92,7 +94,8 @@ internal fun SetlistSummary(
         SectionHeaderTouchArea(
             modifier = Modifier.matchParentSize(),
             interactionSource = interactionSource,
-            part = SectionHeaderPressPart.BOTTOM,
+            isPressDrawn = false,
+            pressOrigin = pressOrigin,
             onClick = onClick,
         )
     }
@@ -117,7 +120,7 @@ internal fun SetlistSummary(
                 start = SONG_CARD_TEXT_KEYLINE,
                 top = LABEL_TOUCH_VERTICAL_PADDING,
                 end = SONG_CARD_TEXT_KEYLINE,
-                // The press ends a card's padding above the item's end ([SectionHeaderTouchArea]), and the summary
+                // The header's press ends a card's padding above the item's end ([SectionHeaderTouchArea]), and the summary
                 // ends as far above that as the press does above the first card, which is how far apart two cards are.
                 bottom = SONG_CARD_VERTICAL_PADDING * 3 + LABEL_TOUCH_VERTICAL_PADDING,
             ),

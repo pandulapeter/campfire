@@ -24,8 +24,8 @@ import kotlinx.datetime.LocalDate
 
 /**
  * A setlist's header and the summary under it in [SetlistList], which read as one row: a click anywhere on either opens
- * or folds the setlist, and a press lights both up through the one press they share ([shared]); a right click on
- * either opens the header's menu.
+ * or folds the setlist, and a press or the pointer on either lights both up in one shape, through the press they share
+ * ([shared]), which the header draws; a right click on either opens the header's menu.
  *
  * @param isExpanded As [setlistHeader] takes it; the summary takes the click only where it folds the setlist.
  */
@@ -69,7 +69,6 @@ internal fun LazyGridScope.setlistHeading(
         onToggle = onToggle,
         interactionSource = shared.press,
         menuState = shared.menu,
-        hasSummary = setlistWithSongs.hasSummary(isOpen),
         onReorderingSetlistChanged = onReorderingSetlistChanged,
         appBarOverlap = appBarOverlap,
     )

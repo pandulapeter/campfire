@@ -18,7 +18,9 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.toOffset
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -66,7 +68,7 @@ internal fun LazyGridScope.setlistSummary(
     item(
         key = SetlistItemKey.summary(setlistWithSongs.setlist.fileName),
         span = { GridItemSpan(maxLineSpan) },
-        contentType = "setlist_summary",
+        contentType = SetlistItemKey.SUMMARY_CONTENT_TYPE,
     ) {
         SetlistSummary(
             modifier = listItemAnimation(listState, hasLoadedLibrary).fadingUnderListTop(topFade),
@@ -82,9 +84,18 @@ internal fun LazyGridScope.setlistSummary(
             isSizeAnimated = scrollerColumn.hasMeasuredWidth,
             onClick = onToggle.takeIf { isExpanded != null },
             interactionSource = interactionSource,
+            pressOrigin = { listState.summaryOffsetOf(setlistWithSongs.setlist.fileName) },
             onContextClick = if (isPerformanceModeEnabled) null else menuState::open,
         )
     }
+}
+
+/** Where the grid has the summary of the setlist saved as [fileName] from that setlist's header, pinned or in its place. */
+private fun LazyGridState.summaryOffsetOf(fileName: String): Offset {
+    val items = layoutInfo.visibleItemsInfo
+    val header = items.firstOrNull { it.key == SetlistItemKey.header(fileName) } ?: return Offset.Zero
+    val summary = items.firstOrNull { it.key == SetlistItemKey.summary(fileName) } ?: return Offset.Zero
+    return (summary.offset - header.offset).toOffset()
 }
 
 /**

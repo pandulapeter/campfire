@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import com.pandulapeter.campfire.presentation.ui.components.list.animateScrollToHeader
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistExpansion
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistsController
@@ -185,7 +186,7 @@ internal class SetlistFolding(
         if (gap > 0) scrollBy(-gap.toFloat())
     }
 
-    private suspend fun scrollTo(index: Int) = scrolling { listState.animateScrollToItem(index) }
+    private suspend fun scrollTo(index: Int) = scrolling { listState.animateScrollToHeader(index) }
 
     private suspend fun scrollBy(pixels: Float) = scrolling { listState.animateScrollBy(pixels) }
 

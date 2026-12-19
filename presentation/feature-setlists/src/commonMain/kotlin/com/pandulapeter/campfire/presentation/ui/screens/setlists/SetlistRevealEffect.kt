@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import com.pandulapeter.campfire.presentation.ui.components.list.animateScrollToHeader
 import com.pandulapeter.campfire.presentation.ui.state.setlists.ListedSetlists
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistsController
 import kotlinx.coroutines.flow.filterNotNull
@@ -60,7 +61,7 @@ internal fun SetlistRevealEffect(
                 }.filterNotNull().first()
             } ?: return@LaunchedEffect
             withFrameNanos { }
-            if (reveal.isAnimated) listState.animateScrollToItem(headerIndex) else listState.scrollToItem(headerIndex)
+            if (reveal.isAnimated) listState.animateScrollToHeader(headerIndex) else listState.scrollToItem(headerIndex)
         } finally {
             if (setlistsController.revealedSetlist == reveal) setlistsController.revealedSetlist = null
         }

@@ -47,6 +47,10 @@
   from the cards around it as they are from each other, the name centered in it (`SectionHeaderPress.kt`), and **neither the header nor its menu
   button is focusable**: a lazy grid keeps a focused item placed after scrolling away, which stops it drawing later
   pinned headers.
+- A row that goes on in the item under its header (a setlist's summary) has one ripple, the header's, drawn over both
+  (`SectionHeaderState.continuedPx`): never a ripple in the item itself, which scrolls up under a pinned header and is
+  cut there by the fade. A scroll to a header is `animateScrollToHeader`: `animateScrollToItem` snaps to one that is
+  pinned.
 - The pushed-away pinned header is a visual copy outside the grid, so the grid's clip can't cut it; it moves with its
   row up under the status bar, fading out by the window's top (`leavingSectionHeaderOpacity`). The row extends
   behind the fast scroller so pill and app bar reach measure from one edge.

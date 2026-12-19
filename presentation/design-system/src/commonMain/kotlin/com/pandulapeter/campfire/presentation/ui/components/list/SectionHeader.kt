@@ -77,8 +77,8 @@ import kotlin.math.roundToInt
  *
  * @param isExpanded Whether the section's content is shown under it, for a header whose click folds it away or opens it
  *   ([SectionHeaderChevron]); null for one whose content is always shown.
- * @param interactionSource The press of the row, shared with what a section shows under its header as a part of it.
- * @param pressPart Which part of the row the header is, deciding the corners of its press.
+ * @param interactionSource The press of the row, shared with what a section shows under its header as a part of it,
+ *   which the header's ripple is drawn over too ([SectionHeaderState.continuedPx]).
  * @param isPressDrawn False for a header that takes its click without lighting up.
  * @param backgroundColor Optional backing for transitions in which cards' placement and fades can settle separately.
  * @param action The buttons at the end of the pill, a setlist's [SetlistActions]: handed the modifier that decides how
@@ -100,7 +100,6 @@ fun SectionHeader(
     onClick: (() -> Unit)?,
     isExpanded: Boolean? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    pressPart: SectionHeaderPressPart = SectionHeaderPressPart.WHOLE,
     isPressDrawn: Boolean = true,
     action: (@Composable (modifier: Modifier, buttonModifier: Modifier) -> Unit)? = null,
     opacity: () -> Float = { 1f },
@@ -124,9 +123,9 @@ fun SectionHeader(
         SectionHeaderTouchArea(
             modifier = Modifier.matchParentSize().deferredEndPadding(endPadding),
             interactionSource = interactionSource,
-            part = pressPart,
             isPressDrawn = isPressDrawn,
             settling = { pillSettling(state()) },
+            continued = { state().continuedPx },
             onClick = onClick,
         )
     }
