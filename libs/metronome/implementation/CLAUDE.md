@@ -142,8 +142,9 @@ virtual time.
   length, and hits not yet struck are dropped; so the notes end on the press, and only release and room are left.
 - **`stop` rings out** (the button, a pause, the backing's last layer, a screen left, the media session or
   notification, the app being left, a Features switch), the whole mix brought down in a straight line besides, silent
-  within 0.5 s (`OutputClose`), a click sounding its own short length; the output goes 0.1 s of silence after it, since
-  a position a little ahead of the ear would cut a quiet tail's end, heard as a pop. **A stop with no time fades** everything over
+  within 0.5 s (`OutputClose`), a click sounding its own short length; the output goes 0.5 s of silence after it, since
+  a device still playing a quiet tail through its own processing (a Windows laptop's speakers) pops when its last
+  output closes, with nothing wrong in the samples or in the system's mix. **A stop with no time fades** everything over
   `FADE_SECONDS` (`ClickMixer.fadeOutAll`; on the web the session's master gain node): a loss of focus, route, or
   session (a call, pulled headphones: never a tail from the speaker), the hold after a phrase or a preview, and a
   preview session taken by a start. Only `OUTPUT_FAILED` cuts at once, nothing being left to play a fade on; and a

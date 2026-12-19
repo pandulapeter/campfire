@@ -325,10 +325,14 @@ class MetronomeStopTest {
         if (isRinging) assertTrue((fadeFrames * 2 until fadeFrames * 4).maxOf { abs(rung[it].toInt()) } > RINGING, "It was cut rather than rung out.")
         assertTrue(largestStepOf(rung) <= largestStepOf(played) + Short.MAX_VALUE / fadeFrames + 2, "The ringing out stepped by ${largestStepOf(rung)}.")
         assertTrue((limitFrames until rung.size).all { rung[it] == 0.toShort() }, "Something sounded past the time a stop may ring.")
-        output.heardFrame = playedFrames + rung.indexOfLast { it != 0.toShort() } + 1L
+        val silentFrame = playedFrames + rung.indexOfLast { it != 0.toShort() } + 1L
+        output.heardFrame = silentFrame
         advanceTimeBy(10)
         assertEquals(0, output.stopCount, "The output closed on the last sample of its ringing out.")
-        output.heardFrame = playedFrames + limitFrames + FRAMES_PER_SECOND / 10L
+        output.heardFrame = silentFrame + FRAMES_PER_SECOND / 10
+        advanceTimeBy(10)
+        assertEquals(0, output.stopCount, "The output closed a tenth of a second into the silence, which a device may still be playing.")
+        output.heardFrame = playedFrames + limitFrames + FRAMES_PER_SECOND / 2L
         advanceTimeBy(10)
         assertEquals(1, output.stopCount)
     }

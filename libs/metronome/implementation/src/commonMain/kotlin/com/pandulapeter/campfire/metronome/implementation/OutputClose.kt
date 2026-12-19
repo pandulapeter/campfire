@@ -20,8 +20,9 @@ import kotlinx.coroutines.delay
  * the output while it still rings [hasten]s it, so nothing ever waits on a tail.
  *
  * A ringing out left to end by itself is given [SILENCE_GUARD_SECONDS] of silence before the output goes: an output's
- * position may run a little ahead of the ear, and a tail that ends quietly in silence shows a cut of its last
- * milliseconds as a pop, which a fade's steep end never did.
+ * position is where the system took the sound, and a device may still be playing it through processing of its own (a
+ * laptop's speakers), which closing the last output cuts off. A tail that ends quietly shows that cut as a pop, which a
+ * fade's steep end never did.
  */
 internal class OutputClose(
     private val output: AudioOutput,
@@ -61,7 +62,7 @@ internal class OutputClose(
 
     companion object {
         private const val CLOSE_TIMEOUT_MILLIS = 1_000L
-        private const val SILENCE_GUARD_SECONDS = 0.1
+        private const val SILENCE_GUARD_SECONDS = 0.5
 
         /**
          * How long a stop may ring: long enough for the last chord's release and the start of its room to be heard as an
