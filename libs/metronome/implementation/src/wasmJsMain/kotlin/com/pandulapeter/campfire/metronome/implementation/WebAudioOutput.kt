@@ -459,38 +459,3 @@ private fun putVoiceChunk(key: String, offset: Int, text: JsString): Unit = js(
 )
 
 private const val SAMPLE_CHUNK_SIZE = 0x8000
-
-private fun playVoice(key: String, time: Double, gain: Double): Unit = js(
-    """{
-        var metronome = window.__campfireMetronome;
-        var source = metronome.context.createBufferSource();
-        source.buffer = metronome.buffers[key];
-        var gainNode = metronome.context.createGain();
-        gainNode.gain.value = gain;
-        source.connect(gainNode);
-        gainNode.connect(metronome.master);
-        metronome.sources.add(source);
-        source.onended = function () { metronome.sources.delete(source); };
-        source.start(time);
-    }"""
-)
-
-private fun playHit(key: String, time: Double, gain: Double): Unit = js(
-    """{
-        var metronome = window.__campfireMetronome;
-        var source = metronome.context.createBufferSource();
-        source.buffer = metronome.buffers[key];
-        var gainNode = metronome.context.createGain();
-        gainNode.gain.value = gain;
-        source.connect(gainNode);
-        gainNode.connect(metronome.master);
-        var hit = { source: source, gain: gainNode, level: gain };
-        metronome.sources.add(source);
-        metronome.hits.push(hit);
-        source.onended = function () {
-            metronome.sources.delete(source);
-            metronome.hits = metronome.hits.filter(function (other) { return other !== hit; });
-        };
-        source.start(time);
-    }"""
-)

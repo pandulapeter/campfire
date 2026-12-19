@@ -155,3 +155,38 @@ internal fun fadeOutWebOutput(time: Double, fadeSeconds: Double): Double = js(
 )
 
 private const val LATE_FADE_IN_SECONDS = 0.005
+
+internal fun playVoice(key: String, time: Double, gain: Double): Unit = js(
+    """{
+        var metronome = window.__campfireMetronome;
+        var source = metronome.context.createBufferSource();
+        source.buffer = metronome.buffers[key];
+        var gainNode = metronome.context.createGain();
+        gainNode.gain.value = gain;
+        source.connect(gainNode);
+        gainNode.connect(metronome.master);
+        metronome.sources.add(source);
+        source.onended = function () { metronome.sources.delete(source); };
+        source.start(time);
+    }"""
+)
+
+internal fun playHit(key: String, time: Double, gain: Double): Unit = js(
+    """{
+        var metronome = window.__campfireMetronome;
+        var source = metronome.context.createBufferSource();
+        source.buffer = metronome.buffers[key];
+        var gainNode = metronome.context.createGain();
+        gainNode.gain.value = gain;
+        source.connect(gainNode);
+        gainNode.connect(metronome.master);
+        var hit = { source: source, gain: gainNode, level: gain };
+        metronome.sources.add(source);
+        metronome.hits.push(hit);
+        source.onended = function () {
+            metronome.sources.delete(source);
+            metronome.hits = metronome.hits.filter(function (other) { return other !== hit; });
+        };
+        source.start(time);
+    }"""
+)
