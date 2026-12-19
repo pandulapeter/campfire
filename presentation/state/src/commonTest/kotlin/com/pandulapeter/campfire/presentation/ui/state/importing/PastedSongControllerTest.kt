@@ -215,6 +215,17 @@ class PastedSongControllerTest {
     }
 
     @Test
+    fun `a paste while an earlier import has not settled is queued behind it`() = runTest {
+        val controller = controller()
+        controller.importSharedText(SharedTextPayload(texts = listOf("first.cho", "second.cho"), subject = null))
+        controller.newSongFromClipboard { ClipboardText.Text("Am  C\nHello") }
+        runCurrent()
+        assertFalse(importSettled.isCompleted)
+        assertEquals(listOf(false, true), queued.map { it.second })
+        assertTrue(messages.isEmpty())
+    }
+
+    @Test
     fun `a paste is answered only on the song list with nothing over it - outside read only mode`() = runTest {
         val controller = controller()
         assertTrue(controller.isNewSongPasteAvailable)
