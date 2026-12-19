@@ -810,6 +810,10 @@
     <string name="backing_plucked_strings">Tokkelinstrumenten</string>
     <string name="backing_tabs">Tabs</string>
     <string name="backing_melody">Melodie</string>
+    <string name="backing_mix_band">Band</string>
+    <string name="backing_mix_band_description">De instrumenten van een stijl: zet uit wat je zelf speelt</string>
+    <string name="backing_mix_song">Uitgeschreven in het nummer</string>
+    <string name="backing_mix_song_description">Noot voor noot over de band gespeeld: de tabs van het nummer en de melodie van de bladmuziek</string>
     <string name="backing">Begeleiding</string>
     <string name="backing_style_none_for_meter">Geen ingebouwde stijl is in %1$s geschreven.</string>
     <string name="backing_kick">Basdrum</string>

@@ -810,6 +810,10 @@
     <string name="backing_plucked_strings">Plucked strings</string>
     <string name="backing_tabs">Tabs</string>
     <string name="backing_melody">Melody</string>
+    <string name="backing_mix_band">Band</string>
+    <string name="backing_mix_band_description">The instruments a style plays: switch off the one you play yourself</string>
+    <string name="backing_mix_song">Written in the song</string>
+    <string name="backing_mix_song_description">Played over the band note for note: the song’s tabs and the melody of its sheet music</string>
     <string name="backing">Backing</string>
     <string name="backing_style_none_for_meter">No built-in style is written in %1$s.</string>
     <string name="backing_kick">Kick</string>

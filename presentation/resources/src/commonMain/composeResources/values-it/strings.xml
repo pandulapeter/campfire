@@ -810,6 +810,10 @@
     <string name="backing_plucked_strings">Corde pizzicate</string>
     <string name="backing_tabs">Intavolature</string>
     <string name="backing_melody">Melodia</string>
+    <string name="backing_mix_band">Band</string>
+    <string name="backing_mix_band_description">Gli strumenti di uno stile: spegni quello che suoni tu</string>
+    <string name="backing_mix_song">Scritto nel brano</string>
+    <string name="backing_mix_song_description">Suonato nota per nota sopra la band: le intavolature del brano e la melodia del suo spartito</string>
     <string name="backing">Basi</string>
     <string name="backing_style_none_for_meter">Nessuno stile incluso è scritto in %1$s.</string>
     <string name="backing_kick">Cassa</string>

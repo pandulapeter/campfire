@@ -87,6 +87,7 @@ fun PreferencesSheet(
                 isPerformanceModeEnabled = isPerformanceModeEnabled,
                 pages = pages,
                 selectedPage = selectedPage,
+                areSongPartsShown = dialog.context.playsSongParts,
                 // Over this sheet rather than in its place, so that picking one comes back here (DialogStack).
                 showDialog = dialogHost::showDialog,
             )

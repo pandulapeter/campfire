@@ -810,6 +810,10 @@
     <string name="backing_plucked_strings">سازهای زهی زخمه‌ای</string>
     <string name="backing_tabs">تبلچرها</string>
     <string name="backing_melody">ملودی</string>
+    <string name="backing_mix_band">گروه</string>
+    <string name="backing_mix_band_description">سازهای یک سبک: سازی را که خودتان می‌نوازید خاموش کنید</string>
+    <string name="backing_mix_song">نوشته‌شده در آهنگ</string>
+    <string name="backing_mix_song_description">نت به نت روی گروه نواخته می‌شود: تبلچرهای آهنگ و ملودی نت‌نوشت آن</string>
     <string name="backing">همراهی</string>
     <string name="backing_style_none_for_meter">هیچ سبک داخلی‌ای در %1$s نوشته نشده است.</string>
     <string name="backing_kick">کیک</string>

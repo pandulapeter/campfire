@@ -810,6 +810,10 @@
     <string name="backing_plucked_strings">Pengetős hangszerek</string>
     <string name="backing_tabs">Tabok</string>
     <string name="backing_melody">Dallam</string>
+    <string name="backing_mix_band">Zenekar</string>
+    <string name="backing_mix_band_description">Egy stílus hangszerei: kapcsold ki azt, amelyiken te magad játszol</string>
+    <string name="backing_mix_song">A dalban leírva</string>
+    <string name="backing_mix_song_description">Hangról hangra szól a zenekar fölött: a dal tabjai és kottájának dallama</string>
     <string name="backing">Kíséret</string>
     <string name="backing_style_none_for_meter">Nincs %1$s ütemű beépített stílus.</string>
     <string name="backing_kick">Lábdob</string>

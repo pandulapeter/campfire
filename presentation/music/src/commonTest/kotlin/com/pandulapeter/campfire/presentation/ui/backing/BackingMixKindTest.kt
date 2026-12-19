@@ -9,10 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.data.model.preferences.BackingChannel
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class BackingMixKindTest {
 
@@ -26,5 +28,11 @@ class BackingMixKindTest {
         val full = BackingMixer().withChannel(BackingMixKind.DRUMS) { copy(volume = 1f) }
         assertEquals(mapOf("drums" to BackingChannel(volume = 1f)), full.channels)
         assertEquals(BackingMixer(), full.withChannel(BackingMixKind.DRUMS) { copy(volume = 0.8f) })
+    }
+
+    @Test
+    fun `only the tabs and the melody are parts the song writes out and every instrument of a style is the band’s`() {
+        assertEquals(setOf(BackingMixKind.TAB, BackingMixKind.MELODY), BackingMixKind.entries.filter { it.isWrittenInSong }.toSet())
+        BackingInstrument.entries.forEach { instrument -> assertFalse(BackingMixKind.of(instrument).isWrittenInSong, instrument.name) }
     }
 }

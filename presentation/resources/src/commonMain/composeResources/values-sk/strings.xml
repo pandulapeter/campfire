@@ -853,6 +853,10 @@
     <string name="backing_plucked_strings">Brnkacie nástroje</string>
     <string name="backing_tabs">Tabulatúry</string>
     <string name="backing_melody">Melódia</string>
+    <string name="backing_mix_band">Kapela</string>
+    <string name="backing_mix_band_description">Nástroje štýlu: vypni ten, na ktorý hráš sám</string>
+    <string name="backing_mix_song">Zapísané v piesni</string>
+    <string name="backing_mix_song_description">Hrá nota po note nad kapelou: tabulatúry piesne a melódia jej nôt</string>
     <string name="backing">Sprievod</string>
     <string name="backing_style_none_for_meter">Žiadny vstavaný štýl nie je napísaný v takte %1$s.</string>
     <string name="backing_kick">Kopák</string>

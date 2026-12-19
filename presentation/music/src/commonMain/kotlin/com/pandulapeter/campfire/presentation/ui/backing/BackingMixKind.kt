@@ -22,15 +22,18 @@ import com.pandulapeter.campfire.data.model.preferences.BackingMixer
  * which a player who sings or plays it takes out likewise. The [id] is stored in
  * `BackingMixer.channels`: never renamed. A kind never set plays at its [defaultChannel]: the band's volume is
  * under the melody's, so that the tune stands out over it.
+ *
+ * @param isWrittenInSong Whether it is a part the song itself writes out note for note (its tabs, its tunes' melody),
+ *   which the mixer shows apart from the band's instruments a style plays: "Tabs" is no instrument.
  */
-enum class BackingMixKind(val id: String, defaultVolume: Float = 0.8f) {
+enum class BackingMixKind(val id: String, val isWrittenInSong: Boolean = false, defaultVolume: Float = 0.8f) {
     DRUMS("drums"),
     BASS("bass"),
     GUITAR("guitar"),
     PAD("pad"),
     KEYS("keys"),
-    TAB("tab"),
-    MELODY("melody", defaultVolume = 1f),
+    TAB("tab", isWrittenInSong = true),
+    MELODY("melody", isWrittenInSong = true, defaultVolume = 1f),
     ;
 
     /** The channel of a kind the mixer has none for. */

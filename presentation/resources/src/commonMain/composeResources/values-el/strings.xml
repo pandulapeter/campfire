@@ -810,6 +810,10 @@
     <string name="backing_plucked_strings">Νυκτά έγχορδα</string>
     <string name="backing_tabs">Ταμπλατούρες</string>
     <string name="backing_melody">Μελωδία</string>
+    <string name="backing_mix_band">Μπάντα</string>
+    <string name="backing_mix_band_description">Τα όργανα ενός στυλ: κλείσε αυτό που παίζεις εσύ</string>
+    <string name="backing_mix_song">Γραμμένα στο τραγούδι</string>
+    <string name="backing_mix_song_description">Παίζονται νότα προς νότα πάνω από την μπάντα: οι ταμπλατούρες του τραγουδιού και η μελωδία της παρτιτούρας του</string>
     <string name="backing">Συνοδεία</string>
     <string name="backing_style_none_for_meter">Κανένα ενσωματωμένο στιλ δεν είναι γραμμένο σε %1$s.</string>
     <string name="backing_kick">Μπότα</string>

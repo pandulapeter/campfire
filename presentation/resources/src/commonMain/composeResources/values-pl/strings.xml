@@ -847,6 +847,10 @@
     <string name="backing_plucked_strings">Instrumenty szarpane</string>
     <string name="backing_tabs">Tabulatury</string>
     <string name="backing_melody">Melodia</string>
+    <string name="backing_mix_band">Zespół</string>
+    <string name="backing_mix_band_description">Instrumenty stylu: wyłącz ten, na którym grasz sam</string>
+    <string name="backing_mix_song">Zapisane w piosence</string>
+    <string name="backing_mix_song_description">Grane nuta w nutę nad zespołem: tabulatury piosenki i melodia jej nut</string>
     <string name="backing">Podkład</string>
     <string name="backing_style_none_for_meter">Żaden wbudowany styl nie jest napisany w metrum %1$s.</string>
     <string name="backing_kick">Stopa</string>

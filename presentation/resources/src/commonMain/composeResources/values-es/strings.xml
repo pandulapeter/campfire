@@ -810,6 +810,10 @@
     <string name="backing_plucked_strings">Cuerdas pulsadas</string>
     <string name="backing_tabs">Tablaturas</string>
     <string name="backing_melody">Melodía</string>
+    <string name="backing_mix_band">Banda</string>
+    <string name="backing_mix_band_description">Los instrumentos de un estilo: desactiva el que tocas tú</string>
+    <string name="backing_mix_song">Escrito en la canción</string>
+    <string name="backing_mix_song_description">Suena nota a nota sobre la banda: las tablaturas de la canción y la melodía de su partitura</string>
     <string name="backing">Bases</string>
     <string name="backing_style_none_for_meter">Ningún estilo incluido está escrito en %1$s.</string>
     <string name="backing_kick">Bombo</string>

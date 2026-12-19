@@ -34,14 +34,18 @@ enum class PreferencesPage {
  * The Metronome tab opens no sheet, the Metronome page being on the tab itself; the Backing screen sounds the click too,
  * so it has the Metronome page, and opens its sheet on the Backing page, as its count-in and mix are there and nowhere on
  * the screen.
+ *
+ * @param playsSongParts Whether what plays there can hold a part a song writes out note for note (a tab, a tune's
+ *   melody), whose rows of the Backing page's mix are otherwise left out: the Backing screen's draft holds neither.
  */
 enum class PreferencesContext(
     val pages: List<PreferencesPage>,
+    val playsSongParts: Boolean = true,
 ) {
     SONG_DETAILS(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.CHORDS, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
     SONG_EDITOR(listOf(PreferencesPage.GENERAL, PreferencesPage.SONG, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
     CHORD_TOOLS(listOf(PreferencesPage.GENERAL, PreferencesPage.CHORDS)),
-    BACKING(listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME, PreferencesPage.BACKING)),
+    BACKING(listOf(PreferencesPage.GENERAL, PreferencesPage.METRONOME, PreferencesPage.BACKING), playsSongParts = false),
 }
 
 /**

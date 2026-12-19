@@ -856,6 +856,10 @@
     <string name="backing_plucked_strings">Instrumente cu coarde ciupite</string>
     <string name="backing_tabs">Tabulaturi</string>
     <string name="backing_melody">Melodie</string>
+    <string name="backing_mix_band">Formația</string>
+    <string name="backing_mix_band_description">Instrumentele unui stil: oprește-l pe cel la care cânți tu</string>
+    <string name="backing_mix_song">Scris în cântec</string>
+    <string name="backing_mix_song_description">Cântat notă cu notă peste formație: tabulaturile cântecului și melodia partiturii lui</string>
     <string name="backing">Acompaniament</string>
     <string name="backing_style_none_for_meter">Niciun stil predefinit nu este scris în %1$s.</string>
     <string name="backing_kick">Toba mare</string>

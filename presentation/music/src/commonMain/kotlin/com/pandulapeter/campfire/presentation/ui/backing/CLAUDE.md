@@ -43,7 +43,10 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   (`ChordProTunes.instrumentsOf`), never a preference: it belongs to the song. The default is struck, not held: a held
   voice is lost under a band's own held chords.
 - **The mixer is per device** (`UserPreferences.backingMixer`, never synced or in a file): its ids are stored, so the
-  plucked strings stay on the row whose id is `guitar`. A fader sets track levels only, arranging nothing again. Never
+  plucked strings stay on the row whose id is `guitar`. Its rows are in two sections (the owner's): the band, a style's
+  instruments, and what the song writes out (Tabs, Melody: `BackingMixKind.isWrittenInSong`, tested), "Tabs" being no
+  instrument; the second is left out over the Backing screen, whose draft holds neither
+  (`PreferencesContext.playsSongParts`). A fader sets track levels only, arranging nothing again. Never
   on the Metronome tab, which plays no backing. The reference pitch is written through `TunerController` so it never
   races a tuner's pending write; no play-A toggle, a tuner's tone living only with a tuner. Breadcrumbs name a style's
   kind, never its name.

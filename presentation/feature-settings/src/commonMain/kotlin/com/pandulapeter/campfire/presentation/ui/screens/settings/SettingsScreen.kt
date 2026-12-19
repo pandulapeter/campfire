@@ -237,6 +237,8 @@ private fun SettingsTabContent(
                 metronomeController = holders.metronomeController,
                 tunerController = holders.tunerController,
                 userPreferences = userPreferences,
+                // Settings sets up every screen's backing, the songs' tabs and tunes included.
+                areSongPartsShown = true,
             )
             SettingsTab.LIBRARY -> {
                 SyncSection(

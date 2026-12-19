@@ -813,6 +813,10 @@
     <string name="backing_plucked_strings">Cordes pincées</string>
     <string name="backing_tabs">Tablatures</string>
     <string name="backing_melody">Mélodie</string>
+    <string name="backing_mix_band">Groupe</string>
+    <string name="backing_mix_band_description">Les instruments d’un style : coupe celui que tu joues toi-même</string>
+    <string name="backing_mix_song">Écrit dans la chanson</string>
+    <string name="backing_mix_song_description">Joué note pour note par-dessus le groupe : les tablatures de la chanson et la mélodie de sa partition</string>
     <string name="backing">Accompagnement</string>
     <string name="backing_style_none_for_meter">Aucun style intégré n\'est écrit en %1$s.</string>
     <string name="backing_kick">Grosse caisse</string>

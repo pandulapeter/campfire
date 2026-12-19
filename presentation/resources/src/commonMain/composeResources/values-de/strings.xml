@@ -810,6 +810,10 @@
     <string name="backing_plucked_strings">Zupfinstrumente</string>
     <string name="backing_tabs">Tabs</string>
     <string name="backing_melody">Melodie</string>
+    <string name="backing_mix_band">Band</string>
+    <string name="backing_mix_band_description">Die Instrumente eines Stils: Schalte das aus, das du selbst spielst</string>
+    <string name="backing_mix_song">Im Song notiert</string>
+    <string name="backing_mix_song_description">Notengetreu über der Band gespielt: die Tabs des Songs und die Melodie seiner Noten</string>
     <string name="backing">Begleitung</string>
     <string name="backing_style_none_for_meter">Kein mitgelieferter Stil ist im %1$s-Takt geschrieben.</string>
     <string name="backing_kick">Bassdrum</string>

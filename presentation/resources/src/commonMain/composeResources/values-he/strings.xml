@@ -855,6 +855,10 @@
     <string name="backing_plucked_strings">כלי פריטה</string>
     <string name="backing_tabs">טאבים</string>
     <string name="backing_melody">מנגינה</string>
+    <string name="backing_mix_band">להקה</string>
+    <string name="backing_mix_band_description">הכלים שסגנון מנגן: כלי שמנגנים עליו בחדר אפשר לכבות</string>
+    <string name="backing_mix_song">כתוב בשיר</string>
+    <string name="backing_mix_song_description">מנוגן תו אחר תו מעל הלהקה: הטאבים של השיר והמנגינה של התווים שלו</string>
     <string name="backing">ליווי</string>
     <string name="backing_style_none_for_meter">אין סגנון מובנה שנכתב במשקל %1$s.</string>
     <string name="backing_kick">תוף בס</string>

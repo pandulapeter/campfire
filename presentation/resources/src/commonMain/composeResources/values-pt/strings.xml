@@ -811,6 +811,10 @@
     <string name="backing_plucked_strings">Cordas dedilhadas</string>
     <string name="backing_tabs">Tablaturas</string>
     <string name="backing_melody">Melodia</string>
+    <string name="backing_mix_band">Banda</string>
+    <string name="backing_mix_band_description">Os instrumentos de um estilo: desligue o que você mesmo toca</string>
+    <string name="backing_mix_song">Escrito na música</string>
+    <string name="backing_mix_song_description">Tocado nota a nota sobre a banda: as tablaturas da música e a melodia da partitura dela</string>
     <string name="backing">Bases</string>
     <string name="backing_style_none_for_meter">Nenhum estilo incluído está escrito em %1$s.</string>
     <string name="backing_kick">Bumbo</string>
