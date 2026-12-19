@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.GridToken
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -469,6 +470,16 @@ class ChordProNotationTest {
 
         assertEquals("[<b>H</b>]a", german)
         assertEquals("[<b>B</b>]a", ChordProNotation.convertText(german, ChordNotation.GERMAN, ChordNotation.STANDARD))
+    }
+
+    @Test
+    fun `a text whose chords and keys name nothing German or Latin is told to be in the standard notation by its lines`() {
+        fun isWrittenInStandard(text: String) = ChordProNotation.isWrittenInStandard(text, ChordProLineScanner.read(text).toList())
+        assertTrue(isWrittenInStandard("{title: The hills}\n{key: G major}\n[G]Where the [C]hills are\n{sog: Solo}\n| G . | Am7 |\n{eog}"))
+        assertFalse(isWrittenInStandard("[G]Words [H7]more"))
+        assertFalse(isWrittenInStandard("{key: Sol}\n[G]Words"))
+        assertFalse(isWrittenInStandard("{define: Lam frets x 0 2 2 1 0}\n[G]Words"))
+        assertFalse(isWrittenInStandard("[F♯m]Words"))
     }
 
     private fun ChordProSong.annotationNames() = lines()

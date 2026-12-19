@@ -200,6 +200,14 @@ public object ChordProChordNames {
     }
 
     private fun isParenthesized(name: String) = name.length > 2 && name.first() == '(' && name.last() == ')'
+    /**
+     * Whether [text] holds, anywhere in it, the two letters every Latin name [latinExpanded] reads starts with (its
+     * cheap refusal), the first in either case: false only where no part of [text] can be a Latin name.
+     */
+    internal fun mayHoldLatinName(text: String) = (0 until text.length - 1).any { index ->
+        text[index].uppercaseChar() in LATIN_INITIALS && text[index + 1] in LATIN_SECOND_LETTERS
+    }
+
     private fun unwrapped(name: String) = if (isParenthesized(name)) name.substring(1, name.length - 1) else name
     private fun noteEnd(name: String, index: Int): Int {
         if (name.getOrNull(index) !in 'A'..'H') return -1

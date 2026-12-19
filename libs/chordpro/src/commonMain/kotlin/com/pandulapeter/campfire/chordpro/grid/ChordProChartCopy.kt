@@ -40,13 +40,27 @@ public object ChordProChartCopy {
      * Its chords are never moved, and are named in the standard notation, as the key is: what tells that a grid's `B` is a
      * German B flat may stand in the lyrics left behind.
      */
-    public fun chartOf(text: String, metadata: ChordProMetadata): String? =
-        if (GridEnvironmentSpan.spansOf(text).isEmpty()) null else standardChartOf(ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD), metadata)
-
-    private fun standardChartOf(text: String, metadata: ChordProMetadata): String {
+    public fun chartOf(text: String, metadata: ChordProMetadata): String? {
         val lines = ChordProLines.splitLines(text)
         val scanned = ChordProLineScanner.read(lines).toList()
         val spans = GridEnvironmentSpan.spansOf(scanned)
+        if (spans.isEmpty()) return null
+        // Converting parses the whole text, several times the walk telling from its lines that nearly every file is
+        // in the standard notation already and comes back as it is.
+        if (ChordProNotation.isWrittenInStandard(text, scanned)) return standardChartOf(text, lines, scanned, spans, metadata)
+        val standard = ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD)
+        val standardLines = ChordProLines.splitLines(standard)
+        val standardScanned = ChordProLineScanner.read(standardLines).toList()
+        return standardChartOf(standard, standardLines, standardScanned, GridEnvironmentSpan.spansOf(standardScanned), metadata)
+    }
+
+    private fun standardChartOf(
+        text: String,
+        lines: List<String>,
+        scanned: List<ChordProLineScanner.ScannedLine>,
+        spans: List<GridEnvironmentSpan>,
+        metadata: ChordProMetadata,
+    ): String {
         val first = openingTimingOf(text, scanned, spans.first().environment, metadata)
         val timingLines = scanned.filter { it.environment == null && (it.directive?.name == ChordProVocabulary.TEMPO || it.directive?.name == ChordProVocabulary.TIME) }
         val written = mutableListOf<String>()

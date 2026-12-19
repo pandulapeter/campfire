@@ -16,6 +16,11 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
+import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 
 /**
  * Converts chords between [ChordNotation.STANDARD], which every file is stored in and the model works in, and the
@@ -207,6 +212,42 @@ public object ChordProNotation {
             rewriteDefinition = { rawLine, selector -> ChordProDefinitions.rewrittenLine(rawLine, selector, rename) },
         )
     }
+
+    /**
+     * Whether [convertText] from the standard notation to itself returns [text], whose lines [scanned] are, as it is,
+     * told from the lines alone where [convertText] parses the whole text: never true where it would not, but false for
+     * some texts it would return (a `[Chorus]` bracket, a tab's hammer-on `h`), which a caller converts to find out.
+     * Every name the parse lets decide the notation is read from a bracket of a line, a tab or grid line, a key, or a
+     * definition, and is German only with an `H` or an `h` in it and Latin only with [ChordProChordNames.mayHoldLatinName]'s
+     * letters, so a text whose brackets and tab and grid lines hold neither, whose keys and definitions name no such
+     * chord, and that holds no `♯` or `♭` anywhere, is one the parse finds written in the standard notation.
+     */
+    internal fun isWrittenInStandard(text: String, scanned: List<ChordProLineScanner.ScannedLine>): Boolean {
+        if (text.any { it == SHARP_SIGN || it == FLAT_SIGN }) return false
+        return scanned.none { line ->
+            val directive = line.directive
+            when {
+                line.isSourceComment -> false
+                directive != null -> namesNonStandardChord(directive)
+                line.environment == ChordProVocabulary.TAB || line.environment == ChordProVocabulary.GRID -> line.raw.mayNameNonStandardChord()
+                else -> ChordProDirectives.hasBrackets(line.raw) && ChordProDirectives.brackets(line.raw).any { it.content.mayNameNonStandardChord() }
+            }
+        }
+    }
+
+    /** Whether [directive] is a key or a definition naming a chord in the German or the Latin notation, as [convertText] reads them. */
+    private fun namesNonStandardChord(directive: ChordProDirectives.Directive): Boolean {
+        ChordProDefinitions.selectorOf(directive.name)?.let { selector ->
+            val name = directive.value?.let { ChordProDefinitions.definitionOf(it, selector) }?.name ?: return false
+            return ChordProChordNames.latinExpanded(name, isLowercaseRead = true) != null
+        }
+        if (ChordProHeaderLayout.metadataKind(directive) != ChordProVocabulary.KEY) return false
+        val key = (ChordProMetaItems.standardMeta(directive) ?: directive).value?.trim() ?: return false
+        return GERMAN_B_NATURAL in key.uppercase() ||
+            ChordProChordRewriter.renameKey(key) { ChordProChordNames.latinExpanded(it, isLowercaseRead = true) ?: it } != key
+    }
+
+    private fun String.mayNameNonStandardChord() = GERMAN_B_NATURAL in uppercase() || ChordProChordNames.mayHoldLatinName(this)
 
     /**
      * The standard chord [name] stands for as a file or a field writes it: a Latin name as the chord it names, a

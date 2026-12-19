@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -65,6 +67,28 @@ class ChordProChartCopyTest {
         val grid = "{start_of_grid}\n| B | F |\n{end_of_grid}\n"
         assertEquals("{start_of_grid}\n| Bb | F |\n{end_of_grid}\n", chartOf("[H]Words\n\n$grid"))
         assertEquals(grid, chartOf("[C]Words\n\n$grid"))
+    }
+
+    @Test
+    fun `a chart is the one of the song converted to the standard notation whatever its chords are written in`() {
+        val grid = "{start_of_grid}\n| B . | F#m . |\n{end_of_grid}"
+        val songs = listOf(
+            "{key: G}\n[G]Words [*Chorus] [Refrain]\n$grid",
+            "[H7]Words\n$grid",
+            "[C]Words\n{start_of_grid}\n| h . | C |\n{end_of_grid}",
+            "{key: H}\n[C]Words\n$grid",
+            "{meta: key Sol}\n[C]Words\n$grid",
+            "{key: Sol mayor}\n$grid",
+            "{define: Lam base-fret 1 frets x 0 2 2 1 0}\n$grid",
+            "[Lam]Words [Fa]more\n$grid",
+            "[C]Words\n{start_of_grid}\n| Do . | Sol |\n{end_of_grid}",
+            "[C♯]Words\n$grid",
+            "{start_of_tab}\nH|--0--|\n{end_of_tab}\n$grid",
+            "# [H] in a source comment\n$grid",
+        )
+        songs.forEach { song ->
+            assertEquals(chartOf(ChordProNotation.convertText(song, ChordNotation.STANDARD, ChordNotation.STANDARD)), chartOf(song), song)
+        }
     }
 
     @Test

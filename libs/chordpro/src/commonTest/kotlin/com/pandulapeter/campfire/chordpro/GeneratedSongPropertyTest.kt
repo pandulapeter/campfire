@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
 import kotlin.random.Random
 import kotlin.test.Test
@@ -101,6 +102,15 @@ internal class GeneratedSongPropertyTest {
                 ChordProParser.parse(back).withChordRowSpacingFolded(),
                 "Back from $notation:\n$back",
             )
+        }
+    }
+
+    @Test
+    fun `a generated text told to be in the standard notation by its lines converts to itself in every notation it is typed in`() = forEachGenerated { text ->
+        for (written in listOf(text) + listOf(ChordNotation.GERMAN, ChordNotation.LATIN).map { ChordProNotation.convertText(text, ChordNotation.STANDARD, it) }) {
+            if (ChordProNotation.isWrittenInStandard(written, ChordProLineScanner.read(written).toList())) {
+                assertEquals(written, ChordProNotation.convertText(written, ChordNotation.STANDARD, ChordNotation.STANDARD))
+            }
         }
     }
 
