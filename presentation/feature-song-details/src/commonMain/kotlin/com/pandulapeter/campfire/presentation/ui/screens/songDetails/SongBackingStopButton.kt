@@ -9,6 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,7 +40,8 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
  * ([rememberHasBackingStop]): it stops the backing, or forgets where it was paused, which the page's light goes with, and
  * [onStopped] takes the page back to the song's start, so that the next play starts there too. A plain stop: playing from
  * the start is the first section's chip's. Smaller than the buttons beside it and in their colour, not the primary one of
- * what plays.
+ * what plays, and pressed anywhere in the room around it ([BACKING_STOP_TARGET]), which it stands in the middle of
+ * whatever room its place gives it.
  */
 @Composable
 internal fun SongBackingStopButton(
@@ -40,25 +50,50 @@ internal fun SongBackingStopButton(
     backing: SongBackingControls,
     fileName: String,
     onStopped: () -> Unit,
-) = FloatingControlVisibility(
-    modifier = modifier,
-    isVisible = isVisible,
-    shape = CircleShape,
 ) {
-    val label = stringResource(Res.string.song_details_backing_stop)
-    CampfireTooltip(label = label) {
-        SongFloatingButton(
-            modifier = Modifier.semantics { contentDescription = label },
-            isEnabled = true,
-            onClick = {
-                println("Song details: backing stop button pressed")
-                backing.playback.stop(fileName)
-                onStopped()
-            },
-            shape = CircleShape,
-            size = BACKING_STOP_SIZE,
-        ) {
-            BackingPlayMark(state = BackingPlayState.Playing, size = STOP_MARK_SIZE)
+    val interactionSource = remember { MutableInteractionSource() }
+    val onClick = {
+        println("Song details: backing stop button pressed")
+        backing.playback.stop(fileName)
+        onStopped()
+    }
+    val currentOnClick by rememberUpdatedState(onClick)
+    Box(
+        modifier = modifier
+            .requiredSize(BACKING_STOP_TARGET)
+            // The room around the button presses it; screen readers and the keyboard find the button itself.
+            .then(
+                if (isVisible) {
+                    Modifier.pointerInput(interactionSource) {
+                        detectTapGestures(
+                            onPress = { offset ->
+                                val press = PressInteraction.Press(offset)
+                                interactionSource.emit(press)
+                                interactionSource.emit(if (tryAwaitRelease()) PressInteraction.Release(press) else PressInteraction.Cancel(press))
+                            },
+                            onTap = { currentOnClick() },
+                        )
+                    }
+                } else {
+                    Modifier
+                },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        FloatingControlVisibility(isVisible = isVisible, shape = CircleShape) {
+            val label = stringResource(Res.string.song_details_backing_stop)
+            CampfireTooltip(label = label) {
+                SongFloatingButton(
+                    modifier = Modifier.semantics { contentDescription = label },
+                    isEnabled = true,
+                    onClick = onClick,
+                    shape = CircleShape,
+                    size = BACKING_STOP_SIZE,
+                    interactionSource = interactionSource,
+                ) {
+                    BackingPlayMark(state = BackingPlayState.Playing, size = STOP_MARK_SIZE)
+                }
+            }
         }
     }
 }

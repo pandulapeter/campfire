@@ -26,8 +26,15 @@ internal val STEP_BUTTON_GAP = 8.dp
  */
 internal val BACKING_STOP_SIZE = 32.dp
 
-/** How much room the backing's stop button takes beside the step buttons while it is there: its own and a gap. */
-internal val BACKING_STOP_ROOM = BACKING_STOP_SIZE + STEP_BUTTON_GAP
+/**
+ * The room the backing's stop button takes a press in, around its [BACKING_STOP_SIZE]: a whole touch target, which also
+ * keeps the buttons beside it, pressed throughout a song, a slip of the finger further from the one press that loses the
+ * place in it.
+ */
+internal val BACKING_STOP_TARGET = 48.dp
+
+/** How much room the backing's stop button takes beside the step buttons while it is there: its target's and a gap. */
+internal val BACKING_STOP_ROOM = BACKING_STOP_TARGET + STEP_BUTTON_GAP
 
 /** How far the step buttons are from the bottom of the pages, above the setlist's pager bar where there is one. */
 internal val STEP_BUTTON_EDGE_MARGIN = 8.dp

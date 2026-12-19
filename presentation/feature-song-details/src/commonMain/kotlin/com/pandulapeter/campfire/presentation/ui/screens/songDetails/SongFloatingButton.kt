@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -38,6 +39,8 @@ import androidx.compose.ui.unit.Dp
  * The disabled container is opaque, the disabled tint laid over the surface, since the shadow drawn around the button
  * would otherwise show through it. It draws no shadow of its own, and takes no focus: the keys that press it are heard by
  * the screen wherever the focus is, and a button that leaves takes the focus away with it.
+ *
+ * @param interactionSource Its press, for a button pressed from the room around it as well.
  */
 @Composable
 internal fun SongFloatingButton(
@@ -48,6 +51,7 @@ internal fun SongFloatingButton(
     size: Dp = STEP_BUTTON_SIZE,
     containerColor: Color = FloatingActionButtonDefaults.containerColor,
     contentColor: Color = contentColorFor(containerColor),
+    interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -67,6 +71,7 @@ internal fun SongFloatingButton(
         shape = shape,
         color = animatedContainerColor,
         contentColor = animatedContentColor,
+        interactionSource = interactionSource,
     ) {
         Box(contentAlignment = Alignment.Center) { content() }
     }
