@@ -64,6 +64,9 @@ Backing page `ui/backing`'s `BackingSection`).
   degrees once neither the songs nor the Chords and Scales tabs together are on; chord names with a capo and capo keeps
   the key with the songs off; the notation and the accidentals, and with them the Names section, once neither the songs
   nor the Chords or Scales tab is on.
+- **The General page hides, never disables** (the owner's): a row the theme color makes irrelevant leaves as above, its
+  value kept, the accent beside Campfire and System, the app icon switch beside a palette that leaves the icon the app's
+  own (Campfire, System where the device hands out none).
 - The chord-writing rows are disabled while nothing shown names a chord (songs' chords off and neither tab on).
   Accidentals stay enabled under a numbering (they still spell its key). Examples are written in the picked notation,
   never in the language. Diagrams and degrees are disabled with the chords off. Degrees disabled by the Song page's

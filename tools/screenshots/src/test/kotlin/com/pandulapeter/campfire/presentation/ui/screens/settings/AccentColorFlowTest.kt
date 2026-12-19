@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.onboarding_next
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_accent_color
+import com.pandulapeter.campfire.presentation.resources.settings_app_icon_launcher
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_blue
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_campfire
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_red
@@ -39,13 +40,15 @@ import kotlin.test.Test
 internal class AccentColorFlowTest {
 
     @Test
-    fun `an accent is picked beside a plain color alone, matches it until then, and is kept while Campfire is worn`() = runAppTest {
+    fun `an accent and the icon switch are there beside a plain color alone, and what they hold is kept while Campfire is worn`() = runAppTest {
         tap(navigationItem(Res.string.settings))
         assertNoAccents()
+        assertNoIconSwitch()
 
         pick(color(Res.string.settings_user_interface_theme_color_blue))
         waitForLibrary { stored("themeColor") == "blue" }
         accent(Res.string.settings_user_interface_theme_color_blue).assertIsSelected()
+        onNode(hasText(string(Res.string.settings_app_icon_launcher))).assertExists()
         pick(color(Res.string.settings_user_interface_theme_color_red))
         waitForLibrary { stored("themeColor") == "red" && stored("accentColor") == null }
         accent(Res.string.settings_user_interface_theme_color_red).assertIsSelected()
@@ -55,6 +58,7 @@ internal class AccentColorFlowTest {
         pick(color(Res.string.settings_user_interface_theme_color_campfire))
         waitForLibrary { stored("themeColor") != "red" }
         assertNoAccents()
+        assertNoIconSwitch()
 
         restart()
         tap(navigationItem(Res.string.settings))
@@ -75,6 +79,9 @@ internal class AccentColorFlowTest {
     }
 
     private fun AppTestScope.assertNoAccents() = onNode(hasText(string(Res.string.settings_accent_color))).assertDoesNotExist()
+
+    /** Hidden rather than disabled where the icon is the app's own whichever way it is set. */
+    private fun AppTestScope.assertNoIconSwitch() = onNode(hasText(string(Res.string.settings_app_icon_launcher))).assertDoesNotExist()
 
     private fun AppTestScope.color(name: StringResource) = onNode(hasContentDescription(string(name)))
 
