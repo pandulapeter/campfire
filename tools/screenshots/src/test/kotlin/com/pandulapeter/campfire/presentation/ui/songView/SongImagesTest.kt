@@ -11,7 +11,9 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.hasContentDescription
@@ -20,6 +22,8 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.picture_source_photos
+import com.pandulapeter.campfire.presentation.resources.song_file_remove
+import com.pandulapeter.campfire.presentation.resources.song_file_remove_confirmation
 import com.pandulapeter.campfire.presentation.resources.song_image
 import com.pandulapeter.campfire.presentation.resources.song_image_add
 import com.pandulapeter.campfire.presentation.resources.song_image_not_found
@@ -118,6 +122,24 @@ internal class SongImagesTest {
             waitForLibrary { songFile.readText().contains(picked.name) }
             assertTrue(library.resolve("files/${picked.name}").readBytes().contentEquals(picked.bytes), "The picked file was not stored by its content.")
             waitUntil(timeoutMillis = SHOW_TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_image)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        }
+    }
+
+    @Test
+    fun `a missing picture’s Remove asks first and then takes the picture out of the song`() = runAppTest(
+        window = TestWindow.PHONE,
+        libraryFiles = library(song("A Missing Photo", "{image: src=photo.jpg}\n\nThe words stay")),
+    ) {
+        openSong("A Missing Photo")
+        val remove = string(Res.string.song_file_remove)
+        tap((hasText(remove) or hasContentDescription(remove)) and hasClickAction() and !hasAnyAncestor(isDialog()))
+        onNode(hasText(text(Res.string.song_file_remove_confirmation, "photo.jpg")) and hasAnyAncestor(isDialog())).assertExists()
+        tap(hasText(remove) and hasClickAction() and hasAnyAncestor(isDialog()))
+        val songFile = songsFolder.resolve(fileName("A Missing Photo"))
+        waitForLibrary { "photo.jpg" !in songFile.readText() }
+        assertTrue("The words stay" in songFile.readText(), "Removing the picture took the song's words with it.")
+        waitUntil(timeoutMillis = SHOW_TIMEOUT_MILLIS) {
+            onAllNodes(hasText(text(Res.string.song_image_not_found, "photo.jpg")), useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
         }
     }
 
