@@ -47,7 +47,6 @@ What's planned for Campfire, grouped by area.
 - Backings screen, Chart region: the "Add section" button should look more like the visual editor's
 - Add a way to change the style's time signature in the visual editor
 - Check that deleting an image / attachment reference in text mode also removes the file
-- Sheet music and tab playback: bars that have already been played should be dimmed
 - **Exact chord positions from pages that mark them** (GitHub issue #33): laminor.org draws a line at every chord
   change, an empty inline `<span>` between the lyric's letters, which the page reader ignores, setting each chord by its
   name's right edge instead, a letter or so early. Where a lyric row holds as many such markers as the chord row over it
