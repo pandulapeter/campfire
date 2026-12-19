@@ -84,6 +84,7 @@ enum class SectionHeaderPressPart {
  * second accent, the color of the name it lights up: a ripple of the content color is the tone of the app bar's pill of
  * buttons, which a pinned header stands next to, and the two read as one shape.
  *
+ * @param isPressDrawn False where the row takes its touch and draws nothing for it.
  * @param settling How far down the row's content is drawn from where the row is laid out, read while it is placed: the
  *   ripple is drawn as far down, so a pinned header settling onto the bar's center line stays centered in it.
  *   A [SectionHeaderPressPart.TOP] moves only its top edge, staying joined to the part under it, which does not settle.
@@ -93,6 +94,7 @@ fun SectionHeaderTouchArea(
     modifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource,
     part: SectionHeaderPressPart,
+    isPressDrawn: Boolean = true,
     settling: Density.() -> Float = { 0f },
     onClick: () -> Unit,
 ) {
@@ -118,19 +120,21 @@ fun SectionHeaderTouchArea(
                 )
             },
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .settled(part, settling)
-                .padding(
-                    start = ROW_SHAPE_INSET,
-                    top = if (part == SectionHeaderPressPart.BOTTOM) 0.dp else SONG_CARD_VERTICAL_PADDING,
-                    end = ROW_SHAPE_INSET,
-                    bottom = if (part == SectionHeaderPressPart.TOP) 0.dp else SONG_CARD_VERTICAL_PADDING,
-                )
-                .clip(shape)
-                .indication(interactionSource, ripple(color = LocalSecondAccentColor.current)),
-        )
+        if (isPressDrawn) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .settled(part, settling)
+                    .padding(
+                        start = ROW_SHAPE_INSET,
+                        top = if (part == SectionHeaderPressPart.BOTTOM) 0.dp else SONG_CARD_VERTICAL_PADDING,
+                        end = ROW_SHAPE_INSET,
+                        bottom = if (part == SectionHeaderPressPart.TOP) 0.dp else SONG_CARD_VERTICAL_PADDING,
+                    )
+                    .clip(shape)
+                    .indication(interactionSource, ripple(color = LocalSecondAccentColor.current)),
+            )
+        }
     }
 }
 

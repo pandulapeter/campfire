@@ -42,7 +42,8 @@
 ### Sticky section headers
 
 - No background or divider; a clickable header takes touches across its row up to the cards' edge (never under the
-  fast scroller), its press a rounded row ripple in the second accent (the owner's: never the app bar pill's tone), as far
+  fast scroller), its press a rounded row ripple in the second accent (the owner's: never the app bar pill's tone; none on
+  the Songs screen's, which lit up under the pointer of a laptop scrolling the list), as far
   from the cards around it as they are from each other, the name centered in it (`SectionHeaderPress.kt`), and **neither the header nor its menu
   button is focusable**: a lazy grid keeps a focused item placed after scrolling away, which stops it drawing later
   pinned headers.

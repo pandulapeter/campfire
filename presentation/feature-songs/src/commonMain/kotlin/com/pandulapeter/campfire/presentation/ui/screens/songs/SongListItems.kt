@@ -179,6 +179,7 @@ internal fun LazyGridScope.songGroupHeader(
                 endPadding = headerEndPadding,
                 text = header.displayText(selectionHeading = selectionHeading),
                 onClick = if (isSearchOpen) null else { { coroutineScope.launch { listState.animateScrollToItem(headerIndex) } } },
+                isPressDrawn = false,
                 action = if (header == SongGroupHeader.RandomPicks) {
                     { actionModifier, buttonModifier ->
                         RandomPicksRefreshButton(
