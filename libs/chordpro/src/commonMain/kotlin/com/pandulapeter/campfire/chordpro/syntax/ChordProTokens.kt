@@ -125,8 +125,35 @@ public object ChordProTokens {
                 else -> otherCharacterCount++
             }
         }
-        return if (dashCount >= MINIMUM_STAFF_DASH_COUNT) staffCharacterCount >= otherCharacterCount else isShortStaffLine(line)
+        return if (dashCount >= MINIMUM_STAFF_DASH_COUNT) staffCharacterCount >= otherCharacterCount && !isRhythmRow(line) else isShortStaffLine(line)
     }
+
+    /**
+     * A row of chords written with a lone dash for each beat (`D - - - A - - -`, `| Am - - - | G - - - |`): chord names,
+     * lone dashes, and bars, which counts as many dashes as a staff. It needs two chord names, or one that is more than a
+     * bare note, since a staff spaced out by its writer has fretless strings (`B - - - - - - -`) of the same words, a
+     * string's name being one bare note opening the line; so a rhythm row of one bare chord (`G - - -`) stays a staff.
+     */
+    private fun isRhythmRow(line: String): Boolean {
+        var chordCount = 0
+        var hasChordBeyondNote = false
+        var hasLoneDash = false
+        words(line).forEach { word ->
+            val value = word.value
+            when {
+                value == STAFF_DASH.toString() -> hasLoneDash = true
+                isBar(value) -> Unit
+                ChordProChordNames.isChordName(value) || ChordProChordNames.latinExpanded(value) != null -> {
+                    chordCount++
+                    if (!bareNoteRegex.matches(ChordProChordNames.latinExpanded(value) ?: value)) hasChordBeyondNote = true
+                }
+                else -> return false
+            }
+        }
+        return hasLoneDash && (chordCount >= 2 || hasChordBeyondNote)
+    }
+
+    private val bareNoteRegex = Regex("[A-Ha-h][#b♯♭]?")
 
     /**
      * A row of chords may also open with a letter and hold a bar, but never with its chord glued to one (`G |-| x2`), and
