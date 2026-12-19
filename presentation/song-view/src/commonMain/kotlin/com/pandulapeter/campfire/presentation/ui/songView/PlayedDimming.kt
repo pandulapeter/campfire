@@ -24,7 +24,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.GraphicsLayerScope
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
@@ -128,18 +127,18 @@ internal fun Modifier.dimmedBy(dimming: PlayedDimming) = layout { measurable, co
 }
 
 /**
- * Dims what this draws once [isDimmed], and brings it back once not, both faded: read only by its layer and a coroutine,
- * so a bar heard recomposes nothing. Only the alpha changes, never the layout.
+ * Dims what this draws once [isDimmed], and brings it back once not, both faded as [PlayedDimming] fades: read only by
+ * its layer and a coroutine, so a bar heard recomposes nothing. Only the alpha changes, never the layout.
  */
 @Composable
 internal fun Modifier.dimmedOncePlayed(isDimmed: () -> Boolean): Modifier {
     val currentIsDimmed by rememberUpdatedState(isDimmed)
     // Read without observation, or the composition would read the backing's state and compose again with every beat.
-    val alpha = remember { Animatable(if (Snapshot.withoutReadObservation { isDimmed() }) PLAYED_ALPHA else 1f) }
-    LaunchedEffect(alpha) {
-        snapshotFlow { currentIsDimmed() }.collectLatest { alpha.animateTo(if (it) PLAYED_ALPHA else 1f, tween(DIMMING_MILLIS)) }
+    val dimming = remember { PlayedDimming(Snapshot.withoutReadObservation { isDimmed() }) }
+    LaunchedEffect(dimming) {
+        snapshotFlow { currentIsDimmed() }.collectLatest(dimming::dimTo)
     }
-    return graphicsLayer { this.alpha = alpha.value }
+    return dimmedBy(dimming)
 }
 
 /** How opaque a part of the page the backing has played is drawn, a line or a bar of a tab or tune heard. */
