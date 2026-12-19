@@ -33,7 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
  * row of the song's styles standing over it), the step grid, and the sheet of a track whose
  * head is selected ([BackingTrackSheetHost]). A song's own styles ([isSongs]: the song editor's, the style sheet's)
  * carry no `*`, having no saved version to differ from. The title's row ends in [titleAction], and [chipsNote] stands
- * under the chips, as [BackingStylePart] places them.
+ * under the chips, as [BackingStylePart] places them, the title beside the transport's [transportReach] where given.
  */
 @Composable
 internal fun BackingEditedStyle(
@@ -51,6 +51,7 @@ internal fun BackingEditedStyle(
     titleAction: (@Composable () -> Unit)? = null,
     areChipsShown: Boolean = true,
     chipsNote: HeadNote? = null,
+    transportReach: TransportReach? = null,
 ) {
     var openedTrack by remember { mutableStateOf<Int?>(null) }
     val stamps = rememberStepStamps(style?.name)
@@ -98,5 +99,6 @@ internal fun BackingEditedStyle(
         contentPadding = contentPadding,
         titleAction = titleAction,
         chipsNote = chipsNote,
+        transportReach = transportReach,
     )
 }

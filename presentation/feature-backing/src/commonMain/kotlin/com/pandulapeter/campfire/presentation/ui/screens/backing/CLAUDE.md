@@ -13,7 +13,9 @@
   Features' Backing tracks. Its state is the draft (`ui/backing`'s "The draft"), kept on the device; only the menu's
   saves write into the library.
 - **Pinned**: the list screens' layout of a pill (Undo, Redo, the click, the menu) and play and stop on the New
-  button's spot. Nothing else is pinned (the 360 × 640 dp budget).
+  button's spot. Nothing else is pinned (the 360 × 640 dp budget). The page runs on under them: the style's title stands
+  on their line, as a list's first section header does, wherever its words fit beside them whole (never broken inside a
+  word), else under it; a held section and a part jumped to stay below the line.
 - **One page, all in sight** (the owner's, over tabs): Style and Chart scrolling together; none scrolls by itself.
 - **No Text view** (the owner's): everything a user edits is a control of the page; what the format allows beyond
   them (comments, a track's name or attributes, a step's modifiers, a strum row, lyrics, tabs, tunes, `{define}`s) is

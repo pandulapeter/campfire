@@ -70,6 +70,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
  *   button never starts a click alone, which would count the Metronome tab's tempo rather than the draft's.
  * @param clickBeat Where the click's mark is in the beat: it swings and pulses with the clicks heard, still while they
  *   are silent. Null for no click at all: the song editor sounds none.
+ * @param reach Where the Backing screen keeps how far in the pill and the button reach, for the title on their line.
  */
 @Composable
 internal fun BackingControls(
@@ -85,34 +86,41 @@ internal fun BackingControls(
     onPlayStop: () -> Unit,
     contentPadding: PaddingValues,
     menu: @Composable () -> Unit,
+    reach: TransportReach? = null,
 ) {
     val layoutDirection = LocalLayoutDirection.current
+    val endPadding = contentPadding.calculateEndPadding(layoutDirection) + NEW_ITEM_BUTTON_END_INSET
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(
                 start = contentPadding.calculateStartPadding(layoutDirection) + 16.dp,
-                end = contentPadding.calculateEndPadding(layoutDirection) + NEW_ITEM_BUTTON_END_INSET,
+                end = endPadding,
             )
             .height(NEW_ITEM_BUTTON_SIZE),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Spacer(modifier = Modifier.weight(1f))
-        BackingPill(
-            canUndo = canUndo,
-            canRedo = canRedo,
-            onUndo = onUndo,
-            onRedo = onRedo,
-            isClickSounding = isClickSounding,
-            clickBeat = clickBeat,
-            onClickToggled = onClickToggled,
-            menu = menu,
-        )
-        Spacer(modifier = Modifier.width(NEW_ITEM_BUTTON_GAP))
-        BackingPlayStopButton(
-            playState = playState,
-            onPlayStop = onPlayStop,
-        )
+        Row(
+            modifier = if (reach == null) Modifier else Modifier.measuredAsTransport(reach = reach, endPadding = endPadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BackingPill(
+                canUndo = canUndo,
+                canRedo = canRedo,
+                onUndo = onUndo,
+                onRedo = onRedo,
+                isClickSounding = isClickSounding,
+                clickBeat = clickBeat,
+                onClickToggled = onClickToggled,
+                menu = menu,
+            )
+            Spacer(modifier = Modifier.width(NEW_ITEM_BUTTON_GAP))
+            BackingPlayStopButton(
+                playState = playState,
+                onPlayStop = onPlayStop,
+            )
+        }
     }
 }
 

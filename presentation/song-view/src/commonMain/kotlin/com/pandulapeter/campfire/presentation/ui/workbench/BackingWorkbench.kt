@@ -10,12 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -48,6 +48,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.PartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
+import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.only
@@ -111,6 +112,7 @@ fun BackingWorkbench(
     // Replace… is the groovebox's: a song's chart is the song itself.
     var isChartPickerShown by remember { mutableStateOf(false) }
     val onChartReplace = remember(isSong) { if (isSong) null else ({ isChartPickerShown = true }) }
+    val transportReach = remember(isSong) { if (isSong) null else TransportReach() }
     // A backing is played along with, both hands on the instrument, as a click is.
     val outer = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier)
     val visualPage = @Composable { padding: PaddingValues, songHead: (@Composable () -> Unit)? ->
@@ -132,6 +134,7 @@ fun BackingWorkbench(
             chartLead = chartLead,
             songHead = songHead,
             onChartReplace = onChartReplace,
+            transportReach = transportReach,
         )
     }
     if (isSong) {
@@ -153,21 +156,23 @@ fun BackingWorkbench(
             )
         }
     } else {
-        Column(modifier = outer) {
-            if (isBackingShown) {
-                BackingTopControls(
-                    session = session,
-                    isPlaying = isPlaying,
-                    isClickSounding = isClickSounding,
-                    clickBeat = clickBeat,
-                    contentPadding = contentPadding.only(start = true, end = true),
-                    menu = menu,
-                )
-            }
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                visualPage(contentPadding, null)
-            }
-        }
+        BackingScreenLayout(
+            modifier = outer,
+            transport = {
+                if (isBackingShown) {
+                    BackingTopControls(
+                        session = session,
+                        isPlaying = isPlaying,
+                        isClickSounding = isClickSounding,
+                        clickBeat = clickBeat,
+                        contentPadding = contentPadding.only(start = true, end = true),
+                        menu = menu,
+                        reach = transportReach,
+                    )
+                }
+            },
+            page = { visualPage(contentPadding, null) },
+        )
     }
     if (isChartPickerShown) ChartPickerHost(styles, style, reading, preferences) { isChartPickerShown = false }
 }
@@ -221,42 +226,55 @@ private fun BackingVisualPage(
     chartLead: @Composable () -> Unit,
     songHead: (@Composable () -> Unit)?,
     onChartReplace: (() -> Unit)?,
-) = Column(
-    modifier = Modifier
-        .fillMaxSize()
-        .fadingTopEdge(scrollState)
-        .onGloballyPositioned { sectionDragScroll.viewport = it.boundsInWindow() }
-        .bounceVerticalScroll(scrollState)
-        .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
+    transportReach: TransportReach?,
 ) {
-    if (songHead != null) {
-        songHead()
-    } else if (isBackingShown) {
-        BackingScreenStyle(
-            session = session,
-            styles = styles,
-            style = style,
-            grid = grid,
+    // A section is held and a part jumped to below the Backing screen's transport, which stands over the line above.
+    val underTransport = with(LocalDensity.current) { if (transportReach == null) 0f else LIST_APP_BAR_HEIGHT.toPx() }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            // The Backing screen's page runs on under its transport, so what is scrolled up has faded out by the line's top.
+            .then(
+                if (transportReach == null) {
+                    Modifier.fadingTopEdge(scrollState)
+                } else {
+                    Modifier.fadingTopEdge(scrollState, MaterialTheme.colorScheme.background, height = LIST_APP_BAR_HEIGHT)
+                },
+            )
+            .onGloballyPositioned { sectionDragScroll.viewport = it.boundsInWindow().let { bounds -> bounds.copy(top = bounds.top + underTransport) } }
+            .bounceVerticalScroll(scrollState)
+            .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
+    ) {
+        if (songHead != null) {
+            songHead()
+        } else if (isBackingShown) {
+            BackingScreenStyle(
+                session = session,
+                styles = styles,
+                style = style,
+                grid = grid,
+                reading = reading,
+                edits = edits,
+                contentPadding = contentPadding,
+                transportReach = transportReach,
+            )
+        }
+        BackingChartPart(
             reading = reading,
+            sectionDragScroll = sectionDragScroll,
+            player = player,
             edits = edits,
-            contentPadding = contentPadding,
+            isSong = isSong,
+            isBackingShown = isBackingShown,
+            styles = styles,
+            session = session,
+            userPreferences = userPreferences,
+            contentPadding = contentPadding.only(start = true, end = true),
+            lead = chartLead,
+            onReplace = onChartReplace,
+            tempo = tempo?.let { { it(reading) } },
         )
     }
-    BackingChartPart(
-        reading = reading,
-        sectionDragScroll = sectionDragScroll,
-        player = player,
-        edits = edits,
-        isSong = isSong,
-        isBackingShown = isBackingShown,
-        styles = styles,
-        session = session,
-        userPreferences = userPreferences,
-        contentPadding = contentPadding.only(start = true, end = true),
-        lead = chartLead,
-        onReplace = onChartReplace,
-        tempo = tempo?.let { { it(reading) } },
-    )
 }
 
 /** The Backing screen's first part, the style (its step grid), shown only with the backing. */
@@ -269,6 +287,7 @@ private fun BackingScreenStyle(
     reading: BackingDraftReading,
     edits: BackingEdits,
     contentPadding: PaddingValues,
+    transportReach: TransportReach?,
 ) = BackingEditedStyle(
     session = session,
     styles = styles,
@@ -291,4 +310,28 @@ private fun BackingScreenStyle(
     },
     onNewStyle = null,
     contentPadding = contentPadding.only(start = true, end = true),
+    transportReach = transportReach,
 )
+
+/**
+ * The Backing screen: its [page] under its pinned [transport], which stands on the page's first line rather than above
+ * it, so that the style's title takes the room beside it. The transport is measured first, since the title is laid out
+ * by the reach it records ([TransportReach]), and placed last, so that it is drawn over the page and takes the presses
+ * there.
+ */
+@Composable
+private fun BackingScreenLayout(
+    modifier: Modifier,
+    transport: @Composable () -> Unit,
+    page: @Composable () -> Unit,
+) = Layout(
+    modifier = modifier,
+    contents = listOf(transport, page),
+) { (transportMeasurables, pageMeasurables), constraints ->
+    val transportPlaceables = transportMeasurables.map { it.measure(constraints.copy(minHeight = 0)) }
+    val pagePlaceables = pageMeasurables.map { it.measure(constraints) }
+    layout(constraints.maxWidth, constraints.maxHeight) {
+        pagePlaceables.forEach { it.placeRelative(0, 0) }
+        transportPlaceables.forEach { it.placeRelative(0, 0) }
+    }
+}

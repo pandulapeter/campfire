@@ -42,7 +42,8 @@ internal fun rememberClickBeat(controller: MetronomeController, isClickSounding:
 /**
  * The pinned transport: the [viewToggle], then the pill of Undo, Redo, the click, and the [menu], and play and stop: the
  * Backing screen's, the song editor's, and a song's style sheet's, which has neither a toggle nor a menu. The song
- * editor's two have no click ([clickBeat] null): no metronome sounds there.
+ * editor's two have no click ([clickBeat] null): no metronome sounds there. The Backing screen keeps their [reach], for
+ * the title laid beside them.
  */
 @Composable
 internal fun BackingTopControls(
@@ -52,6 +53,7 @@ internal fun BackingTopControls(
     clickBeat: MetronomeIconBeat?,
     contentPadding: PaddingValues,
     menu: @Composable () -> Unit,
+    reach: TransportReach? = null,
 ) {
     val canUndo by session.draft.canUndo.collectAsStateWithLifecycle()
     val canRedo by session.draft.canRedo.collectAsStateWithLifecycle()
@@ -71,5 +73,6 @@ internal fun BackingTopControls(
         onPlayStop = session::toggle,
         contentPadding = contentPadding,
         menu = menu,
+        reach = reach,
     )
 }

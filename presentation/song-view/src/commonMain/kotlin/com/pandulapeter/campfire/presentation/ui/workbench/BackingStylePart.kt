@@ -31,7 +31,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.HeadNoteText
  * style and setting the time signature ([styleControls], a [BackingSettingsRow] given its padding), then the chart's
  * styles to pick the one edited from where sections play more than one ([styleChips]), scrolling with the page rather than
  * pinned, so the pinned height is the transport's alone, and under them the [chipsNote] where there is one (which parts
- * play the style, on the song editor's Visual pane, each a link to the part), the title's row ending in its [titleAction]. A head opens its
+ * play the style, on the song editor's Visual pane, each a link to the part), the title's row ending in its [titleAction], or laid on the pinned transport's line beside its [transportReach]. A head opens its
  * track's sheet, which the screen hosts ([onTrackHeadClicked]).
  */
 @Composable
@@ -49,11 +49,13 @@ internal fun BackingStylePart(
     contentPadding: PaddingValues,
     titleAction: (@Composable () -> Unit)? = null,
     chipsNote: HeadNote? = null,
+    transportReach: TransportReach? = null,
 ) = BackingPart(
     modifier = modifier,
     title = title,
     contentPadding = contentPadding,
     action = titleAction,
+    transportReach = transportReach,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     styleControls(
