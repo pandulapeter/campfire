@@ -69,7 +69,8 @@ whatever they write split back into the fields, so a header line or a style land
 - **The playhead** is worked out from the last beat heard and the tempo, woken a step at a time and idle on the beat's
   last step (a frame loop never lets a UI test idle); nothing per step from the audio thread, none in the count-in.
   Read only where drawn: a step recomposes and lays out nothing. Nothing scrolls after it, away from an edit. Text's
-  highlights are read off the main thread from the settled text, none while typing is unsettled.
+  highlights are read off the main thread from the settled text, none while typing is unsettled; they light the steps
+  of whichever style of the text the bar plays (a section's too, never only the song's), counted finely enough for all.
 - **An edit recomposes only what it changed**: the grid's classes are `@Immutable` and the lit step and the lane's lit
   bar are keyed without the loop (new on every edit), so a cell tap recomposes its own row alone.
 

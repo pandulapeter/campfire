@@ -35,7 +35,7 @@ class ChordProHeardRangesTest {
     fun `every bar the playback hears is found where it is written`() {
         val text = "{title: Song}\n{start_of_grid: label=\"Verse\"}\n|: G . | C D :| x2\n\n|S d u d u |\n| Em |\n{end_of_grid}\n" +
             "{start_of_grid}\n{end_of_grid}\n{sog}\nA | % | |\n{eog}"
-        val ranges = ChordProHeardRanges.of(text, styleName = null)
+        val ranges = ChordProHeardRanges.of(text)
         val heard = ChordProGrids.gridsOf(ChordProParser.parse(text)).flatMap { grid -> grid.bars.map { grid.environment to it } }
         val written = heard.map { (environment, bar) -> ranges.barRange(environment, bar.line, bar.bar)?.let(text::substring) }
         assertEquals(listOf(" G . ", " C D ", " G . ", " C D ", " Em ", "A ", " % ", " "), written)
@@ -43,15 +43,15 @@ class ChordProHeardRangesTest {
 
     @Test
     fun `a bar the text does not write has no range`() {
-        val ranges = ChordProHeardRanges.of("{start_of_grid}\n| G |\n{end_of_grid}", styleName = null)
+        val ranges = ChordProHeardRanges.of("{start_of_grid}\n| G |\n{end_of_grid}")
         assertNull(ranges.barRange(environment = 0, line = 0, bar = 1))
         assertNull(ranges.barRange(environment = 1, line = 0, bar = 0))
     }
 
     @Test
     fun `the steps are those of the style named and numbered as the player numbers its tracks`() {
-        val ranges = ChordProHeardRanges.of(style, styleName = "Rock")
-        val steps = ranges.tracks.map { track -> track.map { bar -> bar.map(style::substring) } }
+        val ranges = ChordProHeardRanges.of(style)
+        val steps = ranges.tracksOf("Rock").map { track -> track.map { bar -> bar.map(style::substring) } }
         assertEquals(
             listOf(
                 listOf(listOf("x", ".", "x", "."), listOf("X", ".", "x", "x")),
@@ -63,16 +63,33 @@ class ChordProHeardRangesTest {
     }
 
     @Test
-    fun `a style the text does not write or none lights no step`() {
-        assertEquals(emptyList(), ChordProHeardRanges.of(style, styleName = "Jazz").tracks)
-        assertEquals(emptyList(), ChordProHeardRanges.of(style, styleName = null).tracks)
-        assertEquals(listOf(listOf(listOf("x", "x", "x", "x"))), ChordProHeardRanges.of(style, styleName = "Pop").tracks.map { it.map { bar -> bar.map(style::substring) } })
+    fun `every style of the text has its own steps and a style it does not write has none`() {
+        val ranges = ChordProHeardRanges.of(style)
+        assertEquals(emptyList(), ranges.tracksOf("Jazz"))
+        assertEquals(listOf(listOf(listOf("x", "x", "x", "x"))), ranges.tracksOf("Pop").map { it.map { bar -> bar.map(style::substring) } })
+    }
+
+    @Test
+    fun `a style named again and one opened inside another are read as the player reads them`() {
+        val text = listOf(
+            "{x_campfire_start_of_style: label=\"Verse\"}",
+            "{x_campfire_track: kick: x x}",
+            "{x_campfire_start_of_style: label=\"Chorus\"}",
+            "{x_campfire_track: hat: x . x .}",
+            "{x_campfire_end_of_style}",
+            "{x_campfire_start_of_style: label=\"Verse\"}",
+            "{x_campfire_track: snare: . x}",
+            "{x_campfire_end_of_style}",
+        ).joinToString("\n")
+        val ranges = ChordProHeardRanges.of(text)
+        assertEquals(listOf(listOf(listOf("x", "x"))), ranges.tracksOf("Verse").map { it.map { bar -> bar.map(text::substring) } })
+        assertEquals(listOf(listOf(listOf("x", ".", "x", "."))), ranges.tracksOf("Chorus").map { it.map { bar -> bar.map(text::substring) } })
     }
 
     @Test
     fun `a line continued over several keeps the place of the lines after it but has no range`() {
         val text = "{start_of_grid}\n| G | \\\n C |\n| D |\n{end_of_grid}"
-        val ranges = ChordProHeardRanges.of(text, styleName = null)
+        val ranges = ChordProHeardRanges.of(text)
         assertNull(ranges.barRange(environment = 0, line = 0, bar = 0))
         assertEquals(" D ", ranges.barRange(environment = 0, line = 1, bar = 0)?.let(text::substring))
     }
@@ -83,6 +100,6 @@ class ChordProHeardRangesTest {
             append(style).append('\n')
             while (length < size) append("{start_of_grid}\n|: G . | C D :| x2\n|S d u d u |\n{end_of_grid}\n")
         }
-        assertTakesTimeInProportion(wholeSize = 400_000, inputOf = ::text) { ChordProHeardRanges.of(it, styleName = "Rock") }
+        assertTakesTimeInProportion(wholeSize = 400_000, inputOf = ::text) { ChordProHeardRanges.of(it) }
     }
 }

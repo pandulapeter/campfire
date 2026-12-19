@@ -41,7 +41,7 @@ class SongTextPlayheadTest {
             step = HeardStep(loopBar = songBar, barIntoSection = 0, step = 0),
             songBar = songBar,
             fraction = 0.0,
-            lightsTracks = false,
+            heardStyle = null,
             isTabAlone = isTabAlone,
         )
         return shown to highlights?.bar?.let(shown::substring)

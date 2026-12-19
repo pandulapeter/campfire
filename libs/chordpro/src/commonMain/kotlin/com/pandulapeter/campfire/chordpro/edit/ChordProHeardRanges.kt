@@ -24,7 +24,8 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_START
 
 /**
  * Where a text writes what a backing plays, for an editor to light what is heard behind its letters, every range one of
- * the whole text: each written bar of each grid ([barRange]) and each step of each track of the style played ([tracks]).
+ * the whole text: each written bar of each grid ([barRange]) and each step of each track of each of its styles
+ * ([tracksOf]), since every part of a song may play a style of its own.
  *
  * The bars are found as the grid writer finds them (`GridEnvironmentSpan`, `GridLineText`), so a bar is keyed as the
  * playback names the bar it plays (`GridPlayedBar.line` and `bar`, the grid's `ChordProLine.Grid.environment`); the
@@ -35,12 +36,15 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_START
  */
 public class ChordProHeardRanges private constructor(
     private val bars: List<List<List<IntRange>>>,
-    /**
-     * The steps of each track of the style, in the player's order: per pattern bar, the range of each step token. A strum
-     * track, and a track written over several lines, has no bars.
-     */
-    public val tracks: List<List<List<IntRange>>>,
+    private val tracksByStyle: Map<String, List<List<List<IntRange>>>>,
 ) {
+
+    /**
+     * The steps of each track of the first style of the text named [styleName] (compared as the backing reader compares
+     * names), in the player's order: per pattern bar, the range of each step token. A strum track, and a track written
+     * over several lines, has no bars; a style the text does not write has no tracks.
+     */
+    public fun tracksOf(styleName: String): List<List<List<IntRange>>> = tracksByStyle[BackingNormalization.name(styleName)].orEmpty()
 
     /**
      * Where the bar [bar] of the line [line] of the grid environment [environment] is written: from after its opening
@@ -51,14 +55,11 @@ public class ChordProHeardRanges private constructor(
 
     public companion object {
 
-        /**
-         * The ranges of [text], the tracks those of the first style named [styleName] (compared as the backing reader
-         * compares names), none where it is null or the text writes no style of that name.
-         */
-        public fun of(text: String, styleName: String?): ChordProHeardRanges {
+        /** The ranges of [text]. */
+        public fun of(text: String): ChordProHeardRanges {
             val lineStarts = ChordProLines.lineStartOffsets(text)
             val bars = GridEnvironmentSpan.spansOf(text).map { span -> span.lines.map { barRangesOf(it, lineStarts) } }
-            return ChordProHeardRanges(bars = bars, tracks = styleName?.let { trackRangesOf(text, BackingNormalization.name(it), lineStarts) }.orEmpty())
+            return ChordProHeardRanges(bars = bars, tracksByStyle = trackRangesOf(text, lineStarts))
         }
 
         private fun barRangesOf(line: GridTextLine, lineStarts: IntArray): List<IntRange> {
@@ -74,25 +75,29 @@ public class ChordProHeardRanges private constructor(
             }
         }
 
-        /** The steps of the tracks of the first style of [text] named [name], walked as `ChordProBacking` reads styles. */
-        private fun trackRangesOf(text: String, name: String, lineStarts: IntArray): List<List<List<IntRange>>> {
-            val tracks = mutableListOf<List<List<IntRange>>>()
-            var isInStyle = false
+        /**
+         * The steps of the tracks of each style of [text] by its normalized name, the first of each name, walked as
+         * `ChordProBacking` reads styles.
+         */
+        private fun trackRangesOf(text: String, lineStarts: IntArray): Map<String, List<List<List<IntRange>>>> {
+            val styles = mutableMapOf<String, List<List<List<IntRange>>>>()
+            var tracks: MutableList<List<List<IntRange>>>? = null
             for (line in ChordProLineScanner.read(text)) {
                 val directive = line.directive ?: continue
                 when (directive.name) {
                     STYLE_START -> {
-                        if (isInStyle) break
-                        isInStyle = BackingNormalization.name(BackingStyleLines.read(directive.value).name) == name
+                        // A style opened inside another ends it, as the reader ends it.
+                        val name = BackingNormalization.name(BackingStyleLines.read(directive.value).name)
+                        tracks = if (name in styles) null else mutableListOf<List<List<IntRange>>>().also { styles[name] = it }
                     }
-                    STYLE_END -> if (isInStyle) break
-                    BACKING_TRACK, BACKING_FILL -> if (isInStyle) {
+                    STYLE_END -> tracks = null
+                    BACKING_TRACK, BACKING_FILL -> tracks?.let { current ->
                         // The player numbers only the lines that read as a track, as the reader drops the rest.
-                        if (BackingTrackLayout.of(directive.value.orEmpty()) != null) tracks += stepRangesOf(line, lineStarts)
+                        if (BackingTrackLayout.of(directive.value.orEmpty()) != null) current += stepRangesOf(line, lineStarts)
                     }
                 }
             }
-            return tracks
+            return styles
         }
 
         private fun stepRangesOf(line: ChordProLineScanner.ScannedLine, lineStarts: IntArray): List<List<IntRange>> {

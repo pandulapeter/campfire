@@ -15,6 +15,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingLoop
@@ -33,39 +34,37 @@ internal class TextPlayhead(
     private val ranges: State<TextHeardRanges?>,
     private val heardStep: State<HeardStep?>,
     private val loop: State<BackingLoop?>,
-    private val songStyle: String?,
 ) {
 
     /**
      * What to light over the field of the Text view's [area] showing [shown]: nothing while nothing is heard, and nothing
      * while the field holds text other than its area of the draft the ranges were read from (typing not yet rested, or its
-     * ranges still being read), rather than a wrong place. A track's step is lit only while the loop plays the song's own
-     * style, whose lines the steps are, never in a bar playing a section's style.
+     * ranges still being read), rather than a wrong place. A track's step is lit while the loop plays a style the draft
+     * writes, the song's or a section's, never the automatic one or a built-in, whose lines the draft does not hold.
      */
     fun highlightsIn(area: BackingDraftAreas.Area, shown: CharSequence): HeardHighlights? {
         val step = heardStep.value ?: return null
         val read = ranges.value?.takeIf { it.areas.textOf(area).contentEquals(shown) } ?: return null
         val heard = loop.value?.styleAt(step.loopBar)
-        val lightsTracks = heard?.kind == BackingStyleKind.CUSTOM && heard.name == songStyle
-        return heardHighlightsIn(read.areas, area, heardHighlightsOf(read, step, lightsTracks = lightsTracks))
+        val heardStyle = heard?.takeIf { it.kind == BackingStyleKind.CUSTOM }?.name
+        return heardHighlightsIn(read.areas, area, heardHighlightsOf(read, step, heardStyle = heardStyle))
     }
 }
 
 /**
  * The [TextPlayhead] of the [settled] draft, its ranges read off the main thread once per settled text, and the step
- * heard counted at the resolution of the song's style's grid (a beat at a time where the draft has no style of its own).
+ * heard counted as finely as every style of the draft needs ([TextHeardRanges.stepsPerBeat]; a beat at a time where it
+ * has none).
  */
 @Composable
 internal fun rememberTextPlayhead(settled: BackingDraftReading, player: BackingPlayer): TextPlayhead {
     val loop = player.loop.collectAsStateWithLifecycle()
-    val grid = remember(settled.style) { settled.style?.let(::stepGridOf) }
-    val beats = grid?.beats ?: settled.timeSignature.beats
-    val steps = grid?.steps ?: beats
-    val heardStep = rememberHeardStep(heardBeat = player.heardBeat, loop = loop.value, beats = beats, steps = steps)
     // The ranges of the previous text are kept while the next are read: they match no field text meanwhile, so they light nothing.
-    val ranges = produceState<TextHeardRanges?>(initialValue = null, settled, steps) {
-        value = withContext(Dispatchers.Default) { TextHeardRanges.of(settled.text, settled.song, steps, settled.style, tabs = null) }
+    val ranges = produceState<TextHeardRanges?>(initialValue = null, settled) {
+        value = withContext(Dispatchers.Default) {
+            TextHeardRanges.of(settled.text, settled.song, ChordProBacking.stylesByNameIn(settled.text), tabs = null)
+        }
     }
-    val songStyle = settled.style?.name
-    return remember(ranges, heardStep, loop, songStyle) { TextPlayhead(ranges = ranges, heardStep = heardStep, loop = loop, songStyle = songStyle) }
+    val heardStep = rememberHeardStep(heardBeat = player.heardBeat, loop = loop.value, beats = 1, steps = ranges.value?.stepsPerBeat ?: 1)
+    return remember(ranges, heardStep, loop) { TextPlayhead(ranges = ranges, heardStep = heardStep, loop = loop) }
 }

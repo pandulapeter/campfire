@@ -35,10 +35,12 @@ class TextHeardRangesTest {
         "{end_of_grid}",
     ).joinToString("\n")
 
-    private val ranges = TextHeardRanges.of(text, ChordProParser.parse(text), gridSteps = 8, style = null, tabs = null)
+    private fun rangesOf(text: String) = TextHeardRanges.of(text, ChordProParser.parse(text), ChordProBacking.stylesByNameIn(text), tabs = null)
 
-    private fun lit(loopBar: Int, barIntoSection: Int, step: Int, lightsTracks: Boolean = true) =
-        heardHighlightsOf(ranges, HeardStep(loopBar = loopBar, barIntoSection = barIntoSection, step = step), lightsTracks).let { highlights ->
+    private val ranges = rangesOf(text)
+
+    private fun lit(loopBar: Int, barIntoSection: Int, step: Int, heardStyle: String? = "Rock") =
+        heardHighlightsOf(ranges, HeardStep(loopBar = loopBar, barIntoSection = barIntoSection, step = step), heardStyle).let { highlights ->
             highlights.bar?.let(text::substring) to highlights.steps.map { text.substring(it) }
         }
 
@@ -59,18 +61,59 @@ class TextHeardRangesTest {
     }
 
     @Test
-    fun `no step is lit while the loop plays a style the text does not write`() =
-        assertEquals(emptyList(), lit(loopBar = 0, barIntoSection = 0, step = 0, lightsTracks = false).second)
+    fun `no step is lit while the loop plays a style the text does not write`() {
+        assertEquals(emptyList(), lit(loopBar = 0, barIntoSection = 0, step = 0, heardStyle = null).second)
+        assertEquals(emptyList(), lit(loopBar = 0, barIntoSection = 0, step = 0, heardStyle = "Jazz").second)
+    }
+
+    @Test
+    fun `every track of a section’s own style is lit on each of its steps while it plays`() {
+        // A song whose chorus plays a style of its own, finer than the song's: its hat in sixteenths, its kick and snare
+        // in eighths, its bass in quarters, and its keys held over two bars, beside a song style of eighths.
+        val song = listOf(
+            "{x_campfire_style: Main style}",
+            "{x_campfire_start_of_style: label=\"Main style\"}",
+            "{x_campfire_track: kick: x . . . x . . .}",
+            "{x_campfire_track: bass: R . 5 .}",
+            "{x_campfire_end_of_style}",
+            "{x_campfire_start_of_style: label=\"Chorus style\"}",
+            "{x_campfire_track: hat: x X x X x X x X x X x X x X x X}",
+            "{x_campfire_track: kick: x . . . x . . .}",
+            "{x_campfire_track: snare: . . x . . . x .}",
+            "{x_campfire_track: bass: R 5 8 5}",
+            "{x_campfire_track: keys: ~ - - - | 3 - - -}",
+            "{x_campfire_end_of_style}",
+            "{start_of_grid: label=\"Verse\"}",
+            "| G | C |",
+            "{end_of_grid}",
+            "{start_of_grid: label=\"Chorus\"}",
+            "{x_campfire_style: Chorus style}",
+            "| D | Em |",
+            "{end_of_grid}",
+        ).joinToString("\n")
+        val songRanges = rangesOf(song)
+        val barSteps = songRanges.stepsPerBeat * 4
+        fun steps(step: Int) = heardHighlightsOf(
+            songRanges,
+            HeardStep(loopBar = 3, barIntoSection = 1, step = step),
+            heardStyle = "Chorus style",
+        ).steps.map { song.substring(it) }
+        assertEquals(16, barSteps)
+        assertEquals(listOf("x", "x", ".", "R", "3"), steps(0))
+        assertEquals(listOf("X", "x", ".", "R", "3"), steps(1))
+        assertEquals(listOf("x", ".", "x", "5", "-"), steps(barSteps / 4))
+        assertEquals(listOf("X", ".", ".", "5", "-"), steps(barSteps - 1))
+    }
 
     @Test
     fun `a text with no grid lights no bar`() {
         val style = text.lines().take(4).joinToString("\n")
-        assertNull(heardHighlightsOf(TextHeardRanges.of(style, ChordProParser.parse(style), gridSteps = 8, style = null, tabs = null), HeardStep(0, 0, 0), lightsTracks = true).bar)
+        assertNull(heardHighlightsOf(rangesOf(style), HeardStep(0, 0, 0), heardStyle = "Rock").bar)
     }
 
     @Test
     fun `each area lights what it holds at its place in its own text`() {
-        val highlights = heardHighlightsOf(ranges, HeardStep(loopBar = 0, barIntoSection = 0, step = 0), lightsTracks = true)
+        val highlights = heardHighlightsOf(ranges, HeardStep(loopBar = 0, barIntoSection = 0, step = 0), heardStyle = "Rock")
         val chart = heardHighlightsIn(ranges.areas, Area.CHART, highlights)
         assertEquals(" G ", chart.bar?.let(ranges.areas.chart::substring))
         assertEquals(emptyList(), chart.steps)
@@ -103,10 +146,9 @@ class TextHeardRangesTest {
             "| G | C |",
             "{end_of_grid}",
         ).joinToString("\n")
-        val song = ChordProParser.parse(filled)
-        val fillRanges = TextHeardRanges.of(filled, song, gridSteps = 8, style = ChordProBacking.stylesIn(filled).single(), tabs = null)
+        val fillRanges = rangesOf(filled)
         fun steps(isFillBar: Boolean) =
-            heardHighlightsOf(fillRanges, HeardStep(loopBar = 1, barIntoSection = 1, step = 0, isFillBar = isFillBar), lightsTracks = true).steps.map { filled.substring(it) }
+            heardHighlightsOf(fillRanges, HeardStep(loopBar = 1, barIntoSection = 1, step = 0, isFillBar = isFillBar), heardStyle = "Fills").steps.map { filled.substring(it) }
         assertEquals(listOf("x", "X"), steps(isFillBar = true))
         assertEquals(listOf("x", "x"), steps(isFillBar = false))
     }

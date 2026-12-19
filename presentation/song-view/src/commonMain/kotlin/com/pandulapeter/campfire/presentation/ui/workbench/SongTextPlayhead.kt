@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
@@ -44,7 +45,7 @@ import kotlinx.coroutines.withContext
 /**
  * What the song editor's Text pane lights of a song's whole [text] (the field's, in the reader's notation) as its backing
  * plays, the Backing screen's Text view's playhead ([TextPlayhead]) over one field: the grid bar heard at its own place,
- * the steps of the song's own style, and the lyric line sung over a grid (by its section's ordinal and its line, as
+ * the steps of the style of the song's own heard, and the lyric line sung over a grid (by its section's ordinal and its line, as
  * `SungHeard` names it).
  */
 @Immutable
@@ -53,9 +54,6 @@ internal class SongTextRanges(
     val heard: TextHeardRanges,
     val grids: SongGridBacking?,
     val sungLines: Map<Pair<Int, Int>, IntRange>,
-    val songStyle: String?,
-    val beats: Int,
-    val steps: Int,
 ) {
 
     companion object {
@@ -68,11 +66,7 @@ internal class SongTextRanges(
          * [tunes]. Reads the whole text: called away from the main thread.
          */
         fun of(shown: String, standard: String, tabs: TabPlayer?, tunes: Map<Int, PlayableTune> = emptyMap()): SongTextRanges {
-            val reading = BackingDraftReading(standard)
-            val song = reading.song
-            val grid = reading.style?.let(::stepGridOf)
-            val beats = grid?.beats ?: reading.timeSignature.beats
-            val steps = grid?.steps ?: beats
+            val song = BackingDraftReading(standard).song
             val lineStarts = lineStartsOf(shown)
             val sungLines = buildMap {
                 ChordProSongBlocks.blocksOf(standard).forEach { block ->
@@ -87,12 +81,9 @@ internal class SongTextRanges(
             }
             return SongTextRanges(
                 text = shown,
-                heard = TextHeardRanges.of(shown, song, steps, reading.style, tabs, tunes),
+                heard = TextHeardRanges.of(shown, song, ChordProBacking.stylesByNameIn(standard), tabs, tunes),
                 grids = songGridBackingOf(song, standard, builtIns = null, tabs = tabs, tunes = tunes),
                 sungLines = sungLines,
-                songStyle = reading.style?.name,
-                beats = beats,
-                steps = steps,
             )
         }
 
@@ -111,8 +102,8 @@ internal class SongTextRanges(
 /**
  * What to light in [ranges]' text while [step] is heard in the whole song's bar [songBar] ([BackingLoop.songBarOf]: a
  * style looped alone counts its own), [fraction] of the way through it: the line sung there where a lyric section is
- * sung over the bar, else the grid bar written there ([heardHighlightsOf]), and the song's style's steps where
- * [lightsTracks]. Nothing while a tab loops alone ([isTabAlone], `BackingLoop.onlyTab`): its bars count its own, none of
+ * sung over the bar, else the grid bar written there ([heardHighlightsOf]), and the steps of [heardStyle], the style of
+ * the text's own the bar plays (null for the automatic one or a built-in). Nothing while a tab loops alone ([isTabAlone], `BackingLoop.onlyTab`): its bars count its own, none of
  * the song's, and a bar of it stands on several lines, which one range cannot light.
  */
 internal fun songTextHighlightsOf(
@@ -120,11 +111,11 @@ internal fun songTextHighlightsOf(
     step: HeardStep,
     songBar: Int,
     fraction: Double,
-    lightsTracks: Boolean,
+    heardStyle: String?,
     isTabAlone: Boolean,
 ): HeardHighlights? {
     if (isTabAlone) return null
-    val written = heardHighlightsOf(ranges.heard, step.copy(loopBar = songBar), lightsTracks = lightsTracks)
+    val written = heardHighlightsOf(ranges.heard, step.copy(loopBar = songBar), heardStyle = heardStyle)
     val grids = ranges.grids
     val sung = grids?.heardAt(songBar)?.let { grids.sungLines.heardAt(it, fraction) }?.let { ranges.sungLines[it.sung to it.line] }
     return HeardHighlights(bar = sung ?: written.bar, steps = written.steps)
@@ -157,7 +148,7 @@ class SongTextPlayhead internal constructor(
             step = step,
             songBar = playing?.songBarOf(step.loopBar) ?: step.loopBar,
             fraction = beat?.let { beatFractionOf(it.beatIndex, it.timeSignature.beats) } ?: 0.0,
-            lightsTracks = style?.kind == BackingStyleKind.CUSTOM && style.name == read.songStyle,
+            heardStyle = style?.takeIf { it.kind == BackingStyleKind.CUSTOM }?.name,
             isTabAlone = playing?.onlyTab != null,
         )
     }
@@ -192,6 +183,6 @@ fun rememberSongTextPlayhead(
         }
     }
     val read = ranges.value
-    val heardStep = rememberHeardStep(heardBeat = player.heardBeat, loop = loop.value, beats = read?.beats ?: 1, steps = read?.steps ?: 1)
+    val heardStep = rememberHeardStep(heardBeat = player.heardBeat, loop = loop.value, beats = 1, steps = read?.heard?.stepsPerBeat ?: 1)
     return remember(ranges, heardStep, loop, player) { SongTextPlayhead(ranges = ranges, heardStep = heardStep, loop = loop, heardBeat = player.heardBeat) }
 }
