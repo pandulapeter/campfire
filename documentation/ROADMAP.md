@@ -25,12 +25,12 @@ What's planned for Campfire, grouped by area.
   costs now is one `getFile()` and one `arrayBuffer()` per file; a worker's sync access handles (three times slower),
   `text()`, larger batches, a pool, or reads started while the names arrive (within the noise) gained nothing. Next:
   time the whole start again in Chrome and see what parsing still costs.
-- Add ability to make notes / markups on music
 
 # Improvements
 
 ## Long-term
 
+- **Notes and markups on music**: the ability to make notes and markups on a song's music.
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 - **Importing sheet music from MusicXML** (`.musicxml` and `.mxl`, which every notation app exports) as a song with
