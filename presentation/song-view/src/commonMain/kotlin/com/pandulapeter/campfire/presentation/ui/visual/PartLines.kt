@@ -136,7 +136,7 @@ private fun PartLine(
         val dimming = remember(plays, sung) { sung?.let { plays?.sungLineDimming(it) } }
         val backing = LocalGridBacking.current
         val followed = Modifier.followedWhileHeard(part = place.block) {
-            sung != null && backing?.heardSung?.invoke()?.let { it.sung == sung.ordinal && it.line == sung.line } == true
+            sung != null && backing?.heardSung()?.let { it.sung == sung.ordinal && it.line == sung.line } == true
         }
         Box(modifier = if (dimming == null) followed else followed.dimmedBy(dimming)) {
             VisualLyricLine(

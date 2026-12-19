@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
+import com.pandulapeter.campfire.presentation.ui.songView.BackingHearingOf
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 
 /**
@@ -21,10 +22,10 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 internal fun drawnTabBackingOf(backing: GridBacking, environment: Int) = GridBacking(
     playStateOf = { BackingPlayState.Stopped },
     heardBars = emptyList(),
-    litBar = { null },
-    heardBeat = backing.heardBeat,
-    heardSung = { null },
-    heardTab = { backing.heardTab()?.takeIf { it.environment == environment }?.copy(environment = 0) },
+    hearing = BackingHearingOf(
+        beat = backing::heardBeat,
+        tab = { backing.heardTab()?.takeIf { it.environment == environment }?.copy(environment = 0) },
+    ),
     progressOf = { _, _ -> null },
     styleOf = { null },
     isPressedBySpace = { false },

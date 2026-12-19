@@ -112,7 +112,7 @@ internal class BackingFollower(private val backing: GridBacking) {
             snapshotFlow { backing.litBar()?.let { bar -> backing.heardBeat()?.let { bar to it } } }.collectLatest { heard ->
                 val (bar, beat) = heard ?: return@collectLatest
                 val progress = gridBarOf(GridLineKey(bar.environment, bar.line))
-                glideThrough(beat) { progress.fillTo(bar.bar, it) }
+                glideThroughOrHold(beat, isHeld = backing.isHeld(), from = progress.heardOf(bar.bar)) { progress.fillTo(bar.bar, it) }
             }
         }
         launch {
@@ -128,6 +128,8 @@ internal class BackingFollower(private val backing: GridBacking) {
             snapshotFlow { backing.heardTab()?.let { tab -> backing.heardBeat()?.let { tab to it } } }.collectLatest { heard ->
                 val (tab, beat) = heard ?: return@collectLatest
                 val followed = tabLight(tab.environment)
+                // Held, the bar is lit with no moment in it: nothing is struck until the backing plays again.
+                if (backing.isHeld()) return@collectLatest followed.moment.moveTo(scope, null)
                 val beatEnd = beatEndOf(beat.beatIndex, beat.timeSignature.beats)
                 glideThrough(beat) { fraction ->
                     followed.moment.moveTo(scope, tab.momentAt(fraction, beatEnd)?.let { TabLitMoment(TabLitBar(tab.system, tab.bar), tab.index, it, tab.moments.size) })
@@ -151,7 +153,8 @@ internal class BackingFollower(private val backing: GridBacking) {
         launch {
             snapshotFlow { backing.heardBeat() }.collectLatest { beat ->
                 val bar = beat?.accompanimentBar ?: return@collectLatest
-                glideThrough(beat) { sectionFill = BarFill(bar, it) }
+                val from = sectionFill.takeIf { it.bar == bar }?.fraction ?: 0f
+                glideThroughOrHold(beat, isHeld = backing.isHeld(), from = from) { sectionFill = BarFill(bar, it) }
             }
         }
         snapshotFlow { order?.let { it to it.playedTo(backing.heardBeat()?.accompanimentBar, backing.heardTab()) } to backing.heardSung() }.collect { (position, sung) ->

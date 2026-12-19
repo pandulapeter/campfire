@@ -99,6 +99,24 @@ internal suspend fun glideThrough(beat: MetronomeBeat, fill: (fraction: Float) -
 }
 
 /**
+ * Hands [fill] how far into its bar the backing is as [glideThrough] does, or where what is heard [isHeld] (a pause,
+ * which comes back in at the bar's start) glides it from [from] back to the bar's start over a moment, then holds it
+ * there: a bar part filled as the backing was paused empties rather than jumping back.
+ */
+internal suspend fun glideThroughOrHold(beat: MetronomeBeat, isHeld: Boolean, from: Float, fill: (fraction: Float) -> Unit) {
+    if (!isHeld) return glideThrough(beat, fill)
+    if (from <= 0f) return fill(0f)
+    val heldAt = withFrameMillis { it }
+    var millis = 0L
+    while (millis < HOLD_MILLIS) {
+        millis = withFrameMillis { it } - heldAt
+        fill(from * (1f - (millis.toFloat() / HOLD_MILLIS).coerceIn(0f, 1f)))
+    }
+}
+
+private const val HOLD_MILLIS = 250
+
+/**
  * The [GridBarProgress] of the grid line [line] of the grid [environment], which the page follows the song's backing into
  * ([BackingFollower.gridBarOf]); null where nothing plays this song's grids, so the line draws no light.
  */

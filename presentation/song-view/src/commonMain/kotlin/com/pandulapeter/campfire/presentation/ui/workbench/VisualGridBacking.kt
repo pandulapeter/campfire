@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.songSectionProgressOf
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongStyleOpener
 import com.pandulapeter.campfire.presentation.ui.songBacking.styleAt
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
+import com.pandulapeter.campfire.presentation.ui.songView.BackingHearingOf
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.tabHeardOf
 
@@ -52,16 +53,17 @@ internal fun visualGridBackingOf(
     return GridBacking(
         playStateOf = ::playStateOf,
         heardBars = grids.heard,
-        litBar = { null },
-        heardBeat = beat,
-        heardTab = { heardBar()?.let { bar -> tabHeardOf(bar, grids.tabs[bar.environment], isAlone = tabAlone() != null) } },
-        heardSung = {
-            beat()?.let { heard ->
-                heardBar()?.let { bar ->
-                    grids.sungHeardAt(bar, fraction = beatFractionOf(heard.beatIndex, heard.timeSignature.beats), tabAlone = tabAlone(), sungLines = sungLines())
+        hearing = BackingHearingOf(
+            beat = beat,
+            tab = { heardBar()?.let { bar -> tabHeardOf(bar, grids.tabs[bar.environment], isAlone = tabAlone() != null) } },
+            sung = {
+                beat()?.let { heard ->
+                    heardBar()?.let { bar ->
+                        grids.sungHeardAt(bar, fraction = beatFractionOf(heard.beatIndex, heard.timeSignature.beats), tabAlone = tabAlone(), sungLines = sungLines())
+                    }
                 }
-            }
-        },
+            },
+        ),
         progressOf = { place, barFraction ->
             songSectionProgressOf(
                 heard = tabAlone()?.let(grids::heardOfTab) ?: grids.heard,

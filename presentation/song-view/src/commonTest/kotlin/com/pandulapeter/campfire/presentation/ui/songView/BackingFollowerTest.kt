@@ -61,10 +61,7 @@ class BackingFollowerTest {
     private fun backingHearing(occurrence: Int) = GridBacking(
         playStateOf = { BackingPlayState.Stopped },
         heardBars = emptyList(),
-        litBar = { null },
-        heardBeat = { null },
-        heardSung = { SungHeard(sung = 0, occurrence = occurrence, line = 0, chord = 0, words = words) },
-        heardTab = { null },
+        hearing = BackingHearingOf(beat = { null }, sung = { SungHeard(sung = 0, occurrence = occurrence, line = 0, chord = 0, words = words) }),
         progressOf = { _, _ -> null },
         styleOf = { null },
         isPressedBySpace = { false },

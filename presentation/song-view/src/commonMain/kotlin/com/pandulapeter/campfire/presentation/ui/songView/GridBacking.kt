@@ -14,11 +14,9 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
-import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.SongGridStyle
 import com.pandulapeter.campfire.presentation.ui.backing.SongHeardBar
-import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
 import com.pandulapeter.campfire.presentation.ui.songLayout.FoldableKind
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
@@ -30,18 +28,14 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
  * ([LocalGridBacking]) for a song with a grid that has a chord, the Visual pane one that also names each part's style
  * ([onStyleSelected]); the PDF has none.
  *
- * [playStateOf], [isPressedBySpace], [litBar], [heardBeat], [heardSung], and [progressOf] read state, and are read only
+ * [playStateOf], [isPressedBySpace], [progressOf], and what the page hears ([BackingHearing]) read state, and are read only
  * where they are drawn (the play mark, a line's drawing), so a beat or a bar heard recomposes nothing else.
  *
  * @param playStateOf What the play chip of a heading standing for the place it is handed shows (`songSectionPlayStateOf`).
  * @param heardBars The bars of the song's backing in the order its loop hears them (`SongGridBacking.heard`), by which
  *   the page dims what it has played ([SongPlayOrder]).
- * @param litBar The bar heard where its grid is written, null while none is (a section sung over the grid included).
- * @param heardBeat The beat of this song heard, null while none is: how far into the lit bar the backing is
- *   ([GridBarProgress]).
- * @param heardSung The line and the chord heard in a lyric section sung over a grid, null while none is.
- * @param heardTab The tab's bar heard, in the song or looping alone, null while none is: lit with its moment
- *   ([TabMomentLight]).
+ * @param hearing What the page hears of the backing: the bar, the beat, the line sung, and the tab heard, and whether
+ *   they are held still ([BackingHearing.isHeld]).
  * @param progressOf How far the section a heading stands for has played, from 0 to 1, the bar heard counted as far as
  *   it is handed (`songSectionProgressOf`), null while it is not the one heard: drawn on its pill ([sectionProgress]).
  * @param styleOf The style a place plays (a grid's, the first of several), or null for one that plays nothing.
@@ -56,17 +50,14 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SectionItem
 class GridBacking(
     val playStateOf: (place: BackingPlace) -> BackingPlayState,
     val heardBars: List<SongHeardBar>,
-    val litBar: () -> SongHeardBar?,
-    val heardBeat: () -> MetronomeBeat?,
-    val heardSung: () -> SungHeard?,
-    val heardTab: () -> TabHeard?,
+    hearing: BackingHearing,
     val progressOf: (place: BackingPlace, barFraction: Float) -> Float?,
     val styleOf: (place: BackingPlace) -> SongGridStyle?,
     val isPressedBySpace: (place: BackingPlace) -> Boolean,
     val isPlayable: (place: BackingPlace) -> Boolean,
     val onPlayStop: (place: BackingPlace) -> Unit,
     val onStyleSelected: ((place: BackingPlace) -> Unit)?,
-)
+) : BackingHearing by hearing
 
 /** The backing of the song drawn, see [GridBacking]. */
 val LocalGridBacking = compositionLocalOf<GridBacking?> { null }

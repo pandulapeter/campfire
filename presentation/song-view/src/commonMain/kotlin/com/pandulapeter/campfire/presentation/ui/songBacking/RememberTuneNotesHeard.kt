@@ -38,7 +38,7 @@ fun rememberTuneNotesHeard(
             val written = tuneTexts[tune.trim()] ?: return@heard null
             val played = tunes[written.environment]?.takeIf { bar.environment == written.environment } ?: return@heard null
             // The notes are counted in the tune's whole text, the drawn piece starting [SongBackingPlays.TuneText.at] into it.
-            TuneBeatHeard(tune = played, bar = bar.bar, pieceStart = written.at, length = tune.length, beat = beat)
+            TuneBeatHeard(tune = played, bar = bar.bar, pieceStart = written.at, length = tune.length, beat = beat, isHeld = backing.isHeld())
         }
         heard
     }

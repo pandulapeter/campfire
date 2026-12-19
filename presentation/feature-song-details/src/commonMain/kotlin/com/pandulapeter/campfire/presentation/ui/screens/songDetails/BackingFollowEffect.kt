@@ -54,7 +54,8 @@ internal fun BackingFollowEffect(
     LaunchedEffect(backing, heardTune, scrollState, flingBehavior, isContinuous) {
         var follow = BackingFollow()
         var isMoving by mutableStateOf(false)
-        fun heardLine() = backing.heardLine() ?: heardTune?.invoke()
+        // A pause holds the page's light, not the page: nothing is followed until the backing plays again.
+        fun heardLine() = if (backing.isHeld()) null else backing.heardLine() ?: heardTune?.invoke()
         fun heardSection() = heardLine()?.let(flingBehavior.rows::pieceOf)?.section
         launch {
             snapshotFlow { scrollState.isScrollInProgress && !isMoving && !flingBehavior.isFollowingLayout }

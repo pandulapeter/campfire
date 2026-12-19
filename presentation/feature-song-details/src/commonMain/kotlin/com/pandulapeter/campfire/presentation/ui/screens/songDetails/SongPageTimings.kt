@@ -134,7 +134,8 @@ internal fun rememberSongTimingPicks(
     }
     LaunchedEffect(state, backing, heardTune, flingBehavior) {
         snapshotFlow {
-            val isHeard = backing?.heardBeat()?.accompanimentBar != null
+            // A bar held by a pause is not heard: its timing lines can be picked again while it is paused.
+            val isHeard = backing?.heardBeat()?.accompanimentBar != null && !backing.isHeld()
             val piece = if (isHeard) (backing.heardLine() ?: heardTune?.invoke())?.let(flingBehavior.rows::pieceOf) else null
             isHeard to piece?.let { timingIndexOfSection(it.section, flingBehavior.rows.timingSections) }
         }.collect { (isHeard, index) ->

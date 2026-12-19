@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The beat heard of the bar [bar] of [tune], as the staff drawing the tune's piece of [length] characters starting
- * [pieceStart] into its text lights it.
+ * [pieceStart] into its text lights it; where it [isHeld] (a pause), the bar is lit with none of its notes.
  */
 @Immutable
 data class TuneBeatHeard(
@@ -42,6 +42,7 @@ data class TuneBeatHeard(
     private val pieceStart: Int,
     private val length: Int,
     val beat: MetronomeBeat,
+    val isHeld: Boolean,
 ) {
 
     /** Where the piece writes the notes of the bar. */
@@ -87,7 +88,7 @@ internal fun rememberTuneNoteLight(tune: String): TuneNoteLight? {
         launch { notes.collectLatest { light.notes.moveTo(it) } }
         launch { snapshotFlow { heard(tune)?.barNotes?.ifEmpty { null } }.collect { light.bar.moveTo(it) } }
         snapshotFlow { heard(tune) }.collectLatest { heardBeat ->
-            if (heardBeat == null) {
+            if (heardBeat == null || heardBeat.isHeld) {
                 notes.value = null
             } else {
                 glideThrough(heardBeat.beat) { fraction -> notes.value = heardBeat.notesAt(fraction).ifEmpty { null } }
