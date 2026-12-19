@@ -24,13 +24,15 @@ import com.pandulapeter.campfire.chordpro.backing.BackingStyle
  * How song details and the song editor play their songs' backings (`ui/backing`'s [SongBackingPlayback], one song at a
  * time), and how the editor's Visual pane picks its sections' styles among the song's ([pick], the sheet [SongStylesHost]
  * opens), starts new ones ([startFrom]), or edits them ([styleSheet]); song details only plays them. None with the
- * Backing tracks feature off, nor over an import preview, which has no metronome.
+ * Backing tracks feature off, nor over an import preview, which has no metronome. Only a screen that [holdsPause] (song
+ * details, which shows, resumes, and forgets one) has a song paused by an interruption ([SongBackingPlayback.play]).
  */
 @Stable
 class SongBackingControls(
     val playback: SongBackingPlayback,
     val player: BackingPlayer,
     val builtIns: StateFlow<List<Pair<String, BackingStyle>>?>,
+    val holdsPause: Boolean,
     private val stopSound: () -> Unit,
 ) {
     /** The section whose sheet of the song's styles is open ([SongStylesHost]), or null while none is. */

@@ -84,7 +84,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
             sung = first.sung,
             tab = first.environment.takeIf { first.isTab && first.sung == null },
         )
-        val start = { currentPage.let { controls.playback.playOrResume(it.fileName, it.text, it.playback, it.tabs, section, tunes = it.tunes) } }
+        val start = { currentPage.let { controls.playback.playOrResume(it.fileName, it.text, it.playback, it.tabs, section, tunes = it.tunes, holdsPause = controls.holdsPause) } }
         start
     }
     DisposableEffect(controls, page.fileName, startFromTop) {
@@ -168,7 +168,7 @@ private fun SongBackingControls.press(place: BackingPlace, page: SongPageBacking
     val reader = page.tabs
     when {
         isStoppable -> if (isPlayingThis) playback.stop(page.fileName) else player.stop()
-        section != null -> playback.play(page.fileName, page.text, page.playback, reader, section, tab, page.tunes)
+        section != null -> playback.play(page.fileName, page.text, page.playback, reader, section, tab, page.tunes, holdsPause)
         // A tab its file leaves out of the song's order loops alone: a learner's loop of its pattern or riff.
         tab != null && reader != null -> playback.playTab(page.fileName, page.text, page.playback, reader, tab, page.tunes)
     }

@@ -68,7 +68,9 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
   clicks sound and are a click of their own (one it joined, or any under a song's backing played on its screen,
   whichever came first: `isClickOfItsOwn`) takes the loop away and leaves them playing; any other stop of the backing
   stops the engine, a style sheet's or the editor's among them, whose clicks nothing but the backing's controls could
-  stop. The engine stopped any other way (its screen left, the media session, a call) ends the backing with it.
+  stop. The engine stopped any other way (its screen left, the media session) ends the backing with it; one stopped on
+  its own by a call, another app, or the output going away (`AUDIO_INTERRUPTED`, `OUTPUT_DISCONNECTED`) is a song's
+  pause on song details (`BackingPlayer.interruption`).
 - A song's backing, played once, ends at its last bar line as that stop would (the engine's: the clicks of their own
   that sound play on, back at the song's click, else it stops); the player tells the end from a stop by
   `Metronome.accompanimentEnds`, which the engine counts before it shows anything of the end.

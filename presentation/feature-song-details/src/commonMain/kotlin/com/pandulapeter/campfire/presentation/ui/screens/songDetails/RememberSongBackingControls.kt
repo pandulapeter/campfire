@@ -45,6 +45,7 @@ internal fun rememberSongBackingControls(
                 playback = metronome.songBackingPlayback,
                 player = metronome.backingPlayer,
                 builtIns = holders.backingStyles.builtIns,
+                holdsPause = true,
                 stopSound = metronome::stopSound,
             )
         } else {

@@ -122,6 +122,13 @@ class BackingPlayer(
      */
     val trackMix = _trackMix.asStateFlow()
 
+    /**
+     * Why the last backing ended, where the engine ended it on its own; null after any other end. Set before [isPlaying]
+     * turns false, so a reader woken by that sees it. The player only reports it: what it means is its caller's.
+     */
+    var interruption: BackingInterruption? = null
+        private set
+
     /** Changes [trackMix], which reaches the loop that plays from the next beat. */
     fun updateTrackMix(change: BackingTrackMixes.() -> BackingTrackMixes) {
         _trackMix.value = _trackMix.value.change()
@@ -276,7 +283,8 @@ class BackingPlayer(
         requests.value = Request(source, ++requestCount)
     }
 
-    private fun end() {
+    private fun end(interruption: BackingInterruption? = null) {
+        this.interruption = interruption
         _isPlaying.value = false
         _loop.value = null
         _isClickSounding.value = false
@@ -383,7 +391,8 @@ class BackingPlayer(
 
     /**
      * Ends the backing with the engine: a stop of the click's (its screen left, the media session's Stop, the app gone
-     * silent in the background) or one on its own (a call, the output gone) stops both layers.
+     * silent in the background) or one on its own (a call, the output gone) stops both layers, the latter leaving its
+     * reason and the bar heard as the [interruption].
      */
     private fun startFollowingEngine() = scope.launch {
         metronome.playback.collect { playback ->
@@ -393,7 +402,7 @@ class BackingPlayer(
             clickDecisions.decide { settled ->
                 if (settled is MetronomePlayback.Stopped && isOnEngine) {
                     println("Backing stopped with the engine${settled.reason?.let { " ($it)" }.orEmpty()}")
-                    end()
+                    end(settled.reason?.let { BackingInterruption(it, _heardBeat.value?.accompanimentBar) })
                 }
             }
         }

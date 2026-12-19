@@ -9,10 +9,17 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
+import com.pandulapeter.campfire.chordpro.model.TabTuning
+import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
@@ -50,6 +57,7 @@ class SongBackingPlaybackTest {
         "| F . . . | C . . . |",
         "{end_of_grid}",
     ).joinToString("\n")
+    private val verse = SongBackingSection(environments = listOf(0), firstBar = 0)
     private val chorus = SongBackingSection(environments = listOf(1), firstBar = 2)
 
     @Test
@@ -301,6 +309,128 @@ class SongBackingPlaybackTest {
         assertEquals(3, songBacking.held.value?.bar)
     }
 
+    @Test
+    fun `a call stopping the engine pauses the song at the bar heard`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 0))
+        metronome.beats.emit(beat(bar = 3))
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.AUDIO_INTERRUPTED)
+        val pause = SongBackingPause(fileName = "song.cho", bar = 3, text = text)
+        assertNull(songBacking.song.value)
+        assertEquals(pause, songBacking.paused.value)
+        assertEquals(pause, songBacking.held.value)
+        assertEquals(1, metronome.starts.size, "Something started again by itself.")
+        songBacking.playOrResume("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        assertEquals(3, metronome.starts.last().accompaniment?.startBar)
+    }
+
+    @Test
+    fun `the output going away pauses the song as a call does`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 0))
+        metronome.beats.emit(beat(bar = 3))
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_DISCONNECTED)
+        assertEquals(SongBackingPause(fileName = "song.cho", bar = 3, text = text), songBacking.paused.value)
+        assertEquals(1, metronome.starts.size, "Something started again by itself.")
+        songBacking.playOrResume("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        assertEquals(3, metronome.starts.last().accompaniment?.startBar)
+    }
+
+    @Test
+    fun `an interruption during the count-in pauses at the bar the song was started at`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, chorus, holdsPause = true)
+        metronome.beats.emit(beat(bar = null))
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.AUDIO_INTERRUPTED)
+        assertEquals(2, songBacking.paused.value?.bar)
+    }
+
+    @Test
+    fun `an interruption during a section’s move pauses at that section`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 0))
+        songBacking.play("song.cho", text, playback, tabs = null, chorus, holdsPause = true)
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.AUDIO_INTERRUPTED)
+        assertEquals(chorus.firstBar, songBacking.paused.value?.bar)
+        assertEquals(1, metronome.starts.size, "Something started again by itself.")
+    }
+
+    @Test
+    fun `a failed output or an asked stop ends the song with no pause`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.OUTPUT_FAILED)
+        assertNull(songBacking.song.value)
+        assertNull(songBacking.paused.value)
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        metronome.stop()
+        assertNull(songBacking.song.value)
+        assertNull(songBacking.paused.value)
+    }
+
+    @Test
+    fun `an interruption of a tab looping alone stops it with no pause`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        val tabSong = "$text\n\n$TAB"
+        songBacking.playTab("song.cho", tabSong, playback, guitar, ChordProTabPlayback.tabsOf(ChordProParser.parse(tabSong), guitar).single())
+        assertEquals(1, metronome.starts.size)
+        metronome.beats.emit(beat(bar = 0))
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.AUDIO_INTERRUPTED)
+        assertNull(songBacking.paused.value)
+        assertNull(songBacking.tab.value)
+    }
+
+    @Test
+    fun `an interruption of a song played where no pause is held ends it with none`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = false)
+        metronome.beats.emit(beat(bar = 3))
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.AUDIO_INTERRUPTED)
+        assertNull(songBacking.song.value)
+        assertNull(songBacking.paused.value)
+        assertNull(songBacking.held.value)
+    }
+
+    @Test
+    fun `a resume refused keeps the pause it was resuming`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        songBacking.pause("song.cho")
+        metronome.refusal = MetronomeStopReason.AUDIO_REFUSED
+        songBacking.playOrResume("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        assertEquals(2, metronome.starts.size)
+        assertEquals(3, songBacking.paused.value?.bar)
+        assertEquals(3, songBacking.held.value?.bar)
+        metronome.refusal = null
+        songBacking.playOrResume("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        assertEquals(3, metronome.starts.last().accompaniment?.startBar)
+    }
+
+    @Test
+    fun `a first play refused keeps no pause`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        metronome.refusal = MetronomeStopReason.AUDIO_REFUSED
+        songBacking.play("song.cho", text, playback, tabs = null, chorus, holdsPause = true)
+        assertEquals(1, metronome.starts.size)
+        assertNull(songBacking.song.value)
+        assertNull(songBacking.paused.value)
+    }
+
+    private val guitar = TabPlayer(
+        selectors = listOf("guitar"),
+        tuning = TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64)),
+        hidesTabs = false,
+        assumedTuning = { _, _ -> null },
+        stringName = { it.toString() },
+        notation = ChordNotation.STANDARD,
+    )
+
     private fun beat(bar: Int?) = MetronomeBeat(beatIndex = 0, barIndex = 0, level = BeatLevel.ACCENT, isSubdivision = false, accompanimentBar = bar)
 
     private fun TestScope.songBacking(player: BackingPlayer = player()) = SongBackingPlayback(scope = backgroundScope, player = player)
@@ -318,4 +448,13 @@ class SongBackingPlaybackTest {
         arrange = ::backingLoopOf,
         onNothingToPlay = {},
     )
+
+    private companion object {
+        /** A tab its file leaves out of the song's order, so that its chip loops it alone, its chord named over its staff. */
+        val TAB = (
+            listOf("{start_of_tab: Riff}", "{x_campfire_tab: play=\"false\"}", "  C", "e|-0-0-0-0-0-0-0-0-|") +
+                listOf("B", "G", "D", "A", "E").map { "$it|-----------------|" } +
+                "{end_of_tab}"
+            ).joinToString("\n")
+    }
 }

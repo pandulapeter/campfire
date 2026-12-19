@@ -368,6 +368,18 @@ class BackingPlayerTest {
     }
 
     @Test
+    fun `an engine stopped on its own leaves why and the bar heard and any other end none`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player()
+        player.start(draft("C . . .", "G . . .", "F . . ."))
+        metronome.beats.emit(MetronomeBeat(beatIndex = 0, barIndex = 2, level = BeatLevel.ACCENT, isSubdivision = false, accompanimentBar = 2))
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.AUDIO_INTERRUPTED)
+        assertEquals(BackingInterruption(MetronomeStopReason.AUDIO_INTERRUPTED, bar = 2), player.interruption)
+        player.start(draft("C . . ."))
+        player.stop()
+        assertNull(player.interruption)
+    }
+
+    @Test
     fun `a backing the engine refuses to start ends each time it is tried`() = runTest(UnconfinedTestDispatcher()) {
         val player = player()
         metronome.refusal = MetronomeStopReason.AUDIO_REFUSED

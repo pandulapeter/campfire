@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.PhraseHit
 import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
@@ -164,6 +165,11 @@ internal class SilentMetronome : Metronome {
 
     /** Every call takes effect as it is made. */
     override suspend fun settled() = Unit
+
+    /** Stops on its own for [reason] (a call, another app's audio, the output gone, a start refused), as the engine does. */
+    fun lose(reason: MetronomeStopReason) {
+        if (_playback.value is MetronomePlayback.Playing) _playback.value = MetronomePlayback.Stopped(reason)
+    }
 
     override val phrase: StateFlow<PhrasePlayback> = MutableStateFlow(PhrasePlayback.Stopped())
 

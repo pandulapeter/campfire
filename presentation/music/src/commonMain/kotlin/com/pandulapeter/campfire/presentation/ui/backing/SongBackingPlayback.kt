@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
+import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +36,9 @@ import kotlinx.coroutines.launch
  * plays it again from the start of the bar it was heard in, after the count-in, rather than from the sample it stopped
  * on: a player stopped mid-bar comes back in on its beat one, counted in, and the engine needs no state of a stopped
  * session kept. The pause is the screen's to hold: another song shown, a stop, a section played, or a new text forgets it.
- * While it is held, and through its resume's count-in, the page holds its light at the bar it comes in at ([held]).
+ * While it is held, and through its resume's count-in, the page holds its light at the bar it comes in at ([held]). A
+ * call, another app's audio, or the output going away pauses a song the same way, where its screen holds a pause
+ * (`holdsPause`), and so does a resume the platform refuses while the call is still on, which keeps the pause it resumed.
  *
  * Every text is handed with the reader its tabs are read for (`TabReading.player`, the page's) and its tunes as heard
  * (`rememberPlayableTunes`), which the page's own reading of the plays (`songBackingPlaysOf`) is given too, so that the
@@ -73,6 +76,12 @@ class SongBackingPlayback(
     /** The text of the song whose backing plays, which a pause keeps ([SongBackingPause.text]). */
     private var playedText: String? = null
 
+    /**
+     * Whether the screen playing the song holds a pause (song details), which an interruption then leaves; one that does
+     * not (the song editor's Visual pane) could neither show, resume, nor forget it.
+     */
+    private var holdsPause = false
+
     private val _tab = MutableStateFlow<Int?>(null)
 
     /** The tab (its `PlayableTab.environment`) looping alone ([playTab]), null while the song plays or nothing does. */
@@ -81,7 +90,8 @@ class SongBackingPlayback(
     /**
      * Plays the backing of the song [fileName] from [section]'s first bar, the song's text and playback being [text] and
      * [playback]: from silence where it does not play (another song's stopped first), else by moving the playing loop.
-     * [tab] is the tab the section is, which the breadcrumbs count the bars of.
+     * [tab] is the tab the section is, which the breadcrumbs count the bars of. Where [holdsPause], an interruption pauses
+     * the song rather than ending it.
      */
     fun play(
         fileName: String,
@@ -91,9 +101,24 @@ class SongBackingPlayback(
         section: SongBackingSection,
         tab: PlayableTab? = null,
         tunes: Map<Int, PlayableTune> = emptyMap(),
+        holdsPause: Boolean = false,
+    ) = play(fileName, text, playback, tabs, section, tab, tunes, holdsPause, resumed = null)
+
+    /** Plays as the public [play] does, holding the light of the pause [resumed] from before the player starts. */
+    private fun play(
+        fileName: String,
+        text: String,
+        playback: SongPlayback,
+        tabs: TabPlayer?,
+        section: SongBackingSection,
+        tab: PlayableTab?,
+        tunes: Map<Int, PlayableTune>,
+        holdsPause: Boolean,
+        resumed: SongBackingPause?,
     ) {
         forgetPause()
         playedText = text
+        this.holdsPause = holdsPause
         if (_song.value == fileName && player.isPlaying.value && _tab.value == null) {
             println("Song backing moved to ${section.named()}, bar ${section.firstBar}")
             tab?.let { println("Song backing moved to a tab in the song: ${it.barCounts()}") }
@@ -109,6 +134,8 @@ class SongBackingPlayback(
         _pending.value = PendingSection(section, isMove = false)
         _tab.value = null
         if (tunes.isNotEmpty()) println("Song backing started with ${tunes.size} tunes, ${tunes.values.sumOf { it.notes.size }} notes")
+        // Held through the count-in, and before the player starts, so that a start the platform refuses at once finds it.
+        _held.value = resumed
         player.start(sourceOf(text, playback, tabs, tunes), startBar = section.firstBar, isPlayedOnce = true, isTrackMixed = false)
     }
 
@@ -120,6 +147,7 @@ class SongBackingPlayback(
     fun playTab(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer, tab: PlayableTab, tunes: Map<Int, PlayableTune> = emptyMap()) {
         forgetPause()
         playedText = text
+        holdsPause = false
         if (player.isPlaying.value) player.stop()
         println("Song backing played a tab alone: ${tab.barCounts()}")
         _song.value = fileName
@@ -130,14 +158,13 @@ class SongBackingPlayback(
 
     /**
      * Plays the song [fileName] as [play] does, from where it was paused ([paused]) where it was, else from [section]: what
-     * the backing button and Space start.
+     * the backing button and Space start, [holdsPause] as [play] has it.
      */
-    fun playOrResume(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, section: SongBackingSection, tunes: Map<Int, PlayableTune> = emptyMap()) {
+    fun playOrResume(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, section: SongBackingSection, tunes: Map<Int, PlayableTune> = emptyMap(), holdsPause: Boolean = false) {
         val pause = _paused.value?.takeIf { it.fileName == fileName }
         if (pause != null) println("Song backing resumed")
-        play(fileName, text, playback, tabs, pause?.let { SongBackingSection(environments = emptyList(), firstBar = it.bar) } ?: section, tunes = tunes)
-        // Held through the count-in, the player having been handed the bar it comes in at before any beat is heard.
-        if (pause != null) _held.value = pause
+        val from = pause?.let { SongBackingSection(environments = emptyList(), firstBar = it.bar) } ?: section
+        play(fileName, text, playback, tabs, from, tab = null, tunes = tunes, holdsPause = holdsPause, resumed = pause)
     }
 
     /**
@@ -148,16 +175,42 @@ class SongBackingPlayback(
      */
     fun pause(fileName: String) {
         if (_song.value != fileName) return
-        val pending = _pending.value
-        val bar = pending?.takeIf { it.isMove }?.section?.firstBar ?: player.heardBeat.value?.accompanimentBar ?: pending?.section?.firstBar
-        val text = playedText
-        if (_tab.value != null || bar == null || text == null) return stop(fileName)
+        val bar = resumeBar(player.heardBeat.value?.accompanimentBar)
+        if (_tab.value != null || bar == null || playedText == null) return stop(fileName)
         println("Song backing paused")
         // Held before the player stops, so that the page never sees the backing stopped with nothing held.
-        val pause = SongBackingPause(fileName = fileName, bar = bar, text = text)
+        holdPause(fileName, bar)
+        stop()
+    }
+
+    /**
+     * The bar a pause plays again from, [heardBar] being the loop's bar heard: the bar a section pressed moved the backing
+     * to while that is still to come, else the bar heard, else during the count-in the bar it was started at.
+     */
+    private fun resumeBar(heardBar: Int?): Int? {
+        val pending = _pending.value
+        return pending?.takeIf { it.isMove }?.section?.firstBar ?: heardBar ?: pending?.section?.firstBar
+    }
+
+    private fun holdPause(fileName: String, bar: Int) {
+        val pause = SongBackingPause(fileName = fileName, bar = bar, text = playedText ?: return)
         _paused.value = pause
         _held.value = pause
-        stop()
+    }
+
+    /**
+     * Pauses the song whose backing the engine stopped on its own, as [pause] would have: a call, another app, or the
+     * output going away, or a resume refused while the light of its pause is still held (the call still on). A song
+     * whose screen holds no pause, a tab looping alone, and a first start refused end with no pause.
+     */
+    private fun pauseInterrupted(interruption: BackingInterruption) {
+        val fileName = _song.value ?: return
+        if (!holdsPause || _tab.value != null) return
+        val isResumeRefused = interruption.reason == MetronomeStopReason.AUDIO_REFUSED && _held.value != null
+        if (interruption.reason !in PAUSING_REASONS && !isResumeRefused) return
+        val bar = resumeBar(interruption.bar) ?: return
+        println("Song backing paused: ${interruption.reason}")
+        holdPause(fileName, bar)
     }
 
     /** Forgets a pause and the light the page holds for it: the screen holding it is left. */
@@ -224,6 +277,8 @@ class SongBackingPlayback(
     private fun startFollowingPlayer(scope: CoroutineScope) = scope.launch {
         player.isPlaying.collect { isPlaying ->
             if (!isPlaying) {
+                // Read in the same step that sees the end, before the song is let go of.
+                player.interruption?.let(::pauseInterrupted)
                 _song.value = null
                 _pending.value = null
                 _tab.value = null
@@ -251,6 +306,9 @@ class SongBackingPlayback(
     }
 
     companion object {
+
+        /** The engine's stops of its own that pause a song rather than end it: nothing broke, and the place is worth keeping. */
+        private val PAUSING_REASONS = setOf(MetronomeStopReason.AUDIO_INTERRUPTED, MetronomeStopReason.OUTPUT_DISCONNECTED)
 
         /**
          * What the player hears of a song's [text] played as [playback]: its chords moved as `ui/playing` rules a capo

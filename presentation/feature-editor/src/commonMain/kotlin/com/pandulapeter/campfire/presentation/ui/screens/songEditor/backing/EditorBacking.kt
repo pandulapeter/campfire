@@ -289,6 +289,7 @@ internal fun rememberEditorBacking(
                 playback = controller.songBackingPlayback,
                 player = controller.backingPlayer,
                 builtIns = styles.builtIns,
+                holdsPause = false,
                 stopSound = controller::stopSound,
             ),
             styleWrites = EditorStyleWrites(
