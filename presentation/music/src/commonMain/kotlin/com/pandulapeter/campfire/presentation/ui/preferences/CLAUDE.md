@@ -57,50 +57,45 @@ Backing page `ui/backing`'s `BackingSection`).
 
 ## Rows
 
-- **A Feature off hides, a preference disables** (`FeatureRows.kt`, tested): a row that only changes what a switched off
-  Feature would show leaves, fading and folding (`AnimatedSettingsRow`), a section with no row left going with its
-  heading; a row waiting for another preference stays, disabled, since what it is set to is what that preference brings
-  back. Hidden: the Dock's Metronome (Metronome off), Tuner (Tuner off), and Scale suggestions (Scales off); the
-  degrees once neither the songs nor the Chords and Scales tabs together are on; chord names with a capo and capo keeps
-  the key with the songs off; the notation and the accidentals, and with them the Names section, once neither the songs
-  nor the Chords or Scales tab is on.
-- **The General page hides, never disables** (the owner's): a row the theme color makes irrelevant leaves as above, its
-  value kept, the accent beside Campfire and System, the app icon switch beside a palette that leaves the icon the app's
-  own (Campfire, System where the device hands out none).
-- The chord-writing rows are disabled while nothing shown names a chord (songs' chords off and neither tab on).
-  Accidentals stay enabled under a numbering (they still spell its key). Examples are written in the picked notation,
-  never in the language. Diagrams and degrees are disabled with the chords off. Degrees disabled by the Song page's
-  diagrams switch alone say so in place of their description, as that switch is on another page.
+- **A row that changes nothing hides, never disables** (the owner's; `FeatureRows.kt`, tested): a row a switched-off
+  Feature or another preference makes irrelevant leaves, fading and folding (`AnimatedSettingsRow`), its value kept, a
+  section with no row left going with its heading. Hidden: the accent beside Campfire and System, and the app icon
+  switch beside a palette that leaves the icon the app's own (Campfire, System where the device hands out none); Chord
+  change lines and Chord diagrams with the chords off; the Dock's Metronome (Metronome off), Tuner (Tuner off or chords
+  off), and Scale suggestions (Scales or chords off), the Dock section once none is left; the degrees where no diagram
+  they label is drawn; the Names section once nothing shown names a chord; Chord names with a capo with the songs or
+  their chords off or on the keyboard; Capo keeps the key with the songs or their chords off. No row of the Preferences
+  is ever disabled.
+- Accidentals are shown under a numbering (they still spell its key). Examples are written in the picked notation,
+  never in the language.
 - The Dock section's Tuner (`isDockTunerEnabled`) puts the tuner in the dock's instrument card, else the song's menu;
-  kept on with the diagrams off, the card staying one line for it; disabled with the chords off
-  (`isDockTunerSwitchEnabled`), the menu then
-  holding the tuner whatever it says.
+  kept on with the diagrams off, the card staying one line for it; hidden with the chords off, the menu then holding
+  the tuner whatever it says.
 
 ## What each song preference takes
 
-Song preferences (the Song and Chords pages), each disabled rather than hidden while
-another preference takes what it adds:
+Song preferences (the Song and Chords pages), each hidden while another preference takes what it adds:
 
 - **Chords** (`areChordsEnabled`): a song's chords, key, transposition, and capo.
-- **Chord change lines** (`areChordChangeLinesShown`, off by default): disabled while chords are off; a line at the
+- **Chord change lines** (`areChordChangeLinesShown`, off by default): hidden while chords are off; a line at the
   starting edge of each chord sung over words, from the top of its capitals (neither above them nor halfway down) down
   through the words (annotations and marks none), in a softer tint of the chord's color (a neutral gray looked like the
   words'). Song details and the editor's Visual pane, as Line spacing: the PDF has a box of its own (`PrintSettings.showChordChangeLines`).
-- **Chord diagrams** (`areChordDiagramsEnabled`, in the Song page's Dock section with scale suggestions): disabled
+- **Chord diagrams** (`areChordDiagramsEnabled`, in the Song page's Dock section with scale suggestions): hidden
   while chords are off; takes a song's diagrams (the dock's, the PDF's, and a `{chord}`'s), the dock's
   instrument card staying one line where it holds the tuner (the Dock's Tuner switch), else going with them; chosen
   shapes kept.
 - **Chord degrees** (`areChordDegreesEnabled`): off by default, since numerals a reader never asked for look like the
-  notation gone wrong; disabled while no diagram it labels is drawn (a song's in no numbering, or a scale sheet's,
+  notation gone wrong; hidden while no diagram it labels is drawn (a song's in no numbering, or a scale sheet's,
   which needs the Scales and Chords tabs); takes the degree over each diagram's name, in the PDF too, and the scale
   sheet's numerals.
-- **Scale suggestions** (`areScaleSuggestionsEnabled`): disabled with the chords off (read off them); takes the dock's
+- **Scale suggestions** (`areScaleSuggestionsEnabled`): hidden with the chords off (read off them); takes the dock's
   scale chips and the chord sheets' scales.
 - **Chord names with a capo** (`chordNames`, after the accidentals): shapes fingered above the capo (default) or what
-  sounds (`ui/playing`); disabled with their chords off and on the keyboard, which always reads what sounds, as its
+  sounds (`ui/playing`); hidden with their chords off and on the keyboard, which always reads what sounds, as its
   description says. Asked once, over the first song a capo matters on, never with the layout question.
 - **Capo keeps the key** (`capoKeepsKey`, after it): a capo put on changes only the shapes, the file's `{capo}` alone
-  being pitch. Enabled on the keyboard too, which then shows no capo; the question's third answer.
+  being pitch. Shown on the keyboard too, which then shows no capo; the question's third answer.
 - **Layout** (`songLayout`): pages, or one column scrolling at the song's pace, asked once over the first song. The one
   choice that rearranges rather than hides. **Turn by** (`pageTurn`) shows only while pages are picked, **Lead-in before
   scrolling** only while one column is.

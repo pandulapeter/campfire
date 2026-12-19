@@ -594,7 +594,6 @@
     <string name="settings_chord_diagrams_description">Ukazuje, ako sa hrá každý akord piesne, spolu s piesňou aj v jej PDF.</string>
     <string name="settings_chord_degrees">Stupne akordov</string>
     <string name="settings_chord_degrees_description">Uvádza, na ktorom stupni tóniny piesne stojí každý diagram akordu, napríklad V7 vedľa G7.</string>
-    <string name="settings_chord_degrees_needs_diagrams">Ak to chceš použiť, zapni „Diagramy akordov“ na strane Pieseň.</string>
     <string name="settings_chord_names">Názvy akordov s kapodastrom</string>
     <string name="settings_chord_names_description">Akordy piesne s kapodastrom sa pomenujú podľa hmatov nad kapodastrom alebo podľa toho, ako znejú. Tónina vždy udáva, ako pieseň znie, a na klávesoch to platí aj pre akordy.</string>
     <string name="settings_chord_names_shapes">Hmaty</string>

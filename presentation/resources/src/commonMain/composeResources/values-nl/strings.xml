@@ -550,7 +550,6 @@
     <string name="settings_chord_diagrams_description">Laat zien hoe elk akkoord van een nummer wordt gespeeld, bij het nummer en in de PDF ervan.</string>
     <string name="settings_chord_degrees">Akkoordtrappen</string>
     <string name="settings_chord_degrees_description">Noem bij elk akkoorddiagram de trap in de toonsoort van het nummer, zoals V7 naast G7.</string>
-    <string name="settings_chord_degrees_needs_diagrams">Zet ‘Akkoorddiagrammen’ aan op de pagina Nummer om dit te gebruiken.</string>
     <string name="settings_chord_names">Akkoordnamen met capo</string>
     <string name="settings_chord_names_description">Benoem de akkoorden van een nummer met capo naar de grepen die je boven de capo neemt, of naar hoe ze klinken. De toonsoort zegt altijd hoe het nummer klinkt, net als de akkoorden van een toetsinstrument.</string>
     <string name="settings_chord_names_shapes">Grepen</string>

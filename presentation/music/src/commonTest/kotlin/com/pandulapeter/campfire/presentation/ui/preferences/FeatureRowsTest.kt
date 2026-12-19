@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.preferences
 
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -26,6 +27,9 @@ class FeatureRowsTest {
             assertTrue(areChordSpellingRowsShown(preferences))
             assertTrue(areSongCapoRowsShown(preferences))
             assertTrue(isSetlistsSectionShown(preferences))
+            assertTrue(areChordRowsShown(preferences))
+            assertTrue(isDockSectionShown(preferences))
+            assertTrue(isChordNamesRowShown(preferences))
         }
     }
 
@@ -44,14 +48,56 @@ class FeatureRowsTest {
         assertFalse(isScaleSuggestionsSwitchShown(testPreferences().copy(areScalesEnabled = false)))
 
     @Test
-    fun `a preference turned off leaves every row there to be disabled instead`() {
-        val preferences = testPreferences().copy(areChordsEnabled = false, areChordDiagramsEnabled = false)
-        assertTrue(isDockTunerSwitchShown(preferences))
-        assertTrue(isScaleSuggestionsSwitchShown(preferences))
+    fun `the chords off hide every row that needs them and keep the rest`() {
+        val preferences = testPreferences().copy(areChordsEnabled = false)
+        assertFalse(areChordRowsShown(preferences))
+        assertFalse(isScaleSuggestionsSwitchShown(preferences))
+        assertFalse(isDockTunerSwitchShown(preferences))
+        assertFalse(areSongCapoRowsShown(preferences))
+        assertFalse(isChordNamesRowShown(preferences))
+        assertTrue(isDockMetronomeSwitchShown(preferences))
+        assertTrue(isDockSectionShown(preferences))
         assertTrue(isChordDegreesSwitchShown(preferences))
-        assertTrue(areChordSpellingRowsShown(preferences))
-        assertTrue(areSongCapoRowsShown(preferences))
+        assertFalse(isChordDegreesSwitchShown(preferences.copy(areScalesEnabled = false)))
     }
+
+    @Test
+    fun `the dock section goes once the chords and the metronome are both off`() =
+        assertFalse(isDockSectionShown(testPreferences().copy(areChordsEnabled = false, isMetronomeEnabled = false)))
+
+    @Test
+    fun `the degrees hide under a numbering and with the diagrams off unless a scale sheet can carry them`() {
+        val noScales = testPreferences().copy(areScalesEnabled = false)
+        assertFalse(isChordDegreesSwitchShown(noScales.copy(areChordDiagramsEnabled = false)))
+        assertFalse(isChordDegreesSwitchShown(noScales.copy(chordSpelling = UserPreferences.ChordSpelling.Default.copy(notation = UserPreferences.Notation.NASHVILLE))))
+        assertTrue(isChordDegreesSwitchShown(noScales))
+    }
+
+    @Test
+    fun `chord names with a capo hide on the keyboard but capo keeps the key stays`() {
+        val keyboard = testPreferences().copy(instrument = UserPreferences.Instrument.KEYBOARD)
+        assertFalse(isChordNamesRowShown(keyboard))
+        assertTrue(areSongCapoRowsShown(keyboard))
+    }
+
+    @Test
+    fun `the names go once nothing shown names a chord`() {
+        val nothing = testPreferences().copy(areChordsEnabled = false, isChordLibraryEnabled = false, areScalesEnabled = false)
+        assertFalse(areChordSpellingRowsShown(nothing))
+        assertTrue(areChordSpellingRowsShown(nothing.copy(areScalesEnabled = true)))
+    }
+
+    @Test
+    fun `the chord diagrams off keep the tuner switch shown`() =
+        assertTrue(isDockTunerSwitchShown(testPreferences().copy(areChordDiagramsEnabled = false)))
+
+    @Test
+    fun `the tuner switch does not depend on the metronome`() =
+        assertTrue(isDockTunerSwitchShown(testPreferences().copy(isMetronomeEnabled = false, isDockMetronomeEnabled = false)))
+
+    @Test
+    fun `the tuner feature off hides the tuner switch`() =
+        assertFalse(isDockTunerSwitchShown(testPreferences().copy(isTunerEnabled = false)))
 
     @Test
     fun `the degrees go only once neither a song nor a scale sheet’s chords could carry them`() {

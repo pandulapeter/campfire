@@ -71,8 +71,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
  * they are picked, or the lead-in before one column scrolls while that is, how far apart its lines are, and whether its lyrics are bold; then whether a reader sees the chords at all, and a
  * line at each of their changes (how they are drawn and written is the Chords page's), how the song's sections are named and whether they fold; then how a setlist moves on to its next song ([SetlistsSection]); then what the dock
  * beside the song holds ([DockSection]).
- * Each only hides, and each is disabled rather than hidden while another preference takes what it adds, since what it
- * is set to is still what the songs will open with once that is back; a row whose Feature is off is hidden instead.
+ * Each only hides; a row another preference or a Feature makes irrelevant is hidden, its value kept (`FeatureRows.kt`).
  */
 @Composable
 fun SongPreferencesPage(
@@ -88,7 +87,13 @@ fun SongPreferencesPage(
     ) {
         SetlistsSection(userPreferences = userPreferences, preferencesController = preferencesController)
     }
-    DockSection(userPreferences = userPreferences, preferencesController = preferencesController)
+    AnimatedVisibility(
+        visible = isDockSectionShown(userPreferences),
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        DockSection(userPreferences = userPreferences, preferencesController = preferencesController)
+    }
 }
 
 /**
@@ -157,20 +162,21 @@ private fun SongPageSection(
         isChecked = userPreferences?.areLyricsBold == true,
         onCheckedChange = preferencesController::setLyricsBold,
     )
-    val areChordsEnabled = userPreferences?.areChordsEnabled != false
     SwitchListItem(
         title = stringResource(Res.string.settings_show_chords),
         description = stringResource(Res.string.settings_chords_description),
-        isChecked = areChordsEnabled,
+        isChecked = userPreferences?.areChordsEnabled != false,
         onCheckedChange = preferencesController::setChordsEnabled,
     )
-    SwitchListItem(
-        title = stringResource(Res.string.settings_chord_change_lines),
-        description = stringResource(Res.string.settings_chord_change_lines_description),
-        isChecked = userPreferences?.areChordChangeLinesShown == true,
-        isEnabled = areChordsEnabled,
-        onCheckedChange = preferencesController::setChordChangeLinesShown,
-    )
+    // Right under Show chords, which says why it is gone with the chords.
+    AnimatedSettingsRow(isVisible = areChordRowsShown(userPreferences)) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_chord_change_lines),
+            description = stringResource(Res.string.settings_chord_change_lines_description),
+            isChecked = userPreferences?.areChordChangeLinesShown == true,
+            onCheckedChange = preferencesController::setChordChangeLinesShown,
+        )
+    }
     SwitchListItem(
         title = stringResource(Res.string.settings_number_sections),
         description = stringResource(Res.string.settings_number_sections_description),
@@ -215,32 +221,30 @@ private fun SetlistsSection(
 
 /**
  * What song details' dock holds, every switch that adds to it in one place: the diagrams of a song's chords and its scale
- * suggestions (each also in the PDF), its click, and the tuner in its instrument card. A switch
- * whose Feature is off (the Scales, the Metronome, the Tuner) is hidden with it, fading and folding away
- * (`FeatureRows.kt`); one waiting for another preference (the chords, the tuner's card included,
- * [isDockTunerSwitchEnabled]) is disabled. The diagrams' switch is always there, so the section never empties. The app
- * bar's key chip has no switch: it is the only way to the transposition and the capo.
+ * suggestions (each also in the PDF), its click, and the tuner in its instrument card. A switch whose Feature is off (the
+ * Scales, the Metronome, the Tuner), or whose chords are (every one but the click's), is hidden, fading and folding away
+ * (`FeatureRows.kt`); with no row left, the section goes with its heading ([isDockSectionShown]). The app bar's key chip
+ * has no switch: it is the only way to the transposition and the capo.
  */
 @Composable
 private fun DockSection(
     userPreferences: UserPreferences?,
     preferencesController: PreferencesController,
 ) = SettingsSection(title = stringResource(Res.string.settings_group_dock)) {
-    val areChordsEnabled = userPreferences?.areChordsEnabled != false
-    SwitchListItem(
-        title = stringResource(Res.string.settings_chord_diagrams),
-        description = stringResource(Res.string.settings_chord_diagrams_description),
-        isChecked = userPreferences?.areChordDiagramsEnabled != false,
-        isEnabled = areChordsEnabled,
-        onCheckedChange = preferencesController::setChordDiagramsEnabled,
-    )
+    AnimatedSettingsRow(isVisible = areChordRowsShown(userPreferences)) {
+        SwitchListItem(
+            title = stringResource(Res.string.settings_chord_diagrams),
+            description = stringResource(Res.string.settings_chord_diagrams_description),
+            isChecked = userPreferences?.areChordDiagramsEnabled != false,
+            onCheckedChange = preferencesController::setChordDiagramsEnabled,
+        )
+    }
     // A suggestion is read off a song's chords and opens a scale's sheet, so it needs both the chords and the scales.
     AnimatedSettingsRow(isVisible = isScaleSuggestionsSwitchShown(userPreferences)) {
         SwitchListItem(
             title = stringResource(Res.string.settings_scale_suggestions),
             description = stringResource(Res.string.settings_scale_suggestions_description),
             isChecked = userPreferences?.areScaleSuggestionsEnabled != false,
-            isEnabled = areChordsEnabled,
             onCheckedChange = preferencesController::setScaleSuggestionsEnabled,
         )
     }
@@ -257,7 +261,6 @@ private fun DockSection(
             title = stringResource(Res.string.tuner),
             description = stringResource(Res.string.settings_dock_tuner_description),
             isChecked = userPreferences?.isDockTunerEnabled != false,
-            isEnabled = isDockTunerSwitchEnabled(userPreferences),
             onCheckedChange = preferencesController::setDockTunerEnabled,
         )
     }

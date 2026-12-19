@@ -550,7 +550,6 @@
     <string name="settings_chord_diagrams_description">Δείχνει πώς παίζεται κάθε συγχορδία ενός τραγουδιού, μαζί με το τραγούδι και στο PDF του.</string>
     <string name="settings_chord_degrees">Βαθμίδες συγχορδιών</string>
     <string name="settings_chord_degrees_description">Αναφέρει τη βαθμίδα του τόνου του τραγουδιού στην οποία βρίσκεται κάθε διάγραμμα συγχορδίας, όπως V7 δίπλα στη G7.</string>
-    <string name="settings_chord_degrees_needs_diagrams">Για να το χρησιμοποιήσεις, ενεργοποίησε τα «Διαγράμματα συγχορδιών» στη σελίδα «Τραγούδι».</string>
     <string name="settings_chord_names">Ονόματα συγχορδιών με καπό</string>
     <string name="settings_chord_names_description">Οι συγχορδίες ενός τραγουδιού με καπό ονομάζονται από τα σχήματα που πιάνεις πάνω από το καπό ή από το πώς ακούγονται. Ο τόνος δείχνει πάντα πώς ακούγεται το τραγούδι, όπως και οι συγχορδίες για πλήκτρα.</string>
     <string name="settings_chord_names_shapes">Σχήματα</string>

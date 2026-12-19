@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledControlRow
 
@@ -23,23 +22,18 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.LabeledCont
  * A setting whose control does not fit at the end of a row - a segmented choice, the color discs, a list of radio
  * buttons - and so goes under its name instead. The name and the description are set the way a list item sets its
  * headline and supporting text, since that is what they are: the row next to it is a switch with the same two lines.
- *
- * @param isEnabled Dims the title and the description the way a disabled row is dimmed; the control inside is left
- *   to disable itself, so that it is dimmed once rather than twice.
  */
 @Composable
 fun SettingsSubsection(
     modifier: Modifier = Modifier,
     title: String? = null,
     description: String? = null,
-    isEnabled: Boolean = true,
     shouldApplyPadding: Boolean = true,
     content: @Composable () -> Unit,
 ) = Column(modifier = modifier.padding(vertical = if (shouldApplyPadding) SUBSECTION_PADDING else 0.dp)) {
-    val labelAlpha = if (isEnabled) 1f else 0.5f
     title?.let {
         Text(
-            modifier = Modifier.alpha(labelAlpha).padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
             text = title,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
@@ -47,7 +41,7 @@ fun SettingsSubsection(
     }
     description?.let {
         Text(
-            modifier = Modifier.alpha(labelAlpha).padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
             text = it,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

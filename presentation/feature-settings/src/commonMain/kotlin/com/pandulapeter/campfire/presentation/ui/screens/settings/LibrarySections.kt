@@ -77,9 +77,9 @@ import org.jetbrains.compose.resources.painterResource
  * setlist, behind a dialog that wants a word typed, and the cover cache's row deletes the copies of the covers, behind
  * an ordinary one.
  *
- * The actions are disabled rather than hidden by performance mode, like the chord spelling with the chords switched
- * off: this screen is the one place the mode can be switched back off, and a settings screen whose rows come and go
- * with a switch on it is one nobody can find their way around.
+ * The actions are disabled rather than hidden by performance mode, unlike the Preferences' rows: they act on the
+ * library rather than set how it is shown, and this screen is the one place the mode can be switched back off, so they
+ * stay where they are found, waiting for it.
  */
 @Composable
 internal fun LibrarySections(

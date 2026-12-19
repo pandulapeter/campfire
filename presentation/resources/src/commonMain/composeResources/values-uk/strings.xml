@@ -597,7 +597,6 @@
     <string name="settings_chord_diagrams_description">Показувати, як грати кожен акорд пісні, поруч із піснею та в її PDF.</string>
     <string name="settings_chord_degrees">Ступені акордів</string>
     <string name="settings_chord_degrees_description">Позначати ступінь тональності пісні, на якому стоїть кожна аплікатура, наприклад V7 поруч із G7.</string>
-    <string name="settings_chord_degrees_needs_diagrams">Щоб скористатися цим, увімкни «Діаграми акордів» на сторінці «Пісня».</string>
     <string name="settings_chord_names">Назви акордів з каподастром</string>
     <string name="settings_chord_names_description">Називати акорди пісні з каподастром за аплікатурами, які ти береш над каподастром, або за звучанням. Тональність завжди показує, як звучить пісня, як і акорди клавішних.</string>
     <string name="settings_chord_names_shapes">Аплікатури</string>

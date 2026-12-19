@@ -12,34 +12,57 @@ package com.pandulapeter.campfire.presentation.ui.preferences
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 
-// Which rows of the Preferences are there at all under the Features switches. A Feature switched off takes every
-// mention of itself out of the app, so a row that only changes what a Feature off would show is hidden, never
-// disabled; a row that waits for another preference (the chords, the diagrams, a numbering) stays, disabled, since
-// what it is set to is what that preference brings back.
+// Which rows of the Preferences are there at all. A row that changes nothing in the current state, because a Feature is
+// off or another preference takes what it adds, is hidden, fading and folding (`AnimatedSettingsRow`), never disabled;
+// what it is set to is kept, for when it matters again.
 
 /** Whether the Dock section's Metronome switch is there: only with the Metronome feature on. */
 internal fun isDockMetronomeSwitchShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).isMetronomeEnabled
 
-/** Whether the Dock section's Tuner switch is there: only with the Tuner feature on (enabled by [isDockTunerSwitchEnabled]). */
-internal fun isDockTunerSwitchShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).isTunerEnabled
-
-/** Whether the Dock section's Scale suggestions switch is there: only with the Scales feature on, whose sheet they open. */
-internal fun isScaleSuggestionsSwitchShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).areScalesEnabled
+/**
+ * Whether the Dock section's Tuner switch is there: only with the Tuner feature on and the chords shown. It needs the
+ * dock's instrument card to put the tuner in, which song details has wherever the chords are shown (one line with the
+ * diagrams off); without the chords the song's menu holds the tuner whatever the switch says (`songDetailsToolsOf`).
+ */
+internal fun isDockTunerSwitchShown(userPreferences: UserPreferences?) =
+    FeatureSwitches.of(userPreferences).isTunerEnabled && userPreferences?.areChordsEnabled != false
 
 /**
- * Whether the Chord degrees switch is there: wherever a diagram it labels could be drawn, a song's (the Songs feature)
- * or a scale sheet's chords (the Chords and the Scales features both).
+ * Whether the Dock section's Scale suggestions switch is there: only with the Scales feature on, whose sheet they open,
+ * and the chords shown, which they are read off.
  */
-internal fun isChordDegreesSwitchShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).let {
-    it.areSongsEnabled || (it.isChordLibraryEnabled && it.areScalesEnabled)
+internal fun isScaleSuggestionsSwitchShown(userPreferences: UserPreferences?) =
+    FeatureSwitches.of(userPreferences).areScalesEnabled && userPreferences?.areChordsEnabled != false
+
+/** Whether Chord change lines and Chord diagrams are there: only with the chords shown, which they draw. */
+internal fun areChordRowsShown(userPreferences: UserPreferences?) = userPreferences?.areChordsEnabled != false
+
+/**
+ * Whether the Song page's Dock section is there: while any of its rows is (the diagrams' with the chords, the
+ * Metronome's with its feature). With none left the section goes with its heading.
+ */
+internal fun isDockSectionShown(userPreferences: UserPreferences?) =
+    userPreferences?.areChordsEnabled != false || FeatureSwitches.of(userPreferences).isMetronomeEnabled
+
+/**
+ * Whether the Chord degrees switch is there: wherever a diagram it labels is drawn, a song's (the Songs feature with its
+ * chords and diagrams shown, in no numbering, which already names a song's chords by their degrees) or a scale sheet's
+ * chords (the Chords and the Scales features both), which keep their letters and their numerals.
+ */
+internal fun isChordDegreesSwitchShown(userPreferences: UserPreferences?): Boolean {
+    val features = FeatureSwitches.of(userPreferences)
+    val isSongDiagramLabelled = features.areSongsEnabled && userPreferences?.areChordsEnabled != false &&
+        userPreferences?.areChordDiagramsEnabled != false && userPreferences?.chordSpelling?.notation?.isNumbering != true
+    return isSongDiagramLabelled || (features.isChordLibraryEnabled && features.areScalesEnabled)
 }
 
 /**
- * Whether the notation and the accidentals are there: wherever anything could name a chord or a key, a song (the Songs
- * feature), the Chords tab, or the Scales tab. With none of them the whole Names section goes, its heading too.
+ * Whether the notation and the accidentals are there: wherever anything shown names a chord or a key, a song's chords
+ * (the Songs feature with the chords shown), the Chords tab, or the Scales tab. With none of them the whole Names section
+ * goes, its heading too.
  */
 internal fun areChordSpellingRowsShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).let {
-    it.areSongsEnabled || it.isChordLibraryEnabled || it.areScalesEnabled
+    (it.areSongsEnabled && userPreferences?.areChordsEnabled != false) || it.isChordLibraryEnabled || it.areScalesEnabled
 }
 
 /**
@@ -48,5 +71,17 @@ internal fun areChordSpellingRowsShown(userPreferences: UserPreferences?) = Feat
  */
 internal fun isSetlistsSectionShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).areSetlistsEnabled
 
-/** Whether the rows about a song's capo (Chord names with a capo, Capo keeps the key) are there: only with the songs. */
-internal fun areSongCapoRowsShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).areSongsEnabled
+/**
+ * Whether the rows about a song's capo (Chord names with a capo, Capo keeps the key) are there: only with the songs and
+ * their chords shown. Capo keeps the key moves what the band hears, so it stays on the keyboard too, whose capo stepper is
+ * the band's.
+ */
+internal fun areSongCapoRowsShown(userPreferences: UserPreferences?) =
+    FeatureSwitches.of(userPreferences).areSongsEnabled && userPreferences?.areChordsEnabled != false
+
+/**
+ * Whether Chord names with a capo is there: as [areSongCapoRowsShown], but never on the keyboard, which is fingered as it
+ * sounds and always reads what sounds, as the row's description says.
+ */
+internal fun isChordNamesRowShown(userPreferences: UserPreferences?) =
+    areSongCapoRowsShown(userPreferences) && userPreferences?.instrument != UserPreferences.Instrument.KEYBOARD

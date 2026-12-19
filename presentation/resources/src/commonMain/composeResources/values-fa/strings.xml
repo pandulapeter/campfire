@@ -550,7 +550,6 @@
     <string name="settings_chord_diagrams_description">نشان دادن روش نواختن هر آکورد آهنگ، کنار آهنگ و در PDF آن.</string>
     <string name="settings_chord_degrees">درجه‌های آکورد</string>
     <string name="settings_chord_degrees_description">درجه‌ای از گام آهنگ که هر نمودار آکورد روی آن است را نام ببرید، مثلاً V7 کنار G7.</string>
-    <string name="settings_chord_degrees_needs_diagrams">برای استفاده از این، «نمودارهای آکورد» را در صفحهٔ آهنگ روشن کنید.</string>
     <string name="settings_chord_names">نام آکوردها با کاپو</string>
     <string name="settings_chord_names_description">آکوردهای آهنگی با کاپو را با شکل‌هایی که بالای کاپو می‌گیرید نام ببرید، یا با صدایی که می‌دهند. گام همیشه صدای آهنگ را می‌گوید، آکوردهای کیبورد هم همین‌طور.</string>
     <string name="settings_chord_names_shapes">شکل‌ها</string>
