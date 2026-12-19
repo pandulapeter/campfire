@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
+import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.instrument_ukulele
@@ -35,6 +36,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.hasClickLabel
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
@@ -83,6 +85,35 @@ internal class EditorWritingForTest {
         tap(hasContentDescription(string(Res.string.save)) and hasClickAction() and isEnabled() and !inSheet)
         waitForLibrary { "{start_of_chorus-ukulele}" in file.readText() }
         assertTrue("{start_of_tab-ukulele}" in file.readText(), file.readText())
+    }
+
+    @Test
+    fun `an instrument picked on a grid section’s Visual sheet writes the section for its players`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to (SONG + "\n{start_of_grid: Intro}\n| G . . . | C . . . |\n{end_of_grid}\n").encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
+        val edit = hasContentDescription(text(Res.string.backing_section_edit, "Intro")) and hasClickAction() and !inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(edit).fetchSemanticsNodes().isNotEmpty() }
+        onNode(edit).performScrollTo()
+        tap(edit)
+        val players = hasClickLabel(string(Res.string.song_editor_players)) and inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(players).fetchSemanticsNodes().isNotEmpty() }
+        onNode(players).performScrollTo()
+        tap(players)
+        val ukulele = string(Res.string.instrument_ukulele)
+        tap(hasText(ukulele) and hasClickAction() and inMenu)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(ukulele) and players).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        val file = File(library, SONG_PATH)
+        val save = hasContentDescription(string(Res.string.save)) and hasClickAction() and isEnabled() and !inSheet
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(save).fetchSemanticsNodes().isNotEmpty() }
+        tap(save)
+        waitForLibrary { "{start_of_grid-ukulele" in file.readText() }
+        assertTrue("{start_of_verse}\n" in file.readText(), "The verse was written for the ukulele too: ${file.readText()}")
     }
 
     private companion object {
