@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 
 /**
  * A small floating action button of the song's step and play controls, which, unlike Material's, can be disabled: a
@@ -44,6 +45,7 @@ internal fun SongFloatingButton(
     isEnabled: Boolean,
     onClick: () -> Unit,
     shape: Shape = FloatingActionButtonDefaults.smallShape,
+    size: Dp = STEP_BUTTON_SIZE,
     containerColor: Color = FloatingActionButtonDefaults.containerColor,
     contentColor: Color = contentColorFor(containerColor),
     content: @Composable () -> Unit,
@@ -57,7 +59,7 @@ internal fun SongFloatingButton(
     )
     Surface(
         modifier = modifier
-            .size(STEP_BUTTON_SIZE)
+            .size(size)
             .focusProperties { canFocus = false }
             .semantics { role = Role.Button },
         onClick = onClick,

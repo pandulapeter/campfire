@@ -1,0 +1,83 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.AutoScrollControls
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
+import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
+
+/**
+ * The controls drawn over the pager ([SongDetailsPager]) within [contentPadding]: the step buttons ([StepControls], a row
+ * where [isRow]), the song's backing's play and pause and its stop at their end, and the controls of a song scrolling by
+ * itself ([AutoScrollControls]); the backing's button tells the halo inviting to it ([invitation]) where it is.
+ */
+@Composable
+internal fun BoxScope.SongControlsOverPages(
+    steps: SongDetailsSteps,
+    dock: SongDockState,
+    isRow: Boolean,
+    contentPadding: PaddingValues,
+    invitation: SongBackingInvitation,
+    preferencesController: PreferencesController,
+) {
+    val coroutineScope = rememberCoroutineScope()
+    val backing = dock.backing
+    val backingFileName = dock.songKey
+    val hasBackingButton = dock.rows.hasBackingButton && backing != null && backingFileName != null
+    val hasStopButton = hasBackingButton && rememberHasBackingStop(backing, backingFileName)
+    StepControls(
+        isNudging = steps.isContinuous,
+        isRow = isRow,
+        stepper = steps.current.stepper,
+        isSongScrollable = steps.isSongScrollable,
+        canStepBackInSong = steps.canStepBackInSong,
+        canStepForwardInSong = steps.canStepForwardInSong,
+        hasPreviousSong = steps.hasPreviousSongToStepTo,
+        hasNextSong = steps.hasNextSongToStepTo,
+        contentPadding = contentPadding,
+        onStepBack = { steps.stepBack(null) },
+        onStepForward = { steps.stepForward(null) },
+        onBackToTop = { coroutineScope.scrollBackToTop(steps.current.scrollState, "a long press on the step back button") },
+        hasBackingButton = hasBackingButton,
+        backingButton = {
+            if (backing != null && backingFileName != null) {
+                SongBackingButton(
+                    isVisible = hasBackingButton,
+                    backing = backing,
+                    fileName = backingFileName,
+                    onPressed = preferencesController::rememberSongBackingPlayed,
+                    onCentered = { invitation.buttonCenter = it },
+                )
+            }
+        },
+        hasStopButton = hasStopButton,
+        stopButton = {
+            if (backing != null && backingFileName != null) {
+                SongBackingStopButton(
+                    isVisible = hasStopButton,
+                    backing = backing,
+                    fileName = backingFileName,
+                    onStopped = { coroutineScope.scrollBackToTop(steps.current.scrollState, "the backing's stop button") },
+                )
+            }
+        },
+    )
+    AutoScrollControls(
+        isVisible = steps.isContinuous && steps.isSongScrollable,
+        autoScrolling = steps.autoScrolling,
+        contentPadding = contentPadding,
+        hasBackingButton = hasBackingButton,
+        hasStopButton = hasStopButton,
+    )
+}

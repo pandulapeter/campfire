@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll
 
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.BACKING_STOP_ROOM
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.STEP_BUTTON_GAP
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.STEP_BUTTON_SIZE
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongFloatingButton
@@ -81,7 +82,7 @@ import kotlin.time.Duration.Companion.seconds
  *
  * @param contentPadding Where the step buttons are: their top, their end, and their bottom.
  * @param hasBackingButton Whether the song's backing has its button under the next button (`StepControls`), which
- * lifts the next button and these with it.
+ * lifts the next button and these with it, as its stop button does while it has something to stop ([hasStopButton]).
  */
 @Composable
 internal fun BoxScope.AutoScrollControls(
@@ -89,8 +90,9 @@ internal fun BoxScope.AutoScrollControls(
     autoScrolling: SongAutoScrolling,
     contentPadding: PaddingValues,
     hasBackingButton: Boolean,
+    hasStopButton: Boolean,
 ) {
-    val backingRoom by animateDpAsState(if (hasBackingButton) STEP_BUTTON_SIZE + STEP_BUTTON_GAP else 0.dp)
+    val backingRoom by animateDpAsState((if (hasBackingButton) STEP_BUTTON_SIZE + STEP_BUTTON_GAP else 0.dp) + if (hasStopButton) BACKING_STOP_ROOM else 0.dp)
     val scroller = autoScrolling.scroller
     // Worked out from the scroll on every frame, but only a new whole second recomposes what shows it: a drag, a fling,
     // a nudge, a fold, and the speed being dragged all move it, as playing does.

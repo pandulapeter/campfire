@@ -96,7 +96,8 @@ import org.jetbrains.compose.resources.painterResource
  *
  * Where the song has a backing ([hasBackingButton]), its [backingButton] is their very last control, in the bottom end
  * corner: in the column under the next button, in the row after the button at the screen's end. Its room opens and
- * closes as it comes and goes, the buttons, the dots, and the controls of a song scrolling by itself giving way.
+ * closes as it comes and goes, the buttons, the dots, and the controls of a song scrolling by itself giving way. So does
+ * its [stopButton]'s while it has something to stop ([hasStopButton]), just before it, so that pausing moves nothing.
  */
 @Composable
 internal fun BoxScope.StepControls(
@@ -114,9 +115,12 @@ internal fun BoxScope.StepControls(
     onBackToTop: () -> Unit,
     hasBackingButton: Boolean,
     backingButton: @Composable () -> Unit,
+    hasStopButton: Boolean,
+    stopButton: @Composable () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val backingRoom by animateDpAsState(if (hasBackingButton) BACKING_BUTTON_ROOM else 0.dp)
+    val stopRoom by animateDpAsState(if (hasStopButton) BACKING_STOP_ROOM else 0.dp)
     val isSteppedByRow = stepper?.isSteppedByRow == true
     // A quarter turn one way makes the arrow pointing down point to where the next song is, and the arrow pointing up to
     // where the previous one is, whichever way the layout reads.
@@ -171,8 +175,7 @@ internal fun BoxScope.StepControls(
             forward = forward,
             contentPadding = contentPadding,
             rowDirection = rowDirection,
-            backingRoom = backingRoom,
-            backingButton = backingButton,
+            backing = BackingRooms(backingRoom, backingButton, stopRoom, stopButton),
         )
     } else {
         StepColumn(
@@ -180,10 +183,19 @@ internal fun BoxScope.StepControls(
             back = back,
             forward = forward,
             contentPadding = contentPadding,
-            backingRoom = backingRoom,
-            backingButton = backingButton,
+            backing = BackingRooms(backingRoom, backingButton, stopRoom, stopButton),
         )
     }
+}
+
+/** The backing's buttons at the end of [StepControls], each with the room it takes as it comes and goes. */
+private class BackingRooms(
+    val backingRoom: Dp,
+    val backingButton: @Composable () -> Unit,
+    val stopRoom: Dp,
+    val stopButton: @Composable () -> Unit,
+) {
+    val room get() = backingRoom + stopRoom
 }
 
 /**
@@ -215,8 +227,7 @@ private fun BoxScope.StepColumn(
     back: StepButtonLook,
     forward: StepButtonLook,
     contentPadding: PaddingValues,
-    backingRoom: Dp,
-    backingButton: @Composable () -> Unit,
+    backing: BackingRooms,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     StepProgressIndicator(
@@ -225,17 +236,25 @@ private fun BoxScope.StepColumn(
             .padding(
                 top = contentPadding.calculateTopPadding() + STEP_BUTTON_SIZE + STEP_BUTTON_GAP,
                 end = contentPadding.calculateEndPadding(layoutDirection),
-                bottom = contentPadding.calculateBottomPadding() + STEP_BUTTON_SIZE + STEP_BUTTON_GAP + backingRoom,
+                bottom = contentPadding.calculateBottomPadding() + STEP_BUTTON_SIZE + STEP_BUTTON_GAP + backing.room,
             )
             .width(STEP_BUTTON_SIZE)
             .fillMaxHeight(),
         stepper = stepper,
     )
+    // Centred under the next button, narrower than the column; before the backing's button, which is read as the last.
+    Box(
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .padding(bottom = contentPadding.calculateBottomPadding() + backing.backingRoom, end = contentPadding.calculateEndPadding(layoutDirection))
+            .width(STEP_BUTTON_SIZE),
+        contentAlignment = Alignment.BottomCenter,
+    ) { backing.stopButton() }
     Box(
         modifier = Modifier
             .align(Alignment.BottomEnd)
             .padding(bottom = contentPadding.calculateBottomPadding(), end = contentPadding.calculateEndPadding(layoutDirection)),
-    ) { backingButton() }
+    ) { backing.backingButton() }
     StepButton(
         modifier = Modifier
             .align(Alignment.TopEnd)
@@ -246,7 +265,7 @@ private fun BoxScope.StepColumn(
     StepButton(
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(bottom = contentPadding.calculateBottomPadding() + backingRoom, end = contentPadding.calculateEndPadding(layoutDirection)),
+            .padding(bottom = contentPadding.calculateBottomPadding() + backing.room, end = contentPadding.calculateEndPadding(layoutDirection)),
         look = forward,
         icon = painterResource(Res.drawable.ic_move_down),
     )
@@ -260,8 +279,7 @@ private fun BoxScope.StepRow(
     forward: StepButtonLook,
     contentPadding: PaddingValues,
     rowDirection: LayoutDirection,
-    backingRoom: Dp,
-    backingButton: @Composable () -> Unit,
+    backing: BackingRooms,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     // The screen's end is the row's end where the row reads as the screen does, else its start.
@@ -278,7 +296,10 @@ private fun BoxScope.StepRow(
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (!isBackingLast) BackingSlot(room = backingRoom, isFirst = true, backingButton = backingButton)
+            if (!isBackingLast) {
+                BackingSlot(room = backing.backingRoom, isFirst = true, button = backing.backingButton)
+                BackingSlot(room = backing.stopRoom, isFirst = true, button = backing.stopButton)
+            }
             // Each button keeps its room while it is gone, so the dots stay centered between where the two would be.
             Box(modifier = Modifier.size(STEP_BUTTON_SIZE)) { StepButton(look = back, icon = painterResource(Res.drawable.ic_move_up)) }
             StepProgressIndicator(
@@ -290,27 +311,32 @@ private fun BoxScope.StepRow(
                 isHorizontal = true,
             )
             Box(modifier = Modifier.size(STEP_BUTTON_SIZE)) { StepButton(look = forward, icon = painterResource(Res.drawable.ic_move_down)) }
-            if (isBackingLast) BackingSlot(room = backingRoom, isFirst = false, backingButton = backingButton)
+            if (isBackingLast) {
+                BackingSlot(room = backing.stopRoom, isFirst = false, button = backing.stopButton)
+                BackingSlot(room = backing.backingRoom, isFirst = false, button = backing.backingButton)
+            }
         }
     }
 }
 
 /**
- * The room of the backing's button in [StepRow], [room] wide as it opens and closes: the button kept whole at the row's
- * edge, its first item ([isFirst]) or its last, a gap between it and the step button beside it.
+ * The room of one of the backing's buttons in [StepRow], [room] wide as it opens and closes: the [button] kept whole and
+ * centred on the row's line towards its edge, at its start ([isFirst]) or its end, a gap between it and the button
+ * beside it on the inner side.
  */
 @Composable
 private fun BackingSlot(
     room: Dp,
     isFirst: Boolean,
-    backingButton: @Composable () -> Unit,
+    button: @Composable () -> Unit,
 ) = Box(
     modifier = Modifier
         .width(room)
         .height(STEP_BUTTON_SIZE)
         .wrapContentWidth(align = if (isFirst) Alignment.Start else Alignment.End, unbounded = true)
         .padding(start = if (isFirst) 0.dp else STEP_BUTTON_GAP, end = if (isFirst) STEP_BUTTON_GAP else 0.dp),
-) { backingButton() }
+    contentAlignment = Alignment.CenterStart,
+) { button() }
 
 /** How much room the backing's button takes beside the step buttons: its own and a gap. */
 private val BACKING_BUTTON_ROOM = STEP_BUTTON_SIZE + STEP_BUTTON_GAP

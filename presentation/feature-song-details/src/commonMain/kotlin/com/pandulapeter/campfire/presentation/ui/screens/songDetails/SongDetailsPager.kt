@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.AutoScrollControls
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.stepOnTap
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,8 +50,8 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
  *
  * A song laid out in one column that scrolls by itself ([SongDetailsSteps.isContinuous]) has no step buttons and no dots: their column
  * holds the controls of the scroll instead ([AutoScrollControls]). Songs turned a column at a time have them in a row
- * along the bottom instead ([StepControls]). Their last is the song's backing's play and stop wherever the song has one
- * ([SongBackingButton]), the halo behind the songs inviting the reader to it ([songBackingInvitation]).
+ * along the bottom instead ([StepControls]). Their last is the song's backing's play and pause wherever the song has one
+ * ([SongBackingButton]), its stop just before it while it plays or is paused ([SongBackingStopButton]), the halo behind the songs inviting the reader to it ([songBackingInvitation]).
  */
 @Composable
 internal fun SongDetailsPager(
@@ -137,40 +135,12 @@ internal fun SongDetailsPager(
         )
     }
     val controlsPadding = stepControlsPadding(pagePadding, layoutDirection)
-    val coroutineScope = rememberCoroutineScope()
-    val backing = dock.backing
-    val backingFileName = dock.songKey
-    val hasBackingButton = dock.rows.hasBackingButton && backing != null && backingFileName != null
-    StepControls(
-        isNudging = steps.isContinuous,
+    SongControlsOverPages(
+        steps = steps,
+        dock = dock,
         isRow = !steps.isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
-        stepper = steps.current.stepper,
-        isSongScrollable = steps.isSongScrollable,
-        canStepBackInSong = steps.canStepBackInSong,
-        canStepForwardInSong = steps.canStepForwardInSong,
-        hasPreviousSong = steps.hasPreviousSongToStepTo,
-        hasNextSong = steps.hasNextSongToStepTo,
         contentPadding = controlsPadding,
-        onStepBack = { steps.stepBack(null) },
-        onStepForward = { steps.stepForward(null) },
-        onBackToTop = { coroutineScope.scrollBackToTop(steps.current.scrollState, "a long press on the step back button") },
-        hasBackingButton = hasBackingButton,
-        backingButton = {
-            if (backing != null && backingFileName != null) {
-                SongBackingButton(
-                    isVisible = hasBackingButton,
-                    backing = backing,
-                    fileName = backingFileName,
-                    onPressed = preferencesController::rememberSongBackingPlayed,
-                    onCentered = { invitation.buttonCenter = it },
-                )
-            }
-        },
-    )
-    AutoScrollControls(
-        isVisible = steps.isContinuous && steps.isSongScrollable,
-        autoScrolling = steps.autoScrolling,
-        contentPadding = controlsPadding,
-        hasBackingButton = hasBackingButton,
+        invitation = invitation,
+        preferencesController = preferencesController,
     )
 }

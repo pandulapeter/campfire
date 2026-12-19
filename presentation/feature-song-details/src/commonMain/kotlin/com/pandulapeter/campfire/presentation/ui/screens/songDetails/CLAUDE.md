@@ -98,9 +98,11 @@ a song's styles: they are picked and edited on the song editor's Visual pane alo
   that leaves sections out keeps it, since it plays), there from the screen's first frame, then grown and shrunk as the
   pager turns, the step buttons gliding. It plays from the start, a section's chip from its section; it pauses, and
   plays again from the start of the bar heard after the count-in (`SongBackingPlayback.pause`, tested: a player comes
-  back in on beat one, and no stopped engine session is kept), never from the sample it stopped on. The way back to the
-  start is a section's chip, the chip heard the only stop; a tab looping alone stops, having no place to come back to.
-  The pause is forgotten by another song shown, a stop, a section played, a new text, and the screen left.
+  back in on beat one, and no stopped engine session is kept), never from the sample it stopped on. Paused, the page
+  keeps its dimming and the bar it comes in at lit (`ui/songView`), and a scroll by hand forgets nothing. **Stop is a
+  button of its own**, smaller, just before it while the backing plays or is paused (a tab looping alone stops from its
+  own button and has none): a plain stop, the page back at the song's start; restarting is the first chip's. The pause
+  is forgotten by another song shown, a stop, a section played, a new text, and the screen left.
   A screen reader hears the part heard in a polite live region only as the backing starts, never per part.
 - **The Metronome and Backing screens' halo** points at it until it is first pressed on the device
   (`isSongBackingPlayed`; a chip or Space playing only drains it for now), and only on a song whose backing plays every

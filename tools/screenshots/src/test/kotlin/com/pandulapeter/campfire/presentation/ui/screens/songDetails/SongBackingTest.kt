@@ -60,9 +60,10 @@ internal class SongBackingTest {
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         assertEquals(2, (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!.bars, "The engine was not handed the grid’s bars.")
-        // The section's chip stops and the backing's own button pauses; the tempo chip's stays the click's.
+        // The section's chip and the stop beside the backing's own button stop, that button pauses; the tempo chip's stays
+        // the click's.
         val stop = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 1 && onAllNodes(pauseButton()).fetchSemanticsNodes().size == 1 }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 2 && onAllNodes(pauseButton()).fetchSemanticsNodes().size == 1 }
         onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).assertExists("The click's button became the backing's.")
         metronome.beat(beatIndex = 0, accompanimentBar = 0)
         waitForIdle()

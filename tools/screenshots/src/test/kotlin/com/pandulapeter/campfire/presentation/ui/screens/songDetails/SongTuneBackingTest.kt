@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -145,6 +146,29 @@ internal class SongTuneBackingTest {
         metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS + 2)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { clefInkOf(tune) > written + DIMMED_BY }
         metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { clefInkOf(tune) < written + DIMMED_BY / 2 }
+    }
+
+    @Test
+    fun `a pause keeps a tune’s played bars dimmed until the stop button clears them`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size == 2 }
+        val tune = hasContentDescription("Amazing Grace", substring = true)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(tune).fetchSemanticsNodes().isNotEmpty() }
+        val written = clefInkOf(tune)
+        onAllNodes(playButton()).onLast().performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.accompaniment() != null }
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS + 2)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { clefInkOf(tune) > written + DIMMED_BY }
+        onNode(hasContentDescription(string(Res.string.song_details_backing_pause)) and hasClickAction()).performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+        mainClock.advanceTimeBy(1_000)
+        assertTrue(clefInkOf(tune) > written + DIMMED_BY, "The pause did not keep the tune's played bars dimmed.")
+        // Paused, no chip shows stop: the one left is the backing's own stop button.
+        onNode(stopButton()).performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { clefInkOf(tune) < written + DIMMED_BY / 2 }
     }
 

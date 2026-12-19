@@ -20,6 +20,15 @@ internal val PAGE_HORIZONTAL_PADDING = 8.dp
 internal val STEP_BUTTON_SIZE = 40.dp
 internal val STEP_BUTTON_GAP = 8.dp
 
+/**
+ * The backing's stop button's, smaller than the step buttons beside it: a control pressed once at a song's end, set apart
+ * from the play and pause pressed throughout, and narrow enough to keep the step buttons' column as wide as it is.
+ */
+internal val BACKING_STOP_SIZE = 32.dp
+
+/** How much room the backing's stop button takes beside the step buttons while it is there: its own and a gap. */
+internal val BACKING_STOP_ROOM = BACKING_STOP_SIZE + STEP_BUTTON_GAP
+
 /** How far the step buttons are from the bottom of the pages, above the setlist's pager bar where there is one. */
 internal val STEP_BUTTON_EDGE_MARGIN = 8.dp
 
