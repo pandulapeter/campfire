@@ -10,30 +10,26 @@
 package com.pandulapeter.campfire.presentation.ui.components.list
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import com.pandulapeter.campfire.presentation.ui.components.ROW_SHAPE_INSET
+import com.pandulapeter.campfire.presentation.ui.components.forwardingPresses
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 import kotlin.math.roundToInt
@@ -96,22 +92,11 @@ fun SectionHeaderTouchArea(
     pressOrigin: () -> Offset = { Offset.Zero },
     onClick: () -> Unit,
 ) {
-    val currentOnClick by rememberUpdatedState(onClick)
-    val currentPressOrigin by rememberUpdatedState(pressOrigin)
     Box(
         modifier = modifier
             .pointerHoverIcon(PointerIcon.Hand)
             .hoverable(interactionSource)
-            .pointerInput(interactionSource) {
-                detectTapGestures(
-                    onPress = { offset ->
-                        val press = PressInteraction.Press(offset + currentPressOrigin())
-                        interactionSource.emit(press)
-                        interactionSource.emit(if (tryAwaitRelease()) PressInteraction.Release(press) else PressInteraction.Cancel(press))
-                    },
-                    onTap = { currentOnClick() },
-                )
-            },
+            .forwardingPresses(interactionSource = interactionSource, pressOrigin = pressOrigin, onTap = onClick),
     ) {
         if (isPressDrawn) {
             Box(

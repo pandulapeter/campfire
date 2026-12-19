@@ -9,15 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +29,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisibility
+import com.pandulapeter.campfire.presentation.ui.components.forwardingPresses
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 
 /**
@@ -57,27 +54,11 @@ internal fun SongBackingStopButton(
         backing.playback.stop(fileName)
         onStopped()
     }
-    val currentOnClick by rememberUpdatedState(onClick)
     Box(
         modifier = modifier
             .requiredSize(BACKING_STOP_TARGET)
             // The room around the button presses it; screen readers and the keyboard find the button itself.
-            .then(
-                if (isVisible) {
-                    Modifier.pointerInput(interactionSource) {
-                        detectTapGestures(
-                            onPress = { offset ->
-                                val press = PressInteraction.Press(offset)
-                                interactionSource.emit(press)
-                                interactionSource.emit(if (tryAwaitRelease()) PressInteraction.Release(press) else PressInteraction.Cancel(press))
-                            },
-                            onTap = { currentOnClick() },
-                        )
-                    }
-                } else {
-                    Modifier
-                },
-            ),
+            .then(if (isVisible) Modifier.forwardingPresses(interactionSource = interactionSource, onTap = onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         FloatingControlVisibility(isVisible = isVisible, shape = CircleShape) {
