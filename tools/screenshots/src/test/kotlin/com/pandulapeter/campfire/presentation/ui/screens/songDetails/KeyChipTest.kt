@@ -56,4 +56,17 @@ internal class KeyChipTest {
         pressBack()
         waitUntil { onAllNodes(capoTwo).fetchSemanticsNodes().isEmpty() }
     }
+
+    @Test
+    fun `a song with a capo and no chords shows the capo alone on the key chip`() = runAppTest(
+        libraryFiles = mapOf(CAPO_SONG_PATH to "{title: $CAPO_SONG_TITLE}\n{artist: Campfire Tests}\n{capo: 2}\n\nWords over a capo, no chord named\n".encodeToByteArray()),
+    ) {
+        openSong(CAPO_SONG_TITLE)
+        // The chip is read as one description, which names no key the song has not got: the capo is all it says.
+        val chip = hasContentDescription(string(Res.string.song_details_capo, 2)) and opensPlayingSheet()
+        waitUntil { onAllNodes(chip).fetchSemanticsNodes().isNotEmpty() }
+    }
 }
+
+private const val CAPO_SONG_TITLE = "Words Over a Capo"
+private const val CAPO_SONG_PATH = "songs/campfire_tests-words_over_a_capo.cho"
