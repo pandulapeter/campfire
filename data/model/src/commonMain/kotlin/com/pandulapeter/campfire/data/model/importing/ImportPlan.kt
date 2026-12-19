@@ -101,6 +101,12 @@ data class ImportPlan(
         val pageTitle: String? = null,
         val pageArtist: String? = null,
         /**
+         * For every song of a page's text ([ImportedFile.isPageText]) the page model read only to its cap: the lines it
+         * read, past which the rest of the text was left out unread. What the review and the new song's editor say; null
+         * where nothing was cut.
+         */
+        val cutAfterLines: Int? = null,
+        /**
          * A song of the library's own, [Status.IDENTICAL], listed only because the batch brought files it names and the
          * library lacks ([images]), which the import puts back; nothing of the song itself arrived.
          */

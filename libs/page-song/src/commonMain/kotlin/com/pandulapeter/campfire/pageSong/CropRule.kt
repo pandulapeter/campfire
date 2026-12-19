@@ -30,8 +30,17 @@ internal const val MIN_SONG_LINES = 4
  * the few printed lines between two of them ([STAFF_GAP] at most: a part's name, `(Guitar 1)`, a player's note): a page
  * that prints a long tab between players' notes (Ultimate Guitar's) loses the model's sense of where the song goes on,
  * and a staff, or what is printed between two, is next to never a page's clutter.
+ *
+ * [isUnreadPrinted] says whether any line past the scored ones prints something (only [PageSong.crop] has their text): a
+ * crop holding a song then left it out, and says so ([PageCrop.isCut]).
  */
-internal fun cropOf(scores: List<PageLineScores>, lineCount: Int, blankLines: Set<Int>, staffLines: Set<Int> = emptySet()): PageCrop {
+internal fun cropOf(
+    scores: List<PageLineScores>,
+    lineCount: Int,
+    blankLines: Set<Int>,
+    staffLines: Set<Int> = emptySet(),
+    isUnreadPrinted: Boolean = false,
+): PageCrop {
     val labels = scores.map { it.label }
     val kept = scores.indices.filter { index ->
         index !in blankLines && (
@@ -54,6 +63,7 @@ internal fun cropOf(scores: List<PageLineScores>, lineCount: Int, blankLines: Se
         artistLine = artistLine,
         headerLines = if (holdsSong && firstSongLine != null) headerLinesOf(listOfNotNull(titleLine, artistLine), kept, firstSongLine) else emptyList(),
         scores = scores,
+        isCut = holdsSong && isUnreadPrinted,
     )
 }
 

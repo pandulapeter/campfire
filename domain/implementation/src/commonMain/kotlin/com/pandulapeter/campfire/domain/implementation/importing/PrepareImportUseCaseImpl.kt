@@ -236,6 +236,7 @@ internal class PrepareImportUseCaseImpl(
             val original = if (isDocument) null else file.bytes.decodeImportedSongText()
             var wholePage: List<String>? = null
             var croppedPage: PageTextCrop.ConvertedPage? = null
+            var cutAfterLines: Int? = null
             val converted = when {
                 isDocument -> {
                     val extracted = documentRepository.extract(file)
@@ -260,7 +261,7 @@ internal class PrepareImportUseCaseImpl(
                         ?.takeUnless { converted ->
                             PageTextCrop.isOnlyTheHeaderDropped(whole, cropped, converted).also { if (it) logger.log("Page crop: only the header left out, converted whole") }
                         }
-                        ?.also { wholePage = whole; croppedPage = it }?.songs ?: whole
+                        ?.also { wholePage = whole; croppedPage = it; cutAfterLines = cropped.cutAfterLines }?.songs ?: whole
                 }
                 else -> listOf(original!!)
             }
@@ -305,6 +306,7 @@ internal class PrepareImportUseCaseImpl(
                     wholePageText = wholePageText?.takeIf { it != text },
                     pageTitle = croppedPage?.title?.takeIf { parts.size == 1 },
                     pageArtist = croppedPage?.artist?.takeIf { parts.size == 1 },
+                    cutAfterLines = cutAfterLines,
                 )
             }
             // Formatting adds section separators and a final newline; keep the resulting text within the same

@@ -220,6 +220,10 @@
         <item quantity="one">One file you imported from this link before is updated to the shared version. Choose Keep both to keep your own changes.</item>
         <item quantity="other">%1$d files you imported from this link before are updated to the shared version. Choose Keep both to keep your own changes.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">Only the first line of the text was read. The rest was left out.</item>
+        <item quantity="other">Only the first %1$d lines of the text were read. The rest was left out.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">Import %1$d file</item>
         <item quantity="other">Import %1$d files</item>
@@ -1295,6 +1299,10 @@
     <string name="song_editor_show_shortcuts">Show shortcuts</string>
     <string name="song_editor_hide_shortcuts">Hide shortcuts</string>
     <string name="song_editor_page_cropped">Page clutter removed</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">Cut after the first line</item>
+        <item quantity="other">Cut after %1$d lines</item>
+    </plurals>
     <string name="song_editor_use_whole_page">Use the whole page</string>
     <string name="song_editor_keep_cropped">Keep only the song</string>
     <string name="song_editor_chord_lines_above">Chords above the lyrics</string>

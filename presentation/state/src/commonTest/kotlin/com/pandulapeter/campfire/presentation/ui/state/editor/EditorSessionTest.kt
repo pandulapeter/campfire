@@ -460,6 +460,21 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `a page cut at the model’s cap says so while its whole page is offered`() = runTest {
+        val fixture = fixture()
+        fixture.session.openNewSongEditor(croppedPage().copy(cutAfterLines = 1500), null)
+        runCurrent()
+        assertNotNull(fixture.session.wholePage.wholePageDraft.value)
+        assertEquals(1500, fixture.session.wholePage.cutAfterLines.value)
+        fixture.session.wholePage.dismiss()
+        runCurrent()
+        assertNull(fixture.session.wholePage.wholePageDraft.value)
+        fixture.session.openNewSongEditor(croppedPage(), null)
+        runCurrent()
+        assertNull(fixture.session.wholePage.cutAfterLines.value)
+    }
+
+    @Test
     fun `using the whole page hands it to the editor and ends the offer`() = runTest {
         val fixture = fixture()
         fixture.session.openNewSongEditor(croppedPage(), null)

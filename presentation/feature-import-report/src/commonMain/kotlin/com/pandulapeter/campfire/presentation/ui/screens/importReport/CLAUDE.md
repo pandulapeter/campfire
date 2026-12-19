@@ -50,7 +50,9 @@ Importing, Finished), crossfading rather than replacing dialogs. What the review
   **Deselect all** text button (never a row with a box, which reads as one more file); the taken names' Keep both /
   Replace for all sits under it. Both act on the rows shown and appear only while two or more are. **Import N files**
   is inert at zero, absent where nothing can be ticked; a Replace is confirmed first, and a batch arriving meanwhile
-  joins only once it is answered (imported after the review if Replace wrote it).
+  joins only once it is answered (imported after the review if Replace wrote it). A pasted or shared text the page
+  model read only to its cap (1,500 lines, `libs/page-song`) says so in a line under the counts; a new song's editor
+  says it on Use the whole page's banner.
 - A shared link's review starts on **Replace** only the taken names an earlier import of the same link (by its service's
   file id, `SharedLink.importKey`, which another link cannot borrow) wrote under its own names on this device, with a
   line saying so; every other taken name starts on Keep both, since it may be the recipient's own song. The record is

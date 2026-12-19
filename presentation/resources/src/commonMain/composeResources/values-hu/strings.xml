@@ -220,6 +220,10 @@
         <item quantity="one">Egy fájl, amelyet korábban ebből a linkből importáltál, a megosztott változatra frissül. Ha a saját módosításaidat is megtartanád, válaszd a „Maradjon mindkettő” lehetőséget.</item>
         <item quantity="other">%1$d fájl, amelyet korábban ebből a linkből importáltál, a megosztott változatra frissül. Ha a saját módosításaidat is megtartanád, válaszd a „Maradjon mindkettő” lehetőséget.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">Csak a szöveg első sora lett beolvasva, a többi kimaradt.</item>
+        <item quantity="other">Csak a szöveg első %1$d sora lett beolvasva, a többi kimaradt.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">%1$d fájl importálása</item>
         <item quantity="other">%1$d fájl importálása</item>
@@ -1284,6 +1288,10 @@
     <string name="song_editor_show_shortcuts">Gyorsgombok megjelenítése</string>
     <string name="song_editor_hide_shortcuts">Gyorsgombok elrejtése</string>
     <string name="song_editor_page_cropped">Az oldal fölösleges részei kihagyva</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">Az első sor után levágva</item>
+        <item quantity="other">%1$d sor után levágva</item>
+    </plurals>
     <string name="song_editor_use_whole_page">A teljes oldal használata</string>
     <string name="song_editor_keep_cropped">Csak a dal megtartása</string>
     <string name="song_editor_chord_lines_above">Akkordok a szöveg fölött</string>

@@ -40,6 +40,6 @@ internal class FakePageCropper(
     }
 }
 
-/** A crop keeping [kept], with [headerLines] heading the song. */
-internal fun songLines(vararg kept: Int, titleLine: Int? = null, artistLine: Int? = null, headerLines: List<Int> = emptyList()) =
-    PageSongLines(keptLines = kept.toList(), titleLine = titleLine, artistLine = artistLine, headerLines = headerLines)
+/** A crop keeping [kept], with [headerLines] heading the song, and with [isCut] leaving out lines past the model's cap. */
+internal fun songLines(vararg kept: Int, titleLine: Int? = null, artistLine: Int? = null, headerLines: List<Int> = emptyList(), isCut: Boolean = false) =
+    PageSongLines(keptLines = kept.toList(), titleLine = titleLine, artistLine = artistLine, headerLines = headerLines, isCut = isCut)

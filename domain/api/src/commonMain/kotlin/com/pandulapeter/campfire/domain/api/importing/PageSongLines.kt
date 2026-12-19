@@ -22,12 +22,14 @@ import com.pandulapeter.campfire.pageSong.PageCrop
  * @param artistLine the line the model reads as the song's artist, if any.
  * @param headerLines those of [titleLine] and [artistLine] that head the song (`PageCrop.headerLines`), which the import
  * reads as its title and artist and leaves out of it; the others stay in the song, since they may be lines of it.
+ * @param isCut `PageCrop.isCut`: lines past the model's cap were left out unread.
  */
 data class PageSongLines(
     val keptLines: List<Int>,
     val titleLine: Int?,
     val artistLine: Int?,
     val headerLines: List<Int>,
+    val isCut: Boolean = false,
 ) {
     companion object {
 
@@ -37,6 +39,7 @@ data class PageSongLines(
             titleLine = crop.titleLine,
             artistLine = crop.artistLine,
             headerLines = crop.headerLines,
+            isCut = crop.isCut,
         )
     }
 }

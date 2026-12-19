@@ -249,6 +249,11 @@
         <item quantity="few">%1$d файли, раніше імпортовані за цим посиланням, буде оновлено до спільної версії. Вибери «Зберегти обидва», щоб не втратити власних змін.</item>
         <item quantity="other">%1$d файлів, раніше імпортованих за цим посиланням, буде оновлено до спільної версії. Вибери «Зберегти обидва», щоб не втратити власних змін.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">Прочитано лише початок тексту: %1$d рядок. Решту пропущено.</item>
+        <item quantity="few">Прочитано лише початок тексту: %1$d рядки. Решту пропущено.</item>
+        <item quantity="other">Прочитано лише початок тексту: %1$d рядків. Решту пропущено.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">Імпортувати %1$d файл</item>
         <item quantity="few">Імпортувати %1$d файли</item>
@@ -1339,6 +1344,11 @@
     <string name="song_editor_show_shortcuts">Показати комбінації клавіш</string>
     <string name="song_editor_hide_shortcuts">Сховати комбінації клавіш</string>
     <string name="song_editor_page_cropped">Зайве зі сторінки прибрано</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">Обрізано після %1$d рядка</item>
+        <item quantity="few">Обрізано після %1$d рядків</item>
+        <item quantity="other">Обрізано після %1$d рядків</item>
+    </plurals>
     <string name="song_editor_use_whole_page">Використати всю сторінку</string>
     <string name="song_editor_keep_cropped">Залишити лише пісню</string>
     <string name="song_editor_chord_lines_above">Акорди над текстом</string>

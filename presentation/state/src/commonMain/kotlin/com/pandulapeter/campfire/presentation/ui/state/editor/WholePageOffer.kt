@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.presentation.ui.state.asState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 
 /**
@@ -33,6 +34,14 @@ class WholePageOffer(
     private val emitEdit: (EditorTextEdit) -> Unit,
 ) {
     private val offered = MutableStateFlow<Offer?>(null)
+    private val _cutAfterLines = MutableStateFlow<Int?>(null)
+
+    /**
+     * Of the page last offered: the lines the page model read where it left the rest of the page out unread
+     * (`ImportPlan.SongEntry.cutAfterLines`), null where it cut nothing. Set by [offer] and kept once the offer is gone,
+     * so the banner's sentence holds while it slides away; read only while [wholePageDraft] stands.
+     */
+    val cutAfterLines: StateFlow<Int?> = _cutAfterLines.asStateFlow()
 
     /** The whole page as the editor's text, while it is offered; null otherwise. */
     val wholePageDraft: StateFlow<String?> = combine(offered, editorDraft) { offer, draft ->
@@ -47,8 +56,10 @@ class WholePageOffer(
     /**
      * Offers [wholePageDraft] to the new song's editor of [editorKey] that has just been given [draft], or withdraws any offer where it is
      * null. Called after the editor's draft is [draft], or the offer would be taken for one the text has moved away from.
+     * [cutAfterLines] is the page's [WholePageOffer.cutAfterLines].
      */
-    fun offer(editorKey: String, draft: String, wholePageDraft: String?) {
+    fun offer(editorKey: String, draft: String, wholePageDraft: String?, cutAfterLines: Int?) {
+        _cutAfterLines.value = cutAfterLines
         offered.value = wholePageDraft?.takeIf { it != draft }?.let { Offer(editorKey = editorKey, draft = draft, wholePageDraft = it) }
     }
 

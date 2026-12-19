@@ -220,6 +220,10 @@
         <item quantity="one">Eine Datei, die du schon einmal über diesen Link importiert hast, wird auf die geteilte Version aktualisiert. Wähle „Beide behalten“, um deine eigenen Änderungen zu behalten.</item>
         <item quantity="other">%1$d Dateien, die du schon einmal über diesen Link importiert hast, werden auf die geteilte Version aktualisiert. Wähle „Beide behalten“, um deine eigenen Änderungen zu behalten.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">Nur die erste Zeile des Textes wurde gelesen. Der Rest wurde weggelassen.</item>
+        <item quantity="other">Nur die ersten %1$d Zeilen des Textes wurden gelesen. Der Rest wurde weggelassen.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">%1$d Datei importieren</item>
         <item quantity="other">%1$d Dateien importieren</item>
@@ -1285,6 +1289,10 @@
     <string name="song_editor_show_shortcuts">Tastenkürzel einblenden</string>
     <string name="song_editor_hide_shortcuts">Tastenkürzel ausblenden</string>
     <string name="song_editor_page_cropped">Seitenballast entfernt</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">Nach der ersten Zeile abgeschnitten</item>
+        <item quantity="other">Nach %1$d Zeilen abgeschnitten</item>
+    </plurals>
     <string name="song_editor_use_whole_page">Ganze Seite verwenden</string>
     <string name="song_editor_keep_cropped">Nur das Lied behalten</string>
     <string name="song_editor_chord_lines_above">Akkorde über dem Text</string>

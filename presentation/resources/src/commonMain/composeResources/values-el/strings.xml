@@ -220,6 +220,10 @@
         <item quantity="one">Ένα αρχείο που είχες εισαγάγει από αυτόν τον σύνδεσμο ενημερώνεται στην κοινόχρηστη έκδοση. Επίλεξε «Και τα δύο» για να κρατήσεις τις δικές σου αλλαγές.</item>
         <item quantity="other">%1$d αρχεία που είχες εισαγάγει από αυτόν τον σύνδεσμο ενημερώνονται στην κοινόχρηστη έκδοση. Επίλεξε «Και τα δύο» για να κρατήσεις τις δικές σου αλλαγές.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">Διαβάστηκε μόνο η πρώτη γραμμή του κειμένου. Το υπόλοιπο παραλείφθηκε.</item>
+        <item quantity="other">Διαβάστηκαν μόνο οι πρώτες %1$d γραμμές του κειμένου. Το υπόλοιπο παραλείφθηκε.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">Εισαγωγή %1$d αρχείου</item>
         <item quantity="other">Εισαγωγή %1$d αρχείων</item>
@@ -1285,6 +1289,10 @@
     <string name="song_editor_show_shortcuts">Εμφάνιση συντομεύσεων</string>
     <string name="song_editor_hide_shortcuts">Απόκρυψη συντομεύσεων</string>
     <string name="song_editor_page_cropped">Αφαιρέθηκαν τα περιττά της σελίδας</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">Κόπηκε μετά την πρώτη γραμμή</item>
+        <item quantity="other">Κόπηκε μετά από %1$d γραμμές</item>
+    </plurals>
     <string name="song_editor_use_whole_page">Χρήση όλης της σελίδας</string>
     <string name="song_editor_keep_cropped">Μόνο το τραγούδι</string>
     <string name="song_editor_chord_lines_above">Συγχορδίες πάνω από τους στίχους</string>

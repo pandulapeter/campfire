@@ -220,6 +220,10 @@
         <item quantity="one">Eén bestand dat je eerder via deze link hebt geïmporteerd, wordt bijgewerkt naar de gedeelde versie. Kies Beide houden om je eigen wijzigingen te bewaren.</item>
         <item quantity="other">%1$d bestanden die je eerder via deze link hebt geïmporteerd, worden bijgewerkt naar de gedeelde versie. Kies Beide houden om je eigen wijzigingen te bewaren.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">Alleen de eerste regel van de tekst is gelezen. De rest is weggelaten.</item>
+        <item quantity="other">Alleen de eerste %1$d regels van de tekst zijn gelezen. De rest is weggelaten.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">%1$d bestand importeren</item>
         <item quantity="other">%1$d bestanden importeren</item>
@@ -1285,6 +1289,10 @@
     <string name="song_editor_show_shortcuts">Sneltoetsen tonen</string>
     <string name="song_editor_hide_shortcuts">Sneltoetsen verbergen</string>
     <string name="song_editor_page_cropped">Overbodige paginatekst verwijderd</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">Afgekapt na de eerste regel</item>
+        <item quantity="other">Afgekapt na %1$d regels</item>
+    </plurals>
     <string name="song_editor_use_whole_page">Hele pagina gebruiken</string>
     <string name="song_editor_keep_cropped">Alleen het nummer houden</string>
     <string name="song_editor_chord_lines_above">Akkoorden boven de tekst</string>

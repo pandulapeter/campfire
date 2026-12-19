@@ -34,11 +34,19 @@ public class PageSong(
 
     /**
      * Labels the first [MAX_LINES] of [lines] and crops them; lines past that are kept only in a crop holding no song, which
-     * keeps every line, as a song is rarely that far down a page. An empty list answers a crop holding no song.
+     * keeps every line, as a song is rarely that far down a page, and a crop leaving printed ones out says so
+     * ([PageCrop.isCut]). An empty list answers a crop holding no song.
      */
     public fun crop(lines: List<PageLine>, source: PageLineSource): PageCrop {
         val read = lines.take(MAX_LINES)
-        return cropOf(scores = scoresOf(logitsOf(read, source)), lineCount = lines.size, blankLines = blankLinesOf(read), staffLines = staffLinesOf(read.map { it.text }))
+        val isUnreadPrinted = (MAX_LINES until lines.size).any { index -> !lines[index].text.all { isSpace(it.code) } }
+        return cropOf(
+            scores = scoresOf(logitsOf(read, source)),
+            lineCount = lines.size,
+            blankLines = blankLinesOf(read),
+            staffLines = staffLinesOf(read.map { it.text }),
+            isUnreadPrinted = isUnreadPrinted,
+        )
     }
 
     /** Each model's logits for each line, in the weights file's order. */
@@ -66,7 +74,10 @@ public class PageSong(
 
     public companion object {
 
-        /** How many of a page's lines are read; the rest are kept only where the model sees no song in these. */
+        /**
+         * How many of a page's lines are read; the rest are kept only where the model sees no song in these, and the crop
+         * says so ([PageCrop.isCut]).
+         */
         public const val MAX_LINES: Int = 1500
     }
 }

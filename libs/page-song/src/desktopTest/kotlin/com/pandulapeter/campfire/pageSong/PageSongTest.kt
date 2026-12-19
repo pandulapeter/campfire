@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.pageSong
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PageSongTest {
@@ -48,6 +49,15 @@ class PageSongTest {
             assertEquals(lines.indices.toList(), crop.keptLines)
         }
         assertTrue(listOfNotNull(crop.titleLine, crop.artistLine).all { it < PageSong.MAX_LINES })
+        assertEquals(crop.holdsSong, crop.isCut)
+    }
+
+    @Test
+    fun `blank lines past the cap cut nothing`() {
+        val lines = List(PageSong.MAX_LINES) { PageLine(if (it % 2 == 0) "G   D   Em   C" else "Line $it of the song") } +
+            List(20) { PageLine(" \t") }
+
+        assertFalse(pageSong.crop(lines, PageLineSource.PAGE).isCut)
     }
 
     @Test

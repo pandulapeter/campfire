@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 import com.pandulapeter.campfire.domain.api.importing.PageCropper
 import com.pandulapeter.campfire.domain.api.importing.PageSongLines
 import com.pandulapeter.campfire.domain.api.importing.pageTextLinesOf
+import com.pandulapeter.campfire.pageSong.PageSong
 import kotlinx.coroutines.CancellationException
 
 /** A page's text cropped to its song by a [PageCropper], before the chord sheet converter reads it. */
@@ -29,7 +30,9 @@ internal object PageTextCrop {
      * A page's song as the crop found it: [text], the kept lines with the lines naming the title and artist, and [body],
      * the same without the ones heading the song, which name its [title] and [artist]. Null [body] where no line heads it.
      * [droppedHead] is what the crop leaves out where that is no more than the page's first one or two printed lines, the
-     * ones straight over its first kept line (trimmed); null where it leaves out anything else.
+     * ones straight over its first kept line (trimmed); null where it leaves out anything else. [cutAfterLines] is the
+     * lines read, [PageSong.MAX_LINES], where lines past them were left out unread ([PageSongLines.isCut]); null where
+     * nothing was cut.
      */
     data class CroppedPage(
         val text: String,
@@ -37,6 +40,7 @@ internal object PageTextCrop {
         val title: String?,
         val artist: String?,
         val droppedHead: List<String>?,
+        val cutAfterLines: Int?,
     )
 
     /**
@@ -87,12 +91,14 @@ internal object PageTextCrop {
         } ?: return null
         val cropped = croppedLines(lines, found) ?: return null
         val title = found.titleLine?.takeIf { it in cropped.heading }?.let { PageTitle.of(lines[it]) }
+        if (found.isCut) logger.log("Page crop: cut after ${PageSong.MAX_LINES} of ${lines.size} lines")
         return CroppedPage(
             text = cropped.withHeader.joinToString("\n") { lines[it] },
             body = cropped.body?.joinToString("\n") { lines[it] },
             title = title?.title,
             artist = title?.artist ?: found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) },
             droppedHead = droppedHeadOf(lines, cropped.withHeader),
+            cutAfterLines = PageSong.MAX_LINES.takeIf { found.isCut },
         )
     }
 

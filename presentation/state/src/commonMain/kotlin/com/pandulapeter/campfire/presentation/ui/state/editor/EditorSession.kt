@@ -183,7 +183,7 @@ class EditorSession(
         val draft = editorTextOf(useCases.newSongDraft(text, pageSuggestion, songRenderer::writtenKeyOfText))
         val editor = CampfireDestination.SongEditor.newSong()
         _editorDraft.value = SongContent(fileName = NEW_SONG_FILE_NAME, text = draft)
-        wholePage.offer(editorKey = editor.contentKey, draft = draft, wholePageDraft = song.wholePageText?.let { editorTextOf(useCases.newSongDraft(it, suggestion, songRenderer::writtenKeyOfText)) })
+        wholePage.offer(editorKey = editor.contentKey, draft = draft, wholePageDraft = song.wholePageText?.let { editorTextOf(useCases.newSongDraft(it, suggestion, songRenderer::writtenKeyOfText)) }, cutAfterLines = song.cutAfterLines)
         retainedEditorField = editor.contentKey to TextFieldState(initialText = draft, initialSelection = placeholderTitleSelection(draft, pageSuggestion?.title?.ifBlank { null } ?: placeholderTitle))
         updateBackStack {
             if (lastOrNull().let { it is CampfireDestination.SongEditor || it == CampfireDestination.ImportReport }) removeAt(lastIndex)

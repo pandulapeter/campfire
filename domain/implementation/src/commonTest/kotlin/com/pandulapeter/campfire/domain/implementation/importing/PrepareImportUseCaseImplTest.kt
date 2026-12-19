@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.testSetlist
 import com.pandulapeter.campfire.chordpro.convert.ChordSheet
+import com.pandulapeter.campfire.pageSong.PageSong
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
@@ -393,6 +394,17 @@ class PrepareImportUseCaseImplTest {
         val song = plan.songs.single()
         assertEquals("Dropped Song", song.title)
         assertNull(song.wholePageText)
+        assertNull(song.cutAfterLines)
+    }
+
+    @Test
+    fun `every song of a page cut at the cap says so`() = runTest {
+        val cut = prepare(pageCropper = FakePageCropper { songLines(3, 4, 6, 7, isCut = true) })(listOf(page(PAGE)))
+        val whole = prepare(pageCropper = FakePageCropper { songLines(3, 4, 6, 7) })(listOf(page(PAGE)))
+
+        assertTrue(cut.songs.isNotEmpty())
+        assertTrue(cut.songs.all { it.cutAfterLines == PageSong.MAX_LINES })
+        assertTrue(whole.songs.all { it.cutAfterLines == null })
     }
 
     @Test

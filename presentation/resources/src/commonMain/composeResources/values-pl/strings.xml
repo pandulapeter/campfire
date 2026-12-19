@@ -244,6 +244,11 @@
         <item quantity="few">%1$d pliki zaimportowane wcześniej z tego linku zostaną zaktualizowane do udostępnionej wersji. Wybierz Zachowaj oba, aby zachować własne zmiany.</item>
         <item quantity="other">%1$d plików zaimportowanych wcześniej z tego linku zostanie zaktualizowanych do udostępnionej wersji. Wybierz Zachowaj oba, aby zachować własne zmiany.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">Odczytano tylko pierwszy wiersz tekstu. Resztę pominięto.</item>
+        <item quantity="few">Odczytano tylko pierwsze %1$d wiersze tekstu. Resztę pominięto.</item>
+        <item quantity="other">Odczytano tylko pierwszych %1$d wierszy tekstu. Resztę pominięto.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">Importuj %1$d plik</item>
         <item quantity="few">Importuj %1$d pliki</item>
@@ -1330,6 +1335,11 @@
     <string name="song_editor_show_shortcuts">Pokaż skróty</string>
     <string name="song_editor_hide_shortcuts">Ukryj skróty</string>
     <string name="song_editor_page_cropped">Usunięto zbędne elementy strony</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">Ucięto po pierwszym wierszu</item>
+        <item quantity="few">Ucięto po %1$d wierszach</item>
+        <item quantity="other">Ucięto po %1$d wierszach</item>
+    </plurals>
     <string name="song_editor_use_whole_page">Użyj całej strony</string>
     <string name="song_editor_keep_cropped">Zachowaj tylko piosenkę</string>
     <string name="song_editor_chord_lines_above">Akordy nad tekstem</string>

@@ -248,6 +248,11 @@
         <item quantity="two">שני קבצים שייבאתם בעבר מהקישור הזה יעודכנו לגרסה המשותפת. כדי לשמור על השינויים שלכם, בחרו “שמירת שניהם”.</item>
         <item quantity="other">%1$d קבצים שייבאתם בעבר מהקישור הזה יעודכנו לגרסה המשותפת. כדי לשמור על השינויים שלכם, בחרו “שמירת שניהם”.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">נקראה רק השורה הראשונה של הטקסט. השאר הושמט.</item>
+        <item quantity="two">נקראו רק שתי השורות הראשונות של הטקסט. השאר הושמט.</item>
+        <item quantity="other">נקראו רק %1$d השורות הראשונות של הטקסט. השאר הושמט.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">ייבוא קובץ אחד</item>
         <item quantity="two">ייבוא שני קבצים</item>
@@ -1337,6 +1342,11 @@
     <string name="song_editor_show_shortcuts">הצגת קיצורים</string>
     <string name="song_editor_hide_shortcuts">הסתרת קיצורים</string>
     <string name="song_editor_page_cropped">עומס הדף הוסר</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">נחתך אחרי השורה הראשונה</item>
+        <item quantity="two">נחתך אחרי שתי שורות</item>
+        <item quantity="other">נחתך אחרי %1$d שורות</item>
+    </plurals>
     <string name="song_editor_use_whole_page">שימוש בדף כולו</string>
     <string name="song_editor_keep_cropped">השארת השיר בלבד</string>
     <string name="song_editor_chord_lines_above">אקורדים מעל המילים</string>

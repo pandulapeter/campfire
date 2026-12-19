@@ -220,6 +220,10 @@
         <item quantity="one">%1$d فایل که پیش‌تر از این پیوند وارد کرده‌اید به نسخهٔ هم‌رسانی‌شده به‌روز می‌شود. برای حفظ تغییرات خودتان «نگه داشتن هر دو» را انتخاب کنید.</item>
         <item quantity="other">%1$d فایل که پیش‌تر از این پیوند وارد کرده‌اید به نسخهٔ هم‌رسانی‌شده به‌روز می‌شوند. برای حفظ تغییرات خودتان «نگه داشتن هر دو» را انتخاب کنید.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">فقط %1$d خط اول متن خوانده شد. بقیه کنار گذاشته شد.</item>
+        <item quantity="other">فقط %1$d خط اول متن خوانده شد. بقیه کنار گذاشته شد.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">وارد کردن %1$d فایل</item>
         <item quantity="other">وارد کردن %1$d فایل</item>
@@ -1295,6 +1299,10 @@
     <string name="song_editor_show_shortcuts">نمایش میان‌برها</string>
     <string name="song_editor_hide_shortcuts">پنهان کردن میان‌برها</string>
     <string name="song_editor_page_cropped">شلوغی صفحه حذف شد</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">پس از %1$d خط بریده شد</item>
+        <item quantity="other">پس از %1$d خط بریده شد</item>
+    </plurals>
     <string name="song_editor_use_whole_page">استفاده از کل صفحه</string>
     <string name="song_editor_keep_cropped">فقط آهنگ بماند</string>
     <string name="song_editor_chord_lines_above">آکوردها بالای متن</string>

@@ -247,6 +247,11 @@
         <item quantity="few">%1$d súbory, ktoré si z tohto odkazu už importoval, sa aktualizujú na zdieľanú verziu. Ak si chceš ponechať vlastné zmeny, zvoľ Ponechať oba.</item>
         <item quantity="other">%1$d súborov, ktoré si z tohto odkazu už importoval, sa aktualizuje na zdieľanú verziu. Ak si chceš ponechať vlastné zmeny, zvoľ Ponechať oba.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">Prečítaný bol len prvý riadok textu. Zvyšok bol vynechaný.</item>
+        <item quantity="few">Prečítané boli len prvé %1$d riadky textu. Zvyšok bol vynechaný.</item>
+        <item quantity="other">Prečítaných bolo len prvých %1$d riadkov textu. Zvyšok bol vynechaný.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">Importovať %1$d súbor</item>
         <item quantity="few">Importovať %1$d súbory</item>
@@ -1336,6 +1341,11 @@
     <string name="song_editor_show_shortcuts">Zobraziť skratky</string>
     <string name="song_editor_hide_shortcuts">Skryť skratky</string>
     <string name="song_editor_page_cropped">Nadbytočné časti stránky odstránené</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">Orezané po prvom riadku</item>
+        <item quantity="few">Orezané po %1$d riadkoch</item>
+        <item quantity="other">Orezané po %1$d riadkoch</item>
+    </plurals>
     <string name="song_editor_use_whole_page">Použiť celú stránku</string>
     <string name="song_editor_keep_cropped">Ponechať len pieseň</string>
     <string name="song_editor_chord_lines_above">Akordy nad textom</string>

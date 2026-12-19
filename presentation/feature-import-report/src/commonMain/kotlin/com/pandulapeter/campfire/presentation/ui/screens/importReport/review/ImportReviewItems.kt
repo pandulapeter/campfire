@@ -45,6 +45,7 @@ import com.pandulapeter.campfire.presentation.resources.import_review_conflicts
 import com.pandulapeter.campfire.presentation.resources.import_review_styles
 import com.pandulapeter.campfire.presentation.resources.import_review_setlists
 import com.pandulapeter.campfire.presentation.resources.import_review_shared_updates
+import com.pandulapeter.campfire.presentation.resources.import_review_text_cut
 import com.pandulapeter.campfire.presentation.resources.import_review_songs
 import com.pandulapeter.campfire.presentation.resources.import_status_duplicates
 import com.pandulapeter.campfire.presentation.resources.import_status_oversized
@@ -79,6 +80,7 @@ internal fun LazyListScope.reviewHeader(
 ) = item(key = "summary", contentType = "summary") {
     val summary by remember(plan) { derivedStateOf { importReviewSummary(plan, choices()) } }
     val tags by remember { derivedStateOf { choices().tags } }
+    val cutAfterLines = remember(plan) { plan.songs.firstNotNullOfOrNull { it.cutAfterLines } }
     // The search field under it keeps the other half of the gap above itself, see searchField.
     Column(modifier = ItemWidth.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp)) {
         HeaderBlock(isVisible = warning != null, isFirst = true) {
@@ -91,6 +93,9 @@ internal fun LazyListScope.reviewHeader(
         }
         HeaderBlock(isVisible = sharedLinkUpdateCount > 0) {
             ReportNote(text = pluralTextResource(Res.plurals.import_review_shared_updates, sharedLinkUpdateCount, sharedLinkUpdateCount.toString()))
+        }
+        HeaderBlock(isVisible = cutAfterLines != null) {
+            cutAfterLines?.let { ReportNote(text = pluralTextResource(Res.plurals.import_review_text_cut, it, it.toString())) }
         }
     }
 }

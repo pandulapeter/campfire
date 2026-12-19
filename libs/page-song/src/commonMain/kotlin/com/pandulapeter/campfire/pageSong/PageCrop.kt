@@ -16,7 +16,8 @@ package com.pandulapeter.campfire.pageSong
  * caller converts the page as it would without the model.
  * @param keptLines the lines to convert, in order: the song and its details, including every line the model is not sure
  * is clutter. Where the model sees a song, never a line past [PageSong.MAX_LINES], and never a blank line: the caller keeps
- * the blank lines between kept ones. Where it does not, every line, those past it included.
+ * the blank lines between kept ones ([isCut] says whether that left a printed line out). Where it does not, every line,
+ * those past it included.
  * @param titleLine the line the model reads as the song's title, if any; it is not among [keptLines] unless the model
  * also gives it a chance of being the song or its details.
  * @param artistLine the line the model reads as the song's artist, if any, kept on the same terms as [titleLine].
@@ -26,6 +27,9 @@ package com.pandulapeter.campfire.pageSong
  * Empty where the model sees no song.
  * @param scores each read line's label probabilities, one for each of the first [PageSong.MAX_LINES] lines, for tools
  * and tests; a caller deciding what to keep reads the fields above.
+ * @param isCut whether lines past [PageSong.MAX_LINES] were left out unread: the model saw a song in the lines it read,
+ * and the page goes on past them with at least one printed line, which [keptLines] then never names. False where it
+ * sees no song (every line is kept) and for [of], whose lines are all scored.
  */
 public data class PageCrop(
     val holdsSong: Boolean,
@@ -34,6 +38,7 @@ public data class PageCrop(
     val artistLine: Int?,
     val headerLines: List<Int>,
     val scores: List<PageLineScores>,
+    val isCut: Boolean = false,
 ) {
 
     public companion object {

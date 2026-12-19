@@ -131,6 +131,17 @@ class CropRuleTest {
     }
 
     @Test
+    fun `a crop holding a song with printed lines past the scored ones says it cut`() {
+        val cut = cropOf(listOf(junk, song, song, song, song), lineCount = 8, blankLines = emptySet(), isUnreadPrinted = true)
+
+        assertTrue(cut.isCut)
+        assertEquals(listOf(1, 2, 3, 4), cut.keptLines)
+        assertFalse(cropOf(listOf(junk, song, song, song, song), lineCount = 8, blankLines = emptySet(), isUnreadPrinted = false).isCut)
+        assertFalse(cropOf(listOf(junk, song, song, song), lineCount = 8, blankLines = emptySet(), isUnreadPrinted = true).isCut)
+        assertFalse(PageCrop.of(listOf(junk, song, song, song, song), blankLines = emptySet()).isCut)
+    }
+
+    @Test
     fun `blank lines the model calls the song do not make a song of too few printed ones`() {
         val crop = cropOf(listOf(junk, song, song, junk, song, song, junk), lineCount = 7, blankLines = setOf(1, 4))
 

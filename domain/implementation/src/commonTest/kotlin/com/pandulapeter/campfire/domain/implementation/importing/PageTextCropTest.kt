@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.importing.PageLineMarks
 import com.pandulapeter.campfire.domain.api.importing.PageSongLines
+import com.pandulapeter.campfire.pageSong.PageSong
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,6 +28,15 @@ class PageTextCropTest {
 
         assertEquals("G   D\nDown by the river\n\nC   G\nWe sang", cropped?.text)
         assertNull(cropped?.body)
+    }
+
+    @Test
+    fun `a crop that cut the page names the lines it read`() = runTest {
+        val cut = PageTextCrop.cropped(PAGE, null, FakePageCropper { songLines(2, 3, 5, 6, isCut = true) }, Logger { })
+        val whole = PageTextCrop.cropped(PAGE, null, FakePageCropper { songLines(2, 3, 5, 6) }, Logger { })
+
+        assertEquals(PageSong.MAX_LINES, cut!!.cutAfterLines)
+        assertNull(whole!!.cutAfterLines)
     }
 
     @Test

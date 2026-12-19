@@ -249,6 +249,11 @@
         <item quantity="few">%1$d fișiere importate anterior din acest link sunt actualizate la versiunea partajată. Alege Păstrează ambele ca să-ți păstrezi modificările.</item>
         <item quantity="other">%1$d de fișiere importate anterior din acest link sunt actualizate la versiunea partajată. Alege Păstrează ambele ca să-ți păstrezi modificările.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">A fost citit doar primul rând al textului. Restul a fost lăsat deoparte.</item>
+        <item quantity="few">Au fost citite doar primele %1$d rânduri ale textului. Restul a fost lăsat deoparte.</item>
+        <item quantity="other">Au fost citite doar primele %1$d de rânduri ale textului. Restul a fost lăsat deoparte.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">Importă %1$d fișier</item>
         <item quantity="few">Importă %1$d fișiere</item>
@@ -1339,6 +1344,11 @@
     <string name="song_editor_show_shortcuts">Arată comenzile rapide</string>
     <string name="song_editor_hide_shortcuts">Ascunde comenzile rapide</string>
     <string name="song_editor_page_cropped">Elementele inutile ale paginii au fost eliminate</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">Tăiat după primul rând</item>
+        <item quantity="few">Tăiat după %1$d rânduri</item>
+        <item quantity="other">Tăiat după %1$d de rânduri</item>
+    </plurals>
     <string name="song_editor_use_whole_page">Folosește toată pagina</string>
     <string name="song_editor_keep_cropped">Păstrează doar cântecul</string>
     <string name="song_editor_chord_lines_above">Acorduri deasupra versurilor</string>

@@ -220,6 +220,10 @@
         <item quantity="one">Un archivo que ya importaste de este enlace se actualizará a la versión compartida. Elige «Conservar ambos» para mantener tus cambios.</item>
         <item quantity="other">%1$d archivos que ya importaste de este enlace se actualizarán a la versión compartida. Elige «Conservar ambos» para mantener tus cambios.</item>
     </plurals>
+    <plurals name="import_review_text_cut">
+        <item quantity="one">Solo se leyó la primera línea del texto. El resto se dejó fuera.</item>
+        <item quantity="other">Solo se leyeron las primeras %1$d líneas del texto. El resto se dejó fuera.</item>
+    </plurals>
     <plurals name="import_review_confirm">
         <item quantity="one">Importar %1$d archivo</item>
         <item quantity="other">Importar %1$d archivos</item>
@@ -1285,6 +1289,10 @@
     <string name="song_editor_show_shortcuts">Mostrar atajos</string>
     <string name="song_editor_hide_shortcuts">Ocultar atajos</string>
     <string name="song_editor_page_cropped">Se quitó lo que sobraba de la página</string>
+    <plurals name="song_editor_page_cut">
+        <item quantity="one">Cortado tras la primera línea</item>
+        <item quantity="other">Cortado tras %1$d líneas</item>
+    </plurals>
     <string name="song_editor_use_whole_page">Usar la página completa</string>
     <string name="song_editor_keep_cropped">Conservar solo la canción</string>
     <string name="song_editor_chord_lines_above">Acordes sobre la letra</string>

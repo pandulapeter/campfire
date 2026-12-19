@@ -26,11 +26,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.song_editor_keep_cropped
 import com.pandulapeter.campfire.presentation.resources.song_editor_page_cropped
+import com.pandulapeter.campfire.presentation.resources.song_editor_page_cut
 import com.pandulapeter.campfire.presentation.resources.song_editor_use_whole_page
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.only
@@ -39,8 +41,9 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * **Use the whole page**, under the editor's bar while [offer] stands: a new song from a page whose clutter the import
- * cropped. It is there from the editor's first frame, since the offer is made before the editor opens, and slides away
- * once used, dismissed, or the text is edited.
+ * cropped, saying so where the page model read only part of it (`WholePageOffer.cutAfterLines`). It is there from the
+ * editor's first frame, since the offer is made before the editor opens, and slides away once used, dismissed, or the
+ * text is edited.
  *
  * A card in [com.pandulapeter.campfire.presentation.ui.components.WarningCard]'s colors and shape, so it stands apart
  * from the bar and the field, edged like the field's text. Its height is one button row, since a pasted song opens with
@@ -56,6 +59,7 @@ internal fun ColumnScope.WholePageBanner(
     isUnderToolbar: Boolean,
 ) {
     val wholePageDraft by offer.wholePageDraft.collectAsStateWithLifecycle()
+    val cutAfterLines by offer.cutAfterLines.collectAsStateWithLifecycle()
     val gap by animateDpAsState(if (isCompact) 0.dp else 8.dp)
     val topGap by animateDpAsState(if (isCompact || isUnderToolbar) 0.dp else 4.dp)
     AnimatedVisibility(visible = wholePageDraft != null) {
@@ -74,7 +78,7 @@ internal fun ColumnScope.WholePageBanner(
             ) {
                 Text(
                     modifier = Modifier.weight(1f).padding(vertical = 4.dp),
-                    text = stringResource(Res.string.song_editor_page_cropped),
+                    text = cutAfterLines?.let { pluralTextResource(Res.plurals.song_editor_page_cut, it, it.toString()) } ?: stringResource(Res.string.song_editor_page_cropped),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 TextButton(onClick = offer::use) { Text(stringResource(Res.string.song_editor_use_whole_page)) }
