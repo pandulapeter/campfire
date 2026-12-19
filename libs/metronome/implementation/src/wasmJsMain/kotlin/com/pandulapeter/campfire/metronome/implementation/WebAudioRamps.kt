@@ -19,8 +19,7 @@ package com.pandulapeter.campfire.metronome.implementation
 internal fun fadeOutWebHits(fadeSeconds: Double): Unit = js(
     """{
         var metronome = window.__campfireMetronome;
-        var context = metronome.context;
-        var at = context.currentTime + Math.max(context.baseLatency || 0, 0.01) + 256 / context.sampleRate;
+        var at = metronome.earliestRamp(metronome.context.currentTime);
         metronome.hits.forEach(function (hit) {
             hit.gain.gain.cancelScheduledValues(at);
             hit.gain.gain.setValueAtTime(hit.level, at);
@@ -125,8 +124,7 @@ internal fun playBacking(
 internal fun ringOutWebBacking(time: Double, fadeSeconds: Double = Reverb.TAIL_FADE_SECONDS): Unit = js(
     """{
         var metronome = window.__campfireMetronome;
-        var context = metronome.context;
-        var at = Math.max(time, context.currentTime + Math.max(context.baseLatency || 0, 0.01) + 256 / context.sampleRate);
+        var at = metronome.earliestRamp(time);
         metronome.backing.forEach(function (hit) {
             if (hit.start >= at) {
                 try { hit.source.stop(); } catch (error) {}
@@ -163,8 +161,7 @@ internal fun ringOutWebBacking(time: Double, fadeSeconds: Double = Reverb.TAIL_F
 internal fun fadeOutWebOutput(time: Double, fadeSeconds: Double): Double = js(
     """{
         var metronome = window.__campfireMetronome;
-        var context = metronome.context;
-        var at = Math.max(time, context.currentTime + Math.max(context.baseLatency || 0, 0.01) + 256 / context.sampleRate);
+        var at = metronome.earliestRamp(time);
         metronome.rampMaster(at, fadeSeconds);
         return at + fadeSeconds;
     }"""
@@ -179,8 +176,7 @@ internal fun fadeOutWebOutput(time: Double, fadeSeconds: Double): Double = js(
 internal fun ringOutWebOutput(time: Double, limitSeconds: Double, fadeSeconds: Double): Double = js(
     """{
         var metronome = window.__campfireMetronome;
-        var context = metronome.context;
-        var at = Math.max(time, context.currentTime + Math.max(context.baseLatency || 0, 0.01) + 256 / context.sampleRate);
+        var at = metronome.earliestRamp(time);
         var end = at + fadeSeconds;
         metronome.sources.forEach(function (source) {
             if (source.clickStartsAt === undefined) return;

@@ -264,6 +264,13 @@ internal fun installAudio(): Unit = js(
         if (window.__campfireMetronome) return;
         var metronome = window.__campfireMetronome = { context: null, master: null, buffers: {}, sources: new Set(), hits: [], backing: [], isActive: false, timer: null, waiting: null, idleTimeout: 0, onGesture: null, isArmed: false };
         var AudioContextType = window.AudioContext || window.webkitAudioContext;
+        // The later of a time and the earliest moment a ramp scheduled now is sure to reach the audio thread in time: a
+        // device callback and two render quanta ahead of currentTime, since a ramp scheduled at currentTime itself can reach
+        // it after that moment, and be applied as a step. Every fade and ring-out starts from here.
+        metronome.earliestRamp = function (time) {
+            var context = metronome.context;
+            return Math.max(time, context.currentTime + Math.max(context.baseLatency || 0, 0.01) + 256 / context.sampleRate);
+        };
         // The level a backing hit's gain is at at a time, which a cut or a fade ramps down from: setting its full level
         // there would raise a sound already dying away. That is the last ramp down's line where one was scheduled, else
         // the damping's (a straight line, or the room's exponential and the straight line it is faded out along), or the
