@@ -85,13 +85,14 @@ internal object ChordSheetPlainText {
         }
         // A cluster takes the columns a monospace display gives it, so that the chords over a lyric whose syllables are
         // several characters (a conjunct, a vowel sign, a decomposed accent, an emoji) or two columns wide (CJK) stand
-        // over the syllables they were typed over.
+        // over the syllables they were typed over. A space is as wide as such a display draws it, at least one column: an
+        // ideographic one, which spaces a chord row over CJK lyrics, takes two.
         var index = 0
         while (index < line.length) {
             val character = line[index]
             if (character.isWhitespace() || character == ' ') {
                 flush()
-                column = if (character == '\t') (column / 8 + 1) * 8 else column + 1
+                column = if (character == '\t') (column / 8 + 1) * 8 else column + maxOf(1, Graphemes.clusterWidth(line, index, index + 1))
                 index++
             } else {
                 val end = Graphemes.clusterEnd(line, index)

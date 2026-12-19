@@ -460,6 +460,12 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `an ideographic space in a chord row is two columns`() {
+        // G stands at column 1 + 5 × 2 = 11, over か, the sixth kana (columns 10 and 11).
+        assertEquals("[C]あいうえお[G]かきく\n", convert("C\u3000\u3000\u3000\u3000\u3000G\nあいうえおかきく"))
+    }
+
+    @Test
     fun `extracted controls cannot hide chords but direction marks survive`() {
         // The override takes no column of a display, so G stands over the space before "world".
         assertEquals("[C]Hello [G]world x\n", convert("\u202eC    G\nHello world\u0007 x"))
