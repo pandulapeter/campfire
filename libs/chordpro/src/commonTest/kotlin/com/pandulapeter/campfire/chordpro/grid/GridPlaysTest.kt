@@ -58,6 +58,10 @@ class GridPlaysTest {
             "{start_of_grid: label=\"Part $part\"}\n| ${chords[0]} | ${chords[1]} |\n| ${chords[2]} | ${chords[0]} |\n{end_of_grid}\n\n" +
                 "[${chords[0]}]One [${chords[1]}]two,\n[${chords[2]}]three [${chords[0]}]four"
         }
+        // The two readings run different code, so timing the baseline warms only what they share: on the JVM the first runs of
+        // the matching are interpreted and take many times its compiled ones, more of them than a busy runner fits into the
+        // second the comparison gives the input, so the matching is run before it is timed.
+        repeat(20) { ChordProSungSections.sectionsOf(text, SectionMatches.SUGGESTIONS) }
         assertTakesLessThan(times = 24, baseline = SectionMatches.NONE, input = SectionMatches.SUGGESTIONS) { ChordProSungSections.sectionsOf(text, it) }
     }
 
