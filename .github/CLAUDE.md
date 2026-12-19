@@ -26,23 +26,33 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - **Publishing a GitHub release is the release** (not a pre-release). Before any build `publish-all.yml` checks that the
   tag equals `campfire.versionName` and that `campfire.buildNumber` is higher than the last published release's (stores
   would refuse a reused one only after the other builds went out).
-- **No store waits for another platform**: each waits for the shared tests, its own, and its own images. A caller hears
-  of nothing before every job it called is done, so `publish-all.yml` calls `tests.yml` and `screenshots.yml` twice
-  (`part: others` and `part: apple`): a shortage of macOS runners delays only Apple's stores and the images rendered
-  there. The website's and the README's images show devices of both parts, so they are framed in a third call
-  (`part: website`) that no store waits for.
+- **Every store waits for every test of every platform** (`gate`): a real failure anywhere stops all six, with no time
+  after which some go ahead. A job that got no runner is not a failure: it is run again and the stores keep waiting.
+- **A release relies on the push run of its commit**: it waits for that run rather than competing with it for runners,
+  and runs only what it did not pass (`only`, the jobs' names); a commit no push tested is tested from scratch
+  (`fresh`).
+- **Nothing is built, uploaded, or rendered before the gate**: no early App Store upload, no screenshots. Every store
+  waits for both store artifacts where the release asked for screenshots; the website's are framed after, waited for
+  by none.
+- **Verdicts are read from the API** (`job_verdict.py`: a job and its later tries are one unit), never from
+  `needs.<job>.result` (dependents are told the undocumented `abandoned`) nor from a called workflow's outputs, which a
+  caller may not be handed after such a job (6.1.0's Apple stores were skipped with every test passed). So the judging
+  jobs (`gate`, `images`, `finished`, `tests.yml`'s `Every test passed`) run `always()`.
 - A hand dispatch builds the tag's code, but `.github/scripts` and `.github/actions` come from the commit the workflow
   runs from: dispatching from a branch with `release_tag` set is how a script fix reaches an existing tag.
 - **A release carries only what no official channel offers**: the Linux `.deb` and AppImage. The MSI and the DMG still
   build but nothing publishes them.
-- **A macOS job GitHub finds no runner for gets two more tries** (`find-unacquired.yml`, `unacquired_jobs.py`), 20, then
-  60 minutes later, since a retry made at once is cancelled too. Never by `needs.<job>.result`: dependents are told the
-  undocumented `abandoned`, and `!cancelled()` stays true for them. The cancelled job fails its workflow for good, so
-  `publish-all.yml` reads outputs, never results, and a push is judged by `tests.yml`'s `Every test passed` job.
-- **A release finishes itself**: `finish-release.yml` re-runs the latest one's failed jobs about hourly, for a day, so
-  every store job must be safe to run again. It restarts itself by `workflow_dispatch`, since scheduled runs come hours
-  late or never.
-- **No more than five macOS jobs at once**, GitHub's limit for an account, past which jobs wait and are cancelled.
+- **A macOS job GitHub finds no runner for gets two more tries** (`find-unacquired.yml`, `unacquired_jobs.py`), 10, then
+  30 minutes later, since a retry made at once is cancelled too. A split job's legs are a workflow each
+  (`ios-tests.yml`, `render.yml`), so a leg is tried again as soon as it is cancelled, not after its siblings; a job
+  another one retries has a name unique in the run, which is how it is found.
+- **A release finishes itself**: `finish-release.yml` dispatches what is missing, about every half hour, for a day: the
+  tests without a runner from the tag (only those), the screenshots, and each store from `main` with `release_tag`, so
+  a fix on `main` reaches it. Never "Re-run failed jobs" (the tag's workflows, and it repeats legs a later try passed).
+  Every store job must stay safe to run again. It restarts itself by `workflow_dispatch`, since scheduled runs come
+  hours late or never; the runs it dispatches are found by their run names.
+- **No more than five macOS jobs at once**, GitHub's limit for an account, past which jobs wait and are cancelled. A
+  push or a pull request holds its macOS jobs back while a release of another commit runs (`ios-release-inputs`).
 - Every desktop leg starts the built app image before publishing (ProGuard breaks things only running them shows) in an
   empty data directory, and walks it through the app links; `tests.yml` starts every one of them too.
 
@@ -79,12 +89,13 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - `screenshots.yml` renders Apple's chrome on macOS (SF Pro is only there), the rest on Linux, each job two processes
   with a timeout and the build's daemons stopped first (a macOS runner has 7 GB). Every part is checked against its
   store's rules (`store_images.py --check`) before upload. It publishes nothing and needs no secret.
-- **A store waits for its new images**: a failed render holds it back. Each store script replaces a set by emptying and
-  refilling it (idempotent on a rerun); a set the run has no images for is left alone; a store whose `listings` are off
-  keeps its images. App Store Connect submits only once every image is processed.
+- **Every store waits for the new images**: a failed render holds them back until finish-release.yml renders again. Each
+  store script replaces a set by emptying and refilling it (idempotent on a rerun); a set the run has no images for is
+  left alone; a store whose `listings` are off keeps its images. App Store Connect submits only once every image is
+  processed.
 - Still by hand: `store_images.py`'s `MANUAL`. Microsoft's poster and box art are rendered into every language's folder,
   since Partner Center keeps images per listing.
-- `website-screenshots` fails on an image no page shows and shares `publish-web.yml`'s concurrency group.
+- `website-images.yml`'s website job fails on an image no page shows and shares `publish-web.yml`'s concurrency group.
 - **A store dispatched by hand** publishes images only from a `screenshots_run` that rendered the commit being built.
 
 ## The workflows
@@ -115,16 +126,17 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   too.
 - `check_regexes.py` stays beside the device tests: it reads every expression in seconds, a device only those a test
   builds. Test tasks run unqualified, so a new module's tests run with no workflow change.
-- **iOS tests run debug test binaries**, split over two runners; only runs from scratch (a release's) use the release
-  ones, since linking every module's keeps the runner busy for well over an hour. `tests.yml` asks for no more than five
-  macOS jobs. `simctl openurl` waits on a confirmation nothing answers, so each link is a start of its own.
-- `tests.yml`'s `compile-ios` runs no link of its own: its tests compile every module's iOS code, and `ios-release`
-  links the framework the store gets.
+- **iOS tests run debug test binaries**, split over two runners; only runs from scratch (a release no push run tested)
+  use the release ones, over three, since linking every module's keeps the runner busy for well over an hour.
+  `tests.yml` asks for no more than five macOS jobs. `simctl openurl` waits on a confirmation nothing answers, so each
+  link is a start of its own.
+- `ios-tests.yml` runs no link of its own: its tests compile every module's iOS code, and `ios-release` links the
+  framework the store gets.
 - **`ios-release` is left out where it could only repeat itself**: its release link is not cacheable and takes about an
   hour. A push to `main` whose build started leaves a cache entry keyed by the hash of every file that may reach the iOS
   app (`ios_release_inputs.py`: everything but what it names as never read, so a new folder counts until named there);
-  a run that finds it skips the job, and `passed` counts that as passed. Content decides, never what a push changed; a
-  run from scratch never looks.
+  a run that finds it skips the job, and `job_verdict.py` counts that as passed. Content decides, never what a push
+  changed; a run from scratch never looks.
 - `publish-web.yml` `rsync --delete`s the distribution over the website's `app/`, a folder holding only the
   distribution.
 - **`live-versions.yml`** writes `latest/` from what each channel serves now (`live_versions.py`), chained, since
@@ -145,7 +157,7 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - `prune-caches.yml` is a workflow of its own for `actions: write`, which the call from `publish-all.yml` cannot grant.
 - **Budget**: within the 10 GB past which GitHub evicts the least recently used (about 7 GB in use).
 - **A cached result cannot differ from a run**: every test task declares the files, variables, and platform it depends
-  on (`gradle/build-logic/CLAUDE.md`). A release's tests use no build cache, so everything compiles and every test runs.
+  on (`gradle/build-logic/CLAUDE.md`). A release's tests from scratch use no build cache.
   The publish workflows name no build cache.
 
 ### `publish-linux.yml`
