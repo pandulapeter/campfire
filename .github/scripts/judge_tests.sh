@@ -31,12 +31,12 @@ for attempt in $(seq 12); do
     SOURCES+=(--jobs "$file=${ARGUMENTS[index + 2]}")
   done
   status=0
-  python3 -I .github/scripts/job_verdict.py tests --workflow .github/workflows/tests.yml --settled "${SOURCES[@]}" > "$ANSWER" || status=$?
+  python3 .github/scripts/job_verdict.py tests --workflow .github/workflows/tests.yml --settled "${SOURCES[@]}" > "$ANSWER" || status=$?
   [ "$status" -ne 75 ] && break
   sleep 10
 done
 if [ "$status" -eq 75 ]; then
-  python3 -I .github/scripts/job_verdict.py tests --workflow .github/workflows/tests.yml "${SOURCES[@]}" > "$ANSWER"
+  python3 .github/scripts/job_verdict.py tests --workflow .github/workflows/tests.yml "${SOURCES[@]}" > "$ANSWER"
 elif [ "$status" -ne 0 ]; then
   exit "$status"
 fi

@@ -230,7 +230,7 @@ jobs:
             [ "$attempt" = 5 ] && exit 1
             sleep 60
           done
-          python3 -I "$GITHUB_WORKSPACE/.github/scripts/job_verdict.py" tests --workflow "$GITHUB_WORKSPACE/.github/workflows/tests.yml" \
+          python3 "$GITHUB_WORKSPACE/.github/scripts/job_verdict.py" tests --workflow "$GITHUB_WORKSPACE/.github/workflows/tests.yml" \
             --jobs push-jobs.jsonl > verdict
           ONLY=$(sed -n 's/^retest=//p' verdict)
           echo "The push run $(jq -r .html_url push.json) leaves to test: $ONLY"
@@ -476,7 +476,7 @@ jobs:
             gh api --paginate --jq '.jobs[]' \
               "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/jobs.jsonl"
             status=0
-            python3 -I .github/scripts/release_outcome.py summary --jobs "$RUNNER_TEMP/jobs.jsonl" --screenshots "$SCREENSHOTS" \
+            python3 .github/scripts/release_outcome.py summary --jobs "$RUNNER_TEMP/jobs.jsonl" --screenshots "$SCREENSHOTS" \
               --run-url "$RUN_URL" || status=$?
             [ "$status" -ne 75 ] && exit "$status"
             sleep 10

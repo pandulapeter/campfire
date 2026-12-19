@@ -10,6 +10,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 import unittest.mock
@@ -190,6 +191,20 @@ class MainTest(unittest.TestCase):
     def test_asks_again_while_the_api_has_a_job_running(self):
         status, lines = self.run_main(([job("Run the tests", None, status="in_progress")], ""), settled=True)
         self.assertEqual((job_verdict.NOT_SETTLED, []), (status, lines))
+
+
+
+class IsolationTest(unittest.TestCase):
+
+    def test_no_script_that_imports_another_runs_isolated(self):
+        """python3 -I leaves the script's folder off sys.path, so a script importing its siblings fails to start."""
+        scripts = WORKFLOWS.parent / "scripts"
+        siblings = {path.stem for path in scripts.glob("*.py")}
+        for path in [*WORKFLOWS.glob("*.yml"), *scripts.glob("*.sh")]:
+            for script in re.findall(r"python3 -I \S*?\.github/scripts/([a-z_]+)\.py", path.read_text(encoding="utf-8")):
+                text = (scripts / f"{script}.py").read_text(encoding="utf-8")
+                imported = set(re.findall(r"^(?:from|import) ([a-z_]+)", text, re.MULTILINE)) & siblings
+                self.assertEqual(set(), imported, f"{path.name} runs {script}.py with -I")
 
 
 if __name__ == "__main__":
