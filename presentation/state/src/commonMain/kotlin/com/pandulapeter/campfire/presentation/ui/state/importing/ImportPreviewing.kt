@@ -40,16 +40,17 @@ internal val ImportPlan.librarySong get() = loneSong?.takeIf { it.status == Impo
 internal val ImportPlan.librarySetlist
     get() = setlists.singleOrNull()?.takeIf { setlist ->
         setlist.status == ImportPlan.Status.IDENTICAL && songs.all { it.status == ImportPlan.Status.IDENTICAL } &&
-            skippedFiles.isEmpty()
+            skippedFiles.isEmpty() && hasNoStyleToWrite
     }
 
 /**
  * Whether there is nothing to ask about the batch: one song or setlist the library holds as it is, or nothing but files its
- * songs were missing, which a review would have no Import to put back with.
+ * songs were missing, which a review would have no Import to put back with; never where a style would be written.
  */
 internal val ImportPlan.isInLibrary
     get() = librarySong != null || librarySetlist != null ||
-        songs.any { it.isRestoringFiles } && songs.all { it.status == ImportPlan.Status.IDENTICAL } && setlists.all { it.status == ImportPlan.Status.IDENTICAL }
+        songs.any { it.isRestoringFiles } && songs.all { it.status == ImportPlan.Status.IDENTICAL } &&
+        setlists.all { it.status == ImportPlan.Status.IDENTICAL } && hasNoStyleToWrite
 
 /** The entry the preview of a batch of one song is about, see [ImportPreview.singleSong]. */
 internal val PREVIEWED_SONG_KEY = ImportEntryKey(ImportEntryKey.Kind.SONG, 0)

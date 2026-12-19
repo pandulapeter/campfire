@@ -15,11 +15,17 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 
-/** The one song a plan comes to, where it is nothing but that song: no setlist with it and nothing left out. */
+/**
+ * The one song a plan comes to, where it is nothing but that song: no setlist with it, nothing left out, and no style the
+ * library does not already hold as it is, since its preview or the song opened lists nothing else that Import would write.
+ */
 internal val ImportPlan.loneSong: ImportPlan.SongEntry?
     get() = songs.singleOrNull()?.takeIf {
-        setlists.isEmpty() && skippedFiles.isEmpty()
+        setlists.isEmpty() && skippedFiles.isEmpty() && hasNoStyleToWrite
     }
+
+/** Whether every style the plan brings is one the library already holds as it is, so none of them is written. */
+internal val ImportPlan.hasNoStyleToWrite get() = styles.all { it.status == ImportPlan.Status.IDENTICAL }
 
 /**
  * The new song the plan of a pasted, dropped or shared text opens the editor on, or null where the plan is one song the

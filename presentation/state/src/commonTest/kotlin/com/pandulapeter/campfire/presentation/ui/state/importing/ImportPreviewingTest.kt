@@ -13,7 +13,10 @@ import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.setlist.Setlist
+import com.pandulapeter.campfire.data.model.style.LibraryStyle
 import com.pandulapeter.campfire.presentation.ui.navigation.ImportPreview
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -103,6 +106,61 @@ class ImportPreviewingTest {
         assertNull(importPreviewActionsOf(review(entry("a.cho", status = ImportPlan.Status.IDENTICAL)), isReviewPager = true))
     }
 
+    @Test
+    fun `a song brought with a style the library lacks is reviewed so the style is listed before it is written`() {
+        val newStyle = style("swing.style", ImportPlan.Status.NEW)
+
+        assertFalse(ImportPlan(songs = listOf(entry("a.cho")), styles = listOf(newStyle)).isPreviewed)
+        assertFalse(ImportPlan(songs = listOf(entry("a.cho", status = ImportPlan.Status.IDENTICAL)), styles = listOf(newStyle)).isInLibrary)
+        assertFalse(
+            ImportPlan(songs = listOf(entry("a.cho", status = ImportPlan.Status.IDENTICAL, isRestoringFiles = true)), styles = listOf(newStyle)).isInLibrary,
+        )
+        assertFalse(
+            ImportPlan(
+                songs = listOf(entry("a.cho", status = ImportPlan.Status.IDENTICAL)),
+                setlists = listOf(setlistEntry()),
+                styles = listOf(newStyle),
+            ).isInLibrary,
+        )
+    }
+
+    @Test
+    fun `a style the library already holds as it is changes nothing about how its song is shown`() {
+        val identicalStyle = style("swing.style", ImportPlan.Status.IDENTICAL)
+
+        assertTrue(ImportPlan(songs = listOf(entry("a.cho")), styles = listOf(identicalStyle)).isPreviewed)
+        assertTrue(ImportPlan(songs = listOf(entry("a.cho", status = ImportPlan.Status.IDENTICAL)), styles = listOf(identicalStyle)).isInLibrary)
+        assertTrue(
+            ImportPlan(
+                songs = listOf(entry("a.cho", status = ImportPlan.Status.IDENTICAL)),
+                setlists = listOf(setlistEntry()),
+                styles = listOf(identicalStyle),
+            ).isInLibrary,
+        )
+    }
+
+    private fun style(fileName: String, status: ImportPlan.Status) = ImportPlan.StyleEntry(
+        fileName = fileName,
+        style = LibraryStyle(fileName = fileName, name = fileName, text = "", size = 0),
+        status = status,
+        sourceFileName = fileName,
+    )
+
+    private fun setlistEntry() = ImportPlan.SetlistEntry(
+        fileName = "set.setlist.json",
+        setlist = Setlist(
+            fileName = "set.setlist.json",
+            title = "Set",
+            description = "",
+            date = LocalDate(2026, 1, 1),
+            isArchived = false,
+            entries = listOf(Setlist.Entry(songFileName = "a.cho")),
+            size = 0,
+        ),
+        status = ImportPlan.Status.IDENTICAL,
+        sourceFileName = "set.setlist.json",
+    )
+
     private fun review(vararg entries: ImportPlan.SongEntry, sharedLinkUpdateCount: Int = 0) = ImportReport.Review(
         plan = ImportPlan(songs = entries.toList()),
         choices = ImportChoices(),
@@ -117,6 +175,7 @@ class ImportPreviewingTest {
         text: String = "{title: $fileName}",
         title: String = fileName,
         repeatedEntryIndex: Int? = null,
+        isRestoringFiles: Boolean = false,
     ) = ImportPlan.SongEntry(
         fileName = fileName,
         text = text,
@@ -124,5 +183,6 @@ class ImportPreviewingTest {
         sourceFileName = fileName,
         repeatedEntryIndex = repeatedEntryIndex,
         title = title,
+        isRestoringFiles = isRestoringFiles,
     )
 }
