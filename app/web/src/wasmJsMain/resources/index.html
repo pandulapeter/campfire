@@ -1424,7 +1424,10 @@
             offerSharedLinks();
             // Asks again in place rather than reloading: a tab that came back from a consent page still has the
             // answer in its address bar, and the app has to be the one that takes it out.
+            // Hidden while it asks, so a second press cannot ask from the page that has just been given the library and
+            // turn it away; a refusal shows it again.
             retry.onclick = function () {
+                retry.hidden = true;
                 claimLibrary(launch, showAlreadyOpen);
             };
             retry.hidden = false;
@@ -1475,6 +1478,8 @@
                 return;
             }
             isTurnedAway = false;
+            message.hidden = true;
+            track.hidden = false;
             answerSharedLinks();
             noteClaim();
             noteProgress();
