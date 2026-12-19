@@ -15,12 +15,11 @@ where the run found is an ancestor's.
 
     push_run_commits.py --workflow .github/workflows/tests.yml [--most 40]
 
-Prints one SHA a line, then `readers=<JSON list>`. Needs the history (a checkout with fetch-depth); the walk stops where
+Prints one SHA a line. Needs the history (a checkout with fetch-depth); the walk stops where
 it ends.
 """
 
 import argparse
-import json
 import re
 import subprocess
 import sys
@@ -76,7 +75,6 @@ def main(arguments):
     ancestors = (git("rev-list", "--first-parent", f"--max-count={options.most}", "HEAD") or [head])[1:]
     found = commits(head, ancestors, lambda ancestor: git("diff", "--name-only", ancestor, "HEAD"), globs, options.most)
     print("\n".join(found))
-    print(f"readers={json.dumps(READERS, separators=(',', ':'))}")
     return 0
 
 

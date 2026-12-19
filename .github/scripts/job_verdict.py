@@ -141,6 +141,15 @@ def table(verdict, judged):
     return "\n".join(lines) + "\n"
 
 
+def report(verdict, judged):
+    """The table of every unit, to stderr and appended to $GITHUB_STEP_SUMMARY where it is set."""
+    text = table(verdict, judged)
+    print(text, file=sys.stderr)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
+            file.write(text)
+
+
 def read_jobs(path):
     with open(path, encoding="utf-8") as file:
         return [json.loads(line) for line in file if line.strip()]
@@ -165,11 +174,7 @@ def main(arguments):
     if options.settled and verdict == RUNNING:
         print("Not every test has ended as the API has it.", file=sys.stderr)
         return NOT_SETTLED
-    text = table(verdict, judged)
-    print(text, file=sys.stderr)
-    if os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
-            file.write(text)
+    report(verdict, judged)
     retest = [unit for unit, state in judged.items() if state != PASSED]
     print(f"verdict={verdict}")
     print(f"retest={json.dumps(retest, separators=(',', ':'))}")

@@ -30,9 +30,9 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   after which some go ahead. A job that got no runner is not a failure: it is run again and the stores keep waiting.
 - **A release relies on the push run of its commit**: it waits for that run rather than competing with it for runners,
   and runs only what it did not pass (`only`, the jobs' names); a commit no push tested is tested from scratch
-  (`fresh`). A commit differing from an ancestor only in what `tests.yml`'s push ignores has the same code, so the
-  ancestor's run counts, and what alone reads those paths runs again (`push_run_commits.py`, which reads the paths from
-  `tests.yml`).
+  (`fresh`) (what the run leaves is `release_push_run.py`'s, tested). A commit differing from an ancestor only in what
+  `tests.yml`'s push ignores has the same code, so the ancestor's run counts, and what alone reads those paths runs again
+  (`push_run_commits.py`, which reads the paths from `tests.yml`).
 - **Nothing is built, uploaded, or rendered before the gate**: no early App Store upload, no screenshots. Every store
   that shows images (all but the web and Linux) waits for both store artifacts where the release asked for screenshots;
   the website's are framed after, waited for by none.
