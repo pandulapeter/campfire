@@ -381,6 +381,16 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a long run of single chords is read in linear time`() {
+        assertTakesTimeInProportion(wholeSize = 32_768, inputOf = { "Am C\n" + "Am\n".repeat(it) }) { convert(it) }
+    }
+
+    @Test
+    fun `single chords each a blank line apart are read in linear time`() {
+        assertTakesTimeInProportion(wholeSize = 8_192, inputOf = { "Am C\n" + "Am\n\n".repeat(it) }) { convert(it) }
+    }
+
+    @Test
     fun `unclosed brackets are escaped in linear time`() {
         assertTakesTimeInProportion(wholeSize = 100_000, inputOf = { "[".repeat(it) + "\nhello world" }) { convert(it) }
         assertEquals("(".repeat(100_000) + "\nhello world\n", convert("[".repeat(100_000) + "\nhello world"))

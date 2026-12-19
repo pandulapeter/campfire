@@ -46,6 +46,36 @@ internal object LineKinds {
             val lastSung = lines.indices.lastOrNull { !lines[it].text.isBlank() && !isCredit(this, it) } ?: -1
             (lastSung + 1..lines.lastIndex).firstOrNull { lines[it].text.isBlank() } ?: lines.size
         }
+
+        /**
+         * For each line in a run of rows of one chord written with a capital, the run; found once for the song, since a
+         * generated or damaged file may hold thousands of them, which a walk from every one of its lines reads again.
+         */
+        val singleChordRuns: Array<IntRange?> by lazy {
+            fun isSingle(at: Int) = candidates[at]?.filter { rowChord(it.text) }?.let { it.size == 1 && it.single().text.first().isUpperCase() } == true
+            val runs = arrayOfNulls<IntRange>(lines.size)
+            var at = 0
+            while (at < lines.size) {
+                if (!isSingle(at)) { at++; continue }
+                val start = at
+                while (at < lines.size && isSingle(at)) at++
+                val run = start until at
+                for (index in run) runs[index] = run
+            }
+            runs
+        }
+
+        /** For each run's first line ([singleChordRuns]), the line above it and above the runs a blank line apart before it. */
+        val singleChordRunAbove: IntArray by lazy {
+            val above = IntArray(lines.size) { -1 }
+            for (start in lines.indices) {
+                if (singleChordRuns[start]?.first != start) continue
+                val line = start - 1
+                val runBefore = if (line > 0 && lines[line].text.isBlank()) singleChordRuns[line - 1] else null
+                above[start] = if (runBefore == null) line else above[runBefore.first]
+            }
+            above
+        }
     }
 
     /**
@@ -240,12 +270,9 @@ internal object LineKinds {
      * over. Weak evidence, kept where the run goes on below.
      */
     private fun singleChordsAfterRow(context: Context, index: Int): Evidence? {
-        fun isSingle(at: Int) = context.candidates.getOrNull(at)?.filter { rowChord(it.text) }?.let { it.size == 1 && it.single().text.first().isUpperCase() } == true
-        fun runStart(at: Int) = (at downTo 0).takeWhile(::isSingle).last()
-        if (!isSingle(index)) return null
-        val last = (index..context.lines.lastIndex).takeWhile(::isSingle).last()
-        var above = runStart(index) - 1
-        while (above > 0 && context.lines[above].text.isBlank() && isSingle(above - 1)) above = runStart(above - 1) - 1
+        val run = context.singleChordRuns[index] ?: return null
+        val last = run.last
+        val above = context.singleChordRunAbove[run.first]
         val opens = above >= 0 && ((context.candidates[above]?.count { rowChord(it.text) } ?: 0) > 1 || context.features[above].heading != null || context.features[above].isLabel)
         val closes = context.lines.getOrNull(last + 1)?.let { it.text.isBlank() || context.features[last + 1].heading != null } ?: true
         return if (opens && closes) Evidence(LineKind.CHORD, isStrong = false) else null

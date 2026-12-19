@@ -31,6 +31,9 @@ internal object ChordSheetChordList {
         val first = songRows.firstOrNull() ?: return lines
         val last = songRows.last()
         fun single(index: Int) = rows[index]?.takeIf { it.annotation == null && it.notes.isEmpty() }?.tokens?.singleOrNull()?.takeIf { rowChord(it.text) }
+        fun playedIn(index: Int) = rows[index]?.tokens.orEmpty().filter { rowChord(it.text) }.map { name(it.text) }
+        // Counted once for the sheet and less each run's own, as a sheet of thousands of runs would read every row again for each.
+        val playedCounts = rows.indices.flatMap(::playedIn).groupingBy { it }.eachCount()
         val dropped = mutableSetOf<Int>()
         var start = 0
         while (start < lines.size) {
@@ -40,10 +43,10 @@ internal object ChordSheetChordList {
             while (single(end) == null) end--
             val run = start..end
             val names = run.mapNotNull(::single).map { name(it.text) }
-            val played = rows.indices.filter { it !in run }.flatMap { index -> rows[index]?.tokens.orEmpty().filter { rowChord(it.text) }.map { name(it.text) } }.toSet()
+            val playedInRun = run.flatMap(::playedIn).groupingBy { it }.eachCount()
             val above = (start - 1 downTo 0).firstOrNull { lines[it].text.isNotBlank() }
             val isBefore = end < first && lines.getOrNull(end + 1)?.text?.let { it.isBlank() || ChordSheetMetadata.metadata(it) != null } != false
-            if (names.size >= MIN_CHORDS && names.distinct().size == names.size && played.containsAll(names) && (isBefore || start > last) &&
+            if (names.size >= MIN_CHORDS && names.distinct().size == names.size && names.all { (playedCounts[it] ?: 0) > (playedInRun[it] ?: 0) } && (isBefore || start > last) &&
                 above?.let { ChordSheetHeadings.parse(lines[it].text) } == null
             ) {
                 dropped += run
