@@ -9,10 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chrome
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.settings
@@ -20,29 +25,47 @@ import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.screenshots.APP_LANGUAGES
+import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.isWhole
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import com.pandulapeter.campfire.presentation.ui.navigation.label
 
 @OptIn(ExperimentalTestApi::class)
 internal class NavigationLabelsTest {
 
     @Test
-    fun `every navigation label is whole at a large text size in every language`() {
+    fun `the selected item of the five item navigation bar is named whole at a large text size in every language`() {
         APP_LANGUAGES.forEach { language ->
             runAppTest(appearance = TestAppearance(language = language, textScale = 1.3f)) {
-                listOf(Res.string.songs, Res.string.setlists, Res.string.backing, Res.string.tools, Res.string.settings).map { string(it) }.forEach { label ->
-                    // The Songs screen names itself too; the bar is the lowest of the clickable places the name is in.
-                    val node = onAllNodes(hasText(label) and hasAnyAncestor(hasClickAction()), useUnmergedTree = true)
+                val labels = listOf(Res.string.songs, Res.string.setlists, Res.string.backing, Res.string.tools, Res.string.settings).map { string(it) }
+                labels.forEach { label ->
+                    onAllNodes(barItem(label))[barItemIndex(label)].performTouchInput { click() }
+                    waitForIdle()
+                    val shown = onAllNodes(hasText(label) and hasAnyAncestor(isTab and isSelected()), useUnmergedTree = true)
                         .fetchSemanticsNodes()
-                        .maxBy { it.boundsInRoot.top }
-                    assertTrue(node.textLayout.isWhole, "${language.id}: the navigation label \"$label\" is cut short.")
+                        .maxBy { it.boundsInRoot.bottom }
+                    assertTrue(shown.textLayout.isWhole, "${language.id}: the navigation label \"$label\" is cut short.")
+                    // The others show no label, which Material composes anyway, unplaced, for screen readers to read.
+                    labels.filter { it != label }.forEach { other ->
+                        assertNotNull(
+                            onAllNodes(barItem(other) and !isSelected()).fetchSemanticsNodes().maxByOrNull { it.boundsInRoot.bottom },
+                            "${language.id}: the unselected navigation item \"$other\" has no name for screen readers.",
+                        )
+                    }
                 }
             }
         }
     }
+
+    /** The navigation items are tabs, and so are Settings' (one named Backing too), which are above the bar. */
+    private fun barItem(label: String) = hasText(label) and isTab
+
+    private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+
+    private fun AppTestScope.barItemIndex(label: String) =
+        onAllNodes(barItem(label)).fetchSemanticsNodes().withIndex().maxBy { it.value.boundsInRoot.bottom }.index
 }

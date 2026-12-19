@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.chrome
 
 import com.pandulapeter.campfire.presentation.ui.CampfireScreens
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -21,6 +23,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
@@ -37,6 +40,7 @@ import androidx.compose.material3.WideNavigationRailItemDefaults
 import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -80,6 +84,13 @@ private val NAVIGATION_RAIL_ITEM_SPACING = 4.dp
 
 /** The weight of a navigation bar item that has all but left, since a weight of zero is refused. */
 private const val MIN_NAVIGATION_ITEM_WEIGHT = 0.001f
+
+/**
+ * The navigation bar's weight for its selected item, against 1 for the others: only the selected item is named there,
+ * and the icons alone need no more than their touch targets, so its label takes the room, as the selected tool's button
+ * does in [ToolsButtonGroup]. At 360dp five items leave the selected one about 125dp and the others 50dp.
+ */
+private const val SELECTED_NAVIGATION_BAR_ITEM_WEIGHT = 2.5f
 
 /** How far a navigation label that does not fit its item is made smaller before it is cut short instead. */
 private const val MIN_NAVIGATION_LABEL_SCALE = 0.75f
@@ -196,45 +207,82 @@ internal fun NavigationChrome(
     } else {
         NavigationBar {
             items.forEach { (item, isShown) ->
-                NavigationItemPresence(isShown = isShown) { presence ->
-                    // The bar hands its width out by weight, and the outermost weight is the one it reads, so the
-                    // tooltip's rather than the item's own decides the slot, and the item fills it. A weight cannot be zero.
-                    NavigationItemTooltip(
-                        modifier = Modifier
-                            .weight(presence().coerceAtLeast(MIN_NAVIGATION_ITEM_WEIGHT))
-                            .collapsingNavigationItem(presence = presence, isHorizontal = true),
-                        item = item,
-                        destinations = destinations,
-                    ) {
-                        NavigationBarItem(
-                            modifier = Modifier.fillMaxWidth(),
-                            selected = item.isSelected(currentTopLevelDestination),
-                            onClick = { onItemClick(item) },
-                            enabled = isShown,
-                            colors = barItemColors(),
-                            icon = { NavigationBarItemIcon(item = item, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard, isBadged = item == badgedItem) },
-                            label = { NavigationItemLabel(stringResource(item.label)) },
-                        )
-                    }
-                }
+                BarItem(
+                    item = item,
+                    isShown = isShown,
+                    isSelected = item.isSelected(currentTopLevelDestination),
+                    destinations = destinations,
+                    onClick = { onItemClick(item) },
+                    icon = { NavigationBarItemIcon(item = item, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard, isBadged = item == badgedItem) },
+                )
             }
         }
     }
 }
 
 /**
- * The keys that select [item] where they work, the item's tooltip: the label it shows already, so only the keys
- * ([screenShortcutOf]), and nothing for the Tools item, whose tools are numbered in their button group.
+ * An item of the navigation bar, which names the selected item alone (Material's own selected-only labels): five items
+ * share a phone's width, where every label shown would be cut in some languages. It does so whatever the item count,
+ * so that switching a feature never makes every label jump in or out, and rails, which have the room, name them all.
+ * Material still composes a hidden label, unplaced, so screen readers read every item's name.
+ */
+@Composable
+private fun RowScope.BarItem(
+    item: NavigationBarItem,
+    isShown: Boolean,
+    isSelected: Boolean,
+    destinations: List<CampfireDestination.TopLevel>,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+) = NavigationItemPresence(isShown = isShown) { presence ->
+    val selection by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+    )
+    val label = stringResource(item.label)
+    // The bar hands its width out by weight, and the outermost weight is the one it reads, so the tooltip's rather than
+    // the item's own decides the slot, and the item fills it. A weight cannot be zero.
+    NavigationItemTooltip(
+        modifier = Modifier
+            .weight(
+                (presence() * (1f + (SELECTED_NAVIGATION_BAR_ITEM_WEIGHT - 1f) * selection))
+                    .coerceAtLeast(MIN_NAVIGATION_ITEM_WEIGHT),
+            )
+            .collapsingNavigationItem(presence = presence, isHorizontal = true),
+        item = item,
+        destinations = destinations,
+        hiddenLabel = label.takeUnless { isSelected },
+    ) {
+        NavigationBarItem(
+            modifier = Modifier.fillMaxWidth(),
+            selected = isSelected,
+            onClick = onClick,
+            enabled = isShown,
+            colors = barItemColors(),
+            icon = icon,
+            label = { NavigationItemLabel(label) },
+            alwaysShowLabel = false,
+        )
+    }
+}
+
+/**
+ * The keys that select [item] where they work, the item's tooltip ([screenShortcutOf]), and nothing for the Tools
+ * item, whose tools are numbered in their button group.
+ *
+ * @param hiddenLabel The item's name where it shows only its icon, as the bar's unselected items do; elsewhere the
+ *   label it shows already says it.
  */
 @Composable
 private fun NavigationItemTooltip(
     modifier: Modifier,
     item: NavigationBarItem,
     destinations: List<CampfireDestination.TopLevel>,
+    hiddenLabel: String? = null,
     content: @Composable () -> Unit,
 ) = CampfireTooltip(
     modifier = modifier,
-    label = null,
+    label = hiddenLabel,
     shortcut = (item as? NavigationBarItem.Destination)?.let { screenShortcutOf(it.destination, destinations) },
     content = content,
 )
