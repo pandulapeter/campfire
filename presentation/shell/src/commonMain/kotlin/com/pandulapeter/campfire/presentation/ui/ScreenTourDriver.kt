@@ -103,11 +103,14 @@ internal class ScreenTourDriver(
     /**
      * Opens each of [menus] and waits for it to be drawn before closing it, since what a menu's popup gets wrong (an
      * unbounded measurement) fails only once it is measured. A stop's own menus only: a dialog's, not the screen's under it.
+     * One that has left the composition since they were listed is passed over: the editor's Visual pane composes only the
+     * parts near its viewport, and opening the menus listed before it can change which those are.
      */
     private suspend fun openMenus(menus: List<OverflowMenuState>) = menus.forEach { menu ->
+        if (!menuTour.isComposed(menu)) return@forEach
         menuCount++
         menu.open()
-        await("a menu") { dialogHost.overlayState.isAnyMenuOpen }
+        await("a menu") { dialogHost.overlayState.isAnyMenuOpen || !menuTour.isComposed(menu) }
         menu.dismiss()
         await("a closed menu") { !dialogHost.overlayState.isAnyMenuOpen }
     }

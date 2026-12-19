@@ -29,6 +29,9 @@ class MenuTour {
     /** The menus composed now that were composed after [count] read [since]. */
     fun menusSince(since: Int) = composed.filter { (order[it] ?: 0) >= since }
 
+    /** Whether the menu of [state] is composed now, which one listed a moment ago ([menusSince]) need not be any more. */
+    fun isComposed(state: OverflowMenuState) = state in order
+
     internal fun add(state: OverflowMenuState) {
         order[state] = count++
         composed += state
