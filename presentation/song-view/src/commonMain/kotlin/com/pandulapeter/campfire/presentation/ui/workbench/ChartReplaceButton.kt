@@ -17,7 +17,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_chart_replace_ch
 import com.pandulapeter.campfire.presentation.ui.components.controls.PickerChip
 
 /**
- * Replace the chart…, on the Backing screen only, opening [ChartPickerSheet]: a pill as the style's Replace… is, naming
+ * Replace the chart, on the Backing screen only, opening [ChartPickerSheet]: a pill as the style's Replace… is, naming
  * what it replaces, since it stands beside the key and the tempo (and, over the text, beside the heading alone).
  */
 @Composable

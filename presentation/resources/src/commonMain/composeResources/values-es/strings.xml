@@ -1994,7 +1994,7 @@
     <string name="backing_style_no_search_results">Ningún estilo coincide con esta búsqueda.</string>
     <string name="backing_chart_replace">Reemplazar…</string>
     <string name="backing_chart_replace_title">Reemplazar los acordes</string>
-    <string name="backing_chart_replace_chart">Reemplazar los acordes…</string>
+    <string name="backing_chart_replace_chart">Reemplazar los acordes</string>
     <string name="backing_chart_progressions">Progresiones</string>
     <string name="backing_chart_progressions_none_for_meter">Ninguna progresión está escrita en %1$s. Cambia el compás para usar una de estas.</string>
     <string name="backing_chart_search">Buscar acordes</string>

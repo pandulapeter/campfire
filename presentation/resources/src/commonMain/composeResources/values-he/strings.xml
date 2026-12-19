@@ -2061,7 +2061,7 @@
     <string name="backing_style_no_search_results">אף סגנון לא תואם לחיפוש הזה.</string>
     <string name="backing_chart_replace">החלפה…</string>
     <string name="backing_chart_replace_title">החלפת האקורדים</string>
-    <string name="backing_chart_replace_chart">החלפת האקורדים…</string>
+    <string name="backing_chart_replace_chart">החלפת האקורדים</string>
     <string name="backing_chart_progressions">מהלכים</string>
     <string name="backing_chart_progressions_none_for_meter">אף מהלך אקורדים לא כתוב במשקל %1$s. שנה את המשקל כדי להשתמש באחד מאלה.</string>
     <string name="backing_chart_search">חיפוש אקורדים</string>

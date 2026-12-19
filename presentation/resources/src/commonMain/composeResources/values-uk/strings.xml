@@ -2064,7 +2064,7 @@
     <string name="backing_style_no_search_results">Жоден стиль не відповідає цьому пошуку.</string>
     <string name="backing_chart_replace">Замінити…</string>
     <string name="backing_chart_replace_title">Замінити акорди</string>
-    <string name="backing_chart_replace_chart">Замінити акорди…</string>
+    <string name="backing_chart_replace_chart">Замінити акорди</string>
     <string name="backing_chart_progressions">Послідовності</string>
     <string name="backing_chart_progressions_none_for_meter">Жодна послідовність не написана в розмірі %1$s. Зміни розмір, щоб використати одну з них.</string>
     <string name="backing_chart_search">Знайти акорди</string>

@@ -1993,7 +1993,7 @@
     <string name="backing_style_no_search_results">Egy stílus sem felel meg a keresésnek.</string>
     <string name="backing_chart_replace">Csere…</string>
     <string name="backing_chart_replace_title">Akkordok cseréje</string>
-    <string name="backing_chart_replace_chart">Akkordok cseréje…</string>
+    <string name="backing_chart_replace_chart">Akkordok cseréje</string>
     <string name="backing_chart_progressions">Menetek</string>
     <string name="backing_chart_progressions_none_for_meter">Egyik akkordmenet sem %1$s ütemben íródott. Változtasd meg az ütemmutatót, hogy használhasd valamelyiket.</string>
     <string name="backing_chart_search">Akkordok keresése</string>
