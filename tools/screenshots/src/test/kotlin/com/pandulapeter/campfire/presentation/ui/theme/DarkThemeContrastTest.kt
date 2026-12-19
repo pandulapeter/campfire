@@ -30,10 +30,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.settings
-import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.songs
-import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestAppearance
@@ -58,12 +55,12 @@ import kotlin.test.fail
 @OptIn(ExperimentalTestApi::class)
 internal class DarkThemeContrastTest {
 
-    /** The tags, the key, the bar: every text of the first song's card, and the navigation bar's labels. */
+    /** The tags, the key, the bar: every text of the first song's card, and the navigation bar's one label shown. */
     @Test
     fun `the songs list is readable in the dark theme`() = runAppTest(appearance = DARK) {
         val card = node(hasText(RISING_SUN_TITLE, substring = true) and hasClickAction(), useUnmergedTree = false)
-        val bar = listOf(Res.string.songs, Res.string.setlists, Res.string.tools, Res.string.settings).map { string(it) }
-        assertReadable(textsIn(card) + bar.map { label(it) to node(hasText(it)).boundsInRoot })
+        val songs = string(Res.string.songs)
+        assertReadable(textsIn(card) + (label(songs) to node(hasText(songs)).boundsInRoot))
     }
 
     /**
