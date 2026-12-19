@@ -223,6 +223,18 @@ abstract class FileStorageContractTest {
     }
 
     @Test
+    fun `reads a file of a scan written anew since the listing`() = runTest {
+        fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "{title: A}")
+        val entries = fileStorage.listForScan(StorageDirectory.SONGS)
+        fileStorage.delete(StorageDirectory.SONGS, "a.cho")
+        fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "{title: New}")
+
+        val answer = fileStorage.readScan(StorageDirectory.SONGS, entries, maxSize = 1024L).single()
+
+        assertEquals("{title: New}", (answer as ScannedFile.Text).text)
+    }
+
+    @Test
     fun `skips a name that is taken elsewhere`() = runTest {
         fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "content")
 

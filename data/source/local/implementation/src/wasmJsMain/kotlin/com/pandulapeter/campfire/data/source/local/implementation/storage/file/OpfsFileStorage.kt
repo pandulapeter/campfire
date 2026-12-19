@@ -133,13 +133,24 @@ internal class OpfsFileStorage(private val rootSegments: List<String>) : FileSto
         }
     }
 
-    /** Names only, which opens no file: [readScan] asks each file for its size and date as it reads it. */
-    override suspend fun listForScan(directory: StorageDirectory) = listNames(directory).sorted().map { ScanEntry(name = it, info = null) }
+    /**
+     * Names only, which opens no file: [readScan] asks each file for its size and date as it reads it. The handles the
+     * listing gives are kept for [readScan], which takes each one as it reads its file, so a scan never asks the
+     * directory for a file by name a second time.
+     */
+    override suspend fun listForScan(directory: StorageDirectory) = withContext(Dispatchers.Default) {
+        val handles = failingAsStorage(directory.displayName) { listFileHandles(directoryHandle(directory)).await<JsAny>() }
+        scanHandles[directory] = handles
+        fileHandleNames(handles).split(ENTRY_SEPARATOR).filter { it.isNotEmpty() }.sorted().map { ScanEntry(name = it, info = null) }
+    }
+
+    /** What the last [listForScan] of each directory listed, by name, until [readScan] takes it. */
+    private val scanHandles = mutableMapOf<StorageDirectory, JsAny>()
 
     /**
      * [readTexts] with each file's size and date, which the browser hands over with the same `getFile()` the read needs
-     * anyway, so a scan asks every song for its file once rather than once to list it and once again to read it. Its
-     * listing names directories too, which are answered as missing, as [list] leaves them out.
+     * anyway, so a scan asks every song for its file once rather than once to list it and once again to read it. A name
+     * that is a directory is answered as missing, as [list] leaves it out.
      */
     override suspend fun readScan(directory: StorageDirectory, entries: List<ScanEntry>, maxSize: Long): List<ScannedFile> = withContext(Dispatchers.Default) {
         val validNames = entries.map { it.name }.filter(::isValidFileName)
@@ -148,7 +159,7 @@ internal class OpfsFileStorage(private val rootSegments: List<String>) : FileSto
                 emptyList()
             } else {
                 failingAsStorage(directory.displayName) {
-                    readFileScans(directoryHandle(directory), validNames.joinToString(ENTRY_SEPARATOR), maxSize.toDouble()).await<JsArray<JsString?>>()
+                    readFileScans(directoryHandle(directory), scanHandles[directory], validNames.joinToString(ENTRY_SEPARATOR), maxSize.toDouble()).await<JsArray<JsString?>>()
                 }.let { array -> List(array.length) { array[it]?.toString() } }
             }
         } catch (exception: CancellationException) {

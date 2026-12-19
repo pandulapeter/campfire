@@ -65,6 +65,21 @@ internal fun listEntryNames(directory: JsAny): Promise<JsString?> = js(
 )
 
 /**
+ * The handle of every file of the directory by its name, hidden files left out as in `listEntryNames`, for
+ * `readFileScans`: the listing hands the handles over anyway, and asking for each one again by name was a third of what
+ * reading a large library took. The handles stay in JavaScript, so nothing crosses into Kotlin per entry.
+ */
+internal fun listFileHandles(directory: JsAny): Promise<JsAny> = js(
+    """(async function () {
+        var handles = new Map();
+        for await (var handle of directory.values()) if (handle.kind === 'file' && !handle.name.endsWith('.campfire-tmp') && !handle.name.endsWith('.campfire-commit') && !handle.name.endsWith('.campfire-new') && !handle.name.endsWith('.crswap')) handles.set(handle.name, handle);
+        return handles;
+    })()"""
+)
+
+internal fun fileHandleNames(handles: JsAny): String = js("Array.from(handles.keys()).join(String.fromCharCode(1))")
+
+/**
  * The size and the last modification time of one file, separated by the same control character `listEntries` uses.
  * Resolves to `null` for a file deleted between the handle and the question, which `info`'s contract calls missing.
  */
@@ -105,12 +120,24 @@ internal fun readFileTexts(directory: JsAny, names: String): Promise<JsArray<JsS
  * `readFileTexts` for a library scan, which also answers each file's size and last modification time from the one
  * `getFile()` per name: behind the leading character come the size and the date, each followed by a space, and then
  * the text where the browser could decode it. ETX with the size and the date is a file larger than [maxSize], which is
- * never read. A name that is a directory (`listEntryNames` lists every kind of entry) resolves to `null` like a file
- * that is not there, since leaving it out of the listing is what `listEntries` does.
+ * never read. A name that is a directory resolves to `null` like a file that is not there, since leaving it out of the
+ * listing is what `listEntries` does.
+ *
+ * A name in [handles] (from `listFileHandles`, or `null`) is read through its handle, which is taken out of the map, so
+ * the map empties as the scan goes and no handle is used twice. A handle that answers the file is not there is asked
+ * again by name: Firefox ties a handle to the file it was listed for, not to its name, so a file written anew since the
+ * listing would otherwise be missing.
  */
-internal fun readFileScans(directory: JsAny, names: String, maxSize: Double): Promise<JsArray<JsString?>> = js(
+internal fun readFileScans(directory: JsAny, handles: JsAny?, names: String, maxSize: Double): Promise<JsArray<JsString?>> = js(
     """Promise.all((names.length === 0 ? [] : names.split(String.fromCharCode(1))).map(function (name) {
-        return directory.getFileHandle(name).then(function (handle) { return handle.getFile(); }).then(function (file) {
+        var byName = function () { return directory.getFileHandle(name).then(function (handle) { return handle.getFile(); }); };
+        var listed = handles && handles.get(name);
+        if (listed) handles.delete(name);
+        var file = listed ? listed.getFile().catch(function (error) {
+            if (error && (error.name === 'NotFoundError' || error.name === 'TypeMismatchError')) return byName();
+            throw error;
+        }) : byName();
+        return file.then(function (file) {
             var head = file.size + ' ' + file.lastModified;
             if (file.size > maxSize) return String.fromCharCode(3) + head;
             return file.arrayBuffer().then(function (buffer) {
