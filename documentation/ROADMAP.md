@@ -13,7 +13,9 @@ What's planned for Campfire, grouped by area.
 
 ## Bugs
 
-- White Room "Chorus style" backing: why only some of the instrument tracks get lit up during playback?
+- **Step grid of a style whose tracks differ in length**: the grid lights bar `barIntoSection mod grid.bars`, the
+  longest track's pattern, so where the lengths do not divide each other (2 bars and 3 bars) a shorter track's row
+  lights a cell of another bar than the one playing. Fixing it changes how long the grid is.
 - The collapsed Setlist titles should be fully clickable rows, their touch target should cover the subtitle part too,
   maybe we can use full-width ripple effects underneath
 - **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0: a
@@ -43,7 +45,6 @@ What's planned for Campfire, grouped by area.
 - The Backings screen's section editor should not allow changing the backing... Or should we allow multiple styles inside a backing instead?
 - Backings screen, Chart region: the "Add section" button should look more like the visual editor's
 - Add a way to change the style's time signature in the visual editor
-- Check that deleting an image / attachment reference in text mode also removes the file
 - **Mac App Store update link opens the browser**: on macOS the update offer and the rating link hand
   `https://apps.apple.com/app/id6815160850` to `Desktop.browse`, so a default browser other than Safari shows the web
   page and needs one more press. Open `macappstore://apps.apple.com/app/id6815160850` through `/usr/bin/open`, waiting
