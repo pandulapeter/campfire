@@ -42,7 +42,8 @@
 ### Sticky section headers
 
 - No background or divider; a clickable header takes touches across its row up to the cards' edge (never under the
-  fast scroller), its press a rounded row ripple (`SectionHeaderPress.kt`), and **neither the header nor its menu
+  fast scroller), its press its name fading (the owner's: no ripple on a list's headings; a setlist's row ripples in the
+  second accent, never the app bar pill's tone, `SectionHeaderPress.kt`), and **neither the header nor its menu
   button is focusable**: a lazy grid keeps a focused item placed after scrolling away, which stops it drawing later
   pinned headers.
 - The pushed-away pinned header is a visual copy outside the grid, so the grid's clip can't cut it; it moves with its

@@ -30,6 +30,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import com.pandulapeter.campfire.presentation.ui.components.ROW_SHAPE_INSET
+import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 
 /**
  * The click of a [SectionHeader] as screen readers and tests know it, on its name: the one node that says the header is a
@@ -71,13 +72,15 @@ enum class SectionHeaderPressPart {
  * semantics, since the header's name is already its one button for screen readers and the keyboard.
  *
  * The ripple keeps [ROW_SHAPE_INSET] off the edges, in the theme's medium shape every row's feedback takes, its corners
- * rounded only at the ends of the row ([part]).
+ * rounded only at the ends of the row ([part]). It is tinted with the palette's second accent, the color of the name
+ * it lights up: a ripple of the content color is the tone of the app bar's pill of buttons, which a pinned header
+ * stands next to, and the two read as one shape. No [part] draws none, for a header whose name shows its press.
  */
 @Composable
 fun SectionHeaderTouchArea(
     modifier: Modifier = Modifier,
     interactionSource: MutableInteractionSource,
-    part: SectionHeaderPressPart,
+    part: SectionHeaderPressPart?,
     onClick: () -> Unit,
 ) {
     val currentOnClick by rememberUpdatedState(onClick)
@@ -86,6 +89,7 @@ fun SectionHeaderTouchArea(
             SectionHeaderPressPart.WHOLE -> it
             SectionHeaderPressPart.TOP -> it.copy(bottomStart = ZeroCornerSize, bottomEnd = ZeroCornerSize)
             SectionHeaderPressPart.BOTTOM -> it.copy(topStart = ZeroCornerSize, topEnd = ZeroCornerSize)
+            null -> null
         }
     }
     Box(
@@ -101,8 +105,15 @@ fun SectionHeaderTouchArea(
                     onTap = { currentOnClick() },
                 )
             }
-            .padding(horizontal = ROW_SHAPE_INSET)
-            .clip(shape)
-            .indication(interactionSource, ripple()),
+            .then(
+                if (shape == null) {
+                    Modifier
+                } else {
+                    Modifier
+                        .padding(horizontal = ROW_SHAPE_INSET)
+                        .clip(shape)
+                        .indication(interactionSource, ripple(color = LocalSecondAccentColor.current))
+                },
+            ),
     )
 }
