@@ -12,10 +12,10 @@ package com.pandulapeter.campfire.data.model.library
 /**
  * The text of a library file, or of a file on its way into the library. UTF-8 first, since that is what Campfire
  * writes. A file that is not valid UTF-8 was written in one of the old 8-bit code pages, which it does not name, and
- * is read as Windows-1250 where its bytes clearly say Hungarian or Polish ([isCentralEuropean]) and as
- * Windows-1252, which is what every other Western text file is, otherwise. Either is better than a row of
- * replacement characters, and the right one of the two is what keeps the next save from writing a misreading back
- * over the user's accents. Shared by the storage layer and the import, so that a file reads the same whether it was
+ * is read as Windows-1250 where its bytes clearly say Hungarian or Polish, as ISO-8859-2 where they say Polish written
+ * by a Unix tool ([codePage]), and as Windows-1252, which is what every other Western text file is, otherwise. Any of
+ * them is better than a row of replacement characters, and the right one is what keeps the next save from writing a
+ * misreading back over the user's accents. Shared by the storage layer and the import, so that a file reads the same whether it was
  * dropped into the library folder or imported. A UTF-8 file with a few stray code-page bytes in it keeps its UTF-8 and
  * reads only those bytes through the code page ([decodeUtf8OrCodePage]).
  *
@@ -36,7 +36,7 @@ fun ByteArray.decodeImportedSongText(): String = decodeLibraryText().trimEnd('\u
 
 /**
  * UTF-8 where the bytes are UTF-8. A file that is not is read through a code page, the whole of it where it is a
- * code-page file ([decodeWindows1252], or Windows-1250 where [isCentralEuropean]) - but a UTF-8 file with a few stray
+ * code-page file (the one [codePage] picks) - but a UTF-8 file with a few stray
  * bytes in it, a line pasted from an old document into a songbook, keeps every character that is UTF-8 and reads only
  * the stray bytes through the code page. Decided whole, one such byte would turn every accented letter of two hundred
  * songs into two Latin-1 ones, which the first save then writes back as the song. The file counts as UTF-8 with stray
@@ -59,9 +59,8 @@ private fun ByteArray.decodeUtf8OrCodePage(): String {
     }
     return when {
         invalid == 0 -> decodeToString()
-        multiByte > 0 && invalid <= multiByte -> decodeMixed(isCentralEuropean = withUtf8AsCodePage().isCentralEuropean())
-        isCentralEuropean() -> decodeWindows1250()
-        else -> decodeWindows1252()
+        multiByte > 0 && invalid <= multiByte -> decodeMixed(withUtf8AsCodePage().codePage())
+        else -> decodeCodePage(codePage())
     }
 }
 
@@ -82,15 +81,15 @@ private fun ByteArray.utf8SequenceLength(index: Int): Int {
     }
 }
 
-/** UTF-8 with the bytes that start no sequence read through Windows-1250 or -1252, decoded a run at a time. */
-private fun ByteArray.decodeMixed(isCentralEuropean: Boolean) = buildString(size) {
+/** UTF-8 with the bytes that start no sequence read through [codePage], decoded a run at a time. */
+private fun ByteArray.decodeMixed(codePage: CodePage) = buildString(size) {
     var runStart = 0
     var index = 0
     while (index < size) {
         val length = utf8SequenceLength(index)
         if (length == 0) {
             append(this@decodeMixed.decodeToString(runStart, index))
-            append(codePageCharacter(this@decodeMixed[index].toInt() and 0xFF, isCentralEuropean))
+            append(codePageCharacter(this@decodeMixed[index].toInt() and 0xFF, codePage))
             index++
             runStart = index
         } else {
@@ -101,7 +100,7 @@ private fun ByteArray.decodeMixed(isCentralEuropean: Boolean) = buildString(size
 }
 
 /**
- * The file as [isCentralEuropean] should see it once its UTF-8 is set aside, the stray bytes left where they were.
+ * The file as [codePage] should see it once its UTF-8 is set aside, the stray bytes left where they were.
  * A character both code pages put on the same byte - the Latin-1 letters Windows-1250 kept, `á`, `í`, `ö` and the
  * rest - becomes that byte, so that it is evidence about the language the way it would be in a code-page file; every
  * other multi-byte character becomes an `a`, a letter, which is what almost all of them are and all the Polish rule
@@ -127,32 +126,31 @@ private fun ByteArray.withUtf8AsCodePage(): ByteArray {
     return bytes.copyOf(count)
 }
 
-private fun codePageCharacter(value: Int, isCentralEuropean: Boolean) = when {
+/** The 8-bit code pages a file that is not UTF-8 is read through. */
+private enum class CodePage { WINDOWS_1252, WINDOWS_1250, ISO_8859_2 }
+
+/**
+ * A table decode rather than a platform charset, which the common standard library does not have. Windows-1252 maps
+ * every byte to the code point of the same number (Latin-1), except for 0x80-0x9F, where it put its typographic
+ * characters instead of control codes; Windows-1250 moves too many of Latin-1's letters to be written as exceptions to
+ * it, so it is a table of the 128 characters it puts there; ISO-8859-2 is that table but for 0xA0-0xBF, where the two
+ * part ways (its 0x80-0x9F are control codes no text holds, read as Windows-1250's).
+ */
+private fun codePageCharacter(value: Int, codePage: CodePage) = when {
     value < 0x80 -> value.toChar()
-    isCentralEuropean -> WINDOWS_1250_CHARACTERS[value - 0x80]
+    codePage == CodePage.ISO_8859_2 && value in ISO_8859_2_RANGE -> ISO_8859_2_CHARACTERS[value - ISO_8859_2_RANGE.first]
+    codePage != CodePage.WINDOWS_1252 -> WINDOWS_1250_CHARACTERS[value - 0x80]
     value in WINDOWS_1252_RANGE -> WINDOWS_1252_CHARACTERS[value - WINDOWS_1252_RANGE.first]
     else -> value.toChar()
 }
 
-/**
- * A table decode rather than a platform charset, which the common standard library does not have: every byte maps to
- * the code point of the same number (Latin-1), except for 0x80-0x9F, where Windows-1252 put its typographic
- * characters instead of control codes.
- */
-private fun ByteArray.decodeWindows1252() = buildString(size) {
-    for (byte in this@decodeWindows1252) append(codePageCharacter(byte.toInt() and 0xFF, isCentralEuropean = false))
+private fun ByteArray.decodeCodePage(codePage: CodePage) = buildString(size) {
+    for (byte in this@decodeCodePage) append(codePageCharacter(byte.toInt() and 0xFF, codePage))
 }
 
 /**
- * Every byte of 0x80-0xFF through Windows-1250's table of the 128 characters it puts there. Windows-1250 moves too
- * many of Latin-1's letters to be written as exceptions to it the way [decodeWindows1252] is.
- */
-private fun ByteArray.decodeWindows1250() = buildString(size) {
-    for (byte in this@decodeWindows1250) append(codePageCharacter(byte.toInt() and 0xFF, isCentralEuropean = true))
-}
-
-/**
- * Whether a file that is not UTF-8 is Windows-1250 rather than 1252. The two agree on most accented letters and
+ * Which code page wrote a file that is not UTF-8: Windows-1250 rather than 1252 where it can only be Hungarian or
+ * Polish, and ISO-8859-2 where it is Polish written on the bytes only that one uses. Windows-1250 and 1252 agree on most accented letters and
  * nothing in the bytes says which one wrote them, so only what cannot be anything else counts: the Hungarian
  * double acute (`ő`, `ű`) next to an `á` or `í` somewhere in the text, or a Polish letter (`ą`, `ł`, `ż`, `ź`)
  * right after another letter, where 1252 has `¹`, `³`, `¿` and `Ÿ`, which never follow a letter in Western text.
@@ -160,22 +158,38 @@ private fun ByteArray.decodeWindows1250() = buildString(size) {
  * it is what tells a Portuguese `õ`, a French `û` or an Estonian `õ` from a Hungarian one. Czech, Slovak and
  * Romanian stay on 1252: their `č`, `ř`, `ě` and `ă` share their bytes with the Western `è`, `ø`, `ì` and `ã`, and
  * telling them apart would mean guessing the language, wrongly for some of the Western files that read right.
+ * ISO-8859-2 puts `ą`, `ś`, `ź` (and their capitals) where Windows-1250 has `±`, `¶`, `Ľ`, `ˇ`, `¦` and `¬`, so one of
+ * those right after a letter, in a file holding none of Windows-1250's own bytes for them, is Polish from a Unix tool.
+ * Hungarian is decided first and never written on those bytes, so a Hungarian file reads the same in either.
  */
-private fun ByteArray.isCentralEuropean(): Boolean {
+private fun ByteArray.codePage(): CodePage {
     var hasDoubleAcute = false
     var hasAcuteAOrI = false
     var hasPolishLetter = false
+    var hasIsoPolishLetter = false
+    var hasWindowsPolishLetter = false
     for (index in indices) {
-        when (this[index].toInt() and 0xFF) {
+        val value = this[index].toInt() and 0xFF
+        when (value) {
             0xE0, 0xE3, 0xE4, 0xE5, 0xE7, 0xE8, 0xEC, 0xF2, 0xF8, 0xF9,
-            0xC0, 0xC3, 0xC4, 0xC5, 0xC7, 0xC8, 0xCC, 0xD2, 0xD8, 0xD9 -> return false
+            0xC0, 0xC3, 0xC4, 0xC5, 0xC7, 0xC8, 0xCC, 0xD2, 0xD8, 0xD9 -> return CodePage.WINDOWS_1252
             0xD5, 0xDB, 0xF5, 0xFB -> hasDoubleAcute = true
             0xC1, 0xCD, 0xE1, 0xED -> hasAcuteAOrI = true
             0x8F, 0x9F, 0xA3, 0xA5, 0xAF, 0xB3, 0xB9, 0xBF -> if (index > 0 && isLetterByte(index - 1)) hasPolishLetter = true
+            0xA1, 0xA6, 0xAC, 0xB1, 0xB6, 0xBC -> if (index > 0 && isLetterByte(index - 1)) hasIsoPolishLetter = true
         }
+        if (value in WINDOWS_1250_POLISH_BYTES) hasWindowsPolishLetter = true
     }
-    return (hasDoubleAcute && hasAcuteAOrI) || hasPolishLetter
+    return when {
+        hasDoubleAcute && hasAcuteAOrI -> CodePage.WINDOWS_1250
+        hasIsoPolishLetter && !hasWindowsPolishLetter -> CodePage.ISO_8859_2
+        hasPolishLetter -> CodePage.WINDOWS_1250
+        else -> CodePage.WINDOWS_1252
+    }
 }
+
+/** Where Windows-1250 alone puts Polish letters (`Ś`, `Ź`, `ś`, `ź`, `Ą`, `ą`), bytes ISO-8859-2 gives to none. */
+private val WINDOWS_1250_POLISH_BYTES = setOf(0x8C, 0x8F, 0x9C, 0x9F, 0xA5, 0xB9)
 
 /** An ASCII letter, or a byte both code pages put a letter on (0xC0 and up, apart from × and ÷). */
 private fun ByteArray.isLetterByte(index: Int): Boolean {
@@ -242,6 +256,13 @@ private val WINDOWS_1252_RANGE = 0x80..0x9F
 private const val WINDOWS_1252_CHARACTERS =
     "€�‚ƒ„…†‡ˆ‰Š‹Œ�Ž�" +
         "�‘’“”•–—˜™š›œ�žŸ"
+
+private val ISO_8859_2_RANGE = 0xA0..0xBF
+
+/** 0xA0-0xBF in ISO-8859-2, the only part of it that differs from Windows-1250's 0xA0-0xFF. */
+private const val ISO_8859_2_CHARACTERS =
+    "\u00A0Ą˘Ł¤ĽŚ§¨ŠŞŤŹ\u00ADŽŻ" +
+        "°ą˛ł´ľśˇ¸šşťź˝žż"
 
 /**
  * 0x80-0xFF in Windows-1250, the Central European code page. The five bytes it leaves undefined become the

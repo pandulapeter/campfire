@@ -75,6 +75,30 @@ internal class LibraryTextDecodingTest {
     }
 
     @Test
+    fun `reads a Polish file in ISO-8859-2`() {
+        // "Się śmieją źrebięta, żółć": the ś, the ą and the ź are on the bytes where Windows-1250 has ¶, ± and Ľ.
+        val bytes = bytes(
+            0x53, 0x69, 0xEA, 0x20, 0xB6, 0x6D, 0x69, 0x65, 0x6A, 0xB1, 0x20, 0xBC, 0x72, 0x65, 0x62, 0x69, 0xEA, 0x74, 0x61, 0x2C,
+            0x20, 0xBF, 0xF3, 0xB3, 0xE6,
+        )
+
+        assertEquals("Się śmieją źrebięta, żółć", bytes.decodeLibraryText())
+    }
+
+    @Test
+    fun `reads a Hungarian file written in Windows-1250 or in ISO-8859-2 alike`() {
+        // Every Hungarian letter is on the same byte in both code pages, so one array of bytes is the sentence in either.
+        val text = "Öt szép szűz lány őrült írót nyúz, ÁRVÍZTŰRŐ TÜKÖRFÚRÓGÉP"
+        val letters = mapOf(
+            'á' to 0xE1, 'é' to 0xE9, 'í' to 0xED, 'ó' to 0xF3, 'ö' to 0xF6, 'ő' to 0xF5, 'ú' to 0xFA, 'ü' to 0xFC, 'ű' to 0xFB,
+            'Á' to 0xC1, 'É' to 0xC9, 'Í' to 0xCD, 'Ó' to 0xD3, 'Ö' to 0xD6, 'Ő' to 0xD5, 'Ú' to 0xDA, 'Ü' to 0xDC, 'Ű' to 0xDB,
+        )
+        val bytes = bytes(*text.map { letters[it] ?: it.code.also { code -> check(code < 0x80) } }.toIntArray())
+
+        assertEquals(text, bytes.decodeLibraryText())
+    }
+
+    @Test
     fun `keeps Western files that share bytes with Central European letters on Windows-1252`() {
         // Portuguese õ next to ç and ã, Estonian Õ next to ä, a French û with no á or í, and a Spanish ¿ opening a sentence.
         assertEquals("Corações não", bytes(0x43, 0x6F, 0x72, 0x61, 0xE7, 0xF5, 0x65, 0x73, 0x20, 0x6E, 0xE3, 0x6F).decodeLibraryText())

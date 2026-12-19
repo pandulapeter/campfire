@@ -44,6 +44,6 @@
 
 `decodeLibraryText` is how every library and incoming file becomes text, so a file reads the same however it arrived:
 UTF-8; mostly-UTF-8 files have stray bytes read through a code page; otherwise Windows-1250 only where the bytes can
-only be Hungarian or Polish and no Western-only letter appears, else Windows-1252. Czech, Slovak, and Romanian stay on
-1252 on purpose (their bytes overlap Western ones; guessing would misread correct files). A leading BOM is dropped (a
-mid-file one is `ChordProSplitter`'s).
+only be Hungarian or Polish and no Western-only letter appears (ISO-8859-2 for Polish on the bytes only it uses), else
+Windows-1252. Czech, Slovak, and Romanian stay on 1252 on purpose (their bytes overlap Western ones; guessing would
+misread correct files). A leading BOM is dropped (a mid-file one is `ChordProSplitter`'s).
