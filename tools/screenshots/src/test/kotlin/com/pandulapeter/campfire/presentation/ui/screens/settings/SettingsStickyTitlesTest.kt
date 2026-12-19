@@ -39,10 +39,13 @@ internal class SettingsStickyTitlesTest {
         val screens = hasText(string(Res.string.settings_group_screens))
         val firstRow = hasText(string(Res.string.settings_songs_description))
         val firstRowTop = topOf(firstRow)
+        val restingTop = topOf(screens)
 
         onNode(hasText(string(Res.string.settings_tuner_description))).performScrollTo()
         waitForIdle()
+        // The first title is in the pinned place from the start, so it never moves as the page starts scrolling.
         val pinnedTop = topOf(screens)
+        assertEquals(restingTop, pinnedTop)
         assertTrue(topOf(firstRow) < firstRowTop, "The page has scrolled.")
 
         // Further down the same section the title has not moved, and the next section's travels with its rows.

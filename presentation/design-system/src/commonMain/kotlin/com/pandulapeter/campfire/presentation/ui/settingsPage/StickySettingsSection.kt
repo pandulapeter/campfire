@@ -69,11 +69,7 @@ internal fun StickySettingsSection(
                     .pointerHoverIcon(PointerIcon.Hand)
                     .pointerInput(titles) {
                         detectTapGestures {
-                            val target = sectionStartScroll(
-                                scrolled = titles.scrollState.value,
-                                scrolledPast = scrolledPast,
-                                startRoom = titles.startRoom.roundToPx(),
-                            )
+                            val target = sectionStartScroll(scrolled = titles.scrollState.value, scrolledPast = scrolledPast)
                             scope.launch { titles.scrollState.animateScrollTo(target) }
                         }
                     },
@@ -104,8 +100,8 @@ internal fun StickySettingsSection(
 }
 
 /**
- * The backdrop of a pinned title: the page's color behind the title and fading out below it, over the rows scrolled
- * under it, and the same color over its words as it leaves. Painted, as the page's top fade is, rather than masked.
+ * The backdrop of a pinned title: the page's color behind the title and the room the page keeps above it, and fading
+ * out below it, over the rows scrolled under it, and the same color over its words as it leaves. Painted, as the page's top fade is, rather than masked.
  */
 private fun Modifier.stickyTitleBackdrop(
     titles: StickySectionTitles,
@@ -113,6 +109,7 @@ private fun Modifier.stickyTitleBackdrop(
     travel: () -> Int,
 ) = drawWithCache {
     val fadeHeight = EDGE_FADE_SIZE.toPx()
+    val roomAbove = titles.topRoom.toPx()
     val fade = Brush.verticalGradient(
         colors = listOf(titles.backgroundColor, titles.backgroundColor.copy(alpha = 0f)),
         startY = size.height,
@@ -121,7 +118,7 @@ private fun Modifier.stickyTitleBackdrop(
     onDrawWithContent {
         val strength = stickyTitleBackdropStrength(scrolledPast = scrolledPast(), fadeHeight = fadeHeight)
         if (strength > 0f) {
-            drawRect(color = titles.backgroundColor, alpha = strength)
+            drawRect(color = titles.backgroundColor, topLeft = Offset(0f, -roomAbove), size = Size(size.width, size.height + roomAbove), alpha = strength)
             drawRect(brush = fade, topLeft = Offset(0f, size.height), size = Size(size.width, fadeHeight), alpha = strength)
         }
         drawContent()

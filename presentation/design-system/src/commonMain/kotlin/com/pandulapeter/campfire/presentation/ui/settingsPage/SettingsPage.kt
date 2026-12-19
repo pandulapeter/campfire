@@ -85,7 +85,7 @@ fun SettingsPage(
     // A page that starts with its sections pins their titles, each fading the rows out under itself; one that starts
     // with a header has rows no title stands over, and fades out at its top edge as a whole.
     val stickyTitles = if (header == null && sections.isNotEmpty()) {
-        rememberStickySectionTitles(scrollState = scrollState, backgroundColor = backgroundColor, pinTop = topInset, startRoom = PAGE_TOP_PADDING)
+        rememberStickySectionTitles(scrollState = scrollState, backgroundColor = backgroundColor, topInset = topInset, topRoom = PAGE_TOP_PADDING)
     } else {
         null
     }

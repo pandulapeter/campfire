@@ -47,12 +47,12 @@ class StickySectionTitlesTest {
 
     @Test
     fun `a press on a title brings the start of its section to the pinned place`() {
-        assertEquals(500, sectionStartScroll(scrolled = 620, scrolledPast = 120, startRoom = 8))
-        assertEquals(500, sectionStartScroll(scrolled = 300, scrolledPast = -200, startRoom = 8))
+        assertEquals(500, sectionStartScroll(scrolled = 620, scrolledPast = 120))
+        assertEquals(500, sectionStartScroll(scrolled = 300, scrolledPast = -200))
     }
 
     @Test
     fun `a press on the first title goes to the very top of the page`() {
-        assertEquals(0, sectionStartScroll(scrolled = 128, scrolledPast = 120, startRoom = 8))
+        assertEquals(0, sectionStartScroll(scrolled = 120, scrolledPast = 120))
     }
 }

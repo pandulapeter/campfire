@@ -31,17 +31,21 @@ import androidx.compose.ui.unit.dp
  *
  * @param backgroundColor The one opaque color directly behind the page, which a pinned title paints behind itself and
  *   fades out below itself, the way the page's own top fade is painted.
- * @param pinTop How far below the page's top edge a pinned title rests: the inset the page's content starts below.
- * @param startRoom What the page keeps above its first section, so that a section starting within it is scrolled to by
- *   going to the page's very top.
+ * @param topInset The inset the page's content starts below.
+ * @param topRoom What the page keeps above its first section, under the inset. A pinned title keeps it above itself
+ *   too, painted as the title is, so that the first title is in the pinned place before anything is scrolled and never
+ *   moves until the next one pushes it out.
  */
 @Stable
 class StickySectionTitles(
     val scrollState: ScrollState,
     val backgroundColor: Color,
-    val pinTop: Dp,
-    val startRoom: Dp,
+    val topInset: Dp,
+    val topRoom: Dp,
 ) {
+    /** How far below the page's top edge a pinned title rests. */
+    internal val pinTop get() = topInset + topRoom
+
     /**
      * The page's viewport, which the sections measure their places in. A state, so that a section placed before it is
      * known is placed again once it is.
@@ -56,10 +60,10 @@ val LocalStickySectionTitles = compositionLocalOf<StickySectionTitles?> { null }
 fun rememberStickySectionTitles(
     scrollState: ScrollState,
     backgroundColor: Color,
-    pinTop: Dp = 0.dp,
-    startRoom: Dp = 0.dp,
-) = remember(scrollState, backgroundColor, pinTop, startRoom) {
-    StickySectionTitles(scrollState = scrollState, backgroundColor = backgroundColor, pinTop = pinTop, startRoom = startRoom)
+    topInset: Dp = 0.dp,
+    topRoom: Dp = 0.dp,
+) = remember(scrollState, backgroundColor, topInset, topRoom) {
+    StickySectionTitles(scrollState = scrollState, backgroundColor = backgroundColor, topInset = topInset, topRoom = topRoom)
 }
 
 /**
@@ -90,7 +94,6 @@ internal fun stickyTitleLeaving(scrolledPast: Int, travel: Int, titleHeight: Int
 
 /**
  * Where a page [scrolled] this far is scrolled to so that a section whose start has been [scrolledPast] the pinned
- * place (negative while it is still below it) starts there, nothing of the section before it in sight: the page's very
- * top for a section that starts within the [startRoom] the page keeps above its first one.
+ * place (negative while it is still below it) starts there, nothing of the section before it in sight.
  */
-internal fun sectionStartScroll(scrolled: Int, scrolledPast: Int, startRoom: Int) = (scrolled - scrolledPast).let { if (it <= startRoom) 0 else it }
+internal fun sectionStartScroll(scrolled: Int, scrolledPast: Int) = (scrolled - scrolledPast).coerceAtLeast(0)
