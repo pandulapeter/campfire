@@ -189,12 +189,19 @@ class NextStepTest(unittest.TestCase):
                 ("publish-android.yml", [job("Build and Publish")], {"display_title": "Publish Android 6.0.0"})]
         self.assertEqual(("finished", []), self.next_step(Repo(jobs, dispatched=done)))
 
-    def test_missing_images_are_rendered_again_before_any_store(self):
+    def test_missing_images_are_rendered_again_before_any_store_that_shows_them(self):
         plan = {**PLAN, "screenshots": "true"}
-        jobs = passed_tests() + [skipped("Android"), skipped("iOS")]
+        jobs = passed_tests() + replace(store_jobs(), "Android / Build and Publish", skipped("Android"))
         self.assertEqual((["screenshots.yml"]), workflows(self.next_step(Repo(jobs, plan=plan))[1]))
         render = [("screenshots.yml", [], {"display_title": "Screenshots of 6.1.0", "status": "in_progress"})]
         self.assertEqual(("wait", []), self.next_step(Repo(jobs, plan=plan, dispatched=render)))
+
+    def test_the_web_and_linux_wait_for_no_render(self):
+        plan = {**PLAN, "screenshots": "true"}
+        jobs = passed_tests() + [skipped("Android"), skipped("Web"), skipped("Linux")]
+        self.assertEqual(["screenshots.yml", "publish-web.yml", "publish-linux.yml"], workflows(self.next_step(Repo(jobs, plan=plan))[1]))
+        failed = [("screenshots.yml", [], {"display_title": "Screenshots of 6.1.0"})] * 2
+        self.assertEqual(["publish-web.yml", "publish-linux.yml"], workflows(self.next_step(Repo(jobs, plan=plan, dispatched=failed))[1]))
 
     def test_the_stores_take_the_images_of_the_run_that_made_them(self):
         plan = {**PLAN, "screenshots": "true"}

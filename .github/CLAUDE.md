@@ -32,8 +32,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   and runs only what it did not pass (`only`, the jobs' names); a commit no push tested is tested from scratch
   (`fresh`).
 - **Nothing is built, uploaded, or rendered before the gate**: no early App Store upload, no screenshots. Every store
-  waits for both store artifacts where the release asked for screenshots; the website's are framed after, waited for
-  by none.
+  that shows images (all but the web and Linux) waits for both store artifacts where the release asked for screenshots;
+  the website's are framed after, waited for by none.
 - **Verdicts are read from the API** (`job_verdict.py`: a job and its later tries are one unit), never from
   `needs.<job>.result` (dependents are told the undocumented `abandoned`) nor from a called workflow's outputs, which a
   caller may not be handed after such a job (6.1.0's Apple stores were skipped with every test passed). So the judging
@@ -89,10 +89,10 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - `screenshots.yml` renders Apple's chrome on macOS (SF Pro is only there), the rest on Linux, each job two processes
   with a timeout and the build's daemons stopped first (a macOS runner has 7 GB). Every part is checked against its
   store's rules (`store_images.py --check`) before upload. It publishes nothing and needs no secret.
-- **Every store waits for the new images**: a failed render holds them back until finish-release.yml renders again. Each
-  store script replaces a set by emptying and refilling it (idempotent on a rerun); a set the run has no images for is
-  left alone; a store whose `listings` are off keeps its images. App Store Connect submits only once every image is
-  processed.
+- **Every store that shows images waits for the new images**: a failed render holds them back until finish-release.yml
+  renders again. Each store script replaces a set by emptying and refilling it (idempotent on a rerun); a set the run
+  has no images for is left alone; a store whose `listings` are off keeps its images. App Store Connect submits only
+  once every image is processed.
 - Still by hand: `store_images.py`'s `MANUAL`. Microsoft's poster and box art are rendered into every language's folder,
   since Partner Center keeps images per listing.
 - `website-images.yml`'s website job fails on an image no page shows and shares `publish-web.yml`'s concurrency group.

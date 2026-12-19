@@ -64,7 +64,7 @@
 # action, false: the render costs an hour of macOS runners and replaces what every store shows. A language the app
 # gained since the previous release turns it on where it is absent, since a store may need the new listing's images, and
 # stops the release where it says "screenshots: false" or a store's "listings: false", either of which would leave that
-# listing unmade. Every store waits for the new images: where they failed, finish-release.yml renders them again and
+# listing unmade. Every store that shows them waits for the new images: where they failed, finish-release.yml renders them again and
 # then dispatches the stores, for a day, whatever kept a store from its release.
 
 name: 'Publish all'

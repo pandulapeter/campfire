@@ -25,11 +25,12 @@ a fix on main reaches it, and a test that passed on a later try is never repeate
    from the tag since: a real failure finishes it (no store gets a commit that failed a test); what got no runner is
    dispatched from the tag (its tests are the tag's), as the release's own ran (`fresh`), and only that.
 2. Where the release asked for screenshots: the release's own store images, else a run of screenshots.yml dispatched
-   for the tag that made them; without either, one is dispatched (twice at most).
+   for the tag that made them; without either, one is dispatched (twice at most), and the stores that show images wait
+   for it (the web and Linux, which show none, do not, as in publish-all.yml).
 3. Each store, by its latest attempt (the release run's jobs, then each run dispatched for the tag, found by its run
    name): not run, without a runner, or waiting for the store to take another version, it is dispatched from main;
-   after any other failure once more, which may have been the network's. An App Store build already uploaded is not
-   built again. The website's and the README's images likewise, from the run that framed them.
+   after any other failure once more, which may have been the network's. An App Store build already uploaded is not built again. The website's and the
+   README's images likewise, from the run that framed them.
 
 The switches come from the release-plan artifact publish-all.yml's prepare job left; a run without one stopped before
 any test (unreadable notes, a wrong version) and is left alone.
@@ -55,15 +56,16 @@ MOST_RENDERS = 2
 
 
 class Store:
-    def __init__(self, key, caller, workflow, title, label):
-        self.key, self.caller, self.workflow, self.title, self.label = key, caller, workflow, title, label
+    def __init__(self, key, caller, workflow, title, label, images=False):
+        self.key, self.caller, self.workflow, self.title, self.label, self.images = key, caller, workflow, title, label, images
 
 
+# `images`: the store shows the release's store images, so where the release asked for new ones it waits for them.
 STORES = [
-    Store("android", "Android", "publish-android.yml", "Publish Android", "Google Play"),
-    Store("windows", "Windows", "publish-windows.yml", "Publish Windows", "Microsoft Store"),
-    Store("ios", "iOS", "publish-ios.yml", "Publish iOS", "App Store"),
-    Store("macos", "macOS", "publish-macos.yml", "Publish macOS", "Mac App Store"),
+    Store("android", "Android", "publish-android.yml", "Publish Android", "Google Play", images=True),
+    Store("windows", "Windows", "publish-windows.yml", "Publish Windows", "Microsoft Store", images=True),
+    Store("ios", "iOS", "publish-ios.yml", "Publish iOS", "App Store", images=True),
+    Store("macos", "macOS", "publish-macos.yml", "Publish macOS", "Mac App Store", images=True),
     Store("web", "Web", "publish-web.yml", "Publish web", "Web"),
     Store("linux", "Linux", "publish-linux.yml", "Publish Linux", "Linux"),
 ]
@@ -110,7 +112,7 @@ def store_inputs(store, tag, plan, screenshots_run, attempts):
         prefix = "app_store" if store.key == "ios" else "mac_app_store"
         uploaded = any(state == PASSED for attempt in attempts for unit, state in attempt.items() if unit.startswith("Build and Upload"))
         inputs.update(submit=plan[f"{prefix}_submit"], listings=plan[f"{prefix}_listings"], upload=str(not uploaded).lower())
-    if store.key in {"android", "windows", "ios", "macos"}:
+    if store.images:
         inputs["screenshots_run"] = screenshots_run
     return inputs
 
@@ -145,7 +147,8 @@ def next_step(repo, now):
     if plan.get("push_run"):
         sources.append(units(repo.jobs(plan["push_run"], plan["push_attempt"])))
     sources.append(units(release_jobs, "Tests / "))
-    for tests in repo.dispatched("tests.yml", created, head_sha=run["head_sha"]):
+    dispatched_tests = repo.dispatched("tests.yml", created, head_sha=run["head_sha"])
+    for tests in dispatched_tests:
         sources.append(units(repo.jobs(tests["id"], tests["run_attempt"])))
     verdict, judged = tests_verdict(expected_tests(repo.workflow_text(tag)), sources)
     if verdict == FAILED:
@@ -158,28 +161,29 @@ def next_step(repo, now):
         return "wait", [dispatch("tests.yml", tag, {"fresh": plan["fresh"] or "false", "only": only})]
 
     with_images = plan["screenshots"] == "true"
-    screenshots_run = ""
+    screenshots_run, actions, waiting = "", [], False
+    stores = list(STORES)
     if with_images:
         found, renders = images_run(repo, run, tag, STORE_IMAGES)
         if found is None:
+            # The stores that show images wait for a render; the web and Linux go ahead without one.
+            stores = [store for store in STORES if not store.images]
             if any(render["status"] != "completed" for render in renders):
-                return "wait", []
-            if len(renders) >= MOST_RENDERS:
-                return "finished", []
-            return "wait", [dispatch("screenshots.yml", MAIN, {"ref": tag, "part": "all"})]
-        screenshots_run = str(found)
+                waiting = True
+            elif len(renders) < MOST_RENDERS:
+                actions.append(dispatch("screenshots.yml", MAIN, {"ref": tag, "part": "all"}))
+        else:
+            screenshots_run = str(found)
+            website_run, _ = images_run(repo, run, tag, {WEBSITE_IMAGES})
+            if website_run is not None:
+                stores.append(WEBSITE)
 
-    actions, waiting = [], False
-    stores = list(STORES)
-    if with_images:
-        website_run, _ = images_run(repo, run, tag, {WEBSITE_IMAGES})
-        if website_run is not None:
-            stores.append(WEBSITE)
     for store in stores:
         attempts = [found for found in [units(release_jobs, f"{store.caller} / ")] if outcome(found) is not None]
+        states = [outcome(attempt) for attempt in attempts]
         for dispatched in repo.dispatched(store.workflow, created, title=f"{store.title} {tag}"):
             attempts.append(units(repo.jobs(dispatched["id"], dispatched["run_attempt"])))
-        states = [outcome(attempt) for attempt in attempts]
+            states.append(outcome(attempts[-1]))
         last = states[-1] if states else None
         if last == PASSED:
             continue
