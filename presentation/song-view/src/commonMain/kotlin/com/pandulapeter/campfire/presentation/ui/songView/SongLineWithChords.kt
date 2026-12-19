@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.backing.SungWordPlace
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
@@ -59,7 +60,8 @@ import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
  * a right-to-left line a chord hangs to the left of a Hebrew letter and to the right of a Latin one.
  *
  * In a section sung over a grid ([sung] names the line) the chord the backing plays is lit behind its name, as a grid's
- * bar is ([rememberSungChordLight]), and the words sung to it are drawn in its colour over the same light ([rememberSungWordsLight]).
+ * bar is ([rememberSungChordLight]), and the words sung to it are drawn in its colour over the same light ([rememberSungWordsLight]),
+ * those already sung dimmed with their chords ([sungWordsPlayed]).
  * Where the line is edited in place ([placement], the editor's Visual pane), where its words and chords landed is
  * handed over as they are drawn, and a chord being dragged ([liftedChord]) is left out of the drawing. A line with no
  * chord keeps a chord row of [emptyChordRowHeight] over each row of its words there, and a line whose words are typed
@@ -83,6 +85,7 @@ internal fun SongLineWithChords(
     val litColor = MaterialTheme.colorScheme.secondaryContainer
     val light = rememberSungChordLight(sung)
     val wordsLight = rememberSungWordsLight(sung, line)
+    val lineDimming = rememberSungLineDimming(sung)
     // A song's own `{chordcolour}` stands in for the accent, as far from the theme's background as it takes to read on it.
     val writtenChordColors = remember(line.chords, background) {
         line.chords.mapNotNull { it.color }.distinct().associateWith { writtenColorOn(background, it) }
@@ -117,9 +120,12 @@ internal fun SongLineWithChords(
     // The chords are drawn rather than composed, so a screen reader would read the padded lyrics alone. It is given
     // the line the way ChordPro writes it instead, each chord in brackets where it falls.
     val description = remember(line) { line.withChordsInline() }
+    // The words are placed by their chords as padded, since the padding moves every word after a wide chord.
+    val positionOf = remember(paddedLine) { { place: SungWordPlace -> paddedLine.chords.getOrNull(place.chord)?.position ?: place.position } }
     val modifier = Modifier
         .fillMaxWidth()
         .semantics { contentDescription = description }
+        .sungWordsPlayed(light = wordsLight, sung = sung, line = lineDimming, layout = { lyricsLayout }, positionOf = positionOf)
         .drawBehind {
             val layout = lyricsLayout ?: return@drawBehind
             // Read here rather than in composition, so that the chords fading with a change draw this line again
@@ -138,7 +144,6 @@ internal fun SongLineWithChords(
             )
             if (placement != null) placement.chordBounds = chordBounds
         }
-        // The words are placed by their chords as padded, since the padding moves every word after a wide chord.
         .sungWords(
             light = wordsLight,
             sung = sung,
@@ -152,7 +157,8 @@ internal fun SongLineWithChords(
                 val bottom = getLineBottom(index) - leading
                 (bottom - textMeasurements.lyricsLineHeight)..bottom
             },
-        ) { paddedLine.chords.getOrNull(it.chord)?.position ?: it.position }
+            positionOf = positionOf,
+        )
     val onTextLayout: (TextLayoutResult) -> Unit = { layout ->
         lyricsLayout = layout
         placement?.placed(layout, line, paddedLine, chordLineHeight.toFloat())

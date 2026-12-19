@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -97,6 +98,36 @@ internal fun DrawScope.drawGridLine(
         placed.bar.volta?.let { drawVolta(texts.volta(it), placed, top, metrics, colors.sign, stroke) }
     }
     placement.trailing?.let { drawCentred(texts.text(it.text), it.x, placement.rowTops[it.row], metrics, colors.text) }
+}
+
+/**
+ * The bars of a placed grid line that are played, each bar's box (with its volta's bracket) and how dimmed it is
+ * ([playedDimmingWithin]): the bars before the one [light] is on, and every bar the light has left once the [line] itself
+ * is played, as far as the line's own fade has not dimmed them yet. Those not dimmed at all are left out.
+ */
+internal fun playedGridBarsOf(placement: GridLinePlacement, metrics: GridMetrics, light: GridBarLight<Int>, line: PlayedDimming?): List<Pair<Rect, Float>> {
+    val lit = buildList { light.forEachLit { bar, alpha -> add(bar to alpha) } }
+    val isLinePlayed = line?.isPlayed == true
+    if (lit.isEmpty() && !isLinePlayed) return emptyList()
+    val lineAlpha = line?.opacity ?: 1f
+    // The outline is drawn on the box's edge, half of it outside.
+    val outline = maxOf(metrics.strokeWidth, 1f) / 2
+    return placement.bars.mapIndexedNotNull { index, placed ->
+        val dimming = playedDimmingWithin(
+            isLinePlayed = isLinePlayed,
+            lineAlpha = lineAlpha,
+            lit = lit.sumOf { (bar, alpha) -> if (bar == index) alpha.toDouble() else 0.0 }.toFloat(),
+            litAfter = playedDimmingOf(index, lit),
+        )
+        if (dimming <= 0f) return@mapIndexedNotNull null
+        val top = placement.rowTops[placed.row]
+        Rect(
+            left = placed.x - outline,
+            top = top - (if (placed.bar.volta != null) metrics.voltaHeight else outline),
+            right = placed.x + placed.width + outline,
+            bottom = top + metrics.boxHeight + outline,
+        ) to dimming
+    }
 }
 
 private fun DrawScope.drawLitBar(placed: PlacedGridBar, top: Float, metrics: GridMetrics, color: Color, alpha: Float, fill: Float) {

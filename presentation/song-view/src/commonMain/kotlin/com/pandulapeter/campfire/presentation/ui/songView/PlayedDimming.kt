@@ -93,12 +93,20 @@ internal sealed interface PlayedPart {
 internal class PlayedDimming(isDimmed: Boolean) {
     private val alpha = Animatable(if (isDimmed) PLAYED_ALPHA else 1f)
 
+    /** Whether the part is played, which its fade is on its way to. */
+    var isPlayed by mutableStateOf(isDimmed)
+        private set
+
+    /** How opaque the part is drawn right now, from [PLAYED_ALPHA] to 1. */
+    val opacity get() = alpha.value
+
     var isLayered by mutableStateOf(isDimmed)
         private set
 
     val layer: GraphicsLayerScope.() -> Unit = { alpha = this@PlayedDimming.alpha.value }
 
     suspend fun dimTo(isDimmed: Boolean) {
+        isPlayed = isDimmed
         if (isDimmed) isLayered = true
         alpha.animateTo(if (isDimmed) PLAYED_ALPHA else 1f, tween(DIMMING_MILLIS))
         if (!isDimmed) isLayered = false

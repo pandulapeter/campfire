@@ -63,4 +63,52 @@ class PlayedBarsTest {
         val spans = playedSpansOf(lineStart = 0f, start = 0f, end = 100f, edges = listOf(60f to 0.4f, 30f to 0.6f))
         assertEquals(listOf(PlayedSpan(0f, 30f, 1f), PlayedSpan(30f, 60f, 0.4f)), spans)
     }
+
+    @Test
+    fun `a piece of the line heard is dimmed as far as the light is past it`() {
+        assertEquals(0f, playedDimmingWithin(isLinePlayed = false, lineAlpha = 1f, lit = 1f, litAfter = 0f))
+        assertEquals(0.3f, playedDimmingWithin(isLinePlayed = false, lineAlpha = 1f, lit = 0.7f, litAfter = 0.3f), 0.001f)
+        assertEquals(1f, playedDimmingWithin(isLinePlayed = false, lineAlpha = 1f, lit = 0f, litAfter = 1f))
+    }
+
+    @Test
+    fun `a piece already dimmed stays as dimmed while its line fades to it`() {
+        listOf(1f, 0.8f, 0.6f, PLAYED_ALPHA).forEach { lineAlpha ->
+            val dimming = playedDimmingWithin(isLinePlayed = true, lineAlpha = lineAlpha, lit = 0f, litAfter = 0f)
+            assertEquals(PLAYED_ALPHA, lineAlpha * (1f - dimming * (1f - PLAYED_ALPHA)), 0.001f)
+        }
+    }
+
+    @Test
+    fun `the last piece of a line played dims as its light goes out and is never dimmed twice`() {
+        assertEquals(0f, playedDimmingWithin(isLinePlayed = true, lineAlpha = 1f, lit = 1f, litAfter = 0f))
+        assertEquals(0.5f, playedDimmingWithin(isLinePlayed = true, lineAlpha = 1f, lit = 0.5f, litAfter = 0f), 0.001f)
+        assertEquals(0f, playedDimmingWithin(isLinePlayed = true, lineAlpha = PLAYED_ALPHA, lit = 0f, litAfter = 0f))
+    }
+
+    @Test
+    fun `a line that stops being played comes back as a whole`() {
+        assertEquals(0f, playedDimmingWithin(isLinePlayed = false, lineAlpha = 0.6f, lit = 0f, litAfter = 0f))
+    }
+
+    @Test
+    fun `the words before the ones lit are dimmed and those lit and after them are not`() {
+        assertEquals(listOf(0..9 to 1f), playedWordSpansOf(length = 30, lit = listOf(10..19 to 1f), isLinePlayed = false, lineAlpha = 1f))
+        assertEquals(emptyList(), playedWordSpansOf(length = 30, lit = listOf(0..9 to 1f), isLinePlayed = false, lineAlpha = 1f))
+        assertEquals(emptyList(), playedWordSpansOf(length = 30, lit = emptyList(), isLinePlayed = false, lineAlpha = 1f))
+    }
+
+    @Test
+    fun `the words just sung dim as the light moves to the next ones`() {
+        val spans = playedWordSpansOf(length = 30, lit = listOf(20..29 to 0.25f, 10..19 to 0.75f), isLinePlayed = false, lineAlpha = 1f)
+        assertEquals(listOf(0..9, 10..19), spans.map { it.first })
+        assertEquals(1f, spans[0].second, 0.001f)
+        assertEquals(0.25f, spans[1].second, 0.001f)
+    }
+
+    @Test
+    fun `every word of a line sung stays dimmed but the ones its light is leaving`() {
+        val spans = playedWordSpansOf(length = 30, lit = listOf(20..29 to 1f), isLinePlayed = true, lineAlpha = 1f)
+        assertEquals(listOf(0..19 to 1f), spans)
+    }
 }

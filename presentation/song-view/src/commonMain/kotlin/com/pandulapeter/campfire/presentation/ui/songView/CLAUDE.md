@@ -62,6 +62,9 @@ it draws, `grid/` places it.
 - **What the backing has played is dimmed by the loop's order, not the page's**, so a part played again is not dimmed
   while that play is ahead; never a tab or tune while it is heard, nor a change of tempo or time while the song is
   played by it. A part has a layer only while it is dimmed or fading, so a page that has played nothing draws none.
+  **Within the line heard, what is behind the light is dimmed by position**, at the step the light moves in (a grid's
+  bar, the words sung to a chord, a tab's or tune's bar, alone too), with its light: a repeat or loop undims. A line
+  played takes its pieces' dimming over (`playedDimmingWithin`), never dimming one twice nor letting it flash back.
   **A pause holds the page** (`BackingHearing.isHeld`), through its resume's count-in: dimmed as played, the bar it
   comes in at lit at its first moment, never filled, no fret or note lit; the page is not followed meanwhile.
 - **The page follows the backing once** (`BackingFollower`), never a collector per line: each line reads it only in its
@@ -74,8 +77,7 @@ it draws, `grid/` places it.
   beat heard; a fret is lit whole at once, as it is struck, only the one before it fading out (a digit crossfading
   into its colour reads as late), a tune's note crossfades, one shorter than the crossfade cutting it short; a moment
   the move to the reader's strings dropped is not lit. A section sung over a tab lights its own chords, never the tab.
-  A tab looping alone dims no line and lights no section's words: its loop counts bars of its own. In a tab or tune heard
-  (alone too), the bars written before the lit one are dimmed by position, with its light: a repeat or loop undims.
+  A tab looping alone dims no line and lights no section's words: its loop counts bars of its own.
 
 ### The song's chords and scales
 
