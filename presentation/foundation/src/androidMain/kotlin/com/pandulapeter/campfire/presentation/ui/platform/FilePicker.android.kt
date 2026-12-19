@@ -291,8 +291,7 @@ class AndroidFilePicker(@Provided private val context: Context) : FilePicker {
     }
 
     private suspend fun ExportedFile.toSharedUri() = withContext(Dispatchers.IO) {
-        val directory = java.io.File(context.cacheDir, SHARED_DIRECTORY).apply { mkdirs() }
-        val target = java.io.File(directory, name)
+        val target = java.io.File(sharedDirectoryIn(context.cacheDir), name)
         moveTo(target)
         FileProvider.getUriForFile(context, "${context.packageName}.files", target)
     }
@@ -430,7 +429,6 @@ class AndroidFilePicker(@Provided private val context: Context) : FilePicker {
 
         /** What a phone's camera saves, which the song's pictures cannot be, but the editor converts. */
         val CONVERTED_PICTURE_MIME_TYPES = listOf("image/heic", "image/heif", "image/avif")
-        const val SHARED_DIRECTORY = "shared"
         const val PENDING_EXPORT_DIRECTORY = "pending_export"
         const val PENDING_EXPORT_NAME = "export"
     }

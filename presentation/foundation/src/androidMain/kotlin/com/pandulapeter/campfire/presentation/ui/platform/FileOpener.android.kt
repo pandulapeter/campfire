@@ -37,13 +37,13 @@ actual fun rememberFileOpener(): FileOpener {
 
 /**
  * `ACTION_VIEW` on a `FileProvider` address, under the type its name says, readable by the app that takes it, offered to
- * every app but this one ([withoutCampfire]). The copy is moved into `cacheDir/shared` first, the one directory the
- * provider exposes, where a share's file goes too, under a name no file there has yet ([freeFileIn]): the app the last
- * copy of that name went to may still be reading it.
+ * every app but this one ([withoutCampfire]). The copy is moved into `cacheDir/shared` first ([sharedDirectoryIn]), the
+ * one directory the provider exposes, where a share's file goes too, under a name no file there has yet ([freeFileIn]):
+ * the app the last copy of that name went to may still be reading it.
  */
 private suspend fun open(context: Context, file: ExportedFile): Boolean {
     val uri = withContext(Dispatchers.IO) {
-        val target = freeFileIn(File(context.cacheDir, SHARED_DIRECTORY).apply { mkdirs() }, file.name)
+        val target = freeFileIn(sharedDirectoryIn(context.cacheDir), file.name)
         when (val content = file.content) {
             is ExportedContent.Bytes -> target.writeBytes(content.bytes)
             is ExportedContent.TemporaryFile -> Files.move(File(content.path).toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
@@ -110,5 +110,3 @@ private fun freeFileIn(directory: File, name: String): File {
         .map { index -> File(directory, if (index == 1) name else name.substring(0, extensionStart) + "_" + index + name.substring(extensionStart)) }
         .first { !it.exists() }
 }
-
-private const val SHARED_DIRECTORY = "shared"
