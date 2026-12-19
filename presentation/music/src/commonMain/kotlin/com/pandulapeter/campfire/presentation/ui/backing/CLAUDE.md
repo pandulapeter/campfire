@@ -53,7 +53,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 ## A song's backing
 
 - **A song is played once**: the engine ends it after its last bar, as a stop on that bar line; the groovebox's draft
-  and the editor's Backing pane loop. The song plays at its pitch and per-device tempo, every later tempo scaled by the
+  and the editor's Visual pane loop. The song plays at its pitch and per-device tempo, every later tempo scaled by the
   same ratio, as the click's.
 - A section plays the song from its first bar, or moves a playing one there at the next bar line with no count-in; the
   player keeps that bar on every pattern it hands the engine, since an update from the next beat made while a move
@@ -86,7 +86,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 - **A song's file keeps every style it holds** (`keepsStyles`): a section given another style never takes the one it
   played out; only Remove does (tested: every section naming it plays the song's style, the song's own leaves the song
   on the automatic style).
-- **The song editor's Backing pane edits a song's whole file the same way**, every edit going into the editor's field:
+- **The song editor's Visual pane edits a song's whole file the same way**, every edit going into the editor's field:
   the field's history is the only one, its Save the only write. A built-in a song names alone is read as a copy and
   named alone again while unchanged, so a file is not rewritten until its styles are edited; **a style made in a song is
   always written in full**, a starting point copied included, never as a built-in's id (the Backing screen's Save as
