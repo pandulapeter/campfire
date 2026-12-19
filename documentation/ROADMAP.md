@@ -17,14 +17,6 @@ What's planned for Campfire, grouped by area.
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
   (`app/web/CLAUDE.md`). What 6.1.0 does in Safari and on an iPhone is untried (`type_in_a_browser.mjs`).
-- **Web start with a very large library**: 3,000 songs took 3 s more than an empty library in Chrome (5.8 s against
-  2.6 s; 23 s at a quarter of the speed). Measured on 2026-12-18: listing the folder 1.2 s, reading 0.6 s, parsing
-  2.8 s, building the lists under 0.2 s. Since then the chart copy of the songs holding a grid tells their notation
-  from its lines (about three times faster on the JVM, some 1.5 s of the parsing by estimate), and the scan reads each
-  file through the handle its listing gave (a quarter less of the read path in headless Chrome, 2026-12-19). What OPFS
-  costs now is one `getFile()` and one `arrayBuffer()` per file; a worker's sync access handles (three times slower),
-  `text()`, larger batches, a pool, or reads started while the names arrive (within the noise) gained nothing. Next:
-  time the whole start again in Chrome and see what parsing still costs.
 
 # Improvements
 
