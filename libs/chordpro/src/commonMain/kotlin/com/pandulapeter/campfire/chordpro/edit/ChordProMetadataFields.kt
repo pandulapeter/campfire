@@ -180,9 +180,17 @@ public object ChordProMetadataFields {
 
     private fun String.value() = directive()?.let { ChordProMetaItems.standardMeta(it) ?: it }?.value?.trim()
 
+    /**
+     * This line with [value] in place of its own, its name kept as written: the name read is lowercase and without a
+     * negated selector (`capo` for `{capo-guitar!: 2}`), which written back would make the line say something else.
+     */
     private fun String.rewritten(field: Field, value: String): String {
         val indentation = takeWhile { it.isWhitespace() }
+        val trimmed = trim()
         val name = directive()?.name ?: field.directiveName
-        return if (name == META) "$indentation{$META: ${field.directiveName} $value}" else "$indentation{$name: $value}"
+        if (name == META) return "$indentation{$META: ${field.directiveName} $value}"
+        val valueStart = ChordProDirectives.directiveValueStart(trimmed) ?: return "$indentation{$name: $value}"
+        val gap = trimmed.substring(valueStart).takeWhile { it.isWhitespace() }.ifEmpty { " " }
+        return "$indentation${trimmed.substring(0, valueStart).trimEnd()}$gap$value}"
     }
 }

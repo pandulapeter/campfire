@@ -45,6 +45,15 @@ class ChordProMetadataFieldsTest {
     }
 
     @Test
+    fun `a rewritten value keeps the name its line was written with - its case and its selector`() {
+        val text = "{Title: Old}\n{capo-guitar!: 2}\n{meta: tempo 90}\n\n[G]La"
+
+        val result = ChordProMetadataFields.set(text, mapOf(Field.TITLE to "New", Field.CAPO to "3", Field.TEMPO to "100"))
+
+        assertEquals("{Title: New}\n{capo-guitar!: 3}\n{meta: tempo 100}\n\n[G]La", result)
+    }
+
+    @Test
     fun `a missing field is written into the header in order`() {
         val text = "{title: T}\n{key: G}\n\nLa"
 
