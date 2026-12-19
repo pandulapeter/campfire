@@ -50,10 +50,6 @@ What's planned for Campfire, grouped by area.
 - **Bold lyrics** (GitHub issue #33): a switch beside Line spacing, off by default, drawing every song's lyrics in bold for
   reading from a distance. Display only, the song files untouched. Chords are bold already, so check that they still
   stand out by their color and place alone.
-- **A release that finishes sooner** (to be discussed before anything is built): the pipeline keeps its retries and
-  fallbacks, but loses hours to macOS runner shortages, repeats tests that passed, and can skip the Apple stores after
-  their tests pass on a later try; a real test failure on any platform is to block every store.
-  Plan: [release-pipeline.md](plans/release-pipeline.md)
 
 ## Long-term
 
