@@ -2121,6 +2121,8 @@
     <string name="song_details_backing_play">הפעלת הליווי</string>
     <string name="song_details_backing_play_from_start">הפעלת הליווי מההתחלה</string>
     <string name="song_details_backing_stop">עצירת הליווי</string>
+    <string name="song_details_backing_pause">השהיית הליווי</string>
+    <string name="song_details_backing_resume">המשך הליווי</string>
     <string name="song_details_backing_heard_part">מתנגן: %1$s</string>
     <string name="song_details_backing_style">סגנון ליווי: %1$s</string>
     <string name="song_details_backing_style_choose">בחירת סגנון הליווי של החלק הזה</string>

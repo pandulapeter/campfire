@@ -77,6 +77,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
     val pending = controls.playback.pending.collectAsStateWithLifecycle()
     val loop = controls.player.loop.collectAsStateWithLifecycle()
     val tabAlone = controls.playback.tab.collectAsStateWithLifecycle()
+    val paused = controls.playback.paused.collectAsStateWithLifecycle()
     val isThisSong = remember(controls, page.fileName) { { playingSong.value == page.fileName } }
     val startFromTop: (() -> Unit)? = remember(controls, grids, page.fileName) {
         val first = grids.heard.firstOrNull() ?: return@remember null
@@ -86,7 +87,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
             sung = first.sung,
             tab = first.environment.takeIf { first.isTab && first.sung == null },
         )
-        val start = { currentPage.let { controls.playback.play(it.fileName, it.text, it.playback, it.tabs, section, tunes = it.tunes) } }
+        val start = { currentPage.let { controls.playback.playOrResume(it.fileName, it.text, it.playback, it.tabs, section, tunes = it.tunes) } }
         start
     }
     DisposableEffect(controls, page.fileName, startFromTop) {
@@ -150,13 +151,16 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
             )
         }
 
-        // Space stops the backing from whichever chip shows stop, and starts it from the one of the loop's first bar.
-        fun isPressedBySpace(place: BackingPlace) = when (
-            spaceActionOf(isBackingActive = isThisSong(), isAutoScrollTaking = controls.isAutoScrollTaking(), hasBacking = true)
-        ) {
-            SpaceAction.STOP_BACKING -> playStateOf(place).isStoppable
-            SpaceAction.START_BACKING -> backingSectionOf(grids, place)?.firstBar == 0
-            SpaceAction.TOGGLE_AUTO_SCROLL, SpaceAction.NONE -> false
+        // Space pauses the backing, which no chip does, and starts it from where it was paused, else from the loop's first
+        // bar: the chip of the section starting there plays the same.
+        fun isPressedBySpace(place: BackingPlace): Boolean {
+            val pausedBar = paused.value?.takeIf { it.fileName == page.fileName }?.bar
+            return when (
+                spaceActionOf(isBackingActive = isThisSong(), isBackingPaused = pausedBar != null, isAutoScrollTaking = controls.isAutoScrollTaking(), hasBacking = true)
+            ) {
+                SpaceAction.START_BACKING -> backingSectionOf(grids, place)?.firstBar == (pausedBar ?: 0)
+                SpaceAction.PAUSE_BACKING, SpaceAction.TOGGLE_AUTO_SCROLL, SpaceAction.NONE -> false
+            }
         }
         GridBacking(
             playStateOf = ::playStateOf,

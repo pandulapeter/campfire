@@ -2121,6 +2121,8 @@
     <string name="song_details_backing_play">Prehrať sprievod</string>
     <string name="song_details_backing_play_from_start">Prehrať sprievod od začiatku</string>
     <string name="song_details_backing_stop">Zastaviť sprievod</string>
+    <string name="song_details_backing_pause">Pozastaviť sprievod</string>
+    <string name="song_details_backing_resume">Pokračovať v sprievode</string>
     <string name="song_details_backing_heard_part">Hrá: %1$s</string>
     <string name="song_details_backing_style">Štýl sprievodu: %1$s</string>
     <string name="song_details_backing_style_choose">Vybrať štýl sprievodu tejto časti</string>

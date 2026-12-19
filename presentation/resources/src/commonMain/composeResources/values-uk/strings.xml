@@ -2124,6 +2124,8 @@
     <string name="song_details_backing_play">Відтворити акомпанемент</string>
     <string name="song_details_backing_play_from_start">Відтворити акомпанемент з початку</string>
     <string name="song_details_backing_stop">Зупинити акомпанемент</string>
+    <string name="song_details_backing_pause">Призупинити акомпанемент</string>
+    <string name="song_details_backing_resume">Продовжити акомпанемент</string>
     <string name="song_details_backing_heard_part">Звучить: %1$s</string>
     <string name="song_details_backing_style">Стиль супроводу: %1$s</string>
     <string name="song_details_backing_style_choose">Вибрати стиль супроводу цієї частини</string>

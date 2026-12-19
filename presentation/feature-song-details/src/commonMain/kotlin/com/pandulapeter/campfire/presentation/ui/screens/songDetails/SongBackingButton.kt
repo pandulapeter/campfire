@@ -25,7 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisib
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 
 /**
- * The song's backing's play and stop, the screen's own for every song with a backing whatever the dock holds, never the
+ * The song's backing's play and pause, the screen's own for every song with a backing whatever the dock holds, never the
  * dock's (whose tempo chip's play and stop is the click's alone): the last of the step buttons. Round and filled in the
  * primary color, as the Backing screen's play button is, which sets it apart from the step buttons beside it and reads
  * as what plays. It is there from the screen's first frame where the song has a backing, then comes and goes with the
@@ -65,7 +65,7 @@ internal fun SongBackingButton(
             containerColor = colorScheme.primary,
             contentColor = colorScheme.onPrimary,
         ) {
-            BackingPlayMark(state = button.state, size = BACKING_MARK_SIZE)
+            BackingPlayMark(state = button.state, size = BACKING_MARK_SIZE, isPausing = button.isPausing)
         }
     }
 }

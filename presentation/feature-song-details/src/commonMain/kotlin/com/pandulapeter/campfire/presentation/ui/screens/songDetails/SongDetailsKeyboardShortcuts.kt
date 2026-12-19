@@ -124,7 +124,7 @@ internal class SongSpaceKey(
 /**
  * What Space does on the song [fileName] ([spaceActionOf]), decided at the press: null where it can do nothing, neither
  * auto scroll ([onToggleAutoScroll], one column) nor a backing playing or startable on the page, so the key is left alone.
- * The start and the stop leave their breadcrumbs in `SongBackingPlayback`.
+ * The start, the pause, and the resume leave their breadcrumbs in `SongBackingPlayback`.
  */
 private fun spaceKeyOf(
     onToggleAutoScroll: (() -> Unit)?,
@@ -136,8 +136,9 @@ private fun spaceKeyOf(
     if (onToggleAutoScroll == null && start == null) return null
     return {
         val isBackingActive = fileName != null && backingControls?.playback?.song?.value == fileName
-        when (spaceActionOf(isBackingActive = isBackingActive, isAutoScrollTaking = isAutoScrollTaking(), hasBacking = start != null)) {
-            SpaceAction.STOP_BACKING -> fileName?.let { backingControls?.playback?.stop(it) }
+        val isBackingPaused = fileName != null && backingControls?.playback?.paused?.value?.fileName == fileName
+        when (spaceActionOf(isBackingActive = isBackingActive, isBackingPaused = isBackingPaused, isAutoScrollTaking = isAutoScrollTaking(), hasBacking = start != null)) {
+            SpaceAction.PAUSE_BACKING -> fileName?.let { backingControls?.playback?.pause(it) }
             SpaceAction.TOGGLE_AUTO_SCROLL -> onToggleAutoScroll?.invoke()
             SpaceAction.START_BACKING -> start?.invoke()
             SpaceAction.NONE -> Unit

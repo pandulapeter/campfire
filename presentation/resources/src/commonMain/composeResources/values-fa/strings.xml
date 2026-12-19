@@ -2065,6 +2065,8 @@
     <string name="song_details_backing_play">پخش همراهی</string>
     <string name="song_details_backing_play_from_start">پخش همراهی از ابتدا</string>
     <string name="song_details_backing_stop">توقف همراهی</string>
+    <string name="song_details_backing_pause">مکث همراهی</string>
+    <string name="song_details_backing_resume">ادامهٔ همراهی</string>
     <string name="song_details_backing_heard_part">در حال پخش: %1$s</string>
     <string name="song_details_backing_style">سبک همراهی: %1$s</string>
     <string name="song_details_backing_style_choose">انتخاب سبک همراهی این بخش</string>

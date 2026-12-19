@@ -2060,6 +2060,8 @@
     <string name="song_details_backing_play">Lire l’accompagnement</string>
     <string name="song_details_backing_play_from_start">Lire l’accompagnement depuis le début</string>
     <string name="song_details_backing_stop">Arrêter l’accompagnement</string>
+    <string name="song_details_backing_pause">Mettre l’accompagnement en pause</string>
+    <string name="song_details_backing_resume">Reprendre l’accompagnement</string>
     <string name="song_details_backing_heard_part">En cours : %1$s</string>
     <string name="song_details_backing_style">Style d’accompagnement : %1$s</string>
     <string name="song_details_backing_style_choose">Choisir le style d’accompagnement de cette section</string>

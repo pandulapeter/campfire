@@ -2054,6 +2054,8 @@
     <string name="song_details_backing_play">Begeleiding afspelen</string>
     <string name="song_details_backing_play_from_start">Begeleiding vanaf het begin afspelen</string>
     <string name="song_details_backing_stop">Begeleiding stoppen</string>
+    <string name="song_details_backing_pause">Begeleiding pauzeren</string>
+    <string name="song_details_backing_resume">Begeleiding hervatten</string>
     <string name="song_details_backing_heard_part">Speelt: %1$s</string>
     <string name="song_details_backing_style">Begeleidingsstijl: %1$s</string>
     <string name="song_details_backing_style_choose">Begeleidingsstijl van dit deel kiezen</string>

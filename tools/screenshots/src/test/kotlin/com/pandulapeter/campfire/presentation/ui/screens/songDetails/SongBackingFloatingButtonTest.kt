@@ -19,8 +19,9 @@ import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_resume
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
 import com.pandulapeter.campfire.presentation.resources.song_details_next_section
 import com.pandulapeter.campfire.presentation.resources.song_details_scroll_down
@@ -37,7 +38,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * The backing's play and stop is the last of the step buttons whatever the dock holds, under the next one, the click's
+ * The backing's play and pause, which resumes where it was paused, is the last of the step buttons whatever the dock holds, under the next one, the click's
  * button staying the click's; its first press is remembered on the device, which ends its halo; a song with no backing
  * has none.
  */
@@ -45,7 +46,7 @@ import kotlin.test.assertTrue
 internal class SongBackingFloatingButtonTest {
 
     @Test
-    fun `the backing’s button floats under the next button and plays the backing`() = runAppTest(
+    fun `the backing’s button floats under the next button and plays, pauses, and resumes the backing`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         extraPreferences = mapOf(
             "isDockMetronomeEnabled" to JsonPrimitive(false),
@@ -54,7 +55,7 @@ internal class SongBackingFloatingButtonTest {
             "areScaleSuggestionsEnabled" to JsonPrimitive(false),
         ),
     ) {
-        playAndStopFromFloatingButton()
+        playPauseAndResumeFromFloatingButton()
     }
 
     @Test
@@ -62,7 +63,7 @@ internal class SongBackingFloatingButtonTest {
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         assertEquals(false, storedPreferences()["isSongBackingPlayed"]?.jsonPrimitive?.boolean ?: false)
-        playAndStopFromFloatingButton()
+        playPauseAndResumeFromFloatingButton()
         onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).assertExists("The click's button was lost.")
         waitForLibrary { storedPreferences()["isSongBackingPlayed"]?.jsonPrimitive?.boolean == true }
     }
@@ -77,7 +78,7 @@ internal class SongBackingFloatingButtonTest {
         onNode(playButton()).assertDoesNotExist()
     }
 
-    private fun AppTestScope.playAndStopFromFloatingButton() {
+    private fun AppTestScope.playPauseAndResumeFromFloatingButton() {
         tap(hasText(TITLE) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
@@ -88,17 +89,23 @@ internal class SongBackingFloatingButtonTest {
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         onNode(playButton()).performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
-        metronome.beat(beatIndex = 0, accompanimentBar = 0)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopButton()).fetchSemanticsNodes().isNotEmpty() }
-        // The section chip heard shows stop under the same name; the floating button is the one at the end edge.
-        val stops = onAllNodes(stopButton()).fetchSemanticsNodes()
-        onAllNodes(stopButton())[stops.indices.maxBy { stops[it].boundsInRoot.right }].performClick()
+        metronome.beat(beatIndex = 0, accompanimentBar = 2)
+        onNode(pauseButton()).performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+        // Resumed, it plays again from the start of the bar it was paused in.
+        onNode(resumeButton()).performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+        assertEquals(2, (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment?.startBar, "The backing did not resume where it was paused.")
+        metronome.beat(beatIndex = 0, accompanimentBar = 2)
+        onNode(pauseButton()).performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
     private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play_from_start)) and hasClickAction()
 
-    private fun AppTestScope.stopButton() = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
+    private fun AppTestScope.pauseButton() = hasContentDescription(string(Res.string.song_details_backing_pause)) and hasClickAction()
+
+    private fun AppTestScope.resumeButton() = hasContentDescription(string(Res.string.song_details_backing_resume)) and hasClickAction()
 
     private fun AppTestScope.nextButton(): SemanticsMatcher = listOf(
         Res.string.song_details_next_section,

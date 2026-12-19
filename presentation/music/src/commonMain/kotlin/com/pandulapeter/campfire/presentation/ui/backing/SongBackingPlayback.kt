@@ -31,6 +31,11 @@ import kotlinx.coroutines.launch
  * already. Until the loop is heard there, the section pressed is [pending], whose chip shows the wait. A tab the song
  * does not play at its place loops alone instead ([playTab], [tab]), as the groovebox's draft does.
  *
+ * A song played can be paused ([pause], [paused]): it stops as any stop does, faded on the engine, and [playOrResume]
+ * plays it again from the start of the bar it was heard in, after the count-in, rather than from the sample it stopped
+ * on: a player stopped mid-bar comes back in on its beat one, counted in, and the engine needs no state of a stopped
+ * session kept. The pause is the screen's to hold: another song shown, a stop, a section played, or a new text forgets it.
+ *
  * Every text is handed with the reader its tabs are read for (`TabReading.player`, the page's) and its tunes as heard
  * (`rememberPlayableTunes`), which the page's own reading of the plays (`songBackingPlaysOf`) is given too, so that the
  * loop's bars are the page's.
@@ -49,6 +54,14 @@ class SongBackingPlayback(
 
     /** The section a press started the backing from or moved it to, until its first bar is heard; null otherwise. */
     val pending: StateFlow<SongBackingSection?> = _pending.asStateFlow()
+
+    private val _paused = MutableStateFlow<SongBackingPause?>(null)
+
+    /** Where the song paused ([pause]) plays again from, null while none is paused. */
+    val paused: StateFlow<SongBackingPause?> = _paused.asStateFlow()
+
+    /** The text of the song whose backing plays, which a pause keeps ([SongBackingPause.text]). */
+    private var playedText: String? = null
 
     private val _tab = MutableStateFlow<Int?>(null)
 
@@ -69,6 +82,8 @@ class SongBackingPlayback(
         tab: PlayableTab? = null,
         tunes: Map<Int, PlayableTune> = emptyMap(),
     ) {
+        _paused.value = null
+        playedText = text
         if (_song.value == fileName && player.isPlaying.value && _tab.value == null) {
             println("Song backing moved to ${section.named()}, bar ${section.firstBar}")
             tab?.let { println("Song backing moved to a tab in the song: ${it.barCounts()}") }
@@ -93,6 +108,8 @@ class SongBackingPlayback(
      * does not play at its place. Whatever played is stopped first.
      */
     fun playTab(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer, tab: PlayableTab, tunes: Map<Int, PlayableTune> = emptyMap()) {
+        _paused.value = null
+        playedText = text
         if (player.isPlaying.value) player.stop()
         println("Song backing played a tab alone: ${tab.barCounts()}")
         _song.value = fileName
@@ -101,20 +118,58 @@ class SongBackingPlayback(
         player.start(sourceOf(text, playback, tabs, tunes).copy(onlyTab = tab.environment), isTrackMixed = false)
     }
 
-    /** Stops the backing of the song [fileName]; nothing where another plays. */
+    /**
+     * Plays the song [fileName] as [play] does, from where it was paused ([paused]) where it was, else from [section]: what
+     * the backing button and Space start.
+     */
+    fun playOrResume(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, section: SongBackingSection, tunes: Map<Int, PlayableTune> = emptyMap()) {
+        val resumed = _paused.value?.takeIf { it.fileName == fileName }?.let { SongBackingSection(environments = emptyList(), firstBar = it.bar) }
+        if (resumed != null) println("Song backing resumed")
+        play(fileName, text, playback, tabs, resumed ?: section, tunes = tunes)
+    }
+
+    /**
+     * Pauses the song [fileName] where its backing plays: stopped, remembering the bar heard ([paused]), or during the
+     * count-in the bar it was started or moved to. A tab looping alone, which has no place in the song to come back to,
+     * stops instead; nothing where another song plays.
+     */
+    fun pause(fileName: String) {
+        if (_song.value != fileName) return
+        val bar = player.heardBeat.value?.accompanimentBar ?: _pending.value?.firstBar
+        val text = playedText
+        if (_tab.value != null || bar == null || text == null) return stop(fileName)
+        println("Song backing paused")
+        stop()
+        _paused.value = SongBackingPause(fileName = fileName, bar = bar, text = text)
+    }
+
+    /** Forgets a pause: the screen holding it is left. */
+    fun forgetPause() {
+        _paused.value = null
+    }
+
+    /** Stops the backing of the song [fileName], forgetting its pause; nothing where another plays. */
     fun stop(fileName: String) {
+        if (_paused.value?.fileName == fileName) _paused.value = null
         if (_song.value != fileName) return
         println("Song backing stopped")
         stop()
     }
 
-    /** Hands the playing backing of [fileName] its new [text] or [playback], heard from the next beat; nothing where another plays. */
+    /**
+     * Hands the playing backing of [fileName] its new [text] or [playback], heard from the next beat; nothing where another
+     * plays. A new text forgets the song's pause, whose bar may no longer be where it was; a new playback keeps it.
+     */
     fun update(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, tunes: Map<Int, PlayableTune> = emptyMap()) {
-        if (_song.value == fileName && player.isPlaying.value) player.update(sourceOf(text, playback, tabs, tunes).copy(onlyTab = _tab.value))
+        if (_paused.value?.let { it.fileName == fileName && it.text != text } == true) _paused.value = null
+        if (_song.value != fileName || !player.isPlaying.value) return
+        playedText = text
+        player.update(sourceOf(text, playback, tabs, tunes).copy(onlyTab = _tab.value))
     }
 
-    /** Stops a song's backing unless it is [fileName]'s: the page turned to another song of the setlist. */
+    /** Stops a song's backing, and forgets its pause, unless it is [fileName]'s: the page turned to another song of the setlist. */
     fun stopUnless(fileName: String?) {
+        if (_paused.value?.fileName.let { it != null && it != fileName }) _paused.value = null
         val playing = _song.value ?: return
         if (playing != fileName) {
             println("Song backing stopped: another song shown")

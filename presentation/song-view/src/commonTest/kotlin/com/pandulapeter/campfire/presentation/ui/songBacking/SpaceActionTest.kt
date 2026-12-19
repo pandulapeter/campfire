@@ -15,21 +15,28 @@ import kotlin.test.assertEquals
 class SpaceActionTest {
 
     @Test
-    fun `a backing playing is stopped whatever else Space would do`() {
+    fun `a backing playing is paused whatever else Space would do`() {
         listOf(true, false).forEach { isAutoScrollTaking ->
-            assertEquals(SpaceAction.STOP_BACKING, spaceActionOf(isBackingActive = true, isAutoScrollTaking = isAutoScrollTaking, hasBacking = true))
+            assertEquals(SpaceAction.PAUSE_BACKING, spaceActionOf(isBackingActive = true, isBackingPaused = false, isAutoScrollTaking = isAutoScrollTaking, hasBacking = true))
+        }
+    }
+
+    @Test
+    fun `a backing paused is resumed though auto scroll is offered`() {
+        listOf(true, false).forEach { isAutoScrollTaking ->
+            assertEquals(SpaceAction.START_BACKING, spaceActionOf(isBackingActive = false, isBackingPaused = true, isAutoScrollTaking = isAutoScrollTaking, hasBacking = true))
         }
     }
 
     @Test
     fun `auto scroll running or offered keeps Space though the song has a backing`() {
-        assertEquals(SpaceAction.TOGGLE_AUTO_SCROLL, spaceActionOf(isBackingActive = false, isAutoScrollTaking = true, hasBacking = true))
-        assertEquals(SpaceAction.TOGGLE_AUTO_SCROLL, spaceActionOf(isBackingActive = false, isAutoScrollTaking = true, hasBacking = false))
+        assertEquals(SpaceAction.TOGGLE_AUTO_SCROLL, spaceActionOf(isBackingActive = false, isBackingPaused = false, isAutoScrollTaking = true, hasBacking = true))
+        assertEquals(SpaceAction.TOGGLE_AUTO_SCROLL, spaceActionOf(isBackingActive = false, isBackingPaused = false, isAutoScrollTaking = true, hasBacking = false))
     }
 
     @Test
     fun `elsewhere Space starts the backing where the song has one and does nothing where it has none`() {
-        assertEquals(SpaceAction.START_BACKING, spaceActionOf(isBackingActive = false, isAutoScrollTaking = false, hasBacking = true))
-        assertEquals(SpaceAction.NONE, spaceActionOf(isBackingActive = false, isAutoScrollTaking = false, hasBacking = false))
+        assertEquals(SpaceAction.START_BACKING, spaceActionOf(isBackingActive = false, isBackingPaused = false, isAutoScrollTaking = false, hasBacking = true))
+        assertEquals(SpaceAction.NONE, spaceActionOf(isBackingActive = false, isBackingPaused = false, isAutoScrollTaking = false, hasBacking = false))
     }
 }

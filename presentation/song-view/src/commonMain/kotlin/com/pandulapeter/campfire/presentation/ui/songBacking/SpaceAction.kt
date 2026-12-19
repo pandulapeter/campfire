@@ -11,24 +11,27 @@ package com.pandulapeter.campfire.presentation.ui.songBacking
 
 /** What Space does on a song (`KeyShortcut.PLAY`), see [spaceActionOf]. */
 enum class SpaceAction {
-    STOP_BACKING,
+    PAUSE_BACKING,
     TOGGLE_AUTO_SCROLL,
     START_BACKING,
     NONE,
 }
 
 /**
- * What Space does on the song being read: stops its backing while that plays (counting in, or waiting for the bar it was
- * moved to, included), else plays and stops it scrolling by itself where that is running or offered
- * ([isAutoScrollTaking]), else plays its backing from the loop's first bar where it has one ([hasBacking]), else nothing.
- * A backing playing takes auto scroll away, so the two never both want the key.
+ * What Space does on the song being read: pauses its backing while that plays (counting in, or waiting for the bar it was
+ * moved to, included; a tab looping alone stops), resumes one paused ([isBackingPaused]), else plays and stops it
+ * scrolling by itself where that is running or offered ([isAutoScrollTaking]), else plays its backing from the loop's
+ * first bar where it has one ([hasBacking]), else nothing. A backing playing takes auto scroll away, so the two never both
+ * want the key, and one paused keeps it, so that Space goes on and off as the backing button does.
  */
 fun spaceActionOf(
     isBackingActive: Boolean,
+    isBackingPaused: Boolean,
     isAutoScrollTaking: Boolean,
     hasBacking: Boolean,
 ) = when {
-    isBackingActive -> SpaceAction.STOP_BACKING
+    isBackingActive -> SpaceAction.PAUSE_BACKING
+    isBackingPaused && hasBacking -> SpaceAction.START_BACKING
     isAutoScrollTaking -> SpaceAction.TOGGLE_AUTO_SCROLL
     hasBacking -> SpaceAction.START_BACKING
     else -> SpaceAction.NONE

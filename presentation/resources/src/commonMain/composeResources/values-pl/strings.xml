@@ -2111,6 +2111,8 @@
     <string name="song_details_backing_play">Odtwórz podkład</string>
     <string name="song_details_backing_play_from_start">Odtwórz podkład od początku</string>
     <string name="song_details_backing_stop">Zatrzymaj podkład</string>
+    <string name="song_details_backing_pause">Wstrzymaj podkład</string>
+    <string name="song_details_backing_resume">Wznów podkład</string>
     <string name="song_details_backing_heard_part">Gra: %1$s</string>
     <string name="song_details_backing_style">Styl akompaniamentu: %1$s</string>
     <string name="song_details_backing_style_choose">Wybierz styl akompaniamentu tej części</string>

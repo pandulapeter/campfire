@@ -2124,6 +2124,8 @@
     <string name="song_details_backing_play">Pornește acompaniamentul</string>
     <string name="song_details_backing_play_from_start">Pornește acompaniamentul de la început</string>
     <string name="song_details_backing_stop">Oprește acompaniamentul</string>
+    <string name="song_details_backing_pause">Pune acompaniamentul pe pauză</string>
+    <string name="song_details_backing_resume">Reia acompaniamentul</string>
     <string name="song_details_backing_heard_part">Se aude: %1$s</string>
     <string name="song_details_backing_style">Stil de acompaniament: %1$s</string>
     <string name="song_details_backing_style_choose">Alege stilul de acompaniament al acestei secțiuni</string>

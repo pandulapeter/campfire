@@ -93,10 +93,14 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 With Backing tracks on, never in an import preview; the pager resting on another song stops it. Song details only plays
 a song's styles: they are picked and edited on the song editor's Visual pane alone (`ui/songBacking`).
 
-- **Its play and stop is the last of the step buttons, never the dock's** (the owner's), whatever the dock's switches:
+- **Its play and pause is the last of the step buttons, never the dock's** (the owner's), whatever the dock's switches:
   round and in the primary color as the Backing screen's, set apart from the steps. Only on a song with a backing (one
   that leaves sections out keeps it, since it plays), there from the screen's first frame, then grown and shrunk as the
-  pager turns, the step buttons gliding. Stop, never Pause: it plays from the start, a section's chip from its section.
+  pager turns, the step buttons gliding. It plays from the start, a section's chip from its section; it pauses, and
+  plays again from the start of the bar heard after the count-in (`SongBackingPlayback.pause`, tested: a player comes
+  back in on beat one, and no stopped engine session is kept), never from the sample it stopped on. The way back to the
+  start is a section's chip, the chip heard the only stop; a tab looping alone stops, having no place to come back to.
+  The pause is forgotten by another song shown, a stop, a section played, a new text, and the screen left.
   A screen reader hears the part heard in a polite live region only as the backing starts, never per part.
 - **The Metronome and Backing screens' halo** points at it until it is first pressed on the device
   (`isSongBackingPlayed`; a chip or Space playing only drains it for now), and only on a song whose backing plays every
@@ -129,8 +133,9 @@ a song's styles: they are picked and edited on the song editor's Visual pane alo
 - The arrows with Alt, Meta, or Ctrl are unconsumed (Alt + Left is the web's Back, Cmd + Left / Right a Mac's Back and
   Forward).
 - Ctrl / Cmd + E opens the editor, not in performance mode.
-- **Space** (`spaceActionOf`, tested): stops a backing that plays, else plays and stops a self-scrolling column where
-  that runs or is offered, else plays the song's backing; where it can do none, the key is left alone.
+- **Space** (`spaceActionOf`, tested): pauses a backing that plays and resumes one paused, as the backing button does,
+  else plays and stops a self-scrolling column where that runs or is offered, else plays the song's backing; where it
+  can do none, the key is left alone.
 - T is not in read only mode, where it would write an override. The tuner opening stops a playing click, which its
   closing does not restart; over the Playing and Tempo sheets, which hold the focus, the sheet hears U itself.
 

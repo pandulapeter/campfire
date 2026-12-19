@@ -2054,6 +2054,8 @@
     <string name="song_details_backing_play">Riproduci l’accompagnamento</string>
     <string name="song_details_backing_play_from_start">Riproduci l’accompagnamento dall’inizio</string>
     <string name="song_details_backing_stop">Ferma l’accompagnamento</string>
+    <string name="song_details_backing_pause">Metti in pausa l’accompagnamento</string>
+    <string name="song_details_backing_resume">Riprendi l’accompagnamento</string>
     <string name="song_details_backing_heard_part">In riproduzione: %1$s</string>
     <string name="song_details_backing_style">Stile di accompagnamento: %1$s</string>
     <string name="song_details_backing_style_choose">Scegli lo stile di accompagnamento di questa sezione</string>

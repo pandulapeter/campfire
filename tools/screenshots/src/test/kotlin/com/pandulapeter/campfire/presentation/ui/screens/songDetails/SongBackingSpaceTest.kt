@@ -23,7 +23,8 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_auto_scroll_pause
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_resume
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -34,14 +35,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Space on a song with a backing: in pages it plays the backing from the loop's first bar and stops it again; in one
- * column, where the song can scroll by itself, it still plays that instead.
+ * Space on a song with a backing: in pages it plays the backing from the loop's first bar, pauses it, and resumes it from
+ * the bar it was paused in; in one column, where the song can scroll by itself, it scrolls the song instead.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingSpaceTest {
 
     @Test
-    fun `Space plays a paged song’s backing from its first bar and stops it`() = runAppTest(
+    fun `Space plays a paged song’s backing from its first bar, pauses it, and resumes it where it was paused`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openSong()
@@ -50,11 +51,18 @@ internal class SongBackingSpaceTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         val accompaniment = (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!
         assertEquals(0, accompaniment.startBar, "Space did not start the backing at the loop's first bar.")
-        metronome.beat(beatIndex = 0, accompanimentBar = 0)
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopButton()).fetchSemanticsNodes().isNotEmpty() }
+        metronome.beat(beatIndex = 0, accompanimentBar = 2)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pauseButton()).fetchSemanticsNodes().isNotEmpty() }
         pressSpace()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopButton()).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(resumeButton()).fetchSemanticsNodes().isNotEmpty() }
+        pressSpace()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        val resumed = (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!
+        assertEquals(2, resumed.startBar, "Space did not resume the backing at the bar it was paused in.")
+        metronome.beat(beatIndex = 0, accompanimentBar = 2)
+        pressSpace()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
     @Test
@@ -85,7 +93,9 @@ internal class SongBackingSpaceTest {
 
     private fun AppTestScope.pressSpace() = onRoot().performKeyInput { pressKey(Key.Spacebar) }
 
-    private fun AppTestScope.stopButton() = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
+    private fun AppTestScope.pauseButton() = hasContentDescription(string(Res.string.song_details_backing_pause)) and hasClickAction()
+
+    private fun AppTestScope.resumeButton() = hasContentDescription(string(Res.string.song_details_backing_resume)) and hasClickAction()
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L

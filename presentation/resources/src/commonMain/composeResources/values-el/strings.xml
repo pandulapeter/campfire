@@ -2054,6 +2054,8 @@
     <string name="song_details_backing_play">Αναπαραγωγή συνοδείας</string>
     <string name="song_details_backing_play_from_start">Αναπαραγωγή συνοδείας από την αρχή</string>
     <string name="song_details_backing_stop">Διακοπή συνοδείας</string>
+    <string name="song_details_backing_pause">Παύση συνοδείας</string>
+    <string name="song_details_backing_resume">Συνέχιση συνοδείας</string>
     <string name="song_details_backing_heard_part">Παίζει: %1$s</string>
     <string name="song_details_backing_style">Στιλ συνοδείας: %1$s</string>
     <string name="song_details_backing_style_choose">Επιλογή στιλ συνοδείας για αυτό το μέρος</string>

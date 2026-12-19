@@ -35,13 +35,15 @@ import com.pandulapeter.campfire.presentation.ui.metronome.PlayStopMark
  * The mark of a backing's play button ([state]): play or stop, morphing into each other as [PlayStopMark] does; a
  * spinner between the press and the first beat heard ([BackingPlayState.Starting]); and the count-in's beat as a number,
  * each crossfading into the next. On the web the loop's sounds are rendered on the page's thread, so the spinner may
- * stand still for that moment; it still says the press was taken.
+ * stand still for that moment; it still says the press was taken. Where [isPausing] (a backing that resumes where it was
+ * paused), play and pause morph as [PlayPauseMark] does in place of play and stop.
  */
 @Composable
 fun BackingPlayMark(
     modifier: Modifier = Modifier,
     state: BackingPlayState,
     size: Dp = 24.dp,
+    isPausing: Boolean = false,
 ) = AnimatedContent(
     modifier = modifier.size(size),
     targetState = state,
@@ -75,7 +77,11 @@ fun BackingPlayMark(
                 maxLines = 1,
             )
 
-            else -> PlayStopMark(isPlaying = shown == BackingPlayState.Playing, size = size)
+            else -> if (isPausing) {
+                PlayPauseMark(isPlaying = shown == BackingPlayState.Playing, size = size)
+            } else {
+                PlayStopMark(isPlaying = shown == BackingPlayState.Playing, size = size)
+            }
         }
     }
 }

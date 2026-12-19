@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongBackingCon
 
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -55,12 +56,16 @@ internal fun rememberSongBackingControls(
     return controls
 }
 
-/** Stops a song's backing once the pager rests on another song: one song plays at a time, the one being read. */
+/**
+ * Stops a song's backing, and forgets its pause, once the pager rests on another song: one song plays at a time, the one
+ * being read. The screen left forgets the pause too, which is the screen's alone.
+ */
 @Composable
 internal fun SongBackingPageEffect(songs: List<Song>, pagerState: PagerState) {
     val controls = LocalSongBackingControls.current ?: return
     val currentSongs = rememberUpdatedState(songs)
     LaunchedEffect(controls, pagerState) { stopOnPageChange(controls, pagerState, currentSongs) }
+    DisposableEffect(controls) { onDispose { controls.playback.forgetPause() } }
 }
 
 private suspend fun stopOnPageChange(controls: SongBackingControls, pagerState: PagerState, songs: State<List<Song>>) =

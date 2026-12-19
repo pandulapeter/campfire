@@ -2053,6 +2053,8 @@
     <string name="song_details_backing_play">Kíséret lejátszása</string>
     <string name="song_details_backing_play_from_start">Kíséret lejátszása az elejétől</string>
     <string name="song_details_backing_stop">Kíséret leállítása</string>
+    <string name="song_details_backing_pause">Kíséret szüneteltetése</string>
+    <string name="song_details_backing_resume">Kíséret folytatása</string>
     <string name="song_details_backing_heard_part">Szól: %1$s</string>
     <string name="song_details_backing_style">Kíséretstílus: %1$s</string>
     <string name="song_details_backing_style_choose">A szakasz kíséretstílusának kiválasztása</string>

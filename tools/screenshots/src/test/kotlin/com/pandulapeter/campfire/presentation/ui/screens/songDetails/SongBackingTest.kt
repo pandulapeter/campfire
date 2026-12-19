@@ -17,7 +17,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
@@ -28,8 +27,10 @@ import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_heard_part
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_resume
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
@@ -59,23 +60,22 @@ internal class SongBackingTest {
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         assertEquals(2, (metronome.playback.value as MetronomePlayback.Playing).pattern.accompaniment!!.bars, "The engine was not handed the grid’s bars.")
-        // The section's chip and the backing's own button; the tempo chip's stays the click's.
+        // The section's chip stops and the backing's own button pauses; the tempo chip's stays the click's.
         val stop = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 2 }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 1 && onAllNodes(pauseButton()).fetchSemanticsNodes().size == 1 }
         onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).assertExists("The click's button became the backing's.")
         metronome.beat(beatIndex = 0, accompanimentBar = 0)
         waitForIdle()
         val firstBarLit = screen()
         metronome.beat(beatIndex = 0, accompanimentBar = 1)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { screen() != firstBarLit }
-        // The backing's own, drawn after the page.
-        onAllNodes(stop).onLast().performClick()
+        onNode(pauseButton()).performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
-        onNode(fromStartButton()).assertExists("The backing's button did not offer play again.")
+        onNode(resumeButton()).assertExists("The backing's button did not offer to resume.")
     }
 
     @Test
-    fun `the backing’s Stop tells a screen reader the part heard, announced once as it starts`() = runAppTest(
+    fun `the backing’s Pause tells a screen reader the part heard, announced once as it starts`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openSong()
@@ -84,20 +84,18 @@ internal class SongBackingTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
         metronome.beat(beatIndex = 0, accompanimentBar = 0)
         val heard = text(Res.string.song_details_backing_heard_part, "Chorus")
-        // The backing's own, drawn after the page.
-        val stop = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).onLast().fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) == heard }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pauseButton()).fetchSemanticsNodes().singleOrNull()?.config?.getOrNull(SemanticsProperties.StateDescription) == heard }
         assertEquals(
             LiveRegionMode.Polite,
-            onAllNodes(stop).onLast().fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion),
+            onNode(pauseButton()).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion),
             "The part heard is not announced as the backing starts.",
         )
-        onAllNodes(stop).onLast().performClick()
+        onNode(pauseButton()).performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
     @Test
-    fun `with the metronome off the backing keeps its own play and stop from the start`() = runAppTest(
+    fun `with the metronome off the backing keeps its own play from the start and pause`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         extraPreferences = mapOf("isMetronomeEnabled" to JsonPrimitive(false)),
     ) {
@@ -107,11 +105,10 @@ internal class SongBackingTest {
         tap(fromStartButton())
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
-        val stop = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stop).fetchSemanticsNodes().size == 2 }
-        onAllNodes(stop).onLast().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(pauseButton()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(pauseButton()).performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(fromStartButton()).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(resumeButton()).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -141,6 +138,10 @@ internal class SongBackingTest {
     private fun AppTestScope.backingOff() = onAllNodes(hasText("Down by the", substring = true)).fetchSemanticsNodes().isNotEmpty()
 
     private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
+
+    private fun AppTestScope.pauseButton() = hasContentDescription(string(Res.string.song_details_backing_pause)) and hasClickAction()
+
+    private fun AppTestScope.resumeButton() = hasContentDescription(string(Res.string.song_details_backing_resume)) and hasClickAction()
 
     private fun AppTestScope.fromStartButton() = hasContentDescription(string(Res.string.song_details_backing_play_from_start)) and hasClickAction()
 

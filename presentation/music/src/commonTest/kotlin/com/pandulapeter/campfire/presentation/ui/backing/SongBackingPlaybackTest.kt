@@ -138,6 +138,74 @@ class SongBackingPlaybackTest {
         assertTrue(metronome.starts.single().accompaniment!!.tracks.all { it.level > 0f })
     }
 
+    @Test
+    fun `a pause stops the song and plays it again from the start of the bar heard after the count-in`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, SongBackingSection(environments = listOf(0), firstBar = 0))
+        metronome.beats.emit(beat(bar = 3))
+        songBacking.pause("song.cho")
+        assertNull(songBacking.song.value)
+        assertEquals(SongBackingPause(fileName = "song.cho", bar = 3, text = text), songBacking.paused.value)
+        assertEquals(1, metronome.stops)
+        songBacking.playOrResume("song.cho", text, playback, tabs = null, SongBackingSection(environments = listOf(0), firstBar = 0))
+        val (first, resumed) = metronome.starts
+        assertEquals(3, resumed.accompaniment?.startBar)
+        assertEquals(first.accompaniment?.countInBars, resumed.accompaniment?.countInBars)
+        assertNull(songBacking.paused.value)
+    }
+
+    @Test
+    fun `a pause during the count-in plays again from the bar it was started at`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
+        metronome.beats.emit(beat(bar = null))
+        songBacking.pause("song.cho")
+        assertEquals(2, songBacking.paused.value?.bar)
+    }
+
+    @Test
+    fun `nothing is paused where another song plays and nothing resumes without a pause`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
+        songBacking.pause("other.cho")
+        assertEquals("song.cho", songBacking.song.value)
+        assertNull(songBacking.paused.value)
+        songBacking.stop("song.cho")
+        songBacking.playOrResume("song.cho", text, playback, tabs = null, SongBackingSection(environments = listOf(0), firstBar = 0))
+        assertEquals(0, metronome.starts.last().accompaniment?.startBar)
+    }
+
+    @Test
+    fun `a pause is forgotten by another song shown or a stop or a section played or a new text or the screen left`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        val forgets = listOf<() -> Unit>(
+            { songBacking.stopUnless("other.cho") },
+            { songBacking.stop("song.cho") },
+            { songBacking.play("song.cho", text, playback, tabs = null, chorus) },
+            { songBacking.update("song.cho", "$text\n", playback, tabs = null) },
+            { songBacking.forgetPause() },
+        )
+        forgets.forEach { forget ->
+            songBacking.play("song.cho", text, playback, tabs = null, chorus)
+            metronome.beats.emit(beat(bar = 2))
+            songBacking.pause("song.cho")
+            forget()
+            assertNull(songBacking.paused.value)
+            songBacking.stop("song.cho")
+        }
+    }
+
+    @Test
+    fun `a pause outlives the same song shown and a new tempo or key`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
+        metronome.beats.emit(beat(bar = 3))
+        songBacking.pause("song.cho")
+        songBacking.stopUnless("song.cho")
+        songBacking.update("song.cho", text, playback.copy(transposition = 2), tabs = null)
+        assertEquals(3, songBacking.paused.value?.bar)
+    }
+
     private fun beat(bar: Int?) = MetronomeBeat(beatIndex = 0, barIndex = 0, level = BeatLevel.ACCENT, isSubdivision = false, accompanimentBar = bar)
 
     private fun TestScope.songBacking(player: BackingPlayer = player()) = SongBackingPlayback(scope = backgroundScope, player = player)

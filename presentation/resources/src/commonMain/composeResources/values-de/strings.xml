@@ -2054,6 +2054,8 @@
     <string name="song_details_backing_play">Begleitung abspielen</string>
     <string name="song_details_backing_play_from_start">Begleitung von vorn abspielen</string>
     <string name="song_details_backing_stop">Begleitung stoppen</string>
+    <string name="song_details_backing_pause">Begleitung anhalten</string>
+    <string name="song_details_backing_resume">Begleitung fortsetzen</string>
     <string name="song_details_backing_heard_part">Läuft: %1$s</string>
     <string name="song_details_backing_style">Begleitstil: %1$s</string>
     <string name="song_details_backing_style_choose">Begleitstil dieses Abschnitts wählen</string>

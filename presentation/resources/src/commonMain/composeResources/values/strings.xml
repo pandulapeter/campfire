@@ -2065,6 +2065,8 @@
     <string name="song_details_backing_play">Play the backing</string>
     <string name="song_details_backing_play_from_start">Play the backing from the start</string>
     <string name="song_details_backing_stop">Stop the backing</string>
+    <string name="song_details_backing_pause">Pause the backing</string>
+    <string name="song_details_backing_resume">Resume the backing</string>
     <string name="song_details_backing_heard_part">Playing: %1$s</string>
     <string name="song_details_backing_style">Backing style: %1$s</string>
     <string name="song_details_backing_style_choose">Choose this section’s backing style</string>

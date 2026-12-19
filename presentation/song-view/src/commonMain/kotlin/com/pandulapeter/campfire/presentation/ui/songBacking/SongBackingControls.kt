@@ -63,7 +63,10 @@ class SongBackingControls(
         styleSheet = opening
     }
 
-    /** What plays each composed page's backing from the loop's first bar, by its song's file name: what Space starts. */
+    /**
+     * What plays each composed page's backing from where it was paused, else from the loop's first bar, by its song's file
+     * name: what Space and the backing button start.
+     */
     val starts = mutableStateMapOf<String, () -> Unit>()
 
     /**

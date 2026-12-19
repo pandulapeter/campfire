@@ -2055,6 +2055,8 @@
     <string name="song_details_backing_play">Tocar o acompanhamento</string>
     <string name="song_details_backing_play_from_start">Tocar o acompanhamento desde o início</string>
     <string name="song_details_backing_stop">Parar o acompanhamento</string>
+    <string name="song_details_backing_pause">Pausar o acompanhamento</string>
+    <string name="song_details_backing_resume">Retomar o acompanhamento</string>
     <string name="song_details_backing_heard_part">Tocando: %1$s</string>
     <string name="song_details_backing_style">Estilo de acompanhamento: %1$s</string>
     <string name="song_details_backing_style_choose">Escolher o estilo de acompanhamento desta secção</string>

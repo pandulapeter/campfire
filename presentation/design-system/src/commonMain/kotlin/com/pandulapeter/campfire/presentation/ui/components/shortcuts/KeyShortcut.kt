@@ -125,8 +125,8 @@ enum class KeyShortcut(
     TRANSPOSE_DOWN(KeyChord.command(Key.DirectionDown, "↓", shift = KeyChord.Shift.REQUIRED), ShortcutScope.SONG),
 
     /**
-     * Stops a song's backing while it plays; else starts and stops a song scrolling by itself where it is offered, and
-     * elsewhere plays the song's backing from its first bar (`spaceActionOf`). On the Backing screen it plays and stops
+     * Pauses a song's backing while it plays and resumes one paused; else starts and stops a song scrolling by itself where
+     * it is offered, and elsewhere plays the song's backing from its first bar (`spaceActionOf`). On the Backing screen it plays and stops
      * the backing whatever is focused, heard by the app's root before a focused button (`isBackingPlayedBySpace`).
      */
     PLAY(KeyChord.plain(Key.Spacebar, label = null), ShortcutScope.SONG, alsoIn = setOf(ShortcutScope.BACKING)),

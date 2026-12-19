@@ -29,14 +29,20 @@ import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 
 /**
- * A song's backing sounding on song details (playing, counting in, or being arranged), which the backing's play and
- * stop stops while it does ([rememberBackingButtonState]): what its mark shows ([state]), its press
- * ([stop]), and the part heard ([heardPart], null during the count-in or for a part with no name), which a screen reader
+ * A song's backing sounding on song details (playing, counting in, or being arranged), which the backing's button pauses
+ * while it does ([rememberBackingButtonState]): what its mark shows ([state]), its press ([pause], or [stop] for a tab
+ * looping alone), and the part heard ([heardPart], null during the count-in or for a part with no name), which a screen reader
  * hears as its state. That state is announced as the backing starts, politely, but not again as the backing moves on to
  * another part ([isAnnounced]): a song plays through its parts, and a reader would hear one every few seconds.
  */
 @Immutable
-internal data class SongBackingStop(val state: BackingPlayState, val heardPart: String?, val isAnnounced: Boolean, val stop: () -> Unit)
+internal data class SongBackingStop(
+    val state: BackingPlayState,
+    val heardPart: String?,
+    val isAnnounced: Boolean,
+    val pause: () -> Unit,
+    val stop: () -> Unit,
+)
 
 /** The [SongBackingStop] of [controls]' backing while one sounds, else null; recomposing only as its mark or its part changes. */
 @Composable
@@ -56,11 +62,17 @@ internal fun rememberSongBackingStop(controls: SongBackingControls?): SongBackin
     if (firstPart.name == null) firstPart.name = part
     val isAnnounced = part == null || part == firstPart.name
     return remember(playing, state, part, isAnnounced) {
-        // Until the player is under way the song is still being arranged: Stop is offered from the press on.
-        SongBackingStop(state = state.takeIf { it.isStoppable } ?: BackingPlayState.Starting, heardPart = part, isAnnounced = isAnnounced) {
-            println("Dock: backing stopped")
-            controls.playback.stop(playing)
-        }
+        // Until the player is under way the song is still being arranged: Pause is offered from the press on.
+        SongBackingStop(
+            state = state.takeIf { it.isStoppable } ?: BackingPlayState.Starting,
+            heardPart = part,
+            isAnnounced = isAnnounced,
+            pause = { controls.playback.pause(playing) },
+            stop = {
+                println("Dock: backing stopped")
+                controls.playback.stop(playing)
+            },
+        )
     }
 }
 

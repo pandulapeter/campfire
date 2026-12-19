@@ -2117,6 +2117,8 @@
     <string name="song_details_backing_play">Přehrát doprovod</string>
     <string name="song_details_backing_play_from_start">Přehrát doprovod od začátku</string>
     <string name="song_details_backing_stop">Zastavit doprovod</string>
+    <string name="song_details_backing_pause">Pozastavit doprovod</string>
+    <string name="song_details_backing_resume">Pokračovat v doprovodu</string>
     <string name="song_details_backing_heard_part">Hraje: %1$s</string>
     <string name="song_details_backing_style">Styl doprovodu: %1$s</string>
     <string name="song_details_backing_style_choose">Vybrat styl doprovodu této části</string>

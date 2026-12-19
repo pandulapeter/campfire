@@ -28,6 +28,7 @@ import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_heard_part
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -69,7 +70,7 @@ internal class SongTabBackingTest {
         // The bar heard stays the same: only the moment lit within it moves on with the beat.
         metronome.beat(beatIndex = 1, accompanimentBar = 0)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { tabArea() != firstMoment }
-        onAllNodes(stopButton()).onLast().performClick()
+        onAllNodes(backingButton()).onLast().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
@@ -92,7 +93,7 @@ internal class SongTabBackingTest {
         metronome.beat(beatIndex = 0, accompanimentBar = INTRO_BARS + TAB_BARS)
         // A verse sung over a grid is named by that grid, and the intro's own bars were the loop's first sixteen.
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { heardPart() == text(Res.string.song_details_backing_heard_part, INTRO_LABEL) }
-        onAllNodes(stopButton()).onLast().performClick()
+        onAllNodes(backingButton()).onLast().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
@@ -111,7 +112,7 @@ internal class SongTabBackingTest {
         assertEquals(0 to NESTED_TAB_BARS + NESTED_VERSE_BARS, accompaniment.startBar to accompaniment.bars, "The chip did not play the tab once before the verse.")
         metronome.beat(beatIndex = 0, accompanimentBar = NESTED_TAB_BARS)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { heardPart() == text(Res.string.song_details_backing_heard_part, NESTED_VERSE_LABEL) }
-        onAllNodes(stopButton()).onLast().performClick()
+        onAllNodes(backingButton()).onLast().performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
@@ -141,11 +142,13 @@ internal class SongTabBackingTest {
         }
     }
 
-    /** The part the backing button's Stop names to a screen reader. */
+    /** The part the backing button's Pause (Stop for a tab looping alone) names to a screen reader. */
     private fun AppTestScope.heardPart() =
-        onAllNodes(stopButton()).fetchSemanticsNodes().lastOrNull()?.config?.getOrNull(SemanticsProperties.StateDescription)
+        onAllNodes(backingButton()).fetchSemanticsNodes().lastOrNull()?.config?.getOrNull(SemanticsProperties.StateDescription)
 
-    private fun AppTestScope.stopButton() = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
+    /** A chip's Stop or the backing button's Pause, which is drawn after the page and so the last of them. */
+    private fun AppTestScope.backingButton() =
+        (hasContentDescription(string(Res.string.song_details_backing_stop)) or hasContentDescription(string(Res.string.song_details_backing_pause))) and hasClickAction()
 
     private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
 
