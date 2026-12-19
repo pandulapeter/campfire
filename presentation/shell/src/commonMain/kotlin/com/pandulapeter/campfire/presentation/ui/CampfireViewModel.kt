@@ -472,7 +472,6 @@ class CampfireViewModel(
         messageSink = messageSink,
         dialogHost = dialogHost,
         backStack = navigator.backStack,
-        isImporting = importController.isImporting,
         isPerformanceModeEnabled = preferencesController.isPerformanceModeEnabled,
         enqueueImport = importController::enqueueImport,
         importSharedLink = importController::importSharedLink,

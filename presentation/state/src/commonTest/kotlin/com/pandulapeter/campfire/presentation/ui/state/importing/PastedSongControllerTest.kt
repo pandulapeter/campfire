@@ -37,7 +37,6 @@ import kotlin.test.assertTrue
 class PastedSongControllerTest {
 
     private val backStack = mutableStateListOf<CampfireDestination>(CampfireDestination.Songs)
-    private val isImporting = MutableStateFlow(false)
     private val isPerformanceModeEnabled = MutableStateFlow(false)
     private val queued = mutableListOf<Pair<List<ImportedFile>, Boolean>>()
     private val pages = mutableListOf<String>()
@@ -61,7 +60,6 @@ class PastedSongControllerTest {
             messageSink = messageSink,
             dialogHost = dialogHost,
             backStack = backStack,
-            isImporting = isImporting,
             isPerformanceModeEnabled = isPerformanceModeEnabled,
             enqueueImport = { request ->
                 when (val source = request.source) {
@@ -214,16 +212,6 @@ class PastedSongControllerTest {
         runCurrent()
         assertEquals(listOf(Message.ClipboardEmpty, Message.ClipboardRefused(Res.string.paste_refused_web), Message.ClipboardEmpty), messages)
         assertEquals(1, queued.size)
-    }
-
-    @Test
-    fun `the clipboard is not read while an import runs`() = runTest {
-        isImporting.value = true
-        var isRead = false
-        controller().newSongFromClipboard { ClipboardText.None.also { isRead = true } }
-        runCurrent()
-        assertFalse(isRead)
-        assertTrue(messages.isEmpty())
     }
 
     @Test

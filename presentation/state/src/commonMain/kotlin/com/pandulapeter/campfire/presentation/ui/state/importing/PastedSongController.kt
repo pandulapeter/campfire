@@ -49,7 +49,6 @@ class PastedSongController(
     private val messageSink: MessageSink,
     private val dialogHost: DialogHost,
     private val backStack: List<CampfireDestination>,
-    private val isImporting: StateFlow<Boolean>,
     private val isPerformanceModeEnabled: StateFlow<Boolean>,
     private val enqueueImport: (ImportRequest) -> Deferred<Unit>,
     private val importSharedLink: (link: SharedLink, isHeldBySender: Boolean) -> Deferred<Unit>,
@@ -165,10 +164,10 @@ class PastedSongController(
 
     /**
      * Launched here rather than by the menu it is chosen from, which is gone before the read returns: iOS's Allow Paste
-     * takes as long as the user takes to answer it. Not started while an import is running, as Import files is not.
+     * takes as long as the user takes to answer it. Taken while an import runs too, as Import files and a drop are: the
+     * text waits in the queue for it.
      */
     fun newSongFromClipboard(reader: ClipboardTextReader) {
-        if (isImporting.value) return
         scope.launch {
             when (val clipboardText = readClipboard(reader)) {
                 is ClipboardText.Text -> newSongFromText(clipboardText.value)
@@ -186,7 +185,6 @@ class PastedSongController(
      * [newSongFromClipboard] is.
      */
     fun newSongFromCopiedPage(reader: ClipboardTextReader, onAccepted: () -> Unit) {
-        if (isImporting.value) return
         scope.launch {
             val clipboardText = readClipboard(reader)
             val text = (clipboardText as? ClipboardText.Text)?.value.orEmpty()
