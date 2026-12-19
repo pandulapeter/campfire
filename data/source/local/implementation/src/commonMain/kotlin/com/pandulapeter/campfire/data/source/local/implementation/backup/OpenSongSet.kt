@@ -112,8 +112,32 @@ internal object OpenSongSet {
             ?: attribute("type")?.trim()?.ifEmpty { null }
             ?: "slide_group"
 
-    /** The name of the first element of [text], past its declaration, comments, and processing instructions. */
-    private fun rootName(text: String) = ROOT_ELEMENT.find(text.take(HEAD_LENGTH))?.groupValues?.get(1)?.substringAfter(':')
+    /**
+     * The name of the first element of [text], past its declaration, comments, and processing instructions. Scanned by
+     * hand, each one skipped to its own end: a pattern whose comments may run past their `-->` to a later one tries every
+     * grouping of them where no element follows, which the backtracking engines of Android, iOS, and the web take
+     * exponentially long over.
+     */
+    private fun rootName(text: String): String? {
+        val head = text.take(HEAD_LENGTH)
+        var at = if (head.startsWith('\uFEFF')) 1 else 0
+        while (true) {
+            while (at < head.length && head[at].isWhitespace()) at++
+            at = when {
+                head.startsWith("<?", at) -> head.indexOf("?>", at + 2).takeIf { it >= 0 }?.plus(2) ?: return null
+                head.startsWith("<!--", at) -> head.indexOf("-->", at + 4).takeIf { it >= 0 }?.plus(3) ?: return null
+                else -> break
+            }
+        }
+        if (head.getOrNull(at) != '<' || head.getOrNull(at + 1)?.isNameStart != true) return null
+        var end = at + 2
+        while (end < head.length && head[end].isNamePart) end++
+        return head.substring(at + 1, end).substringAfter(':')
+    }
+
+    private val Char.isNameStart get() = this in 'A'..'Z' || this in 'a'..'z' || this == '_'
+
+    private val Char.isNamePart get() = isNameStart || this in '0'..'9' || this == ':' || this == '.' || this == '-'
 
     /** How far into a file [isSet] and [isSong] look: past any declaration and comment OpenSong writes before its root. */
     const val HEAD_LENGTH = 4_096
@@ -121,6 +145,4 @@ internal object OpenSongSet {
     private const val ROOT = "set"
     private const val SONG_ROOT = "song"
     private const val SONG_TYPE = "song"
-
-    private val ROOT_ELEMENT = Regex("""^\uFEFF?\s*(?:(?:<\?[^>]*\?>|<!--[\s\S]*?-->)\s*)*<([A-Za-z_][\w:.-]*)""")
 }
