@@ -856,7 +856,7 @@
     <string name="backing_tabs">טאבים</string>
     <string name="backing_melody">מנגינה</string>
     <string name="backing_mix_band">להקה</string>
-    <string name="backing_mix_band_description">הכלים שסגנון מנגן: כלי שמנגנים עליו בחדר אפשר לכבות</string>
+    <string name="backing_mix_band_description">הכלים שסגנון מנגן: את הכלי שמנגנים עליו בעצמם אפשר לכבות</string>
     <string name="backing_mix_song">כתוב בשיר</string>
     <string name="backing_mix_song_description">מנוגן תו אחר תו מעל הלהקה: הטאבים של השיר והמנגינה של התווים שלו</string>
     <string name="backing">ליווי</string>
