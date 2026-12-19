@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.screens.songEditor.SongEditorScreen
 
 /**
- * The entry of the screen that edits a song's file over its details, the editor (its Backing pane included), a card over
+ * The entry of the screen that edits a song's file over its details, the editor (its Visual pane included), a card over
  * the chrome ([cardScreen]) laid out edge to edge, ending above the keyboard ([contentPadding]).
  *
  * [windowSize] and [contentPadding] arrive as states read inside the entry, for the reason playingEntries gives: a value

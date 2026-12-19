@@ -11,7 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 
 /**
  * A text field a [BackingDraft] writes its edits into, whose own undo history is the text's only one: the song editor's,
- * whose Backing page edits the text its Text page types. The draft keeps no history of its own beside it, and follows
+ * whose Visual pane edits the text its Text pane types. The draft keeps no history of its own beside it, and follows
  * whatever else the field comes to hold ([BackingDraft.follow]).
  */
 fun interface BackingDraftField {

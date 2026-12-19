@@ -189,7 +189,7 @@ object BrowserRoutes {
             3 -> when (segments[0]) {
                 SONG -> songFileName(segments[1], songFileNames)?.takeIf { segments[2] == EDIT || segments[2] == BACKING }?.let { fileName ->
                     val songDetails = CampfireDestination.SongDetails(songFileNames = listOf(fileName), setlistFileName = null, initialIndex = 0)
-                    // An address of the retired Edit backing opens the editor on its Backing pane, under the editor's own address.
+                    // An address of the retired Edit backing opens the editor on its Visual pane, under the editor's own address.
                     val editor = CampfireDestination.SongEditor(fileName = fileName, startsOnBacking = segments[2] == BACKING)
                     home.copy(backStack = home.backStack + listOfNotNull(songDetails, editor.takeUnless { isPerformanceModeEnabled }))
                 }

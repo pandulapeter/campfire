@@ -156,7 +156,7 @@ class MetronomeController(
     val songSpaceBackings = SongSpaceBackings(backStack)
 
     /**
-     * The song editor's Backing page's session while the page is shown, which M plays and stops as it does the Backing
+     * The song editor's Visual pane's session while the pane is shown, which M plays and stops as it does the Backing
      * screen's [backingSession]; its undo is the editor's own, heard by the editor.
      */
     var editorBackingSession: BackingSession? = null
@@ -239,7 +239,7 @@ class MetronomeController(
 
     /**
      * The keyboard's way to [toggleMetronome], asked from the desktop window and the web page: M on the Metronome tab and on
-     * the song details screen, and on the Backing screen and the editor's Backing page the backing's play and stop instead, as M is the play button's
+     * the song details screen, and on the Backing screen and the editor's Visual pane the backing's play and stop instead, as M is the play button's
      * key wherever it is; while nothing is drawn over any of them and nothing is being typed ([isKeyHeard]). Pedals send
      * only arrows, so this is for keyboards. Answers whether it did, so that anywhere else the key is left alone.
      */

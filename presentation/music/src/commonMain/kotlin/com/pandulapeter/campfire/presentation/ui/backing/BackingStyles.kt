@@ -104,7 +104,7 @@ class BackingStyles(
     /** The question a save is waiting on, or null. */
     val saving: StateFlow<StyleSaving?> = _saving.asStateFlow()
 
-    /** The session the question in [saving] was asked for: the groovebox's, or a song's on the editor's Backing pane ([saveAsNew]). */
+    /** The session the question in [saving] was asked for: the groovebox's, or a song's on the editor's Visual pane ([saveAsNew]). */
     private var askedFor: BackingSession = session
 
     /**
@@ -132,7 +132,7 @@ class BackingStyles(
 
     /**
      * Save as new…: asks the style edited a name, its own offered, numbered apart from the library's
-     * ([freeLibraryStyleName]). [from] is the groovebox's session, or the editor's Backing pane's on a song (the song's
+     * ([freeLibraryStyleName]). [from] is the groovebox's session, or the editor's Visual pane's on a song (the song's
      * style kept as a library style for other songs), whose style is saved as it is, its name in the song and its origin
      * untouched; one playing no style of its own has nothing to save.
      */

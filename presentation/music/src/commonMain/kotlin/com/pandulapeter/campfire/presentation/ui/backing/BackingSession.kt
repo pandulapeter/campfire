@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * A text the workbench edits and plays: the Backing screen's groovebox draft, a song's whole file on the song editor's
- * Backing pane, or a song's styles in its style sheet. Each is a [draft] played by the one [player]. Each
+ * Visual pane, or a song's styles in its style sheet. Each is a [draft] played by the one [player]. Each
  * edits one style at a time ([editedStyleName]): the song's, or one a section plays.
  *
  * @param sourceOf What the player hears of a text of the draft while [editedStyleName] is the style edited: the style

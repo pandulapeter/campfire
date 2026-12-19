@@ -81,7 +81,7 @@ internal sealed interface AppShortcut {
         override val keyShortcut = KeyShortcut.SAVE
     }
 
-    /** Ctrl / Cmd + Shift + S on the Backing screen and the editor's Backing pane, see [saveBackingAsNewByKey]. */
+    /** Ctrl / Cmd + Shift + S on the Backing screen and the editor's Visual pane, see [saveBackingAsNewByKey]. */
     data object SaveBackingAsNew : AppShortcut {
         override val keyShortcut = KeyShortcut.SAVE_AS_NEW
     }
@@ -216,7 +216,7 @@ private fun CampfireViewModel.saveBackingByKey(): Boolean {
 }
 
 /**
- * Save as new… of the style of [draft] ([BackingStyles.saveAsNew]), the Backing screen's or the editor's Backing pane's, under the
+ * Save as new… of the style of [draft] ([BackingStyles.saveAsNew]), the Backing screen's or the editor's Visual pane's, under the
  * rules of the Backing screen's Save ([saveBackingByKey]).
  */
 private fun CampfireViewModel.saveBackingAsNewByKey(session: BackingSession): Boolean {

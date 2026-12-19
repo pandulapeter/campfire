@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.NewGridSection
 
 /**
- * The song editor's Backing pane's text, a song's whole file, as it is read and as it is written back. Both keep every line of the song
+ * The song editor's Visual pane's text, a song's whole file, as it is read and as it is written back. Both keep every line of the song
  * they have no reason to touch: the groovebox writes nothing but grids, the style, and `{time}` into a song.
  */
 object SongBackingText {
@@ -25,7 +25,7 @@ object SongBackingText {
     const val STARTING_BARS = 4
 
     /**
-     * What the Backing pane reads a song holding [text] as: a built-in the song or a section names by id alone
+     * What the Visual pane reads a song holding [text] as: a built-in the song or a section names by id alone
      * ([builtIns]) as a copy of its own ([builtInCopiesOf]), which the step grid edits as any style.
      */
     fun openedTextOf(text: String, builtIns: List<Pair<String, BackingStyle>>): String =
