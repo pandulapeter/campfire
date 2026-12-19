@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.formats.document
 import kotlin.test.fail
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
@@ -67,6 +68,8 @@ internal inline fun <T> assertTakesTimeLikeItsTwin(input: T, twin: T, times: Int
  * outweighs, and the input until a run is within the bound, giving up only after five runs and a second as well: a further
  * run could only lower its fastest, so the one that passes settles it, a large input, which takes nearly all of the time,
  * is read once, and a quick one is not judged by five runs that a busy runner's other workers slowed together.
+ * A baseline quicker than the nanosecond a time is counted in is taken for one: runs the compiler has emptied read as
+ * no time at all, of which no multiple is more than the input's.
  */
 internal inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, read: (input: T) -> Unit) {
     var fastestBaseline = Duration.INFINITE
@@ -80,7 +83,7 @@ internal inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, r
     var runs = 0
     while (runs < 5 || inputStarted.elapsedNow() < 1.seconds) {
         fastestInput = minOf(fastestInput, timeOfOneRun { read(input) })
-        if (fastestInput < fastestBaseline * times) return
+        if (fastestInput < fastestBaseline.coerceAtLeast(1.nanoseconds) * times) return
         runs++
     }
     fail("$fastestInput for the input, $fastestBaseline for what it is compared with, of which it may take $times times")
