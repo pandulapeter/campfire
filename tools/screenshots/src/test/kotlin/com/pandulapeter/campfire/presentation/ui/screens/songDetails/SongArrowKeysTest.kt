@@ -31,7 +31,7 @@ import kotlin.test.assertTrue
 /**
  * Shift + the arrow keys turn to the song of the setlist lying that way in the pager. The setlist has Home on the Range before
  * House of the Rising Sun, so the song before the one opened lies on the left in a left-to-right layout and on the right
- * in a right-to-left one, and nothing lies past it. Home takes the song read back to its top.
+ * in a right-to-left one, and nothing lies past it. Home takes the song read back to its top, and the plain arrows step through it.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongArrowKeysTest {
@@ -61,7 +61,7 @@ internal class SongArrowKeysTest {
     }
 
     @Test
-    fun `Home takes a song stepped down through back to its top`() = runAppTest(songs = listOf(LONG_SONG_FILE)) {
+    fun `Home takes a song stepped down through back to its top, and Right and Left step through it too`() = runAppTest(songs = listOf(LONG_SONG_FILE)) {
         tap(hasText(LONG_SONG_TITLE) and hasClickAction())
         waitUntil { isTextShown(FIRST_SECTION) }
         repeat(4) {
@@ -71,6 +71,17 @@ internal class SongArrowKeysTest {
         waitUntil { !isTextShown(FIRST_SECTION) }
         onRoot().performKeyInput { pressKey(Key.MoveHome) }
         waitForIdle()
+        waitUntil { isTextShown(FIRST_SECTION) }
+        // A pedal sending Left and Right steps through the song as Up and Down do, Right towards its end.
+        repeat(4) {
+            onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+            waitForIdle()
+        }
+        waitUntil { !isTextShown(FIRST_SECTION) }
+        repeat(4) {
+            onRoot().performKeyInput { pressKey(Key.DirectionLeft) }
+            waitForIdle()
+        }
         waitUntil { isTextShown(FIRST_SECTION) }
     }
 
