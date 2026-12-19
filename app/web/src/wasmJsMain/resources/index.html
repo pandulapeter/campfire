@@ -253,11 +253,16 @@
                 return now >= lostAt && now - lostAt < 60000;
             }
 
-            /** What the cache holds that the build of [files] does not name, the kept page aside. */
-            function staleAddresses(files, kept, folder) {
+            /**
+             * What the cache holds that the build of [files] does not name, the kept page aside, nor [unfinished], the files
+             * of a build whose update failed in this launch (or null): those already downloaded are the next attempt's.
+             */
+            function staleAddresses(files, kept, folder, unfinished) {
                 var named = {};
-                Object.keys(files).forEach(function (path) {
-                    named[addressOf(path, files[path], folder)] = true;
+                [files, unfinished || {}].forEach(function (build) {
+                    Object.keys(build).forEach(function (path) {
+                        named[addressOf(path, build[path], folder)] = true;
+                    });
                 });
                 return kept.filter(function (address) {
                     return address !== folder && !named[address];
@@ -1462,6 +1467,8 @@
         var CONCURRENT_DOWNLOADS = 16;
         var folder = new URL('.', document.baseURI).href;
         var cache = null;
+        // The deployment's answer whose update failed in this launch, whose files already kept forgetOtherBuilds leaves.
+        var unfinished = null;
 
         function launch() {
             if (hasStarted) {
@@ -1500,6 +1507,7 @@
                     return answerWithin(answered, wait).then(function (answer) {
                         if (window.campfireLaunch.nextStep(BUILD.id, answer, readReloadedFor()) === 'update') {
                             return update(answer, inspection).catch(function () {
+                                unfinished = answer;
                                 return keep(null, inspection);
                             });
                         }
@@ -1854,7 +1862,8 @@
 
         /**
          * Deletes what the cache holds of other builds, once the app is up - but only while the page kept is this
-         * one, since a page of a later build is kept with its files, which are not this page's to delete.
+         * one, since a page of a later build is kept with its files, which are not this page's to delete, and never
+         * what an update that failed in this launch downloaded, which the next attempt reuses.
          */
         function forgetOtherBuilds() {
             if (!cache) {
@@ -1865,7 +1874,9 @@
                     return undefined;
                 }
                 return cachedAddresses().then(function (kept) {
-                    return Promise.all(window.campfireLaunch.staleAddresses(BUILD.files, kept, folder).map(function (address) {
+                    return Promise.all(window.campfireLaunch.staleAddresses(
+                        BUILD.files, kept, folder, unfinished && unfinished.files
+                    ).map(function (address) {
                         return cache.delete(address);
                     }));
                 });

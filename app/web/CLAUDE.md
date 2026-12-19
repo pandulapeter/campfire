@@ -130,7 +130,7 @@ twice, anything else is final, and a failure lets the files on their way finish.
 - Each file is checked against its full SHA-256, fetched with `cache: 'no-cache'` (Pages ignores the query string, so a
   stale CDN copy must not land under the new address), and stored with only its `Content-Type` (`application/wasm` for
   binaries, so they stream-compile). Entries the running build doesn't name are deleted only if the kept page is the
-  running one.
+  running one, and never those of an update that failed in this launch, which the next attempt reuses.
 - `service-worker.js` decides nothing (kept page or network; nothing outside the folder), which is why `skipWaiting()` +
   `clients.claim()` is safe. Update detection depends on its routes: a screen address is redirected to the `?/` form;
   `build.json`, `daily/build.json`, and the worker itself always come from the network; any other GET inside the folder

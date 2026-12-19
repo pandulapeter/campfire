@@ -190,6 +190,14 @@ test('only what the build does not name is deleted, and never the kept page', ()
     assert.deepEqual(plain(launch.staleAddresses(FILES, [SCOPE, own, other], SCOPE)), [other]);
 });
 
+test('the files of an update that failed in this launch are kept for the next attempt', () => {
+    const own = launch.addressOf('campfire.js', FILES['campfire.js'], SCOPE);
+    const next = { 'abc.wasm': { sha256: digest('d'), size: 20 } };
+    const downloaded = launch.addressOf('abc.wasm', next['abc.wasm'], SCOPE);
+    assert.deepEqual(plain(launch.staleAddresses(FILES, [SCOPE, own, downloaded], SCOPE, next)), []);
+    assert.deepEqual(plain(launch.staleAddresses(FILES, [SCOPE, own, downloaded], SCOPE, null)), [downloaded]);
+});
+
 test('a kept page is recognized by the id the build wrote into it', () => {
     const id = '0123456789abcdef';
     assert.equal(launch.isPageOf(`var build = {"id":"${id}","binaryCount":2};`, id), true);
