@@ -13,7 +13,8 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  * The script both web views run to look at a page, answering [PageSnapshot] as a JSON text (a string rather than an
  * object, which each platform would hand over in a shape of its own). `innerText` is the text as it is drawn: what is
  * hidden is left out, and a table's or a `<pre>`'s lines keep their breaks, which is how a chord sheet's columns survive.
- * `app/ios/iosApp/ShareExtension/PageText.js` runs the same steps in Safari for a shared page; a change here is made there too.
+ * `app/ios/iosApp/ShareExtension/PageText.js` runs the same steps in Safari for a shared page; a change here is made there too,
+ * and `.github/scripts/check_page_scripts.py` fails a commit where the two differ.
  *
  * Only for the moment of the read, every element is drawn even where `content-visibility: auto` would skip it until it
  * scrolls into view: `innerText` leaves such an element out, and a page the web view never scrolls (Cifra Club sets its

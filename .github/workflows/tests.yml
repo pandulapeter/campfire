@@ -122,6 +122,10 @@ jobs:
       # expression and call, in seconds, as the pre-commit hook does.
       - name: Check the regular expressions' braces
         run: python3 .github/scripts/check_regexes.py
+      # The iOS share extension's page script is a copy of the Kotlin one that runs on no runner, so a change made to one
+      # alone would show only on an iPhone; the pre-commit hook checks the same.
+      - name: Check the share extension's page script against the Kotlin one
+        run: python3 .github/scripts/check_page_scripts.py
       # A list's removeFirst() and removeLast() crash on Android 14 and older, which desktopTest cannot show.
       - name: Check the list removals
         run: python3 .github/scripts/check_list_removals.py

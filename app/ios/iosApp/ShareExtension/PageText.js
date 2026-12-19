@@ -18,6 +18,7 @@
 // (PageDrawnLinesScript.kt), its title and address, and per line of it the structure marks the page model reads
 // (PageLineMarksScript.kt; a field the extension does not pass on yet), all on the browser's own builtins whatever library
 // the page loads (PageBuiltinsScript.kt). The constants those files hold are written in here as one.
+// .github/scripts/check_page_scripts.py holds the two equal but for this wrapper, the returned object, and document.location.
 function readPage() {
     // Built once for the read, before the functions at its end use them on every part of every chord line.
     const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
