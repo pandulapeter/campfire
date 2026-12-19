@@ -34,8 +34,8 @@ internal class SongPlayOrder(
     private val gridLineSections: Map<GridLineKey, Int>,
     private val sungLineSections: Map<SungLine, List<Int>>,
     heard: List<SongHeardBar>,
-    tabSections: Map<Int, Int> = emptyMap(),
-    tuneSections: Map<Int, Int> = emptyMap(),
+    tabSections: Map<Int, Int>,
+    tuneSections: Map<Int, Int>,
     private val timingStretchEnds: Map<Int, Int> = emptyMap(),
 ) {
     /**

@@ -54,6 +54,14 @@ internal data class VisualDrawnContents(
     /** The ABC tune [content] is drawn from, or null for no tune drawn. */
     fun tuneOf(content: SongBlockContent.Other): VisualTune? = tunes[content.line]
 
+    /**
+     * Each tab (by its environment) and each ABC tune drawn in [parts], [action] handed the block of the part drawing it,
+     * in the parts' order, so that the first call for one names the part it is first drawn in.
+     */
+    fun forEachDrawnRun(parts: List<SongPart>, action: (block: Int, tabEnvironment: Int?, tune: VisualTune?) -> Unit) = parts.forEach { part ->
+        part.songBlock.contents.filterIsInstance<SongBlockContent.Other>().forEach { action(part.block, tabEnvironmentOf(it), tuneOf(it)) }
+    }
+
     /** What is drawn of [block] (a block of the text) alone, its lines its own ([SongBlock.inOwnLines]). */
     fun ofPart(block: SongBlock): VisualDrawnContents {
         val first = block.leadLine
@@ -71,10 +79,11 @@ internal data class VisualDrawnContents(
 }
 
 /**
- * An ABC tune the Visual pane draws: its [text] as the backing names it (`BackingPlace.Tune`, `WrittenTune.text`), and
- * the [name] a lyric section's directive finds it by (`ChordProTunes.namesOf`), null where it has none.
+ * An ABC tune the Visual pane draws: its [text] as the backing names it (`BackingPlace.Tune`, `WrittenTune.text`), the
+ * [name] a lyric section's directive finds it by (`ChordProTunes.namesOf`), null where it has none, and its [environment]
+ * (`ChordProTunes.environmentsIn`), by which the loop's bars name it (`SongHeardBar.environment`).
  */
-internal data class VisualTune(val text: String, val name: String?)
+internal data class VisualTune(val text: String, val name: String?, val environment: Int)
 
 /** The [VisualDrawnContents] of the part drawn ([VisualDrawnContents.ofPart]), null where the editor draws none. */
 internal val LocalVisualDrawnContents = compositionLocalOf<VisualDrawnContents?> { null }
@@ -137,7 +146,7 @@ private fun tunesOf(text: String, blocks: List<SongBlock>, drawn: Set<Int>): Map
     val tunesByLine = ChordProTunes.environmentsIn(text)
     return runs.mapNotNull { content ->
         val environment = tunesByLine[content.line] ?: return@mapNotNull null
-        written.getOrNull(environment)?.let { content.line to VisualTune(it.text.trim(), names[environment]) }
+        written.getOrNull(environment)?.let { content.line to VisualTune(it.text.trim(), names[environment], environment) }
     }.toMap()
 }
 

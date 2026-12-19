@@ -20,17 +20,29 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
 /**
  * Where the Visual pane draws the lines the backing plays, each part named by its block ([visualPlayedPlacesOf]), by which
- * it dims what was played in the order song details dims it ([SongPlayOrder]).
+ * it dims what was played in the order song details dims it ([SongPlayOrder]): [tabs] and [tunes] by their environments,
+ * the part first drawing each.
  */
 @Immutable
-internal data class VisualPlayedPlaces(val gridLines: Map<GridLineKey, Int>, val sungLines: Map<SungLine, List<Int>>)
+internal data class VisualPlayedPlaces(
+    val gridLines: Map<GridLineKey, Int>,
+    val sungLines: Map<SungLine, List<Int>>,
+    val tabs: Map<Int, Int>,
+    val tunes: Map<Int, Int>,
+)
 
 /**
- * The [VisualPlayedPlaces] of the Visual pane's [parts]: a block of grids holds the lines of its grids' bars on [lane], and
- * a lyric section sung over a grid, a tab, or an ABC tune (found among [tuneNames]) its lines as the backing names them
- * (`sungLineIndicesOf`), a recall drawing none.
+ * The [VisualPlayedPlaces] of the Visual pane's [parts]: a block of grids holds the lines of its grids' bars on [lane], a
+ * lyric section sung over a grid, a tab, or an ABC tune (found among [tuneNames]) its lines as the backing names them
+ * (`sungLineIndicesOf`), a recall drawing none, and a part drawing a tab or a tune ([drawnContents]) that run.
  */
-internal fun visualPlayedPlacesOf(parts: List<SongPart>, lane: ChordLane, song: ChordProSong, tuneNames: Map<Int, String> = emptyMap()): VisualPlayedPlaces {
+internal fun visualPlayedPlacesOf(
+    parts: List<SongPart>,
+    lane: ChordLane,
+    song: ChordProSong,
+    tuneNames: Map<Int, String>,
+    drawnContents: VisualDrawnContents?,
+): VisualPlayedPlaces {
     val gridLines = mutableMapOf<GridLineKey, Int>()
     val sungLines = mutableMapOf<SungLine, MutableList<Int>>()
     parts.forEach { part ->
@@ -50,5 +62,11 @@ internal fun visualPlayedPlacesOf(parts: List<SongPart>, lane: ChordLane, song: 
             }
         }
     }
-    return VisualPlayedPlaces(gridLines = gridLines, sungLines = sungLines)
+    val tabs = mutableMapOf<Int, Int>()
+    val tunes = mutableMapOf<Int, Int>()
+    drawnContents?.forEachDrawnRun(parts) { block, tab, tune ->
+        tab?.let { if (it !in tabs) tabs[it] = block }
+        tune?.environment?.let { if (it !in tunes) tunes[it] = block }
+    }
+    return VisualPlayedPlaces(gridLines = gridLines, sungLines = sungLines, tabs = tabs, tunes = tunes)
 }

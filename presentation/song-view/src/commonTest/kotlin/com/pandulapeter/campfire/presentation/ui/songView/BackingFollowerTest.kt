@@ -31,7 +31,7 @@ class BackingFollowerTest {
     private val words = SungWords(from = SungWordPlace(line = 0, chord = 0, position = 0), until = null, color = null)
 
     // The chorus is drawn in the section 1 and recalled in the section 3.
-    private val order = SongPlayOrder(gridLineSections = emptyMap(), sungLineSections = mapOf(line to listOf(1, 3)), heard = emptyList())
+    private val order = SongPlayOrder(gridLineSections = emptyMap(), sungLineSections = mapOf(line to listOf(1, 3)), heard = emptyList(), tabSections = emptyMap(), tuneSections = emptyMap())
 
     @Test
     fun `the chorus written is lit alone while it is heard`() = runTest { assertEquals(listOf(1f, 0f), lightsWhileHeard(occurrence = 0)) }

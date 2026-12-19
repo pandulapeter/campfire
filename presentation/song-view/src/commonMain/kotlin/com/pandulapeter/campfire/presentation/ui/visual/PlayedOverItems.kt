@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.runtime.Immutable
-import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
@@ -34,11 +33,9 @@ internal class PlayedOverItems(
 internal fun playedOverItemsOf(parts: SongChartParts, lane: ChordLane, drawnContents: VisualDrawnContents): PlayedOverItems {
     val tabs = mutableMapOf<Int, Int>()
     val tunes = mutableMapOf<String, Int>()
-    parts.parts.forEach { part ->
-        part.songBlock.contents.filterIsInstance<SongBlockContent.Other>().forEach { content ->
-            drawnContents.tabEnvironmentOf(content)?.let { if (it !in tabs) tabs[it] = part.block }
-            drawnContents.tuneOf(content)?.name?.trim()?.lowercase()?.let { if (it !in tunes) tunes[it] = part.block }
-        }
+    drawnContents.forEachDrawnRun(parts.parts) { block, tab, tune ->
+        tab?.let { if (it !in tabs) tabs[it] = block }
+        tune?.name?.trim()?.lowercase()?.let { if (it !in tunes) tunes[it] = block }
     }
     val itemOf = mutableMapOf<Int, Int>()
     val heardUnder = mutableMapOf<Int, MutableList<Int>>()

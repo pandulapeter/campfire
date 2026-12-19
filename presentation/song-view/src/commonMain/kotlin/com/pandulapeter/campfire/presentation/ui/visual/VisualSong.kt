@@ -119,7 +119,7 @@ internal fun VisualSong(
         notation = notation,
         styles = rememberVisualLineStyles(song.textDirection),
         isBackingShown = isBackingShown,
-        playOrder = rememberPlayOrder(song = song, parts = parts, lane = lane),
+        playOrder = rememberPlayOrder(song = song, parts = parts, lane = lane, drawnContents = drawnContents),
         actions = actions,
         editing = editing,
         metadata = song.metadata,
@@ -216,12 +216,14 @@ private val PARTS_CHANGED_MOTION = spring(stiffness = Spring.StiffnessMediumLow,
 
 /** The order the pane dims what the backing has played by, which the page's follower reads too; null where nothing is heard. */
 @Composable
-private fun rememberPlayOrder(song: ChordProSong, parts: SongChartParts, lane: ChordLane?): SongPlayOrder? {
+private fun rememberPlayOrder(song: ChordProSong, parts: SongChartParts, lane: ChordLane?, drawnContents: VisualDrawnContents?): SongPlayOrder? {
     val heard = LocalGridBacking.current?.heardBars.orEmpty()
     val places = rememberWhileEqual(
-        remember(parts, lane, song, heard) { lane?.takeIf { heard.isNotEmpty() }?.let { visualPlayedPlacesOf(parts.parts, it, song, parts.tuneNames) } },
+        remember(parts, lane, song, heard, drawnContents) {
+            lane?.takeIf { heard.isNotEmpty() }?.let { visualPlayedPlacesOf(parts.parts, it, song, parts.tuneNames, drawnContents) }
+        },
     )
-    val order = remember(places, heard) { places?.let { SongPlayOrder(gridLineSections = it.gridLines, sungLineSections = it.sungLines, heard = heard) } }
+    val order = remember(places, heard) { places?.let { SongPlayOrder(gridLineSections = it.gridLines, sungLineSections = it.sungLines, heard = heard, tabSections = it.tabs, tuneSections = it.tunes) } }
     LocalBackingFollower.current?.let { follower -> SideEffect { follower.order = order } }
     return order
 }

@@ -101,7 +101,7 @@ class SongPlayOrderTest {
 
     @Test
     fun `a recall drawn nowhere is found where the chorus is written`() {
-        val drawnOnce = SongPlayOrder(gridLineSections = emptyMap(), sungLineSections = mapOf(SungLine(0, 0) to listOf(1)), heard = heard)
+        val drawnOnce = SongPlayOrder(gridLineSections = emptyMap(), sungLineSections = mapOf(SungLine(0, 0) to listOf(1)), heard = heard, tabSections = emptyMap(), tuneSections = emptyMap())
         assertEquals(1, drawnOnce.sectionOfSungLine(SungLine(0, 0), occurrence = 1))
     }
 
