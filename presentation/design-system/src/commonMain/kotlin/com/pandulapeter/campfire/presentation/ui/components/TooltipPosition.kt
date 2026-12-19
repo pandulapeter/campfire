@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -19,16 +20,28 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
 
+/** Which side of its anchor a tooltip prefers; it takes the other where the preferred one has no room inside the safe area. */
+enum class TooltipPlacement { ABOVE, BELOW }
+
 /**
- * Places a tooltip above its anchor, or below it where there is no room above, and never over the system bars, the
- * display cutout, or the keyboard: Material's own provider keeps a tooltip inside the window only, which on an
- * edge-to-edge screen puts one over the status bar for a button in the app bar, or under a gesture bar's handle.
+ * The side the tooltips of a surface prefer: [TooltipPlacement.BELOW] inside a dialog, whose anchors are all in its last
+ * row with the scrim under them, so that a bubble never covers the dialog's own text; above everywhere else, where the
+ * content a control belongs to is under it.
+ */
+val LocalTooltipPlacement = staticCompositionLocalOf { TooltipPlacement.ABOVE }
+
+/**
+ * Places a tooltip on the side the surface prefers ([LocalTooltipPlacement]), or on the other where there is no room
+ * there, and never over the system bars, the display cutout, or the keyboard: Material's own provider keeps a tooltip
+ * inside the window only, which on an edge-to-edge screen puts one over the status bar for a button in the app bar, or
+ * under a gesture bar's handle.
  */
 @Composable
 internal fun rememberTooltipPositionProvider(): PopupPositionProvider {
     val popupRoom = LocalPopupRoom.current ?: rememberPopupRoom()
     val density = LocalDensity.current
-    return remember(popupRoom, density) {
+    val placement = LocalTooltipPlacement.current
+    return remember(popupRoom, density, placement) {
         object : PopupPositionProvider {
             override fun calculatePosition(
                 anchorBounds: IntRect,
@@ -40,14 +53,15 @@ internal fun rememberTooltipPositionProvider(): PopupPositionProvider {
                 safeBounds = popupRoom.safeBounds(windowSize, density, layoutDirection),
                 popupSize = popupContentSize,
                 spacing = with(density) { TOOLTIP_SPACING.roundToPx() },
+                placement = placement,
             )
         }
     }
 }
 
 /**
- * Where a tooltip of [popupSize] goes: centred over [anchorBounds], [spacing] above it, or as far below it where it
- * does not fit above, then moved inside [safeBounds]. A tooltip larger than the safe area keeps to its top start corner,
+ * Where a tooltip of [popupSize] goes: centred on [anchorBounds], [spacing] away from it on the side [placement]
+ * prefers, or on the other where it does not fit inside [safeBounds] there, then moved inside [safeBounds]. A tooltip larger than the safe area keeps to its top start corner,
  * so that the start of its text stays readable.
  */
 internal fun tooltipPosition(
@@ -55,10 +69,15 @@ internal fun tooltipPosition(
     safeBounds: IntRect,
     popupSize: IntSize,
     spacing: Int,
+    placement: TooltipPlacement,
 ): IntOffset {
     val centeredX = anchorBounds.left + (anchorBounds.width - popupSize.width) / 2
     val above = anchorBounds.top - spacing - popupSize.height
-    val y = if (above >= safeBounds.top) above else anchorBounds.bottom + spacing
+    val below = anchorBounds.bottom + spacing
+    val y = when (placement) {
+        TooltipPlacement.ABOVE -> if (above >= safeBounds.top) above else below
+        TooltipPlacement.BELOW -> if (below + popupSize.height <= safeBounds.bottom) below else above
+    }
     return IntOffset(
         x = centeredX.coerceAtMost(safeBounds.right - popupSize.width).coerceAtLeast(safeBounds.left),
         y = y.coerceAtMost(safeBounds.bottom - popupSize.height).coerceAtLeast(safeBounds.top),

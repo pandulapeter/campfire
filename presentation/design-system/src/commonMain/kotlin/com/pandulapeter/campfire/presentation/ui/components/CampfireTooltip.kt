@@ -55,7 +55,8 @@ import kotlinx.coroutines.launch
 /**
  * Names the action of a control drawn as an icon alone: a tooltip over [content], shown once a mouse has rested on it
  * for [HOVER_DELAY_MILLIS] and, on a touch screen, on a long press, which then swallows the click it would otherwise end
- * in. Nothing at all while the user has switched tooltips off ([LocalAreTooltipsEnabled]).
+ * in. Nothing at all while the user has switched tooltips off ([LocalAreTooltipsEnabled]). It goes on the side its
+ * surface prefers ([LocalTooltipPlacement]: below in a dialog).
  *
  * [label] is the string the control already gives screen readers as its content description, so the two never say
  * different things. A toggle's label names what pressing it does, not the state it is in. [shortcut]'s keys follow it,

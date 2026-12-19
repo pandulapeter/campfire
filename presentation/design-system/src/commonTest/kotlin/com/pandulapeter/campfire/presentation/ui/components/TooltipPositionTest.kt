@@ -25,6 +25,7 @@ class TooltipPositionTest {
         safeBounds = safeBounds,
         popupSize = popupSize,
         spacing = 4,
+        placement = TooltipPlacement.ABOVE,
     )
 
     @Test
@@ -55,7 +56,32 @@ class TooltipPositionTest {
             safeBounds = safeBounds,
             popupSize = IntSize(width = 500, height = 30),
             spacing = 4,
+            placement = TooltipPlacement.ABOVE,
         )
         assertEquals(20, position.x)
+    }
+
+    @Test
+    fun `a tooltip preferring below goes under its anchor`() {
+        val position = tooltipPosition(
+            anchorBounds = IntRect(left = 100, top = 300, right = 200, bottom = 340),
+            safeBounds = IntRect(left = 0, top = 0, right = 800, bottom = 600),
+            popupSize = IntSize(width = 60, height = 30),
+            spacing = 4,
+            placement = TooltipPlacement.BELOW,
+        )
+        assertEquals(344, position.y)
+    }
+
+    @Test
+    fun `a tooltip preferring below an anchor at the bottom goes above it`() {
+        val position = tooltipPosition(
+            anchorBounds = IntRect(left = 100, top = 560, right = 200, bottom = 596),
+            safeBounds = IntRect(left = 0, top = 0, right = 800, bottom = 600),
+            popupSize = IntSize(width = 60, height = 30),
+            spacing = 4,
+            placement = TooltipPlacement.BELOW,
+        )
+        assertEquals(560 - 4 - 30, position.y)
     }
 }

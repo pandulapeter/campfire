@@ -18,7 +18,9 @@ The shared building blocks of the screens; subpackages with something to say hav
   opens on keyboard focus for good (eating Escape), and opens the moment a pointer passes. Material's box is made only
   once a tooltip is first asked for, beside the control, never around it, so an anchor costs one box and one pointer
   handler (a long song has dozens). A toggle's tooltip names what a press does. Drawn as the app's tonal pills are, not
-  Material's dark slab. Kept off every inset, keyboard included.
+  Material's dark slab. Kept off every inset, keyboard included. Above its anchor, below inside a dialog
+  (`LocalTooltipPlacement`, provided around every `AlertDialog` whose buttons have a tooltip), so a bubble never covers
+  the dialog's text; each falls back to the other side where it has no room.
 - **Removing what a sheet, a panel, or a row is about is `RemoveButton`** (`SheetRemoveButton` in a sheet's header): the
   trash icon alone, its tooltip what it takes ("Remove", "Remove cover"), in the content color (the error color is a
   confirmation dialog's); never a text button. A menu's entries keep their text.
