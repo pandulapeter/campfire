@@ -75,3 +75,7 @@ of the source set of the builds that ship them.
 
 The chord shapes from chords-db and ChordPro were checked and reordered for Campfire; each table's source file names
 where its shapes came from.
+
+The highlighted cards' Christmas painting (`christmas_painting.webp`) is Viggo Johansen's *Glade jul* (1891), in the
+public domain, as [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Viggo_Johansen_-_Glade_jul_-_1891.jpg) has
+it; the copy is the website's, brightened and cropped.

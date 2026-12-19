@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.christmas_card_button
 import com.pandulapeter.campfire.presentation.resources.christmas_card_message
 import com.pandulapeter.campfire.presentation.resources.christmas_card_title
+import com.pandulapeter.campfire.presentation.resources.christmas_painting
 import com.pandulapeter.campfire.presentation.ui.components.HighlightedCard
 import com.pandulapeter.campfire.presentation.ui.components.Placeholder
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_OUTER_PADDING
@@ -30,10 +31,12 @@ import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_V
 import com.pandulapeter.campfire.presentation.ui.platform.WEBSITE_URL
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
+import org.jetbrains.compose.resources.painterResource
 
 /**
- * The Christmas setlist the website offers, for a library with hardly a song in it ([isChristmasCardShown]). Its texts
- * are its own rather than What's new's, whose card belongs to one release and is emptied by the next. [itemModifier] is
+ * The Christmas setlist the website offers, for a library with hardly a song in it ([isChristmasCardShown]), on the
+ * website's painting (Viggo Johansen's Glade jul, the cover of Silent Night in the setlist). Its texts are its own rather
+ * than What's new's, whose card belongs to one release and is emptied by the next. [itemModifier] is
  * the list's item animation, which only the item's own scope can make.
  */
 internal fun LazyGridScope.christmasCardItem(
@@ -56,6 +59,7 @@ internal fun LazyGridScope.christmasCardItem(
             println("Christmas card: closed")
             onClose()
         },
+        painting = painterResource(Res.drawable.christmas_painting),
     )
 }
 

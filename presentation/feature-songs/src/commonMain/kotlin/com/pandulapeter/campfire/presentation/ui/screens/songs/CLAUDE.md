@@ -63,6 +63,8 @@ The songs screen.
   under an empty library's placeholder too. Unlike the hint it is an offer, so it has a close button, which is for good
   (not until next December). Its texts and link are its own, since each release clears What's new's card; the website
   has to keep the zip.
+- It stands on the website's painting, in the opposite scheme's colors as the website's band does (`HighlightedCard`'s
+  `painting`); What's new's card takes the same painting while it offers the same setlist.
 
 ## Selecting songs
 
