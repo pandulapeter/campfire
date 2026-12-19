@@ -26,6 +26,8 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing_chords_longer
+import com.pandulapeter.campfire.presentation.resources.backing_chords_shorter
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.style_default
 import com.pandulapeter.campfire.presentation.resources.backing_step_choice
@@ -102,6 +104,23 @@ internal class BackingSectionStylesTest {
         assertEquals(before.styleNamed(KICK), after.styleNamed(KICK), "The song's style was edited in the section's place.")
         assertNotEquals(before.styleNamed(PAD), after.styleNamed(PAD))
     }
+
+    @Test
+    fun `a section’s chords made twice as long and then half as long come back as they were`() = runAppTest(
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(chorusStyle = null)),
+    ) {
+        openBacking()
+        val before = verseGrid()
+        openSheetOf(VERSE)
+        tap(hasText(string(Res.string.backing_chords_longer)) and hasClickAction() and inSheet)
+        waitForLibrary { verseGrid() != before }
+        assertEquals(before.count { it == '|' } * 2 - 1, verseGrid().count { it == '|' }, "The verse's two bars did not become four: ${verseGrid()}")
+        tap(hasText(string(Res.string.backing_chords_shorter)) and hasClickAction() and inSheet)
+        waitForLibrary { verseGrid() == before }
+    }
+
+    /** The verse's bars as the stored draft writes them. */
+    private fun AppTestScope.verseGrid() = storedBackingDraft()!!.substringAfter("{start_of_grid: $VERSE}").substringBefore("{end_of_grid}").trim()
 
     private fun AppTestScope.openSheetOf(name: String) {
         val edit = hasContentDescription(text(Res.string.backing_section_edit, name)) and hasClickAction() and !inSheet
