@@ -30,9 +30,9 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
  * The sheet of the section at [openedSection] of [lane], moved where [onMoved] is given (by its caller, which has the
  * sheet follow it) as far as [canMove] lets it; on a song who the grid is for ([VisualPartPlayers], written at once on its
  * start line); its timing whatever the Backing tracks switch says, which the dock and the metronome read without the
- * backing too, and Show in the song only with the backing ([isBackingShown]). It offers no style: the Backing screen's
- * draft plays the one style its Style part picks, a section naming another keeping it as written, and a song's part
- * picks its own from the style chip on its head. Once Remove is pressed it shows the section as it was until it
+ * backing too, and Show in the song only with the backing ([isBackingShown]). It offers no style, nor on the Backing
+ * screen a meter: that draft plays the one style its Style part picks in the one time signature of its pill, a section
+ * naming others keeping them as written, and a song's part picks its own style from the style chip on its head. Once Remove is pressed it shows the section as it was until it
  * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none. It is titled
  * as the section's head is ([sectionTitleOf] with [gridTitles]).
  */
@@ -90,12 +90,18 @@ internal fun SectionSheetHost(
             // A run of steps, taps, and typed values on one section's stepper is one undo step, as the song's tempo is.
             editMerged(SectionTempoEdit(section.environment)) { current -> withTempo(current, index, bpm) }
         },
-        onTimeSignatureChanged = { timeSignature, sheet ->
-            println("Backing section time signature set: $timeSignature")
-            val opening = timeOpening?.takeIf { it.first === sheet }?.second ?: SectionTimeSignatureOpening(reading.text).also { timeOpening = sheet to it }
-            editMerged(opening) { _ ->
-                opening.picked(index, timeSignature) { id -> styles.builtIns.value?.firstOrNull { it.first == id }?.second }
+        // The Backing screen's chart has one meter, picked on its own pill, as it plays one style: a section given another
+        // could only ever play the automatic style there.
+        onTimeSignatureChanged = if (isSong) {
+            { timeSignature, sheet ->
+                println("Backing section time signature set: $timeSignature")
+                val opening = timeOpening?.takeIf { it.first === sheet }?.second ?: SectionTimeSignatureOpening(reading.text).also { timeOpening = sheet to it }
+                editMerged(opening) { _ ->
+                    opening.picked(index, timeSignature) { id -> styles.builtIns.value?.firstOrNull { it.first == id }?.second }
+                }
             }
+        } else {
+            null
         },
         onShorter = {
             println("Backing section chords made half as long")

@@ -21,9 +21,9 @@ screen's chart part and the song editor's Visual pane (`ui/visual`).
   where a name is asked before anything is written. **A grid has no kind**: a kind is read back from a label that is a
   kind's name, localized or English.
 - Its **Tempo and time signature** are written as the `{tempo}` and `{time}` lines before its grid (keeping every other
-  section in its own); the sheet offers no style (`ui/screens/backing`, `ui/workbench`); the opening section's are
-  the song's, with no reset. Half as long and Twice as long leave the tempo untouched; a refusal disables its pill and
-  says why. The sheet follows a moved section.
+  section in its own); the sheet offers no style, nor a meter on the Backing screen (`ui/screens/backing`); the opening
+  section's are the song's, with no reset. Half as long and Twice as long leave the tempo untouched; a refusal disables
+  its pill and says why. The sheet follows a moved section.
 - **A section is dragged** as a setlist's row is but slower; the move is written on the drop, one edit.
 - **A lyric section's backing** (on the Visual pane): No backing writes `none` only where a hidden grid's label would
   bind the part otherwise. A tab offered is never folded. A tune is never marked matching: only the tune's performance could tell. Parts are numbered

@@ -11,6 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.backing
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
@@ -28,6 +30,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_bar
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -38,11 +41,12 @@ import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
- * A section's own tempo and time signature on the Backing screen: set in its sheet, written as the `{tempo}` and
- * `{time}` lines before its grid, named on its head, and played from its first bar,
- * its bars lit as they are heard.
+ * A section's own tempo and time signature on the Backing screen: its tempo set in its sheet, written as the `{tempo}`
+ * line before its grid, its meter never offered there (the chart has one) but a `{time}` written already kept and
+ * played; both named on its head and played from its first bar, its bars lit as they are heard.
  */
 internal class BackingSectionTimingTest {
 
@@ -54,12 +58,11 @@ internal class BackingSectionTimingTest {
     ) {
         openBacking()
         openSheetOf(CHORUS)
-        tap(hasText("4/4") and hasClickAction() and inSheet)
-        tap(hasText("3/4") and hasClickAction() and inSheet)
-        waitForLibrary { chorusTiming()?.let { it.time == "3/4" && it.hasOwnTime } == true }
-        pressBack()
+        val picksTime = string(Res.string.metronome_time_signature)
+        val timePill = SemanticsMatcher("picks the time signature") { it.config.getOrNull(SemanticsActions.OnClick)?.label == picksTime }
+        assertTrue(onAllNodes(timePill and inSheet).fetchSemanticsNodes().isEmpty(), "The section's sheet offered a time signature.")
         tap(hasContentDescription(string(Res.string.song_details_tempo_increase)) and hasClickAction() and inSheet)
-        waitForLibrary { chorusTiming()?.let { it.tempo == "121" && it.hasOwnTempo } == true }
+        waitForLibrary { chorusTiming()?.let { it.tempo == "121" && it.hasOwnTempo && it.time == "3/4" && it.hasOwnTime } == true }
         assertEquals(VERSE_TIMING, ChordProSectionTimings.timingsOf(storedBackingDraft()!!).first().let { it.tempo to it.time }, "The verse was moved too.")
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
@@ -111,6 +114,7 @@ internal class BackingSectionTimingTest {
             "{start_of_grid: $VERSE}",
             "| G . . . | C . . . |",
             "{end_of_grid}",
+            "{time: 3/4}",
             "{start_of_grid: $CHORUS}",
             "| D . . | G . . |",
             "{end_of_grid}",

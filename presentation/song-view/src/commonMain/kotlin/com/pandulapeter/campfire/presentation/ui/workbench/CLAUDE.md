@@ -101,8 +101,8 @@ lit, no style, tempo, or Chart heading.
 
 - **Every edit is written into the draft's text** (`LaneEdits`); the bar lit is the beat's. A song's ABC tunes are
   performed from the draft, which the editor's typing reaches once it rests, so a tune is performed again only then.
-- **A section's meter is its own**: its style pickers offer that meter's styles; the meter pill is the song's,
-  refitting only the styles of the song's meter. A section's new meter takes away a style it names that is not of it,
-  so its head names what plays; the picks of one opening of its sheet are one undo step, each worked out from the draft
-  it opened on, so a meter picked and picked back takes nothing away. A run of one section's tempo steps is one undo
-  step. The lit step counts the bar by the beat's own meter.
+- **A song's section's meter is its own** (none on the Backing screen): its style pickers offer that meter's styles; the
+  meter pill is the song's, refitting only the styles of the song's meter. A section's new meter takes away a style it
+  names that is not of it, so its head names what plays; the picks of one opening of its sheet are one undo step, each
+  worked out from the draft it opened on, so a meter picked and picked back takes nothing away. A run of one section's
+  tempo steps is one undo step. The lit step counts the bar by the beat's own meter.

@@ -28,6 +28,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
@@ -57,8 +58,8 @@ import kotlin.test.assertTrue
 /**
  * Lyric sections made on the editor's Visual pane: Add section at the song's end and Add section below on a part's sheet
  * each add one of the kind picked, typed into at once; a part merged into the one above it, its sheet showing it as it
- * slides out; and a part given the chords
- * of another, word by word.
+ * slides out; a grid's own time signature, which its sheet offers here and not on the Backing screen; and a part given
+ * the chords of another, word by word.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualSectionsTest {
@@ -114,6 +115,20 @@ internal class EditorVisualSectionsTest {
             assertEquals(listOf(RENAMED_GRID, RENAMED_PART), ChordProSongBlocks.blocksOf(text).map { it.label }, text)
             assertTrue("{x_campfire_over: $RENAMED_GRID}" in text, text)
         }
+
+    @Test
+    fun `a grid’s sheet offers a time signature of its own which lands before it alone`() = runSectionsTest(TWO_GRIDS) {
+        val pencil = hasContentDescription(text(Res.string.backing_section_edit, SECOND)) and hasClickAction() and !inSheet
+        onNode(pencil).performScrollTo().performTouchInput { click() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText("4/4") and hasClickAction() and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText("4/4") and hasClickAction() and inSheet)
+        tap(hasText("3/4") and hasClickAction() and inSheet)
+        pressBack()
+        closeSheet()
+        save()
+        val text = songFile().readText()
+        assertEquals(listOf(null, "3/4"), ChordProSectionTimings.timingsOf(text).map { timing -> timing.time.takeIf { timing.hasOwnTime } }, text)
+    }
 
     @Test
     fun `a part merged into the one above it takes its lines`() = runSectionsTest {
@@ -220,6 +235,9 @@ internal class EditorVisualSectionsTest {
 
         /** More frames than a sheet takes to slide out. */
         const val SLIDE_FRAMES = 60
+        val TWO_GRIDS = "{title: $TITLE}\n{artist: Campfire Tests}\n{time: 4/4}\n\n" +
+            "{start_of_grid: label=\"$FIRST\"}\n| G . . . | C . . . |\n{end_of_grid}\n\n" +
+            "{start_of_grid: label=\"$SECOND\"}\n| D . . . | G . . . |\n{end_of_grid}\n"
         val THREE_PARTS = "$SONG\n{start_of_verse: label=\"$THIRD\"}\nEmbers\n{end_of_verse}\n"
     }
 }

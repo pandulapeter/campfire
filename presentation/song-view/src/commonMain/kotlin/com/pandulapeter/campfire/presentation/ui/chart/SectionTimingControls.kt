@@ -56,7 +56,8 @@ data class SectionTiming(
 
 /**
  * The section's tempo, on the stepper the song's tempo is set with, and its time signature, on a pill opening the shared
- * picker. A tempo of its own is drawn highlighted, its reset going back to the one in force before it; a time signature
+ * picker, where [onTimeSignatureChanged] is given (a song's; the Backing screen's chart has one meter, its own pill's).
+ * A tempo of its own is drawn highlighted, its reset going back to the one in force before it; a time signature
  * picked as the one before it takes its own away by itself, so it needs no reset. The opening section's are the song's,
  * drawn plainly with no reset. Every pick names the opening of the sheet it was made in (`sheet`, one object per opening),
  * so that its picks can be one undo step, each worked out from the draft the sheet opened on.
@@ -66,11 +67,11 @@ data class SectionTiming(
 internal fun SectionTimingControls(
     timing: SectionTiming,
     onTempoChanged: (bpm: Int?) -> Unit,
-    onTimeSignatureChanged: (picked: TimeSignature, sheet: Any) -> Unit,
+    onTimeSignatureChanged: ((picked: TimeSignature, sheet: Any) -> Unit)?,
 ) {
     var timeSheet by remember { mutableStateOf<Any?>(null) }
     val timeTitle = stringResource(Res.string.metronome_time_signature)
-    timeSheet?.let { sheet ->
+    if (onTimeSignatureChanged != null) timeSheet?.let { sheet ->
         CampfireBottomSheet(
             title = timeTitle,
             onDismiss = { timeSheet = null },
@@ -105,10 +106,12 @@ internal fun SectionTimingControls(
             onSet = { bpm -> onTempoChanged(MetronomePattern.coerceBpm(bpm)) },
             onReset = if (timing.isOpening) null else { { onTempoChanged(null) } },
         )
-        PickerChip(
-            text = timing.timeSignature.toString(),
-            onClickLabel = timeTitle,
-            onClick = { timeSheet = Any() },
-        )
+        if (onTimeSignatureChanged != null) {
+            PickerChip(
+                text = timing.timeSignature.toString(),
+                onClickLabel = timeTitle,
+                onClick = { timeSheet = Any() },
+            )
+        }
     }
 }

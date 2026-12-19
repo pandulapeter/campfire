@@ -59,6 +59,8 @@ import org.jetbrains.compose.resources.painterResource
  * @param timing Its tempo and time signature, and which of them are its own, or null where they are not offered: a song's
  *   grid with the Backing tracks switched off.
  * @param onTempoChanged Sets its tempo, or takes its own away where that is null.
+ * @param onTimeSignatureChanged Sets its meter, or null where it has none of its own to pick: the Backing screen's chart
+ *   has one time signature, so a section's `{time}` written already plays as written but is not offered.
  * @param shorterRefusal Why its chords cannot be made half as long, or null where they can; [longerRefusal] likewise.
  * @param onMoved Moves it by a place (-1 up, 1 down), or null where sections keep their order.
  */
@@ -79,7 +81,7 @@ fun BackingSectionSheet(
     onPassesChanged: (Int) -> Unit,
     onShownChanged: (Boolean) -> Unit,
     onTempoChanged: (bpm: Int?) -> Unit,
-    onTimeSignatureChanged: (picked: TimeSignature, sheet: Any) -> Unit,
+    onTimeSignatureChanged: ((picked: TimeSignature, sheet: Any) -> Unit)?,
     onShorter: () -> Unit,
     onLonger: () -> Unit,
     onDuplicate: () -> Unit,
