@@ -12,27 +12,17 @@ package com.pandulapeter.campfire.presentation.ui.visual
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.presentation.ui.songView.SECTION_GAP
-import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add_section
-import com.pandulapeter.campfire.presentation.resources.ic_add
+import com.pandulapeter.campfire.presentation.ui.chart.AddSectionPill
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorPlayersButton
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * What stands at the end of the Visual pane's song: Add section, a lyric section of the kind picked
@@ -56,13 +46,7 @@ internal fun AddPartButtons(
     verticalArrangement = Arrangement.spacedBy(8.dp),
 ) {
     LyricSectionKindMenu(
-        button = { open ->
-            FilledTonalButton(onClick = open) {
-                Icon(modifier = Modifier.size(18.dp), painter = painterResource(Res.drawable.ic_add), contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(stringResource(Res.string.backing_add_section))
-            }
-        },
+        button = { open -> AddSectionPill(onClick = open) },
         onPicked = onSectionAdded,
         onChorusRepeated = onChorusRepeated,
     )
