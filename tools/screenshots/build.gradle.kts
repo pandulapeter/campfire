@@ -126,10 +126,10 @@ tasks.test {
     // a pull request, the pre-commit hook, and a run by hand walk the fixed seed's few seconds, which can never fail for a
     // path nobody changed. The long walk's seed is named in the log before the tests start.
     val isLongWalk = providers.environmentVariable("CAMPFIRE_RANDOM_WALK").orNull == "long"
-    // The whole suite takes a few minutes (the long walk about nine more). A screen that never stops animating keeps the
-    // test clock from ever idling, and without a bound it holds CI's runner for hours rather than failing with the reports
-    // uploaded.
-    timeout = Duration.ofMinutes(if (isLongWalk) 30 else 20)
+    // On CI's Linux runner the whole suite takes 15 to 20 minutes and the long walk 8 to 10 more, a third apart from one
+    // run to the next. A screen that never stops animating keeps the test clock from ever idling, and without a bound it
+    // holds CI's runner for hours rather than failing with the reports uploaded, so the bound is one only a hang reaches.
+    timeout = Duration.ofMinutes(if (isLongWalk) 45 else 30)
     systemProperty("java.awt.headless", "true")
     systemProperty("campfire.screenshots.versionName", project.property("campfire.versionName").toString())
     val walkSeed = if (isLongWalk) Random.nextInt(1, Int.MAX_VALUE).toString() else project.property("campfire.randomWalk.seed").toString()
