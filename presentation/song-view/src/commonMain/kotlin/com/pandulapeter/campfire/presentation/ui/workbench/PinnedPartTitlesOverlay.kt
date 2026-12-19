@@ -53,6 +53,7 @@ internal fun PinnedPartTitlesOverlay(
         endPadding = endPadding,
         state = titles.style,
         isCopy = true,
+        pageScroll = titles.scrollState,
         onClick = { scope.launch { titles.scrollToStyle() } },
     )
     PinnedPartTitle(
@@ -65,6 +66,7 @@ internal fun PinnedPartTitlesOverlay(
         endPadding = endPadding,
         state = titles.chart,
         isCopy = true,
+        pageScroll = titles.scrollState,
         onClick = { scope.launch { titles.scrollToChart() } },
     )
 }

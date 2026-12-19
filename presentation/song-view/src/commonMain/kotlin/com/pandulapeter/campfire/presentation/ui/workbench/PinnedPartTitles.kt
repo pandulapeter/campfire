@@ -31,7 +31,7 @@ import androidx.compose.ui.util.lerp
  */
 @Stable
 internal class PinnedPartTitles(
-    private val scrollState: ScrollState,
+    val scrollState: ScrollState,
     reach: TransportReach,
     private val fadeHeight: Int,
 ) {
