@@ -44,6 +44,17 @@ class ChordSheetChordPlacementTest {
     }
 
     @Test
+    fun `a long lyric spaced with no-break spaces under a chord takes time in proportion to its length`() {
+        // A Word paragraph is one line, however long, and its words may be spaced with no-break spaces.
+        fun sheet(words: Int): ChordSheet {
+            val lyric = List(words) { "la" }.joinToString("\u00a0")
+            val chords = ChordSheet.Line(listOf(ChordSheet.Span("C", 0.0, 6.0, SIZE), ChordSheet.Span("G", 18.0, 24.0, SIZE)))
+            return ChordSheet(listOf(ChordSheet.Page(listOf(chords, ChordSheet.Line(listOf(ChordSheet.Span(lyric, 0.0, lyric.length * 6.0, SIZE)))))))
+        }
+        assertTakesTimeInProportion(wholeSize = 4_096, inputOf = ::sheet) { ChordSheetConverter.convert(it, guessesTitle = false) }
+    }
+
+    @Test
     fun `chords held with dashes are a chord row - the dashes no part of it`() {
         val sheet = "C-------C-------\n\nG       Am--Am7  C--------\nGive me one more chance now"
         val result = ChordSheetConverter.convert(ChordSheet.ofPlainText(sheet), guessesTitle = false).single()

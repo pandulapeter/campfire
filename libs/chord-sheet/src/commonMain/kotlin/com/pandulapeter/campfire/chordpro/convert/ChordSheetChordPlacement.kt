@@ -284,7 +284,8 @@ internal object ChordSheetChordPlacement {
      */
     private fun withoutChordPadding(chords: Rendered, lyrics: Rendered): Rendered {
         if (lyrics.bidi != null || '\u00a0' !in lyrics.source.spans.joinToString("") { it.text }) return lyrics
-        val isPadding = lyrics.text.indices.map { it in noBreakSpaces(lyrics) }
+        val noBreakSpaces = noBreakSpaces(lyrics)
+        val isPadding = lyrics.text.indices.map { it in noBreakSpaces }
         val chordEnds = ChordRowEnds(chords)
         val placed = chordRow(chords)?.tokens.orEmpty().filter { rowChord(it.text) }
             .mapNotNull { word -> chords.positions.getOrNull(word.index)?.let { it to chordEnds.of(word) } }
