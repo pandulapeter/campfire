@@ -24,6 +24,7 @@ import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.library.SongFilter
 import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
+import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 import com.pandulapeter.campfire.domain.api.text.NormalizeTextUseCase
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.Dispatchers
@@ -226,7 +227,7 @@ internal class GetScreenDataUseCaseImpl(
                 .thenByDescending { it.date }
 
             SetlistSortingMode.BY_TITLE -> compareBy<Setlist> { it.isArchived }
-        }.thenBy { normalizeText(it.title) }.thenBy { it.fileName }
+        }.thenBy(NaturalOrder) { normalizeText(it.title) }.thenBy { it.fileName }
     )
 
     /** The library sorted for [sortingMode], sorted again only when the library or the mode has changed (see [sortMemo]). */

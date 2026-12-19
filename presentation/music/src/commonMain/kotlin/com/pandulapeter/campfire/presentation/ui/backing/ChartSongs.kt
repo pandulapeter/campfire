@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
@@ -43,7 +44,7 @@ class ChartSong(
  */
 fun chartSongsOf(songs: Collection<Song>, normalize: (String) -> String): List<ChartSong> = songs.mapNotNull { song ->
     song.backingChart?.let { chart -> chartSongOf(fileName = song.fileName, title = song.title, artist = song.artist, chart = chart) }
-}.sortedWith(compareBy<ChartSong> { normalize(it.title) }.thenBy { normalize(it.artist) })
+}.sortedWith(compareBy<ChartSong, String>(NaturalOrder) { normalize(it.title) }.thenBy(NaturalOrder) { normalize(it.artist) })
 
 /** The [ChartSong] of [chart], its sections, meters, and tempo read as the player reads them. */
 fun chartSongOf(fileName: String, title: String, artist: String, chart: String): ChartSong {

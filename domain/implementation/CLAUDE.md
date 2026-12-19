@@ -51,7 +51,8 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
 - `NormalizeTextUseCaseImpl` uses `:data:model`'s `withoutAccent` table (shared with file names) and drops combining
   marks; the marks and word-final letter forms of other scripts come from `ScriptFolding`, which file names never use.
   `NormalizeSearchTextUseCaseImpl` also strips spaces, punctuation, and symbols, so it must never be used for sorting
-  (`a b` would sort after `ab c`).
+  (`a b` would sort after `ab c`). Every title order (songs, setlists, a chart's songs, style names) compares by
+  `:domain:api`'s `NaturalOrder`, numbers by value; never a plain `compareTo` on a title.
 - Connecting and restoring at startup start a sync run at once (not debounced) and do not wait for it.
 - `CreateShareLinkUseCaseImpl` answers an existing share of the item (never one whose copy is gone,
   `ShareState.COPY_MISSING`, which the new share replaces), else leaves the share to `SharedLinksRepository.share`,

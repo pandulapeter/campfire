@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 
 /**
@@ -36,7 +37,7 @@ fun songStylesOf(text: String, builtIns: List<Pair<String, BackingStyle>>, timeS
     val named = reading.referencedStyles.filter { it != songs && it !in ownNames }.mapNotNull { id ->
         builtIns.firstOrNull { it.first == id }?.second?.takeIf { it.fits(timeSignature) }?.let { SongStyle(name = id, title = copies[id] ?: it.name) }
     }
-    return (own.map { SongStyle(name = it.name, title = it.name) } + named).sortedBy { it.title.lowercase() }
+    return (own.map { SongStyle(name = it.name, title = it.name) } + named).sortedWith(compareBy(NaturalOrder) { it.title.lowercase() })
 }
 
 /**

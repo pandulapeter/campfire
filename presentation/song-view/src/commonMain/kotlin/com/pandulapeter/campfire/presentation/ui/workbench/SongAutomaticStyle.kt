@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_new_style
@@ -76,4 +77,4 @@ internal fun SongAutomaticStyle(
 
 /** The styles [reading] holds that may become the song's own: each of the song's meter, by name. */
 private fun songStyleChoicesOf(reading: BackingDraftReading): List<SongStyle> =
-    reading.heldStyles.filter { it.fits(reading.timeSignature) }.map { SongStyle(name = it.name, title = it.name) }.sortedBy { it.title.lowercase() }
+    reading.heldStyles.filter { it.fits(reading.timeSignature) }.map { SongStyle(name = it.name, title = it.name) }.sortedWith(compareBy(NaturalOrder) { it.title.lowercase() })

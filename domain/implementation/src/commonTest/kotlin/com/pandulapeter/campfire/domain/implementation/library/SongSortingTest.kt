@@ -80,6 +80,20 @@ class SongSortingTest {
         assertEquals(listOf(listOf("Anonymous", "Traditional"), listOf("Roar")), sections.map { section -> section.songs.map { it.title } })
     }
 
+    @Test
+    fun `numbers in titles sort by value`() {
+        val sections = sections(SortingMode.BY_TITLE, song("Ohio 10"), song("Ohio 2"), song("Ohio 1"))
+
+        assertEquals(listOf(listOf("Ohio 1", "Ohio 2", "Ohio 10")), sections.map { section -> section.songs.map { it.title } })
+    }
+
+    @Test
+    fun `numbers in artists sort by value`() {
+        val sections = sections(SortingMode.BY_ARTIST, song("Loud", artist = "Band 10"), song("Quiet", artist = "Band 9"))
+
+        assertEquals(listOf("Band 9", "Band 10"), sections.map { (it.header as SongSection.Header.Artist).name })
+    }
+
     private fun sections(sortingMode: SortingMode, vararg songs: Song): List<SongSection> {
         val sorted = songs.toList().sortedFor(sortingMode, NormalizeTextUseCaseImpl()::invoke)
         return sorted.songs.map { sorted.byFileName.getValue(it.fileName) }.cutIntoSections(sortingMode)

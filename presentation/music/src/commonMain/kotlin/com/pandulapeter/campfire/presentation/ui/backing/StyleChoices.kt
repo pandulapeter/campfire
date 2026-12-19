@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.style.LibraryStyle
 import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 
 /**
  * A style the style picker offers, normalized: a copy of it is what a pick loads onto the draft, [origin] becoming the
@@ -80,7 +81,7 @@ fun styleChoicesOf(builtIns: List<Pair<String, BackingStyle>>, styles: List<Libr
             val named = if (style.name.isBlank()) style.copy(name = libraryStyle.name) else style
             libraryStyle to named.normalized()
         }
-    }.sortedWith(compareBy({ it.second.name.lowercase() }, { it.first.fileName })).let { named ->
+    }.sortedWith(compareBy<Pair<LibraryStyle, BackingStyle>, String>(NaturalOrder) { it.second.name.lowercase() }.thenBy { it.first.fileName }).let { named ->
         // Folded once per name rather than once per pair, a library holding hundreds of styles.
         val keys = named.map { (_, style) -> LibraryFiles.identityKey(style.name) }
         val counts = keys.groupingBy { it }.eachCount()
@@ -101,7 +102,7 @@ fun styleChoicesOf(builtIns: List<Pair<String, BackingStyle>>, styles: List<Libr
         builtIns = builtIns.map { (id, style) -> StyleChoice(style = style.normalized(), origin = StyleOrigin.BuiltIn(id), description = null) },
         yours = yours,
         fromSongs = fromSongs.entries
-            .sortedBy { it.key.name.lowercase() }
+            .sortedWith(compareBy(NaturalOrder) { it.key.name.lowercase() })
             .map { (style, song) -> StyleChoice(style = style, origin = null, description = song) },
     )
 }

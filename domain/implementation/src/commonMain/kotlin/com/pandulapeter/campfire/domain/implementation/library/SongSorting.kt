@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.domain.implementation.library
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.library.SongSection
+import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 
 /**
  * The whole library in the order [sortingMode] asks for. The keys are computed once per song, since the selector of a
@@ -25,7 +26,7 @@ internal fun List<Song>.sortedFor(sortingMode: UserPreferences.SortingMode, norm
     forEach { song ->
         val sortName = song.sortArtist?.let(normalize)?.takeIf { it.isNotEmpty() } ?: return@forEach
         val artist = normalize(song.filedArtist).takeIf { it.isNotEmpty() } ?: return@forEach
-        artistSortNames[artist] = artistSortNames[artist]?.let { minOf(it, sortName) } ?: sortName
+        artistSortNames[artist] = artistSortNames[artist]?.let { minOf(it, sortName, NaturalOrder) } ?: sortName
     }
     val sortable = map { song ->
         val artist = normalize(song.filedArtist)
@@ -112,8 +113,14 @@ internal class SortableSong(
          *
          * The file name comes last because it is the one thing two songs cannot share: two arrangements of a
          * song tie on everything before it, and would otherwise be listed in the order of the repository's
-         * list, where a song moves to the end every time it is saved.
+         * list, where a song moves to the end every time it is saved. The texts are compared by [NaturalOrder], numbers
+         * by value; the file name only breaks ties, as plain text.
          */
-        val ORDER = compareBy<SortableSong>({ it.initial != null }, { it.sectionOrder }, { it.sectionKey }, { it.primaryText }, { it.secondaryText }, { it.song.fileName })
+        val ORDER = compareBy<SortableSong> { it.initial != null }
+            .thenBy(NaturalOrder) { it.sectionOrder }
+            .thenBy(NaturalOrder) { it.sectionKey }
+            .thenBy(NaturalOrder) { it.primaryText }
+            .thenBy(NaturalOrder) { it.secondaryText }
+            .thenBy { it.song.fileName }
     }
 }
