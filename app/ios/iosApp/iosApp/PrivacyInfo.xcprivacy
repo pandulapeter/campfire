@@ -43,7 +43,8 @@
 	     their own files in the bundle (C617.1); the import reads the size of files the user picked or opened in place
 	     (3B52.1). The runtime's monotonic clock reads mach_absolute_time, which every elapsed time in the app is
 	     measured with, the metronome's included (35F9.1). The import asks the volume's free space before it stages an
-	     archive, to refuse one there is no room for (E174.1). The framework is static, so what Compose, skiko and the Kotlin runtime call is the app's to declare.
+	     archive, to refuse one there is no room for (E174.1). The app reads and writes its own standard user defaults: the
+	     link a launch was asked to open, the screen tour's start, and the update check's launch marker (CA92.1). The framework is static, so what Compose, skiko and the Kotlin runtime call is the app's to declare.
 	     Check it again after a Kotlin, Compose or skiko update, see app/ios/CLAUDE.md.
 	-->
 	<key>NSPrivacyAccessedAPITypes</key>
@@ -71,6 +72,14 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>E174.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
 			</array>
 		</dict>
 	</array>

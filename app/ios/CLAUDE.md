@@ -113,9 +113,9 @@ extension (`iosApp/ShareExtension/`) and the widget extension (`iosApp/CampfireW
 
 No tracking; one collected data type, Product Interaction (the update check), which must match the App Store's App
 Privacy label. The extensions' manifests collect nothing. Required-reason APIs: file timestamps (C617.1, 3B52.1), boot
-time (35F9.1), and disk space (E174.1). The framework is static, so Compose's, skiko's, and the Kotlin runtime's calls
-are the app's to declare. After updating any of them, run `nm -u` on a Release `Campfire` executable to spot a new
-category (NSUserDefaults is the likely one).
+time (35F9.1), disk space (E174.1), and the app's own user defaults (CA92.1). The framework is static, so Compose's,
+skiko's, and the Kotlin runtime's calls are the app's to declare. After updating any of them, run `nm -u` on a Release
+`Campfire` executable to spot a new category.
 
 ## Sync, imports, and the metronome in the background
 
