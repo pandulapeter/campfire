@@ -35,24 +35,27 @@ internal fun rememberPageFolds(
     preferencesController: PreferencesController,
     userPreferences: UserPreferences?,
     isPerformanceModeEnabled: Boolean,
-) = PageFolds(
-    sections = foldedSectionsOf(songFileName, importPreview, userPreferences, isPerformanceModeEnabled),
-    onToggled = rememberFoldToggle(songFileName, importPreview, preferencesController, isPerformanceModeEnabled || userPreferences?.areFoldButtonsShown == false),
-    headsUnnamedSections = userPreferences?.areFoldButtonsShown != false,
-)
+): PageFolds {
+    val offersNoFolds = isPerformanceModeEnabled || userPreferences?.areFoldButtonsShown == false
+    return PageFolds(
+        sections = foldedSectionsOf(songFileName, importPreview, userPreferences, offersNoFolds),
+        onToggled = rememberFoldToggle(songFileName, importPreview, preferencesController, offersNoFolds),
+        headsUnnamedSections = userPreferences?.areFoldButtonsShown != false,
+    )
+}
 
 /**
- * The keys of the sections folded away on [songFileName]'s page: none in performance mode, which shows every section
- * whole and offers no fold ([foldToggleOf] is not handed on), so nothing can go missing on stage, nor with the fold
- * buttons switched off ([UserPreferences.areFoldButtonsShown]). The folds saved are kept for when either is switched
- * back.
+ * The keys of the sections folded away on [songFileName]'s page: none where [offersNoFolds], in performance mode, which
+ * shows every section whole and offers no fold ([foldToggleOf] is not handed on), so nothing can go missing on stage, or
+ * with the fold buttons switched off ([UserPreferences.areFoldButtonsShown]). The folds saved are kept for when either is
+ * switched back.
  */
 private fun foldedSectionsOf(
     songFileName: String,
     importPreview: ImportPreviewState?,
     userPreferences: UserPreferences?,
-    isPerformanceModeEnabled: Boolean,
-) = if (isPerformanceModeEnabled || userPreferences?.areFoldButtonsShown == false) {
+    offersNoFolds: Boolean,
+) = if (offersNoFolds) {
     emptySet()
 } else {
     (importPreview?.folds?.get(songFileName) ?: userPreferences?.foldedSections?.get(songFileName)).orEmpty()
