@@ -47,6 +47,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
 import com.pandulapeter.campfire.presentation.ui.ScreenTour
 import com.pandulapeter.campfire.presentation.ui.ScreenTourResult
+import com.pandulapeter.campfire.presentation.ui.components.LocalIsPlayInvitationShown
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.presentation.ui.platform.archiveReceiver
@@ -120,6 +121,9 @@ internal data class TestAppearance(
  *
  * With [onScreenTourFinished] the app is composed inside `ScreenTour`, which tours it as soon as it starts and tells
  * this what it came to.
+ *
+ * With [isPlayInvitationShown] the halo around the Metronome and Backing screens' play button is drawn: it never rests
+ * until the screen plays, so a test that opens such a screen stops the clock first and steps it itself.
  */
 @OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class, InternalTestApi::class)
 internal fun runAppTest(
@@ -142,6 +146,7 @@ internal fun runAppTest(
     extraFakes: List<Module> = emptyList(),
     chrome: SystemChrome = SystemChrome.None,
     onScreenTourFinished: ((ScreenTourResult) -> Unit)? = null,
+    isPlayInvitationShown: Boolean = false,
     test: suspend AppTestScope.() -> Unit,
 ) {
     if (isFirstRun) {
@@ -165,6 +170,7 @@ internal fun runAppTest(
             appearance = appearance,
             fakes = (if (isSyncConnected) listOf(testFakes) else listOf(testFakes, disconnectedSyncFakes)) + extraFakes,
             onScreenTourFinished = onScreenTourFinished,
+            isPlayInvitationShown = isPlayInvitationShown,
             writeData = { dataDirectory ->
                 if (!isFirstRun) writeLibrary(dataDirectory, songs, setlists, fontScale, songLayout, pageTurn, appearance, isCoverArtEnabled, extraPreferences)
                 preferenceFiles.forEach { (name, text) -> File(dataDirectory, "preferences/" + name).writeText(text) }
@@ -187,6 +193,7 @@ private fun runApp(
     appearance: TestAppearance,
     fakes: List<Module>,
     onScreenTourFinished: ((ScreenTourResult) -> Unit)?,
+    isPlayInvitationShown: Boolean,
     writeData: (File) -> Unit,
     test: suspend AppTestScope.() -> Unit,
 ) = withCampfireHome(platform = platform, writeData = writeData) { dataDirectory ->
@@ -236,7 +243,9 @@ private fun runApp(
                                 onViewModel = { viewModel = it },
                                 onAppReady = { isAppReady = true },
                                 wrapApp = { viewModel, app ->
-                                    if (onScreenTourFinished == null) app() else ScreenTour(viewModel = viewModel, onFinished = onScreenTourFinished, app = app)
+                                    CompositionLocalProvider(LocalIsPlayInvitationShown provides isPlayInvitationShown) {
+                                        if (onScreenTourFinished == null) app() else ScreenTour(viewModel = viewModel, onFinished = onScreenTourFinished, app = app)
+                                    }
                                 },
                             )
                         }
