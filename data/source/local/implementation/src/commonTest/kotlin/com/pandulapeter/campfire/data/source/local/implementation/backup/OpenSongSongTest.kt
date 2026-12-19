@@ -35,12 +35,13 @@ class OpenSongSongTest {
              Over in the meadow
         """.trimIndent()
 
-        val text = OpenSongSong.read(song(lyrics, extra = "<key>G</key><capo print=\"false\">2</capo><tempo>96</tempo><theme>Folk; Water</theme>"), "x")!!
+        val text = OpenSongSong.read(song(lyrics, extra = "<key>G</key><capo print=\"false\">2</capo><tempo>96</tempo><timesig>3/4</timesig><theme>Folk; Water</theme>"), "x")!!
 
         val metadata = ChordProParser.parseMetadata(text)
         assertEquals("Riverlight", metadata.title)
         assertEquals("The Invented Band", metadata.artist)
         assertEquals(2, metadata.capo)
+        assertEquals("3/4", metadata.time)
         assertEquals(listOf("Folk", "Water"), metadata.tags)
         assertTrue("{start_of_verse: Verse 1}\n[G]Down by the [D]river\n{end_of_verse}" in text, text)
         assertTrue("{start_of_chorus: Chorus}\n[C]We sang until [G]morning\n{end_of_chorus}" in text, text)
