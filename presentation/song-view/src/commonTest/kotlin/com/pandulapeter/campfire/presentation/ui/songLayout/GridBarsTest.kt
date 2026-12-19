@@ -143,6 +143,15 @@ class GridBarsTest {
     )
 
     @Test
+    fun `a run wrapped into two rows is as wide as its widest row`() {
+        val layout = layout("| C . . . | D . . . | E . . . | F . . . |", "| G . . . | A . . . |")
+        val unbroken = layout.widthAt(Float.POSITIVE_INFINITY)
+        val wrapped = layout.widthAt(unbroken * 0.75f)
+        assertEquals(layout.placeLine(0, unbroken * 0.75f).bars.filter { it.row == 0 }.maxOf { it.x + it.width }, wrapped, absoluteTolerance = 0.001f)
+        assertTrue(wrapped < unbroken * 0.6f, "The wrapped run is $wrapped wide of $unbroken.")
+    }
+
+    @Test
     fun `a two-beat bar is half as wide as a four-beat one`() {
         val placed = layout("| C . . . | D . |").placeLine(0, Float.POSITIVE_INFINITY)
         assertEquals(placed.bars[0].width, placed.bars[1].width * 2, absoluteTolerance = 0.001f)

@@ -130,7 +130,10 @@ private val WIDE_TAB = listOf(
     "A|--3--3--3--3--3--3--3---3---3---3--3--3--3--3--3--3--3--3--3--3--3---3---3---3--3--3--3--3--3--|",
     "E|-----------------------------------------------------------------------------------------------|",
 ).joinToString("\n")
-/** Four bars, too wide to stand beside the short tab, so the grid has the column to itself. */
+/**
+ * Four bars, too wide to stand beside the short tab, so the grid has the column to itself: two to a row in the column the
+ * backing's button leaves, the wrapped grid moving to the right edge as one block.
+ */
 private val GRID_BARS = listOf("Bm7", "Em7", "Am7", "Dm7")
 
 /** Tall enough for the whole song to be on screen at once, a column as wide as a phone's. */

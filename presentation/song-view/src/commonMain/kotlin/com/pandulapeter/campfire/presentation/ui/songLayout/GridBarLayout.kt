@@ -101,8 +101,11 @@ internal class GridBarLayout(
         barsStart + rowWidth(start, minOf(start + perRow, columnWidths.size)) <= maxWidth
     }
 
-    /** The widest any line of the run is unbroken, which a right-to-left song moves the run to its line end by. */
-    val width: Float by lazy(LazyThreadSafetyMode.NONE) { lines.indices.maxOfOrNull { placeLine(it, Float.POSITIVE_INFINITY).width } ?: 0f }
+    /**
+     * The widest any line of the run is placed at [maxWidth], which a right-to-left song moves the run to its line end by:
+     * a wrapped run is as wide as its widest row, every row breaking after the same bar, so it moves as one block too.
+     */
+    fun widthAt(maxWidth: Float) = lines.indices.maxOfOrNull { placeLine(it, maxWidth).width } ?: 0f
 
     /** The line at [index] broken into rows of [barsPerRow] bars at [maxWidth]. */
     fun placeLine(index: Int, maxWidth: Float): GridLinePlacement {

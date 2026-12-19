@@ -30,7 +30,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.GridBarLayout
  * line under its row, its name ([names], by environment) filling with its bars as they are heard ([sectionProgress]),
  * then its play chip ([GridBackingControls]). The rows fold with the section, having no fold of their own;
  * each is drawn with its grid's first line, so a section cut there takes it along. Laid out left to right as the music
- * is, the rows in the song's direction ([isAtEnd] for a right-to-left song, whose lines move to its end by [extent]).
+ * is, the rows in the song's direction ([isAtEnd] for a right-to-left song, whose lines move to its end by the run's
+ * [extentAt] their width).
  */
 @Composable
 internal fun HeadedGridLines(
@@ -40,7 +41,7 @@ internal fun HeadedGridLines(
     shownSlots: IntRange,
     names: Map<Int, String>,
     isAtEnd: Boolean,
-    extent: Int,
+    extentAt: (lineWidth: Int) -> Float,
     styles: RunStyles,
     textMeasurements: SongTextMeasurements,
     headerStyle: TextStyle,
@@ -63,7 +64,7 @@ internal fun HeadedGridLines(
                 )
             }
         }
-        Box(modifier = Modifier.fillMaxWidth().atLineEnd(isAtEnd, extent)) {
+        Box(modifier = Modifier.fillMaxWidth().atLineEnd(isAtEnd, extentAt)) {
             SongGridLine(layout = layout, lineIndex = slot, styles = styles, textMeasurements = textMeasurements, heardAs = line)
         }
     }

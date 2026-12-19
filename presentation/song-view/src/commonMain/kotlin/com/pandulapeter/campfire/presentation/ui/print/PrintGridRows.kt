@@ -48,7 +48,7 @@ internal fun printGridRows(
         labelWidth = { measure(it, styles.chord) },
         textWidth = { measure(it, styles.text) },
     )
-    val shift = if (isRightToLeft) (lineWidth - layout.width).coerceAtLeast(0f) else 0f
+    val shift = if (isRightToLeft) (lineWidth - layout.widthAt(lineWidth)).coerceAtLeast(0f) else 0f
     return lines.indices.flatMap { index ->
         val placement = layout.placeLine(index, lineWidth)
         val written = lines[index].writtenText()

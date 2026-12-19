@@ -35,7 +35,7 @@ internal fun SongGridRun(
     chevronSize: Dp,
 ) {
     val gridLayout = remember(run, styles, textMeasurements) { textMeasurements.gridLayout(run, styles) }
-    val extent = if (isAtEnd) ceil(gridLayout.width).toInt() else 0
+    val extentAt = remember(gridLayout) { { lineWidth: Int -> ceil(gridLayout.widthAt(lineWidth.toFloat())) } }
     if (gridNames != null) HeadedGridLines(
         modifier = modifier,
         run = run,
@@ -43,12 +43,12 @@ internal fun SongGridRun(
         shownSlots = shownSlots,
         names = gridNames,
         isAtEnd = isAtEnd,
-        extent = extent,
+        extentAt = extentAt,
         styles = styles,
         textMeasurements = textMeasurements,
         headerStyle = headerStyle,
         chevronSize = chevronSize,
-    ) else Column(modifier = modifier.atLineEnd(isAtEnd, extent)) {
+    ) else Column(modifier = modifier.atLineEnd(isAtEnd, extentAt)) {
         shownSlots.forEach { slot ->
             if (slot < gridLayout.lines.size) {
                 SongGridLine(
