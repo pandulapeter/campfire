@@ -1996,7 +1996,7 @@
     <string name="backing_style_built_in">Built-in</string>
     <string name="backing_style_yours">Yours</string>
     <string name="backing_style_from_songs">From songs</string>
-    <string name="backing_style_yours_empty">No styles saved yet. Styles you save on the Backing screen show up here.</string>
+    <string name="backing_style_yours_empty">No styles saved yet. Styles you save show up here.</string>
     <string name="backing_style_yours_none_for_meter">None of your styles is written in %1$s.</string>
     <string name="backing_style_songs_empty">No song in the library has a style of its own.</string>
     <string name="backing_style_songs_none_for_meter">No song’s style is written in %1$s.</string>

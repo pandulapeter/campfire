@@ -1986,7 +1986,7 @@
     <string name="backing_style_built_in">Mitgeliefert</string>
     <string name="backing_style_yours">Eigene</string>
     <string name="backing_style_from_songs">Aus Liedern</string>
-    <string name="backing_style_yours_empty">Noch kein Stil gespeichert. Stile, die auf dem Bildschirm Begleitung gespeichert werden, findest du hier.</string>
+    <string name="backing_style_yours_empty">Noch kein Stil gespeichert. Gespeicherte Stile findest du hier.</string>
     <string name="backing_style_yours_none_for_meter">Keiner deiner Stile ist im %1$s-Takt geschrieben.</string>
     <string name="backing_style_songs_empty">Kein Lied der Bibliothek hat einen eigenen Stil.</string>
     <string name="backing_style_songs_none_for_meter">Kein Stil eines Liedes ist im %1$s-Takt geschrieben.</string>

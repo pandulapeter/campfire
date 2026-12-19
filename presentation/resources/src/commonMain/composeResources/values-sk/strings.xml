@@ -2053,7 +2053,7 @@
     <string name="backing_style_built_in">Vstavané</string>
     <string name="backing_style_yours">Vaše</string>
     <string name="backing_style_from_songs">Z piesní</string>
-    <string name="backing_style_yours_empty">Zatiaľ nemáte uložený žiadny štýl. Štýly uložené na obrazovke Sprievod nájdete tu.</string>
+    <string name="backing_style_yours_empty">Zatiaľ nemáte uložený žiadny štýl. Uložené štýly nájdete tu.</string>
     <string name="backing_style_yours_none_for_meter">Žiadny z vašich štýlov nie je napísaný v takte %1$s.</string>
     <string name="backing_style_songs_empty">Žiadna pieseň v knižnici nemá vlastný štýl.</string>
     <string name="backing_style_songs_none_for_meter">Žiadny štýl piesne nie je napísaný v takte %1$s.</string>

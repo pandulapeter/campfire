@@ -2056,7 +2056,7 @@
     <string name="backing_style_built_in">Predefinite</string>
     <string name="backing_style_yours">Ale tale</string>
     <string name="backing_style_from_songs">Din cântece</string>
-    <string name="backing_style_yours_empty">Niciun stil salvat încă. Stilurile salvate pe ecranul Acompaniament apar aici.</string>
+    <string name="backing_style_yours_empty">Niciun stil salvat încă. Stilurile salvate apar aici.</string>
     <string name="backing_style_yours_none_for_meter">Niciunul dintre stilurile tale nu este scris în %1$s.</string>
     <string name="backing_style_songs_empty">Niciun cântec din bibliotecă nu are un stil propriu.</string>
     <string name="backing_style_songs_none_for_meter">Niciun stil al unui cântec nu este scris în %1$s.</string>

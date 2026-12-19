@@ -1986,7 +1986,7 @@
     <string name="backing_style_built_in">Incluidos</string>
     <string name="backing_style_yours">Tuyos</string>
     <string name="backing_style_from_songs">De canciones</string>
-    <string name="backing_style_yours_empty">Aún no has guardado ningún estilo. Los estilos guardados en la pantalla Bases aparecen aquí.</string>
+    <string name="backing_style_yours_empty">Aún no has guardado ningún estilo. Los estilos guardados aparecen aquí.</string>
     <string name="backing_style_yours_none_for_meter">Ninguno de tus estilos está escrito en %1$s.</string>
     <string name="backing_style_songs_empty">Ninguna canción de la biblioteca tiene un estilo propio.</string>
     <string name="backing_style_songs_none_for_meter">Ningún estilo de canción está escrito en %1$s.</string>

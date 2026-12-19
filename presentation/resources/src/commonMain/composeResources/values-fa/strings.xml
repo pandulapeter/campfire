@@ -1996,7 +1996,7 @@
     <string name="backing_style_built_in">داخلی</string>
     <string name="backing_style_yours">مال شما</string>
     <string name="backing_style_from_songs">از آهنگ‌ها</string>
-    <string name="backing_style_yours_empty">هنوز سبکی ذخیره نشده. سبک‌هایی که در صفحهٔ همراهی ذخیره کنید اینجا نمایش داده می‌شوند.</string>
+    <string name="backing_style_yours_empty">هنوز سبکی ذخیره نشده. سبک‌هایی که ذخیره کنید اینجا نمایش داده می‌شوند.</string>
     <string name="backing_style_yours_none_for_meter">هیچ‌کدام از سبک‌های شما در %1$s نوشته نشده است.</string>
     <string name="backing_style_songs_empty">هیچ آهنگی در کتابخانه سبک خودش را ندارد.</string>
     <string name="backing_style_songs_none_for_meter">سبک هیچ آهنگی در %1$s نوشته نشده است.</string>

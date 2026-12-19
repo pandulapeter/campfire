@@ -1992,7 +1992,7 @@
     <string name="backing_style_built_in">Intégrés</string>
     <string name="backing_style_yours">Les vôtres</string>
     <string name="backing_style_from_songs">Des chansons</string>
-    <string name="backing_style_yours_empty">Aucun style enregistré pour l\'instant. Les styles enregistrés sur l\'écran Accompagnement se retrouvent ici.</string>
+    <string name="backing_style_yours_empty">Aucun style enregistré pour l\'instant. Les styles enregistrés se retrouvent ici.</string>
     <string name="backing_style_yours_none_for_meter">Aucun de vos styles n\'est écrit en %1$s.</string>
     <string name="backing_style_songs_empty">Aucune chanson de la bibliothèque n\'a de style à elle.</string>
     <string name="backing_style_songs_none_for_meter">Aucun style de chanson n’est écrit en %1$s.</string>

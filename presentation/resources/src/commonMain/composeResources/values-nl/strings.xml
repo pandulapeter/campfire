@@ -1986,7 +1986,7 @@
     <string name="backing_style_built_in">Ingebouwd</string>
     <string name="backing_style_yours">Van jou</string>
     <string name="backing_style_from_songs">Uit liedjes</string>
-    <string name="backing_style_yours_empty">Nog geen stijlen opgeslagen. Stijlen die op het scherm Begeleiding zijn opgeslagen, vind je hier.</string>
+    <string name="backing_style_yours_empty">Nog geen stijlen opgeslagen. Opgeslagen stijlen vind je hier.</string>
     <string name="backing_style_yours_none_for_meter">Geen van je stijlen is in %1$s geschreven.</string>
     <string name="backing_style_songs_empty">Geen liedje in de bibliotheek heeft een eigen stijl.</string>
     <string name="backing_style_songs_none_for_meter">Geen stijl van een liedje is in %1$s geschreven.</string>

@@ -1986,7 +1986,7 @@
     <string name="backing_style_built_in">Ενσωματωμένα</string>
     <string name="backing_style_yours">Δικά σας</string>
     <string name="backing_style_from_songs">Από τραγούδια</string>
-    <string name="backing_style_yours_empty">Δεν υπάρχουν ακόμη αποθηκευμένα στιλ. Τα στιλ που αποθηκεύονται στην οθόνη Συνοδεία εμφανίζονται εδώ.</string>
+    <string name="backing_style_yours_empty">Δεν υπάρχουν ακόμη αποθηκευμένα στιλ. Τα στιλ που αποθηκεύονται εμφανίζονται εδώ.</string>
     <string name="backing_style_yours_none_for_meter">Κανένα από τα στιλ σας δεν είναι γραμμένο σε %1$s.</string>
     <string name="backing_style_songs_empty">Κανένα τραγούδι της βιβλιοθήκης δεν έχει δικό του στιλ.</string>
     <string name="backing_style_songs_none_for_meter">Κανένα στιλ τραγουδιού δεν είναι γραμμένο σε %1$s.</string>

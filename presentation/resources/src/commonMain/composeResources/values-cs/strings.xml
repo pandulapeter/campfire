@@ -2049,7 +2049,7 @@
     <string name="backing_style_built_in">Vestavěné</string>
     <string name="backing_style_yours">Vaše</string>
     <string name="backing_style_from_songs">Z písní</string>
-    <string name="backing_style_yours_empty">Zatím nemáte uložený žádný styl. Styly uložené na obrazovce Doprovod najdete tady.</string>
+    <string name="backing_style_yours_empty">Zatím nemáte uložený žádný styl. Uložené styly najdete tady.</string>
     <string name="backing_style_yours_none_for_meter">Žádný z vašich stylů není napsaný v taktu %1$s.</string>
     <string name="backing_style_songs_empty">Žádná píseň v knihovně nemá vlastní styl.</string>
     <string name="backing_style_songs_none_for_meter">Žádný styl písně není napsaný v taktu %1$s.</string>
