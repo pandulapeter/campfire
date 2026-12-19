@@ -29,13 +29,6 @@ What's planned for Campfire, grouped by area.
 
 # Improvements
 
-- **Windows: close Campfire after the Store opens for an update**: not done, because the app cannot prove that the
-  Store's page opened: the Store's process and window can already exist, and asking which window is in front needs
-  native calls (no JNA; FFM is a preview on JDK 21). Unknown: whether the Store's update closes the packaged Campfire
-  itself (Microsoft's guidance says so; the owner saw it fail), whether the JVM started by the MSIX launcher counts as
-  the package's process for that, and whether `RegisterApplicationRestart` would bring it back. Until then the Windows
-  offer asks the user to close Campfire.
-
 ## Long-term
 
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
