@@ -27,9 +27,6 @@ What's planned for Campfire, grouped by area.
   Chrome). What is left is OPFS itself: in headless Chrome 3,000 small files list in 0.4 to 0.5 s and read in 2.4 s,
   the listing already one call with no work per entry. Next: the read path (`readScan`), and starting the reads while
   the names still arrive, which changes the `listForScan` / `readScan` contract and the scan's progress.
-- **Memory of the Visual pane in very long songs**: it composes every part, so a song of 2,000 lines with backing on
-  every section peaks at 465 MB on Android, near the 512 MB many phones allow an app with a large heap. Compose only the
-  parts near the screen, keeping what dragging, jumps, and screen readers need of the others.
 - Add ability to make notes / markups on music
 
 # Improvements
