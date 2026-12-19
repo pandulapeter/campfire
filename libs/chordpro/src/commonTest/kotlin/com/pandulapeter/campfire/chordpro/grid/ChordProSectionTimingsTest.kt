@@ -157,4 +157,16 @@ class ChordProSectionTimingsTest {
         // Each section's timing read from the chart split again takes time growing with the square of the sections.
         assertTakesTimeInProportion(wholeSize = 1_024, inputOf = ::chartOf) { ChordProGridSections.withSectionMoved(it, environment = 0, offset = 1) }
     }
+
+    @Test
+    fun `a hidden grid’s time signature is read and set at the first part sung over it`() {
+        val text = ChordProPlaysTest.WALTZ_CHORUS.replace("{start_of_chorus}", "{time: 3/4}\n{start_of_chorus}")
+        assertEquals("3/4", ChordProSectionTimings.timingsOf(text).single().time)
+        assertEquals(true, ChordProSectionTimings.timingsOf(text).single().hasOwnTime)
+        val set = ChordProSectionTimings.withTime(text, environment = 0, time = "6/8", songTime = "4/4")
+        assertEquals("6/8", ChordProPlays.playsOf(ChordProParser.parse(set), player = null).single { it.sung != null }.time)
+        assertEquals("6/8", ChordProSectionTimings.timingsOf(set).single().time)
+        val cleared = ChordProSectionTimings.withTime(set, environment = 0, time = null, songTime = "4/4")
+        assertEquals(ChordProPlaysTest.WALTZ_CHORUS, cleared)
+    }
 }

@@ -21,9 +21,9 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 ## The source and the mix
 
 - **One path for every source**: a `BackingSource` is a ChordPro text, read by `backingLoopOf`: the text's plays one
-  after another, then round, each in its grid's `{time}` and the `{tempo}` in force where it is heard (120 and 4/4 where
-  none). Where no chord sounds anywhere a start says so; a loop an edit leaves without a chord stops silently, the edit
-  showing why. A style line names the text's own style before a built-in of that id; a style of the text's own that
+  after another, then round, each in the `{time}` and the `{tempo}` in force where it is heard (a grid's at its own
+  line, a sung section's at the section; 120 and 4/4 where none). Where no chord sounds anywhere a start says so; a
+  loop an edit leaves without a chord stops silently, the edit showing why. A style line names the text's own style before a built-in of that id; a style of the text's own that
   `needsNewerVersion` plays the automatic one, never falling to a built-in; `none` names silence, the bars still
   passing.
 - A sung play takes its section's style line, else its grid's; a grid its own, else the song's, each only where it fits

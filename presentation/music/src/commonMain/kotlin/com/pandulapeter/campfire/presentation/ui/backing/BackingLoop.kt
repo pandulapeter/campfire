@@ -214,7 +214,7 @@ suspend fun backingLoopOf(source: BackingSource, storedShapes: Map<String, Strin
     context.ensureActive()
     val allTimings = allPlays.map { play ->
         BackingSectionTiming(
-            timeSignature = timeSignatureOf(play.source.time) ?: TimeSignature.COMMON_TIME,
+            timeSignature = timeSignatureOf(play.time) ?: TimeSignature.COMMON_TIME,
             bpm = MetronomePattern.coerceBpm(ChordProTempo.parse(play.tempo) ?: MetronomePattern.DEFAULT_BPM),
         )
     }

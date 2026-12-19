@@ -37,9 +37,11 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
 - **A grid is one `{start_of_grid}` … `{end_of_grid}` environment**: its lines are gathered whatever stands among them,
   though the song view cuts it into runs there, so a repeat across any of them plays as one. One with no bar is not
   offered, and a recalled chorus adds none.
-- **A grid plays in the time signature and tempo in force at its first line**; a sung play at the tempo in force at its
-  section, in its grid's time signature, and **in the key its words are drawn in** (`SongPlay.keyChanges`): after a
-  `{transpose}`, inside the section too, and for a recalled chorus the one in force at the recall.
+- **A grid plays in the time signature and tempo in force at its first line**; a grid sung over plays at the tempo and
+  in the time signature in force at its section (a tab or a tune sung over, in its own), and **in the key its words are
+  drawn in** (`SongPlay.keyChanges`): after a `{transpose}`, inside the section too, and for a recalled chorus the one in
+  force at the recall. A hidden grid's time signature is its first singing part's, read and set there
+  (`ChordProSectionTimings`), so no tool shows it in another than it is heard in.
 - **A heard bar is matched to a drawn one** by `environment`, `line`, and `bar`; no cutting into runs changes them.
 - **Chord names are the given song's**: `playsOf` moves none, only the player does (`SongPlay.inKeyHeard`).
 

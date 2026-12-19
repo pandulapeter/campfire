@@ -28,17 +28,22 @@ import com.pandulapeter.campfire.presentation.ui.chart.chordLaneOf
 internal class ChangeTimeOpening(private val opened: String) {
 
     /**
-     * The opened draft with [change] set to [value], or taken out where [value] is null, the bars part it leads left
-     * without a style its meter then does not fit ([builtInOf] reads a built-in's id). Any other change, and one leading no
-     * bars part, is only written.
+     * The opened draft with [change] set to [value], or taken out where [value] is null, the bars part it leads, or the
+     * hidden grid the lyric part it leads is sung over, left without a style its meter then does not fit ([builtInOf]
+     * reads a built-in's id). Any other change, and one leading neither, is only written.
      */
     fun written(change: SongBlockContent.Change, value: String?, builtInOf: (id: String) -> BackingStyle?): String {
         // Found again in the opened draft: one written over several lines is on a single one once a value is picked.
         val own = ChordProBlockChanges.changeAt(opened, change.line)?.takeIf { it.setting == change.setting } ?: return opened
         val edited = (if (value == null) ChordProBlockChanges.withChangeRemoved(opened, own) else ChordProBlockChanges.withChangeWritten(opened, own, value)) ?: return opened
         if (own.setting != Setting.TIME) return edited
-        val environment = ChordProSongBlocks.blocksOf(opened).firstOrNull { own.line in it.leadLine until it.firstLine }?.grids?.firstOrNull() ?: return edited
-        val lane = chordLaneOf(BackingDraftReading(opened), tabs = null) ?: return edited
+        val reading = BackingDraftReading(opened)
+        val block = ChordProSongBlocks.blocksOf(opened).firstOrNull { own.line in it.leadLine until it.firstLine } ?: return edited
+        // A lyric part's meter is the one its hidden grid is heard in, so that grid's style is fitted as a bars part's.
+        val environment = block.grids.firstOrNull()
+            ?: reading.lyricSections.firstOrNull { it.block == block.pieces.firstOrNull() }?.grid
+            ?: return edited
+        val lane = chordLaneOf(reading, tabs = null) ?: return edited
         val section = lane.sections.indexOfFirst { it.environment == environment }
         val meter = timeSignatureOf(BackingDraftReading(edited).sectionTimings.getOrNull(environment)?.time) ?: TimeSignature.COMMON_TIME
         return lane.withStyleFitting(opened, edited, section, meter, builtInOf)

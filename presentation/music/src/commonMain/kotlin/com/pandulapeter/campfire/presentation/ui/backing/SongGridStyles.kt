@@ -24,16 +24,17 @@ import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
  * What a song's backing is as its page plays it: the style each of its grids plays ([styles], by the grid's environment) and
  * each lyric section sung over a grid ([sungStyles], by its directive's ordinal), the bars in the order the loop hears
  * them ([heard], by which the loop's bar is found among the drawn ones), the meter each grid plays in, which its styles
- * are offered in ([timeSignatures], by the grid's environment, a section sung over a grid being in its grid's), how
- * the chords of each section sung over a grid are heard ([sungLines]), and each tab, played at its place or not ([tabs],
- * by its environment), with the style it plays ([tabStyles]: its own, else the song's, as a grid's), offered a
- * play only where [areTabsHeard] and one of its bars sounds ([PlayableTab.hasReadableBar]).
+ * are offered in ([timeSignatures], by the grid's environment), and each section sung over a grid ([sungTimeSignatures],
+ * the one in force at the section), how the chords of each section sung over a grid are heard ([sungLines]), and each
+ * tab, played at its place or not ([tabs], by its environment), with the style it plays ([tabStyles]: its own, else the
+ * song's, as a grid's), offered a play only where [areTabsHeard] and one of its bars sounds ([PlayableTab.hasReadableBar]).
  */
 @Immutable
 data class SongGridBacking(
     val styles: Map<Int, SongGridStyle>,
     val heard: List<SongHeardBar>,
     val timeSignatures: Map<Int, TimeSignature>,
+    val sungTimeSignatures: Map<Int, TimeSignature> = emptyMap(),
     val sungStyles: Map<Int, SongGridStyle> = emptyMap(),
     val sungLines: SongSungLines = SongSungLines(emptyMap()),
     val tabs: Map<Int, PlayableTab> = emptyMap(),
@@ -70,7 +71,7 @@ data class SongGridBacking(
         when {
             it?.isTab == true -> timeSignatureOfTab(it.environment)
             it?.isTune == true -> timeSignatureOf(tunes[it.environment]?.time) ?: TimeSignature.COMMON_TIME
-            else -> timeSignatureOf(it?.environment)
+            else -> sungTimeSignatures[sung] ?: timeSignatureOf(it?.environment)
         }
     }
 
@@ -261,6 +262,7 @@ fun songGridBackingOf(plays: SongBackingPlays, builtIns: List<Pair<String, Backi
         styles = gridStyles.mapValues { (environment, style) -> style ?: songsIn(meterOf(environment)) },
         heard = plays.heard,
         timeSignatures = plays.timeSignatures,
+        sungTimeSignatures = plays.sungTimeSignatures,
         // A section sung over a grid plays its directive's style as its own, else the grid's, else the song's; one sung
         // over a tab its directive's, else the tab's (both already in its play's name), else the song's, as the tab does; one
         // sung over a tune its directive's, else the tune's, else the song's, as over a grid.
@@ -273,7 +275,7 @@ fun songGridBackingOf(plays: SongBackingPlays, builtIns: List<Pair<String, Backi
                 val meter = plays.tabs.firstOrNull { it.environment == sung.environment }?.time?.let(::timeSignatureOf) ?: TimeSignature.COMMON_TIME
                 return@associate sung.sung to (resolved(sung.styleName, meter) ?: songsIn(meter))
             }
-            val meter = meterOf(sung.environment)
+            val meter = plays.sungTimeSignatures[sung.sung] ?: meterOf(sung.environment)
             sung.sung to (resolved(sung.styleName, meter) ?: gridStyles[sung.environment]?.copy(isOwn = false) ?: songsIn(meter))
         },
         sungLines = plays.sungLines,

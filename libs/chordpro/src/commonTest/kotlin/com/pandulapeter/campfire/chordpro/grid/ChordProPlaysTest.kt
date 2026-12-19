@@ -153,4 +153,33 @@ class ChordProPlaysTest {
         val tail = ChordProSungBars.pickupsHeard(matched.first()!!.pickups, plays[1].bars)
         assertEquals(listOf(SungBarPosition(7, 0.75)), tail?.map { it.from })
     }
+
+    @Test
+    fun `a grid sung over plays in the time signature in force at its section`() {
+        val beforeChorus = WALTZ_CHORUS.replace("{start_of_chorus}", "{time: 3/4}\n{start_of_chorus}")
+        val sung = ChordProPlays.playsOf(ChordProParser.parse(beforeChorus), player = null).single { it.sung != null }
+        assertEquals("3/4", sung.time)
+        assertEquals("96", sung.tempo)
+        val beforeGrid = WALTZ_CHORUS.replace("{start_of_grid: label=\"Chorus\"}", "{time: 3/4}\n{start_of_grid: label=\"Chorus\"}")
+        assertEquals("3/4", ChordProPlays.playsOf(ChordProParser.parse(beforeGrid), player = null).single { it.sung != null }.time)
+    }
+
+    @Test
+    fun `two parts sung over one grid play in their own time signatures`() {
+        val text = WALTZ_CHORUS + "\n{time: 3/4}\n{start_of_chorus}\n{x_campfire_over: Chorus}\n[F]Round [C]again\n{end_of_chorus}\n"
+        assertEquals(listOf("4/4", "3/4"), ChordProPlays.playsOf(ChordProParser.parse(text), player = null).filter { it.sung != null }.map { it.time })
+    }
+
+    @Test
+    fun `a grid at its place plays in the time signature at its own line`() {
+        val text = "{time: 3/4}\n{start_of_grid}\n| C | G |\n{end_of_grid}\n{time: 4/4}\n[C]Words"
+        assertEquals(listOf("3/4"), ChordProPlays.playsOf(ChordProParser.parse(text), player = null).map { it.time })
+    }
+
+    companion object {
+        /** A song whose chorus is sung over a hidden grid, as Add backing writes one above it. */
+        const val WALTZ_CHORUS = "{title: Waltz chorus}\n{tempo: 96}\n{time: 4/4}\n{start_of_verse}\n[C]One two [G]three four\n{end_of_verse}\n\n" +
+            "{start_of_grid: label=\"Chorus\"}\n{x_campfire_hidden}\n| F | C |\n{end_of_grid}\n\n" +
+            "{start_of_chorus}\n{x_campfire_over: Chorus}\n[F]Round and [C]round\n{end_of_chorus}\n"
+    }
 }

@@ -40,6 +40,10 @@ import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
  * ([songGridBackingOf]).
  *
  * @param gridStyles The style each grid's own style line names (null for none), by its environment, in the song's order.
+ * @param timeSignatures The meter each grid is in, by its environment: a shown grid's at its own first line, a hidden
+ *   one's that of the first section sung over it, since it is heard nowhere else.
+ * @param sungTimeSignatures The meter each lyric section sung over a grid plays in, by its directive's ordinal: the one in
+ *   force at the section ([SongPlay.time]).
  * @param songStyle The style the song names as its own (`ChordProBacking.styleNameOf`).
  * @param sungStyles The style each lyric section sung over a grid names, with the grid it is sung over, in the order of
  *   their plays.
@@ -59,6 +63,7 @@ import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 data class SongBackingPlays(
     val heard: List<SongHeardBar>,
     val timeSignatures: Map<Int, TimeSignature>,
+    val sungTimeSignatures: Map<Int, TimeSignature> = emptyMap(),
     val sungLines: SongSungLines,
     val gridStyles: Map<Int, String?>,
     val songStyle: String?,
@@ -106,6 +111,8 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
     // The tunes are numbered over the text the tunes were performed from, whatever model the page hands in with it.
     val written = if (tunes.isEmpty()) null else if (read !== song) read else ChordProParser.parse(text)
     val timesSung = mutableMapOf<Int, Int>()
+    val sungGrids = plays.filter { it.sung != null && it.source is PlayedGrid }
+    val firstSungTimes = sungGrids.asReversed().associate { it.source.environment to it.time }
     return SongBackingPlays(
         heard = plays.asSequence().flatMap { play ->
             val occurrence = play.sung?.let { sung -> timesSung.getOrElse(sung) { 0 }.also { timesSung[sung] = it + 1 } } ?: 0
@@ -113,7 +120,11 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
                 SongHeardBar(play.source.environment, bar.line, bar.bar, sung = play.sung, index = index, occurrence = occurrence, isTab = play.source is PlayedTab, isTune = play.source is PlayedTune, opens = play.opens)
             }
         }.take(MAX_LOOP_BARS).toList(),
-        timeSignatures = grids.associate { grid -> grid.environment to (timeSignatureOf(grid.time) ?: TimeSignature.COMMON_TIME) },
+        timeSignatures = grids.associate { grid ->
+            val time = if (grid.isHidden && grid.environment in firstSungTimes) firstSungTimes[grid.environment] else grid.time
+            grid.environment to (timeSignatureOf(time) ?: TimeSignature.COMMON_TIME)
+        },
+        sungTimeSignatures = sungGrids.asReversed().mapNotNull { play -> play.sung?.let { it to (timeSignatureOf(play.time) ?: TimeSignature.COMMON_TIME) } }.toMap(),
         sungLines = SongSungLines.of(read, plays),
         gridStyles = grids.associate { grid -> grid.environment to sectionStyles.getOrNull(grid.environment) },
         songStyle = ChordProBacking.styleNameOf(read),

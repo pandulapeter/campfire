@@ -33,8 +33,10 @@ import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
  *   tab sung over, each a time through its heard bars; 1 for a grid or a tab at its place, which plays as written, every
  *   pass of it.
  * @param tempo The `{tempo}` in force where the play is heard, as the file writes it, null where the song names none: the
- *   source's own ([PlaySource.tempo]) at its place, the one in force at a sung section's. Its time signature is always its
- *   source's ([PlaySource.time]), the bars being its.
+ *   source's own ([PlaySource.tempo]) at its place, the one in force at a sung section's.
+ * @param time The `{time}` in force where the play is heard, as [tempo] is: the source's own ([PlaySource.time]) at its
+ *   place, and for a grid sung over the one in force at the sung section's, a grid's bars lasting a bar of whatever meter
+ *   they are heard in; a tab or a tune sung over keeps its own, its notes having lengths of their own.
  * @param keyChanges The semitones each of [bars] is heard moved by from how the file writes it (a tune's, from how it
  *   was performed), for a section of a song whose key changes (`{transpose}`), so that it is played in the key its words
  *   are drawn in, whatever key the bar is heard in at its source's own place; empty where the song's never changes, and at
@@ -49,6 +51,7 @@ public data class SongPlay(
     val styleName: String?,
     val times: Int = 1,
     val tempo: String? = source.tempo,
+    val time: String? = source.time,
     val keyChanges: List<Int> = emptyList(),
     val opens: Int? = null,
 ) {
@@ -113,7 +116,8 @@ public object ChordProPlays {
      * [ChordProGrids.gridsOf] orders them), and each section sung over a grid ([ChordProBlock.Section.sungOver]) that grid
      * again at the section's place, a recalled chorus sung over one playing it once more. A name no grid answers to
      * ([GridFinder.of]) plays nothing. Each grid keeps the tempo and the time in force at its own first line; a sung section
-     * plays at the tempo in force at its own place ([SongPlay.tempo]), in the key of its words ([SongPlay.keyChanges]).
+     * plays at the tempo in force at its own place ([SongPlay.tempo]), over a grid in the time in force there too
+     * ([SongPlay.time]), in the key of its words ([SongPlay.keyChanges]).
      *
      * A tab plays at the place of its first line unless its file leaves it out ([PlayableTab.isPlayed]), read for
      * [player] ([ChordProTabPlayback.tabsOf]), where it can: one of its bars sounds ([PlayableTab.hasReadableBar]), so a
@@ -144,6 +148,7 @@ public object ChordProPlays {
         val seen = mutableSetOf<Int>()
         val seenTabs = mutableSetOf<Int>()
         var tempo = song.metadata.tempo
+        var time = song.metadata.time
         val seenTunes = mutableSetOf<Int>()
         val blockKeys = song.blockKeys()
         val keys = SungKeys.of(song, blockKeys)
@@ -155,7 +160,7 @@ public object ChordProPlays {
             val lines = sungLines[sungOver.ordinal].orEmpty()
             val grid = finder.of(sungOver)
             if (grid != null) {
-                addSung(SongPlay(PlayedGrid(grid), sung = sungOver.ordinal, styleName = sungOver.styleName, times = finder.timesOf(sungOver, grid, lines), tempo = tempo), lines, recalledIn)
+                addSung(SongPlay(PlayedGrid(grid), sung = sungOver.ordinal, styleName = sungOver.styleName, times = finder.timesOf(sungOver, grid, lines), tempo = tempo, time = time), lines, recalledIn)
                 return
             }
             if (sungOver.isImplicit) return
@@ -197,7 +202,10 @@ public object ChordProPlays {
                     if (isSungPending) sung(block)
                 }
                 is ChordProBlock.ChorusRecall -> sung(block.blocks.firstOrNull { it is ChordProBlock.Section } as ChordProBlock.Section?, recalledIn = blockKeys[index])
-                is ChordProBlock.Timing -> tempo = block.tempo
+                is ChordProBlock.Timing -> {
+                    tempo = block.tempo
+                    time = block.time
+                }
                 else -> Unit
             }
         }

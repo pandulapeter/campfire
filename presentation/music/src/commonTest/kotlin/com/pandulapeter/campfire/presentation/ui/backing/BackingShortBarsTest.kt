@@ -56,6 +56,18 @@ class BackingShortBarsTest {
     }
 
     @Test
+    fun `a chorus sung in 3 over a hidden grid leaves the verse’s short bar short`() = runTest {
+        val loop = loopOf(
+            "{time: 4/4}",
+            "{start_of_grid: Verse}", "| C . . . | G . | F . . . | Am . . . |", "| C . . . | F . . . |", "{end_of_grid}",
+            "{start_of_grid: Chorus}", "{x_campfire_hidden}", "| F . . | C . . |", "{end_of_grid}",
+            "{time: 3/4}", "{start_of_chorus}", "{x_campfire_over: Chorus}", "[F]Round and [C]round", "{end_of_chorus}",
+        )
+        assertEquals(mapOf(1 to 2), loop.accompaniment.shortBars)
+        assertEquals(listOf(4, 3), listOf(loop.accompaniment.spanAt(0), loop.accompaniment.spanAt(6)).map { it?.timeSignature?.beats })
+    }
+
+    @Test
     fun `a short bar sounds only within its beats and the next bar starts after them`() = runTest {
         val loop = loopOf("{start_of_grid}", "| C . . . | G . | F . . . |", "{end_of_grid}")
         val beat = Accompaniment.TICKS_PER_BEAT

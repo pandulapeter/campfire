@@ -27,6 +27,10 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
  * stands until the next one, so every edit here and there keeps every other section in the tempo and time signature it
  * played in, writing a line before one that would otherwise change ([withTimingsKept]). The section opening the song's
  * body has none of its own: a line before it would be the header's, so its tempo and time signature are the song's.
+ *
+ * A hidden grid is heard nowhere but under the parts sung over it, each in the time signature in force at the part, so
+ * its time signature is its first singing part's ([ChordProBlockTimings]), read and set there: what its sheet shows and
+ * sets is what is heard.
  */
 public object ChordProSectionTimings {
 
@@ -37,17 +41,35 @@ public object ChordProSectionTimings {
     public fun timingsOf(reading: ChordProTextReading): List<GridSectionTiming> {
         val lines = reading.lines
         val inForce = inForceOf(reading.song)
+        val singers = firstSingersOf(reading)
+        val singerTimings = if (singers.isEmpty()) emptyList() else ChordProBlockTimings.timingsOf(reading)
         return reading.gridSpans.map { span ->
             val isOpening = isOpening(lines, span)
             val own = if (isOpening) emptyList() else ownLinesOf(lines, span).map { kindOf(lines[it]) }
+            val singer = singers[span.environment]?.let(singerTimings::getOrNull)
             GridSectionTiming(
                 tempo = inForce[span.environment]?.tempo,
-                time = inForce[span.environment]?.time,
+                time = singer?.time ?: inForce[span.environment]?.time,
                 hasOwnTempo = Field.TEMPO in own,
-                hasOwnTime = Field.TIME in own,
+                hasOwnTime = singer?.hasOwnTime ?: (Field.TIME in own),
                 isOpening = isOpening,
             )
         }
+    }
+
+    /**
+     * The block that first sings over each hidden grid of [reading], by the grid's environment: where the grid is first
+     * heard, so where its time signature is read and set. A hidden grid no part sings over has none.
+     */
+    private fun firstSingersOf(reading: ChordProTextReading): Map<Int, Int> {
+        val hidden = ChordProGrids.gridsOf(reading.song).filter { it.isHidden }.mapTo(mutableSetOf()) { it.environment }
+        if (hidden.isEmpty()) return emptyMap()
+        val singers = mutableMapOf<Int, Int>()
+        reading.blocks.forEachIndexed { index, block ->
+            val grid = block.section?.let(reading::played)?.takeIf { it in hidden }
+            if (grid != null && grid !in singers) singers[grid] = index
+        }
+        return singers
     }
 
     /**
@@ -59,9 +81,15 @@ public object ChordProSectionTimings {
     public fun withTempo(text: String, environment: Int, tempo: String?, songTempo: String): String =
         withValue(text, environment, Field.TEMPO, tempo?.trim()?.takeIf { ChordProTempo.parse(it) != null }, songTempo)
 
-    /** [text] with the grid [environment] played in [time] (as `{time}` writes one), as [withTempo] sets a tempo. */
-    public fun withTime(text: String, environment: Int, time: String?, songTime: String): String =
-        withValue(text, environment, Field.TIME, time?.trim()?.takeIf { ChordProTime.parse(it) != null }, songTime)
+    /**
+     * [text] with the grid [environment] played in [time] (as `{time}` writes one), as [withTempo] sets a tempo; a hidden
+     * grid's is its first singing part's, set as [ChordProBlockTimings.withTime] sets a part's.
+     */
+    public fun withTime(text: String, environment: Int, time: String?, songTime: String): String {
+        val singer = firstSingersOf(ChordProTextReading(text))[environment]
+        if (singer != null) return ChordProBlockTimings.withTime(text, singer, time, songTime)
+        return withValue(text, environment, Field.TIME, time?.trim()?.takeIf { ChordProTime.parse(it) != null }, songTime)
+    }
 
     private fun withValue(text: String, environment: Int, field: Field, value: String?, songValue: String): String {
         val span = GridEnvironmentSpan.spansOf(text).getOrNull(environment) ?: return text

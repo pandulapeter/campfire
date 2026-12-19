@@ -86,4 +86,12 @@ class ChangeTimeOpeningTest {
         pick(ChangeTimeOpening(draft), change("{time: 3/4}"), "4/4")
         assertTrue("{time: 4/4}\n{start_of_grid: Waltz}\n{x_campfire_style: gone}" in draft, draft)
     }
+
+    @Test
+    fun `a meter leading a part sung over a hidden grid takes away the grid’s style it does not fit`() {
+        val hidden = "{start_of_grid: Chorus}\n{x_campfire_style: Waltz}\n{x_campfire_hidden}\n| G . . | C . . |\n{end_of_grid}\n"
+        draft = "{title: Lantern Road}\n{time: 3/4}\n$style\n$hidden\n{time: 3/4}\n{start_of_chorus}\n{x_campfire_over: Chorus}\n[G]Round [C]again\n{end_of_chorus}\n"
+        pick(ChangeTimeOpening(draft), change("{time: 3/4}"), "4/4")
+        assertFalse("{x_campfire_style" in draft, draft)
+    }
 }

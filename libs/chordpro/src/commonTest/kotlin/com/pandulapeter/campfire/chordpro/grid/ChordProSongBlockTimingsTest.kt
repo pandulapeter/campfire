@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -143,5 +144,13 @@ class ChordProSongBlockTimingsTest {
             "{title: Song}\n{tempo: 90}\n\n{start_of_grid: B}\n| D |\n{end_of_grid}\n",
             ChordProGridSections.withSectionRemoved(chart, environment = 0),
         )
+    }
+
+    @Test
+    fun `a part sung over a grid is set to a time signature its play takes`() {
+        val text = ChordProPlaysTest.WALTZ_CHORUS
+        val chorus = ChordProSongBlocks.blocksOf(text).lastIndex
+        val set = ChordProBlockTimings.withTime(text, block = chorus, time = "3/4", songTime = "4/4")
+        assertEquals("3/4", ChordProPlays.playsOf(ChordProParser.parse(set), player = null).single { it.sung != null }.time)
     }
 }
