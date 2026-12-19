@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.presentation.resources.app_update_downloaded_hi
 import com.pandulapeter.campfire.presentation.resources.app_update_later
 import com.pandulapeter.campfire.presentation.resources.app_update_new_version
 import com.pandulapeter.campfire.presentation.resources.app_update_new_version_hint
+import com.pandulapeter.campfire.presentation.resources.app_update_new_version_hint_microsoft_store
 import com.pandulapeter.campfire.presentation.resources.app_update_required
 import com.pandulapeter.campfire.presentation.resources.app_update_required_hint
 import com.pandulapeter.campfire.presentation.resources.app_update_restart
@@ -195,7 +196,9 @@ private fun NewVersionPrompt(updateChecker: UpdateChecker, openUrl: (String) -> 
     val url = updatePageUrl(appBuild) ?: return
     AppUpdateDialog(
         title = stringResource(Res.string.app_update_new_version, version),
-        text = stringResource(Res.string.app_update_new_version_hint),
+        text = stringResource(
+            if (isClosingBeforeUpdateAsked(appBuild)) Res.string.app_update_new_version_hint_microsoft_store else Res.string.app_update_new_version_hint,
+        ),
         confirmLabel = stringResource(Res.string.app_update_update),
         onConfirm = {
             updateChecker.onUpdateOpened()

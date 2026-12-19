@@ -1770,6 +1770,7 @@
     <string name="app_update_later">Later</string>
     <string name="app_update_new_version">Campfire %1$s is uit</string>
     <string name="app_update_new_version_hint">Je kunt de nieuwere versie downloaden op de plek waar je Campfire vandaan hebt.</string>
+    <string name="app_update_new_version_hint_microsoft_store">Er staat een nieuwere versie klaar in de Microsoft Store. Sluit Campfire voordat je bijwerkt, zodat de update kan worden voltooid.</string>
     <string name="app_update_downloaded">Update gedownload</string>
     <string name="app_update_downloaded_hint">Campfire moet opnieuw opstarten om de installatie af te ronden.</string>
     <string name="app_update_restart">Opnieuw opstarten</string>

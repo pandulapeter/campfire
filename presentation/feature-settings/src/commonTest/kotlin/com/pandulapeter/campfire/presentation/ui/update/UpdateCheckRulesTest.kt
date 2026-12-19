@@ -92,6 +92,12 @@ class UpdateCheckRulesTest {
     }
 
     @Test
+    fun `only Windows asks to close Campfire before the Store updates it`() {
+        assertTrue(isClosingBeforeUpdateAsked(AppBuild.WINDOWS))
+        AppBuild.entries.filter { it != AppBuild.WINDOWS }.forEach { build -> assertFalse(isClosingBeforeUpdateAsked(build)) }
+    }
+
+    @Test
     fun `every native build names its platform and the web sends nothing`() {
         assertEquals(UpdatePlatform.IOS, updatePlatformOf(AppBuild.IOS))
         assertEquals(UpdatePlatform.LINUX, updatePlatformOf(AppBuild.LINUX))

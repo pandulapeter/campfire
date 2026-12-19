@@ -76,6 +76,11 @@ The web build sends none and has no switch: it updates itself from its own deplo
   (`updatePageUrl`: the App Store on iOS and macOS, the Microsoft Store, the GitHub release on Linux, Play) and puts the
   prompt away for this process; a tap outside, back, or Escape does the same (`hideForThisRun`), being as likely an
   accident, so the next launch offers it again. Not over an editor holding unsaved text.
+- The listing is opened in the store's app where the platform's opener can tell a failed launch and fall back to the
+  https page: iOS (`itms-apps`, `app/ios`) and the Microsoft Store build (`ms-windows-store://pdp`, only once the scheme
+  is registered and the launch reports success, `ui/platform`'s `MicrosoftStoreLink.kt`). Windows' prompt asks to close
+  Campfire before updating (`isClosingBeforeUpdateAsked`): the Store cannot finish while it runs, and the app never
+  closes itself, having no proof from outside that the Store's page really opened.
 - **Android keeps Play's flows**: the prompt shows there only once Play's check failed saying it cannot update this
   installation (`hasStoreCheckFailed`: not owned, no Play or no in-app updates, install unavailable;
   `isPlayUnableToUpdate`), so one update is never offered twice (`isUpdatePromptAllowed`). A passing failure (no

@@ -1835,6 +1835,7 @@
     <string name="app_update_later">Пізніше</string>
     <string name="app_update_new_version">Вийшов Campfire %1$s</string>
     <string name="app_update_new_version_hint">Новішу версію можна завантажити там, звідки встановлено Campfire.</string>
+    <string name="app_update_new_version_hint_microsoft_store">У Microsoft Store чекає новіша версія. Перед оновленням слід закрити Campfire, щоб оновлення могло завершитися.</string>
     <string name="app_update_downloaded">Оновлення завантажено</string>
     <string name="app_update_downloaded_hint">Щоб завершити встановлення, Campfire потрібно перезапустити.</string>
     <string name="app_update_restart">Перезапустити</string>

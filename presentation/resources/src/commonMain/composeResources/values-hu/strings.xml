@@ -1769,6 +1769,7 @@
     <string name="app_update_later">Később</string>
     <string name="app_update_new_version">Megjelent a Campfire %1$s</string>
     <string name="app_update_new_version_hint">Az újabb verziót onnan töltheted le, ahonnan a Campfire-t is beszerezted.</string>
+    <string name="app_update_new_version_hint_microsoft_store">Újabb verzió vár a Microsoft Store-ban. Frissítés előtt zárd be a Campfire-t, hogy a frissítés befejeződhessen.</string>
     <string name="app_update_downloaded">A frissítés letöltődött</string>
     <string name="app_update_downloaded_hint">A telepítés befejezéséhez a Campfire újraindul.</string>
     <string name="app_update_restart">Újraindítás</string>

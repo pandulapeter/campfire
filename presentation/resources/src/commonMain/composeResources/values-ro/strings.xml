@@ -1835,6 +1835,7 @@
     <string name="app_update_later">Mai târziu</string>
     <string name="app_update_new_version">A apărut Campfire %1$s</string>
     <string name="app_update_new_version_hint">Poți descărca versiunea mai nouă de unde ai luat Campfire.</string>
+    <string name="app_update_new_version_hint_microsoft_store">O versiune mai nouă te așteaptă în Microsoft Store. Închide Campfire înainte de actualizare, ca aceasta să se poată încheia.</string>
     <string name="app_update_downloaded">Actualizare descărcată</string>
     <string name="app_update_downloaded_hint">Campfire trebuie să repornească pentru a termina instalarea.</string>
     <string name="app_update_restart">Repornește</string>

@@ -78,6 +78,13 @@ internal fun updatePageUrl(build: AppBuild): String? = when (build) {
 }
 
 /**
+ * Whether the prompt asks to close Campfire before updating: the Microsoft Store, where [updatePageUrl] sends every
+ * Windows build, cannot finish an update while the app is running, and Campfire cannot tell from the outside when the
+ * Store's page is really open to close itself safely.
+ */
+internal fun isClosingBeforeUpdateAsked(build: AppBuild) = build == AppBuild.WINDOWS
+
+/**
  * How the request names the build: iPadOS is `ios`, and the desktop build is the system it runs on. Null for the web
  * build, which sends no update check: it already asks its own deployment which build is current (`app/web`).
  */

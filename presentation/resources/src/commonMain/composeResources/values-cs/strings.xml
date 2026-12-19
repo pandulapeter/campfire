@@ -1828,6 +1828,7 @@
     <string name="app_update_later">Později</string>
     <string name="app_update_new_version">Vyšel Campfire %1$s</string>
     <string name="app_update_new_version_hint">Novější verzi si můžeš stáhnout tam, odkud máš Campfire.</string>
+    <string name="app_update_new_version_hint_microsoft_store">V Microsoft Storu čeká novější verze. Před aktualizací Campfire zavři, aby se mohla dokončit.</string>
     <string name="app_update_downloaded">Aktualizace stažena</string>
     <string name="app_update_downloaded_hint">Campfire se musí restartovat, aby dokončil instalaci.</string>
     <string name="app_update_restart">Restartovat</string>

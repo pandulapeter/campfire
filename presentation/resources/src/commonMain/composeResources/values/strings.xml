@@ -1780,6 +1780,7 @@
     <string name="app_update_later">Later</string>
     <string name="app_update_new_version">Campfire %1$s is out</string>
     <string name="app_update_new_version_hint">A newer version is ready to download from where you got Campfire.</string>
+    <string name="app_update_new_version_hint_microsoft_store">A newer version is ready in the Microsoft Store. Close Campfire before you update it there, so the update can finish.</string>
     <string name="app_update_downloaded">Update downloaded</string>
     <string name="app_update_downloaded_hint">Campfire needs to restart to finish installing it.</string>
     <string name="app_update_restart">Restart</string>
