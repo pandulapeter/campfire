@@ -77,6 +77,19 @@ class StyleChoicesTest {
     }
 
     @Test
+    fun `a song’s style names its artist before its title and is found by either`() {
+        val reggae = style("Reggae", BackingStep.Rest, BackingStep.Hit(isAccent = true))
+        val choices = styleChoicesOf(builtIns = emptyList(), styles = emptyList(), songs = listOf(song("a.cho", "Apple", reggae, artist = "The Orchard"))).fromSongs
+        val description = choices.single().description.orEmpty()
+        assertTrue(description.indexOf("The Orchard") in 0 until description.indexOf("Apple"))
+        assertTrue(" - " in description)
+        val normalize: (String) -> String = { it.lowercase() }
+        assertEquals(choices, styleChoicesMatching(choices, "orchard", normalize))
+        assertEquals(choices, styleChoicesMatching(choices, "apple", normalize))
+        assertEquals(emptyList(), styleChoicesMatching(choices, "pear", normalize))
+    }
+
+    @Test
     fun `a choice is played only unchanged and from where it was picked`() {
         val choice = styleChoicesOf(builtIns = builtIns, styles = emptyList(), songs = emptyList()).builtIns.single()
         assertTrue(choice.isPlayed(folk.normalized(), StyleOrigin.BuiltIn("folk")))
@@ -150,8 +163,8 @@ class StyleChoicesTest {
         LibraryStyle(fileName = fileName, name = style.name, text = text, size = text.length.toLong())
     }
 
-    private fun song(fileName: String, title: String, vararg styles: BackingStyle?) = Song(
-        fileName = fileName, title = title, artist = "", key = null, transpose = 0, tags = emptyList(), languages = emptyList(),
+    private fun song(fileName: String, title: String, vararg styles: BackingStyle?, artist: String = "") = Song(
+        fileName = fileName, title = title, artist = artist, key = null, transpose = 0, tags = emptyList(), languages = emptyList(),
         coverArtUrl = null, hasChords = true, canUpdateFileName = false, lastModified = 0, size = 0,
         backingStyles = styles.filterNotNull().takeIf { it.isNotEmpty() }?.joinToString("\n") { ChordProBacking.linesOf(it).joinToString("\n") },
     )

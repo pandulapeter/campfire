@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
@@ -54,7 +55,8 @@ enum class StylePickerTab {
 }
 
 /**
- * The [choices] a search for [query] finds: those whose name, or what tells them apart (a song's title, a file name),
+ * The [choices] a search for [query] finds: those whose name, or what tells them apart (a song's artist and title, a
+ * file name),
  * holds it, both compared as [normalize] gives them, the way the app's other searches compare (accents, case, and
  * punctuation set aside). A blank query finds every one.
  */
@@ -67,7 +69,7 @@ fun styleChoicesMatching(choices: List<StyleChoice>, query: String, normalize: (
 /**
  * The choices of every tab: the built-ins in their own order; the library's [styles] by name, equal names told apart by
  * their file names; and the distinct styles [songs] define in blocks of their own (`Song.backingStyles`, read by the
- * scan), by name, but those equal to a built-in or a library style, which a song holds as a copy of that one and which
+ * scan), by name, each told apart by its song's artist and title, but those equal to a built-in or a library style, which a song holds as a copy of that one and which
  * are offered there. A style whose style names nothing is offered by the name the library lists it by.
  */
 fun styleChoicesOf(builtIns: List<Pair<String, BackingStyle>>, styles: List<LibraryStyle>, songs: Collection<Song>): StyleChoices {
@@ -92,7 +94,7 @@ fun styleChoicesOf(builtIns: List<Pair<String, BackingStyle>>, styles: List<Libr
     songs.sortedBy { it.title.lowercase() }.forEach { song ->
         song.backingStyles?.let(ChordProBacking::stylesIn)?.forEach { style ->
             val normalized = style.normalized()
-            if (normalized !in offered && normalized !in fromSongs) fromSongs[normalized] = song.title
+            if (normalized !in offered && normalized !in fromSongs) fromSongs[normalized] = song.artistAndTitle()
         }
     }
     return StyleChoices(
@@ -100,7 +102,7 @@ fun styleChoicesOf(builtIns: List<Pair<String, BackingStyle>>, styles: List<Libr
         yours = yours,
         fromSongs = fromSongs.entries
             .sortedBy { it.key.name.lowercase() }
-            .map { (style, title) -> StyleChoice(style = style, origin = null, description = title) },
+            .map { (style, song) -> StyleChoice(style = style, origin = null, description = song) },
     )
 }
 
@@ -152,3 +154,6 @@ fun libraryStyleNamed(name: String, styles: List<LibraryStyle>?) = styles?.first
  */
 fun freeLibraryStyleName(name: String, styles: List<LibraryStyle>?) =
     (sequenceOf(name) + generateSequence(2) { it + 1 }.map { "$name $it" }).first { libraryStyleNamed(it, styles) == null }
+
+/** The song's artist and title as one line, the title alone for a song naming no artist. */
+private fun Song.artistAndTitle() = listOf(artist, title).filter { it.isNotBlank() }.let { parts -> parts.singleOrNull() ?: parts.joinIsolated(" - ") }
