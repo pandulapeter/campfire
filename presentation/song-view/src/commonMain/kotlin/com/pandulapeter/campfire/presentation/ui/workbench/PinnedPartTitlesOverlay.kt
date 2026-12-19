@@ -44,29 +44,30 @@ internal fun PinnedPartTitlesOverlay(
     val startPadding = contentPadding.calculateStartPadding(layoutDirection) + PART_TITLE_MARGIN
     val endPadding = contentPadding.calculateEndPadding(layoutDirection) + PART_TITLE_MARGIN
     PinnedPartTitle(
-        modifier = Modifier.placedLayer(read = { titles.placement }) { placement ->
-            translationY = placement.styleTop.toFloat()
-            alpha = placement.styleOpacity
-        },
+        modifier = Modifier
+            .placedLayer(read = { titles.placement }) { placement ->
+                translationY = placement.styleTop.toFloat()
+                alpha = placement.styleOpacity
+            }
+            .then(titles.scrollsPage),
         text = stringResource(Res.string.backing_style),
         startPadding = startPadding,
         endPadding = endPadding,
         state = titles.style,
         isCopy = true,
-        pageScroll = titles.scrollState,
         onClick = { scope.launch { titles.scrollToStyle() } },
     )
     PinnedPartTitle(
         modifier = Modifier
             .offset { IntOffset(0, titles.placement.chartTop.coerceAtMost(OUT_OF_SIGHT)) }
             // Drawn or not rather than faded by a layer, which the web build does not draw again for its alpha alone.
-            .drawWithContent { if (titles.placement.isChartPinned) drawContent() },
+            .drawWithContent { if (titles.placement.isChartPinned) drawContent() }
+            .then(titles.scrollsPage),
         text = stringResource(Res.string.backing_chart),
         startPadding = startPadding,
         endPadding = endPadding,
         state = titles.chart,
         isCopy = true,
-        pageScroll = titles.scrollState,
         onClick = { scope.launch { titles.scrollToChart() } },
     )
 }

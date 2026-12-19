@@ -11,10 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -54,9 +51,7 @@ import kotlinx.coroutines.launch
  * not pinned; [isCopy] is the copy drawn over the page while it is, which always draws and writes nothing. The copy is
  * also what a press lands on wherever the title is ([onClick]), its whole row taking it as a pinned settings title's
  * does, with no feedback of its own but the pointer's hand and no stop for the keyboard, as a title that happens to take
- * the page somewhere. Lying over the page rather than inside it, the copy is what a wheel, a trackpad, or a finger
- * there reaches too, and scrolls the page itself ([pageScroll], the page's own state) before its press is asked, or a
- * scroll would stop on every title row.
+ * the page somewhere.
  */
 @Composable
 internal fun PinnedPartTitle(
@@ -66,7 +61,6 @@ internal fun PinnedPartTitle(
     endPadding: Dp,
     state: PinnedPartTitleState,
     isCopy: Boolean = false,
-    pageScroll: ScrollableState? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
@@ -78,9 +72,7 @@ internal fun PinnedPartTitle(
         modifier = if (isCopy) modifier else modifier.drawWithContent { if (!state.isDrawnPinned()) drawContent() },
         content = {
             SettingsSectionTitle(
-                modifier = Modifier
-                    .then(if (pageScroll == null) Modifier else Modifier.scrollable(pageScroll, Orientation.Vertical, reverseDirection = true))
-                    .then(if (onClick == null) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand).pointerInput(onClick) { detectTapGestures { onClick() } }),
+                modifier = if (onClick == null) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand).pointerInput(onClick) { detectTapGestures { onClick() } },
                 text = text,
                 contentPadding = PaddingValues(start = startPadding),
             )

@@ -12,10 +12,13 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.lerp
 
 /**
@@ -31,7 +34,7 @@ import androidx.compose.ui.util.lerp
  */
 @Stable
 internal class PinnedPartTitles(
-    val scrollState: ScrollState,
+    private val scrollState: ScrollState,
     reach: TransportReach,
     private val fadeHeight: Int,
 ) {
@@ -52,6 +55,12 @@ internal class PinnedPartTitles(
             chartPinnedBottom = chart.pinnedBottom,
             fadeHeight = fadeHeight,
         )
+
+    /**
+     * Scrolls the page by a wheel, a trackpad, or a finger over a pinned copy: lying over the page rather than inside it,
+     * the copy is what they reach there, and a scroll would otherwise stop on every title row.
+     */
+    val scrollsPage = Modifier.scrollable(scrollState, Orientation.Vertical, reverseDirection = true)
 
     /** Takes the page to its start, where the style's part begins. */
     suspend fun scrollToStyle() = scrollState.animateScrollTo(0)
