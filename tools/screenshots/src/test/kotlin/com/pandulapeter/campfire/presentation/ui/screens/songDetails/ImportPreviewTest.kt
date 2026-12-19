@@ -151,7 +151,7 @@ internal class ImportPreviewTest {
     }
 
     @Test
-    fun `in a short window the card is one line, and the page's choices are behind its button`() = runAppTest(
+    fun `in a short window the card is one line, and the page's tick and choices are behind its button`() = runAppTest(
         window = TestWindow.PHONE_ON_ITS_SIDE,
         pickedFiles = listOf(newSong, collision),
     ) {
@@ -167,6 +167,11 @@ internal class ImportPreviewTest {
         onNodeWithContentDescription(string(Res.string.import_preview_choices)).performClick()
         onNode(hasText(string(Res.string.import_preview_include)) and hasAnyAncestor(isPopup())).assertExists()
         onNode(hasText(string(Res.string.import_conflicts_replace)) and hasAnyAncestor(isPopup())).performClick()
+        waitForText(string(Res.string.import_preview_name_taken_choice, string(Res.string.import_conflicts_replace)))
+        // Unticked, the line says the song is left out, and ticked again it names the choice kept meanwhile.
+        onNode(hasText(string(Res.string.import_preview_include)) and hasAnyAncestor(isPopup())).performClick()
+        waitForText(string(Res.string.import_preview_left_out))
+        onNode(hasText(string(Res.string.import_preview_include)) and hasAnyAncestor(isPopup())).performClick()
         waitForText(string(Res.string.import_preview_name_taken_choice, string(Res.string.import_conflicts_replace)))
         // The menu stays open after a choice, so that its effect on the line is seen; a back closes it, as it does any menu.
         pressBack()
