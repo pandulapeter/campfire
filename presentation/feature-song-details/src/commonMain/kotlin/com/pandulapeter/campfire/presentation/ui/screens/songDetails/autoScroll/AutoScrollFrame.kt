@@ -18,6 +18,6 @@ internal enum class AutoScrollFrame { WAIT, END, PLAY }
  */
 internal fun autoScrollFrameOf(hasTrack: Boolean, isLaidOut: Boolean, canScrollForward: Boolean, holdsAtEnd: Boolean) = when {
     !hasTrack && !isLaidOut -> AutoScrollFrame.WAIT
-    !hasTrack || !canScrollForward ->if (holdsAtEnd) AutoScrollFrame.WAIT else AutoScrollFrame.END
+    !hasTrack || !canScrollForward -> if (holdsAtEnd) AutoScrollFrame.WAIT else AutoScrollFrame.END
     else -> AutoScrollFrame.PLAY
 }
