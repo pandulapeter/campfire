@@ -127,7 +127,7 @@ fun rememberGridBacking(page: SongPageBacking?, plays: SongBackingPlays?): GridB
                 heard = hearing.playedBar(),
                 // A section is the one pressed where its first bar is the one asked for, so that a start from the loop's
                 // first bar (Space) waits on the chip of the section holding it, as a press of that chip would.
-                pending = pending.value?.takeIf { it.firstBar == section?.firstBar }?.let { section },
+                pending = pending.value?.takeIf { it.section.firstBar == section?.firstBar }?.let { section },
                 sung = (place as? BackingPlace.Sung)?.ordinal,
                 tab = (place as? BackingPlace.Tab)?.environment,
                 tune = (place as? BackingPlace.Tune)?.text?.let(grids::tuneWritten),

@@ -51,10 +51,10 @@ class SongBackingPlayback(
     /** The file name of the song whose backing plays (or is starting), null while none does. */
     val song: StateFlow<String?> = _song.asStateFlow()
 
-    private val _pending = MutableStateFlow<SongBackingSection?>(null)
+    private val _pending = MutableStateFlow<PendingSection?>(null)
 
     /** The section a press started the backing from or moved it to, until its first bar is heard; null otherwise. */
-    val pending: StateFlow<SongBackingSection?> = _pending.asStateFlow()
+    val pending: StateFlow<PendingSection?> = _pending.asStateFlow()
 
     private val _paused = MutableStateFlow<SongBackingPause?>(null)
 
@@ -97,7 +97,7 @@ class SongBackingPlayback(
         if (_song.value == fileName && player.isPlaying.value && _tab.value == null) {
             println("Song backing moved to ${section.named()}, bar ${section.firstBar}")
             tab?.let { println("Song backing moved to a tab in the song: ${it.barCounts()}") }
-            _pending.value = section
+            _pending.value = PendingSection(section, isMove = true)
             player.moveTo(section.firstBar)
             return
         }
@@ -106,7 +106,7 @@ class SongBackingPlayback(
         println("Song backing played from ${section.named()}, bar ${section.firstBar}")
         tab?.let { println("Song backing started with a tab in the song: ${it.barCounts()}") }
         _song.value = fileName
-        _pending.value = section
+        _pending.value = PendingSection(section, isMove = false)
         _tab.value = null
         if (tunes.isNotEmpty()) println("Song backing started with ${tunes.size} tunes, ${tunes.values.sumOf { it.notes.size }} notes")
         player.start(sourceOf(text, playback, tabs, tunes), startBar = section.firstBar, isPlayedOnce = true, isTrackMixed = false)
@@ -141,13 +141,15 @@ class SongBackingPlayback(
     }
 
     /**
-     * Pauses the song [fileName] where its backing plays: stopped, remembering the bar heard ([paused]), or during the
-     * count-in the bar it was started or moved to. A tab looping alone, which has no place in the song to come back to,
+     * Pauses the song [fileName] where its backing plays: stopped, remembering the bar heard ([paused]), the bar it was
+     * moved to while that is still to come (a section pressed and not yet reached), or during the count-in the bar it was
+     * started at. A tab looping alone, which has no place in the song to come back to,
      * stops instead; nothing where another song plays.
      */
     fun pause(fileName: String) {
         if (_song.value != fileName) return
-        val bar = player.heardBeat.value?.accompanimentBar ?: _pending.value?.firstBar
+        val pending = _pending.value
+        val bar = pending?.takeIf { it.isMove }?.section?.firstBar ?: player.heardBeat.value?.accompanimentBar ?: pending?.section?.firstBar
         val text = playedText
         if (_tab.value != null || bar == null || text == null) return stop(fileName)
         println("Song backing paused")
@@ -239,7 +241,7 @@ class SongBackingPlayback(
             val bar = beat?.accompanimentBar ?: return@collect
             _held.value = null
             val bars = player.loop.value?.accompaniment?.bars ?: return@collect
-            if (_pending.value?.firstBar?.mod(bars) == bar) _pending.value = null
+            if (_pending.value?.section?.firstBar?.mod(bars) == bar) _pending.value = null
         }
     }
 

@@ -58,7 +58,7 @@ class SongBackingPlaybackTest {
         songBacking.play("song.cho", text, playback, tabs = null, chorus)
         assertEquals("song.cho", songBacking.song.value)
         assertEquals(2, metronome.starts.single().accompaniment?.startBar)
-        assertEquals(chorus, songBacking.pending.value)
+        assertEquals(chorus, songBacking.pending.value?.section)
     }
 
     @Test
@@ -77,7 +77,7 @@ class SongBackingPlaybackTest {
         val songBacking = songBacking()
         songBacking.play("song.cho", text, playback, tabs = null, chorus)
         metronome.beats.emit(beat(bar = null))
-        assertEquals(chorus, songBacking.pending.value)
+        assertEquals(chorus, songBacking.pending.value?.section)
         metronome.beats.emit(beat(bar = 2))
         assertNull(songBacking.pending.value)
     }
@@ -142,6 +142,7 @@ class SongBackingPlaybackTest {
     fun `a pause stops the song and plays it again from the start of the bar heard after the count-in`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
         songBacking.play("song.cho", text, playback, tabs = null, SongBackingSection(environments = listOf(0), firstBar = 0))
+        metronome.beats.emit(beat(bar = 0))
         metronome.beats.emit(beat(bar = 3))
         songBacking.pause("song.cho")
         assertNull(songBacking.song.value)
@@ -159,6 +160,25 @@ class SongBackingPlaybackTest {
         val songBacking = songBacking()
         songBacking.play("song.cho", text, playback, tabs = null, chorus)
         metronome.beats.emit(beat(bar = null))
+        songBacking.pause("song.cho")
+        assertEquals(2, songBacking.paused.value?.bar)
+    }
+
+    @Test
+    fun `a pause with no section pressed while playing resumes at the bar heard whatever bar the start named`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, SongBackingSection(environments = listOf(0), firstBar = 0))
+        metronome.beats.emit(beat(bar = 2))
+        songBacking.pause("song.cho")
+        assertEquals(2, songBacking.paused.value?.bar)
+    }
+
+    @Test
+    fun `a pause right after a section is pressed plays again from that section rather than the bar still heard`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, SongBackingSection(environments = listOf(0), firstBar = 0))
+        metronome.beats.emit(beat(bar = 1))
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
         songBacking.pause("song.cho")
         assertEquals(2, songBacking.paused.value?.bar)
     }
@@ -199,6 +219,7 @@ class SongBackingPlaybackTest {
     fun `a pause outlives the same song shown and a new tempo or key`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
         songBacking.play("song.cho", text, playback, tabs = null, chorus)
+        metronome.beats.emit(beat(bar = 2))
         metronome.beats.emit(beat(bar = 3))
         songBacking.pause("song.cho")
         songBacking.stopUnless("song.cho")
@@ -210,6 +231,7 @@ class SongBackingPlaybackTest {
     fun `a pause holds the page’s light at the bar it comes in at until that bar is heard again`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
         songBacking.play("song.cho", text, playback, tabs = null, SongBackingSection(environments = listOf(0), firstBar = 0))
+        metronome.beats.emit(beat(bar = 0))
         metronome.beats.emit(beat(bar = 3))
         assertNull(songBacking.held.value)
         songBacking.pause("song.cho")
@@ -271,6 +293,7 @@ class SongBackingPlaybackTest {
     fun `the light held outlives the same song shown and a new tempo or key`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
         songBacking.play("song.cho", text, playback, tabs = null, chorus)
+        metronome.beats.emit(beat(bar = 2))
         metronome.beats.emit(beat(bar = 3))
         songBacking.pause("song.cho")
         songBacking.stopUnless("song.cho")
