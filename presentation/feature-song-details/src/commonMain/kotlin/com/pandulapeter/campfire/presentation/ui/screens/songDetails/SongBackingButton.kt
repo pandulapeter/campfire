@@ -46,7 +46,7 @@ internal fun SongBackingButton(
     isFirstShownAtOnce = true,
     shape = CircleShape,
 ) {
-    val button = rememberBackingButtonState(backing, fileName, breadcrumb = "Song details: backing button played")
+    val button = rememberBackingButtonState(backing, fileName)
     val colorScheme = MaterialTheme.colorScheme
     CampfireTooltip(label = button.label, shortcut = button.shortcut) {
         SongFloatingButton(
