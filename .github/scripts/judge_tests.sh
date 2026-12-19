@@ -22,6 +22,13 @@ fi
 FOLDER=$(mktemp -d)
 ANSWER="$FOLDER/answer"
 ARGUMENTS=("$@")
+# A cancelled run's skipped jobs may be ones the cancel kept from starting, which tested nothing (job_verdict.py). A run
+# still going (the release judging itself) has no conclusion yet.
+CANCELLED=()
+for ((index = 0; index < ${#ARGUMENTS[@]}; index += 3)); do
+  conclusion=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/${ARGUMENTS[index]}/attempts/${ARGUMENTS[index + 1]}" --jq .conclusion)
+  [ "$conclusion" = cancelled ] && CANCELLED+=(--cancelled "$FOLDER/jobs-$index.jsonl")
+done
 for attempt in $(seq 12); do
   SOURCES=()
   for ((index = 0; index < ${#ARGUMENTS[@]}; index += 3)); do
@@ -30,6 +37,7 @@ for attempt in $(seq 12); do
       "repos/$GITHUB_REPOSITORY/actions/runs/${ARGUMENTS[index]}/attempts/${ARGUMENTS[index + 1]}/jobs?per_page=100" > "$file"
     SOURCES+=(--jobs "$file=${ARGUMENTS[index + 2]}")
   done
+  SOURCES+=("${CANCELLED[@]}")
   status=0
   python3 .github/scripts/job_verdict.py tests --workflow .github/workflows/tests.yml --settled "${SOURCES[@]}" > "$ANSWER" || status=$?
   [ "$status" -ne 75 ] && break

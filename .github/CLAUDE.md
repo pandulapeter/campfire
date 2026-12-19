@@ -39,7 +39,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
 - **Verdicts are read from the API** (`job_verdict.py`: a job and its later tries are one unit), never from
   `needs.<job>.result` (dependents are told the undocumented `abandoned`) nor from a called workflow's outputs, which a
   caller may not be handed after such a job (6.1.0's Apple stores were skipped with every test passed). So the judging
-  jobs (`gate`, `images`, `finished`, `tests.yml`'s `Every test passed`) run `always()`.
+  jobs (`gate`, `images`, `finished`, `tests.yml`'s `Every test passed`) run `always()`. A cancelled run's skipped jobs
+  count as untried (`--cancelled`): GitHub lists a calling job the cancel kept from starting as skipped.
 - A hand dispatch builds the tag's code, but `.github/scripts` and `.github/actions` come from the commit the workflow
   runs from: dispatching from a branch with `release_tag` set is how a script fix reaches an existing tag.
 - **A release carries only what no official channel offers**: the Linux `.deb` and AppImage. The MSI and the DMG still

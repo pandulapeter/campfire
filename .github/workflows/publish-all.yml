@@ -255,8 +255,11 @@ jobs:
             [ "$attempt" = 5 ] && exit 1
             sleep 60
           done
+          # A cancelled run's skipped jobs may be ones the cancel kept from starting, which tested nothing (job_verdict.py).
+          CANCELLED=()
+          [ "$(jq -r .conclusion push.json)" = cancelled ] && CANCELLED=(--cancelled push-jobs.jsonl)
           python3 "$GITHUB_WORKSPACE/.github/scripts/job_verdict.py" tests --workflow "$GITHUB_WORKSPACE/.github/workflows/tests.yml" \
-            --jobs push-jobs.jsonl > verdict
+            --jobs push-jobs.jsonl "${CANCELLED[@]}" > verdict
           ONLY=$(sed -n 's/^retest=//p' verdict)
           if [ "$(jq -r .head_sha push.json)" != "$GITHUB_SHA" ]; then
             ONLY=$(jq -c --argjson readers "$READERS" '. + $readers | unique' <<< "$ONLY")

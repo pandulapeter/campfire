@@ -36,7 +36,9 @@ called workflow's end by seconds, for the caller to ask again.
     job_verdict.py tests --workflow .github/workflows/tests.yml --jobs push.jsonl --jobs 'release.jsonl=Tests / '
 
 Each `--jobs` file holds one run attempt's jobs, a JSON object a line (`gh api --paginate --jq '.jobs[]' …`), oldest
-run first; `=<prefix>` follows the path where the run's jobs sit under a caller.
+run first; `=<prefix>` follows the path where the run's jobs sit under a caller. `--cancelled <file>` names one of those
+files as a cancelled run's: GitHub lists a job calling a workflow that the cancel kept from starting as skipped, which
+says nothing of its tests, so such a run's skipped units count as not tried there.
 """
 
 import argparse
@@ -87,14 +89,15 @@ def state_of(jobs):
     return FAILED if ran else UNACQUIRED
 
 
-def units(jobs, prefix=""):
-    """Each unit of the jobs under the prefix, with its state."""
+def units(jobs, prefix="", cancelled=False):
+    """Each unit of the jobs under the prefix, with its state; a cancelled run's skipped units left out."""
     grouped = {}
     for job in jobs:
         unit = unit_of(job.get("name", ""), prefix)
         if unit is not None:
             grouped.setdefault(unit, []).append(job)
-    return {unit: state_of(members) for unit, members in grouped.items()}
+    states = {unit: state_of(members) for unit, members in grouped.items()}
+    return {unit: state for unit, state in states.items() if not (cancelled and state == SKIPPED)}
 
 
 def outcome(states):
@@ -149,6 +152,7 @@ def main(arguments):
     tests = commands.add_parser("tests")
     tests.add_argument("--workflow", required=True)
     tests.add_argument("--jobs", action="append", default=[])
+    tests.add_argument("--cancelled", action="append", default=[])
     tests.add_argument("--settled", action="store_true")
     options = parser.parse_args(arguments)
     with open(options.workflow, encoding="utf-8") as file:
@@ -156,7 +160,7 @@ def main(arguments):
     sources = []
     for argument in options.jobs:
         path, _, prefix = argument.partition("=")
-        sources.append(units(read_jobs(path), prefix))
+        sources.append(units(read_jobs(path), prefix, cancelled=path in options.cancelled))
     verdict, judged = tests_verdict(expected, sources)
     if options.settled and verdict == RUNNING:
         print("Not every test has ended as the API has it.", file=sys.stderr)

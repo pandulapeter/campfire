@@ -141,6 +141,24 @@ class TestsVerdictTest(unittest.TestCase):
         verdict, _ = tests_verdict(["Start the iOS release build"], [units([skipped("Start the iOS release build")])])
         self.assertEqual(PASSED, verdict)
 
+    def test_a_unit_a_cancelled_run_skipped_is_missing(self):
+        # Cancelled while its first macOS jobs were held back: GitHub lists a job that calls a workflow as skipped (run
+        # 50512669751's askers), a plain one as cancelled without a runner.
+        jobs = [job("Run the tests"), skipped("Run the iOS tests, part 1"), skipped("Run the iOS tests, part 2"),
+                unacquired("Run the unit and UI tests on macOS")]
+        verdict, judged = tests_verdict(EXPECTED, [units(jobs, cancelled=True)])
+        self.assertEqual(UNACQUIRED, verdict)
+        self.assertEqual([PASSED, MISSING, MISSING, UNACQUIRED], [judged[unit] for unit in EXPECTED])
+
+    def test_a_unit_a_cancelled_run_skipped_is_judged_by_the_run_that_tried_it(self):
+        push = units([job("Run the tests"), skipped("Run the iOS tests, part 1")], cancelled=True)
+        release = units([skipped("Tests / Run the tests"), *ios_leg("Tests / ", 1, "success")], "Tests / ")
+        self.assertEqual(PASSED, tests_verdict(["Run the tests", "Run the iOS tests, part 1"], [push, release])[0])
+        # Skipped by the release's own condition (part 3 outside a run from scratch), it passed.
+        release = units([skipped("Tests / Run the iOS tests, part 3")], "Tests / ")
+        push = units([skipped("Run the iOS tests, part 3")], cancelled=True)
+        self.assertEqual(PASSED, tests_verdict(["Run the iOS tests, part 3"], [push, release])[0])
+
     def test_nothing_run_passes_nothing(self):
         self.assertEqual(UNACQUIRED, tests_verdict(EXPECTED, [])[0])
 
@@ -170,13 +188,15 @@ class ExpectedTestsTest(unittest.TestCase):
 
 class MainTest(unittest.TestCase):
 
-    def run_main(self, *sources, settled=False):
+    def run_main(self, *sources, settled=False, cancelled=()):
         arguments = ["tests", "--workflow", str(WORKFLOWS / "tests.yml")]
-        for jobs, prefix in sources:
+        for index, (jobs, prefix) in enumerate(sources):
             with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, encoding="utf-8") as file:
                 file.writelines(json.dumps(entry) + "\n" for entry in jobs)
             self.addCleanup(os.remove, file.name)
             arguments += ["--jobs", f"{file.name}={prefix}"]
+            if index in cancelled:
+                arguments += ["--cancelled", file.name]
         output = io.StringIO()
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()), unittest.mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}):
             status = job_verdict.main([*arguments, *(["--settled"] if settled else [])])
@@ -187,6 +207,13 @@ class MainTest(unittest.TestCase):
         self.assertEqual(0, status)
         self.assertEqual("verdict=failed", lines[0])
         self.assertIn('"Run the tests"', lines[1])
+
+    def test_a_cancelled_run_named_so_leaves_what_it_skipped_to_test_again(self):
+        jobs = [job("Run the tests"), skipped("Run the iOS tests, part 1")]
+        _, lines = self.run_main((jobs, ""), cancelled={0})
+        self.assertIn('"Run the iOS tests, part 1"', lines[1])
+        _, lines = self.run_main((jobs, ""))
+        self.assertNotIn('"Run the iOS tests, part 1"', lines[1])
 
     def test_asks_again_while_the_api_has_a_job_running(self):
         status, lines = self.run_main(([job("Run the tests", None, status="in_progress")], ""), settled=True)
