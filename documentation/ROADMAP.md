@@ -16,10 +16,6 @@ What's planned for Campfire, grouped by area.
 - White Room "Chorus style" backing: why only some of the instrument tracks get lit up during playback?
 - The collapsed Setlist titles should be fully clickable rows, their touch target should cover the subtitle part too,
   maybe we can use full-width ripple effects underneath
-- **No empty pill with collapsible sections off** (GitHub issue #33): a section with no name keeps its header pill, without the
-  chevron it is there for, once "Collapsible sections" is off (`isHeaderShown` in `SongSectionContent.kt`). Leave the
-  pill out while the setting is off; read only mode keeps it while the setting is on, so that the song does not move as
-  that mode is switched.
 - **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0: a
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
@@ -47,9 +43,6 @@ What's planned for Campfire, grouped by area.
 - Backings screen, Chart region: the "Add section" button should look more like the visual editor's
 - Add a way to change the style's time signature in the visual editor
 - Check that deleting an image / attachment reference in text mode also removes the file
-- **Bold lyrics** (GitHub issue #33): a switch beside Line spacing, off by default, drawing every song's lyrics in bold for
-  reading from a distance. Display only, the song files untouched. Chords are bold already, so check that they still
-  stand out by their color and place alone.
 
 ## Long-term
 
