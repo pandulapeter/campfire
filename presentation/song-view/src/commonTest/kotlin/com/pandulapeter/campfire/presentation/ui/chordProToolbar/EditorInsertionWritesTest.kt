@@ -46,6 +46,15 @@ class EditorInsertionWritesTest {
     }
 
     @Test
+    fun `a chord around a selection starting at the end of the line above goes around its selected words`() {
+        val state = TextFieldState("Line one\nword two", TextRange(8, 13))
+
+        state.insert(EditorInsertion(label = "Chord", prefix = "[", suffix = "]", isOwnLine = false))
+
+        assertEquals("Line one\n[word] two", state.text.toString())
+    }
+
+    @Test
     fun `a chord around part of a chord selects the one there`() {
         val state = TextFieldState("Hello [Am]world", TextRange(8, 9))
 

@@ -138,11 +138,13 @@ private fun bracketContentAt(text: String, caret: Int): TextRange? {
 private fun TextFieldState.insertAtSelection(insertion: EditorInsertion) = edit {
     // A chord or an annotation is read within its line and never inside another bracket, so it goes around the first
     // line of a selection of several, and a press with either end of the selection inside a bracket selects what that
-    // bracket holds instead, as with the caret there.
+    // bracket holds instead, as with the caret there. A selection dragged up from below starts with the line break
+    // before its first word, which is not the line it means.
     if (!insertion.isOwnLine) {
         val text = originalText.toString()
-        val start = minOf(selection.start, selection.end)
-        val end = text.indexOf('\n', start).takeIf { it in start until maxOf(selection.start, selection.end) } ?: maxOf(selection.start, selection.end)
+        val selectionEnd = maxOf(selection.start, selection.end)
+        val start = minOf(selection.start, selection.end).let { min -> (min until selectionEnd).firstOrNull { text[it] != '\n' } ?: min }
+        val end = text.indexOf('\n', start).takeIf { it in start until selectionEnd } ?: selectionEnd
         (bracketContentAt(text, start) ?: bracketContentAt(text, end).takeIf { end > start })?.let { content ->
             selection = content
             return@edit
