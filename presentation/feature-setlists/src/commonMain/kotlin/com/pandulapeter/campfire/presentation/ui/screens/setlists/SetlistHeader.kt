@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,7 @@ import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActio
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActions
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
+import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderPressPart
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedOverList
@@ -41,6 +43,7 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param isExpanded Whether the setlist is the open one, where a click opens or folds it ([onToggle]); null where it is
  *   always open (listed alone, reordered, or in read only mode) and a click scrolls to it.
+ * @param hasSummary Whether the summary is listed under the header, carrying its row and its press on.
  */
 internal fun LazyGridScope.setlistHeader(
     setlistWithSongs: SetlistWithSongs,
@@ -56,6 +59,8 @@ internal fun LazyGridScope.setlistHeader(
     folding: SetlistFolding,
     isExpanded: Boolean?,
     onToggle: () -> Unit,
+    interactionSource: MutableInteractionSource,
+    hasSummary: Boolean,
     onReorderingSetlistChanged: (String?) -> Unit,
     appBarOverlap: () -> AppBarOverlap,
 ) = stickyHeader(
@@ -82,6 +87,8 @@ internal fun LazyGridScope.setlistHeader(
         iconContentDescription = stringResource(Res.string.setlists_archived),
         onClick = if (isExpanded == null) scrollToHeader else onToggle,
         isExpanded = isExpanded,
+        interactionSource = interactionSource,
+        pressPart = if (hasSummary) SectionHeaderPressPart.TOP else SectionHeaderPressPart.WHOLE,
         action = if (isPerformanceModeEnabled) null else {
             { actionModifier, buttonModifier ->
                 SetlistActions(

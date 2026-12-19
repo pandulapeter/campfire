@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -36,12 +37,17 @@ import org.jetbrains.compose.resources.painterResource
  * read about it. A folded setlist keeps its countdown and running time, the facts a list of setlists is scanned for,
  * and its description folds away with its songs.
  *
+ * @param isExpanded As the header takes it ([setlistHeader]): where it is not null, a click on the summary folds the
+ *   setlist away or opens it ([onToggle]), as one on the header does, pressing the header's [interactionSource] with it.
  * @param folding Fades the description as the setlist folds away or opens.
  * @param today Read in the item alone, so that midnight recomposes the summaries counting down and not the list.
  */
 internal fun LazyGridScope.setlistSummary(
     setlistWithSongs: SetlistWithSongs,
     isOpen: Boolean,
+    isExpanded: Boolean?,
+    onToggle: () -> Unit,
+    interactionSource: MutableInteractionSource,
     listState: LazyGridState,
     hasLoadedLibrary: Boolean,
     topFade: ListTopFade,
@@ -70,6 +76,8 @@ internal fun LazyGridScope.setlistSummary(
             descriptionAlpha = { folding.contentAlpha(setlistWithSongs.setlist.fileName) },
             contentPadding = contentPadding,
             isSizeAnimated = scrollerColumn.hasMeasuredWidth,
+            onClick = onToggle.takeIf { isExpanded != null },
+            interactionSource = interactionSource,
         )
     }
 }

@@ -9,11 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.section_header_collapsed
 import com.pandulapeter.campfire.presentation.resources.section_header_expanded
@@ -26,7 +29,8 @@ import kotlin.test.Test
 
 /**
  * The setlists fold to their headers with one open at a time: the first listed is open on arrival, a header opens its
- * setlist and folds the open one away, and the open one's header folds it too, leaving none open.
+ * setlist and folds the open one away (as the summary under it does), and the open one's header folds it too, leaving
+ * none open.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SetlistFoldingFlowTest {
@@ -51,6 +55,18 @@ internal class SetlistFoldingFlowTest {
         awaitHeader(folded, isExpanded = false)
         awaitHeader(open, isExpanded = false)
         awaitCount(hasText(HOME_ON_THE_RANGE_TITLE, substring = true), 0)
+    }
+
+    @Test
+    fun `the summary under a folded header opens its setlist as the header does`() = runAppTest(setlists = listOf(TWO_SONGS_SETLIST, DATED_SETLIST)) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        awaitHeader(TWO_SONGS_TITLE)
+        awaitHeader(EVENING_TITLE)
+        val folded = if (onAllNodes(header(TWO_SONGS_TITLE, isExpanded = false)).fetchSemanticsNodes().isNotEmpty()) TWO_SONGS_TITLE else EVENING_TITLE
+        // Both setlists' songs say how long they take, so the folded one keeps its running time in the summary under its
+        // header, which screen readers do not know as a button: pressed by place, under the header's end.
+        onNode(header(folded, isExpanded = false)).performTouchInput { click(bottomRight + Offset(-24f, 16f)) }
+        awaitHeader(folded, isExpanded = true)
     }
 
     private fun AppTestScope.header(title: String, isExpanded: Boolean? = null) = (hasText(title) and hasClickAction()).let { matcher ->

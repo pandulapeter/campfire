@@ -17,6 +17,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -48,6 +50,8 @@ import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabel
 import com.pandulapeter.campfire.presentation.ui.components.labels.IconLabelMark
+import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderPressPart
+import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeaderTouchArea
 import com.pandulapeter.campfire.presentation.ui.components.list.sectionHeaderBottomGap
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_VERTICAL_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_TEXT_KEYLINE
@@ -63,6 +67,9 @@ import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_T
  * @param runningTime How long the setlist's songs take ([runningTimeText]), after the countdown.
  * @param isSizeAnimated False while the list's width is still being found ([FastScrollerColumn.hasMeasuredWidth]): the
  *   description reflowing to it is not a change to animate, and would push the cards under it down over several frames.
+ * @param onClick What a click on the summary does, the header's own click, its press drawn with the header's through
+ *   their shared [interactionSource]; null where the summary takes no click. Its labels and description take their own,
+ *   and screen readers and the keyboard find the click on the header alone.
  */
 @Composable
 internal fun SetlistSummary(
@@ -74,11 +81,23 @@ internal fun SetlistSummary(
     descriptionAlpha: () -> Float,
     contentPadding: PaddingValues,
     isSizeAnimated: Boolean,
+    onClick: (() -> Unit)?,
+    interactionSource: MutableInteractionSource,
+) = Box(
+    modifier = modifier,
 ) {
+    if (onClick != null) {
+        SectionHeaderTouchArea(
+            modifier = Modifier.matchParentSize(),
+            interactionSource = interactionSource,
+            part = SectionHeaderPressPart.BOTTOM,
+            onClick = onClick,
+        )
+    }
     // A description of four lines is most of what a short window shows, and with the keyboard
     // of a search up it pushes the setlist's songs out of sight, so there it starts at two
     // lines and opens on a tap. The keyboard counts, since that is when the room runs out.
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
+    var isDescriptionExpanded by rememberSaveable { mutableStateOf(false) }
     // Derived, so that the keyboard sliding recomposes the item only as it crosses the threshold.
     val windowInfo = LocalWindowInfo.current
     val isCompactHeight by remember(windowInfo, contentPadding) {
@@ -91,7 +110,7 @@ internal fun SetlistSummary(
     // The outset leaves the countdown's pressed highlight the room above it that animateContentSize would clip away,
     // without moving anything in the list.
     Column(
-        modifier = modifier
+        modifier = Modifier
             .outset(vertical = LABEL_TOUCH_VERTICAL_PADDING)
             .then(if (isSizeAnimated) Modifier.animateContentSize() else Modifier)
             .padding(
@@ -109,8 +128,8 @@ internal fun SetlistSummary(
         if (description.isNotBlank()) {
             Text(
                 // Capped where a wide window would otherwise run a line across every column of cards, too long to read.
-                modifier = Modifier.graphicsLayer { alpha = descriptionAlpha() }.widthIn(max = DESCRIPTION_MAX_WIDTH).clip(MaterialTheme.shapes.small).clickable(enabled = isCompactHeight) { isExpanded = !isExpanded },
-                maxLines = if (isCompactHeight && !isExpanded) 2 else Int.MAX_VALUE,
+                modifier = Modifier.graphicsLayer { alpha = descriptionAlpha() }.widthIn(max = DESCRIPTION_MAX_WIDTH).clip(MaterialTheme.shapes.small).clickable(enabled = isCompactHeight) { isDescriptionExpanded = !isDescriptionExpanded },
+                maxLines = if (isCompactHeight && !isDescriptionExpanded) 2 else Int.MAX_VALUE,
                 overflow = TextOverflow.Ellipsis,
                 text = description,
                 style = nameStyle(description, MaterialTheme.typography.bodyMedium),

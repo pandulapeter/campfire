@@ -41,9 +41,10 @@
 
 ### Sticky section headers
 
-- No background or divider; only the content takes touches, and **neither the header nor its menu button is
-  focusable**: a lazy grid keeps a focused item placed after scrolling away, which stops it drawing later pinned
-  headers.
+- No background or divider; a clickable header takes touches across its row up to the cards' edge (never under the
+  fast scroller), its press a rounded row ripple (`SectionHeaderPress.kt`), and **neither the header nor its menu
+  button is focusable**: a lazy grid keeps a focused item placed after scrolling away, which stops it drawing later
+  pinned headers.
 - The pushed-away pinned header is a visual copy outside the grid, so the grid's clip can't cut it; it moves with its
   row up under the status bar, fading out by the window's top (`leavingSectionHeaderOpacity`). The row extends
   behind the fast scroller so pill and app bar reach measure from one edge.

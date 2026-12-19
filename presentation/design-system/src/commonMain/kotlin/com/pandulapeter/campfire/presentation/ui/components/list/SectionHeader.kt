@@ -16,11 +16,8 @@ import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActio
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_OUTER_PADDING
 import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_CONTENT_PADDING
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,24 +25,18 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -64,9 +55,8 @@ import kotlin.math.roundToInt
  * The cards are what makes room for a header rather than a background of its own: they are faded out entirely under
  * the row of the one pinned at the top of the list and fade back in below it ([ListTopFade]), so the name is always
  * read against the screen's background, and it and the app bar's pill of buttons next to it are the only things at
- * the top of the list. Only the header's content takes a touch, laid out as a pill with no press drawn in it but the
- * name dimmed while it is held, and of the pill only the part up to its action, whose buttons take their own; the rest
- * of the row leaves it to whatever is under it.
+ * the top of the list. A header that does something on a click takes it across its whole row, up to the cards' edge
+ * ([SectionHeaderTouchArea]), its press drawn behind it as a row's; its action's buttons take their own.
  *
  * The list screens have no title in their app bar, and the header pinned at the top of the list is what stands in its
  * place, under the bar's buttons: so the pill is as tall as the bar's pill, its text on one line in the style of the
@@ -88,6 +78,8 @@ import kotlin.math.roundToInt
  *
  * @param isExpanded Whether the section's content is shown under it, for a header whose click folds it away or opens it
  *   ([SectionHeaderChevron]); null for one whose content is always shown.
+ * @param interactionSource The press of the row, shared with what a section shows under its header as a part of it.
+ * @param pressPart Which part of the row the header is, deciding the corners of its press.
  * @param backgroundColor Optional backing for transitions in which cards' placement and fades can settle separately.
  * @param action The buttons at the end of the pill, a setlist's [SetlistActions]: handed the modifier that decides how
  *   much of the pill they may take, and the one that keeps each of them from taking the focus ([unfocusable]). The room
@@ -107,6 +99,8 @@ fun SectionHeader(
     iconContentDescription: String? = null,
     onClick: (() -> Unit)?,
     isExpanded: Boolean? = null,
+    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    pressPart: SectionHeaderPressPart = SectionHeaderPressPart.WHOLE,
     action: (@Composable (modifier: Modifier, buttonModifier: Modifier) -> Unit)? = null,
     opacity: () -> Float = { 1f },
     contentOpacity: () -> Float = { 1f },
@@ -124,9 +118,15 @@ fun SectionHeader(
     val hasAction = action != null
     val trailingKeylineAdjustment = LocalListItemTrailingKeylineAdjustment.current
     val actionEndPadding = remember(trailingKeylineAdjustment) { { sectionHeaderPillActionEndPadding(trailingKeylineAdjustment()) } }
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val nameAlpha by animateFloatAsState(if (isPressed) PRESSED_HEADING_ALPHA else 1f)
+    if (onClick != null) {
+        // The row reaches into the grid's end padding, under the fast scroller; its touch ends with the cards.
+        SectionHeaderTouchArea(
+            modifier = Modifier.matchParentSize().deferredEndPadding(endPadding),
+            interactionSource = interactionSource,
+            part = pressPart,
+            onClick = onClick,
+        )
+    }
     val pillModifier = Modifier
         .padding(start = SONG_CARD_OUTER_PADDING)
         .layout { measurable, constraints ->
@@ -145,27 +145,12 @@ fun SectionHeader(
                 .then(if (hasAction) Modifier.deferredEndPadding(actionEndPadding) else Modifier),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // The name is the touch target, filling the pill up to the action, which keeps it at the end of the row
-            // however short the name is. The target ends where the action begins, with the gap between the two its
-            // own, so a pointer only gets the hand where a click scrolls to the section rather than also between and
-            // around the action's buttons, and only the name answers the press, the way the song details screen's
-            // title does: the action's buttons take their own touches and ripple for them.
+            // The name fills the pill up to the action, which keeps it at the end of the row however short the name is.
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = SECTION_HEADER_PILL_HEIGHT)
-                    .then(
-                        if (onClick == null) {
-                            Modifier
-                        } else {
-                            Modifier
-                                .unfocusable()
-                                .pointerHoverIcon(PointerIcon.Hand)
-                                .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)
-                                .stateDescriptionOf(expansionStateDescription(isExpanded))
-                        },
-                    )
-                    .graphicsLayer { alpha = nameAlpha }
+                    .then(if (onClick == null) Modifier else Modifier.sectionHeaderClickable(interactionSource, isExpanded, onClick))
                     .padding(start = SONG_CARD_CONTENT_PADDING, end = if (hasAction) SECTION_HEADER_TEXT_GAP else SONG_CARD_CONTENT_PADDING),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -203,9 +188,7 @@ fun SectionHeader(
         }
     }
     // The pill's width is handed to its content as a minimum, or the row would wrap the name and pull a setlist's menu
-    // in next to it, and the touch would end with the name. Nothing is drawn behind the press: the header has nothing
-    // behind it to draw one in, and a ripple across the width of the list would promise more than a scroll to the
-    // section, so the name is dimmed instead.
+    // in next to it.
     Box(
         modifier = pillModifier,
         propagateMinConstraints = true,
@@ -261,10 +244,10 @@ private fun Modifier.deferredEndPadding(end: () -> Dp) = layout { measurable, co
 }
 
 /**
- * Keeps a [SectionHeader]'s pill and its actions from taking the focus, which a click hands them on the desktop and the
- * web: a lazy grid keeps its focused item composed and placed after it has scrolled away, and a header held that way
- * upsets how the grid pins the ones after it, which are then drawn nowhere once they reach the top. The pill only
- * scrolls to its section and the action opens a menu, neither of which the keyboard needs a stop in the list for.
+ * Keeps a [SectionHeader]'s actions from taking the focus, which a click hands them on the desktop and the web: a lazy
+ * grid keeps its focused item composed and placed after it has scrolled away, and a header held that way upsets how the
+ * grid pins the ones after it, which are then drawn nowhere once they reach the top. The action opens a menu, which the
+ * keyboard needs no stop in the list for; the row itself is kept from the focus by [sectionHeaderClickable].
  */
 private fun Modifier.unfocusable() = focusProperties { canFocus = false }
 

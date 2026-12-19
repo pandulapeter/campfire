@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemTrailingKeylineAdjustment
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalListItemTrailingKeylineAdjustment
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -186,6 +187,8 @@ internal fun SetlistList(
     val coroutineScope = rememberCoroutineScope()
     val rowsCache = rememberSetlistRowsCache(setlistsWithSongs)
     val folding = rememberSetlistFolding(listState, setlistsController)
+    // One press per setlist, shared by its header and the summary under it, which are items of their own.
+    val headerPresses = remember { mutableMapOf<String, MutableInteractionSource>() }
     val openFileName = listedSetlists.openSetlistFileName(setlistsController.setlistExpansion, reorderingSetlistFileName.takeIf { isReordering })
     val shownOpenFileName = folding.shownOpenFileName(openFileName, isReordering)
 
@@ -248,18 +251,11 @@ internal fun SetlistList(
                     }
 
                     else -> shownSetlists.forEach { setlistWithSongs ->
-                        setlistHeader(
+                        // Read only mode folds nothing, so that nothing goes missing on stage.
+                        val isOpen = isPerformanceModeEnabled || setlistWithSongs.setlist.fileName == shownOpenFileName
+                        setlistHeading(
                             setlistWithSongs = setlistWithSongs,
-                            listState = listState,
-                            hasLoadedLibrary = hasLoadedLibrary,
-                            isReordering = isReordering,
-                            headerEndPadding = headerEndPadding,
-                            coroutineScope = coroutineScope,
-                            isPerformanceModeEnabled = isPerformanceModeEnabled,
-                            setlistActions = setlistActions,
-                            reorderingSetlistFileName = reorderingSetlistFileName,
-                            exportShortcutFileName = listedSetlists.shortcutSetlist(setlistsController.setlistExpansion, reorderingSetlistFileName.takeIf { isReordering })?.fileName,
-                            folding = folding,
+                            isOpen = isOpen,
                             isExpanded = (setlistWithSongs.setlist.fileName == shownOpenFileName).takeIf { shownSetlists.size > 1 && !isReordering && !isPerformanceModeEnabled },
                             onToggle = {
                                 folding.toggle(
@@ -270,23 +266,24 @@ internal fun SetlistList(
                                     isAnimated = hasLoadedLibrary,
                                 )
                             },
-                            onReorderingSetlistChanged = onReorderingSetlistChanged,
-                            appBarOverlap = appBarOverlap,
-                        )
-                        // Read only mode folds nothing, so that nothing goes missing on stage.
-                        val isOpen = isPerformanceModeEnabled || setlistWithSongs.setlist.fileName == shownOpenFileName
-                        setlistSummary(
-                            setlistWithSongs = setlistWithSongs,
-                            isOpen = isOpen,
+                            interactionSource = headerPresses.getOrPut(setlistWithSongs.setlist.fileName) { MutableInteractionSource() },
                             listState = listState,
                             hasLoadedLibrary = hasLoadedLibrary,
+                            isReordering = isReordering,
+                            headerEndPadding = headerEndPadding,
+                            coroutineScope = coroutineScope,
+                            isPerformanceModeEnabled = isPerformanceModeEnabled,
+                            setlistActions = setlistActions,
+                            reorderingSetlistFileName = reorderingSetlistFileName,
+                            exportShortcutFileName = listedSetlists.shortcutSetlist(setlistsController.setlistExpansion, reorderingSetlistFileName.takeIf { isReordering })?.fileName,
+                            folding = folding,
+                            onReorderingSetlistChanged = onReorderingSetlistChanged,
+                            appBarOverlap = appBarOverlap,
                             topFade = topFade,
                             today = { today },
-                            isPerformanceModeEnabled = isPerformanceModeEnabled,
                             dialogHost = dialogHost,
                             contentPadding = contentPadding,
                             scrollerColumn = scrollerColumn,
-                            folding = folding,
                         )
                         if (!isOpen) return@forEach
                         val setlistRows = rowsCache.rowsFor(setlistWithSongs, reorder.draggedSetlist)
