@@ -32,6 +32,8 @@
 # Nothing is attached to the release: the Store is how the Windows build is handed out.
 
 name: 'Publish Windows'
+# Found by finish-release.yml by this name, for a release whose own publishing did not go through.
+run-name: Publish Windows ${{ inputs.release_tag }}
 
 on:
   workflow_call:
@@ -135,8 +137,8 @@ jobs:
             echo "Set them from a terminal that can prompt for hidden input: gh secret set <name> --repo $GITHUB_REPOSITORY" >&2
             exit 1
           fi
-      # Before the build, which would be made for nothing every hour. finish-release.yml knows this step by its name
-      # (release_outcome.py) and tries a release that failed here again for a day.
+      # Before the build, which would be made for nothing every half hour. finish-release.yml knows this step by its name
+      # (job_verdict.py) and tries a release that failed here again for a day.
       - name: Wait for the store to take another version
         env:
           MICROSOFT_STORE_TENANT_ID: ${{ secrets.MICROSOFT_STORE_TENANT_ID }}

@@ -11,6 +11,8 @@
 # dispatched by hand to publish a release's tag again, or this branch with no tag given.
 
 name: 'Publish web'
+# Found by finish-release.yml by this name, for a release whose own publishing did not go through.
+run-name: Publish web ${{ inputs.release_tag }}
 
 on:
   workflow_call:

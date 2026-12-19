@@ -51,7 +51,7 @@ A version that is already waiting for review or further along with this very bui
 repeated does not fail on its own success; where this version is waiting with another build, this build stays in TestFlight and
 the run says so with a warning. Another version waiting for Apple - under review, or approved and not on the store yet -
 fails the run, since a platform takes one version at a time. The workflow asks before it gets here (store_takes_version.py),
-in a step a release is tried again at for a day; after that, "Re-run failed jobs" on the release (for 30 days) or a hand
+in a step a release is tried again at for a day (finish-release.yml dispatches the store again); after that a hand
 dispatch submits it. Both are decided before waiting for processing, which a build that is not going to be submitted has
 no reason to wait for.
 

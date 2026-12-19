@@ -22,6 +22,8 @@
 # An app language Play has no listing in gets one, created in the same edit.
 
 name: 'Publish Android'
+# Found by finish-release.yml by this name, for a release whose own publishing did not go through.
+run-name: Publish Android ${{ inputs.release_tag }}
 
 on:
   # The same inputs twice, since a called workflow declares its own and knows no "choice".
