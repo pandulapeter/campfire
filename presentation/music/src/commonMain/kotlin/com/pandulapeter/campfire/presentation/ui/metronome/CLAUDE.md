@@ -84,9 +84,10 @@ A layer of the click's engine beside the clicks (`MetronomePattern.accompaniment
 - **A new song or stretch takes effect from beat one of the next bar** (from the next beat where the tab's Tempo change
   says so, `MetronomeSettings.isChangeOnNextBar`), anything else from the next beat; a rebuilt view model does not stop
   a playing click, but stops a backing, which it cannot take over.
-- Only the tab's or a song's taps, with the feature on (a song's also with its toolbar's metronome), and those of the
-  scale and chord sheets, which play through the engine (`ui/phrase`), may open the web's audio device
-  (`Metronome.setStartable`).
+- Only the tab's or a song's taps, with the feature on (a song's also with its toolbar's metronome, or with the backing
+  tracks on, whose button it shows whatever the metronome switches say), the Backing screen's and the editor's with the
+  backing tracks on, and those of the scale and chord sheets, which play through the engine (`ui/phrase`), may open the
+  web's audio device (`Metronome.setStartable`).
 - A click that stops on its own is a snackbar naming why.
 - M and T act under no dialog or menu and with no field typed into, only on a held key's first press. Never Space,
   which a focused button takes as its press, but on the Backing screen, where the app's root takes Space in the preview

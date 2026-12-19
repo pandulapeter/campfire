@@ -88,11 +88,16 @@ private val CampfireDestination?.playsMetronome
 
 /**
  * Whether a screen that can start a click is on top - the Metronome tab, or a song whose toolbar keeps its metronome,
- * with the feature on, or the Backing screen or the song editor (its Backing page) with its own - which is where the web's audio output listens for the presses that allow a page's audio to start
- * (`Metronome.setStartable`). Preferences not yet read count as the defaults, every switch on.
+ * with the feature on, or the Backing screen, the song editor (its Backing page), or a song (its backing button, shown
+ * whatever the metronome switches say) with the backing tracks on - which is where the web's audio output listens for
+ * the presses that allow a page's audio to start (`Metronome.setStartable`). Preferences not yet read count as the
+ * defaults, every switch on.
  */
 internal fun isMetronomeStartable(top: CampfireDestination?, preferences: UserPreferences?) =
-    ((top == CampfireDestination.Backing || top is CampfireDestination.SongEditor) && preferences?.areBackingTracksEnabled != false) ||
+    (
+        (top == CampfireDestination.Backing || top is CampfireDestination.SongEditor || top is CampfireDestination.SongDetails) &&
+            preferences?.areBackingTracksEnabled != false
+        ) ||
         preferences?.isMetronomeEnabled != false && (
             top == CampfireDestination.Metronome ||
                 (top is CampfireDestination.SongDetails && preferences?.isDockMetronomeEnabled != false)
