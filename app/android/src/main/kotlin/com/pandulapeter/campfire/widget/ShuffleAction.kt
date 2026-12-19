@@ -23,7 +23,12 @@ class ShuffleAction : ActionCallback {
 
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         updateAppWidgetState(context, glanceId) { it.drawRandomPicks(System.currentTimeMillis()) }
-        RandomPicksWidget().update(context, glanceId)
+        // Drawn at once as well, as every other redraw is: the session `update` reaches may be held back while the app is in
+        // the background, which would leave the old picks on the home screen after the press.
+        RandomPicksWidget().apply {
+            drawNow(context, glanceId)
+            update(context, glanceId)
+        }
         println("Random picks widget drew new picks")
     }
 }
