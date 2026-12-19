@@ -55,6 +55,9 @@ The shared building blocks of the screens; subpackages with something to say hav
   `fadingVerticalEdges`: lists in a dialog; in a sheet only content above a pinned row, never content ending at the
   window's bottom. The one exception, `fadingOverNavigationBar`: a song read in one column and both editor panes fade
   out over the navigation bar they run under (the field only with the keyboard down), so its buttons never sit on text.
+- A pinned section title of a scrolling `Column` is placed inside its scroll (`PinnedTitleSection`), so every scroll over
+  it reaches the page and a focused row is brought clear of it; a page that masks its content draws a copy outside for
+  the eye only, which takes no input.
 - **`ShrinkToFit`**, never `TextAutoSize.StepBased`, which never shrinks on Skiko (no ellipsized line reported).
 - **`animatePlacement`**: a wrapping row's child travels to its new place instead of jumping; only moves inside the
   parent travel (so a dragged window edge is followed frame by frame), a new layout direction places at once. First in

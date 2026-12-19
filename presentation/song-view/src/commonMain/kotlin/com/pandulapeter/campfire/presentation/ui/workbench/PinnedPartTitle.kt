@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -19,9 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
@@ -48,10 +44,9 @@ import kotlinx.coroutines.launch
  * either width slides the title between the two.
  *
  * This is the title's place in the page, which writes its measures into the [state] and draws only while the title is
- * not pinned; [isCopy] is the copy drawn over the page while it is, which always draws and writes nothing. The copy is
- * also what a press lands on wherever the title is ([onClick]), its whole row taking it as a pinned settings title's
- * does, with no feedback of its own but the pointer's hand and no stop for the keyboard, as a title that happens to take
- * the page somewhere.
+ * not pinned, placed at the pinned place by its part's section, which hands it the press ([titleModifier], on its words'
+ * row); [isCopy] is the copy drawn over the page while it is, which always draws, writes nothing, and takes no input, so
+ * that every press and scroll over it reaches the page under it.
  */
 @Composable
 internal fun PinnedPartTitle(
@@ -61,7 +56,7 @@ internal fun PinnedPartTitle(
     endPadding: Dp,
     state: PinnedPartTitleState,
     isCopy: Boolean = false,
-    onClick: (() -> Unit)? = null,
+    titleModifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -72,7 +67,7 @@ internal fun PinnedPartTitle(
         modifier = if (isCopy) modifier else modifier.drawWithContent { if (!state.isDrawnPinned()) drawContent() },
         content = {
             SettingsSectionTitle(
-                modifier = if (onClick == null) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand).pointerInput(onClick) { detectTapGestures { onClick() } },
+                modifier = titleModifier,
                 text = text,
                 contentPadding = PaddingValues(start = startPadding),
             )

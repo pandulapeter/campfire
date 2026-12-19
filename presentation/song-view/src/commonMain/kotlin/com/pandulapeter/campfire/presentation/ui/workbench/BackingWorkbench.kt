@@ -253,6 +253,8 @@ private fun BackingVisualPage(
                 val underTitle = pinnedTitles?.chart?.pinnedBottom ?: 0
                 sectionDragScroll.viewport = it.boundsInWindow().let { bounds -> bounds.copy(top = bounds.top + underTitle) }
             }
+            // The edge the parts' pinned titles are placed by, before the scroll so that it is the page's, not its content's.
+            .then(if (pinnedTitles == null) Modifier else Modifier.onPlaced { pinnedTitles.viewport = it })
             .bounceVerticalScroll(scrollState)
             .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
     ) {

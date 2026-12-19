@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.swipe
@@ -109,10 +110,25 @@ internal class SettingsStickyTitlesTest {
         assertEquals(pinnedTop, topOf(extras))
     }
 
+    @Test
+    fun `a mouse wheel over a pinned section title scrolls the page`() = runAppTest {
+        openSettingsTab(string(Res.string.settings_features))
+        val screens = hasText(string(Res.string.settings_group_screens))
+        val firstRow = hasText(string(Res.string.settings_songs_description))
+        val firstRowTop = topOf(firstRow)
+        onNode(screens).performMouseInput {
+            moveTo(center)
+            scroll(WHEEL_DELTA)
+        }
+        waitForIdle()
+        assertTrue(topOf(firstRow) < firstRowTop, "A wheel turn over the pinned Screens title moved nothing.")
+    }
+
     private fun AppTestScope.topOf(matcher: SemanticsMatcher) = onNode(matcher).fetchSemanticsNode().boundsInRoot.top
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+        const val WHEEL_DELTA = 3f
 
         /** Further than the Extras section's first row is tall, less than both its rows. */
         const val SCROLLED_PAST = 150f
