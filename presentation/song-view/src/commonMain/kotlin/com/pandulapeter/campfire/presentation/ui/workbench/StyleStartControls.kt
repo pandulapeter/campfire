@@ -110,6 +110,7 @@ internal fun StyleStartControls(
                 onClickLabel = if (style == null) label else stringResource(Res.string.style_replace_title),
                 onClick = { isPickerOpen = true },
             )
+            StyleTimeSignaturePill(modifier = placement, style = style, edits = edits)
             StyleSwing(modifier = placement, style = style, onSwingChanged = edits::changeSwing)
             if (actions != null) Box(modifier = placement) { actions() }
             AnimatedVisibility(modifier = placement, visible = style != null, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {

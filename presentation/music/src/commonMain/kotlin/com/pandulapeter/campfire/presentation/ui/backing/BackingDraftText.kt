@@ -186,6 +186,17 @@ object BackingDraftText {
     }
 
     /**
+     * [text] with [opened] (a style of it, as a sheet opened on it) in [timeSignature], moved into the new bar by beats
+     * ([BackingStyle.refitted]: each bar kept, cut or filled at its end) and its `time` written, the grids and their
+     * `{time}` left as written. Picks are each made from [opened], so a meter browsed and put back loses no step, and the
+     * style's own meter puts it back as it was.
+     */
+    fun withStyleTimeSignature(text: String, opened: BackingStyle, timeSignature: TimeSignature) = withEditedStyle(
+        text = text,
+        style = if (opened.fits(timeSignature)) opened else opened.refitted(beats = timeSignature.beats, unit = timeSignature.unit),
+    )
+
+    /**
      * [text] moved by [semitones], the grid's chords and the `{key}` together, as the editor's transposition moves a
      * song's text: the key is what the groovebox plays its progression in, so a new one moves the progression rather
      * than relabelling it. The style is untouched, its roles being the chord's whatever the chord is named. A chord typed in

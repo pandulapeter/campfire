@@ -262,6 +262,29 @@ class BackingDraftTextTest {
     }
 
     @Test
+    fun `a style’s own time signature refits it bar by bar and leaves the grid’s meter`() {
+        val hit = BackingStep.Hit(isAccent = false)
+        val kick = BackingStyle(
+            name = "Kick",
+            tracks = listOf(
+                BackingTrack(
+                    name = null,
+                    instrument = "kick",
+                    pattern = BackingPattern.Steps(listOf(List(8) { hit }, List(8) { BackingStep.Rest })),
+                ),
+            ),
+        ).normalized()
+        val text = BackingDraftText.of(bpm = 120, style = kick)
+        val waltz = BackingDraftText.withStyleTimeSignature(text, kick, TimeSignature(3, 4))
+        val style = BackingDraftText.styleOf(waltz)!!
+        assertEquals(3 to 4, style.beats to style.unit)
+        assertEquals(listOf(List(6) { hit }, List(6) { BackingStep.Rest }), (style.tracks.single().pattern as BackingPattern.Steps).bars)
+        assertEquals(TimeSignature(4, 4), BackingDraftText.timeSignatureOf(waltz))
+        // Every pick is made from the style as opened, so the cut beats come back with its own meter.
+        assertEquals(kick, BackingDraftText.styleOf(BackingDraftText.withStyleTimeSignature(waltz, kick, TimeSignature(4, 4))))
+    }
+
+    @Test
     fun `a time signature picked and picked back refits from the style the sheet opened on`() {
         val hit = BackingStep.Hit(isAccent = false)
         val kick = BackingStyle(

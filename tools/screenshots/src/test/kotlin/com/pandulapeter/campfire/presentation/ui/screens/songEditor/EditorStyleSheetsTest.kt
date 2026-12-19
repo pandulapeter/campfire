@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
@@ -37,6 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.edit_style
+import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -120,6 +122,21 @@ internal class EditorStyleSheetsTest {
         val default = hasText(string(Res.string.style_default_for_song)) and hasAnyAncestor(isDialog())
         onNode(default).performScrollTo().assertIsNotEnabled().assertIsOff()
         onNode(hasText(text(Res.string.style_default_other_meter, "3/4", "4/4")) and hasAnyAncestor(isDialog())).assertExists()
+    }
+
+    @Test
+    fun `a style of another meter than the song’s is moved to the song’s from its sheet’s meter pill`() = runStyleSheetsTest(
+        TWO_STYLES_SONG.replace("label=\"Pad\"", "label=\"Pad\" time=\"3/4\"").replace("{x_campfire_style: Pad}\n", ""),
+    ) {
+        tap(hasText("Pad") and hasClickLabel(string(Res.string.edit_style)))
+        tap(hasText("3/4") and hasClickLabel(string(Res.string.metronome_time_signature)) and hasAnyAncestor(isDialog()))
+        tap(hasText("4/4") and hasClickAction() and hasAnyAncestor(isDialog()))
+        // Of the song's meter now, it may be the song's default.
+        val default = hasText(string(Res.string.style_default_for_song)) and hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(default and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        repeat(MAX_BACKS) { if (onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty()) pressBack() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+        assertText { ChordProBacking.styleIn(it, "Pad")?.let { pad -> pad.beats to pad.unit } == (4 to 4) && songsStyle(it) == "Main" }
     }
 
     @Test

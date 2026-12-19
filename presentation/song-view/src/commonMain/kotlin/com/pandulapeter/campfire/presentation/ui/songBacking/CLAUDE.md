@@ -58,7 +58,9 @@ a style or a style of the library.
   in New style, the step grid, a track's sheet. A style no section plays loops over the section the sheet was opened
   for. Remove, in the header (`SheetRemoveButton`, the sheet left open, as the removal is one undo step of its own; none
   on the automatic style), takes the style edited out of the song: nothing else does, since the song keeps every style
-  it holds (`ui/backing`). No meter, tempo, key, chart, or saves to the library.
+  it holds (`ui/backing`). No tempo, key, chart, or song meter: the meter pill is the style's own
+  (`StyleTimeSignaturePill`), refitting it bar by bar (`refitted`), the parts' meters untouched; the picks of one opening
+  of its sheet are one undo step, each made from the style as opened, so a meter browsed and put back loses no step.
 - **A new style is made in the sheet's draft** (`SongStyleEditing.create`, tested), as its history's first step: a
   copy of the start, made the style of the section it was started for, or the song's where the song plays the automatic
   style and the section with it, and named (`NewStyleNames`, tested): one that becomes the song's "Main style"; else for
