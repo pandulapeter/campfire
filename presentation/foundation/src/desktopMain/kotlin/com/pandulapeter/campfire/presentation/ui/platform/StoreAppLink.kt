@@ -12,6 +12,21 @@ package com.pandulapeter.campfire.presentation.ui.platform
 import java.util.concurrent.TimeUnit
 
 /**
+ * The web page and the store app's address [url] opens at, the page being where the store's app cannot take it
+ * ([openStoreListing]), or null where [url] is not a store's address on this system. On macOS the App Store listing. On
+ * Windows the Store's own `ms-windows-store:` addresses (the request for a rating) on any build, since nothing but the
+ * Store app opens them and an unclaimed scheme shows "Pick an app", and the https listing in the Store's build only: a
+ * build installed from the website keeps the web page, as every other address does.
+ */
+internal fun storeLaunchOf(url: String, isMacOs: Boolean, isWindows: Boolean, isMicrosoftStorePackage: Boolean): Pair<String, String>? = when {
+    isMacOs -> macAppStoreAppUri(url)?.let { url to it }
+    !isWindows -> null
+    url.startsWith(MICROSOFT_STORE_SCHEME) -> Distribution.MICROSOFT_STORE.listingUrl?.let { it to url }
+    isMicrosoftStorePackage -> microsoftStoreAppUri(url)?.let { url to it }
+    else -> null
+}
+
+/**
  * The Store app's own address of the Microsoft Store listing [url] names (`ms-windows-store://pdp/?ProductId=…`, the
  * form Microsoft documents for a product page), or null for any other address. A browser given the https listing
  * shows a web page that can only send the user on to the Store app with one more press.
@@ -80,6 +95,8 @@ private fun runAndWait(vararg command: String) = try {
 }
 
 private val MICROSOFT_STORE_LISTING = Regex("https://apps\\.microsoft\\.com/detail/([A-Za-z0-9]+)/?(?:\\?.*)?")
+
+private const val MICROSOFT_STORE_SCHEME = "ms-windows-store:"
 
 private const val APP_STORE_LISTING_PREFIX = "https://apps.apple.com/"
 

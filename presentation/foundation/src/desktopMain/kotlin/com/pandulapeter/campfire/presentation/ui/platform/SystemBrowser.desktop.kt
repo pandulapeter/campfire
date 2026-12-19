@@ -36,21 +36,16 @@ internal class DesktopSystemBrowser : SystemBrowser {
  * its own before `browse` fails, and on Windows it opens an empty page, while `open` and the shell's protocol handler
  * pass it to the app that claims its scheme.
  *
- * A store's listing (the app's own, for an update or a rating) opens in the store's app instead ([openStoreListing]): on
- * macOS always, on Windows in the Microsoft Store build only; a Windows build installed from the website keeps the web
- * page, as every other address does.
+ * A store's address (the app's own listing, for an update or a rating) opens in the store's app instead
+ * ([openStoreListing]), where [storeLaunchOf] says so.
  */
 fun openUrl(url: String): Boolean {
-    val storeAppUri = when {
-        isMacOs -> macAppStoreAppUri(url)
-        isWindows && isMicrosoftStorePackage -> microsoftStoreAppUri(url)
-        else -> null
-    } ?: return openInBrowser(url)
+    val (browserUrl, storeAppUri) = storeLaunchOf(url, isMacOs, isWindows, isMicrosoftStorePackage) ?: return openInBrowser(url)
     // Asking for the store's scheme and waiting for the launch to be taken costs up to a second, which a click must
     // not hold the window for; the fallback, the browser, practically never answers false on macOS and Windows anyway.
     thread(name = "Store listing", isDaemon = true) {
         openStoreListing(
-            url = url,
+            url = browserUrl,
             storeAppUri = storeAppUri,
             isStoreSchemeRegistered = { isMacOs || isMicrosoftStoreSchemeRegistered() },
             launchInStoreApp = if (isMacOs) ::launchInMacAppStoreApp else ::launchInMicrosoftStoreApp,

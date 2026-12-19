@@ -47,6 +47,21 @@ class StoreAppLinkTest {
     }
 
     @Test
+    fun `the request for a rating goes to the Store app on any Windows, with the listing as the fallback`() {
+        val review = Distribution.MICROSOFT_STORE.reviewUrl!!
+
+        assertEquals(listing to review, storeLaunchOf(review, isMacOs = false, isWindows = true, isMicrosoftStorePackage = false))
+        assertEquals(listing to review, storeLaunchOf(review, isMacOs = false, isWindows = true, isMicrosoftStorePackage = true))
+        assertNull(storeLaunchOf(review, isMacOs = false, isWindows = false, isMicrosoftStorePackage = false))
+    }
+
+    @Test
+    fun `the listing opens in the Store app only from the Store’s own build`() {
+        assertEquals(listing to storeAppUri, storeLaunchOf(listing, isMacOs = false, isWindows = true, isMicrosoftStorePackage = true))
+        assertNull(storeLaunchOf(listing, isMacOs = false, isWindows = true, isMicrosoftStorePackage = false))
+    }
+
+    @Test
     fun `a launch the Store app takes opens no web page`() {
         val opened = mutableListOf<String>()
 
