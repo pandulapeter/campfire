@@ -31,12 +31,10 @@ internal class PlayedOverItems(
  * finds them by (trimmed, in any case, as `sungBackingOf` compares them), each drawn as [drawnContents] says.
  */
 internal fun playedOverItemsOf(parts: SongChartParts, lane: ChordLane, drawnContents: VisualDrawnContents): PlayedOverItems {
-    val tabs = mutableMapOf<Int, Int>()
+    val drawn = drawnContents.firstDrawnBlocks(parts.parts)
+    val tabs = drawn.tabs
     val tunes = mutableMapOf<String, Int>()
-    drawnContents.forEachDrawnRun(parts.parts) { block, tab, tune ->
-        tab?.let { if (it !in tabs) tabs[it] = block }
-        tune?.name?.trim()?.lowercase()?.let { if (it !in tunes) tunes[it] = block }
-    }
+    drawn.tunes.forEach { (tune, block) -> tune.name?.trim()?.lowercase()?.let { if (it !in tunes) tunes[it] = block } }
     val itemOf = mutableMapOf<Int, Int>()
     val heardUnder = mutableMapOf<Int, MutableList<Int>>()
     parts.parts.forEach { part ->

@@ -54,12 +54,17 @@ internal data class VisualDrawnContents(
     /** The ABC tune [content] is drawn from, or null for no tune drawn. */
     fun tuneOf(content: SongBlockContent.Other): VisualTune? = tunes[content.line]
 
-    /**
-     * Each tab (by its environment) and each ABC tune drawn in [parts], [action] handed the block of the part drawing it,
-     * in the parts' order, so that the first call for one names the part it is first drawn in.
-     */
-    fun forEachDrawnRun(parts: List<SongPart>, action: (block: Int, tabEnvironment: Int?, tune: VisualTune?) -> Unit) = parts.forEach { part ->
-        part.songBlock.contents.filterIsInstance<SongBlockContent.Other>().forEach { action(part.block, tabEnvironmentOf(it), tuneOf(it)) }
+    /** The block of the part of [parts] each tab and each ABC tune is first drawn in. */
+    fun firstDrawnBlocks(parts: List<SongPart>): FirstDrawnBlocks {
+        val tabs = mutableMapOf<Int, Int>()
+        val tunes = mutableMapOf<VisualTune, Int>()
+        parts.forEach { part ->
+            part.songBlock.contents.filterIsInstance<SongBlockContent.Other>().forEach { content ->
+                tabEnvironmentOf(content)?.let { if (it !in tabs) tabs[it] = part.block }
+                tuneOf(content)?.let { if (it !in tunes) tunes[it] = part.block }
+            }
+        }
+        return FirstDrawnBlocks(tabs = tabs, tunes = tunes)
     }
 
     /** What is drawn of [block] (a block of the text) alone, its lines its own ([SongBlock.inOwnLines]). */
@@ -84,6 +89,12 @@ internal data class VisualDrawnContents(
  * (`ChordProTunes.environmentsIn`), by which the loop's bars name it (`SongHeardBar.environment`).
  */
 internal data class VisualTune(val text: String, val name: String?, val environment: Int)
+
+/**
+ * The block of the part each tab (by its environment) and each ABC tune is first drawn in
+ * ([VisualDrawnContents.firstDrawnBlocks]), the tunes in the order they are first drawn.
+ */
+internal class FirstDrawnBlocks(val tabs: Map<Int, Int>, val tunes: Map<VisualTune, Int>)
 
 /** The [VisualDrawnContents] of the part drawn ([VisualDrawnContents.ofPart]), null where the editor draws none. */
 internal val LocalVisualDrawnContents = compositionLocalOf<VisualDrawnContents?> { null }

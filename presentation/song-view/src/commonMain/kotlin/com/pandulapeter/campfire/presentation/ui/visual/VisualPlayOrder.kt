@@ -62,11 +62,8 @@ internal fun visualPlayedPlacesOf(
             }
         }
     }
-    val tabs = mutableMapOf<Int, Int>()
+    val drawn = drawnContents?.firstDrawnBlocks(parts)
     val tunes = mutableMapOf<Int, Int>()
-    drawnContents?.forEachDrawnRun(parts) { block, tab, tune ->
-        tab?.let { if (it !in tabs) tabs[it] = block }
-        tune?.environment?.let { if (it !in tunes) tunes[it] = block }
-    }
-    return VisualPlayedPlaces(gridLines = gridLines, sungLines = sungLines, tabs = tabs, tunes = tunes)
+    drawn?.tunes?.forEach { (tune, block) -> if (tune.environment !in tunes) tunes[tune.environment] = block }
+    return VisualPlayedPlaces(gridLines = gridLines, sungLines = sungLines, tabs = drawn?.tabs.orEmpty(), tunes = tunes)
 }
