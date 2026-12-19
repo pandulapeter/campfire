@@ -212,6 +212,7 @@ jobs:
           python3 -I .github/scripts/push_run_commits.py --workflow .github/workflows/tests.yml --most 40 > "$RUNNER_TEMP/commits"
           READERS=$(sed -n 's/^readers=//p' "$RUNNER_TEMP/commits")
           mapfile -t COMMITS < <(grep -v '^readers=' "$RUNNER_TEMP/commits")
+          COMMITTED=$(git log -1 --format=%ct HEAD)
           cd "$RUNNER_TEMP"
           # The newest push run of the commits, newest first, into push.json (empty without one); fails where the API does.
           find_run() {
@@ -229,6 +230,13 @@ jobs:
             if ! find_run; then
               echo "::warning::The API did not answer; asking again."
               sleep 90
+              continue
+            fi
+            # A push run appears in the API within seconds of its push, which the release may have followed as closely:
+            # for a commit made within the hour, two minutes are given to it before nothing counts as nothing.
+            if [ ! -s push.json ] && [ "$attempt" -le 8 ] && [ $(($(date +%s) - COMMITTED)) -lt 3600 ]; then
+              echo "No push run of $GITHUB_SHA yet; asking again."
+              sleep 15
               continue
             fi
             if [ ! -s push.json ]; then
