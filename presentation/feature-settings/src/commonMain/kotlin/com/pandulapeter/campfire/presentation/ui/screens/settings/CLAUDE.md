@@ -88,12 +88,12 @@ beside the selected page; the layouts crossfade across the breakpoint.
 - **Songs** (Settings only, never the onboarding): takes the Songs and Setlists tabs, every song and editor screen, and
   paste; disables the rows of the features that hang on songs. Imports still happen, always through the review and
   under a warning atop it, but no preview or editor starts.
+- **Setlists**: every way into one; files still travel through import, export, and sync.
+- **Backing tracks**: the Backing screen, the Backing page, and the backing on the editor's Visual pane, which stays.
 - **Metronome**: its tab, a song's tempo chip and Tempo sheet, the M and T keys, and tempo and time wherever a song is
   read.
-- **Backing tracks**: the Backing screen, the Backing page, and the backing on the editor's Visual pane, which stays.
 - **Tuner**: and with it every way to ask for the microphone.
 - **Chords** and **Scales**: their tabs whatever songs show; Scales takes the scale suggestions too.
-- **Setlists**: every way into one; files still travel through import, export, and sync.
 - **Attachments**: the files songs name still sync, export, and import.
 - **Pictures from links** takes only an import's downloads; From a link and a missing picture's Download stay.
 - **Update check** is never disabled with the songs off, and absent on the web: its own daily `build.json` check is how

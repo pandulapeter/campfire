@@ -64,7 +64,7 @@ import com.pandulapeter.campfire.presentation.ui.update.hasUpdateCheckSwitch
 /**
  * The parts of the app a reader can do without, each a switch that takes it out of every screen it is on, so that a
  * singer is not handed a metronome and a band that plays from one list is not handed a setlist tab. The Screens group is
- * the navigation's items in their order - songs, setlists, metronome, backing tracks, tuner, chords, scales - and the
+ * the navigation's items in their order - songs, setlists, backing tracks, metronome, tuner, chords, scales - and the
  * Extras group the parts of the songs that are no screen of their own; how a song is read is none of theirs: that is
  * the Song and the Chords tabs'. The switches that let the app reach the network are a group of their own, so that what can make a
  * request is found in one place rather than among the rest.
@@ -111,6 +111,12 @@ private fun ScreensSection(
         onCheckedChange = preferencesController::setSetlistsEnabled,
     )
     SwitchListItem(
+        title = stringResource(Res.string.backing_tracks),
+        description = stringResource(Res.string.settings_backing_tracks_description),
+        isChecked = userPreferences?.areBackingTracksEnabled != false,
+        onCheckedChange = preferencesController::setBackingTracksEnabled,
+    )
+    SwitchListItem(
         title = stringResource(Res.string.metronome),
         description = stringResource(Res.string.settings_metronome_description),
         isChecked = userPreferences?.isMetronomeEnabled != false,
@@ -122,12 +128,6 @@ private fun ScreensSection(
         description = stringResource(Res.string.settings_tuner_description),
         isChecked = userPreferences?.isTunerEnabled != false,
         onCheckedChange = preferencesController::setTunerEnabled,
-    )
-    SwitchListItem(
-        title = stringResource(Res.string.backing_tracks),
-        description = stringResource(Res.string.settings_backing_tracks_description),
-        isChecked = userPreferences?.areBackingTracksEnabled != false,
-        onCheckedChange = preferencesController::setBackingTracksEnabled,
     )
     // The tab only: a song's chords and their diagrams are how it is read (`SongPreferencesPage`), and a singer reading the
     // lyrics alone can still look a chord up for the band.
