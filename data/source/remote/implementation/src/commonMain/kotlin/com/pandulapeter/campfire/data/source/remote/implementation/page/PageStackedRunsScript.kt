@@ -48,13 +48,12 @@ internal const val PAGE_STACKED_RUNS_SCRIPT = """
         let pieces = [];
         let lastChord = null;
         const late = (name, middle) => {
-            const range = document.createRange();
             for (let p = pieces.length - 1; p >= 0; p--) {
                 const data = pieces[p].node.data;
                 for (let at = 0; at < data.length; at++) {
-                    range.setStart(pieces[p].node, at);
-                    range.setEnd(pieces[p].node, at + 1);
-                    const box = range.getBoundingClientRect();
+                    measured.setStart(pieces[p].node, at);
+                    measured.setEnd(pieces[p].node, at + 1);
+                    const box = measured.getBoundingClientRect();
                     if (!box.width || middle < box.left || middle > box.right) continue;
                     const index = pieces[p].start + data.slice(0, at).replace(/\s+/g, ' ').trimStart().length;
                     const marker = '\uE005' + name + '\uE001';
@@ -76,16 +75,15 @@ internal const val PAGE_STACKED_RUNS_SCRIPT = """
                 lastChord = chordOver;
                 continue;
             }
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            const box = range.getBoundingClientRect();
+            measured.selectNodeContents(node);
+            const box = measured.getBoundingClientRect();
             if (!box.height || !box.width) continue;
             const style = getComputedStyle(parent);
             let piece = node.textContent.replace(/\s+/g, ' ');
             if (style.textTransform === 'uppercase') piece = piece.toUpperCase();
             if (style.textTransform === 'lowercase') piece = piece.toLowerCase();
             const blank = !piece.trim();
-            if (!blank && range.getClientRects().length !== 1) return null;
+            if (!blank && measured.getClientRects().length !== 1) return null;
             const name = piece.trim();
             const match = line && box.bottom <= line.top + 2 && name.length <= 12 && chord.exec(name);
             // A chord whose name is set in items of its own, drawn above the line after the chunk it stands over, or over no

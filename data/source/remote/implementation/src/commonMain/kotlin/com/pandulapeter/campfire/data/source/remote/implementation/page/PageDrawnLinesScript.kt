@@ -241,7 +241,6 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         // character read after it.
         const ticks = [];
         const isTick = (element) => !element.firstChild && element.getClientRects().length && ['::before', '::after'].some((pseudo) => !/^(none|normal)$/.test(getComputedStyle(element, pseudo).content));
-        const range = document.createRange();
         const walker = document.createTreeWalker(region.element, region.preformatted ? NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT : NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
             if (node.nodeType === Node.ELEMENT_NODE) {
@@ -255,9 +254,9 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
                 const start = offset;
                 offset += character.length;
                 if (character === '\n') { if (region.preformatted) units.push(null); continue; }
-                range.setStart(node, start);
-                range.setEnd(node, offset);
-                const box = range.getClientRects().length ? range.getBoundingClientRect() : null;
+                measured.setStart(node, start);
+                measured.setEnd(node, offset);
+                const box = measured.getClientRects().length ? measured.getBoundingClientRect() : null;
                 if (!box || !box.height || !box.width) continue;
                 // A character held in an embedding or override of its own is drawn by that one's direction, and written without it.
                 const held = /^[\u202A-\u202E\u2066-\u2068][\s\S]*[\u202C\u2069]$/.test(character);
