@@ -30,8 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
-import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_files_not_read
 import com.pandulapeter.campfire.presentation.resources.import_oversized
@@ -64,15 +64,15 @@ internal fun ImportReviewSummaryCard(
     Column(
         modifier = Modifier.fillMaxWidth().padding(16.dp),
     ) {
-        SummaryText(stringResource(Res.string.import_review_summary_counts, summary.songCount, summary.setlistCount))
+        SummaryText(plainTextResource(Res.string.import_review_summary_counts, summary.songCount.grouped(), summary.setlistCount.grouped()))
         SummaryLine(isVisible = summary.hasNameTaken) {
-            SummaryText(stringResource(Res.string.import_review_name_taken_counts, summary.replacedCount, summary.numberedCount))
+            SummaryText(plainTextResource(Res.string.import_review_name_taken_counts, summary.replacedCount.grouped(), summary.numberedCount.grouped()))
         }
         SummaryLine(isVisible = summary.alreadyThereCount > 0) {
             SummaryText(pluralTextResource(Res.plurals.import_review_already_there, summary.alreadyThereCount, summary.alreadyThereCount.grouped()))
         }
         SummaryLine(isVisible = summary.hasEntriesToChoose) {
-            SummaryText(stringResource(Res.string.import_review_left_out_count, summary.leftOutCount))
+            SummaryText(plainTextResource(Res.string.import_review_left_out_count, summary.leftOutCount.grouped()))
         }
         SummaryNote(Res.plurals.import_review_skipped, summary.skippedCount)
         SummaryNote(Res.plurals.import_oversized, summary.oversizedCount)

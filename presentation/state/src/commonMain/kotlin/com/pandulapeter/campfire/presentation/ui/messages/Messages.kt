@@ -119,6 +119,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_reconnect_
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.ui.firstRun.FirstRunController
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 
@@ -180,7 +181,7 @@ private fun messageText(current: Message?): String? =
             if (current.result.isFailed) stringResource(Res.string.import_status_stopped) else null,
             if (current.result.failure == ImportResult.Failure.NO_SPACE) stringResource(Res.string.error_storage_full) else null,
             importCounts(current.result),
-            if (current.result.convertedSongFileNames.isNotEmpty()) stringResource(Res.string.import_converted, current.result.convertedSongFileNames.size) else null,
+            if (current.result.convertedSongFileNames.isNotEmpty()) plainTextResource(Res.string.import_converted, current.result.convertedSongFileNames.size.grouped()) else null,
         ).joinToString("\n")
 
         Message.ImportFailed -> stringResource(Res.string.import_failed)

@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.add_demo_library
 import com.pandulapeter.campfire.presentation.resources.ic_export
@@ -167,14 +169,14 @@ private fun OnThisDeviceSection(
         DeletableSettingsRow(
             // Styles only where there are any: most libraries hold none, and nothing in the app saves one yet.
             title = if (summary.styleCount > 0) {
-                stringResource(
+                plainTextResource(
                     Res.string.settings_library_summary_with_styles,
-                    summary.songCount,
-                    summary.setlistCount,
-                    summary.styleCount,
+                    summary.songCount.grouped(),
+                    summary.setlistCount.grouped(),
+                    summary.styleCount.grouped(),
                 )
             } else {
-                stringResource(Res.string.settings_library_summary, summary.songCount, summary.setlistCount)
+                plainTextResource(Res.string.settings_library_summary, summary.songCount.grouped(), summary.setlistCount.grouped())
             },
             description = { LibrarySizeDescription(summary) },
             deleteLabel = stringResource(Res.string.settings_library_delete),

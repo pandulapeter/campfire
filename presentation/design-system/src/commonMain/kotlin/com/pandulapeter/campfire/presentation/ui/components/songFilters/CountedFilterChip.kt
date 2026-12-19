@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.grouped
 
 /**
  * One value of a filter group: what it is called, how many songs it still leaves, and whether it is on. The count is
@@ -101,7 +102,7 @@ fun CountedFilterChip(
                 start = TAG_GAP,
                 top = 2.dp,
             ),
-            text = songCount.toString(),
+            text = songCount.grouped(),
             style = MaterialTheme.typography.labelSmall,
             color = if (isEnabled) MaterialTheme.colorScheme.onSurfaceVariant else colors.disabledLabelColor,
             softWrap = false,

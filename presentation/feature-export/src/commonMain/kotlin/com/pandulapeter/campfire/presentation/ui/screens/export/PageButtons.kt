@@ -29,6 +29,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_next
 import com.pandulapeter.campfire.presentation.resources.ic_previous
@@ -89,7 +91,7 @@ private fun PageButtonsPill(
             onClick = { onTurn(page - 1) },
         )
         Text(
-            text = stringResource(Res.string.print_page, page + 1, pageCount),
+            text = plainTextResource(Res.string.print_page, (page + 1).grouped(), pageCount.grouped()),
             modifier = Modifier.widthIn(min = textWidth),
             style = pageCountStyle(),
             textAlign = TextAlign.Center,
@@ -119,7 +121,7 @@ internal fun pageButtonsWidthFor(pageCount: Int) = PAGE_BUTTON_SIZE * 2 + PAGE_B
 private fun pageCountTextWidth(pageCount: Int): Dp {
     val textMeasurer = rememberTextMeasurer()
     val style = pageCountStyle()
-    val text = stringResource(Res.string.print_page, pageCount, pageCount)
+    val text = plainTextResource(Res.string.print_page, pageCount.grouped(), pageCount.grouped())
     val density = LocalDensity.current.density
     return remember(textMeasurer, style, text, density) {
         val widestDigit = ('0'..'9').maxBy { textMeasurer.measure(it.toString(), style).size.width }

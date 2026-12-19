@@ -62,6 +62,7 @@ import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxLi
 import com.pandulapeter.campfire.presentation.ui.components.rememberSetlistDateText
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReviewRow
 import org.jetbrains.compose.resources.painterResource
 
@@ -110,7 +111,7 @@ internal fun ImportReviewRowItem(
         rememberSetlistDateText(row.setlistDate),
         row.setlistSongCount?.let { count -> pluralTextResource(Res.plurals.import_review_setlist_songs, count, count.grouped()) },
         // Said only where it differs: a setlist whose songs all arrive with it has nothing to warn about.
-        row.setlistSongsInImport?.takeIf { it != row.setlistSongCount }?.let { stringResource(Res.string.import_review_setlist_songs_in_import, it) },
+        row.setlistSongsInImport?.takeIf { it != row.setlistSongCount }?.let { plainTextResource(Res.string.import_review_setlist_songs_in_import, it.grouped()) },
         if (row.isConverted) stringResource(Res.string.import_report_converted) else null,
         row.imageCount.takeIf { it > 0 }?.let { count -> pluralTextResource(Res.plurals.import_review_images, count, count.grouped()) },
         row.leftOutImageCount.takeIf { it > 0 }?.let { count -> pluralTextResource(Res.plurals.import_review_images_left_out, count, count.grouped()) },

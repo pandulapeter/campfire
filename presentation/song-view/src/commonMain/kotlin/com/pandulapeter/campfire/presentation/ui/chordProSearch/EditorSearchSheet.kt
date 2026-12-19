@@ -48,6 +48,8 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_find_replace
 import com.pandulapeter.campfire.presentation.resources.ic_move_down
@@ -147,7 +149,7 @@ fun EditorSearchSheet(
                 suffix = {
                     MatchCount(
                         text = when {
-                            hasMatches -> stringResource(Res.string.song_editor_find_match_count, search.currentNumber, search.matchCount)
+                            hasMatches -> plainTextResource(Res.string.song_editor_find_match_count, search.currentNumber.grouped(), search.matchCount.grouped())
                             search.query.text.isNotEmpty() -> stringResource(Res.string.song_editor_find_no_matches)
                             else -> ""
                         },

@@ -11,6 +11,9 @@ package com.pandulapeter.campfire.presentation.ui.platform
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.pandulapeter.campfire.data.model.sync.SyncProgress
+import com.pandulapeter.campfire.presentation.localization.AppLocale
+import com.pandulapeter.campfire.presentation.localization.currentLanguage
+import com.pandulapeter.campfire.presentation.localization.grouped
 
 /**
  * Keeps a sync run alive and visible while the app is not the thing the user is looking at.
@@ -76,15 +79,17 @@ fun syncProgressBody(
 }
 
 /**
- * Puts the two counts into the sentence that carries them.
+ * Puts the two counts into the sentence that carries them, grouped as [language] writes a count: the app's language as
+ * it stands when the sentence is filled, which the process running a sync always has set (its UI set it), on Android
+ * after the app is swiped away too, since the service keeps that process.
  *
  * The placeholders are plain text rather than the localization plugin's `%1$d`, because this substitution has to
  * happen in two places the plugin cannot reach: it only formats inside a composable, and the Android sync service
  * renders the same sentence long after the composition that resolved it is gone (see `SyncNotification`). Keeping
  * the sentence itself in one place per language is worth more here than the plugin's formatting.
  */
-fun String.withSyncCounts(completed: Int, total: Int) = replace(COMPLETED_PLACEHOLDER, completed.toString())
-    .replace(TOTAL_PLACEHOLDER, total.toString())
+fun String.withSyncCounts(completed: Int, total: Int, language: AppLocale = currentLanguage.value) =
+    replace(COMPLETED_PLACEHOLDER, completed.grouped(language)).replace(TOTAL_PLACEHOLDER, total.grouped(language))
 
 private const val COMPLETED_PLACEHOLDER = "{completed}"
 private const val TOTAL_PLACEHOLDER = "{total}"

@@ -44,6 +44,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_next
 import com.pandulapeter.campfire.presentation.ui.components.labels.tagPillHeight
 import com.pandulapeter.campfire.presentation.ui.components.scaled
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 
 /**
  * One group of [SongInfoBody], a tile of its grouped list ([tileShape]) under its title, if it has one, with a count
@@ -210,7 +211,7 @@ private fun SongInfoGroupTitle(
     if (count > 1) {
         Text(
             modifier = Modifier.padding(start = 8.dp),
-            text = count.toString(),
+            text = count.grouped(),
             style = MaterialTheme.typography.labelLarge.scaled(fontScale),
             color = MaterialTheme.colorScheme.outline,
         )

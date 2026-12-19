@@ -30,6 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.layout.layoutId
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.songs_filters_show_all
 import com.pandulapeter.campfire.presentation.resources.songs_filters_show_less
@@ -91,7 +93,7 @@ internal fun <T : Any> FilterGroupChips(
                         text = if (expanded) {
                             stringResource(Res.string.songs_filters_show_less)
                         } else {
-                            stringResource(Res.string.songs_filters_show_all, items.size)
+                            plainTextResource(Res.string.songs_filters_show_all, items.size.grouped())
                         }
                     )
                 }

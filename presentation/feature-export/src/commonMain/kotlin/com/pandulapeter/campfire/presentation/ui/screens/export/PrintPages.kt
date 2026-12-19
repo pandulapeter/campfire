@@ -52,7 +52,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.print_page
 import com.pandulapeter.campfire.presentation.ui.components.DelayedLoadingIndicator
@@ -217,7 +218,7 @@ internal fun PrintPages(
             userScrollEnabled = isAtRest,
         ) { index ->
             val isShownPage = index == pagerState.currentPage
-            val pageLabel = stringResource(Res.string.print_page, index + 1, pageCount)
+            val pageLabel = plainTextResource(Res.string.print_page, (index + 1).grouped(), pageCount.grouped())
             // Keyed by the generation, not by the document, whose equality would compare every text on every page.
             AnimatedContent(
                 targetState = laidOut,

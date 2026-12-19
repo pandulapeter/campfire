@@ -48,6 +48,7 @@ import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.checklist_hidden
 import com.pandulapeter.campfire.presentation.resources.done
@@ -70,7 +71,7 @@ internal fun SongSelectionDoneButton(
     onClick: () -> Unit,
 ) {
     val done = pluralTextResource(Res.plurals.songs_selection_done, count, count.grouped())
-    val hidden = if (hiddenCount > 0) stringResource(Res.string.checklist_hidden, hiddenCount) else null
+    val hidden = if (hiddenCount > 0) plainTextResource(Res.string.checklist_hidden, hiddenCount.grouped()) else null
     val description = if (hidden == null) done else listOf(done, hidden).joinIsolated(" · ")
     val containerColor = FloatingActionButtonDefaults.containerColor
     // The last count is kept while the pill leaves with the last untick, rather than a zero being shown on its way out.
@@ -128,7 +129,7 @@ private fun SelectionCount(
         },
     ) { shownCount ->
         Text(
-            text = shownCount.toString(),
+            text = shownCount.grouped(),
             style = MaterialTheme.typography.labelMedium,
             color = textColor,
         )

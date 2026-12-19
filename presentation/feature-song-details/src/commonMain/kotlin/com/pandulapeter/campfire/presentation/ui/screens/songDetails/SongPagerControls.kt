@@ -43,6 +43,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_next
 import com.pandulapeter.campfire.presentation.resources.ic_previous
@@ -212,9 +214,9 @@ private fun SetlistPosition(
         val position = setlistSlots?.slotByPage?.getOrNull(page)
         Text(
             text = if (position != null) {
-                stringResource(Res.string.song_details_song_position, position + 1, setlistSlots.entryCount)
+                plainTextResource(Res.string.song_details_song_position, (position + 1).grouped(), setlistSlots.entryCount.grouped())
             } else {
-                stringResource(Res.string.song_details_song_position, page + 1, pageCount)
+                plainTextResource(Res.string.song_details_song_position, (page + 1).grouped(), pageCount.grouped())
             },
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

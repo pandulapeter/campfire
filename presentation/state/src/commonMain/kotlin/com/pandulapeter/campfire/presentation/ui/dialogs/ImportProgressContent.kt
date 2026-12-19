@@ -26,6 +26,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.importing.ImportProgress
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_progress_count
 import com.pandulapeter.campfire.presentation.resources.import_progress_wait
@@ -82,7 +84,7 @@ fun ImportProgressContent(
 
 @Composable
 private fun ImportProgressLine.text() = when (this) {
-    is ImportProgressLine.Files -> stringResource(Res.string.import_progress_count, completed, total)
+    is ImportProgressLine.Files -> plainTextResource(Res.string.import_progress_count, completed.grouped(), total.grouped())
     is ImportProgressLine.Bytes -> if (total == null) {
         stringResource(phase.bytesSoFarLabel, formattedSize(completed))
     } else {

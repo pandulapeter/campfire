@@ -11,7 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.components.checklist
 
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
-import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.checklist_hidden
 import com.pandulapeter.campfire.presentation.resources.checklist_selected
@@ -23,8 +24,8 @@ import com.pandulapeter.campfire.presentation.resources.checklist_selected
  */
 @Composable
 fun checklistHeading(checkedCount: Int, hiddenCount: Int): String {
-    val checked = stringResource(Res.string.checklist_selected, checkedCount)
-    return if (hiddenCount == 0) checked else listOf(checked, stringResource(Res.string.checklist_hidden, hiddenCount)).joinIsolated(" · ")
+    val checked = plainTextResource(Res.string.checklist_selected, checkedCount.grouped())
+    return if (hiddenCount == 0) checked else listOf(checked, plainTextResource(Res.string.checklist_hidden, hiddenCount.grouped())).joinIsolated(" · ")
 }
 
 /** How many of [checkedKeys] are the [key] of none of [items], the ones listed. */

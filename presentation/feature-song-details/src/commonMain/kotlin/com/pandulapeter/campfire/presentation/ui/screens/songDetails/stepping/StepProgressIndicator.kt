@@ -28,7 +28,8 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
+import com.pandulapeter.campfire.presentation.localization.plainTextResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.song_details_step_progress_page
 import com.pandulapeter.campfire.presentation.resources.song_details_step_progress_section
@@ -81,10 +82,10 @@ internal fun StepProgressIndicator(
     val isMirrored = isHorizontal && LocalLayoutDirection.current == LayoutDirection.Rtl
     val currentStop by remember(stepper) { derivedStateOf { stepper?.stopProgress?.roundToInt() ?: 0 } }
     val description = if (isShown) {
-        stringResource(
+        plainTextResource(
             if (stepper?.isSteppedByRow == true) Res.string.song_details_step_progress_page else Res.string.song_details_step_progress_section,
-            currentStop.coerceAtMost(stopCount - 1) + 1,
-            stopCount,
+            (currentStop.coerceAtMost(stopCount - 1) + 1).grouped(),
+            stopCount.grouped(),
         )
     } else {
         null
