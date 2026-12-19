@@ -104,14 +104,17 @@ internal class EditorFindTest {
 
     @Test
     fun `stepping to the previous match right after the window has become shorter keeps the editor open`() = runAppTest {
-        assertMenuEntryOpensOnSelection(Res.string.song_editor_find)
+        openEditorWithSelection()
         val field = onNode(hasSetTextAction() and !hasAnyAncestor(isDialog()))
+        // Read before the sheet opens: the field makes room under its last line for the sheet once that has settled, after
+        // a delay in real time, which a busy machine may spend before the next line of this test runs. The window only
+        // grows taller, so that the lines wrap as they did and the field is taller for that room alone.
+        val height = field.fetchSemanticsNode().size.height
+        assertMenuEntryOpensSearch(Res.string.song_editor_find)
         resizeWindow(TALL_WINDOW.width, TALL_WINDOW.height)
         waitForIdle()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() != null }
         val (first, total) = matchCount()!!
-        // The field makes room under its last line for the sheet once that has settled, after a delay in real time.
-        val height = field.fetchSemanticsNode().size.height
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { field.fetchSemanticsNode().size.height > height }
         // Stepped by hand, so that the match changes before the search has settled on how much of the shorter pane it leaves.
         mainClock.autoAdvance = false
@@ -147,7 +150,13 @@ internal class EditorFindTest {
         assertEquals(SELECTED, onNode(query).fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
     }
 
+    /** Picks [entry] from the menu of the editor with [SELECTED] selected in its field, and checks the search opens on it. */
     private fun AppTestScope.assertMenuEntryOpensOnSelection(entry: StringResource) {
+        openEditorWithSelection()
+        assertMenuEntryOpensSearch(entry)
+    }
+
+    private fun AppTestScope.openEditorWithSelection() {
         openEditor()
         val field = onNode(hasSetTextAction() and !hasAnyAncestor(isDialog()))
         field.performTouchInput { click() }
@@ -155,6 +164,9 @@ internal class EditorFindTest {
         val start = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text.indexOf(SELECTED)
         field.performTextInputSelection(TextRange(start, start + SELECTED.length))
         waitForIdle()
+    }
+
+    private fun AppTestScope.assertMenuEntryOpensSearch(entry: StringResource) {
         tap(hasContentDescription(string(Res.string.songs_actions)) and hasClickAction() and !hasAnyAncestor(isPopup()))
         tap(hasText(string(entry)) and hasClickAction() and hasAnyAncestor(isPopup()))
         val query = hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog())
@@ -176,7 +188,7 @@ internal class EditorFindTest {
     }
 }
 
-private val TALL_WINDOW = TestWindow(width = 800.dp, height = 1280.dp)
+private val TALL_WINDOW = TestWindow(width = TestWindow.PHONE.width, height = 1280.dp)
 private const val RISING_SUN_TITLE = "House of the Rising Sun"
 private const val SELECTED = "Rising"
 private const val TIMEOUT_MILLIS = 10_000L
