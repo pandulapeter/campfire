@@ -171,6 +171,7 @@ public object ChordProChords {
      * stands moved it by. [includeKey] adds the song's key first, [includeBracketedText] the brackets of its comments and
      * of its section, grid and tab labels, and [includeRecalls] the chorus a recall repeats, read where the recall stands.
      * [defersHiddenGrids] reads the lines of hidden grids, labels included, after the rest, each with its own offset.
+     * [namesOn] answers the names of one line, [chordNamesOn] unless a caller judges a line whole (the notation's vote).
      * [visit] answers whether to go on, so a caller looking for one name stops at the first that is.
      */
     internal fun visitChordNames(
@@ -179,13 +180,14 @@ public object ChordProChords {
         includeBracketedText: Boolean,
         includeRecalls: Boolean,
         defersHiddenGrids: Boolean = false,
+        namesOn: (ChordProLine) -> List<String> = ::chordNamesOn,
         visit: (name: String, offset: Int) -> Boolean,
     ) {
         var offset = 0
         val deferred = mutableListOf<Pair<ChordProLine, Int>>()
         fun visitAll(names: List<String>, at: Int = offset) = names.all { visit(it, at) }
         fun visitBrackets(text: String?, at: Int = offset) = !includeBracketedText || text == null || visitAll(bracketedNames(text), at)
-        fun visitLine(line: ChordProLine, at: Int) = visitBrackets(line.environmentLabel, at) && visitAll(chordNamesOn(line), at)
+        fun visitLine(line: ChordProLine, at: Int) = visitBrackets(line.environmentLabel, at) && visitAll(namesOn(line), at)
         fun visitBlocks(blocks: List<ChordProBlock>): Boolean = blocks.all { block ->
             when (block) {
                 is ChordProBlock.Section -> visitBrackets(block.label) && block.lines.all { line ->

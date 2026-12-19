@@ -228,7 +228,9 @@ public object ChordProParser {
                 // A tab is chords to the transposition as long as it has a staff to move or chord names over it.
                 hasChords = names.isNotEmpty() || (environment == TAB && ChordProTokens.isStaffLine(rawLine))
             }
-            if (isLookingForNotation) isGermanNotated = names.any(ChordProNotation::isGermanName)
+            if (isLookingForNotation) {
+                isGermanNotated = !(environment == TAB && ChordProTabTransposer.isTechniqueRow(names)) && names.any(ChordProNotation::isGermanName)
+            }
         }
         transposition.finish()
         val declared = metadata.build(transpose = transposition.wholeSong)

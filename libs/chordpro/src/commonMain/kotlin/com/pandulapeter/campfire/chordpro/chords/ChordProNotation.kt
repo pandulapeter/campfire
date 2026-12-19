@@ -283,8 +283,11 @@ public object ChordProNotation {
         ChordProChordNames.isChordName(chord) && ChordProChordNames.notes(chord).any { it.uppercase().startsWith(GERMAN_B_NATURAL) }
     }
 
-    /** Whether a file's song was written in German notation, which it says by using an `H` chord anywhere. */
-    internal fun isGermanNotated(song: ChordProSong) = ChordProChordRewriter.anyWrittenChordName(song, ::isGermanName)
+    /**
+     * Whether a file's song was written in German notation, which it says by using an `H` chord anywhere but in a tab's
+     * row of bare `H`s and `B`s, which is how a standard chart marks its hammer-ons and bends over a staff.
+     */
+    internal fun isGermanNotated(song: ChordProSong) = ChordProChordRewriter.anyNotationVote(song, predicate = ::isGermanName)
 
     /** Reads a German-notated chord into the notation the rest of the app works in. */
     internal fun fromGerman(name: String): String {
@@ -312,7 +315,7 @@ public object ChordProNotation {
     /** [song], its file written in [notation], in the app's own: English note names and ASCII accidentals. */
     internal fun normalized(song: ChordProSong, notation: ChordNotation): ChordProSong {
         val names = ChordProChordRewriter.writtenChordNames(song)
-        val german = notation == ChordNotation.GERMAN || names.any(::isGermanName)
+        val german = notation == ChordNotation.GERMAN || isGermanNotated(song)
         val hasLowercaseMinors = names.any { ChordProChordNames.lowercaseMinorExpanded(it) != null }
         if (!german && !hasLowercaseMinors && !hasLatinName(song) && names.none { SHARP_SIGN in it || FLAT_SIGN in it }) return song
         val rename = { name: String -> read(name, german) }

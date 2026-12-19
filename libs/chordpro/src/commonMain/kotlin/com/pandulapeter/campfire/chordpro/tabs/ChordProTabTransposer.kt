@@ -65,6 +65,16 @@ internal object ChordProTabTransposer {
     }
 
     /**
+     * Whether the chord names of one row over a staff, as [chordNames] answers them, are only the two technique letters
+     * that are also chord names: `H`, a hammer-on, and `B`, a bend, either one in parentheses too (`(H)`, which a chord
+     * name may be). Such a row says nothing about the notation a file is written in, since a standard chart marks its
+     * hammer-ons with the very letter a German one names its B with.
+     */
+    internal fun isTechniqueRow(names: List<String>) = names.isNotEmpty() && names.all { it.removeSurrounding("(", ")") in techniqueLetters }
+
+    private val techniqueLetters = setOf("H", "B")
+
+    /**
      * The positions of the fret numbers of a staff line: every run of digits that is not a repeat count, `x4` or, after
      * the last bar line, `4x`. Inside the staff a `3x` is a fret and a dead note on the next column, and moves. What
      * stands before [start] is skipped, the bars there still counted: it is how a string's number is left out with the

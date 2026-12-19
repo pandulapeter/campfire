@@ -17,10 +17,12 @@
   placed. **Every rewrite of chord names** (an import, a transposition, a notation change) keeps a chord's first
   character over its syllable or a tab chord row's column: spacing may change, alignment never, not even for an exact
   round trip. An import calls `convertText` too (standard to standard), so check every caller before changing it.
-- **A text is read in the notation it is declared in**, except that `H`/`h` makes a standard text German, and Latin
-  needs no declaring (no Latin name is a standard chord). `ChordProNotation.read` is the one reading path. A lowercase
-  root is minor, a lowercase bass a note. A Latin root in lowercase (`[fa]`, `[sibm]`) is read only where the place says
-  chord (a bracket, a grid cell, a key, `isLowercaseRead`), never by a reader guessing which words of a row are chords.
+- **A text is read in the notation it is declared in**, except that `H`/`h` makes a standard text German, but for a
+  tab's row of bare `H`s and `B`s (hammer-ons and bends), which never votes and is renamed by what the rest decides;
+  Latin needs no declaring (no Latin name is a standard chord). `ChordProNotation.read` is the one reading path. A
+  lowercase root is minor, a lowercase bass a note. A Latin root in lowercase (`[fa]`, `[sibm]`) is read only where the
+  place says chord (a bracket, a grid cell, a key, `isLowercaseRead`), never by a reader guessing which words of a row
+  are chords.
 - **Shown chords draw `♯` and `♭`** (`withAccidentalSigns`, after `toNotation`); anything typed, stored, copied, or
   exported keeps `#` and `b`, and every reader takes both.
 - Tab string names follow the notation; a system that could not come back exactly is left as written.

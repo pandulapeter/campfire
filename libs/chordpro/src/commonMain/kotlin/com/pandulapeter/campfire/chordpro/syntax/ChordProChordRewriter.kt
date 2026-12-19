@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
 import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabRetuner
+import com.pandulapeter.campfire.chordpro.tabs.ChordProTabTransposer
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProChordLinesAbove
 import com.pandulapeter.campfire.chordpro.model.ChordDefinition
@@ -176,6 +177,25 @@ internal object ChordProChordRewriter {
         var isFound = false
         visitWrittenChordNames(song) { name ->
             isFound = predicate(name)
+            !isFound
+        }
+        return isFound
+    }
+
+    /**
+     * Whether [predicate] holds for one of the [writtenChordNames] of [song] as [written] writes it, but for the names of a
+     * tab's row that, as [written] writes them, are a row of hammer-ons and bends ([ChordProTabTransposer.isTechniqueRow]):
+     * the vote on the notation a song is written in, which such a row has no say in. The row is judged by the names it
+     * will be written with, since a transposition decides with it whether what it writes is read back as German.
+     */
+    internal fun anyNotationVote(song: ChordProSong, written: (String) -> String = { it }, predicate: (String) -> Boolean): Boolean {
+        var isFound = false
+        val namesOn = { line: ChordProLine ->
+            val names = ChordProChords.chordNamesOn(line)
+            if (line is ChordProLine.Tab && ChordProTabTransposer.isTechniqueRow(names.map(written))) emptyList() else names
+        }
+        ChordProChords.visitChordNames(song, includeKey = true, includeBracketedText = false, includeRecalls = false, namesOn = namesOn) { name, _ ->
+            isFound = predicate(written(name))
             !isFound
         }
         return isFound

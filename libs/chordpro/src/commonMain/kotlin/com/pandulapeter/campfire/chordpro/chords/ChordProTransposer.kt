@@ -19,7 +19,6 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.ChordRewrite
-import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.anyWrittenChordName
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.keepingLowercaseMinors
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.keyWordOf
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.keyWords
@@ -114,9 +113,13 @@ public object ChordProTransposer {
         val flats = preferFlats ?: prefersFlats(song, semitones)
         val transposeName = { name: String -> transposeChord(name, semitones, flats, isBassSpelledByChord = preferFlats == null) }
         if (!isGermanNotated) return rewriteText(text, semitones, capo, keepingLowercaseMinors(transposeName))
-        val staysGermanNotated = anyWrittenChordName(song) { name ->
-            ChordProNotation.isGermanName(ChordProNotation.toGerman(transposeName(name)))
-        }
+        // Judged by the names as they will be written, a tab's row included: a row moved onto a lone `H` is a row of
+        // hammer-ons to the reader, so it cannot be what keeps the song German.
+        val staysGermanNotated = ChordProChordRewriter.anyNotationVote(
+            song = song,
+            written = { name -> ChordProNotation.toGerman(transposeName(name)) },
+            predicate = ChordProNotation::isGermanName,
+        )
         return rewriteText(
             text,
             semitones,

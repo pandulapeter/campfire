@@ -312,10 +312,74 @@ class ChordProNotationTest {
 
     @Test
     fun `the names of a staff in a file are read as standard ones whatever its chords look like`() {
-        val text = "{sot}\n  H\nB|--0--|\n{eot}"
+        val text = "[H]x\n{sot}\n  H\nB|--0--|\n{eot}"
 
-        assertEquals("{sot}\n  B\nB|--0--|\n{eot}", ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD))
+        assertEquals("[B]x\n{sot}\n  B\nB|--0--|\n{eot}", ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD))
         assertEquals(listOf("   B", "Bb|--0--|"), ChordProParser.parse("{sot}\n  H\nB|--0--|\n{eot}", ChordNotation.GERMAN).tabLines())
+    }
+
+    @Test
+    fun `a row of hammer-ons over a tab does not make a standard song German`() {
+        listOf("       H     H", "  H   B").forEach { row ->
+            val text = "[Bm]Some line\n{sot}\n$row\ne|---5-7---5-7---|\n{eot}"
+
+            assertEquals(text, ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD), row)
+            assertEquals(listOf("Bm"), ChordProParser.parse(text).chordNames(), row)
+            assertEquals("Bm", ChordProParser.summarize("{key: Bm}\n$text").metadata.key, row)
+        }
+    }
+
+    @Test
+    fun `a German chord row over a staff still makes its song German`() {
+        listOf("  E   A   H7" to "  E   A   B7", "  E   A   H" to "  E   A   B").forEach { (row, converted) ->
+            assertEquals(
+                "[Bb]x\n{sot}\n$converted\ne|--0--|\n{eot}",
+                ChordProNotation.convertText("[B]x\n{sot}\n$row\ne|--0--|\n{eot}", ChordNotation.STANDARD, ChordNotation.STANDARD),
+                row,
+            )
+        }
+    }
+
+    @Test
+    fun `a German song keeps reading its row of H in German`() {
+        assertEquals(
+            "[B7]la [Bb]lo\n{sot}\n  B\ne|--0--|\n{eot}",
+            ChordProNotation.convertText("[H7]la [B]lo\n{sot}\n  H\ne|--0--|\n{eot}", ChordNotation.STANDARD, ChordNotation.STANDARD),
+        )
+    }
+
+    @Test
+    fun `only a tab row of bare H and B letters is kept out of the notation vote`() {
+        // Each row shape a tab holds, with the rest of its song, and whether the song is read as German: the text, the
+        // parsed song, and the library summary all have to agree, since an import and an editor save write what they read.
+        val staff = "e|--0--2--|"
+        val cases = listOf(
+            // Hammer-ons and bends in a standard song.
+            "[B]x\n{sot}\n  H     H\n$staff\n{eot}" to false,
+            "[B]x\n{sot}\n  H   B\n$staff\n{eot}" to false,
+            "[B]x\n{sot}\n  (H)\n$staff\n{eot}" to false,
+            // Techniques written with letters that are no chord make their row prose.
+            "[B]x\n{sot}\n  h  p  h\n$staff\n{eot}" to false,
+            "[B]x\n{sot}\n  H  P  H\n$staff\n{eot}" to false,
+            "[B]x\n{sot}\n  H  S\n$staff\n{eot}" to false,
+            // A standard chord row over a staff.
+            "[B]x\n{sot}\n  Bm  G  D\n$staff\n{eot}" to false,
+            // A German chord row over a staff, with and without an H over the lyrics.
+            "[Hm]x [B]y\n{sot}\n  Hm  G  D\n$staff\n{eot}" to true,
+            "[B]x\n{sot}\n  Hm  G  B  A\n$staff\n{eot}" to true,
+            "[B]x\n{sot}\n  E  A  H\n$staff\n{eot}" to true,
+            // One bare chord a system and no other H: read as standard, the price of keeping hammer-ons out.
+            "[B]x\n{sot}\n  H\n$staff\n\n  B\n$staff\n{eot}" to false,
+            // A chord name sharing a row with hammer-ons still votes, as a chord row does.
+            "[B]x\n{sot}\n  G     H   H\n$staff\n{eot}" to true,
+        )
+        cases.forEach { (text, isGerman) ->
+            val lyricChord = if (isGerman) "Bb" else "B"
+            assertEquals(isGerman, ChordProNotation.isGermanNotated(ChordProParser.parseAsWritten(text)), text)
+            assertEquals(lyricChord, ChordProParser.parse(text).chordNames().last(), text)
+            assertEquals(lyricChord, ChordProParser.summarize("{key: B}\n$text").metadata.key, text)
+            assertEquals(isGerman, ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD) != text, text)
+        }
     }
 
     @Test

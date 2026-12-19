@@ -1437,6 +1437,7 @@ class ChordProParserTest {
             "{start_of_grid}\n| H . B . |\n{end_of_grid}",
             "{start_of_grid}\nH | C . |\n{end_of_grid}",
             "{start_of_tab}\n H   B\ne|--1h2--|\n{end_of_tab}",
+            "{start_of_tab}\n E   H7\ne|--1h2--|\n{end_of_tab}",
             "{start_of_abc}\n[H] abc\n{end_of_abc}",
             "{comment: [H] here}",
             "# [H] comment",

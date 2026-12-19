@@ -848,6 +848,15 @@ class ChordProTransposerTest {
     }
 
     @Test
+    fun `a German song whose only H after a move is a lone one over a tab is written in standard`() {
+        val moved = ChordProTransposer.transposeText("[Hm]x [Ab]y\n{sot}\n  A\ne|--0--|\n{eot}", 2, preferFlats = true)
+        val song = ChordProParser.parse(moved)
+
+        assertEquals(listOf("Dbm", "Bb"), song.chordNames())
+        assertEquals("B", song.tabLines().first().trim())
+    }
+
+    @Test
     fun `transposing the model moves the frets of a tab section`() {
         val song = ChordProTransposer.transpose(ChordProParser.parse("{key: Am}\n\n{sot}\n  Am\ne|--0--3--|\n{eot}"), 2)
 
