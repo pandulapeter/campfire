@@ -75,6 +75,37 @@ class DropboxFilesTest {
     }
 
     @Test
+    fun `a file a later listing page says is deleted is not listed`() = runTest {
+        var pages = 0
+        val provider = dropboxProvider {
+            pages++
+            if (pages == 1) {
+                respondJson(
+                    """{"entries":[
+                        {".tag":"file","name":"a.cho","path_lower":"/songs/a.cho","rev":"r1"},
+                        {".tag":"file","name":"b.cho","path_lower":"/songs/b.cho","rev":"r2"},
+                        {".tag":"file","name":"summer.setlist.json","path_lower":"/setlists/summer.setlist.json","rev":"r3"},
+                        {".tag":"file","name":"index.json","path_lower":"/index.json","rev":"r4"}
+                    ],"cursor":"next page","has_more":true}""",
+                )
+            } else {
+                respondJson(
+                    """{"entries":[
+                        {".tag":"deleted","name":"a.cho","path_lower":"/songs/a.cho"},
+                        {".tag":"deleted","name":"setlists","path_lower":"/setlists"},
+                        {".tag":"deleted","name":"index.json","path_lower":"/index.json"}
+                    ],"cursor":"","has_more":false}""",
+                )
+            }
+        }
+
+        val listing = provider.list()
+
+        assertEquals(listOf("b.cho"), listing.files.map { it.name })
+        assertEquals(emptyMap(), listing.documentRevisions)
+    }
+
+    @Test
     fun `an upload with an expected revision asks Dropbox to update exactly that revision`() = runTest {
         var argument: JsonElement? = null
         val provider = dropboxProvider { request ->

@@ -19,9 +19,7 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.SyncProvider
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationRequest
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteAuthorizationResponse
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteDeletion
-import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteFile
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteListing
-import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteSharedFile
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteWriteResult
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.OAuthTokens
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.SyncCredentialsDocument
@@ -240,18 +238,14 @@ internal class DropboxSyncProvider(
     // Files
 
     override suspend fun list(): RemoteListing {
-        val files = mutableListOf<RemoteFile>()
-        val documents = mutableMapOf<String, String>()
-        val sharedFiles = mutableListOf<RemoteSharedFile>()
+        val entries = mutableMapOf<String, DropboxEntry>()
         var response = requests.rpc(
             url = LIST_FOLDER_URL,
             body = """{"path":"","recursive":true,"include_deleted":false}""",
             deserializer = DropboxListFolderResponse.serializer(),
             browserTimeoutMillis = DropboxTransport.LISTING_BROWSER_TIMEOUT_MILLIS,
         )
-        files += response.entries.toRemoteFiles(collections)
-        documents += response.entries.toDocumentRevisions()
-        sharedFiles += response.entries.toSharedFiles()
+        entries.applyListingPage(response.entries)
         while (response.hasMore) {
             // Without a cursor the next page would be asked for as page "", which Dropbox would not have sent.
             if (response.cursor.isEmpty()) throw SyncNetworkException("Dropbox's listing named no next page.")
@@ -261,15 +255,14 @@ internal class DropboxSyncProvider(
                 deserializer = DropboxListFolderResponse.serializer(),
                 browserTimeoutMillis = DropboxTransport.LISTING_BROWSER_TIMEOUT_MILLIS,
             )
-            files += response.entries.toRemoteFiles(collections)
-            documents += response.entries.toDocumentRevisions()
-            sharedFiles += response.entries.toSharedFiles()
+            entries.applyListingPage(response.entries)
         }
+        val listed = entries.values.toList()
         return RemoteListing(
-            files = files,
+            files = listed.toRemoteFiles(collections),
             cursor = response.cursor.ifEmpty { null },
-            documentRevisions = documents,
-            sharedFiles = sharedFiles,
+            documentRevisions = listed.toDocumentRevisions(),
+            sharedFiles = listed.toSharedFiles(),
         )
     }
 

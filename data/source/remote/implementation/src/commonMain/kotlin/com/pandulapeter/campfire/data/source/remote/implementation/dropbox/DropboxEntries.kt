@@ -13,6 +13,22 @@ import com.pandulapeter.campfire.data.model.library.SyncCollections
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteFile
 import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteSharedFile
 
+/**
+ * Applies a listing's next [page] to what its earlier pages listed, by `path_lower`. Dropbox's pages are a log read in
+ * order: a later page may hold a file's deletion, or a folder's, made while the earlier pages were read, which removes the
+ * file listed before (a folder's, every entry under it), so the listing does not name a file the feed past its cursor
+ * will never report gone.
+ */
+internal fun MutableMap<String, DropboxEntry>.applyListingPage(page: List<DropboxEntry>) = page.forEach { entry ->
+    if (entry.tag == "deleted") {
+        remove(entry.pathLower)
+        val folder = entry.pathLower + "/"
+        keys.removeAll { it.startsWith(folder) }
+    } else {
+        this[entry.pathLower] = entry
+    }
+}
+
 internal fun List<DropboxEntry>.toRemoteFiles(collections: SyncCollections) = mapNotNull { entry ->
     if (entry.tag != "file") return@mapNotNull null
     val kind = entry.collectionIn(collections) ?: return@mapNotNull null
