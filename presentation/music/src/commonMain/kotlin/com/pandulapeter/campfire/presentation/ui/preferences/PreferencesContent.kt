@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,10 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomePlaybackSection
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSection
+import com.pandulapeter.campfire.presentation.ui.settingsPage.LocalStickySectionTitles
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SECTION_GAP
+import com.pandulapeter.campfire.presentation.ui.settingsPage.rememberStickySectionTitles
+import com.pandulapeter.campfire.presentation.ui.settingsPage.stickySectionTitlesViewport
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
@@ -42,7 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
  * crossfading into another as it is picked, scrolled above those buttons ([PreferencesFrame]).
  *
  * @param scrollStates One for each page, so that each keeps its own position and the outgoing one fades out where it
- *   was; its edges fade into [fadeColor].
+ *   was; its bottom edge fades into [fadeColor], which its sections' pinned titles paint behind themselves at its top.
  * @param selectedPage Shown only while it is one of [pages]; a page whose feature has just been switched off gives way
  *   to the first one (see [shownPreferencesPage]).
  */
@@ -70,33 +74,42 @@ fun PreferencesContent(
         transitionSpec = { fadeIn(fadeSpec).togetherWith(fadeOut(fadeSpec)).using(SizeTransform { _, _ -> snap() }) },
     ) { page ->
         val scrollState = scrollStates.getValue(page)
+        val stickyTitles = rememberStickySectionTitles(scrollState = scrollState, backgroundColor = fadeColor)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fadingVerticalEdges(scrollState, fadeColor)
+                .stickySectionTitlesViewport(stickyTitles)
+                // Only at the bottom: at the top the rows fade out under their section's pinned title.
+                .fadingVerticalEdges(
+                    scrolledFromTop = { 0 },
+                    scrolledFromBottom = { scrollState.maxValue - scrollState.value },
+                    backgroundColor = fadeColor,
+                )
                 .bounceVerticalScroll(scrollState)
                 .padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
         ) {
-            when (page) {
-                PreferencesPage.GENERAL -> GeneralPreferencesPage(
-                    userPreferences = userPreferences,
-                    preferencesController = preferencesController,
-                    isPerformanceModeEnabled = isPerformanceModeEnabled,
-                    showDialog = showDialog,
-                )
-                PreferencesPage.SONG -> SongPreferencesPage(userPreferences = userPreferences, preferencesController = preferencesController)
-                PreferencesPage.CHORDS -> ChordsPreferencesPage(
-                    userPreferences = userPreferences,
-                    preferencesController = preferencesController,
-                    showDialog = showDialog,
-                )
-                PreferencesPage.METRONOME -> MetronomePlaybackSection(metronomeController = metronomeController)
-                PreferencesPage.BACKING -> BackingSection(
-                    metronomeController = metronomeController,
-                    tunerController = tunerController,
-                    userPreferences = userPreferences,
-                )
+            CompositionLocalProvider(LocalStickySectionTitles provides stickyTitles) {
+                when (page) {
+                    PreferencesPage.GENERAL -> GeneralPreferencesPage(
+                        userPreferences = userPreferences,
+                        preferencesController = preferencesController,
+                        isPerformanceModeEnabled = isPerformanceModeEnabled,
+                        showDialog = showDialog,
+                    )
+                    PreferencesPage.SONG -> SongPreferencesPage(userPreferences = userPreferences, preferencesController = preferencesController)
+                    PreferencesPage.CHORDS -> ChordsPreferencesPage(
+                        userPreferences = userPreferences,
+                        preferencesController = preferencesController,
+                        showDialog = showDialog,
+                    )
+                    PreferencesPage.METRONOME -> MetronomePlaybackSection(metronomeController = metronomeController)
+                    PreferencesPage.BACKING -> BackingSection(
+                        metronomeController = metronomeController,
+                        tunerController = tunerController,
+                        userPreferences = userPreferences,
+                    )
+                }
             }
         }
     }

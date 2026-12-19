@@ -17,7 +17,7 @@
   stands on their line wherever its words fit beside them whole (never broken inside a word), else under it, Chart
   pushing Backing style out. Nothing else is pinned (the 360 × 640 dp budget). The page runs on under them, gone under
   the titles and fading in below, masked, never painted over or given a background: the play button's halo is behind
-  it. A held section stays below the pinned title.
+  it. A held section stays below the pinned title. A press on a title takes the page to its part, with no feedback.
 - **One page, all in sight** (the owner's, over tabs): Style and Chart scrolling together; none scrolls by itself.
 - **No Text view** (the owner's): everything a user edits is a control of the page; what the format allows beyond
   them (comments, a track's name or attributes, a step's modifiers, a strum row, lyrics, tabs, tunes, `{define}`s) is

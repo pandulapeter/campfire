@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
@@ -44,7 +46,9 @@ import kotlinx.coroutines.launch
  * either width slides the title between the two.
  *
  * This is the title's place in the page, which writes its measures into the [state] and draws only while the title is
- * not pinned; [isCopy] is the copy drawn over the page while it is, which always draws and writes nothing.
+ * not pinned; [isCopy] is the copy drawn over the page while it is, which always draws and writes nothing. The copy is
+ * also what a press lands on wherever the title is ([onClick]), its words alone taking it, with no feedback of their own
+ * and no stop for the keyboard, as a title that happens to take the page somewhere.
  */
 @Composable
 internal fun PinnedPartTitle(
@@ -54,6 +58,7 @@ internal fun PinnedPartTitle(
     endPadding: Dp,
     state: PinnedPartTitleState,
     isCopy: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
@@ -62,7 +67,13 @@ internal fun PinnedPartTitle(
     }
     Layout(
         modifier = if (isCopy) modifier else modifier.drawWithContent { if (!state.isDrawnPinned()) drawContent() },
-        content = { SettingsSectionTitle(text = text, contentPadding = PaddingValues(start = startPadding)) },
+        content = {
+            SettingsSectionTitle(
+                modifier = if (onClick == null) Modifier else Modifier.pointerInput(onClick) { detectTapGestures { onClick() } },
+                text = text,
+                contentPadding = PaddingValues(start = startPadding),
+            )
+        },
         measurePolicy = measurePolicy,
     )
 }

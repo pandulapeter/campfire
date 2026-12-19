@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -25,6 +26,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
 import com.pandulapeter.campfire.presentation.resources.backing_style
 import com.pandulapeter.campfire.presentation.ui.components.list.placedLayer
+import kotlinx.coroutines.launch
 
 /**
  * The Backing screen's pinned titles, drawn over its page and under its transport: the copies of the two
@@ -37,6 +39,7 @@ internal fun PinnedPartTitlesOverlay(
     titles: PinnedPartTitles,
     contentPadding: PaddingValues,
 ) = Box(modifier = Modifier.clearAndSetSemantics {}) {
+    val scope = rememberCoroutineScope()
     val layoutDirection = LocalLayoutDirection.current
     val startPadding = contentPadding.calculateStartPadding(layoutDirection) + PART_TITLE_MARGIN
     val endPadding = contentPadding.calculateEndPadding(layoutDirection) + PART_TITLE_MARGIN
@@ -50,6 +53,7 @@ internal fun PinnedPartTitlesOverlay(
         endPadding = endPadding,
         state = titles.style,
         isCopy = true,
+        onClick = { scope.launch { titles.scrollToStyle() } },
     )
     PinnedPartTitle(
         modifier = Modifier
@@ -61,6 +65,7 @@ internal fun PinnedPartTitlesOverlay(
         endPadding = endPadding,
         state = titles.chart,
         isCopy = true,
+        onClick = { scope.launch { titles.scrollToChart() } },
     )
 }
 

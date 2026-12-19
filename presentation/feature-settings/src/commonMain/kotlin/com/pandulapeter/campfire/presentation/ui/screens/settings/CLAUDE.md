@@ -37,6 +37,10 @@ beside the selected page; the layouts crossfade across the breakpoint.
 - **Each page is one column**, capped at `THEME_COLOR_CHOICE_WIDTH`, at every width: two columns made tabs look unlike
   each other and change with window width. Sections may sit side by side (`ui/settingsPage/`).
 - Every section is titled, has no background, and no tab uses a card.
+- **A section's title is pinned** while its rows are read (the owner's, as the lists' section headers are; the
+  Preferences sheet's pages and the Metronome's too, `ui/settingsPage`'s `StickySectionTitles`): it paints the page's
+  color behind itself and fades it out below, so the page has no top fade of its own. A press takes the page to the
+  section's start, with no feedback and no focus stop: a title, never a control.
 - A `verticalScroll`, not a lazy list: **every row is first composed in its current state**; rows that come and go use
   `AnimatedSettingsRow`, which keeps the last value while leaving.
 - Sync waiting for the user puts a dot on the Library tab instead of opening it, read through a flow of its own so

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,10 +80,26 @@ fun SettingsPage(
 ) {
     val sections = listOfNotNull(section, secondSection)
     val columnCount = if (sectionColumns >= sections.size) sections.size else 1
+    val backgroundColor = MaterialTheme.colorScheme.background
+    val topInset = contentPadding.calculateTopPadding()
+    // A page that starts with its sections pins their titles, each fading the rows out under itself; one that starts
+    // with a header has rows no title stands over, and fades out at its top edge as a whole.
+    val stickyTitles = if (header == null && sections.isNotEmpty()) {
+        rememberStickySectionTitles(scrollState = scrollState, backgroundColor = backgroundColor, pinTop = topInset, startRoom = PAGE_TOP_PADDING)
+    } else {
+        null
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
-            .fadingTopEdge(scrollState, MaterialTheme.colorScheme.background, height = topEdgeFadeHeight(contentPadding.calculateTopPadding()))
+            .then(
+                when {
+                    stickyTitles == null -> Modifier.fadingTopEdge(scrollState, backgroundColor, height = topEdgeFadeHeight(topInset))
+                    // The titles are pinned under the status bar, and what leaves past them fades out through its room.
+                    topInset > 0.dp -> Modifier.stickySectionTitlesViewport(stickyTitles).fadingTopEdge(scrollState, backgroundColor, height = topInset)
+                    else -> Modifier.stickySectionTitlesViewport(stickyTitles)
+                },
+            )
             .bounceVerticalScroll(scrollState)
             // Asked while measuring rather than while composing, since the bottom follows the keyboard of a sheet's field.
             .padding(contentPadding.only(start = true, top = true, end = true, bottom = true, extraTop = PAGE_TOP_PADDING, extraBottom = 16.dp)),
@@ -100,7 +117,9 @@ fun SettingsPage(
                 content = header,
             )
         }
-        SectionColumns(sections = sections, isSideBySide = columnCount > 1, isCentered = isCentered)
+        CompositionLocalProvider(LocalStickySectionTitles provides stickyTitles) {
+            SectionColumns(sections = sections, isSideBySide = columnCount > 1, isCentered = isCentered)
+        }
     }
 }
 

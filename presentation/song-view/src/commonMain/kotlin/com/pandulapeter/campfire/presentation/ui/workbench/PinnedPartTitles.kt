@@ -52,6 +52,14 @@ internal class PinnedPartTitles(
             chartPinnedBottom = chart.pinnedBottom,
             fadeHeight = fadeHeight,
         )
+
+    /** Takes the page to its start, where the style's part begins. */
+    suspend fun scrollToStyle() = scrollState.animateScrollTo(0)
+
+    /** Takes the page to where the chart's title has just come to rest in the pinned place, the style's part gone above it. */
+    suspend fun scrollToChart() {
+        if (chartTop != Int.MAX_VALUE) scrollState.animateScrollTo(chartTop - chart.pinTop)
+    }
 }
 
 /**

@@ -25,17 +25,29 @@ import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLI
  *
  * The rows lie on the screen itself rather than on a card of their own, so a row's ripple and its text keep the
  * keylines of the app bar and of every list in the app.
+ *
+ * On a page that pins its titles ([LocalStickySectionTitles]: the settings tabs, the Preferences' pages, the
+ * Metronome) the title stays at the page's top while its rows are read ([StickySettingsSection]).
  */
 @Composable
 fun SettingsSection(
     modifier: Modifier = Modifier,
     title: String,
     content: @Composable ColumnScope.() -> Unit,
-) = Column(modifier = modifier.fillMaxWidth()) {
-    // Close to the first row, which pads itself like a list item: the gap between two stacked sections is what sets
-    // the title apart from the section above it.
-    SettingsSectionTitle(text = title, contentPadding = TITLE_PADDING)
-    content()
+) {
+    val stickyTitles = LocalStickySectionTitles.current
+    if (stickyTitles != null) {
+        StickySettingsSection(modifier = modifier, title = title, titlePadding = TITLE_PADDING, titles = stickyTitles, content = content)
+    } else {
+        Column(modifier = modifier.fillMaxWidth()) {
+            SettingsSectionTitle(text = title, contentPadding = TITLE_PADDING)
+            content()
+        }
+    }
 }
 
+/**
+ * Close to the first row, which pads itself like a list item: the gap between two stacked sections is what sets the
+ * title apart from the section above it.
+ */
 private val TITLE_PADDING = PaddingValues(start = LIST_ITEM_KEYLINE, end = LIST_ITEM_KEYLINE, top = 8.dp)
