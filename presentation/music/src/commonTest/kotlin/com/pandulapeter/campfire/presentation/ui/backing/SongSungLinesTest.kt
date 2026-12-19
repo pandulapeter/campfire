@@ -126,4 +126,20 @@ class SongSungLinesTest {
             assertNull(heardOf(text, line, loopBar = 1, beat = 3).first, line)
         }
     }
+
+    @Test
+    fun `a verse number or quote mark before the first chord is no lead-in`() {
+        listOf("2. \"[G]Give me a [D]home", "\u201C[G]Give me a [D]home", "3) [G]Give me a [D]home").forEach { line ->
+            val text = listOf(
+                "{start_of_grid: Riff}", "| G . . . | D . . . |", "{end_of_grid}", "",
+                "{start_of_verse}", "{x_campfire_over: Riff}", line, "{end_of_verse}",
+            ).joinToString("\n")
+            assertNull(heardOf(text, line, loopBar = 1, beat = 3).first, line)
+        }
+        val numbered = listOf(
+            "{start_of_grid: Riff}", "| G . . . | D . . . |", "{end_of_grid}", "",
+            "{start_of_verse}", "{x_campfire_over: Riff}", "99 [G]bottles of [D]beer", "{end_of_verse}",
+        ).joinToString("\n")
+        assertEquals(SungHeard(sung = 0, occurrence = 0, line = 0, chord = null) to "99 ", heardOf(numbered, "99 bottles of beer", loopBar = 1, beat = 2))
+    }
 }

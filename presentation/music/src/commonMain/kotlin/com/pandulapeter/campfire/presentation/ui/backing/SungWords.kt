@@ -93,16 +93,22 @@ internal fun pickupWordsOf(lines: List<ChordProLine>, bars: SungBars): List<Sung
 /**
  * The words a section opens with before the first chord of [bars], its play's first (`Oh, [G]give me a home`): sung while
  * the play before it still sounds, in the page's chord colour, as that play's chord is none of this section's. Null where
- * there are none: the chord opens its line, a line of words stands before it (a part of the song, never a lead-in), or
- * the section opens with pickups, which are placed by their chords ([pickupWordsOf]).
+ * there are none: the chord opens its line or follows nothing sung (a verse number such as `2.` or `3)`, a quote mark,
+ * no letter or digit), a line of words stands before it (a part of the song, never a lead-in), or the section opens
+ * with pickups, which are placed by their chords ([pickupWordsOf]).
  */
 internal fun leadInWordsOf(lines: List<ChordProLine>, bars: SungBars): SungWords? {
     val first = bars.chords.firstOrNull()?.takeIf { bars.pickups.isEmpty() } ?: return null
     val place = lines.placeOf(first.line, first.chord)
     val line = lines[first.line] as? ChordProLine.Lyrics ?: return null
-    if (line.text.take(place.position).isBlank() || lines.take(first.line).any { it is ChordProLine.Lyrics && it.text.isNotBlank() }) return null
+    if (!line.text.take(place.position).isSung() || lines.take(first.line).any { it is ChordProLine.Lyrics && it.text.isNotBlank() }) return null
     return SungWords(from = SungWordPlace.startOf(first.line), until = place, color = null)
 }
+
+/** Whether these words before a line's first chord hold something sung: a letter or a digit past a verse number. */
+private fun String.isSung() = replaceFirst(VERSE_NUMBER, "").any { it.isLetterOrDigit() }
+
+private val VERSE_NUMBER = Regex("""^\s*\d+[.)]""")
 
 private fun List<ChordProLine>.chordOf(line: Int, chord: Int) = (getOrNull(line) as? ChordProLine.Lyrics)?.chords?.getOrNull(chord)
 
