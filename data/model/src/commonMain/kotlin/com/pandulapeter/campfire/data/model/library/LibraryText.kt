@@ -15,9 +15,9 @@ package com.pandulapeter.campfire.data.model.library
  * is read as Windows-1250 where its bytes clearly say Hungarian or Polish, as ISO-8859-2 where they say Polish written
  * by a Unix tool ([codePage]), and as Windows-1252, which is what every other Western text file is, otherwise. Any of
  * them is better than a row of replacement characters, and the right one is what keeps the next save from writing a
- * misreading back over the user's accents. Shared by the storage layer and the import, so that a file reads the same whether it was
- * dropped into the library folder or imported. A UTF-8 file with a few stray code-page bytes in it keeps its UTF-8 and
- * reads only those bytes through the code page ([decodeUtf8OrCodePage]).
+ * misreading back over the user's accents. Shared by the storage layer and the import, so that a file reads the same
+ * whether it was dropped into the library folder or imported. A UTF-8 file with a few stray code-page bytes in it keeps
+ * its UTF-8 and reads only those bytes through the code page ([decodeUtf8OrCodePage]).
  *
  * Byte order marks at the start are stripped - a file that went through two tools that each added one has two -
  * because editors on Windows like to prefix UTF-8 files with one and it is not part of the content.
@@ -36,9 +36,8 @@ fun ByteArray.decodeImportedSongText(): String = decodeLibraryText().trimEnd('\u
 
 /**
  * UTF-8 where the bytes are UTF-8. A file that is not is read through a code page, the whole of it where it is a
- * code-page file (the one [codePage] picks) - but a UTF-8 file with a few stray
- * bytes in it, a line pasted from an old document into a songbook, keeps every character that is UTF-8 and reads only
- * the stray bytes through the code page. Decided whole, one such byte would turn every accented letter of two hundred
+ * code-page file (the one [codePage] picks) - but a UTF-8 file with a few stray bytes in it, a line pasted from an old
+ * document into a songbook, keeps every character that is UTF-8 and reads only the stray bytes through the code page. Decided whole, one such byte would turn every accented letter of two hundred
  * songs into two Latin-1 ones, which the first save then writes back as the song. The file counts as UTF-8 with stray
  * bytes when it has at least as many well-formed multi-byte characters as stray bytes: a real code-page file almost
  * never holds a well-formed multi-byte sequence, and where it does by accident, its accented letters outnumber it.
@@ -150,9 +149,9 @@ private fun ByteArray.decodeCodePage(codePage: CodePage) = buildString(size) {
 
 /**
  * Which code page wrote a file that is not UTF-8: Windows-1250 rather than 1252 where it can only be Hungarian or
- * Polish, and ISO-8859-2 where it is Polish written on the bytes only that one uses. Windows-1250 and 1252 agree on most accented letters and
- * nothing in the bytes says which one wrote them, so only what cannot be anything else counts: the Hungarian
- * double acute (`ő`, `ű`) next to an `á` or `í` somewhere in the text, or a Polish letter (`ą`, `ł`, `ż`, `ź`)
+ * Polish, and ISO-8859-2 where it is Polish written on the bytes only that one uses. Windows-1250 and 1252 agree on most
+ * accented letters and nothing in the bytes says which one wrote them, so only what cannot be anything else counts: the
+ * Hungarian double acute (`ő`, `ű`) next to an `á` or `í` somewhere in the text, or a Polish letter (`ą`, `ł`, `ż`, `ź`)
  * right after another letter, where 1252 has `¹`, `³`, `¿` and `Ÿ`, which never follow a letter in Western text.
  * One letter that neither language uses and the Western ones do (`à`, `ã`, `è`, `ä`, `ç`…) settles it for 1252:
  * it is what tells a Portuguese `õ`, a French `û` or an Estonian `õ` from a Hungarian one. Czech, Slovak and

@@ -143,8 +143,8 @@ class SongBackingPlayback(
     /**
      * Pauses the song [fileName] where its backing plays: stopped, remembering the bar heard ([paused]), the bar it was
      * moved to while that is still to come (a section pressed and not yet reached), or during the count-in the bar it was
-     * started at. A tab looping alone, which has no place in the song to come back to,
-     * stops instead; nothing where another song plays.
+     * started at. A tab looping alone, which has no place in the song to come back to, stops instead; nothing where another
+     * song plays.
      */
     fun pause(fileName: String) {
         if (_song.value != fileName) return

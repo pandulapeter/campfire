@@ -30,8 +30,8 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
  * primary color, as the Backing screen's play button is, which sets it apart from the step buttons beside it and reads
  * as what plays. It is there from the screen's first frame where the song has a backing, then comes and goes with the
  * song's backing ([isVisible]) as the pager turns, the step buttons giving way. A press tells [onPressed] (which ends its
- * halo for good, `SongBackingInvitation`), [onCentered] hears where its middle is in the window, and [onShownChange] whether it
- * stands whole on the screen, done arriving, which the halo waits for.
+ * halo for good, `SongBackingInvitation`), [onCentered] hears where its middle is in the window, and [onShownChange]
+ * whether it stands whole on the screen, done arriving, which the halo waits for.
  */
 @Composable
 internal fun SongBackingButton(
