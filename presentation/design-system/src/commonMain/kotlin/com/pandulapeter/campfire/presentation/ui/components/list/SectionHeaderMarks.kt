@@ -14,6 +14,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -61,7 +63,7 @@ internal fun SectionHeaderIcon(icon: Painter?, contentDescription: String?) {
 
 /**
  * The chevron after a folding [SectionHeader]'s name, the app bar title's own, pointing down while the section is folded
- * away and turning to point up as it opens. It leaves, giving its room to the name, while a click would not fold the
+ * away and turning to point up as it opens. It leaves, shrinking into its own center, while a click would not fold the
  * section ([isShown]), and is back once one would.
  */
 @Composable
@@ -69,8 +71,8 @@ internal fun SectionHeaderChevron(isExpanded: Boolean, isShown: Boolean) {
     val rotation by animateFloatAsState(if (isExpanded) 180f else 0f)
     AnimatedVisibility(
         visible = isShown,
-        enter = fadeIn() + expandHorizontally(),
-        exit = fadeOut() + shrinkHorizontally(),
+        enter = fadeIn() + scaleIn(),
+        exit = fadeOut() + scaleOut(),
     ) {
         AppBarTitleChevron(modifier = Modifier.padding(start = 2.dp).graphicsLayer { rotationZ = rotation })
     }
