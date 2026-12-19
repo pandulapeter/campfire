@@ -36,6 +36,19 @@ internal fun tabLitBoxOf(row: List<TabRowLine>, bar: TabDrawnBar): TabLitBox? {
 }
 
 /**
+ * Where the bars [played] stand in [row] ([tabLitBoxOf]), each with how dimmed it is, the first of each staff reaching back
+ * to the row's start: what a row writes before its first bar line (the strings' names) is played with its first bar.
+ * The bars played are the ones before the bar heard, so the first of them in a row is the row's first.
+ */
+internal fun tabPlayedBoxesOf(row: List<TabRowLine>, played: List<Pair<TabDrawnBar, Float>>): List<Pair<TabLitBox, Float>> {
+    val boxes = played.mapNotNull { (bar, dimming) -> tabLitBoxOf(row, bar)?.let { it to dimming } }
+    return boxes.map { (box, dimming) ->
+        val isFirstOfStaff = boxes.none { (other, _) -> other.fromLine == box.fromLine && other.fromColumn < box.fromColumn }
+        (if (isFirstOfStaff) box.copy(fromColumn = 0) else box) to dimming
+    }
+}
+
+/**
  * The frets of [bar]'s [moment]th moment in [row]: on each of its staff lines the row holds, the fret number starting at
  * the moment's column (none where that column holds a fret's second digit, or nothing).
  */

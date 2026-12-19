@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -128,6 +129,26 @@ internal class SongTuneBackingTest {
     }
 
     @Test
+    fun `a tune’s line is dimmed from its clef once its first bar is played`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().size == 2 }
+        val tune = hasContentDescription("Amazing Grace", substring = true)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(tune).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodes(playButton()).onLast().performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.accompaniment() != null }
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
+        mainClock.advanceTimeBy(500)
+        val written = clefInkOf(tune)
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS + 2)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { clefInkOf(tune) > written + DIMMED_BY }
+        metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { clefInkOf(tune) < written + DIMMED_BY / 2 }
+    }
+
+    @Test
     fun `the page follows the staff system of the bar heard in a tune taller than the screen`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to LONG_SONG.encodeToByteArray()),
     ) {
@@ -185,6 +206,19 @@ internal class SongTuneBackingTest {
         return (top until minOf(top + STAFF_HEIGHT, window.height)).flatMap { y -> (bounds.left.toInt() until bounds.right.toInt()).map { x -> window[x, y].hashCode() } }
     }
 
+    /**
+     * How light the darkest pixel is where the staff under the tune's title starts, in the first columns anything is drawn
+     * in, where its clef stands: the clef's ink, lighter once it is dimmed.
+     */
+    private fun AppTestScope.clefInkOf(title: SemanticsMatcher): Float {
+        val window = captureWindow().toPixelMap()
+        val top = onNode(title).fetchSemanticsNode().boundsInRoot.bottom.toInt()
+        val rows = top until minOf(top + STAFF_HEIGHT, window.height)
+        val background = window[0, top]
+        val start = (0 until window.width).first { x -> rows.any { y -> window[x, y] != background } }
+        return rows.minOf { y -> (start until start + LINE_START_WIDTH).minOf { x -> window[x, y].luminance() } }
+    }
+
     private fun SilentMetronome.accompaniment(): Accompaniment? = (playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment
 
     private fun AppTestScope.stopButton() = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
@@ -197,6 +231,8 @@ internal class SongTuneBackingTest {
         const val SONG_PATH = "songs/campfire_tests-tune.cho"
         const val GRID_BARS = 2
         const val STAFF_HEIGHT = 80
+        const val LINE_START_WIDTH = 40
+        const val DIMMED_BY = 0.1f
         const val TUNE_BARS = 4
 
         val SONG = """

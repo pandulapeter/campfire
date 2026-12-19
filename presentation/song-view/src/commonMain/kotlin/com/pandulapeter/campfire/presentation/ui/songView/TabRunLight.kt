@@ -70,13 +70,13 @@ internal fun DrawScope.drawLitBar(row: TabRow, top: Float, columnWidth: Float, l
 
 /**
  * Draws [content], the row [row] drawn from [top], with the bars of it [played] ([TabRunLight.playedBars]) dimmed, each
- * from bar line to bar line as its light is ([drawLitBar]), so that two bars side by side dim their bar line half each.
+ * from bar line to bar line as its light is ([drawLitBar]), so that two bars side by side dim their bar line half each,
+ * and the row's first from the row's start ([tabPlayedBoxesOf]).
  */
 internal fun DrawScope.drawDimmingPlayedBars(row: TabRow, top: Float, columnWidth: Float, played: List<Pair<TabDrawnBar, Float>>, content: DrawScope.() -> Unit) {
     if (row.source.isEmpty() || played.isEmpty()) return content()
     val tops = row.lines.runningFold(top) { lineTop, line -> lineTop + line.height }
-    val boxes = played.mapNotNull { (bar, dimming) ->
-        val box = tabLitBoxOf(row.source, bar) ?: return@mapNotNull null
+    val boxes = tabPlayedBoxesOf(row.source, played).map { (box, dimming) ->
         Rect(
             left = (box.fromColumn - HALF_COLUMN) * columnWidth,
             top = tops[box.fromLine],

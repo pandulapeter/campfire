@@ -42,24 +42,25 @@ class PlayedBarsTest {
     }
 
     @Test
-    fun `a line is dimmed from its start to the bar lit`() {
-        assertEquals(listOf(PlayedSpan(10f, 40f, 1f)), playedSpansOf(start = 10f, end = 100f, edges = listOf(40f to 1f)))
+    fun `a line is dimmed from its start to the bar lit - with what it draws before its first bar`() {
+        assertEquals(listOf(PlayedSpan(0f, 40f, 1f)), playedSpansOf(lineStart = 0f, start = 10f, end = 100f, edges = listOf(40f to 1f)))
     }
 
     @Test
     fun `a line before the one lit is dimmed whole`() {
-        assertEquals(listOf(PlayedSpan(10f, 100f, 1f)), playedSpansOf(start = 10f, end = 100f, edges = listOf(100f to 1f)))
+        assertEquals(listOf(PlayedSpan(0f, 100f, 1f)), playedSpansOf(lineStart = 0f, start = 10f, end = 100f, edges = listOf(100f to 1f)))
     }
 
     @Test
     fun `a line is not dimmed when its first bar is lit or nothing is`() {
-        assertEquals(emptyList(), playedSpansOf(start = 10f, end = 100f, edges = listOf(5f to 1f)))
-        assertEquals(emptyList(), playedSpansOf(start = 10f, end = 100f, edges = emptyList()))
+        assertEquals(emptyList(), playedSpansOf(lineStart = 0f, start = 10f, end = 100f, edges = listOf(5f to 1f)))
+        assertEquals(emptyList(), playedSpansOf(lineStart = 0f, start = 10f, end = 100f, edges = listOf(10f to 1f)))
+        assertEquals(emptyList(), playedSpansOf(lineStart = 0f, start = 10f, end = 100f, edges = emptyList()))
     }
 
     @Test
     fun `stretches between two lights moving never overlap`() {
-        val spans = playedSpansOf(start = 0f, end = 100f, edges = listOf(60f to 0.4f, 30f to 0.6f))
+        val spans = playedSpansOf(lineStart = 0f, start = 0f, end = 100f, edges = listOf(60f to 0.4f, 30f to 0.6f))
         assertEquals(listOf(PlayedSpan(0f, 30f, 1f), PlayedSpan(30f, 60f, 0.4f)), spans)
     }
 }

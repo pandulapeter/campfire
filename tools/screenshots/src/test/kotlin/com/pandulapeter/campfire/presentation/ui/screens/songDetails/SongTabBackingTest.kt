@@ -75,6 +75,30 @@ internal class SongTabBackingTest {
     }
 
     @Test
+    fun `a tab’s row is dimmed from its strings’ names once its first bar is played`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to song(isPlayed = false).encodeToByteArray()),
+    ) {
+        openSong()
+        val chip = tabChip()
+        chip.performScrollTo()
+        waitForIdle()
+        val unlit = tabArea()
+        chip.performClick()
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { tabArea() != unlit }
+        mainClock.advanceTimeBy(500)
+        val bright = tabStart()
+        metronome.beat(beatIndex = 0, accompanimentBar = 2)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { tabStart() != bright }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { tabStart() == bright }
+        onAllNodes(backingButton()).onLast().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+    }
+
+    @Test
     fun `a tab starts the song’s backing from its chip and the backing follows into the verse`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to song(isPlayed = true).encodeToByteArray()),
     ) {
@@ -142,6 +166,16 @@ internal class SongTabBackingTest {
         }
     }
 
+    /** The pixels the tab's rows start with, under its heading: the first columns anything is drawn in, its strings' names. */
+    private fun AppTestScope.tabStart(): List<Int> {
+        val label = onNode(hasText(TAB_LABEL)).fetchSemanticsNode().boundsInRoot
+        val pixels = onAllNodes(isRoot()).onFirst().captureToImage().toPixelMap()
+        val rows = (label.bottom + 8f).toInt() until minOf(pixels.height, (label.bottom + 160f).toInt())
+        val background = pixels.buffer[rows.first * pixels.width]
+        val start = (0 until pixels.width).first { x -> rows.any { y -> pixels.buffer[y * pixels.width + x] != background } }
+        return rows.flatMap { y -> (start until start + LINE_START_WIDTH).map { x -> pixels.buffer[y * pixels.width + x] } }
+    }
+
     /** The part the backing button's Pause (Stop for a tab looping alone) names to a screen reader. */
     private fun AppTestScope.heardPart() =
         onAllNodes(backingButton()).fetchSemanticsNodes().lastOrNull()?.config?.getOrNull(SemanticsProperties.StateDescription)
@@ -160,6 +194,7 @@ internal class SongTabBackingTest {
         const val INTRO_LABEL = "Intro"
         const val INTRO_BARS = 16
         const val TAB_BARS = 6
+        const val LINE_START_WIDTH = 6
         const val NESTED_TITLE = "Campfire nested tab test"
         const val NESTED_PATH = "songs/campfire_tests-nested_tab.cho"
         const val NESTED_INTRO_LABEL = "Intro"

@@ -54,6 +54,18 @@ class TabLightPlacesTest {
     }
 
     @Test
+    fun `the bars played are dimmed from their row’s start - the strings’ names with the first of them`() {
+        val lines = listOf("e|--0--|--1--|--2--|", "B|--0--|--1--|--2--|")
+        val drawn = TabDrawnBars.of(lines)
+        val row = ChordProTabWrapper.wrapLines(lines, maxColumns = 80).single()
+        val boxes = tabPlayedBoxesOf(row, listOf(drawn[0] to 1f, drawn[1] to 0.5f))
+        assertEquals(listOf(0, tabLitBoxOf(row, drawn[1])?.fromColumn), boxes.map { (box, _) -> box.fromColumn })
+        assertEquals(listOf(1f, 0.5f), boxes.map { (_, dimming) -> dimming })
+        assertEquals(tabLitBoxOf(row, drawn[0])?.toColumn, boxes.first().first.toColumn)
+        assertEquals(emptyList(), tabPlayedBoxesOf(row, emptyList()))
+    }
+
+    @Test
     fun `a moment is the last one started by the fraction of the bar heard`() {
         val tab = TabHeard(environment = 0, system = 0, bar = 0, index = 0, moments = listOf(0f, 1 / 6f, 2 / 6f, 0.5f))
         assertEquals(0, tab.momentAt(0.1f))

@@ -109,8 +109,8 @@ internal fun DrawScope.drawLitBar(system: NotationSystemPaint, light: TuneNoteLi
 
 /**
  * The parts of the system at [index] of [systems], a tune's, played as [light] moves through the tune, in the system's
- * units, with how dimmed each is ([playedSpansOf]): a system before the one of the bar lit from its music's start to its
- * end, and that one up to the bar lit, from bar line to bar line as its light is. A system drawing no music (a title,
+ * units, with how dimmed each is ([playedSpansOf]): a system before the one of the bar lit from its start to its end, its
+ * clef and signatures with it, and that one up to the bar lit, from bar line to bar line as its light is. A system drawing no music (a title,
  * words printed after the tune) is never dimmed.
  */
 internal fun playedPartsOf(systems: List<NotationSystemPaint>, index: Int, light: TuneNoteLight): List<Pair<Rect, Float>> {
@@ -123,7 +123,7 @@ internal fun playedPartsOf(systems: List<NotationSystemPaint>, index: Int, light
             litSystem == index -> system.staff.litBarOf(system.notes.map { it.box }, offsets)?.let { edges += it.left to alpha }
         }
     }
-    return playedSpansOf(start = system.staff.musicStart ?: 0f, end = system.width, edges = edges).map { Rect(it.from, 0f, it.to, system.height) to it.dimming }
+    return playedSpansOf(lineStart = 0f, start = system.staff.musicStart ?: 0f, end = system.width, edges = edges).map { Rect(it.from, 0f, it.to, system.height) to it.dimming }
 }
 
 /**

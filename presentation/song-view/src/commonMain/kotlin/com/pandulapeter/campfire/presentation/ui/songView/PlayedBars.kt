@@ -28,14 +28,18 @@ internal fun <T : Comparable<T>> playedDimmingOf(at: T, lit: List<Pair<T, Float>
 internal data class PlayedSpan(val from: Float, val to: Float, val dimming: Float)
 
 /**
- * The stretches of a line of music from [start] to [end] played as its light moves along it: [edges] are where each bar
- * lit starts on the line (past [end] where it is on a later line), with how lit it is. Each stretch is dimmed by the
+ * The stretches of a line of music from [lineStart] to [end] played as its light moves along it: [edges] are where each
+ * bar lit starts on the line (past [end] where it is on a later line), with how lit it is. Each stretch is dimmed by the
  * lights after it ([playedDimmingOf]), and the stretches never overlap, so no part of the line is dimmed twice.
+ *
+ * @param start Where the line's first bar starts. What the line draws before it (a clef, its signatures) is played with
+ *   that bar, so the first stretch reaches back to [lineStart], and a bar lit that starts no later than this is the
+ *   first one, which dims nothing of its line.
  */
-internal fun playedSpansOf(start: Float, end: Float, edges: List<Pair<Float, Float>>): List<PlayedSpan> {
+internal fun playedSpansOf(lineStart: Float, start: Float, end: Float, edges: List<Pair<Float, Float>>): List<PlayedSpan> {
     val after = edges.filter { (x, _) -> x > start }.sortedBy { (x, _) -> x }
     val spans = mutableListOf<PlayedSpan>()
-    var from = start
+    var from = lineStart
     after.forEachIndexed { index, (x, _) ->
         val to = x.coerceAtMost(end)
         val dimming = after.subList(index, after.size).sumOf { (_, alpha) -> alpha.toDouble() }.toFloat().coerceIn(0f, 1f)
