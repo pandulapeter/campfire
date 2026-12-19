@@ -22,9 +22,9 @@
 - **No Text view** (the owner's): everything a user edits is a control of the page; what the format allows beyond
   them (comments, a track's name or attributes, a step's modifiers, a strum row, lyrics, tabs, tunes, `{define}`s) is
   kept and played as written, and edited by saving it as a song or a style and opening it in the song editor.
-- **Replace…** never on a song's own pane. Progressions are moved to the draft's tonic, a minor one keeping its mode
-  (tested). Charts not in the edited style's meter are listed disabled; a song mixing meters never fits. The search is
-  kept across the tabs, the caret left out of it.
+- **Replace the chart** never on a song's own pane. Progressions are moved to the draft's tonic, a minor one keeping its
+  mode (tested). Charts not in the edited style's meter are listed disabled; a song mixing meters never fits. The
+  search is kept across the tabs, the caret left out of it.
 - **Taking a chart** replaces the draft's chart with a copy of the sections picked (no lyric or style of the song's),
   one undo step, never confirmed, heard from the next beat; **a pick never changes the time signature or the style**.
 - **The menu** keeps every entry in it. Save shows in the menu only for a library style, pressable while its `*` shows
@@ -45,8 +45,8 @@
 - **The time signature**: picks in one opening of the sheet refit the styles it opened on, so a meter browsed and put
   back loses no step.
 - **The tempo and the key are the song's**, not the style's: they head the Chart part (the owner's: they belong to the
-  progression, so Replace… sets them under it). The stepper moves the draft's grids and `{key}`, never relabels; the
-  tempo pill has no slider or marking (the 360 × 640 dp budget); a run of steps is one undo step.
+  progression, so Replace the chart sets them under it). The stepper moves the draft's grids and `{key}`, never
+  relabels; the tempo pill has no slider or marking (the 360 × 640 dp budget); a run of steps is one undo step.
 - **Every sheet the screen hosts counts itself in as an overlay**, so Escape and the browser's back close the sheet,
   never the screen behind it.
 - **Every edit is handed to the player from the next beat**, the loop keeping its place.
