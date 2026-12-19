@@ -31,7 +31,7 @@ What's planned for Campfire, grouped by area.
 
 # Improvements
 
-- **Backing as a main screen, out of Tools** (built on the branch `worktree-agent-a62e5942328608a54`, not landed):
+- **Backing as a main screen, out of Tools** (built on the pushed branch `backing-main-screen`, not landed):
   after Setlists, the Tools item keeping the Metronome, Tuner, Chords, and Scales. A phone's bar then holds five
   items of some 66 dp at 360 dp, where labels are cut even at 75 % (`NavigationLabelsTest`): "Backing" in Romanian,
   French, and Ukrainian at the default text size, some twenty labels at 1.3×. To be decided first: its own item only
