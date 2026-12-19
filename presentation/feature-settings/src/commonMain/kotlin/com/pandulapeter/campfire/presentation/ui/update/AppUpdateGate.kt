@@ -81,6 +81,8 @@ fun AppUpdateGate(
     modifier: Modifier = Modifier,
     isAppOnScreenFlow: StateFlow<Boolean>,
     hasUnsavedEditorChangesFlow: StateFlow<Boolean>,
+    visibleDialogFlow: StateFlow<Any?>,
+    isOnboardingOpen: () -> Boolean,
     isSyncingFlow: StateFlow<Boolean>,
     queuedImportCountFlow: StateFlow<Int>,
     metronomePlaybackFlow: StateFlow<MetronomePlayback>,
@@ -93,6 +95,7 @@ fun AppUpdateGate(
     CheckForUpdateInForeground(isAppOnScreen = isAppOnScreen, updateChecker = updateChecker)
     val state = controller.state
     val hasUnsavedEditorChanges by hasUnsavedEditorChangesFlow.collectAsStateWithLifecycle()
+    val visibleDialog by visibleDialogFlow.collectAsStateWithLifecycle()
     val isSyncing by isSyncingFlow.collectAsStateWithLifecycle()
     val queuedImportCount by queuedImportCountFlow.collectAsStateWithLifecycle()
     // A restart in the middle of a song being played along to cuts the click off, so it waits like it waits for a run.
@@ -161,8 +164,17 @@ fun AppUpdateGate(
             )
         }
 
-        // The update check's own prompt, where the store has nothing to say: over no editor holding unsaved text.
-        AppUpdateState.NotAvailable -> if (!hasUnsavedEditorChanges && isUpdatePromptAllowed(appBuild, controller.hasStoreCheckFailed)) {
+        // The update check's own prompt, where the store has nothing to say: once the app is on screen, alone, and over
+        // no editor holding unsaved text.
+        AppUpdateState.NotAvailable -> if (
+            isNewVersionPromptShown(
+                isAppOnScreen = isAppOnScreen,
+                isDialogShown = visibleDialog != null,
+                isOnboardingOpen = isOnboardingOpen(),
+                hasUnsavedEditorChanges = hasUnsavedEditorChanges,
+                isAllowed = isUpdatePromptAllowed(appBuild, controller.hasStoreCheckFailed),
+            )
+        ) {
             NewVersionPrompt(updateChecker = updateChecker, openUrl = openUrl)
         }
 

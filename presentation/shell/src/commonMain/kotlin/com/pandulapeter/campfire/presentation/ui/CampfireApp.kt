@@ -192,6 +192,8 @@ fun CampfireApp(
                             AppUpdateGate(
                                 isAppOnScreenFlow = viewModel.launchState.isAppOnScreen,
                                 hasUnsavedEditorChangesFlow = viewModel.editorSession.hasUnsavedEditorChanges,
+                                visibleDialogFlow = viewModel.dialogHost.visibleDialog,
+                                isOnboardingOpen = { viewModel.navigator.backStack.any { it is CampfireDestination.Onboarding } },
                                 isSyncingFlow = viewModel.syncController.isSyncing,
                                 queuedImportCountFlow = viewModel.importController.queuedImportCount,
                                 metronomePlaybackFlow = viewModel.metronomeController.metronomePlayback,

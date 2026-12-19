@@ -75,6 +75,29 @@ class UpdateCheckRulesTest {
     }
 
     @Test
+    fun `the prompt waits for the app on screen and for no dialog or onboarding or unsaved editor in front of it`() {
+        fun shown(
+            isAppOnScreen: Boolean = true,
+            isDialogShown: Boolean = false,
+            isOnboardingOpen: Boolean = false,
+            hasUnsavedEditorChanges: Boolean = false,
+            isAllowed: Boolean = true,
+        ) = isNewVersionPromptShown(
+            isAppOnScreen = isAppOnScreen,
+            isDialogShown = isDialogShown,
+            isOnboardingOpen = isOnboardingOpen,
+            hasUnsavedEditorChanges = hasUnsavedEditorChanges,
+            isAllowed = isAllowed,
+        )
+        assertTrue(shown())
+        assertFalse(shown(isAppOnScreen = false), "Shown over the launch screen.")
+        assertFalse(shown(isDialogShown = true), "Shown together with another dialog.")
+        assertFalse(shown(isOnboardingOpen = true), "Shown over the onboarding.")
+        assertFalse(shown(hasUnsavedEditorChanges = true), "Shown over unsaved editor text.")
+        assertFalse(shown(isAllowed = false), "Shown by a build that never shows it.")
+    }
+
+    @Test
     fun `the other native builds show the prompt and the web never does`() {
         listOf(AppBuild.IOS, AppBuild.MACOS, AppBuild.WINDOWS, AppBuild.LINUX).forEach { build ->
             assertTrue(isUpdatePromptAllowed(build, hasStoreCheckFailed = false))

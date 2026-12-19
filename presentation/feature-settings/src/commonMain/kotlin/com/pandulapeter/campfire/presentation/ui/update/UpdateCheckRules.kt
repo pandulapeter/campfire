@@ -67,6 +67,19 @@ internal fun isUpdatePromptAllowed(build: AppBuild, hasStoreCheckFailed: Boolean
     AppBuild.IOS, AppBuild.MACOS, AppBuild.WINDOWS, AppBuild.LINUX -> true
 }
 
+/**
+ * Whether the update check's prompt is shown now, where the build shows it at all ([isAllowed], [isUpdatePromptAllowed]):
+ * once the app is on screen rather than over the launch screen, and never with another dialog (What's new), an
+ * onboarding being gone through, or an editor holding unsaved text in front of it. Each only puts it off.
+ */
+internal fun isNewVersionPromptShown(
+    isAppOnScreen: Boolean,
+    isDialogShown: Boolean,
+    isOnboardingOpen: Boolean,
+    hasUnsavedEditorChanges: Boolean,
+    isAllowed: Boolean,
+) = isAppOnScreen && !isDialogShown && !isOnboardingOpen && !hasUnsavedEditorChanges && isAllowed
+
 /** Where the prompt's Update goes: the build's own store, or the GitHub release on Linux, which has none. */
 internal fun updatePageUrl(build: AppBuild): String? = when (build) {
     AppBuild.ANDROID -> Distribution.PLAY_STORE.listingUrl

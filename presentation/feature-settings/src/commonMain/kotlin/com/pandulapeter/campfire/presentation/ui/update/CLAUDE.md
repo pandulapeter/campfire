@@ -75,7 +75,8 @@ The web build sends none and has no switch: it updates itself from its own deplo
   (`dismissedVersion`, `dismissedAtEpochMillis`, `DISMISSAL_LIFETIME`). Update opens the build's store
   (`updatePageUrl`: the App Store on iOS and macOS, the Microsoft Store, the GitHub release on Linux, Play) and puts the
   prompt away for this process; a tap outside, back, or Escape does the same (`hideForThisRun`), being as likely an
-  accident, so the next launch offers it again. Not over an editor holding unsaved text.
+  accident, so the next launch offers it again. Only once the app is on screen, and never with another dialog (What's
+  new), the onboarding, or an editor holding unsaved text in front of it (`isNewVersionPromptShown`).
 - The listing is opened in the store's app where the platform's opener can tell a failed launch and fall back to the
   https page: iOS (`itms-apps`, `app/ios`), macOS (`macappstore` through `open`, which fails for an unclaimed scheme),
   and the Microsoft Store build (`ms-windows-store://pdp`, only once the scheme is registered and the launch reports
