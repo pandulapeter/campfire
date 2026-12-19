@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
 import androidx.compose.foundation.text.input.TextFieldState
-import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftField
@@ -30,7 +29,6 @@ import com.pandulapeter.campfire.presentation.ui.chordProField.replaceChanged
  */
 internal class EditorBackingField(
     private val textFieldState: TextFieldState,
-    private val summaryCache: ChordProSummaryCache,
     val songRenderer: SongRenderer,
     private val notation: UserPreferences.Notation,
     private val builtIns: List<Pair<String, BackingStyle>>,
@@ -59,10 +57,9 @@ internal class EditorBackingField(
         val isMerged = continues(merge) && textFieldState.undoState.canUndo
         if (isMerged) textFieldState.undoState.undo()
         val isChanged = written != textFieldState.text.toString()
-        if (isChanged) {
-            summaryCache.clear()
-            textFieldState.replaceChanged(written)
-        }
+        // Only the stretch that changed is replaced, which the editor's summary follows by itself, reading the song again
+        // only where the edit is more than a letter of a lyric line.
+        if (isChanged) textFieldState.replaceChanged(written)
         // An edit that leaves the field as it was (a run of steps back where it began) has no step of its own in the history,
         // so the next one naming its merge must not take back the step before it, which is something else the player wrote.
         lastMerge = merge.takeIf { isChanged }

@@ -155,7 +155,7 @@ internal fun LoadedSongEditor(
     FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = { isToolbarExpanded = false })
     val focus = rememberEditorFocus(panes, editorField)
     val tabPlayer = rememberTabReading(userPreferences)?.player
-    val backing = rememberEditorBacking(editorField, text, summaryCache, songRenderer, notation, backingStyles, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown, tabPlayer)
+    val backing = rememberEditorBacking(editorField, text, songRenderer, notation, backingStyles, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown, tabPlayer)
     val writingFor = rememberWritingFor()
     val layoutDirection = LocalLayoutDirection.current
     Column(

@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 @OptIn(ExperimentalFoundationApi::class)
 class EditorBackingFieldTest {
@@ -23,7 +24,7 @@ class EditorBackingFieldTest {
     private val notation = UserPreferences.Notation.STANDARD
     private val songRenderer = testSongRenderer()
     private val textFieldState = TextFieldState(typed.replace(" more word", ""))
-    private val field = EditorBackingField(textFieldState, songRenderer.editorSummaryCache(notation), songRenderer, notation, builtIns = emptyList())
+    private val field = EditorBackingField(textFieldState, songRenderer, notation, builtIns = emptyList())
 
     /** The words typed, then the tempo stepped through [tempos] as one run. */
     private fun typeThenStep(vararg tempos: Int) {
@@ -50,5 +51,18 @@ class EditorBackingFieldTest {
         typeThenStep(121, 120, 119, 118)
         textFieldState.undoState.undo()
         assertEquals(typed, textFieldState.text.toString())
+    }
+
+    @Test
+    fun `a letter typed into a lyric line clears no summary`() {
+        val summaryCache = songRenderer.editorSummaryCache(notation)
+        val song = "{title: Song}\n\n{start_of_grid}\n| G . . . | C . . . |\n{end_of_grid}\n\n{start_of_verse}\n[G]Words go [C]here\n{end_of_verse}\n"
+        val state = TextFieldState(song)
+        val field = EditorBackingField(state, songRenderer, notation, builtIns = emptyList())
+        summaryCache.summaryOf(state.text.toString())
+        field.write(song.replace("Words", "Wordsy"), merge = null)
+        val first = summaryCache.summaryOf(state.text.toString())
+        field.write(song.replace("Words", "Wordsys"), merge = null)
+        assertSame(first, summaryCache.summaryOf(state.text.toString()), "A letter typed into a lyric line read the whole song again.")
     }
 }

@@ -24,7 +24,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pandulapeter.campfire.chordpro.ChordProSummaryCache
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.edit.ChordProImages
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartFromChords
@@ -246,7 +245,6 @@ internal fun isAddBackingOfferedFor(reading: BackingDraftReading): Boolean =
 internal fun rememberEditorBacking(
     editorField: EditorField,
     text: State<String>,
-    summaryCache: ChordProSummaryCache,
     songRenderer: SongRenderer,
     notation: UserPreferences.Notation,
     styles: BackingStyles,
@@ -265,7 +263,7 @@ internal fun rememberEditorBacking(
     val addBackingAsked = rememberSaveable { mutableStateOf(addsBacking) }
     val read = builtIns ?: return null
     return remember(editorField, read, notation) {
-        val field = EditorBackingField(editorField.textFieldState, summaryCache, songRenderer, notation, read)
+        val field = EditorBackingField(editorField.textFieldState, songRenderer, notation, read)
         val opened = field.draftTextOf(text.value)
         val draft = BackingDraft(
             scope = scope,
