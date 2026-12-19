@@ -115,7 +115,8 @@ internal fun TextFieldState.insertChordShape(chordShapes: EditorChordShapes, ins
 
 /**
  * What the brackets around [caret] hold, without an annotation's star, or null where it stands in none. Brackets inside
- * brackets are no chord, so a Chord or Annotation button pressed there selects what is written to be typed over instead.
+ * brackets are no chord, so a Chord or Annotation button pressed there, or with a selection reaching into one, selects
+ * what is written to be typed over instead.
  */
 private fun bracketContentAt(text: String, caret: Int): TextRange? {
     val lineStart = text.lastIndexOf('\n', caret - 1) + 1
@@ -135,11 +136,18 @@ private fun bracketContentAt(text: String, caret: Int): TextRange? {
  * insertion that [EditorInsertion.wrapsEachLine] writes its halves around each selected line instead.
  */
 private fun TextFieldState.insertAtSelection(insertion: EditorInsertion) = edit {
-    if (!insertion.isOwnLine && selection.collapsed) {
-        bracketContentAt(originalText.toString(), selection.start)?.let { content ->
+    // A chord or an annotation is read within its line and never inside another bracket, so it goes around the first
+    // line of a selection of several, and a press with either end of the selection inside a bracket selects what that
+    // bracket holds instead, as with the caret there.
+    if (!insertion.isOwnLine) {
+        val text = originalText.toString()
+        val start = minOf(selection.start, selection.end)
+        val end = text.indexOf('\n', start).takeIf { it in start until maxOf(selection.start, selection.end) } ?: maxOf(selection.start, selection.end)
+        (bracketContentAt(text, start) ?: bracketContentAt(text, end).takeIf { end > start })?.let { content ->
             selection = content
             return@edit
         }
+        selection = TextRange(start, end)
     }
     val start = minOf(selection.start, selection.end)
     val end = maxOf(selection.start, selection.end)

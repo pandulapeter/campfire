@@ -37,6 +37,35 @@ class EditorInsertionWritesTest {
     }
 
     @Test
+    fun `a chord around a selection of several lines goes around its first line only`() {
+        val state = TextFieldState("He leans\nThey call", TextRange(3, 13))
+
+        state.insert(EditorInsertion(label = "Chord", prefix = "[", suffix = "]", isOwnLine = false))
+
+        assertEquals("He [leans]\nThey call", state.text.toString())
+    }
+
+    @Test
+    fun `a chord around part of a chord selects the one there`() {
+        val state = TextFieldState("Hello [Am]world", TextRange(8, 9))
+
+        state.insert(EditorInsertion(label = "Chord", prefix = "[", suffix = "]", isOwnLine = false))
+
+        assertEquals("Hello [Am]world", state.text.toString())
+        assertEquals(TextRange(7, 9), state.selection)
+    }
+
+    @Test
+    fun `an annotation around a selection ending inside a chord selects that chord`() {
+        val state = TextFieldState("Hello [Am]world", TextRange(2, 8))
+
+        state.insert(EditorInsertion(label = "Annotation", prefix = "[*", suffix = "]", isOwnLine = false))
+
+        assertEquals("Hello [Am]world", state.text.toString())
+        assertEquals(TextRange(7, 9), state.selection)
+    }
+
+    @Test
     fun `a section inserted inside another goes after it`() {
         val state = TextFieldState("{sov}\nLa la\n{eov}\n\nOh", TextRange(8))
 
