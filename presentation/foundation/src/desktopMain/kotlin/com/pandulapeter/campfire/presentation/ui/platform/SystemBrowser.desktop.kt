@@ -9,10 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.platform
 
+import com.pandulapeter.campfire.data.model.library.isMicrosoftStorePackage
 import com.pandulapeter.campfire.data.model.sync.SystemBrowser
 import org.koin.core.annotation.Single
 import java.awt.Desktop
 import java.net.URI
+import kotlin.concurrent.thread
 
 /**
  * The desktop [SystemBrowser]: the same opener the links in Settings use, offered to the sync authorizer, which is
@@ -33,8 +35,27 @@ internal class DesktopSystemBrowser : SystemBrowser {
  * skips `browse`, which hands every address to the default browser: on a Mac one that cannot open it shows an error of
  * its own before `browse` fails, and on Windows it opens an empty page, while `open` and the shell's protocol handler
  * pass it to the app that claims its scheme.
+ *
+ * The Microsoft Store build opens a listing of the Store (its own, for an update or a rating) in the Store app instead
+ * ([openStoreListing]); a build installed from the website keeps the web page, as it does for every other address.
  */
-fun openUrl(url: String) = (!isSystemAddress(url) && openWithAwt(url)) || openWithSystemCommand(url)
+fun openUrl(url: String): Boolean {
+    val storeAppUri = microsoftStoreAppUri(url)?.takeIf { isWindows && isMicrosoftStorePackage } ?: return openInBrowser(url)
+    // Asking for the Store's scheme and waiting for the launch to be taken costs up to a second, which a click must
+    // not hold the window for; the fallback, the browser, never answers false on Windows anyway.
+    thread(name = "Microsoft Store listing", isDaemon = true) {
+        openStoreListing(
+            url = url,
+            storeAppUri = storeAppUri,
+            isStoreSchemeRegistered = ::isMicrosoftStoreSchemeRegistered,
+            launchInStoreApp = ::launchInMicrosoftStoreApp,
+            openInBrowser = ::openInBrowser,
+        )
+    }
+    return true
+}
+
+private fun openInBrowser(url: String) = (!isSystemAddress(url) && openWithAwt(url)) || openWithSystemCommand(url)
 
 private fun isSystemAddress(url: String) = (isMacOs || isWindows) && !url.startsWith("http://") && !url.startsWith("https://")
 

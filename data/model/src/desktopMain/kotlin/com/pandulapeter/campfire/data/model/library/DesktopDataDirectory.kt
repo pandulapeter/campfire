@@ -35,6 +35,9 @@ fun desktopDataDirectory() = desktopDataDirectory(
 /** Whether this process is a debug `run`, which keeps a data folder of its own and shows the debug build's icon. */
 val isDesktopDebugRun get() = System.getProperty(DEBUG_PROPERTY) == "true"
 
+/** Whether this process is the Microsoft Store's package, which its launcher alone tells its package family name. */
+val isMicrosoftStorePackage get() = System.getProperty(PACKAGE_FAMILY_NAME_PROPERTY).orEmpty().isNotEmpty()
+
 internal fun desktopDataDirectory(
     operatingSystem: String,
     userHome: String,
