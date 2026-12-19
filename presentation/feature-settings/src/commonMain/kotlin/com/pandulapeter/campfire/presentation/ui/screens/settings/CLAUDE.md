@@ -10,7 +10,7 @@
 
 # :presentation — ui/screens/settings
 
-Seven tabs under a tab row, else, past `SETTINGS_TAB_ROW_MAX_WIDTH` + `SETTINGS_CATEGORY_PANE_WIDTH`, a category pane
+Eight tabs under a tab row, else, past `SETTINGS_TAB_ROW_MAX_WIDTH` + `SETTINGS_CATEGORY_PANE_WIDTH`, a category pane
 beside the selected page; the layouts crossfade across the breakpoint.
 
 ## Tab contents
