@@ -92,15 +92,20 @@ class PlayedBarsTest {
     }
 
     @Test
-    fun `the words before the ones lit are dimmed and those lit and after them are not`() {
-        assertEquals(listOf(0..9 to 1f), playedWordSpansOf(length = 30, lit = listOf(10..19 to 1f), isLinePlayed = false, lineAlpha = 1f))
-        assertEquals(emptyList(), playedWordSpansOf(length = 30, lit = listOf(0..9 to 1f), isLinePlayed = false, lineAlpha = 1f))
+    fun `the words before the place reached are dimmed and those from it on are not`() {
+        assertEquals(listOf(0..9 to 1f), playedWordSpansOf(length = 30, lit = listOf(10 to 1f), isLinePlayed = false, lineAlpha = 1f))
+        assertEquals(emptyList(), playedWordSpansOf(length = 30, lit = listOf(0 to 1f), isLinePlayed = false, lineAlpha = 1f))
         assertEquals(emptyList(), playedWordSpansOf(length = 30, lit = emptyList(), isLinePlayed = false, lineAlpha = 1f))
     }
 
     @Test
-    fun `the words just sung dim as the light moves to the next ones`() {
-        val spans = playedWordSpansOf(length = 30, lit = listOf(20..29 to 0.25f, 10..19 to 0.75f), isLinePlayed = false, lineAlpha = 1f)
+    fun `a chord after the last word of a line dims the whole line`() {
+        assertEquals(listOf(0..29 to 1f), playedWordSpansOf(length = 30, lit = listOf(30 to 1f), isLinePlayed = false, lineAlpha = 1f))
+    }
+
+    @Test
+    fun `the words just sung dim as the light moves to the next place`() {
+        val spans = playedWordSpansOf(length = 30, lit = listOf(20 to 0.25f, 10 to 0.75f), isLinePlayed = false, lineAlpha = 1f)
         assertEquals(listOf(0..9, 10..19), spans.map { it.first })
         assertEquals(1f, spans[0].second, 0.001f)
         assertEquals(0.25f, spans[1].second, 0.001f)
@@ -108,7 +113,7 @@ class PlayedBarsTest {
 
     @Test
     fun `every word of a line sung stays dimmed but the ones its light is leaving`() {
-        val spans = playedWordSpansOf(length = 30, lit = listOf(20..29 to 1f), isLinePlayed = true, lineAlpha = 1f)
+        val spans = playedWordSpansOf(length = 30, lit = listOf(20 to 1f), isLinePlayed = true, lineAlpha = 1f)
         assertEquals(listOf(0..19 to 1f), spans)
     }
 }

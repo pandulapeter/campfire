@@ -65,6 +65,8 @@ it draws, `grid/` places it.
   **Within the line heard, what is behind the light is dimmed by position**, at the step the light moves in (a grid's
   bar, the words sung to a chord, a tab's or tune's bar, alone too), with its light: a repeat or loop undims. A line
   played takes its pieces' dimming over (`playedDimmingWithin`), never dimming one twice nor letting it flash back.
+  **Nothing dimmed comes back while the song plays on** (`SungPlayedWalkTest`): a line's words are dimmed by the place
+  its play has reached (`sungPlaceOn`), never by the words lit, which a chord after the last word or a silence lacks.
   **A pause holds the page** (`BackingHearing.isHeld`), through its resume's count-in: dimmed as played, the bar it
   comes in at lit at its first moment, never filled, no fret or note lit; the page is not followed meanwhile.
 - **The page follows the backing once** (`BackingFollower`), never a collector per line: each line reads it only in its

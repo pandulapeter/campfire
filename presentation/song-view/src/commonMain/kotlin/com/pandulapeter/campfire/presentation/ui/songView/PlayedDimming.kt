@@ -50,6 +50,9 @@ internal class SectionPlays(private val follower: BackingFollower, private val o
     /** The sung [line], dimmed by itself: sung, in a section with lines still ahead. */
     fun sungLineDimming(line: SungLine) = follower.dimmingOf(PlayedPart.Sung(section, line), order)
 
+    /** The place the play this section draws has reached on the sung [line] while it is heard ([sungPlaceOn]). */
+    fun sungPlaceLight(line: SungLine) = follower.sungPlaceOf(PlayedPart.Sung(section, line), order)
+
     /** The chord lit on the sung [line] while the play this section draws is heard. */
     fun sungChordLight(line: SungLine) = follower.sungChordOf(PlayedPart.Sung(section, line))
 

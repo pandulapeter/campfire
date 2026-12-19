@@ -86,13 +86,14 @@ internal class SongPlayOrder(
 
     /**
      * Whether [line] drawn in [section] has been sung when the bar of index [at] is heard, with [sung] what is heard in it:
-     * its play over, or, while its play is heard, a line before the one followed.
+     * its play over, or, while its play is heard, a line before the one followed, and every line of it once another play is
+     * sung over its last bars (the next section's pickups, or the words it opens with), so that none comes back then.
      */
     fun isSungLinePlayed(section: Int, line: SungLine, at: Int, sung: SungHeard?): Boolean {
         val play = playOf(line, section) ?: return false
         return when {
             play.second.last < at -> true
-            at in play.second -> sung != null && sung.sung == line.ordinal && sung.occurrence == play.first && line.line < sung.line
+            at in play.second -> sung != null && (sung.sung != line.ordinal || sung.occurrence != play.first || line.line < sung.line)
             else -> false
         }
     }

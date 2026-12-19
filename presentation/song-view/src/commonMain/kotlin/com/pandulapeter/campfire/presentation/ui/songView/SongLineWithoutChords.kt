@@ -37,14 +37,14 @@ internal fun SongLineWithoutChords(
     sung: SungLine?,
 ) {
     val light = rememberSungWordsLight(sung, line)
-    val lineDimming = rememberSungLineDimming(sung)
+    val played = rememberSungLinePlayed(sung)
     val chordColor = LocalSecondAccentColor.current
     val background = MaterialTheme.colorScheme.surface
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         modifier = Modifier
             .fillMaxWidth()
-            .sungWordsPlayed(light = light, sung = sung, line = lineDimming, layout = { layout })
+            .sungWordsPlayed(played = played, layout = { layout })
             .sungWords(
                 light = light,
                 sung = sung,
@@ -55,6 +55,6 @@ internal fun SongLineWithoutChords(
         text = rememberFormattedText(line),
         style = lyricsStyle,
         color = lyricsColor(line),
-        onTextLayout = { if (light != null) layout = it },
+        onTextLayout = { if (light != null || played != null) layout = it },
     )
 }

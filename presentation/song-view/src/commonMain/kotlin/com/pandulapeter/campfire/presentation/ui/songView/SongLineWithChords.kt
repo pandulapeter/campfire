@@ -85,7 +85,7 @@ internal fun SongLineWithChords(
     val litColor = MaterialTheme.colorScheme.secondaryContainer
     val light = rememberSungChordLight(sung)
     val wordsLight = rememberSungWordsLight(sung, line)
-    val lineDimming = rememberSungLineDimming(sung)
+    val played = rememberSungLinePlayed(sung)
     // A song's own `{chordcolour}` stands in for the accent, as far from the theme's background as it takes to read on it.
     val writtenChordColors = remember(line.chords, background) {
         line.chords.mapNotNull { it.color }.distinct().associateWith { writtenColorOn(background, it) }
@@ -125,7 +125,7 @@ internal fun SongLineWithChords(
     val modifier = Modifier
         .fillMaxWidth()
         .semantics { contentDescription = description }
-        .sungWordsPlayed(light = wordsLight, sung = sung, line = lineDimming, layout = { lyricsLayout }, positionOf = positionOf)
+        .sungWordsPlayed(played = played, layout = { lyricsLayout }, positionOf = positionOf)
         .drawBehind {
             val layout = lyricsLayout ?: return@drawBehind
             // Read here rather than in composition, so that the chords fading with a change draw this line again

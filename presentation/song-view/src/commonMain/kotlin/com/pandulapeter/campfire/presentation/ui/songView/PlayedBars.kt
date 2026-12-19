@@ -40,17 +40,18 @@ internal fun playedDimmingWithin(isLinePlayed: Boolean, lineAlpha: Float, lit: F
 
 /**
  * The stretches of a line of [length] characters sung over a grid that are played, as ranges of its characters with how
- * dimmed each is ([playedDimmingWithin]): [lit] are the words lit on it with how lit each is, so the words before them dim
- * as their light arrives. The stretches never overlap, and those not dimmed at all are left out.
+ * dimmed each is ([playedDimmingWithin]): [lit] are the places the play has reached on it (the character its chord heard
+ * stands at, the line's end for a chord after its last word) with how lit each is, so the words before a place dim as its
+ * light arrives. The stretches never overlap, and those not dimmed at all are left out.
  */
-internal fun playedWordSpansOf(length: Int, lit: List<Pair<IntRange, Float>>, isLinePlayed: Boolean, lineAlpha: Float): List<Pair<IntRange, Float>> {
-    val cuts = (listOf(0, length) + lit.flatMap { (range, _) -> listOf(range.first, range.last + 1) }).filter { it in 0..length }.distinct().sorted()
+internal fun playedWordSpansOf(length: Int, lit: List<Pair<Int, Float>>, isLinePlayed: Boolean, lineAlpha: Float): List<Pair<IntRange, Float>> {
+    val cuts = (listOf(0, length) + lit.map { (position, _) -> position.coerceIn(0, length) }).distinct().sorted()
     return cuts.zipWithNext().mapNotNull { (from, until) ->
         val dimming = playedDimmingWithin(
             isLinePlayed = isLinePlayed,
             lineAlpha = lineAlpha,
-            lit = lit.sumOf { (range, alpha) -> if (from in range) alpha.toDouble() else 0.0 }.toFloat(),
-            litAfter = lit.sumOf { (range, alpha) -> if (range.first > from) alpha.toDouble() else 0.0 }.toFloat(),
+            lit = lit.sumOf { (position, alpha) -> if (position <= from) alpha.toDouble() else 0.0 }.toFloat(),
+            litAfter = lit.sumOf { (position, alpha) -> if (position > from) alpha.toDouble() else 0.0 }.toFloat(),
         )
         if (dimming > 0f) (from until until) to dimming else null
     }

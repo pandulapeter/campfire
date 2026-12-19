@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import com.pandulapeter.campfire.presentation.ui.backing.SungHeard
+import com.pandulapeter.campfire.presentation.ui.backing.SungWordPlace
 import com.pandulapeter.campfire.presentation.ui.backing.SungWords
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +51,7 @@ internal class BackingFollower(private val backing: GridBacking) {
     private val gridBars = HashMap<GridLineKey, Followed<Int?, GridBarProgress>>()
     private val sungChords = HashMap<PlayedPart.Sung, Followed<Int?, GridBarLight<Int>>>()
     private val sungWords = HashMap<SungWordsKey, Followed<SungWords?, GridBarLight<SungWords>>>()
+    private val sungPlaces = HashMap<PlayedPart.Sung, Followed<SungWordPlace?, GridBarLight<SungWordPlace>>>()
     private val dimmings = HashMap<PlayedPart, Followed<Boolean, PlayedDimming>>()
     private val tabLights = HashMap<Int, FollowedTab>()
 
@@ -73,6 +75,16 @@ internal class BackingFollower(private val backing: GridBacking) {
         // Read without observation, or the composition registering the line would compose again with every chord heard.
         val words = Snapshot.withoutReadObservation { wordsOn(sung, length, order, backing.heardSung()) }
         Followed(GridBarLight(words), words) { light, values -> values.collect { light.moveTo(it) } }
+    }.state
+
+    /**
+     * The place the play heard has reached on the line [sung], where it is drawn ([sungPlaceOn]): what is before it is
+     * sung. Lit at once where [order] has the line heard when it is first drawn, as the page's [order] says from then on.
+     */
+    fun sungPlaceOf(sung: PlayedPart.Sung, order: SongPlayOrder) = sungPlaces.getOrPut(sung) {
+        // Read without observation, or the composition registering the line would compose again with every chord heard.
+        val place = Snapshot.withoutReadObservation { sungPlaceOn(sung, order, backing.heardSung(), current = null) }
+        Followed(GridBarLight(place), place) { light, places -> places.collect { light.moveTo(it) } }
     }.state
 
     /**
@@ -148,6 +160,7 @@ internal class BackingFollower(private val backing: GridBacking) {
                 sungWords.forEach { (key, followed) ->
                     followed.moveTo(scope, wordsOn(key.line, key.length, order, heard))
                 }
+                sungPlaces.forEach { (sung, followed) -> followed.moveTo(scope, sungPlaceOn(sung, order, heard, followed.value)) }
             }
         }
         launch {
@@ -187,6 +200,24 @@ private fun wordsOn(sung: PlayedPart.Sung, length: Int, order: SongPlayOrder?, h
     return heard.words?.takeIf { it.rangeOn(sung.line.line, length) != null }
 }
 
+/**
+ * The place the play [heard] has reached on the line [sung], where [order] draws that play: the chord heard where it
+ * stands on this line (after its last word too, where the words light nothing), the line's start where the words sung to
+ * a chord of a line before run on into it, and where it was ([current]) through a silence the grid holds on this line, so
+ * that what was sung stays dimmed until the next chord is heard; null on any other line, and in any other play.
+ */
+internal fun sungPlaceOn(sung: PlayedPart.Sung, order: SongPlayOrder?, heard: SungHeard?, current: SungWordPlace?): SungWordPlace? {
+    if (heard == null || heard.sung != sung.line.ordinal || order?.sectionOfSungLine(sung.line, heard.occurrence) != sung.section) return null
+    val line = sung.line.line
+    val words = heard.words ?: return current.takeIf { heard.line == line }
+    val until = words.until
+    return when {
+        words.from.line == line -> words.from
+        words.from.line < line && (until == null || until.line >= line) -> SungWordPlace.startOf(line)
+        else -> null
+    }
+}
+
 /** A line sung over a grid, where it is drawn, with the length of its text, which decides which words heard touch it. */
 private data class SungWordsKey(val line: PlayedPart.Sung, val length: Int)
 
@@ -214,6 +245,9 @@ private class FollowedTab(val light: TabMomentLight) {
  */
 private class Followed<T, S>(val state: S, initial: T, private val move: suspend (state: S, values: Flow<T>) -> Unit) {
     private val target = MutableStateFlow(initial)
+
+    /** The value last handed over, which the state is moving to. */
+    val value get() = target.value
     private var job: Job? = null
 
     fun moveTo(scope: CoroutineScope, value: T) {

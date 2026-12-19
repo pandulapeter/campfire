@@ -85,6 +85,14 @@ class SongPlayOrderTest {
     }
 
     @Test
+    fun `every line of a play stays played while the next play is sung over its last bar`() {
+        val nextPlay = SungHeard(sung = 0, occurrence = 1, line = 0, chord = null)
+        assertTrue(order.isSungLinePlayed(section = 1, line = SungLine(0, 2), at = recallStart - 1, sung = nextPlay))
+        assertTrue(order.isSectionPlayed(section = 1, at = recallStart - 1, sung = nextPlay))
+        assertFalse(order.isSungLinePlayed(section = 3, line = SungLine(0, 0), at = recallStart - 1, sung = nextPlay))
+    }
+
+    @Test
     fun `each play of a recalled chorus is found where it is drawn`() {
         assertEquals(1, order.sectionOfSungLine(SungLine(0, 1), occurrence = 0))
         assertEquals(3, order.sectionOfSungLine(SungLine(0, 1), occurrence = 1))

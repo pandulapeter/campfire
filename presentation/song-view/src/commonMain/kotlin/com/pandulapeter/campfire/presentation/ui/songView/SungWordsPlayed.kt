@@ -16,57 +16,50 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.text.TextLayoutResult
 import com.pandulapeter.campfire.presentation.ui.backing.SungWordPlace
-import com.pandulapeter.campfire.presentation.ui.backing.SungWords
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 
 /**
- * The dimming of the lyric line [sung] as a whole ([SectionPlays.sungLineDimming]), which the words played within it are
- * dimmed against ([sungWordsPlayed]); null where the line is sung over nothing, or nothing plays this song's grids.
+ * What the words of the lyric line [sung] already sung are dimmed by ([sungWordsPlayed]): the place the play has reached
+ * on the line ([SectionPlays.sungPlaceLight]) and the line's own dimming as a whole ([SectionPlays.sungLineDimming]);
+ * null where the line is sung over nothing, or nothing plays this song's grids.
  */
+internal class SungLinePlayed(val place: GridBarLight<SungWordPlace>, val line: PlayedDimming)
+
 @Composable
-internal fun rememberSungLineDimming(sung: SungLine?): PlayedDimming? {
+internal fun rememberSungLinePlayed(sung: SungLine?): SungLinePlayed? {
     val plays = LocalSectionPlays.current
     if (plays == null || sung == null) return null
-    return remember(plays, sung) { plays.sungLineDimming(sung) }
+    return remember(plays, sung) { SungLinePlayed(plays.sungPlaceLight(sung), plays.sungLineDimming(sung)) }
 }
 
 /**
- * Dims what this draws of the line [sung] before the words [light] holds, the words already sung and the chords over
- * them, as a tab's bars before the one heard are ([playedWordSpansOf]): each row of [layout] from its start to where the
- * words lit begin, over its whole height. Once the [line] itself is played it takes the dimming over from them, so the
+ * Dims what this draws of a line sung before the place its play has reached ([played]), the words already sung and the
+ * chords over them, as a tab's bars before the one heard are ([playedWordSpansOf]): each row of [layout] from its start
+ * to that place, over its whole height. Once the line itself is played it takes the dimming over from them, so the
  * words stay dimmed while the rest of the line fades to them. Read only by the drawing, and in a layer only while
- * something is dimmed here, so a line that is not heard draws as it did.
+ * something is dimmed here, so a line that is not heard draws as it did. [positionOf] places a chord in the text as drawn.
  */
 internal fun Modifier.sungWordsPlayed(
-    light: GridBarLight<SungWords>?,
-    sung: SungLine?,
-    line: PlayedDimming?,
+    played: SungLinePlayed?,
     layout: () -> TextLayoutResult?,
     positionOf: (SungWordPlace) -> Int = SungWordPlace::position,
-) = if (light == null || sung == null) {
+) = if (played == null) {
     this
 } else {
     drawWithContent {
-        val played = layout()?.let { playedWordBoxesOf(light, it, sung.line, line, positionOf) }.orEmpty()
+        val boxes = layout()?.let { playedWordBoxesOf(played, it, positionOf) }.orEmpty()
         // A chord wider than the line's end and a change line in the margin are drawn past the line's own bounds.
-        drawDimmingPlayed(bounds = Rect(-size.width, -size.height, 2 * size.width, 2 * size.height), played = played) {
+        drawDimmingPlayed(bounds = Rect(-size.width, -size.height, 2 * size.width, 2 * size.height), played = boxes) {
             this@drawWithContent.drawContent()
         }
     }
 }
 
-private fun playedWordBoxesOf(
-    light: GridBarLight<SungWords>,
-    layout: TextLayoutResult,
-    sungLine: Int,
-    line: PlayedDimming?,
-    positionOf: (SungWordPlace) -> Int,
-): List<Pair<Rect, Float>> {
-    val length = layout.layoutInput.text.length
-    val lit = buildList { light.forEachLit { words, alpha -> words.rangeOn(sungLine, length, positionOf)?.let { add(it to alpha) } } }
-    val isLinePlayed = line?.isPlayed == true
+private fun playedWordBoxesOf(played: SungLinePlayed, layout: TextLayoutResult, positionOf: (SungWordPlace) -> Int): List<Pair<Rect, Float>> {
+    val lit = buildList { played.place.forEachLit { place, alpha -> add(positionOf(place) to alpha) } }
+    val isLinePlayed = played.line.isPlayed
     if (lit.isEmpty() && !isLinePlayed) return emptyList()
-    return playedWordSpansOf(length, lit, isLinePlayed, lineAlpha = line?.opacity ?: 1f).flatMap { (range, dimming) ->
+    return playedWordSpansOf(layout.layoutInput.text.length, lit, isLinePlayed, lineAlpha = played.line.opacity).flatMap { (range, dimming) ->
         (layout.getLineForOffset(range.first)..layout.getLineForOffset(range.last)).mapNotNull { row ->
             val start = maxOf(range.first, layout.getLineStart(row))
             val end = minOf(range.last + 1, layout.getLineEnd(row))
