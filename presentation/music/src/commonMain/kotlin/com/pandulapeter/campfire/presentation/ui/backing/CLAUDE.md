@@ -36,7 +36,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   Its notes are one track after the styles', each ringing to the next note on its string or the bar's end, swung with
   the style under it. A style line naming `none` leaves the tab alone. **Plays are read from the parsed file, never the
   page's moved tabs**: the loop and the page are handed the same reader. A tab alone loops, lighting nothing of the
-  song.
+  song, heard at the Tabs row's volume even with that row off, since its own play was asked for (tested).
 - **An ABC tune played at its place** is a play like a grid's in its own meter, its pickup and short last bar named, its
   melody one track after the tabs'. A tune plays its own style as a grid does; a lyric section sung over a tune plays
   its bars and melody again in the section's style, else the tune's. What plays the melody is the tune's

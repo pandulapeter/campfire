@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -167,6 +168,15 @@ class BackingTabTest {
         val mixer = BackingMixer(channels = mapOf("tab" to BackingChannel(volume = 0.5f), "drums" to BackingChannel(volume = 0.3f)))
         assertEquals(listOf(0.3f, 0.8f, 0.5f), loop.mixedBy(mixer).tracks.map { it.level })
         assertEquals("tab", BackingMixKind.TAB.id)
+    }
+
+    @Test
+    fun `a tab looped alone is heard at the Tabs row’s volume with that row switched off`() = runTest {
+        val loop = loopOf(STYLE + styled(AMAZING_GRACE), onlyTab = 0)
+        val tabTrack = assertNotNull(loop.tabTrack)
+        val mixer = BackingMixer(channels = mapOf("tab" to BackingChannel(volume = 0.5f, isMuted = true)))
+        assertEquals(0.5f, loop.mixedBy(mixer).tracks[tabTrack].level)
+        assertEquals(0f, loopOf(STYLE + styled(AMAZING_GRACE)).let { song -> song.mixedBy(mixer).tracks[assertNotNull(song.tabTrack)].level })
     }
 
     @Test
