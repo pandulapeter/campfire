@@ -48,9 +48,9 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
   `KeyboardAwarePadding`), so the handover relayouts without recomposing; never read it while composing.
 - Settings' item carries its Library tab's dot while sync waits for the user (`SyncController.isWaitingForUser`): every
   automatic run stops there, and nothing else outside Settings says so.
-- **The bar names the selected item alone** (the owner's; Material's selected-only labels), at any item count, so a
-  feature switched never makes every label jump; that item is twice as wide, so its label fits at 360dp in every
-  language at 1.3× (`NavigationLabelsTest`). Rails name every item.
+- **The bar names every item while every label fits** (the owner's), shrunk to 75% at most, else the selected item
+  alone (Material's selected-only labels), 2.5 times as wide, the others named in tooltips: one mode for the whole bar,
+  measured, not tabled (`areAllNavigationBarLabelsShown`, `NavigationLabelsTest`). Rails name every item.
 - A label that does not fit shrinks to 75% before it is cut (`NavigationItemLabel`). The collapsed rail is at least 96dp
   and keeps 4dp beside its widest label, so every language fits at the default text size; a larger one grows the rail
   rather than cutting the label.
@@ -61,7 +61,7 @@ The navigation chrome (bar, rail, transitions, and the Tools item).
   and scrim, nothing composed on push or pop; the chrome records a window's width away, out of semantics and focus (in
   place it would be hovered into the recording and pressed through a card). The export screen does the same until its
   `ExportTransition` is back at zero. Tabs share the one chrome so its selection animates.
-- **Each item's tooltip is its keys alone** (the label is on the item; the bar's unselected ones add their name):
+- **Each item's tooltip is its keys alone** (the label is on the item; an unnamed bar item adds its name):
   Ctrl / Cmd + 1 to 8 number the screens switched on, Settings included, in the chrome's order (`screenShortcutOf`),
   and only while a main screen is on top (no own key for Settings, which would close a song to reach it); desktop and
   web only, so elsewhere items have none. The Tools item has no key; its tools keep their numbers, which their buttons

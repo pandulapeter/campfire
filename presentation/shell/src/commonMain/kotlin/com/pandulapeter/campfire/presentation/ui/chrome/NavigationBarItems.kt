@@ -24,8 +24,8 @@ internal sealed interface NavigationBarItem {
 }
 
 /**
- * The most items a navigation bar holds: Material's own limit, and the most a 360dp phone fits with each label whole at
- * its own size.
+ * The most items a navigation bar holds: Material's own limit, and the most a 360dp phone fits with its selected label
+ * whole in every language ([areAllNavigationBarLabelsShown]).
  */
 internal const val MAX_NAVIGATION_BAR_ITEMS = 5
 

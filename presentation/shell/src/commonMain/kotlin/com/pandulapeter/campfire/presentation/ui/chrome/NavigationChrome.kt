@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.chrome
 import com.pandulapeter.campfire.presentation.ui.CampfireScreens
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -41,8 +42,13 @@ import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -86,14 +92,12 @@ private val NAVIGATION_RAIL_ITEM_SPACING = 4.dp
 private const val MIN_NAVIGATION_ITEM_WEIGHT = 0.001f
 
 /**
- * The navigation bar's weight for its selected item, against 1 for the others: only the selected item is named there,
- * and the icons alone need no more than their touch targets, so its label takes the room, as the selected tool's button
- * does in [ToolsButtonGroup]. At 360dp five items leave the selected one about 125dp and the others 50dp.
+ * The navigation bar's weight for its selected item, against 1 for the others, where only the selected item is named
+ * ([areAllNavigationBarLabelsShown]): the icons alone need no more than their touch targets, so its label takes the
+ * room, as the selected tool's button does in [ToolsButtonGroup]. At 360dp five items leave the selected one about
+ * 125dp and the others 50dp.
  */
 private const val SELECTED_NAVIGATION_BAR_ITEM_WEIGHT = 2.5f
-
-/** How far a navigation label that does not fit its item is made smaller before it is cut short instead. */
-private const val MIN_NAVIGATION_LABEL_SCALE = 0.75f
 
 /**
  * The navigation bar (under 600dp), navigation rail or expanded navigation rail (see [navigationChromeKind]) that
@@ -205,12 +209,13 @@ internal fun NavigationChrome(
             }
         }
     } else {
-        NavigationBar {
+        Bar(items = items) { areAllLabelsShown ->
             items.forEach { (item, isShown) ->
                 BarItem(
                     item = item,
                     isShown = isShown,
                     isSelected = item.isSelected(currentTopLevelDestination),
+                    isLabelAlwaysShown = areAllLabelsShown,
                     destinations = destinations,
                     onClick = { onItemClick(item) },
                     icon = { NavigationBarItemIcon(item = item, metronomeBeat = metronomeBeat, isKeyboard = isKeyboard, isBadged = item == badgedItem) },
@@ -221,22 +226,47 @@ internal fun NavigationChrome(
 }
 
 /**
- * An item of the navigation bar, which names the selected item alone (Material's own selected-only labels): five items
- * share a phone's width, where every label shown would be cut in some languages. It does so whatever the item count,
- * so that switching a feature never makes every label jump in or out, and rails, which have the room, name them all.
- * Material still composes a hidden label, unplaced, so screen readers read every item's name.
+ * The navigation bar, which names every item where all of the labels of the items shown fit it, shrunk as far as a label
+ * shrinks, and the selected one alone where one would be cut ([areAllNavigationBarLabelsShown]): one decision for the
+ * whole bar, made from the labels measured before it is drawn, so no frame shows a label cut. It changes only with the
+ * features, the language, the text size, or the width.
+ */
+@Composable
+private fun Bar(
+    items: List<Pair<NavigationBarItem, Boolean>>,
+    content: @Composable RowScope.(areAllLabelsShown: Boolean) -> Unit,
+) = BoxWithConstraints {
+    val labels = items.filter { it.second }.map { (item, _) -> key(item) { stringResource(item.label) } }
+    val style = MaterialTheme.typography.labelMedium
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    val insets = NavigationBarDefaults.windowInsets
+    val barWidth = maxWidth - with(density) { (insets.getLeft(density, layoutDirection) + insets.getRight(density, layoutDirection)).toDp() }
+    val labelWidths = remember(labels, style, density) {
+        labels.map { with(density) { textMeasurer.measure(it, style, softWrap = false, maxLines = 1).size.width.toDp() } }
+    }
+    val areAllLabelsShown = areAllNavigationBarLabelsShown(barWidth = barWidth, labelWidths = labelWidths)
+    NavigationBar { content(areAllLabelsShown) }
+}
+
+/**
+ * An item of the navigation bar. Where [isLabelAlwaysShown] is false it shows only its icon unless selected (Material's
+ * selected-only labels), the selected item widened for its label and the others named in their tooltips. Material
+ * still composes a hidden label, unplaced, so screen readers read every item's name in either mode.
  */
 @Composable
 private fun RowScope.BarItem(
     item: NavigationBarItem,
     isShown: Boolean,
     isSelected: Boolean,
+    isLabelAlwaysShown: Boolean,
     destinations: List<CampfireDestination.TopLevel>,
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
 ) = NavigationItemPresence(isShown = isShown) { presence ->
     val selection by animateFloatAsState(
-        targetValue = if (isSelected) 1f else 0f,
+        targetValue = if (isSelected && !isLabelAlwaysShown) 1f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
     )
     val label = stringResource(item.label)
@@ -251,7 +281,7 @@ private fun RowScope.BarItem(
             .collapsingNavigationItem(presence = presence, isHorizontal = true),
         item = item,
         destinations = destinations,
-        hiddenLabel = label.takeUnless { isSelected },
+        hiddenLabel = label.takeUnless { isSelected || isLabelAlwaysShown },
     ) {
         NavigationBarItem(
             modifier = Modifier.fillMaxWidth(),
@@ -261,7 +291,7 @@ private fun RowScope.BarItem(
             colors = barItemColors(),
             icon = icon,
             label = { NavigationItemLabel(label) },
-            alwaysShowLabel = false,
+            alwaysShowLabel = isLabelAlwaysShown,
         )
     }
 }
