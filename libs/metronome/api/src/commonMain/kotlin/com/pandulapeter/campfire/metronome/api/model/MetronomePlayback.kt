@@ -37,7 +37,7 @@ public sealed interface MetronomePlayback {
     ) : MetronomePlayback
 }
 
-/** Why a click ended without being asked to. */
+/** Why a click ended other than by [com.pandulapeter.campfire.metronome.api.Metronome.stop]. */
 public enum class MetronomeStopReason {
 
     /** The audio could not be taken (on a phone, usually a call in progress), so the click did not start. */
@@ -51,6 +51,12 @@ public enum class MetronomeStopReason {
 
     /** The output stopped working while it played. */
     OUTPUT_FAILED,
+
+    /**
+     * Pause pressed on headphones, the lock screen, or the notification
+     * ([com.pandulapeter.campfire.metronome.api.Metronome.pause]): asked for, so nothing to tell the user of.
+     */
+    PAUSED_REMOTELY,
 }
 
 /** Why a running click cannot be heard. */

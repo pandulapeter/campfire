@@ -307,8 +307,11 @@ class SongBackingPlayback(
 
     companion object {
 
-        /** The engine's stops of its own that pause a song rather than end it: nothing broke, and the place is worth keeping. */
-        private val PAUSING_REASONS = setOf(MetronomeStopReason.AUDIO_INTERRUPTED, MetronomeStopReason.OUTPUT_DISCONNECTED)
+        /**
+         * The engine's stops that pause a song rather than end it: nothing broke, and the place is worth keeping, a Pause
+         * pressed on headphones, the lock screen, or the notification included.
+         */
+        private val PAUSING_REASONS = setOf(MetronomeStopReason.AUDIO_INTERRUPTED, MetronomeStopReason.OUTPUT_DISCONNECTED, MetronomeStopReason.PAUSED_REMOTELY)
 
         /**
          * What the player hears of a song's [text] played as [playback]: its chords moved as `ui/playing` rules a capo

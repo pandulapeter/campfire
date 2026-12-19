@@ -13,6 +13,7 @@ The contract of the click: depends on nothing but coroutines, so no data or doma
 no settings of its own.
 
 - `Metronome`: **every call returns at once and never throws**; a start that cannot happen ends in `Stopped(reason)`.
+  `pause` is a stop that leaves `Stopped(PAUSED_REMOTELY)`: the media session's Pause, never a caller's own stop.
   `beats` emits when a click is *heard*, not scheduled. `update` applies timing from the next beat (or, with
   `fromNextBar`, after the current bar as beat one of a new count) and sound, volume, and accents from the next click.
   `setStartable` matters only to the web output, which needs a user gesture for audio.

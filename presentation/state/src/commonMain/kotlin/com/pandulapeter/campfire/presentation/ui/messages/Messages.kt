@@ -247,7 +247,7 @@ private fun messageText(current: Message?): String? =
         is Message.MetronomeStopped -> stringResource(
             when (current.reason) {
                 MetronomeStopReason.AUDIO_REFUSED -> Res.string.metronome_stopped_refused
-                MetronomeStopReason.AUDIO_INTERRUPTED -> Res.string.metronome_stopped_interrupted
+                MetronomeStopReason.AUDIO_INTERRUPTED, MetronomeStopReason.PAUSED_REMOTELY -> Res.string.metronome_stopped_interrupted
                 MetronomeStopReason.OUTPUT_DISCONNECTED -> Res.string.metronome_stopped_disconnected
                 MetronomeStopReason.OUTPUT_FAILED -> Res.string.metronome_stopped_failed
             }

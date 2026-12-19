@@ -146,7 +146,8 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
 
 - `mediaPlayback` foreground service: a framework `MediaSession` (no Media3; minSdk 28) and a `MediaStyle`
   notification on its own low-importance channel (needs no notification permission). Plays nothing: the `Metronome`
-  singleton's audio output owns focus and the noisy receiver. Every stop control means `metronome.stop()`.
+  singleton's audio output owns focus and the noisy receiver. Every stop control means `metronome.stop()`, but Pause
+  means `metronome.pause()`, which a song's backing keeps its place on.
 - Follows the engine's `playback` to stop, starting in `onStartCommand` once in the foreground (same
   `startForeground`-first rule).
 - Swiping the app away stops the engine and the service in `onTaskRemoved`, which is why `stopWithTask` is false (the

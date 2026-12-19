@@ -31,13 +31,13 @@ object WebMetronomeNotifier : MetronomeNotifier {
     }
 
     /**
-     * Calls [onStop] whenever the media session's pause or stop is pressed, for as long as the caller is not cancelled.
-     * A Kotlin lambda cannot be handed to a `js(...)` block, so every press comes back as a promise of its own.
+     * Calls [onPause] whenever the media session's pause is pressed and [onStop] whenever its stop is, for as long as the
+     * caller is not cancelled. A Kotlin lambda cannot be handed to a `js(...)` block, so every press comes back as a
+     * promise of its own, answering the action pressed.
      */
-    suspend fun forEachStopRequest(onStop: () -> Unit) {
+    suspend fun forEachRequest(onPause: () -> Unit, onStop: () -> Unit) {
         while (true) {
-            awaitMediaSessionStop().await<JsAny?>()
-            onStop()
+            if (awaitMediaSessionAction().await<JsString>().toString() == PAUSE_ACTION) onPause() else onStop()
         }
     }
 }
@@ -58,12 +58,14 @@ private fun clearMediaSession(): Unit = js(
     }"""
 )
 
-private fun awaitMediaSessionStop(): Promise<JsAny?> = js(
+private const val PAUSE_ACTION = "pause"
+
+private fun awaitMediaSessionAction(): Promise<JsString> = js(
     """new Promise(function (resolve) {
         if (!('mediaSession' in navigator)) return;
         ['pause', 'stop'].forEach(function (action) {
             try {
-                navigator.mediaSession.setActionHandler(action, function () { resolve(null); });
+                navigator.mediaSession.setActionHandler(action, function () { resolve(action); });
             } catch (error) {
                 // An action this browser does not know is simply not offered.
             }

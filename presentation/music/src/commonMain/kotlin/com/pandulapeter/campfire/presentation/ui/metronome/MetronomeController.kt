@@ -27,6 +27,7 @@ import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
+import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
@@ -297,14 +298,19 @@ class MetronomeController(
 
     fun stopMetronome() = stopSound()
 
+    /** Stops as [stopMetronome] does for the media session's Pause, which a song's backing keeps its place on ([Metronome.pause]). */
+    fun pauseMetronome() = endSound(metronome::pause)
+
     /**
      * Stops whatever the engine plays for a screen that is left or loses its controls, and a backing still being arranged,
      * which the engine does not carry yet and would otherwise start over whatever is shown by then.
      */
-    fun stopSound() {
+    fun stopSound() = endSound(metronome::stop)
+
+    private fun endSound(stop: () -> Unit) {
         clickDecisions.cancelToggles()
         backingPlayer.cancelPendingStart()
-        metronome.stop()
+        stop()
     }
 
     fun updateBackingMixer(change: BackingMixer.() -> BackingMixer) = backingMixerPreference.update { (it ?: backingMixer.value).change() }
@@ -444,12 +450,12 @@ class MetronomeController(
         }
     }
 
-    /** Says why a click stopped on its own. */
+    /** Says why a click stopped on its own; not a Pause pressed on headphones or the notification, which the user asked for. */
     private fun startReportingStops() = scope.launch {
         // Only what happens from here on: the engine outlives the view model, and a reason from before it was built
         // was said by the one before it.
         metronome.playback.drop(1).collect { playback ->
-            (playback as? MetronomePlayback.Stopped)?.reason?.let { messageSink.sendMessage(Message.MetronomeStopped(it)) }
+            (playback as? MetronomePlayback.Stopped)?.reason?.takeUnless { it == MetronomeStopReason.PAUSED_REMOTELY }?.let { messageSink.sendMessage(Message.MetronomeStopped(it)) }
         }
     }
 

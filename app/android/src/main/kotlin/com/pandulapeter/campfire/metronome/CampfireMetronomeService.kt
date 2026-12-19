@@ -65,7 +65,8 @@ class CampfireMetronomeService : Service() {
         super.onCreate()
         session = MediaSession(this, SESSION_TAG).apply {
             setCallback(object : MediaSession.Callback() {
-                override fun onPause() = metronome.stop()
+                // A song's backing keeps its place on a pause (`Metronome.pause`); a stop ends it.
+                override fun onPause() = metronome.pause()
 
                 override fun onStop() = metronome.stop()
             })

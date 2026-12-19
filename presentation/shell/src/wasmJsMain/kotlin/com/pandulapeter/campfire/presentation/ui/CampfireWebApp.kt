@@ -101,7 +101,9 @@ fun CampfireWebApp(
         }
     }
     PlainKeyShortcutsEffect(viewModel)
-    LaunchedEffect(viewModel) { WebMetronomeNotifier.forEachStopRequest(viewModel.metronomeController::stopMetronome) }
+    LaunchedEffect(viewModel) {
+        WebMetronomeNotifier.forEachRequest(onPause = viewModel.metronomeController::pauseMetronome, onStop = viewModel.metronomeController::stopMetronome)
+    }
     // The composition stops collecting while the tab is hidden (Compose moves the lifecycle to CREATED), and a hidden tab
     // is when the browser's media controls are used: the session follows the engine itself, as Android's service does.
     LaunchedEffect(viewModel) {

@@ -359,6 +359,17 @@ class SongBackingPlaybackTest {
     }
 
     @Test
+    fun `a pause from the media session pauses the song at the bar heard`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        metronome.pause()
+        assertNull(songBacking.song.value)
+        assertEquals(SongBackingPause(fileName = "song.cho", bar = 3, text = text), songBacking.paused.value)
+        assertEquals(1, metronome.starts.size, "Something started again by itself.")
+    }
+
+    @Test
     fun `a failed output or an asked stop ends the song with no pause`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
         songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)

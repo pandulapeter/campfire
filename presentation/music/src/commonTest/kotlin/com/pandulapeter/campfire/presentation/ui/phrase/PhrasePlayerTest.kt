@@ -190,6 +190,7 @@ class PhrasePlayerTest {
         override suspend fun settled() = Unit
         override fun preview(sound: MetronomeSound, level: BeatLevel) = Unit
         override fun stop() = Unit
+        override fun pause() = Unit
         override fun setStartable(isStartable: Boolean) = Unit
     }
 }

@@ -62,6 +62,12 @@ internal class RecordingMetronome : Metronome {
         takeEffect { playback.value = MetronomePlayback.Stopped(reason = null) }
     }
 
+    /** A Pause from the media session: a stop, as the engine's, that says why where it played. */
+    override fun pause() {
+        stops++
+        takeEffect { if (playback.value is MetronomePlayback.Playing) playback.value = MetronomePlayback.Stopped(MetronomeStopReason.PAUSED_REMOTELY) }
+    }
+
     override suspend fun settled() = catchUp()
 
     /** Makes every call waiting while [isLagging] take effect, in the order it was made. */

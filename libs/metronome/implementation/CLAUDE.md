@@ -140,7 +140,7 @@ virtual time.
 - **An accompaniment that ends rings out, never fades**: a 20 ms fade of a band is a plug pulled. Every hit that sounds
   is damped from that frame as from its own end (the voice's release, its room dying away), a drum sounds its own
   length, and hits not yet struck are dropped; so the notes end on the press, and only release and room are left.
-- **`stop` rings out** (the button, a pause, the backing's last layer, a screen left, the media session or
+- **`stop` and `pause` ring out** (the button, a pause, the backing's last layer, a screen left, the media session or
   notification, the app being left, a Features switch), the whole mix brought down in a straight line besides, silent
   within 0.5 s (`OutputClose`), a click sounding its own short length; the output goes 0.5 s of silence after it, since
   a device still playing a quiet tail through its own processing (a Windows laptop's speakers) pops when its last

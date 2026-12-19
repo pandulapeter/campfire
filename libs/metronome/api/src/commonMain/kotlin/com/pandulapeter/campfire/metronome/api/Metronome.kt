@@ -89,6 +89,12 @@ public interface Metronome {
     public fun stop()
 
     /**
+     * Stops the click as [stop] does, for Pause pressed on headphones, the lock screen, or the notification, leaving
+     * `Stopped(PAUSED_REMOTELY)` where it played, so that a caller can keep its place; nothing where it is stopped.
+     */
+    public fun pause()
+
+    /**
      * What [play] is sounding, and which of its hits has been heard: released as [beats] are, when the output's playback
      * position passes them, never when they are scheduled. It stops as the last hit is heard, before that rings out.
      */

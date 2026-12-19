@@ -163,6 +163,8 @@ internal class SilentMetronome : Metronome {
         _playback.value = MetronomePlayback.Stopped()
     }
 
+    override fun pause() = lose(MetronomeStopReason.PAUSED_REMOTELY)
+
     /** Every call takes effect as it is made. */
     override suspend fun settled() = Unit
 

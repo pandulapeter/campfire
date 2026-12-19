@@ -229,19 +229,24 @@ internal class MetronomeEngine(
 
     override fun stop() = onEngine { stopPlaying() }
 
-    private fun stopPlaying(ringOutSeconds: Double = OutputClose.STOP_RING_OUT_SECONDS) {
+    override fun pause() = onEngine { stopPlaying(reason = MetronomeStopReason.PAUSED_REMOTELY) }
+
+    /** Ends the click, ringing out for [ringOutSeconds], with [reason] where it played (a pause's), else none. */
+    private fun stopPlaying(ringOutSeconds: Double = OutputClose.STOP_RING_OUT_SECONDS, reason: MetronomeStopReason? = null) {
         if (_playback.value is MetronomePlayback.Playing && isPhraseSounding) {
             // The phrase is the sheet's, not the click's: it plays on to its end on the output it shares with the
             // clicks, and the session is left to it, closed as a preview's is once it has rung out.
             stream?.stopClicks()
             pendingBarChanges.clear()
-            _playback.value = MetronomePlayback.Stopped()
+            _playback.value = MetronomePlayback.Stopped(reason)
             return
         }
         closeOutput(ringOutSeconds)
         // Every screen left stops an engine mostly stopped already, which is no stop to tell anyone of.
         val playback = _playback.value
-        if (playback !is MetronomePlayback.Stopped || playback.reason != null) _playback.value = MetronomePlayback.Stopped()
+        if (playback !is MetronomePlayback.Stopped || playback.reason != null) {
+            _playback.value = MetronomePlayback.Stopped(reason.takeIf { playback is MetronomePlayback.Playing })
+        }
     }
 
     /**

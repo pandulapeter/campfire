@@ -82,6 +82,16 @@ class MetronomeStopTest {
     }
 
     @Test
+    fun `a pause from the media session rings out as a stop does and leaves why it stopped`() = runTest {
+        val engine = assertRingsOut(playedFrames = FRAMES_PER_SECOND * 3 / 10, pattern = backing, stop = { pause() })
+        assertEquals(MetronomeStopReason.PAUSED_REMOTELY, assertIs<MetronomePlayback.Stopped>(engine.playback.value).reason)
+        val stopped = engineOn(FakeAudioOutput())
+        stopped.pause()
+        runCurrent()
+        assertEquals(null, assertIs<MetronomePlayback.Stopped>(stopped.playback.value).reason, "A stopped engine paused said why it stopped.")
+    }
+
+    @Test
     fun `a start under a stop’s ringing out fades it at once and plays once the output has closed`() = runTest {
         val engine = engineOn(output)
         val referenceEngine = engineOn(reference)
@@ -308,14 +318,14 @@ class MetronomeStopTest {
      * within the time a stop may ring, and has its output closed only once that silence and a moment more of it has been
      * heard.
      */
-    private fun TestScope.assertRingsOut(playedFrames: Int, pattern: MetronomePattern, isRinging: Boolean = true) {
+    private fun TestScope.assertRingsOut(playedFrames: Int, pattern: MetronomePattern, isRinging: Boolean = true, stop: MetronomeEngine.() -> Unit = { stop() }): MetronomeEngine {
         val engine = engineOn(output)
         val referenceEngine = engineOn(reference)
         engine.start(pattern)
         referenceEngine.start(pattern)
         runCurrent()
         assertTrue(output.render(playedFrames).contentEquals(reference.render(playedFrames)), "The two engines played apart.")
-        engine.stop()
+        stop(engine)
         runCurrent()
         val limitFrames = (OutputClose.STOP_RING_OUT_SECONDS * FRAMES_PER_SECOND).toInt()
         val rung = output.render(limitFrames + TAIL_FRAMES)
@@ -335,6 +345,7 @@ class MetronomeStopTest {
         output.heardFrame = playedFrames + limitFrames + FRAMES_PER_SECOND / 2L
         advanceTimeBy(10)
         assertEquals(1, output.stopCount)
+        return engine
     }
 
     private fun largestStepOf(samples: ShortArray) = (1 until samples.size).maxOf { abs(samples[it] - samples[it - 1]) }
