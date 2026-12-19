@@ -61,12 +61,11 @@ import kotlin.math.roundToInt
  * place, under the bar's buttons: so the pill is as tall as the bar's pill, its text on one line in the style of the
  * settings screen's tab labels, and the row as tall as the pill ([SECTION_HEADER_ROW_HEIGHT]), which leaves less room
  * around the name than the bar does; the content settles down onto the bar's center line as the row is pinned. The
- * pill is as wide as the cards,
- * and narrows only to make room for the bar's buttons ([AppBarOverlap.reach]) as the header comes into the pinned place
- * ([SectionHeaderState.pinnedFraction], eased), so a pinned header never runs under them - its text cut off sooner,
- * and a setlist's menu, which ends the pill, carried up to the buttons. It widens again along the same eased curve as
- * an opening search moves the list down out from under the buttons ([AppBarOverlap.coverage]), and narrows along it
- * as a closing one brings the list back up.
+ * pill is as wide as the cards, and narrows only to make room for the bar's buttons ([AppBarOverlap.reach]) as the
+ * header comes into the pinned place ([SectionHeaderState.pinnedFraction], eased), so a pinned header never runs under
+ * them - its text cut off sooner, and a setlist's menu, which ends the pill, carried up to the buttons. It widens again
+ * along the same eased curve as an opening search moves the list down out from under the buttons
+ * ([AppBarOverlap.coverage]), and narrows along it as a closing one brings the list back up.
  *
  * The row extends through the grid's end padding, beneath the fast scroller, so that the reach and the pill's end are
  * measured from the same edge. A decorative copy can be drawn outside the grid while the row is pushed up, travelling
@@ -264,9 +263,6 @@ private fun Modifier.extendIntoEndPadding(endPadding: () -> Dp) = layout { measu
     layout(width, placeable.height) { placeable.placeRelative(0, 0) }
 }
 
-/**
- * The most lines the text of a pinned [SectionHeader] runs to before it is cut short.
- */
 /** The least of a setlist's name a [SectionHeader] keeps next to its actions before one of them goes into the menu. */
 private val SECTION_HEADER_MIN_TEXT_WIDTH = 160.dp
 
