@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -20,8 +21,11 @@ import androidx.compose.ui.test.pressKey
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
+import com.pandulapeter.campfire.presentation.resources.song_details_song_position
 import com.pandulapeter.campfire.presentation.resources.song_details_step_again
+import com.pandulapeter.campfire.presentation.resources.song_details_up_next
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -33,7 +37,7 @@ import kotlin.test.assertTrue
 internal class DockPagerRowTest {
 
     @Test
-    fun `a setlist's pager row runs under the dock, its Up next state included`() = runAppTest(setlists = listOf(TWO_SONGS_SETLIST)) {
+    fun `a setlist's pager row runs under the dock, its Up next state included and confirmed`() = runAppTest(setlists = listOf(TWO_SONGS_SETLIST)) {
         openSetlistSong()
         val tempoChip = tempoChip()
         val nextSong = nextSongButton()
@@ -47,6 +51,13 @@ internal class DockPagerRowTest {
             }
         }
         onNode(stepAgain, useUnmergedTree = true).assertExists()
+        // The press after it, the confirmation, opens the next song, whose row no longer asks.
+        onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasText(text(Res.string.song_details_up_next, RISING_SUN_TITLE)), useUnmergedTree = true).fetchSemanticsNodes().isEmpty() &&
+                onAllNodes(hasText(string(Res.string.song_details_song_position, 2, 2)), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        onAllNodes(stepAgain, useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test
@@ -76,3 +87,4 @@ private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
 
 /** More than the song has pages, so that its end is reached. */
 private const val MAX_STEPS = 20
+private const val TIMEOUT_MILLIS = 5_000L
