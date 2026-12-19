@@ -66,7 +66,9 @@ internal object SongStructure {
 
         /** [lines] are [Raw] rows, and the changes that fall inside the run; [shape] is the one printed over it (`4x4`). */
         data class GridRun(val shape: String?, val lines: List<Line>) : Line
-        data object Recall : Line
+
+        /** A chorus sung again, [label] the heading's where it says more than the chorus's name (`Chorus x2`). */
+        data class Recall(val label: String?) : Line
 
         /** A key, tempo, or time change, as its directive. */
         data class Change(val directive: String) : Line
@@ -161,7 +163,7 @@ internal object SongStructure {
                     // are sung after it.
                     val lyric = ((index + 1)..lines.lastIndex).takeWhile { kinds[it] != LineKind.SECTION }.firstOrNull { kinds[it] == LineKind.LYRIC && it !in omitted }
                     val isRecall = type != null && lyric != null && sections.isRecall(type, features[lyric].look, lines[lyric].text)
-                    if (type == "chorus" && (next == null || kinds[next] == LineKind.SECTION || isRecall)) add(Line.Recall)
+                    if (type == "chorus" && (next == null || kinds[next] == LineKind.SECTION || isRecall)) add(Line.Recall(label.takeUnless(ChordSheetHeadings::isBareName)))
                     else if (features[index].isLabel && nextContent(index)?.let { kinds[it] } == LineKind.TAB) openTab(label)
                     else if (type != null) open(type, label)
                     // A heading naming no section of its own (`Intro`, `Solo`, `Main Riff`) over a tab heads what is

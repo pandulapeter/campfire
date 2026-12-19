@@ -73,6 +73,9 @@ internal object ChordSheetHeadings {
         ?: folded(label.trim().lowercase()).split(' ').lastOrNull { it.isNotEmpty() }?.let { word -> word.takeIf { it in customTypes } ?: localizedTypes[word] }
         ?: "verse"
 
+    /** Whether a [label] known to be one is a section's name and nothing more (`Chorus`, `Ref.`, `Ch`): no number, count, or note. */
+    fun isBareName(label: String): Boolean = folded(label.trim()).lowercase().let { it in types || it.trimEnd('.') in abbreviations }
+
     /**
      * The type a [label] known to be one names by an abbreviation (`Ch1`, `Br`), numbered or not, which no heading in
      * running text would be; null for any other label.

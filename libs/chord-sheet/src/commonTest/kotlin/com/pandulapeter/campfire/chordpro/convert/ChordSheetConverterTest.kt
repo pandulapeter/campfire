@@ -1573,7 +1573,13 @@ class ChordSheetConverterTest {
         assertTrue("{end_of_verse}" in result, result)
         assertTrue("{start_of_bridge: Pre chorus}" in result, result)
         assertTrue("{end_of_bridge}\n{start_of_chorus: Chorus: A & B}" in result, result)
-        assertTrue(result.endsWith("{end_of_chorus}\n{chorus}\n"), result)
+        assertTrue(result.endsWith("{end_of_chorus}\n{chorus: Chorus x2}\n"), result)
+    }
+
+    @Test
+    fun `a chorus recalled by its bare name is a bare recall`() {
+        assertTrue(convert("[Chorus]\nC     G\nSing along\n\n[Chorus]").endsWith("{end_of_chorus}\n{chorus}\n"))
+        assertTrue(convert("[Chorus]\nC     G\nSing along\n\n[CHORUS]").endsWith("{end_of_chorus}\n{chorus}\n"))
     }
 
     @Test
