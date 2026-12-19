@@ -34,8 +34,6 @@ What's planned for Campfire, grouped by area.
 
 # Improvements
 
-- Add a master Play / Stop (Pause?) button to the Song details screen that controls the backing. Mixing the metronome's Play /
-  Stop button with this functionality is misleading.
 - Main navigation improvement: move Backings to the top-level, out of Tools
 - Text mode should be removed from the Backings screen: all functionality should be reachable using the visual mode only
 - Allow Backing charts to change tempo and time signature more than once
