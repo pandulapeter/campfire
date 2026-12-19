@@ -38,8 +38,8 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
  * [content], or the content alone where it has none, a title coming or going (the song editor's chart, once the song
  * holds a grid) folding in or out with its last words kept, and an [action] right after it where one is given (Replace
  * the chart… over the Backing screen's text), never at the row's far end, where nothing says what it acts on. None of the
- * Visual page's scrolls by itself: the page scrolls them all. Given a [transportReach] (the Backing screen's first part),
- * the title is laid on the pinned transport's line ([TransportLineTitle]) and takes no action.
+ * Visual page's scrolls by itself: the page scrolls them all. Given a [pinnedTitle] (the Backing screen's parts), the
+ * title is one that pins on the transport's line ([PinnedPartTitle]) and takes no action.
  */
 @Composable
 internal fun BackingPart(
@@ -47,7 +47,7 @@ internal fun BackingPart(
     title: String?,
     contentPadding: PaddingValues,
     action: (@Composable () -> Unit)? = null,
-    transportReach: TransportReach? = null,
+    pinnedTitle: PinnedPartTitleState? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) = Column(modifier = modifier.fillMaxWidth()) {
     val layoutDirection = LocalLayoutDirection.current
@@ -59,10 +59,10 @@ internal fun BackingPart(
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
-        val startPadding = contentPadding.calculateStartPadding(layoutDirection) + 16.dp
-        val endPadding = contentPadding.calculateEndPadding(layoutDirection) + 16.dp
-        if (transportReach != null) {
-            TransportLineTitle(text = lastTitle[0], startPadding = startPadding, endPadding = endPadding, reach = transportReach)
+        val startPadding = contentPadding.calculateStartPadding(layoutDirection) + PART_TITLE_MARGIN
+        val endPadding = contentPadding.calculateEndPadding(layoutDirection) + PART_TITLE_MARGIN
+        if (pinnedTitle != null) {
+            PinnedPartTitle(text = lastTitle[0], startPadding = startPadding, endPadding = endPadding, state = pinnedTitle)
         } else Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             SettingsSectionTitle(
                 // With an action the title is only as wide as its words, so that the action stands right beside them.

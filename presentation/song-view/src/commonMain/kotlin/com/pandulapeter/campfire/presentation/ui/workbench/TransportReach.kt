@@ -19,9 +19,9 @@ import androidx.compose.ui.unit.Dp
 
 /**
  * How far in from the end edge the Backing screen's pinned transport (its pill and play button) reaches, so that the
- * style's title, laid on the transport's line ([TransportLineTitle]), keeps clear of it. Written while the transport is
- * measured, which [BackingWorkbench] does before it measures the page, and read while the title is laid out, never
- * composed: the first frame is right, and a transport that narrows or widens moves the title without recomposing the
+ * parts' titles, laid on the transport's line ([PinnedPartTitle]), keep clear of it. Written while the transport is
+ * measured, which [BackingWorkbench] does before it measures the page, and read while a title is laid out, never
+ * composed: the first frame is right, and a transport that narrows or widens moves the titles without recomposing the
  * page.
  */
 @Stable

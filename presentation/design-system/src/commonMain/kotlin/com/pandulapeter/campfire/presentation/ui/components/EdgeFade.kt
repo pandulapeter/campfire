@@ -381,6 +381,34 @@ fun Modifier.fadingUnderStartOverlay(scrolledFromStart: () -> Int, overlayWidth:
     }
 
 /**
+ * [fadingUnderStartOverlay] for a page under something pinned over its top that has nothing behind it (titles standing
+ * in a bar's place): the page is gone entirely under the [overlayHeight], read while it is drawn, and fades back in over
+ * [EDGE_FADE_SIZE] below it, as strong as it is scrolled, so a page resting at its start is drawn whole. Masked rather
+ * than painted, so whatever is behind the page (a halo) still shows where the page does not.
+ *
+ * @param scrolledFromTop How far the page has been scrolled from its start, read while it is drawn.
+ */
+fun Modifier.fadingUnderTopOverlay(scrolledFromTop: () -> Int, overlayHeight: () -> Float) = this
+    .graphicsLayer {
+        compositingStrategy = if (scrolledFromTop() > 0) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+    }
+    .drawWithContent {
+        drawContent()
+        val fadeHeight = EDGE_FADE_SIZE.toPx()
+        val strength = (scrolledFromTop() / fadeHeight).coerceIn(0f, 1f)
+        if (strength > 0f) {
+            val hidden = Color.Black.copy(alpha = 1f - strength)
+            val overlay = overlayHeight()
+            val maskHeight = overlay + fadeHeight
+            drawRect(
+                brush = Brush.verticalGradient(0f to hidden, overlay / maskHeight to hidden, 1f to Color.Black, startY = 0f, endY = maskHeight),
+                size = Size(size.width, maskHeight),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
+
+/**
  * Fades what scrolls under a pinned header out below it, the way it fades out under a bar: a gradient of
  * [backgroundColor] [fadeHeight] tall, drawn below the header over what passes under it, as strong as [strength] says
  * ([pinnedHeaderScrolledUnder]), read while it is drawn so that a scroll recomposes nothing.

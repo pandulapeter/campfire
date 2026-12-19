@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +28,8 @@ import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,19 +49,21 @@ import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.PartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
-import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_HEIGHT
+import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
+import com.pandulapeter.campfire.presentation.ui.components.fadingUnderTopOverlay
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.math.roundToInt
 
 /**
  * What the Backing screen and the song editor's Visual pane share: the [session]'s text edited and played. The Backing
  * screen is one page of two parts, the style (its step grid) over the chart (the key, the tempo, and the sections),
  * under a pinned floating pill of Undo, Redo, the click, and the [menu] on the search pill's spot, and play and stop (on
  * the New button's spot, as the Metronome's). The style and the time signature head the style ([BackingStylePart]),
- * scrolling with the page. Every edit is written into the session's ChordPro text (`BackingDraftText`) and, while it
+ * scrolling with the page, under the parts' titles, which are pinned as a list's section headers are ([PinnedPartTitles]). Every edit is written into the session's ChordPro text (`BackingDraftText`) and, while it
  * plays, reaches the engine from the next beat, the loop keeping its place.
  *
  * The tempo is the [tempo]'s, given the reading of the text (the Backing screen's alone), beside the chart's key. On a song ([isSong]) the
@@ -113,6 +116,9 @@ fun BackingWorkbench(
     var isChartPickerShown by remember { mutableStateOf(false) }
     val onChartReplace = remember(isSong) { if (isSong) null else ({ isChartPickerShown = true }) }
     val transportReach = remember(isSong) { if (isSong) null else TransportReach() }
+    val pinnedTitles = remember(transportReach, scrollState, density) {
+        transportReach?.let { PinnedPartTitles(scrollState = scrollState, reach = it, fadeHeight = with(density) { EDGE_FADE_SIZE.roundToPx() }) }
+    }
     // A backing is played along with, both hands on the instrument, as a click is.
     val outer = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier)
     val visualPage = @Composable { padding: PaddingValues, songHead: (@Composable () -> Unit)? ->
@@ -134,7 +140,7 @@ fun BackingWorkbench(
             chartLead = chartLead,
             songHead = songHead,
             onChartReplace = onChartReplace,
-            transportReach = transportReach,
+            pinnedTitles = pinnedTitles,
         )
     }
     if (isSong) {
@@ -172,6 +178,7 @@ fun BackingWorkbench(
                 }
             },
             page = { visualPage(contentPadding, null) },
+            titles = { if (isBackingShown && pinnedTitles != null) PinnedPartTitlesOverlay(titles = pinnedTitles, contentPadding = contentPadding) },
         )
     }
     if (isChartPickerShown) ChartPickerHost(styles, style, reading, preferences) { isChartPickerShown = false }
@@ -203,7 +210,7 @@ private fun ChartPickerHost(
 /**
  * The Visual side, one page: the style (the [style] edited, the song's or a section's, and where it came from) and the
  * chart (its key, the [tempo], and its sections), in sight while the loop plays, each headed by its name, scrolling under the pinned controls
- * together; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) is headed by its
+ * together, and on the Backing screen under its [pinnedTitles]; the chart alone where the backing is not shown ([isBackingShown]). A song ([isSong]) is headed by its
  * [songHead] ([SongPageHead], or nothing where a wide window's panel holds it, [SongVisualLayout]) in place of the style
  * part, and has no tempo.
  */
@@ -226,22 +233,26 @@ private fun BackingVisualPage(
     chartLead: @Composable () -> Unit,
     songHead: (@Composable () -> Unit)?,
     onChartReplace: (() -> Unit)?,
-    transportReach: TransportReach?,
+    pinnedTitles: PinnedPartTitles?,
 ) {
-    // A section is held and a part jumped to below the Backing screen's transport, which stands over the line above.
-    val underTransport = with(LocalDensity.current) { if (transportReach == null) 0f else LIST_APP_BAR_HEIGHT.toPx() }
     Column(
         modifier = Modifier
             .fillMaxSize()
-            // The Backing screen's page runs on under its transport, so what is scrolled up has faded out by the line's top.
+            // The Backing screen's page runs on under its transport and its pinned titles, which have nothing behind them:
+            // what is scrolled up is gone under them, masked rather than painted over, which would paint over the play
+            // button's halo behind the page too.
             .then(
-                if (transportReach == null) {
+                if (pinnedTitles == null) {
                     Modifier.fadingTopEdge(scrollState)
                 } else {
-                    Modifier.fadingTopEdge(scrollState, MaterialTheme.colorScheme.background, height = LIST_APP_BAR_HEIGHT)
+                    Modifier.fadingUnderTopOverlay(scrolledFromTop = { scrollState.value }, overlayHeight = { pinnedTitles.placement.hiddenHeight })
                 },
             )
-            .onGloballyPositioned { sectionDragScroll.viewport = it.boundsInWindow().let { bounds -> bounds.copy(top = bounds.top + underTransport) } }
+            // A section is held below the Backing screen's transport and the chart's title pinned on or under its line.
+            .onGloballyPositioned {
+                val underTitle = pinnedTitles?.chart?.pinnedBottom ?: 0
+                sectionDragScroll.viewport = it.boundsInWindow().let { bounds -> bounds.copy(top = bounds.top + underTitle) }
+            }
             .bounceVerticalScroll(scrollState)
             .padding(bottom = contentPadding.calculateBottomPadding() + 16.dp),
     ) {
@@ -256,10 +267,12 @@ private fun BackingVisualPage(
                 reading = reading,
                 edits = edits,
                 contentPadding = contentPadding,
-                transportReach = transportReach,
+                pinnedTitle = pinnedTitles?.style,
             )
         }
         BackingChartPart(
+            // The chart's title starts its part, so where the part is in the page is where the title is.
+            modifier = if (pinnedTitles == null) Modifier else Modifier.onPlaced { pinnedTitles.chartTop = it.positionInParent().y.roundToInt() },
             reading = reading,
             sectionDragScroll = sectionDragScroll,
             player = player,
@@ -273,6 +286,7 @@ private fun BackingVisualPage(
             lead = chartLead,
             onReplace = onChartReplace,
             tempo = tempo?.let { { it(reading) } },
+            pinnedTitle = pinnedTitles?.chart,
         )
     }
 }
@@ -287,7 +301,7 @@ private fun BackingScreenStyle(
     reading: BackingDraftReading,
     edits: BackingEdits,
     contentPadding: PaddingValues,
-    transportReach: TransportReach?,
+    pinnedTitle: PinnedPartTitleState?,
 ) = BackingEditedStyle(
     session = session,
     styles = styles,
@@ -310,28 +324,32 @@ private fun BackingScreenStyle(
     },
     onNewStyle = null,
     contentPadding = contentPadding.only(start = true, end = true),
-    transportReach = transportReach,
+    pinnedTitle = pinnedTitle,
 )
 
 /**
  * The Backing screen: its [page] under its pinned [transport], which stands on the page's first line rather than above
- * it, so that the style's title takes the room beside it. The transport is measured first, since the title is laid out
+ * it, so that a part's title takes the room beside it. The transport is measured first, since the titles are laid out
  * by the reach it records ([TransportReach]), and placed last, so that it is drawn over the page and takes the presses
- * there.
+ * there; the pinned [titles] are measured after the page, whose own titles write what they are placed by, and drawn
+ * between the two.
  */
 @Composable
 private fun BackingScreenLayout(
     modifier: Modifier,
     transport: @Composable () -> Unit,
     page: @Composable () -> Unit,
+    titles: @Composable () -> Unit,
 ) = Layout(
     modifier = modifier,
-    contents = listOf(transport, page),
-) { (transportMeasurables, pageMeasurables), constraints ->
+    contents = listOf(transport, page, titles),
+) { (transportMeasurables, pageMeasurables, titleMeasurables), constraints ->
     val transportPlaceables = transportMeasurables.map { it.measure(constraints.copy(minHeight = 0)) }
     val pagePlaceables = pageMeasurables.map { it.measure(constraints) }
+    val titlePlaceables = titleMeasurables.map { it.measure(constraints.copy(minHeight = 0)) }
     layout(constraints.maxWidth, constraints.maxHeight) {
         pagePlaceables.forEach { it.placeRelative(0, 0) }
+        titlePlaceables.forEach { it.placeRelative(0, 0) }
         transportPlaceables.forEach { it.placeRelative(0, 0) }
     }
 }
