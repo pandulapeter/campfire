@@ -22,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import com.pandulapeter.campfire.presentation.ui.components.list.animateScrollToHeader
+import com.pandulapeter.campfire.presentation.ui.components.list.isScrolledPastHeader
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistExpansion
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistsController
@@ -41,7 +42,8 @@ internal fun rememberSetlistFolding(listState: LazyGridState, setlistsController
 }
 
 /**
- * A header's click on the setlists screen, which opens its setlist and folds the open one away, or folds its own away.
+ * A header's click on the setlists screen, which opens its setlist and folds the open one away, or folds its own away,
+ * once the list is at that setlist's top: from inside it, the click only goes there.
  * The change is staged, as a whole-page rearrangement is: the open setlist's songs fade out where they stand, then
  * they leave and everything under them glides up, then the new one's songs take their room with the rest gliding down
  * while they are still invisible, and only then fade in as its header scrolls up. Nothing moves over a song that is
@@ -101,6 +103,15 @@ internal class SetlistFolding(
         isPerformanceModeEnabled: Boolean,
         isAnimated: Boolean,
     ) {
+        // The open setlist read from somewhere inside it goes back to its top first, where a second click folds it:
+        // folding it from there would take away what is being read.
+        val scrolledPastIndex = setlists.headerIndexOf(fileName, openFileName = shownOpenFileName, isPerformanceModeEnabled = isPerformanceModeEnabled)
+            ?.takeIf { fileName == shownOpenFileName && listState.isScrolledPastHeader(it) }
+        if (scrolledPastIndex != null) {
+            println("Setlist scrolled to its top")
+            coroutineScope.launch { scrollTo(scrolledPastIndex) }
+            return
+        }
         job?.cancel()
         val opened = fileName.takeUnless { it == shownOpenFileName }
         println(if (opened == null) "Setlist folded" else "Setlist opened")

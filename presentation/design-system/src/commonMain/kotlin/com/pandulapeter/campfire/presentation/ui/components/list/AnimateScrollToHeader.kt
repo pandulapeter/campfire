@@ -13,6 +13,13 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.grid.LazyGridState
 
 /**
+ * Whether the grid's sticky header at [index] is pinned over its section, the list scrolled past the header's own place.
+ * A list still within the room above the content's start has moved the header with it, and counts as at its place.
+ */
+fun LazyGridState.isScrolledPastHeader(index: Int) =
+    firstVisibleItemIndex > index || (firstVisibleItemIndex == index && firstVisibleItemScrollOffset > layoutInfo.beforeContentPadding)
+
+/**
  * Brings the grid to its sticky header at [index], as `animateScrollToItem` does, also where that header is the one
  * pinned: the grid then lists it where it is drawn, at the top, rather than where its place in the list has scrolled to,
  * so `animateScrollToItem` finds it in place already, animates over no distance, and snaps the rest, the row under the

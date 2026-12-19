@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.rightClick
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.section_header_collapsed
 import com.pandulapeter.campfire.presentation.resources.section_header_expanded
@@ -86,6 +87,29 @@ internal class SetlistFoldingFlowTest {
         onNode(header(folded, isExpanded = false)).performMouseInput { rightClick(bottomRight + Offset(-24f, 16f)) }
         awaitCount(hasText(string(Res.string.setlists_duplicate_setlist)), 1)
         awaitHeader(folded, isExpanded = false)
+    }
+
+    @Test
+    fun `the open setlist’s header goes to its top from inside it and folds it only there`() = runAppTest(setlists = listOf(TWO_SONGS_SETLIST, DATED_SETLIST)) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        awaitHeader(TWO_SONGS_TITLE)
+        awaitHeader(EVENING_TITLE)
+        val open = if (onAllNodes(header(TWO_SONGS_TITLE, isExpanded = true)).fetchSemanticsNodes().isNotEmpty()) TWO_SONGS_TITLE else EVENING_TITLE
+        // Too short for the open setlist, so that the list scrolls into it and pins its header.
+        resizeWindow(360.dp, 260.dp)
+        waitForIdle()
+        onNode(header(open, isExpanded = true)).performMouseInput {
+            moveTo(center)
+            scroll(8f)
+        }
+        waitForIdle()
+
+        tap(header(open, isExpanded = true))
+        waitForIdle()
+        awaitHeader(open, isExpanded = true)
+
+        tap(header(open, isExpanded = true))
+        awaitHeader(open, isExpanded = false)
     }
 
     /** Opens the Setlists screen and names the setlist it shows folded. */

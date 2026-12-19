@@ -34,7 +34,8 @@
 
 - The rest fold to their header, countdown, and running time (the description folds with the songs). A header's click
   (its summary's too, one row with it, sharing its press) opens its setlist and folds the open one, or folds its own,
-  leaving none open (`SetlistFolding`). Staged so that nothing moves over a song still drawn (the headers and summaries
+  leaving none open (`SetlistFolding`); on the open one scrolled into, it goes to the setlist's top first, and folds
+  only from there. Staged so that nothing moves over a song still drawn (the headers and summaries
   are transparent): the songs fade where they stand, then leave as the new ones take their room invisibly, in one glide
   of everything else, headers too; then the new ones fade in as the header scrolls up. A fold that would clamp a
   scrolled list holds room after its end, only as much as it needs (so the fast scroller holds still).
