@@ -394,7 +394,9 @@ public object ChordProBacking {
             unit = header.unit,
             swing = header.swing,
             attributes = header.otherAttributes,
-            otherLines = otherLines.flatMap { it.writtenLines },
+            // A track or fill line that reads as none (put aside with `#`, or with no header) is the style's too, kept by
+            // every copy and telling it apart from the same style without it.
+            otherLines = (otherLines + trackLines.filter { BackingTrackLines.read(it.directive) == null }).sortedBy { it.index }.flatMap { it.writtenLines },
         ).let { style -> if (style.needsNewerVersion) style.copy(writtenLines = writtenLines) else style }
     }
 

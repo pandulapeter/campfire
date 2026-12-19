@@ -24,9 +24,9 @@ package com.pandulapeter.campfire.chordpro.backing
  *   what a later one wrote.
  * @param writtenLines The lines the style is written as (its start line, its track lines as the file holds them, and its
  *   end line, written where the file left the block open), kept only for a style that [needsNewerVersion], which every copy writes verbatim; null for any other.
- * @param otherLines The lines of its block that are neither its start, track, fill, nor end line, as written, in order:
- *   a later version's `x_campfire_` directives and `#` lines inside a closed block, which every copy writes after its
- *   tracks.
+ * @param otherLines The lines of its block that are neither its start line, a track or fill it reads, nor its end line,
+ *   as written, in order: a track or fill line that reads as none (put aside with `#`, or with no header), and a later
+ *   version's `x_campfire_` directives and `#` lines inside a closed block, which every copy writes after its tracks.
  */
 public data class BackingStyle(
     val name: String,

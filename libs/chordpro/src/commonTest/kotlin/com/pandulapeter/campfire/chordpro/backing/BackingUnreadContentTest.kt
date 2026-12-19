@@ -79,4 +79,14 @@ class BackingUnreadContentTest {
         assertEquals(listOf("{x_campfire_future: 1}"), ChordProBacking.linesBesideStyles("$styleText\n\n{x_campfire_future: 1}\n"))
         assertEquals(emptyList(), ChordProBacking.linesBesideStyles(styleText))
     }
+
+    @Test
+    fun `a track put aside is kept by a copy and never read as nothing`() {
+        val text = "{x_campfire_start_of_style: label=\"A\"}\n{x_campfire_track: kick: x . x .}\n" +
+            "{x_campfire_track: # bass: R . . .}\n{x_campfire_end_of_style}"
+        val style = ChordProBacking.stylesIn(text).single()
+        assertFalse(style.isFullyRead)
+        assertTrue("{x_campfire_track: # bass: R . . .}" in ChordProBacking.linesOf(style))
+        assertEquals(text, ChordProBacking.withStyle(text, style))
+    }
 }

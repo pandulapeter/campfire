@@ -39,7 +39,8 @@ body's start, and it splits no section wherever it stands.
   block, belong to none and are left alone (`ChordProProblems` marks the latter). Inside a closed block, an
   `x_campfire_` line that is none of the style, over, and hidden lines, and a `#` line, is the block's too
   (`BackingStyle.otherLines`): moved, removed, and copied with it, written after the tracks by a copy; a block left open
-  owns none. A start line value that is not all quoted attributes and has no `label` is the name, so `6=8 feel` and
+  owns none. A track or fill line that reads as no track is in `otherLines` too, in any block, so a copy keeps it and a
+  style holding one is never named by a built-in's id. A start line value that is not all quoted attributes and has no `label` is the name, so `6=8 feel` and
   `Rock = Pop` stay names. An unreadable `time` is 4/4, an unreadable `swing` straight. Any other attribute (a later version's), and a bare word among them, is `BackingStyle.attributes`, as
   written: every writer and every copy writes it back. The line is rewritten only for a changed meter, swing, or
   attributes, or a rename; every value the writer writes is quoted.
