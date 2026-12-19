@@ -34,9 +34,9 @@ the engine takes calls on a thread of its own, so its playback read at once answ
 Not the clicks' update after a backing played to its end (`endIfPlayedOut`): an update reaching an engine that has
 stopped meanwhile does nothing.
 
-**Every one of them stops through `Metronome.stop`, which never pops**: the engine fades the clicks, the backing, and
-its room out before it lets the output go (`libs/metronome/implementation`'s "No stop is a pop"), so no stop needs a
-fade of its own here, and nothing may stop the sound another way. The first three reach it through
+**Every one of them stops through `Metronome.stop`, which never pops**: the engine has the backing and its
+room ring out for a moment before it lets the output go (`libs/metronome/implementation`'s "No stop is a pop"), so no
+stop needs a fade of its own here, and nothing may stop the sound another way. The first three reach it through
 `MetronomeController.stopSound`, which also ends a backing still being arranged: the engine does not carry it yet, so
 its stop alone would let it start over whatever is shown by then.
 

@@ -71,7 +71,7 @@ virtual time.
   as the web plays them, at half the memory of floats. No rendered sound reaches full scale, so nothing is clipped.
 - The sequencer hands a beat's hits out with the beat's own click, in that beat's tempo, so clicks and hits never
   disagree; a loop comes and goes with the timing (next beat, or the bar line), except that one taken away from the next
-  beat fades at once (unless a change from the next bar waits, which it waits with, as the clicks' switch does).
+  beat rings out at once (unless a change from the next bar waits, which it waits with, as the clicks' switch does).
 - **The loop's place is latched in the sequencer** (a loop bar and the count-in bars left, moved on at each bar line),
   never derived from the bar count, so an update from the next beat keeps it (wrapped into the new `bars`) as
   `:libs:metronome:api` says; a loop arriving where none played starts at its `startBar` after the count-in, as a start
@@ -80,11 +80,12 @@ virtual time.
   or loop bar after it, whole bars on, the clicks going on; an update from the next beat keeps it ended, one from the
   next bar plays it again), its tick marked (`endsPlayedOnce`); an update from the next beat leaving it fewer bars than
   the bar heard (a song edited shorter) ends it at that beat, never wrapping. The engine acts when that tick is heard,
-  as a stop made then: clicks that sound play on and the loop goes from the next beat (faded as a backing taken away),
-  else `stop`'s path (a fade of everything from the next frame rendered, a queue's depth after the bar line, so the last
-  hits ring as long as under a press); no beat is released after it. Platform outputs have no part in it. A change from
-  the next bar wins over the end: one applied at that bar line unmarks it, and one made after it was rendered (a press a
-  queue's depth before the end) leaves the engine playing on, the loop coming in again at the bar line after.
+  as a stop made then: clicks that sound play on and the loop goes from the next beat (rung out as a backing taken
+  away), else `stop`'s path from the next frame rendered, a queue's depth after the bar line, with 2 s to ring out in
+  rather than a press's 0.5 s, nobody waiting for a song's end; no beat is released after it. Platform outputs have no
+  part in it. A change from the next bar wins over the end: one applied at that bar line unmarks it, and one made after
+  it was rendered (a press a queue's depth before the end) leaves the engine playing on, the loop coming in again at the
+  bar line after.
 - **The tempo and meter map** (`Accompaniment.spans`, normalized by the renderer: within the loop, the pattern's timing
   at bar zero where no span starts there) is the loop's (`AccompanimentLoop.spanAt`, its beats indexed by each bar's
   start, `barStartsOf`). While a loop plays the sequencer times the bar by its span (beats, tempo, accents: the
@@ -103,7 +104,7 @@ virtual time.
   brought down from halfway through the release by `Reverb.dampingCurve` (the room's 50 dB over 1.5 s less what the
   voice's ring already loses), within 6 dB in envelope of the hit rendered for its duration (tested). Each voice's send
   is `InstrumentSynthesizer.reverbSendOf`; phrases play dry.
-- The accompaniment is a layer of the mixer apart from the phrase's: each fades on its own, from a frame that may be in
+- The accompaniment is a layer of the mixer apart from the phrase's: each ends on its own, from a frame that may be in
   the future (a bar line), and a closed hi-hat cuts an open one struck before it (5 ms): the renderer makes the open hat
   of a drum hit a sound of its own, at its share of the hit's peak, so the cut leaves the rest.
 
@@ -133,18 +134,25 @@ virtual time.
 
 - **An output is never stopped, flushed, paused, or suspended mid-waveform**: a step from a sounding sample to silence
   is heard as a pop, worst under a pad and its room. Every session ends through `closeOutput`: the stream ends its
-  clicks and loop and fades everything (`ClickMixer.fadeOutAll`; on the web the session's master gain node) over
-  `FADE_SECONDS` from the next frame, reports the frame it is silent from, and the output is stopped once that frame is
-  heard (or after 1 s where its position stops moving: a stalled or interrupted device). The stop is heard a queue's
-  depth late, and that queue may still hold a click; no beat is released after it.
-- That covers every stop: `stop` (the button, the backing's last layer, a screen left, the media session or
-  notification, the app being left, a Features switch, a silent click in the background), the hold after a phrase or a
-  preview, a preview session taken by a start, and a loss of focus, route, or session. Only `OUTPUT_FAILED` cuts at
-  once, nothing being left to play a fade on; and a process that ends (a desktop quit) is not waited for.
-- **The session ends at once, the output a moment later**: a start meanwhile shows as playing and opens the output once
-  it is free, with the pattern it has been updated to since; a phrase waits likewise, a preview is dropped. Tested on
-  rendered samples (`MetronomeStopTest`): after each kind of stop the sound stays under its ramp, steps no more than the
-  music's own plus the ramp's slope, then is silent before the output closes.
+  clicks and loop from the next frame, reports the frame it is silent from, and the output is stopped once that frame is
+  heard (or 1 s past the time the sound takes where its position stops moving: a stalled or interrupted device). The
+  stop is heard a queue's depth late, and that queue may still hold a click; no beat is released after it.
+- **An accompaniment that ends rings out, never fades**: a 20 ms fade of a band is a plug pulled. Every hit that sounds
+  is damped from that frame as from its own end (the voice's release, its room dying away), a drum sounds its own
+  length, and hits not yet struck are dropped; so the notes end on the press, and only release and room are left.
+- **`stop` rings out** (the button, a pause, the backing's last layer, a screen left, the media session or
+  notification, the app being left, a Features switch), the whole mix brought down in a straight line besides, silent
+  within 0.5 s (`OutputClose`), a click sounding its own short length. **A stop with no time fades** everything over
+  `FADE_SECONDS` (`ClickMixer.fadeOutAll`; on the web the session's master gain node): a loss of focus, route, or
+  session (a call, pulled headphones: never a tail from the speaker), the hold after a phrase or a preview, and a
+  preview session taken by a start. Only `OUTPUT_FAILED` cuts at once, nothing being left to play a fade on; and a
+  process that ends (a desktop quit) is not waited for.
+- **The session ends at once, the output a moment later, and nothing waits on a tail**: a start, a phrase, or a preview
+  asked for under a ringing out ends it in that fade (from the level it has reached, never back up). A start then shows
+  as playing and opens the output once it is free, with the pattern it has been updated to since; a phrase waits
+  likewise, a preview is dropped. Tested on rendered samples (`MetronomeStopTest`): a ringing out still sounds past a
+  fade's length, steps no more than the music's own plus a fade's slope, and is silent within its limit; a fade stays
+  under its ramp; and the output closes only on silence.
 
 ## Outputs
 
@@ -164,7 +172,7 @@ heard at start and stop); a stop flushes only once its fade has been heard.
   services reset.
 - **Desktop**: `SourceDataLine` from a max-priority daemon thread. No focus, no media keys.
 - **Web**: every sound plays through the session's master gain node, which a stop ramps to zero before the sources are
-  stopped and the context suspended. An accompaniment's sounds are copied once as its loop arrives, the first before the
+  stopped and the context suspended; a hit rings out by the ramps its own end would have scheduled. An accompaniment's sounds are copied once as its loop arrives, the first before the
   session's clock starts, so that a long first frame after the start loses no click. A click or a drum hit more than
   5 ms past (a stalled tab) is dropped, never played late in a burst; a held sound starts where it would be by now,
   faded in. The tests in headless Chrome share one page, so each puts back what it set of `window.__campfireMetronome`.

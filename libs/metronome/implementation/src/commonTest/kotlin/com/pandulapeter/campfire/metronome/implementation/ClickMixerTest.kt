@@ -147,20 +147,19 @@ class ClickMixerTest {
     }
 
     @Test
-    fun `a backing ending at a later frame plays on until it and drops what starts after it`() {
+    fun `a backing ending at a later frame drops what starts after it and lets a drum that sounds ring its own length`() {
         val openHat = drum(46)
-        fun render(fadeAt: Long?) = ShortArray(SAMPLE_RATE / 2).also { output ->
+        fun render(hasSecond: Boolean, endAt: Long?) = ShortArray(SAMPLE_RATE / 2).also { output ->
             ClickMixer(SAMPLE_RATE).apply {
                 addAccompaniment(frame = 0, sound = openHat, gain = 1f)
-                addAccompaniment(frame = 12_000, sound = openHat, gain = 1f)
-                fadeAt?.let(::fadeOutAccompaniment)
+                if (hasSecond) addAccompaniment(frame = 12_000, sound = openHat, gain = 1f)
+                endAt?.let(::ringOutAccompaniment)
                 render(output, output.size)
             }
         }
-        val faded = render(fadeAt = 6_000)
-        val fadeFrames = (ClickMixer.FADE_SECONDS * SAMPLE_RATE).toInt()
-        assertContentEquals(render(fadeAt = null).copyOfRange(0, 6_000), faded.copyOfRange(0, 6_000))
-        assertTrue((6_000 + fadeFrames until faded.size).all { faded[it] == 0.toShort() })
+        val alone = render(hasSecond = false, endAt = null)
+        assertContentEquals(alone, render(hasSecond = true, endAt = 6_000))
+        assertTrue((6_000 until alone.size).any { alone[it] != 0.toShort() }, "The drum was over before the backing ended.")
     }
 
     private fun drum(key: Int) = RenderedSound(

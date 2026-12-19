@@ -15,10 +15,14 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
  * Mixes clicks, a phrase's hits, and an accompaniment's into 16-bit PCM a chunk at a time, carrying a sound that does not
  * end within one chunk into the next, so that the output is the same however it is chunked. A faded sound ramps to
  * silence over [FADE_SECONDS] from the frame its fade starts at (never one already rendered, so a fade is never a
- * cut), and one not yet started by then is dropped; the phrase's and the accompaniment's are faded apart, each being a
+ * cut), and one not yet started by then is dropped; the phrase's and the accompaniment's end apart, each being a
  * layer of its own. An accompaniment's hit played for less than it was rendered is damped here, from its own end, over
  * its voice's release, its room dying away as a room does ([RenderedSound.reverbDampDelayFrames]); a damping and a fade
- * multiply, so neither ever raises what the other lowered. Every buffer is reused, so a chunk allocates nothing once the voices have been rendered - which
+ * multiply, so neither ever raises what the other lowered.
+ *
+ * An accompaniment that ends rings out rather than fading: every hit that sounds is damped from that frame as from its
+ * own end (the hands lift), so a held chord goes over its release and its room dies away, while a drum, which nothing
+ * damps, sounds its own length. Every buffer is reused, so a chunk allocates nothing once the voices have been rendered - which
  * matters on Kotlin/Native, where a collection on the feeding thread is a gap in the sound.
  */
 internal class ClickMixer(private val sampleRate: Int) {
@@ -57,14 +61,13 @@ internal class ClickMixer(private val sampleRate: Int) {
         val start = maxOf(frame, position)
         if (sound.cutsOpenHat) playing.forEach { if (it.isOpenHat && it.startFrame < start) it.fadeFrom(start, cutFrames) }
         val dampFrom = dampFrames?.let { start + it }
-        playing += PlayingSound(floats = null, sound.samples, start, gain, Layer.ACCOMPANIMENT, sound.isOpenHat).apply {
-            if (dampFrom != null) dampFrom(dampFrom, sound.releaseFrames, curve = null)
+        playing += PlayingSound(floats = null, sound.samples, start, gain, Layer.ACCOMPANIMENT, sound.isOpenHat, liftFrames = if (sound.isDamped) sound.releaseFrames else 0).apply {
+            if (dampFrom != null) liftAt(dampFrom)
         }
         val reverb = sound.reverb ?: return
-        playing += PlayingSound(floats = null, reverb, start, gain, Layer.ACCOMPANIMENT).apply {
-            if (dampFrom == null) return@apply
-            val curve = roomDampings.getOrPut(sound.reverbDecayDbPerSecond) { Reverb.dampingCurve(sampleRate, sound.reverbDecayDbPerSecond) }
-            dampFrom(dampFrom + sound.reverbDampDelayFrames, curve.size, curve)
+        val curve = roomDampings.getOrPut(sound.reverbDecayDbPerSecond) { Reverb.dampingCurve(sampleRate, sound.reverbDecayDbPerSecond) }
+        playing += PlayingSound(floats = null, reverb, start, gain, Layer.ACCOMPANIMENT, liftFrames = curve.size, liftDelayFrames = sound.reverbDampDelayFrames, liftCurve = curve).apply {
+            if (dampFrom != null) liftAt(dampFrom)
         }
     }
 
@@ -79,11 +82,40 @@ internal class ClickMixer(private val sampleRate: Int) {
         return position + fadeFrames
     }
 
+    /**
+     * Ends everything from the next frame rendered as a band stops rather than as a plug is pulled: what has not started is
+     * dropped, the accompaniment rings out (its hands lift), a click sounds its own short length, and a phrase fades.
+     * The whole is brought down in a straight line over [limitFrames] besides, so that the longest room or cymbal is over
+     * by then. Answers the frame from which the mix is silent, which is sooner than the limit where nothing rings that
+     * long.
+     */
+    fun ringOutAll(limitFrames: Int): Long {
+        playing.removeAll { it.startFrame >= position }
+        var silentFrom = position
+        playing.forEach { sound ->
+            when (sound.layer) {
+                Layer.ACCOMPANIMENT -> sound.liftAt(position)
+                Layer.PHRASE -> sound.fadeFrom(position, fadeFrames)
+                Layer.CLICK -> Unit
+            }
+            sound.fadeFrom(position, limitFrames.coerceAtLeast(1))
+            silentFrom = maxOf(silentFrom, minOf(sound.startFrame + sound.size, sound.endFrame))
+        }
+        return silentFrom
+    }
+
     /** Fades out every phrase's hit that sounds from the next frame rendered, and drops those not yet started. */
     fun fadeOutHits() = fadeOut(Layer.PHRASE, position)
 
-    /** Fades out the accompaniment from [frame] (or the next frame rendered, if later), dropping hits not started by then. */
-    fun fadeOutAccompaniment(frame: Long) = fadeOut(Layer.ACCOMPANIMENT, maxOf(frame, position))
+    /**
+     * Ends the accompaniment at [frame] (or the next frame rendered, if later), whatever else sounds playing on: hits not
+     * started by then are dropped, and those that sound ring out.
+     */
+    fun ringOutAccompaniment(frame: Long) {
+        val from = maxOf(frame, position)
+        playing.removeAll { it.layer == Layer.ACCOMPANIMENT && it.startFrame >= from }
+        playing.forEach { if (it.layer == Layer.ACCOMPANIMENT) it.liftAt(from) }
+    }
 
     private fun fadeOut(layer: Layer, from: Long) {
         playing.removeAll { it.layer == layer && it.startFrame >= from }
@@ -124,7 +156,12 @@ internal class ClickMixer(private val sampleRate: Int) {
 
     private enum class Layer { CLICK, PHRASE, ACCOMPANIMENT }
 
-    /** A sound mixed from [floats] (a click's, a phrase's hit) or the 16-bit [shorts] of an accompaniment's, one of them set. */
+    /**
+     * A sound mixed from [floats] (a click's, a phrase's hit) or the 16-bit [shorts] of an accompaniment's, one of them set.
+     *
+     * @param liftFrames How long it takes to fall silent once its hit ends ([liftAt]): a voice's release, or its room's
+     *   dying away along [liftCurve], which starts [liftDelayFrames] after the hit's end. Zero for a sound nothing damps.
+     */
     private class PlayingSound(
         private val floats: FloatArray?,
         private val shorts: ShortArray?,
@@ -132,6 +169,9 @@ internal class ClickMixer(private val sampleRate: Int) {
         val gain: Float,
         val layer: Layer,
         val isOpenHat: Boolean = false,
+        private val liftFrames: Int = 0,
+        private val liftDelayFrames: Int = 0,
+        private val liftCurve: FloatArray? = null,
     ) {
         val size = floats?.size ?: shorts!!.size
 
@@ -141,42 +181,54 @@ internal class ClickMixer(private val sampleRate: Int) {
         var fadeFrom: Long? = null
             private set
         private var fadeFrames = 1
+
+        /** The level an earlier fade had brought it to where a sooner one took over, which goes on from there. */
+        private var fadeLevel = 1f
         var dampFrom: Long? = null
             private set
-        private var dampFrames = 1
-        private var dampCurve: FloatArray? = null
 
         /** The frame from which nothing of it is heard any more, by a fade or a damping; past its end if neither. */
         val endFrame
-            get() = minOf(fadeFrom?.let { it + fadeFrames } ?: Long.MAX_VALUE, dampFrom?.let { it + dampFrames } ?: Long.MAX_VALUE)
+            get() = minOf(fadeFrom?.let { it + fadeFrames } ?: Long.MAX_VALUE, dampFrom?.let { it + liftFrames } ?: Long.MAX_VALUE)
 
-        /** Starts a fade at [frame] over [frames], unless one already ends the sound sooner. */
+        /**
+         * Starts a fade at [frame] over [frames], unless one already ends the sound sooner; one it takes over from goes on
+         * from the level that one had reached, never back up from the sound's own.
+         */
         fun fadeFrom(frame: Long, frames: Int) {
             val current = fadeFrom
             if (current != null && current + fadeFrames <= frame + frames) return
+            fadeLevel = fadeLevelAt(frame)
             fadeFrom = frame
             fadeFrames = frames
         }
 
-        /** Damps it from [frame] over [frames], along [curve] or a straight line where that is null. */
-        fun dampFrom(frame: Long, frames: Int, curve: FloatArray?) {
-            dampFrom = frame
-            dampFrames = frames
-            dampCurve = curve
+        /**
+         * Ends its hit at [frame], as the hit's own duration does: damped from there (after [liftDelayFrames]) over
+         * [liftFrames], unless it is being damped by then already. Nothing for a sound nothing damps.
+         */
+        fun liftAt(frame: Long) {
+            if (liftFrames == 0) return
+            val from = frame + liftDelayFrames
+            val current = dampFrom
+            if (current != null && current <= from) return
+            dampFrom = from
         }
+
+        private fun fadeLevelAt(frame: Long) = fadeLevel * (fadeFrom?.let { (1f - (frame - it).toFloat() / fadeFrames).coerceIn(0f, 1f) } ?: 1f)
 
         /** Its level at [frame], of its fade and its damping together. */
         fun levelAt(frame: Long): Float {
-            val fade = fadeFrom?.let { minOf(1f, 1f - (frame - it).toFloat() / fadeFrames) } ?: 1f
+            val fade = fadeLevelAt(frame)
             val damp = dampFrom?.let { from ->
                 val into = frame - from
-                val curve = dampCurve
+                val curve = liftCurve
                 when {
                     into < 0 -> 1f
-                    into >= dampFrames -> 0f
+                    into >= liftFrames -> 0f
                     curve != null -> curve[into.toInt()]
                     // As the synthesizers release a hit they render to its end.
-                    else -> 1f - (into + 1).toFloat() / dampFrames
+                    else -> 1f - (into + 1).toFloat() / liftFrames
                 }
             } ?: 1f
             return fade * damp
@@ -184,7 +236,7 @@ internal class ClickMixer(private val sampleRate: Int) {
     }
 
     companion object {
-        /** Every fade's length: a stop's, a phrase's, and an accompaniment's taken away, short enough to read as a stop. */
+        /** Every fade's length: a phrase's, and that of a stop with no time to ring out, short enough to read as a stop. */
         const val FADE_SECONDS = 0.02
 
         /** How quickly a closed hi-hat silences an open one: a hand's or a pedal's stop, quicker than a fade. */

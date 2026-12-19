@@ -32,7 +32,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The click's state machine behind [MetronomeImpl], built with the [scope] it runs in, the [dispatcher] its calls are
@@ -54,9 +53,10 @@ import kotlinx.coroutines.withTimeoutOrNull
  * it out (or mutes the clicks). The stream renders it as the pattern reaches it, on this thread, with the engine's one
  * renderer, whose sounds outlive the session: a backing stopped and played again renders nothing.
  *
- * **No session ends mid-waveform** ([closeOutput]): its stream fades everything to silence from the next frame it renders,
- * and the output is stopped only once that silence is heard, the session itself having ended at once (no beat, cue, or
- * click after it). A start, phrase, or preview asked for meanwhile waits for that close, the output being one device: a
+ * **No session ends mid-waveform** ([closeOutput]): its stream falls silent from the next frame it renders, ringing out
+ * under a stop and fading where there is no time to, and the output is stopped only once that silence is heard, the
+ * session itself having ended at once (no beat, cue, or click after it). A start, phrase, or preview asked for meanwhile
+ * ends a ringing out in a fade and waits for that close, the output being one device: a
  * start shows as playing at once and opens the output once it is free, whatever it has been updated to since reaching
  * it as any update reaches a session, which keeps the start's count-in and place.
  */
@@ -82,6 +82,9 @@ internal class MetronomeEngine(
     private var releaseJob: Job? = null
     private var holdJob: Job? = null
     private var closingJob: Job? = null
+
+    /** What [closingJob] waits on, hastened by whatever asks for the output meanwhile. */
+    private var closing: OutputClose? = null
     private var renderJob: Job? = null
     private val renderers = RendererKeeper(scope, confined, createRenderer)
 
@@ -108,6 +111,7 @@ internal class MetronomeEngine(
         // A preview's session gives the output to the click, faded out first like any other.
         if (activeOutput != null) closeOutput()
         if (closingJob == null) return@onEngine startSession(pattern)
+        closing?.hasten()
         pendingStart = pattern
         _playback.value = MetronomePlayback.Playing(pattern)
     }
@@ -216,7 +220,8 @@ internal class MetronomeEngine(
     override fun preview(sound: MetronomeSound, level: BeatLevel) = onEngine {
         // A playing click is the preview: the sound picked reaches it from the next click, and one more mixed in between
         // two would be heard as a beat played twice.
-        if (_playback.value is MetronomePlayback.Playing || closingJob != null) return@onEngine
+        // One asked for under a stop's ringing out is not heard either, but ends it, so that the next one is.
+        if (_playback.value is MetronomePlayback.Playing || closingJob != null) return@onEngine run { closing?.hasten() }
         if (openPreviewSession() !is AudioOutputStart.Started) return@onEngine
         stream?.preview(sound, level)
         if (!isPhraseSounding) holdOutput()
@@ -224,7 +229,7 @@ internal class MetronomeEngine(
 
     override fun stop() = onEngine { stopPlaying() }
 
-    private fun stopPlaying() {
+    private fun stopPlaying(ringOutSeconds: Double = OutputClose.STOP_RING_OUT_SECONDS) {
         if (_playback.value is MetronomePlayback.Playing && isPhraseSounding) {
             // The phrase is the sheet's, not the click's: it plays on to its end on the output it shares with the
             // clicks, and the session is left to it, closed as a preview's is once it has rung out.
@@ -233,7 +238,7 @@ internal class MetronomeEngine(
             _playback.value = MetronomePlayback.Stopped()
             return
         }
-        closeOutput()
+        closeOutput(ringOutSeconds)
         // Every screen left stops an engine mostly stopped already, which is no stop to tell anyone of.
         val playback = _playback.value
         if (playback !is MetronomePlayback.Stopped || playback.reason != null) _playback.value = MetronomePlayback.Stopped()
@@ -241,7 +246,7 @@ internal class MetronomeEngine(
 
     /**
      * An accompaniment played once heard reaching its end, at the bar line after its last bar ([isClickSounding] being
-     * whether the clicks sound on it): what a stop made then would do, so the last hits ring on for exactly as long. Clicks
+     * whether the clicks sound on it): what a stop made then would do, with longer to ring out in. Clicks
      * that sound play on without the loop, which an update from the next beat takes away; otherwise the click stops. None
      * where a change from the next bar rendered after it (a late press) brings the loop again at the bar line after: it wins.
      */
@@ -252,7 +257,7 @@ internal class MetronomeEngine(
         if (isClickSounding) {
             updatePlaying((playing.pendingPattern ?: playing.pattern).copy(accompaniment = null), fromNextBar = false)
         } else {
-            stopPlaying()
+            stopPlaying(OutputClose.END_RING_OUT_SECONDS)
         }
     }
 
@@ -260,6 +265,7 @@ internal class MetronomeEngine(
 
     private fun playPhrase(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) {
         if (closingJob != null) {
+            closing?.hasten()
             pendingPhrase = { playPhrase(hits, referencePitch, cueLeadMillis) }
             return
         }
@@ -424,11 +430,11 @@ internal class MetronomeEngine(
     private fun releaseFrameOf(event: HitEvent) = if (event.index < 0) event.frame else event.frame - cueLeadFrames
 
     /**
-     * Ends the session at once and closes its output once the fade its stream renders from the next frame has been heard,
-     * or after [CLOSE_TIMEOUT_MILLIS] where the output's position stops moving (a stalled or interrupted device), then
+     * Ends the session at once and closes its output once its stream has been heard falling silent ([OutputClose]): ringing
+     * out within [ringOutSeconds] for a stop that has the time, in a fade from the next frame where that is null. Then
      * opens whatever was asked for meanwhile. The silent output has nothing to fade and closes at once.
      */
-    private fun closeOutput() {
+    private fun closeOutput(ringOutSeconds: Double? = null) {
         val output = activeOutput
         val stream = stream
         endSession()
@@ -439,18 +445,12 @@ internal class MetronomeEngine(
             output.stop()
             return renderers.releaseLater()
         }
-        stream.fadeOut()
+        val close = OutputClose(output, stream, ringOutSeconds).also { closing = it }
         closingJob = scope.launch(confined) {
-            withTimeoutOrNull(CLOSE_TIMEOUT_MILLIS) {
-                var silentFrom: Long? = null
-                while (true) {
-                    if (silentFrom == null) silentFrom = stream.silentFrames.tryReceive().getOrNull()
-                    if (silentFrom != null && output.heardFrame() >= silentFrom) break
-                    delay(RELEASE_INTERVAL_MILLIS)
-                }
-            }
+            close.awaitSilence()
             output.stop()
             closingJob = null
+            closing = null
             renderers.releaseLater()
             val start = pendingStart
             pendingStart = null
@@ -491,6 +491,5 @@ internal class MetronomeEngine(
     private companion object {
         const val BEAT_BUFFER = 16
         const val PREVIEW_HOLD_MILLIS = 1_500L
-        const val CLOSE_TIMEOUT_MILLIS = 1_000L
     }
 }

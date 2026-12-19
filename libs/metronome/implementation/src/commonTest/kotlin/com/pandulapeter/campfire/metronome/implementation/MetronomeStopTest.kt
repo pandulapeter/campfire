@@ -33,8 +33,9 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Every stop ends the sound in a fade, never a step: each test plays the same thing on two engines, stops one, and
- * compares what both render from there, sample by sample, the way the outputs fed PCM pull it.
+ * Every stop ends the sound without a step, ringing out where it has the time and in a fade where it has none: each test
+ * plays the same thing on two engines, stops one, and compares what both render from there, sample by sample, the way
+ * the outputs fed PCM pull it.
  */
 class MetronomeStopTest {
 
@@ -66,18 +67,50 @@ class MetronomeStopTest {
     )
 
     @Test
-    fun `a stop in the middle of a click fades it out before the output closes`() = runTest {
-        assertStopsGracefully(playedFrames = FRAMES_PER_SECOND / 100, start = { it.start(clicks) }, stop = { it.stop() })
+    fun `a stop in the middle of a click lets it sound its length before the output closes`() = runTest {
+        assertRingsOut(playedFrames = FRAMES_PER_SECOND / 100, pattern = clicks, isRinging = false)
     }
 
     @Test
-    fun `a stop under a backing fades out its pad and drums before the output closes`() = runTest {
-        assertStopsGracefully(playedFrames = FRAMES_PER_SECOND * 3 / 10, start = { it.start(backing) }, stop = { it.stop() })
+    fun `a stop under a backing lets its pad and drums ring out before the output closes`() = runTest {
+        assertRingsOut(playedFrames = FRAMES_PER_SECOND * 3 / 10, pattern = backing)
     }
 
     @Test
-    fun `a stop while a released pad’s room still rings fades out the room too`() = runTest {
-        assertStopsGracefully(playedFrames = FRAMES_PER_SECOND * 17 / 10, start = { it.start(backing) }, stop = { it.stop() })
+    fun `a stop while a released pad’s room still rings lets the room ring out too`() = runTest {
+        assertRingsOut(playedFrames = FRAMES_PER_SECOND * 17 / 10, pattern = backing)
+    }
+
+    @Test
+    fun `a start under a stop’s ringing out fades it at once and plays once the output has closed`() = runTest {
+        val engine = engineOn(output)
+        val referenceEngine = engineOn(reference)
+        engine.start(backing)
+        referenceEngine.start(backing)
+        runCurrent()
+        val playedFrames = FRAMES_PER_SECOND * 3 / 10
+        output.render(playedFrames)
+        reference.render(playedFrames)
+        engine.stop()
+        runCurrent()
+        val rungFrames = FRAMES_PER_SECOND / 10
+        val rung = output.render(rungFrames)
+        reference.render(rungFrames)
+        assertTrue(rung.takeLast(rungFrames / 10).maxOf { abs(it.toInt()) } > RINGING, "Nothing rang when the start came.")
+        engine.start(clicks)
+        runCurrent()
+        val faded = output.render(TAIL_FRAMES)
+        val played = reference.render(TAIL_FRAMES)
+        val fadeFrames = (ClickMixer.FADE_SECONDS * FRAMES_PER_SECOND).toInt()
+        assertTrue((fadeFrames until TAIL_FRAMES).all { faded[it] == 0.toShort() }, "The ringing out went on under the start.")
+        assertTrue(abs(faded[0] - rung.last()) <= largestStepOf(played) + Short.MAX_VALUE / fadeFrames + 2, "The fade took over with a step.")
+        assertTrue(largestStepOf(faded) <= largestStepOf(played) + Short.MAX_VALUE / fadeFrames + 2, "The fade stepped by ${largestStepOf(faded)}.")
+        assertEquals(listOf(false), output.starts)
+        output.heardFrame = Long.MAX_VALUE
+        advanceTimeBy(10)
+        assertEquals(1, output.stopCount)
+        assertEquals(listOf(false, false), output.starts)
+        assertEquals(MetronomePlayback.Playing(clicks), engine.playback.value)
     }
 
     @Test
@@ -125,7 +158,7 @@ class MetronomeStopTest {
         engine.start(clicks)
         runCurrent()
         engine.stop()
-        advanceTimeBy(900)
+        advanceTimeBy(1_400)
         assertEquals(0, output.stopCount)
         advanceTimeBy(200)
         assertEquals(1, output.stopCount)
@@ -269,6 +302,36 @@ class MetronomeStopTest {
         if (isClosed) assertEquals(1, output.stopCount)
     }
 
+    /**
+     * Plays [pattern] on both engines for [playedFrames], stops one of them, and checks what it renders from there: it rings
+     * on past a fade's length (where [isRinging]), with no step larger than the music's own plus a fade's slope, is silent
+     * within the time a stop may ring, and has its output closed only once that silence has been heard.
+     */
+    private fun TestScope.assertRingsOut(playedFrames: Int, pattern: MetronomePattern, isRinging: Boolean = true) {
+        val engine = engineOn(output)
+        val referenceEngine = engineOn(reference)
+        engine.start(pattern)
+        referenceEngine.start(pattern)
+        runCurrent()
+        assertTrue(output.render(playedFrames).contentEquals(reference.render(playedFrames)), "The two engines played apart.")
+        engine.stop()
+        runCurrent()
+        val limitFrames = (OutputClose.STOP_RING_OUT_SECONDS * FRAMES_PER_SECOND).toInt()
+        val rung = output.render(limitFrames + TAIL_FRAMES)
+        val played = reference.render(limitFrames + TAIL_FRAMES)
+        val fadeFrames = (ClickMixer.FADE_SECONDS * FRAMES_PER_SECOND).toInt()
+        assertTrue((0 until fadeFrames / 4).maxOf { abs(played[it].toInt()) } > SOUNDING, "Nothing sounded when it was stopped.")
+        if (isRinging) assertTrue((fadeFrames * 2 until fadeFrames * 4).maxOf { abs(rung[it].toInt()) } > RINGING, "It was cut rather than rung out.")
+        assertTrue(largestStepOf(rung) <= largestStepOf(played) + Short.MAX_VALUE / fadeFrames + 2, "The ringing out stepped by ${largestStepOf(rung)}.")
+        assertTrue((limitFrames until rung.size).all { rung[it] == 0.toShort() }, "Something sounded past the time a stop may ring.")
+        assertEquals(0, output.stopCount, "The output closed before its ringing out was heard.")
+        output.heardFrame = Long.MAX_VALUE
+        advanceTimeBy(10)
+        assertEquals(1, output.stopCount)
+    }
+
+    private fun largestStepOf(samples: ShortArray) = (1 until samples.size).maxOf { abs(samples[it] - samples[it - 1]) }
+
     /** The sample [SoftClip.of] shapes into [shaped], which is below 1 in magnitude. */
     private fun unshaped(shaped: Float): Float {
         val magnitude = abs(shaped)
@@ -280,6 +343,7 @@ class MetronomeStopTest {
         const val FRAMES_PER_SECOND = FakeAudioOutput.SAMPLE_RATE
         const val TAIL_FRAMES = FRAMES_PER_SECOND / 10
         const val SOUNDING = 300
+        const val RINGING = 100
 
         /** Just under full scale, which the soft knee never reaches and whose inverse is infinite. */
         const val MAX_SHAPED = 0.99999f

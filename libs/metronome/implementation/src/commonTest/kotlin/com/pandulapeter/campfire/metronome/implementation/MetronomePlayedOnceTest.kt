@@ -66,7 +66,7 @@ class MetronomePlayedOnceTest {
         assertEquals(listOf(0, 1), endsAtStop)
         // The bar line it ends at is not a beat of anybody's: nothing after the loop's last bar is released.
         assertEquals(List(4) { 0 } + List(4) { 1 }, beats.map { it.accompanimentBar })
-        // Ended as a stop ends a session: everything faded from the next frame rendered, nothing more placed.
+        // Ended as a stop ends a session: everything rung out from the next frame rendered, nothing more placed.
         assertEquals(listOf(12 * BEAT_FRAMES), after.fadesOfAll)
         assertEquals(emptyList(), after.clicks + after.hits)
     }
@@ -185,11 +185,11 @@ class MetronomePlayedOnceTest {
                 hits += frame
             }
 
-            override fun fadeOutAccompaniment(frame: Long) {
+            override fun ringOutAccompaniment(frame: Long) {
                 fades += frame
             }
 
-            override fun fadeOutAll(frame: Long): Long {
+            override fun ringOutAll(frame: Long, limitFrames: Int): Long {
                 fadesOfAll += frame
                 return frame
             }

@@ -53,13 +53,14 @@ import kotlin.math.ceil
  * mixed here, and nothing needs to be: the reverb is in every rendered sound already ([Reverb]). A hit's damping is a
  * ramp on its own gain node, as the mixer's is a multiplication: a straight one over its voice's release, and its room
  * (a buffer of its own) falling exponentially as [Reverb.dampingCurve] does, from [RenderedSound.reverbDampDelayFrames]
- * after the damping, faded out at its cut. A closed hi-hat ramps down the open ones struck before it, and an ending
- * accompaniment ramps down at its frame, as a phrase's hits do, each from the level a damping has brought the hit to,
- * never back up from its full level.
+ * after the damping, faded out at its cut. A closed hi-hat ramps down the open ones struck before it, from the level a
+ * damping has brought the hit to, never back up from its full level, and an ending accompaniment rings out at its
+ * frame: the same damping, scheduled then on every hit that sounds ([ringOutWebBacking]).
  *
- * Every sound goes through one gain node of the session's ([openContext]), which a stop ramps to silence
- * ([fadeOutWebOutput]) before [stop] stops the sources and suspends the context: stopping a source mid-waveform, or
- * suspending the context under one, is a step, heard as a pop.
+ * Every sound goes through one gain node of the session's ([openContext]), which a stop ramps to silence (at once,
+ * [fadeOutWebOutput], or over the time it lets the accompaniment ring out, [ringOutWebOutput]) before [stop] stops the
+ * sources and suspends the context: stopping a source mid-waveform, or suspending the context under one, is a step,
+ * heard as a pop.
  */
 @Single
 internal class WebAudioOutput : AudioOutput {
@@ -129,6 +130,7 @@ internal class WebAudioOutput : AudioOutput {
                     dampAt = dampAt,
                     dampSeconds = sound.releaseFrames.toDouble() / sampleRate,
                     dampTimeConstant = -1.0,
+                    liftDelay = if (sound.isDamped) 0.0 else -1.0,
                 )
                 if (sound.reverb == null) return
                 playBacking(
@@ -142,6 +144,7 @@ internal class WebAudioOutput : AudioOutput {
                     dampAt = if (dampAt < 0) dampAt else dampAt + sound.reverbDampDelayFrames.toDouble() / sampleRate,
                     dampSeconds = Reverb.TAIL_SECONDS,
                     dampTimeConstant = Reverb.timeConstantSecondsOf(sound.reverbDecayDbPerSecond),
+                    liftDelay = sound.reverbDampDelayFrames.toDouble() / sampleRate,
                 )
             }
 
@@ -154,10 +157,18 @@ internal class WebAudioOutput : AudioOutput {
                 loadedBacking += reverbKey(sound)
             }
 
-            override fun fadeOutAccompaniment(frame: Long) = fadeOutWebBacking(startTime + frame.toDouble() / sampleRate, ClickMixer.FADE_SECONDS)
+            override fun ringOutAccompaniment(frame: Long) = ringOutWebBacking(startTime + frame.toDouble() / sampleRate)
 
             override fun fadeOutAll(frame: Long): Long {
                 val silentAt = fadeOutWebOutput(startTime + frame.toDouble() / sampleRate, ClickMixer.FADE_SECONDS)
+                return ceil((silentAt - startTime) * sampleRate).toLong()
+            }
+
+            override fun ringOutAll(frame: Long, limitFrames: Int): Long {
+                val time = startTime + frame.toDouble() / sampleRate
+                fadeOutWebHits(ClickMixer.FADE_SECONDS)
+                ringOutWebBacking(time)
+                val silentAt = ringOutWebOutput(time, limitFrames.toDouble() / sampleRate, ClickMixer.FADE_SECONDS)
                 return ceil((silentAt - startTime) * sampleRate).toLong()
             }
         }
@@ -294,6 +305,19 @@ internal fun installAudio(): Unit = js(
             hit.rampFrom = at;
             hit.rampLevel = level;
             hit.rampTo = at + seconds;
+        };
+        // Ramps the session's master gain to zero over the given seconds from a time. A ramp taking over from one under way
+        // (a fade ending a ringing out) goes on from the level that one has reached, never back up from the full level.
+        metronome.rampMaster = function (at, seconds) {
+            var master = metronome.master;
+            var isRamping = master.rampTo !== undefined && at > master.rampFrom;
+            var level = isRamping ? master.rampLevel * Math.max(0, 1 - (at - master.rampFrom) / (master.rampTo - master.rampFrom)) : 1;
+            master.gain.cancelScheduledValues(at);
+            if (isRamping && at < master.rampTo) master.gain.linearRampToValueAtTime(level, at); else master.gain.setValueAtTime(level, at);
+            master.gain.linearRampToValueAtTime(0, at + seconds);
+            master.rampFrom = at;
+            master.rampLevel = level;
+            master.rampTo = at + seconds;
         };
         // Marks the session whose master gain node is the given one as having run, a late answer of an earlier one's
         // resume marking nothing.

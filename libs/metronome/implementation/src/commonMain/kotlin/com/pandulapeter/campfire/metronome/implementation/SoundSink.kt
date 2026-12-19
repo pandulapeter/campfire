@@ -39,12 +39,23 @@ internal fun interface SoundSink {
      */
     fun accompaniment(frame: Long, sound: RenderedSound, gain: Float, dampFrames: Int?) = Unit
 
-    /** Fades out the accompaniment from [frame], or the earliest moment the sink can if that is later. */
-    fun fadeOutAccompaniment(frame: Long) = Unit
+    /**
+     * Ends the accompaniment at [frame], or the earliest moment the sink can if that is later: hits not started by then are
+     * dropped, and those that sound ring out, each damped from there as from its own end.
+     */
+    fun ringOutAccompaniment(frame: Long) = Unit
 
     /**
      * Fades out everything handed over so far from [frame], or the earliest moment the sink can if that is later, and
      * answers the frame from which nothing more is heard: the output closes only once that frame has been heard.
      */
     fun fadeOutAll(frame: Long): Long = frame
+
+    /**
+     * Ends everything handed over so far from [frame], or the earliest moment the sink can if that is later, as a band
+     * stops: what has not started is dropped, the accompaniment rings out, and the whole is brought down over
+     * [limitFrames] besides. Answers the frame from which nothing more is heard, as [fadeOutAll] does, which may follow it
+     * to end the ringing sooner.
+     */
+    fun ringOutAll(frame: Long, limitFrames: Int): Long = frame
 }

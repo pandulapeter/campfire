@@ -322,7 +322,7 @@ class MetronomeAccompanimentTest {
                 hits += frame
             }
 
-            override fun fadeOutAccompaniment(frame: Long) {
+            override fun ringOutAccompaniment(frame: Long) {
                 fades += frame
             }
         })

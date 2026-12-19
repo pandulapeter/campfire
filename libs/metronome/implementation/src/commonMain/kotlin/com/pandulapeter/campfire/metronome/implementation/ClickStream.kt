@@ -54,9 +54,11 @@ internal class ClickStream(
 
         override fun accompaniment(frame: Long, sound: RenderedSound, gain: Float, dampFrames: Int?) = mixer.addAccompaniment(frame, sound, gain, dampFrames)
 
-        override fun fadeOutAccompaniment(frame: Long) = mixer.fadeOutAccompaniment(frame)
+        override fun ringOutAccompaniment(frame: Long) = mixer.ringOutAccompaniment(frame)
 
         override fun fadeOutAll(frame: Long) = mixer.fadeOutAll()
+
+        override fun ringOutAll(frame: Long, limitFrames: Int) = mixer.ringOutAll(limitFrames)
     }
 
     /**
@@ -101,8 +103,8 @@ internal class ClickStream(
     }
 
     /**
-     * Ends the clicks and fades out their accompaniment from the next pull, leaving a phrase to play on; the session then
-     * only plays phrases and previews.
+     * Ends the clicks and has their accompaniment ring out from the next pull, leaving a phrase to play on; the session
+     * then only plays phrases and previews.
      */
     fun stopClicks() {
         commands.trySend(Command.StopClicks)
@@ -110,10 +112,19 @@ internal class ClickStream(
 
     /**
      * Ends the clicks and the accompaniment and fades out everything sounding from the next pull, reporting the frame the
-     * fade ends at in [silentFrames]: the end of a session, which nothing is added to afterwards.
+     * fade ends at in [silentFrames]: the end of a session, which nothing is added to afterwards. After a [ringOut] it
+     * ends the ringing in that fade, reporting the sooner frame.
      */
     fun fadeOut() {
         commands.trySend(Command.FadeOutAll)
+    }
+
+    /**
+     * Ends the session as [fadeOut] does, but as a band stops: the accompaniment rings out from the next pull, all of it
+     * silent within [limitSeconds], and [silentFrames] reports the frame the last of it ends at.
+     */
+    fun ringOut(limitSeconds: Double) {
+        commands.trySend(Command.RingOut((limitSeconds * sampleRate).toInt()))
     }
 
     /** The samples of a voice, for an output that plays clicks rather than a mixed stream. */
@@ -162,7 +173,7 @@ internal class ClickStream(
         pending.forEach { command ->
             when (command) {
                 is Command.Update -> {
-                    if (sequencer?.update(command.pattern, command.barChangeId, command.loop) == true) sink.fadeOutAccompaniment(nowFrame)
+                    if (sequencer?.update(command.pattern, command.barChangeId, command.loop) == true) sink.ringOutAccompaniment(nowFrame)
                 }
                 is Command.Preview -> sink.click(nowFrame, command.sound, command.voice, 1f)
                 is Command.Hits -> startHits(command, nowFrame + hitLeadFrames, sink)
@@ -171,16 +182,20 @@ internal class ClickStream(
                     sequencer = null
                     silentFrames.trySend(sink.fadeOutAll(nowFrame))
                 }
+                is Command.RingOut -> {
+                    sequencer = null
+                    silentFrames.trySend(sink.ringOutAll(nowFrame, command.limitFrames))
+                }
                 Command.StopClicks -> {
                     sequencer = null
-                    sink.fadeOutAccompaniment(nowFrame)
+                    sink.ringOutAccompaniment(nowFrame)
                 }
             }
         }
         // The volume is squared on its way to a gain, since the ear hears the square far closer to a straight line than
         // the amplitude itself: a slider at half is then about half as loud rather than barely quieter.
         sequencer?.ticksUntil(nowFrame + aheadFrames)?.forEach { tick ->
-            if (tick.endsAccompaniment) sink.fadeOutAccompaniment(tick.frame)
+            if (tick.endsAccompaniment) sink.ringOutAccompaniment(tick.frame)
             tick.voice?.let { voice -> sink.click(tick.frame, tick.sound, voice, tick.volume * tick.volume) }
             tick.hits.forEach { sink.accompaniment(it.frame, it.sound, it.gain, it.dampFrames) }
             renderedTicks.trySend(tick)
@@ -219,5 +234,7 @@ internal class ClickStream(
         data object StopClicks : Command
 
         data object FadeOutAll : Command
+
+        class RingOut(val limitFrames: Int) : Command
     }
 }
