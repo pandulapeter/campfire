@@ -12,7 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -36,6 +35,7 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
+import kotlin.test.assertFalse
 
 /**
  * The editor's Visual pane follows the backing as song details does: the line sung lit once the backing is started from a
@@ -111,19 +111,22 @@ internal class EditorVisualPlayingTest {
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
         val first = hasContentDescription("[G]Verse 1 on the [C]river")
         val last = hasContentDescription("[G]Verse $LONG_SONG_VERSES on the [C]river")
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(last).fetchSemanticsNodes().isNotEmpty() }
-        onNode(last).assertIsNotDisplayed()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(first) }
+        assertFalse(isShown(last), "The last part was on the screen from the start.")
 
         tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         repeat(2) {
             metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS * LONG_SONG_VERSES)
-            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(last).isDisplayed() }
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(last) }
             metronome.beat(beatIndex = 0, accompanimentBar = GRID_BARS)
-            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(first).isDisplayed() }
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(first) }
         }
     }
+
+    /** Whether a node [matcher] matches is on the screen: a part far from it is not composed at all. */
+    private fun AppTestScope.isShown(matcher: SemanticsMatcher) = onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() && onNode(matcher).isDisplayed()
 
     private fun AppTestScope.pixelsOf(matcher: SemanticsMatcher) = onNode(matcher).captureToImage().toPixelMap().let { pixels ->
         IntArray(pixels.width * pixels.height) { pixels.buffer[it] }.toList()

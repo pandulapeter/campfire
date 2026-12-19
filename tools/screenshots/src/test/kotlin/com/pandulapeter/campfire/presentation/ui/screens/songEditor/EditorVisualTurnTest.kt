@@ -18,6 +18,8 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -75,13 +77,17 @@ internal class EditorVisualTurnTest {
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_add_section))).fetchSemanticsNodes().isNotEmpty() }
-        onNode(hasContentDescription(LINES[LINES.size / 2])).performScrollTo()
+        // Scrolled to as a user scrolls: a part far down the page is not composed until the page comes near it.
+        val middle = hasContentDescription(LINES[LINES.size / 2])
+        repeat(MAX_SWIPES) { if (onAllNodes(middle).fetchSemanticsNodes().isEmpty()) onRoot().performTouchInput { swipeUp() } }
+        onNode(middle).performScrollTo()
         waitForIdle()
         block()
     }
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+        const val MAX_SWIPES = 10
         val KEYBOARD_HEIGHT = 310.dp
         const val TITLE = "Campfire visual turn test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_turn.cho"

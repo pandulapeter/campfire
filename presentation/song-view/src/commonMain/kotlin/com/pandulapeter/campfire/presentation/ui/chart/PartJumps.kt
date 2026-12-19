@@ -78,7 +78,24 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
         }
         println("Visual link followed: $kind")
         scroll.stepTo(coordinates.positionInWindow().y)
+        settleAt(target)
         parts[target]?.flash()
+    }
+
+    /**
+     * Brings the head of the part [target] to the viewport's top over the frames after a step to it: a part far away stood
+     * as a placeholder of a guessed height, and the parts composed on the way in, below the viewport, moved it as they were
+     * measured. Done once the head is there, or the page has stopped going any further for [SETTLING_STILL_FRAMES].
+     */
+    private suspend fun settleAt(target: PartJump) {
+        var stillFrames = 0
+        repeat(SETTLING_FRAMES) {
+            withFrameNanos { }
+            val distance = (topOf(target) ?: return) - scroll.viewport.top
+            if (abs(distance) < 1f) return
+            stillFrames = if (scroll.scrollBy(distance) == 0f) stillFrames + 1 else 0
+            if (stillFrames >= SETTLING_STILL_FRAMES) return
+        }
     }
 
     /**
@@ -187,6 +204,8 @@ private const val FLASH_HOLD_MILLIS = 250L
 /** How far below the viewport's top a part's top may stand and still be the part at the top, its jump's rounding. */
 private const val TOP_TOLERANCE = 1f
 private const val OPENING_FRAMES = 30
+private const val SETTLING_FRAMES = 60
+private const val SETTLING_STILL_FRAMES = 2
 private const val HOLD_MILLIS = 700L
 private const val NANOS_PER_MILLI = 1_000_000L
 private const val FLASH_ALPHA = 0.16f

@@ -25,7 +25,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.language.textDirection
@@ -58,8 +60,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
  * at [shownBlocks] are drawn, a grid hidden from the song left out (`shownSectionsOf`); a part dragged over one passes it
  * ([blockOffsetOf]). Typing into a line ends where [linesMovedFromOutside] changes ([OutsideLineMoves]).
  *
- * Every part is composed, however long the song, since its dragging, the jumps to its parts, and a screen reader rely on
- * all of them being there; what an edit leaves as it was is skipped ([VisualPart]).
+ * Only the parts near the viewport are composed ([PartWindow]), the rest standing as placeholders of their height, so that
+ * a song of thousands of lines holds a few screens of them; what an edit leaves as it was is skipped ([VisualPart]).
  */
 @Composable
 internal fun VisualSong(
@@ -100,8 +102,12 @@ internal fun VisualSong(
     val currentParts by rememberUpdatedState(parts)
     val writtenParts = remember(parts, shownBlocks, song, lane, isBackingShown, drawnContents) { visualPartsOf(parts, shownBlocks, song, lane, isBackingShown, drawnContents) }
     val visualParts by rememberUpdatedState(writtenParts.typedInto(parts.parts, editing))
+    val density = LocalDensity.current
+    val window = remember(sectionDragScroll, density) { PartWindow(sectionDragScroll, with(density) { ESTIMATED_LINE_HEIGHT.toPx() }) }
+    LaunchedEffect(window, writtenParts) { window.retain(writtenParts.mapTo(HashSet()) { it.windowKey() }) }
     VisualSongParts(
         visualParts = { visualParts },
+        window = window,
         readParts = { currentParts.parts },
         lane = lane,
         songStyle = songStyle,
@@ -135,6 +141,7 @@ internal fun VisualSong(
 @Composable
 private fun VisualSongParts(
     visualParts: () -> List<VisualPart>,
+    window: PartWindow,
     readParts: () -> List<SongPart>,
     lane: ChordLane?,
     songStyle: String?,
@@ -157,28 +164,39 @@ private fun VisualSongParts(
         val shownBlocks = visualParts().map { it.block }
         shownBlocks.getOrNull(place)?.let { block -> blockOffsetOf(shownBlocks, block, offset)?.let { actions.onPartDragged(block, it) } }
     },
-) { _, part, head, handle, isReorderable ->
-    VisualSongPart(
-        part = part,
-        readParts = readParts,
-        lane = lane,
-        songStyle = songStyle,
-        readLitBar = readLitBar,
-        readLitPass = readLitPass,
-        readBeat = readBeat,
-        readLitSung = readLitSung,
-        head = head,
-        handle = handle,
-        isReorderable = isReorderable,
-        notation = notation,
-        styles = styles,
-        isBackingShown = isBackingShown,
-        playOrder = playOrder,
-        songActions = actions,
-        songEditing = editing,
-        metadata = metadata,
-    )
+) { index, part, head, handle, isReorderable ->
+    WindowedPart(part = part, index = index, window = window, isHeard = { isHeard(part, lane, readLitBar, readLitSung) }) {
+        VisualSongPart(
+            part = part,
+            readParts = readParts,
+            lane = lane,
+            songStyle = songStyle,
+            readLitBar = readLitBar,
+            readLitPass = readLitPass,
+            readBeat = readBeat,
+            readLitSung = readLitSung,
+            head = head,
+            handle = handle,
+            isReorderable = isReorderable,
+            notation = notation,
+            styles = styles,
+            isBackingShown = isBackingShown,
+            playOrder = playOrder,
+            songActions = actions,
+            songEditing = editing,
+            metadata = metadata,
+        )
+    }
 }
+
+/** Whether what [part] draws is heard now: one of its grids' bars, or the play of what is sung over in it. */
+private fun isHeard(part: VisualPart, lane: ChordLane?, readLitBar: () -> Int?, readLitSung: () -> LitSung?) = when (val kind = part.kind) {
+    is VisualPartKind.Grids -> lane != null && readLitBar()?.let(lane::sectionOf)?.let { heard -> kind.sections.any { it.first == heard } } == true
+    is VisualPartKind.Lyrics -> kind.backing?.ordinal?.let { it == readLitSung()?.ordinal } == true
+}
+
+/** What a line of a part never yet composed is guessed to take, until the pane has measured some ([PartWindow]). */
+private val ESTIMATED_LINE_HEIGHT = 40.dp
 
 /**
  * How the song's size follows a change: gliding where its parts came or went ([partCount] changed in this composition),

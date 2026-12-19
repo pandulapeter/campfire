@@ -61,9 +61,24 @@ class SectionDragScroll(private val scrollState: ScrollState) {
         scrollState.animateScrollTo(target, tween(durationMillis = millis, easing = FastOutSlowInEasing))
     }
 
-    /** Moves the page by [pixels] at once, so that what stood somewhere on it stays there as the page grows above it. */
-    suspend fun scrollBy(pixels: Float) {
-        scrollState.scrollBy(pixels)
+    /**
+     * Moves the page by [pixels] at once, so that what stood somewhere on it stays there as the page grows above it, giving
+     * how far it moved.
+     */
+    suspend fun scrollBy(pixels: Float): Float = scrollState.scrollBy(pixels)
+
+    /** How far the page is scrolled, in pixels of its content; a state, read where it decides what is composed. */
+    val offset get() = scrollState.value
+
+    /** The height of the page's viewport in pixels, 0 before it is laid out; a state. */
+    val viewportHeight get() = scrollState.viewportSize
+
+    /**
+     * Moves the page by [pixels] within the layout pass it is called in, no scroll of anybody's (so the backing follow
+     * takes it for nobody's), so that a part above the viewport growing as it is composed moves nothing on the screen.
+     */
+    fun holdBy(pixels: Int) {
+        if (pixels != 0) scrollState.dispatchRawDelta(pixels.toFloat())
     }
 
     /**

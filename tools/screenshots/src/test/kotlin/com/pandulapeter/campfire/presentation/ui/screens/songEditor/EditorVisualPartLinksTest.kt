@@ -16,6 +16,9 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_section
 import com.pandulapeter.campfire.presentation.resources.backing_go_to_part
@@ -64,6 +67,10 @@ internal class EditorVisualPartLinksTest {
         tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
         onNode(hasSetTextAction()).performTextReplacement(SONG.replace(PART, SHORTER_PART))
         tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        // Visual comes back to the part holding the caret, at the song's end, far below the grid: up there as a user scrolls,
+        // from the page's middle, under the bars.
+        waitForIdle()
+        repeat(MAX_SWIPES) { if (onAllNodes(linkTo(SHORTER_PART)).fetchSemanticsNodes().isEmpty()) onRoot().performTouchInput { swipeDown(startY = centerY, endY = bottom) } }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(linkTo(SHORTER_PART)).fetchSemanticsNodes().isNotEmpty() }
         tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(linkTo(PART)).fetchSemanticsNodes().isNotEmpty() }
@@ -91,6 +98,7 @@ internal class EditorVisualPartLinksTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+        const val MAX_SWIPES = 10
         const val TITLE = "Campfire visual part links test"
         const val SONG_PATH = "songs/campfire_tests-editor_visual_part_links.cho"
         const val GRID = "Groundwork"
