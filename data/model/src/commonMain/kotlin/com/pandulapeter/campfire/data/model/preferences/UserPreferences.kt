@@ -331,9 +331,8 @@ data class UserPreferences(
     val isOnboardingPending: Boolean = false,
     /**
      * The content hash of every demo file this device planted, as it was written, keyed by its library path
-     * (`songs/<file name>`, `setlists/<file name>`: the folder is `SyncCollection.id`). Sync takes the cloud folder's
-     * version of a file that still has exactly that content instead of keeping both, see `SyncRepository`. Never
-     * exported or synced.
+     * (`songs/<file name>`, `setlists/<file name>`: the folder is `SyncCollection.id`). Sync takes the cloud folder's version
+     * of a file that still has exactly that content instead of keeping both, see `SyncRepository`. Never exported or synced.
      */
     val demoLibraryContentHashes: Map<String, String> = emptyMap(),
     /**
