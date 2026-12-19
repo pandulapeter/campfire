@@ -18,6 +18,10 @@ import kotlinx.coroutines.delay
  * A stop that has the time rings out ([ClickStream.ringOut], within [ringOutSeconds]); one that has none (null: the audio
  * was taken, or the device is wanted for something else) fades at once ([ClickStream.fadeOut]). Whatever then asks for
  * the output while it still rings [hasten]s it, so nothing ever waits on a tail.
+ *
+ * A ringing out left to end by itself is given [SILENCE_GUARD_SECONDS] of silence before the output goes: an output's
+ * position may run a little ahead of the ear, and a tail that ends quietly in silence shows a cut of its last
+ * milliseconds as a pop, which a fade's steep end never did.
  */
 internal class OutputClose(
     private val output: AudioOutput,
@@ -26,6 +30,7 @@ internal class OutputClose(
 ) {
     private var isRingingOut = ringOutSeconds != null
     private var millisLeft = CLOSE_TIMEOUT_MILLIS + ((ringOutSeconds ?: 0.0) * 1_000).toLong()
+    private val guardFrames = (SILENCE_GUARD_SECONDS * stream.sampleRate).toLong()
 
     init {
         if (ringOutSeconds == null) stream.fadeOut() else stream.ringOut(ringOutSeconds)
@@ -41,14 +46,14 @@ internal class OutputClose(
 
     /**
      * Waits until the frame the stream reports itself silent from (the latest reported: a fade's after a ringing out's) has
-     * been heard, or for [CLOSE_TIMEOUT_MILLIS] past the time the sound takes where the output's position stops moving (a
+     * been heard, and the silence guarding a ringing out's end after it, or for [CLOSE_TIMEOUT_MILLIS] past the time the sound takes where the output's position stops moving (a
      * stalled or interrupted device).
      */
     suspend fun awaitSilence() {
         var silentFrom: Long? = null
         while (millisLeft > 0) {
             stream.silentFrames.tryReceive().getOrNull()?.let { silentFrom = it }
-            if (silentFrom?.let { output.heardFrame() >= it } == true) return
+            if (silentFrom?.let { output.heardFrame() >= it + if (isRingingOut) guardFrames else 0 } == true) return
             delay(RELEASE_INTERVAL_MILLIS)
             millisLeft -= RELEASE_INTERVAL_MILLIS
         }
@@ -56,6 +61,7 @@ internal class OutputClose(
 
     companion object {
         private const val CLOSE_TIMEOUT_MILLIS = 1_000L
+        private const val SILENCE_GUARD_SECONDS = 0.1
 
         /**
          * How long a stop may ring: long enough for the last chord's release and the start of its room to be heard as an

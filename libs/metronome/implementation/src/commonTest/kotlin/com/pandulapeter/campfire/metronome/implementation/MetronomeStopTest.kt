@@ -305,7 +305,8 @@ class MetronomeStopTest {
     /**
      * Plays [pattern] on both engines for [playedFrames], stops one of them, and checks what it renders from there: it rings
      * on past a fade's length (where [isRinging]), with no step larger than the music's own plus a fade's slope, is silent
-     * within the time a stop may ring, and has its output closed only once that silence has been heard.
+     * within the time a stop may ring, and has its output closed only once that silence and a moment more of it has been
+     * heard.
      */
     private fun TestScope.assertRingsOut(playedFrames: Int, pattern: MetronomePattern, isRinging: Boolean = true) {
         val engine = engineOn(output)
@@ -324,8 +325,10 @@ class MetronomeStopTest {
         if (isRinging) assertTrue((fadeFrames * 2 until fadeFrames * 4).maxOf { abs(rung[it].toInt()) } > RINGING, "It was cut rather than rung out.")
         assertTrue(largestStepOf(rung) <= largestStepOf(played) + Short.MAX_VALUE / fadeFrames + 2, "The ringing out stepped by ${largestStepOf(rung)}.")
         assertTrue((limitFrames until rung.size).all { rung[it] == 0.toShort() }, "Something sounded past the time a stop may ring.")
-        assertEquals(0, output.stopCount, "The output closed before its ringing out was heard.")
-        output.heardFrame = Long.MAX_VALUE
+        output.heardFrame = playedFrames + rung.indexOfLast { it != 0.toShort() } + 1L
+        advanceTimeBy(10)
+        assertEquals(0, output.stopCount, "The output closed on the last sample of its ringing out.")
+        output.heardFrame = playedFrames + limitFrames + FRAMES_PER_SECOND / 10L
         advanceTimeBy(10)
         assertEquals(1, output.stopCount)
     }
