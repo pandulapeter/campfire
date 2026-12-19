@@ -13,7 +13,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.BiasAbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
@@ -85,5 +85,8 @@ private val MAX_TEXT_WIDTH = 440.dp
 private val PAINTING_OVERLAP = 16.dp
 private val MAX_FADE = 160.dp
 
-/** Right of the middle and a little above it, where the Christmas painting's tree and its dancing children are. */
-private val PAINTING_ALIGNMENT = BiasAlignment(horizontalBias = 0.3f, verticalBias = -0.2f)
+/**
+ * Right of the middle and a little above it, where the Christmas painting's tree and its dancing children are: absolute,
+ * since the painting is not mirrored in a right-to-left language and the tree stays where it is in the picture.
+ */
+private val PAINTING_ALIGNMENT = BiasAbsoluteAlignment(horizontalBias = 0.3f, verticalBias = -0.2f)
