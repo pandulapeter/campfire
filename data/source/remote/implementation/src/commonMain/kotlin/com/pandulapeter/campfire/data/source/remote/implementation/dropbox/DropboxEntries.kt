@@ -17,10 +17,12 @@ import com.pandulapeter.campfire.data.source.remote.api.sync.model.RemoteSharedF
  * Applies a listing's next [page] to what its earlier pages listed, by `path_lower`. Dropbox's pages are a log read in
  * order: a later page may hold a file's deletion, or a folder's, made while the earlier pages were read, which removes the
  * file listed before (a folder's, every entry under it), so the listing does not name a file the feed past its cursor
- * will never report gone.
+ * will never report gone. A deletion without a path, which [DropboxEntry] decodes as "", names nothing: read as the
+ * root's, it would empty the whole listing.
  */
 internal fun MutableMap<String, DropboxEntry>.applyListingPage(page: List<DropboxEntry>) = page.forEach { entry ->
     if (entry.tag == "deleted") {
+        if (entry.pathLower.isEmpty()) return@forEach
         remove(entry.pathLower)
         val folder = entry.pathLower + "/"
         keys.removeAll { it.startsWith(folder) }

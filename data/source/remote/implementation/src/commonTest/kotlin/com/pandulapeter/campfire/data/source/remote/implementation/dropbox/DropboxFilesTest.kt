@@ -106,6 +106,27 @@ class DropboxFilesTest {
     }
 
     @Test
+    fun `a deletion a later listing page names without a path removes nothing`() = runTest {
+        var pages = 0
+        val provider = dropboxProvider {
+            pages++
+            if (pages == 1) {
+                respondJson(
+                    """{"entries":[
+                        {".tag":"file","name":"a.cho","path_lower":"/songs/a.cho","rev":"r1"}
+                    ],"cursor":"next page","has_more":true}""",
+                )
+            } else {
+                respondJson("""{"entries":[{".tag":"deleted","name":"a.cho"}],"cursor":"","has_more":false}""")
+            }
+        }
+
+        val listing = provider.list()
+
+        assertEquals(listOf("a.cho"), listing.files.map { it.name })
+    }
+
+    @Test
     fun `an upload with an expected revision asks Dropbox to update exactly that revision`() = runTest {
         var argument: JsonElement? = null
         val provider = dropboxProvider { request ->
