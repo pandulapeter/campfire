@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.CancellationException
 
 /**
  * Takes the touches of an area larger than the control it belongs to and forwards each press into that control's
@@ -42,8 +43,19 @@ fun Modifier.forwardingPresses(
     }
 }
 
-/** Emits [press] into [interactionSource] and ends it as [awaitRelease] answers, released or cancelled. */
+/**
+ * Emits [press] into [interactionSource] and ends it as [awaitRelease] answers, released or cancelled. The area leaving
+ * the screen while held (its item removed, the list recomposed away) cancels the wait itself, and the press is cancelled
+ * then too: the source outlives the area, and a press never ended stays drawn until the next one. Sent with `tryEmit`,
+ * which needs no coroutine, the cancelled one being unable to suspend.
+ */
 internal suspend fun forwardPress(interactionSource: MutableInteractionSource, press: PressInteraction.Press, awaitRelease: suspend () -> Boolean) {
     interactionSource.emit(press)
-    interactionSource.emit(if (awaitRelease()) PressInteraction.Release(press) else PressInteraction.Cancel(press))
+    val isReleased = try {
+        awaitRelease()
+    } catch (exception: CancellationException) {
+        interactionSource.tryEmit(PressInteraction.Cancel(press))
+        throw exception
+    }
+    interactionSource.emit(if (isReleased) PressInteraction.Release(press) else PressInteraction.Cancel(press))
 }
