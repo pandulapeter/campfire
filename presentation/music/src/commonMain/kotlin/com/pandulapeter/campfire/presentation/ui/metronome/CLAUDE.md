@@ -14,7 +14,7 @@ which hands it complete patterns. Where a tempo is stored: `ui/playing/`.
 
 ### The click belongs to the screen it is played from
 
-Only the Metronome tab, song details, the Backing screen, and the editor's Backing pane play one. **A click never
+Only the Metronome tab, song details, the Backing screen, and the editor's Visual pane play one. **A click never
 outlives the screen it was started on**, a backing with it (it is a layer of the same engine), so nothing ever plays
 with no way on screen to stop it. Four rules stop it, and they are the whole lifecycle (the first two are
 `SoundLifetime`'s):
