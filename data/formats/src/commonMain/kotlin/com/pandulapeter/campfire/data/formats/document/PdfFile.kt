@@ -292,20 +292,6 @@ internal class PdfFile(input: ByteArray) {
         const val MAX_OBJECTS = 100_000
 
         /**
-         * The first match of [marker] starting at [at] or later, which is what a search started at [at] finds, taken from
-         * one walk over the whole file ([markers]): a search started afresh for every object copies the whole file into
-         * Android's regular expression engine each time, minutes for a large damaged file. Where an object's syntax ended
-         * inside a marker the walk read past, that one search is started afresh.
-         */
-        fun nextMarker(markers: Iterator<MatchResult>, marker: Regex, text: String, at: Int): MatchResult? {
-            while (markers.hasNext()) {
-                val match = markers.next()
-                if (match.range.first >= at) return match
-                if (match.range.last >= at) return marker.find(text, at)
-            }
-            return null
-        }
-        /**
          * Every font is cached for the whole document and every entry it writes stays in memory, at about 80 bytes per
          * boxed map entry, so this is roughly 80 MB at worst, while a real document with dozens of fonts writes far fewer.
          */
@@ -321,4 +307,30 @@ internal class PdfFile(input: ByteArray) {
             return -1
         }
     }
+}
+
+/**
+ * The first match of [marker] starting at [at] or later, which is what a search started at [at] finds, taken from one
+ * walk over the whole file ([markers]): a search started afresh for every object copies the whole file into Android's
+ * regular expression engine each time, minutes for a large damaged file. Where an object's syntax ended inside a marker
+ * the walk read past, only that marker is searched again, from the character before [at] so that `^` and `\b` see what
+ * precedes it, to one past its end for the `\b` after it: a match starting inside another one is only the same marker
+ * one line break later, ending where it does, and any other starts after it, where the walk goes on.
+ */
+internal fun nextMarker(markers: Iterator<MatchResult>, marker: Regex, text: String, at: Int): MatchResult? {
+    while (markers.hasNext()) {
+        val match = markers.next()
+        if (match.range.first >= at) return match
+        if (match.range.last >= at) {
+            val windowStart = at - 1
+            val window = text.substring(windowStart, minOf(text.length, match.range.last + 2))
+            marker.find(window, 1)?.let { return MarkerInWindow(it, windowStart) }
+        }
+    }
+    return null
+}
+
+/** A match found in a window of the text, its range told in the whole text's positions. */
+private class MarkerInWindow(private val match: MatchResult, private val offset: Int) : MatchResult by match {
+    override val range get() = (match.range.first + offset)..(match.range.last + offset)
 }

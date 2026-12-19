@@ -35,6 +35,30 @@ class PdfFileTest {
     }
 
     @Test
+    fun `a recovery scan over values that each end inside the next marker takes time like one over whole objects`() {
+        // Each `1` is read on into the next marker's numbers looking for a reference, so every marker after the first is
+        // one the walk over the file read past: searched afresh over the whole file, Android copies all of it each time.
+        val count = 50_000
+        val hostile = ("%PDF-1.4\n" + "1 0 obj\n".repeat(count)).encodeToByteArray()
+        val twin = ("%PDF-1.4\n" + "1 0 obj\nendobj\n".repeat(count)).encodeToByteArray()
+        assertTakesTimeLikeItsTwin(hostile, twin, times = 8) { bytes -> val _ = runCatching { PdfFile(bytes).catalog() } }
+    }
+
+    @Test
+    fun `a marker the walk read past is found again one line break later but never inside its numbers`() {
+        val marker = Regex("(?m)(?:^|[\\r\\n\\s])([0-9]+) +([0-9]+) +obj\\b|\\btrailer\\b")
+        val text = "1 0 obj\n2 0 obj\n"
+        val markers = marker.findAll(text).iterator()
+        assertEquals(0, nextMarker(markers, marker, text, at = 0)?.range?.first)
+        val again = nextMarker(markers, marker, text, at = 8)
+        assertEquals(8..14, again?.range)
+        assertEquals("2", again?.groupValues?.get(1))
+
+        val spaced = "x 12 0 obj\n"
+        assertNull(nextMarker(marker.findAll(spaced).iterator(), marker, spaced, at = 3))
+    }
+
+    @Test
     fun `streams without a length end at their endstream in a recovery scan`() = runTest {
         val content = "BT /F1 10 Tf 50 700 Td (Unmeasured) Tj ET"
         val bytes = PdfTestWriter.song(content, brokenXref = true).decodeToString().replace("/Length ${content.length} ", "")
