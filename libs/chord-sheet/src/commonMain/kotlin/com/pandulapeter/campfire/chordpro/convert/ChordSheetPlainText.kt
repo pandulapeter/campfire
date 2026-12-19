@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.language.WritingDirection
 import com.pandulapeter.campfire.chordpro.language.isStrongRtl
 import com.pandulapeter.campfire.chordpro.language.writingDirectionOf
 import com.pandulapeter.campfire.chordpro.text.Graphemes
+import com.pandulapeter.campfire.pageSong.textLinesOf
 
 /**
  * A plain text laid out in character columns, as it shows in a monospace display.
@@ -28,7 +29,7 @@ import com.pandulapeter.campfire.chordpro.text.Graphemes
  */
 internal object ChordSheetPlainText {
     fun lines(text: String): List<ChordSheet.Line> {
-        val lines = ChordSheetSpelledChords.lines(ChordProTextExport.lines(text.replace("\r\n", "\n").replace('\r', '\n').split('\n')))
+        val lines = ChordSheetSpelledChords.lines(ChordProTextExport.lines(textLinesOf(text)))
         // Chord names are music, written from the left in any sheet, and would otherwise outvote a short Hebrew lyric.
         val words = lines.filterNot(ChordSheetConverter::isChordLine).joinToString("\n")
         if (writingDirectionOf(words) == WritingDirection.LEFT_TO_RIGHT) return lines.map(::leftToRight)

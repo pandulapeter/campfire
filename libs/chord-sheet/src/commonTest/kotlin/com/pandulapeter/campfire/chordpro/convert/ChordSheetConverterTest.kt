@@ -452,6 +452,14 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `soft line breaks part lines`() {
+        for (lineBreak in listOf("\u000B", "\u0085", "\u2028", "\u2029")) {
+            assertEquals("[C]Hello [G]world\n", convert("C     G${lineBreak}Hello world"))
+            assertEquals("[Am]Hello [C]world", ChordSheetConverter.convertFragment("Am     C${lineBreak}Hello world"))
+        }
+    }
+
+    @Test
     fun `extracted controls cannot hide chords but direction marks survive`() {
         // The override takes no column of a display, so G stands over the space before "world".
         assertEquals("[C]Hello [G]world x\n", convert("\u202eC    G\nHello world\u0007 x"))
