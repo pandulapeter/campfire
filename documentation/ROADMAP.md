@@ -34,12 +34,14 @@ What's planned for Campfire, grouped by area.
 
 # Improvements
 
-- Main navigation improvement: move Backings to the top-level, out of Tools
+- **Backing as a main screen, out of Tools** (built on the branch `worktree-agent-a62e5942328608a54`, not landed):
+  after Setlists, the Tools item keeping the Metronome, Tuner, Chords, and Scales. A phone's bar then holds five
+  items of some 66 dp at 360 dp, where labels are cut even at 75 % (`NavigationLabelsTest`): "Backing" in Romanian,
+  French, and Ukrainian at the default text size, some twenty labels at 1.3×. To be decided first: its own item only
+  on rails, a lower `MIN_NAVIGATION_LABEL_SCALE`, a label on the selected item alone, or shorter translations.
 - Text mode should be removed from the Backings screen: all functionality should be reachable using the visual mode only
 - Allow Backing charts to change tempo and time signature more than once
-- Backing screen: the "Replace the chart" button's ellipsis should be removed
 - The Backings screen's section editor should not allow changing the backing... Or should we allow multiple styles inside a backing instead?
-- Backings screen, Chart region: the "Add section" button should look more like the visual editor's
 - Add a way to change the style's time signature in the visual editor
 - **Mac App Store update link opens the browser**: on macOS the update offer and the rating link hand
   `https://apps.apple.com/app/id6815160850` to `Desktop.browse`, so a default browser other than Safari shows the web
