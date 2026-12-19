@@ -13,7 +13,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -33,6 +35,7 @@ import com.pandulapeter.campfire.presentation.resources.import_status_title
 import com.pandulapeter.campfire.presentation.resources.import_files
 import com.pandulapeter.campfire.presentation.resources.import_interrupted
 import com.pandulapeter.campfire.presentation.resources.import_preview_title
+import com.pandulapeter.campfire.presentation.resources.import_report_edit
 import com.pandulapeter.campfire.presentation.resources.import_report_left_out
 import com.pandulapeter.campfire.presentation.resources.import_result_songs
 import com.pandulapeter.campfire.presentation.resources.import_result_styles
@@ -273,19 +276,26 @@ internal class ImportFlowTest {
     }
 
     @Test
-    fun `a file asked to be opened that is gone is reported as not read, beside the songs imported with it`() = runAppTest {
+    fun `a file asked to be opened that is gone is reported as not read, beside the songs imported with it, a converted one editable from the report`() = runAppTest {
         val before = songFileNames()
         val folder = File(dataDirectory, "opened").apply { mkdirs() }
         listOf(firstSong, secondSong).forEach { File(folder, it.name).writeBytes(it.bytes) }
+        File(folder, PLAIN_TEXT_NAME).writeText(PLAIN_TEXT_SONG)
         // As the desktop app reads the paths it was started with or a drop names, one of them moved away in the meantime.
-        val files = listOf(FIRST_NAME, SECOND_NAME, "moved_away.cho").map { File(folder, it).absolutePath }.readAsImportedFiles(receiver = null)
+        val files = listOf(FIRST_NAME, SECOND_NAME, PLAIN_TEXT_NAME, "moved_away.cho").map { File(folder, it).absolutePath }.readAsImportedFiles(receiver = null)
         runOnIdle { viewModel.importController.importFiles(files) }
-        waitForDescription(pluralString(Res.plurals.import_review_confirm, 2))
+        waitForDescription(pluralString(Res.plurals.import_review_confirm, 3))
         waitForText(pluralString(Res.plurals.import_status_not_read, 1))
-        onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 2)).performClick()
-        waitForLibrary { songFileNames() == before + FIRST_NAME + SECOND_NAME }
+        onNodeWithContentDescription(pluralString(Res.plurals.import_review_confirm, 3)).performClick()
+        waitForLibrary { songFileNames().size == before.size + 3 && (before + FIRST_NAME + SECOND_NAME).all { it in songFileNames() } }
         waitForText(string(Res.string.import_report_left_out))
         waitForText(pluralString(Res.plurals.import_status_not_read, 1))
+        // Only the song converted from plain text offers its Edit, which opens it in the editor.
+        val edit = string(Res.string.import_report_edit)
+        val editButtons = (hasText(edit) or hasContentDescription(edit)) and hasClickAction()
+        onAllNodes(editButtons).assertCountEquals(1)
+        onNode(editButtons).performScrollTo().performClick()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and hasText("{title: Copper Creek}", substring = true)).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun AppTestScope.pickFromNewMenu() {
@@ -356,3 +366,8 @@ private const val PAGE_ADDRESS = "https://example.com/songs/a-new-song"
 private const val DAMAGED_ARCHIVE = "damaged.zip"
 private const val STYLE_NAME = "folk_strum.style"
 private const val TIMEOUT_MILLIS = 10_000L
+
+/** A chord sheet in plain text, which the import converts into ChordPro. */
+private const val PLAIN_TEXT_NAME = "copper_creek.txt"
+private const val PLAIN_TEXT_LYRICS = "Down by the copper creek we sang"
+private const val PLAIN_TEXT_SONG = "Copper Creek\n\nVerse 1\nG        C        G\n$PLAIN_TEXT_LYRICS\nD               G\nAll the night until the morning rang\n"
