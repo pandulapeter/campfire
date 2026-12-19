@@ -14,6 +14,7 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
 import com.pandulapeter.campfire.data.source.remote.implementation.assertTakesTimeInProportion
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -360,6 +361,19 @@ class PageSnapshotScriptTest {
         assertTrue("     C   F#\nשלום עולם יפה" in proportional, proportional)
         assertTrue("  C      F#\nשלום עולם יפה" in monospace, monospace)
         assertTrue(" \tF#\n\nשלום עולם יפה" in tabbed, tabbed)
+    }
+
+    @Test
+    fun `a right-to-left lyric drawing a tick at each chord change has its chords set on the letters after the ticks`() {
+        fun page(lyric: String) = "$PROPORTIONAL_STYLE<style>.tick::after { content: ''; border-right: 1px solid; }</style>" +
+            "<div dir=\"rtl\"><div class=\"row\" dir=\"ltr\">Am   C</div><div class=\"row\" dir=\"ltr\">$lyric</div></div>"
+        val ticked = snapshotTextOf(page("<span class=\"tick\"></span>שלום עולם י<span class=\"tick\"></span>פה"))
+        val miscounted = snapshotTextOf(page("<span class=\"tick\"></span>שלום עולם י<span class=\"tick\"></span>פ<span class=\"tick\"></span>ה"))
+        val unticked = snapshotTextOf(page("שלום עולם יפה"))
+
+        assertTrue("Am          C\nשלום עולם יפה" in ticked, ticked)
+        assertFalse("Am          C\n" in unticked, unticked)
+        assertEquals(unticked, miscounted)
     }
 
     @Test

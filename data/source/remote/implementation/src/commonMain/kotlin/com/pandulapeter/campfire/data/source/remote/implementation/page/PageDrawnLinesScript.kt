@@ -25,8 +25,8 @@ package com.pandulapeter.campfire.data.source.remote.implementation.page
  *   spaces at their ends past its edge, so it is not one.
  *
  *   Where its font is proportional, a chord row right over a right-to-left lyric (the block's next line, or the next
- *   block) is spaced again by where its chords are drawn (`chordRowOver`); only its spaces change, so the page model reads
- *   the same characters on the same lines. A row of chords' names is written from the left, the rest as drawn.
+ *   block) is spaced again by where its chords are drawn, or by the ticks the lyric draws, one at each chord change
+ *   (`chordRowOver`); only its spaces change, so the page model reads the same characters on the same lines. A row of chords' names is written from the left, the rest as drawn.
  * - **A grid of characters, one in a box, a chord's letter stacked over the lyric's** (the highest element all of whose
  *   texts are one character each, any invisible direction marks around it aside, `innerText` reading it a character a
  *   line, at least a third of its characters drawn straight under the one before, and some row holding two), or one row
@@ -202,6 +202,13 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         const start = lyric.drawn[0];
         const height = first.bottom - first.top;
         if ((first.top + first.bottom) / 2 >= start.top || start.top - first.bottom >= height || first.right - start.right >= height) return row.text;
+        // A lyric drawing a tick at every chord change says where each chord stands better than its name's edge, which a
+        // page sets a letter or so early: the ticks and the chords are paired by where they are drawn, both from the right,
+        // and each chord is sung on the letter read after its tick. Ticks of another count say nothing of which is whose.
+        if (lyric.ticks.length === chords.length) {
+            lyric.ticks.slice().sort((a, b) => b.x - a.x).forEach((tick, index) => { chords[index].at = tick.unit ? tick.unit.at : lyric.text.length; });
+            return flushRightChordRow(rightToLeftRows(lyric.text, chords)[0]);
+        }
         const advances = row.drawn.concat(lyric.drawn.filter((unit) => !unit.text.trim())).map((unit) => unit.right - unit.left);
         const widest = advances.reduce((most, advance) => Math.max(most, advance), 0);
         if (advances.every((advance) => widest - advance <= widest * 0.05)) return row.text;
@@ -230,9 +237,17 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
 
     function drawnText(region, blockOf, characters, isChordPiece) {
         const units = [];
+        // An empty element drawing something of its own (a line between two letters) is a tick, kept with the index of the
+        // character read after it.
+        const ticks = [];
+        const isTick = (element) => !element.firstChild && element.getClientRects().length && ['::before', '::after'].some((pseudo) => !/^(none|normal)$/.test(getComputedStyle(element, pseudo).content));
         const range = document.createRange();
-        const walker = document.createTreeWalker(region.element, NodeFilter.SHOW_TEXT);
+        const walker = document.createTreeWalker(region.element, region.preformatted ? NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT : NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+                if (isTick(node)) { const box = node.getBoundingClientRect(); ticks.push({x: (box.left + box.right) / 2, index: units.length}); }
+                continue;
+            }
             if (!node.parentElement || node.parentElement.closest('script, style, noscript, template, textarea')) continue;
             const block = blockOf(node.parentElement);
             let offset = 0;
@@ -263,11 +278,21 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
         const rtl = region.rtl || units.some((unit) => unit && bidiClass(unit.text) === 2);
         const lines = [];
         if (region.preformatted) {
+            // A tick stands on the next letter of its line, past any spaces; at the line's end, on none.
+            const all = units.concat([null]);
             let line = [];
-            for (const unit of units.concat([null])) {
-                if (unit) { line.push(unit); continue; }
+            line.ticks = [];
+            let tick = 0;
+            for (let index = 0; index < all.length; index++) {
+                for (; tick < ticks.length && ticks[tick].index === index; tick++) {
+                    let at = index;
+                    while (all[at] && !all[at].text.trim()) at++;
+                    line.ticks.push({x: ticks[tick].x, unit: all[at]});
+                }
+                if (all[index]) { line.push(all[index]); continue; }
                 lines.push(line);
                 line = [];
+                line.ticks = [];
             }
         } else {
             let stacked = 0;
@@ -300,7 +325,7 @@ internal const val PAGE_DRAWN_LINES_SCRIPT = """
             return (rtl ? rightToLeftLine(drawn) : drawn.map((unit) => unit.text).join('')).trimEnd();
         });
         if (region.preformatted) {
-            region.rows = written.map((text, index) => ({text: text, drawn: lines[index].drawn}));
+            region.rows = written.map((text, index) => ({text: text, drawn: lines[index].drawn, ticks: lines[index].ticks}));
             return null;
         }
         if (!lines.some((line) => line.length > 1)) return null;
