@@ -9,10 +9,16 @@
 # The whole release, started by publishing a GitHub release: the Android build goes to Play, the web build onto the
 # website, the iOS and the macOS builds to App Store Connect, the Windows build to the Microsoft Store, and the Linux
 # packages, which no store offers, onto the release itself — a release carries only what no official channel does. Each
-# of the six is a workflow of its own that this one calls, so any of them can also be dispatched by hand, and a job that
-# failed here can be run again from the run's page without repeating the ones that went through. Each starts once the tests
-# every platform shares and its own have passed, and waits for no other platform's: macOS runners run short, and only the
-# App Store and the Mac App Store are to wait for them.
+# of the six is a workflow of its own that this one calls, so any of them can also be dispatched by hand with release_tag,
+# which is how finish-release.yml finishes a release that stopped short.
+#
+# The order: `prepare` checks the version and the notes, then waits for the push run of the tag's commit (tests.yml) and
+# relies on what it passed; `test` runs the rest (everything where no push tested the commit); `gate` judges both together;
+# only once every test of every platform passed are the screenshots rendered (where asked for) and the six stores built
+# and published, each after `images` where the release asked for new ones. A real test failure on any platform stops
+# every store; a test that got no runner on any of its three tries stops them only until finish-release.yml has run it.
+# Every verdict (`gate`, `images`, `finished`) is read from the API rather than from a called workflow's result or
+# outputs, which a job that got no runner spoils (job_verdict.py).
 #
 # The "what's new" text for the stores is read out of the release's description, from comments the rendered page hides:
 #
@@ -53,15 +59,13 @@
 # that fit.
 #
 # "screenshots: true" renders every store image, the website's screenshots and link preview, and the README banners from
-# the tag (screenshots.yml, Apple's after the macOS tests, the website's and the README's after both) and publishes
-# them: each store's images are replaced (a store whose listings are off keeps its own), the website gets a commit of
-# them (website-screenshots), and so does main (readme-screenshots). It is the one switch whose default is the weaker
+# the tag (screenshots.yml, after the tests) and publishes them: each store's images are replaced (a store whose listings
+# are off keeps its own), and website-images.yml commits the website's to the website and the banners to main. It is the one switch whose default is the weaker
 # action, false: the render costs an hour of macOS runners and replaces what every store shows. A language the app
 # gained since the previous release turns it on where it is absent, since a store may need the new listing's images, and
 # stops the release where it says "screenshots: false" or a store's "listings: false", either of which would leave that
-# listing unmade. A store waits for its new images, and for nothing of another store's: where they failed, it is
-# released once a later run of the failed jobs has made them. finish-release.yml starts that run, for a day, whatever
-# kept a store from its release.
+# listing unmade. Every store waits for the new images: where they failed, finish-release.yml renders them again and
+# then dispatches the stores, for a day, whatever kept a store from its release.
 
 name: 'Publish all'
 
@@ -77,9 +81,15 @@ permissions:
 
 jobs:
   prepare:
-    name: Check the version and read the release notes
+    name: Check the version, read the notes, wait for the push run
     runs-on: ubuntu-latest
+    # Most of it waiting for the push run of the commit, on a Linux runner.
+    timeout-minutes: 300
     outputs:
+      only: ${{ steps.push.outputs.only }}
+      fresh: ${{ steps.push.outputs.fresh }}
+      push_run: ${{ steps.push.outputs.push_run }}
+      push_attempt: ${{ steps.push.outputs.push_attempt }}
       release_notes: ${{ steps.notes.outputs.release_notes }}
       update_priority: ${{ steps.notes.outputs.update_priority }}
       play_store_submit: ${{ steps.notes.outputs.play_store_submit }}
@@ -185,181 +195,166 @@ jobs:
           RELEASE_BODY: ${{ github.event.release.body }}
           PREVIOUS_LANGUAGES: ${{ steps.previous.outputs.languages }}
         run: python3 .github/scripts/release_description.py
+      # A push run that tested this very commit is relied on: the release waits for it rather than competing with it for
+      # the five macOS runners, then tests only what it did not pass (job_verdict.py), as it ran (the build cache read,
+      # the iOS tests from debug binaries). A commit no push tested is tested from scratch (`fresh`). Bounded: what the
+      # push run has not ended by then is tested again here.
+      - name: Wait for the push run of this commit
+        id: push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          for attempt in $(seq 150); do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=push&head_sha=$GITHUB_SHA&per_page=1" \
+              --jq '.workflow_runs[0] // empty' > push.json
+            if [ ! -s push.json ]; then
+              echo "No push run tested $GITHUB_SHA, so everything is tested from scratch."
+              { echo "fresh=true"; echo "only="; } >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            [ "$(jq -r .status push.json)" = completed ] && break
+            echo "Waiting for the push run of this commit, $(jq -r .html_url push.json)"
+            sleep 90
+          done
+          ID=$(jq -r .id push.json)
+          ATTEMPT=$(jq -r .run_attempt push.json)
+          gh api --paginate --jq '.jobs[]' "repos/$GITHUB_REPOSITORY/actions/runs/$ID/attempts/$ATTEMPT/jobs?per_page=100" > push-jobs.jsonl
+          python3 -I "$GITHUB_WORKSPACE/.github/scripts/job_verdict.py" tests --workflow "$GITHUB_WORKSPACE/.github/workflows/tests.yml" \
+            --jobs push-jobs.jsonl > verdict
+          ONLY=$(sed -n 's/^retest=//p' verdict)
+          echo "The push run $(jq -r .html_url push.json) leaves to test: $ONLY"
+          { echo "fresh=false"; echo "push_run=$ID"; echo "push_attempt=$ATTEMPT"; echo "only=$ONLY"; } >> "$GITHUB_OUTPUT"
+      # What finish-release.yml goes by, should the run end short of a store: it dispatches from main what is missing,
+      # with the switches this release was read with.
+      - name: Write down the plan
+        env:
+          PLAN: >-
+            {"screenshots": "${{ steps.notes.outputs.screenshots }}", "update_priority": "${{ steps.notes.outputs.update_priority }}",
+            "play_store_submit": "${{ steps.notes.outputs.play_store_submit }}", "app_store_submit": "${{ steps.notes.outputs.app_store_submit }}",
+            "mac_app_store_submit": "${{ steps.notes.outputs.mac_app_store_submit }}",
+            "play_store_listings": "${{ steps.notes.outputs.play_store_listings }}", "app_store_listings": "${{ steps.notes.outputs.app_store_listings }}",
+            "mac_app_store_listings": "${{ steps.notes.outputs.mac_app_store_listings }}",
+            "microsoft_store_listings": "${{ steps.notes.outputs.microsoft_store_listings }}",
+            "fresh": "${{ steps.push.outputs.fresh }}", "push_run": "${{ steps.push.outputs.push_run }}",
+            "push_attempt": "${{ steps.push.outputs.push_attempt }}"}
+        run: |
+          mkdir -p "$RUNNER_TEMP/plan"
+          jq . <<< "$PLAN" > "$RUNNER_TEMP/plan/plan.json"
+      - name: Upload the plan
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-plan
+          path: ${{ runner.temp }}/plan
+          overwrite: true
+          retention-days: 7
 
-  # A store waits for the tests of its own platform and the shared ones (tests.yml's outputs), so a failure stops only the
-  # stores it concerns, before anything of theirs is built, signed, or submitted. Two calls, since a caller hears of nothing
-  # before the last job of a called workflow is done. Run beside prepare rather than after it, since neither needs the other.
+  # Every test of every platform, that is what the push run of the commit did not pass (all of it without one): one call,
+  # whose verdict is the gate's.
   test:
     name: Tests
+    needs: prepare
+    if: ${{ needs.prepare.outputs.only != '[]' }}
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/tests.yml
     with:
-      part: others
+      fresh: ${{ needs.prepare.outputs.fresh == 'true' }}
+      only: ${{ needs.prepare.outputs.only }}
 
-  test-apple:
-    name: Apple tests
-    uses: ./.github/workflows/tests.yml
-    with:
-      part: apple
+  # The one verdict every store waits for: a real failure on any platform stops them all, before anything is built,
+  # signed, or submitted; a test that got no runner even on its third try is no failure, and finish-release.yml has it run
+  # again while the stores wait. Read from the API (job_verdict.py), the push run and this run's tests together, never
+  # from the call's result or outputs, which a job that got no runner spoils; so it runs whatever the call came to.
+  gate:
+    name: Every test passed
+    needs: [ prepare, test ]
+    if: ${{ always() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    outputs:
+      verdict: ${{ steps.verdict.outputs.verdict }}
+    steps:
+      - name: Check out the scripts and tests.yml
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github
+      - name: Judge every test
+        id: verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUSH_RUN: ${{ needs.prepare.outputs.push_run }}
+          PUSH_ATTEMPT: ${{ needs.prepare.outputs.push_attempt }}
+        run: |
+          SOURCES=()
+          [ -n "$PUSH_RUN" ] && SOURCES+=("$PUSH_RUN" "$PUSH_ATTEMPT" '')
+          bash .github/scripts/judge_tests.sh "${SOURCES[@]}" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" 'Tests / '
 
-  # Google Play's and the Microsoft Store's images, beside the tests, so that the two stores wait only for whatever of the
-  # render outlasts them.
+  # Every store image, rendered once the tests passed (nothing a release makes comes before that): Google Play's and the
+  # Microsoft Store's on Linux, the App Store's and the Mac App Store's on macOS.
   screenshots:
     name: Screenshots
-    needs: prepare
-    if: needs.prepare.outputs.screenshots == 'true'
+    needs: [ prepare, gate ]
+    if: ${{ !cancelled() && needs.prepare.outputs.screenshots == 'true' && needs.gate.outputs.verdict == 'passed' }}
     uses: ./.github/workflows/screenshots.yml
     with:
       release_tag: ${{ github.event.release.tag_name }}
-      part: others
+      part: stores
 
-  # The App Store's and the Mac App Store's. After the macOS tests, which take every macOS runner the account gets at
-  # once: a job that waits for one too long is cancelled. Not where no Apple store is released.
-  screenshots-apple:
-    name: Apple screenshots
-    needs: [prepare, test, test-apple]
-    if: >-
-      ${{ !cancelled() && needs.prepare.outputs.screenshots == 'true'
-      && needs.test.outputs.shared == 'true'
-      && (needs.test-apple.outputs.ios == 'true' || needs.test-apple.outputs.macos == 'true') }}
-    uses: ./.github/workflows/screenshots.yml
-    with:
-      release_tag: ${{ github.event.release.tag_name }}
-      part: apple
+  # Whether both store artifacts are there, asked of the API, which outlasts a leg that got no runner: the call's result
+  # and outputs do not. A store waits for its new images; without them none is released, and finish-release.yml renders
+  # them again.
+  images:
+    name: Every store image is there
+    needs: [ prepare, gate, screenshots ]
+    if: ${{ always() && needs.prepare.outputs.screenshots == 'true' && needs.gate.outputs.verdict == 'passed' }}
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.ready.outputs.ready }}
+    steps:
+      - name: Look for the artifacts
+        id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NAMES=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.expired | not) | .name')
+          for name in screenshots screenshots-apple; do
+            if ! grep -qx "$name" <<< "$NAMES"; then
+              echo "::error::The run has no $name artifact: a render or a frame failed (screenshots.yml)." >&2
+              exit 1
+            fi
+          done
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
-  # The website's and the README's, which show devices of both parts, so framed once both are: a store waits for
-  # neither these nor the other part's renders.
+  # The website's and the README's images, which show devices of both parts, framed from the same renders; no store waits
+  # for them.
   screenshots-website:
     name: Website and README images
-    needs: [prepare, screenshots, screenshots-apple]
-    if: ${{ !cancelled() && needs.screenshots.outputs.ready == 'true' && needs.screenshots-apple.outputs.ready == 'true' }}
+    needs: images
+    if: ${{ !cancelled() && needs.images.outputs.ready == 'true' }}
     uses: ./.github/workflows/screenshots.yml
     with:
       release_tag: ${{ github.event.release.tag_name }}
       part: website
 
-  # The website's images, after the render succeeded, without waiting for the stores: the website describes the app as
-  # released. It shares publish-web.yml's concurrency group, so that the two commits to the website never race.
-  website-screenshots:
-    name: Website screenshots
+  website-images:
+    name: Website images
     needs: screenshots-website
-    if: ${{ !cancelled() && needs.screenshots-website.outputs.ready == 'true' }}
-    runs-on: ubuntu-latest
-    concurrency:
-      group: campfire-website
-      cancel-in-progress: false
-    steps:
-      - name: Download the screenshots
-        uses: actions/download-artifact@v8
-        with:
-          name: screenshots-website
-          path: screenshots
-      - name: Check out the website repository
-        uses: actions/checkout@v7
-        with:
-          repository: pandulapeter/campfire-website
-          ref: main
-          ssh-key: ${{ secrets.CAMPFIRE_WEBSITE_DEPLOY_KEY }}
-          path: website
-      # A language the website has no pages for yet gets no images: they land with the first release after its pages
-      # exist (localize.py in the website's repository writes them). --delete leaves no file behind for a shot taken out
-      # of the site, or for a language's image that became the same as the English one and is no longer written.
-      - name: Copy the screenshots into the website
-        run: |
-          SOURCE=screenshots/website/assets
-          EXCLUDES=()
-          for folder in "$SOURCE"/screenshots/*/; do
-            language=$(basename "$folder")
-            if [ ! -d "website/$language" ]; then
-              echo "::warning::The website has no pages in $language yet, so its screenshots wait for the first release after they exist."
-              EXCLUDES+=(--exclude "/$language/")
-            fi
-          done
-          for folder in website/assets/screenshots/*/; do
-            language=$(basename "$folder")
-            [ -d "website/$language" ] || EXCLUDES+=(--exclude "/$language/")
-          done
-          rsync --archive --delete "${EXCLUDES[@]}" "$SOURCE/screenshots/" website/assets/screenshots/
-          cp "$SOURCE/og-image.jpg" website/assets/og-image.jpg
-      # stamp.py is what the website's own pre-commit hook runs: it marks every link to a changed file with its hash, so
-      # browsers fetch the new screenshots, and writes the pages of the other languages, which link theirs.
-      - name: Mark the links with the files' hashes
-        working-directory: website
-        run: python3 stamp.py
-      # A new screenshot needs its page written by hand in the website's repository first, so one no page shows never
-      # goes live unseen.
-      - name: Check that every screenshot is shown by a page
-        working-directory: website
-        run: |
-          UNUSED=0
-          for file in $(cd assets && find screenshots -type f -name '*.webp'); do
-            if ! grep -rqF --include='*.html' --include='*.js' --include='*.css' "$file" .; then
-              echo "::error::assets/$file is shown by no page of the website: write its page there first." >&2
-              UNUSED=1
-            fi
-          done
-          exit $UNUSED
-      - name: Commit and push to the website
-        working-directory: website
-        env:
-          VERSION: ${{ github.event.release.tag_name }}
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add --all
-          if git diff --cached --quiet; then
-            echo "The website's screenshots are already up to date, nothing to push."
-            exit 0
-          fi
-          git status --short
-          git commit --message "Update the screenshots to $VERSION."
-          # live-versions.yml, outside this group, may have pushed first; it changes only latest/, which this never does.
-          for attempt in 1 2 3; do
-            git push origin main && exit 0
-            git pull --rebase origin main
-          done
-          exit 1
+    if: ${{ !cancelled() && needs.screenshots-website.result == 'success' }}
+    uses: ./.github/workflows/website-images.yml
+    with:
+      release_tag: ${{ github.event.release.tag_name }}
+    secrets: inherit
 
-  # The README's banners, committed to main after the render succeeded. Main may have moved since the tag, so a refused
-  # push is rebased and tried again; only documentation/ changes, which never conflicts and starts no test run.
-  readme-screenshots:
-    name: README screenshots
-    needs: screenshots-website
-    if: ${{ !cancelled() && needs.screenshots-website.outputs.ready == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out main
-        uses: actions/checkout@v7
-        with:
-          ref: main
-      - name: Download the screenshots
-        uses: actions/download-artifact@v8
-        with:
-          name: screenshots-website
-          path: ${{ runner.temp }}/screenshots
-      - name: Commit and push the banners
-        env:
-          VERSION: ${{ github.event.release.tag_name }}
-        run: |
-          cp "$RUNNER_TEMP"/screenshots/readme/*.webp documentation/screenshots/
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add documentation/screenshots
-          if git diff --cached --quiet; then
-            echo "The README's banners are already up to date, nothing to push."
-            exit 0
-          fi
-          git commit --message "Update the README screenshots to $VERSION."
-          for attempt in 1 2 3; do
-            git push origin HEAD:main && exit 0
-            git pull --rebase origin main
-          done
-          exit 1
-
+  # Each store after the gate and, where the release asked for them, its new images: a release that asked for new ones
+  # never reaches a store with the old.
   android:
     name: Android
-    needs: [prepare, test, screenshots]
-    # Waits for its images: a release that asked for new ones never reaches a store with the old.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.android == 'true' && (needs.prepare.outputs.screenshots != 'true' || needs.screenshots.outputs.ready == 'true') }}
+    needs: [ prepare, gate, images ]
+    if: >-
+      ${{ !cancelled() && needs.gate.outputs.verdict == 'passed'
+      && (needs.prepare.outputs.screenshots != 'true' || needs.images.outputs.ready == 'true') }}
     uses: ./.github/workflows/publish-android.yml
     with:
       update_priority: ${{ needs.prepare.outputs.update_priority }}
@@ -368,13 +363,13 @@ jobs:
       submit: ${{ needs.prepare.outputs.play_store_submit == 'true' }}
       release_notes_by_language: ${{ needs.prepare.outputs.release_notes_by_language }}
       listings: ${{ needs.prepare.outputs.play_store_listings == 'true' }}
-      screenshots: ${{ needs.screenshots.outputs.ready == 'true' }}
+      screenshots: ${{ needs.images.outputs.ready == 'true' }}
     secrets: inherit
 
   web:
     name: Web
-    needs: [prepare, test]
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.web == 'true' }}
+    needs: [ prepare, gate ]
+    if: ${{ !cancelled() && needs.gate.outputs.verdict == 'passed' }}
     uses: ./.github/workflows/publish-web.yml
     with:
       release_tag: ${{ github.event.release.tag_name }}
@@ -382,8 +377,8 @@ jobs:
 
   linux:
     name: Linux
-    needs: [prepare, test]
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.linux == 'true' }}
+    needs: [ prepare, gate ]
+    if: ${{ !cancelled() && needs.gate.outputs.verdict == 'passed' }}
     uses: ./.github/workflows/publish-linux.yml
     with:
       release_tag: ${{ github.event.release.tag_name }}
@@ -391,9 +386,10 @@ jobs:
 
   windows:
     name: Windows
-    needs: [prepare, test, screenshots]
-    # Waits for its images: a release that asked for new ones never reaches a store with the old.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.windows == 'true' && (needs.prepare.outputs.screenshots != 'true' || needs.screenshots.outputs.ready == 'true') }}
+    needs: [ prepare, gate, images ]
+    if: >-
+      ${{ !cancelled() && needs.gate.outputs.verdict == 'passed'
+      && (needs.prepare.outputs.screenshots != 'true' || needs.images.outputs.ready == 'true') }}
     uses: ./.github/workflows/publish-windows.yml
     # The Microsoft Store is signed into with the job's OIDC token (see publish-windows.yml), and a called workflow
     # gets no permission its caller does not grant.
@@ -406,14 +402,15 @@ jobs:
       release_notes: ${{ needs.prepare.outputs.release_notes }}
       release_notes_by_language: ${{ needs.prepare.outputs.release_notes_by_language }}
       listings: ${{ needs.prepare.outputs.microsoft_store_listings == 'true' }}
-      screenshots: ${{ needs.screenshots.outputs.ready == 'true' }}
+      screenshots: ${{ needs.images.outputs.ready == 'true' }}
     secrets: inherit
 
   ios:
     name: iOS
-    needs: [prepare, test, test-apple, screenshots-apple]
-    # Waits for its images: a release that asked for new ones never reaches a store with the old.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.shared == 'true' && needs.test-apple.outputs.ios == 'true' && (needs.prepare.outputs.screenshots != 'true' || needs.screenshots-apple.outputs.ready == 'true') }}
+    needs: [ prepare, gate, images ]
+    if: >-
+      ${{ !cancelled() && needs.gate.outputs.verdict == 'passed'
+      && (needs.prepare.outputs.screenshots != 'true' || needs.images.outputs.ready == 'true') }}
     uses: ./.github/workflows/publish-ios.yml
     permissions:
       contents: read
@@ -424,14 +421,15 @@ jobs:
       submit: ${{ needs.prepare.outputs.app_store_submit == 'true' }}
       release_notes_by_language: ${{ needs.prepare.outputs.release_notes_by_language }}
       listings: ${{ needs.prepare.outputs.app_store_listings == 'true' }}
-      screenshots: ${{ needs.screenshots-apple.outputs.ready == 'true' }}
+      screenshots: ${{ needs.images.outputs.ready == 'true' }}
     secrets: inherit
 
   macos:
     name: macOS
-    needs: [prepare, test, test-apple, screenshots-apple]
-    # Waits for its images: a release that asked for new ones never reaches a store with the old.
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.test.outputs.shared == 'true' && needs.test-apple.outputs.macos == 'true' && (needs.prepare.outputs.screenshots != 'true' || needs.screenshots-apple.outputs.ready == 'true') }}
+    needs: [ prepare, gate, images ]
+    if: >-
+      ${{ !cancelled() && needs.gate.outputs.verdict == 'passed'
+      && (needs.prepare.outputs.screenshots != 'true' || needs.images.outputs.ready == 'true') }}
     uses: ./.github/workflows/publish-macos.yml
     permissions:
       contents: read
@@ -442,21 +440,35 @@ jobs:
       submit: ${{ needs.prepare.outputs.mac_app_store_submit == 'true' }}
       release_notes_by_language: ${{ needs.prepare.outputs.release_notes_by_language }}
       listings: ${{ needs.prepare.outputs.mac_app_store_listings == 'true' }}
-      screenshots: ${{ needs.screenshots-apple.outputs.ready == 'true' }}
+      screenshots: ${{ needs.images.outputs.ready == 'true' }}
     secrets: inherit
 
-  # The run's one verdict, which finish-release.yml goes by: the run itself is red after any job that got no runner, even
-  # where a later try went through.
+  # The run's one verdict: which stores have the release, read from the API as the gate reads the tests (a store whose
+  # build got no runner and went through on a later try is done). finish-release.yml finishes what is not.
   finished:
     name: Release finished
-    needs: [prepare, android, web, linux, windows, ios, macos, website-screenshots, readme-screenshots]
-    if: ${{ !cancelled() }}
+    needs: [ prepare, gate, android, web, linux, windows, ios, macos, website-images ]
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out the scripts
         uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
       - name: Say which stores have the release
         env:
-          NEEDS: ${{ toJSON(needs) }}
+          GH_TOKEN: ${{ github.token }}
+          SCREENSHOTS: ${{ needs.prepare.outputs.screenshots == 'true' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 .github/scripts/release_outcome.py summary
+        run: |
+          # The API lags the stores' ends by seconds: a store it has not seen end (exit 75) is asked about again.
+          for attempt in $(seq 12); do
+            gh api --paginate --jq '.jobs[]' \
+              "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/jobs.jsonl"
+            status=0
+            python3 -I .github/scripts/release_outcome.py summary --jobs "$RUNNER_TEMP/jobs.jsonl" --screenshots "$SCREENSHOTS" \
+              --run-url "$RUN_URL" || status=$?
+            [ "$status" -ne 75 ] && exit "$status"
+            sleep 10
+          done
+          exit 1

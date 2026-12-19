@@ -17,17 +17,20 @@
 # on amd64 and arm64, the Mac App Store's sandboxed one on macOS, and the Microsoft Store's on Windows), and the web's in
 # headless Chrome, Android's, iOS's, and the web's then driven through the flows a user takes in the first minutes.
 # Run on every pull request, on every push to main (a merged pull request or a direct push) that changes more than
-# documentation/, and by publish-all.yml, which calls it twice, once for the jobs on macOS runners and once for all the
-# others (`part`): a caller hears of nothing before every job it called is done, and a release's other stores are not to
-# wait for macOS runners. A store's release waits for the tests of its own platform and those every platform shares
-# (`passed`), so a failure stops only the stores it concerns.
+# documentation/, by publish-all.yml for what the push run of the release's commit did not pass (`only`, the names of
+# the jobs to run; all of them where there was no push run), and dispatched by finish-release.yml from the release's tag
+# for what got no runner even on its third try. Every store waits for every job here (job_verdict.py, which judges them
+# from the API: a job that got no runner is still to be run, not a failure). A push or a pull request asks for the
+# macOS runners only once no release of another commit is running (ios-release-inputs), so that it never takes the
+# account's five from a release.
 # A push or a pull request takes from Gradle's build cache what an earlier push to main built and tested of code that did
 # not change since (.github/actions/setup-jdk; a test's platform is among its inputs, gradle/build-logic), and only a
 # push to main saves it. What runs the app (the release builds' start checks, the Android device tests) runs every time,
 # but the iOS release build, whose link alone takes a runner the better part of an hour: it is left out where the very
 # files it is made of were built and started by an earlier push to main (ios-release-inputs).
-# A release's run reads no build cache and saves none: everything is compiled and tested afresh, the iOS tests from
-# optimized binaries, as the app ships, rather than the debug ones a push or a pull request links quickly. There is no
+# A release's run without a push run of its commit to rely on (`fresh`) reads no build cache and saves none: everything is
+# compiled and tested afresh, the iOS tests from optimized binaries, as the app ships, rather than the debug ones a push or
+# a pull request links quickly. There is no
 # nightly run: releases come often, and every test runs on every push to main, the random walk's long one included.
 
 name: 'Run all tests'
@@ -46,27 +49,21 @@ on:
         description: 'Compile and test everything, reading and saving no build cache: what a release runs'
         type: boolean
         default: true
-      part:
-        description: "'apple' runs only the jobs on macOS runners, 'others' only the rest; empty runs all"
+      only:
+        description: 'The names of the jobs to run, as a JSON list; empty runs all'
         type: string
         default: ''
-    # 'true' for each store whose own tests and the shared ones passed, as far as this part runs them.
-    outputs:
-      shared:
-        value: ${{ jobs.passed.outputs.shared }}
-      android:
-        value: ${{ jobs.passed.outputs.android }}
-      web:
-        value: ${{ jobs.passed.outputs.web }}
-      linux:
-        value: ${{ jobs.passed.outputs.linux }}
-      windows:
-        value: ${{ jobs.passed.outputs.windows }}
-      ios:
-        value: ${{ jobs.passed.outputs.ios }}
-      macos:
-        value: ${{ jobs.passed.outputs.macos }}
+    # No outputs: a caller may not be handed them after a job that got no runner. publish-all.yml reads the API.
   workflow_dispatch:
+    inputs:
+      fresh:
+        description: 'Compile and test everything, reading and saving no build cache (as a release without a push run of its commit)'
+        type: boolean
+        default: false
+      only:
+        description: 'The names of the jobs to run, as a JSON list (leave empty to run all)'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -81,14 +78,14 @@ concurrency:
   # A new push to a pull request makes the run for the previous one moot, and a new push to main the run for the
   # previous push: the newer run tests everything the older one would have, so a failure names the pushes since the last
   # finished run rather than one commit, and the size check below judges only the newest push (the pre-commit hook
-  # judged every commit already). A release's run shares no group, and its two parts none with each other.
-  group: test-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event_name == 'push' && github.ref || format('{0}-{1}', github.run_id, inputs.part) }}
+  # judged every commit already). A release's run and a dispatched one share no group.
+  group: test-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.event_name == 'push' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 jobs:
   test:
     name: Run the tests
-    if: ${{ inputs.part != 'apple' }}
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the tests') }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -206,7 +203,7 @@ jobs:
 
   compile:
     name: Compile every platform
-    if: ${{ inputs.part != 'apple' }}
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Compile every platform') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -277,7 +274,7 @@ jobs:
   # walked through its app links.
   android-release:
     name: Start the Android release build
-    if: ${{ inputs.part != 'apple' }}
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Start the Android release build') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -347,7 +344,7 @@ jobs:
   # boots an emulator and takes many minutes.
   test-android:
     name: Run the unit tests on an Android emulator
-    if: ${{ inputs.part != 'apple' }}
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the unit tests on an Android emulator') }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -400,134 +397,52 @@ jobs:
             **/build/outputs/androidTest-results/connected/**/*.xml
           retention-days: 7
 
-  # Split over runners (campfire.iosTestShard, gradle/build-logic): a module's test link cannot come from the build
-  # cache, and one after another on one three-core runner they took the better part of an hour. Over two on a push or
-  # a pull request: GitHub runs five macOS jobs of an account at once, and with ios-release, test-macos, and
-  # desktop-release-macos a third leg made six, one of which waited some twenty minutes for a runner (ios-release, the
-  # longest and the last to ask, first of all). Over three in a run from scratch, whose optimized links take each leg
-  # well over an hour and which nobody waits on. The plan is written out again in compile-ios-unacquired, which retries
-  # the legs that got no runner.
-  compile-ios:
-    name: ${{ matrix.title }}
-    if: ${{ inputs.part != 'others' }}
-    # The runner and the Xcode publish-ios.yml builds the release with, so a retired label or an Xcode that is gone
-    # fails here, on every push, rather than in a release.
-    runs-on: xcode-27
-    strategy:
-      fail-fast: false
-      matrix:
-        include: >-
-          ${{ fromJSON(inputs.fresh
-          && '[{"shard":1,"shards":3,"title":"Compile the iOS app and run its tests (1/3)"},{"shard":2,"shards":3,"title":"Compile the iOS app and run its tests (2/3)"},{"shard":3,"shards":3,"title":"Compile the iOS app and run its tests (3/3)"}]'
-          || '[{"shard":1,"shards":2,"title":"Compile the iOS app and run its tests (1/2)"},{"shard":2,"shards":2,"title":"Compile the iOS app and run its tests (2/2)"}]') }}
-    env: &compile-ios-env
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-    steps: &compile-ios
-      - name: Check out repository
-        uses: actions/checkout@v7
-      - name: Set up JDK 21 and Gradle
-        uses: ./.github/actions/setup-jdk
-        with:
-          build-cache: compile-ios-${{ matrix.shard }}
-          kotlin-native: 'true'
-          # One leg saves what every leg reads, so that they do not race to save one key.
-          save-shared: ${{ matrix.shard == 1 }}
-      # The desktop's web view helper is compiled for the machine Gradle runs on, so each operating system's is compiled
-      # on a runner of its own: here macOS's, on Linux in the compile job, and Windows' in test-windows. A runner without
-      # the toolchain fails it (CI is set), as the release would.
-      - name: Compile the macOS web view helper
-        if: ${{ matrix.shard == 1 }}
-        run: bash .github/scripts/gradlew_retrying.sh :app:desktop:compileWebViewHelper
-      # Every module's common tests on Kotlin/Native, whose strings, regular expressions, and standard library differ
-      # from the JVM's in ways desktopTest cannot show, and the iOS ones beside them (the file storage contract over the
-      # Foundation calls the app makes), on the simulator Kotlin boots by default. A push or a pull request runs them from
-      # debug test binaries, whose links are quick; a run from scratch (a release's), which nobody waits
-      # on, from optimized ones, as the app ships (campfire.iosTestBuildType, gradle/build-logic): linking every module's
-      # optimized test binary takes the three-core runner well over an hour. The tests that guard against quadratic work
-      # compare times within one run, so they hold on either. The unqualified task runs in every module that has tests,
-      # so a module that gains tests is covered without a change here; --continue reports every module's failures. Not in
-      # the pre-commit hook: each module's test link takes a minute or more.
-      # Sampled for swap: a standard macOS runner has 7 GB, which Kotlin/Native's links may outgrow.
-      - name: Run the tests on the iOS simulator
-        env:
-          IOS_TEST_BUILD_TYPE: ${{ env.CAMPFIRE_BUILD_CACHE == 'off' && 'release' || 'debug' }}
-          SHARD: ${{ matrix.shard }}/${{ matrix.shards }}
-        run: bash .github/scripts/with_memory_samples.sh bash .github/scripts/gradlew_retrying.sh iosSimulatorArm64Test --continue "-Pcampfire.iosTestBuildType=$IOS_TEST_BUILD_TYPE" "-Pcampfire.iosTestShard=$SHARD"
-      - name: Save the Gradle caches
-        uses: ./.github/actions/save-gradle-cache
-      # Kept after a success too: each suite's time in them is what tells a shard that runs long from the others.
-      - name: Upload the iOS test reports
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: ios-test-reports-${{ matrix.shard }}
-          # A third try runs the legs the second one passed again.
-          overwrite: true
-          path: |
-            **/build/reports/tests/iosSimulatorArm64Test/**
-            **/build/test-results/iosSimulatorArm64Test/*.xml
-          retention-days: 7
-
-  # A macOS job that never got a runner gets a second and a third try (find-unacquired.yml, which also waits before each),
-  # any of which `passed` counts for the job. The third runs every leg of the second again, as only the first names its legs.
-  compile-ios-unacquired:
-    name: Find the iOS test legs that got no runner
-    needs: compile-ios
-    if: ${{ !cancelled() && needs.compile-ios.result != 'success' && needs.compile-ios.result != 'skipped' }}
-    permissions:
+  # Every module's common tests and iOS tests on the simulator (ios-tests.yml), split over runners
+  # (campfire.iosTestShard, gradle/build-logic): a module's test link cannot come from the build cache, and one after
+  # another on one three-core runner they took the better part of an hour. Over two on a push or a pull request: GitHub
+  # runs five macOS jobs of an account at once, and with ios-release, test-macos, and desktop-release-macos a third leg
+  # made six. Over three in a run from scratch, whose optimized links take each leg well over an hour. A job per leg, each
+  # tried again on its own as soon as it got no runner. After ios-release-inputs, which holds a push's macOS jobs while a
+  # release runs.
+  ios-tests-1:
+    name: Run the iOS tests, part 1
+    needs: ios-release-inputs
+    if: ${{ !cancelled() && (!inputs.only || contains(fromJSON(inputs.only), 'Run the iOS tests, part 1')) }}
+    permissions: &ios-tests-permissions
       actions: read
       contents: read
-    uses: ./.github/workflows/find-unacquired.yml
+    uses: ./.github/workflows/ios-tests.yml
     with:
-      wait_minutes: 20
-      # The legs of compile-ios's matrix, with the titles their jobs are named by.
-      plan: >-
-        ${{ inputs.fresh
-        && '[{"shard":1,"shards":3,"title":"Compile the iOS app and run its tests (1/3)"},{"shard":2,"shards":3,"title":"Compile the iOS app and run its tests (2/3)"},{"shard":3,"shards":3,"title":"Compile the iOS app and run its tests (3/3)"}]'
-        || '[{"shard":1,"shards":2,"title":"Compile the iOS app and run its tests (1/2)"},{"shard":2,"shards":2,"title":"Compile the iOS app and run its tests (2/2)"}]' }}
+      shard: 1
+      shards: ${{ inputs.fresh && 3 || 2 }}
+      build_cache: ${{ inputs.fresh && 'off' || github.event_name == 'push' && 'write' || 'read' }}
 
-  compile-ios-again:
-    # Not matrix.title: a skipped job's matrix is never expanded, and GitHub would show the expression itself. A leg that
-    # runs has its matrix values added to the name.
-    name: Compile the iOS app and run its tests, again
-    needs: compile-ios-unacquired
-    if: ${{ !cancelled() && needs.compile-ios-unacquired.outputs.retry == 'true' }}
-    runs-on: xcode-27
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.compile-ios-unacquired.outputs.include) }}
-    env: *compile-ios-env
-    steps: *compile-ios
-
-  compile-ios-again-unacquired:
-    name: Ask whether the second try got a runner
-    needs: compile-ios-again
-    if: ${{ !cancelled() && needs.compile-ios-again.result != 'success' && needs.compile-ios-again.result != 'skipped' }}
-    permissions:
-      actions: read
-      contents: read
-    uses: ./.github/workflows/find-unacquired.yml
+  ios-tests-2:
+    name: Run the iOS tests, part 2
+    needs: ios-release-inputs
+    if: ${{ !cancelled() && (!inputs.only || contains(fromJSON(inputs.only), 'Run the iOS tests, part 2')) }}
+    permissions: *ios-tests-permissions
+    uses: ./.github/workflows/ios-tests.yml
     with:
-      title: Compile the iOS app and run its tests, again
-      wait_minutes: 60
+      shard: 2
+      shards: ${{ inputs.fresh && 3 || 2 }}
+      build_cache: ${{ inputs.fresh && 'off' || github.event_name == 'push' && 'write' || 'read' }}
 
-  compile-ios-third:
-    name: Compile the iOS app and run its tests, a third time
-    needs: [ compile-ios-unacquired, compile-ios-again-unacquired ]
-    if: ${{ !cancelled() && needs.compile-ios-again-unacquired.outputs.retry == 'true' }}
-    runs-on: xcode-27
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.compile-ios-unacquired.outputs.include) }}
-    env: *compile-ios-env
-    steps: *compile-ios
+  ios-tests-3:
+    name: Run the iOS tests, part 3
+    needs: ios-release-inputs
+    if: ${{ !cancelled() && inputs.fresh && (!inputs.only || contains(fromJSON(inputs.only), 'Run the iOS tests, part 3')) }}
+    permissions: *ios-tests-permissions
+    uses: ./.github/workflows/ios-tests.yml
+    with:
+      shard: 3
+      shards: 3
+      build_cache: 'off'
 
   # Kotlin/Native's optimizations change what runs, and nothing else here runs the release framework, which the store
   # build is the first to make: the app is built as publish-ios.yml archives it (the Release configuration, the Gradle
   # phase linking the release framework), for the simulator, signed only to run there, and started, walked through its
-  # app links. A job of its own, beside compile-ios's tests, since both take many minutes.
+  # app links. A job of its own, beside the iOS tests, since both take many minutes.
   # Kotlin/Native's release link is not cacheable and keeps the three-core runner busy for some three quarters of an
   # hour, more than twice what any other job of a push takes, so the job is left out where it could only repeat itself:
   # ios-release-inputs hashes every file that may reach the iOS app or this check (.github/scripts/
@@ -536,14 +451,35 @@ jobs:
   # else), the job is skipped, on a pull request too. Content decides, not what a push changed: a run a newer push
   # cancelled left no entry, so the newer one runs the job. A run from scratch asks nothing and always runs it, which
   # is also what tries the same files against a new runner image, Xcode, and simulator before every release.
+  # Every first macOS job waits for this one, which on a push or a pull request first waits, on a Linux runner, while a
+  # release of another commit runs: an account gets five macOS jobs at once, a job that waits for one too long is
+  # cancelled, and a release's are the ones somebody waits for. Nothing is left out, only started later; bounded, so a
+  # release that hangs holds nothing for good. Not a test itself (job_verdict.py leaves it out).
   ios-release-inputs:
-    name: Ask whether the iOS release build was started as it is
-    if: ${{ inputs.part != 'others' }}
+    name: Let a release go first, look for the iOS release build
     runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      actions: read
+      contents: read
     outputs:
       hash: ${{ steps.inputs.outputs.hash }}
       unchanged: ${{ steps.started.outputs.cache-hit == 'true' }}
     steps:
+      # A release waits for the push run of its own commit (publish-all.yml), so that one never waits for it.
+      - name: Wait while a release of another commit runs
+        if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 100); do
+            RELEASES=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-all.yml/runs?event=release&status=in_progress" \
+              --jq "[.workflow_runs[] | select(.head_sha != \"$GITHUB_SHA\") | .html_url] | join(\" \")" || true)
+            [ -z "$RELEASES" ] && exit 0
+            echo "A release is running ($RELEASES): its macOS jobs go first."
+            sleep 180
+          done
+          echo "::warning::A release has run for five hours; the macOS jobs start beside it."
       - name: Check out repository
         uses: actions/checkout@v7
       - name: Hash what the iOS release build is made of
@@ -564,7 +500,7 @@ jobs:
   ios-release:
     name: Start the iOS release build
     needs: ios-release-inputs
-    if: ${{ !cancelled() && inputs.part != 'others' && needs.ios-release-inputs.outputs.unchanged != 'true' }}
+    if: ${{ !cancelled() && (!inputs.only || contains(fromJSON(inputs.only), 'Start the iOS release build')) && needs.ios-release-inputs.outputs.unchanged != 'true' }}
     runs-on: xcode-27
     timeout-minutes: 180
     env: &ios-release-env
@@ -645,7 +581,7 @@ jobs:
     uses: ./.github/workflows/find-unacquired.yml
     with:
       title: Start the iOS release build
-      wait_minutes: 20
+      wait_minutes: 10
 
   # ios-release-inputs for the hash the shared steps name their note by.
   ios-release-again:
@@ -667,7 +603,7 @@ jobs:
     uses: ./.github/workflows/find-unacquired.yml
     with:
       title: Start the iOS release build, again
-      wait_minutes: 60
+      wait_minutes: 30
 
   ios-release-third:
     name: Start the iOS release build, a third time
@@ -680,7 +616,7 @@ jobs:
 
   test-windows:
     name: Run the unit tests on Windows
-    if: ${{ inputs.part != 'apple' }}
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the unit tests on Windows') }}
     runs-on: windows-latest
     steps:
       # The tree as committed: Git for Windows would turn every line ending into CRLF, which no user's file goes through.
@@ -722,7 +658,7 @@ jobs:
   # gains tests is run with no change here; --continue reports every module's failures rather than the first.
   test-web:
     name: Run the unit tests in headless Chrome
-    if: ${{ inputs.part != 'apple' }}
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the unit tests in headless Chrome') }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -750,7 +686,8 @@ jobs:
   # names (LibraryFiles.identityKey, NFC) meet both here. The UI tests too, over a Mac's file system and fonts.
   test-macos:
     name: Run the unit and UI tests on macOS
-    if: ${{ inputs.part != 'others' }}
+    needs: ios-release-inputs
+    if: ${{ !cancelled() && (!inputs.only || contains(fromJSON(inputs.only), 'Run the unit and UI tests on macOS')) }}
     runs-on: macos-latest
     steps: &test-macos
       - name: Check out repository
@@ -787,7 +724,7 @@ jobs:
     uses: ./.github/workflows/find-unacquired.yml
     with:
       title: Run the unit and UI tests on macOS
-      wait_minutes: 20
+      wait_minutes: 10
 
   test-macos-again:
     name: Run the unit and UI tests on macOS, again
@@ -806,7 +743,7 @@ jobs:
     uses: ./.github/workflows/find-unacquired.yml
     with:
       title: Run the unit and UI tests on macOS, again
-      wait_minutes: 60
+      wait_minutes: 30
 
   test-macos-third:
     name: Run the unit and UI tests on macOS, a third time
@@ -822,7 +759,7 @@ jobs:
     name: Start the macOS desktop release build
     # After test-macos, whatever came of it, so that a run asks for no more than the five macOS runners an account gets.
     needs: test-macos
-    if: ${{ !cancelled() && inputs.part != 'others' }}
+    if: ${{ !cancelled() && (!inputs.only || contains(fromJSON(inputs.only), 'Start the macOS desktop release build')) }}
     runs-on: macos-latest
     timeout-minutes: 60
     steps: &desktop-release-macos
@@ -876,7 +813,7 @@ jobs:
     uses: ./.github/workflows/find-unacquired.yml
     with:
       title: Start the macOS desktop release build
-      wait_minutes: 20
+      wait_minutes: 10
 
   desktop-release-macos-again:
     name: Start the macOS desktop release build, again
@@ -896,7 +833,7 @@ jobs:
     uses: ./.github/workflows/find-unacquired.yml
     with:
       title: Start the macOS desktop release build, again
-      wait_minutes: 60
+      wait_minutes: 30
 
   desktop-release-macos-third:
     name: Start the macOS desktop release build, a third time
@@ -911,7 +848,7 @@ jobs:
   # own.
   desktop-release-windows:
     name: Start the Windows desktop release build
-    if: ${{ inputs.part != 'apple' }}
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Start the Windows desktop release build') }}
     runs-on: windows-latest
     timeout-minutes: 45
     defaults:
@@ -966,7 +903,7 @@ jobs:
   # supported system has.
   desktop-release-linux-arm64:
     name: Start the Linux arm64 desktop release build
-    if: ${{ inputs.part != 'apple' }}
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Start the Linux arm64 desktop release build') }}
     runs-on: ubuntu-22.04-arm
     timeout-minutes: 45
     steps:
@@ -1007,79 +944,26 @@ jobs:
             --class-load "$RUNNER_TEMP/class-load.txt" --min-shared-percent 80 \
             -- xvfb-run --auto-servernum "$APP"
 
-  # What publish-all.yml asks rather than the workflow's result, which a job of any platform fails, and a macOS job that got
-  # no runner for good even when a later try passed. It never fails itself: the failed job says why. Every macOS job with
-  # its later tries; the jobs of the part that is not run count as not passed, but an iOS release build left out because an
-  # earlier push started the very same files is not asked for.
-  passed:
-    name: Name the stores whose tests passed
-    needs:
-      - test
-      - compile
-      - android-release
-      - test-android
-      - test-windows
-      - test-web
-      - desktop-release-windows
-      - desktop-release-linux-arm64
-      - compile-ios
-      - compile-ios-again
-      - compile-ios-third
-      - ios-release-inputs
-      - ios-release
-      - ios-release-again
-      - ios-release-third
-      - test-macos
-      - test-macos-again
-      - test-macos-third
-      - desktop-release-macos
-      - desktop-release-macos-again
-      - desktop-release-macos-third
-    if: ${{ !cancelled() }}
+  # The verdict on a push, a pull request, or a dispatch: every job's, read from the API (job_verdict.py) rather than from
+  # the jobs' results, so that a macOS job that got no runner and passed on a later try counts as passed, and one that
+  # never got a runner fails this job without being called a failure. Not in a release, whose gate in publish-all.yml
+  # judges the push run it reuses and its own run together. Reading only, so it runs whatever came before.
+  verdict:
+    name: Every test passed
+    needs: [ test, compile, android-release, test-android, ios-tests-1, ios-tests-2, ios-tests-3, ios-release, ios-release-again,
+             ios-release-third, test-windows, test-web, test-macos, test-macos-again, test-macos-third, desktop-release-macos,
+             desktop-release-macos-again, desktop-release-macos-third, desktop-release-windows, desktop-release-linux-arm64 ]
+    if: ${{ always() && github.event_name != 'release' }}
     runs-on: ubuntu-latest
-    outputs:
-      shared: ${{ steps.passed.outputs.shared }}
-      android: ${{ steps.passed.outputs.android }}
-      web: ${{ steps.passed.outputs.web }}
-      linux: ${{ steps.passed.outputs.linux }}
-      windows: ${{ steps.passed.outputs.windows }}
-      ios: ${{ steps.passed.outputs.ios }}
-      macos: ${{ steps.passed.outputs.macos }}
+    permissions:
+      actions: read
+      contents: read
     steps:
       - name: Check out the scripts
         uses: actions/checkout@v7
         with:
-          sparse-checkout: .github/scripts
-      - name: Check every store's tests
-        id: passed
+          sparse-checkout: .github
+      - name: Judge every job
         env:
-          RESULTS: ${{ toJSON(needs) }}
-        run: >-
-          python3 -I .github/scripts/passed_tests.py
-          shared=test,compile
-          android=test,compile,android-release,test-android
-          web=test,compile,test-web
-          linux=test,compile,desktop-release-linux-arm64
-          windows=test,compile,test-windows,desktop-release-windows
-          ios=compile-ios${{ needs.ios-release-inputs.outputs.unchanged != 'true' && ',ios-release' || '' }}
-          macos=test-macos,desktop-release-macos
-          >> "$GITHUB_OUTPUT"
-
-  # The verdict on a push or a pull request: the run itself is red after any job that got no runner, even where a later
-  # try passed. Not in a release, whose stores each go by their own tests and whose verdict is publish-all.yml's.
-  verdict:
-    name: Every test passed
-    needs: passed
-    if: ${{ !cancelled() && !inputs.part }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check that nothing failed on its last try
-        env:
-          PASSED: ${{ toJSON(needs.passed) }}
-        run: |
-          FAILED="$(jq -r 'if .result == "success" then .outputs | to_entries | map(select(.value != "true").key) | join(", ") else "unknown" end' <<< "$PASSED")"
-          if [ -n "$FAILED" ]; then
-            echo "::error::Tests did not pass for: $FAILED. The log of 'Name the stores whose tests passed' names the jobs."
-            exit 1
-          fi
-          echo "Every job passed, on its first try or a later one."
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/judge_tests.sh "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" ''

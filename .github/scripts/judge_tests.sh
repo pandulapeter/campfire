@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# Judges tests.yml's jobs in one run attempt or more (job_verdict.py), for tests.yml's own verdict and publish-all.yml's
+# gate: each argument is "<run id> <attempt> <prefix>", three words, oldest run first, the prefix where the run's
+# tests sit under a caller ('' for a run of tests.yml itself). Writes `verdict` and `retest` to $GITHUB_OUTPUT where it
+# is set and fails unless every test passed. The API lags a job's end by seconds, so a verdict of `running` is asked
+# again for two minutes before it stands. Needs GH_TOKEN with actions: read, run from the repository's root.
+
+set -euo pipefail
+
+if [ $(($# % 3)) -ne 0 ]; then
+  echo "Usage: judge_tests.sh <run id> <attempt> <prefix> [<run id> <attempt> <prefix>]..." >&2
+  exit 2
+fi
+FOLDER=$(mktemp -d)
+ANSWER="$FOLDER/answer"
+ARGUMENTS=("$@")
+for attempt in $(seq 12); do
+  SOURCES=()
+  for ((index = 0; index < ${#ARGUMENTS[@]}; index += 3)); do
+    file="$FOLDER/jobs-$index.jsonl"
+    gh api --paginate --jq '.jobs[]' \
+      "repos/$GITHUB_REPOSITORY/actions/runs/${ARGUMENTS[index]}/attempts/${ARGUMENTS[index + 1]}/jobs?per_page=100" > "$file"
+    SOURCES+=(--jobs "$file=${ARGUMENTS[index + 2]}")
+  done
+  status=0
+  python3 -I .github/scripts/job_verdict.py tests --workflow .github/workflows/tests.yml --settled "${SOURCES[@]}" > "$ANSWER" || status=$?
+  [ "$status" -ne 75 ] && break
+  sleep 10
+done
+if [ "$status" -eq 75 ]; then
+  python3 -I .github/scripts/job_verdict.py tests --workflow .github/workflows/tests.yml "${SOURCES[@]}" > "$ANSWER"
+elif [ "$status" -ne 0 ]; then
+  exit "$status"
+fi
+cat "$ANSWER"
+[ -n "${GITHUB_OUTPUT:-}" ] && cat "$ANSWER" >> "$GITHUB_OUTPUT"
+if ! grep -qx 'verdict=passed' "$ANSWER"; then
+  echo "::error::Not every test passed ($(sed -n 's/^verdict=//p' "$ANSWER")): the table in the summary names them. A job without a runner is no failure; finish-release.yml runs it again."
+  exit 1
+fi

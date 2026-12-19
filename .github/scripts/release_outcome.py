@@ -7,101 +7,256 @@
 # https://mozilla.org/MPL/2.0/.
 
 """
-Whether a release reached every store, and whether a run that did not should be run again.
+Whether a release reached every store, and what to dispatch where it did not.
 
-    release_outcome.py summary                                  in publish-all.yml's closing job
-    release_outcome.py next --run run.json --jobs jobs.jsonl    in finish-release.yml
+    release_outcome.py summary --jobs jobs.jsonl --screenshots true --run-url URL    in publish-all.yml's closing job
+    release_outcome.py next                                                          in finish-release.yml
 
-`summary` reads the closing job's needs (NEEDS, as toJSON prints it), writes a table and what is uploaded by hand to
-$GITHUB_STEP_SUMMARY, and fails where a store did not get the release. It is the run's one verdict: a job that got no
-runner and went through on a later try still leaves the run red.
+`summary` judges the release run's own jobs (job_verdict.py: a store whose build got no runner and went through on a
+later try is done), writes a table to $GITHUB_STEP_SUMMARY, and fails where a store did not get the release; it exits 75
+while the API has a store's job running, for the caller to ask again.
 
-`next` prints what to do about the run: `rerun` where that closing job failed and another try is worth it (for a day
-where a job got no runner or a store is still busy with another version, and once after any other failure, which may have
-been the network's), `wait` while it is still running within that day, and `finished` otherwise.
+`next` looks at the latest release, as long as it is a day old at most, ended, and neither done nor cancelled by hand,
+and prints one JSON object: `{"next": "wait" | "finished", "dispatch": [{"workflow", "ref", "inputs"}]}`. Nothing is run
+again inside the release's run, whose workflows are the tag's: what is missing is dispatched as runs of its own, so that
+a fix on main reaches it, and a test that passed on a later try is never repeated.
+
+1. The tests, judged over the push run the release relied on, the release's own, and the runs of tests.yml dispatched
+   from the tag since: a real failure finishes it (no store gets a commit that failed a test); what got no runner is
+   dispatched from the tag (its tests are the tag's), as the release's own ran (`fresh`), and only that.
+2. Where the release asked for screenshots: the release's own store images, else a run of screenshots.yml dispatched
+   for the tag that made them; without either, one is dispatched (twice at most).
+3. Each store, by its latest attempt (the release run's jobs, then each run dispatched for the tag, found by its run
+   name): not run, without a runner, or waiting for the store to take another version, it is dispatched from main;
+   after any other failure once more, which may have been the network's. An App Store build already uploaded is not
+   built again. The website's and the README's images likewise, from the run that framed them.
+
+The switches come from the release-plan artifact publish-all.yml's prepare job left; a run without one stopped before
+any test (unreadable notes, a wrong version) and is left alone.
 """
 
 import argparse
+import io
 import json
 import os
+import subprocess
 import sys
+import zipfile
 from datetime import datetime, timedelta, timezone
 
-from unacquired_jobs import never_started
+from job_verdict import FAILED, PASSED, RUNNING, expected_tests, outcome, tests_verdict, units
+from unacquired_jobs import NOT_SETTLED
 
-CLOSING_JOB = "Release finished"
-# The step of submit-app-store.yml and publish-windows.yml that fails while the store is busy with another version.
-WAITING_STEP = "Wait for the store to take another version"
 GIVE_UP_AFTER = timedelta(hours=24)
-STORES = {"android": "Google Play", "windows": "Microsoft Store", "ios": "App Store", "macos": "Mac App Store",
-          "web": "Web", "linux": "Linux"}
-IMAGES = {"website-screenshots": "Website screenshots", "readme-screenshots": "README screenshots"}
+MAIN = "main"
+STORE_IMAGES = {"screenshots", "screenshots-apple"}
+WEBSITE_IMAGES = "screenshots-website"
+MOST_RENDERS = 2
 
 
-def is_done(name, need, with_images):
-    # These two end with a submission of their own, whose outcome outlives an earlier try that got no runner.
-    if name in {"ios", "macos"}:
-        return need["outputs"].get("submitted") == "true"
-    if name in IMAGES and not with_images:
-        return True
-    return need["result"] == "success"
+class Store:
+    def __init__(self, key, caller, workflow, title, label):
+        self.key, self.caller, self.workflow, self.title, self.label = key, caller, workflow, title, label
 
 
-def summary(needs, run_url):
-    with_images = needs["prepare"]["outputs"].get("screenshots") == "true"
-    rows = [(label, is_done(name, needs[name], with_images)) for name, label in {**STORES, **IMAGES}.items()]
-    lines = ["## The release", "", "| | |", "|---|---|", *(f"| {label} | {'done' if done else '**not done**'} |" for label, done in rows)]
+STORES = [
+    Store("android", "Android", "publish-android.yml", "Publish Android", "Google Play"),
+    Store("windows", "Windows", "publish-windows.yml", "Publish Windows", "Microsoft Store"),
+    Store("ios", "iOS", "publish-ios.yml", "Publish iOS", "App Store"),
+    Store("macos", "macOS", "publish-macos.yml", "Publish macOS", "Mac App Store"),
+    Store("web", "Web", "publish-web.yml", "Publish web", "Web"),
+    Store("linux", "Linux", "publish-linux.yml", "Publish Linux", "Linux"),
+]
+WEBSITE = Store("website", "Website images", "website-images.yml", "Website images", "Website and README images")
+
+
+def release_state(jobs, store):
+    """The state of a store in the release run: None where it never ran."""
+    return outcome(units(jobs, f"{store.caller} / "))
+
+
+def summary(jobs, with_images, run_url):
+    """The table, the stores without the release, and whether any is still running as the API has it."""
+    stores = [*STORES, *([WEBSITE] if with_images else [])]
+    states = {store.label: release_state(jobs, store) for store in stores}
+    lines = ["## The release", "", "| | |", "|---|---|",
+             *(f"| {label} | {'done' if state == PASSED else '**not done**'} |" for label, state in states.items())]
     if with_images:
         lines += ["", f"Uploaded by hand: Google Play's Chromebook and foldable screenshots, in the `screenshots` artifact of [this run]({run_url}#artifacts)."]
-    missing = [label for label, done in rows if not done]
+    missing = [label for label, state in states.items() if state != PASSED]
     if missing:
-        lines += ["", f"Not done: {', '.join(missing)}. Re-run the failed jobs to finish; what is done stays as it is."]
-    return "\n".join(lines) + "\n", missing
+        lines += ["", f"Not done: {', '.join(missing)}. finish-release.yml dispatches what is missing; what is done stays as it is."]
+    return "\n".join(lines) + "\n", missing, RUNNING in states.values()
 
 
 def is_worth_finishing(run, now):
     return now - datetime.fromisoformat(run["created_at"].replace("Z", "+00:00")) <= GIVE_UP_AFTER
 
 
-def waits_for_store(job):
-    return any(step.get("name") == WAITING_STEP and step.get("conclusion") == "failure" for step in job.get("steps") or [])
+def dispatch(workflow, ref, inputs):
+    return {"workflow": workflow, "ref": ref, "inputs": {key: str(value) for key, value in inputs.items()}}
 
 
-def should_rerun(run, jobs, now):
-    closing = [job for job in jobs if job["name"] == CLOSING_JOB]
-    if run["conclusion"] != "failure" or not closing or closing[-1]["conclusion"] != "failure":
-        return False
+def store_inputs(store, tag, plan, screenshots_run, attempts):
+    if store is WEBSITE:
+        return {"release_tag": tag, "screenshots_run": screenshots_run}
+    inputs = {"release_tag": tag}
+    if store.key == "android":
+        inputs.update(update_priority=plan["update_priority"] or "0", submit=plan["play_store_submit"],
+                      listings=plan["play_store_listings"])
+    elif store.key == "windows":
+        inputs.update(listings=plan["microsoft_store_listings"])
+    elif store.key in {"ios", "macos"}:
+        prefix = "app_store" if store.key == "ios" else "mac_app_store"
+        uploaded = any(state == PASSED for attempt in attempts for unit, state in attempt.items() if unit.startswith("Build and Upload"))
+        inputs.update(submit=plan[f"{prefix}_submit"], listings=plan[f"{prefix}_listings"], upload=str(not uploaded).lower())
+    if store.key in {"android", "windows", "ios", "macos"}:
+        inputs["screenshots_run"] = screenshots_run
+    return inputs
+
+
+def images_run(repo, run, tag, wanted):
+    """The run whose artifacts hold every wanted one, the release's own first; and the dispatched renders."""
+    if wanted <= repo.artifacts(run["id"]):
+        return run["id"], []
+    renders = repo.dispatched("screenshots.yml", run["created_at"], title=f"Screenshots of {tag}")
+    ready = [render for render in renders if render["status"] == "completed" and wanted <= repo.artifacts(render["id"])]
+    return (ready[-1]["id"] if ready else None), renders
+
+
+def next_step(repo, now):
+    """What to do about the latest release: ("wait" or "finished", the dispatches to make)."""
+    run = repo.latest_release()
+    if run is None:
+        return "finished", []
     if not is_worth_finishing(run, now):
-        return False
-    return run["run_attempt"] == 1 or any(never_started(job) or waits_for_store(job) for job in jobs)
-
-
-def next_step(run, jobs, now):
+        return "finished", []
     if run["status"] != "completed":
-        return "wait" if is_worth_finishing(run, now) else "finished"
-    return "rerun" if should_rerun(run, jobs, now) else "finished"
+        return "wait", []
+    if run["conclusion"] in {"success", "cancelled"}:
+        return "finished", []
+    plan = repo.plan(run["id"])
+    if plan is None:
+        return "finished", []
+    tag, created = run["head_branch"], run["created_at"]
+    release_jobs = repo.jobs(run["id"], run["run_attempt"])
+
+    sources = []
+    if plan.get("push_run"):
+        sources.append(units(repo.jobs(plan["push_run"], plan["push_attempt"])))
+    sources.append(units(release_jobs, "Tests / "))
+    for tests in repo.dispatched("tests.yml", created, head_sha=run["head_sha"]):
+        sources.append(units(repo.jobs(tests["id"], tests["run_attempt"])))
+    verdict, judged = tests_verdict(expected_tests(repo.workflow_text(tag)), sources)
+    if verdict == FAILED:
+        return "finished", []
+    if verdict == RUNNING:
+        return "wait", []
+    if verdict != PASSED:
+        retest = [unit for unit, state in judged.items() if state != PASSED]
+        only = json.dumps(retest, separators=(",", ":"))
+        return "wait", [dispatch("tests.yml", tag, {"fresh": plan["fresh"] or "false", "only": only})]
+
+    with_images = plan["screenshots"] == "true"
+    screenshots_run = ""
+    if with_images:
+        found, renders = images_run(repo, run, tag, STORE_IMAGES)
+        if found is None:
+            if any(render["status"] != "completed" for render in renders):
+                return "wait", []
+            if len(renders) >= MOST_RENDERS:
+                return "finished", []
+            return "wait", [dispatch("screenshots.yml", MAIN, {"ref": tag, "part": "all"})]
+        screenshots_run = str(found)
+
+    actions, waiting = [], False
+    stores = list(STORES)
+    if with_images:
+        website_run, _ = images_run(repo, run, tag, {WEBSITE_IMAGES})
+        if website_run is not None:
+            stores.append(WEBSITE)
+    for store in stores:
+        attempts = [found for found in [units(release_jobs, f"{store.caller} / ")] if outcome(found) is not None]
+        for dispatched in repo.dispatched(store.workflow, created, title=f"{store.title} {tag}"):
+            attempts.append(units(repo.jobs(dispatched["id"], dispatched["run_attempt"])))
+        states = [outcome(attempt) for attempt in attempts]
+        last = states[-1] if states else None
+        if last == PASSED:
+            continue
+        if last == RUNNING:
+            waiting = True
+            continue
+        if last == FAILED and states.count(FAILED) > 1:
+            continue
+        images = str(website_run) if store is WEBSITE else screenshots_run
+        actions.append(dispatch(store.workflow, MAIN, store_inputs(store, tag, plan, images, attempts)))
+    return ("wait" if actions or waiting else "finished"), actions
+
+
+class GitHub:
+    """What next_step asks, of the API through the gh command."""
+
+    def __init__(self, repository):
+        self.repository = repository
+
+    def get(self, path, *options):
+        result = subprocess.run(["gh", "api", *options, f"repos/{self.repository}/{path}"], check=True, capture_output=True, text=True)
+        return result.stdout
+
+    def latest_release(self):
+        runs = json.loads(self.get("actions/workflows/publish-all.yml/runs?event=release&per_page=1"))["workflow_runs"]
+        return runs[0] if runs else None
+
+    def jobs(self, run_id, attempt):
+        lines = self.get(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100", "--paginate", "--jq", ".jobs[]")
+        return [json.loads(line) for line in lines.splitlines() if line.strip()]
+
+    def artifacts(self, run_id):
+        names = self.get(f"actions/runs/{run_id}/artifacts?per_page=100", "--paginate", "--jq", ".artifacts[] | select(.expired | not) | .name")
+        return set(names.split())
+
+    def plan(self, run_id):
+        found = self.get(f"actions/runs/{run_id}/artifacts?name=release-plan", "--jq", "[.artifacts[] | select(.expired | not)][0].id // empty").strip()
+        if not found:
+            return None
+        archive = subprocess.run(["gh", "api", f"repos/{self.repository}/actions/artifacts/{found}/zip"], check=True, capture_output=True).stdout
+        with zipfile.ZipFile(io.BytesIO(archive)) as file:
+            return json.loads(file.read("plan.json"))
+
+    def dispatched(self, workflow, since, title=None, head_sha=None):
+        lines = self.get(f"actions/workflows/{workflow}/runs?event=workflow_dispatch&created=%3E%3D{since}&per_page=100",
+                         "--paginate", "--jq", ".workflow_runs[]")
+        runs = [json.loads(line) for line in lines.splitlines() if line.strip()]
+        runs = [run for run in runs if (title is None or run["display_title"] == title) and (head_sha is None or run["head_sha"] == head_sha)]
+        return sorted(runs, key=lambda run: run["created_at"])
+
+    def workflow_text(self, ref):
+        return self.get(f"contents/.github/workflows/tests.yml?ref={ref}", "-H", "Accept: application/vnd.github.raw")
 
 
 def main(arguments):
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("summary")
-    following = commands.add_parser("next")
-    following.add_argument("--run", required=True)
-    following.add_argument("--jobs", required=True)
+    summarize = commands.add_parser("summary")
+    summarize.add_argument("--jobs", required=True)
+    summarize.add_argument("--screenshots", required=True)
+    summarize.add_argument("--run-url", required=True)
+    commands.add_parser("next")
     options = parser.parse_args(arguments)
     if options.command == "summary":
-        text, missing = summary(json.loads(os.environ["NEEDS"]), os.environ["RUN_URL"])
+        with open(options.jobs, encoding="utf-8") as file:
+            jobs = [json.loads(line) for line in file if line.strip()]
+        text, missing, running = summary(jobs, options.screenshots == "true", options.run_url)
+        if running:
+            print("A store's job has not ended as the API has it.", file=sys.stderr)
+            return NOT_SETTLED
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as file:
             file.write(text)
         if missing:
             print(f"::error::Not released: {', '.join(missing)}.")
         return 1 if missing else 0
-    with open(options.run, encoding="utf-8") as file:
-        run = json.load(file)
-    with open(options.jobs, encoding="utf-8") as file:
-        jobs = [json.loads(line) for line in file if line.strip()]
-    print(next_step(run, jobs, datetime.now(timezone.utc)))
+    step, actions = next_step(GitHub(os.environ["GITHUB_REPOSITORY"]), datetime.now(timezone.utc))
+    print(json.dumps({"next": step, "dispatch": actions}))
     return 0
 
 

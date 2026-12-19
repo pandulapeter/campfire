@@ -1,0 +1,160 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# Publishes a release's screenshots-website artifact (screenshots.yml): the website's screenshots and link preview as a
+# commit to the website, the README's banners as one to main. Called by publish-all.yml once the render is framed, and
+# dispatched by finish-release.yml (or by hand) with the run that rendered the release's tag, where the release's own
+# publishing did not go through. Safe to run again: a commit that changes nothing is not made.
+
+name: 'Website images'
+# Found by finish-release.yml by this name.
+run-name: Website images ${{ inputs.release_tag }}
+
+on:
+  workflow_call:
+    inputs:
+      release_tag:
+        type: string
+        required: true
+      screenshots_run:
+        description: 'The run whose screenshots-website artifact to publish; empty for this one'
+        type: string
+        default: ''
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tag of the release whose images these are'
+        type: string
+        required: true
+      screenshots_run:
+        description: 'ID of the run of screenshots.yml, or of the release, that rendered the tag'
+        type: string
+        required: true
+
+permissions:
+  contents: write
+  # Another run's artifact (screenshots_run).
+  actions: read
+
+jobs:
+  # The website describes the app as released, so it gets them without waiting for the stores. It shares publish-web.yml's concurrency group, so that the two commits to the website never race.
+  website-screenshots:
+    name: Website screenshots
+    runs-on: ubuntu-latest
+    concurrency:
+      group: campfire-website
+      cancel-in-progress: false
+    steps:
+      - name: Download the screenshots
+        uses: actions/download-artifact@v8
+        with:
+          name: screenshots-website
+          path: screenshots
+          run-id: ${{ inputs.screenshots_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Check out the website repository
+        uses: actions/checkout@v7
+        with:
+          repository: pandulapeter/campfire-website
+          ref: main
+          ssh-key: ${{ secrets.CAMPFIRE_WEBSITE_DEPLOY_KEY }}
+          path: website
+      # A language the website has no pages for yet gets no images: they land with the first release after its pages
+      # exist (localize.py in the website's repository writes them). --delete leaves no file behind for a shot taken out
+      # of the site, or for a language's image that became the same as the English one and is no longer written.
+      - name: Copy the screenshots into the website
+        run: |
+          SOURCE=screenshots/website/assets
+          EXCLUDES=()
+          for folder in "$SOURCE"/screenshots/*/; do
+            language=$(basename "$folder")
+            if [ ! -d "website/$language" ]; then
+              echo "::warning::The website has no pages in $language yet, so its screenshots wait for the first release after they exist."
+              EXCLUDES+=(--exclude "/$language/")
+            fi
+          done
+          for folder in website/assets/screenshots/*/; do
+            language=$(basename "$folder")
+            [ -d "website/$language" ] || EXCLUDES+=(--exclude "/$language/")
+          done
+          rsync --archive --delete "${EXCLUDES[@]}" "$SOURCE/screenshots/" website/assets/screenshots/
+          cp "$SOURCE/og-image.jpg" website/assets/og-image.jpg
+      # stamp.py is what the website's own pre-commit hook runs: it marks every link to a changed file with its hash, so
+      # browsers fetch the new screenshots, and writes the pages of the other languages, which link theirs.
+      - name: Mark the links with the files' hashes
+        working-directory: website
+        run: python3 stamp.py
+      # A new screenshot needs its page written by hand in the website's repository first, so one no page shows never
+      # goes live unseen.
+      - name: Check that every screenshot is shown by a page
+        working-directory: website
+        run: |
+          UNUSED=0
+          for file in $(cd assets && find screenshots -type f -name '*.webp'); do
+            if ! grep -rqF --include='*.html' --include='*.js' --include='*.css' "$file" .; then
+              echo "::error::assets/$file is shown by no page of the website: write its page there first." >&2
+              UNUSED=1
+            fi
+          done
+          exit $UNUSED
+      - name: Commit and push to the website
+        working-directory: website
+        env:
+          VERSION: ${{ inputs.release_tag }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          if git diff --cached --quiet; then
+            echo "The website's screenshots are already up to date, nothing to push."
+            exit 0
+          fi
+          git status --short
+          git commit --message "Update the screenshots to $VERSION."
+          # live-versions.yml, outside this group, may have pushed first; it changes only latest/, which this never does.
+          for attempt in 1 2 3; do
+            git push origin main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
+
+  # The README's banners, committed to main. Main may have moved since the tag, so a refused
+  # push is rebased and tried again; only documentation/ changes, which never conflicts and starts no test run.
+  readme-screenshots:
+    name: README screenshots
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Download the screenshots
+        uses: actions/download-artifact@v8
+        with:
+          name: screenshots-website
+          path: ${{ runner.temp }}/screenshots
+          run-id: ${{ inputs.screenshots_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Commit and push the banners
+        env:
+          VERSION: ${{ inputs.release_tag }}
+        run: |
+          cp "$RUNNER_TEMP"/screenshots/readme/*.webp documentation/screenshots/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add documentation/screenshots
+          if git diff --cached --quiet; then
+            echo "The README's banners are already up to date, nothing to push."
+            exit 0
+          fi
+          git commit --message "Update the README screenshots to $VERSION."
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1

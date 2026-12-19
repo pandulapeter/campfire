@@ -6,11 +6,12 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
-# Whether a job, or legs of a matrix, never got a runner and should be tried again. GitHub cancels a job it finds no
-# hosted runner for, after a quarter of an hour or more, which macOS runners run short often enough for to have cost
-# releases their builds. Called by tests.yml, screenshots.yml, publish-ios.yml, and publish-macos.yml after each macOS
-# job and after its second try, so that each gets three tries in all. It waits before it answers: a shortage outlasts a
-# retry made at once, which is cancelled in turn, and waiting on a Linux runner holds no macOS one.
+# Whether a job never got a runner and should be tried again. GitHub cancels a job it finds no hosted runner for, after a
+# quarter of an hour or more, which macOS runners run short often enough for to have cost releases their builds. Called
+# after each macOS job and after its second try (tests.yml, ios-tests.yml, render.yml, publish-ios.yml, publish-macos.yml),
+# so that each gets three tries in all, each leg of a split job on its own. It waits before it answers (10, then 30
+# minutes): a shortage outlasts a retry made at once, which is cancelled in turn, and waiting on a Linux runner holds no
+# macOS one.
 #
 # Whether a job started is asked of the API (.github/scripts/unacquired_jobs.py), since its dependents are told only
 # "abandoned", a result GitHub does not document. A job that ran and failed is not tried again, nor is anything in a run
@@ -22,13 +23,9 @@ on:
   workflow_call:
     inputs:
       title:
-        description: 'The name of the job, or of the matrix whose legs GitHub names by it and their values'
+        description: 'The name of the job, unique in the run'
         type: string
-        default: ''
-      plan:
-        description: 'Instead of a title: the matrix''s include list, each entry with the title its leg is named by'
-        type: string
-        default: ''
+        required: true
       wait_minutes:
         description: 'How long to wait for runners before the next try'
         type: number
@@ -37,9 +34,6 @@ on:
       retry:
         description: "'true' when there is something to run again"
         value: ${{ jobs.find.outputs.retry }}
-      include:
-        description: 'With a plan: the entries to run again'
-        value: ${{ jobs.find.outputs.include }}
 
 permissions:
   actions: read
@@ -51,7 +45,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       retry: ${{ steps.find.outputs.retry }}
-      include: ${{ steps.find.outputs.include }}
     steps:
       - name: Check out the scripts
         uses: actions/checkout@v7
@@ -63,17 +56,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ inputs.title }}
-          PLAN: ${{ inputs.plan }}
         run: |
           # The API lags the jobs' dependents by seconds: a job it has not yet seen end (exit 75) is asked about again.
           JOBS="$RUNNER_TEMP/jobs.jsonl"
           ANSWER="$RUNNER_TEMP/answer"
-          if [ -n "$PLAN" ]; then WHAT=(--plan "$PLAN"); else WHAT=(--title "$TITLE"); fi
           for attempt in $(seq 12); do
             gh api --paginate --jq '.jobs[]' \
               "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$JOBS"
             status=0
-            python3 -I .github/scripts/unacquired_jobs.py "${WHAT[@]}" --jobs "$JOBS" > "$ANSWER" || status=$?
+            python3 -I .github/scripts/unacquired_jobs.py --title "$TITLE" --jobs "$JOBS" > "$ANSWER" || status=$?
             [ "$status" -ne 75 ] && break
             sleep 10
           done

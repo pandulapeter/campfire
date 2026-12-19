@@ -13,13 +13,7 @@ import os
 import tempfile
 import unittest
 
-from unacquired_jobs import NOT_SETTLED, entries_to_retry, main
-
-PLAN = [
-    {"title": "Render Apple (0/2)", "runner": "macos-latest"},
-    {"title": "Render Apple (1/2)", "runner": "macos-latest"},
-]
-
+from unacquired_jobs import NOT_SETTLED, main
 
 def job(name, conclusion, runner_name="GitHub Actions 1000004398", steps=({"name": "Set up job"},)):
     return {"name": name, "conclusion": conclusion, "runner_name": runner_name, "steps": list(steps)}
@@ -42,42 +36,6 @@ def answered(test, what, jobs):
 
 def printed(test, what, jobs):
     return answered(test, what, jobs)[1]
-
-
-class UnacquiredJobsTest(unittest.TestCase):
-
-    def test_a_leg_that_never_got_a_runner_runs_again(self):
-        jobs = [job("Screenshots / Render Apple (0/2)", "success"), unacquired("Screenshots / Render Apple (1/2)")]
-        self.assertEqual(entries_to_retry(PLAN, jobs), ([PLAN[1]], None))
-
-    def test_a_dispatched_run_names_its_jobs_without_the_caller(self):
-        jobs = [unacquired("Render Apple (0/2)"), unacquired("Render Apple (1/2)")]
-        self.assertEqual(entries_to_retry(PLAN, jobs), (PLAN, None))
-
-    def test_a_leg_that_ran_and_failed_retries_nothing(self):
-        jobs = [unacquired("Render Apple (0/2)"), job("Render Apple (1/2)", "failure")]
-        self.assertEqual(entries_to_retry(PLAN, jobs), ([], "Render Apple (1/2) ran and ended failure."))
-
-    def test_a_leg_cancelled_after_it_started_retries_nothing(self):
-        jobs = [unacquired("Render Apple (0/2)"), job("Render Apple (1/2)", "cancelled")]
-        self.assertEqual(entries_to_retry(PLAN, jobs)[0], [])
-
-    def test_a_missing_leg_retries_nothing(self):
-        self.assertEqual(entries_to_retry(PLAN, [unacquired("Render Apple (0/2)")])[0], [])
-
-    def test_a_longer_title_with_the_same_ending_is_another_job(self):
-        jobs = [job("Render Apple (0/2)", "success"), job("Render Apple (1/2)", "success"),
-                unacquired("Screenshots / Re-Render Apple (1/2)")]
-        self.assertEqual(entries_to_retry(PLAN, jobs), ([], None))
-
-    def test_the_legs_are_printed_without_their_titles(self):
-        jobs = [job("Render Apple (0/2)", "success"), unacquired("Render Apple (1/2)")]
-        self.assertEqual(printed(self, ["--plan", json.dumps(PLAN)], jobs), 'include=[{"runner":"macos-latest"}]\nretry=true')
-
-    # As the API listed run 48599352955's four seconds after GitHub cancelled the legs: no conclusion yet.
-    def test_a_leg_the_api_has_not_seen_end_is_asked_about_again(self):
-        jobs = [job("Render Apple (0/2)", None, runner_name="", steps=()), unacquired("Render Apple (1/2)")]
-        self.assertEqual(answered(self, ["--plan", json.dumps(PLAN)], jobs), (NOT_SETTLED, ""))
 
 
 class OneJobTest(unittest.TestCase):
@@ -112,8 +70,8 @@ class OneJobTest(unittest.TestCase):
         self.assertEqual(self.retry("Render, again", [*jobs, job("Render, again (macos-latest, true, 1, 3)", "failure")]), "retry=false")
 
     def test_a_job_another_call_of_the_workflow_skipped_is_not_counted(self):
-        title = "Run the unit and UI tests on macOS"
-        jobs = [unacquired(f"Apple tests / {title}"), job(f"Tests / {title}", "skipped", runner_name=None, steps=())]
+        title = "Render Apple (0/3)"
+        jobs = [unacquired(f"Screenshots / Render Apple (0) / {title}"), job(f"Website and README images / {title}", "skipped", runner_name=None, steps=())]
         self.assertEqual(self.retry(title, jobs), "retry=true")
 
     def test_a_job_that_succeeded_does_not_run_again(self):

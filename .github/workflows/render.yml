@@ -1,0 +1,123 @@
+# This file is part of Campfire.
+# Copyright (c) Pandula Péter 2017-2026.
+# https://github.com/pandulapeter/campfire
+#
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+# If a copy of the MPL was not distributed with this file, You can obtain one at
+# https://mozilla.org/MPL/2.0/.
+
+# One leg of screenshots.yml's render (its header says how), uploaded as renders-<runner>-<shard>. A workflow of its own
+# so that a leg that got no runner (macOS runners run short) is tried again as soon as GitHub gives up on it, with its own
+# second and third try (find-unacquired.yml), rather than once every leg has ended. screenshots.yml's frames check that
+# every leg's renders are there.
+
+name: 'Render a part of the screenshots'
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+      runner:
+        type: string
+        required: true
+      chrome:
+        description: "Apple's system chrome, set in SF Pro, which only macOS has"
+        type: boolean
+        required: true
+      shard:
+        type: number
+        required: true
+      shards:
+        type: number
+        required: true
+
+permissions:
+  contents: read
+
+# GitHub's default shell for run steps has no pipefail, and a render piped into tee would pass whatever it did.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  render:
+    name: Render ${{ inputs.chrome && 'Apple' || 'Others' }} (${{ inputs.shard }}/${{ inputs.shards }})
+    runs-on: ${{ inputs.runner }}
+    # A render that hangs would otherwise hold its stores' jobs for GitHub's six hours.
+    timeout-minutes: 120
+    steps: &render
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+      - name: Build the screenshot tool
+        run: bash .github/scripts/gradlew_retrying.sh :tools:screenshots:classes :tools:screenshots:downloadFonts
+      # A hosted macOS runner has 7 GB, and the Gradle and Kotlin daemons the build left behind may each hold 4 GB
+      # (gradle.properties): with them alive beside the render, the system kills its processes mid-image. So they are
+      # stopped, and the run is started by a Gradle of its own with a small heap, which compiles nothing.
+      - name: Render
+        env:
+          ARGUMENTS: --apple-chrome ${{ inputs.chrome }} --shard ${{ inputs.shard }}/${{ inputs.shards }} --parallel 2
+        run: |
+          ./gradlew --stop
+          pkill -f KotlinCompileDaemon || true
+          bash .github/scripts/gradlew_retrying.sh --no-daemon -Dorg.gradle.jvmargs=-Xmx768m -Pkotlin.compiler.execution.strategy=in-process \
+            :tools:screenshots:run --args="$ARGUMENTS --out $GITHUB_WORKSPACE/renders" 2>&1 \
+            | tee "$RUNNER_TEMP/render.log"
+          # A broken class fails a shot that the run may still count as written.
+          if grep -n 'Exception' "$RUNNER_TEMP/render.log"; then
+            echo "::error::The render printed an exception; its images are not to be trusted." >&2
+            exit 1
+          fi
+      - name: Keep the renders
+        uses: actions/upload-artifact@v7
+        with:
+          name: renders-${{ inputs.runner }}-${{ inputs.shard }}
+          path: renders
+          # A run started again renders them again.
+          overwrite: true
+          retention-days: 7
+
+  render-unacquired:
+    name: Ask whether the first try got a runner
+    needs: render
+    if: ${{ !cancelled() && needs.render.result != 'success' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Render ${{ inputs.chrome && 'Apple' || 'Others' }} (${{ inputs.shard }}/${{ inputs.shards }})
+      wait_minutes: 10
+
+  render-again:
+    name: Render ${{ inputs.chrome && 'Apple' || 'Others' }} (${{ inputs.shard }}/${{ inputs.shards }}), again
+    needs: render-unacquired
+    if: ${{ !cancelled() && needs.render-unacquired.outputs.retry == 'true' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 120
+    steps: *render
+
+  render-again-unacquired:
+    name: Ask whether the second try got a runner
+    needs: render-again
+    if: ${{ !cancelled() && needs.render-again.result != 'success' && needs.render-again.result != 'skipped' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/find-unacquired.yml
+    with:
+      title: Render ${{ inputs.chrome && 'Apple' || 'Others' }} (${{ inputs.shard }}/${{ inputs.shards }}), again
+      wait_minutes: 30
+
+  render-third:
+    name: Render ${{ inputs.chrome && 'Apple' || 'Others' }} (${{ inputs.shard }}/${{ inputs.shards }}), a third time
+    needs: render-again-unacquired
+    if: ${{ !cancelled() && needs.render-again-unacquired.outputs.retry == 'true' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 120
+    steps: *render

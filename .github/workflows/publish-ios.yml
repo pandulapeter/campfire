@@ -10,8 +10,8 @@
 # then waits for the build to be processed and submits it for review with the release's notes as its "What's New", to be
 # released as soon as Apple approves it. A green run means submitted, not accepted — review answers by email. Where
 # another version is still waiting for Apple, the build stays in TestFlight unsubmitted and the run is red: a release is
-# tried again for a day (finish-release.yml), and after that "Re-run failed jobs" on it (for 30 days) or a hand dispatch
-# with "upload" off submits it. With "submit" off - the box of a hand dispatch, or a release whose description says
+# tried again for a day (finish-release.yml dispatches this workflow again, with "upload" off), and after that a hand
+# dispatch with "upload" off submits it. With "submit" off - the box of a hand dispatch, or a release whose description says
 # <!-- app-store submit: false --> - it stops short of the submission and leaves the version prepared in App Store
 # Connect, to be finished and submitted from there.
 # With "screenshots" (publish-all.yml, when the release asked for them) or a hand dispatch's "screenshots_run" (the run
@@ -36,6 +36,8 @@
 # Connect already has under that number, such as one whose release stopped before its submission.
 
 name: 'Publish iOS'
+# Found by finish-release.yml by this name, for a release whose own publishing did not go through.
+run-name: Publish iOS ${{ inputs.release_tag }}
 
 on:
   workflow_call:
@@ -58,10 +60,6 @@ on:
       screenshots:
         type: boolean
         default: false
-    outputs:
-      submitted:
-        description: "'true' once App Store Connect has the version"
-        value: ${{ jobs.submit.outputs.submitted }}
   workflow_dispatch:
     inputs:
       release_tag:
@@ -111,8 +109,8 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.upload
     # Named rather than "latest", so that the Xcode the project was last saved with is the one that opens it. App Store
     # Connect refuses builds made with an SDK older than iOS 27 from April 2027. While GitHub calls this image a
-    # preview, its label may become macos-27 once it is generally available. tests.yml's compile-ios and
-    # ios-release use the same two.
+    # preview, its label may become macos-27 once it is generally available. ios-tests.yml and tests.yml's ios-release
+    # use the same two.
     runs-on: xcode-27
     env: &build-env
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
@@ -361,7 +359,7 @@ jobs:
     uses: ./.github/workflows/find-unacquired.yml
     with:
       title: Build and Upload the iOS App
-      wait_minutes: 20
+      wait_minutes: 10
 
   build-again:
     name: Build and Upload the iOS App, again
@@ -381,7 +379,7 @@ jobs:
     uses: ./.github/workflows/find-unacquired.yml
     with:
       title: Build and Upload the iOS App, again
-      wait_minutes: 60
+      wait_minutes: 30
 
   build-third:
     name: Build and Upload the iOS App, a third time

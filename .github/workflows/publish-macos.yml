@@ -10,8 +10,8 @@
 # it lands in TestFlight. It then waits for the build to be processed and submits it for review with the release's notes
 # as its "What's New", to be released as soon as Apple approves it. A green run means submitted, not accepted — review
 # answers by email. Where another version is still waiting for Apple, the build stays in TestFlight unsubmitted and the
-# run is red: a release is tried again for a day (finish-release.yml), and after that "Re-run failed jobs" on it (for 30
-# days) or a hand dispatch with "upload" off submits it. With "submit" off - the box of a hand dispatch, or a release whose description says
+# run is red: a release is tried again for a day (finish-release.yml dispatches this workflow again, with "upload" off),
+# and after that a hand dispatch with "upload" off submits it. With "submit" off - the box of a hand dispatch, or a release whose description says
 # <!-- mac-app-store submit: false --> - it stops short of the submission and leaves the version prepared in App Store
 # Connect, to be finished and submitted from there.
 # With "screenshots" (publish-all.yml, when the release asked for them) or a hand dispatch's "screenshots_run" (the run
@@ -39,6 +39,8 @@
 # already has under that number, such as one whose release stopped before its submission.
 
 name: 'Publish macOS'
+# Found by finish-release.yml by this name, for a release whose own publishing did not go through.
+run-name: Publish macOS ${{ inputs.release_tag }}
 
 on:
   workflow_call:
@@ -61,10 +63,6 @@ on:
       screenshots:
         type: boolean
         default: false
-    outputs:
-      submitted:
-        description: "'true' once App Store Connect has the version"
-        value: ${{ jobs.submit.outputs.submitted }}
   workflow_dispatch:
     inputs:
       release_tag:
@@ -331,7 +329,7 @@ jobs:
     uses: ./.github/workflows/find-unacquired.yml
     with:
       title: Build and Upload the Mac App
-      wait_minutes: 20
+      wait_minutes: 10
 
   build-again:
     name: Build and Upload the Mac App, again
@@ -350,7 +348,7 @@ jobs:
     uses: ./.github/workflows/find-unacquired.yml
     with:
       title: Build and Upload the Mac App, again
-      wait_minutes: 60
+      wait_minutes: 30
 
   build-third:
     name: Build and Upload the Mac App, a third time

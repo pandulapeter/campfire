@@ -111,7 +111,7 @@ runs:
         key: ${{ steps.keys.outputs.dependencies }}
         restore-keys: ${{ steps.keys.outputs.dependencies-group }}
     # The distribution, LLVM and the other tools it downloads, and the platform libraries' caches it compiles on first
-    # use: the debug ones compile-ios's test links use (most of the folder), which an entry saved before those links
+    # use: the debug ones ios-tests.yml's test links use (most of the folder), which an entry saved before those links
     # were debug lacks, hence "+debug-caches" in the key (the version of a group superseded_caches.py prunes).
     - name: Restore the Kotlin/Native toolchain
       id: kotlin-native
