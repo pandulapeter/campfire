@@ -53,7 +53,10 @@ enum class BackingMixKind(val id: String, val isWrittenInSong: Boolean = false, 
 }
 
 /** How loud [kind] plays, from 0 to 1: its volume, or 0 while it is muted. */
-fun BackingMixer.levelOf(kind: BackingMixKind) = channelOf(kind).let { if (it.isMuted) 0f else it.volume.coerceIn(0f, 1f) }
+fun BackingMixer.levelOf(kind: BackingMixKind) = if (channelOf(kind).isMuted) 0f else volumeOf(kind)
+
+/** [kind]'s volume, from 0 to 1, whether it is muted or not. */
+fun BackingMixer.volumeOf(kind: BackingMixKind) = channelOf(kind).volume.coerceIn(0f, 1f)
 
 /** [kind]'s channel, at its default volume and unmuted where the mixer has none for it. */
 fun BackingMixer.channelOf(kind: BackingMixKind) = channels[kind.id] ?: kind.defaultChannel

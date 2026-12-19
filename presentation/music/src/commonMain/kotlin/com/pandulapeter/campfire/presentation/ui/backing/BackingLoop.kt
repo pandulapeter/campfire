@@ -165,7 +165,7 @@ data class BackingLoop(
     fun mixedBy(mixer: BackingMixer, trackMixes: BackingTrackMixes = BackingTrackMixes()) = accompaniment.copy(
         tracks = accompaniment.tracks.mapIndexed { index, track ->
             if (index == tabTrack) {
-                val level = if (onlyTab == null) mixer.levelOf(BackingMixKind.TAB) else mixer.channelOf(BackingMixKind.TAB).volume.coerceIn(0f, 1f)
+                val level = if (onlyTab == null) mixer.levelOf(BackingMixKind.TAB) else mixer.volumeOf(BackingMixKind.TAB)
                 return@mapIndexed track.copy(level = level)
             }
             if (index == melodyTrack) return@mapIndexed track.copy(level = mixer.levelOf(BackingMixKind.MELODY))
