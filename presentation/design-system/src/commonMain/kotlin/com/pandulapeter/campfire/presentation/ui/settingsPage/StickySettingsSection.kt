@@ -25,6 +25,8 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.constrainHeight
@@ -38,8 +40,9 @@ import kotlin.math.roundToInt
  * section, and is placed as far down from it as the section has been scrolled past the pinned place, over the rows.
  * It paints the page's color behind itself and fades it out below, as strongly as rows have been scrolled under it, so
  * the rows are gone under the title and fade in below it; pushed out by the section's end, its words fade as they go.
- * A press on it scrolls the page to the section's start, with no feedback of its own and no stop for the keyboard,
- * since it is a title that happens to take the page somewhere rather than a control.
+ * A press on it scrolls the page to the section's start, with no feedback of its own but the pointer's hand, as a
+ * list's section header shows, and no stop for the keyboard, since it is a title that happens to take the page
+ * somewhere rather than a control.
  *
  * Where the section is in the page is read as it is placed, from its own coordinates, which places it again whenever
  * it moves (a scroll, a row above it folding away, the sections sliding into columns), so that the title is in the
@@ -63,6 +66,7 @@ internal fun StickySettingsSection(
             SettingsSectionTitle(
                 modifier = Modifier
                     .stickyTitleBackdrop(titles = titles, scrolledPast = { scrolledPast }, travel = { travel })
+                    .pointerHoverIcon(PointerIcon.Hand)
                     .pointerInput(titles) {
                         detectTapGestures {
                             val target = sectionStartScroll(

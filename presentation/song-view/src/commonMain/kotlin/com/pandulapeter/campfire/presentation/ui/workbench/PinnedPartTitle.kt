@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
@@ -47,8 +49,8 @@ import kotlinx.coroutines.launch
  *
  * This is the title's place in the page, which writes its measures into the [state] and draws only while the title is
  * not pinned; [isCopy] is the copy drawn over the page while it is, which always draws and writes nothing. The copy is
- * also what a press lands on wherever the title is ([onClick]), its words alone taking it, with no feedback of their own
- * and no stop for the keyboard, as a title that happens to take the page somewhere.
+ * also what a press lands on wherever the title is ([onClick]), its words alone taking it, with no feedback of their own but the
+ * pointer's hand and no stop for the keyboard, as a title that happens to take the page somewhere.
  */
 @Composable
 internal fun PinnedPartTitle(
@@ -69,7 +71,7 @@ internal fun PinnedPartTitle(
         modifier = if (isCopy) modifier else modifier.drawWithContent { if (!state.isDrawnPinned()) drawContent() },
         content = {
             SettingsSectionTitle(
-                modifier = if (onClick == null) Modifier else Modifier.pointerInput(onClick) { detectTapGestures { onClick() } },
+                modifier = if (onClick == null) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand).pointerInput(onClick) { detectTapGestures { onClick() } },
                 text = text,
                 contentPadding = PaddingValues(start = startPadding),
             )
