@@ -205,9 +205,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP"
+          # A call the API fails is asked again, never taken for "no push run": the step failing would leave no plan, and
+          # finish-release.yml leaves a release without one alone.
           for attempt in $(seq 150); do
-            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=push&head_sha=$GITHUB_SHA&per_page=1" \
-              --jq '.workflow_runs[0] // empty' > push.json
+            if ! gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=push&head_sha=$GITHUB_SHA&per_page=1" \
+              --jq '.workflow_runs[0] // empty' > push.json; then
+              echo "::warning::The API did not answer; asking again."
+              sleep 90
+              continue
+            fi
             if [ ! -s push.json ]; then
               echo "No push run tested $GITHUB_SHA, so everything is tested from scratch."
               { echo "fresh=true"; echo "only="; } >> "$GITHUB_OUTPUT"
@@ -219,7 +225,11 @@ jobs:
           done
           ID=$(jq -r .id push.json)
           ATTEMPT=$(jq -r .run_attempt push.json)
-          gh api --paginate --jq '.jobs[]' "repos/$GITHUB_REPOSITORY/actions/runs/$ID/attempts/$ATTEMPT/jobs?per_page=100" > push-jobs.jsonl
+          for attempt in 1 2 3 4 5; do
+            gh api --paginate --jq '.jobs[]' "repos/$GITHUB_REPOSITORY/actions/runs/$ID/attempts/$ATTEMPT/jobs?per_page=100" > push-jobs.jsonl && break
+            [ "$attempt" = 5 ] && exit 1
+            sleep 60
+          done
           python3 -I "$GITHUB_WORKSPACE/.github/scripts/job_verdict.py" tests --workflow "$GITHUB_WORKSPACE/.github/workflows/tests.yml" \
             --jobs push-jobs.jsonl > verdict
           ONLY=$(sed -n 's/^retest=//p' verdict)
