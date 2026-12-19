@@ -41,7 +41,8 @@ on:
     branches: [ main ]
     # Notes, plans, the README's images, and the store listings: only the listings' length check reads any of them, and
     # the pre-commit hook and a release's run check those. Not on pull requests, whose required check would wait for a
-    # run that never comes.
+    # run that never comes. A release relies on an earlier commit's push run where its own differs only here
+    # (push_run_commits.py, which reads this list).
     paths-ignore: [ 'documentation/**' ]
   workflow_call:
     inputs:

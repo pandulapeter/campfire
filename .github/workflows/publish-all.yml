@@ -102,8 +102,11 @@ jobs:
       microsoft_store_listings: ${{ steps.notes.outputs.microsoft_store_listings }}
       screenshots: ${{ steps.notes.outputs.screenshots }}
     steps:
+      # With history enough for push_run_commits.py's walk.
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 50
       # A tag on a commit that still carries the previous version would build, sign and submit that version again
       # under a new name, and the stores would be the first to notice.
       - name: Check the tag against the version
@@ -195,32 +198,46 @@ jobs:
           RELEASE_BODY: ${{ github.event.release.body }}
           PREVIOUS_LANGUAGES: ${{ steps.previous.outputs.languages }}
         run: python3 .github/scripts/release_description.py
-      # A push run that tested this very commit is relied on: the release waits for it rather than competing with it for
+      # A push run that tested this very code is relied on: the release waits for it rather than competing with it for
       # the five macOS runners, then tests only what it did not pass (job_verdict.py), as it ran (the build cache read,
-      # the iOS tests from debug binaries). A commit no push tested is tested from scratch (`fresh`). Bounded: what the
-      # push run has not ended by then is tested again here.
+      # the iOS tests from debug binaries). The code is the commit's, or an ancestor's that differs from it only in what
+      # tests.yml's push ignores (push_run_commits.py: a push of such a commit starts no run), the newest of those a push
+      # tested; from an ancestor's run, what alone reads those paths is tested again. Code no push tested is tested from
+      # scratch (`fresh`). Bounded: what the push run has not ended by then is tested again here.
       - name: Wait for the push run of this commit
         id: push
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          python3 -I .github/scripts/push_run_commits.py --workflow .github/workflows/tests.yml --most 40 > "$RUNNER_TEMP/commits"
+          READERS=$(sed -n 's/^readers=//p' "$RUNNER_TEMP/commits")
+          mapfile -t COMMITS < <(grep -v '^readers=' "$RUNNER_TEMP/commits")
           cd "$RUNNER_TEMP"
+          # The newest push run of the commits, newest first, into push.json (empty without one); fails where the API does.
+          find_run() {
+            : > push.json
+            for commit in "${COMMITS[@]}"; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=push&head_sha=$commit&per_page=1" \
+                --jq '.workflow_runs[0] // empty' > push.json || return 1
+              [ -s push.json ] && return 0
+            done
+            return 0
+          }
           # A call the API fails is asked again, never taken for "no push run": the step failing would leave no plan, and
           # finish-release.yml leaves a release without one alone.
           for attempt in $(seq 150); do
-            if ! gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=push&head_sha=$GITHUB_SHA&per_page=1" \
-              --jq '.workflow_runs[0] // empty' > push.json; then
+            if ! find_run; then
               echo "::warning::The API did not answer; asking again."
               sleep 90
               continue
             fi
             if [ ! -s push.json ]; then
-              echo "No push run tested $GITHUB_SHA, so everything is tested from scratch."
+              echo "No push run tested $GITHUB_SHA or an ancestor with the same code, so everything is tested from scratch."
               { echo "fresh=true"; echo "only="; } >> "$GITHUB_OUTPUT"
               exit 0
             fi
             [ "$(jq -r .status push.json)" = completed ] && break
-            echo "Waiting for the push run of this commit, $(jq -r .html_url push.json)"
+            echo "Waiting for the push run of $(jq -r .head_sha push.json), $(jq -r .html_url push.json)"
             sleep 90
           done
           ID=$(jq -r .id push.json)
@@ -233,6 +250,9 @@ jobs:
           python3 "$GITHUB_WORKSPACE/.github/scripts/job_verdict.py" tests --workflow "$GITHUB_WORKSPACE/.github/workflows/tests.yml" \
             --jobs push-jobs.jsonl > verdict
           ONLY=$(sed -n 's/^retest=//p' verdict)
+          if [ "$(jq -r .head_sha push.json)" != "$GITHUB_SHA" ]; then
+            ONLY=$(jq -c --argjson readers "$READERS" '. + $readers | unique' <<< "$ONLY")
+          fi
           echo "The push run $(jq -r .html_url push.json) leaves to test: $ONLY"
           { echo "fresh=false"; echo "push_run=$ID"; echo "push_attempt=$ATTEMPT"; echo "only=$ONLY"; } >> "$GITHUB_OUTPUT"
       # What finish-release.yml goes by, should the run end short of a store: it dispatches from main what is missing,
