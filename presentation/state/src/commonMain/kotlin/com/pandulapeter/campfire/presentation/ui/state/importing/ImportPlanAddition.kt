@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.chordpro.ChordProSplitter
+import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.SharedLinkPart
@@ -139,21 +140,35 @@ internal fun ImportPlan.isConflicting(key: ImportEntryKey) = when (key.kind) {
 /**
  * This review with [plan], its own plan with a batch added ([withAdded]), every tick and choice made in it kept: what the
  * batch adds starts ticked, and where the batch is a shared link, whose earlier imports wrote [recorded], its own taken
- * names start on Replace as in its own review (see [sharedLinkChoices]).
+ * names start on Replace as in its own review (see [sharedLinkChoices]). Every other taken name it adds starts on Keep
+ * both whatever the choice for all of them is: that choice was made for the rows shown then, and a stranger's link must
+ * not start on Replace for a name that may be the recipient's own song.
  */
 internal fun ImportReport.Review.withPlanGrown(plan: ImportPlan, recorded: Set<String>?): ImportReport.Review {
-    val linkResolutions = recorded?.let { sharedLinkChoices(plan, it).conflictResolutions }.orEmpty().filterKeys { key ->
-        key.index >= if (key.kind == ImportEntryKey.Kind.SONG) this.plan.songs.size else this.plan.setlists.size
-    }
+    val linkResolutions = recorded?.let { sharedLinkChoices(plan, it).conflictResolutions }.orEmpty().filterKeys { it.isAddedTo(this.plan) }
+    val addedResolutions = if (choices.conflictResolution == ImportConflictResolution.KEEP_BOTH) emptyMap() else plan.entryKeys()
+        .filter { it.isAddedTo(this.plan) && plan.isConflicting(it) }
+        .associateWith { ImportConflictResolution.KEEP_BOTH }
     return copy(
         plan = plan,
         // A choice made for a name that is no longer a question would only be counted as a replacement.
         choices = choices.copy(
-            conflictResolutions = (choices.conflictResolutions + linkResolutions).filterKeys(plan::isConflicting),
+            conflictResolutions = (choices.conflictResolutions + addedResolutions + linkResolutions).filterKeys(plan::isConflicting),
         ),
         sharedLinkUpdateCount = sharedLinkUpdateCount + linkResolutions.size,
     )
 }
+
+/** Whether the entry this key names is one a batch added to [old], which only appends. */
+private fun ImportEntryKey.isAddedTo(old: ImportPlan) = index >= when (kind) {
+    ImportEntryKey.Kind.SONG -> old.songs.size
+    ImportEntryKey.Kind.SETLIST -> old.setlists.size
+    ImportEntryKey.Kind.STYLE -> old.styles.size
+}
+
+private fun ImportPlan.entryKeys() = songs.indices.map { ImportEntryKey(ImportEntryKey.Kind.SONG, it) } +
+    setlists.indices.map { ImportEntryKey(ImportEntryKey.Kind.SETLIST, it) } +
+    styles.indices.map { ImportEntryKey(ImportEntryKey.Kind.STYLE, it) }
 
 /** What of [grown], this plan with a batch added ([withAdded]), the shared link [linkKey] that batch is brought. */
 internal fun ImportPlan.sharedLinkPartAdded(linkKey: String, grown: ImportPlan) = SharedLinkPart(

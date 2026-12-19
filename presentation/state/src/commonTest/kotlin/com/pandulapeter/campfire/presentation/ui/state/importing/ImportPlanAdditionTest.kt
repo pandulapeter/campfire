@@ -9,11 +9,14 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.importing
 
+import com.pandulapeter.campfire.data.model.importing.ImportChoices
+import com.pandulapeter.campfire.data.model.importing.ImportConflictResolution
 import com.pandulapeter.campfire.data.model.importing.ImportEntryKey
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
 import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.importing.namesOf
+import com.pandulapeter.campfire.data.model.library.LibraryCollections
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -136,6 +139,24 @@ class ImportPlanAdditionTest {
         val plan = plan(setlists = listOf(setlist("set.setlist.json", "a.cho", status = ImportPlan.Status.CONFLICTING)))
         val second = setlist("set.setlist.json", "b.cho", status = ImportPlan.Status.CONFLICTING).copy(replacesFileName = "set_2.setlist.json")
         assertEquals(listOf(null, "set_2.setlist.json"), plan.withAdded(plan(setlists = listOf(second))).setlists.map { it.replacesFileName })
+    }
+
+    @Test
+    fun `rows a batch adds after Replace for all start on Keep both - a shared link’s own names on Replace`() {
+        val review = ImportReport.Review(
+            plan = plan(songs = listOf(song("a.cho", status = ImportPlan.Status.CONFLICTING))),
+            choices = ImportChoices(conflictResolution = ImportConflictResolution.REPLACE),
+            isDemoLibrary = false,
+        )
+        val grown = review.plan.withAdded(
+            plan(songs = listOf(song("b.cho", status = ImportPlan.Status.CONFLICTING), song("c.cho", status = ImportPlan.Status.CONFLICTING))),
+        )
+
+        val choices = review.withPlanGrown(grown, recorded = setOf("${LibraryCollections.SONGS.id}/c.cho")).choices
+
+        assertEquals(ImportConflictResolution.REPLACE, choices.resolutionOf(ImportEntryKey(ImportEntryKey.Kind.SONG, 0)))
+        assertEquals(ImportConflictResolution.KEEP_BOTH, choices.resolutionOf(ImportEntryKey(ImportEntryKey.Kind.SONG, 1)))
+        assertEquals(ImportConflictResolution.REPLACE, choices.resolutionOf(ImportEntryKey(ImportEntryKey.Kind.SONG, 2)))
     }
 
     @Test
