@@ -29,6 +29,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
@@ -42,7 +43,8 @@ import kotlin.math.roundToInt
  * the rows are gone under the title and fade in below it; pushed out by the section's end, its words fade as they go.
  * A press on it scrolls the page to the section's start, with no feedback of its own but the pointer's hand, as a
  * list's section header shows, and no stop for the keyboard, since it is a title that happens to take the page
- * somewhere rather than a control.
+ * somewhere rather than a control. A row brought into view (focused from the keyboard, a caret) is brought clear of it
+ * ([broughtIntoViewBelowTitle]), which the scroll alone would leave under it.
  *
  * Where the section is in the page is read as it is placed, from its own coordinates, which places it again whenever
  * it moves (a scroll, a row above it folding away, the sections sliding into columns), so that the title is in the
@@ -57,9 +59,11 @@ internal fun StickySettingsSection(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     // Written as the section is placed and read as the title is drawn, so a scroll composes nothing.
     var scrolledPast by remember { mutableIntStateOf(0) }
     var travel by remember { mutableIntStateOf(0) }
+    var titleHeight by remember { mutableIntStateOf(0) }
     Layout(
         modifier = modifier.fillMaxWidth(),
         content = {
@@ -76,7 +80,15 @@ internal fun StickySettingsSection(
                 text = title,
                 contentPadding = titlePadding,
             )
-            Column(modifier = Modifier.fillMaxWidth(), content = content)
+            Column(
+                modifier = Modifier.fillMaxWidth().broughtIntoViewBelowTitle(
+                    room = { belowRowsTop ->
+                        with(density) { pinnedTitleRoom(pinTop = titles.pinTop.toPx(), titleHeight = titleHeight.toFloat(), fadeHeight = EDGE_FADE_SIZE.toPx(), belowRowsTop = belowRowsTop) }
+                    },
+                    viewportHeight = { titles.viewport?.takeIf { it.isAttached }?.size?.height?.toFloat() },
+                ),
+                content = content,
+            )
         },
     ) { measurables, constraints ->
         val looseConstraints = constraints.copy(minHeight = 0)
@@ -93,6 +105,7 @@ internal fun StickySettingsSection(
                 0
             }
             travel = rows.height
+            titleHeight = titlePlaceable.height
             rows.placeRelative(0, titlePlaceable.height)
             titlePlaceable.placeRelative(0, stickyTitleOffset(scrolledPast = scrolledPast, travel = rows.height), zIndex = 1f)
         }
