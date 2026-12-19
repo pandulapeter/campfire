@@ -14,6 +14,14 @@ package com.pandulapeter.campfire.data.source.local.implementation.storage.file
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.Promise
 
+/**
+ * A JavaScript function answering whether a file name is one of the library's rather than a hidden file: the writer's
+ * journal, its commit marker, and its new-file marker (`OpfsWriter`), and Chrome's swap file for a writable stream. Every
+ * listing leaves the same ones out, so the test is written once and put into each `js()` block, which takes a constant.
+ */
+private const val IS_SHOWN_NAME = "function (name) { return !name.endsWith('.campfire-tmp') && !name.endsWith('.campfire-commit') " +
+    "&& !name.endsWith('.campfire-new') && !name.endsWith('.crswap'); }"
+
 internal fun isOpfsAvailable(): Boolean =
     js("typeof navigator !== 'undefined' && navigator.storage != null && typeof navigator.storage.getDirectory === 'function'")
 
@@ -45,8 +53,9 @@ internal fun getFileHandle(parent: JsAny, name: String): Promise<JsAny?> = js(
 internal fun listEntries(directory: JsAny): Promise<JsString?> = js(
     """(async function () {
         var field = String.fromCharCode(0);
+        var isShown = $IS_SHOWN_NAME;
         var handles = [];
-        for await (var entry of directory.entries()) if (entry[1].kind === 'file' && !entry[0].endsWith('.campfire-tmp') && !entry[0].endsWith('.campfire-commit') && !entry[0].endsWith('.campfire-new') && !entry[0].endsWith('.crswap')) handles.push(entry);
+        for await (var entry of directory.entries()) if (entry[1].kind === 'file' && isShown(entry[0])) handles.push(entry);
         var files = await Promise.all(handles.map(function (entry) {
             return entry[1].getFile().catch(function (error) { if (error && error.name === 'NotFoundError') return null; throw error; });
         }));
@@ -58,8 +67,9 @@ internal fun listEntries(directory: JsAny): Promise<JsString?> = js(
 
 internal fun listEntryNames(directory: JsAny): Promise<JsString?> = js(
     """(async function () {
+        var isShown = $IS_SHOWN_NAME;
         var names = [];
-        for await (var name of directory.keys()) if (!name.endsWith('.campfire-tmp') && !name.endsWith('.campfire-commit') && !name.endsWith('.campfire-new') && !name.endsWith('.crswap')) names.push(name);
+        for await (var name of directory.keys()) if (isShown(name)) names.push(name);
         return names.join(String.fromCharCode(1));
     })()"""
 )
@@ -71,8 +81,9 @@ internal fun listEntryNames(directory: JsAny): Promise<JsString?> = js(
  */
 internal fun listFileHandles(directory: JsAny): Promise<JsAny> = js(
     """(async function () {
+        var isShown = $IS_SHOWN_NAME;
         var handles = new Map();
-        for await (var handle of directory.values()) if (handle.kind === 'file' && !handle.name.endsWith('.campfire-tmp') && !handle.name.endsWith('.campfire-commit') && !handle.name.endsWith('.campfire-new') && !handle.name.endsWith('.crswap')) handles.set(handle.name, handle);
+        for await (var handle of directory.values()) if (handle.kind === 'file' && isShown(handle.name)) handles.set(handle.name, handle);
         return handles;
     })()"""
 )
