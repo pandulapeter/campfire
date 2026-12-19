@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
  * which need the Scales one.
  *
  * @property areSongsEnabled Whether the Songs tab is there, and with it every screen a song is read or edited on. Off, the
- *   app opens on the first tool switched on rather than on the songs, see [CampfireDestination.TopLevel.home].
+ *   app opens on the first main screen switched on rather than on the songs, see [CampfireDestination.TopLevel.home].
  * @property areSetlistsEnabled Whether the Setlists tab is there, which needs the songs as well: a setlist is a list of
  *   them.
  * @property isChordLibraryEnabled Whether the Chords tab is there: a switch of its own, as the Scales one is, since how a

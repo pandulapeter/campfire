@@ -54,8 +54,8 @@ class LauncherShortcutTest {
     )
 
     @Test
-    fun `with the songs off the first tool is the home screen and nothing of the songs is offered`() = assertEquals(
-        listOf(LauncherShortcut.TUNER),
+    fun `with the songs off the Backing screen is the home screen and nothing of the songs is offered`() = assertEquals(
+        listOf(LauncherShortcut.METRONOME, LauncherShortcut.TUNER),
         LauncherShortcut.offered(features = everything.copy(areSongsEnabled = false, areSetlistsEnabled = false), isReadOnly = false),
     )
 

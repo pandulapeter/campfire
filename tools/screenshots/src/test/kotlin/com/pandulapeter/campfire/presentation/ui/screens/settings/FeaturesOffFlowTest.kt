@@ -54,15 +54,15 @@ internal class FeaturesOffFlowTest {
     fun `every screen switched off while it is open leaves for the next one still on, across restarts, down to Settings alone`() = runAppTest {
         // Each switch moves the home to the next main screen still on, in the navigation's order.
         switchOff(Res.string.setlists, "areSetlistsEnabled", home = CampfireDestination.Songs)
-        switchOff(Res.string.songs, "areSongsEnabled", home = CampfireDestination.Metronome)
-        switchOff(Res.string.metronome, "isMetronomeEnabled", home = CampfireDestination.Tuner)
+        switchOff(Res.string.songs, "areSongsEnabled", home = CampfireDestination.Backing)
+        switchOff(Res.string.backing, "areBackingTracksEnabled", home = CampfireDestination.Metronome, switchTitle = Res.string.backing_tracks)
 
         restart()
-        awaitHome(CampfireDestination.Tuner)
-        listOf(Res.string.setlists, Res.string.songs, Res.string.metronome).forEach { assertNoItem(it) }
+        awaitHome(CampfireDestination.Metronome)
+        listOf(Res.string.setlists, Res.string.songs, Res.string.backing).forEach { assertNoItem(it) }
 
-        switchOff(Res.string.tuner, "isTunerEnabled", home = CampfireDestination.Backing)
-        switchOff(Res.string.backing, "areBackingTracksEnabled", home = CampfireDestination.Chords, switchTitle = Res.string.backing_tracks)
+        switchOff(Res.string.metronome, "isMetronomeEnabled", home = CampfireDestination.Tuner)
+        switchOff(Res.string.tuner, "isTunerEnabled", home = CampfireDestination.Chords)
         switchOff(Res.string.chords, "isChordLibraryEnabled", home = CampfireDestination.Scales)
         switchOff(Res.string.scales, "areScalesEnabled", home = null)
         awaitText(string(Res.string.settings_everything_off))

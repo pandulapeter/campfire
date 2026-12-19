@@ -48,7 +48,7 @@ import com.pandulapeter.campfire.data.model.song.Song
  * The bare address names no screen: it opens the home screen (`CampfireDestination.TopLevel.home`) and is written over
  * with that screen's address, as `search` is with `songs/search`, which it was before the songs had an address of their
  * own. That is what keeps an address the same whichever screen the app opens on, the songs or, with them switched off,
- * the first tool.
+ * the first main screen left.
  *
  * A song is named by its file name without the `.cho` every song the app writes ends in, and a setlist without its
  * `.setlist.json`; a song file with one of the other extensions keeps it, since the name has to find the file again.

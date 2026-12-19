@@ -673,7 +673,7 @@ class CampfireViewModel(
         modeEndings.start(viewModelScope, preferencesController.isPerformanceModeEnabled)
         randomPicksDraw.start(viewModelScope, preferencesController.userPreferences, preferencesController::changeUserPreferences)
         viewModelScope.launch {
-            // From the first read on, so that a start with the songs switched off opens on the first tool, not a missing songs screen.
+            // From the first read on, so that a start with the songs switched off opens on the first screen left, not a missing songs screen.
             preferencesController.userPreferences.map { FeatureSwitches.of(it) }.distinctUntilChanged().collect { navigator.followFeatureSwitches(it) }
         }
         savedStateStore.startPersisting(

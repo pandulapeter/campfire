@@ -335,7 +335,7 @@ class Navigator(
      * Puts the home screen [features] leave at the bottom of the stack and cuts it short at the first screen of a feature
      * switched off ([rootedAt]), called whenever the switches change. The switches are flipped in Settings and the
      * onboarding, neither of which is cut, so what changes is where Back goes: with the songs switched off it goes to
-     * the first tool rather than to a screen that is no longer there.
+     * the first main screen left rather than to a screen that is no longer there.
      */
     fun followFeatureSwitches(features: FeatureSwitches) {
         val rooted = backStack.rootedAt(features)

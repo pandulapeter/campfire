@@ -16,7 +16,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.scales
@@ -82,7 +81,7 @@ internal class ToolsButtonGroupFitTest {
     }
 
     private fun AppTestScope.tools() =
-        listOf(Res.string.metronome, Res.string.tuner, Res.string.backing, Res.string.chords, Res.string.scales).map { string(it) }
+        listOf(Res.string.metronome, Res.string.tuner, Res.string.chords, Res.string.scales).map { string(it) }
 
     /** The button of the tool [name], the tooltip's anchor around it being of the same width. */
     private fun AppTestScope.button(name: String): SemanticsNode = onNode(toolButton(name)).fetchSemanticsNode()

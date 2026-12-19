@@ -54,7 +54,7 @@ internal class FeatureDestinationsTest {
             ),
         )
         assertEquals(
-            listOf(CampfireDestination.Songs, CampfireDestination.Setlists, CampfireDestination.Metronome, CampfireDestination.Backing, CampfireDestination.Chords, CampfireDestination.Settings),
+            listOf(CampfireDestination.Songs, CampfireDestination.Setlists, CampfireDestination.Backing, CampfireDestination.Metronome, CampfireDestination.Chords, CampfireDestination.Settings),
             CampfireDestination.TopLevel.entries(features(isTunerEnabled = false, areScalesEnabled = false)),
         )
     }
@@ -138,13 +138,13 @@ internal class FeatureDestinationsTest {
     }
 
     @Test
-    fun `the songs take the setlists with them and the first tool left becomes home`() {
+    fun `the songs take the setlists with them and the first screen left becomes home`() {
         val songsOff = FeatureSwitches.of(testPreferences().copy(areSongsEnabled = false))
         assertFalse(songsOff.areSongsEnabled)
         assertFalse(songsOff.areSetlistsEnabled)
         assertEquals(CampfireDestination.Songs, CampfireDestination.TopLevel.home(features()))
-        assertEquals(CampfireDestination.Metronome, CampfireDestination.TopLevel.home(songsOff))
-        assertEquals(CampfireDestination.Tuner, CampfireDestination.TopLevel.home(songsOff.copy(isMetronomeEnabled = false)))
+        assertEquals(CampfireDestination.Backing, CampfireDestination.TopLevel.home(songsOff))
+        assertEquals(CampfireDestination.Metronome, CampfireDestination.TopLevel.home(songsOff.copy(areBackingTracksEnabled = false)))
         assertEquals(CampfireDestination.Tuner, CampfireDestination.TopLevel.home(songsOff.copy(isMetronomeEnabled = false, areBackingTracksEnabled = false)))
         assertEquals(
             CampfireDestination.Settings,
@@ -163,11 +163,11 @@ internal class FeatureDestinationsTest {
         val songsOff = features(areSongsEnabled = false, areSetlistsEnabled = false)
         val song = CampfireDestination.SongDetails(songFileNames = listOf("a.cho"), setlistFileName = null, initialIndex = 0)
 
-        assertEquals(listOf(CampfireDestination.Metronome, CampfireDestination.Settings), listOf(CampfireDestination.Songs, CampfireDestination.Settings).rootedAt(songsOff))
-        assertEquals(listOf(CampfireDestination.Metronome, CampfireDestination.Tuner), listOf(CampfireDestination.Songs, CampfireDestination.Tuner).rootedAt(songsOff))
-        assertEquals(listOf<CampfireDestination>(CampfireDestination.Metronome), listOf(CampfireDestination.Songs, CampfireDestination.Metronome).rootedAt(songsOff))
-        assertEquals(listOf<CampfireDestination>(CampfireDestination.Metronome), listOf(CampfireDestination.Songs, song).rootedAt(songsOff))
-        assertEquals(listOf<CampfireDestination>(CampfireDestination.Metronome), emptyList<CampfireDestination>().rootedAt(songsOff))
+        assertEquals(listOf(CampfireDestination.Backing, CampfireDestination.Settings), listOf(CampfireDestination.Songs, CampfireDestination.Settings).rootedAt(songsOff))
+        assertEquals(listOf(CampfireDestination.Backing, CampfireDestination.Tuner), listOf(CampfireDestination.Songs, CampfireDestination.Tuner).rootedAt(songsOff))
+        assertEquals(listOf<CampfireDestination>(CampfireDestination.Backing), listOf(CampfireDestination.Songs, CampfireDestination.Backing).rootedAt(songsOff))
+        assertEquals(listOf<CampfireDestination>(CampfireDestination.Backing), listOf(CampfireDestination.Songs, song).rootedAt(songsOff))
+        assertEquals(listOf<CampfireDestination>(CampfireDestination.Backing), emptyList<CampfireDestination>().rootedAt(songsOff))
         assertEquals(listOf(CampfireDestination.Songs, CampfireDestination.Settings), listOf(CampfireDestination.Metronome, CampfireDestination.Settings).rootedAt(features()))
         assertEquals(listOf(CampfireDestination.Songs, song), listOf(CampfireDestination.Songs, song).rootedAt(features()))
     }
@@ -220,15 +220,15 @@ internal class FeatureDestinationsTest {
     }
 
     @Test
-    fun `an address with the songs switched off opens on the first tool - its search closed`() {
+    fun `an address with the songs switched off opens on the first screen left - its search closed`() {
         val search = NavigationState(backStack = listOf(CampfireDestination.Songs), isSongsSearchOpen = true, isSetlistsSearchOpen = false, settingsTab = SettingsTab.HOME)
         val tuner = search.copy(backStack = search.backStack + CampfireDestination.Tuner, isSongsSearchOpen = false)
         val songsOff = features(areSongsEnabled = false, areSetlistsEnabled = false)
 
         assertEquals(
-            search.copy(backStack = listOf(CampfireDestination.Metronome), isSongsSearchOpen = false),
+            search.copy(backStack = listOf(CampfireDestination.Backing), isSongsSearchOpen = false),
             search.withoutDisabledFeatures(songsOff),
         )
-        assertEquals(tuner.copy(backStack = listOf(CampfireDestination.Metronome, CampfireDestination.Tuner)), tuner.withoutDisabledFeatures(songsOff))
+        assertEquals(tuner.copy(backStack = listOf(CampfireDestination.Backing, CampfireDestination.Tuner)), tuner.withoutDisabledFeatures(songsOff))
     }
 }

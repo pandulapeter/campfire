@@ -21,7 +21,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songEditor.SongEditorSc
  * The entry of the screen that edits a song's file over its details, the editor (its Backing pane included), a card over
  * the chrome ([cardScreen]) laid out edge to edge, ending above the keyboard ([contentPadding]).
  *
- * [windowSize] and [contentPadding] arrive as states read inside the entry, for the reason toolEntries gives: a value
+ * [windowSize] and [contentPadding] arrive as states read inside the entry, for the reason playingEntries gives: a value
  * captured here would keep the window and the insets the editor was opened with, through a rotation or a resize.
  */
 internal fun EntryProviderScope<CampfireDestination>.songCardEntries(

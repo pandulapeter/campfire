@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.openBacking
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import org.koin.mp.KoinPlatform
@@ -56,10 +57,11 @@ internal class ChromeMetronomeIconTest {
     }
 
     @Test
-    fun `a backing playing leaves the navigation’s Metronome icon at rest`() = runAppTest {
+    fun `a backing playing leaves the navigation’s Metronome icon at rest`() = runAppTest(window = TestWindow.DESKTOP) {
+        // A desktop window's rail lists the Metronome beside the Backing screen, which no button group of the tools covers.
         openBacking()
         settleFor()
-        val icon = hasContentDescription(string(Res.string.metronome)) and hasClickAction()
+        val icon = hasText(string(Res.string.metronome)) and hasClickAction()
         tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }

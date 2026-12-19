@@ -36,22 +36,22 @@ sealed interface CampfireDestination : NavKey {
     sealed interface TopLevel : CampfireDestination {
 
         companion object {
-            val entries: List<TopLevel> get() = listOf(Songs, Setlists, Metronome, Tuner, Backing, Chords, Scales, Settings)
+            val entries: List<TopLevel> get() = listOf(Songs, Setlists, Backing, Metronome, Tuner, Chords, Scales, Settings)
 
             /**
-             * The top level screens that are tools to reach for while playing rather than places the library is read in,
-             * in the order the chrome lists them: where a navigation bar has no room for every top level screen, these are
+             * The top level screens that are tools to reach for while playing rather than places the library is read in or
+             * a backing is made in, in the order the chrome lists them: where a navigation bar has no room for every top level screen, these are
              * the ones it offers behind one Tools item (see `navigationBarItems`).
              */
-            val tools: List<TopLevel> get() = listOf(Metronome, Tuner, Backing, Chords, Scales)
+            val tools: List<TopLevel> get() = listOf(Metronome, Tuner, Chords, Scales)
 
             /** The top level screens the navigation chrome offers, which leaves out those of the features switched off. */
             fun entries(features: FeatureSwitches) = entries.filter { CampfireDestination.isEnabled(it, features) }
 
             /**
              * The screen at the bottom of every back stack, which the app opens on and every Back ends on: the first
-             * top level screen switched on, so the songs while they are on, and otherwise the first tool. Settings,
-             * which no switch takes, is the last one left.
+             * top level screen switched on, so the songs while they are on, and otherwise the Backing screen or the first
+             * tool. Settings, which no switch takes, is the last one left.
              */
             fun home(features: FeatureSwitches) = entries(features).first()
 

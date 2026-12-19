@@ -193,7 +193,7 @@ internal fun CampfireScreens(
         songColumnWidth = songColumnWidth,
     )
     val settingsLayout = PageWidthLayout.of(settledWidth = settledListWidth, contentPadding = shellContentPadding, layoutDirection = layoutDirection)
-    // Read by the tools' and the editor's entries, which are built where nothing they capture is tracked, see toolEntries.
+    // Read by the tools' and the editor's entries, which are built where nothing they capture is tracked, see playingEntries.
     val toolSettingsLayout = rememberUpdatedState(settingsLayout)
     val toolContentPadding = rememberUpdatedState(shellContentPadding)
     val editorWindowSize = rememberUpdatedState(windowSize)
@@ -261,7 +261,7 @@ internal fun CampfireScreens(
                             )
                         }
                     }
-                    toolEntries(
+                    playingEntries(
                         viewModel = viewModel,
                         metadata = navigationMetadata,
                         settingsLayout = toolSettingsLayout,

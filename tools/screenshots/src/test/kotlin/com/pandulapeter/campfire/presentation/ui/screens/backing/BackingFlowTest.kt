@@ -102,7 +102,6 @@ import com.pandulapeter.campfire.presentation.resources.song_details_tempo_incre
 import com.pandulapeter.campfire.presentation.resources.song_editor_discard
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.song_file_remove
-import com.pandulapeter.campfire.presentation.resources.tools
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftText
 import com.pandulapeter.campfire.presentation.ui.backing.BuiltInBackingStyles
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
@@ -305,7 +304,6 @@ internal class BackingFlowTest {
         repeat(2) { pressBack() }
         waitForIdle()
         assertFalse(CampfireDestination.Backing in runOnIdle { viewModel.navigator.backStack.toList() })
-        tap(hasText(string(Res.string.tools)) and hasClickAction())
         val backing = string(Res.string.backing)
         assertTrue(onAllNodes((hasText(backing) or hasContentDescription(backing)) and hasClickAction()).fetchSemanticsNodes().isEmpty())
     }

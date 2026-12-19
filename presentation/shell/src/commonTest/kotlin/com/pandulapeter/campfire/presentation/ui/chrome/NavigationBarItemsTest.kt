@@ -38,7 +38,13 @@ internal class NavigationBarItemsTest {
     fun `a bar with no room for every screen offers the tools behind one item`() {
         assertTrue(areToolsGrouped(NavigationChromeKind.BAR, all, railCapacity = Int.MAX_VALUE))
         assertEquals(
-            listOf(NavigationBarItem.Destination(Songs), NavigationBarItem.Destination(Setlists), NavigationBarItem.Tools, NavigationBarItem.Destination(Settings)),
+            listOf(
+                NavigationBarItem.Destination(Songs),
+                NavigationBarItem.Destination(Setlists),
+                NavigationBarItem.Destination(Backing),
+                NavigationBarItem.Tools,
+                NavigationBarItem.Destination(Settings),
+            ),
             shownItems(all),
         )
     }
@@ -54,7 +60,13 @@ internal class NavigationBarItemsTest {
         assertTrue(areToolsGrouped(NavigationChromeKind.RAIL, all, railCapacity = 7))
         assertTrue(areToolsGrouped(NavigationChromeKind.EXPANDED_RAIL, all, railCapacity = 7))
         assertEquals(
-            listOf(NavigationBarItem.Destination(Songs), NavigationBarItem.Destination(Setlists), NavigationBarItem.Tools, NavigationBarItem.Destination(Settings)),
+            listOf(
+                NavigationBarItem.Destination(Songs),
+                NavigationBarItem.Destination(Setlists),
+                NavigationBarItem.Destination(Backing),
+                NavigationBarItem.Tools,
+                NavigationBarItem.Destination(Settings),
+            ),
             shownItems(all, NavigationChromeKind.RAIL, railCapacity = 6),
         )
     }
@@ -105,7 +117,7 @@ internal class NavigationBarItemsTest {
 
     @Test
     fun `the tools are grouped behind one item which never holds a tool alone`() {
-        assertEquals(listOf(Metronome, Tuner, Backing, Chords, Scales), CampfireDestination.TopLevel.tools)
+        assertEquals(listOf(Metronome, Tuner, Chords, Scales), CampfireDestination.TopLevel.tools)
         assertTrue(areToolsGrouped(NavigationChromeKind.BAR, all - Setlists, railCapacity = Int.MAX_VALUE))
         assertFalse(areToolsGrouped(NavigationChromeKind.BAR, listOf(Songs, Setlists, Scales, Settings), railCapacity = Int.MAX_VALUE))
     }
@@ -115,7 +127,7 @@ internal class NavigationBarItemsTest {
         val grouped = navigationBarItems(all, areToolsGrouped = true).map { it.first }
         val ungrouped = navigationBarItems(all - Tuner, areToolsGrouped = false).map { it.first }
         assertEquals(grouped, ungrouped)
-        assertEquals(NavigationBarItem.Tools, grouped[2])
+        assertEquals(NavigationBarItem.Tools, grouped[3])
     }
 
     @Test
@@ -123,6 +135,6 @@ internal class NavigationBarItemsTest {
         assertEquals(Tuner, toolsItemDestination(current = Tuner, lastTool = Chords, destinations = all))
         assertEquals(Chords, toolsItemDestination(current = Songs, lastTool = Chords, destinations = all))
         assertEquals(Metronome, toolsItemDestination(current = null, lastTool = Metronome, destinations = all))
-        assertEquals(Tuner, toolsItemDestination(current = Settings, lastTool = Chords, destinations = all - Chords - Metronome - Backing))
+        assertEquals(Tuner, toolsItemDestination(current = Settings, lastTool = Chords, destinations = all - Chords - Metronome))
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.songs
@@ -34,7 +35,7 @@ internal class NavigationLabelsTest {
     fun `every navigation label is whole at a large text size in every language`() {
         APP_LANGUAGES.forEach { language ->
             runAppTest(appearance = TestAppearance(language = language, textScale = 1.3f)) {
-                listOf(Res.string.songs, Res.string.setlists, Res.string.tools, Res.string.settings).map { string(it) }.forEach { label ->
+                listOf(Res.string.songs, Res.string.setlists, Res.string.backing, Res.string.tools, Res.string.settings).map { string(it) }.forEach { label ->
                     // The Songs screen names itself too; the bar is the lowest of the clickable places the name is in.
                     val node = onAllNodes(hasText(label) and hasAnyAncestor(hasClickAction()), useUnmergedTree = true)
                         .fetchSemanticsNodes()

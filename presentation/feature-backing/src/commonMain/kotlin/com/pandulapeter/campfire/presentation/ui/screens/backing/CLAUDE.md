@@ -9,8 +9,9 @@
 -->
 # :presentation — ui/screens/backing
 
-- **A main screen among the tools**, gone with Settings → Features' Backing tracks. Its state is the draft
-  (`ui/backing`'s "The draft"), kept on the device; only the menu's saves write into the library.
+- **A main screen of its own**, after Setlists, never behind the Tools item (the owner's), gone with Settings →
+  Features' Backing tracks. Its state is the draft (`ui/backing`'s "The draft"), kept on the device; only the menu's
+  saves write into the library.
 - **Pinned**: the list screens' layout of a pill (Undo, Redo, the click, the menu) and play and stop on the New
   button's spot. Nothing else is pinned (the 360 × 640 dp budget).
 - **One page, all in sight** (the owner's, over tabs): Style and Chart scrolling together; none scrolls by itself.

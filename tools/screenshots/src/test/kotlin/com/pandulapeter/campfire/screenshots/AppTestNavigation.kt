@@ -79,9 +79,13 @@ internal fun AppTestScope.scrollIntoView(matcher: SemanticsMatcher) {
  */
 internal fun AppTestScope.openSettingsTab(tab: String) {
     tap(hasText(string(Res.string.settings)) and hasClickAction())
-    val settingsTab = hasText(tab) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
-    onNode(settingsTab).performScrollTo()
-    tap(settingsTab)
+    // The navigation's items are tabs too, the Backing screen's named as Settings' Backing tab is: Settings' tabs are the
+    // ones at the top.
+    val tabs = onAllNodes(hasText(tab) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+    val settingsTab = tabs[tabs.fetchSemanticsNodes().withIndex().minBy { it.value.boundsInRoot.top }.index]
+    settingsTab.performScrollTo()
+    settingsTab.performTouchInput { click() }
+    waitForIdle()
 }
 
 /**
@@ -182,10 +186,11 @@ internal fun AppTestScope.openTuner() {
     tap(toolButton(string(Res.string.tuner)))
 }
 
-/** Opens the Backing tab of a phone, behind the Tools item of its navigation bar. */
+/** Opens the Backing tab from its item of the navigation bar or rail, below Settings' Backing tab where that shows too. */
 internal fun AppTestScope.openBacking() {
-    tap(hasText(string(Res.string.tools)) and hasClickAction())
-    tap(toolButton(string(Res.string.backing)))
+    val items = onAllNodes(hasText(string(Res.string.backing)) and hasClickAction())
+    items[items.fetchSemanticsNodes().withIndex().maxBy { it.value.boundsInRoot.top }.index].performTouchInput { click() }
+    waitForIdle()
 }
 
 /** A tool's button among the tools, which shows its name only while selected and is named by its description otherwise. */

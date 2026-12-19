@@ -98,23 +98,23 @@ class NavigatorTest {
     }
 
     @Test
-    fun `with the songs switched off a top level screen is put on top of the first tool`() = runTest {
+    fun `with the songs switched off a top level screen is put on top of the first screen left`() = runTest {
         val navigator = navigator(backgroundScope)
-        topLevelDestinations = listOf(CampfireDestination.Metronome, CampfireDestination.Tuner, CampfireDestination.Settings)
+        topLevelDestinations = listOf(CampfireDestination.Backing, CampfireDestination.Tuner, CampfireDestination.Settings)
         navigator.followFeatureSwitches(FeatureSwitches.of(testPreferences().copy(areSongsEnabled = false)))
-        assertEquals(listOf<CampfireDestination>(CampfireDestination.Metronome), navigator.backStack.toList())
+        assertEquals(listOf<CampfireDestination>(CampfireDestination.Backing), navigator.backStack.toList())
         navigator.selectTopLevelDestination(CampfireDestination.Tuner)
-        assertEquals(listOf(CampfireDestination.Metronome, CampfireDestination.Tuner), navigator.backStack.toList())
-        navigator.selectTopLevelDestination(CampfireDestination.Metronome)
-        assertEquals(listOf<CampfireDestination>(CampfireDestination.Metronome), navigator.backStack.toList())
+        assertEquals(listOf(CampfireDestination.Backing, CampfireDestination.Tuner), navigator.backStack.toList())
+        navigator.selectTopLevelDestination(CampfireDestination.Backing)
+        assertEquals(listOf<CampfireDestination>(CampfireDestination.Backing), navigator.backStack.toList())
     }
 
     @Test
-    fun `the songs switched off under the settings screen leave it over the first tool and back on over the songs`() = runTest {
+    fun `the songs switched off under the settings screen leave it over the first screen left and back on over the songs`() = runTest {
         val navigator = navigator(backgroundScope)
         navigator.selectTopLevelDestination(CampfireDestination.Settings)
         navigator.followFeatureSwitches(FeatureSwitches.of(testPreferences().copy(areSongsEnabled = false)))
-        assertEquals(listOf(CampfireDestination.Metronome, CampfireDestination.Settings), navigator.backStack.toList())
+        assertEquals(listOf(CampfireDestination.Backing, CampfireDestination.Settings), navigator.backStack.toList())
         navigator.followFeatureSwitches(FeatureSwitches.of(testPreferences()))
         assertEquals(listOf(CampfireDestination.Songs, CampfireDestination.Settings), navigator.backStack.toList())
     }
