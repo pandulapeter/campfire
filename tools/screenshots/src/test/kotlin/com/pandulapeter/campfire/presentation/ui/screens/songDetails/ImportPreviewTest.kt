@@ -60,6 +60,7 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DOCK_P
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
+import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.opensTempoSheet
 import com.pandulapeter.campfire.screenshots.resourceText
@@ -148,6 +149,24 @@ internal class ImportPreviewTest {
         onNodeWithText(string(Res.string.import_preview_import_as_copy)).performClick()
         waitForLibrary { NUMBERED_COLLISION in songFileNames() }
         assertEquals(original, File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText())
+    }
+
+    @Test
+    fun `a taken name's two buttons that have no room side by side stand one over the other at the card's end`() = runAppTest(
+        pickedFiles = listOf(collision),
+        appearance = TestAppearance(textScale = LARGE_TEXT_SCALE),
+    ) {
+        pickFiles()
+        waitForText(string(Res.string.import_preview_name_taken))
+        val copy = onNode(hasText(string(Res.string.import_preview_import_as_copy)) and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        val replace = onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        assertTrue(replace.top >= copy.bottom || copy.top >= replace.bottom, "The buttons at $copy and $replace are side by side in large text.")
+        assertEquals(copy.right, replace.right, 1f, "The stacked buttons at $copy and $replace do not share the card's end.")
+        // Stacked, they still work: Replace, once confirmed, takes the library's song's place.
+        onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction()).performClick()
+        waitForText(pluralString(Res.plurals.import_replace_title, 1))
+        onNode(hasText(string(Res.string.import_conflicts_replace)) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
+        waitForLibrary { File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText() == resourceText("songs/$COLLISION") }
     }
 
     @Test
@@ -285,3 +304,6 @@ private const val COLLISION = "house_of_the_rising_sun_rewritten.cho"
 private const val COLLISION_TITLE = "House of the Rising Sun"
 private val NUMBERED_COLLISION = File(HOUSE_OF_THE_RISING_SUN).nameWithoutExtension + "_2.cho"
 private const val TIMEOUT_MILLIS = 10_000L
+
+/** Large enough that a phone's preview card has no room for a taken name's two buttons side by side. */
+private const val LARGE_TEXT_SCALE = 1.6f
