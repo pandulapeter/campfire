@@ -13,15 +13,20 @@ import com.pandulapeter.campfire.chordpro.grid.BackingAddition
 import com.pandulapeter.campfire.chordpro.grid.ChordProAddedBacking
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
+import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 
 /**
  * [text] with the lyric section [section] given backing (`ChordProAddedBacking`: a grid matching its chords, else a
  * hidden grid of them labelled [label], played by every section of its chords that plays nothing), its bars counted in
- * the song's meter; [text] itself where nothing was written. The Visual pane's Add backing chip and a part's sheet alike.
+ * the meter in force at the section, which a grid sung over is heard in; [text] itself where nothing was written. The
+ * Visual pane's Add backing chip and a part's sheet alike.
  */
 internal fun withBackingAdded(text: String, section: Int, label: String): String {
-    val beatsPerBar = chartBeatsPerBarOf(BackingDraftReading(text).timeSignature)
+    val reading = BackingDraftReading(text)
+    val block = reading.blocks.indexOfFirst { it.section == section }
+    val meter = timeSignatureOf(reading.blockTimings.getOrNull(block)?.time) ?: reading.timeSignature
+    val beatsPerBar = chartBeatsPerBarOf(meter)
     return writtenOf(text, ChordProAddedBacking.withBackingAdded(text, section, label, beatsPerBar), everywhere = false)
 }
 
@@ -58,7 +63,8 @@ internal fun LaneEdits.barsTaken(section: Int, environment: Int) {
 /**
  * [text] with every lyric section holding chords that plays nothing given backing as [withBackingAdded] gives it, each
  * grid written labelled by [labels] the section's place among the lyric sections that are no recall; [text] itself where
- * nothing was written. The editor's Add backing to every section.
+ * nothing was written. The editor's Add backing to every section, its bars counted in the song's meter, since one grid may
+ * serve sections of several.
  */
 fun withBackingAddedEverywhere(text: String, labels: List<String>): String {
     val beatsPerBar = chartBeatsPerBarOf(BackingDraftReading(text).timeSignature)
