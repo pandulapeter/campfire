@@ -93,8 +93,14 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 With Backing tracks on, never in an import preview; the pager resting on another song stops it. Song details only plays
 a song's styles: they are picked and edited on the song editor's Visual pane alone (`ui/songBacking`).
 
-- **Where the backing's play and stop would be all the dock holds**, it is a small floating button beside the step
-  buttons instead, so that no dock stays for one button.
+- **Its play and stop is the last of the step buttons, never the dock's** (the owner's), whatever the dock's switches:
+  round and in the primary color as the Backing screen's, set apart from the steps. Only on a song with a backing (one
+  that leaves sections out keeps it, since it plays), there from the screen's first frame, then grown and shrunk as the
+  pager turns, the step buttons gliding. Stop, never Pause: it plays from the start, a section's chip from its section.
+  A screen reader hears the part heard in a polite live region only as the backing starts, never per part.
+- **The Metronome and Backing screens' halo** points at it until it is first pressed on the device
+  (`isSongBackingPlayed`; a chip or Space playing only drains it for now), and only on a song whose backing plays every
+  section (`SongBackingPlays.isWhole`), draining as the pager reaches one that does not.
 - **A section's play chip plays the song from there, once**: after its last bar the backing stops by itself, never round
   to its start. Pressed while the song plays, another section's chip moves it there at the next bar line, with no
   count-in (the player is in time); only the chip of the section heard shows stop.

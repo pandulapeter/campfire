@@ -18,7 +18,8 @@ import androidx.compose.ui.test.performClick
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
+import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_next_page
 import com.pandulapeter.campfire.presentation.resources.song_details_next_section
@@ -28,14 +29,17 @@ import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonPrimitive
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * With every other Dock switch off the backing's play and stop would be all the dock holds, so there is no dock: the
- * button floats under the next step button, the column's last, and plays and stops the backing as the dock's did.
+ * The backing's play and stop is the last of the step buttons whatever the dock holds, under the next one, the click's
+ * button staying the click's; its first press is remembered on the device, which ends its halo; a song with no backing
+ * has none.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingFloatingButtonTest {
@@ -50,27 +54,49 @@ internal class SongBackingFloatingButtonTest {
             "areScaleSuggestionsEnabled" to JsonPrimitive(false),
         ),
     ) {
+        playAndStopFromFloatingButton()
+    }
+
+    @Test
+    fun `beside the tempo chip the backing’s button stands there too and its first press is remembered`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        assertEquals(false, storedPreferences()["isSongBackingPlayed"]?.jsonPrimitive?.boolean ?: false)
+        playAndStopFromFloatingButton()
+        onNode(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()).assertExists("The click's button was lost.")
+        waitForLibrary { storedPreferences()["isSongBackingPlayed"]?.jsonPrimitive?.boolean == true }
+    }
+
+    @Test
+    fun `a song with no backing has no backing button`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to "{title: $TITLE}\n\n{start_of_verse}\nWords with no chords\n{end_of_verse}\n".encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText("Words with no chords", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        waitForIdle()
+        onNode(playButton()).assertDoesNotExist()
+    }
+
+    private fun AppTestScope.playAndStopFromFloatingButton() {
         tap(hasText(TITLE) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playButton()).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
-        // The section chips play the backing too, under the same name; the floating button is the one at the end edge.
-        val plays = onAllNodes(playButton()).fetchSemanticsNodes()
-        val playIndex = plays.indices.maxBy { plays[it].boundsInRoot.right }
-        val play = plays[playIndex].boundsInRoot
+        val play = onNode(playButton()).fetchSemanticsNode().boundsInRoot
         val next = onAllNodes(nextButton()).fetchSemanticsNodes().single().boundsInRoot
         assertEquals(next.right, play.right, 1f, "The backing's button is not in the step buttons' column.")
         assertTrue(play.top >= next.bottom, "The backing's button is not under the next button.")
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
-        onAllNodes(playButton())[playIndex].performClick()
+        onNode(playButton()).performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
         metronome.beat(beatIndex = 0, accompanimentBar = 0)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(stopButton()).fetchSemanticsNodes().isNotEmpty() }
+        // The section chip heard shows stop under the same name; the floating button is the one at the end edge.
         val stops = onAllNodes(stopButton()).fetchSemanticsNodes()
         onAllNodes(stopButton())[stops.indices.maxBy { stops[it].boundsInRoot.right }].performClick()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
     }
 
-    private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
+    private fun AppTestScope.playButton() = hasContentDescription(string(Res.string.song_details_backing_play_from_start)) and hasClickAction()
 
     private fun AppTestScope.stopButton() = hasContentDescription(string(Res.string.song_details_backing_stop)) and hasClickAction()
 

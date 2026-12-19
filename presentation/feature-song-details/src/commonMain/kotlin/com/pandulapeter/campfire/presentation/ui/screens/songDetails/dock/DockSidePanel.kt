@@ -85,7 +85,7 @@ internal fun DockSidePanel(
     ) {
         val endInset = contentPadding.calculateEndPadding(LocalLayoutDirection.current)
         val bottomInset = if (hasPagerBar) 0.dp else contentPadding.calculateBottomPadding()
-        val hasTempo = dock.rows.hasEndControl
+        val hasTempo = dock.rows.hasTempo
         PanelInstrumentPill(
             modifier = Modifier
                 .padding(end = endInset)
@@ -140,11 +140,11 @@ internal fun DockSidePanel(
             ) { page ->
                 val tempo = rememberLastOf(dock.contents[page]?.tempo)
                 // The last one, so that it shrinks away as it was once the rows have none.
-                rememberLastOf(dockEndControlOf(rows = dock.rows, tempo = tempo, backing = metronome.backing, fileName = dock.songKey))?.let { end ->
+                rememberLastOf(tempo?.takeIf { dock.rows.hasTempo })?.let { end ->
                     // As wide as the instrument pill over the diagrams, so that the panel's controls make one column.
-                    DockEndControlChip(
+                    DockTempoChip(
                         modifier = Modifier.fillMaxWidth(),
-                        control = end,
+                        tempo = end,
                         metronome = metronome,
                         height = layout.tallTempoChipHeight,
                         isTall = true,

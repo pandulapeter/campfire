@@ -9,24 +9,28 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
-import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayMark
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisibility
-import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.rememberBackingButtonState
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 
 /**
- * The song's backing's play and stop where it would be all the dock holds (`DockRows.isBackingButtonFloating`): a small
- * floating button beside the step buttons, so that no dock stays on the screen for one button. It is the dock's
- * `DockBackingChip` in every other way, filled as the auto scroll's play button is, so that it reads as something that
- * plays rather than as one more step; it comes and goes with the song's backing ([isVisible]) as the step buttons do.
+ * The song's backing's play and stop, the screen's own for every song with a backing whatever the dock holds, never the
+ * dock's (whose tempo chip's play and stop is the click's alone): the last of the step buttons. Round and filled in the
+ * primary color, as the Backing screen's play button is, which sets it apart from the step buttons beside it and reads
+ * as what plays. It is there from the screen's first frame where the song has a backing, then comes and goes with the
+ * song's backing ([isVisible]) as the pager turns, the step buttons giving way. A press tells [onPressed] (which ends its
+ * halo for good, `SongBackingInvitation`), and [onCentered] hears where its middle is in the window.
  */
 @Composable
 internal fun SongBackingButton(
@@ -34,23 +38,32 @@ internal fun SongBackingButton(
     isVisible: Boolean,
     backing: SongBackingControls,
     fileName: String,
+    onPressed: () -> Unit,
+    onCentered: (Offset) -> Unit,
 ) = FloatingControlVisibility(
     modifier = modifier,
     isVisible = isVisible,
-    shape = FloatingActionButtonDefaults.smallShape,
+    isFirstShownAtOnce = true,
+    shape = CircleShape,
 ) {
-    val button = rememberBackingButtonState(backing, fileName, breadcrumb = "Song details: floating backing button played")
-    val colors = IconButtonDefaults.filledIconButtonColors()
+    val button = rememberBackingButtonState(backing, fileName, breadcrumb = "Song details: backing button played")
+    val colorScheme = MaterialTheme.colorScheme
     CampfireTooltip(label = button.label, shortcut = button.shortcut) {
         SongFloatingButton(
-            modifier = Modifier.semantics {
-                contentDescription = button.label
-                button.stateSemantics(this)
-            },
+            modifier = Modifier
+                .onGloballyPositioned { onCentered(it.boundsInRoot().center) }
+                .semantics {
+                    contentDescription = button.label
+                    button.stateSemantics(this)
+                },
             isEnabled = true,
-            onClick = button.onClick,
-            containerColor = colors.containerColor,
-            contentColor = colors.contentColor,
+            onClick = {
+                onPressed()
+                button.onClick()
+            },
+            shape = CircleShape,
+            containerColor = colorScheme.primary,
+            contentColor = colorScheme.onPrimary,
         ) {
             BackingPlayMark(state = button.state, size = BACKING_MARK_SIZE)
         }

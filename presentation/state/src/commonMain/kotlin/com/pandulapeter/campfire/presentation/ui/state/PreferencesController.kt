@@ -179,6 +179,9 @@ class PreferencesController(
     /** [rememberMetronomePlayed] for the Backing screen. */
     fun rememberBackingPlayed() = changeUserPreferences { copy(isBackingPlayed = true) }
 
+    /** [rememberMetronomePlayed] for song details' play button of a song's backing, once it is first pressed. */
+    fun rememberSongBackingPlayed() = changeUserPreferences { copy(isSongBackingPlayed = true) }
+
     fun setMetronomeEnabled(value: Boolean) = changeUserPreferences { copy(isMetronomeEnabled = value) }
 
     fun setTunerEnabled(value: Boolean) = changeUserPreferences { copy(isTunerEnabled = value) }

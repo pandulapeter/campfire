@@ -232,7 +232,7 @@ internal fun SongPages(
             fontScale = { if (isFollowingGesture) fontScaleController.fontScale else fontScaleController.settledFontScale },
             lineSpacing = LineSpacing.scaleOf(userPreferences?.lineSpacing ?: 0),
             // A setlist's step buttons, and the backing's floating one, stand beside every song, whether it scrolls or not.
-            keepsStepButtonInset = canPage || dock.rows.isBackingButtonFloating,
+            keepsStepButtonInset = canPage || dock.rows.hasBackingButton,
             // One set per song, wherever it is opened from: folding is how this reader reads it, not how the
             // setlist has the band play it.
             foldedSections = folds.sections,

@@ -173,7 +173,7 @@ private fun DockRowsOf(
     )
     ScrollWithDockOrder(order = order.cells, isKnown = true, scrollState = stripScroll, target = { 0 })
     val tempo = rememberLastOf(content?.tempo)?.takeIf { rows.hasTempo }
-    val end = dockEndControlOf(rows = rows, tempo = tempo, backing = metronome.backing, fileName = songKey)
+    val end = tempo?.takeIf { rows.hasTempo }
     val chordDiagrams = rememberLastOf(content?.chordDiagrams)?.takeIf { rows.hasInstrumentCard }
     val panelPart = parts.firstOrNull { it == DockPart.METRONOME_PANEL || it == DockPart.METRONOME_PANEL_WITH_CARD }
     if (panelPart != null) {

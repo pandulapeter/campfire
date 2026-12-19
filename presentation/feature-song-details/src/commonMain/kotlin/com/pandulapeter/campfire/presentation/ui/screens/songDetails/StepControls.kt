@@ -94,10 +94,9 @@ import org.jetbrains.compose.resources.painterResource
  * A song that scrolls by itself ([isNudging]) keeps the buttons, which nudge it there and still go on to the songs beside
  * it, but not the dots, whose room the controls of the scroll take (`AutoScrollControls`).
  *
- * Where the song's backing would be all the dock holds ([hasBackingButton]), its [backingButton] floats as their very last
- * control, in the bottom end corner: in the column under the next button, in the row after the button at the screen's
- * end. Its room opens and closes as it comes and goes, the buttons, the dots, and the controls of a song scrolling by
- * itself giving way.
+ * Where the song has a backing ([hasBackingButton]), its [backingButton] is their very last control, in the bottom end
+ * corner: in the column under the next button, in the row after the button at the screen's end. Its room opens and
+ * closes as it comes and goes, the buttons, the dots, and the controls of a song scrolling by itself giving way.
  */
 @Composable
 internal fun BoxScope.StepControls(

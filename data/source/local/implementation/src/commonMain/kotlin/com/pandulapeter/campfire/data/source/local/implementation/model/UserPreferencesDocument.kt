@@ -116,6 +116,7 @@ internal data class UserPreferencesDocument(
     val isChristmasCardDismissed: Boolean = false,
     val isMetronomePlayed: Boolean = false,
     val isBackingPlayed: Boolean = false,
+    val isSongBackingPlayed: Boolean = false,
     val lastUpdateCheckEpochDay: Long? = null,
     val latestUpdateVersion: String? = null,
     val dismissedUpdateVersion: String? = null,

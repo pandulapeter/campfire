@@ -20,7 +20,7 @@
   `randomPicksSeed`, `seenWhatsNewVersions`, `isOnboardingPending` (default false so old installations skip
   onboarding), `demoLibraryContentHashes` (sync prefers the cloud's copy of an untouched demo file), `songOpens` /
   `isSpreadTheWordShown` (asked once per device), `isChristmasCardDismissed`, `isMetronomePlayed` / `isBackingPlayed`
-  (the halo around a play button, until its screen first plays), and `updateCheck` (the day the update check last had an answer, once
+  (the halo around a play button, until its screen first plays) / `isSongBackingPlayed` (until song details' backing button is first pressed), and `updateCheck` (the day the update check last had an answer, once
   per installation and UTC day, the version it named, and the version dismissed and when). Song filters are never
   stored.
 - `instrument` ids are the tuner's standard tuning ids and, for the five with shapes, `:libs:chordpro`'s; `ofTuningId`

@@ -88,12 +88,9 @@ itself starting at its first line. The first section's key and capo are the app 
 - **Play / stop is the metronome mark**, never a play mark, which a section's backing and auto scroll already draw on
   the screen (the owner's): it swings only while the click itself ticks (not under a backing whose clicks are silenced),
   and says it sounds without the visual beat too. The mark is drawn only there, never again before the number.
-- **While the song's backing sounds** play / stop is the backing's stop, the screen's one pinned control stopping
-  whatever plays; the click is then the Tempo sheet's. A screen reader hears the part heard in a polite live region only
-  until the backing moves on, so it is announced once as it starts, never per beat or per part.
-- **With the metronome off** the tempo chip's place holds the backing's own play / stop for every song with a backing,
-  playing or not, so nothing pops in as it starts. **Where it would be all the dock holds** there is no dock: it floats
-  beside the step buttons instead (`../CLAUDE.md`).
+- **The click and the backing never share a button** (the owner's): the tempo chip's play / stop is the click's alone,
+  under a backing sounding or silencing its clicks. The backing's play and stop is never the dock's, whatever its
+  switches (`../CLAUDE.md`).
 - **The scale chips**: a group none of whose sections has a line on the screen is faded back as the diagrams are, still
   opening their sheets. The home group is one like the others. Nothing fades while no range is known, nor on a screen no
   group holds a section of.

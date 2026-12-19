@@ -19,8 +19,10 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
 import com.pandulapeter.campfire.chordpro.grid.ChordProPlays
 import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
+import com.pandulapeter.campfire.chordpro.grid.PlayedGrid
 import com.pandulapeter.campfire.chordpro.grid.PlayedTab
 import com.pandulapeter.campfire.chordpro.grid.PlayedTune
+import com.pandulapeter.campfire.chordpro.grid.SongPlay
 import com.pandulapeter.campfire.chordpro.grid.TunePiece
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
@@ -50,6 +52,8 @@ import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
  *   ([ChordProTunes.piecesOf]), by which a page's section finds it.
  * @param tunePieces The pieces each of [tunes] is drawn as, by its environment.
  * @param tuneStyles The style each of [tunes] names in its own style line (null for none), by its environment.
+ * @param isWhole Whether the backing plays every section of the song ([isEverySectionPlayed]), where song details invites
+ *   the reader to its play button.
  */
 @Immutable
 data class SongBackingPlays(
@@ -66,6 +70,7 @@ data class SongBackingPlays(
     val tuneTexts: Map<String, TuneText> = emptyMap(),
     val tunePieces: Map<Int, List<TunePiece>> = emptyMap(),
     val tuneStyles: Map<Int, String?> = emptyMap(),
+    val isWhole: Boolean = false,
 ) {
 
     /** The tune a drawn text is of, by its [environment], and where in the tune's whole text it starts ([at]). */
@@ -120,7 +125,32 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
         tuneTexts = written?.let { tuneTextsOf(it, tunes.keys) }.orEmpty(),
         tunePieces = written?.let(ChordProTunes::piecesOf)?.withIndex()?.filter { it.index in tunes }?.associate { it.index to it.value }.orEmpty(),
         tuneStyles = if (tunes.isEmpty()) emptyMap() else ChordProTunes.stylesOf(text).withIndex().filter { it.index in tunes }.associate { it.index to it.value },
+        isWhole = isEverySectionPlayed(read, plays),
     )
+}
+
+/**
+ * Whether [plays] reach every section of [song] that holds a line: sung over what one of them plays, or holding a grid, a
+ * tab, or a tune one of them plays where it is written. The rest of a section cut in two goes with its first piece, and a
+ * recalled chorus with the chorus it repeats.
+ */
+internal fun isEverySectionPlayed(song: ChordProSong, plays: List<SongPlay>): Boolean {
+    val sung = plays.mapNotNullTo(mutableSetOf()) { it.sung }
+    val atPlace = plays.filter { it.sung == null }
+    val grids = atPlace.filter { it.source is PlayedGrid }.mapTo(mutableSetOf()) { it.source.environment }
+    val tabs = atPlace.filter { it.source is PlayedTab }.mapTo(mutableSetOf()) { it.source.environment }
+    val tunes = atPlace.filter { it.source is PlayedTune }.mapTo(mutableSetOf()) { it.source.environment }
+    return song.blocks.all { block ->
+        block !is ChordProBlock.Section || block.isContinuation || block.lines.isEmpty() || block.sungOver?.ordinal in sung ||
+            block.lines.any { line ->
+                when (line) {
+                    is ChordProLine.Grid -> line.environment in grids
+                    is ChordProLine.Tab -> line.environment in tabs
+                    is ChordProLine.Verbatim -> line.tune in tunes
+                    else -> false
+                }
+            }
+    }
 }
 
 /**

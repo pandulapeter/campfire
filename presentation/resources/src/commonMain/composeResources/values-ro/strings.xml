@@ -2122,6 +2122,7 @@
     <string name="style_default_automatic_instead">Automat, deoarece „%1$s” nu este în %2$s</string>
     <string name="backing_songs_style_automatic_note">Cântecul nu are un stil implicit, așa că părțile fără un stil propriu cântă stilul automat.</string>
     <string name="song_details_backing_play">Pornește acompaniamentul</string>
+    <string name="song_details_backing_play_from_start">Pornește acompaniamentul de la început</string>
     <string name="song_details_backing_stop">Oprește acompaniamentul</string>
     <string name="song_details_backing_heard_part">Se aude: %1$s</string>
     <string name="song_details_backing_style">Stil de acompaniament: %1$s</string>

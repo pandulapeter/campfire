@@ -68,8 +68,8 @@ class SongBackingControls(
 
     /**
      * The name of the part each composed page's backing is heard in (its section's label), by its song's file name: what
-     * the dock's Stop tells a screen reader. Read on every beat, it works the name out only as the part changes; null
-     * while no part is heard (the count-in) or the part has no name.
+     * the backing button's Stop tells a screen reader. Read on every beat, it works the name out only as the part
+     * changes; null while no part is heard (the count-in) or the part has no name.
      */
     val heardParts = mutableStateMapOf<String, () -> String?>()
 

@@ -52,8 +52,8 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
  *
  * A song laid out in one column that scrolls by itself ([SongDetailsSteps.isContinuous]) has no step buttons and no dots: their column
  * holds the controls of the scroll instead ([AutoScrollControls]). Songs turned a column at a time have them in a row
- * along the bottom instead ([StepControls]). Beside them floats the song's backing's play and stop where it would be
- * all the dock holds ([SongBackingButton]).
+ * along the bottom instead ([StepControls]). Their last is the song's backing's play and stop wherever the song has one
+ * ([SongBackingButton]), the halo behind the songs inviting the reader to it ([songBackingInvitation]).
  */
 @Composable
 internal fun SongDetailsPager(
@@ -83,6 +83,7 @@ internal fun SongDetailsPager(
     chordDiagrams: ChordDiagrams?,
     isViewportSettled: () -> Boolean,
     steps: SongDetailsSteps,
+    invitation: SongBackingInvitation = rememberSongBackingInvitation(),
 ) = if (songs.isEmpty()) {
     // The library has not been read yet (or the screen is on its way out, see SongDetailsScreen, or a preview's import
     // is being written under an activity created again), so there is nothing to page through; a pager with no pages
@@ -90,6 +91,7 @@ internal fun SongDetailsPager(
     Box(modifier = modifier.padding(contentPadding), contentAlignment = Alignment.Center) { DelayedLoadingIndicator() }
 } else Box(
     modifier = modifier
+        .songBackingInvitation(invitation = invitation, dock = dock, preferencesController = preferencesController)
         .stepOnTap(
             pagerState = pagerState,
             isMovingFreely = {
@@ -138,7 +140,7 @@ internal fun SongDetailsPager(
     val coroutineScope = rememberCoroutineScope()
     val backing = dock.backing
     val backingFileName = dock.songKey
-    val hasBackingButton = dock.rows.isBackingButtonFloating && backing != null && backingFileName != null
+    val hasBackingButton = dock.rows.hasBackingButton && backing != null && backingFileName != null
     StepControls(
         isNudging = steps.isContinuous,
         isRow = !steps.isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
@@ -155,7 +157,13 @@ internal fun SongDetailsPager(
         hasBackingButton = hasBackingButton,
         backingButton = {
             if (backing != null && backingFileName != null) {
-                SongBackingButton(isVisible = hasBackingButton, backing = backing, fileName = backingFileName)
+                SongBackingButton(
+                    isVisible = hasBackingButton,
+                    backing = backing,
+                    fileName = backingFileName,
+                    onPressed = preferencesController::rememberSongBackingPlayed,
+                    onCentered = { invitation.buttonCenter = it },
+                )
             }
         },
     )

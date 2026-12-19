@@ -59,12 +59,12 @@ internal fun dockPartsOf(rows: DockRows, layout: DockLayout?): Set<DockPart> {
     when (layout.controls) {
         DockControlsPlace.PAGER_BAR -> return scaleRow + setOfNotNull(
             DockPart.PAGER_BAR_CARD.takeIf { rows.hasInstrumentCard },
-            DockPart.PAGER_BAR_TEMPO.takeIf { rows.hasEndControl },
+            DockPart.PAGER_BAR_TEMPO.takeIf { rows.hasTempo },
         )
         DockControlsPlace.OWN_ROW -> return scaleRow + setOfNotNull(
             DockPart.CONTROLS_ROW,
             DockPart.CONTROLS_ROW_CARD.takeIf { rows.hasInstrumentCard },
-            DockPart.CONTROLS_ROW_TEMPO.takeIf { rows.hasEndControl },
+            DockPart.CONTROLS_ROW_TEMPO.takeIf { rows.hasTempo },
         )
         DockControlsPlace.ROW -> Unit
     }
@@ -75,7 +75,7 @@ internal fun dockPartsOf(rows: DockRows, layout: DockLayout?): Set<DockPart> {
             DockPart.DIAGRAM_ROW,
             DockPart.DIAGRAM_ROW_CARD.takeIf { rows.hasInstrumentCard },
             if (layout.tier == DockTier.SMALL_DIAGRAMS) DockPart.SMALL_DIAGRAMS else DockPart.FULL_DIAGRAMS,
-            DockPart.DIAGRAM_ROW_TEMPO.takeIf { rows.hasEndControl },
+            DockPart.DIAGRAM_ROW_TEMPO.takeIf { rows.hasTempo },
         )
     } else {
         setOfNotNull(
@@ -87,7 +87,7 @@ internal fun dockPartsOf(rows: DockRows, layout: DockLayout?): Set<DockPart> {
                 rows.hasScaleRow -> DockPart.CHIP_ROW_SCALES
                 else -> null
             },
-            DockPart.CHIP_ROW_TEMPO.takeIf { rows.hasEndControl },
+            DockPart.CHIP_ROW_TEMPO.takeIf { rows.hasTempo },
         )
     }
 }

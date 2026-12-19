@@ -63,4 +63,7 @@ internal data class DockContent(
      * song whose only tab is left out of its order, which its chip loops alone.
      */
     val hasBacking get() = model.backingPlays?.heard?.isNotEmpty() == true
+
+    /** Whether that backing plays every section of the song (`SongBackingPlays.isWhole`), where the page has one. */
+    val isBackingWhole get() = hasBacking && model.backingPlays?.isWhole == true
 }

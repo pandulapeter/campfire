@@ -46,8 +46,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
  * inset included where they cover it) and the [panelWidth] the panel takes from its end (the end inset included), each
  * followed as it animates to a new one, which the pages' grid waits for ([isSettled]). Each
  * page composed puts what the dock draws for it in [pages]. The instrument card ends in the tuner where [tuner] is given (the Dock's Tuner switch and the Tuner feature on).
- * [songKey] is the file name of the song the pager is on or heading for, whose backing the dock plays where it has its
- * play and stop ([DockRows.hasBackingButton]), or its floating button plays ([backing], null where the screen plays none).
+ * [songKey] is the file name of the song the pager is on or heading for, whose backing the play and stop beside the step
+ * buttons plays where [rows] have it ([DockRows.hasBackingButton]; [backing], null where the screen plays none).
  */
 internal class SongDockState(
     val rows: DockRows,
@@ -92,8 +92,8 @@ internal class SongDockState(
  * [songText] read ahead of its page, then what its page handed up in [SongDockState.contents], kept in [dockFacts] for
  * the next time), and the window decide it: its rows (the chords with [chordDiagrams] drawn on an
  * instrument with shapes, on one without its instrument card alone, the scale suggestions, the tempo chip with the metronome on, each only where the song has
- * something for it, [DockRows.forSong]; in the tempo chip's place without it, the backing's play and stop where
- * the screen plays backings, [backing]), and whether it is a side panel ([isDockSidePanel], which the reading mode weighs too) or rows under the song, which get as much room as the
+ * something for it, [DockRows.forSong]; and with them, never in the dock, the backing's play and stop where the screen
+ * plays backings, [backing]), and whether it is a side panel ([isDockSidePanel], which the reading mode weighs too) or rows under the song, which get as much room as the
  * reading mode and a setlist's pager bar ([hasPagerBar]) leave them ([dockBudgetOf]) in a window that is not short and
  * outside an import preview ([isImportPreview]), whose card takes the room of a second row. Rows without the pager bar cover the bottom inset of
  * [contentPadding] too, and the panel its end inset.
@@ -121,7 +121,7 @@ internal fun rememberSongDock(
         // An instrument without shapes keeps its card, the way back to one with diagrams, as do the diagrams switched off
         // while the card holds the tuner (rememberChordDiagrams).
         hasInstrumentChip = chordDiagrams != null && chordDiagrams.tuning == null,
-        hasBackingButton = backing != null && !isMetronomeShown,
+        hasBackingButton = backing != null,
     )
     val pages = remember { DockPages() }
     val songKey = songKeyOf(targetPage)
@@ -147,11 +147,7 @@ internal fun rememberSongDock(
     val areControlsCompact = windowSize.width < DOCK_COMPACT_WINDOW_WIDTH
     val controlWidths = DockControlWidths(
         card = chordDiagrams?.takeIf { rows.hasInstrumentCard }?.let { dockLineCardWidth(it, hasTuner = tuner != null) } ?: 0.dp,
-        tempoChip = when {
-            rows.hasTempo -> dockTempoChipWidth()
-            rows.hasBackingButton -> DOCK_BACKING_CHIP_WIDTH
-            else -> 0.dp
-        },
+        tempoChip = if (rows.hasTempo) dockTempoChipWidth() else 0.dp,
     )
     // The rows' width inside their padding, and the pager bar's, which is as wide.
     val rowWidth = windowSize.width - contentPadding.calculateStartPadding(layoutDirection) - endInset - PAGE_HORIZONTAL_PADDING * 2
@@ -174,7 +170,7 @@ internal fun rememberSongDock(
         )?.copy(areControlsCompact = areControlsCompact)
     }
     // Only where the scale chips' width can move the controls, so that nowhere else are they drawn a frame late.
-    val isScalesWidthDeciding = !isSidePanel && !isOneRow && !rows.hasChordRow && rows.hasScaleRow && (rows.hasInstrumentCard || rows.hasEndControl)
+    val isScalesWidthDeciding = !isSidePanel && !isOneRow && !rows.hasChordRow && rows.hasScaleRow && (rows.hasInstrumentCard || rows.hasTempo)
     val panelLayout = remember(rows, rowHeight, isSidePanel) { if (isSidePanel) dockPanelLayoutOf(rows, rowHeight) else null }
     val staged = rememberDockStage(
         rows = rowsUnder,
@@ -228,8 +224,9 @@ private fun rememberSongRows(
         // Read here, in the composition that first needs it: the page, composed as the pager is measured, hands up what
         // it has a frame later, by which time it would have been laid out against the wrong dock.
         val hasChords = hasSongChords(ChordProParser.parse(songText), ChordNotation.STANDARD)
-        // A song of chords plays a backing (its own styles, else the automatic one) as surely as it has scales.
-        facts[songKey] = SongDockFacts(hasChords = hasChords, hasScales = hasChords, hasBacking = hasChords)
+        // A song of chords plays a backing (its own styles, else the automatic one) as surely as it has scales, under
+        // every section where nothing says otherwise.
+        facts[songKey] = SongDockFacts(hasChords = hasChords, hasScales = hasChords, hasBacking = hasChords, isBackingWhole = hasChords)
     }
     if (songKey != null && content != null) {
         val stored = facts[songKey] ?: SongDockFacts()
@@ -238,14 +235,20 @@ private fun rememberSongRows(
             hasScales = content.hasScaleSuggestions ?: stored.hasScales,
             // Only a page asked for its backing says whether it has one.
             hasBacking = if (switchedRows.hasBackingButton) content.hasBacking else stored.hasBacking,
+            isBackingWhole = if (switchedRows.hasBackingButton) content.isBackingWhole else stored.isBackingWhole,
             // The page's own width replaces the guess, so the song opened again starts from what it last was.
             scalesWidth = scalesWidth ?: stored.scalesWidth,
         )
         if (updated != stored) facts[songKey] = updated
     }
     val songFacts = songKey?.let { facts[it] } ?: known.facts
-    val rows = remember(switchedRows, songFacts?.hasChords, songFacts?.hasScales, songFacts?.hasBacking) {
-        switchedRows.forSong(hasChords = songFacts?.hasChords ?: true, hasScales = songFacts?.hasScales ?: true, hasBacking = songFacts?.hasBacking ?: true)
+    val rows = remember(switchedRows, songFacts?.hasChords, songFacts?.hasScales, songFacts?.hasBacking, songFacts?.isBackingWhole) {
+        switchedRows.forSong(
+            hasChords = songFacts?.hasChords ?: true,
+            hasScales = songFacts?.hasScales ?: true,
+            hasBacking = songFacts?.hasBacking ?: true,
+            isBackingWhole = songFacts?.isBackingWhole ?: true,
+        )
     }
     val isWaitingForScales = isWaitingForScales(rows.hasScaleRow, hasContent = content != null, hasPageScales = content?.scaleSuggestions != null)
     val isScalesWidthArriving = isScalesWidthArriving(

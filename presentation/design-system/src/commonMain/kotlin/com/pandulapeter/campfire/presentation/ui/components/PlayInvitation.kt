@@ -25,6 +25,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
@@ -63,16 +64,37 @@ fun Modifier.playInvitation(
     isStopped: Boolean,
     onPlayed: () -> Unit,
     contentPadding: PaddingValues,
+): Modifier = playInvitation(isInvited = isInvited, isStopped = isStopped, onPlayed = onPlayed, isPointing = true) {
+    val fromEnd = (contentPadding.calculateEndPadding(layoutDirection) + NEW_ITEM_BUTTON_END_INSET + NEW_ITEM_BUTTON_SIZE / 2).toPx()
+    Offset(
+        x = if (layoutDirection == LayoutDirection.Ltr) size.width - fromEnd else fromEnd,
+        y = (contentPadding.calculateTopPadding() + NEW_ITEM_BUTTON_TOP_INSET + NEW_ITEM_BUTTON_SIZE / 2).toPx(),
+    )
+}
+
+/**
+ * The halo of [playInvitation] around a button standing anywhere: [buttonCenter] is the button's middle in the
+ * drawing's own coordinates, null while it is not known. Where the button stops being worth pointing at without anything
+ * having played ([isPointing] false: it left, or what it plays leaves something out), the halo drains as it does on a
+ * first play, without [onPlayed], and does not come back on that screen.
+ */
+@Composable
+fun Modifier.playInvitation(
+    isInvited: Boolean,
+    isStopped: Boolean,
+    onPlayed: () -> Unit,
+    isPointing: Boolean,
+    buttonCenter: DrawScope.() -> Offset?,
 ): Modifier {
     if (!LocalIsPlayInvitationShown.current) return this
     val closing = remember { Animatable(0f) }
     // How much of the way from the screen's furthest corner to the button the discs have been drained by: all of it
     // from the start on a screen that has played before or is opened playing, which has no halo.
-    val drained = remember { Animatable(if (isInvited && isStopped) 0f else 1f) }
+    val drained = remember { Animatable(if (isInvited && isStopped && isPointing) 0f else 1f) }
     val currentIsInvited by rememberUpdatedState(isInvited)
     val currentOnPlayed by rememberUpdatedState(onPlayed)
-    LaunchedEffect(isStopped) {
-        if (isStopped && drained.value == 0f) {
+    LaunchedEffect(isStopped, isPointing) {
+        if (isStopped && isPointing && drained.value == 0f) {
             // Each disc shrinks to the size of the next one in and the round starts over, which no eye can tell from
             // discs closing in forever.
             while (true) {
@@ -88,11 +110,7 @@ fun Modifier.playInvitation(
     val color = MaterialTheme.colorScheme.primary
     return drawBehind {
         if (drained.value >= 1f) return@drawBehind
-        val fromEnd = (contentPadding.calculateEndPadding(layoutDirection) + NEW_ITEM_BUTTON_END_INSET + NEW_ITEM_BUTTON_SIZE / 2).toPx()
-        val center = Offset(
-            x = if (layoutDirection == LayoutDirection.Ltr) size.width - fromEnd else fromEnd,
-            y = (contentPadding.calculateTopPadding() + NEW_ITEM_BUTTON_TOP_INSET + NEW_ITEM_BUTTON_SIZE / 2).toPx(),
-        )
+        val center = buttonCenter() ?: return@drawBehind
         // As far as the corner furthest from the button, so that the halo leaves no part of the screen out.
         val reach = hypot(max(center.x, size.width - center.x), max(center.y, size.height - center.y))
         val step = DISC_STEP.toPx()

@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -42,6 +43,7 @@ internal fun SongFloatingButton(
     modifier: Modifier = Modifier,
     isEnabled: Boolean,
     onClick: () -> Unit,
+    shape: Shape = FloatingActionButtonDefaults.smallShape,
     containerColor: Color = FloatingActionButtonDefaults.containerColor,
     contentColor: Color = contentColorFor(containerColor),
     content: @Composable () -> Unit,
@@ -60,7 +62,7 @@ internal fun SongFloatingButton(
             .semantics { role = Role.Button },
         onClick = onClick,
         enabled = isEnabled,
-        shape = FloatingActionButtonDefaults.smallShape,
+        shape = shape,
         color = animatedContainerColor,
         contentColor = animatedContentColor,
     ) {

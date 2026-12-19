@@ -141,7 +141,7 @@ internal class SongTabBackingTest {
         }
     }
 
-    /** The part the dock's Stop names to a screen reader. */
+    /** The part the backing button's Stop names to a screen reader. */
     private fun AppTestScope.heardPart() =
         onAllNodes(stopButton()).fetchSemanticsNodes().lastOrNull()?.config?.getOrNull(SemanticsProperties.StateDescription)
 

@@ -33,7 +33,7 @@ internal fun DockChipRow(
     modifier: Modifier,
     content: DockContent?,
     order: DockRowsOrder,
-    end: DockEndControl?,
+    end: DockTempo?,
     chordDiagrams: ChordDiagrams?,
     metronome: DockMetronome,
     tuner: DockTuner?,
@@ -68,7 +68,7 @@ internal fun DockChipRow(
             @Composable { DockLineCard(chordDiagrams = it, height = layout.rowHeight, tuner = tuner) }
         },
         end = end?.takeIf { DockPart.CHIP_ROW_TEMPO in parts }?.let {
-            @Composable { DockEndControlChip(control = it, metronome = metronome, height = layout.rowHeight) }
+            @Composable { DockTempoChip(tempo = it, metronome = metronome, height = layout.rowHeight) }
         },
         isStartShown = DockPart.CHIP_ROW_CARD in visible,
         isEndShown = DockPart.CHIP_ROW_TEMPO in visible,

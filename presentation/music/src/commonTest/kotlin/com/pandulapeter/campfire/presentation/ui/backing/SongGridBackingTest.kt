@@ -128,6 +128,18 @@ class SongGridBackingTest {
     }
 
     @Test
+    fun `a backing is whole only where it plays every section of the song`() {
+        val whole = text(
+            "{title: Song}", "",
+            "{start_of_grid: Verse}", "| G . . . |", "{end_of_grid}", "",
+            "{start_of_verse}", "{x_campfire_over: Verse}", "[G]Words", "{end_of_verse}",
+        )
+        assertEquals(true, songBackingPlaysOf(ChordProParser.parse(whole), whole, tabs = null)?.isWhole)
+        val spoken = whole + "\n\n{start_of_bridge}\nSpoken words\n{end_of_bridge}\n"
+        assertEquals(false, songBackingPlaysOf(ChordProParser.parse(spoken), spoken, tabs = null)?.isWhole)
+    }
+
+    @Test
     fun `a section sung over a grid four times counts its bars across the passes and follows a line a pass`() {
         val backing = backingOf(text(*BadMoonSong.lines))!!
         fun heardAt(loopBar: Int) = backing.sungLines.heardAt(backing.heardAt(loopBar)!!, fraction = 0.5)

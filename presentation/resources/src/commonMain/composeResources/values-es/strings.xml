@@ -2052,6 +2052,7 @@
     <string name="style_default_automatic_instead">Automático, porque «%1$s» no está en %2$s</string>
     <string name="backing_songs_style_automatic_note">La canción no tiene un estilo predeterminado, así que las partes sin uno propio tocan el automático.</string>
     <string name="song_details_backing_play">Reproducir el acompañamiento</string>
+    <string name="song_details_backing_play_from_start">Reproducir el acompañamiento desde el principio</string>
     <string name="song_details_backing_stop">Detener el acompañamiento</string>
     <string name="song_details_backing_heard_part">Sonando: %1$s</string>
     <string name="song_details_backing_style">Estilo de acompañamiento: %1$s</string>

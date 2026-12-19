@@ -2063,6 +2063,7 @@
     <string name="style_default_automatic_instead">خودکار، چون «%1$s» در %2$s نیست</string>
     <string name="backing_songs_style_automatic_note">آهنگ سبک پیش‌فرض ندارد، پس بخش‌هایی که سبک خودشان را ندارند سبک خودکار را می‌نوازند.</string>
     <string name="song_details_backing_play">پخش همراهی</string>
+    <string name="song_details_backing_play_from_start">پخش همراهی از ابتدا</string>
     <string name="song_details_backing_stop">توقف همراهی</string>
     <string name="song_details_backing_heard_part">در حال پخش: %1$s</string>
     <string name="song_details_backing_style">سبک همراهی: %1$s</string>

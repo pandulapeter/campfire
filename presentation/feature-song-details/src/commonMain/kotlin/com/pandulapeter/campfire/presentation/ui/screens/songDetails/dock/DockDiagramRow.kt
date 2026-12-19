@@ -29,7 +29,7 @@ internal fun DockDiagramRow(
     modifier: Modifier,
     content: DockContent?,
     order: DockRowsOrder,
-    end: DockEndControl?,
+    end: DockTempo?,
     chordDiagrams: ChordDiagrams?,
     metronome: DockMetronome,
     tuner: DockTuner?,
@@ -63,7 +63,7 @@ internal fun DockDiagramRow(
         },
         end = end?.takeIf { DockPart.DIAGRAM_ROW_TEMPO in parts }?.let {
             @Composable {
-                DockEndControlChip(control = it, metronome = metronome, height = layout.tallTempoChipHeight, isTall = true, isCompact = layout.areControlsCompact)
+                DockTempoChip(tempo = it, metronome = metronome, height = layout.tallTempoChipHeight, isTall = true, isCompact = layout.areControlsCompact)
             }
         },
         isStartShown = DockPart.DIAGRAM_ROW_CARD in visible,
