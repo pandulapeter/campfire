@@ -24,8 +24,8 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The pattern's length in the step grid's footer: "4 bars", a bar taken from or added to its end by each press
- * ([withPatternBars]), up to [MAX_STEPPED_PATTERN_BARS]. It names the longest pattern's length whatever it is, so a
- * longer one written by hand is still shortened here. The number is not typed: every digit on the way to it would be a
+ * ([withPatternBars]), up to [MAX_STEPPED_PATTERN_BARS]. It names the grid's length whatever it is, as many bars as
+ * are drawn, so a longer one written by hand is still shortened here. The number is not typed: every digit on the way to it would be a
  * length of its own, and typing 12 would first cut the pattern to its first bar.
  */
 @Composable

@@ -98,6 +98,51 @@ class StepGridTest {
     }
 
     @Test
+    fun `tracks of two and three bars make a grid of six where every column is the bar each track plays`() {
+        val grid = stepGridOf(style("kick: x . . . | . x . .", "snare: x . . . | . x . . | . . x ."))
+        assertEquals(6, grid.bars)
+        val (kick, snare) = grid.tracks
+        assertEquals(listOf(true, true), listOf(kick.fitsGrid, snare.fitsGrid))
+        assertEquals(List(6) { kick.bars!![it % 2] }, kick.rowOf(grid.bars))
+        assertEquals(List(6) { snare.bars!![it % 3] }, snare.rowOf(grid.bars))
+    }
+
+    @Test
+    fun `the grid spans the least common multiple of the patterns and the longest one past its limit`() {
+        assertEquals(1, gridBarsOf(emptyList()))
+        assertEquals(4, gridBarsOf(listOf(1, 2, 4)))
+        assertEquals(12, gridBarsOf(listOf(3, 4, 6)))
+        assertEquals(48, gridBarsOf(listOf(3, 16)))
+        assertEquals(16, gridBarsOf(listOf(5, 16)))
+        assertEquals(40, gridBarsOf(listOf(40, 20)))
+    }
+
+    @Test
+    fun `an edit on a repeated bar of a two bar track in a grid of six keeps how it loops`() {
+        val original = style("kick: x . . . | . x . .", "snare: x . . . | . x . . | . . x .")
+        val grid = stepGridOf(original)
+        val edited = original.withCell(grid, track = 0, bar = 3, step = 3, change = { hit })
+        val bars = (edited.tracks[0].pattern as BackingPattern.Steps).bars
+        assertEquals(6, bars.size)
+        assertEquals(listOf(rest, hit, rest, hit), bars[3])
+        assertEquals((0..5).filter { it != 3 }.map { grid.tracks[0].bars!![it % 2] }, bars.filterIndexed { index, _ -> index != 3 })
+    }
+
+    @Test
+    fun `a repeated bar of a track the grid does not fit edits its pattern’s own bar`() {
+        val sixteen = (1..16).joinToString(" | ") { "x . . ." }
+        val five = (0 until 5).joinToString(" | ") { bar -> List(4) { if (it == bar % 4) "x" else "." }.joinToString(" ") }
+        val original = style("kick: $sixteen", "snare: $five")
+        val grid = stepGridOf(original)
+        assertEquals(16, grid.bars)
+        assertEquals(listOf(true, false), grid.tracks.map { it.fitsGrid })
+        val edited = original.withCell(grid, track = 1, bar = 7, step = 3, change = { hit })
+        val bars = (edited.tracks[1].pattern as BackingPattern.Steps).bars
+        assertEquals(5, bars.size)
+        assertEquals(listOf(rest, rest, hit, hit), bars[2])
+    }
+
+    @Test
     fun `a drum’s list offers a rest a hit and an accent`() {
         assertEquals(listOf(rest, hit, BackingStep.Hit(isAccent = true)), stepChoicesOf(BackingInstrument.KICK))
         assertEquals(BackingStep.Hit(isAccent = true), stepChoiceOf(BackingStep.Hit(isAccent = true), BackingInstrument.SNARE))

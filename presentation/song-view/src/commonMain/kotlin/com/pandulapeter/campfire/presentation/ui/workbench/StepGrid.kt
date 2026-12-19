@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingTrack
 
 /**
  * A style as the step grid draws it: every track at one resolution, [steps] cells a bar, its [bars] one after another in
- * one row.
+ * one row, as many as every track's pattern comes round whole in ([gridBarsOf]).
  *
  * @param beats The beats of a bar, which the cells are grouped by.
  * @param resolutions What the steps per beat offers ([stepResolutionsOf]), empty where the meter allows one only.
@@ -51,6 +51,9 @@ internal data class StepGrid(
  *   plays, and [name] the name of the track it fills in for, which its head names.
  * @param isFilled Whether one of the style's fills plays in place of the track in a bar that plays the fills, where its
  *   row is then not lit.
+ * @param fitsGrid Whether the grid's length holds the track's pattern a whole number of times, so that every column of
+ *   its row is the bar the track plays there: false only in a grid cut short ([gridBarsOf]), where the row lights and
+ *   edits its pattern's own bar rather than the column's.
  *
  * Immutable: its bars are never changed once [stepGridOf] built them, so an edit that left it equal skips its row.
  */
@@ -64,6 +67,7 @@ internal data class StepGridTrack(
     val bars: List<List<BackingStep>>?,
     val isFill: Boolean = false,
     val isFilled: Boolean = false,
+    val fitsGrid: Boolean = true,
 ) {
     /** The cells of the grid's bar [bar], the track's own pattern coming round as often as it fits. */
     fun cellsOf(bar: Int) = bars?.let { it[bar % it.size] }
@@ -97,14 +101,37 @@ internal fun stepGridOf(style: BackingStyle): StepGrid {
             isFilled = !track.isFill && style.tracks.any { it.fills(track) },
         )
     }
+    val bars = gridBarsOf(tracks.map { it.bars?.size ?: 1 })
     return StepGrid(
         steps = steps,
-        bars = tracks.maxOfOrNull { it.bars?.size ?: 1 } ?: 1,
+        bars = bars,
         beats = style.beats,
-        tracks = tracks,
+        tracks = tracks.map { track -> if (bars % (track.bars?.size ?: 1) == 0) track else track.copy(fitsGrid = false) },
         resolutions = stepResolutionsOf(style),
     )
 }
+
+/**
+ * How many bars the grid spans for tracks whose patterns are [lengths] bars long: their least common multiple, as the
+ * arranger loops each track by its own length (`A B` beside `A B C` plays six bars before both start again), so that the
+ * column lit is the bar every row plays and an edit of a repeated bar writes the track out without changing how it
+ * loops. Past [MAX_GRID_BARS], whose cells would all be drawn, it is the longest pattern's length, the rows that do not
+ * fit it lighting and editing their own bars ([StepGridTrack.fitsGrid]).
+ */
+internal fun gridBarsOf(lengths: List<Int>): Int {
+    val longest = lengths.maxOrNull() ?: return 1
+    return lengths.fold(1) { multiple, length ->
+        (multiple / greatestCommonDivisorOf(multiple, length) * length).also { if (it > MAX_GRID_BARS) return longest }
+    }
+}
+
+private tailrec fun greatestCommonDivisorOf(a: Int, b: Int): Int = if (b == 0) a else greatestCommonDivisorOf(b, a % b)
+
+/**
+ * The most bars a grid spans to make its tracks' patterns come round whole: a pattern of three or six bars beside one
+ * of sixteen still fits, at three times the cells the pattern length stepper alone makes.
+ */
+internal const val MAX_GRID_BARS = 3 * MAX_STEPPED_PATTERN_BARS
 
 /**
  * How many of [tracks] before the one at [index] play its instrument (the same written token, so that two tracks of one
@@ -170,13 +197,14 @@ private val STRUMMED = setOf(BackingInstrument.GUITAR, BackingInstrument.UKULELE
  * (a tap stamping the track's current value, a list's choice whatever it held), so that two quick taps on one cell read
  * each other's edit: that track written again at [grid]'s resolution, every other track as it was, so that its line is
  * kept as written. A bar the track has keeps its own number of bars; a bar past them, drawn as its pattern coming round,
- * first writes the track out as long as the grid, so that only the bar touched differs. Unchanged where the track is not
- * editable.
+ * first writes the track out as long as the grid, so that only the bar touched differs, the track looping as before
+ * since the grid holds its pattern whole. Where it does not ([StepGridTrack.fitsGrid]), a repeated bar edits the
+ * pattern's own bar, as written out the track would loop differently. Unchanged where the track is not editable.
  */
 internal fun BackingStyle.withCell(grid: StepGrid, track: Int, bar: Int, step: Int, change: (BackingStep) -> BackingStep): BackingStyle {
     val bars = grid.tracks.getOrNull(track)?.bars ?: return this
     // A fill is one bar, whatever the grid's length.
-    val isRepeat = bar >= bars.size && !grid.tracks[track].isFill
+    val isRepeat = bar >= bars.size && !grid.tracks[track].isFill && grid.tracks[track].fitsGrid
     val written = if (isRepeat) List(grid.bars) { bars[it % bars.size] } else bars
     val barIndex = bar % written.size
     val edited = written.mapIndexed { index, cells ->

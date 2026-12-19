@@ -13,18 +13,23 @@ import androidx.compose.runtime.Immutable
 import kotlin.math.ceil
 import kotlin.math.floor
 
-/** The cell the playhead lights: the grid's bar and the step in it, and whether the bar heard plays the fills ([isFillBar]). */
+/**
+ * The cell the playhead lights: the grid's bar and the step in it, whether the bar heard plays the fills ([isFillBar]),
+ * and the bar into its section ([barIntoSection]), which a row the grid's length does not fit lights by.
+ */
 @Immutable
-internal data class LitStep(val bar: Int, val step: Int, val isFillBar: Boolean = false)
+internal data class LitStep(val bar: Int, val step: Int, val isFillBar: Boolean = false, val barIntoSection: Int = bar)
 
 /**
  * Whether [track]'s cell [step] of its row's bar [bar] is lit: a fill only in a bar that plays the fills, the track a
- * fill replaces not there, as the arranger plays them.
+ * fill replaces not there, as the arranger plays them; a track the grid does not fit ([StepGridTrack.fitsGrid]) at the
+ * bar of its own pattern it plays, as the arranger loops each track by its own length.
  */
-internal fun LitStep.lights(track: StepGridTrack, bar: Int, step: Int) = when {
-    track.isFill -> isFillBar && bar == this.bar && step == this.step
+internal fun LitStep.lights(track: StepGridTrack, bar: Int, step: Int) = step == this.step && when {
+    track.isFill -> isFillBar && bar == this.bar
     isFillBar && track.isFilled -> false
-    else -> bar == this.bar && step == this.step
+    track.fitsGrid -> bar == this.bar
+    else -> bar == barIntoSection.mod(track.bars?.size ?: 1)
 }
 
 /**
@@ -36,7 +41,7 @@ internal fun LitStep.lights(track: StepGridTrack, bar: Int, step: Int) = when {
 internal data class HeardStep(val loopBar: Int, val barIntoSection: Int, val step: Int, val isFillBar: Boolean = false) {
 
     /** The cell of a grid whose pattern is [bars] long, the arranger restarting the pattern where each section starts. */
-    fun litIn(bars: Int) = LitStep(bar = barIntoSection.mod(maxOf(1, bars)), step = step, isFillBar = isFillBar)
+    fun litIn(bars: Int) = LitStep(bar = barIntoSection.mod(maxOf(1, bars)), step = step, isFillBar = isFillBar, barIntoSection = barIntoSection)
 }
 
 /**

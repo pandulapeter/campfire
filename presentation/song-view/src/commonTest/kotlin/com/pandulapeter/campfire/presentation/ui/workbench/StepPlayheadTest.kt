@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
+import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -60,6 +61,16 @@ class StepPlayheadTest {
         assertTrue(elsewhere.lights(filled, bar = 1, step = 3))
         assertTrue(inFillBar.lights(tracks, bar = 1, step = 3))
         assertTrue(elsewhere.lights(tracks, bar = 1, step = 3))
+    }
+
+    @Test
+    fun `a row the grid does not fit lights the bar of its own pattern it plays`() {
+        val fitting = StepGridTrack(index = 0, instrument = BackingInstrument.KICK, written = "kick", name = null, sameInstrumentBefore = 0, bars = List(16) { List(4) { BackingStep.Rest } })
+        val cutShort = fitting.copy(index = 1, bars = List(5) { List(4) { BackingStep.Rest } }, fitsGrid = false)
+        val heard = lit(patternBar = 7, beatIndex = 0, millis = 0, steps = 4, bars = 16)
+        assertTrue(heard.lights(fitting, bar = 7, step = 0))
+        assertTrue(heard.lights(cutShort, bar = 2, step = 0))
+        assertFalse(heard.lights(cutShort, bar = 7, step = 0))
     }
 
     @Test

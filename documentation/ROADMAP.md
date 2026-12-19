@@ -13,9 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## Bugs
 
-- **Step grid of a style whose tracks differ in length**: the grid lights bar `barIntoSection mod grid.bars`, the
-  longest track's pattern, so where the lengths do not divide each other (2 bars and 3 bars) a shorter track's row
-  lights a cell of another bar than the one playing. Fixing it changes how long the grid is.
 - **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0: a
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go

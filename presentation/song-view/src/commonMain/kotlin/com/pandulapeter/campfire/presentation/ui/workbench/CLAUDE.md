@@ -48,9 +48,9 @@ lit, no style, tempo, or Chart heading.
 - **All of a pattern's bars in one sideways row**, a row per track, its head pinned; a cell is at least 33 dp (a bar of
   eight beside the head at 360 dp at the default text size). The rows scroll sideways together, never paged and with
   no overscroll (which would pull one row out of line). A strummed track's cells show the song page's strokes, display
-  only: the file keeps `x u m`. A shorter track is drawn repeated to the longest one's length; editing a repeat writes
-  the track out that long, only the bar touched differing (the owner's). A fill is the exception: the file holds one bar
-  of it, so editing any copy edits that bar.
+  only: the file keeps `x u m`. The grid spans the tracks' least common multiple (each loops by its own), a shorter
+  track drawn repeated; editing a repeat writes the track out that long, only the bar touched differing (the owner's).
+  A fill is the exception: the file holds one bar of it, so editing any copy edits that bar.
 - **One resolution for the whole style**, the coarsest the most tracks it can edit divide into, so a pick sticks. A
   coarser track is spread over it and written back as it was until it is edited; an edit writes that track at the
   grid's resolution, every other line as it was.
