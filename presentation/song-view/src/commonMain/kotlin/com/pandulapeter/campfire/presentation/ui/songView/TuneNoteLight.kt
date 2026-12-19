@@ -45,8 +45,16 @@ data class TuneBeatHeard(
     val isHeld: Boolean,
 ) {
 
-    /** Where the piece writes the notes of the bar. */
-    val barNotes get() = tune.notes.filter { it.bar == bar }.map { it.offset }.inPiece()
+    /**
+     * Where the piece writes the notes of the bar, or, for a bar with no note of its own (a tie held through it, a rest),
+     * those of the nearest bar before it with some: a bar is found on the staff by its notes, and the light staying where
+     * the note held was struck keeps what was played dimmed.
+     */
+    val barNotes: Set<Int>
+        get() {
+            val sounding = if (tune.notes.any { it.bar == bar }) bar else tune.notes.lastOrNull { it.bar < bar }?.bar
+            return tune.notes.filter { it.bar == sounding }.map { it.offset }.inPiece()
+        }
 
     /** Where the piece writes the notes sounding [fraction] of the way through the bar ([tuneNotesHeardAt]). */
     fun notesAt(fraction: Float): Set<Int> {
