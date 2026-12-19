@@ -44,6 +44,10 @@ What's planned for Campfire, grouped by area.
   every section peaks at 465 MB on Android, near the 512 MB many phones allow an app with a large heap. Compose only the
   parts near the screen, keeping what dragging, jumps, and screen readers need of the others.
 - Add ability to make notes / markups on music
+- **A release that finishes sooner** (to be discussed before anything is built): the pipeline keeps its retries and
+  fallbacks, but loses hours to macOS runner shortages, repeats tests that passed, and can skip the Apple stores after
+  their tests pass on a later try; a real test failure on any platform is to block every store.
+  Plan: [release-pipeline.md](plans/release-pipeline.md)
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 
