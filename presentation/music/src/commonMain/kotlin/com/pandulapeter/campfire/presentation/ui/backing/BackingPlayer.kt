@@ -265,6 +265,23 @@ class BackingPlayer(
         }
     }
 
+    /**
+     * Silences the clicks of a backing that plays, one being arranged included, the backing playing on: the song's click
+     * switched off in the Preferences sheet, which leaves the clicks no control on screen while the backing keeps its own.
+     * A click playing while the backing is still being arranged, or left playing by a backing that ended meanwhile, is
+     * stopped (the backing then comes in from silence, as [toggleClick]'s own branch does).
+     */
+    fun silenceClick() = clickDecisions.press { playback ->
+        when {
+            isOnEngine -> if (_isClickSounding.value) toggleClickLayer()
+            else -> {
+                // Forgotten in both cases: a click chosen before would else sound under the backing that comes in from silence.
+                _isClickSounding.value = false
+                if (playback is MetronomePlayback.Playing) metronome.stop()
+            }
+        }
+    }
+
     private fun toggleClickLayer() {
         val isClickSounding = !_isClickSounding.value
         _isClickSounding.value = isClickSounding

@@ -11,20 +11,28 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_style_automatic
 import com.pandulapeter.campfire.presentation.resources.metronome_start
+import com.pandulapeter.campfire.presentation.resources.preferences_page_song
+import com.pandulapeter.campfire.presentation.resources.settings_dock_metronome_description
+import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_style
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_heard_part
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
@@ -32,7 +40,9 @@ import com.pandulapeter.campfire.presentation.resources.song_details_backing_pla
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_resume
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_stop
+import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -113,6 +123,36 @@ internal class SongBackingTest {
     }
 
     @Test
+    fun `switching the dock’s metronome off in the Preferences leaves the song’s backing playing with no click`() = runAppTest {
+        tap(hasText(RISING_SUN_TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(fromStartButton()).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+        // Started over the click, the backing joins it, its clicks sounding.
+        onNode(fromStartButton()).performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { playingPattern(metronome)?.accompaniment != null }
+        assertTrue(playingPattern(metronome)?.isClickSounding == true, "The backing did not join the click.")
+        metronome.beat(beatIndex = 0, accompanimentBar = RISING_SUN_VERSE_BAR)
+
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction())
+        val songPage = hasContentDescription(string(Res.string.preferences_page_song)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+        if (onAllNodes(songPage).fetchSemanticsNodes().isNotEmpty()) tap(songPage)
+        val dockMetronome = hasText(string(Res.string.settings_dock_metronome_description)) and hasClickAction()
+        onNode(dockMetronome).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { playingPattern(metronome)?.isClickSounding == false }
+        assertTrue(playingPattern(metronome)?.accompaniment != null, "Switching the dock's metronome off stopped the backing.")
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(dockMetronome).fetchSemanticsNodes().isEmpty() }
+        onNode(pauseButton()).assertExists("The backing's own button went with the dock's metronome.")
+        onNode(pauseButton()).performSemanticsAction(SemanticsActions.OnClick)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Stopped }
+        mainClock.advanceTimeBy(1_000)
+        assertTrue(metronome.playback.value is MetronomePlayback.Stopped, "A click was left playing once the backing stopped.")
+    }
+
+    @Test
     fun `with backing tracks switched off a grid offers no backing`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         extraPreferences = mapOf("areBackingTracksEnabled" to JsonPrimitive(false)),
@@ -129,6 +169,8 @@ internal class SongBackingTest {
         openSong()
         onNode(playButton()).assertExists("Read only mode took the play button away.")
     }
+
+    private fun playingPattern(metronome: SilentMetronome) = (metronome.playback.value as? MetronomePlayback.Playing)?.pattern
 
     private fun AppTestScope.openSong() {
         tap(hasText(TITLE) and hasClickAction())
@@ -155,6 +197,9 @@ internal class SongBackingTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+
+        /** A bar of House of the Rising Sun's first verse, after its picking pattern and its intro. */
+        const val RISING_SUN_VERSE_BAR = 20
         const val TITLE = "Campfire song backing test"
         const val SONG_PATH = "songs/campfire_tests-song_backing.cho"
         val SONG = """

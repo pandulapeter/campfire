@@ -630,10 +630,92 @@ class BackingPlayerTest {
     }
 
     @Test
+    fun `silencing the clicks of a backing on the engine keeps it playing and its stop stops the engine`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(isClickOfItsOwn = true)
+        player.start(BackingSource(text = draft("C . . .")), isPlayedOnce = true, isTrackMixed = false)
+        player.toggleClick()
+        player.silenceClick()
+        assertTrue(player.isPlaying.value)
+        assertFalse(player.isClickSounding.value)
+        val (pattern, _) = metronome.updates.last()
+        assertNotNull(pattern.accompaniment)
+        assertFalse(pattern.isClickSounding)
+        assertEquals(0, metronome.stops)
+        player.stop()
+        assertEquals(1, metronome.stops)
+    }
+
+    @Test
+    fun `silencing a backing whose clicks are silent changes nothing`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(isClickOfItsOwn = true)
+        player.start(BackingSource(text = draft("C . . .")), isPlayedOnce = true, isTrackMixed = false)
+        val updates = metronome.updates.size
+        player.silenceClick()
+        assertEquals(updates, metronome.updates.size)
+        assertFalse(player.isClickSounding.value)
+        assertTrue(player.isPlaying.value)
+    }
+
+    @Test
+    fun `silencing the clicks while a backing is arranged over a playing click leaves no click when it stops`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(testPreferences().copy(backingCountInBars = 2), arrangingDispatcher = StandardTestDispatcher(testScheduler), isClickOfItsOwn = true)
+        metronome.start(click)
+        player.start(BackingSource(text = draft("C . . .")), isPlayedOnce = true, isTrackMixed = false)
+        player.silenceClick()
+        runCurrent()
+        assertEquals(1, metronome.stops)
+        assertEquals(2, metronome.accompanimentStart()?.countInBars)
+        assertFalse(metronome.starts.last().isClickSounding)
+        assertFalse(player.hasJoinedClick)
+        player.stop()
+        assertTrue(metronome.playback.value is MetronomePlayback.Stopped)
+        assertTrue(metronome.updates.none { it.first.accompaniment == null })
+    }
+
+    @Test
+    fun `a click chosen before is not sounded by a backing silenced while it is arranged`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(arrangingDispatcher = StandardTestDispatcher(testScheduler), isClickOfItsOwn = true)
+        player.toggleClick()
+        metronome.start(click)
+        player.start(BackingSource(text = draft("C . . .")), isPlayedOnce = true, isTrackMixed = false)
+        player.silenceClick()
+        runCurrent()
+        assertFalse(metronome.starts.last().isClickSounding)
+        player.stop()
+        assertTrue(metronome.playback.value is MetronomePlayback.Stopped)
+    }
+
+    @Test
+    fun `a backing stopped before its silencing is decided leaves no click`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(arrangingDispatcher = StandardTestDispatcher(testScheduler), isClickOfItsOwn = true)
+        metronome.start(click)
+        player.start(BackingSource(text = draft("C . . .")), isPlayedOnce = true, isTrackMixed = false)
+        player.silenceClick()
+        player.stop()
+        runCurrent()
+        assertEquals(1, metronome.stops)
+        assertTrue(metronome.playback.value is MetronomePlayback.Stopped)
+    }
+
+    @Test
+    fun `silencing after a song’s backing played out with its clicks stops the click left behind`() = runTest(UnconfinedTestDispatcher()) {
+        val player = player(isClickOfItsOwn = true)
+        metronome.start(click)
+        player.start(BackingSource(text = draft("C . . .")), isPlayedOnce = true, isTrackMixed = false)
+        metronome.endAccompaniment(isClickSounding = true)
+        assertTrue(metronome.playback.value is MetronomePlayback.Playing)
+        player.silenceClick()
+        assertEquals(1, metronome.stops)
+    }
+
+    @Test
     fun `moving a backing that does not play does nothing`() = runTest(UnconfinedTestDispatcher()) {
         player().moveTo(3)
         assertTrue(metronome.updates.isEmpty() && metronome.starts.isEmpty())
     }
+
+    /** The pattern the engine was last started with that carries a loop. */
+    private fun RecordingMetronome.accompanimentStart() = starts.last { it.accompaniment != null }.accompaniment
 
     private fun TestScope.player(
         preferences: UserPreferences = testPreferences(),

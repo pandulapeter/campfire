@@ -24,7 +24,8 @@ with no way on screen to stop it. Four rules stop it, and they are the whole lif
 - `setVisibleDialog`: as the export screen or the tuner sheet is dealt over the song (dialogs to the view model, never
   on the back stack; the tuner also listens through the audio the click plays in).
 - `isSongClickRemoved`: the song's toolbar metronome (or the feature) switched off while the song is on top, which
-  takes its play / stop away.
+  takes its play / stop away; a backing playing there keeps its own button, so only its clicks are silenced
+  (`BackingPlayer.silenceClick`, decided in `ClickDecisions`), a click it was about to join stopped.
 - `onCleared`: the app being left (a finished Activity, not a paused one; one destroyed without finishing, as "Don't
   keep activities" does, keeps its click), where a singleton metronome would otherwise click on, notification and all.
 

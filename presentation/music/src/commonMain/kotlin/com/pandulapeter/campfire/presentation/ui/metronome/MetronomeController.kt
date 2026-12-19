@@ -455,7 +455,8 @@ class MetronomeController(
         // Only what happens from here on: the engine outlives the view model, and a reason from before it was built
         // was said by the one before it.
         metronome.playback.drop(1).collect { playback ->
-            (playback as? MetronomePlayback.Stopped)?.reason?.takeUnless { it == MetronomeStopReason.PAUSED_REMOTELY }?.let { messageSink.sendMessage(Message.MetronomeStopped(it)) }
+            val reason = (playback as? MetronomePlayback.Stopped)?.reason ?: return@collect
+            if (reason != MetronomeStopReason.PAUSED_REMOTELY) messageSink.sendMessage(Message.MetronomeStopped(reason))
         }
     }
 
@@ -472,10 +473,10 @@ class MetronomeController(
         }.distinctUntilChanged().collect(metronome::setStartable)
     }
 
-    /** Stops a song's click as its toolbar's metronome is switched off over it, which takes away the way to stop it. */
+    /** Stops a song's click as its toolbar's metronome is switched off over it, the way to stop it gone; a backing loses only its clicks. */
     private fun startSongClickRule() = scope.launch {
         combine(snapshotFlow { backStack.lastOrNull() }, userPreferences, ::isSongClickRemoved).distinctUntilChanged().collect { isRemoved ->
-            if (isRemoved) stopSound()
+            if (isRemoved) if (backingPlayer.isPlaying.value) backingPlayer.silenceClick() else stopSound()
         }
     }
 

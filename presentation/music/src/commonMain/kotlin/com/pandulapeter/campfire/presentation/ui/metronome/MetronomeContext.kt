@@ -105,7 +105,8 @@ internal fun isMetronomeStartable(top: CampfireDestination?, preferences: UserPr
 
 /**
  * Whether a song is on top whose click [preferences] have taken away, the feature or its toolbar's metronome switched off
- * (in the Preferences sheet over it), which leaves a click played there no way to be stopped.
+ * (in the Preferences sheet over it), which leaves a click played there no way to be stopped; a backing playing there
+ * keeps its own button and plays on with its clicks silenced (`BackingPlayer.silenceClick`).
  */
 internal fun isSongClickRemoved(top: CampfireDestination?, preferences: UserPreferences?) =
     top is CampfireDestination.SongDetails && preferences != null && !(preferences.isMetronomeEnabled && preferences.isDockMetronomeEnabled)
