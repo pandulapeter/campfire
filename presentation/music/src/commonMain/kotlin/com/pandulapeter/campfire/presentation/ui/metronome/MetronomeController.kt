@@ -309,12 +309,6 @@ class MetronomeController(
 
     fun updateBackingMixer(change: BackingMixer.() -> BackingMixer) = backingMixerPreference.update { (it ?: backingMixer.value).change() }
 
-    /** Shows the Backing screen's draft as text or as the step grid over the chart, on this device; one write, a choice of two. */
-    fun setBackingTextShown(isShown: Boolean) {
-        println(if (isShown) "Backing view picked: text" else "Backing view picked: visual")
-        scope.launch { useCases.updateUserPreferences { it.copy(isBackingTextShown = isShown) } }
-    }
-
     /** One write rather than a debounced one, as [setBeatLevels]: a choice among three is never repeated every frame. */
     fun setBackingCountInBars(bars: Int) {
         println("Backing count-in: $bars bars")

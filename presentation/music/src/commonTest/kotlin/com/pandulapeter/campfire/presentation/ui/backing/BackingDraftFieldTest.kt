@@ -30,16 +30,16 @@ class BackingDraftFieldTest {
         draft.update(merge = "tempo") { "$it 1" }
         draft.update(merge = "tempo") { "$it 2" }
         assertEquals(listOf<Pair<String, Any?>>("song 1" to "tempo", "song 1 2" to "tempo"), writes)
-        assertEquals("song 1 2", draft.settled.value)
+        assertEquals("song 1 2", draft.text.value)
         assertFalse(draft.canUndo.value)
         assertNull(draft.undo())
     }
 
     @Test
-    fun `a text the field comes to hold otherwise is the draft at once and settled and writes nothing back`() = runTest(UnconfinedTestDispatcher()) {
+    fun `a text the field comes to hold otherwise is the draft at once and writes nothing back`() = runTest(UnconfinedTestDispatcher()) {
         val draft = fieldDraft()
         assertEquals("undone", draft.follow("undone"))
-        assertEquals("undone", draft.settled.value)
+        assertEquals("undone", draft.text.value)
         assertNull(draft.follow("undone"))
         assertEquals(emptyList<Pair<String, Any?>>(), writes)
     }

@@ -17,9 +17,6 @@ On the Visual pane only the song's own values are pinned: play and stop are the 
 history, and the editor's own stepper is the song's key. With the Backing tracks off: the chart part alone, nothing
 lit, no style, tempo, or Chart heading.
 
-The Text view's Shortcuts rows and search read and write the whole draft (`BackingWholeDraft`, the two areas joined),
-whatever they write split back into the fields, so a header line or a style lands where it belongs.
-
 ## Styles of a song
 
 - **A song's style sheet is built of the same parts, never of flags on `BackingWorkbench`.** A song's styles carry no
@@ -68,8 +65,8 @@ whatever they write split back into the fields, so a header line or a style land
   once never turns later taps into it.
 - **The playhead** is worked out from the last beat heard and the tempo, woken a step at a time and idle on the beat's
   last step (a frame loop never lets a UI test idle); nothing per step from the audio thread, none in the count-in.
-  Read only where drawn: a step recomposes and lays out nothing. Nothing scrolls after it, away from an edit. Text's
-  highlights are read off the main thread from the settled text, none while typing is unsettled; they light the steps
+  Read only where drawn: a step recomposes and lays out nothing. Nothing scrolls after it, away from an edit. The editor's
+  Text pane's highlights are read off the main thread from the settled text, none while typing is unsettled; they light the steps
   of whichever style of the text the bar plays (a section's too, never only the song's), counted finely enough for all.
 - **An edit recomposes only what it changed**: the grid's classes are `@Immutable` and the lit step and the lane's lit
   bar are keyed without the loop (new on every edit), so a cell tap recomposes its own row alone.
@@ -103,7 +100,7 @@ whatever they write split back into the fields, so a header line or a style land
 ## The chord lane
 
 - **Every edit is written into the draft's text** (`LaneEdits`); the bar lit is the beat's. A song's ABC tunes are
-  performed from the settled draft, so a tune is performed again only once typing rests.
+  performed from the draft, which the editor's typing reaches once it rests, so a tune is performed again only then.
 - **A section's meter is its own**: its style pickers offer that meter's styles; the meter pill is the song's,
   refitting only the styles of the song's meter. A section's new meter takes away a style it names that is not of it,
   so its head names what plays; the picks of one opening of its sheet are one undo step, each worked out from the draft

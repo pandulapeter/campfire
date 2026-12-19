@@ -83,8 +83,6 @@ import com.pandulapeter.campfire.presentation.ui.players.WritingFor
  * takes the caret out of the field closes the keyboard under itself on every tap, and the insertion the tap asked
  * for would land wherever the caret used to be.
  *
- * @param shortcuts Which set the rows offer ([EditorShortcuts]): every directive for a song, only what a style and a
- *   chart are written with for a backing draft.
  * @param userPreferences What the Chord shape menu writes a definition with for the instrument picked from it
  *   ([chordShapeInstruments], see `chordShapeInsertion`) and the empty staff the Tab button writes where nothing is
  *   selected ([rememberTabStaff]) are read from, in the field's [notation]; and whether the Backing menu and the
@@ -98,21 +96,19 @@ import com.pandulapeter.campfire.presentation.ui.players.WritingFor
  *   there, and with nothing selected its empty pair waits for words as much as a section does.
  *   A section written only scrolls into view, since it may be further down than what the field shows.
  * @param writingFor Who the editor writes for (Who it’s for, the button ending the first row): every section, grid,
- *   tab, tune, and comment the rows start is written for those players ([writtenFor]). Null where the rows offer no such
- *   setting (a backing draft), which writes for any instrument.
+ *   tab, tune, and comment the rows start is written for those players ([writtenFor]).
  */
 @Composable
 fun EditorToolbar(
     modifier: Modifier = Modifier,
     textFieldState: TextFieldState,
-    shortcuts: EditorShortcuts,
     contentPadding: PaddingValues,
     userPreferences: UserPreferences?,
     notation: UserPreferences.Notation,
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
     typingRequest: TypingRequest,
-    writingFor: WritingFor?,
+    writingFor: WritingFor,
 ) {
     val isBackingShown = userPreferences?.areBackingTracksEnabled != false
     val caretContext by rememberCaretContext(textFieldState, isBackingShown, notation.toChordNotation())
@@ -129,7 +125,7 @@ fun EditorToolbar(
             action()
             return@onInsert
         }
-        val insertion = picked.writtenFor(writingFor?.selector)
+        val insertion = picked.writtenFor(writingFor.selector)
         val textBefore = textFieldState.text.toString()
         val selectionBefore = textFieldState.selection
         val instrument = insertion.chordShapeInstrument
@@ -148,7 +144,7 @@ fun EditorToolbar(
         verticalArrangement = Arrangement.spacedBy(TOOLBAR_GAP),
     ) {
         EditorToolbarRow(
-            groups = metadataInsertions(imagePick?.onAttach, shortcuts) + lineKindInsertions(gridMenu, backingMenu, tabStaff, sheetMusicHeader, imagePick, writingFor, shortcuts),
+            groups = metadataInsertions(imagePick?.onAttach) + lineKindInsertions(gridMenu, backingMenu, tabStaff, sheetMusicHeader, imagePick, writingFor),
             contentPadding = contentPadding,
             onInsert = onInsert,
         )
@@ -162,7 +158,6 @@ fun EditorToolbar(
                     builtIns = builtInStyles,
                     onCell = textFieldState::insertGridCell,
                     onNamedSection = { isNamingSection = true },
-                    shortcuts = shortcuts,
                 ),
                 contentPadding = contentPadding,
                 // Kept while another context's buttons stand in, so that coming back finds the row where it was.
@@ -197,19 +192,10 @@ fun EditorToolbar(
  * them, with the Attach button ([onAttach], left out where it is null) after the links, which it writes beside once the
  * file it picks is kept; the row ends in the [lineKindInsertions].
  * `{new_song}` is left out, since it splits an imported file into several songs and the editor is only ever looking
- * at one of them. A backing draft's [shortcuts] keep only how it is played but the capo, which its written pitch ignores.
+ * at one of them.
  */
 @Composable
-private fun metadataInsertions(onAttach: (() -> Unit)?, shortcuts: EditorShortcuts): List<List<EditorInsertion>> = if (shortcuts == EditorShortcuts.BACKING) {
-    listOf(
-        listOf(
-            EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_key), name = "key"),
-            EditorInsertion.directive(stringResource(Res.string.song_editor_insert_key_change), name = "transpose"),
-            EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_tempo), name = "tempo"),
-            EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_time), name = "time"),
-        ),
-    )
-} else listOf(
+private fun metadataInsertions(onAttach: (() -> Unit)?): List<List<EditorInsertion>> = listOf(
     listOf(
         EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_title), name = "title"),
         EditorInsertion.metadata(stringResource(Res.string.song_editor_insert_artist), name = "artist"),
@@ -266,7 +252,6 @@ private fun metadataInsertions(onAttach: (() -> Unit)?, shortcuts: EditorShortcu
  * [writingFor] names ([writtenFor]), so that of the tabs written one after the other for several instruments each
  * player is shown theirs. A picture ([imagePick]) is a line of its own too, after them. The row ends in Who it’s for
  * ([EditorPlayersButton]), after the comments it mostly marks, setting who what the rows start is for.
- * A backing draft's [shortcuts] keep the Grid and Backing menus alone: nothing on the Backing screen plays or shows the rest.
  */
 @Composable
 private fun lineKindInsertions(
@@ -275,10 +260,9 @@ private fun lineKindInsertions(
     tabStaff: (UserPreferences.Instrument?) -> List<String>,
     sheetMusicHeader: List<String>,
     imagePick: EditorImagePick?,
-    writingFor: WritingFor?,
-    shortcuts: EditorShortcuts,
+    writingFor: WritingFor,
 ): List<List<EditorInsertion>> = listOf(
-    if (shortcuts == EditorShortcuts.BACKING) listOfNotNull(gridInsertion(gridMenu), backingMenu?.let { backingMenuInsertion(it) }) else listOfNotNull(
+    listOfNotNull(
         gridInsertion(gridMenu),
         backingMenu?.let { backingMenuInsertion(it) },
         EditorInsertion.tab(stringResource(Res.string.song_editor_section_tab), staffFor = tabStaff),
@@ -292,7 +276,7 @@ private fun lineKindInsertions(
                 EditorInsertion.comment(stringResource(Res.string.song_editor_insert_comment_box), name = "comment_box"),
             ),
         ),
-        writingFor?.let { EditorInsertion.players(stringResource(Res.string.song_editor_players), it) },
+        EditorInsertion.players(stringResource(Res.string.song_editor_players), writingFor),
     ),
 )
 

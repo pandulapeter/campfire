@@ -48,8 +48,6 @@ import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.PartJumps
 import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
-import com.pandulapeter.campfire.presentation.ui.chordProField.rememberChordProProblems
-import com.pandulapeter.campfire.presentation.ui.chordProToolbar.rememberSheetMusicHeader
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.only
@@ -57,14 +55,12 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * What the Backing screen and the song editor's Visual pane share: the [session]'s text edited and played. Pinned at
- * the top of the Backing screen, the choice of Visual, one page of two parts, the style (its step grid) over the chart
- * (the key, the tempo, and the sections), or Text, the whole text typed into ([VisualTextToggle]), then a floating pill of Undo, Redo, the
- * click, and the [menu] on the search pill's spot (handed the Text side's editing while Text is shown, for its Find,
- * Find and replace, and Shortcuts entries), and play and stop (on the New button's spot, as the Metronome's). The
- * style and the time signature head the style ([BackingStylePart]), scrolling with the page; Text has no need of them,
- * being the whole text, `{time}` and the style included. Every edit is written into the session's ChordPro text
- * (`BackingDraftText`) and, while it plays, reaches the engine from the next beat, the loop keeping its place.
+ * What the Backing screen and the song editor's Visual pane share: the [session]'s text edited and played. The Backing
+ * screen is one page of two parts, the style (its step grid) over the chart (the key, the tempo, and the sections),
+ * under a pinned floating pill of Undo, Redo, the click, and the [menu] on the search pill's spot, and play and stop (on
+ * the New button's spot, as the Metronome's). The style and the time signature head the style ([BackingStylePart]),
+ * scrolling with the page. Every edit is written into the session's ChordPro text (`BackingDraftText`) and, while it
+ * plays, reaches the engine from the next beat, the loop keeping its place.
  *
  * The tempo is the [tempo]'s, given the reading of the text (the Backing screen's alone), beside the chart's key. On a song ([isSong]) the
  * page is Visual alone, headed by its styles (its key being the editor's stepper, its capo, tempo, and time signature the
@@ -88,14 +84,13 @@ fun BackingWorkbench(
     isSong: Boolean,
     isBackingShown: Boolean,
     tempo: (@Composable (reading: BackingDraftReading) -> Unit)?,
-    menu: @Composable (textEditing: BackingTextEditing?) -> Unit = {},
+    menu: @Composable () -> Unit = {},
     contentPadding: PaddingValues,
     chartLead: @Composable () -> Unit = {},
     takeStartPart: () -> Int? = { null },
 ) {
     val player = session.player
     val text by session.draft.text.collectAsStateWithLifecycle()
-    val settledText by session.draft.settled.collectAsStateWithLifecycle()
     val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
     val isClickSounding by player.isClickSounding.collectAsStateWithLifecycle()
     // The song editor sounds no click, so its transport has none.
@@ -108,32 +103,16 @@ fun BackingWorkbench(
     val draft = text ?: return
     val edits = remember(session) { BackingEdits(session) }
     val preferences by userPreferences.collectAsStateWithLifecycle()
-    // Held here as well as written, so that a pick shows at once rather than once the preferences come back.
-    var isTextShown by remember { mutableStateOf(!isSong && preferences?.isBackingTextShown == true) }
-    // What typing has not settled yet is neither read nor played; the Text side alone shows it.
-    val settled = settledText ?: draft
     // After any edit the draft already holds this text's reading, so drawing it parses nothing.
-    val reading = remember(session, settled) { session.draft.readingOf(settled) }
+    val reading = remember(session, draft) { session.draft.readingOf(draft) }
     val editedStyleName by session.editedStyleName.collectAsStateWithLifecycle()
     val style = reading.styleNamed(editedStyleName)
     val grid = remember(style) { style?.let(::stepGridOf) }
-    val textEditing = if (isTextShown) rememberBackingTextEditing(draft) else null
     // Replace… is the groovebox's: a song's chart is the song itself.
     var isChartPickerShown by remember { mutableStateOf(false) }
     val onChartReplace = remember(isSong) { if (isSong) null else ({ isChartPickerShown = true }) }
     // A backing is played along with, both hands on the instrument, as a click is.
     val outer = modifier.fillMaxSize().padding(contentPadding.only(top = true)).then(if (isPlaying) Modifier.keepScreenOn() else Modifier)
-    val transport = @Composable { viewToggle: @Composable () -> Unit ->
-        BackingTopControls(
-            session = session,
-            isPlaying = isPlaying,
-            isClickSounding = isClickSounding,
-            clickBeat = clickBeat,
-            contentPadding = contentPadding.only(start = true, end = true),
-            menu = { menu(textEditing) },
-            viewToggle = viewToggle,
-        )
-    }
     val visualPage = @Composable { padding: PaddingValues, songHead: (@Composable () -> Unit)? ->
         BackingVisualPage(
             scrollState = scrollState,
@@ -175,60 +154,24 @@ fun BackingWorkbench(
         }
     } else {
         Column(modifier = outer) {
-            if (isBackingShown) transport {
-                VisualTextToggle(
-                    isTextShown = isTextShown,
-                    onTextShownChanged = { isShown ->
-                        if (!isShown) edits.nameChordsInStandardNotation()
-                        isTextShown = isShown
-                        controller.setBackingTextShown(isShown)
-                    },
+            if (isBackingShown) {
+                BackingTopControls(
+                    session = session,
+                    isPlaying = isPlaying,
+                    isClickSounding = isClickSounding,
+                    clickBeat = clickBeat,
+                    contentPadding = contentPadding.only(start = true, end = true),
+                    menu = menu,
                 )
             }
-            // Switched at once: the field and the page hold nothing in common to carry over, and fading through both
-            // only delays the side asked for.
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                if (textEditing != null) {
-                    BackingTextSide(textEditing, draft, settled, reading, session, edits, preferences, onChartReplace, contentPadding)
-                } else {
-                    visualPage(contentPadding, null)
-                }
+                visualPage(contentPadding, null)
             }
         }
     }
     if (isChartPickerShown) ChartPickerHost(styles, style, reading, preferences) { isChartPickerShown = false }
 }
 
-/** The Text side: the whole draft typed into ([BackingTextPane]), its problems and the loop's playhead marked in it. */
-@Composable
-private fun BackingTextSide(
-    editing: BackingTextEditing,
-    draft: String,
-    settled: String,
-    reading: BackingDraftReading,
-    session: BackingSession,
-    edits: BackingEdits,
-    preferences: UserPreferences?,
-    onChartReplace: (() -> Unit)?,
-    contentPadding: PaddingValues,
-) = BackingTextPane(
-    editing = editing,
-    draft = draft,
-    onTyped = edits::type,
-    onUndo = { session.undo() },
-    onRedo = { session.redo() },
-    problems = rememberChordProProblems(settled),
-    playhead = rememberTextPlayhead(settled = reading, player = session.player),
-    userPreferences = preferences,
-    sheetMusicHeader = rememberSheetMusicHeader(key = reading.namedKey, time = reading.song.metadata.time),
-    onChartReplace = onChartReplace,
-    contentPadding = contentPadding.only(start = true, end = true, bottom = true),
-)
-
-/**
- * [ChartPickerSheet] over the progressions Campfire ships, moved to the draft's key ([chartSongInKeyOf]), and the
- * library's songs holding a chart, a pick taken into the groovebox's draft.
- */
 @Composable
 private fun ChartPickerHost(
     styles: BackingStyles,

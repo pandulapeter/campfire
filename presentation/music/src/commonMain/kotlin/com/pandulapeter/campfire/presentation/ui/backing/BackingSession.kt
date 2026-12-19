@@ -89,7 +89,7 @@ class BackingSession(
         if (_editedStyleName.value == styleName) return
         println(if (styleName == null) "Backing song's style edited" else "Backing section's style edited")
         setEdited(styleName)
-        if (sourceOf != null || _isEditedLooped.value) draft.settled.value?.let(::heard)
+        if (sourceOf != null || _isEditedLooped.value) draft.text.value?.let(::heard)
     }
 
     /**
@@ -101,7 +101,7 @@ class BackingSession(
         if (sourceOf != null || _isEditedLooped.value == isLooped) return
         println(if (isLooped) "Backing style looped alone" else "Backing style loop ended")
         _isEditedLooped.value = isLooped
-        draft.settled.value?.let(::heard)
+        draft.text.value?.let(::heard)
     }
 
     /** The style edited, renamed from [from] to [to] (a save under another name), still the one edited. */
@@ -223,35 +223,35 @@ class BackingSession(
     /** The style edited, by the name the loop knows it by, where the backing plays it alone ([isEditedLooped]). */
     private fun loopedOf(text: String) = OnlyStyle(draft.readingOf(text).styleNamed(_editedStyleName.value)?.name).takeIf { _isEditedLooped.value }
 
-    /** Plays the draft as it is settled, or stops the backing playing. */
+    /** Plays the draft, or stops the backing playing. */
     fun toggle() {
         if (player.isPlaying.value) {
             player.stop()
         } else {
-            val text = draft.settled.value ?: return
+            val text = draft.text.value ?: return
             player.start(sourceOf(text), isClickHeard = isClickHeard)
         }
     }
 
     /**
-     * Plays the draft as it is settled from the loop's bar [startBar] (a song's section, its play button on the editor's
+     * Plays the draft from the loop's bar [startBar] (a song's section, its play button on the editor's
      * Visual pane), or moves the backing playing there from its next bar line; a tab looping alone ([playTab]), whose bars
      * are none of the song's, gives way to the song started there.
      */
     fun playFrom(startBar: Int) {
         if (player.isPlaying.value && player.loop.value?.onlyTab != null) player.stop()
         if (player.isPlaying.value) return player.moveTo(startBar)
-        val text = draft.settled.value ?: return
+        val text = draft.text.value ?: return
         player.start(sourceOf(text), startBar = startBar, isClickHeard = isClickHeard)
     }
 
     /**
-     * Loops the tab [environment] of the draft as it is settled alone, round and round in its own style or none, from its
+     * Loops the tab [environment] of the draft alone, round and round in its own style or none, from its
      * first bar after the count-in (a tab's chip on the editor's Visual pane where the song does not play it at its place),
      * in place of whatever plays; an edit keeps it looping ([BackingPlayer.update]) until the song is played again.
      */
     fun playTab(environment: Int) {
-        val text = draft.settled.value ?: return
+        val text = draft.text.value ?: return
         val tabs = tabsOf() ?: return
         if (player.isPlaying.value) player.stop()
         _isEditedLooped.value = false

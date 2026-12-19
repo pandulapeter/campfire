@@ -32,9 +32,9 @@ import kotlinx.coroutines.flow.collectLatest
  * one asks about what is unsaved or leaves. The bar's Close stops it on its way out instead (`Navigator.navigateBack`'s
  * `isClosing`), since a press of Close means to leave.
  *
- * Typed text ([isFieldShown]) reaches the draft only once typing rests for [BackingDraft.TYPING_REST_MILLIS], as on the
- * Backing screen's Text side, so that a chord or a bar half typed is neither read nor heard; an undo or a redo of the
- * bar, and any edit while the field is not shown, reach it at once.
+ * Typed text ([isFieldShown]) reaches the draft only once typing rests for [BackingDraft.TYPING_REST_MILLIS], so that a
+ * chord or a bar half typed is neither read nor heard; an undo or a redo of the bar, and any edit while the field is not
+ * shown, reach it at once.
  */
 @Composable
 internal fun FollowFieldAndStopWithEditor(

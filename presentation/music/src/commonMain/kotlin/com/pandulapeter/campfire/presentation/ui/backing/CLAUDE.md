@@ -112,11 +112,9 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   edit's reading of it parse nothing.
 - **Undo and redo**: the last 50 texts, in memory only. An edit naming the previous one's `merge` is one step with it;
   an undo or a redo ends a merge; a new edit clears what could be redone.
-- **Typing** settles (the text the readers and the player take) only once typing rests, so a chord half typed is never
-  heard. A run of typing is one undo step; any other edit settles the draft at once.
-- **The Text view's two areas** (tested): a draft the app writes splits and joins back unchanged; one whose styles a
-  hand scattered comes back with them at the top on its next typing.
-- **A chart taken** replaces the draft's sections, key, tempo, and meter, under the draft's song style.
+- **A chart taken** replaces the draft's sections, key, tempo, and meter, under the draft's song style, its styles
+  kept by their lines (`BackingDraftAreas`, tested): a draft the app writes splits and joins back unchanged; one whose
+  styles a hand scattered comes back with them at the top.
 - **The progressions** (`files/charts/<id>.cho`, tested): nothing stores an id, so a file may change or go.
 
 ## The built-in styles

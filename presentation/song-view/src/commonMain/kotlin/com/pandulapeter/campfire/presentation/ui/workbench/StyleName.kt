@@ -40,7 +40,7 @@ internal fun rememberStyleName(styles: BackingStyles, style: BackingStyle?, orig
 
 /**
  * Whether the groovebox's menu offers Save and whether it can be pressed ([styleSaveEnabledOf]), read from the draft's
- * settled text, as its name and `*` are.
+ * text, as its name and `*` are.
  */
 @Composable
 fun rememberStyleSaveEnabled(styles: BackingStyles, session: BackingSession): Boolean? {
@@ -49,9 +49,7 @@ fun rememberStyleSaveEnabled(styles: BackingStyles, session: BackingSession): Bo
     val songOrigin by session.draft.origin.collectAsStateWithLifecycle()
     val styleOrigins by session.draft.styleOrigins.collectAsStateWithLifecycle()
     val editedStyleName by session.editedStyleName.collectAsStateWithLifecycle()
-    val text by session.draft.text.collectAsStateWithLifecycle()
-    val settled by session.draft.settled.collectAsStateWithLifecycle()
-    val read = settled ?: text
+    val read by session.draft.text.collectAsStateWithLifecycle()
     return remember(read, songOrigin, styleOrigins, editedStyleName, library, builtIns) {
         val reading = read?.let(session.draft::readingOf)
         val style = reading?.styleNamed(editedStyleName)

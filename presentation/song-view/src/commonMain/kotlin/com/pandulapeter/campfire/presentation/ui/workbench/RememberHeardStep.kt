@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.collectLatest
 /**
  * The step being heard, [steps] to a bar of [beats] (as many to a beat in a bar of another meter, counted by the beats
  * of the bar heard: a section in a meter of its own), or none while nothing plays or the count-in does, as a state that
- * only drawing reads (the step grid's cells, the Text side's highlights), so a step recomposes nothing: read in a
+ * only drawing reads (the step grid's cells, the song editor's Text pane's highlights), so a step recomposes nothing: read in a
  * composition, the coroutine's write would recompose every row of the grid once a step. Woken a step at a time, and
  * nothing waits on a frame once the beat's last step is lit: a loop asking for every frame would keep the screen from
  * ever being idle. Only a beat heard, and a loop coming or going, restart the count: every edit makes a new grid and

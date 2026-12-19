@@ -52,7 +52,6 @@ internal fun BackingTopControls(
     clickBeat: MetronomeIconBeat?,
     contentPadding: PaddingValues,
     menu: @Composable () -> Unit,
-    viewToggle: @Composable () -> Unit,
 ) {
     val canUndo by session.draft.canUndo.collectAsStateWithLifecycle()
     val canRedo by session.draft.canRedo.collectAsStateWithLifecycle()
@@ -72,6 +71,5 @@ internal fun BackingTopControls(
         onPlayStop = session::toggle,
         contentPadding = contentPadding,
         menu = menu,
-        viewToggle = viewToggle,
     )
 }

@@ -70,8 +70,7 @@ fun SongValuesRow(
     onOpenSongDefaults: () -> Unit,
 ) {
     val text by session.draft.text.collectAsStateWithLifecycle()
-    val settled by session.draft.settled.collectAsStateWithLifecycle()
-    val read = settled ?: text ?: return
+    val read = text ?: return
     val reading = remember(session, read) { session.draft.readingOf(read) }
     val metadata = reading.song.metadata
     val edits = remember(session) { BackingEdits(session) }

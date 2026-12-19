@@ -89,7 +89,7 @@ fun BackingScreen(
                 onReset = null,
             )
         },
-        menu = { textEditing ->
+        menu = {
             val isSaveEnabled = rememberStyleSaveEnabled(styles = styles, session = session)
             // Read only mode hides the library's writes; New style and Start over change only the draft, the device's.
             val isReadOnly by styles.isLibraryReadOnly.collectAsStateWithLifecycle()
@@ -101,7 +101,6 @@ fun BackingScreen(
                 onNewStyle = rememberNewStyle(session, styles),
                 onStartOver = styles::startOver,
                 onPreferencesClicked = { holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.BACKING, PreferencesPage.BACKING)) },
-                textEditing = textEditing,
             )
         },
         contentPadding = contentPadding,

@@ -13,11 +13,8 @@ import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
-import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas.Area
-import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class BackingDraftAreasTest {
@@ -84,61 +81,5 @@ class BackingDraftAreasTest {
         assertEquals("{tempo: 90}\n", BackingDraftAreas.join("", "{tempo: 90}\n"))
         val joined = BackingDraftAreas.join("{x_campfire_start_of_style: label=\"A\"}", "")
         assertEquals("{x_campfire_start_of_style: label=\"A\"}" to "", BackingDraftAreas.split(joined).let { it.style to it.chart })
-    }
-
-    @Test
-    fun `a range of the draft maps into the area holding it and nowhere else`() {
-        val draft = BackingDraftText.withSectionStyle(starting, environment = 0, style = pad)
-        val areas = BackingDraftAreas.split(draft)
-        val grid = draft.indexOf("| G")
-        val gridRange = grid until grid + 3
-        assertEquals("| G", areas.chart.substring(areas.rangeIn(Area.CHART, gridRange)!!))
-        assertNull(areas.rangeIn(Area.STYLE, gridRange))
-        val padAt = draft.indexOf("pad:")
-        val padRange = padAt until padAt + 4
-        assertEquals("pad:", areas.style.substring(areas.rangeIn(Area.STYLE, padRange)!!))
-        assertNull(areas.rangeIn(Area.CHART, padRange))
-        assertNull(areas.rangeIn(Area.CHART, 0..padAt))
-    }
-
-    @Test
-    fun `an offset of either area maps into the draft as a range of the draft maps back into it`() {
-        val twoStyles = BackingDraftText.withSectionStyle(starting, environment = 0, style = pad)
-        val scattered = "{tempo: 90}\n\n{start_of_grid}\n| G |\n{end_of_grid}\n\n{x_campfire_start_of_style: label=\"A\"}\n{x_campfire_track: kick: x}\n{x_campfire_end_of_style}\n"
-        listOf(twoStyles, scattered).forEach { draft ->
-            val areas = BackingDraftAreas.split(draft)
-            Area.entries.forEach { area ->
-                (0..areas.textOf(area).length).forEach { offset ->
-                    val inDraft = areas.offsetInDraft(area, offset)
-                    assertEquals(offset until offset, areas.rangeIn(area, inDraft until inDraft), "$area $offset")
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `every place of two areas being typed has one in their draft — and back`() {
-        val lines = listOf("", "{tempo: 90}", "| G |", "{start_of_grid}", "{x_campfire_start_of_style: label=\"A\"}", "{x_campfire_track: kick: x}", "{x_campfire_end_of_style}", "{x_campf", "\\")
-        val random = Random(1)
-        repeat(2_000) {
-            fun text() = List(random.nextInt(6)) { lines.random(random) }.joinToString("\n")
-            val style = text()
-            val chart = text()
-            val areas = BackingDraftAreas.of(style, chart)
-            assertEquals(style to chart, areas.style to areas.chart)
-            assertEquals(BackingDraftAreas.join(style, chart), areas.draft)
-            Area.entries.filter { it == Area.CHART || style.isNotEmpty() }.forEach { area ->
-                (0..areas.textOf(area).length).forEach { offset ->
-                    val inDraft = areas.offsetInDraft(area, offset)
-                    assertTrue(inDraft in 0..areas.draft.length)
-                    assertEquals(area, areas.areaAt(inDraft))
-                    assertEquals(offset, areas.offsetIn(area, inDraft))
-                }
-            }
-            (0..areas.draft.length).forEach { offset ->
-                val area = areas.areaAt(offset)
-                assertEquals(offset, areas.offsetInDraft(area, checkNotNull(areas.offsetIn(area, offset))))
-            }
-        }
     }
 }

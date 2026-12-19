@@ -10,8 +10,7 @@
 
 # :presentation — ui/chordProToolbar
 
-The Shortcuts rows over a ChordPro text field: the song editor's (`ui/screens/songEditor`) and the Backing screen's Text
-side's (`ui/workbench`), kept here so that both write with the same buttons.
+The Shortcuts rows over a ChordPro text field: the song editor's (`ui/screens/songEditor`).
 
 ## The Shortcuts rows
 

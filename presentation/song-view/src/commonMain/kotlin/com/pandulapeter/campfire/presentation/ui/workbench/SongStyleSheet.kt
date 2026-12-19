@@ -70,9 +70,9 @@ fun SongStyleSheet(
     onDismiss: () -> Unit,
 ) {
     val session = editing.session
-    val settledText by session.draft.settled.collectAsStateWithLifecycle()
+    val text by session.draft.text.collectAsStateWithLifecycle()
     val editedStyleName by session.editedStyleName.collectAsStateWithLifecycle()
-    val reading = remember(session, settledText) { settledText?.let(session.draft::readingOf) }
+    val reading = remember(session, text) { text?.let(session.draft::readingOf) }
     val name = reading?.styleNamed(editedStyleName)?.name
     val naming by editing.naming.collectAsStateWithLifecycle()
     var renamed by remember { mutableStateOf<String?>(null) }
@@ -159,7 +159,6 @@ private fun BottomSheetContentScope.SongStyleSheetContent(
         clickBeat = null,
         contentPadding = PaddingValues(),
         menu = {},
-        viewToggle = {},
     )
     val scrollState = rememberScrollState()
     Column(

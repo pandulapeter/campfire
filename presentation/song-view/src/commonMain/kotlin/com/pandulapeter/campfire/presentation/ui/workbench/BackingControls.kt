@@ -10,7 +10,6 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -62,11 +61,10 @@ import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
 
 /**
- * The Backing screen's top pinned row: the Visual / Text choice ([viewToggle]) at its start, then at the window's end
- * what the list screens have there: a floating pill of Undo, Redo, the click under the backing, and the screen's menu
- * ([menu], a three-dot button: saving, Start over, and the Preferences) on the search pill's spot, and play and stop on
- * the New button's, as the Metronome tab's. A tab swap carries both over, so neither moves for what
- * stands before them. The style and the time signature head the style instead ([BackingSettingsRow]).
+ * The Backing screen's top pinned row, at the window's end what the list screens have there: a floating pill of Undo,
+ * Redo, the click under the backing, and the screen's menu ([menu], a three-dot button: saving, Start over, and the
+ * Preferences) on the search pill's spot, and play and stop on the New button's, as the Metronome tab's. A tab swap
+ * carries both over. The style and the time signature head the style instead ([BackingSettingsRow]).
  *
  * @param isClickSounding Whether the clicks sound under the backing, or will under the next one while none plays: the
  *   button never starts a click alone, which would count the Metronome tab's tempo rather than the draft's.
@@ -87,7 +85,6 @@ internal fun BackingControls(
     onPlayStop: () -> Unit,
     contentPadding: PaddingValues,
     menu: @Composable () -> Unit,
-    viewToggle: @Composable () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
     Row(
@@ -100,10 +97,7 @@ internal fun BackingControls(
             .height(NEW_ITEM_BUTTON_SIZE),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Measured after the pill and play, which are laid out first, so that they keep their spots at any width.
-        Box(modifier = Modifier.weight(1f).padding(end = 8.dp), contentAlignment = Alignment.CenterStart) {
-            viewToggle()
-        }
+        Spacer(modifier = Modifier.weight(1f))
         BackingPill(
             canUndo = canUndo,
             canRedo = canRedo,

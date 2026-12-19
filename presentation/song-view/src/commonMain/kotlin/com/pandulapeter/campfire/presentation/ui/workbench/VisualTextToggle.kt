@@ -45,9 +45,8 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Visual or Text, one choice for the whole page, the song editor's panes and the Backing screen's views alike, each
- * screen keeping its own pick: the song or the draft drawn and edited in place, or the ChordPro file it is, typed into.
- * Visual comes first, as the side both open on until a pick. Each segment is its name alone where the room the
+ * Visual or Text, one choice for the whole page of the song editor: the song drawn and edited in place, or the ChordPro
+ * file it is, typed into. Visual comes first, as the side it opens on until a pick. Each segment is its name alone where the room the
  * choice is given holds both names whole ([viewToggleSegmentWidth], measured, never a breakpoint), else its icon alone,
  * named by its tooltip: at 360 dp the controls beside it leave too little for "Visual" in most of the app's languages
  * ("Візуально", "Wizualnie", "Vizuálně"), a name cut short would leave the choice unreadable, and a line of its own

@@ -54,14 +54,9 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentLabe
  * `{new_page}` and `{column_break}` would belong here and are deliberately missing, though the parser still reads
  * them without complaint: they belong to a renderer that paginates, and Campfire flows the sections into columns
  * itself at whatever size the window happens to be, so a break written by hand would decide nothing.
- *
- * A backing draft's [shortcuts] keep the chord and its shape alone (the backing's guitar strikes a `{define}`'s shape): a
- * draft has no words to annotate, colour, or format, and its sections are its grids.
  */
 @Composable
-internal fun contentInsertions(onNamedSection: () -> Unit, shortcuts: EditorShortcuts): List<List<EditorInsertion>> = if (shortcuts == EditorShortcuts.BACKING) {
-    listOf(listOf(chordInsertion(), chordShapeInsertion()))
-} else listOf(
+internal fun contentInsertions(onNamedSection: () -> Unit): List<List<EditorInsertion>> = listOf(
     listOf(
         chordInsertion(),
         EditorInsertion(stringResource(Res.string.song_editor_insert_annotation), prefix = "[*", suffix = "]", isOwnLine = false),

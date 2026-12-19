@@ -11,22 +11,12 @@
 
 - **A main screen among the tools**, gone with Settings → Features' Backing tracks. Its state is the draft
   (`ui/backing`'s "The draft"), kept on the device; only the menu's saves write into the library.
-- **Pinned**: the Visual / Text choice, then the list screens' layout of a pill (Undo, Redo, the click, the menu) and
-  play and stop on the New button's spot; neither moves for the choice. Nothing else is pinned (the 360 × 640 dp
-  budget).
-- **Visual or Text**, one choice for the page (the device's, kept apart from the editor's), switched unfaded: the names
-  alone where the row holds both whole (measured, never a breakpoint), else icons named by tooltips.
-- **Visual: one page, all in sight** (the owner's, over tabs): Style and Chart scrolling together; none scrolls by
-  itself.
-- **Text: the whole draft in two areas** (the owner's: the key, tempo, and meter belong to the progression, not the
-  style), the stored draft staying one text. While the keyboard is up only the field holding the caret is shown, the
-  other folded to its heading (the 360 × 640 dp budget).
-- **Text is edited as the song editor's Text pane edits a song, with the editor's own parts, never copies**. Left to
-  right in every language, and in standard notation, a file's.
-- **Not the editor's**: no Image or Attachment (a draft is no library file, so it has no shelf for one). The draft is
-  the one history: each field's own is emptied after every change. While typing the fields are the truth, the draft
-  their join, so a line never moves between them as it is typed; only a draft moved without them is split again. What
-  is typed is heard once typing rests, the loop never stopping.
+- **Pinned**: the list screens' layout of a pill (Undo, Redo, the click, the menu) and play and stop on the New
+  button's spot. Nothing else is pinned (the 360 × 640 dp budget).
+- **One page, all in sight** (the owner's, over tabs): Style and Chart scrolling together; none scrolls by itself.
+- **No Text view** (the owner's): everything a user edits is a control of the page; what the format allows beyond
+  them (comments, a track's name or attributes, a step's modifiers, a strum row, lyrics, tabs, tunes, `{define}`s) is
+  kept and played as written, and edited by saving it as a song or a style and opening it in the song editor.
 - **Replace…** never on a song's own pane. Progressions are moved to the draft's tonic, a minor one keeping its mode
   (tested). Charts not in the edited style's meter are listed disabled; a song mixing meters never fits. The search is
   kept across the tabs, the caret left out of it.

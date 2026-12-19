@@ -55,7 +55,7 @@ here so that every screen typing ChordPro shares it.
   caret and selection work as before. **A finger's way is the caret** (`CaretProblem.kt`): moved into a stretch (a tap,
   an arrow key), never by an edit, it shows the same tooltip, gone once the text changes, the caret leaves, the field
   loses the focus, or the text is dragged.
-- **What a backing plays** (`HeardHighlights`, the Backing screen's Text side) is drawn behind the letters on the text
+- **What a backing plays** (`HeardHighlights`, the song editor's Text pane) is drawn behind the letters on the text
   layout (`getPathForRange`), never styled: a style would lay its lines out again on every step. It is read only while
   drawing, so a step redraws the field alone; no colour of the letters changes and a screen reader hears nothing of it.
 

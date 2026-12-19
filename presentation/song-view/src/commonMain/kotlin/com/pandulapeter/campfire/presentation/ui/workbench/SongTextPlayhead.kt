@@ -44,9 +44,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * What the song editor's Text pane lights of a song's whole [text] (the field's, in the reader's notation) as its backing
- * plays, the Backing screen's Text view's playhead ([TextPlayhead]) over one field: the grid bar heard at its own place,
- * the steps of the style of the song's own heard, and the lyric line sung over a grid (by its section's ordinal and its line, as
- * `SungHeard` names it).
+ * plays: the grid bar heard at its own place, the steps of the style of the song's own heard, and the lyric line sung
+ * over a grid (by its section's ordinal and its line, as `SungHeard` names it).
  */
 @Immutable
 internal class SongTextRanges(

@@ -308,7 +308,7 @@ internal fun rememberEditorBacking(
     }.also { backing ->
         FollowFieldAndStopWithEditor(backing = backing, text = text, isFieldShown = isFieldShown, isBackingShown = isBackingShown)
         // Heard from the draft as it settles, never per key typed: a tune is performed again only once its text rests.
-        val settled by backing.session.draft.settled.collectAsStateWithLifecycle()
-        tunes.value = rememberPlayableTunes(settled.orEmpty()).tunes
+        val text by backing.session.draft.text.collectAsStateWithLifecycle()
+        tunes.value = rememberPlayableTunes(text.orEmpty()).tunes
     }
 }

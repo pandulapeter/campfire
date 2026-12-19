@@ -49,7 +49,6 @@ import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchMode
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.EditorSearchSheet
 import com.pandulapeter.campfire.presentation.ui.chordProSearch.rememberEditorSearch
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorImagePick
-import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorShortcuts
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.EditorToolbar
 import com.pandulapeter.campfire.presentation.ui.chordProToolbar.rememberSheetMusicHeader
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
@@ -244,7 +243,6 @@ internal fun LoadedSongEditor(
                 AnimatedVisibility(visible = isToolbarShown) {
                     EditorToolbar(
                         textFieldState = textFieldState,
-                        shortcuts = EditorShortcuts.SONG,
                         contentPadding = contentPadding,
                         userPreferences = userPreferences,
                         notation = notation,

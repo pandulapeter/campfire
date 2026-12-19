@@ -15,16 +15,14 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProHeardRanges
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
-import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas
 import com.pandulapeter.campfire.presentation.ui.chart.HeardBar
 import com.pandulapeter.campfire.presentation.ui.chart.heardBarsOf
 import com.pandulapeter.campfire.presentation.ui.chordProField.HeardHighlights
 
 /**
- * Where the settled draft [text] writes what its loop plays, worked out once per text: the loop's bars in the order it
+ * Where the draft [text] writes what its loop plays, worked out once per text: the loop's bars in the order it
  * plays them ([heard], as the chord lane matches them) and the [ranges] of each written bar and step.
  *
- * @param areas The Text view's two areas of [text], which the ranges are drawn in.
  * @param styles The text's styles by name ([ChordProBacking.stylesByNameIn]), whose tracks are lit while the loop plays
  *   them, each section playing a style of its own lighting that style's lines.
  */
@@ -32,7 +30,6 @@ internal class TextHeardRanges(
     val text: String,
     val heard: List<HeardBar>,
     val ranges: ChordProHeardRanges,
-    val areas: BackingDraftAreas,
     val styles: Map<String, BackingStyle> = emptyMap(),
 ) {
 
@@ -58,7 +55,6 @@ internal class TextHeardRanges(
             text = text,
             heard = heardBarsOf(song, tabs, tunes),
             ranges = ChordProHeardRanges.of(text),
-            areas = BackingDraftAreas.split(text),
             styles = styles,
         )
     }
@@ -102,9 +98,3 @@ internal fun heardHighlightsOf(ranges: TextHeardRanges, heardStep: HeardStep, he
     }
     return HeardHighlights(bar = bar, steps = steps)
 }
-
-/** [highlights], lit in the draft, as they are lit in its [area] of [areas]: each range that area holds, in its text. */
-internal fun heardHighlightsIn(areas: BackingDraftAreas, area: BackingDraftAreas.Area, highlights: HeardHighlights) = HeardHighlights(
-    bar = highlights.bar?.let { areas.rangeIn(area, it) },
-    steps = highlights.steps.mapNotNull { areas.rangeIn(area, it) },
-)

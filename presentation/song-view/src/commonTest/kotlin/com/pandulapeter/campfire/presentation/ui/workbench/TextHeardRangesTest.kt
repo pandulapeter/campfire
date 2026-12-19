@@ -11,10 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
-import com.pandulapeter.campfire.chordpro.edit.ChordProProblem
-import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftAreas.Area
-import com.pandulapeter.campfire.presentation.ui.chordProField.FieldProblem
-import com.pandulapeter.campfire.presentation.ui.chordProField.FieldProblems
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -109,28 +105,6 @@ class TextHeardRangesTest {
     fun `a text with no grid lights no bar`() {
         val style = text.lines().take(4).joinToString("\n")
         assertNull(heardHighlightsOf(rangesOf(style), HeardStep(0, 0, 0), heardStyle = "Rock").bar)
-    }
-
-    @Test
-    fun `each area lights what it holds at its place in its own text`() {
-        val highlights = heardHighlightsOf(ranges, HeardStep(loopBar = 0, barIntoSection = 0, step = 0), heardStyle = "Rock")
-        val chart = heardHighlightsIn(ranges.areas, Area.CHART, highlights)
-        assertEquals(" G ", chart.bar?.let(ranges.areas.chart::substring))
-        assertEquals(emptyList(), chart.steps)
-        val styleHighlights = heardHighlightsIn(ranges.areas, Area.STYLE, highlights)
-        assertNull(styleHighlights.bar)
-        assertEquals(listOf("x", "R"), styleHighlights.steps.map { ranges.areas.style.substring(it) })
-    }
-
-    @Test
-    fun `a problem is drawn in the area holding it`() {
-        val start = text.indexOf("| D")
-        val problem = FieldProblem(range = start..start + 2, reason = FieldProblem.Reason.ChordPro(ChordProProblem.Kind.entries.first()))
-        val problems = FieldProblems(text = text, problems = listOf(problem))
-        val chart = areaProblemsOf(problems, Area.CHART)
-        assertEquals(ranges.areas.chart, chart.text)
-        assertEquals(listOf("| D"), chart.problems.map { chart.text.substring(it.range) })
-        assertEquals(emptyList(), areaProblemsOf(problems, Area.STYLE).problems)
     }
 
     @Test

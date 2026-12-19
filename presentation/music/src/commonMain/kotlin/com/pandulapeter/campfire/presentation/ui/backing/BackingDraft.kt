@@ -16,12 +16,9 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -47,7 +44,7 @@ import kotlinx.coroutines.launch
  *   ([BackingDraftField]); none for the groovebox, whose history is the draft's own.
  */
 class BackingDraft(
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     loadStored: suspend () -> StoredBackingDraft?,
     private val storedWrite: (StoredBackingDraft) -> Unit,
     private val readBuiltInStyle: suspend (String) -> BackingStyle?,
@@ -61,16 +58,6 @@ class BackingDraft(
 
     /** The draft's text, or null until the stored one is read (and, where there is none, the starting style). */
     val text: StateFlow<String?> = _text.asStateFlow()
-
-    private val _settled = MutableStateFlow<String?>(null)
-
-    /**
-     * The text the readers and the player take: the draft's, except that typing reaches it only once it rests for
-     * [TYPING_REST_MILLIS], so that a chord half typed is neither read nor heard, and the loop never stutters through one.
-     */
-    val settled: StateFlow<String?> = _settled.asStateFlow()
-
-    private var settling: Job? = null
 
     private val _origin = MutableStateFlow<StyleOrigin?>(null)
 
@@ -94,13 +81,6 @@ class BackingDraft(
         val songs = current?.let { readingOf(it).style?.name }
         return if (styleName == null || styleName == songs) _origin.value else _styleOrigins.value[styleName]
     }
-
-    /**
-     * Whether a run of typing may end by resting: always, but in a UI test, which holds it back around two edits meant
-     * as one run, since a slow machine can take longer than [TYPING_REST_MILLIS] between them. A rest held back ends as
-     * soon as it is let go of.
-     */
-    internal val isTypingRestAllowed = MutableStateFlow(true)
 
     /**
      * The style its session edits at the current text (`BackingSession.editedStyle`), kept with each step of the history
@@ -223,37 +203,10 @@ class BackingDraft(
     }
 
     /**
-     * Makes [text], typed into the Text side, the draft at once (the field, the history, and the file), and [settled]
-     * once typing rests, when [onSettled] gets it. A run of typing is one step of the history, ended by its rest, any
-     * other edit, an undo, or a redo, each of which settles the draft at once, its typing included, and drops the
-     * pending [onSettled]. Written as typed, never with a key named for it ([update] names one), which would put back a
-     * line being typed over.
-     */
-    fun type(text: String, onSettled: (String) -> Unit) {
-        val current = current ?: return
-        if (text == current) return
-        if (lastMerge != Typing) undoTexts.push(Entry(current, origins, editedStyleName))
-        lastMerge = Typing
-        redoTexts.clear()
-        write(text, origins, isTyped = true)
-        settling = scope.launch {
-            delay(TYPING_REST_MILLIS)
-            isTypingRestAllowed.first { it }
-            settling = null
-            if (lastMerge == Typing) lastMerge = null
-            settle(text)
-            onSettled(text)
-        }
-    }
-
-    /**
      * Makes [text], what the [field] holds after a change the draft did not make there (typing, an undo, a transposition),
-     * the draft at once and settled, taking no step of a history of its own; null where it is the draft already.
+     * the draft at once, taking no step of a history of its own; null where it is the draft already.
      */
     fun follow(text: String): String? = if (text == current) null else write(text, origins)
-
-    /** What a run of typing merges by. */
-    private data object Typing
 
     /** A step of the history: a text, the origins it had, and the style edited at it ([editedStyleName]). */
     private data class Entry(val text: String, val origins: Origins, val editedStyleName: String?)
@@ -279,22 +232,13 @@ class BackingDraft(
         if (size > MAX_UNDO_STEPS) removeFirstOrNull()
     }
 
-    private fun write(text: String, origins: Origins, isTyped: Boolean = false): String {
-        settling?.cancel()
-        settling = null
-        // A typed text is not read before it settles, so the origins of the styles it names are let go of at the next edit.
-        setOrigins(if (isTyped) origins else origins.keptFor(readingOf(text)))
+    private fun write(text: String, origins: Origins): String {
+        setOrigins(origins.keptFor(readingOf(text)))
         _text.value = text
         store(text)
         _canUndo.value = undoTexts.isNotEmpty()
         _canRedo.value = redoTexts.isNotEmpty()
-        if (!isTyped) settle(text)
         return text
-    }
-
-    private fun settle(text: String) {
-        _settled.value = text
-        readingOf(text)
     }
 
     private var lastReading: BackingDraftReading? = null
@@ -326,7 +270,6 @@ class BackingDraft(
             _origin.value = start.origin
             _styleOrigins.value = start.styleOrigins
             _text.value = start.text
-            _settled.value = start.text
         }
     }
 
@@ -335,7 +278,10 @@ class BackingDraft(
         /** How many edits back an undo reaches, the oldest let go of first. */
         const val MAX_UNDO_STEPS = 50
 
-        /** How long typing rests before what it typed is read and heard: past a typist's pause between keys, short of a wait. */
+        /**
+         * How long typing in the song editor's field rests before what it typed is read and heard: past a typist's pause
+         * between keys, short of a wait.
+         */
         const val TYPING_REST_MILLIS = 400L
     }
 }
