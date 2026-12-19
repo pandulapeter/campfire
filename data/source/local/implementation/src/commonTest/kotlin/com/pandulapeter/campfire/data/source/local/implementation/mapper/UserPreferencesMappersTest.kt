@@ -365,6 +365,13 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
+    fun `bold lyrics are off by default and kept once switched on`() {
+        assertFalse(UserPreferencesDocumentFormat.decode("{}").document.toModel().areLyricsBold)
+        val saved = UserPreferencesDocumentFormat.encode(UserPreferencesDocument().toModel().copy(areLyricsBold = true).toDocument())
+        assertTrue(UserPreferencesDocumentFormat.decode(saved).document.toModel().areLyricsBold)
+    }
+
+    @Test
     fun `a stored line spacing outside the range is clamped to it`() {
         assertEquals(LineSpacing.MAX, UserPreferencesDocument(lineSpacing = 40).toModel().lineSpacing)
         assertEquals(LineSpacing.MIN, UserPreferencesDocument(lineSpacing = -40).toModel().lineSpacing)

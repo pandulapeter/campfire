@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.AutoScrollControls
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.stepOnTap
+import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModelCache
@@ -104,7 +105,7 @@ internal fun SongDetailsPager(
     val layoutDirection = LocalLayoutDirection.current
     val pagePadding = pageContentPadding.only(start = true, end = true, bottom = true, extraTop = PAGE_TOP_PADDING_UNDER_APP_BAR)
     val userPreferences = preferencesController.userPreferences.collectAsStateWithLifecycle().value
-    CompositionLocalProvider(LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true)) {
+    CompositionLocalProvider(LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true), LocalBoldLyrics provides (userPreferences?.areLyricsBold == true)) {
         SongPages(
             songTextStore = songTextStore,
             lyricsModels = lyricsModels,

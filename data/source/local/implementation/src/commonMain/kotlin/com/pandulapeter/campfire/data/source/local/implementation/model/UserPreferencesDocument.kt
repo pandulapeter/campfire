@@ -55,6 +55,7 @@ internal data class UserPreferencesDocument(
     val shouldNumberSections: Boolean = true,
     val areFoldButtonsShown: Boolean = true,
     val areChordChangeLinesShown: Boolean = false,
+    val areLyricsBold: Boolean = false,
     val songLayout: String = "",
     val isSongLayoutChosen: Boolean = false,
     val pageTurn: String = "",

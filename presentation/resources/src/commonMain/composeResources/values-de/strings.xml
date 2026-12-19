@@ -605,6 +605,8 @@
     <string name="settings_song_layout_description">„Seiten“ zeigt so viel vom Song wie möglich auf einmal. „Fortlaufend“ ist eine Spalte, die im Tempo des Songs von selbst scrollen kann.</string>
     <string name="settings_line_spacing">Zeilenabstand</string>
     <string name="settings_line_spacing_description">Wie weit die Zeilen eines Songs auseinanderliegen. Mit engerem Abstand passt mehr vom Song auf den Bildschirm.</string>
+    <string name="settings_bold_lyrics">Fetter Liedtext</string>
+    <string name="settings_bold_lyrics_description">Der Text jedes Songs erscheint fett, damit er auch aus der Entfernung lesbar ist.</string>
     <string name="settings_page_turn">Umblättern</string>
     <string name="settings_page_turn_description">Nur wichtig, wenn mehrere Spalten zu sehen sind: „Spalte“ schiebt den Song jeweils um eine Spalte weiter, sodass die nächste immer zu sehen ist.</string>
     <string name="settings_auto_scroll_lead_in">Vorlauf vor dem Scrollen</string>

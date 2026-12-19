@@ -605,6 +605,8 @@
     <string name="settings_song_layout_description">Pages show as much of a song as fits on the screen. Continuous is one column that can scroll by itself at the song\'s pace.</string>
     <string name="settings_line_spacing">Line spacing</string>
     <string name="settings_line_spacing_description">How far apart a song\'s lines are. Tighter spacing fits more of a song on the screen.</string>
+    <string name="settings_bold_lyrics">Bold lyrics</string>
+    <string name="settings_bold_lyrics_description">Every song\'s words in bold, easier to read from a distance.</string>
     <string name="settings_page_turn">Turn by</string>
     <string name="settings_page_turn_description">With several columns on the screen, Column moves the song along one column at a time, so the next one is always in view.</string>
     <string name="settings_auto_scroll_lead_in">Lead-in before scrolling</string>

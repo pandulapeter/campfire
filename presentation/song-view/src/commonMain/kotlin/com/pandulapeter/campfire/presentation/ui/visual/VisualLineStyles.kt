@@ -22,11 +22,12 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.SongTextMeasurements
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSongTextMeasurements
 
 /**
- * How the Visual pane draws a song's lines: as the song view draws them at its usual size and the reader's Line spacing ([LocalVisualLineSpacing]; [lyrics], its chords bold and
+ * How the Visual pane draws a song's lines: as the song view draws them at its usual size and the reader's Line spacing ([LocalVisualLineSpacing]) and Bold lyrics ([LocalBoldLyrics]; [lyrics], its chords bold and
  * its annotations italic, measured app-wide as the song view's are), in the song's own [direction], and how tall a chord
  * row is ([chordRowHeight]), the room a line with no chord keeps over its words for one to be added in.
  */
@@ -43,9 +44,11 @@ internal class VisualLineStyles(
 internal fun rememberVisualLineStyles(direction: WritingDirection): VisualLineStyles {
     val base = LocalTextStyle.current.merge(MaterialTheme.typography.bodyLarge)
     val lineSpacing = LocalVisualLineSpacing.current
-    val lyrics = remember(base, direction, lineSpacing) {
+    val isBold = LocalBoldLyrics.current
+    val lyrics = remember(base, direction, lineSpacing, isBold) {
         base.copy(
             lineHeight = base.lineHeight * lineSpacing,
+            fontWeight = if (isBold) FontWeight.Bold else base.fontWeight,
             color = Color.Unspecified,
             textDirection = if (direction == WritingDirection.RIGHT_TO_LEFT) TextDirection.Rtl else TextDirection.Ltr,
         )

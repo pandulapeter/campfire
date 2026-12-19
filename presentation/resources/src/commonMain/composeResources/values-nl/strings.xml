@@ -605,6 +605,8 @@
     <string name="settings_song_layout_description">Pagina\'s toont zoveel van een nummer als er op het scherm past. Doorlopend is één kolom die vanzelf kan scrollen in het tempo van het nummer.</string>
     <string name="settings_line_spacing">Regelafstand</string>
     <string name="settings_line_spacing_description">Hoe ver de regels van een nummer uit elkaar staan. Met een kleinere afstand past meer van het nummer op het scherm.</string>
+    <string name="settings_bold_lyrics">Vetgedrukte tekst</string>
+    <string name="settings_bold_lyrics_description">De tekst van elk nummer staat vetgedrukt, zodat je hem ook van een afstand kunt lezen.</string>
     <string name="settings_page_turn">Omslaan per</string>
     <string name="settings_page_turn_description">Met meerdere kolommen op het scherm schuift Kolom het nummer één kolom tegelijk op, zodat de volgende altijd in beeld is.</string>
     <string name="settings_auto_scroll_lead_in">Wachten voor het scrollen</string>

@@ -159,6 +159,8 @@ data class UserPreferences(
     val areFoldButtonsShown: Boolean = true,
     /** Whether song details marks each chord's change with a line through its words. Only while [areChordsEnabled]. */
     val areChordChangeLinesShown: Boolean = false,
+    /** Whether every song's lyrics are drawn in bold, for reading from a distance. Display only, never written to a song. */
+    val areLyricsBold: Boolean = false,
     val language: AppLanguage,
     val chordSpelling: ChordSpelling, // How the chords of a song are written when it is displayed.
     /**
@@ -348,10 +350,7 @@ data class UserPreferences(
     val isSpreadTheWordShown: Boolean = false,
     /** Whether the songs screen's December card offering the Christmas setlist was closed on this device, which is for good. Never exported or synced. */
     val isChristmasCardDismissed: Boolean = false,
-    /**
-     * Whether a click was ever started on the Metronome tab on this device, after which the halo pointing at its play
-     * button is never drawn again. Never exported or synced.
-     */
+    /** Whether a click was ever started on the Metronome tab on this device, after which its play button's halo is gone. Never exported or synced. */
     val isMetronomePlayed: Boolean = false,
     /** [isMetronomePlayed] for the Backing screen and its backing. Never exported or synced. */
     val isBackingPlayed: Boolean = false,

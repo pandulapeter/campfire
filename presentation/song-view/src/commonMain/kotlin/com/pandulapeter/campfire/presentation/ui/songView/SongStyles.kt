@@ -33,7 +33,7 @@ internal data class SongStyles(
     val annotation: TextStyle,
 )
 
-/** The [SongStyles] of a song laid out in [songLayoutDirection], at [fontScale] and [lineSpacing]. */
+/** The [SongStyles] of a song laid out in [songLayoutDirection], at [fontScale] and [lineSpacing], its lyrics bold as [LocalBoldLyrics] says. */
 @Composable
 internal fun rememberSongStyles(fontScale: Float, lineSpacing: Float, songLayoutDirection: LayoutDirection): SongStyles {
     // The styles the lines are measured with carry no color, which is given where the text is drawn instead: every
@@ -49,8 +49,12 @@ internal fun rememberSongStyles(fontScale: Float, lineSpacing: Float, songLayout
     val localTextStyle = LocalTextStyle.current
     val typography = MaterialTheme.typography
     val sentenceStyle = remember(localTextStyle, typography, fontScale, lineSpacing) { sentenceStyleOf(localTextStyle.merge(typography.bodyLarge), fontScale, lineSpacing) }
-    val lyricsStyle = remember(sentenceStyle, songLayoutDirection) {
-        sentenceStyle.copy(textDirection = if (songLayoutDirection == LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr)
+    val isBold = LocalBoldLyrics.current
+    val lyricsStyle = remember(sentenceStyle, songLayoutDirection, isBold) {
+        sentenceStyle.copy(
+            fontWeight = if (isBold) FontWeight.Bold else sentenceStyle.fontWeight,
+            textDirection = if (songLayoutDirection == LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr,
+        )
     }
     val headerStyle = remember(typography, fontScale) { typography.titleSmall.scaled(fontScale) }
     val chordStyle = remember(lyricsStyle) { lyricsStyle.copy(fontWeight = FontWeight.Bold, textDirection = TextDirection.Ltr) }

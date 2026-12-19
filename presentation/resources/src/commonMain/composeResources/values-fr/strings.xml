@@ -608,6 +608,8 @@
     <string name="settings_song_layout_description">En pages, l\'écran montre le plus possible d\'une chanson à la fois. En continu, c\'est une seule colonne qui peut défiler toute seule au rythme de la chanson.</string>
     <string name="settings_line_spacing">Interligne</string>
     <string name="settings_line_spacing_description">L\'écart entre les lignes d\'une chanson. Un interligne plus serré fait tenir davantage de la chanson à l\'écran.</string>
+    <string name="settings_bold_lyrics">Paroles en gras</string>
+    <string name="settings_bold_lyrics_description">Les paroles de chaque chanson s\'affichent en gras, pour les lire même de loin.</string>
     <string name="settings_page_turn">Tourner par</string>
     <string name="settings_page_turn_description">Ne compte qu\'avec plusieurs colonnes à l\'écran : par colonne, la chanson glisse d\'une colonne à la fois, et la suivante reste toujours visible.</string>
     <string name="settings_auto_scroll_lead_in">Pause avant le défilement</string>

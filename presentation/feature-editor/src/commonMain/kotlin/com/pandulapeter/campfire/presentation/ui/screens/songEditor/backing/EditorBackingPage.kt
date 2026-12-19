@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
 import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualLineSpacing
 import com.pandulapeter.campfire.presentation.localization.stringResource
@@ -100,6 +101,7 @@ internal fun EditorBackingPage(
         LocalSongStyleOpener provides backing.takeIf { isBackingShown },
         LocalWritingFor provides writingFor,
         LocalVisualLineSpacing provides LineSpacing.scaleOf(preferences?.lineSpacing ?: 0),
+        LocalBoldLyrics provides (preferences?.areLyricsBold == true),
         // The pane draws the chords with the reader's chords off too, but the switch is then disabled, so it adds nothing.
         LocalChordChangeLines provides (preferences?.areChordsEnabled != false && preferences?.areChordChangeLinesShown == true),
         LocalVisualPicturePick provides remember(imagePick, backing) { imagePick?.let { visualPicturePickOf(it, backing) } },

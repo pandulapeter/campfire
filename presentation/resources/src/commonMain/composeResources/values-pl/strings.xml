@@ -642,6 +642,8 @@
     <string name="settings_song_layout_description">Strony mieszczą na ekranie jak najwięcej piosenki naraz. Ciągły to jedna kolumna, która może przewijać się sama w tempie piosenki.</string>
     <string name="settings_line_spacing">Odstęp między wierszami</string>
     <string name="settings_line_spacing_description">Jak daleko od siebie są wiersze piosenki. Mniejszy odstęp mieści na ekranie więcej piosenki.</string>
+    <string name="settings_bold_lyrics">Pogrubiony tekst</string>
+    <string name="settings_bold_lyrics_description">Tekst każdej piosenki jest pogrubiony, by dało się go czytać z daleka.</string>
     <string name="settings_page_turn">Przewracanie</string>
     <string name="settings_page_turn_description">Ma znaczenie tylko przy kilku kolumnach na ekranie: Kolumna przesuwa piosenkę o jedną kolumnę naraz, więc następna jest zawsze widoczna.</string>
     <string name="settings_auto_scroll_lead_in">Przerwa przed przewijaniem</string>

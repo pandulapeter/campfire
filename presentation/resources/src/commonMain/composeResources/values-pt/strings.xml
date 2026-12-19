@@ -606,6 +606,8 @@
     <string name="settings_song_layout_description">Páginas mostra o máximo possível da música na tela de uma vez. Contínuo é uma coluna que pode rolar sozinha no ritmo da música.</string>
     <string name="settings_line_spacing">Espaçamento entre linhas</string>
     <string name="settings_line_spacing_description">A distância entre as linhas de uma música. Um espaçamento mais apertado mostra mais da música na tela.</string>
+    <string name="settings_bold_lyrics">Letra em negrito</string>
+    <string name="settings_bold_lyrics_description">A letra de cada música aparece em negrito, para ser lida também à distância.</string>
     <string name="settings_page_turn">Virar por</string>
     <string name="settings_page_turn_description">Só faz diferença com várias colunas na tela: Coluna desliza a música uma coluna por vez, para que a próxima esteja sempre à vista.</string>
     <string name="settings_auto_scroll_lead_in">Pausa antes de rolar</string>

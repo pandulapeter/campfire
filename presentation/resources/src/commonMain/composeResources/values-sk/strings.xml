@@ -648,6 +648,8 @@
     <string name="settings_song_layout_description">Strany zobrazia z piesne toľko, koľko sa zmestí na obrazovku. Plynulé je jeden stĺpec, ktorý sa môže sám posúvať v tempe piesne.</string>
     <string name="settings_line_spacing">Riadkovanie</string>
     <string name="settings_line_spacing_description">Ako ďaleko od seba sú riadky piesne. Hustejšie riadkovanie zmestí na obrazovku viac z piesne.</string>
+    <string name="settings_bold_lyrics">Tučný text</string>
+    <string name="settings_bold_lyrics_description">Text každej piesne je tučným písmom, aby sa dal čítať aj z diaľky.</string>
     <string name="settings_page_turn">Listovanie</string>
     <string name="settings_page_turn_description">Pri viacerých stĺpcoch na obrazovke posúva Stĺpec pieseň vždy o jeden stĺpec, takže ďalší je stále vidieť.</string>
     <string name="settings_auto_scroll_lead_in">Pauza pred posúvaním</string>

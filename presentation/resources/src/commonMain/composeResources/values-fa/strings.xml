@@ -605,6 +605,8 @@
     <string name="settings_song_layout_description">صفحه‌ها هر قدر از آهنگ را که در صفحه جا شود نشان می‌دهند. پیوسته یک ستون است که می‌تواند با سرعت آهنگ خودش پیمایش کند.</string>
     <string name="settings_line_spacing">فاصلهٔ خطوط</string>
     <string name="settings_line_spacing_description">فاصلهٔ خطوط آهنگ از هم. فاصلهٔ کمتر بخش بیشتری از آهنگ را در صفحه جا می‌دهد.</string>
+    <string name="settings_bold_lyrics">متن پررنگ</string>
+    <string name="settings_bold_lyrics_description">متن همهٔ آهنگ‌ها پررنگ نمایش داده می‌شود تا از دور هم خوانده شود.</string>
     <string name="settings_page_turn">ورق زدن با</string>
     <string name="settings_page_turn_description">با چند ستون در صفحه، «ستون» آهنگ را هر بار یک ستون جلو می‌برد، تا ستون بعدی همیشه در دید باشد.</string>
     <string name="settings_auto_scroll_lead_in">مکث پیش از پیمایش</string>

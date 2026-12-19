@@ -106,6 +106,9 @@ another preference takes what it adds:
   details and the editor's Visual pane (the PDF has a slider of its own on the export screen,
   `PrintSettings.lineSpacing`); the
   headers, cards, and gaps between sections keep their room.
+- **Bold lyrics** (`areLyricsBold`, off by default, under Line spacing): the words in bold, for reading from a distance;
+  the chords, bold already, stand out by their color and row alone. Song details and the editor's Visual pane, as Line
+  spacing; not the PDF.
 - **Collapsible sections** (`areFoldButtonsShown`, on by default): off, song details shows every section, tab, and grid whole
   and offers no fold, as read only mode does, the folds saved per song kept (`screens/songDetails`).
 - **Setlists** (gone with its heading with the Setlists feature): **Keep scrolling through the setlist** shows only
