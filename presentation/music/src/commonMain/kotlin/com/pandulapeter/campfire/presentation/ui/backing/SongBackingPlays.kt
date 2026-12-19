@@ -110,7 +110,7 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
         heard = plays.asSequence().flatMap { play ->
             val occurrence = play.sung?.let { sung -> timesSung.getOrElse(sung) { 0 }.also { timesSung[sung] = it + 1 } } ?: 0
             play.bars.mapIndexed { index, bar ->
-                SongHeardBar(play.source.environment, bar.line, bar.bar, sung = play.sung, index = index, occurrence = occurrence, isTab = play.source is PlayedTab, isTune = play.source is PlayedTune)
+                SongHeardBar(play.source.environment, bar.line, bar.bar, sung = play.sung, index = index, occurrence = occurrence, isTab = play.source is PlayedTab, isTune = play.source is PlayedTune, opens = play.opens)
             }
         }.take(MAX_LOOP_BARS).toList(),
         timeSignatures = grids.associate { grid -> grid.environment to (timeSignatureOf(grid.time) ?: TimeSignature.COMMON_TIME) },

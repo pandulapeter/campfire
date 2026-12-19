@@ -104,10 +104,14 @@ data class SongGridBacking(
 
     /**
      * The loop's bar the section whose directive is [sung] starts at, its play [occurrence] (a recall's) where given, else
-     * its first; null where it plays nothing.
+     * its first; null where it plays nothing. Its first play starts at what is written above its words and played before
+     * them ([SongHeardBar.opens]); a recall sings only the words, what is written above them being heard once.
      */
-    fun firstBarOfSung(sung: Int, occurrence: Int? = null): Int? =
-        heard.indexOfFirst { it.sung == sung && (occurrence == null || it.occurrence == occurrence) }.takeIf { it >= 0 }
+    fun firstBarOfSung(sung: Int, occurrence: Int? = null): Int? {
+        val first = heard.indexOfFirst { it.sung == sung && (occurrence == null || it.occurrence == occurrence) }.takeIf { it >= 0 } ?: return null
+        if (heard[first].occurrence != 0) return first
+        return heard.indexOfFirst { it.opens == sung }.takeIf { it in 0 until first } ?: first
+    }
 
     /** The style the section whose directive is [sung] plays, or null where it plays nothing. */
     fun styleOfSung(sung: Int): SongGridStyle? = sungStyles[sung]
@@ -177,6 +181,8 @@ data class SongGridBacking(
  *   the grids, and [line] being its first staff line among its tab's lines (`TabPlayedBar.lines`), [bar] its index in its
  *   system.
  * @param isTune Whether it is an ABC tune's bar, [environment] then counting the tunes (`PlayableTune.environment`).
+ * @param opens For a bar heard at its place above the words of a section sung over a grid, a tab, or a tune, that
+ *   section's directive's ordinal (`SongPlay.opens`).
  */
 @Immutable
 data class SongHeardBar(
@@ -188,6 +194,7 @@ data class SongHeardBar(
     val occurrence: Int = 0,
     val isTab: Boolean = false,
     val isTune: Boolean = false,
+    val opens: Int? = null,
 ) {
 
     /** Whether it is heard where its grid is written: neither sung over nor a tab's or a tune's. What lights a grid's bar. */

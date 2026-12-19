@@ -39,6 +39,9 @@ import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
  *   was performed), for a section of a song whose key changes (`{transpose}`), so that it is played in the key its words
  *   are drawn in, whatever key the bar is heard in at its source's own place; empty where the song's never changes, and at
  *   that place. The bars are not moved by it: [inKeyHeard] moves them.
+ * @param opens For a grid, a tab, or a tune played at its place above the words of a section sung over a grid, a tab, or
+ *   a tune, that section's [com.pandulapeter.campfire.chordpro.model.SungOver.ordinal], so that the section played from
+ *   its start plays it first, as it is read; null for any other play.
  */
 public data class SongPlay(
     val source: PlaySource,
@@ -47,6 +50,7 @@ public data class SongPlay(
     val times: Int = 1,
     val tempo: String? = source.tempo,
     val keyChanges: List<Int> = emptyList(),
+    val opens: Int? = null,
 ) {
 
     /**
@@ -178,15 +182,16 @@ public object ChordProPlays {
                             isSungPending = false
                             sung(block)
                         }
+                        val opens = block.sungOver?.ordinal?.takeIf { isSungPending }
                         if (line is ChordProLine.Grid && seen.add(line.environment)) {
-                            finder.byEnvironment[line.environment]?.takeUnless { it.isHidden }?.let { plays += SongPlay(PlayedGrid(it), sung = null, styleName = null) }
+                            finder.byEnvironment[line.environment]?.takeUnless { it.isHidden }?.let { plays += SongPlay(PlayedGrid(it), sung = null, styleName = null, opens = opens) }
                         }
                         if (line is ChordProLine.Tab && seenTabs.add(line.environment)) {
-                            tabs[line.environment]?.let { plays += SongPlay(PlayedTab(it), sung = null, styleName = it.style) }
+                            tabs[line.environment]?.let { plays += SongPlay(PlayedTab(it), sung = null, styleName = it.style, opens = opens) }
                         }
                         val written = (line as? ChordProLine.Verbatim)?.tune
                         if (written != null && seenTunes.add(written)) {
-                            tunes[written]?.let { tune -> plays += SongPlay(PlayedTune(tune), sung = null, styleName = null, tempo = tempo ?: tune.tempo) }
+                            tunes[written]?.let { tune -> plays += SongPlay(PlayedTune(tune), sung = null, styleName = null, tempo = tempo ?: tune.tempo, opens = opens) }
                         }
                     }
                     if (isSungPending) sung(block)

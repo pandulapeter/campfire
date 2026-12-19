@@ -243,6 +243,16 @@ class BackingTabTest {
     }
 
     @Test
+    fun `a sung section played from its start plays first the riff written above its words`() {
+        val riff = RIFF_SONG.substringBefore("\n\n")
+        val text = "{start_of_grid: Intro}\n{x_campfire_hidden}\n| E5 . . . | A5 . . . |\n{end_of_grid}\n\n" +
+            "{start_of_verse}\n{x_campfire_over: Intro}\n$riff\n[E5]Down the road [A5]I go\n{end_of_verse}"
+        val grids = songGridBackingOf(ChordProParser.parse(text), text, builtIns = null, tabs = player(listOf("guitar")))!!
+        assertEquals(listOf(true to null, true to null, false to 0, false to 0), grids.heard.map { it.isTab to it.sung })
+        assertEquals(0, grids.firstBarOfSung(0))
+    }
+
+    @Test
     fun `House of the Rising Sun plays the reader’s picking pattern once alone - then the intro - then the verses`() = runTest {
         suspend fun spansOf(instrument: String) = loopOf(RISING_SUN, selectors = listOf(instrument)).spans.map { span ->
             listOf(if (span.isTab) "tab" else "grid", span.environment, span.sung, span.firstBar, span.bars)
