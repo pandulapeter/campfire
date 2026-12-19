@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
@@ -105,7 +106,7 @@ private fun SungOverChoices(
             description = if (choice.matchingTimes != null) {
                 matching
             } else {
-                choice.differences?.let { pluralTextResource(Res.plurals.backing_sung_similar, it, it.toString()) }
+                choice.differences?.let { pluralTextResource(Res.plurals.backing_sung_similar, it, it.grouped()) }
             },
             isSelected = sungOver == choice.target,
             onSelected = { if (sungOver != choice.target) onSungOver(choice) },

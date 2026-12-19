@@ -43,7 +43,7 @@ fun plainTextResource(key: StringResource, vararg texts: String) =
 /**
  * The one way a `<plurals>` is read: the item for [quantity] by the app language's rule ([pluralTemplate]), filled
  * like [textResource]. The count goes in as the text it reads as, like any other number in such a sentence, usually
- * `count.toString()` as the first text.
+ * `count.grouped()` (`NumberGrouping.kt`) as the first text, or `toString()` for a musical value.
  */
 @Composable
 fun pluralTextResource(key: PluralStringResource, quantity: Int, vararg texts: String) =

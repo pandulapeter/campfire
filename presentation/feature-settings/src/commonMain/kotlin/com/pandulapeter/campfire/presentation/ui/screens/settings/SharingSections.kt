@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.SyncState
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_cloud
 import com.pandulapeter.campfire.presentation.resources.ic_delete
@@ -196,7 +197,7 @@ internal fun SharingSections(
     if (isStopEverythingAsked && shares.isNotEmpty()) {
         ConfirmationDialog(
             title = stringResource(Res.string.settings_sharing_stop_all),
-            text = pluralTextResource(Res.plurals.settings_sharing_stop_all_confirmation, shares.size, shares.size.toString()),
+            text = pluralTextResource(Res.plurals.settings_sharing_stop_all_confirmation, shares.size, shares.size.grouped()),
             confirmLabel = stringResource(Res.string.share_stop),
             onDismiss = { isStopEverythingAsked = false },
             onConfirm = {

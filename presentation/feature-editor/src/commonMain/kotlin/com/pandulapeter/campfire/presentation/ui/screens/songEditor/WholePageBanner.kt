@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_clear
 import com.pandulapeter.campfire.presentation.resources.song_editor_keep_cropped
@@ -78,7 +79,7 @@ internal fun ColumnScope.WholePageBanner(
             ) {
                 Text(
                     modifier = Modifier.weight(1f).padding(vertical = 4.dp),
-                    text = cutAfterLines?.let { pluralTextResource(Res.plurals.song_editor_page_cut, it, it.toString()) } ?: stringResource(Res.string.song_editor_page_cropped),
+                    text = cutAfterLines?.let { pluralTextResource(Res.plurals.song_editor_page_cut, it, it.grouped()) } ?: stringResource(Res.string.song_editor_page_cropped),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 TextButton(onClick = offer::use) { Text(stringResource(Res.string.song_editor_use_whole_page)) }

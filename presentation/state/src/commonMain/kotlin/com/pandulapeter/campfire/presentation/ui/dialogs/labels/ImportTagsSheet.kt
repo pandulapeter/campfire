@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_review_songs
 import com.pandulapeter.campfire.data.model.song.Tag
@@ -50,7 +51,7 @@ fun ImportTagsSheet(
         songRenderer = songRenderer,
         tagsPerSong = listOf(tags),
         sheetKey = IMPORT_TAGS_SHEET_KEY,
-        subtitle = pluralTextResource(Res.plurals.import_review_songs, songCount, songCount.toString()),
+        subtitle = pluralTextResource(Res.plurals.import_review_songs, songCount, songCount.grouped()),
         onDismiss = onDismiss,
         onChange = { draft, _, spellings -> importReportState.setImportTags(draft.onKeys.mapNotNull(spellings::get)) },
     )

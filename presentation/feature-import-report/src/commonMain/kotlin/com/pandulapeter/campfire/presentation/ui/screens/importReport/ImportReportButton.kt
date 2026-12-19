@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.ic_check
@@ -118,7 +119,7 @@ private fun ImportReportStageButton(
         ImportReport.Review::class -> {
             val count = importCount ?: 0
             val isEnabled = count > 0 && isImportEnabled
-            val label = pluralTextResource(Res.plurals.import_review_confirm, count, count.toString())
+            val label = pluralTextResource(Res.plurals.import_review_confirm, count, count.grouped())
             val containerColor by animateColorAsState(
                 if (isEnabled) FloatingActionButtonDefaults.containerColor else MaterialTheme.colorScheme.surfaceContainerHighest,
             )

@@ -25,6 +25,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_new_bars
 import com.pandulapeter.campfire.presentation.resources.backing_offer_matching
@@ -107,7 +108,7 @@ private fun BarsMenuEntries(offer: BackingOffer, select: (action: () -> Unit) ->
                         Text(text = bars.title)
                         bars.differences?.let {
                             Text(
-                                text = pluralTextResource(Res.plurals.backing_sung_similar, it, it.toString()),
+                                text = pluralTextResource(Res.plurals.backing_sung_similar, it, it.grouped()),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

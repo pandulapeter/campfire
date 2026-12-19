@@ -35,6 +35,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.error_storage_full
 import com.pandulapeter.campfire.presentation.resources.ic_edit
@@ -126,7 +127,7 @@ internal fun LazyListScope.sections(
         item(key = "header_${section.kind}", contentType = "header") {
             SectionTitle(
                 modifier = ItemWidth.animateItem().padding(top = 8.dp),
-                text = pluralTextResource(section.kind.label, section.rows.size, section.rows.size.toString()),
+                text = pluralTextResource(section.kind.label, section.rows.size, section.rows.size.grouped()),
             )
         }
         val songFileNames = section.rows.filter { it.isSong }.map { it.fileName }.distinct()
@@ -172,9 +173,9 @@ private fun ImportReportRowItem(
     supportingContent = listOfNotNull(
         row.subtitle,
         if (row.isConverted) stringResource(Res.string.import_report_converted) else null,
-        row.leftOutPictureCount.takeIf { it > 0 }?.let { count -> pluralTextResource(Res.plurals.import_review_images_left_out, count, count.toString()) },
+        row.leftOutPictureCount.takeIf { it > 0 }?.let { count -> pluralTextResource(Res.plurals.import_review_images_left_out, count, count.grouped()) },
         row.leftOutAttachmentCount.takeIf { it > 0 }?.let { count ->
-            pluralTextResource(Res.plurals.import_review_attachments_left_out, count, count.toString())
+            pluralTextResource(Res.plurals.import_review_attachments_left_out, count, count.grouped())
         },
     ).takeIf { it.isNotEmpty() }?.let { lines ->
         {

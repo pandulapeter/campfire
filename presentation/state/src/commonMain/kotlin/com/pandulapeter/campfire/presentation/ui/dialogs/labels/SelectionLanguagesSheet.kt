@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.songs_selection_count
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
@@ -44,7 +45,7 @@ fun SelectionLanguagesSheet(
         songRenderer = songRenderer,
         songs = songs,
         sheetKey = dialog.songFileNames.joinToString(),
-        subtitle = pluralTextResource(Res.plurals.songs_selection_count, dialog.songFileNames.size, dialog.songFileNames.size.toString()),
+        subtitle = pluralTextResource(Res.plurals.songs_selection_count, dialog.songFileNames.size, dialog.songFileNames.size.grouped()),
         onDismiss = onDismiss,
         onChange = { draft, code ->
             val write = BulkRowWrite.of(state = draft.stateOf(code), key = code, fileNames = dialog.songFileNames, originalKeys = originalCodes)

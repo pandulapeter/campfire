@@ -73,6 +73,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_library_cover_a
 import com.pandulapeter.campfire.presentation.resources.settings_library_cover_art_cache_clear_confirmation
 import com.pandulapeter.campfire.presentation.resources.songs_duplicate_song
 import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.screens.SongFiltersSheet
 import com.pandulapeter.campfire.presentation.ui.screens.rememberSongFilterActions
@@ -326,7 +327,7 @@ private fun CampfireDialog(
         DialogType.RevertChanges, is DialogType.PictureLink -> EditorDialog(viewModel = viewModel, dialog = dialog)
 
         is DialogType.ConfirmImportReplace -> ConfirmationDialog(
-            title = pluralTextResource(Res.plurals.import_replace_title, dialog.count, dialog.count.toString()),
+            title = pluralTextResource(Res.plurals.import_replace_title, dialog.count, dialog.count.grouped()),
             text = pluralTextResource(Res.plurals.import_replace_message, dialog.count),
             confirmLabel = stringResource(Res.string.import_conflicts_replace),
             onDismiss = viewModel.dialogHost::dismissDialog,

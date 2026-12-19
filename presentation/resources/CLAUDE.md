@@ -25,6 +25,9 @@ the `add-language` skill, and the string checks see one set; every other `:prese
   `add-language` skill).
 - Plurals go through `pluralTextResource` because the plugin's own selector knows no language's rule
   (`localization/PluralRules.kt` holds CLDR's; every `AppLocale` needs a row, a test says so).
+- Counts are grouped by `localization/NumberGrouping.kt`'s table (CLDR's group symbol and minimum grouping digits, Latin
+  digits in every language, U+00A0 for every space: JetBrains Mono has no narrow one), never a platform formatter;
+  musical and physical values, sizes, and the widgets' countdown stay plain.
 - Isolation marks (`TextIsolation.kt`) draw as nothing but are characters, so a text that is written, printed, or typed
   into a field takes the `plain…` variant, and the PDF's text layer drops them.
 - A right-to-left language's own strings isolate a number with a Latin unit (`&#x2066;%1$s BPM&#x2069;`), which its line

@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.songs_selection_count
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
@@ -45,7 +46,7 @@ fun SelectionTagsSheet(
         songRenderer = songRenderer,
         tagsPerSong = tagsByFileName.values.toList(),
         sheetKey = dialog.songFileNames.joinToString(),
-        subtitle = pluralTextResource(Res.plurals.songs_selection_count, dialog.songFileNames.size, dialog.songFileNames.size.toString()),
+        subtitle = pluralTextResource(Res.plurals.songs_selection_count, dialog.songFileNames.size, dialog.songFileNames.size.grouped()),
         onDismiss = onDismiss,
         onChange = { draft, key, spellings ->
             val write = BulkRowWrite.of(state = draft.stateOf(key), key = key, fileNames = dialog.songFileNames, originalKeys = originalKeys)

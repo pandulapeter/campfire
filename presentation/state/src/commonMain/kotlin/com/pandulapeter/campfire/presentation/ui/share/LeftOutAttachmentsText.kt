@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.share
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.data.model.share.Share
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.share_attachments_left_out
 
@@ -21,5 +22,5 @@ import com.pandulapeter.campfire.presentation.resources.share_attachments_left_o
  */
 @Composable
 fun leftOutAttachmentsText(share: Share): String? = share.leftOutAttachmentCount.takeIf { it > 0 }?.let { count ->
-    pluralTextResource(Res.plurals.share_attachments_left_out, count, count.toString())
+    pluralTextResource(Res.plurals.share_attachments_left_out, count, count.grouped())
 }

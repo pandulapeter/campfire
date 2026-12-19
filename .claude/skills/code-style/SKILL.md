@@ -211,8 +211,9 @@ wrong or undo it".
   `localization/TextResource.kt`) instead: the plugin's formatter scans its own output a second time, and
   the `% s` in `100% sure` is a format specifier to it, and `textResource` puts each text in a direction isolate.
   Text that leaves the screen (a field's first value, the PDF, a template filled later) takes
-  `plainTextResource`. Every `<plurals>` is read with `pluralTextResource(Res.plurals.x, count, count.toString())`,
-  never `pluralStringResource`: it picks the item by the language's rule. A list joined in code for display is
+  `plainTextResource`. Every `<plurals>` is read with `pluralTextResource(Res.plurals.x, count, count.grouped())` (a
+  count of items or of time units; a musical or physical value takes `toString()`), and a `<string>` counting items with
+  `plainTextResource(key, count.grouped())`, never `pluralStringResource`: it picks the item by the language's rule. A list joined in code for display is
   `joinIsolated(" · ")`. Keys are lower_snake_case, grouped by intent, and an existing key is reused rather
   than duplicated.
 - **Hints name no input device**: every platform is used with a mouse, a finger, or a keyboard, so a hint says

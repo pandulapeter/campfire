@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.print_files_missing
 import com.pandulapeter.campfire.presentation.resources.print_files_setlist_description
@@ -87,11 +88,11 @@ private fun FilesSummary(
         PrintSource.Kind.SONG -> stringResource(
             if (source.isSongWithPictures) Res.string.print_files_song_with_pictures_description else Res.string.print_files_song_description,
         )
-        PrintSource.Kind.SETLIST -> pluralTextResource(Res.plurals.print_files_setlist_description, included, included.toString())
-        PrintSource.Kind.SONGS -> pluralTextResource(Res.plurals.print_files_songs_description, included, included.toString())
+        PrintSource.Kind.SETLIST -> pluralTextResource(Res.plurals.print_files_setlist_description, included, included.grouped())
+        PrintSource.Kind.SONGS -> pluralTextResource(Res.plurals.print_files_songs_description, included, included.grouped())
     }
     val title = filesFileName(source)
-    val missingNote = pluralTextResource(Res.plurals.print_files_missing, missing, missing.toString())
+    val missingNote = pluralTextResource(Res.plurals.print_files_missing, missing, missing.grouped())
     val textAlign = if (isInList) TextAlign.Start else TextAlign.Center
     val lines: @Composable () -> Unit = {
         Text(

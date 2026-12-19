@@ -61,6 +61,7 @@ import com.pandulapeter.campfire.presentation.ui.components.CrossfadedText
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
 import com.pandulapeter.campfire.presentation.ui.components.rememberSetlistDateText
 import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReviewRow
 import org.jetbrains.compose.resources.painterResource
 
@@ -107,17 +108,17 @@ internal fun ImportReviewRowItem(
             else -> stringResource(Res.string.import_review_will_be_numbered)
         },
         rememberSetlistDateText(row.setlistDate),
-        row.setlistSongCount?.let { count -> pluralTextResource(Res.plurals.import_review_setlist_songs, count, count.toString()) },
+        row.setlistSongCount?.let { count -> pluralTextResource(Res.plurals.import_review_setlist_songs, count, count.grouped()) },
         // Said only where it differs: a setlist whose songs all arrive with it has nothing to warn about.
         row.setlistSongsInImport?.takeIf { it != row.setlistSongCount }?.let { stringResource(Res.string.import_review_setlist_songs_in_import, it) },
         if (row.isConverted) stringResource(Res.string.import_report_converted) else null,
-        row.imageCount.takeIf { it > 0 }?.let { count -> pluralTextResource(Res.plurals.import_review_images, count, count.toString()) },
-        row.leftOutImageCount.takeIf { it > 0 }?.let { count -> pluralTextResource(Res.plurals.import_review_images_left_out, count, count.toString()) },
-        row.attachmentCount.takeIf { it > 0 }?.let { count -> pluralTextResource(Res.plurals.import_review_attachments, count, count.toString()) },
+        row.imageCount.takeIf { it > 0 }?.let { count -> pluralTextResource(Res.plurals.import_review_images, count, count.grouped()) },
+        row.leftOutImageCount.takeIf { it > 0 }?.let { count -> pluralTextResource(Res.plurals.import_review_images_left_out, count, count.grouped()) },
+        row.attachmentCount.takeIf { it > 0 }?.let { count -> pluralTextResource(Res.plurals.import_review_attachments, count, count.grouped()) },
         row.leftOutAttachmentCount.takeIf { it > 0 }?.let { count ->
-            pluralTextResource(Res.plurals.import_review_attachments_left_out, count, count.toString())
+            pluralTextResource(Res.plurals.import_review_attachments_left_out, count, count.grouped())
         },
-        if (row.repeatCount > 0) pluralTextResource(Res.plurals.import_review_repeated, row.repeatCount + 1, (row.repeatCount + 1).toString()) else null,
+        if (row.repeatCount > 0) pluralTextResource(Res.plurals.import_review_repeated, row.repeatCount + 1, (row.repeatCount + 1).grouped()) else null,
     ).takeIf { it.isNotEmpty() }?.joinIsolated(" · ")
     val conflictChoice: (@Composable () -> Unit)? = if (isConflict) {
         {
@@ -239,7 +240,7 @@ private fun ImportReviewInfoRow(
         )
     },
     supportingContent = if (row.repeatCount > 0) {
-        { Text(pluralTextResource(Res.plurals.import_review_repeated, row.repeatCount + 1, (row.repeatCount + 1).toString())) }
+        { Text(pluralTextResource(Res.plurals.import_review_repeated, row.repeatCount + 1, (row.repeatCount + 1).grouped())) }
     } else {
         null
     },

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.checklist_hidden
 import com.pandulapeter.campfire.presentation.resources.done
@@ -68,7 +69,7 @@ internal fun SongSelectionDoneButton(
     hiddenCount: Int,
     onClick: () -> Unit,
 ) {
-    val done = pluralTextResource(Res.plurals.songs_selection_done, count, count.toString())
+    val done = pluralTextResource(Res.plurals.songs_selection_done, count, count.grouped())
     val hidden = if (hiddenCount > 0) stringResource(Res.string.checklist_hidden, hiddenCount) else null
     val description = if (hidden == null) done else listOf(done, hidden).joinIsolated(" · ")
     val containerColor = FloatingActionButtonDefaults.containerColor

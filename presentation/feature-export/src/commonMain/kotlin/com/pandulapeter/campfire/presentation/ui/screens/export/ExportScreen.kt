@@ -63,6 +63,7 @@ import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.localization.plainPluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.print_load_failed
 import com.pandulapeter.campfire.presentation.resources.print_share
@@ -133,7 +134,7 @@ internal fun ExportScreen(
         }
     }
     val date = rememberSetlistDateText(dialog.setlist?.date)
-    val songsCount = plainPluralTextResource(Res.plurals.songs_selection_count, dialog.songs.size, dialog.songs.size.toString())
+    val songsCount = plainPluralTextResource(Res.plurals.songs_selection_count, dialog.songs.size, dialog.songs.size.grouped())
     // Several songs have no title of their own, so the file is titled with how many of them it holds.
     val titledSource = remember(state.source, date, songsCount) {
         state.source?.let { source ->

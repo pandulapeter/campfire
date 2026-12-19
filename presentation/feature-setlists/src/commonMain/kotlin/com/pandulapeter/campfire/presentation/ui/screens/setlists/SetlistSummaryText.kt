@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.components.RelativeDay
 import com.pandulapeter.campfire.presentation.ui.components.relativeDay
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlinx.datetime.LocalDate
 
@@ -61,7 +62,7 @@ internal fun Setlist.countdownText(today: LocalDate): String? {
         RelativeDay.Today -> stringResource(Res.string.setlists_countdown_today)
         RelativeDay.Tomorrow -> stringResource(Res.string.setlists_countdown_tomorrow)
         RelativeDay.Yesterday -> stringResource(Res.string.setlists_countdown_yesterday)
-        is RelativeDay.InDays -> pluralTextResource(Res.plurals.setlists_countdown_in_days, day.days, day.days.toString())
-        is RelativeDay.DaysAgo -> pluralTextResource(Res.plurals.setlists_countdown_days_ago, day.days, day.days.toString())
+        is RelativeDay.InDays -> pluralTextResource(Res.plurals.setlists_countdown_in_days, day.days, day.days.grouped())
+        is RelativeDay.DaysAgo -> pluralTextResource(Res.plurals.setlists_countdown_days_ago, day.days, day.days.grouped())
     }
 }

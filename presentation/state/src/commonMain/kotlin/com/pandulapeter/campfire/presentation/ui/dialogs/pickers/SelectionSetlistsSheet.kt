@@ -23,6 +23,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.create
 import com.pandulapeter.campfire.presentation.resources.ic_add
@@ -104,7 +105,7 @@ fun SelectionSetlistsSheet(
     if (!isSkippingToNewSetlist) {
         CampfireBottomSheet(
             title = stringResource(Res.string.songs_choose_setlists),
-            subtitle = pluralTextResource(Res.plurals.songs_selection_count, selection.size, selection.size.toString()),
+            subtitle = pluralTextResource(Res.plurals.songs_selection_count, selection.size, selection.size.grouped()),
             actions = { SetlistSortMenu(selected = userPreferences?.setlistSortingMode, onSelected = setlistsController::setSetlistSortingMode) },
             onDismiss = onDismiss,
         ) { contentPadding ->

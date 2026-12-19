@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.import_files_not_read
 import com.pandulapeter.campfire.presentation.resources.import_oversized
@@ -68,7 +69,7 @@ internal fun ImportReviewSummaryCard(
             SummaryText(stringResource(Res.string.import_review_name_taken_counts, summary.replacedCount, summary.numberedCount))
         }
         SummaryLine(isVisible = summary.alreadyThereCount > 0) {
-            SummaryText(pluralTextResource(Res.plurals.import_review_already_there, summary.alreadyThereCount, summary.alreadyThereCount.toString()))
+            SummaryText(pluralTextResource(Res.plurals.import_review_already_there, summary.alreadyThereCount, summary.alreadyThereCount.grouped()))
         }
         SummaryLine(isVisible = summary.hasEntriesToChoose) {
             SummaryText(stringResource(Res.string.import_review_left_out_count, summary.leftOutCount))
@@ -105,5 +106,5 @@ private fun SummaryText(text: String) = AnimatedContent(
 
 @Composable
 private fun SummaryNote(text: PluralStringResource, count: Int) = SummaryLine(isVisible = count > 0, topPadding = 8.dp) {
-    ReportNote(text = pluralTextResource(text, count, count.toString()))
+    ReportNote(text = pluralTextResource(text, count, count.grouped()))
 }

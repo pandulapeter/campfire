@@ -68,6 +68,7 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportReport
 
 /**
@@ -130,7 +131,7 @@ fun ImportReportScreen(
             title = shown.title(progress),
             subtitle = when {
                 (shown as? ImportReport.Review)?.isDemoLibrary == true -> stringResource(Res.string.import_review_demo_library)
-                shown.sourceCount > 1 -> pluralTextResource(Res.plurals.import_review_from_files, shown.sourceCount, shown.sourceCount.toString())
+                shown.sourceCount > 1 -> pluralTextResource(Res.plurals.import_review_from_files, shown.sourceCount, shown.sourceCount.grouped())
                 else -> shown.sourceName?.let { textResource(Res.string.import_review_from, it) }
             },
             onClose = onBack,

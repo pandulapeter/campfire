@@ -118,6 +118,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_reconnect_
 import com.pandulapeter.campfire.presentation.resources.settings_sync_reconnect_failed_google_drive
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.ui.firstRun.FirstRunController
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
 
@@ -200,12 +201,12 @@ private fun messageText(current: Message?): String? =
         is Message.ExportSkippedFiles -> pluralTextResource(
             Res.plurals.export_skipped_files,
             current.fileNames.size,
-            current.fileNames.size.toString(),
+            current.fileNames.size.grouped(),
             current.fileNames.take(MAXIMUM_NAMED_FILES).joinToString(),
         )
 
         Message.SaveFailed -> stringResource(Res.string.song_editor_save_failed)
-        is Message.OtherVersionKept -> pluralTextResource(Res.plurals.both_versions_kept, 1, "1", current.fileName)
+        is Message.OtherVersionKept -> pluralTextResource(Res.plurals.both_versions_kept, 1, 1.grouped(), current.fileName)
         Message.EditorDraftLost -> stringResource(Res.string.song_editor_draft_lost)
         Message.EditorDraftRestored -> stringResource(Res.string.song_editor_draft_restored)
         Message.EditedSongFileGone -> stringResource(Res.string.song_editor_file_gone)
@@ -240,7 +241,7 @@ private fun messageText(current: Message?): String? =
         Message.PictureLinkMissing -> stringResource(Res.string.picture_link_missing)
         Message.PictureLinkNotPicture -> stringResource(Res.string.picture_link_not_picture)
         Message.PictureLinkUnreachable -> stringResource(Res.string.picture_link_unreachable)
-        is Message.SongsNotUpdated -> pluralTextResource(Res.plurals.songs_selection_failed, current.count, current.count.toString())
+        is Message.SongsNotUpdated -> pluralTextResource(Res.plurals.songs_selection_failed, current.count, current.count.grouped())
         Message.SongFileRenamedPartly -> stringResource(Res.string.songs_update_file_name_partly)
         Message.SongDeletedPartly -> stringResource(Res.string.songs_delete_song_partly)
         is Message.LinkNotOpened -> textResource(Res.string.error_link_not_opened, current.url)
@@ -311,6 +312,6 @@ private fun importCounts(result: ImportResult) = listOf(
     Res.plurals.import_review_images_left_out to result.songsWithFilesLeftOut.sumOf { it.pictureCount },
     Res.plurals.import_review_attachments_left_out to result.songsWithFilesLeftOut.sumOf { it.attachmentCount },
 ).filter { (_, count) -> count > 0 }
-    .map { (resource, count) -> pluralTextResource(resource, count, count.toString()) }
+    .map { (resource, count) -> pluralTextResource(resource, count, count.grouped()) }
     .ifEmpty { listOf(stringResource(Res.string.import_result_nothing)) }
     .joinIsolated(" · ")

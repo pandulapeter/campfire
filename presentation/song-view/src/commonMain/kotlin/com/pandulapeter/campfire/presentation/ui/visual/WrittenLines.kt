@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.visual_written_more
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
@@ -47,7 +48,7 @@ internal fun WrittenLines(
         Text(modifier = Modifier.fillMaxWidth(), text = line.trimEnd(), style = style, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
     val more = lines.size - MAX_SHOWN
-    if (more > 0) Text(text = pluralTextResource(Res.plurals.visual_written_more, more, more.toString()), style = MaterialTheme.typography.bodySmall, color = color)
+    if (more > 0) Text(text = pluralTextResource(Res.plurals.visual_written_more, more, more.grouped()), style = MaterialTheme.typography.bodySmall, color = color)
 }
 
 private const val MAX_SHOWN = 3

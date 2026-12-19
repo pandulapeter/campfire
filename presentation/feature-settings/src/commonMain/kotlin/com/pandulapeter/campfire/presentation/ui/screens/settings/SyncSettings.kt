@@ -77,6 +77,7 @@ import com.pandulapeter.campfire.presentation.ui.components.Elapsed
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.ui.components.rememberElapsed
 import com.pandulapeter.campfire.presentation.localization.textResource
+import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.platform.syncProgressBody
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
@@ -261,8 +262,8 @@ private fun SyncState.Connected.statusText(): String = when (val current = progr
                 SyncDeletionDirection.REMOTE -> Res.plurals.settings_sync_remote_deletions_pending
             },
             outcome.count,
-            outcome.count.toString(),
-            outcome.total.toString(),
+            outcome.count.grouped(),
+            outcome.total.grouped(),
         )
         is SyncOutcome.Failure -> stringResource(
             when (outcome.reason) {
@@ -283,7 +284,7 @@ private fun SyncState.Connected.statusText(): String = when (val current = progr
                 pluralTextResource(
                     Res.plurals.settings_sync_files_failed,
                     failed.size,
-                    failed.size.toString(),
+                    failed.size.grouped(),
                     failed.take(MAXIMUM_NAMED_FILES).joinToString(),
                 )
             },
@@ -294,7 +295,7 @@ private fun SyncState.Connected.statusText(): String = when (val current = progr
                 pluralTextResource(
                     Res.plurals.both_versions_kept,
                     conflicts.size,
-                    conflicts.size.toString(),
+                    conflicts.size.grouped(),
                     conflicts.take(MAXIMUM_NAMED_FILES).joinToString(),
                 )
             },
@@ -325,10 +326,10 @@ private fun lastSyncedText(lastSyncedAt: Long?): String {
     val sinceLastSync by rememberElapsed(Instant.fromEpochMilliseconds(lastSyncedAt))
     return when (val elapsed = sinceLastSync) {
         Elapsed.Moments -> stringResource(Res.string.settings_sync_last_synced_moments_ago)
-        is Elapsed.Minutes -> pluralTextResource(Res.plurals.settings_sync_last_synced_minutes_ago, elapsed.minutes, elapsed.minutes.toString())
-        is Elapsed.Hours -> pluralTextResource(Res.plurals.settings_sync_last_synced_hours_ago, elapsed.hours, elapsed.hours.toString())
+        is Elapsed.Minutes -> pluralTextResource(Res.plurals.settings_sync_last_synced_minutes_ago, elapsed.minutes, elapsed.minutes.grouped())
+        is Elapsed.Hours -> pluralTextResource(Res.plurals.settings_sync_last_synced_hours_ago, elapsed.hours, elapsed.hours.grouped())
         Elapsed.Yesterday -> stringResource(Res.string.settings_sync_last_synced_yesterday)
-        is Elapsed.Days -> pluralTextResource(Res.plurals.settings_sync_last_synced_days_ago, elapsed.days, elapsed.days.toString())
+        is Elapsed.Days -> pluralTextResource(Res.plurals.settings_sync_last_synced_days_ago, elapsed.days, elapsed.days.grouped())
     }
 }
 
