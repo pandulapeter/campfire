@@ -144,8 +144,12 @@ internal class SongAutoScroller(
             val frame = withFrameNanos { it }
             val seconds = ((frame - lastFrame) / NANOS_PER_SECOND).coerceAtMost(MAX_FRAME_SECONDS)
             lastFrame = frame
+            when (autoScrollFrameOf(track != null, flingBehavior.isLaidOut, scrollState.canScrollForward, holdsAtEnd())) {
+                AutoScrollFrame.WAIT -> continue
+                AutoScrollFrame.END -> return
+                AutoScrollFrame.PLAY -> Unit
+            }
             val currentTrack = track ?: continue
-            if (!scrollState.canScrollForward) if (holdsAtEnd()) continue else return
             if (scrollState.isScrollInProgress || flingBehavior.isFollowingLayout) continue
             val secondsPerLine = secondsPerLineAt(pace.secondsPerLine(currentTrack.lineCount), speedPercent())
             if (holdsForLeadIn(currentTrack, secondsPerLine, seconds, speedPercent(), hasLeadIn())) continue

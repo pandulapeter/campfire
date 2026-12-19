@@ -203,7 +203,7 @@ internal fun SongDetailsPage(
     contentKey = { it != null },
 ) { songText ->
     if (songText == null) {
-        SongTextMissing(hasFailed = hasFailed, contentPadding = contentPadding, onRetry = onRetry)
+        SongTextMissing(hasFailed = hasFailed, contentPadding = contentPadding, onRetry = onRetry, onFailed = flingBehavior::onNothingPlaced)
     } else {
         val layoutDirection = LocalLayoutDirection.current
         val labels = rememberDefaultSectionLabels(shouldNumberSections)
@@ -262,7 +262,7 @@ internal fun SongDetailsPage(
         val model = frame.model
         SideEffect { onDockContent(frame.dockContent(metronomeTool)) }
         if (model.song.blocks.isEmpty()) {
-            SongEmpty(contentPadding)
+            SongEmpty(contentPadding, onShown = flingBehavior::onNothingPlaced)
             return@AnimatedContent
         }
         val topPadding = contentPadding.calculateTopPadding() + PAGE_TOP_PADDING
@@ -369,7 +369,6 @@ private fun SongFrame.dockContent(metronomeTool: SongMetronomeTool?) = DockConte
     scaleSuggestions = scaleSuggestions,
 )
 
-/** A page whose song is not read yet: loading, or, where reading it has [hasFailed], an error offering to try again. */
 /** Where a step leaves the song's lines on a page that ends [bottomPadding] above the screen's bottom. */
 private fun Density.readingWindowOf(bottomPadding: Dp, lyricsLineHeight: TextUnit) = ReadingWindow(
     top = EDGE_FADE_SIZE.roundToPx(),
@@ -380,18 +379,28 @@ private fun Density.readingWindowOf(bottomPadding: Dp, lyricsLineHeight: TextUni
     overlap = lyricsLineHeight.roundToPx() * 2,
 )
 
-/** A song whose file exists and could be read but has nothing in it yet: a newly created song, typically. */
+/**
+ * A song whose file exists and could be read but has nothing in it yet: a newly created song, typically. Drawn without a
+ * scroll, it says so through [onShown], so that a scroll played onto it ends rather than waits for a layout.
+ */
 @Composable
-private fun SongEmpty(contentPadding: PaddingValues) = CenteredInPage(contentPadding) {
+private fun SongEmpty(contentPadding: PaddingValues, onShown: () -> Unit) = CenteredInPage(contentPadding) {
+    SideEffect { onShown() }
     EmptyState(
         icon = painterResource(Res.drawable.ic_songs),
         title = stringResource(Res.string.song_details_empty),
     )
 }
 
+/**
+ * A page whose song is not read yet: loading, or, where reading it has [hasFailed], an error offering to try again. Once
+ * failed nothing is laid out until Retry, which it says through [onFailed], so that a scroll played onto it ends rather
+ * than waits.
+ */
 @Composable
-private fun SongTextMissing(hasFailed: Boolean, contentPadding: PaddingValues, onRetry: () -> Unit) = CenteredInPage(contentPadding) {
+private fun SongTextMissing(hasFailed: Boolean, contentPadding: PaddingValues, onRetry: () -> Unit, onFailed: () -> Unit) = CenteredInPage(contentPadding) {
     if (hasFailed) {
+        SideEffect { onFailed() }
         EmptyState(
             icon = painterResource(Res.drawable.ic_error),
             title = stringResource(Res.string.song_details_no_data),

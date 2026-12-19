@@ -58,7 +58,20 @@ internal class RowSnapFlingBehavior(
     private val defaultFling: FlingBehavior,
 ) : FlingBehavior {
 
+    /**
+     * What the page last laid out, only ever replaced whole: [onRowsPlaced] is handed rows built in one placement, and
+     * [onNothingPlaced] empties them. The scroll that plays the song by itself ends on a missing track once [isLaidOut],
+     * so rows set to a partial layout in passing would stop a song that still has lines to play.
+     */
     var rows by mutableStateOf(SongRows())
+        private set
+
+    /**
+     * Whether the page has laid its song out, as rows ([onRowsPlaced]) or as nothing at all ([onNothingPlaced]: a song with
+     * no section, or one whose text could not be read, drawn without a scroll): until then a missing track is a layout
+     * still to come, after it a song with nothing to play.
+     */
+    var isLaidOut by mutableStateOf(false)
         private set
 
     /** Where the fling being animated comes to rest, null while none is: where the reader is headed, before they are there. */
@@ -102,6 +115,7 @@ internal class RowSnapFlingBehavior(
     fun onRowsPlaced(placedRows: SongRows, viewport: IntSize) {
         val previousViewport = placedViewport
         placedViewport = viewport
+        isLaidOut = true
         if (placedRows == rows) return
         val currentAnchor = anchor
         val isOnlyHeightChanged = previousViewport != null && previousViewport.width == viewport.width && previousViewport.height != viewport.height
@@ -119,6 +133,12 @@ internal class RowSnapFlingBehavior(
         // and an anchor taken from where it stopped would be kept instead of theirs.
         if (currentAnchor != null && !isReplaced) isFollowingLayout = true
         rows = placedRows
+    }
+
+    /** The page drew its song as nothing to scroll: no rows, and nothing left of an earlier layout's. */
+    fun onNothingPlaced() {
+        rows = SongRows()
+        isLaidOut = true
     }
 
     override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {

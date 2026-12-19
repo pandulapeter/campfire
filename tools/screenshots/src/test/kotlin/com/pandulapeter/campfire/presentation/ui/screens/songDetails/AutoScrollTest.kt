@@ -31,6 +31,9 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.semantics.SemanticsProperties
 import com.pandulapeter.campfire.presentation.resources.setlists
+import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
+import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
+import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
@@ -197,6 +200,39 @@ internal class AutoScrollTest {
         }
     }
 
+    @Test
+    fun `a setlist played through onto an empty last song stops, and one Back leaves the screen`() = runAppTest(
+        window = TestWindow.PHONE,
+        songLayout = SongLayout.CONTINUOUS,
+        extraPreferences = NO_LEAD_IN,
+        libraryFiles = mapOf(
+            "songs/$EMPTY_SONG_FILE" to "{title: Empty}\n".encodeToByteArray(),
+            "setlists/$EMPTY_LAST_SETLIST" to """{"title": "Ends Empty", "songs": [{"file": "$HOUSE_OF_THE_RISING_SUN"}, {"file": "$EMPTY_SONG_FILE"}]}""".encodeToByteArray(),
+        ),
+    ) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        tap(hasText(RISING_SUN_TITLE, substring = true) and hasClickAction())
+        waitUntil(timeoutMillis = OPEN_MILLIS) { songViewport() != null }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        try {
+            onRoot().performKeyInput { pressKey(Key.Spacebar) }
+            mainClock.advanceTimeBy(SHEET_MILLIS)
+            assertTrue(onScreenScroll() > 0f, "The setlist's first song did not play.")
+            onRoot().performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionDown) } }
+            mainClock.advanceTimeBy(SHEET_MILLIS)
+            pressBack()
+            mainClock.advanceTimeBy(SHEET_MILLIS)
+            assertTrue(
+                runOnIdle { viewModel.navigator.backStack.last() !is CampfireDestination.SongDetails },
+                "The first Back was spent stopping a scroll the empty last song had nothing to play of.",
+            )
+        } finally {
+            mainClock.advanceTimeByFrame()
+            mainClock.autoAdvance = true
+        }
+    }
+
     /**
      * Opens the setlist's first song, plays it, moves on to the next with Shift + Down, and answers how far that one has
      * scrolled a while later.
@@ -283,6 +319,10 @@ private val NO_LEAD_IN = mapOf("isAutoScrollLeadInEnabled" to JsonPrimitive(fals
 private const val TWO_SONGS_SETLIST = "campfire_tests-two_songs.setlist.json"
 private const val FIRST_SETLIST_SONG_TITLE = "Home on the Range"
 private const val OPEN_MILLIS = 10_000L
+
+/** A setlist ending in a song with nothing but its title, after one that scrolls at the phone window. */
+private const val EMPTY_LAST_SETLIST = "campfire_tests-ends_empty.setlist.json"
+private const val EMPTY_SONG_FILE = "campfire_tests-empty.cho"
 
 /** A chord of the song that is not its key, so that only its diagram in the dock is named by it alone. */
 private const val DOCK_CHORD = "C"

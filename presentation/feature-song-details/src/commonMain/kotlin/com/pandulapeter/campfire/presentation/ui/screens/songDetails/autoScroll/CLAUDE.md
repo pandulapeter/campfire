@@ -57,7 +57,8 @@ the next share a height, so any motion takes away what is still to be read.
   only, never an import preview) it plays on as the pager moves on to the next song, by a step past the end, a swipe,
   the pager bar, or Shift + Down, the next song playing from its top at its own pace and speed; at a song's end it
   waits, still playing (the countdown at none), for the setlist to move on, but never moves on itself; the last song's
-  end stops it. Onward is counted from the settled page (tested), so a step back stops it and a swipe onward let go of
+  end stops it. A song with nothing to lay out (no section, or a text that could not be read) is at its end at once,
+  through a setlist too (`RowSnapFlingBehavior.isLaidOut`, tested). Onward is counted from the settled page (tested), so a step back stops it and a swipe onward let go of
   keeps playing.
 - It stops only when asked, at the song's end (but within a setlist played through), on another page (but onward through
   one), with the layout back to pages, under anything drawn over the screen, or on `ON_STOP` (another app, a minimised
