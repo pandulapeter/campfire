@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_END_INSET
 import com.pandulapeter.campfire.presentation.ui.components.appBar.NEW_ITEM_BUTTON_TOP_INSET
 import com.pandulapeter.campfire.presentation.ui.components.menu.NEW_ITEM_BUTTON_SIZE
+import kotlinx.coroutines.launch
 import kotlin.math.hypot
 import kotlin.math.max
 
@@ -74,9 +76,12 @@ fun Modifier.playInvitation(
 
 /**
  * The halo of [playInvitation] around a button standing anywhere: [buttonCenter] is the button's middle in the
- * drawing's own coordinates, null while it is not known. Where the button stops being worth pointing at without anything
- * having played ([isPointing] false: it left, or what it plays leaves something out), the halo drains as it does on a
- * first play, without [onPlayed], and does not come back on that screen.
+ * drawing's own coordinates, null while it is not known. The halo is there only while [isPointing]: where that is false
+ * as the screen opens (the button is not on the screen yet, or what it plays leaves something out), it waits, and grows
+ * out of the button once that turns true, so that it never points at a place where nothing stands yet and is not ended
+ * by a moment the button was missing. Where the button stops being worth pointing at after the halo appeared, without
+ * anything having played (it left, or what it plays leaves something out), the halo drains as it does on a first play,
+ * without [onPlayed], and does not come back on that screen.
  */
 @Composable
 fun Modifier.playInvitation(
@@ -88,23 +93,34 @@ fun Modifier.playInvitation(
 ): Modifier {
     if (!LocalIsPlayInvitationShown.current) return this
     val closing = remember { Animatable(0f) }
+    val isThereAtOnce = isInvited && isStopped && isPointing
     // How much of the way from the screen's furthest corner to the button the discs have been drained by: all of it
-    // from the start on a screen that has played before or is opened playing, which has no halo.
-    val drained = remember { Animatable(if (isInvited && isStopped && isPointing) 0f else 1f) }
+    // from the start on a screen that has played before or is opened playing, which has no halo, and on one whose halo
+    // waits for the button.
+    val drained = remember { Animatable(if (isThereAtOnce) 0f else 1f) }
+    val progress = remember { PlayInvitationProgress(hasAppeared = isThereAtOnce, isOver = !isInvited) }
     val currentIsInvited by rememberUpdatedState(isInvited)
     val currentOnPlayed by rememberUpdatedState(onPlayed)
     LaunchedEffect(isStopped, isPointing) {
-        if (isStopped && isPointing && drained.value == 0f) {
-            // Each disc shrinks to the size of the next one in and the round starts over, which no eye can tell from
-            // discs closing in forever.
-            while (true) {
-                closing.snapTo(0f)
-                closing.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = DISC_MILLIS, easing = LinearEasing))
+        when (playInvitationPhaseOf(isOver = progress.isOver, hasAppeared = progress.hasAppeared, isStopped = isStopped, isPointing = isPointing)) {
+            PlayInvitationPhase.WAITING -> Unit
+            PlayInvitationPhase.INVITING -> {
+                progress.hasAppeared = true
+                // Out of the button, for a halo that waited for it; nothing to do for one there from the first frame.
+                launch { drained.animateTo(targetValue = 0f, animationSpec = tween(durationMillis = APPEAR_MILLIS, easing = LinearOutSlowInEasing)) }
+                // Each disc shrinks to the size of the next one in and the round starts over, which no eye can tell from
+                // discs closing in forever.
+                while (true) {
+                    closing.snapTo(0f)
+                    closing.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = DISC_MILLIS, easing = LinearEasing))
+                }
             }
-        } else {
-            if (!isStopped && currentIsInvited) currentOnPlayed()
-            // Also for a sound stopped again before the halo had drained, which would else stand half drained.
-            drained.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = DRAIN_MILLIS, easing = FastOutLinearInEasing))
+            PlayInvitationPhase.DRAINING -> {
+                progress.isOver = true
+                if (!isStopped && currentIsInvited) currentOnPlayed()
+                // Also for a sound stopped again before the halo had drained, which would else stand half drained.
+                drained.animateTo(targetValue = 1f, animationSpec = tween(durationMillis = DRAIN_MILLIS, easing = FastOutLinearInEasing))
+            }
         }
     }
     val color = MaterialTheme.colorScheme.primary
@@ -131,6 +147,24 @@ fun Modifier.playInvitation(
     }
 }
 
+/** Where a [playInvitation] stands, which no frame redraws by itself, so plain fields rather than states. */
+private class PlayInvitationProgress(var hasAppeared: Boolean, var isOver: Boolean)
+
+/** What a [playInvitation] does next: nothing yet, invite (appearing, or going on), or drain for good. */
+internal enum class PlayInvitationPhase { WAITING, INVITING, DRAINING }
+
+/**
+ * The phase of a [playInvitation] whose halo has [hasAppeared] (or has drained, [isOver]), once its button would start
+ * the sound ([isStopped]) and is worth pointing at ([isPointing]): a sound started always drains it, and a button not
+ * worth pointing at drains only a halo that has been seen, so that the moment before the button arrives ends nothing.
+ */
+internal fun playInvitationPhaseOf(isOver: Boolean, hasAppeared: Boolean, isStopped: Boolean, isPointing: Boolean) = when {
+    isOver || !isStopped -> PlayInvitationPhase.DRAINING
+    isPointing -> PlayInvitationPhase.INVITING
+    hasAppeared -> PlayInvitationPhase.DRAINING
+    else -> PlayInvitationPhase.WAITING
+}
+
 /** How much smaller each disc is than the one around it. */
 private val DISC_STEP = 144.dp
 
@@ -141,3 +175,6 @@ private const val DISC_EDGE_ALPHA = 0.012f
 /** How long a disc takes to shrink by one [DISC_STEP]. */
 private const val DISC_MILLIS = 2400
 private const val DRAIN_MILLIS = 500
+
+/** How long a halo that waited for its button takes to grow out of it. */
+private const val APPEAR_MILLIS = 900

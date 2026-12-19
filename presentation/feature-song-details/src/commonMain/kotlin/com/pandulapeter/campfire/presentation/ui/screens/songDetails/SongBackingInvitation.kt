@@ -28,10 +28,12 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 /**
  * Where the halo inviting the reader to the song's backing button is drawn from: the button's middle and the songs' own
  * corner, both in the window ([SongBackingButton] and [songBackingInvitation] write them), so that the halo stands on the
- * button wherever the step buttons put it.
+ * button wherever the step buttons put it, and whether the button stands whole on the screen ([isButtonShown], as its
+ * own visibility reports it), which the halo waits for.
  */
 @Stable
 internal class SongBackingInvitation {
+    var isButtonShown by mutableStateOf(false)
     var buttonCenter by mutableStateOf<Offset?>(null)
     var origin by mutableStateOf(Offset.Zero)
 }
@@ -45,6 +47,8 @@ internal fun rememberSongBackingInvitation() = remember { SongBackingInvitation(
  * button is first pressed on this device (`UserPreferences.isSongBackingPlayed`; the press is the button's to remember,
  * so a section's chip or Space playing only drains it for now). Only on a song whose backing plays every section
  * ([DockRows.isBackingWhole]): a song with a gap is no song to start a backing on unprepared, so paging to one drains it.
+ * Only once the button is on the screen, done arriving ([SongBackingInvitation.isButtonShown]): until then the halo
+ * waits rather than pointing at an empty corner, and a screen opened before its button is no reason to end it.
  */
 @Composable
 internal fun Modifier.songBackingInvitation(
@@ -59,7 +63,7 @@ internal fun Modifier.songBackingInvitation(
         isInvited = preferences?.isSongBackingPlayed == false,
         isStopped = isStopped,
         onPlayed = {},
-        isPointing = dock.rows.isBackingWhole && backing != null,
+        isPointing = dock.rows.isBackingWhole && invitation.isButtonShown,
         buttonCenter = { invitation.buttonCenter?.minus(invitation.origin) },
     )
 }

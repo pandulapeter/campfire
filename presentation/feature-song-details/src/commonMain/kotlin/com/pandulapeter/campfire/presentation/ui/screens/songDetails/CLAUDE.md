@@ -106,7 +106,8 @@ a song's styles: they are picked and edited on the song editor's Visual pane alo
   A screen reader hears the part heard in a polite live region only as the backing starts, never per part.
 - **The Metronome and Backing screens' halo** points at it until it is first pressed on the device
   (`isSongBackingPlayed`; a chip or Space playing only drains it for now), and only on a song whose backing plays every
-  section (`SongBackingPlays.isWhole`), draining as the pager reaches one that does not.
+  section (`SongBackingPlays.isWhole`), draining as the pager reaches one that does not. It waits for the button to
+  stand whole on the screen (its own visibility says so), then grows out of it; the wait never ends it.
 - **A section's play chip plays the song from there, once**: after its last bar the backing stops by itself, never round
   to its start. Pressed while the song plays, another section's chip moves it there at the next bar line, with no
   count-in (the player is in time); only the chip of the section heard shows stop.

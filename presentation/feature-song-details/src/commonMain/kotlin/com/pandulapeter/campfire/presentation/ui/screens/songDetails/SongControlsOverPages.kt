@@ -58,6 +58,7 @@ internal fun BoxScope.SongControlsOverPages(
                     fileName = backingFileName,
                     onPressed = preferencesController::rememberSongBackingPlayed,
                     onCentered = { invitation.buttonCenter = it },
+                    onShownChange = { invitation.isButtonShown = it },
                 )
             }
         },

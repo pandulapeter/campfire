@@ -15,10 +15,12 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.DefaultShadowColor
@@ -46,6 +48,10 @@ import androidx.compose.ui.unit.dp
  * Where [isFirstShownAtOnce], its first appearance is not animated: a control the screen opened with is part of the
  * screen, and what it waits for (the export's pages, a song's layout) is data arriving, not something the user did.
  * Hidden, [content] leaves the composition once it has shrunk away, so a control arriving again is composed afresh.
+ *
+ * [onShownChange] hears whether the control stands whole on the screen: true once its arrival has ended (in the first
+ * frame for one shown at once), false as it starts to leave and as this leaves the composition, so that what points at
+ * the control (a halo) never points at a place it is not, or is still on its way to.
  */
 @Composable
 fun FloatingControlVisibility(
@@ -54,18 +60,23 @@ fun FloatingControlVisibility(
     isFirstShownAtOnce: Boolean = false,
     shape: Shape,
     elevation: Dp = FLOATING_CONTROL_ELEVATION,
+    onShownChange: (Boolean) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val progress = remember { Animatable(0f) }
+    val currentOnShownChange by rememberUpdatedState(onShownChange)
+    DisposableEffect(Unit) { onDispose { currentOnShownChange(false) } }
     var hasBeenShown by remember { mutableStateOf(false) }
     // Read in the composition as well as by the effect, so that a control shown at once is drawn whole in its first frame
     // rather than in the frame after the effect snaps it there.
     val isShownAtOnce = isVisible && !hasBeenShown && isFirstShownAtOnce
     LaunchedEffect(isVisible) {
+        if (!isVisible) currentOnShownChange(false)
         // Snapped before the control counts as shown, which ends the composition's own reading of it.
         if (isShownAtOnce) progress.snapTo(1f)
         if (isVisible) hasBeenShown = true
         if (!isShownAtOnce) progress.animateTo(if (isVisible) 1f else 0f, spring(stiffness = Spring.StiffnessMediumLow))
+        if (isVisible) currentOnShownChange(true)
     }
     val shown = { if (isShownAtOnce) 1f else progress.value }
     Box(modifier) {
