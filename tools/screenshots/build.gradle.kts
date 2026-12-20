@@ -59,6 +59,8 @@ dependencies {
     testImplementation(project(":libs:chord-sheet"))
     testImplementation(project(":data:source:local:api"))
     testImplementation(libs.androidx.navigation3.ui)
+    // A test reads the app's own color schemes (a screen's background, which a halo tints).
+    testImplementation(libs.compose.material3)
     testImplementation(libs.compose.ui.test)
     testImplementation(libs.kotlin.coroutines.test)
     testRuntimeOnly(libs.junit.platformLauncher)

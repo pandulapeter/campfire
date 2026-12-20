@@ -25,10 +25,12 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.confirm
 import com.pandulapeter.campfire.presentation.resources.onboarding_skip
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_play
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_resume
 import com.pandulapeter.campfire.presentation.resources.song_layout_title
 import com.pandulapeter.campfire.presentation.ui.firstRun.HOUSE_TITLE
+import com.pandulapeter.campfire.presentation.ui.theme.CampfireColorScheme
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import kotlinx.serialization.json.jsonPrimitive
@@ -41,7 +43,10 @@ import kotlin.test.assertTrue
 /**
  * The halo around a song's backing button: there once the button is, for as long as the song is read without its
  * backing played, then drained by the button's first press and never drawn again, a restart included. The halo never
- * rests while it shows, so the clock is stepped by hand once a song is open.
+ * rests while it shows, so the clock is stepped by hand once a song is open. The song's text, and with it whether its
+ * backing plays every section, reaches the page on the app's own main thread, in real time however the test's clock
+ * stands, and the halo waits for it: so the test steps the clock until the halo is there (or, on a song it must not come
+ * back to, until the page has its backing, whose sections' play chips are drawn from the same reading).
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingInvitationTest {
@@ -70,8 +75,11 @@ internal class SongBackingInvitationTest {
             onNodeWithText(string(Res.string.song_layout_title)).assertExists()
             tapAndStep(hasText(string(Res.string.confirm)) and hasClickAction())
         }
+        stepUntilHaloAppears()
+        // Past the halo's growing out of the button.
+        mainClock.advanceTimeBy(SETTLE_MILLIS)
         val early = probeColor()
-        // Well past the button's arrival, the halo's growing out of it, and whatever the song's page says late.
+        // Long after, the halo still there.
         repeat(LONG_WAIT_STEPS) { mainClock.advanceTimeBy(SETTLE_MILLIS) }
         val late = probeColor()
         tapAndStep(playButton())
@@ -85,6 +93,7 @@ internal class SongBackingInvitationTest {
         restart()
         mainClock.autoAdvance = false
         tapAndStep(houseCard())
+        stepUntilBackingRead()
         repeat(LONG_WAIT_STEPS) { mainClock.advanceTimeBy(SETTLE_MILLIS) }
         val reopened = probeColor()
         assertTrue(reopened.isCloseTo(drained), "The backing's halo came back after a restart ($reopened, $drained expected).")
@@ -94,6 +103,18 @@ internal class SongBackingInvitationTest {
     private fun AppTestScope.tapAndStep(matcher: SemanticsMatcher) {
         onNode(matcher).performTouchInput { click() }
         mainClock.advanceTimeBy(SETTLE_MILLIS)
+    }
+
+    /** Steps the clock a frame at a time until the halo shows beside the button, the screen's own background no longer. */
+    private fun AppTestScope.stepUntilHaloAppears() = waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+        mainClock.advanceTimeByFrame()
+        probeColor().let { probe -> SCREEN_BACKGROUNDS.none { probe.isCloseTo(it) } }
+    }
+
+    /** Steps the clock a frame at a time until the page has read its backing, which happens off the main thread. */
+    private fun AppTestScope.stepUntilBackingRead() = waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+        mainClock.advanceTimeByFrame()
+        onAllNodes(hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
     }
 
     /** Beside the backing's button, toward the window's middle, where the halo is at its deepest, clear of the button. */
@@ -114,6 +135,9 @@ internal class SongBackingInvitationTest {
     private fun Color.isCloseTo(other: Color) =
         abs(red - other.red) <= TOLERANCE && abs(green - other.green) <= TOLERANCE && abs(blue - other.blue) <= TOLERANCE
 }
+
+/** The screen's background in each theme, which the halo tints wherever it is drawn. */
+private val SCREEN_BACKGROUNDS = listOf(CampfireColorScheme.light.background, CampfireColorScheme.dark.background)
 
 private const val TIMEOUT_MILLIS = 10_000L
 private const val SETTLE_MILLIS = 1_000L
