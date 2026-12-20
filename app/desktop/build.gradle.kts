@@ -421,7 +421,12 @@ tasks.register<PackageAppImage>("packageReleaseAppImage") {
 val addLaunchAfterInstallToMsi = tasks.register<AddLaunchAfterInstallToMsi>("addLaunchAfterInstallToMsi") {
     val windows = isWindowsHost
     onlyIf { windows }
-    val packages = fileTree(layout.buildDirectory.dir("compose/binaries")) { include("main/msi/*.msi", "main-release/msi/*.msi") }
+    // Rooted at the two msi folders, never at compose/binaries: an output tree is registered by its root, which would
+    // then hold the release app image that packageReleaseMsix reads, and Gradle fails a build running both.
+    val packages = files(
+        fileTree(layout.buildDirectory.dir("compose/binaries/main/msi")) { include("*.msi") },
+        fileTree(layout.buildDirectory.dir("compose/binaries/main-release/msi")) { include("*.msi") },
+    )
     this.packages.from(packages)
     script = project.file("add-launch-after-install.ps1")
     launcherName = "Campfire.exe"
