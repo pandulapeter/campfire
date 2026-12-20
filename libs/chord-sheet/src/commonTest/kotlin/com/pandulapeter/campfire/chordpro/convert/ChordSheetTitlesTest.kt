@@ -36,6 +36,11 @@ class ChordSheetTitlesTest {
     }
 
     @Test
+    fun `a title keeps no run of spaces a page’s layout left in it`() {
+        assertEquals("harbour lights (from Dave)", ChordSheetText.headerValue(" harbour lights   (from\t Dave)\n"))
+    }
+
+    @Test
     fun `a Hebrew heading naming no artist is the title alone`() {
         assertEquals(
             "גשם קל" to null,

@@ -53,5 +53,8 @@ internal object ChordSheetText {
     internal fun headingLabel(text: String) = ChordSheetHeadings.parse(text)?.label
         ?: text.trim().removeSurrounding("[", "]").removeSurrounding("(", ")").removeSuffix(":").trim()
 
-    internal fun headerValue(value: String) = value.replace('{', '(').replace('}', ')').replace('\n', ' ').trim()
+    /** [value] as a header line holds it: on one line, no brace ending its directive, and no run of spaces a page's layout left. */
+    internal fun headerValue(value: String) = value.replace('{', '(').replace('}', ')').replace(WHITE_SPACE, " ").trim()
+
+    private val WHITE_SPACE = Regex("\\s+")
 }
