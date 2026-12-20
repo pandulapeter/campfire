@@ -129,8 +129,9 @@ public object ChordProTokens {
     }
 
     /**
-     * A row of chords written with a lone dash for each beat (`D - - - A - - -`, `| Am - - - | G - - - |`): chord names,
-     * lone dashes, and bars, which counts as many dashes as a staff. It needs two chord names, or one that is more than a
+     * A row of chords written with a lone dash for each beat (`D - - - A - - -`, `| Am - - - | G - - - | x2`): chord
+     * names, lone dashes, and the bars and other marks of a chord row ([isChordRowMarker]), which counts as many dashes as
+     * a staff. It needs two chord names, or one that is more than a
      * bare note, since a staff spaced out by its writer has fretless strings (`B - - - - - - -`) of the same words, a
      * string's name being one bare note opening the line; so a rhythm row of one bare chord (`G - - -`) stays a staff.
      */
@@ -142,7 +143,8 @@ public object ChordProTokens {
             val value = word.value
             when {
                 value == STAFF_DASH.toString() -> hasLoneDash = true
-                isBar(value) -> Unit
+                // A fret among a spaced out staff's dashes is a number alone, which a repeat count may also be.
+                isChordRowMarker(value) && !value.all(Char::isDigit) -> Unit
                 ChordProChordNames.isChordName(value) || ChordProChordNames.latinExpanded(value) != null -> {
                     chordCount++
                     if (!bareNoteRegex.matches(ChordProChordNames.latinExpanded(value) ?: value)) hasChordBeyondNote = true
@@ -154,6 +156,21 @@ public object ChordProTokens {
     }
 
     private val bareNoteRegex = Regex("[A-Ha-h][#b♯♭]?")
+
+    /**
+     * A word a row of chord names carries besides its chords without becoming prose: a bar, a word of no letter or digit
+     * (`%`, `/`, `.`), a repeat count (`x2`, `(4x)`), or `N.C.`.
+     */
+    internal fun isChordRowMarker(word: String) =
+        isBar(word) || word.none(Char::isLetterOrDigit) || repeatCountRegex.matches(word) || noChordRegex.matches(word)
+
+    private val repeatCountRegex = Regex("\\(?[xX×]?\\d+[xX×]?\\)?")
+
+    /**
+     * `N.C.`, and the ways it is abbreviated further: the one word a row of chord names carries that names the absence
+     * of a chord, so it stands in the row without making it prose.
+     */
+    private val noChordRegex = Regex("N\\.?C\\.?", RegexOption.IGNORE_CASE)
 
     /**
      * A row of chords may also open with a letter and hold a bar, but never with its chord glued to one (`G |-| x2`), and

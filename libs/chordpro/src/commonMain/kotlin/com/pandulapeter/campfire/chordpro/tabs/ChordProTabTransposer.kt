@@ -157,7 +157,7 @@ internal object ChordProTabTransposer {
             val name = ChordProTabWrapper.withoutUnmatchedParentheses(ChordProChordNames.withoutShapeMark(word.value))
             when {
                 isChordName(word.value) -> chordWords += word
-                isMarker(word.value) -> Unit
+                ChordProTokens.isChordRowMarker(word.value) -> Unit
                 isChordName(name) -> {
                     val start = word.range.first + word.value.indexOf(name)
                     chordWords += ChordProTokens.Word(start until start + name.length, name)
@@ -170,11 +170,6 @@ internal object ChordProTabTransposer {
 
     /** A Latin name is read here so that a file written in Latin has its row read into the standard notation. */
     private fun isChordName(word: String) = ChordProChordNames.isChordName(word) || ChordProChordNames.latinExpanded(word) != null
-
-    private fun isMarker(word: String) = ChordProTokens.isBar(word) ||
-            word.none(Char::isLetterOrDigit) ||
-            repeatCountRegex.matches(word) ||
-            noChordRegex.matches(word)
 
     /**
      * Applies [replacements] (in order, non-overlapping) to [line], keeping everything after each of them in the
@@ -213,11 +208,4 @@ internal object ChordProTabTransposer {
 
     internal const val SEMITONES_IN_OCTAVE = 12
     private const val REPEAT_COUNT_MARKER = 'x' // The `x` of an `x4` after a bar or a `4x` after the last one, whose number is not a fret.
-    private val repeatCountRegex = Regex("\\(?[xX×]?\\d+[xX×]?\\)?")
-
-    /**
-     * `N.C.`, and the ways it is abbreviated further: the one word a row of chord names carries that names the absence
-     * of a chord, so it stands in the row without making it prose.
-     */
-    private val noChordRegex = Regex("N\\.?C\\.?", RegexOption.IGNORE_CASE)
 }

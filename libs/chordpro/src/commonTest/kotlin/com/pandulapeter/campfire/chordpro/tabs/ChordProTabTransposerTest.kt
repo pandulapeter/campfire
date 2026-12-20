@@ -37,6 +37,7 @@ class ChordProTabTransposerTest {
         listOf(
             "G |-| x2", "A | D |", "A |1 D |2", "E|A|E|-|", "G - D", "A", "Verse 1", "D|", "a|b - the end",
             "D - - - A - - -", "Am - - - | G - - - |", "| C - - - | G - - - |",
+            "| Am - - - | G - - - | x2", "D - - - A - - - (4x)", "N.C. - - - G - - - D - - -", "| Am - - - | % - - - |",
         ).forEach { assertFalse(ChordProTokens.isStaffLine(it), it) }
         assertEquals(listOf("A |-| x2"), ChordProTabTransposer.transpose(listOf("G |-| x2"), 2) { ChordProTransposer.transposeChord(it, 2, preferFlats = false) })
     }
@@ -44,11 +45,15 @@ class ChordProTabTransposerTest {
     @Test
     fun `a rhythm row in a tab moves with the song`() {
         assertEquals("{sot}\nE - - - B - - -\ne|---4---2---|\n{eot}", ChordProTransposer.transposeText("{sot}\nD - - - A - - -\ne|---2---0---|\n{eot}", 2))
+        assertEquals(
+            "{sot}\n| Bm - - - | A - - - | x2\ne|---4---2---|\n{eot}",
+            ChordProTransposer.transposeText("{sot}\n| Am - - - | G - - - | x2\ne|---2---0---|\n{eot}", 2),
+        )
     }
 
     @Test
     fun `a staff spaced out or named apart stays a staff`() {
-        listOf("E ---------", "e - 0 - 2 - 3 -", "e|---0---|", "B - - - - - - -", "E - - -", "F# - - - -", "B | - - - | - - - |").forEach {
+        listOf("E ---------", "e - 0 - 2 - 3 -", "e|---0---|", "B - - - - - - -", "E - - -", "F# - - - -", "B | - - - | - - - |", "B - - - - - - - x2", "G - 0 - 2 - 0 - 3 -").forEach {
             assertTrue(ChordProTokens.isStaffLine(it), it)
         }
     }
