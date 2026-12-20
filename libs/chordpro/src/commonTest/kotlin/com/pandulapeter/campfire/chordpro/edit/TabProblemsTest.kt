@@ -111,6 +111,14 @@ class TabProblemsTest {
         assertTakesTimeInProportion(wholeSize = 1_024, inputOf = ::text) { ChordProProblems.of(it, tabPlayer = ChordProTabPlaybackTest.PLAYER) }
     }
 
+    @Test
+    fun `a system of thousands of bars every other one silent is marked and explained in time in proportion to its width`() {
+        fun text(bars: Int) = "{time: 4/4}\n" + tab(*listOf("e", "B", "G", "D", "A", "E").map { "$it|" + "1---|1-11-1--1|".repeat(bars / 2) }.toTypedArray())
+        assertEquals(2_048, problems(text(4_096)).count { it.first == Kind.UNREADABLE_TAB_BAR } / 6)
+        assertTakesTimeInProportion(wholeSize = 4_096, inputOf = ::text) { ChordProProblems.of(it, tabPlayer = ChordProTabPlaybackTest.PLAYER) }
+        assertTakesTimeInProportion(wholeSize = 4_096, inputOf = { ChordProParser.parse(text(it)) }) { TabProblem.problemsIn(it, ChordProTabPlaybackTest.PLAYER) }
+    }
+
     private companion object {
         val TAB_KINDS = setOf(Kind.UNREADABLE_TAB_BAR, Kind.UNSETTLED_TAB_TUNING, Kind.PLAIN_TAB_REPEAT, Kind.TAB_WITHOUT_BAR_LINES, Kind.UNEVEN_TAB_BAR_LINES, Kind.UNNAMED_TAB_STRINGS)
     }

@@ -36,12 +36,14 @@ internal object TabProblems {
         if (tabs.isEmpty()) return
         val spans = TabEnvironmentSpan.spansOf(text).associateBy { it.environment }
         val lines = ChordProLines.splitLines(text)
+        // A wide system marks one line at every bar, so whether a line is a staff is read once, not at each mark.
+        val isStaff = HashMap<Int, Boolean>()
         tabs.filter(::speaks).forEach { tab ->
             val span = spans[tab.environment] ?: return@forEach
             fun mark(kind: ChordProProblem.Kind, place: TabPlace, staffOnly: Boolean = true) = place.lines.forEach { tabLine ->
                 val index = span.lines.getOrNull(tabLine) ?: return@forEach
                 val line = lines[index]
-                if (staffOnly && !ChordProTokens.isStaffLine(line)) return@forEach
+                if (staffOnly && !isStaff.getOrPut(index) { ChordProTokens.isStaffLine(line) }) return@forEach
                 val last = minOf(place.columns.last, line.length - 1)
                 if (place.columns.first <= last) problems += ChordProProblem(kind, lineStarts[index] + place.columns.first..lineStarts[index] + last)
             }

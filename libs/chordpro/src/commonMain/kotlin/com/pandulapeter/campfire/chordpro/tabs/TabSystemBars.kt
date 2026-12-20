@@ -51,12 +51,14 @@ internal object TabSystemBars {
         val staffLines = system.staff.map { tabLines[it] }.let { it.first()..it.last() }
         val notes = notesOf(system, staff, start, spans)
         val names = namesOf(lines, system, spans)
+        // Found once for the system rather than by trimming each line at every bar: trimming copies the line on Kotlin/Native.
+        val lastColumns = staff.map { line -> line.indexOfLast { !it.isWhitespace() } }
         var held = heldChord
         var carried: String? = null
         val written = spans.mapIndexed { bar, span ->
             val frets = notes[bar]
             val placed = TabBarLattice.of(span.width, frets.map { it.column }.toSet(), resolutions)
-            val untimed = if (frets.isEmpty()) null else untimedReasonOf(staff, span, isOnlyBar = spans.size == 1, isPlaced = placed != null)
+            val untimed = if (frets.isEmpty()) null else untimedReasonOf(staff, lastColumns, span, isOnlyBar = spans.size == 1, isPlaced = placed != null)
             val lattice = placed.takeIf { untimed == null }
             val steps = lattice?.steps ?: span.width
             val changes = mutableListOf<Pair<Int, String>>()
@@ -95,13 +97,20 @@ internal object TabSystemBars {
     }
 
     /**
-     * Why the notes of the bar at [span] of [staff] say no time, or null where they do: a lattice places them
-     * ([isPlaced]), no string but those that end there has a bar line inside it (a row out of line with the others, whose
-     * notes are then under the wrong ones), and the system's [only bar][isOnlyBar] is closed by a bar line or no wider than
-     * a bar is written. A line of tab with no bar lines holds any number of bars, and would be rushed through in one.
+     * Why the notes of the bar at [span] of [staff] (each line written up to its column in [lastColumns]) say no time, or
+     * null where they do: a lattice places them ([isPlaced]), no string but those that end there has a bar line inside it
+     * (a row out of line with the others, whose notes are then under the wrong ones), and the system's [only bar][isOnlyBar]
+     * is closed by a bar line or no wider than a bar is written. A line of tab with no bar lines holds any number of bars,
+     * and would be rushed through in one.
      */
-    private fun untimedReasonOf(staff: List<String>, span: Span, isOnlyBar: Boolean, isPlaced: Boolean): TabSilence? = when {
-        staff.any { line -> (span.first..minOf(span.last, line.trimEnd().lastIndex - 1)).any { line[it] == BAR } } -> TabSilence.UNEVEN_BAR_LINES
+    private fun untimedReasonOf(
+        staff: List<String>,
+        lastColumns: List<Int>,
+        span: Span,
+        isOnlyBar: Boolean,
+        isPlaced: Boolean,
+    ): TabSilence? = when {
+        staff.indices.any { line -> (span.first..minOf(span.last, lastColumns[line] - 1)).any { staff[line][it] == BAR } } -> TabSilence.UNEVEN_BAR_LINES
         isOnlyBar && span.width > WIDEST_UNBARRED && (!isPlaced || staff.none { it.indexOf(BAR, startIndex = span.last + 1) >= 0 }) -> TabSilence.NO_BAR_LINES
         isPlaced -> null
         else -> TabSilence.SPACING
