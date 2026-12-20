@@ -56,7 +56,7 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
 ## A song's backing
 
 - **A song is played once**: the engine ends it after its last bar, as a stop on that bar line; the groovebox's draft
-  and the editor's Visual pane loop. The song plays at its pitch and per-device tempo, every later tempo scaled by the
+  and the editor's Visual pane loop. The song plays at its pitch and overridden tempo, every later tempo scaled by the
   same ratio, as the click's.
 - A section plays the song from its first bar, or moves a playing one there at the next bar line with no count-in; the
   player keeps that bar on every pattern it hands the engine, since an update from the next beat made while a move

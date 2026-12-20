@@ -77,7 +77,7 @@ a style or a style of the library.
   `withStyleRenamed`, tested; a built-in named by id becomes a block of the song's own), one undo step. Breadcrumb:
   `Backing style renamed`.
 - **It loops only the plays of the style edited** (`SongStyleEditing`, `ui/backing`), in song order, at the song's
-  pitch and per-device tempo, the session's track mix heard; another style picked on its chips moves the loop there
+  pitch and overridden tempo, the session's track mix heard; another style picked on its chips moves the loop there
   from the next beat, and every edit is heard from the next beat. Space plays and stops the sheet's loop.
 - **Nothing is written while it is open.** However it closes (its close button, a swipe, Escape, back, the screen
   leaving) its loop stops and, only where the styles changed, they are written once, as Save would write them

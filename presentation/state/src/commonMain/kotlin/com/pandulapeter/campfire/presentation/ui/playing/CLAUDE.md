@@ -82,10 +82,15 @@ The values a song is played with and where each is kept.
   catch up, so no frame plays the song moved twice or back. Saves and transposition steps take turns (one mutex). A
   song opened from a setlist saves too: the file is the song everywhere. A transposition of n saved is taken off every
   other place's (the library's and every setlist's, archived too, each store in one step), so each plays as it did;
-  tempos and capos are absolute and stay. A device that syncs the file before the preferences or setlists plays those
-  places moved twice until they arrive (sync has no transactions). The message after a save offers Undo, no dialog:
-  it writes the old text back only over the text the save wrote (else it says it can no longer be undone) and puts
-  back every override the save changed.
+  tempos and capos are absolute and stay. **A move is not atomic across devices, accepted**: one that syncs the file
+  before the preferences or setlists plays those places n off until both arrive (sync has no transactions), as the
+  editor's transpose-and-save always did. On the device itself it is: from the first store moved to the file written
+  nothing is cancelled, and a write that fails or is refused moves every store back (a process killed in between is
+  accepted, no journal). A held transposition follows the store as soon as it holds anything the save did not expect.
+  No tempo is moved where a change of tempo in the body is read differently by some instrument, would leave the
+  metronome's range, or would land on the new tempo: its ratio would be lost for good. The message after a save offers
+  Undo, no dialog: it writes the old text back only over the text the save wrote (else it says it can no longer be
+  undone) and puts back every override the save changed, a tempo or capo set since excepted.
   The dock's metronome panel has no Save: its stepper is set mid-song, and a write stays a sheet's deliberate act.
 - Chords off removes key and capo; metronome off removes tempo and time.
 - Card details after the artist are fixed per list (`SongCardOptions`): key and tempo on Songs, plus the duration on
