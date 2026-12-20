@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProGrids
@@ -165,4 +166,9 @@ class BackingDraftReading(val text: String) {
      * else (song details, the editor, the Scales section): its home. Null only where neither tells one.
      */
     val key: String? by lazy { namedKey ?: inferredKeyOf(song) }
+
+    /** The key the chords of [text] are heard in whatever it names ([key]), null where they tell none. */
+    val chordsKey: String? by lazy {
+        if (namedKey == null) key else inferredKeyOf(BackingDraftReading(ChordProMetadataFields.set(text, mapOf(ChordProMetadataFields.Field.KEY to null))).song)
+    }
 }

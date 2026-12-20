@@ -93,7 +93,15 @@ internal fun BackingChartPart(
             readingOf = edits::readingOf,
             styles = styles,
             session = session,
-            onDraftChanged = { merge, change -> edits.change(merge = merge, change = change) },
+            onDraftChanged = { merge, change ->
+                edits.change(merge = merge) { current ->
+                    // Before the edit's own reading, which takes the place of the draft's as the one kept.
+                    val before = edits.readingOf(current)
+                    val changed = change(current)
+                    // A song's key is the editor's own to name, its stepper above the page showing it.
+                    if (isSong) changed else BackingDraftText.withKeyFollowed(before = before, after = edits.readingOf(changed))
+                }
+            },
             isSong = isSong,
             isBackingShown = isBackingShown,
         )

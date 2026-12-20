@@ -232,6 +232,19 @@ object BackingDraftText {
         return ChordProMetadataFields.set(reading.text, mapOf(ChordProMetadataFields.Field.KEY to key))
     }
 
+    /**
+     * The text [after], an edit of [before]'s chords, in the key its chords are now heard in: the key is the progression's,
+     * so one typed over the [STARTING_GRID] must not stay in [STARTING_KEY], which the chords suggested and the key's steps
+     * would go by. Only where the key named was the chords' own, or these told none: one named against them, as a song's
+     * chart may name its, is kept, and so is the last one told while the new chords tell none.
+     */
+    fun withKeyFollowed(before: BackingDraftReading, after: BackingDraftReading): String {
+        val named = before.namedKey ?: return after.text
+        if (after.text == before.text || after.namedKey != named || before.chordsKey.let { it != null && it != named }) return after.text
+        val told = after.chordsKey?.takeIf { it != named } ?: return after.text
+        return ChordProMetadataFields.set(after.text, mapOf(ChordProMetadataFields.Field.KEY to told))
+    }
+
     /** The tempo [text]'s grid plays at, as `backingLoopOf` reads it: 120 where it names none. */
     fun tempoOf(text: String) = BackingDraftReading(text).tempo
 

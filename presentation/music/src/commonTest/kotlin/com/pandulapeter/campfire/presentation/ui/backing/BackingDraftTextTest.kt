@@ -50,6 +50,33 @@ class BackingDraftTextTest {
         assertEquals("{start_of_abc}\nX:1\n{end_of_abc}", BackingDraftText.withoutUnusedStyle(withoutLine, "Tune"))
     }
 
+    private fun draftOf(key: String, vararg bars: String) = "{key: $key}\n{tempo: 120}\n{start_of_grid}\n| ${bars.joinToString(" | ")} |\n{end_of_grid}\n"
+
+    private fun followed(before: String, after: String) = BackingDraftText.withKeyFollowed(BackingDraftReading(before), BackingDraftReading(after))
+
+    @Test
+    fun `a blues in A typed bar by bar over the starting progression ends in A`() {
+        val blues = listOf("A7", "A7", "A7", "A7", "D7", "D7", "A7", "A7", "E7", "D7", "A7", "E7")
+        val start = listOf("G", "C", "D", "G")
+        val text = blues.indices.fold(draftOf("G", *start.toTypedArray())) { text, index ->
+            val key = BackingDraftText.keyOf(text)!!
+            followed(text, draftOf(key, *(blues.take(index + 1) + start.drop(index + 1)).toTypedArray()))
+        }
+        assertEquals("A", BackingDraftText.keyOf(text))
+    }
+
+    @Test
+    fun `a key named against the chords is kept as they are edited`() {
+        val edited = draftOf("C", "G", "C", "D", "G", "D")
+        assertEquals(edited, followed(draftOf("C", "G", "C", "D", "G"), edited))
+    }
+
+    @Test
+    fun `an edit that leaves the chords in their key or names a key itself keeps what it wrote`() {
+        val before = draftOf("G", "G", "C", "D", "G")
+        listOf(draftOf("G", "G", "C", "D", "G", "C"), draftOf("A", "A", "D", "E", "A"), before).forEach { assertEquals(it, followed(before, it)) }
+    }
+
     @Test
     fun `a starting draft plays its style as a copy of its own at its tempo in 4 4`() = runTest {
         val text = BackingDraftText.of(bpm = 96, style = folk)

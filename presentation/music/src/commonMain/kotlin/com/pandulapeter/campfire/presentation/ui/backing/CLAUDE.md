@@ -96,7 +96,9 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   song still names a built-in it plays unchanged by its id).
 - A time signature refits the draft's style to it and keeps the grid. A refit cuts what a shorter bar has no room for,
   so only the styles the sheet opened on are refitted; a style in its own meter is written as it is.
-- **The key moves the progression**: a new `{key}` transposes grid and key together, the style untouched. A draft naming
+- **The key moves the progression**: a new `{key}` transposes grid and key together, the style untouched. The draft's key
+  follows the chords edited on the Backing screen (`withKeyFollowed`, tested) unless it was named against them, as a
+  song's chart may name its; a song's never does. A draft naming
   none is in the key of its grid's first chord, written on its next edit; `?` only where the grid plays no chord.
 - **The style's origin** (a built-in's id, or a library style's file and the text it held) is kept beside the text, one
   per section's style; an undo or a redo puts back the origin its text had.
