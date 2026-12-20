@@ -72,6 +72,14 @@ class SongBackingControls(
     val starts = mutableStateMapOf<String, () -> Unit>()
 
     /**
+     * Plays the held pause again from the media session's Play ([SongBackingPlayback.answerPlayRequests]) as the backing
+     * button would ([starts]), for as long as the screen holding the pause calls it.
+     */
+    suspend fun answerPlayRequests(): Nothing = playback.answerPlayRequests { fileName ->
+        starts[fileName]?.invoke() ?: println("Song backing: no page plays the paused song")
+    }
+
+    /**
      * The name of the part each composed page's backing is heard in (its section's label), by its song's file name: what
      * the backing button's Stop tells a screen reader. Read on every beat, it works the name out only as the part
      * changes; null while no part is heard (the count-in) or the part has no name.

@@ -10,7 +10,7 @@
 # :libs:metronome:implementation
 
 `MetronomeImpl` only builds a `MetronomeEngine` with the real scope and dispatcher, so the state machine is testable on
-virtual time.
+virtual time. `HeldPauseImpl` only carries the media session's word about a held pause, never the engine's state.
 
 ## Timing
 

@@ -66,7 +66,7 @@ internal class MetronomeEngine(
     dispatcher: CoroutineDispatcher,
     createSilentOutput: (CoroutineScope) -> AudioOutput = ::SilentAudioOutput,
     createRenderer: (sampleRate: Int) -> AccompanimentRenderer = ::AccompanimentRenderer,
-) : Metronome {
+) : Metronome, com.pandulapeter.campfire.metronome.api.HeldPause by HeldPauseImpl() {
 
     private val confined = dispatcher.limitedParallelism(1)
     private val silentOutput = createSilentOutput(scope)

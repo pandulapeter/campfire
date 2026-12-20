@@ -27,12 +27,18 @@ import com.pandulapeter.campfire.presentation.ui.playing.EffectiveTempo
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -457,6 +463,70 @@ class SongBackingPlaybackTest {
         assertNull(songBacking.paused.value)
     }
 
+    @Test
+    fun `a pause is resumable from the media session until it is played or forgotten`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        suspend fun pauseAtBar3() {
+            songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+            metronome.beats.emit(beat(bar = 3))
+            songBacking.pause("song.cho")
+        }
+        assertFalse(metronome.isResumable.value)
+        pauseAtBar3()
+        assertTrue(metronome.isResumable.value)
+        songBacking.playOrResume("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        assertFalse(metronome.isResumable.value, "A pause played again is still offered.")
+        pauseAtBar3()
+        songBacking.stop("song.cho")
+        assertFalse(metronome.isResumable.value, "A stop leaves the pause offered.")
+        pauseAtBar3()
+        songBacking.forgetPause()
+        assertFalse(metronome.isResumable.value, "The screen left leaves the pause offered.")
+        pauseAtBar3()
+        songBacking.stopUnless("other.cho")
+        assertFalse(metronome.isResumable.value, "Another song shown leaves the pause offered.")
+        pauseAtBar3()
+        songBacking.play("song.cho", text, playback, tabs = null, chorus, holdsPause = true)
+        assertFalse(metronome.isResumable.value, "A section played leaves the pause offered.")
+    }
+
+    @Test
+    fun `a pause from the media session is resumable before anything else can see the engine stopped`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        metronome.pause()
+        assertTrue(metronome.isResumable.value)
+        assertEquals(3, songBacking.paused.value?.bar)
+    }
+
+    @Test
+    fun `the media session’s Play resumes the held pause through the screen and nothing without one`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        val resumed = mutableListOf<String>()
+        backgroundScope.launch { songBacking.answerPlayRequests { resumed += it } }
+        metronome.requestPlay()
+        assertEquals(emptyList(), resumed)
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        metronome.pause()
+        metronome.requestPlay()
+        assertEquals(listOf("song.cho"), resumed)
+    }
+
+    @Test
+    fun `a pause held goes with its view model`() = runTest(UnconfinedTestDispatcher()) {
+        val viewModelScope = CoroutineScope(backgroundScope.coroutineContext + Job())
+        val songBacking = SongBackingPlayback(scope = viewModelScope, player = player(), metronome = metronome)
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        songBacking.pause("song.cho")
+        assertTrue(metronome.isResumable.value)
+        viewModelScope.cancel()
+        runCurrent()
+        assertFalse(metronome.isResumable.value)
+    }
+
     private val guitar = TabPlayer(
         selectors = listOf("guitar"),
         tuning = TabTuning("guitar", listOf(40, 45, 50, 55, 59, 64)),
@@ -468,7 +538,7 @@ class SongBackingPlaybackTest {
 
     private fun beat(bar: Int?) = MetronomeBeat(beatIndex = 0, barIndex = 0, level = BeatLevel.ACCENT, isSubdivision = false, accompanimentBar = bar)
 
-    private fun TestScope.songBacking(player: BackingPlayer = player()) = SongBackingPlayback(scope = backgroundScope, player = player)
+    private fun TestScope.songBacking(player: BackingPlayer = player()) = SongBackingPlayback(scope = backgroundScope, player = player, metronome = metronome)
 
     private fun TestScope.player(arrangingDispatcher: CoroutineDispatcher = UnconfinedTestDispatcher(testScheduler)) = BackingPlayer(
         scope = backgroundScope,

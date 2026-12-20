@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.StateFlow
  * [MetronomePlayback.Stopped] with the reason, rather than in an exception. [playback] therefore lags behind the calls
  * made: a caller choosing its next call by it waits for [settled] first.
  */
-public interface Metronome {
+public interface Metronome : HeldPause {
 
     /**
      * Whether the click plays, with what and on whose behalf. [MetronomePlayback.Stopped.reason] says why a click

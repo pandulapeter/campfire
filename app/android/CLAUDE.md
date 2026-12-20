@@ -148,8 +148,15 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
   notification on its own low-importance channel (needs no notification permission). Plays nothing: the `Metronome`
   singleton's audio output owns focus and the noisy receiver. Every stop control means `metronome.stop()`, but Pause
   means `metronome.pause()`, which a song's backing keeps its place on.
-- Follows the engine's `playback` to stop, starting in `onStartCommand` once in the foreground (same
-  `startForeground`-first rule).
+- Follows the engine's `playback` and `isResumable`, starting in `onStartCommand` once in the foreground (same
+  `startForeground`-first rule): a pause a song's backing holds shows as paused, Play (`requestPlay`) and Stop, out of
+  the foreground with a notification that can be swiped away; a swipe ends only the session. A stop waits 0.5 s
+  after a pausing reason, the backing holding its pause just after the engine stops.
+- **The paused notification is posted through `startForeground`, then detached**: without notification permission a
+  media notification posted out of the foreground is dropped. Android stops the detached service about a minute after
+  the app leaves the front (app idle), so `onDestroy` takes the notification down; the app's own Resume stays. Play
+  from the background is allowed as a media button or a notification action (tested on API 28 and 35).
+- Actions carry icons: Android 9 to 12 draw a media notification's own actions, by their icons alone.
 - Swiping the app away stops the engine and the service in `onTaskRemoved`, which is why `stopWithTask` is false (the
   callback would never come).
 - The Play Console needs the `mediaPlayback` type declared.

@@ -151,7 +151,7 @@ class MetronomeController(
     val backingSession = BackingSession(draft = backingDraft, player = backingPlayer)
 
     /** A song's backing on song details, see `ui/backing`. */
-    val songBackingPlayback = SongBackingPlayback(scope = scope, player = backingPlayer)
+    val songBackingPlayback = SongBackingPlayback(scope = scope, player = backingPlayer, metronome = metronome)
 
     /** Whether the song read has a backing, which the shortcuts lists name Space by. */
     val songSpaceBackings = SongSpaceBackings(backStack)

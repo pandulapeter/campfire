@@ -181,6 +181,18 @@ internal class SilentMetronome : Metronome {
 
     override fun setStartable(isStartable: Boolean) = Unit
 
+    override val isResumable = MutableStateFlow(false)
+
+    override fun setResumable(isResumable: Boolean) {
+        this.isResumable.value = isResumable
+    }
+
+    override val playRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    override fun requestPlay() {
+        playRequests.tryEmit(Unit)
+    }
+
     /**
      * Reports the beat at [beatIndex] of the bar as heard, which the beat row and the app bar's mark light up for, in the
      * loop's bar [accompanimentBar] where a backing plays, in that bar's time signature and tempo, as the engine hands a

@@ -12,9 +12,11 @@ package com.pandulapeter.campfire.presentation.ui.backing
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
+import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +41,8 @@ import kotlinx.coroutines.launch
  * While it is held, and through its resume's count-in, the page holds its light at the bar it comes in at ([held]). A
  * call, another app's audio, or the output going away pauses a song the same way, where its screen holds a pause
  * (`holdsPause`), and so does a resume the platform refuses while the call is still on, which keeps the pause it resumed.
+ * A pause held is told to [metronome] ([Metronome.setResumable]) for as long as it is held, so that the platform's media
+ * session stays up as paused, and its Play ([Metronome.playRequests]) resumes it through the screen ([answerPlayRequests]).
  *
  * Every text is handed with the reader its tabs are read for (`TabReading.player`, the page's) and its tunes as heard
  * (`rememberPlayableTunes`), which the page's own reading of the plays (`songBackingPlaysOf`) is given too, so that the
@@ -47,6 +51,7 @@ import kotlinx.coroutines.launch
 class SongBackingPlayback(
     scope: CoroutineScope,
     private val player: BackingPlayer,
+    private val metronome: Metronome,
 ) {
 
     private val _song = MutableStateFlow<String?>(null)
@@ -177,7 +182,7 @@ class SongBackingPlayback(
         if (_song.value != fileName) return
         val bar = resumeBar(player.heardBeat.value?.accompanimentBar)
         if (_tab.value != null || bar == null || playedText == null) return stop(fileName)
-        println("Song backing paused")
+        println("Song backing paused at bar $bar")
         // Held before the player stops, so that the page never sees the backing stopped with nothing held.
         holdPause(fileName, bar)
         stop()
@@ -194,7 +199,7 @@ class SongBackingPlayback(
 
     private fun holdPause(fileName: String, bar: Int) {
         val pause = SongBackingPause(fileName = fileName, bar = bar, text = playedText ?: return)
-        _paused.value = pause
+        setPaused(pause)
         _held.value = pause
     }
 
@@ -209,7 +214,7 @@ class SongBackingPlayback(
         val isResumeRefused = interruption.reason == MetronomeStopReason.AUDIO_REFUSED && _held.value != null
         if (interruption.reason !in PAUSING_REASONS && !isResumeRefused) return
         val bar = resumeBar(interruption.bar) ?: return
-        println("Song backing paused: ${interruption.reason}")
+        println("Song backing paused at bar $bar: ${interruption.reason}")
         holdPause(fileName, bar)
     }
 
@@ -225,8 +230,24 @@ class SongBackingPlayback(
 
     /** Forgets a pause and the light the page holds for it, its screen still holding the next one. */
     private fun forgetHeldPause() {
-        _paused.value = null
+        setPaused(null)
         _held.value = null
+    }
+
+    /** Sets [paused], and says at once whether one is held, before the engine's stop that the pause makes can be seen. */
+    private fun setPaused(pause: SongBackingPause?) {
+        _paused.value = pause
+        metronome.setResumable(pause != null)
+    }
+
+    /**
+     * Plays the held pause again with [resume] (the screen's own play, by the paused song's file name) whenever the media
+     * session's Play is pressed, for as long as the screen holding pauses calls it; a press with no pause held does nothing.
+     */
+    suspend fun answerPlayRequests(resume: (fileName: String) -> Unit): Nothing = metronome.playRequests.collect {
+        val pause = _paused.value ?: return@collect println("Song backing: the media session's Play found no pause")
+        println("Song backing resumed from the media session")
+        resume(pause.fileName)
     }
 
     /**
@@ -313,6 +334,14 @@ class SongBackingPlayback(
     init {
         startFollowingPlayer(scope)
         startFollowingBars(scope)
+        // A pause goes with its view model, and with it the media session that offers to play it again.
+        scope.launch {
+            try {
+                awaitCancellation()
+            } finally {
+                if (_paused.value != null) metronome.setResumable(false)
+            }
+        }
     }
 
     companion object {

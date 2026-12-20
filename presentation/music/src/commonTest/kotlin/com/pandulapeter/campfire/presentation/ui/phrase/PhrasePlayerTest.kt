@@ -191,6 +191,10 @@ class PhrasePlayerTest {
         override fun preview(sound: MetronomeSound, level: BeatLevel) = Unit
         override fun stop() = Unit
         override fun pause() = Unit
+        override val isResumable = MutableStateFlow(false)
+        override fun setResumable(isResumable: Boolean) = Unit
+        override val playRequests = MutableSharedFlow<Unit>()
+        override fun requestPlay() = Unit
         override fun setStartable(isStartable: Boolean) = Unit
     }
 }

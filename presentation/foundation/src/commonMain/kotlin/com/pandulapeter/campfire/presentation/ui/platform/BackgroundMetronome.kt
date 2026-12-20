@@ -37,12 +37,14 @@ fun interface MetronomeNotifier {
  *
  * @param title The song the click plays for, else the tempo and the time signature, as "96 BPM · 4/4".
  * @param artist The song's artist, else the name of the backing track where one plays, else of the metronome.
+ * @param resumeLabel What plays a song's backing paused from the media session again (Android's paused notification).
  */
 data class MetronomeNotification(
     val channelName: String,
     val title: String,
     val artist: String,
     val stopLabel: String,
+    val resumeLabel: String,
 )
 
 /** No-op by default, which is right for the desktop, whose window keeps the process and has no media controls. */

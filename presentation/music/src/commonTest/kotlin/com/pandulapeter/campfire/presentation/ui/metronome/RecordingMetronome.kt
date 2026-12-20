@@ -98,4 +98,17 @@ internal class RecordingMetronome : Metronome {
     override fun play(hits: List<PhraseHit>, referencePitch: Int, cueLeadMillis: Int) = Unit
     override fun stopPhrase() = Unit
     override fun setStartable(isStartable: Boolean) = Unit
+
+    override val isResumable = MutableStateFlow(false)
+
+    override fun setResumable(isResumable: Boolean) {
+        this.isResumable.value = isResumable
+    }
+
+    override val playRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 16)
+
+    /** Play from the media session, heard by whoever collects [playRequests] at once. */
+    override fun requestPlay() {
+        playRequests.tryEmit(Unit)
+    }
 }

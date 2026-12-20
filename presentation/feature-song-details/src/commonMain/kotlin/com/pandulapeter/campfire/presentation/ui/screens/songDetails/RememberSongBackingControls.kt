@@ -59,13 +59,15 @@ internal fun rememberSongBackingControls(
 
 /**
  * Stops a song's backing, and forgets its pause, once the pager rests on another song: one song plays at a time, the one
- * being read. The screen left forgets the pause too, which is the screen's alone.
+ * being read. The screen left forgets the pause too, which is the screen's alone; while it holds one, the media session's
+ * Play resumes it.
  */
 @Composable
 internal fun SongBackingPageEffect(songs: List<Song>, pagerState: PagerState) {
     val controls = LocalSongBackingControls.current ?: return
     val currentSongs = rememberUpdatedState(songs)
     LaunchedEffect(controls, pagerState) { stopOnPageChange(controls, pagerState, currentSongs) }
+    LaunchedEffect(controls) { controls.answerPlayRequests() }
     DisposableEffect(controls) { onDispose { controls.playback.forgetPause() } }
 }
 
