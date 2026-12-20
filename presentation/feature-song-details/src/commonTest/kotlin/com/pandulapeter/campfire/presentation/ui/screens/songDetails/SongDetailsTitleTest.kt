@@ -108,9 +108,16 @@ class SongDetailsTitleTest {
         isReadOnly: Boolean = false,
     ) = subtitleKeyOf(
         headerKey = keyOf(song, overrides = overrides),
-        playback = songPlaybackOf(song = song, setlistFileName = null, overrides = overrides),
-        preferences = preferences,
-        isReadOnly = isReadOnly,
+        keyChip = keyChipTextOf(
+            song = song,
+            playback = songPlaybackOf(song = song, setlistFileName = null, overrides = overrides),
+            preferences = preferences,
+            songRenderer = renderer,
+            spelling = UserPreferences.ChordSpelling.Default,
+            inferredKey = null,
+            shouldShowChords = true,
+            isReadOnly = isReadOnly,
+        ),
     )
 
     private fun keyOf(

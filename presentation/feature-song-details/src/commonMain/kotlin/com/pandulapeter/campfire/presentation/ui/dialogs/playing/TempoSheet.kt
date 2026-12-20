@@ -100,7 +100,6 @@ fun TempoSheet(
         shouldShowChords = false,
         shouldShowTempo = true,
         inferredKey = null,
-        onPlayingClicked = null,
     )?.tempo
     val onSaveToSong = rememberSaveToSong(
         overrides = overrides,

@@ -209,7 +209,6 @@ internal fun SongPages(
             playingControls = rememberPagePlayingControls(
                 overrides = overrides,
                 songRenderer = songRenderer,
-                dialogHost = dialogHost,
                 song = song,
                 setlistFileName = destination.setlistFileName,
                 playback = playback,
@@ -328,14 +327,13 @@ private fun rememberPageMetronomeTool(
 }
 
 /**
- * The playing controls of [song]'s page ([rememberSongPlayingControls]), whose key chip opens its Playing sheet; none in
- * read only mode, where the playing values are read rather than set.
+ * The playing controls of [song]'s page ([rememberSongPlayingControls]); none in read only mode, where the playing values
+ * are read rather than set.
  */
 @Composable
 private fun rememberPagePlayingControls(
     overrides: PlayingOverrides,
     songRenderer: SongRenderer,
-    dialogHost: DialogHost,
     song: Song,
     setlistFileName: String?,
     playback: SongPlayback,
@@ -347,12 +345,6 @@ private fun rememberPagePlayingControls(
     inferredKey: String?,
 ): SongPlayingControls? {
     if (isReadOnly) return null
-    val onPlayingClicked = remember(dialogHost, song, setlistFileName) {
-        {
-            println("App bar: key chip")
-            dialogHost.showDialog(DialogType.Playing(song = song, setlistFileName = setlistFileName))
-        }
-    }
     return rememberSongPlayingControls(
         overrides = overrides,
         songRenderer = songRenderer,
@@ -364,7 +356,6 @@ private fun rememberPagePlayingControls(
         shouldShowChords = shouldShowChords,
         shouldShowTempo = shouldShowTempo,
         inferredKey = inferredKey,
-        onPlayingClicked = onPlayingClicked,
     )
 }
 

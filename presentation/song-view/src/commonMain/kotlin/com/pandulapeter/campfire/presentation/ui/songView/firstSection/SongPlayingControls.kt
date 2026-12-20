@@ -31,8 +31,6 @@ class SongPlayingControls(
     val capo: SongCapoControl?,
     /** Null with the metronome switched off. */
     val tempo: SongTempoControl?,
-    /** Opens the Playing sheet from the dock's key chip, which sets the key and the capo there; null in the sheet itself. */
-    val onPlayingClicked: (() -> Unit)? = null,
 )
 
 /**

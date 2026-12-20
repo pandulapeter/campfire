@@ -90,7 +90,6 @@ fun PlayingSheet(
         shouldShowChords = userPreferences?.areChordsEnabled != false,
         shouldShowTempo = false,
         inferredKey = inferredKeys[song.fileName],
-        onPlayingClicked = null,
     )
     val onSaveToSong = rememberSaveToSong(
         overrides = overrides,

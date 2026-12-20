@@ -209,7 +209,6 @@ fun SongDetailsScreen(
             isPerformanceModeEnabled = isPerformanceModeEnabled,
             shouldShowChords = shouldShowChords,
             isTunerInMenu = tools.isTunerInMenu(hasInstrumentCard = dock.rows.hasInstrumentCard),
-            dockContents = dock.contents,
             targetPage = { pagerState.targetPage },
             // Nothing is fetched for a song that is not in the library.
             isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true && !isImportPreview,
