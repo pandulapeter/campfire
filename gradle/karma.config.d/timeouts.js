@@ -10,7 +10,7 @@
 
 // Merged into the karma.conf.js Gradle writes for every module's wasmJsBrowserTest (the build logic names this folder).
 // Some suites take far longer in the browser than mocha's two seconds a test and print nothing meanwhile:
-// OpfsStagedUnpackTimeTest unpacks a staged archive of 70,000 entries and holds itself to its own budget, so these only
+// OpfsStagedUnpackTimeTest unpacks a staged archive of 70,000 entries and compares itself with a smaller one, so these only
 // keep the runner from ending a test first. A test that computes without yielding holds the page's only thread, which
 // also answers Karma's pings, so the browser is not taken for gone while it does.
 config.client = config.client || {};

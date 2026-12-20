@@ -33,6 +33,9 @@ kotlin {
             implementation(libs.kotlin.datetime)
             implementation(libs.kotlin.serialization.json)
         }
+        commonTest.dependencies {
+            implementation(project(":libs:testing"))
+        }
         // The import's planner and its writes over this module's real sources, wired as the app wires them, for
         // ArchiveImportTest and the other tests importing through the whole graph.
         named("desktopTest").dependencies {

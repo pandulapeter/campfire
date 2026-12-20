@@ -32,8 +32,6 @@ What's planned for Campfire, grouped by area.
   composition after the dock's first one, the page is laid out once against the dock's first guess (456 dp against
   528 dp on a phone) and its sections then glide. On `main` today; traced, not fixed, with the likely fixes in
   [sheet-music-cache.md](plans/sheet-music-cache.md) ("Open before landing", 1).
-- **`OpfsStagedUnpackTimeTest` holds a fixed time budget** ("a staged archive of 70000 entries is unpacked within the
-  budget") and failed once on a loaded machine: it should compare within its own run (`assertTakesTimeInProportion`).
 
 # Improvements
 
