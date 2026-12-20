@@ -13,12 +13,31 @@ What's planned for Campfire, grouped by area.
 
 ## Bugs
 
+- **Checks only a Mac can run before the release after 6.1.0**: live sync on two Google Drive accounts and one Dropbox
+  account, the iOS simulator, Safari, the macOS desktop, and a first sync of 3,000 songs timed, for an agent on the
+  owner's Mac. Plan: [mac-checks-before-6-2.md](plans/mac-checks-before-6-2.md)
+- **A device that fills during a sync**: the run fetches and throws away every later download, ends as a success with
+  them listed as failed, and fetches them all again next time. The plan asks for free space before each download, once
+  every platform's answer is proven never too low. Plan: [sync-device-full.md](plans/sync-device-full.md)
 - **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0: a
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
   (`app/web/CLAUDE.md`). What 6.1.0 does in Safari and on an iPhone is untried (`type_in_a_browser.mjs`).
 
 # Improvements
+
+- **Starting with a large library**: every start reads and parses every song before the list shows. On the web, 3,000
+  songs take 3.0–3.6 s at full speed and 8.6 s and 16.1–16.6 s at 4x and 6x CPU throttling, against 1.8, 2.8, and
+  5.2 s for the demo library. A start slower than 30 s offers a Retry that starts it over. First the scan counts as
+  progress, then a profile. Plan: [large-library-start.md](plans/large-library-start.md)
+- **Typing in very long songs**: on the Visual pane a letter still reads the whole song several times, and a song
+  written as one block is composed whole. Measure first, then read each text once. Plan:
+  [editor-typing-cost.md](plans/editor-typing-cost.md)
+- **A first sync's downloads listing the songs folder once each**: for 3,000 songs, about 4.5 million names listed under
+  the library lock. Estimated only, so nothing changes until the Mac's measured first sync shows it is worth it.
+  Plan: [first-sync-listing.md](plans/first-sync-listing.md)
+- **One timing helper for the tests**: the cost-in-proportion helpers move from five hand-kept copies to one
+  `:libs:testing` module. Plan: [shared-timing-helper.md](plans/shared-timing-helper.md)
 
 ## Long-term
 
