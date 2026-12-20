@@ -40,6 +40,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_intro
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_tab
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
@@ -173,6 +175,18 @@ internal class EditorVisualSectionsTest {
     }
 
     @Test
+    fun `a tab given a kind is headed by it`() = runSectionsTest(TAB_FIRST) {
+        openSheetOf(string(Res.string.song_editor_section_tab))
+        tap(hasText(string(Res.string.song_editor_section_intro)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            onAllNodes(hasContentDescription(text(Res.string.backing_section_edit, string(Res.string.song_editor_section_intro)))).fetchSemanticsNodes().isNotEmpty()
+        }
+        closeSheet()
+        save()
+        assertEquals(listOf("intro", "verse"), environmentsOf(songFile().readText()))
+    }
+
+    @Test
     fun `a part given another’s chords has them word by word`() = runSectionsTest {
         openSheetOf(SECOND)
         tap(hasText(string(Res.string.visual_use_chords_of)) and hasClickAction() and inSheet)
@@ -256,6 +270,9 @@ internal class EditorVisualSectionsTest {
         val TWO_GRIDS = "{title: $TITLE}\n{artist: Campfire Tests}\n{time: 4/4}\n\n" +
             "{start_of_grid: label=\"$FIRST\"}\n| G . . . | C . . . |\n{end_of_grid}\n\n" +
             "{start_of_grid: label=\"$SECOND\"}\n| D . . . | G . . . |\n{end_of_grid}\n"
+        val TAB_FIRST = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
+            "{start_of_tab}\ne|-0-2-3-2-|\nB|-0-0-0-0-|\nG|---------|\nD|---------|\nA|---------|\nE|---------|\n{end_of_tab}\n\n" +
+            "{start_of_verse: label=\"$FIRST\"}\n$FIRST_LINE\n{end_of_verse}\n"
         val THREE_PARTS = "$SONG\n{start_of_verse: label=\"$THIRD\"}\nEmbers\n{end_of_verse}\n"
     }
 }

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.grid.LyricSection
+import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
@@ -41,6 +42,22 @@ fun sungPartTitlesOf(song: ChordProSong, lyrics: List<LyricSection>, labels: Def
         val firstLyric = section.lines.firstNotNullOfOrNull { line -> (line as? ChordProLine.Lyrics)?.text?.trim()?.takeIf { it.isNotEmpty() } }
         lyric.section to SungPartTitle(name = name, firstLyric = firstLyric?.let(::shortenedForDescription))
     }.toMap()
+}
+
+/**
+ * The title of every part of [song] among [blocks] written as a section, by [SongBlock.section], as the song view heads it: what names
+ * one holding no words to sing (an intro that is a tab), which [sungPartTitlesOf] has no lyrics to name. None for one the
+ * song view heads by nothing.
+ */
+fun wordlessPartTitlesOf(song: ChordProSong, blocks: List<SongBlock>, labels: DefaultSectionLabels): Map<Int, SungPartTitle> {
+    val numbered = song.blocks.withNumberedSections(labels.copy(shouldNumberSections = true))
+    return buildMap {
+        blocks.forEach { block ->
+            val number = block.section ?: return@forEach
+            val section = block.pieces.firstOrNull()?.let(numbered::getOrNull) as? ChordProBlock.Section ?: return@forEach
+            section.header(labels).takeUnless { it == UNNAMED_SECTION_HEADER }?.let { put(number, SungPartTitle(name = it, firstLyric = null)) }
+        }
+    }
 }
 
 /**

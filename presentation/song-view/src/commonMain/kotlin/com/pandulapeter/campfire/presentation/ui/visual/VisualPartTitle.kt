@@ -32,8 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.sections.SectionKind
 import com.pandulapeter.campfire.presentation.ui.sections.sectionKindNames
 
 /**
- * What heads [part] on the Visual pane: an unlabelled block of no words to sing by what it is ("Tab", "Sheet music",
- * "Text block"), by its environment or else by the one kind of content it holds; a lyric section by its name, else its
+ * What heads [part] on the Visual pane: an unlabelled block of no words to sing that the song gives no name either by what
+ * it is ("Tab", "Sheet music", "Text block"), by its environment or else by the one kind of content it holds; a lyric section by its name, else its
  * place ("Section 2", never its first words, which stand right under the head; `sungPartLabelOf`); a recall by what it
  * repeats ("Chorus (repeated)"); any other block by its label, else its kind's name, else its place. A part whose start
  * line names an instrument (`{start_of_verse-guitar}`), or that is one item whose own start line does, is named for it
@@ -46,9 +46,16 @@ fun visualPartTitleOf(parts: SongChartParts, part: SongPart): String = visualPar
 @Composable
 internal fun visualPartTitleOf(songBlock: SongBlock, block: Int, name: NamedPart?): String = withInstrumentOf(songBlock, ownTitleOf(songBlock, block, name))
 
-/** What names [part] where it is a lyric section written out and sung, null for a recall or any other block. */
-internal fun namedPartOf(parts: SongChartParts, part: SongPart): NamedPart? =
-    (part as? SongPart.Lyrics)?.lyric?.takeIf { !it.isRecall && part.songBlock.isLyricSection }?.let { parts.namedPartOf(it.section) }
+/**
+ * What names [part] where it is a section written out: one sung, or one of no words the song names (an intro that is a
+ * tab); null for a recall or any other block.
+ */
+internal fun namedPartOf(parts: SongChartParts, part: SongPart): NamedPart? {
+    val block = part.songBlock
+    if (part !is SongPart.Lyrics || !block.isLyricSection || block.recall != null) return null
+    part.lyric?.let { return parts.namedPartOf(it.section) }
+    return parts.titles[block.section]?.let { NamedPart(title = it, number = part.block + 1, block = part.block) }
+}
 
 /**
  * [title] of [block], named for the instrument its start line, or the start line of the one item it is, is written for
@@ -65,7 +72,7 @@ internal fun withInstrumentOf(block: SongBlock, title: String): String {
 private fun ownTitleOf(block: SongBlock, place: Int, name: NamedPart?): String {
     if (block.label == null) {
         environmentNameOf(block.environment)?.let { return it }
-        onlyContentKindOf(block)?.let { return otherContentNameOf(it) }
+        if (name == null) onlyContentKindOf(block)?.let { return otherContentNameOf(it) }
     }
     if (name != null) return sungPartLabelOf(name)
     val names = sectionKindNames()

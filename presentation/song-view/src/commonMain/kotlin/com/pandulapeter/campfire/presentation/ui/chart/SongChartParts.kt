@@ -22,8 +22,8 @@ import com.pandulapeter.campfire.presentation.resources.backing_section_untitled
 import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
 
 /**
- * The editor's Visual pane's song: its [parts] in order ([songPartsOf]), what names each lyric section ([titles], by
- * [LyricSection.section]), what names each unlabelled grid where the song section holding it is named ([gridTitles], by
+ * The editor's Visual pane's song: its [parts] in order ([songPartsOf]), what names each section ([titles], by
+ * [LyricSection.section], one of no words, a tab's, among them), what names each unlabelled grid where the song section holding it is named ([gridTitles], by
  * environment, [gridTitlesOf]), the lyric sections sung over each grid ([sungOver], their [LyricSection.section]s in the
  * song's order, by the grid's environment), which a hidden grid's head names, the one-press [suggestions] above the
  * parts, and the name a directive finds each grid by ([gridNames], `ChordProSungSections.gridNamesOf`), which the bars a
@@ -76,7 +76,7 @@ fun songChartPartsOf(
     tuneNames: Map<Int, String> = emptyMap(),
 ) = SongChartParts(
     parts = songPartsOf(blocks, lane, lyrics),
-    titles = sungPartTitlesOf(song, lyrics, labels),
+    titles = wordlessPartTitlesOf(song, blocks, labels) + sungPartTitlesOf(song, lyrics, labels),
     gridTitles = gridTitlesOf(song, labels),
     sungOver = lyrics.filter { it.grid != null }.groupBy({ it.grid!! }, { it.section }).mapValues { (_, sections) -> sections.distinct() },
     suggestions = suggestions,

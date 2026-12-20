@@ -95,6 +95,13 @@ class StylePlayersTest {
     }
 
     @Test
+    fun `an unlabelled tab is named by the section it is`() {
+        val tab = "{start_of_tab}\ne|-0-2-3-2-|\nB|-0-0-0-0-|\nG|---------|\nD|---------|\nA|---------|\nE|---------|\n{end_of_tab}\n"
+        val text = "{title: Tab}\n\n{start_of_intro}\n$tab{end_of_intro}\n\n{start_of_verse}\n$tab{end_of_verse}\n\n{start_of_verse}\n[G]Words\n{end_of_verse}\n"
+        assertEquals(listOf("Intro", "Verse 1"), playersOf(text, styleName = null, tabs = READER).map { it.name })
+    }
+
+    @Test
     fun `a style of another meter than the song’s cannot be its default and one that is plays nowhere`() {
         val reading = BackingDraftReading(SONG)
         assertEquals(listOf(DefaultStyleFit.FITS, DefaultStyleFit.FITS), listOf("Song style", PAD).map { defaultStyleFitOf(reading, reading.styleNamed(it)) })

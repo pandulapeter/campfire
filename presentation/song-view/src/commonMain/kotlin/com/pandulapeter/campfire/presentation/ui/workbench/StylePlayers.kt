@@ -46,7 +46,7 @@ internal data class StylePlayer(val name: String?, val number: Int, val target: 
  * label, else the song section holding it ("Intro"), else its place among the grids; a lyric section by its own style,
  * else its grid's, else the song's (`songGridBackingOf`), named by its own title ("Verse 2"), never by the grid it is
  * played over, which a hidden grid's name would only repeat; a tab or a tune played at its place by the name a directive finds it
- * by, else its part's place on the page. The tabs are read for [tabs] and the tunes are [tunes], as the loop's are. A part heard twice (a repeat, a recalled chorus) and two
+ * by, else its part's name, else its place on the page. The tabs are read for [tabs] and the tunes are [tunes], as the loop's are. A part heard twice (a repeat, a recalled chorus) and two
  * parts the page names alike are named once.
  */
 internal fun stylePlayersOf(
@@ -74,7 +74,8 @@ internal fun stylePlayersOf(
     fun atPlace(name: String?, isLine: (ChordProLine) -> Boolean): StylePlayer? {
         val piece = reading.song.blocks.indexOfFirst { block -> block is ChordProBlock.Section && block.lines.any(isLine) }
         val part = parts.parts.indexOfFirst { piece in it.songBlock.pieces }.takeIf { it >= 0 } ?: return null
-        return StylePlayer(name = name ?: parts.parts[part].songBlock.label, number = part + 1, target = PartJump.Lyrics(parts.parts[part].block))
+        val block = parts.parts[part].songBlock
+        return StylePlayer(name = name ?: block.label ?: parts.titles[block.section]?.name, number = part + 1, target = PartJump.Lyrics(parts.parts[part].block))
     }
     return backing.heard
         .distinctBy { bar -> bar.sung?.let { "sung $it" } ?: "${bar.isTab} ${bar.isTune} ${bar.environment}" }
