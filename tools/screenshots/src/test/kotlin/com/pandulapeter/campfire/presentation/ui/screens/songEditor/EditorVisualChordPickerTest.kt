@@ -47,6 +47,9 @@ import com.pandulapeter.campfire.screenshots.tap
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import com.pandulapeter.campfire.presentation.resources.visual_chord_move_left
+import com.pandulapeter.campfire.presentation.resources.visual_chord_move_right
+import androidx.compose.ui.test.assertIsNotEnabled
 
 /**
  * The chord picker of the editor's Visual pane: a place in the second verse offers the first verse's chord there first,
@@ -103,6 +106,19 @@ internal class EditorVisualChordPickerTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         waitForIdle()
         assertEquals(top, topOfLineAbove(), absoluteTolerance = 1f)
+    }
+
+    @Test
+    fun `a chord is moved by a letter from its sheet`() = runPickerTest {
+        val (left, right) = listOf(Res.string.visual_chord_move_left, Res.string.visual_chord_move_right).map { hasText(text(it, "G")) and hasClickAction() and inSheet }
+        onNode(hasContentDescription(FIRST_VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        tap(right)
+        assertDrawn(hasContentDescription("P[G]aper boat on the [Em]river"))
+        tap(right)
+        assertDrawn(hasContentDescription("Pa[G]per boat on the [Em]river"))
+        repeat(2) { tap(left) }
+        assertDrawn(hasContentDescription(FIRST_VERSE_LINE))
+        onNode(left).assertIsNotEnabled()
     }
 
     @Test

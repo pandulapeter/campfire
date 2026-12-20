@@ -104,6 +104,21 @@ class ChordProLyricChordsTest {
     }
 
     @Test
+    fun `a chord steps one letter at a time and is found again past the chords it passes`() {
+        val raw = "[G]Oh [C]my"
+        val lyrics = ChordProParser.parseLyrics(raw)
+        assertEquals(listOf(1, 2, 3, 4, 5, null), (0..5).map { ChordProLyricChords.letterStepOf(lyrics, it, isForward = true) })
+        assertEquals(listOf(null, 0, 4), listOf(0, 1, 5).map { ChordProLyricChords.letterStepOf(lyrics, it, isForward = false) })
+        assertEquals(4, ChordProLyricChords.letterStepOf(ChordProParser.parseLyrics("👍🏽!"), 0, isForward = true))
+        (0..lyrics.text.length).forEach { position ->
+            val moved = ChordProLyricChords.withChordMoved("$raw\n", line = 0, bracket = 0, position = position).lines()[0]
+            val parsed = ChordProParser.parseLyrics(moved)
+            val chord = ChordProLyricChords.bracketsOf(parsed).indexOf(ChordProLyricChords.bracketMovedTo(lyrics, bracket = 0, position = position))
+            assertEquals("G", parsed.chords[chord].name, moved)
+        }
+    }
+
+    @Test
     fun `a press within a letter of a word’s start is meant for it and one farther in for its own letter`() {
         val lyrics = ChordProParser.parseLyrics("One [G]for a summer")
         assertEquals(listOf(0, 0, 2), (0..2).map { ChordProLyricChords.pressedPlaceOf(lyrics, it) })

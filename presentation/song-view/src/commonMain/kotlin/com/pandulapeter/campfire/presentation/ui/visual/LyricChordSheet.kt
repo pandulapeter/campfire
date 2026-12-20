@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_add_chord
 import com.pandulapeter.campfire.presentation.ui.chart.ChordPicker
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
 import com.pandulapeter.campfire.presentation.ui.chart.chordLabelOf
+import com.pandulapeter.campfire.presentation.ui.chart.laneChordNameOf
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
@@ -33,13 +34,15 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerCol
  * What a chord, an annotation, or a chord row's mark of a lyric line opens on the Visual pane, or a place between its
  * letters (Add chord): the chord picked as a bar's is ([ChordPicker]: the song's likely chords there first, each written
  * and done with, then the roots, qualities, and bass, and a chord typed by name, or words behind its Words chip), with
- * Remove in the header for one written. On a chord row ([canHoldMarks]) its marks are offered under the picker
+ * Remove in the header for one written, which the buttons over the picker move by a letter, as dragging it along its line
+ * does ([ChordMoves]). On a chord row ([canHoldMarks]) its marks are offered under the picker
  * ([RowMarkChips]); a mark opens on those alone. Nothing to save: a pick is written at once, an added chord then being
  * the one the sheet picks for, while a mark or words added are done with. Where the sheet's top is ([onTopMoved]) is for
  * the pane to keep the line above it.
  *
  * @param chord What its bracket holds (a chord in the standard notation, an annotation's `*` and words) or the mark's
  *   text ([isMark]), null for one being added.
+ * @param moves What moves the chord by a letter, null for one being added and for a chord row's.
  * @param onChosen A suggestion or a typed chord, the sheet closing after it.
  * @param onWords Words typed for an annotation, the sheet closing after them.
  * @param onMark A mark picked: added, the sheet closing after it, or the one the sheet is open on renamed.
@@ -52,6 +55,7 @@ internal fun LyricChordSheet(
     suggestions: List<String>,
     keys: List<String>,
     notation: ChordNotation,
+    moves: ChordMoves?,
     onPicked: (String) -> Unit,
     onChosen: (name: String, isTyped: Boolean) -> Unit,
     onWords: (String) -> Unit,
@@ -88,6 +92,9 @@ internal fun LyricChordSheet(
             .padding(contentPadding)
             .padding(bottom = 16.dp),
     ) {
+        if (moves != null && chord != null) {
+            ChordMoveButtons(name = if (chord.startsWith(ANNOTATION_MARK)) chord.drop(1) else laneChordNameOf(chord, notation), moves = moves)
+        }
         if (!isMark) {
             val words = chord?.takeIf { it.startsWith(ANNOTATION_MARK) }?.drop(1)
             ChordPicker(

@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
+import com.pandulapeter.campfire.chordpro.text.Graphemes
 
 /**
  * The chords of a lyric line edited where the line is written, as the editor's Visual pane edits them: a chord renamed,
@@ -52,6 +53,21 @@ public object ChordProLyricChords {
         // From the chord outwards, since it is asked of every chord of a line.
         val places = if (isForward) (position + 1).coerceAtLeast(0)..words.lastIndex else minOf(position - 1, words.lastIndex) downTo 0
         return places.firstOrNull { isWordStart(words, it) }
+    }
+
+    /**
+     * Where a chord at [position] of [lyrics] stands moved by one letter ([withChordMoved]), a cluster never parted: up to
+     * the line's end ([isForward]) or its start; null where it stands there.
+     */
+    public fun letterStepOf(lyrics: ChordProLine.Lyrics, position: Int, isForward: Boolean): Int? = when {
+        isForward -> if (position < lyrics.text.length) Graphemes.clusterEnd(lyrics.text, Graphemes.clusterStart(lyrics.text, position.coerceAtLeast(0))) else null
+        else -> if (position > 0) Graphemes.clusterStart(lyrics.text, minOf(position, lyrics.text.length) - 1) else null
+    }
+
+    /** The bracket the chord [bracket] of [lyrics] becomes as [withChordMoved] sets it at [position]: past every chord already there. */
+    public fun bracketMovedTo(lyrics: ChordProLine.Lyrics, bracket: Int, position: Int): Int {
+        val moved = bracketsOf(lyrics).indexOf(bracket)
+        return bracketAddedAt(lyrics.copy(chords = lyrics.chords.filterIndexed { index, _ -> index != moved }), position)
     }
 
     /**

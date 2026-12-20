@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.workbench
 import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
@@ -55,8 +57,10 @@ internal fun LyricSheetHosts(
         keys = keys,
         notation = notation,
         changeText = edits::changeLine,
+        changeTextMerged = edits::changeLineMerged,
         onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.let { editing.start(it.line, it.position) } },
         onTopMoved = { sheets.chordSheetTop = it },
+        isLineRightToLeft = reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT,
     )
     VisualNoteSheetHost(opened = sheets.note, text = reading.text, edits = edits, onMoved = { sheets.note = it }, onDismiss = { sheets.note = null })
     VisualPictureSheetHost(line = sheets.picture, text = reading.text, edits = edits, onMoved = { sheets.picture = it }, onDismiss = { sheets.picture = null })

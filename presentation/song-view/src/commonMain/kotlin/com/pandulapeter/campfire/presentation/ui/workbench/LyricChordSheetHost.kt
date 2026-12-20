@@ -22,9 +22,11 @@ import com.pandulapeter.campfire.chordpro.grid.ChordSuggestions
 import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.visual.ANNOTATION_MARK
+import com.pandulapeter.campfire.presentation.ui.visual.ChordMoves
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordSheet
 import com.pandulapeter.campfire.presentation.ui.visual.bracketAddedAt
+import com.pandulapeter.campfire.presentation.ui.visual.isRunRightToLeftAt
 import com.pandulapeter.campfire.presentation.ui.visual.lyricsAt
 
 /**
@@ -33,6 +35,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.lyricsAt
  * [key]): a pick renames the chord, or adds it, the sheet then picking for the chord added ([onOpened]). Each pick is
  * written into the draft's text as it is when it runs ([changeText]), the chord found by its line and bracket, a mark
  * by its line and its place among the row's marks (`ChordProRowTokens`); words are written as an annotation (`[*…]`).
+ * The chord moved by its sheet's buttons ([ChordMoves]) is one undo step with the presses before it.
  * Once Remove is pressed, the sheet writes nothing more while it slides out.
  */
 @Composable
@@ -44,8 +47,10 @@ internal fun LyricChordSheetHost(
     keys: List<String>,
     notation: ChordNotation,
     changeText: (edit: (String) -> String) -> Unit,
+    changeTextMerged: (merge: Any?, edit: (String) -> String) -> Unit,
     onOpened: (LyricChordPlace?) -> Unit,
     onTopMoved: (Float) -> Unit,
+    isLineRightToLeft: Boolean,
 ) {
     var isRemoved by remember { mutableStateOf(false) }
     val place = opened ?: return
@@ -72,6 +77,22 @@ internal fun LyricChordSheetHost(
             }
         }
     }
+    val move = remember { Any() }
+    val lyrics = remember(parts, place.line) { lyricsAt(parts, place.line) }
+    val moveOf = { isForward: Boolean ->
+        val bracket = place.bracket
+        val step = lyrics?.takeIf { bracket != null && it.chords.none { chord -> chord.isMark } }?.let { ChordProLyricChords.letterStepOf(it, place.position, isForward) }
+        if (lyrics == null || bracket == null || step == null || isRemoved) {
+            null
+        } else {
+            {
+                println("Visual chord moved: pressed")
+                changeTextMerged(move) { current -> ChordProLyricChords.withChordMoved(ChordProLyricWords.withLineUnbroken(current, place.line), place.line, bracket, step) }
+                onOpened(place.copy(bracket = ChordProLyricChords.bracketMovedTo(lyrics, bracket, step), position = step))
+            }
+        }
+    }
+    val isRightToLeft = lyrics != null && isRunRightToLeftAt(lyrics.text, place.position, isLineRightToLeft)
     LyricChordSheet(
         chord = place.name,
         isMark = mark != null,
@@ -79,6 +100,7 @@ internal fun LyricChordSheetHost(
         suggestions = suggestions,
         keys = keys,
         notation = notation,
+        moves = if (place.bracket == null || lyrics?.chords?.any { it.isMark } != false) null else ChordMoves(left = moveOf(isRightToLeft), right = moveOf(!isRightToLeft)),
         onPicked = { name -> write(name, "") },
         onChosen = { name, isTyped -> write(name, if (isTyped) ": typed" else ": suggested") },
         onWords = { words -> write("$ANNOTATION_MARK$words", "") },
