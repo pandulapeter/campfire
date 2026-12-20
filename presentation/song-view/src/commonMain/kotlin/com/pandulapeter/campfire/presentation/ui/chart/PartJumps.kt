@@ -82,14 +82,20 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
 
     /**
      * Flashes the part [target] that an edit made on a sheet closed over it changed, so that the eye finds what changed:
-     * where it stands while its head is in the viewport, the page held still; else taken to it first, as [jumpTo] does.
+     * where it stands while enough of it shows ([isPartInView]), the page held still; else taken to it first, as [jumpTo] does.
      */
     suspend fun flash(target: PartJump) {
         val placed = parts[target] ?: return
         val coordinates = placed.coordinates?.takeIf { it.isAttached } ?: return
         val top = coordinates.positionInWindow().y
         val viewport = scroll.viewport
-        if (top >= viewport.top && top < viewport.bottom - scroll.bottomInset) placed.flash() else stepAndFlash(target, coordinates)
+        val isInView = isPartInView(
+            top = top,
+            bottom = top + coordinates.size.height,
+            viewportTop = viewport.top,
+            viewportBottom = viewport.bottom - scroll.bottomInset,
+        )
+        if (isInView) placed.flash() else stepAndFlash(target, coordinates)
     }
 
     private suspend fun stepAndFlash(target: PartJump, coordinates: LayoutCoordinates) {
@@ -151,6 +157,14 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
         }
     }
 }
+
+/**
+ * Whether a part from [top] to [bottom] shows enough of itself for a flash to be seen on what an edit changed: all of it,
+ * or, for one that runs off the bottom, its head in the viewport's upper half. A head alone at the bottom edge would
+ * flash with every one of its bars out of sight.
+ */
+internal fun isPartInView(top: Float, bottom: Float, viewportTop: Float, viewportBottom: Float) =
+    top >= viewportTop && (bottom <= viewportBottom || top < (viewportTop + viewportBottom) / 2)
 
 /**
  * The [PartJumps] of the Visual pane's song, provided by `VisualSongHost`, and of the Backing screen's chart, whose sections
