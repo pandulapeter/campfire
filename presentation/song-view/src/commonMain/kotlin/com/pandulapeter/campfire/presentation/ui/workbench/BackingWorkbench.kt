@@ -143,9 +143,10 @@ fun BackingWorkbench(
             pinnedTitles = pinnedTitles,
         )
     }
+    // On a song one for the song and the side panel, whose note links to the song's parts; on the Backing screen what
+    // flashes a section its sheet changed.
+    val jumps = remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
     if (isSong) {
-        // One for the song and the side panel, whose note links to the song's parts.
-        val jumps = remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
         LaunchedEffect(jumps) { takeStartPart()?.let { jumps.jumpOnceShown(PartJump.Lyrics(it)) } }
         CompositionLocalProvider(LocalPartJumps provides jumps) {
             SongVisualLayout(
@@ -162,24 +163,26 @@ fun BackingWorkbench(
             )
         }
     } else {
-        BackingScreenLayout(
-            modifier = outer,
-            transport = {
-                if (isBackingShown) {
-                    BackingTopControls(
-                        session = session,
-                        isPlaying = isPlaying,
-                        isClickSounding = isClickSounding,
-                        clickBeat = clickBeat,
-                        contentPadding = contentPadding.only(start = true, end = true),
-                        menu = menu,
-                        reach = transportReach,
-                    )
-                }
-            },
-            page = { visualPage(contentPadding, null) },
-            titles = { if (isBackingShown && pinnedTitles != null) PinnedPartTitlesOverlay(titles = pinnedTitles, contentPadding = contentPadding) },
-        )
+        CompositionLocalProvider(LocalPartJumps provides jumps) {
+            BackingScreenLayout(
+                modifier = outer,
+                transport = {
+                    if (isBackingShown) {
+                        BackingTopControls(
+                            session = session,
+                            isPlaying = isPlaying,
+                            isClickSounding = isClickSounding,
+                            clickBeat = clickBeat,
+                            contentPadding = contentPadding.only(start = true, end = true),
+                            menu = menu,
+                            reach = transportReach,
+                        )
+                    }
+                },
+                page = { visualPage(contentPadding, null) },
+                titles = { if (isBackingShown && pinnedTitles != null) PinnedPartTitlesOverlay(titles = pinnedTitles, contentPadding = contentPadding) },
+            )
+        }
     }
     if (isChartPickerShown) ChartPickerHost(styles, style, reading, preferences) { isChartPickerShown = false }
 }

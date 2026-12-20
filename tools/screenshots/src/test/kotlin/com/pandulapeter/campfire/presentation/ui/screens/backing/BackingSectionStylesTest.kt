@@ -40,6 +40,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingSource
 import com.pandulapeter.campfire.presentation.ui.backing.backingLoopOf
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
+import com.pandulapeter.campfire.screenshots.flashesSeenAt
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -106,7 +107,7 @@ internal class BackingSectionStylesTest {
     }
 
     @Test
-    fun `a section’s chords made twice as long and then half as long come back as they were`() = runAppTest(
+    fun `a section’s chords made twice as long and then half as long come back as they were and each closes the sheet`() = runAppTest(
         preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(chorusStyle = null)),
     ) {
         openBacking()
@@ -115,9 +116,28 @@ internal class BackingSectionStylesTest {
         tap(hasText(string(Res.string.backing_chords_longer)) and hasClickAction() and inSheet)
         waitForLibrary { verseGrid() != before }
         assertEquals(before.count { it == '|' } * 2 - 1, verseGrid().count { it == '|' }, "The verse's two bars did not become four: ${verseGrid()}")
+        // The sheet covers the bars on a phone, so it closes to show them changed.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        openSheetOf(VERSE)
         tap(hasText(string(Res.string.backing_chords_shorter)) and hasClickAction() and inSheet)
         waitForLibrary { verseGrid() == before }
     }
+
+    @Test
+    fun `a section’s chords made twice as long flash that section alone once its sheet has closed`() = runAppTest(
+        preferenceFiles = mapOf(BACKING_DRAFT_FILE to draftOf(chorusStyle = null)),
+    ) {
+        openBacking()
+        openSheetOf(CHORUS)
+        tap(hasText(string(Res.string.backing_chords_longer)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        // The verse above it stands still while the chorus grows, so only a flash would tint its row.
+        val (chorus, verse) = flashesSeenAt(pencilOf(CHORUS), pencilOf(VERSE))
+        assertTrue(chorus, "The chorus did not flash once its sheet had closed.")
+        assertTrue(!verse, "The verse flashed in the chorus's place.")
+    }
+
+    private fun AppTestScope.pencilOf(name: String) = hasContentDescription(text(Res.string.backing_section_edit, name)) and hasClickAction() and !inSheet
 
     /** The verse's bars as the stored draft writes them. */
     private fun AppTestScope.verseGrid() = storedBackingDraft()!!.substringAfter("{start_of_grid: $VERSE}").substringBefore("{end_of_grid}").trim()

@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_chart
+import com.pandulapeter.campfire.presentation.resources.backing_chords_longer
 import com.pandulapeter.campfire.presentation.resources.backing_section_edit
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.save
@@ -50,6 +51,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_use_chords_of
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.flashesSeenAt
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
@@ -132,6 +134,18 @@ internal class EditorVisualSectionsTest {
         save()
         val text = songFile().readText()
         assertEquals(listOf(null, "3/4"), ChordProSectionTimings.timingsOf(text).map { timing -> timing.time.takeIf { timing.hasOwnTime } }, text)
+    }
+
+    @Test
+    fun `a grid’s chords made twice as long flash that grid alone once its sheet has closed`() = runSectionsTest(TWO_GRIDS) {
+        val pencil = { title: String -> hasContentDescription(text(Res.string.backing_section_edit, title)) and hasClickAction() and !inSheet }
+        onNode(pencil(SECOND)).performScrollTo().performTouchInput { click() }
+        tap(hasText(string(Res.string.backing_chords_longer)) and hasClickAction() and inSheet)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        // The first grid stands still while the second grows, so only a flash would tint its row.
+        val (second, first) = flashesSeenAt(pencil(SECOND), pencil(FIRST))
+        assertTrue(second, "The grid did not flash once its sheet had closed.")
+        assertTrue(!first, "The grid above it flashed in its place.")
     }
 
     @Test

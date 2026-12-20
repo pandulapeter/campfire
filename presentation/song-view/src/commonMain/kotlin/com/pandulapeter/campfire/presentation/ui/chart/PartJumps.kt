@@ -77,6 +77,22 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
             return
         }
         println("Visual link followed: $kind")
+        stepAndFlash(target, coordinates)
+    }
+
+    /**
+     * Flashes the part [target] that an edit made on a sheet closed over it changed, so that the eye finds what changed:
+     * where it stands while its head is in the viewport, the page held still; else taken to it first, as [jumpTo] does.
+     */
+    suspend fun flash(target: PartJump) {
+        val placed = parts[target] ?: return
+        val coordinates = placed.coordinates?.takeIf { it.isAttached } ?: return
+        val top = coordinates.positionInWindow().y
+        val viewport = scroll.viewport
+        if (top >= viewport.top && top < viewport.bottom - scroll.bottomInset) placed.flash() else stepAndFlash(target, coordinates)
+    }
+
+    private suspend fun stepAndFlash(target: PartJump, coordinates: LayoutCoordinates) {
         scroll.stepTo(coordinates.positionInWindow().y)
         settleAt(target)
         parts[target]?.flash()
@@ -136,7 +152,10 @@ internal class PartJumps(private val scroll: SectionDragScroll) {
     }
 }
 
-/** The [PartJumps] of the Visual pane's song, provided by `VisualSongHost`; none elsewhere, where a note links nowhere. */
+/**
+ * The [PartJumps] of the Visual pane's song, provided by `VisualSongHost`, and of the Backing screen's chart, whose sections
+ * flash after a section's sheet changed them ([PartJumps.flash]) and whose notes link nowhere; none elsewhere.
+ */
 internal val LocalPartJumps = staticCompositionLocalOf<PartJumps?> { null }
 
 /**

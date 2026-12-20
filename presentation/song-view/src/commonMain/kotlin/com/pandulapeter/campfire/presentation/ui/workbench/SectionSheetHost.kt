@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
+import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
+import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.sectionTitleOf
 import com.pandulapeter.campfire.presentation.ui.chart.BackingSectionSheet
 import com.pandulapeter.campfire.presentation.ui.chart.SectionTiming
@@ -17,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridLengths
 import com.pandulapeter.campfire.chordpro.grid.ChordProGridSections
@@ -25,6 +28,7 @@ import com.pandulapeter.campfire.chordpro.grid.GridSection
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
+import kotlinx.coroutines.launch
 
 /**
  * The sheet of the section at [openedSection] of [lane], moved where [onMoved] is given (by its caller, which has the
@@ -34,7 +38,9 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
  * screen a meter: that draft plays the one style its Style part picks in the one time signature of its pill, a section
  * naming others keeping them as written, and a song's part picks its own style from the style chip on its head. Once Remove is pressed it shows the section as it was until it
  * has slid out, every control inert, as the bar's sheet does: the index then names the next section, or none. It is titled
- * as the section's head is ([sectionTitleOf] with [gridTitles]).
+ * as the section's head is ([sectionTitleOf] with [gridTitles]). A section whose chords were made half or twice as long
+ * flashes on the page once the sheet those close has slid out
+ * ([com.pandulapeter.campfire.presentation.ui.chart.PartJumps.flash]).
  */
 @Composable
 internal fun SectionSheetHost(
@@ -52,6 +58,10 @@ internal fun SectionSheetHost(
 ) {
     var removed by remember { mutableStateOf<Pair<Int, GridSection>?>(null) }
     var timeOpening by remember { mutableStateOf<Pair<Any, SectionTimeSignatureOpening>?>(null) }
+    // The section's place among the lane's, which a length changed keeps however many lines it rewrites.
+    var lengthChanged by remember { mutableStateOf<Int?>(null) }
+    val jumps = LocalPartJumps.current
+    val scope = rememberCoroutineScope()
     val index = removed?.first ?: openedSection ?: return
     val section = removed?.second ?: lane.sections.getOrNull(index) ?: return
     val isRemoved = removed != null
@@ -106,10 +116,12 @@ internal fun SectionSheetHost(
         onShorter = {
             println("Backing section chords made half as long")
             edit { current -> ChordProGridLengths.withChordsShorter(current, section.environment) }
+            if (!isRemoved) lengthChanged = index
         },
         onLonger = {
             println("Backing section chords made twice as long")
             edit { current -> ChordProGridLengths.withChordsLonger(current, section.environment) }
+            if (!isRemoved) lengthChanged = index
         },
         onDuplicate = {
             println("Backing section duplicated")
@@ -127,6 +139,8 @@ internal fun SectionSheetHost(
             }
         },
         onDismiss = {
+            lengthChanged?.let { changed -> scope.launch { jumps?.flash(PartJump.Grid(changed)) } }
+            lengthChanged = null
             removed = null
             onDismiss()
         },

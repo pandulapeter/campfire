@@ -22,8 +22,9 @@ screen's chart part and the song editor's Visual pane (`ui/visual`).
   kind's name, localized or English.
 - Its **Tempo and time signature** are written as the `{tempo}` and `{time}` lines before its grid (keeping every other
   section in its own); the sheet offers no style, nor a meter on the Backing screen (`ui/screens/backing`); the opening
-  section's are the song's, with no reset. Half as long and Twice as long leave the tempo untouched; a refusal disables
-  its pill and says why. The sheet follows a moved section.
+  section's are the song's, with no reset. Half as long and Twice as long leave the tempo untouched and close the sheet,
+  the section then flashing as a followed link's part does (`PartJumps.flash`, no new animation), only once the sheet
+  has slid out; a refusal disables its pill and says why. The sheet follows a moved section.
 - **A section is dragged** as a setlist's row is but slower; the move is written on the drop, one edit.
 - **One control adds a section at a place** (the owner's): `AddHereLine`, a plus on a hairline before the first
   section, between every two, and after the last, on the Visual pane and the Backing screen alike, always shown (touch

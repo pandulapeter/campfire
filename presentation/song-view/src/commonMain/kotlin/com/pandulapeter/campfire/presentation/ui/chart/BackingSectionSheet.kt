@@ -101,6 +101,7 @@ fun BackingSectionSheet(
     onDismiss = onDismiss,
 ) { contentPadding ->
     CountAsOverlay()
+    val sheet = this
     val scrollState = rememberScrollState()
     Column(
         modifier = Modifier
@@ -125,7 +126,20 @@ fun BackingSectionSheet(
         if (timing != null) {
             SectionTimingControls(timing = timing, onTempoChanged = onTempoChanged, onTimeSignatureChanged = onTimeSignatureChanged)
         }
-        SectionLengthControls(shorterRefusal = shorterRefusal, longerRefusal = longerRefusal, onShorter = onShorter, onLonger = onLonger)
+        // A length changed shows only in the bars under the sheet, which on a phone it covers: it closes over them, and
+        // its host flashes them once it has slid out.
+        SectionLengthControls(
+            shorterRefusal = shorterRefusal,
+            longerRefusal = longerRefusal,
+            onShorter = {
+                onShorter()
+                sheet.close()
+            },
+            onLonger = {
+                onLonger()
+                sheet.close()
+            },
+        )
         SettingsSectionTitle(text = stringResource(Res.string.backing_section_times))
         if (passes == null) {
             SettingsMessage(text = stringResource(Res.string.backing_section_repeats_written))
