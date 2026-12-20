@@ -232,6 +232,19 @@ jobs:
           :app:desktop:compileWebViewHelper
           :app:web:wasmJsBrowserDistribution
           :tools:screenshots:compileKotlin
+      # Now and then (four times since 2026-12-04) webpack cannot find @js-joda/core although yarn resolved it from the
+      # lock, and the log does not say what yarn linked: where the package is, if anywhere, settles why. The root npm
+      # project and :app:web's are named Campfire and campfire, which yarn's workspace linking may not tell apart.
+      - name: Show what the web build's npm install left
+        if: ${{ failure() }}
+        run: |
+          ls -la build/wasm/node_modules/@js-joda build/wasm/node_modules/@js-joda/core 2>&1 | head -n 40 || true
+          find build/wasm/packages -maxdepth 4 -path '*/node_modules/@js-joda*' 2>&1 | head -n 40 || true
+          ls -la build/wasm/node_modules/.yarn-integrity 2>&1 || true
+          git diff --stat -- kotlin-js-store 2>&1 | head -n 20 || true
+          { sed -n 's/^  "name": "\(.*\)",$/\1/p' build/wasm/package.json
+            grep -o '"packages[/\\][^"]*"' build/wasm/package.json | sed 's|^"packages[/\\]*||; s|"$||'
+          } 2>&1 | sort -f | uniq -Di | head -n 20 || true
       # Binaryen's optimizer and the production build's dead code elimination change what runs, and nothing else here
       # loads the site publish-web.yml ships: it is opened in headless Chrome at a few addresses.
       - name: Start the web release build in headless Chrome
