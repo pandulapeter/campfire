@@ -107,7 +107,8 @@ a song's styles: they are picked and edited on the song editor's Visual pane alo
   keeps its dimming and the bar it comes in at lit (`ui/songView`), and a scroll by hand forgets nothing. **Stop is a
   button of its own**, smaller, while the backing plays or is paused, beyond the step button beside it, which its coming
   and going would else move (a tab looping alone stops from its own button and has none): a plain stop, the page back at
-  the song's start; restarting is the first chip's. The pause
+  the song's start; restarting is the first chip's. **Stopped within its first four bars, however, the page goes back
+  to where the reader was** (`BackingStart`, tested): a start by mistake on stage never costs the place. The pause
   is forgotten by another song shown, a stop, a section played, a new text, and the screen left.
   A screen reader hears the part heard in a polite live region only as the backing starts, never per part.
 - **The Metronome and Backing screens' halo** points at it until it is first pressed on the device

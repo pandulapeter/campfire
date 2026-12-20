@@ -119,6 +119,31 @@ internal class SongBackingPauseTest {
     }
 
     @Test
+    fun `a backing started by mistake and stopped in its first bars takes the page back to where it was`() = runAppTest(
+        libraryFiles = mapOf(LONG_SONG_PATH to LONG_SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(LONG_TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(fromStartButton()).fetchSemanticsNodes().isNotEmpty() }
+        val intro = hasText(INTRO)
+        val chorus = hasText(CHORUS)
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        val stops = listOf<AppTestScope.() -> Unit>({ onAllNodes(stopButton()).onFirst().performSemanticsAction(SemanticsActions.OnClick) }, { pressBack() })
+        stops.forEach { stop ->
+            onNode(chorus).performScrollTo()
+            waitForIdle()
+            assertTrue(isShown(chorus) && !isShown(intro), "The song was not scrolled to its end.")
+            onNode(fromStartButton()).performClick()
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+            metronome.beat(beatIndex = 0, accompanimentBar = 0)
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(intro) }
+            waitForIdle()
+            stop()
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value !is MetronomePlayback.Playing }
+            waitUntil(timeoutMillis = TIMEOUT_MILLIS) { isShown(chorus) && !isShown(intro) }
+        }
+    }
+
+    @Test
     fun `a call pauses House of the Rising Sun where it was and it plays again only when asked`() = runAppTest {
         tap(hasText(RISING_SUN_TITLE) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(fromStartButton()).fetchSemanticsNodes().isNotEmpty() }

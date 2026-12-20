@@ -42,6 +42,7 @@ internal fun BoxScope.SongControlsOverPages(
     // The pages composed beside this one know of a backing the library's listing does not say.
     val isBackingInSetlist = remember(songs) { songs.size > 1 && songs.any { it.isListedWithBacking } } || songs.size > 1 && dock.contents.values.any { it.hasBacking }
     val hasBackingRoom = hasBackingButton || backing != null && isBackingInSetlist
+    val backingStart = rememberBackingStartHolder(backing, steps.current.scrollState)
     val hasStopButton = hasBackingButton && rememberHasBackingStop(backing, backingFileName)
     StepControls(
         isNudging = steps.isContinuous,
@@ -76,7 +77,10 @@ internal fun BoxScope.SongControlsOverPages(
                     isVisible = hasStopButton,
                     backing = backing,
                     fileName = backingFileName,
-                    onStopped = { coroutineScope.scrollBackToTop(steps.current.scrollState, "the backing's stop button") },
+                    onStopped = {
+                        // One stopped as it started takes the page back to where it was instead.
+                        if (!backingStart.isJustStarted) coroutineScope.scrollBackToTop(steps.current.scrollState, "the backing's stop button")
+                    },
                 )
             }
         },
