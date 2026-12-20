@@ -43,8 +43,9 @@ What's planned for Campfire, grouped by area.
   Written and reviewed on the branch `wip/details-settle`, not landed: its gain was never timed on a quiet
   machine. Plan: [sheet-music-cache.md](plans/sheet-music-cache.md)
 - **A song's length from its backing, the rest**: a song with an `abc` tune gets no calculated length (its bars are
-  not handed to the count: the owner's call whether a tune's length counts), auto-scroll still paces by a written
-  `{duration}` only, and the import's preview does not show it.
+  not handed to the count: the owner's call whether a tune's length counts). Auto-scroll keeps to a written
+  `{duration}`: a backing's bars need not cover the lines sung over them (eight lines under a two-bar grid would pass
+  in 4 seconds rather than 32), and its length ignores the reader's tempo, which the pace without a duration follows.
 
 ## Long-term
 
