@@ -224,9 +224,10 @@ private fun rememberSongRows(
         // Read here, in the composition that first needs it: the page, composed as the pager is measured, hands up what
         // it has a frame later, by which time it would have been laid out against the wrong dock.
         val hasChords = hasSongChords(ChordProParser.parse(songText), ChordNotation.STANDARD)
-        // A song of chords plays a backing (its own styles, else the automatic one) as surely as it has scales, under
-        // every section where nothing says otherwise.
-        facts[songKey] = SongDockFacts(hasChords = hasChords, hasScales = hasChords, hasBacking = hasChords, isBackingWhole = hasChords)
+        // A song of chords plays a backing (its own styles, else the automatic one) as surely as it has scales. Whether
+        // it plays under every section only its page can tell, and the halo's guess may only err by waiting: one
+        // pointed at too early drains for good once the page says otherwise.
+        facts[songKey] = SongDockFacts(hasChords = hasChords, hasScales = hasChords, hasBacking = hasChords, isBackingWhole = false)
     }
     if (songKey != null && content != null) {
         val stored = facts[songKey] ?: SongDockFacts()
@@ -247,7 +248,7 @@ private fun rememberSongRows(
             hasChords = songFacts?.hasChords ?: true,
             hasScales = songFacts?.hasScales ?: true,
             hasBacking = songFacts?.hasBacking ?: true,
-            isBackingWhole = songFacts?.isBackingWhole ?: true,
+            isBackingWhole = songFacts?.isBackingWhole ?: false,
         )
     }
     val isWaitingForScales = isWaitingForScales(rows.hasScaleRow, hasContent = content != null, hasPageScales = content?.scaleSuggestions != null)

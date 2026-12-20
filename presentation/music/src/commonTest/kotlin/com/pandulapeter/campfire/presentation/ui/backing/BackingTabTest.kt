@@ -269,6 +269,16 @@ class BackingTabTest {
     }
 
     @Test
+    fun `House of the Rising Sun’s backing is whole for each reader - its hidden grids and the other instruments’ tabs asking for nothing`() {
+        fun isWhole(text: String, instrument: String) = songBackingPlaysOf(ChordProParser.parse(text), text, player(listOf(instrument)))?.isWhole
+        assertEquals(true, isWhole(RISING_SUN, "guitar"))
+        assertEquals(true, isWhole(RISING_SUN, "ukulele"))
+        assertEquals(true, isWhole(RISING_SUN, "keyboard"))
+        val spoken = RISING_SUN + "\n\n{start_of_bridge}\nSpoken words\n{end_of_bridge}\n"
+        assertEquals(false, isWhole(spoken, "guitar"))
+    }
+
+    @Test
     fun `a riff inside an intro of a song with no grid plays at its place - its last bar silent`() = runTest {
         val song = ChordProParser.parse(NESTED_RIFF)
         val plays = songBackingPlaysOf(song, NESTED_RIFF, player(listOf("guitar")))!!
