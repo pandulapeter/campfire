@@ -28,6 +28,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
@@ -60,7 +61,7 @@ import kotlin.test.assertEquals
 
 /**
  * The actions under the line typed into on the editor's Visual pane: Chord adds a chord at the caret, typing going on
- * in the line once its sheet closes (Ctrl + K opens it too); More's New section from here cuts the part before the line
+ * in the line once its sheet closes (Ctrl + K opens it too, on the chord already at the caret where there is one); More's New section from here cuts the part before the line
  * (Ctrl + Enter into one of the part's own kind); More's Delete line takes the line with its chords, typing going on in
  * the line above; Move up and Move down (Ctrl + Shift + Up and Down) move the line, into the next part at its part's
  * edge, typing going on in it; a line written over several is typed into as it reads, written on one line; and More's
@@ -89,6 +90,17 @@ internal class EditorVisualLineActionsTest {
         startTyping(PLAIN_LINE)
         typedLine().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.K) } }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.visual_add_chord)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `Ctrl + K at a chord opens that chord which is renamed rather than joined by another`() = runLineActionsTest {
+        startTyping(SECOND_LINE)
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START))
+        typedLine().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.K) } }
+        pickTypedChord("Dm")
+        typedLine()
+        save()
+        assertEquals(listOf(VERSE_LINE, "[Dm]Drifting down to the sea", PLAIN_LINE), linesOf(songFile().readText(), "verse"))
     }
 
     @Test
@@ -187,7 +199,7 @@ internal class EditorVisualLineActionsTest {
         val field = hasSetTextAction() and inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
         onNode(field).performScrollTo()
-        onNode(field).performTextInput(name)
+        onNode(field).performTextReplacement(name)
         onNode(field).performKeyInput { pressKey(Key.Enter) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
     }

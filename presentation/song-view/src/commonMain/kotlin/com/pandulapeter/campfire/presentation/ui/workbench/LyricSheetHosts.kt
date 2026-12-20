@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineEditing
+import com.pandulapeter.campfire.presentation.ui.visual.lyricsAt
 
 /**
  * The sheets of what is no grid: a part's ([VisualSectionSheetHost]), a chord's ([LyricChordSheetHost]), a note's
@@ -58,7 +59,7 @@ internal fun LyricSheetHosts(
         notation = notation,
         changeText = edits::changeLine,
         changeTextMerged = edits::changeLineMerged,
-        onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.let { editing.start(it.line, it.position) } },
+        onOpened = { place -> if (place != null) sheets.chordOpened(place) else sheets.chordClosed()?.takeIf { lyricsAt(parts.parts, it.line) != null }?.let { editing.start(it.line, it.position) } },
         onTopMoved = { sheets.chordSheetTop = it },
         isLineRightToLeft = reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT,
     )

@@ -77,6 +77,22 @@ class VisualLinesTest {
         assertEquals(LyricChordPlace(9, 1, 4, "C"), lyricChordPlaceOf(9, row, 2))
     }
 
+    @Test
+    fun `a chord asked for at the caret is the one standing there and a new one anywhere else`() {
+        val line = lyricsAt(parts, 3)!!
+        assertEquals(LyricChordPlace(3, 1, 4, "C"), caretChordPlaceOf(3, line, 4))
+        assertEquals(LyricChordPlace(3, null, 2, null), caretChordPlaceOf(3, line, 2))
+        // An annotation is no chord: the letter under it can still take one.
+        assertEquals(LyricChordPlace(5, null, 6, null), caretChordPlaceOf(5, lyricsAt(parts, 5), 6))
+    }
+
+    @Test
+    fun `a chord row goes on at its end`() {
+        val row = ChordProLine.Lyrics(text = " ", chords = listOf(chord(0, "G"), chord(1, "C")))
+        assertEquals(LyricChordPlace(2, null, 1, null), caretChordPlaceOf(2, row, 1))
+        assertEquals(LyricChordPlace(2, 0, 0, "G"), caretChordPlaceOf(2, row, 0))
+    }
+
     private fun chord(position: Int, name: String) = ChordProLine.Lyrics.Chord(position = position, name = name, isAnnotation = false)
 
     private fun mark(position: Int, name: String) = ChordProLine.Lyrics.Chord(position = position, name = name, isAnnotation = true, isMark = true)

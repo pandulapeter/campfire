@@ -69,7 +69,7 @@ internal class TypedSong(text: String, line: Int, caret: Int, private val notati
         onLinesAdded = edits::linesAdded,
         onLineRemoved = edits::lineEmptied,
         typed = VisualTypedLineActions(
-            onChordAdded = {},
+            onChordOpened = {},
             onSectionSplit = { _, _, _ -> null },
             onNoteAdded = {},
             onChangeAdded = { _, _ -> },

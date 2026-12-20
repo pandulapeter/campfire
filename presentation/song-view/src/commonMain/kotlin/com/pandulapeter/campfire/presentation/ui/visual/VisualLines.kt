@@ -42,6 +42,18 @@ internal fun lyricChordPlaceOf(line: Int, lyrics: ChordProLine.Lyrics, chord: In
     return LyricChordPlace(line, ChordProLyricChords.bracketOf(lyrics, chord), written.position, name, markIndexOf(lyrics, chord))
 }
 
+/**
+ * What a chord asked for at the [caret] of the line [line], its words [lyrics], opens: the chord already standing there, to
+ * be changed, moved, or removed rather than have another stacked on it (the last of several, which stands by the letter),
+ * else a place to add one. The end of a row of chords alone is always such a place, every chord there but the last being
+ * followed by the next.
+ */
+internal fun caretChordPlaceOf(line: Int, lyrics: ChordProLine.Lyrics?, caret: Int): LyricChordPlace {
+    val standing = lyrics?.takeIf { caret < it.text.length || it.text.isNotBlank() }
+        ?.let { words -> words.chords.indices.lastOrNull { words.chords[it].position == caret && !words.chords[it].isAnnotation && isEditableChord(words, it) } }
+    return if (standing == null) LyricChordPlace(line, null, caret, null) else lyricChordPlaceOf(line, lyrics, standing)
+}
+
 /** What a bracket's name starts with to be an annotation rather than a chord (`[*let ring]`). */
 internal const val ANNOTATION_MARK = '*'
 

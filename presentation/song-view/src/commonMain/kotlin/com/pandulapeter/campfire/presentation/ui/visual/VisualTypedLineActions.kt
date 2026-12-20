@@ -13,8 +13,8 @@ import androidx.compose.runtime.Stable
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 
 /**
- * What the actions under the Visual pane's line typed into ask of its host ([VisualLineActions.typed]): a chord added at
- * its caret ([onChordAdded], typing going on there once the chord's sheet closes), its part cut before it into a section
+ * What the actions under the Visual pane's line typed into ask of its host ([VisualLineActions.typed]): the chord at its
+ * caret opened, or a place to add one there ([onChordOpened], typing going on there once the chord's sheet closes), its part cut before it into a section
  * of its own ([onSectionSplit], answering the line's index in the text written, null where nothing was cut), a note after
  * it ([onNoteAdded], its sheet opened), a change after it ([onChangeAdded], its sheet opened), the line deleted ([onLineDeleted]), and the line moved up or down ([onLineMoved],
  * answering the index of its first written line where it moved, null where it could not), and a style or colour set on
@@ -23,7 +23,7 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
  */
 @Stable
 internal class VisualTypedLineActions(
-    val onChordAdded: (LyricChordPlace) -> Unit,
+    val onChordOpened: (LyricChordPlace) -> Unit,
     val onSectionSplit: (place: LinePlace, environment: String, label: String?) -> Int?,
     val onNoteAdded: (after: LinePlace) -> Unit,
     val onChangeAdded: (after: LinePlace, setting: SongBlockContent.Change.Setting) -> Unit,

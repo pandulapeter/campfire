@@ -45,7 +45,7 @@ internal class OpenedLyricSheets {
     var chordSheetCovered by mutableFloatStateOf(0f)
         private set
 
-    /** The place a chord is being added at from the line typed into (its Chord), where typing goes on as the sheet closes. */
+    /** The place of the chord opened, or being added, from the line typed into (its Chord), where typing goes on as the sheet closes. */
     private var typedAt: LyricChordPlace? = null
 
     /** The chord sheet opened on [place], or closed where it is null. */

@@ -269,7 +269,7 @@ private fun rememberVisualSongActions(
                 onLinesAdded = edits::linesAdded,
                 onLineRemoved = edits::lineEmptied,
                 typed = VisualTypedLineActions(
-                    onChordAdded = sheets::chordOpenedWhileTyping,
+                    onChordOpened = sheets::chordOpenedWhileTyping,
                     onSectionSplit = { place, environment, label -> edits.sectionSplit(place.block, place.at, environment, label) },
                     onNoteAdded = { sheets.note = OpenedNote.New(it) },
                     onChangeAdded = { after, setting -> edits.changeAdded(after, setting, currentReading)?.let { sheets.change = it } },

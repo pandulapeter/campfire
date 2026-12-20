@@ -55,7 +55,7 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * The actions of the line typed into or selected on the Visual pane, drawn right under it, where the eyes and the thumb
  * already are, on one line in every window, never wrapping (a wrapped row would take the height a phone's keyboard
- * leaves): Chord, a chord at the caret ([onChord]); Add ([AddMenu], [onAdded], the song's [metadata] heading a tune, a
+ * leaves): Chord, the chord at the caret or a new one there ([onChord]); Add ([AddMenu], [onAdded], the song's [metadata] heading a tune, a
  * picture written after [pictureAfter] from its [pictures] menu);
  * Move up and Move down, the line past the one beside it, into the next part at its part's edge ([onMoved], each enabled
  * where it can go); and More ([LineMoreMenu]: Bold, Italic, and Underline where the words are typed into, [isStyled], Text
