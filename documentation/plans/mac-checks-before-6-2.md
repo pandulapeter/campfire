@@ -299,6 +299,7 @@ section and say so. The night changed converter rules, each a commit to look at 
 - Polish ISO-8859-2: "Read Polish text files written in ISO-8859-2";
 - the `H` tab row: "Keep a tab's row of hammer-on …";
 - rhythm rows: "Read a tab's rhythm row …";
+- capital techniques in a pasted staff (`B|--3H5P3--`): "Read a pasted tab whose staff writes its techniques in capitals …";
 - the 1,500-line notice;
 - the PDF, XML, and Word speed-ups.
 

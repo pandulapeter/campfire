@@ -714,6 +714,30 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a staff writing its techniques in capitals between frets is one tab`() {
+        val staff = "e|---------------|\nB|--3H5P3--5B7R5-|\nG|--------4S6----|\nD|---------------|"
+        val result = convert("B           E\nHello there friend\n\n$staff")
+
+        assertTrue("{start_of_tab}\n$staff\n{end_of_tab}" in result, result)
+        assertTrue("[B]Hello there [E]friend" in result, result)
+    }
+
+    @Test
+    fun `a row of chords between bars is never read as a staff by its capitals`() {
+        val rows = listOf(
+            "B | H | E\nE | A | H",
+            "B|H|E|A\nH|E|B|H",
+            "H7 | E | A |\nB | H | B | H",
+            "Hm | G | D | A\nB|H7|Hm|E",
+            "H  H7  Hm  E\nB  H  B  H",
+            "B|3 Hold me |\nE|5 Pull me |",
+        )
+        for (text in rows) {
+            assertFalse(convert(text).contains("{start_of_tab}"), text)
+        }
+    }
+
+    @Test
     fun `tablature needs at least two staff lines`() {
         assertEquals("{start_of_tab}\ne|---0---|\nB|---1---|\n{end_of_tab}\n", convert("e|---0---|\nB|---1---|"))
         assertEquals("e|---0---|\n", convert("e|---0---|"))

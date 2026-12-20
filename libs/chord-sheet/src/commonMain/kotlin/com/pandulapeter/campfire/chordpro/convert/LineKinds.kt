@@ -340,8 +340,12 @@ internal object LineKinds {
      * alternative inside its repetition: `(x)` and `(hp)` are staff letters too, and the two ways of reading each would
      * be tried against each other on a line that fails, twice the time for every note, which no engine without atomic
      * groups (JavaScript's, the web build's) cuts short.
+     *
+     * Some sheets write the techniques in capitals (`3H5P3`). A capital is read as one only between two frets, where no
+     * chord or word stands, and only inside a line that is a staff by every other rule: so a row of chords between bars
+     * (`B | H | E`, `H7 | E`) never becomes one, and the letter, part of the staff, never says what notation a sheet is in.
      */
-    private fun isTabString(text: String) = tab.matches(staffNote.replace(text, "~"))
+    private fun isTabString(text: String) = tab.matches(capitalTechnique.replace(staffNote.replace(text, "~"), "$1h"))
 
     private val tab = Regex(
         "^[eEaAbBdDgGhH](?:[#b])?(?:\\s*\\||-(?=(?:[^-]*-){2}))[-0-9|hpbrsxtv/\\\\~(). :*<>^]+" +
@@ -349,6 +353,8 @@ internal object LineKinds {
     )
 
     private val staffNote = Regex("\\([A-Za-z][A-Za-z .]{0,15}\\)")
+
+    private val capitalTechnique = Regex("([0-9])[HPBRS](?=[0-9])")
 
     /**
      * A row of playing marks printed against a staff's first or last string (`PM---|   PM`, `let ring`, `N.H.`), the
