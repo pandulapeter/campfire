@@ -86,6 +86,19 @@ internal class LibraryTextDecodingTest {
     }
 
     @Test
+    fun `reads a Polish letter inside a word as ISO-8859-2 with no other sign of Polish`() {
+        assertEquals("jeśli", bytes(0x6A, 0x65, 0xB6, 0x6C, 0x69).decodeLibraryText())
+    }
+
+    @Test
+    fun `keeps the bars and signs of a Western tab beside its letters`() {
+        // Broken bars after a string's name and between chords, a pilcrow ending a line, and a plus-minus after a chord.
+        listOf("e¦--0--¦ año", "G¦C¦D fête", "fin¶\nété", "Fin¶Été", "E± señor", "wo¬rd é").forEach { text ->
+            assertEquals(text, bytes(*text.map { it.code }.toIntArray()).decodeLibraryText())
+        }
+    }
+
+    @Test
     fun `reads a Hungarian file written in Windows-1250 or in ISO-8859-2 alike`() {
         // Every Hungarian letter is on the same byte in both code pages, so one array of bytes is the sentence in either.
         val text = "Öt szép szűz lány őrült írót nyúz, ÁRVÍZTŰRŐ TÜKÖRFÚRÓGÉP"

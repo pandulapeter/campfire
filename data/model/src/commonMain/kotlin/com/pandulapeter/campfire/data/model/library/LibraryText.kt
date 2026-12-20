@@ -157,8 +157,10 @@ private fun ByteArray.decodeCodePage(codePage: CodePage) = buildString(size) {
  * it is what tells a Portuguese `õ`, a French `û` or an Estonian `õ` from a Hungarian one. Czech, Slovak and
  * Romanian stay on 1252: their `č`, `ř`, `ě` and `ă` share their bytes with the Western `è`, `ø`, `ì` and `ã`, and
  * telling them apart would mean guessing the language, wrongly for some of the Western files that read right.
- * ISO-8859-2 puts `ą`, `ś`, `ź` (and their capitals) where Windows-1250 has `±`, `¶`, `Ľ`, `ˇ`, `¦` and `¬`, so one of
- * those right after a letter, in a file holding none of Windows-1250's own bytes for them, is Polish from a Unix tool.
+ * ISO-8859-2 puts `ą`, `ś`, `ź` (and their capitals) where 1252 has `±`, `¶`, `¼`, `¡`, `¦` and `¬`, so a file holding none
+ * of Windows-1250's own bytes for them is Polish from a Unix tool where one of the small ones stands inside a word. At the
+ * end of one, or as a capital, it takes a `ł` or `ż` too: a Western tab has `¦` for its bars (`e¦--0--`, `G¦C`), and a `¶`
+ * can end a line.
  * Hungarian is decided first and never written on those bytes, so a Hungarian file reads the same in either.
  */
 private fun ByteArray.codePage(): CodePage {
@@ -166,6 +168,7 @@ private fun ByteArray.codePage(): CodePage {
     var hasAcuteAOrI = false
     var hasPolishLetter = false
     var hasIsoPolishLetter = false
+    var hasIsoPolishLetterInWord = false
     var hasWindowsPolishLetter = false
     for (index in indices) {
         val value = this[index].toInt() and 0xFF
@@ -175,13 +178,16 @@ private fun ByteArray.codePage(): CodePage {
             0xD5, 0xDB, 0xF5, 0xFB -> hasDoubleAcute = true
             0xC1, 0xCD, 0xE1, 0xED -> hasAcuteAOrI = true
             0x8F, 0x9F, 0xA3, 0xA5, 0xAF, 0xB3, 0xB9, 0xBF -> if (index > 0 && isLetterByte(index - 1)) hasPolishLetter = true
-            0xA1, 0xA6, 0xAC, 0xB1, 0xB6, 0xBC -> if (index > 0 && isLetterByte(index - 1)) hasIsoPolishLetter = true
+            0xA1, 0xA6, 0xAC, 0xB1, 0xB6, 0xBC -> if (index > 0 && isLetterByte(index - 1)) {
+                hasIsoPolishLetter = true
+                if (value >= 0xB1 && index < lastIndex && isSmallLetterByte(index + 1)) hasIsoPolishLetterInWord = true
+            }
         }
         if (value in WINDOWS_1250_POLISH_BYTES) hasWindowsPolishLetter = true
     }
     return when {
         hasDoubleAcute && hasAcuteAOrI -> CodePage.WINDOWS_1250
-        hasIsoPolishLetter && !hasWindowsPolishLetter -> CodePage.ISO_8859_2
+        !hasWindowsPolishLetter && (hasIsoPolishLetterInWord || hasIsoPolishLetter && hasPolishLetter) -> CodePage.ISO_8859_2
         hasPolishLetter -> CodePage.WINDOWS_1250
         else -> CodePage.WINDOWS_1252
     }
@@ -194,6 +200,12 @@ private val WINDOWS_1250_POLISH_BYTES = setOf(0x8C, 0x8F, 0x9C, 0x9F, 0xA5, 0xB9
 private fun ByteArray.isLetterByte(index: Int): Boolean {
     val value = this[index].toInt() and 0xFF
     return value in 0x41..0x5A || value in 0x61..0x7A || (value >= 0xC0 && value != 0xD7 && value != 0xF7)
+}
+
+/** [isLetterByte] of a small letter (0xE0 and up on both code pages, apart from ÷). */
+private fun ByteArray.isSmallLetterByte(index: Int): Boolean {
+    val value = this[index].toInt() and 0xFF
+    return value in 0x61..0x7A || (value >= 0xE0 && value != 0xF7)
 }
 
 private enum class Utf16ByteOrder { LITTLE_ENDIAN, BIG_ENDIAN }
