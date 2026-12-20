@@ -321,6 +321,9 @@ async function step(name, act, passes) {
 const endsWith = (ending) => (field) => field.endsWith(ending);
 const word = isMac ? 'Alt' : 'Control';
 const command = isMac ? 'Meta' : 'Control';
+// Through safaridriver an arrow held with Option says a control character for its key ("\u001c"), which no keyboard
+// does and Compose takes for no arrow at all: the caret is moved a letter at a time there.
+const twoWordsBack = browserName === 'safari' ? Array('beta gamma2'.length).fill('ArrowLeft') : Array(2).fill(`${word}+ArrowLeft`);
 
 try {
     for (const startedAt = Date.now(); !session;) {
@@ -420,7 +423,7 @@ try {
     }, endsWith('hand\nz'));
     await step('letters typed between keys that move the caret land where it was moved to', () => press([
         'Enter', ...'alpha beta gamma', isMac ? 'Meta+ArrowLeft' : 'Home', '1', isMac ? 'Meta+ArrowRight' : 'End', '2',
-        `${word}+ArrowLeft`, `${word}+ArrowLeft`, '3', 'ArrowRight', 'ArrowRight', '4', 'Delete',
+        ...twoWordsBack, '3', 'ArrowRight', 'ArrowRight', '4', 'Delete',
     ], 40), endsWith('hand\nz\n1alpha 3be4a gamma2'));
     await step('a letter typed over everything leaves it alone', async () => {
         await press([`${command}+a`]);
