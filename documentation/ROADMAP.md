@@ -23,11 +23,6 @@ What's planned for Campfire, grouped by area.
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
   (`app/web/CLAUDE.md`). What 6.1.0 does in Safari and on an iPhone is untried (`type_in_a_browser.mjs`).
-- **CI's web build now and then could not find `@js-joda/core`** (since 4 December 2026, on unrelated commits): yarn
-  exits with success having installed nothing, each time with the tooling's yarn running beside it (both take one
-  lock). Never reproduced on a Mac, so why is not known. The two no longer run at once, and an install that left nothing
-  fails at once and is retried (`build.gradle.kts`, `gradlew_retrying.sh`): drop this line once a few weeks of runs
-  show neither the missing package nor "yarn ended without installing".
 
 # Improvements
 
