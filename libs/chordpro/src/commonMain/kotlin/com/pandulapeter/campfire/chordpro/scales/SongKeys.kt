@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.model.Chord
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
+import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyNames
 
 /**
  * The one reading of a song's `{key}`, which everything naming the key a song is in (the song details screen's header and
@@ -26,6 +27,13 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
  * alike.
  */
 public object SongKeys {
+
+    /**
+     * The key alone of a `{key}` value that says more (`F#` of `F# (capo 2, E shapes)`, `G` of `G - capo 2`): its note and
+     * the words naming its mode (`F# minor`, `D dorian`, `Bb-Dur`), which is what every place naming a song's key shows and
+     * moves. A value that names no key is given back as it is. Only read, never written: the file keeps every word.
+     */
+    public fun nameOf(key: String): String = ChordProKeyNames.nameOf(key)
 
     /**
      * The key the chords of [song], in the standard notation, are written in, as a key name (`D`, `Am`): its `{key}` (or
@@ -46,12 +54,12 @@ public object SongKeys {
     }
 
     /**
-     * [song], parsed and not transposed yet, with its `{key}` read as the key its chords are in ([capoChartKeyOf]), and
-     * every `{transpose}` naming it so, so that whatever moves the song moves the key the page names along with its
-     * chords. Unchanged where the written key is the chords' own already.
+     * [song], parsed and not transposed yet, with its `{key}` read as the key its chords are in ([capoChartKeyOf]),
+     * by its name alone ([nameOf]), and every `{transpose}` naming it so, so that whatever moves the song moves the key the page names along with its
+     * chords. Unchanged where the written key is the chords' own already and nothing but its name.
      */
     public fun withKeyOfChords(song: ChordProSong): ChordProSong {
-        val key = capoChartKeyOf(song) ?: return song
+        val key = capoChartKeyOf(song) ?: song.metadata.key?.let(::nameOf)?.takeIf { it != song.metadata.key } ?: return song
         return song.copy(
             metadata = song.metadata.copy(key = key),
             blocks = song.blocks.map { block -> if (block is ChordProBlock.Transpose && block.key != null) block.copy(key = key) else block },

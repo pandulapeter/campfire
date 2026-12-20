@@ -68,4 +68,6 @@ weight. What the tests do not say is the order of the decisions and why each com
 - **`SongKeys` is the one reading of `{key}`** everything naming a song's key goes through (header, lists,
   Transposition control, degrees, scales): a capo chart's written key is its chords' own unless the capo's shapes' key
   holds more of the plays. Shift-invariant, so the sounding song reads as the file does. `keysOfChords` is the key
-  each chord's first play is in after a key change, which the degrees count from.
+  each chord's first play is in after a key change, which the degrees count from. **A key is named by its note and mode
+  alone** (`nameOf`: `F#` of `{key: F# (capo 2, E shapes)}`); only what shows or edits the file's own value (the Song
+  defaults, the About the song sheet's tiles) keeps the rest.

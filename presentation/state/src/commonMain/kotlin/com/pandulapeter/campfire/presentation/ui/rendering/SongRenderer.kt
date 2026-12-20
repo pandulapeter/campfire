@@ -136,11 +136,11 @@ class SongRenderer(
             ?: inferredKey?.takeIf { song.key.isNullOrBlank() }?.let { renderKey(key = it, transpose = 0, transposition = transposition, spelling = spelling) }
 
     /**
-     * [renderKey] for a song known only by the two things it depends on: the [key] its chords are written in and the
-     * [transpose] it opens with.
+     * [renderKey] for a song known only by the two things it depends on: the [key] its chords are written in, read by its
+     * name alone (`SongKeys.nameOf`), and the [transpose] it opens with.
      */
     fun renderKey(key: String?, transpose: Int, transposition: Int, spelling: UserPreferences.ChordSpelling) = key?.let {
-        notatedSong(ChordProTransposer.transpose(keyOnly(it), transpose + transposition, spelling.accidentals.toPreferFlats(), null), spelling).metadata.key
+        notatedSong(ChordProTransposer.transpose(keyOnly(SongKeys.nameOf(it)), transpose + transposition, spelling.accidentals.toPreferFlats(), null), spelling).metadata.key
     }
 
     private fun keyOnly(key: String) = ChordProSong(metadata = ChordProMetadata(key = key), blocks = emptyList())

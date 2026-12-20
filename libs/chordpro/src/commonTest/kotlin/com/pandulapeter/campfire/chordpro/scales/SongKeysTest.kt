@@ -82,6 +82,43 @@ class SongKeysTest {
     }
 
     @Test
+    fun `a key is named by its note and mode and without what is said about it`() {
+        listOf(
+            "F#m" to "F#m",
+            " G " to "G",
+            "F# (capo 2, E shapes)" to "F#",
+            "G - capo 2" to "G",
+            "G capo 2" to "G",
+            "F#m play in E shapes" to "F#m",
+            "F# minor" to "F# minor",
+            "F# minor (original)" to "F# minor",
+            "Bb-Dur, Kapo 1" to "Bb-Dur",
+            "a-moll" to "a-moll",
+            "D dorian" to "D dorian",
+            "D Dór" to "D Dór",
+            "E phrygian dominant - capo 3" to "E phrygian dominant",
+            "Sol mayor (cejilla 2)" to "Sol mayor",
+            "Ля мінор" to "Ля мінор",
+            "A мінор (капо 2)" to "A мінор",
+            "B flat major (horns)" to "B flat major",
+            "B-flat" to "B-flat",
+            "F #m" to "F #m",
+            "G blues (slow)" to "G blues",
+            "B b" to "B b",
+            "unknown (see notes)" to "unknown (see notes)",
+            "" to "",
+        ).forEach { (written, name) -> assertEquals(name, SongKeys.nameOf(written), written) }
+    }
+
+    @Test
+    fun `a key saying more than its name is moved by its name with its key changes`() {
+        val parsed = ChordProParser.parse("{key: E (original F#)}\n[E]one [A]two [B]three [E]four\n{transpose: 2}\n[E]five")
+        val moved = ChordProTransposer.transpose(SongKeys.withKeyOfChords(parsed), semitones = 1)
+        assertEquals("F", moved.metadata.key)
+        assertEquals("G", moved.blocks.filterIsInstance<ChordProBlock.Transpose>().single().key)
+    }
+
+    @Test
     fun `a chord first played after a key change is counted from the key it moved to`() {
         val verse = "{start_of_verse}\n[F]la [Bb]la [Bbm]la [C]la [F]la\n{end_of_verse}"
         val written = ChordProParser.parse("{key: F}\n$verse\n${verse.replace("[F]", "[Ab]").replace("[Bb]", "[Db]").replace("[Bbm]", "[Dbm]").replace("[C]", "[Eb]")}")

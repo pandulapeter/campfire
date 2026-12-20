@@ -152,13 +152,15 @@ internal object ChordProChordRewriter {
      */
     internal fun isKey(key: String): Boolean {
         val text = key.trim()
-        val noteEnd = (1 until text.length).firstOrNull { text[it].isWhitespace() || text[it] == '-' || text[it] == '(' } ?: text.length
-        val note = text.substring(0, noteEnd)
+        val note = text.substring(0, keyNoteEnd(text))
         return ChordProChordNames.isChordName(note) ||
             ChordProChordNames.lowercaseMinorExpanded(note) != null ||
             ChordProChordNames.latinExpanded(note, isLowercaseRead = true) != null ||
             centralEuropeanNote.matches(note)
     }
+
+    /** Where the note a trimmed [key] starts with ends, see [isKey]. */
+    internal fun keyNoteEnd(key: String) = (1 until key.length).firstOrNull { key[it].isWhitespace() || key[it] == '-' || key[it] == '(' } ?: key.length
 
     /** See `ChordProTransposer.typedKey`. */
     internal fun typedKey(key: String, isLowercaseMinor: Boolean): String {

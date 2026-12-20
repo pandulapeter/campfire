@@ -35,6 +35,14 @@ class SongRendererTest {
     }
 
     @Test
+    fun `a key saying more than its name is named and moved by its name alone on the lists and the page alike`() {
+        val key = "F# (capo 2, E shapes)"
+        assertEquals("F♯", renderer.renderKey(key = key, transpose = 0, transposition = 0, spelling = UserPreferences.ChordSpelling.Default))
+        assertEquals("G", renderer.renderKey(key = key, transpose = 0, transposition = 1, spelling = UserPreferences.ChordSpelling.Default))
+        assertEquals("G", renderer.transposedSong("{key: $key}\n[F#]one [B]two", transposition = 1, spelling = UserPreferences.ChordSpelling.Default).metadata.key)
+    }
+
+    @Test
     fun `a capo chart’s sounding key names the key that sounds over its shapes as its shapes’ key does`() {
         val chords = "\n[D]a [G]b [A]c [Bm]d [D]e [G]f [A]g [D]h"
         val sounding = renderer.transposedSong("{key: G}\n{capo: 5}$chords", transposition = 5, spelling = UserPreferences.ChordSpelling.Default)
