@@ -45,17 +45,20 @@ fun MetronomeNotificationEffect(
     val playback by metronomeController.metronomePlayback.collectAsStateWithLifecycle()
     val songsByFileName by songsByFileNameFlow.collectAsStateWithLifecycle()
     val pattern = (playback as? MetronomePlayback.Playing)?.pattern
-    val songTitle = (metronomeController.metronomeContext as? MetronomeContext.Song)?.let { songsByFileName[it.songFileName]?.title }
+    val song = (metronomeController.metronomeContext as? MetronomeContext.Song)?.let { songsByFileName[it.songFileName] }
     val notification = pattern?.let {
+        val nowPlaying = metronomeNowPlayingOf(
+            pattern = it,
+            songTitle = song?.title,
+            songArtist = song?.artist,
+            tempoAndMeter = "${stringResource(Res.string.song_details_tempo, it.bpm.toString())} $KEY_SEPARATOR ${it.timeSignature}",
+            metronomeTitle = stringResource(Res.string.metronome),
+            backingTitle = stringResource(Res.string.backing_notification_title),
+        )
         MetronomeNotification(
             channelName = stringResource(Res.string.metronome_notification_channel),
-            title = metronomeNotificationTitleOf(
-                pattern = it,
-                songTitle = songTitle,
-                metronomeTitle = stringResource(Res.string.metronome),
-                backingTitle = stringResource(Res.string.backing_notification_title),
-            ),
-            body = "${stringResource(Res.string.song_details_tempo, it.bpm.toString())} $KEY_SEPARATOR ${it.timeSignature}",
+            title = nowPlaying.title,
+            artist = nowPlaying.artist,
             stopLabel = stringResource(Res.string.metronome_stop),
         )
     }

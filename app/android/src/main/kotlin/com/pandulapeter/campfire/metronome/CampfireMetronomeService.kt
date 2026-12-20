@@ -87,17 +87,17 @@ class CampfireMetronomeService : Service() {
             return START_NOT_STICKY
         }
         val title = intent?.getStringExtra(EXTRA_TITLE).orEmpty()
-        val body = intent?.getStringExtra(EXTRA_BODY).orEmpty()
+        val artist = intent?.getStringExtra(EXTRA_ARTIST).orEmpty()
         val notification = buildNotification(
             channelName = intent?.getStringExtra(EXTRA_CHANNEL_NAME).orEmpty(),
             title = title,
-            body = body,
+            artist = artist,
             stopLabel = intent?.getStringExtra(EXTRA_STOP_LABEL).orEmpty(),
         )
         session?.setMetadata(
             MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadata.METADATA_KEY_ARTIST, body)
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
                 .build()
         )
         ServiceCompat.startForeground(
@@ -144,7 +144,7 @@ class CampfireMetronomeService : Service() {
         stopSelf()
     }
 
-    private fun buildNotification(channelName: String, title: String, body: String, stopLabel: String): Notification {
+    private fun buildNotification(channelName: String, title: String, artist: String, stopLabel: String): Notification {
         createChannel(channelName)
         val stopIntent = PendingIntent.getService(
             this,
@@ -155,7 +155,7 @@ class CampfireMetronomeService : Service() {
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_metronome)
             .setContentTitle(title)
-            .setContentText(body)
+            .setContentText(artist)
             .setOngoing(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setCategory(Notification.CATEGORY_TRANSPORT)
@@ -199,7 +199,7 @@ class CampfireMetronomeService : Service() {
         private const val ACTION_STOP = "com.pandulapeter.campfire.action.STOP_METRONOME"
         private const val EXTRA_CHANNEL_NAME = "channelName"
         private const val EXTRA_TITLE = "title"
-        private const val EXTRA_BODY = "body"
+        private const val EXTRA_ARTIST = "artist"
         private const val EXTRA_STOP_LABEL = "stopLabel"
 
         /**
@@ -211,7 +211,7 @@ class CampfireMetronomeService : Service() {
                 context = context,
                 channelName = notification.channelName,
                 title = notification.title,
-                body = notification.body,
+                artist = notification.artist,
                 stopLabel = notification.stopLabel,
             )
             try {
@@ -227,12 +227,12 @@ class CampfireMetronomeService : Service() {
             context: Context,
             channelName: String,
             title: String,
-            body: String,
+            artist: String,
             stopLabel: String,
         ) = Intent(context, CampfireMetronomeService::class.java)
             .putExtra(EXTRA_CHANNEL_NAME, channelName)
             .putExtra(EXTRA_TITLE, title)
-            .putExtra(EXTRA_BODY, body)
+            .putExtra(EXTRA_ARTIST, artist)
             .putExtra(EXTRA_STOP_LABEL, stopLabel)
     }
 }

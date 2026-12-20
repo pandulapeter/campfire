@@ -1,0 +1,50 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.metronome
+
+import com.pandulapeter.campfire.metronome.api.model.Accompaniment
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class MetronomeNowPlayingTest {
+
+    private val click = MetronomePattern(bpm = 120)
+    private val backing = click.copy(accompaniment = Accompaniment(tracks = emptyList(), bars = 1, countInBars = 1))
+
+    private fun nowPlayingOf(pattern: MetronomePattern, songTitle: String? = null, songArtist: String? = null) = metronomeNowPlayingOf(
+        pattern = pattern,
+        songTitle = songTitle,
+        songArtist = songArtist,
+        tempoAndMeter = "120 BPM · 4/4",
+        metronomeTitle = "Metronome",
+        backingTitle = "Backing track",
+    )
+
+    @Test
+    fun `the clicks alone are the tempo by the metronome`() =
+        assertEquals(MetronomeNowPlaying(title = "120 BPM · 4/4", artist = "Metronome"), nowPlayingOf(click))
+
+    @Test
+    fun `a backing is named as what plays the tempo with its clicks on or off`() {
+        assertEquals(MetronomeNowPlaying(title = "120 BPM · 4/4", artist = "Backing track"), nowPlayingOf(backing))
+        assertEquals(MetronomeNowPlaying(title = "120 BPM · 4/4", artist = "Backing track"), nowPlayingOf(backing.copy(isClickSounding = false)))
+    }
+
+    @Test
+    fun `a song is named by its artist`() =
+        assertEquals(MetronomeNowPlaying(title = "Song", artist = "The Band"), nowPlayingOf(backing, songTitle = "Song", songArtist = "The Band"))
+
+    @Test
+    fun `a song with no artist is named by what plays it`() {
+        assertEquals(MetronomeNowPlaying(title = "Song", artist = "Backing track"), nowPlayingOf(backing, songTitle = "Song", songArtist = ""))
+        assertEquals(MetronomeNowPlaying(title = "Song", artist = "Metronome"), nowPlayingOf(click, songTitle = "Song", songArtist = " "))
+    }
+}

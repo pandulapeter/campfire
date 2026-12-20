@@ -34,9 +34,6 @@ What's planned for Campfire, grouped by area.
   the import corpus at hand, checking that a technique row still never votes on the notation.
 - **A reader using German notation who saves a standard song** still gets a tab's hammer-on `H` written as `B` (the
   song's chords are safe).
-- **Android's media card names the tempo and meter as the artist** ("by 236 BPM · 6/8", TalkBack too): System UI shows
-  the notification's text where the artist is missing, so leaving it out is not expected to help, and it reads no
-  subtitle field; to be tried on a device (`CampfireMetronomeService`).
 
 # Improvements
 

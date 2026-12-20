@@ -31,13 +31,17 @@ fun interface MetronomeNotifier {
  * What a platform shows for a playing click, already translated, since the language chosen in the app is only visible
  * to the UI.
  *
- * @param title The song the click plays for, else the name of the backing track where one plays, else of the metronome.
- * @param body The tempo and the time signature, as "96 BPM · 4/4".
+ * Every platform's media controls read [artist] as who made [title] (Android's media card and its screen reader say
+ * "<title> by <artist>", and leave nothing out: an artist missing or empty is replaced by the notification's text, and
+ * none at all is read as "by null"), so [artist] only ever names somebody or something that plays [title].
+ *
+ * @param title The song the click plays for, else the tempo and the time signature, as "96 BPM · 4/4".
+ * @param artist The song's artist, else the name of the backing track where one plays, else of the metronome.
  */
 data class MetronomeNotification(
     val channelName: String,
     val title: String,
-    val body: String,
+    val artist: String,
     val stopLabel: String,
 )
 

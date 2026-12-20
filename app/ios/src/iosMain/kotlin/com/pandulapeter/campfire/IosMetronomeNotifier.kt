@@ -48,7 +48,7 @@ class IosMetronomeNotifier(private val metronome: Metronome) : MetronomeNotifier
         }
         MPNowPlayingInfoCenter.defaultCenter().nowPlayingInfo = mapOf<Any?, Any?>(
             MPMediaItemPropertyTitle to notification.title,
-            MPMediaItemPropertyArtist to notification.body,
+            MPMediaItemPropertyArtist to notification.artist,
             MPNowPlayingInfoPropertyPlaybackRate to 1.0,
         )
         if (commandTargets.isEmpty()) {
