@@ -317,6 +317,7 @@ def check_wiring(code, english_name):
         (f"{ios}/iosApp/Info.plist", rf"<key>CFBundleLocalizations</key>\s*<array>(\s*<string>[a-z-]+</string>)*\s*<string>{code}</string>"),
         (f"{ios}/ShareExtension/Info.plist", rf"<key>CFBundleLocalizations</key>\s*<array>(\s*<string>[a-z-]+</string>)*\s*<string>{code}</string>"),
         (f"{ios}/CampfireWidgets/Info.plist", rf"<key>CFBundleLocalizations</key>\s*<array>(\s*<string>[a-z-]+</string>)*\s*<string>{code}</string>"),
+        ("app/desktop/macos/localizations.plist", rf"<key>CFBundleLocalizations</key>\s*<array>(\s*<string>[a-z-]+</string>)*\s*<string>{code}</string>"),
         (f"{ios}/CampfireWidgets/{code}.lproj/Localizable.strings", r'(?m)^".+" = ".+";'),
         (f"{ios}/iosApp/{code}.lproj/InfoPlist.strings", r'"NSMicrophoneUsageDescription" = ".+";'),
         (f"{ios}/iosApp.xcodeproj/project.pbxproj", rf'name = {code}; path = {code}\.lproj/Localizable\.strings;'),

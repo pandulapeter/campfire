@@ -205,10 +205,12 @@ compose.desktop {
                 // every kind of file, and with no rank or content type. These are the iOS app's document types, and the
                 // answer to the export compliance question the iOS app's Info.plist gives; anything that adds encryption
                 // of its own has to change both. The URL type is the `campfire://s/` scheme the landing page's Open in
-                // Campfire opens, which reaches the app as an Apple event (SystemRequests.kt). The
+                // Campfire opens, which reaches the app as an Apple event (SystemRequests.kt). The localizations are the
+                // iOS app's too: macOS cannot see the Compose strings, and without them the store lists the app as
+                // English only and System Settings offers it no language of its own. The
                 // fragments carry no comment, since every line of them lands in the bundle's Info.plist.
                 infoPlist {
-                    extraKeysRawXml = listOf("document-types.plist", "export-compliance.plist", "microphone.plist", "url-types.plist")
+                    extraKeysRawXml = listOf("document-types.plist", "export-compliance.plist", "localizations.plist", "microphone.plist", "url-types.plist")
                         .joinToString("\n") { project.file("macos/$it").readText().trim() }
                 }
                 if (isMacAppStoreBuild) {

@@ -74,7 +74,7 @@ Each item is checked by `wiring` in step 7.
    `AppLanguage.<ENUM> -> <StringsXx>.strings[key]` to `string(key)`. It compiles only after step 6's regeneration.
 6. iOS (`app/ios/iosApp`), so system UI speaks the language and Settings offers it:
    - `iosApp/Info.plist`, `ShareExtension/Info.plist`, and `CampfireWidgets/Info.plist`: `<string><code></string>` at
-     the end of `CFBundleLocalizations`.
+     the end of `CFBundleLocalizations`, and in the Mac's `app/desktop/macos/localizations.plist` too.
    - `iosApp/<code>.lproj/InfoPlist.strings`: copy `hu.lproj/InfoPlist.strings` (license header and comment kept) and
      translate the `NSMicrophoneUsageDescription` English text from `iosApp/Info.plist`.
    - `ShareExtension/<code>.lproj/Localizable.strings`: copy `en.lproj/Localizable.strings`, change its comment to
