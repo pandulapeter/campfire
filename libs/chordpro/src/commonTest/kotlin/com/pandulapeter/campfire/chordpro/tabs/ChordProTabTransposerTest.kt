@@ -212,4 +212,13 @@ class ChordProTabTransposerTest {
         assertTakesTimeInProportion(wholeSize = 64 * 256, inputOf = { frets -> listOf("e|" + "--9".repeat(frets) + "|", "B|" + "--1".repeat(frets) + "|") }) { lines ->
             ChordProTabTransposer.transpose(lines, 1) { it }
         }
+
+    @Test
+    fun `a staff of one long line under a chord row is narrowed in time that stays in proportion to it`() =
+        assertTakesTimeInProportion(
+            wholeSize = 64 * 256,
+            inputOf = { frets -> listOf("  C" + " ".repeat(4 * frets - 2) + "G", "e|" + "-10-".repeat(frets) + "|", "B|" + "-10-".repeat(frets) + "|") },
+        ) { lines ->
+            ChordProTabTransposer.transpose(lines, -1) { it }
+        }
 }

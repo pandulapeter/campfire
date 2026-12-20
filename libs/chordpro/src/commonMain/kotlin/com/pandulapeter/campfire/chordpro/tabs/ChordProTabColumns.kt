@@ -119,6 +119,9 @@ internal object ChordProTabColumns {
     private fun moveLine(line: String, columns: List<IntRange>, widths: List<Int>): String {
         val result = StringBuilder()
         var consumedUntil = 0
+        // Where the run of spaces last counted ends: the gaps only move on, and several narrowed columns may take from one
+        // run, which a wide staff with few chords over it makes as long as the line.
+        var spacesEnd = 0
         columns.forEachIndexed { position, column ->
             val difference = widths[position] - (column.last + 1 - column.first)
             if (difference == 0) return@forEachIndexed
@@ -129,7 +132,11 @@ internal object ChordProTabColumns {
             if (difference > 0) {
                 repeat(difference) { result.append(SPACE) }
             } else {
-                val spaces = line.drop(gap).takeWhile { it == SPACE }.length
+                if (gap >= spacesEnd) {
+                    spacesEnd = gap
+                    while (spacesEnd < line.length && line[spacesEnd] == SPACE) spacesEnd++
+                }
+                val spaces = spacesEnd - gap
                 val isOpen = gap == 0 || gap + spaces >= line.length || result.lastOrNull() == SPACE
                 val removed = minOf(-difference, if (isOpen) spaces else (spaces - 1).coerceAtLeast(0))
                 consumedUntil += removed
