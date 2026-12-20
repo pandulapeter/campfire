@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.model.CommentPlacement
 import com.pandulapeter.campfire.chordpro.model.TabNotice
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.model.TabTuning
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -219,6 +220,15 @@ class ChordProTabsTest {
             hidden.comments(),
         )
         assertEquals("HIDDEN guitar", ChordProTabs.withNotices(twoSystems, player(null, hidesTabs = true)) { "${it.kind} ${it.instrument}" }.comments().single().text)
+    }
+
+    @Test
+    fun `a songbook of thousands of sections opened by comments is read in time in proportion to its length`() {
+        assertTakesTimeInProportion(
+            wholeSize = 8_192,
+            inputOf = { sections -> ChordProParser.parse("{start_of_verse}\n{comment: Softly}\nLa la la\n{end_of_verse}\n".repeat(sections)) },
+            read = { song -> ChordProTabs.withNotices(song, player(GUITAR)) { "moved" } },
+        )
     }
 
     private fun tab(vararg lines: String) = ChordProParser.parse("{start_of_tab}\n${lines.joinToString("\n")}\n{end_of_tab}")

@@ -131,7 +131,7 @@ public object ChordProTabs {
      */
     private fun List<ChordProBlock>.withPlacementsMended(): List<ChordProBlock> = mapIndexed { index, block ->
         if (block is ChordProBlock.Comment && block.placement == CommentPlacement.START_OF_SECTION) {
-            val next = drop(index + 1).firstOrNull { !(it is ChordProBlock.Comment && it.placement == CommentPlacement.START_OF_SECTION) }
+            val next = subList(index + 1, size).firstOrNull { !(it is ChordProBlock.Comment && it.placement == CommentPlacement.START_OF_SECTION) }
             if (next is ChordProBlock.Section && !next.isContinuation) block else block.copy(placement = CommentPlacement.BETWEEN_SECTIONS)
         } else {
             block
