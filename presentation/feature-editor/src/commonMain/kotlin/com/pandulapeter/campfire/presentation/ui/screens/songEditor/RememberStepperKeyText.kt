@@ -27,7 +27,6 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.keyOfTextCh
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.rendering.writtenKeyOfText
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 
 /**
@@ -36,7 +35,7 @@ import kotlinx.coroutines.withContext
  * a `{key}` would name it ([writtenKeyOfText]), as song details' key chip names one, and its capo. Over a capo the key is
  * the one its shapes are in, whichever the file wrote ([SongKeys.capoChartKeyOf]). A `{key}` naming no key is shown as the
  * question mark of no key, as the field marks it as an error. The chords are read off the main thread, in the file's
- * notation, each text typed cancelling the read of the one before.
+ * notation: the text the editor opens with at once, any later one once the typing pauses ([collectOncePaused]).
  */
 @Composable
 internal fun rememberStepperKeyText(
@@ -55,7 +54,7 @@ internal fun rememberStepperKeyText(
     var keyOfChords by remember(infers, readsCapoChart, notation) { mutableStateOf<String?>(null) }
     LaunchedEffect(songRenderer, infers, readsCapoChart, notation) {
         if (!infers && !readsCapoChart) return@LaunchedEffect
-        snapshotFlow { text.value }.collectLatest { current ->
+        snapshotFlow { text.value }.collectOncePaused { current ->
             keyOfChords = withContext(Dispatchers.Default) {
                 // The field is in the reader's notation, the reading in the standard one: a German B is the standard Bb.
                 val fileText = songRenderer.fileTextOf(current, notation)

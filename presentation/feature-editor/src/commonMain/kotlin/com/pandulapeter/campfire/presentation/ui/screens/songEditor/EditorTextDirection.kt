@@ -44,7 +44,7 @@ internal fun rememberEditorTextDirection(text: State<String>): State<WritingDire
     LaunchedEffect(text) {
         snapshotFlow { text.value }
             .distinctUntilChanged()
-            .debounce(DIRECTION_DELAY_MILLIS)
+            .debounce(TYPING_PAUSE_MILLIS)
             .filter { it != parsed.value.first }
             .mapLatest { it to withContext(Dispatchers.Default) { directionOf(it) } }
             .collect { parsed.value = it }
@@ -54,5 +54,3 @@ internal fun rememberEditorTextDirection(text: State<String>): State<WritingDire
 }
 
 private fun directionOf(text: String) = ChordProParser.parse(text).textDirection
-
-private const val DIRECTION_DELAY_MILLIS = 150L
