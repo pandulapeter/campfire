@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.song_editor_section_chorus
+import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
@@ -68,6 +70,19 @@ internal class EditorVisualTypingTest {
         // Sent where the focus now is, as a keyboard's key goes.
         onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
         assertDrawn(hasContentDescription(VERSE_LINE))
+    }
+
+    @Test
+    fun `the editor’s keys are heard after its Undo button took back the only change`() = runTypingTest {
+        startTyping(VERSE_LINE)
+        typedLine().performTextInput("Big ")
+        typedLine().performKeyInput { pressKey(Key.Escape) }
+        assertDrawn(hasContentDescription("Big $VERSE_LINE"))
+        // A press of the mouse, which leaves the focus on the button, as a finger does not.
+        onNode(hasContentDescription(string(Res.string.song_editor_undo))).performMouseInput { click() }
+        assertDrawn(hasContentDescription(VERSE_LINE))
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.Z) } } }
+        assertDrawn(hasContentDescription("Big $VERSE_LINE"))
     }
 
     @Test

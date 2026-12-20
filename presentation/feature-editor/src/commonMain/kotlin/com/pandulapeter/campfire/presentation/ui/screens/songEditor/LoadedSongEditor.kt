@@ -154,7 +154,7 @@ internal fun LoadedSongEditor(
     // Nothing on the Visual pane takes an insertion, so the insertions leave with the field they write into.
     val isToolbarShown = isToolbarExpanded && panes.isFieldShown
     FoldToolbarWithKeyboard(keyboard = keyboard, isKeyboardVisible = isKeyboardVisible, onFold = { isToolbarExpanded = false })
-    val focus = rememberEditorFocus(panes, editorField)
+    val focus = rememberEditorFocus(panes, editorField, canSave = hasUnsavedChanges && !isSaving)
     val tabPlayer = rememberTabReading(userPreferences)?.player
     val backing = rememberEditorBacking(editorField, text, songRenderer, notation, backingStyles, metronomeController, focus.editor, destination.addsBacking, destination.fileName, panes.isFieldShown, isBackingShown, tabPlayer)
     val writingFor = rememberWritingFor()

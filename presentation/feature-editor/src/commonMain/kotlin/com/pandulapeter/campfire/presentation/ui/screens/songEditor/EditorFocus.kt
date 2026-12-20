@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.chordProField.rememberTypingReq
 import com.pandulapeter.campfire.presentation.ui.chordProField.TypingRequest
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,9 +72,11 @@ internal class EditorFocus(
  * An editor opened on a selection (the title a shared song was given, selected to be typed over) is opened to type into
  * it, so it starts with the caret in the field of [editorField] and the keyboard up instead. That is saved with the
  * field's own selection, so an editor recreated over a word the user selected later does not take the focus back.
+ *
+ * @param canSave Whether the bar's Save can be pressed.
  */
 @Composable
-internal fun rememberEditorFocus(panes: EditorPanes, editorField: EditorField): EditorFocus {
+internal fun rememberEditorFocus(panes: EditorPanes, editorField: EditorField, canSave: Boolean): EditorFocus {
     val fieldFocusRequester = remember { FocusRequester() }
     val typingRequest = rememberTypingRequest(fieldFocusRequester)
     val focus = remember(typingRequest, editorField) {
@@ -96,6 +99,14 @@ internal fun rememberEditorFocus(panes: EditorPanes, editorField: EditorField): 
     val isCovered = LocalOverlayState.current.isAnyMenuOpen
     LaunchedEffect(panes.isFieldShown, isCovered) {
         if (!panes.isFieldShown && !isCovered) focus.takeIfNone()
+    }
+    // Undo, Redo, and Save each disable themselves by what they do, and a button pressed with the mouse or the keyboard
+    // holds the focus, which then goes to nothing: the last Undo would leave its own Redo key unheard.
+    val undoState = editorField.textFieldState.undoState
+    val canUndo by remember(undoState) { derivedStateOf { undoState.canUndo } }
+    val canRedo by remember(undoState) { derivedStateOf { undoState.canRedo } }
+    LaunchedEffect(canUndo, canRedo, canSave) {
+        if (!isCovered) focus.takeIfNone()
     }
     return focus
 }
