@@ -374,6 +374,17 @@ class PlayingOverridesTest {
         assertEquals(mapOf(SONG to 140), preferences.value.tempos)
     }
 
+    @Test
+    fun `a setlist naming the song in another case has its transposition moved too`() = runTest {
+        setlists.value = listOf(setlist(Setlist.Entry(songFileName = "Song.cho", transposition = 5)))
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, null, 2)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        settle()
+        assertEquals(3, setlists.value.single().entries.single().transposition)
+    }
+
     /** The snackbar's Undo for the last Save to song. */
     private fun undoLastMove() = messages().filterIsInstance<Message.MovedToSongFile>().last().undo()
 

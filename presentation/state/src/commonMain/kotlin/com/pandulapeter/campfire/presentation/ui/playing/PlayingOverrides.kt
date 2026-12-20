@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -438,7 +439,7 @@ class PlayingOverrides(
     private fun placesTransposing(fileName: String) = buildSet {
         if (wrapTransposition(userPreferences.value?.transpositions?.get(fileName) ?: 0) != 0) add(SongPlace(songFileName = fileName, setlistFileName = null))
         setlists.value.forEach { setlist ->
-            if (setlist.entries.any { it.songFileName == fileName && wrapTransposition(it.transposition) != 0 }) add(SongPlace(songFileName = fileName, setlistFileName = setlist.fileName))
+            if (setlist.entries.any { LibraryFiles.isSameLibraryName(it.songFileName, fileName) && wrapTransposition(it.transposition) != 0 }) add(SongPlace(songFileName = fileName, setlistFileName = setlist.fileName))
         }
     }
 
