@@ -26,9 +26,6 @@ What's planned for Campfire, grouped by area.
 - **CI's web build now and then cannot find `@js-joda/core`** (four times since 4 December 2026, on unrelated commits):
   most likely yarn's workspace linking, where the root package `Campfire` and `:app:web`'s `campfire` differ only in
   case. The next failure's log prints what settles it ("Compile every platform").
-- **An import cut short by Android killing the app** says nothing on the next start, though the web says it was
-  interrupted, as `ui/screens/importReport` rules for every platform; nothing is lost, and importing again skips what
-  was written.
 - **A tab in pasted plain text that writes its techniques in capitals** inside the staff (`B|--3H5P3--`) is not read as
   a tab and splits into pieces (`chord-sheet`'s `convert/LineKinds.kt` takes lowercase only); to be changed only with
   the import corpus at hand, checking that a technique row still never votes on the notation.
