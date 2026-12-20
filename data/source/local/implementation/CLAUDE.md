@@ -17,6 +17,9 @@ Skipped or unreadable files are logged to the injected `Logger`.
   quadratic. The one exception is sync's write over a downloaded name (`existingSpellingOf`), so a file made meanwhile
   under another spelling is not given a twin; it lists names alone, and a first sync of 3,000 songs measured no slower for
   it. The scan reads size and date with the text, oversized files never read.
+- **The parsed songs are not cached between starts**: for 3,000 songs on the web at a phone's speed (6x throttling) a
+  cache halved a 7.5 s start, but a library of hundreds gains well under a second, for a stored copy of every `Song`
+  field that must never go stale. The cost is the parsing, about 2 ms a song there: make that cheaper instead.
 - **Directories**: Android's backup rules in `:app:android` name `library/songs/`, `library/setlists/`,
   `library/styles/`, and `preferences/preferences.json` by path (never `library/files/`, `data/CLAUDE.md`); moving a
   directory or renaming the file means changing those XML files. iOS backs up whole directories, so the storage marks

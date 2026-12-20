@@ -36,10 +36,6 @@ What's planned for Campfire, grouped by area.
 
 # Improvements
 
-- **Starting with a large library**: every start reads and parses every song before the list shows. On the web, 3,000
-  songs take 3.0–3.6 s at full speed and 8.6 s and 16.1–16.6 s at 4x and 6x CPU throttling, against 1.8, 2.8, and
-  5.2 s for the demo library. The scan now counts as the loading page's progress and reads each song once; what is left
-  is the choice of a summary cache (a stored file). Plan: [large-library-start.md](plans/large-library-start.md)
 - **Songs past what the app handles well**: a song written as one block of 2,000 lines is composed whole on the Visual
   pane, 2.4 s without a frame at 4x on the web. Draw such a part in pieces, and where the app has a limit it cannot
   lift, say so rather than freeze.
