@@ -222,9 +222,9 @@ private fun SetlistsSection(
 /**
  * What song details' dock holds, every switch that adds to it in one place: the diagrams of a song's chords and its scale
  * suggestions (each also in the PDF), its click, and the tuner in its instrument card. A switch whose Feature is off (the
- * Scales, the Metronome, the Tuner), or whose chords are (every one but the click's), is hidden, fading and folding away
- * (`FeatureRows.kt`); with no row left, the section goes with its heading ([isDockSectionShown]). The app bar's key chip
- * has no switch: it is the only way to the transposition and the capo.
+ * Scales, the Metronome, the Tuner), or whose chords are (but the click's, and the scale suggestions' while the Chords
+ * tab is on), is hidden, fading and folding away (`FeatureRows.kt`); with no row left, the section goes with its heading
+ * ([isDockSectionShown]). The app bar's key chip has no switch: it is the only way to the transposition and the capo.
  */
 @Composable
 private fun DockSection(
@@ -239,7 +239,7 @@ private fun DockSection(
             onCheckedChange = preferencesController::setChordDiagramsEnabled,
         )
     }
-    // A suggestion is read off a song's chords and opens a scale's sheet, so it needs both the chords and the scales.
+    // A suggestion is read off a song's chords or a Chords tab's chord and opens a scale's sheet (`isScaleSuggestionsSwitchShown`).
     AnimatedSettingsRow(isVisible = isScaleSuggestionsSwitchShown(userPreferences)) {
         SwitchListItem(
             title = stringResource(Res.string.settings_scale_suggestions),

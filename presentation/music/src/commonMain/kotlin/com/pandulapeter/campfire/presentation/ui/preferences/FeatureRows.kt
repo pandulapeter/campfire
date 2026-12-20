@@ -29,20 +29,23 @@ internal fun isDockTunerSwitchShown(userPreferences: UserPreferences?) =
 
 /**
  * Whether the Dock section's Scale suggestions switch is there: only with the Scales feature on, whose sheet they open,
- * and the chords shown, which they are read off.
+ * and a chord to read them off, a song's shown or the Chords tab's, whose chord sheets end in the scales for their chord
+ * by this switch too.
  */
-internal fun isScaleSuggestionsSwitchShown(userPreferences: UserPreferences?) =
-    FeatureSwitches.of(userPreferences).areScalesEnabled && userPreferences?.areChordsEnabled != false
+internal fun isScaleSuggestionsSwitchShown(userPreferences: UserPreferences?) = FeatureSwitches.of(userPreferences).let {
+    it.areScalesEnabled && (userPreferences?.areChordsEnabled != false || it.isChordLibraryEnabled)
+}
 
 /** Whether Chord change lines and Chord diagrams are there: only with the chords shown, which they draw. */
 internal fun areChordRowsShown(userPreferences: UserPreferences?) = userPreferences?.areChordsEnabled != false
 
 /**
  * Whether the Song page's Dock section is there: while any of its rows is (the diagrams' with the chords, the
- * Metronome's with its feature). With none left the section goes with its heading.
+ * Metronome's with its feature, the scale suggestions' with a chord sheet to end in them). With none left the section goes
+ * with its heading.
  */
-internal fun isDockSectionShown(userPreferences: UserPreferences?) =
-    userPreferences?.areChordsEnabled != false || FeatureSwitches.of(userPreferences).isMetronomeEnabled
+internal fun isDockSectionShown(userPreferences: UserPreferences?) = userPreferences?.areChordsEnabled != false ||
+    FeatureSwitches.of(userPreferences).isMetronomeEnabled || isScaleSuggestionsSwitchShown(userPreferences)
 
 /**
  * Whether the Chord degrees switch is there: wherever a diagram it labels is drawn, a song's (the Songs feature with its

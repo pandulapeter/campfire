@@ -62,7 +62,7 @@ Backing page `ui/backing`'s `BackingSection`).
   section with no row left going with its heading. Hidden: the accent beside Campfire and System, and the app icon
   switch beside a palette that leaves the icon the app's own (Campfire, System where the device hands out none); Chord
   change lines and Chord diagrams with the chords off; the Dock's Metronome (Metronome off), Tuner (Tuner off or chords
-  off), and Scale suggestions (Scales or chords off), the Dock section once none is left; the degrees where no diagram
+  off), and Scale suggestions (Scales off, or the chords and the Chords tab), the Dock section once none is left; the degrees where no diagram
   they label is drawn; the Names section once nothing shown names a chord; Chord names with a capo with the songs or
   their chords off or on the keyboard; Capo keeps the key with the songs or their chords off. No row of the Preferences
   is ever disabled.
@@ -89,8 +89,8 @@ Song preferences (the Song and Chords pages), each hidden while another preferen
   notation gone wrong; hidden while no diagram it labels is drawn (a song's in no numbering, or a scale sheet's,
   which needs the Scales and Chords tabs); takes the degree over each diagram's name, in the PDF too, and the scale
   sheet's numerals.
-- **Scale suggestions** (`areScaleSuggestionsEnabled`): hidden with the chords off (read off them); takes the dock's
-  scale chips and the chord sheets' scales.
+- **Scale suggestions** (`areScaleSuggestionsEnabled`): hidden with the chords and the Chords tab both off (read off
+  their chords); takes the dock's scale chips and the chord sheets' scales.
 - **Chord names with a capo** (`chordNames`, after the accidentals): shapes fingered above the capo (default) or what
   sounds (`ui/playing`); hidden with their chords off and on the keyboard, which always reads what sounds, as its
   description says. Asked once, over the first song a capo matters on, never with the layout question.

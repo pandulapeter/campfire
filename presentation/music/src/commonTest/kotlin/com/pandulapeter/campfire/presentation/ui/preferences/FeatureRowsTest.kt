@@ -51,7 +51,7 @@ class FeatureRowsTest {
     fun `the chords off hide every row that needs them and keep the rest`() {
         val preferences = testPreferences().copy(areChordsEnabled = false)
         assertFalse(areChordRowsShown(preferences))
-        assertFalse(isScaleSuggestionsSwitchShown(preferences))
+        assertFalse(isScaleSuggestionsSwitchShown(preferences.copy(isChordLibraryEnabled = false)))
         assertFalse(isDockTunerSwitchShown(preferences))
         assertFalse(areSongCapoRowsShown(preferences))
         assertFalse(isChordNamesRowShown(preferences))
@@ -62,8 +62,17 @@ class FeatureRowsTest {
     }
 
     @Test
+    fun `the chords off keep the scale suggestions while the chords tab’s sheets still end in scales`() {
+        val preferences = testPreferences().copy(areChordsEnabled = false, isMetronomeEnabled = false)
+        assertTrue(isScaleSuggestionsSwitchShown(preferences))
+        assertTrue(isDockSectionShown(preferences))
+    }
+
+    @Test
     fun `the dock section goes once the chords and the metronome are both off`() =
-        assertFalse(isDockSectionShown(testPreferences().copy(areChordsEnabled = false, isMetronomeEnabled = false)))
+        assertFalse(
+            isDockSectionShown(testPreferences().copy(areChordsEnabled = false, isMetronomeEnabled = false, isChordLibraryEnabled = false)),
+        )
 
     @Test
     fun `the degrees hide under a numbering and with the diagrams off unless a scale sheet can carry them`() {
