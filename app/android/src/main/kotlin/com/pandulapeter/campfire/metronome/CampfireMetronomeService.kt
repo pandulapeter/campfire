@@ -327,6 +327,14 @@ class CampfireMetronomeService : Service() {
         private const val EXTRA_RESUME_LABEL = "resumeLabel"
 
         /**
+         * Takes down the paused notification of a process that was killed while it held a pause (the playing one is the
+         * foreground's, which goes with its process): a pause lives in the process, so a new one holds none, and the
+         * application is created once per process, before this service can be (see `CampfireSyncService.clearStaleNotification`).
+         */
+        fun clearStaleNotification(context: Context) =
+            (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIFICATION_ID)
+
+        /**
          * Starts the service as a click starts, which is always a tap with the app in front, and hands it new words as
          * they change.
          */

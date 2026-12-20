@@ -12,6 +12,7 @@ package com.pandulapeter.campfire
 import android.app.Application
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
 import com.pandulapeter.campfire.importing.CampfireImportService
+import com.pandulapeter.campfire.metronome.CampfireMetronomeService
 import com.pandulapeter.campfire.presentation.ui.platform.installProcessLog
 import com.pandulapeter.campfire.sync.CampfireSyncService
 import org.koin.android.ext.koin.androidContext
@@ -26,9 +27,10 @@ class CampfireAndroidApplication : Application() {
         startCampfireDependencyGraph(syncRedirectScheme = BuildConfig.SYNC_REDIRECT_SCHEME) {
             androidContext(this@CampfireAndroidApplication)
         }
-        // A run or an import whose process never came back left its notification behind, and this is the first moment anything
-        // of Campfire's is running again to take it down. See CampfireSyncService.clearStaleNotification.
+        // A run, an import, or a paused backing whose process never came back left its notification behind, and this is the
+        // first moment anything of Campfire's is running again to take it down. See CampfireSyncService.clearStaleNotification.
         CampfireSyncService.clearStaleNotification(this)
         CampfireImportService.clearStaleNotification(this)
+        CampfireMetronomeService.clearStaleNotification(this)
     }
 }
