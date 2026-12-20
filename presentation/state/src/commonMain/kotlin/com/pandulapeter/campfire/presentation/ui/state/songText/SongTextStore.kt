@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.pictures.MissingImagePick
+import com.pandulapeter.campfire.presentation.ui.playing.SongFileTexts
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureFit
 import com.pandulapeter.campfire.presentation.ui.pictures.withoutLocation
 import com.pandulapeter.campfire.chordpro.edit.ChordProImages
@@ -63,7 +64,7 @@ class SongTextStore(
     private val imageAdding: SongImageAdding,
     addOnBackStackChanged: (listener: (previousTop: CampfireDestination?, stack: List<CampfireDestination>) -> Unit) -> Unit,
     currentSongFileName: (CampfireDestination.SongDetails) -> String?,
-) {
+) : SongFileTexts {
 
     /**
      * The text of the songs the back stack can reach, by file name, read one file at a time as they are opened. Kept in
@@ -71,7 +72,7 @@ class SongTextStore(
      * the screens on the back stack name once a navigation transition has ended, see [pruneSongTexts].
      */
     private val _songTexts = MutableStateFlow(emptyMap<String, String>())
-    val songTexts: StateFlow<Map<String, String>> = _songTexts.asStateFlow()
+    override val songTexts: StateFlow<Map<String, String>> = _songTexts.asStateFlow()
 
     /**
      * What each song read gave song details' dock, by file name (or an import preview's page name): whether it has a
@@ -193,15 +194,27 @@ class SongTextStore(
             if (isWritten) holdWritten(fileName = fileName, text = text)
         }
 
-    /** Brings [songTexts] up to date with a write of [text], the caller holding [songWriteMutex] since before it. */
-    suspend fun holdWritten(fileName: String, text: String) {
+    /**
+     * Brings [songTexts] up to date with a write of [text], the caller holding [songWriteMutex] since before it.
+     * [beforeShown] runs right before [songTexts] has it, with nothing suspending in between.
+     */
+    suspend fun holdWritten(fileName: String, text: String, beforeShown: () -> Unit = {}) {
         inferredKeys.inferFor(listOf(fileName to text))
         readImageSizes(listOf(text))
+        beforeShown()
         _songTexts.update { it + (fileName to text) }
     }
 
-    /** The text [fileName] holds now, read from the file rather than [songTexts]; null where it is gone or unreadable. */
-    suspend fun readSongText(fileName: String) = getSongContent(fileName)?.text
+    override suspend fun readSongText(fileName: String) = getSongContent(fileName)?.text
+
+    override suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit) =
+        songWriteMutex.withLock {
+            withContext(NonCancellable) {
+                saveSongContent.invoke(content = SongContent(fileName = fileName, text = text), expectedText = expectedText).also { isWritten ->
+                    if (isWritten) holdWritten(fileName = fileName, text = text, beforeShown = beforeShown)
+                }
+            }
+        }
 
     fun loadSongContent(fileName: String) = scope.launch {
         // Cleared first, so that a retry shows the loading state again instead of staying on the error.

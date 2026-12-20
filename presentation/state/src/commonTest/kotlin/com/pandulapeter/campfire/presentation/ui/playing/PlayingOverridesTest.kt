@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /** Over a store that keeps whatever is written into it, as the preferences and the setlist files do. */
@@ -34,7 +35,23 @@ class PlayingOverridesTest {
     private val preferences = MutableStateFlow(testPreferences())
     private val setlists = MutableStateFlow(listOf(setlist(Setlist.Entry(songFileName = SONG))))
     private val songs = MutableStateFlow(mapOf(SONG to song()))
-    private var songText = "{title: Song}\n{tempo: 120}\n[G]One\n"
+    private val texts = MutableStateFlow(mapOf(SONG to "{title: Song}\n{tempo: 120}\n[G]One\n"))
+    private val songText get() = texts.value.getValue(SONG)
+    private var isFileWritable = true
+
+    /** The song files, written as `SongTextStore.replaceSongText` writes them. */
+    private val files = object : SongFileTexts {
+        override val songTexts = texts
+
+        override suspend fun readSongText(fileName: String) = texts.value[fileName]
+
+        override suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit): Boolean {
+            if (!isFileWritable || texts.value[fileName] != expectedText) return false
+            beforeShown()
+            texts.update { it + (fileName to text) }
+            return true
+        }
+    }
     private lateinit var sink: MessageSink
 
     @Test
@@ -113,20 +130,58 @@ class PlayingOverridesTest {
     }
 
     @Test
-    fun `a tempo saved into the song is written there and its override taken back once the library lists the file`() = runTest {
+    fun `a tempo saved into the song is written there and its override taken back on the same frame`() = runTest {
         val overrides = overrides()
         overrides.setTempo(SONG, null, 130)
         settle()
-        overrides.saveIntoSong(song(), null, SongAsPlayed(semitones = 0, capo = null, tempo = 130, transposition = 0, preferFlats = null), emptyList(), ::write)
+        overrides.saveIntoSong(song(), null, SongAsPlayed(semitones = 0, capo = null, tempo = 130, transposition = 0, preferFlats = null), emptyList())
         runCurrent()
         assertEquals("{title: Song}\n{tempo: 130}\n[G]One\n", songText)
-        // Until the library lists the written file, the override still says what the screen plays.
-        assertEquals(mapOf(SONG to 130), preferences.value.tempos)
-        songs.value = mapOf(SONG to song().copy(tempo = 130))
+        assertNull(overrides.tempos.value[SONG, null])
+        // The library has not listed the written file yet, and the song still plays at what the file now says.
+        assertEquals(130, overrides.effectiveTempoOf(SONG, null).bpm)
         settle()
         assertEquals(emptyMap(), preferences.value.tempos)
-        assertNull(overrides.tempos.value[SONG, null])
+        songs.value = mapOf(SONG to song().copy(tempo = 130))
+        settle()
         assertEquals(130, overrides.effectiveTempoOf(SONG, null).bpm)
+    }
+
+    @Test
+    fun `a tempo stepped right after the save is a change of its own and kept once the library lists the file`() = runTest {
+        val overrides = overrides()
+        overrides.setTempo(SONG, null, 130)
+        settle()
+        overrides.saveIntoSong(song(), null, SongAsPlayed(semitones = 0, capo = null, tempo = 130, transposition = 0, preferFlats = null), emptyList())
+        runCurrent()
+        overrides.stepTempo(SONG, null, 1)
+        settle()
+        songs.value = mapOf(SONG to song().copy(tempo = 130))
+        settle()
+        assertEquals(mapOf(SONG to 131), preferences.value.tempos)
+        assertEquals(131, overrides.effectiveTempoOf(SONG, null).bpm)
+    }
+
+    @Test
+    fun `a capo saved where the capo keeps the key never shows the written shapes moved again`() = runTest {
+        preferences.update { it.copy(capoKeepsKey = true) }
+        val overrides = overrides()
+        overrides.stepCapo(SONG, null, 3)
+        settle()
+        // The shapes shown are the file's chords moved by this, G moved three down to E shapes at the third fret.
+        fun shapesMove() = songPlaybackOf(songs.value.getValue(SONG), null, overrides.playingOverrides.value).let { it.soundingTransposition - it.capo.fret }
+        assertEquals(-3, shapesMove())
+        val asPlayed = assertNotNull(songAsPlayedOf(songPlaybackOf(song(), null, overrides.playingOverrides.value), preferences.value)?.withoutTempo())
+        overrides.saveIntoSong(song(), null, asPlayed, emptyList())
+        runCurrent()
+        assertEquals("{title: Song}\n{capo: 3}\n{tempo: 120}\n[E]One\n", songText)
+        assertEquals(0, shapesMove())
+        settle()
+        assertEquals(0, shapesMove())
+        songs.value = mapOf(SONG to song().copy(capo = 3, key = null))
+        settle()
+        assertEquals(0, shapesMove())
+        assertEquals(emptyMap(), preferences.value.capos)
     }
 
     @Test
@@ -135,7 +190,7 @@ class PlayingOverridesTest {
         overrides.stepTransposition(SONG, SETLIST, 2)
         overrides.stepTransposition(SONG, null, 1)
         settle()
-        overrides.saveIntoSong(song(), SETLIST, SongAsPlayed(semitones = 2, capo = null, tempo = null, transposition = 2, preferFlats = null), emptyList(), ::write)
+        overrides.saveIntoSong(song(), SETLIST, SongAsPlayed(semitones = 2, capo = null, tempo = null, transposition = 2, preferFlats = null), emptyList())
         runCurrent()
         assertEquals("{title: Song}\n{tempo: 120}\n[A]One\n", songText)
         assertEquals(0, overrides.transpositions.value[SONG, SETLIST])
@@ -149,23 +204,31 @@ class PlayingOverridesTest {
     }
 
     @Test
-    fun `a save that is not written keeps every override`() = runTest {
+    fun `a save that is not written keeps every override and the file`() = runTest {
         val overrides = overrides()
         overrides.stepCapo(SONG, null, 2)
         overrides.stepTransposition(SONG, null, 2)
         settle()
-        overrides.saveIntoSong(song(), null, SongAsPlayed(semitones = 2, capo = 2, tempo = null, transposition = 2, preferFlats = null), emptyList()) { false }
+        isFileWritable = false
+        overrides.saveIntoSong(song(), null, SongAsPlayed(semitones = 2, capo = 2, tempo = null, transposition = 2, preferFlats = null), emptyList())
         settle()
         assertEquals(mapOf(SONG to 2), preferences.value.capos)
         assertEquals(mapOf(SONG to 2), preferences.value.transpositions)
         assertEquals(2, overrides.transpositions.value[SONG, null])
+        assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
     }
 
-    /** The song file, written as `SongTextStore.writesInto` writes it. */
-    @Suppress("RedundantSuspendModifier")
-    private suspend fun write(edit: (String) -> String): Boolean {
-        songText = edit(songText)
-        return true
+    @Test
+    fun `a transposition the store will not take back leaves the file as it is and nothing held over the store`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, SETLIST, 2)
+        settle()
+        setlists.update { all -> all.map { it.copy(isArchived = true) } }
+        overrides.saveIntoSong(song(), SETLIST, SongAsPlayed(semitones = 2, capo = null, tempo = null, transposition = 2, preferFlats = null), emptyList())
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
+        assertEquals(2, setlists.value.single().entries.single().transposition)
+        assertEquals(2, overrides.transpositions.value[SONG, SETLIST])
     }
 
     /** What the rename's use case does to the store before the screens follow: every reference moved to the new name. */
@@ -188,6 +251,7 @@ class PlayingOverridesTest {
             userPreferences = preferences,
             setlists = setlists,
             songsByFileName = songs,
+            songFiles = files,
             updateUserPreferences = object : UpdateUserPreferencesUseCase {
                 override suspend fun invoke(update: (UserPreferences) -> UserPreferences) = preferences.update(update)
             },

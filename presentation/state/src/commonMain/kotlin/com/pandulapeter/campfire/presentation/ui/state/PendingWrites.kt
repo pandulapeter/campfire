@@ -64,4 +64,10 @@ class PendingWrites(
 
     /** Writes everything that is waiting, see [takeAll]. */
     suspend fun flushAll() = takeAll()()
+
+    companion object {
+
+        /** How long the app's steppers and switches hold still before their value is written. */
+        const val DELAY_MILLIS = 500L
+    }
 }

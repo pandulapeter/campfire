@@ -187,7 +187,7 @@ class CampfireViewModel(
     internal val messageSink: MessageSink = MessageSink(viewModelScope)
 
     /** Every value waiting for its debounce, which the holders make theirs through it; built before them. */
-    private val pendingWrites = PendingWrites(viewModelScope, PREFERENCE_WRITE_DEBOUNCE_MILLIS, updateUserPreferences::invoke)
+    private val pendingWrites = PendingWrites(viewModelScope, PendingWrites.DELAY_MILLIS, updateUserPreferences::invoke)
 
     /**
      * The tags and languages the song list is narrowed to. Held here and in [savedStateStore] only, so it lasts exactly as
@@ -384,6 +384,7 @@ class CampfireViewModel(
         userPreferences = userPreferences,
         setlists = libraryState.setlists,
         songsByFileName = libraryState.songsByFileName,
+        songFiles = songTextStore,
         updateUserPreferences = updateUserPreferences,
         updateEditableSetlist = { fileName, transform -> setlistsController.updateEditableSetlist(fileName, transform) },
         messageSink = messageSink,
@@ -730,9 +731,5 @@ class CampfireViewModel(
             ),
         )
         syncController.connectSyncProvider(providerId, completionPage)
-    }
-
-    companion object {
-        private const val PREFERENCE_WRITE_DEBOUNCE_MILLIS = 500L
     }
 }

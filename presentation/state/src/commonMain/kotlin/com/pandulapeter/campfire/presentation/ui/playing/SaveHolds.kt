@@ -1,0 +1,109 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.playing
+
+import com.pandulapeter.campfire.data.model.song.Song
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * What the screens read over the stores and the library while Save to song moves a song's file and its overrides
+ * ([PlayingOverrides.saveIntoSong]), so that no frame plays the song moved twice or not at all. The file's text reaches
+ * the screens on the frame it is written; the stores and the library's listing follow on their own time, and until each
+ * does, this says what it is about to.
+ */
+internal class SaveHolds {
+
+    /** The transpositions held on screen, by place, while a save changes them in the stores. */
+    private val _pins = MutableStateFlow<Map<SongPlace, Pin>>(emptyMap())
+    val pins: StateFlow<Map<SongPlace, Pin>> = _pins
+
+    /** The songs as their files were just written to say, by file name, until the library lists them so. */
+    private val _writtenSongs = MutableStateFlow<Map<String, WrittenSong>>(emptyMap())
+    val writtenSongs: StateFlow<Map<String, WrittenSong>> = _writtenSongs
+
+    /** Holds the transposition of every place of [values] where it is, until [settle] says what the stores will hold. */
+    fun pin(values: Map<SongPlace, Int>) = _pins.update { pins -> pins + values.mapValues { (_, value) -> Pin(value, isSettling = false) } }
+
+    /** [change] applied to the transposition held at [place], where one is; a step taken while a save holds it. */
+    fun change(place: SongPlace, change: (Int) -> Int) = _pins.update { pins ->
+        pins[place]?.let { pin -> pins + (place to pin.copy(value = wrapTransposition(change(pin.value)))) } ?: pins
+    }
+
+    /** Moves the transposition held at each of [places] by [semitones] and lets it go once the store holds the same. */
+    fun settle(places: Set<SongPlace>, semitones: Int) = _pins.update { pins ->
+        pins + places.mapNotNull { place -> pins[place]?.let { place to Pin(wrapTransposition(it.value + semitones), isSettling = true) } }
+    }
+
+    /** Lets go of the transpositions held at [places] at once, for a store that will never hold them. */
+    fun drop(places: Set<SongPlace>) = _pins.update { it - places }
+
+    /** Reads [song] as its file was just written to say, until the library lists it so. */
+    fun hold(song: WrittenSong) = _writtenSongs.update { it + (song.fileName to song) }
+
+    /**
+     * Lets go of what the stores and the library have caught up with: a transposition once its store holds it, a written
+     * song once the library lists its values or its file has changed again, after which the library is the one to follow.
+     */
+    fun start(scope: CoroutineScope, stored: StateFlow<SongOverrides<Int>>, songTexts: StateFlow<Map<String, String>>, songsByFileName: StateFlow<Map<String, Song>>) {
+        scope.launch {
+            combine(stored, _pins) { stored, pins ->
+                pins.filter { (place, pin) -> pin.isSettling && wrapTransposition(stored[place] ?: 0) == pin.value }.keys
+            }.collect { settled -> if (settled.isNotEmpty()) _pins.update { pins -> pins - settled.filter { pins[it]?.isSettling == true }.toSet() } }
+        }
+        scope.launch {
+            combine(_writtenSongs, songTexts, songsByFileName) { written, texts, songs ->
+                written.values.filter { songs[it.fileName]?.let(it::isListedIn) == true || texts[it.fileName] != it.text }.map { it.fileName }
+            }.collect { settled -> if (settled.isNotEmpty()) _writtenSongs.update { it - settled.toSet() } }
+        }
+    }
+
+    /** [transpositions] with [pins], the ones held here, over them. */
+    fun over(transpositions: SongOverrides<Int>, pins: Map<SongPlace, Pin>) = pins.entries.fold(transpositions) { overrides, (place, pin) ->
+        overrides.with(place, pin.value.takeIf { it != 0 })
+    }
+
+    /** [song] as the screens read it, see [PlayingOverridesSnapshot.readingOf]. */
+    fun readingOf(song: Song) = _writtenSongs.value[song.fileName]?.applyTo(song) ?: song
+
+    /**
+     * A transposition held on screen.
+     *
+     * @param isSettling Whether the save has said what the store is going to hold, after which it is let go of once it does.
+     */
+    data class Pin(
+        val value: Int,
+        val isSettling: Boolean,
+    )
+}
+
+/**
+ * What a song's file says it is played with, as one reader reads it, right after Save to song wrote [text] into it: what
+ * the library will list once it reads the file again (`Song.playedAs`), which the screens read in the meantime.
+ */
+data class WrittenSong(
+    val fileName: String,
+    val text: String,
+    val key: String?,
+    val tempo: Int?,
+    val capo: Int?,
+    val capoChartKey: String?,
+) {
+
+    /** [song] as this says it is played. */
+    fun applyTo(song: Song) = song.copy(key = key, tempo = tempo, capo = capo, capoChartKey = capoChartKey)
+
+    /** Whether [song], as the library lists it, already says what this does. */
+    fun isListedIn(song: Song) = song.key == key && song.tempo == tempo && song.capo == capo && song.capoChartKey == capoChartKey
+}

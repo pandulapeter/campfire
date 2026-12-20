@@ -12,18 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.playing
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
-
-/**
- * Writes [edit] into the song file [fileName] ([SongTextStore.editSongText]) and answers whether the text on the screens
- * now holds it, which is what [PlayingOverrides.saveIntoSong] needs before it takes an override back: false where the
- * write failed (said already), the file is gone, or the edit changed nothing, which has nothing to take back for.
- */
-suspend fun SongTextStore.writesInto(fileName: String, edit: (String) -> String): Boolean {
-    var edited: String? = null
-    editSongText(fileName) { text -> edit(text).also { edited = it.takeIf { result -> result != text } } }
-    return edited != null && songTexts.value[fileName] == edited
-}
+import com.pandulapeter.campfire.chordpro.scales.SongKeys
 
 /**
  * [text], the file of [song], with [this] written into it for the player of the instrument named by [selectors], or null
@@ -54,4 +43,19 @@ private data class PlayedValues(
             PlayedValues(capo = metadata.capo ?: 0, tempo = ChordProTempo.parse(metadata.tempo))
         }
     }
+}
+
+/** The song file [fileName] as the player of [selectors] reads its [text], see [WrittenSong]; read as the library reads it. */
+fun writtenSongOf(fileName: String, text: String, selectors: List<String>): WrittenSong {
+    val read = text.readBy(selectors)
+    val metadata = ChordProParser.parseMetadata(read)
+    val key = metadata.key?.takeIf { it.isNotBlank() }
+    return WrittenSong(
+        fileName = fileName,
+        text = text,
+        key = key,
+        tempo = ChordProTempo.parse(metadata.tempo),
+        capo = metadata.capo,
+        capoChartKey = if (key == null || (metadata.capo ?: 0) == 0) null else SongKeys.capoChartKeyOf(ChordProParser.parse(read)),
+    )
 }

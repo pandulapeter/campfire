@@ -24,7 +24,15 @@ data class PlayingOverridesSnapshot(
     val capos: Capos = Capos(),
     val tempos: Tempos = Tempos(),
     val capoKeepsKey: Boolean = false,
-)
+    val writtenSongs: Map<String, WrittenSong> = emptyMap(),
+) {
+
+    /**
+     * [song] as the screens read it: as its file was just written to say by Save to song, until the library lists it so
+     * ([WrittenSong]), since the file's text reaches the screens first.
+     */
+    fun readingOf(song: Song) = writtenSongs[song.fileName]?.applyTo(song) ?: song
+}
 
 /**
  * How a song is played where it is opened: the transposition, the capo and the tempo, overrides applied.
@@ -40,12 +48,14 @@ data class SongPlayback(
 )
 
 /** [song] as it is played opened from [setlistFileName], or from the library for null, see [SongOverrides]. */
-fun songPlaybackOf(song: Song, setlistFileName: String?, overrides: PlayingOverridesSnapshot) = SongPlayback(
-    transposition = overrides.transpositions[song.fileName, setlistFileName],
-    capo = effectiveCapo(song = song, setlistFileName = setlistFileName, capos = overrides.capos),
-    tempo = effectiveTempo(song = song, setlistFileName = setlistFileName, tempos = overrides.tempos),
-    capoKeepsKey = overrides.capoKeepsKey,
-)
+fun songPlaybackOf(song: Song, setlistFileName: String?, overrides: PlayingOverridesSnapshot) = overrides.readingOf(song).let { read ->
+    SongPlayback(
+        transposition = overrides.transpositions[song.fileName, setlistFileName],
+        capo = effectiveCapo(song = read, setlistFileName = setlistFileName, capos = overrides.capos),
+        tempo = effectiveTempo(song = read, setlistFileName = setlistFileName, tempos = overrides.tempos),
+        capoKeepsKey = overrides.capoKeepsKey,
+    )
+}
 
 /**
  * The fret counted into the pitch: the effective capo, so that every capo keeps the shapes and raises the pitch, or,

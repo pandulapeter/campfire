@@ -75,9 +75,12 @@ The values a song is played with and where each is kept.
 - **Save to song** (the Tempo and Playing sheets, only while an override differs; never in read only mode or an import
   preview) writes what is played into the file through `SongAsPlayed.applyTo`, the export's one rewriter: the Tempo
   sheet the tempo alone (its later changes scaled), the Playing sheet the chords moved and the capo, never the tempo.
-  Then it takes back the overrides it wrote, where the song was opened (a setlist's entry or the device), the
-  transposition on the turn the chords reach the screens, the tempo and capo once the library lists the file, so no
-  frame plays the song moved twice or back. A song opened from a setlist saves too: the file is the song everywhere.
+  It writes the lines the player's instrument reads (`{capo-guitar}` for a guitarist), and nothing where the file
+  would not then say what played (`writtenInto`). It takes back the overrides it wrote, where the song was opened (a
+  setlist's entry or the device), on the frame the text reaches the screens, with nothing timed: `SaveHolds` holds the
+  transpositions and the song's own key, capo, and tempo as the file now says them until the stores and the listing
+  catch up, so no frame plays the song moved twice or back. Saves and transposition steps take turns (one mutex). A
+  song opened from a setlist saves too: the file is the song everywhere.
   The dock's metronome panel has no Save: its stepper is set mid-song, and a write stays a sheet's deliberate act.
 - Chords off removes key and capo; metronome off removes tempo and time.
 - Card details after the artist are fixed per list (`SongCardOptions`): key and tempo on Songs, plus the duration on

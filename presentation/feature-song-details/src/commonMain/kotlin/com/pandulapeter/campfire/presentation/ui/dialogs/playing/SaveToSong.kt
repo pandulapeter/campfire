@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.playing.SongAsPlayed
-import com.pandulapeter.campfire.presentation.ui.playing.writesInto
 import com.pandulapeter.campfire.presentation.ui.playing.writtenInto
 import com.pandulapeter.campfire.data.model.preferences.selectors
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -52,9 +51,7 @@ internal fun rememberSaveToSong(
         } else {
             {
                 println("$sheetName: save to song")
-                overrides.saveIntoSong(song = song, setlistFileName = setlistFileName, asPlayed = asPlayed, selectors = selectors) { edit ->
-                    songTextStore.writesInto(song.fileName, edit)
-                }
+                overrides.saveIntoSong(song = song, setlistFileName = setlistFileName, asPlayed = asPlayed, selectors = selectors)
             }
         }
     }
