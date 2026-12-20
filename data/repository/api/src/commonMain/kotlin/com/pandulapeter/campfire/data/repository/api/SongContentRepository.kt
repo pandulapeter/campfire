@@ -41,6 +41,12 @@ interface SongContentRepository {
      */
     suspend fun loadSongContent(fileName: String, useCache: Boolean = true): SongContent?
 
+    /**
+     * The texts of these songs, the ones that could not be read left out, for a walk through much of the library: read
+     * from the files together, past the cache as with `useCache` false.
+     */
+    suspend fun loadSongContents(fileNames: List<String>): List<SongContent>
+
     /** Drops the cached text of one song, or of every song when [fileName] is null. */
     suspend fun invalidate(fileName: String? = null)
 

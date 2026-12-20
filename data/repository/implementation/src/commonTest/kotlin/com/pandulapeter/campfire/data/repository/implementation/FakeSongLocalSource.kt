@@ -64,6 +64,8 @@ internal class FakeSongLocalSource(files: Map<String, String> = emptyMap()) : So
         return text?.let { SongContent(fileName = fileName, text = it) }
     }
 
+    override suspend fun loadSongContents(fileNames: List<String>) = fileNames.mapNotNull { loadSongContent(it) }
+
     override suspend fun saveSongContent(content: SongContent) {
         events += "write ${content.fileName}"
         if (content.fileName in unwritableFileNames) throw IllegalStateException("The disk is full.")

@@ -43,6 +43,12 @@ interface SongLocalSource {
     /** Null if the file does not exist. */
     suspend fun loadSongContent(fileName: String): SongContent?
 
+    /**
+     * [loadSongContent] for every one of [fileNames] at once, in their order, which on the web is one call into the
+     * browser rather than several per file. A file that is missing or cannot be read is left out, with a log line.
+     */
+    suspend fun loadSongContents(fileNames: List<String>): List<SongContent>
+
     /** Creates the file or overwrites it. */
     suspend fun saveSongContent(content: SongContent)
 

@@ -26,6 +26,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.isNamed
 import com.pandulapeter.campfire.data.source.local.implementation.knownExtension
 import com.pandulapeter.campfire.data.source.local.implementation.songFileName
 import com.pandulapeter.campfire.data.source.local.implementation.uniqueName
+import com.pandulapeter.campfire.data.source.local.implementation.storage.file.BatchRead
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.FileStorage
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.ScanEntry
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.ScannedFile
@@ -111,6 +112,18 @@ internal class SongLocalSourceImpl(
 
     override suspend fun loadSongContent(fileName: String) = fileStorage.readText(StorageDirectory.SONGS, fileName)
         ?.let { SongContent(fileName = fileName, text = it) }
+
+    override suspend fun loadSongContents(fileNames: List<String>) =
+        fileNames.zip(fileStorage.readTexts(StorageDirectory.SONGS, fileNames)).mapNotNull { (fileName, read) ->
+            when (read) {
+                is BatchRead.Text -> SongContent(fileName = fileName, text = read.text)
+                is BatchRead.Failed -> {
+                    logger.log("Could not read the song \"$fileName\": ${read.cause.message}")
+                    null
+                }
+                BatchRead.Missing -> null
+            }
+        }
 
     override suspend fun saveSongContent(content: SongContent) = fileStorage.writeText(StorageDirectory.SONGS, content.fileName, content.text)
 

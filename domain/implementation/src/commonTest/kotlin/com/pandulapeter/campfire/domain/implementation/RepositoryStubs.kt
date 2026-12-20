@@ -142,6 +142,7 @@ internal open class StyleRepositoryStub : StyleRepository {
 internal open class SongContentRepositoryStub : SongContentRepository {
     override val invalidations: Flow<Long> get() = unexpected()
     override suspend fun loadSongContent(fileName: String, useCache: Boolean): SongContent? = unexpected()
+    override suspend fun loadSongContents(fileNames: List<String>): List<SongContent> = unexpected()
     override suspend fun invalidate(fileName: String?): Unit = unexpected()
     override suspend fun invalidate(fileNames: Set<String>): Unit = unexpected()
 }

@@ -70,6 +70,11 @@ internal class SongContentRepositoryImpl(
         return content
     }
 
+    override suspend fun loadSongContents(fileNames: List<String>) = logger.recovering(
+        describe = { "Could not read ${fileNames.size} songs: ${it.message}" },
+        fallback = { emptyList() },
+    ) { songLocalSource.loadSongContents(fileNames) }
+
     override suspend fun invalidate(fileName: String?) = mutex.withLock {
         if (fileName == null) {
             cache.clear()
