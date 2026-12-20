@@ -66,6 +66,7 @@ internal fun rememberPlacedWindowState(places: WindowPlaceStore?): WindowState {
                 val place = windowPlaceAfter(
                     last = last,
                     bounds = window.bounds,
+                    screens = screenAreas(),
                     isMaximized = window.placement == WindowPlacement.Maximized,
                     isFullscreen = window.placement == WindowPlacement.Fullscreen,
                     isMinimized = window.isMinimized,

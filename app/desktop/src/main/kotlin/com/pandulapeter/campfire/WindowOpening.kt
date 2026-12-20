@@ -33,15 +33,18 @@ internal fun windowOpeningOf(
     minimumHeight: Int,
 ): WindowOpening {
     val bounds = place?.bounds
-    val home = bounds?.let { screens.maxByOrNull(it::overlapWith)?.takeIf { screen -> it.overlapWith(screen) > 0 } }
-    val screen = home ?: screens.first()
-    val width = (bounds?.width ?: initialWidth).coerceAtLeast(minimumWidth).coerceAtMost(screen.width)
-    val height = (bounds?.height ?: initialHeight).coerceAtLeast(minimumHeight).coerceAtMost(screen.height)
+    val home = bounds?.homeAmong(screens)
+    val opened = WindowBounds(
+        x = bounds?.x ?: 0,
+        y = bounds?.y ?: 0,
+        width = (bounds?.width ?: initialWidth).coerceAtLeast(minimumWidth),
+        height = (bounds?.height ?: initialHeight).coerceAtLeast(minimumHeight),
+    ).within(home ?: screens.first())
     return WindowOpening(
-        x = if (home == null) null else bounds.x.coerceIn(screen.x, screen.x + screen.width - width),
-        y = if (home == null) null else bounds.y.coerceIn(screen.y, screen.y + screen.height - height),
-        width = width,
-        height = height,
+        x = if (home == null) null else opened.x,
+        y = if (home == null) null else opened.y,
+        width = opened.width,
+        height = opened.height,
         isMaximized = place?.isMaximized == true,
     )
 }
