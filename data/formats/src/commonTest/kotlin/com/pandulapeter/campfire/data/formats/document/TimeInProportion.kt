@@ -63,30 +63,44 @@ internal inline fun <T> assertTakesTimeLikeItsTwin(input: T, twin: T, times: Int
 }
 
 /**
- * Fails unless [read] takes less than [times] as long over [input] as over [baseline], by the fastest run of each: a pause
- * of the runner or the collector lands on single runs. The baseline is timed five times, or for a second, which no pause
- * outweighs, and the input until a run is within the bound, giving up only after five runs and a second as well: a further
- * run could only lower its fastest, so the one that passes settles it, a large input, which takes nearly all of the time,
- * is read once, and a quick one is not judged by five runs that a busy runner's other workers slowed together.
+ * Fails unless [read] takes less than [times] as long over [input] as over [baseline], by the fastest of their recent runs:
+ * a pause of the runner or the collector lands on single runs. The baseline is first read five times, or for a second, so
+ * that the compiler has optimized what both read, and those runs are not counted. Then every run of the input is followed
+ * by one of the baseline, the first preceded by one too, so both are timed in the same stretch of time: a machine can slow
+ * down several times over for seconds (other builds starting, a laptop throttling its processor), and a baseline timed
+ * before such a stretch, against an input timed inside it, fails a reader that is fine. Only the last few runs of each
+ * are compared, so a fast baseline from before a slowdown leaves the comparison once the slowdown has outlasted them.
+ * The input is read until it is within the bound, giving up only after eight rounds and two seconds, or five rounds once
+ * they took twenty seconds (by then the first baseline has left the comparison, and an input that slow has gone wrong
+ * however busy the machine): a further round could only lower its fastest, so the one that passes settles it, a large
+ * input, which takes nearly all of the time, is usually read once, and a quick one is not judged by runs that a busy
+ * runner's other workers slowed together.
  * A baseline quicker than the nanosecond a time is counted in is taken for one: runs the compiler has emptied read as
  * no time at all, of which no multiple is more than the input's.
  */
 internal inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, read: (input: T) -> Unit) {
-    var fastestBaseline = Duration.INFINITE
-    val started = TimeSource.Monotonic.markNow()
+    val warmUp = TimeSource.Monotonic.markNow()
     for (round in 1..5) {
-        fastestBaseline = minOf(fastestBaseline, timeOfOneRun { read(baseline) })
-        if (started.elapsedNow() > 1.seconds) break
+        timeOfOneRun { read(baseline) }
+        if (warmUp.elapsedNow() > 1.seconds) break
     }
-    var fastestInput = Duration.INFINITE
-    val inputStarted = TimeSource.Monotonic.markNow()
-    var runs = 0
-    while (runs < 5 || inputStarted.elapsedNow() < 1.seconds) {
-        fastestInput = minOf(fastestInput, timeOfOneRun { read(input) })
+    val baselineRuns = ArrayDeque(listOf(timeOfOneRun { read(baseline) }))
+    val inputRuns = ArrayDeque<Duration>()
+    val started = TimeSource.Monotonic.markNow()
+    var rounds = 0
+    while (true) {
+        inputRuns += timeOfOneRun { read(input) }
+        baselineRuns += timeOfOneRun { read(baseline) }
+        rounds++
+        if (inputRuns.size > 4) inputRuns.removeFirst()
+        if (baselineRuns.size > 5) baselineRuns.removeFirst()
+        val fastestInput = inputRuns.min()
+        val fastestBaseline = baselineRuns.min()
         if (fastestInput < fastestBaseline.coerceAtLeast(1.nanoseconds) * times) return
-        runs++
+        if (rounds >= 8 && started.elapsedNow() > 2.seconds || rounds >= 5 && started.elapsedNow() > 20.seconds) {
+            fail("$fastestInput for the input, $fastestBaseline for what it is compared with, of which it may take $times times")
+        }
     }
-    fail("$fastestInput for the input, $fastestBaseline for what it is compared with, of which it may take $times times")
 }
 
 /**
