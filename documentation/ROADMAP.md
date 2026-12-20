@@ -38,9 +38,6 @@ What's planned for Campfire, grouped by area.
   calculated length are withheld; the length's own check already drops those sections.
 - **`OpfsStagedUnpackTimeTest` holds a fixed time budget** ("a staged archive of 70000 entries is unpacked within the
   budget") and failed once on a loaded machine: it should compare within its own run (`assertTakesTimeInProportion`).
-- **A refused Move to song file does not say why**: with the song file held open by another program, the file and the
-  adjustment are rightly kept, but the message is only "Something went wrong". While shown, the snackbar also covers the
-  sheet's last row, the button to try again with included.
 - **Duplicating a song's style logs "Backing style added: blank"** after "Song style duplicated":
   `BackingSession.pickHeld`'s own breadcrumb, which `duplicateSongStyle` should be able to leave out.
 

@@ -1593,6 +1593,7 @@
     <string name="song_details_overrides_move">Áthelyezés a dal fájljába</string>
     <string name="song_details_moved_to_file">Áthelyezve a dal fájljába</string>
     <string name="song_details_move_undo_gone">A dal fájlja azóta megváltozott, ezért ez már nem vonható vissza</string>
+    <string name="song_details_song_file_not_written">A dal fájlját nem sikerült írni. Lehet, hogy egy másik alkalmazás megnyitva tartja.</string>
     <string name="song_details_dock_key">Hangnem</string>
     <string name="song_details_dock_key_short">Hn. %1$s</string>
     <string name="song_details_dock_shapes_short">%1$s fogások</string>

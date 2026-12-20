@@ -370,10 +370,15 @@ class PlayingOverrides(
             println("Save to song: not written")
             moveTranspositions(moved, semitones)
             holds.settle(moved, 0)
-            // A write that failed says why (a full disk has its own message); one refused over a changed file says so.
-            result.exceptionOrNull()?.let { throw it }
-            messageSink.sendMessage(Message.OperationFailed)
+            sayNotWritten(result)
         }
+    }
+
+    /** Says that the song file was not written: it failed ([result], a full disk having a message of its own), or the file had changed. */
+    private fun sayNotWritten(result: Result<Boolean>) {
+        val failure = result.exceptionOrNull()
+        println("Save to song: the file could not be written: ${failure?.message ?: "it has changed"}")
+        if (failure == null) messageSink.sendMessage(Message.SongFileNotWritten) else messageSink.sendFailure(failure, Message.SongFileNotWritten)
     }
 
     /** [SongFileTexts.replaceSongText], a failure to write answered rather than thrown, so that what moved first is moved back. */
@@ -417,8 +422,7 @@ class PlayingOverrides(
             println("Save to song: not undone")
             moveTranspositions(moved, -move.semitones)
             holds.settle(moved, 0)
-            result.exceptionOrNull()?.let { throw it }
-            messageSink.sendMessage(Message.MoveToSongFileUndoGone)
+            if (result.isFailure) sayNotWritten(result) else messageSink.sendMessage(Message.MoveToSongFileUndoGone)
         }
     }
 

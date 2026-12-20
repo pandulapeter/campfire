@@ -23,6 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.zIndex
 import com.pandulapeter.campfire.presentation.ui.messages.LocalMessagePlaces
 import com.pandulapeter.campfire.presentation.ui.messages.MessagesPresenter
 
@@ -33,11 +35,16 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessagesPresenter
  * that writes as it goes) is drawn at the root instead. Laid over the content rather than beside it, so that it takes
  * nothing of the sheet's pinned height, a short window's included, and above the keyboard and the navigation bar, as
  * the content padding is.
+ *
+ * Where a sheet's last row is the one a message is about, drawn over it the message would hide the button to try again
+ * with: such a sheet has its messages over its header instead ([isOverHeader]), which the [content] draws first in the
+ * column its header is in, taking no height there.
  */
 @Composable
 internal fun SheetMessages(
     isClosing: () -> Boolean,
-    content: @Composable () -> Unit,
+    isOverHeader: Boolean,
+    content: @Composable (headerMessages: @Composable () -> Unit) -> Unit,
 ) {
     val places = LocalMessagePlaces.current
     val place = remember { Any() }
@@ -49,16 +56,24 @@ internal fun SheetMessages(
         }
     }
     Box {
-        content()
+        content { if (isOverHeader) MessagesPresenter(modifier = Modifier.overWhatFollows(), place = place) }
         // Sized by the content alone, so that a message never makes a short sheet taller.
-        Box(modifier = Modifier.matchParentSize()) {
-            MessagesPresenter(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .imePadding()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
-                place = place,
-            )
+        if (!isOverHeader) {
+            Box(modifier = Modifier.matchParentSize()) {
+                MessagesPresenter(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .imePadding()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
+                    place = place,
+                )
+            }
         }
     }
+}
+
+/** Draws what it is on over the items after it in a column, without any height of its own. */
+private fun Modifier.overWhatFollows() = zIndex(1f).layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, 0) { placeable.placeRelative(0, 0) }
 }

@@ -1598,6 +1598,7 @@
     <string name="song_details_overrides_move">Déplacer dans le fichier de la chanson</string>
     <string name="song_details_moved_to_file">Déplacé dans le fichier de la chanson</string>
     <string name="song_details_move_undo_gone">Le fichier de la chanson a changé depuis, cela ne peut plus être annulé</string>
+    <string name="song_details_song_file_not_written">Impossible d\'écrire dans le fichier de la chanson. Il est peut-être ouvert dans une autre app.</string>
     <string name="song_details_dock_key">Tonalité</string>
     <string name="song_details_dock_key_short">Ton %1$s</string>
     <string name="song_details_dock_shapes_short">Doigtés de %1$s</string>

@@ -112,6 +112,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_paste_no_chords
 import com.pandulapeter.campfire.presentation.resources.songs_paste_notation_without_chords
 import com.pandulapeter.campfire.presentation.resources.song_editor_save_failed
 import com.pandulapeter.campfire.presentation.resources.song_details_move_undo_gone
+import com.pandulapeter.campfire.presentation.resources.song_details_song_file_not_written
 import com.pandulapeter.campfire.presentation.resources.song_details_moved_to_file
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_delete_song_partly
@@ -231,6 +232,7 @@ private fun messageText(current: Message?): String? =
         Message.OperationFailed -> stringResource(Res.string.error_operation_failed)
         is Message.MovedToSongFile -> stringResource(Res.string.song_details_moved_to_file)
         Message.MoveToSongFileUndoGone -> stringResource(Res.string.song_details_move_undo_gone)
+        Message.SongFileNotWritten -> stringResource(Res.string.song_details_song_file_not_written)
         Message.StorageFull -> stringResource(Res.string.error_storage_full)
         is Message.ImageNotAdded -> stringResource(
             when (current.reason) {

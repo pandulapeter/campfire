@@ -116,6 +116,7 @@ fun TempoSheet(
         title = stringResource(Res.string.song_details_dock_tempo),
         subtitle = songLabel(song),
         keyShortcut = tunerKeyShortcut(userPreferences, onTunerClicked),
+        areMessagesOverHeader = true,
         onDismiss = { dialogHost.dismissSheet(dialog) },
     ) { contentPadding ->
         val scrollState = rememberScrollState()

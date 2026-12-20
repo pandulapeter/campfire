@@ -1594,6 +1594,7 @@
     <string name="song_details_overrides_move">Verplaatsen naar het bestand van het nummer</string>
     <string name="song_details_moved_to_file">Verplaatst naar het bestand van het nummer</string>
     <string name="song_details_move_undo_gone">Het bestand van het nummer is sindsdien gewijzigd, dus dit kan niet meer ongedaan worden gemaakt</string>
+    <string name="song_details_song_file_not_written">Het bestand van het nummer kon niet worden geschreven. Misschien is het geopend in een andere app.</string>
     <string name="song_details_dock_key">Toonsoort</string>
     <string name="song_details_dock_key_short">Toons. %1$s</string>
     <string name="song_details_dock_shapes_short">%1$s-grepen</string>

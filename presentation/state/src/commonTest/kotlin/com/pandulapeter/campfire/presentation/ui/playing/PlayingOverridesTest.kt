@@ -234,6 +234,7 @@ class PlayingOverridesTest {
         assertEquals(mapOf(SONG to 2), preferences.value.transpositions)
         assertEquals(2, overrides.transpositions.value[SONG, null])
         assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
+        assertEquals(Message.SongFileNotWritten, messages().last())
     }
 
     @Test
@@ -340,7 +341,7 @@ class PlayingOverridesTest {
         assertEquals(mapOf(SONG to 2), preferences.value.transpositions)
         assertEquals(listOf(0, 5), setlists.value.map { it.entries.single().transposition })
         assertEquals(2, overrides.transpositions.value[SONG, null])
-        assertEquals(Message.OperationFailed, messages().last())
+        assertEquals(Message.SongFileNotWritten, messages().last())
     }
 
     @Test

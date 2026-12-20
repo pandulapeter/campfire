@@ -1650,6 +1650,7 @@
     <string name="song_details_overrides_move">העברה לקובץ השיר</string>
     <string name="song_details_moved_to_file">הועבר לקובץ השיר</string>
     <string name="song_details_move_undo_gone">קובץ השיר השתנה מאז, ולכן כבר אי אפשר לבטל</string>
+    <string name="song_details_song_file_not_written">לא ניתן היה לכתוב לקובץ השיר. ייתכן שהוא פתוח באפליקציה אחרת.</string>
     <string name="song_details_dock_key">טונליות</string>
     <string name="song_details_dock_key_short">סולם %1$s</string>
     <string name="song_details_dock_shapes_short">צורות %1$s</string>

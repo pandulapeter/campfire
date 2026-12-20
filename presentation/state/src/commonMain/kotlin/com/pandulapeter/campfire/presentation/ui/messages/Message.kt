@@ -182,6 +182,12 @@ sealed interface Message {
     /** The Undo of Save to song found the song file changed since, so it wrote nothing. */
     data object MoveToSongFileUndoGone : Message
 
+    /**
+     * Save to song, or its Undo, could not write the song file: another program holds it, or it has changed since the
+     * screen read it. The file and the adjustments are as they were.
+     */
+    data object SongFileNotWritten : Message
+
     /** A write refused because the device has no room left, said instead of the failure it would otherwise be. */
     data object StorageFull : Message
 

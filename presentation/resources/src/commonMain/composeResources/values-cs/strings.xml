@@ -1649,6 +1649,7 @@
     <string name="song_details_overrides_move">Přesunout do souboru písně</string>
     <string name="song_details_moved_to_file">Přesunuto do souboru písně</string>
     <string name="song_details_move_undo_gone">Soubor písně se mezitím změnil, takže to už nelze vrátit zpět</string>
+    <string name="song_details_song_file_not_written">Soubor písně se nepodařilo zapsat. Možná ho má otevřený jiná aplikace.</string>
     <string name="song_details_dock_key">Tónina</string>
     <string name="song_details_dock_key_short">Tónina %1$s</string>
     <string name="song_details_dock_shapes_short">Hmaty %1$s</string>

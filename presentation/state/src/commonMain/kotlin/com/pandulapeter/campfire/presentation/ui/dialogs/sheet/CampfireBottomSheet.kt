@@ -126,6 +126,8 @@ fun sheetContainerColor() = MaterialTheme.colorScheme.background.let { backgroun
  * @param titleEdit What a press on [title] does and what a screen reader says it does, for a sheet whose title names
  *   something that can be renamed there (a song's style sheet): the title then reads as a button, a small edit mark
  *   beside it. Null for a title that is only a title.
+ * @param areMessagesOverHeader Whether the app's messages are drawn over the sheet's header rather than its last row
+ *   ([SheetMessages]): for a sheet whose last row is what its messages are about.
  * @param onDismiss Has to dismiss this sheet's own dialog and nothing else (`DialogHost.dismissSheet`): it is
  *   called from the end of a hide animation, by which time another dialog may have taken the sheet's place.
  * @param content Can close the sheet ([BottomSheetContentScope.close]), for a sheet with a button of its own that is
@@ -144,6 +146,7 @@ fun CampfireBottomSheet(
     closeShortcut: KeyShortcut? = null,
     keyShortcut: Pair<KeyShortcut, () -> Unit>? = null,
     titleEdit: TitleEdit? = null,
+    areMessagesOverHeader: Boolean = false,
     onDismiss: () -> Unit,
     content: @Composable BottomSheetContentScope.(contentPadding: PaddingValues) -> Unit,
 ) {
@@ -222,7 +225,7 @@ fun CampfireBottomSheet(
         // header and the pinned controls scroll with the rest, above the keyboard, and bringing the caret into view can
         // move them out of its way. The content keeps the window's height inside that scroll, which is what bounds
         // the lists in it that would otherwise be measured against an infinite one.
-        SheetMessages(isClosing = isClosing) {
+        SheetMessages(isClosing = isClosing, isOverHeader = areMessagesOverHeader) { headerMessages ->
             Column(
                 modifier = Modifier.fillMaxWidth()
                     .keepSheetFromWheelScrolls().endingValueTypingOnPress().swallowCharacterPaletteKey()
@@ -260,6 +263,7 @@ fun CampfireBottomSheet(
                         LocalSheetSaveShortcut provides saveShortcut,
                         LocalSheetHeightLag provides heightAnimation::heightLag,
                     ) {
+                        headerMessages()
                         SheetHeader(
                             title = title,
                             subtitle = subtitle,
@@ -269,15 +273,10 @@ fun CampfireBottomSheet(
                             onClose = if (isDismissibleByTouch) cancel else null,
                             onActionDone = close,
                         )
-                        // Read inside the sheet, which is a window of its own on Android and gets the insets of that window.
-                        // asPaddingValues alone ignores consumption. The column above already pads above the IME, which
-                        // also covers the navigation bar; reserve only the bottom space still left to this content.
-                        val bottomPadding = WindowInsets.safeDrawing.exclude(consumedInsets)
-                            .only(WindowInsetsSides.Bottom).asPaddingValues()
                         BottomSheetContentScope(
                             columnScope = this,
                             close = close,
-                        ).content(bottomPadding.only(bottom = true, extraBottom = SHEET_BOTTOM_PADDING))
+                        ).content(sheetContentPadding(consumedInsets))
                     }
                 }
             }
@@ -308,6 +307,17 @@ private fun keyboardBackHandler(): Boolean {
     )
     return isKeyboardVisible
 }
+
+/**
+ * The padding a sheet's content applies inside its scroll, read inside the sheet, which is a window of its own on Android
+ * and gets the insets of that window. `asPaddingValues` alone ignores consumption: the sheet's column already pads above the
+ * keyboard, which also covers the navigation bar ([consumedInsets]), so only the bottom space still left to the content is
+ * reserved.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun sheetContentPadding(consumedInsets: WindowInsets): PaddingValues =
+    WindowInsets.safeDrawing.exclude(consumedInsets).only(WindowInsetsSides.Bottom).asPaddingValues().only(bottom = true, extraBottom = SHEET_BOTTOM_PADDING)
 
 private val SHEET_BOTTOM_PADDING = 16.dp
 

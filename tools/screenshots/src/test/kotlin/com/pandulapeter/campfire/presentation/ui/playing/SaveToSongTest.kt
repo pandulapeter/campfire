@@ -22,6 +22,7 @@ import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
+import com.pandulapeter.campfire.presentation.resources.song_details_song_file_not_written
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
@@ -112,6 +113,26 @@ internal class SaveToSongTest {
         waitForLibrary { "[Am]" !in songText() }
         waitUntil { onAllNodes(saveToSong()).fetchSemanticsNodes().isEmpty() }
         assertTrue("[A#m]" in songText() || "[Bbm]" in songText(), songText())
+    }
+
+    @Test
+    fun `a refused move says that the file could not be written and leaves the button to try again uncovered`() = runAppTest {
+        openSong()
+        openPlayingSheet()
+        tap(hasContentDescription(string(Res.string.song_details_capo_increase)))
+        val shown = songText()
+        // Changed behind the app's back, which a save never writes over.
+        File(songsFolder, HOUSE_OF_THE_RISING_SUN).writeText("$shown\n")
+        tap(saveToSong())
+        val refusal = hasText(string(Res.string.song_details_song_file_not_written))
+        waitUntil { onAllNodes(refusal).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("$shown\n", songText())
+        val message = onNode(refusal).fetchSemanticsNode().boundsInRoot
+        val button = onNode(saveToSong()).fetchSemanticsNode().boundsInRoot
+        assertFalse(message.overlaps(button), "The message at $message covers the button at $button.")
+        // The refusal had the app read the file again, so the next press is about what it holds now.
+        tap(saveToSong())
+        waitForLibrary { "{capo: 1}" in songText() }
     }
 
     @Test

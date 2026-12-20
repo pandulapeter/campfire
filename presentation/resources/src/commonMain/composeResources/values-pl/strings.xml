@@ -1644,6 +1644,7 @@
     <string name="song_details_overrides_move">Przenieś do pliku piosenki</string>
     <string name="song_details_moved_to_file">Przeniesiono do pliku piosenki</string>
     <string name="song_details_move_undo_gone">Plik piosenki zmienił się w międzyczasie, więc nie można już tego cofnąć</string>
+    <string name="song_details_song_file_not_written">Nie udało się zapisać pliku piosenki. Być może jest otwarty w innej aplikacji.</string>
     <string name="song_details_dock_key">Tonacja</string>
     <string name="song_details_dock_key_short">Ton. %1$s</string>
     <string name="song_details_dock_shapes_short">Chwyty %1$s</string>
