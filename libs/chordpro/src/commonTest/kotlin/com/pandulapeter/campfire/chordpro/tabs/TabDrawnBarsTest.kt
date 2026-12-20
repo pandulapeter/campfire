@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.model.TabTuning
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -64,6 +65,15 @@ class TabDrawnBarsTest {
         assertEquals(0, ChordProTabBacking.environmentsIn(text)[2])
         assertEquals(1, ChordProTabBacking.environmentsIn(text)[5])
         assertNull(ChordProTabBacking.environmentsIn(text)[0])
+    }
+
+    @Test
+    fun `a system of thousands of bars is found in time in proportion to its width`() {
+        assertTakesTimeInProportion(
+            wholeSize = 16_384,
+            inputOf = { bars -> listOf("e", "B", "G", "D", "A", "E").map { "$it|" + "1|".repeat(bars) } },
+            read = { lines -> TabDrawnBars.of(lines) },
+        )
     }
 
     private fun TabPlayer.withTuning(tuning: TabTuning) = TabPlayer(selectors, tuning, hidesTabs, assumedTuning, stringName, notation)

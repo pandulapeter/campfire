@@ -28,8 +28,24 @@ import com.pandulapeter.campfire.chordpro.tabs.TabDrawnBars
  */
 internal class TabRunLight(val light: TabMomentLight, private val firstSystem: Int, private val bars: List<TabDrawnBar>) {
 
+    /**
+     * Where each system's bars start among [bars], and where the last ends: [barOf] runs for every bar lit on every frame,
+     * and a wide system holds thousands of bars.
+     */
+    private val systemStarts = IntArray((bars.lastOrNull()?.system ?: -1) + 2).also { starts ->
+        var index = 0
+        for (system in starts.indices) {
+            while (index < bars.size && bars[index].system < system) index++
+            starts[system] = index
+        }
+    }
+
     /** The drawn bar [lit] names, or null where it is another run's. */
-    fun barOf(lit: TabLitBar): TabDrawnBar? = bars.firstOrNull { it.system == lit.system - firstSystem && it.bar == lit.bar }
+    fun barOf(lit: TabLitBar): TabDrawnBar? {
+        val system = lit.system - firstSystem
+        if (system !in 0 until systemStarts.lastIndex) return null
+        return bars.getOrNull(systemStarts[system] + lit.bar)?.takeIf { lit.bar >= 0 && it.system == system }
+    }
 
     /** The run's bars with how dimmed each is as played ([playedDimmingOf]), those not dimmed at all left out. */
     fun playedBars(): List<Pair<TabDrawnBar, Float>> {

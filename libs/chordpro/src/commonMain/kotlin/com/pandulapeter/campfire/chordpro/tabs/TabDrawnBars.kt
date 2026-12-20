@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.tabs
 
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
+import com.pandulapeter.campfire.chordpro.tabs.TabSystemBars.lastAtMost
 
 /**
  * One bar of a run of tab lines as it is drawn, found as [ChordProTabPlayback] finds a bar heard: the [bar]th of the
@@ -43,7 +44,8 @@ public object TabDrawnBars {
             val moments = spans.map { mutableSetOf<Int>() }
             texts.forEachIndexed { string, text ->
                 ChordProTabTransposer.fretRanges(text, start = maxOf(start, prefixes[string].bodyStart)).forEach { range ->
-                    spans.indexOfFirst { range.first in it.first..it.last }.takeIf { it >= 0 }?.let { moments[it] += range.first }
+                    val bar = spans.lastAtMost(range.first) { it.first }
+                    if (bar >= 0 && range.first <= spans[bar].last) moments[bar] += range.first
                 }
             }
             spans.mapIndexed { bar, span -> TabDrawnBar(system, bar, staff, span.first..span.last, moments[bar].sorted()) }

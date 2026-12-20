@@ -173,7 +173,7 @@ internal object TabSystemBars {
      * The index of the last of these spans whose [column] is at most [at], or -1: the spans stand in the order of their
      * columns, so it is searched for rather than walked to, a wide system holding thousands of bars and frets.
      */
-    private inline fun List<Span>.lastAtMost(at: Int, column: (Span) -> Int): Int {
+    internal inline fun List<Span>.lastAtMost(at: Int, column: (Span) -> Int): Int {
         var low = 0
         var high = lastIndex
         while (low <= high) {
