@@ -54,8 +54,11 @@ import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtIma
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
+import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
+import com.pandulapeter.campfire.presentation.ui.playing.nameCapoFor
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
 import com.pandulapeter.campfire.presentation.ui.playing.soundingTransposition
+import com.pandulapeter.campfire.presentation.ui.playing.transpositionLabel
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import org.jetbrains.compose.resources.painterResource
 
@@ -67,10 +70,8 @@ import org.jetbrains.compose.resources.painterResource
  *
  * @param inferredKeyOf The key a song's chords were found to be in, by its file name, for one whose file names none (see
  *   `InferredSongKeys`).
- * @param barKeyChipOf What the app bar's key chip says for a song, by its file name, where the bar holds the chip. The
- *   subtitle leaves out a key the chip already names, but not one it does not: the chip names the key the transposition
- *   stepper does, which with a capo is the shapes' while the subtitle's is the one that sounds, and then the subtitle
- *   takes the semitones the song is moved by too ([KeyChipText.transpositionInSubtitle]), since they move what sounds.
+ * @param userPreferences The reader's, which say whether the key chip names the shapes above a capo, see [subtitleKeyOf].
+ * @param isReadOnly Whether the key chip only reads, naming no semitones the song is moved by.
  */
 @Composable
 internal fun SongDetailsTitle(
@@ -83,7 +84,8 @@ internal fun SongDetailsTitle(
     showsCoverInBar: Boolean,
     openCurrentSongInfo: SongInfoOpener?,
     inferredKeyOf: (fileName: String) -> String?,
-    barKeyChipOf: (fileName: String) -> KeyChipText?,
+    userPreferences: UserPreferences?,
+    isReadOnly: Boolean,
 ) {
     AnimatedContent(
         modifier = Modifier.appBarTitleTouchTarget(
@@ -98,24 +100,28 @@ internal fun SongDetailsTitle(
         contentKey = { it?.fileName },
         transitionSpec = { fadeIn() togetherWith fadeOut() },
     ) { song ->
-        val keyChip = song?.let { barKeyChipOf(it.fileName) }
-        val headerKey = headerKeyOf(
-            song = song,
-            setlistFileName = setlistFileName,
-            shouldShowChords = shouldShowChords,
-            overrides = playingOverrides,
-            songRenderer = songRenderer,
-            chordSpelling = chordSpelling,
-            inferredKey = song?.let { inferredKeyOf(it.fileName) },
-        )?.takeUnless { key -> key == keyChip?.key }
+        val subtitleKey = subtitleKeyOf(
+            headerKey = headerKeyOf(
+                song = song,
+                setlistFileName = setlistFileName,
+                shouldShowChords = shouldShowChords,
+                overrides = playingOverrides,
+                songRenderer = songRenderer,
+                chordSpelling = chordSpelling,
+                inferredKey = song?.let { inferredKeyOf(it.fileName) },
+            ),
+            playback = song?.let { songPlaybackOf(song = it, setlistFileName = setlistFileName, overrides = playingOverrides) },
+            preferences = userPreferences,
+            isReadOnly = isReadOnly,
+        )
         // The current song's, kept by the block of the song it was worked out for: the one fading out as another song
         // arrives keeps its own mark.
         var isAttachmentMissing by remember { mutableStateOf(false) }
         if (song?.fileName == currentSong?.fileName) isAttachmentMissing = openCurrentSongInfo?.isAttachmentMissing == true
         SongTitleBlock(
             song = song,
-            headerKey = headerKey,
-            headerTransposition = keyChip?.transpositionInSubtitle?.takeIf { headerKey != null },
+            headerKey = subtitleKey?.key,
+            headerTransposition = subtitleKey?.transposition,
             showsCoverInBar = showsCoverInBar,
             hasChevron = openCurrentSongInfo != null,
             isAttachmentMissing = isAttachmentMissing,
@@ -151,6 +157,29 @@ internal fun headerKeyOf(
         inferredKey = inferredKey,
     )
 }
+
+/**
+ * What the subtitle names of a song's key beside the app bar's key chip: the [headerKey] that sounds, only where the chip
+ * names another one, the key of the shapes fingered above a capo (a reader naming the shapes, [nameCapoFor]), since two
+ * keys both named the key left the reader guessing which sounds. The semitones the song is moved by ([playback]'s
+ * transposition) follow it then, as they move what sounds, unless the chip only reads ([isReadOnly]) and names none.
+ *
+ * Worked out from the song, its playback, and the reader's [preferences], never from what the chip says: the chip's text
+ * comes from the song's page, which hands it up only once it is composed, after the bar's first frame (and for a song not
+ * read before, only once its text is), and a subtitle waiting for it would name the key through the opening, then drop
+ * it. The chip names the shapes exactly where this does ([keyChipTextOf]: the playing controls' and the shape
+ * names' capo is [nameCapoFor]'s).
+ */
+internal fun subtitleKeyOf(headerKey: String?, playback: SongPlayback?, preferences: UserPreferences?, isReadOnly: Boolean): SubtitleKey? {
+    if (headerKey == null || playback == null || playback.nameCapoFor(preferences) == 0) return null
+    return SubtitleKey(
+        key = headerKey,
+        transposition = playback.transposition.takeIf { it != 0 && !isReadOnly }?.let { transpositionLabel(it, null) },
+    )
+}
+
+/** What [subtitleKeyOf] names: the [key] that sounds, and the semitones the song is moved by ("+2") after it. */
+internal data class SubtitleKey(val key: String, val transposition: String?)
 
 /**
  * The cover, the title and the artist of [song], and its [headerKey] after them, with the semitones it is moved by

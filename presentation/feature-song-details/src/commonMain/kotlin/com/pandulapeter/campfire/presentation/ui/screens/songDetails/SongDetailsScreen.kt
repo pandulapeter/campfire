@@ -211,10 +211,10 @@ fun SongDetailsScreen(
             isTunerInMenu = tools.isTunerInMenu(hasInstrumentCard = dock.rows.hasInstrumentCard),
             dockContents = dock.contents,
             targetPage = { pagerState.targetPage },
-            areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false,
             // Nothing is fetched for a song that is not in the library.
             isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true && !isImportPreview,
             chordSpelling = chordSpelling,
+            userPreferences = userPreferences,
             openCurrentSongInfo = openCurrentSongInfo,
             songs = songs,
             settledWidth = settledWidth,

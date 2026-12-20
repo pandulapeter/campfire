@@ -96,11 +96,11 @@ internal class KeyChipTextTest {
         assertEquals(false, keyChipTextOf(controls(key = "Em", capo = 0, namesShapes = true), model("{key: Em}"))?.namesShapes)
 
     @Test
-    fun `the semitones follow the key that sounds on the chip or else in the subtitle`() {
+    fun `the semitones follow the key on the chip only where it names what sounds`() {
         val sounding = keyChipTextOf(controls(key = "Bm", capo = 2, transposition = 2), model("{key: Am}"))
-        assertEquals("+2" to null, sounding?.transpositionOnChip to sounding?.transpositionInSubtitle)
+        assertEquals("+2", sounding?.transpositionOnChip)
         val shapes = keyChipTextOf(controls(key = "Bm", capo = 2, transposition = 2, namesShapes = true), model("{key: Am}"))
-        assertEquals(null to "+2", shapes?.transpositionOnChip to shapes?.transpositionInSubtitle)
+        assertNull(shapes?.transpositionOnChip)
     }
 
     @Test

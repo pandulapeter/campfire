@@ -10,11 +10,14 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.data.model.preferences.ChordNames
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverridesSnapshot
 import com.pandulapeter.campfire.presentation.ui.playing.SongOverrides
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlace
 import com.pandulapeter.campfire.presentation.ui.playing.Transpositions
+import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
+import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -73,6 +76,42 @@ class SongDetailsTitleTest {
         assertEquals("G", keyOf(song, inferredKey = "D"))
         assertNull(keyOf(unkeyed, inferredKey = "D", shouldShowChords = false))
     }
+
+    @Test
+    fun `the subtitle names the key only where the key chip names the shapes above a capo`() {
+        val capoed = song.copy(key = "Em", capo = 2)
+        val shapes = testPreferences().copy(instrument = UserPreferences.Instrument.GUITAR, chordNames = ChordNames.SHAPES)
+        val sounding = shapes.copy(chordNames = ChordNames.SOUNDING)
+        val keyboard = shapes.copy(instrument = UserPreferences.Instrument.KEYBOARD)
+
+        assertEquals(SubtitleKey(key = "F♯m", transposition = null), subtitleKeyOf(capoed, shapes))
+        assertNull(subtitleKeyOf(capoed, sounding), "the chip names the key that sounds")
+        assertNull(subtitleKeyOf(capoed, keyboard), "the keyboard names what sounds")
+        assertNull(subtitleKeyOf(song, shapes), "with no capo the chip names the key that sounds")
+        assertNull(subtitleKeyOf(capoed.copy(hasChords = false), shapes))
+    }
+
+    @Test
+    fun `the semitones a song is moved by follow the subtitle’s key unless the chip only reads`() {
+        val capoed = song.copy(key = "Em", capo = 2)
+        val transposed = PlayingOverridesSnapshot(transpositions = Transpositions(SongOverrides<Int>().with(SongPlace("song.cho", null), 2)))
+        val shapes = testPreferences().copy(instrument = UserPreferences.Instrument.GUITAR, chordNames = ChordNames.SHAPES)
+
+        assertEquals(SubtitleKey(key = "G♯m", transposition = "+2"), subtitleKeyOf(capoed, shapes, overrides = transposed))
+        assertEquals(SubtitleKey(key = "G♯m", transposition = null), subtitleKeyOf(capoed, shapes, overrides = transposed, isReadOnly = true))
+    }
+
+    private fun subtitleKeyOf(
+        song: Song,
+        preferences: UserPreferences,
+        overrides: PlayingOverridesSnapshot = PlayingOverridesSnapshot(),
+        isReadOnly: Boolean = false,
+    ) = subtitleKeyOf(
+        headerKey = keyOf(song, overrides = overrides),
+        playback = songPlaybackOf(song = song, setlistFileName = null, overrides = overrides),
+        preferences = preferences,
+        isReadOnly = isReadOnly,
+    )
 
     private fun keyOf(
         song: Song?,

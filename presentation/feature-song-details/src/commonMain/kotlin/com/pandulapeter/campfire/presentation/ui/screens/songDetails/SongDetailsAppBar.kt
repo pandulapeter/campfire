@@ -70,9 +70,9 @@ internal fun SongDetailsAppBar(
     isTunerInMenu: Boolean,
     dockContents: Map<Int, DockContent>,
     targetPage: () -> Int,
-    areSetlistsEnabled: Boolean,
     isCoverArtEnabled: Boolean,
     chordSpelling: UserPreferences.ChordSpelling,
+    userPreferences: UserPreferences?,
     openCurrentSongInfo: SongInfoOpener?,
     songs: List<Song>,
     settledWidth: Dp,
@@ -94,6 +94,7 @@ internal fun SongDetailsAppBar(
         hasKeyChip = shouldShowChords,
     )
     val showsCoverInBar = isCoverArtEnabled && appBarButtons.isCoverShown
+    val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val showsSetlistAssignmentsInBar = areSetlistsEnabled && appBarButtons.isSetlistAssignmentsShown
     val openPreferences = { page: PreferencesPage -> dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
     val tunerAction = if (isTunerInMenu) {
@@ -126,12 +127,8 @@ internal fun SongDetailsAppBar(
                 openCurrentSongInfo = openCurrentSongInfo,
                 // Read through a lambda, so that a key arriving recomposes the title alone rather than the whole bar.
                 inferredKeyOf = { fileName -> inferredKeys[fileName] },
-                barKeyChipOf = { fileName ->
-                    // The dock's contents are by page, and the pages are the songs in order.
-                    dockContents[songs.indexOfFirst { it.fileName == fileName }]
-                        ?.takeIf { shouldShowChords }
-                        ?.let { keyChipTextOf(it.playingControls, it.model) }
-                },
+                userPreferences = userPreferences,
+                isReadOnly = isReadOnly,
             )
         },
         actions = {
