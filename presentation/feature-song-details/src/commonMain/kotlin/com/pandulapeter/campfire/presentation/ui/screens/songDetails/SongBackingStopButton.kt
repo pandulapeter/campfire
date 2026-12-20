@@ -30,6 +30,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
 import com.pandulapeter.campfire.presentation.ui.components.FloatingControlVisibility
 import com.pandulapeter.campfire.presentation.ui.components.forwardingPresses
+import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 
 /**
@@ -63,7 +64,9 @@ internal fun SongBackingStopButton(
     ) {
         FloatingControlVisibility(isVisible = isVisible, shape = CircleShape) {
             val label = stringResource(Res.string.song_details_backing_stop)
-            CampfireTooltip(label = label) {
+            // Escape stops only what sounds: with the backing paused it leaves the screen, so the keys are named while it plays.
+            val isSounding by backing.player.isPlaying.collectAsStateWithLifecycle()
+            CampfireTooltip(label = label, shortcut = KeyShortcut.BACK.takeIf { isSounding }) {
                 SongFloatingButton(
                     modifier = Modifier.semantics { contentDescription = label },
                     isEnabled = true,
