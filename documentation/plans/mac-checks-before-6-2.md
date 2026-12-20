@@ -380,7 +380,7 @@ lock screen, Control Center, or AirPods ends the song's backing (next press play
 
 What landed on `main` on 2026-12-20 and could only be checked on Windows, the Android emulator (API 35), and the
 offscreen desktop renderer. Find a commit by its message if a hash is not found. Unfinished work handed over as
-branches is in the roadmap, each with its plan (`sheet-music-cache.md`, `song-first-open.md`).
+branches is in the roadmap, each with its plan (`song-first-open.md`).
 
 1. **The Text editor no longer scrolls when the keyboard opens** (`e96ec61e27`, `ui/chordProField/TopLineKeeping.kt`):
    under `SHORT_WINDOW_HEIGHT` (480 dp) the field switches to compact leading, and the line at the top is now kept

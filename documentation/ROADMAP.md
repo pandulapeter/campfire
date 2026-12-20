@@ -39,9 +39,6 @@ What's planned for Campfire, grouped by area.
 - **A song's first open without dropped frames**: a new user's first open of a demo song drops frames on a phone.
   Measure what they are lost to, do that work before the tap or off the frame, and show a loading state in the
   content area only where a slow open is foreseen. Plan: [song-first-open.md](plans/song-first-open.md)
-- **Sheet music kept between opens**: a tune engraved once is read back the next time instead of engraved again.
-  Written and reviewed on the branch `wip/details-settle`, not landed: its gain was never timed on a quiet
-  machine. Plan: [sheet-music-cache.md](plans/sheet-music-cache.md)
 - **A song's length from its backing, the rest**: a song with an `abc` tune gets no calculated length (its bars are
   not handed to the count: the owner's call whether a tune's length counts). Auto-scroll keeps to a written
   `{duration}`: a backing's bars need not cover the lines sung over them (eight lines under a two-bar grid would pass

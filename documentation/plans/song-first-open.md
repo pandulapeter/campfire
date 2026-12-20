@@ -15,8 +15,7 @@
 
 A new user installs the app and opens one of the demo songs: the first thing they see of Campfire's main screen is
 dropped frames during the opening. This is a first open on a fresh install, on a real phone, of a song nothing has
-read or drawn before. A cache of earlier work (the sheet music cache, `sheet-music-cache.md`) does nothing for it by
-definition, and neither did the review's fixes to what the first frames show (the dock decided before the page is
+read or drawn before. A cache of earlier work does nothing for it by definition, and neither did the review's fixes to what the first frames show (the dock decided before the page is
 laid out, the key chip and the subtitle's key from the first frame, the backing button's halo): those made the first
 frame right, not cheap.
 
@@ -45,7 +44,7 @@ first-open cost (class loading, an engine started, fonts) or a per-open one.
 
 1. **Do the work before the tap.** What is slow and knowable in advance is done when nobody is watching: demo tunes
    engraved as the demo library is planted (`ui/firstRun`), the engine warmed while the list is idle, the first
-   screenful's songs read ahead. With the sheet music cache landed, this fills it before the first open.
+   screenful's songs read ahead.
 2. **Move it off the frame.** What can be worked out off the main thread is (`songBackingPlaysOf` is a candidate), with
    the first frame drawn from what is known before it, as the dock and the key chip now are.
 3. **A loading state in the content area**, only for what is left and only where it is foreseen: the rule that decides

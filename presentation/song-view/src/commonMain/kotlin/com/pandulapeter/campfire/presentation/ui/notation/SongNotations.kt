@@ -12,9 +12,11 @@ package com.pandulapeter.campfire.presentation.ui.notation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
@@ -58,6 +60,7 @@ internal class SongNotations(
     private val placement: NotationPlacement?,
     private val partChoices: NotationPartChoices?,
     private val instrument: Instrument?,
+    private val awaited: State<Boolean>? = null,
 ) {
     /**
      * How many lines of the song each system of each tune plays ([playedLinesOf] its bars), in the systems the slots draw,
@@ -70,6 +73,12 @@ internal class SongNotations(
      * the page follows the system heard (`songView.tunePlacesOf`). Made once per rendering, as [systemLines] is.
      */
     val systemNotes: Map<AbcTune, List<Set<Int>>> = rendered.systemNotes
+
+    /**
+     * Whether a tune is still to be engraved for the page as it is, so that what [of] gives is about to be replaced. Read
+     * from a state, so that it changing makes no new instance, which would have the song measured again.
+     */
+    val isAwaited: Boolean get() = awaited?.value == true
 
     /** What the run of [tune] (null for a run that is no tune) is drawn as, or null where it is drawn as text. */
     fun of(tune: AbcTune?): NotationRun? {
@@ -343,9 +352,10 @@ internal fun rememberSongNotations(
     }
     val maxWidth = (widestWidth ?: narrowestWidth ?: 0) * unitSize
     val minWidth = (narrowestWidth ?: 0) * unitSize
+    val awaited = rememberUpdatedState(renderer != null && request != null && request != rendered.request)
     return remember(tunes.isEmpty(), rendered, standIns, unitSize, maxWidth, minWidth, partChoices, instrument) {
         // A song with tunes still drawn as text has an instance of its own all the same, which the text tells its place.
-        if (tunes.isEmpty()) SongNotations.NONE else SongNotations(rendered, standIns, unitSize, maxWidth, minWidth, placement, partChoices, instrument)
+        if (tunes.isEmpty()) SongNotations.NONE else SongNotations(rendered, standIns, unitSize, maxWidth, minWidth, placement, partChoices, instrument, awaited)
     }
 }
 

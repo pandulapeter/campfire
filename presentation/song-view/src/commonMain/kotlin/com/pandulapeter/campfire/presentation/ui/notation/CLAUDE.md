@@ -62,6 +62,10 @@ and ignores `<style>`, and abc2svg writes every music symbol as text in its musi
   they depend on, so a tune seen before is notation on its first frame. A cold one's arrival moves nothing gradually; a
   rendering that also re-renders a tune is the reader's change and is animated whole. A failed tune is remembered per
   key (the last 64) and drawn as text without rendering again.
+- **A song opened with a tune not engraved yet is kept out of sight until its staves stand** (`NotationEntry.kt`), for
+  300 ms at most, after which its text is shown and replaced as they arrive. Decided in its first composition and never
+  again; a song without such a tune is not held for a frame. Engravings are kept in memory only, never on the device: a
+  store would do nothing for a first open.
 - **A tune whose text changed is drawn as the staff it replaced** (paired in order where as many left as came) until its
   own rendering arrives, and cross-fades from it.
 - **A score of several parts is engraved one part at a time**. The player's instrument picks its part by name (never a

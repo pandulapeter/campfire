@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LookaheadScope
+import com.pandulapeter.campfire.presentation.ui.notation.appearingOnceEngraved
 import com.pandulapeter.campfire.presentation.ui.notation.notationSlotLines
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalDensity
@@ -202,7 +203,7 @@ fun SongLyrics(
     val seenArrival = remember { SeenArrival() }
     val isNotationArriving = notationArrival != null && notationArrival !== seenArrival.value
     SideEffect { seenArrival.value = notationArrival }
-    Column(modifier = modifier) {
+    Column(modifier = if (sectionGlides == null) modifier else modifier.appearingOnceEngraved(notations)) {
         // The song's body is laid out in the song's direction, its columns, sections, and chord diagrams too; the first
         // section's controls are the screen's, and SongSectionItem gives them back its direction.
         CompositionLocalProvider(LocalLayoutDirection provides songLayoutDirection, LocalSongImageRoom provides songImageRoomOf(sections, availableHeight, ROW_GAP)) {
