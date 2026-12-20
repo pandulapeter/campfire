@@ -12,11 +12,23 @@ package com.pandulapeter.campfire.chordpro.syntax
 /** Splits a file into its lines and joins them back the way the file wrote them, see [splitLines]. */
 internal object ChordProLines {
 
-    /** Splits into lines accepting both `\r\n` and `\n`; a trailing newline does not create an extra line. */
+    /**
+     * Splits into lines accepting `\r\n`, `\n`, and a bare `\r`; a trailing newline does not create an extra line. Looked for
+     * a character at a time, since a library scan splits every song: on the web `replace` and `split` compare a text at each
+     * character of the file, a third of all the parsing of a scan.
+     */
     fun splitLines(text: String): List<String> {
-        val normalized = text.replace("\r\n", "\n").replace('\r', '\n')
-        val lines = normalized.split('\n')
-        return if (lines.size > 1 && lines.last().isEmpty()) lines.subList(0, lines.size - 1) else lines
+        val normalized = if ('\r' in text) text.replace("\r\n", "\n").replace('\r', '\n') else text
+        return buildList {
+            var start = 0
+            var end = normalized.indexOf('\n')
+            while (end >= 0) {
+                add(normalized.substring(start, end))
+                start = end + 1
+                end = normalized.indexOf('\n', start)
+            }
+            if (start < normalized.length || isEmpty()) add(normalized.substring(start))
+        }
     }
 
     /**

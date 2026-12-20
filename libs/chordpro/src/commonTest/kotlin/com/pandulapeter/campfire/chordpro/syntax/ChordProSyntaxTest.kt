@@ -177,6 +177,14 @@ class ChordProSyntaxTest {
     }
 
     @Test
+    fun `a text splits at every kind of line break and a last one starts no line`() {
+        assertEquals(listOf("a", "", "b", "c"), ChordProLines.splitLines("a\r\n\nb\rc\n"))
+        assertEquals(listOf("", ""), ChordProLines.splitLines("\n\n"))
+        assertEquals(listOf(""), ChordProLines.splitLines("\n"))
+        assertEquals(listOf(""), ChordProLines.splitLines(""))
+    }
+
+    @Test
     fun `every line starts where the offsets say it does`() {
         listOf("", "a", "a\n", "a\r", "a\r\n", "a\rb\nc").forEach { text ->
             val lines = ChordProLines.splitLines(text)
