@@ -28,12 +28,6 @@ What's planned for Campfire, grouped by area.
   composed, as Japanese and Chinese keyboards do (CMP-11242, met by about 1% of another app's users). Take it with the
   Skiko it names; the sibling crash on returning to the app (CMP-11241) waits for 1.14.
 
-# Improvements
-
-- **A song's first open without dropped frames**: a new user's first open of a demo song drops frames on a phone.
-  Measure what they are lost to, do that work before the tap or off the frame, and show a loading state in the
-  content area only where a slow open is foreseen. Plan: [song-first-open.md](plans/song-first-open.md)
-
 ## Long-term
 
 - **Notes and markups on music**: the ability to make notes and markups on a song's music.
