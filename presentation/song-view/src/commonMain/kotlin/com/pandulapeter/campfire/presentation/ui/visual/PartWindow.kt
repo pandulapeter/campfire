@@ -39,7 +39,10 @@ internal class PartWindow(private val scroll: SectionDragScroll, private val def
     private var measuredLines = 0L
 
     /** The height of the part drawing [key], of [lines] lines: the one it was last measured at, else an estimate. */
-    fun heightOf(key: Any, lines: Int): Int = heights[key]?.height ?: estimatedHeightOf(
+    fun heightOf(key: Any, lines: Int): Int = heights[key]?.height ?: estimatedHeightOf(lines)
+
+    /** The height [lines] lines are given before they were ever composed. */
+    fun estimatedHeightOf(lines: Int): Int = estimatedHeightOf(
         lines = lines,
         pixelsPerLine = if (measuredLines > 0) measuredPixels.toFloat() / measuredLines else defaultPixelsPerLine,
     )
@@ -71,8 +74,17 @@ internal class PartWindow(private val scroll: SectionDragScroll, private val def
     /** Where [coordinates] stand in the page's content, in pixels from its top, as [composedStretchOf] counts them. */
     fun contentTopOf(coordinates: LayoutCoordinates) = (coordinates.positionInWindow().y - scroll.viewport.top).roundToInt() + scroll.offset
 
-    /** Keeps the screen still as a part whose top is at [top] changes from [before] to [after] pixels high. */
-    fun hold(top: Int, before: Int, after: Int) = scroll.holdBy(heldScrollOf(top = top, before = before, after = after, offset = scroll.offset))
+    /**
+     * Keeps the screen still as what has its top at [top] changes from [before] to [after] pixels high, giving how far the
+     * page was moved for it. In the same layout pass the page was already moved by [moved], of it [movedWithin] for what
+     * stands in this one, whose change of height includes it.
+     */
+    fun hold(top: Int, before: Int, after: Int, moved: Int = 0, movedWithin: Int = 0): Int {
+        val held = heldScrollOf(top = top, before = before, after = after, offset = scroll.offset - moved)
+        if (held == 0) return 0
+        scroll.holdBy(held - movedWithin)
+        return held - movedWithin
+    }
 
     private class MeasuredPart(val lines: Int, val height: Int)
 }

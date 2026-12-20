@@ -77,29 +77,50 @@ internal fun PartLines(
     val contents = remember(songBlock, pending) { partContentsOf(songBlock, pending) }
     // A part is cut only where the pane draws the cut: never above a grid, whose bars it draws above every line.
     val gridsEnd = remember(songBlock) { songBlock.contents.lastOrNull { it.isGrid() }?.lastLine ?: -1 }
-    partRowsOf(contents, lines, pending, editing.line).forEachIndexed { index, row ->
-        // The line typed into keeps one place in the composition, pending or written, so that its field and the text
-        // input session go on as its first character writes it or its last takes it out of the text: a new session
-        // would make a touch keyboard drop the word or syllable it is composing.
-        key(if (row is PartRow.Line && row.isTyped) TypedRow(editing.session) else index) {
-            when (row) {
-                is PartRow.Line -> PartLine(
-                    place = LinePlace(block, row.at),
-                    pending = pending?.takeIf { row.isPending },
-                    line = WrittenLine(lines.takeUnless { row.isPending }?.getOrNull(row.at)),
-                    readLines = readLines,
-                    sung = sungOrdinal?.takeUnless { row.isPending }?.let { sung -> sungLines.getOrNull(row.at)?.let { SungLine(sung, it) } },
-                    notation = notation,
-                    styles = styles,
-                    editing = editing,
-                    actions = actions,
-                    endTyping = endTyping,
-                    environment = songBlock.environment,
-                    isSplitOffered = lines.getOrNull(row.at)?.let { it.line > gridsEnd } == true,
-                    metadata = metadata,
-                )
-                is PartRow.Content -> VisualPartContent(block = songBlock, content = row.content, notation = notation, editing = editing, actions = actions)
+    val drawnRows: @Composable (List<IndexedValue<PartRow>>) -> Unit = { run ->
+        run.forEach { (index, row) ->
+            // The line typed into keeps one place in the composition, pending or written, so that its field and the text
+            // input session go on as its first character writes it or its last takes it out of the text: a new session
+            // would make a touch keyboard drop the word or syllable it is composing.
+            key(if (row is PartRow.Line && row.isTyped) TypedRow(editing.session) else index) {
+                when (row) {
+                    is PartRow.Line -> PartLine(
+                        place = LinePlace(block, row.at),
+                        pending = pending?.takeIf { row.isPending },
+                        line = WrittenLine(lines.takeUnless { row.isPending }?.getOrNull(row.at)),
+                        readLines = readLines,
+                        sung = sungOrdinal?.takeUnless { row.isPending }?.let { sung -> sungLines.getOrNull(row.at)?.let { SungLine(sung, it) } },
+                        notation = notation,
+                        styles = styles,
+                        editing = editing,
+                        actions = actions,
+                        endTyping = endTyping,
+                        environment = songBlock.environment,
+                        isSplitOffered = lines.getOrNull(row.at)?.let { it.line > gridsEnd } == true,
+                        metadata = metadata,
+                    )
+                    is PartRow.Content -> VisualPartContent(block = songBlock, content = row.content, notation = notation, editing = editing, actions = actions)
+                }
             }
+        }
+    }
+    val backing = LocalGridBacking.current
+    val runs = rowRunsOf(partRowsOf(contents, lines, pending, editing.line).withIndex().toList())
+    runs.forEachIndexed { index, run ->
+        if (runs.size == 1) {
+            drawnRows(run)
+        } else {
+            val runLines = run.mapNotNull { (_, row) -> row as? PartRow.Line }
+            WindowedRows(
+                index = index,
+                rows = run.size,
+                isTyped = runLines.any { it.isTyped },
+                isHeard = {
+                    val heard = if (sungOrdinal == null) null else backing?.heardSung()?.takeIf { it.sung == sungOrdinal }
+                    heard != null && runLines.any { !it.isPending && sungLines.getOrNull(it.at) == heard.line }
+                },
+                content = { drawnRows(run) },
+            )
         }
     }
     if (songBlock.isLyricSection && songBlock.recall == null && lines.isNotEmpty()) {
