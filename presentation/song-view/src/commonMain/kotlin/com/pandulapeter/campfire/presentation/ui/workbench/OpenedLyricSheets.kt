@@ -18,11 +18,14 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
+import com.pandulapeter.campfire.presentation.ui.chart.SectionDragScroll
 import com.pandulapeter.campfire.presentation.ui.visual.LyricChordPlace
 import com.pandulapeter.campfire.presentation.ui.visual.PickedChordPlace
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * The sheets of the Visual pane that name what they edit by its place in the text: a part's ([part], its block), a
@@ -116,4 +119,23 @@ internal fun rememberSheetRoom(covered: Float): Dp {
     val room = remember { Animatable(0f) }
     LaunchedEffect(covered) { if (covered >= room.value) room.snapTo(covered) else room.animateTo(covered) }
     return with(LocalDensity.current) { room.value.toDp() }
+}
+
+/**
+ * Takes the page back to where it stood as the chord sheet opened, once that closes, so that what is pressed next stands
+ * where it stood before the page was scrolled to keep the line above the sheet.
+ */
+@Composable
+internal fun ScrollBackAfterChordSheet(sheets: OpenedLyricSheets, sectionDragScroll: SectionDragScroll) = LaunchedEffect(sheets, sectionDragScroll) {
+    var openedAt: Int? = null
+    snapshotFlow { sheets.chord != null }.collectLatest { isOpen ->
+        if (isOpen) {
+            openedAt = sectionDragScroll.offset
+        } else {
+            openedAt?.let { offset ->
+                openedAt = null
+                sectionDragScroll.glideTo(offset)
+            }
+        }
+    }
 }

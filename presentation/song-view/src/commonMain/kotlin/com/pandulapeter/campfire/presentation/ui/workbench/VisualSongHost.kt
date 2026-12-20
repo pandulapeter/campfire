@@ -164,6 +164,7 @@ internal fun VisualSongHost(
     val linesMovedFromOutside = rememberLinesMovedFromOutside(reading.text, draftMoves = { session.moves.value }, typedLines = { editing.typedLines })
     val jumps = LocalPartJumps.current ?: remember(sectionDragScroll) { PartJumps(sectionDragScroll) }
     KeepPagePlace(jumps = jumps, parts = parts)
+    ScrollBackAfterChordSheet(sheets = sheets, sectionDragScroll = sectionDragScroll)
     val drawnContents = rememberVisualDrawnContents(reading.text, parts.parts, reading.song.metadata.title, reading.song.textDirection == WritingDirection.RIGHT_TO_LEFT)
     val actions = rememberVisualSongActions(
         parts = parts,

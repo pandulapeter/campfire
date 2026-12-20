@@ -79,6 +79,33 @@ internal class EditorVisualChordPickerTest {
     }
 
     @Test
+    fun `the page goes back to where it stood once the chord sheet has closed with nothing changed`() = assertPageGoesBack { pressBack() }
+
+    @Test
+    fun `the page goes back to where it stood once the chord sheet has closed with a chord added`() = assertPageGoesBack {
+        tap(suggestedChord("G") and inSheet)
+        assertDrawn(hasContentDescription("[G]$SECOND_VERSE_WORDS"))
+    }
+
+    /**
+     * Opens the chord sheet low on the page, which scrolls it, and checks that [close] takes it back, as the line above the
+     * part the sheet is open in tells: the part itself may grow with its first chord.
+     */
+    private fun assertPageGoesBack(close: AppTestScope.() -> Unit) = runPickerTest(LONG_SONG) {
+        val line = hasContentDescription(SECOND_VERSE_WORDS)
+        onNode(line).performScrollTo()
+        waitForIdle()
+        val topOfLineAbove = { onNode(hasContentDescription(CHORUS_LINE)).fetchSemanticsNode().positionInRoot.y }
+        val top = topOfLineAbove()
+        onNode(line).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { topOfLineAbove() < top - MOVED }
+        close()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        waitForIdle()
+        assertEquals(top, topOfLineAbove(), absoluteTolerance = 1f)
+    }
+
+    @Test
     fun `a slash chord is picked through Bass`() = runPickerTest {
         onNode(hasContentDescription(FIRST_VERSE_LINE)).performTouchInput { click(Offset(CHORD_INSET, CHORD_INSET)) }
         tap(hasText(string(Res.string.backing_bar_bass)) and hasClickAction() and inSheet)
@@ -120,8 +147,8 @@ internal class EditorVisualChordPickerTest {
     private fun AppTestScope.assertDrawn(matcher: SemanticsMatcher) =
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(matcher and !inSheet).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun runPickerTest(block: AppTestScope.() -> Unit) = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    private fun runPickerTest(song: String = SONG, block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
         window = TestWindow.DESKTOP,
         platform = ImpersonatedPlatform.WINDOWS,
     ) {
@@ -144,7 +171,12 @@ internal class EditorVisualChordPickerTest {
         const val TITLE = "Campfire picker test"
         const val SONG_PATH = "songs/campfire_tests-editor_picker.cho"
         const val FIRST_VERSE_LINE = "[G]Paper boat on the [Em]river"
+        const val CHORUS_LINE = "[C]Hold on to the [D]ember"
         const val SECOND_VERSE_WORDS = "Lanterns on the water"
+
+        /** How far the page is seen to move for the sheet at least. */
+        const val MOVED = 50f
+        val LONG_SONG by lazy { SONG + (1..40).joinToString("\n", prefix = "\n{start_of_bridge}\n", postfix = "\n{end_of_bridge}\n") { "Ember number $it" } }
         val SONG = """
             {title: $TITLE}
             {artist: Campfire Tests}
@@ -154,7 +186,7 @@ internal class EditorVisualChordPickerTest {
             {end_of_verse}
 
             {start_of_chorus}
-            [C]Hold on to the [D]ember
+            $CHORUS_LINE
             {end_of_chorus}
 
             {start_of_verse}

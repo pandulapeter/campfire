@@ -67,6 +67,9 @@ class SectionDragScroll(private val scrollState: ScrollState) {
      */
     suspend fun scrollBy(pixels: Float): Float = scrollState.scrollBy(pixels)
 
+    /** Scrolls the page to [offset], in pixels of its content, as an animation. */
+    suspend fun glideTo(offset: Int) = scrollState.animateScrollTo(offset)
+
     /** How far the page is scrolled, in pixels of its content; a state, read where it decides what is composed. */
     val offset get() = scrollState.value
 
