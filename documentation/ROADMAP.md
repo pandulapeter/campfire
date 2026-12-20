@@ -25,7 +25,10 @@ What's planned for Campfire, grouped by area.
   (`app/web/CLAUDE.md`). What 6.1.0 does in Safari and on an iPhone is untried (`type_in_a_browser.mjs`).
 - **CI's web build now and then cannot find `@js-joda/core`** (four times since 4 December 2026, on unrelated commits):
   most likely yarn's workspace linking, where the root package `Campfire` and `:app:web`'s `campfire` differ only in
-  case. The next failure's log prints what settles it ("Compile every platform").
+  case. The fifth failure (20 December, run 50604181767) printed it: `build/wasm/node_modules` held no `@js-joda` and no
+  `.yarn-integrity` at all although `:kotlinWasmNpmInstall` had run in that build, and the package names `Campfire`
+  and `campfire` do collide without case. Next: rename the root npm project so the two differ by more than case, and
+  see whether the install then leaves its folder.
 - **A song opened right after a start can still glide into place**: where its text reaches the screen in the
   composition after the dock's first one, the page is laid out once against the dock's first guess (456 dp against
   528 dp on a phone) and its sections then glide. On `main` today; traced, not fixed, with the likely fixes in
