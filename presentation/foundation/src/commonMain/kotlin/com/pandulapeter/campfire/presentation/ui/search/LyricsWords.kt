@@ -54,7 +54,7 @@ internal fun appendFoldedWords(line: String, into: StringBuilder, normalize: (St
 }
 
 /**
- * Whether a word may start or end before this letter without a space: Chinese, Japanese, Thai, Lao, Khmer, and Burmese
+ * Whether a word may start or end beside this letter without a space: Chinese, Japanese, Thai, Lao, Khmer, and Burmese
  * write none between words, so in them every letter counts as the start of one.
  */
 internal fun Char.isOfUnspacedScript() = this >= '\u0E00' && when (this) {

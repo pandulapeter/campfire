@@ -78,6 +78,15 @@ class SongLyricsTest {
     }
 
     @Test
+    fun `a word written right after chinese - japanese - or thai letters is found from its start`() {
+        assertNotNull(lyrics("我想你baby").find(query("baby")))
+        assertNotNull(lyrics("君とbaby I love you").find(query("baby")))
+        assertNotNull(lyrics("愛してるbaby I need you").find(query("baby i")))
+        assertNotNull(lyrics("ฉันรักเธอbaby").find(query("baby")))
+        assertNull(lyrics("我想你baby").find(query("aby")))
+    }
+
+    @Test
     fun `a query of fewer than three letters searches no lyrics`() {
         assertFalse(query("ab").isLongEnough)
         assertFalse(query("a b").isLongEnough)

@@ -60,8 +60,9 @@ class SongLyrics private constructor(
         return -1
     }
 
+    /** Whether a word may start or end at [index]: at a space, or beside a letter of a script that writes none ([isOfUnspacedScript]), on either side. */
     private fun isWordEdge(index: Int) = index == 0 || index == folded.length || folded[index - 1] == ' ' || folded[index] == ' ' ||
-        folded[index].isOfUnspacedScript()
+        folded[index].isOfUnspacedScript() || folded[index - 1].isOfUnspacedScript()
 
     /** The line holding this offset of [folded]: the last one starting at or before it, since a line of no words starts where the next one does. */
     private fun lineAt(offset: Int): Int {
