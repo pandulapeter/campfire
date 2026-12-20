@@ -153,6 +153,17 @@ internal class EditorStepperKeyTest {
     }
 
     @Test
+    fun `a key change written in Latin is moved in Latin and back`() = runAppTest(
+        libraryFiles = mapOf(LATIN_PATH to LATIN_SONG.encodeToByteArray()),
+    ) {
+        openEditor(LATIN_TITLE)
+        tap(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction())
+        waitUntil(timeoutMillis = 10_000L) { "{key: Mib mayor (x)}" in fieldText() }
+        tap(hasContentDescription(string(Res.string.song_editor_transpose_text_down)) and hasClickAction())
+        waitUntil(timeoutMillis = 10_000L) { "{key: Re mayor (x)}" in fieldText() }
+    }
+
+    @Test
     fun `a capo chart naming the key that sounds is named by the shapes its chords are`() = runAppTest(
         libraryFiles = mapOf(CHART_PATH to CHART_SONG.encodeToByteArray()),
     ) {
@@ -182,6 +193,9 @@ internal class EditorStepperKeyTest {
         const val SAID_TITLE = "Campfire stepper said key test"
         const val SAID_PATH = "songs/campfire_tests-editor_stepper_said_key.cho"
         const val SAID_SONG = "{title: $SAID_TITLE}\n{artist: Campfire Tests}\n{key: E (capo 2, sounds in F#)}\n{capo: 2}\n\n{start_of_verse}\n[E]Paper boat [A]on the [B]river [E]home\n{end_of_verse}\n"
+        const val LATIN_TITLE = "Campfire stepper Latin key test"
+        const val LATIN_PATH = "songs/campfire_tests-editor_stepper_latin_key.cho"
+        const val LATIN_SONG = "{title: $LATIN_TITLE}\n{artist: Campfire Tests}\n{key: C}\n\n[C]Paper boat [G]home\n{key: Re mayor (x)}\n[D]Drifting [A]back\n"
         const val TITLE = "Campfire stepper key test"
         const val WORDS_TITLE = "Campfire stepper no key test"
         const val WORDS_PATH = "songs/campfire_tests-editor_stepper_no_key.cho"

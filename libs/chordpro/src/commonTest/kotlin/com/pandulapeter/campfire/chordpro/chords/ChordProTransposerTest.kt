@@ -410,6 +410,34 @@ class ChordProTransposerTest {
     }
 
     @Test
+    fun `a Latin key is moved in Latin and the rest of it kept`() {
+        listOf(
+            "Re mayor" to "Mi mayor",
+            "Sol (cejilla 2)" to "La (cejilla 2)",
+            "Lam" to "Sim",
+            "la menor" to "si menor",
+            "RE MAYOR" to "MI MAYOR",
+            "Do#m (x)" to "Mibm (x)",
+        ).forEach { (key, moved) ->
+            assertEquals("{key: $moved}\n[E]a", ChordProTransposer.transposeText("{key: $key}\n[D]a", 2), key)
+            assertEquals("{key: $key}\n[D]a", ChordProTransposer.transposeText("{key: $moved}\n[E]a", -2), moved)
+            assertEquals("{key: $key}\n[D]a", ChordProTransposer.transposeText("{key: $key}\n[D]a", 12), key)
+        }
+        assertEquals("{key: Mib mayor}", ChordProTransposer.transposeText("{key: Re mayor}", 1))
+        assertEquals("{key: Re# mayor}", ChordProTransposer.transposeText("{key: Re mayor}", 1, preferFlats = false))
+    }
+
+    @Test
+    fun `a Latin key’s accidental written as a word stays a word of its language`() {
+        assertEquals("{key: Mi mayor}", ChordProTransposer.transposeText("{key: Mi bemol mayor}", 1))
+        assertEquals("{key: Fa sostenido menor}", ChordProTransposer.transposeText("{key: Mi bemol menor}", 3, preferFlats = false))
+        assertEquals("{key: Mi bemol menor}", ChordProTransposer.transposeText("{key: Fa sostenido menor}", -3, preferFlats = true))
+        assertEquals("{key: Sol dièse mineur}", ChordProTransposer.transposeText("{key: La bémol mineur}", 0, preferFlats = false))
+        assertEquals("{key: Mi Bemolle maggiore}", ChordProTransposer.transposeText("{key: Re Diesis maggiore}", 0, preferFlats = true))
+        assertEquals("{key: Mi b mayor}", ChordProTransposer.transposeText("{key: Mi b mayor}", 12))
+    }
+
+    @Test
     fun `a key that could be two notes or none is left alone`() {
         listOf("b-moll", "b-dúr", "As written", "capo 2", "xyz").forEach { key ->
             assertEquals("{key: $key}", ChordProTransposer.transposeText("{key: $key}", 2), key)

@@ -38,9 +38,11 @@ internal object ChordProKeyNames {
      * which leaves what is not a chord name alone.
      *
      * A note [ownNoteOf] reads says which note it is in every notation, so only a transposition rewrites it, with
-     * [moveNote], which is given the note in the standard notation; null leaves it as it is written.
+     * [moveNote], which is given the note in the standard notation; null leaves it as it is written. So is a Latin note
+     * moved, written in Latin again ([ChordProLatinKeys]), which a change of notation renames as it does a chord.
      */
     fun renameKey(key: String, moveNote: ((String) -> String)? = null, rename: (String) -> String): String {
+        if (moveNote != null) ChordProLatinKeys.moved(key, moveNote)?.let { return it }
         ownNoteOf(key)?.let { note -> return if (moveNote == null) key else note.movedIn(key, moveNote) }
         val length = spelledOutNoteLength(key) ?: noteEnd(key).takeIf { end -> !isNote(key) && isNote(key.substring(0, end)) } ?: return rename(key)
         return rename(key.substring(0, length)) + key.substring(length)
@@ -49,6 +51,7 @@ internal object ChordProKeyNames {
     /** See `SongKeys.standardNameOf`. */
     fun inStandardLetters(key: String): String {
         val name = nameOf(key)
+        ChordProLatinKeys.standardOf(name)?.let { return it }
         val note = ownNoteOf(name) ?: return name
         val rest = name.substring(note.end)
         return (note.standard ?: return name) + (if (note.isLowercase && rest.isEmpty()) "m" else "") + rest
@@ -101,7 +104,7 @@ internal object ChordProKeyNames {
     }
 
     /** The sign of the accidental written apart at [word] of [key], and where it ends, or null where the word is none. */
-    private fun accidentalApart(key: String, word: IntRange): Pair<Char, Int>? {
+    fun accidentalApart(key: String, word: IntRange): Pair<Char, Int>? {
         key[word.first].takeIf { it in ACCIDENTAL_SIGNS }?.let { return (if (it == '♭') 'b' else '#') to word.first + 1 }
         val name = key.wordAt(word)
         return when {
@@ -162,15 +165,15 @@ internal object ChordProKeyNames {
         ChordProChordNames.latinExpanded(name, isLowercaseRead = true) != null
 
     /** Where the note a trimmed [key] starts with ends, see [isKey]. */
-    private fun noteEnd(key: String) = (1 until key.length).firstOrNull { key[it].isWhitespace() || key[it] == '-' || key[it] == '(' } ?: key.length
+    fun noteEnd(key: String) = (1 until key.length).firstOrNull { key[it].isWhitespace() || key[it] == '-' || key[it] == '(' } ?: key.length
 
     /** Where the next word of [key] from [end] on stands, empty where a sign or a number is next, or null at its end. */
-    private fun wordAfter(key: String, end: Int): IntRange? {
+    fun wordAfter(key: String, end: Int): IntRange? {
         val start = (end until key.length).firstOrNull { !key[it].isWhitespace() && key[it] != '-' } ?: return null
         return start until ((start until key.length).firstOrNull { !key[it].isLetter() } ?: key.length)
     }
 
-    private fun String.wordAt(range: IntRange) = substring(range).lowercase()
+    fun String.wordAt(range: IntRange) = substring(range).lowercase()
 
     private fun isNameWord(word: String) = word in keyWords || word == "m" || word == "b" || nameWordStarts.any(word::startsWith) ||
         flatWordStarts.any(word::startsWith) || sharpWordStarts.any(word::startsWith)
@@ -187,7 +190,7 @@ internal object ChordProKeyNames {
 
     /** How an accidental spelled out starts, in the languages of the app (`B flat`, `Si bemol`, `F sharp`, `Fa diesis`). */
     private val flatWordStarts = listOf("flat", "bem", "bém")
-    private val sharpWordStarts = listOf("sharp", "dies", "dièse", "sosten")
+    private val sharpWordStarts = listOf("sharp", "dies", "dièse", "sosten", "susten")
 
     /**
      * How the other words that are part of a key's name start, in the languages of the app: the modes and scales, and

@@ -67,6 +67,12 @@ class SongAsPlayedTest {
     )
 
     @Test
+    fun `a transposition moves a key change written in Latin in Latin`() = assertEquals(
+        "{title: Song}\n{key: A}\n{capo: 2}\n[A]One [D]two\n{key: Mi mayor}\n[E]three\n",
+        assertNotNull(songAsPlayedOf(playback(transposition = 2), guitar)).applyTo("$capoChart{key: Re mayor}\n[D]three\n"),
+    )
+
+    @Test
     fun `a capo that raises the pitch is written over the same shapes`() =
         assertEquals("{title: Song}\n{key: G}\n{capo: 4}\n[G]One [C]two\n", asPlayed(playback(capo = 4)))
 
