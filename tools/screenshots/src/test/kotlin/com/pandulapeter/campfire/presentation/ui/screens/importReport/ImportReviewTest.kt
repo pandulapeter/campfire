@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.presentation.resources.import_files_empty
 import com.pandulapeter.campfire.presentation.resources.import_review_already_there
 import com.pandulapeter.campfire.presentation.resources.import_review_confirm
 import com.pandulapeter.campfire.presentation.resources.import_review_conflicts
+import com.pandulapeter.campfire.presentation.resources.import_review_repeated
 import com.pandulapeter.campfire.presentation.resources.import_review_name_taken_counts
 import com.pandulapeter.campfire.presentation.resources.import_review_summary_counts
 import com.pandulapeter.campfire.presentation.resources.import_review_tags
@@ -263,6 +264,33 @@ internal class ImportReviewTest {
         assertTrue(onAllNodesWithText(NEW_SONG_TITLE, substring = true).fetchSemanticsNodes().isEmpty(), "A song the search leaves out is still listed.")
     }
 
+    @Test
+    fun `a batch joining after Replace for all starts its taken names on Keep both and a song given twice says so`() = runAppTest(
+        songs = listOf(LONG_ROAD),
+        pickedFiles = listOf(twoCollisionsArchive),
+    ) {
+        onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
+        onNode(hasText(string(Res.string.import_files)) and hasAnyAncestor(isPopup())).performClick()
+        waitUntil(timeoutMillis = REVIEW_TIMEOUT_MILLIS) {
+            onAllNodesWithText(string(Res.string.import_review_name_taken_counts, 0, 2)).fetchSemanticsNodes().isNotEmpty()
+        }
+        // The group's own choice, above its rows.
+        onAllNodesWithText(string(Res.string.import_conflicts_keep_both)).onFirst().performClick()
+        onNodeWithText(string(Res.string.import_conflicts_replace)).performClick()
+        onNodeWithText(string(Res.string.import_review_name_taken_counts, 2, 0)).assertExists()
+        // As a file dropped on the window or opened with the app while the review is on screen.
+        runOnIdle {
+            val road = rewritten(resourceText("songs/$LONG_ROAD"))
+            viewModel.importController.importFiles(listOf(ImportedFile(name = "more.zip", bytes = zipOf("road.cho" to road))))
+        }
+        waitUntil(timeoutMillis = REVIEW_TIMEOUT_MILLIS) {
+            onAllNodesWithText(string(Res.string.import_review_name_taken_counts, 2, 1)).fetchSemanticsNodes().isNotEmpty()
+        }
+        val repeated = pluralString(Res.plurals.import_review_repeated, 2)
+        onNode(hasScrollToIndexAction()).performScrollToNode(hasText(repeated, substring = true))
+        onNodeWithText(repeated, substring = true).assertExists()
+    }
+
     private fun AppTestScope.startImport() {
         onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
         // In the menu's popup: the demo library is two songs, so the list under it ends in a hint with the same button.
@@ -284,6 +312,20 @@ internal class ImportReviewTest {
                 "colliding.cho" to resourceText("songs/$COLLISION"),
             ),
         )
+
+    /** Both demo songs rewritten under their own names, and a song no library has, given twice. */
+    private val twoCollisionsArchive
+        get() = ImportedFile(
+            name = "songs.zip",
+            bytes = zipOf(
+                "colliding.cho" to resourceText("songs/$COLLISION"),
+                "range.cho" to rewritten(demoSongText(HOME_ON_THE_RANGE)),
+                "new.cho" to resourceText("songs/$NEW_SONG"),
+                "new_again.cho" to resourceText("songs/$NEW_SONG"),
+            ),
+        )
+
+    private fun rewritten(text: String) = "$text\n{comment: Rewritten}\n"
 
     /** A song no library has and a setlist, which a library with its setlists switched off is warned about. */
     private val setlistArchive
@@ -322,6 +364,7 @@ private const val NEW_SONG = "campfire_tests-a_new_song.cho"
 /** A song whose header names it after a demo song it does not match. */
 private const val COLLISION = "house_of_the_rising_sun_rewritten.cho"
 private val NUMBERED_COLLISION = File(HOUSE_OF_THE_RISING_SUN).nameWithoutExtension + "_2.cho"
+private const val LONG_ROAD = "campfire_tests-the_long_road_north.cho"
 private const val NO_MATCH = "Nothing is named like this"
 private const val NEW_SONG_TITLE = "A New Song"
 private const val REVIEW_TIMEOUT_MILLIS = 10_000L
