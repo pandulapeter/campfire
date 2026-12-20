@@ -223,8 +223,7 @@ fun SongDetailsScreen(
         )
         // The paging bar, or the dock without one, sits below the pager and covers the bottom inset for it, so the pages
         // only keep the padding that is still theirs to apply.
-        val pagerBarCover = if (hasPagerControls) contentPadding.calculateBottomPadding() else 0.dp
-        val baseBottom = (contentPadding.calculateBottomPadding() - dock.height - pagerBarCover).coerceAtLeast(0.dp)
+        val baseBottom = (contentPadding.calculateBottomPadding() - dock.height - if (hasPagerControls) contentPadding.calculateBottomPadding() else 0.dp).coerceAtLeast(0.dp)
         val metronome = rememberDockMetronome(holders.metronomeController, holders.libraryState, holders.songTextStore)
         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
@@ -239,6 +238,7 @@ fun SongDetailsScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = songPadding,
                             songTextStore = holders.songTextStore,
+                            songTexts = songTexts,
                             lyricsModels = holders.songLyricsModels,
                             overrides = holders.overrides,
                             preferencesController = holders.preferencesController,

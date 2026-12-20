@@ -83,11 +83,15 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.rememberPlayableTun
  *   puts at the end of the one before it.
  * @param onCurrentPage Handed the scroll, the stepper, and the scroller of the page being read, which the keys, the
  *   step buttons, and the controls of a song that scrolls by itself drive.
+ * @param songTexts The screen's, never collected here again: the dock decides its rows from the very same texts, and a
+ *   collection of its own could hand a page its text a frame before the dock knows it, laying the page out against a dock
+ *   that is about to change.
  * @param dock Handed what it draws for every page that is composed ([DockContent]) and the page's stepper, by page.
  */
 @Composable
 internal fun SongPages(
     songTextStore: SongTextStore,
+    songTexts: Map<String, String>,
     lyricsModels: SongLyricsModelCache,
     overrides: PlayingOverrides,
     preferencesController: PreferencesController,
@@ -113,7 +117,6 @@ internal fun SongPages(
     isViewportSettled: () -> Boolean,
     onCurrentPage: (ScrollState, SongStepper, SongAutoScroller) -> Unit,
 ) {
-    val songTexts by songTextStore.songTexts.collectAsStateWithLifecycle()
     val failedSongFileNames by songTextStore.failedSongFileNames.collectAsStateWithLifecycle()
     val inferredKeys by songTextStore.inferredKeys.keys.collectAsStateWithLifecycle()
     val playingOverrides by overrides.playingOverrides.collectAsStateWithLifecycle()

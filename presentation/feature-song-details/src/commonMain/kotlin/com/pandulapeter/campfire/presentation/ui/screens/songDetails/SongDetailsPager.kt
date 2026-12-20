@@ -58,6 +58,7 @@ internal fun SongDetailsPager(
     modifier: Modifier,
     contentPadding: PaddingValues,
     songTextStore: SongTextStore,
+    songTexts: Map<String, String>,
     lyricsModels: SongLyricsModelCache,
     overrides: PlayingOverrides,
     preferencesController: PreferencesController,
@@ -108,6 +109,7 @@ internal fun SongDetailsPager(
     CompositionLocalProvider(LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true), LocalBoldLyrics provides (userPreferences?.areLyricsBold == true)) {
         SongPages(
             songTextStore = songTextStore,
+            songTexts = songTexts,
             lyricsModels = lyricsModels,
             overrides = overrides,
             preferencesController = preferencesController,
