@@ -22,6 +22,7 @@ class MetronomeAnnouncementTest {
         title = "House of the Rising Sun",
         artist = "Traditional American",
         stopLabel = "Stop",
+        pauseLabel = "Pause",
         resumeLabel = "Resume",
         artwork = null,
     )

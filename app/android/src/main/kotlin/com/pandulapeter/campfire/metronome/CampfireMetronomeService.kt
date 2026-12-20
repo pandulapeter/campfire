@@ -24,12 +24,14 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.pandulapeter.campfire.CampfireMainActivity
 import com.pandulapeter.campfire.R
 import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
 import com.pandulapeter.campfire.metronome.api.model.MediaSessionState
 import com.pandulapeter.campfire.metronome.api.model.mediaSessionStateOf
 import com.pandulapeter.campfire.metronome.api.pauseFromSession
@@ -99,6 +101,8 @@ class CampfireMetronomeService : Service() {
                 override fun onPlay() = metronome.playFromSession()
 
                 override fun onStop() = stopEverything()
+
+                override fun onCustomAction(action: String, extras: Bundle?) = stopEverything()
             })
             isActive = true
         }
@@ -108,6 +112,10 @@ class CampfireMetronomeService : Service() {
         when (intent?.action) {
             ACTION_STOP -> {
                 stopEverything()
+                return START_NOT_STICKY
+            }
+            ACTION_PAUSE -> {
+                if (words == null) stop() else metronome.pauseFromSession()
                 return START_NOT_STICKY
             }
             ACTION_RESUME -> {
@@ -125,6 +133,7 @@ class CampfireMetronomeService : Service() {
             title = intent?.getStringExtra(EXTRA_TITLE).orEmpty(),
             artist = intent?.getStringExtra(EXTRA_ARTIST).orEmpty(),
             stopLabel = intent?.getStringExtra(EXTRA_STOP_LABEL).orEmpty(),
+            pauseLabel = intent?.getStringExtra(EXTRA_PAUSE_LABEL).orEmpty(),
             resumeLabel = intent?.getStringExtra(EXTRA_RESUME_LABEL).orEmpty(),
             artwork = intent?.getByteArrayExtra(EXTRA_ARTWORK),
         )
@@ -202,6 +211,7 @@ class CampfireMetronomeService : Service() {
         session?.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_STOP or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE)
+                .addCustomAction(stopAction(words))
                 .setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
                 .build()
         )
@@ -225,6 +235,7 @@ class CampfireMetronomeService : Service() {
         session?.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_STOP or PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PLAY_PAUSE)
+                .addCustomAction(stopAction(words))
                 .setState(PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0f)
                 .build()
         )
@@ -271,6 +282,10 @@ class CampfireMetronomeService : Service() {
         stopSelf()
     }
 
+    /** Stop as a custom action too: Android 13's media card draws the session's actions, but not its standard Stop. */
+    private fun stopAction(words: MetronomeNotification) =
+        PlaybackState.CustomAction.Builder(ACTION_STOP, words.stopLabel, R.drawable.ic_notification_stop).build()
+
     private fun metadataOf(words: MetronomeNotification) = MediaMetadata.Builder()
         .putString(MediaMetadata.METADATA_KEY_TITLE, words.title)
         .putString(MediaMetadata.METADATA_KEY_ARTIST, words.artist)
@@ -314,7 +329,12 @@ class CampfireMetronomeService : Service() {
                     addAction(stop)
                     setDeleteIntent(serviceIntent(3, ACTION_DISMISS))
                     setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1))
+                } else if (metronome.pauseState.value != HeldPauseState.NONE) {
+                    addAction(action(R.drawable.ic_notification_pause, words.pauseLabel, serviceIntent(4, ACTION_PAUSE)))
+                    addAction(stop)
+                    setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1))
                 } else {
+                    // A plain click, or a loop of the Backing screen, holds no place to come back to: only Stop.
                     addAction(stop)
                     setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0))
                 }
@@ -351,12 +371,14 @@ class CampfireMetronomeService : Service() {
         private const val CHANNEL_ID = "metronome"
         private const val NOTIFICATION_ID = 2
         private const val ACTION_STOP = "com.pandulapeter.campfire.action.STOP_METRONOME"
+        private const val ACTION_PAUSE = "com.pandulapeter.campfire.action.PAUSE_METRONOME"
         private const val ACTION_RESUME = "com.pandulapeter.campfire.action.RESUME_METRONOME"
         private const val ACTION_DISMISS = "com.pandulapeter.campfire.action.DISMISS_METRONOME"
         private const val EXTRA_CHANNEL_NAME = "channelName"
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_ARTIST = "artist"
         private const val EXTRA_STOP_LABEL = "stopLabel"
+        private const val EXTRA_PAUSE_LABEL = "pauseLabel"
         private const val EXTRA_RESUME_LABEL = "resumeLabel"
         private const val EXTRA_ARTWORK = "artwork"
 
@@ -378,6 +400,7 @@ class CampfireMetronomeService : Service() {
                 .putExtra(EXTRA_TITLE, notification.title)
                 .putExtra(EXTRA_ARTIST, notification.artist)
                 .putExtra(EXTRA_STOP_LABEL, notification.stopLabel)
+                .putExtra(EXTRA_PAUSE_LABEL, notification.pauseLabel)
                 .putExtra(EXTRA_RESUME_LABEL, notification.resumeLabel)
                 .putExtra(EXTRA_ARTWORK, notification.artwork)
             try {

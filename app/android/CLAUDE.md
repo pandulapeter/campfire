@@ -163,7 +163,9 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
   `onDestroy` takes the notification down; the app's own Resume stays, and the card comes back with the return to the
   front. Play
   from the background is allowed as a media button or a notification action (tested on API 28 and 35).
-- Actions carry icons: Android 9 to 12 draw a media notification's own actions, by their icons alone.
+- Android 9 to 12 draw a media notification's own actions, by their icons alone; later ones the session's, but not its
+  standard Stop, so that is a custom action too. Pause is among the notification's only where a song's backing keeps its
+  place: for a plain click or the Backing screen's loop it would be a Stop by another name.
 - Swiping the app away stops the engine and the service in `onTaskRemoved`, which is why `stopWithTask` is false (the
   callback would never come).
 - The Play Console needs the `mediaPlayback` type declared.

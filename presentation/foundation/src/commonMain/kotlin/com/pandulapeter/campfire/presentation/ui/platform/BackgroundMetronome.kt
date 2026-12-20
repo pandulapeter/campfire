@@ -37,6 +37,7 @@ fun interface MetronomeNotifier {
  *
  * @param title The song the click plays for, else the tempo and the time signature, as "96 BPM · 4/4".
  * @param artist The song's artist, else the name of the backing track where one plays, else of the metronome.
+ * @param pauseLabel What pauses a song's backing that keeps its place (Android's notification).
  * @param resumeLabel What plays a song's backing paused from the media session again (Android's paused notification).
  * @param artwork The picture of the song, a small JPEG: its cover where the device has a copy, else Campfire's logo; null
  *   until it is known which. Every platform draws the one handed over and chooses none itself.
@@ -46,6 +47,7 @@ data class MetronomeNotification(
     val title: String,
     val artist: String,
     val stopLabel: String,
+    val pauseLabel: String,
     val resumeLabel: String,
     val artwork: ByteArray?,
 )

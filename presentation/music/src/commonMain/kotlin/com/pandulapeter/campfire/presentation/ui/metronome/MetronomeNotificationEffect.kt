@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_notification_tit
 import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.metronome_notification_channel
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_pause
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_resume
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.ui.components.KEY_SEPARATOR
@@ -81,6 +82,7 @@ fun MetronomeNotificationEffect(
             title = nowPlaying.title,
             artist = nowPlaying.artist,
             stopLabel = stringResource(Res.string.metronome_stop),
+            pauseLabel = stringResource(Res.string.song_details_backing_pause),
             resumeLabel = stringResource(Res.string.song_details_backing_resume),
             artwork = artwork,
         )
