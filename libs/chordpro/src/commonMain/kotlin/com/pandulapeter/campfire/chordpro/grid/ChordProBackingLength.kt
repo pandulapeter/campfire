@@ -36,7 +36,7 @@ public object ChordProBackingLength {
     /**
      * The time every play of [song] takes one after another, or null where the backing is not the song: no play sounds a
      * chord or a note, or a section its reader (the instrument [selectors] name, none for the song as written) sees is
-     * played by none of them ([ChordProPlays.isEverySectionPlayed]). The plays are [ChordProPlays.playsOf]'s, with [tunes], and every tab the
+     * played by none of them ([ChordProPlays.isEverySectionPlayed]). The plays are [ChordProPlays.playsOf]'s, and every tab the
      * reader sees that the file plays at its place ([PlayableTab.isPlayed]), its heard bars at its own tempo and meter.
      *
      * A bar lasts its meter's beats (or fewer where [GridShortBars] makes it short) at the play's tempo, a beat being one of
@@ -46,11 +46,13 @@ public object ChordProBackingLength {
      * every list, and the count-in is no part of the song.
      *
      * A tab's notes are read only for a tuning, which this module has none of, so a tab counts as heard wherever the file
-     * plays it, and a section sung over a tab leaves the song without a length. A caller that does not hear the song's ABC
-     * tunes passes no [tunes], and a section holding one then leaves it without a length too.
+     * plays it, and a section sung over a tab leaves the song without a length. So does an ABC tune its reader sees, wherever
+     * it stands: how long a tune's bars last is known only to the engine that performs it (a pickup, the short bars at
+     * its repeats, its parts, and its voices), which is never run for a length.
      */
-    public fun of(song: ChordProSong, selectors: List<String> = emptyList(), tunes: Map<Int, PlayableTune> = emptyMap()): Duration? {
-        val plays = ChordProPlays.playsOf(song, player = null, tunes = tunes) + tabPlaysOf(song, selectors)
+    public fun of(song: ChordProSong, selectors: List<String> = emptyList()): Duration? {
+        if (holdsTune(song, selectors)) return null
+        val plays = ChordProPlays.playsOf(song, player = null) + tabPlaysOf(song, selectors)
         if (plays.none { it.soundsAnything() } || !ChordProPlays.isEverySectionPlayed(song, plays, selectors)) return null
         val bars = plays.flatMap { play -> play.bars.map { it to play } }
         val beats = bars.map { (_, play) -> (ChordProTime.parse(play.time) ?: COMMON_TIME).first }
@@ -107,6 +109,10 @@ public object ChordProBackingLength {
     public fun mayHaveLength(text: String): Boolean = ChordProChartCopy.mayHoldGrid(text) ||
         ChordProVocabulary.mayHold(text, "start_of_tab") || ChordProVocabulary.mayHold(text, "sot")
 
+    private fun holdsTune(song: ChordProSong, selectors: List<String>) = song.blocks.any { block ->
+        block is ChordProBlock.Section && block.lines.any { it is ChordProLine.Verbatim && it.tune != null && ChordProConditionals.holds(it.selector, selectors) }
+    }
+
     /** Each tab of [song] the reader of [selectors] sees that the file plays at its place, as a play at its place. */
     private fun tabPlaysOf(song: ChordProSong, selectors: List<String>): List<SongPlay> {
         if (song.blocks.none { block -> block is ChordProBlock.Section && block.lines.any { it is ChordProLine.Tab && it.isPlayed } }) return emptyList()
@@ -125,9 +131,8 @@ public object ChordProBackingLength {
         notation = ChordNotation.STANDARD,
     )
 
-    /** Whether anything but drums sounds in this play: a chord anywhere, a note of a tune, or a tab, taken as heard. */
-    private fun SongPlay.soundsAnything() = source is PlayedTab || bars.any { bar -> bar.chords.any { it.name != null } } ||
-        (source as? PlayedTune)?.tune?.notes?.isNotEmpty() == true
+    /** Whether anything but drums sounds in this play: a chord anywhere, or a tab, taken as heard. */
+    private fun SongPlay.soundsAnything() = source is PlayedTab || bars.any { bar -> bar.chords.any { it.name != null } }
 
     private val COMMON_TIME = 4 to 4
 

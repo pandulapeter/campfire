@@ -32,13 +32,8 @@ class DemoBackingLengthTest {
     }
 
     @Test
-    fun `Jingle Bells lasts about as long as it writes once its tune is heard`() {
-        val song = ChordProParser.parse(withoutDuration(JINGLE_BELLS))
-        assertNull(ChordProBackingLength.of(song), "A tune not heard leaves the song without a length.")
-        // The tune is sixteen whole bars of 4/4, as the engine would hear it.
-        val bar = GridPlayedBar(chords = listOf(GridPlayedChord("C", 4.0)), cells = 4, strokes = null, line = 0, bar = 0)
-        val tune = PlayableTune(environment = 0, time = "4/4", tempo = null, bars = List(16) { bar }, notes = listOf(TuneNote(0, 0.0, 1.0, 64, 0)))
-        assertNear(written = 2.minutes(57), calculated = ChordProBackingLength.of(song, tunes = mapOf(0 to tune)))
+    fun `Jingle Bells is given no length for the tune in it`() {
+        assertNull(ChordProBackingLength.of(ChordProParser.parse(withoutDuration(JINGLE_BELLS))))
     }
 
     @Test

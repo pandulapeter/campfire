@@ -130,14 +130,18 @@ class ChordProBackingLengthTest {
     }
 
     @Test
-    fun `a section holding a tune unheard leaves the song without a length`() {
-        assertNull(lengthOf("{start_of_grid}", "| C | G |", "{end_of_grid}", "{start_of_abc}", "X:1", "M:4/4", "K:C", "CDEF|", "{end_of_abc}"))
-    }
-
-    @Test
     fun `reading the length takes time in proportion to the song`() {
         fun songOf(verses: Int) = "{title: Song}\n{tempo: 100}\n{start_of_grid: Verse}\n{x_campfire_hidden}\n| C | G | Am | F |\n{end_of_grid}\n" +
             (0 until verses).joinToString("\n") { "{start_of_verse}\n[C]One [G]two [Am]three [F]four\n{end_of_verse}" }
         assertTakesTimeInProportion(wholeSize = 1_024, inputOf = ::songOf) { ChordProBackingLength.of(ChordProParser.parse(it)) }
+    }
+
+    @Test
+    fun `a song with a tune its reader sees has no length wherever the tune stands`() {
+        val grid = arrayOf("{start_of_grid: Verse}", "| G . . . | C . . . |", "{end_of_grid}")
+        fun tune(start: String) = arrayOf("{$start}", "X:1", "M:4/4", "L:1/4", "K:G", "D|\"G\"GABc|d3|]", "{end_of_abc}")
+        assertNull(lengthOf(*grid, *tune("start_of_abc")))
+        assertNull(lengthOf(*grid, "{start_of_verse}", "{x_campfire_over: Verse}", "[G]One [C]two", *tune("start_of_abc"), "{end_of_verse}"))
+        assertEquals(4.seconds, lengthOf(*grid, *tune("start_of_abc-ukulele"), selectors = listOf("guitar")))
     }
 }

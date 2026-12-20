@@ -47,7 +47,9 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
 - **A song's length by its backing** (`ChordProBackingLength`) is the plays once through at the file's own tempos and
   meters (never an override, never the count-in), only where the backing plays every section its reader sees
   (`isEverySectionPlayed`, the one rule, which song details' invitation reads too); it is shown where the file writes no
-  `{duration}`, never written into one. Tabs count where the file plays them, tunes only where the caller hears them.
+  `{duration}`, never written into one. Tabs count where the file plays them. **A song with
+  an ABC tune has none**: the bars read here count a tune with pickups inside its repeats half as long again as its
+  engine plays it, and the engine is never run for a list.
 
 ## Sung over a grid, and hidden grids
 

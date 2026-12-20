@@ -33,7 +33,8 @@ the next share a height, so any motion takes away what is still to be read.
   A song with no line to play at all (its pictures alone, every section folded) passes a screen height in a line's time.
   A pinch, a resize, or a wrapped line changes the speed on screen, never the pace through the song.
 - **A line's time**: the file's `{duration}` shared over its lines, else two bars at the playing tempo (overrides
-  included) and the file's time signature, four seconds with neither.
+  included) and the file's time signature, four seconds with neither. Never its backing's length, whose bars need not
+  cover the lines sung over them and which ignores the reader's tempo.
 - **A later `{tempo}` or `{time}` changes the pace from its line on**: a line under it takes two of its own bars, so a
   stretch at half the tempo scrolls half as fast, and a `{duration}` is shared out by those weights rather than evenly
   (tested). The click changes at the same line (`ui/metronome/CLAUDE.md`).
