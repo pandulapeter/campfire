@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_subtract
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_down
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
+import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
 
@@ -41,8 +42,8 @@ fun TextTranspositionControls(
     onTransposed: (semitones: Int) -> Unit,
 ) = Stepper(
     modifier = modifier,
-    value = key?.takeIf { it.isNotBlank() } ?: UNKNOWN_KEY,
-    widestValues = widestValues,
+    value = key?.takeIf { it.isNotBlank() }?.let(ChordProNotation::keyWithAccidentalSigns) ?: UNKNOWN_KEY,
+    widestValues = widestValues.map(ChordProNotation::keyWithAccidentalSigns),
     isDefault = true,
     decreaseIcon = painterResource(Res.drawable.ic_subtract),
     decreaseLabel = stringResource(Res.string.song_editor_transpose_text_down),
