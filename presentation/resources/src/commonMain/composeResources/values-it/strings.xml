@@ -917,6 +917,7 @@
     <string name="backing_grids_style">Stile della griglia</string>
     <string name="backing_bars_style">Lo stesso delle sue battute</string>
     <string name="backing_add">Aggiungi base</string>
+    <string name="backing_edit">Modifica base</string>
     <string name="backing_add_to">Aggiungi base a %1$s</string>
     <string name="backing_offer_matching">Battute con gli accordi di questa parte</string>
     <string name="backing_offer_similar">Battute con accordi simili</string>
@@ -1596,6 +1597,7 @@
     <string name="song_details_dock_playing">Esecuzione</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Suona insieme a un accompagnamento ricavato dagli accordi della canzone.</string>
+    <string name="song_details_tempo_backing_edit">L’accompagnamento di questa canzone si modifica nell’editor.</string>
     <string name="song_details_overrides_move">Sposta nel file della canzone</string>
     <string name="song_details_moved_to_file">Spostato nel file della canzone</string>
     <string name="song_details_move_undo_gone">Il file della canzone è cambiato nel frattempo, quindi non si può più annullare</string>

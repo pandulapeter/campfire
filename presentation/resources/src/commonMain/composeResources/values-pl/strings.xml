@@ -957,6 +957,7 @@
     <string name="backing_grids_style">Styl siatki</string>
     <string name="backing_bars_style">Taki sam jak jej takty</string>
     <string name="backing_add">Dodaj podkład</string>
+    <string name="backing_edit">Edytuj podkład</string>
     <string name="backing_add_to">Dodaj podkład: %1$s</string>
     <string name="backing_offer_matching">Takty z akordami tej części</string>
     <string name="backing_offer_similar">Takty z podobnymi akordami</string>
@@ -1646,6 +1647,7 @@
     <string name="song_details_dock_playing">Granie</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Graj razem z akompaniamentem zrobionym z akordów piosenki.</string>
+    <string name="song_details_tempo_backing_edit">Akompaniament tej piosenki zmienisz w edytorze.</string>
     <string name="song_details_overrides_move">Przenieś do pliku piosenki</string>
     <string name="song_details_moved_to_file">Przeniesiono do pliku piosenki</string>
     <string name="song_details_move_undo_gone">Plik piosenki zmienił się w międzyczasie, więc nie można już tego cofnąć</string>

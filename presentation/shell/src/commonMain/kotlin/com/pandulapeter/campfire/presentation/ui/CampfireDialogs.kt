@@ -418,6 +418,7 @@ private fun SongPlayingSheets(
             dialogHost = viewModel.dialogHost,
             onTunerClicked = viewModel::openTunerSheet,
             onBackingOffered = { song -> viewModel.editorSession.openEditor(song.fileName, addsBacking = true) },
+            onBackingEdited = { song -> viewModel.editorSession.openEditor(song.fileName, startsOnBacking = true) },
             dialog = dialog,
         )
         else -> Unit

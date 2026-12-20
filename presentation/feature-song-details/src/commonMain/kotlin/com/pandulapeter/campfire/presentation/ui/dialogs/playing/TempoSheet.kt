@@ -32,9 +32,11 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add
+import com.pandulapeter.campfire.presentation.resources.backing_edit
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_backing_edit
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_backing_offer
 import com.pandulapeter.campfire.presentation.ui.chart.SuggestionRow
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -69,7 +71,8 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
  * Song defaults'. Nothing to save: its close button only closes it. U opens the tuner over it ([onTunerClicked],
  * [tunerKeyShortcut]) with the Tuner feature on, which stops the click, as it does over the song. A song with chords and
  * no chart is offered a backing made from them last ([isBackingOfferedFor]): the editor opened on Visual adding backing to
- * every section ([onBackingOffered]), whose Save is the only write.
+ * every section ([onBackingOffered]), whose Save is the only write; a song with one is told where it is changed
+ * ([isBackingEditedFor]), the editor opened on Visual ([onBackingEdited]).
  */
 @Composable
 fun TempoSheet(
@@ -82,6 +85,7 @@ fun TempoSheet(
     dialogHost: DialogHost,
     onTunerClicked: () -> Unit,
     onBackingOffered: (Song) -> Unit,
+    onBackingEdited: (Song) -> Unit,
     dialog: DialogType.Tempo,
 ) {
     val songs by libraryState.allSongs.collectAsStateWithLifecycle()
@@ -167,6 +171,16 @@ fun TempoSheet(
                         println("Tempo sheet: backing offer taken")
                         dialogHost.dismissSheet(dialog)
                         onBackingOffered(song)
+                    },
+                )
+            } else if (isBackingEditedFor(song, userPreferences)) {
+                SuggestionRow(
+                    text = stringResource(Res.string.song_details_tempo_backing_edit),
+                    action = stringResource(Res.string.backing_edit),
+                    onAction = {
+                        println("Tempo sheet: backing opened in the editor")
+                        dialogHost.dismissSheet(dialog)
+                        onBackingEdited(song)
                     },
                 )
             }

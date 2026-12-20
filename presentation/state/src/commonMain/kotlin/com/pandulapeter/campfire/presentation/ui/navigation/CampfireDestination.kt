@@ -167,7 +167,7 @@ sealed interface CampfireDestination : NavKey {
      *   empty verse its template ends with, an existing one at the top of its text.
      * @param entryKey What the entry is to Navigation 3 in place of [fileName], given to the new song's editor: its
      *   first Save rewrites [fileName] in place, and an entry keyed on it would be a new editor sliding in over itself.
-     * @param startsOnBacking Whether the editor opens on its Visual pane, as the retired Edit backing's address opens it.
+     * @param startsOnBacking Whether the editor opens on its Visual pane: the Tempo sheet's Edit backing, and the retired address of that name.
      * @param addsBacking Whether the editor opens on its Visual pane adding backing to every section, once, as the Tempo
      *   sheet's offer of a backing asks; never part of the address.
      * @param startLine The written line of the file the caret starts on, the one song details was reading as its Edit

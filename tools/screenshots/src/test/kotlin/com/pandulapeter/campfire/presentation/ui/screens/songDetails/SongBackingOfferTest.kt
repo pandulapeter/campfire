@@ -12,10 +12,13 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add
+import com.pandulapeter.campfire.presentation.resources.backing_bar
+import com.pandulapeter.campfire.presentation.resources.backing_edit
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_backing_offer
@@ -53,6 +56,20 @@ internal class SongBackingOfferTest {
     }
 
     @Test
+    fun `the Tempo sheet of a song with a chart opens the editor on Visual and writes nothing`() = runAppTest(
+        window = TestWindow.PHONE,
+        libraryFiles = mapOf(SONG_PATH to CHARTED_SONG.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        openTempoSheet()
+        tap(hasText(string(Res.string.backing_edit)) and hasClickAction() and hasAnyAncestor(isDialog()))
+        // The chart's first bar is a control of the Visual pane alone.
+        val bar = hasContentDescription(string(Res.string.backing_bar, 1)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(bar).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(CHARTED_SONG, File(library, SONG_PATH).readText())
+    }
+
+    @Test
     fun `with the Backing tracks off the Tempo sheet offers no backing`() = runAppTest(
         window = TestWindow.PHONE,
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
@@ -80,5 +97,6 @@ internal class SongBackingOfferTest {
             [G]Oh give me a [C]home where the [G]buffalo [D]roam
             {end_of_verse}
         """.trimIndent() + "\n"
+        val CHARTED_SONG = SONG + "\n{start_of_grid: Intro}\n| G . . . | C . . . |\n{end_of_grid}\n"
     }
 }

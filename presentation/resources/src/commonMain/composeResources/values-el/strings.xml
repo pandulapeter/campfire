@@ -917,6 +917,7 @@
     <string name="backing_grids_style">Στιλ του πλέγματος</string>
     <string name="backing_bars_style">Όπως τα μέτρα του</string>
     <string name="backing_add">Προσθήκη συνοδείας</string>
+    <string name="backing_edit">Επεξεργασία συνοδείας</string>
     <string name="backing_add_to">Προσθήκη συνοδείας: %1$s</string>
     <string name="backing_offer_matching">Μέτρα με τις συγχορδίες αυτού του μέρους</string>
     <string name="backing_offer_similar">Μέτρα με παρόμοιες συγχορδίες</string>
@@ -1596,6 +1597,7 @@
     <string name="song_details_dock_playing">Παίξιμο</string>
     <string name="song_details_dock_tempo">Τέμπο</string>
     <string name="song_details_tempo_backing_offer">Παίξε μαζί με μια συνοδεία φτιαγμένη από τις συγχορδίες του τραγουδιού.</string>
+    <string name="song_details_tempo_backing_edit">Η συνοδεία αυτού του τραγουδιού αλλάζει στον επεξεργαστή.</string>
     <string name="song_details_overrides_move">Μεταφορά στο αρχείο του τραγουδιού</string>
     <string name="song_details_moved_to_file">Μεταφέρθηκε στο αρχείο του τραγουδιού</string>
     <string name="song_details_move_undo_gone">Το αρχείο του τραγουδιού άλλαξε στο μεταξύ, οπότε αυτό δεν μπορεί πλέον να αναιρεθεί</string>

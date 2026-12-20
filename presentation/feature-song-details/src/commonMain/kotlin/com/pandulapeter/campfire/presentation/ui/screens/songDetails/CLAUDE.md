@@ -75,7 +75,7 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   accident is noticed and undone here. An import preview never has the mark: only Import makes it editable. **The
   overflow button is always the bar's last.**
 - About the song and Preferences stay in the menu, never let out as buttons. Edit song file is the one way into the
-  editor; no entry of its own for the backing (the Tempo sheet's offer is the one way in for a song with no chart).
+  editor; no entry of its own for the backing (the Tempo sheet's row is the one way in, with a chart or without).
 
 ## The questions asked once over a song
 
