@@ -65,7 +65,8 @@ to Text or is transposed.
   where one changes nothing. **A tempo or time signature added between parts holds from there on**; a part's sheet sets
   that part's alone.
 - **An annotation is a chord of words** (`[*…]`); **a chord row's marks** are tokens of a row of no words
-  (`ChordProRowTokens`), so a marked row is never typed into nor made a lyric line.
+  (`ChordProRowTokens`), so a marked row is never typed into nor made a lyric line; a line that becomes one while typed
+  into (`[G] -`) keeps its field until typing ends.
 - **A chord's shape stays Text's** (Chord shape): `ui/chords` holds no fingering picker to reuse whole.
 
 ## Typed as written

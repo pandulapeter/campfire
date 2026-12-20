@@ -83,6 +83,18 @@ internal class EditorVisualTypingTest {
     }
 
     @Test
+    fun `a line goes on being typed into where its first words make it a chord row`() = runTypingTest {
+        startTyping(SECOND_LINE)
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + "Drifting down to the sea".length))
+        typedLine().performKeyInput { pressKey(Key.Enter) }
+        "[Am] - oh".forEach {
+            typedLine().performTextInput(it.toString())
+            waitForIdle()
+        }
+        assertDrawn(hasContentDescription("[Am] - oh"))
+    }
+
+    @Test
     fun `Undo of a line split ends the typing rather than moving it into the next line`() = runTypingTest {
         startTyping(VERSE_LINE)
         typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + "Paper ".length))

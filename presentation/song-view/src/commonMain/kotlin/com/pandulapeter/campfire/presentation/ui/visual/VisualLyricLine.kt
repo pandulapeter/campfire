@@ -54,7 +54,8 @@ import kotlin.math.roundToInt
  * leaves its place, following the finger, and is dropped where its first character then stands ([onChordMoved],
  * [onMarkMoved]), so it keeps its column over the syllable it lands on (between two tokens, on a chord row holding
  * marks); a screen reader is offered the same ([lyricLineSemantics], [onChordRemoved]). A chord row holding marks,
- * whose words are never typed into, is selected with no caret by a press anywhere but on a chord or mark
+ * whose words are never typed into (but for a line that became one as it was typed, until its typing ends), is selected
+ * with no caret by a press anywhere but on a chord or mark
  * ([rememberLineSelection]), the place pressed being where its Chord adds one. While typed into or selected, its
  * actions stand under it ([TypedLineActions], [edits]). A line the text continues over several
  * ([SongBlockLine.isContinued]) is drawn and typed into as it reads, and written on one line by its first edit.
@@ -79,13 +80,17 @@ internal fun VisualLyricLine(
     onMarkMoved: (mark: Int, position: Int) -> Unit,
     onChordRemoved: (bracket: Int) -> Unit,
 ) {
-    val areWordsEditable = line == null || lyrics.chords.none { it.isMark }
-    val isSelected = line != null && !areWordsEditable && editing.line == line.line
-    val fieldState = if (areWordsEditable && (line == null || editing.line == line.line)) {
-        remember(editing.session) { VisualLineFieldState(lyrics, editing.caret) }
+    val isMarkedRow = line != null && lyrics.chords.any { it.isMark }
+    val fieldState = if (line == null || editing.line == line.line) {
+        // A line typed into keeps its field whatever its words make of it on the way, or the first `-` after a chord
+        // would close the keyboard.
+        val opened = remember(editing.session) { OpenedField() }
+        opened.state ?: if (isMarkedRow) null else VisualLineFieldState(lyrics, editing.caret).also { opened.state = it }
     } else {
         null
     }
+    val areWordsEditable = fieldState != null || !isMarkedRow
+    val isSelected = line != null && !areWordsEditable && editing.line == line.line
     val placement = remember { LyricLinePlacement() }
     val row = remember(fieldState, isSelected) { if (fieldState != null || isSelected) TypedLineRow() else null }
     val selection = if (isSelected && row != null && edits != null) rememberLineSelection(editing = editing, row = row, edits = edits) else Modifier
@@ -293,6 +298,9 @@ private fun DraggedChordName(modifier: Modifier, name: String, chord: DraggedCho
  * being [lyrics] as it started.
  */
 private data class DraggedChord(val index: Int, val origin: Offset, val distance: Float, val lyrics: ChordProLine.Lyrics)
+
+/** The field of a line typed into, once there is one, for as long as its typing goes on. */
+private class OpenedField(var state: VisualLineFieldState? = null)
 
 /** How far past its name a chord can be grabbed, so a short one (`A`) is no target smaller than a finger. */
 private val CHORD_SLOP = 12.dp
