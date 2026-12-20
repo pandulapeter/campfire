@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportResult
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.SharingFailure
+import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.ui.sync.providerString
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_disconnected
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_failed
@@ -110,6 +111,9 @@ import com.pandulapeter.campfire.presentation.resources.songs_paste_converted
 import com.pandulapeter.campfire.presentation.resources.songs_paste_no_chords
 import com.pandulapeter.campfire.presentation.resources.songs_paste_notation_without_chords
 import com.pandulapeter.campfire.presentation.resources.song_editor_save_failed
+import com.pandulapeter.campfire.presentation.resources.song_details_move_undo_gone
+import com.pandulapeter.campfire.presentation.resources.song_details_moved_to_file
+import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_delete_song_partly
 import com.pandulapeter.campfire.presentation.resources.songs_selection_failed
 import com.pandulapeter.campfire.presentation.resources.songs_update_file_name_partly
@@ -147,9 +151,11 @@ fun Messages(
     val text = messageText(head?.value)
     val importFinished = head?.value as? Message.ImportFinished
     val isClipboardLinkOffer = head?.value == Message.ClipboardLinkOffered
+    val movedToSongFile = head?.value as? Message.MovedToSongFile
     val actionLabel = when {
         importFinished?.hasDetails == true -> stringResource(Res.string.import_details)
         isClipboardLinkOffer -> stringResource(Res.string.onboarding_clipboard_link_open)
+        movedToSongFile != null -> stringResource(Res.string.song_editor_undo)
         else -> null
     }
     LaunchedEffect(head?.index) {
@@ -163,6 +169,7 @@ fun Messages(
                 when {
                     importFinished != null -> importController.openImportReport(importFinished.result)
                     isClipboardLinkOffer -> firstRunController.openClipboardLink()
+                    movedToSongFile != null -> movedToSongFile.undo()
                 }
             } else if (isClipboardLinkOffer) {
                 // Let go, the offer is not kept for anything to read the clipboard later.
@@ -222,6 +229,8 @@ private fun messageText(current: Message?): String? =
             }
         )
         Message.OperationFailed -> stringResource(Res.string.error_operation_failed)
+        is Message.MovedToSongFile -> stringResource(Res.string.song_details_moved_to_file)
+        Message.MoveToSongFileUndoGone -> stringResource(Res.string.song_details_move_undo_gone)
         Message.StorageFull -> stringResource(Res.string.error_storage_full)
         is Message.ImageNotAdded -> stringResource(
             when (current.reason) {
@@ -265,28 +274,8 @@ private fun messageText(current: Message?): String? =
         Message.LinkCopied -> stringResource(Res.string.share_link_copied)
         Message.LinkNotCopied -> stringResource(Res.string.share_link_not_copied)
         Message.QrCodeSaved -> stringResource(Res.string.share_qr_code_saved)
-        // A connection without the permission to make links, or one the service no longer takes, is told as Share tells it,
-        // since connecting again is what lets a stop through too.
-        is Message.StopSharingFailed -> stringResource(
-            when (current.reason) {
-                SharingFailure.NETWORK -> providerString(current.provider, Res.string.share_stop_failed_network, Res.string.share_stop_failed_network_google_drive)
-                SharingFailure.SCOPE_MISSING -> providerString(current.provider, Res.string.share_scope_missing, Res.string.share_scope_missing_google_drive)
-                SharingFailure.AUTHORIZATION -> providerString(current.provider, Res.string.share_authorization, Res.string.share_authorization_google_drive)
-                else -> Res.string.share_stop_failed
-            },
-        )
-        is Message.StopSharingEverythingFailed -> stringResource(
-            when (current.reason) {
-                SharingFailure.NETWORK -> providerString(
-                    current.provider,
-                    Res.string.share_stop_all_failed_network,
-                    Res.string.share_stop_all_failed_network_google_drive,
-                )
-                SharingFailure.SCOPE_MISSING -> providerString(current.provider, Res.string.share_scope_missing, Res.string.share_scope_missing_google_drive)
-                SharingFailure.AUTHORIZATION -> providerString(current.provider, Res.string.share_authorization, Res.string.share_authorization_google_drive)
-                else -> Res.string.share_stop_all_failed
-            },
-        )
+        is Message.StopSharingFailed -> stringResource(stopSharingFailureText(current.reason, current.provider, isEverything = false))
+        is Message.StopSharingEverythingFailed -> stringResource(stopSharingFailureText(current.reason, current.provider, isEverything = true))
         Message.ClipboardLinkOffered -> stringResource(Res.string.onboarding_clipboard_link_question)
         Message.ClipboardNotCampfireLink -> stringResource(Res.string.clipboard_not_campfire_link)
         is Message.ReconnectFailed -> stringResource(
@@ -295,6 +284,22 @@ private fun messageText(current: Message?): String? =
         Message.LibraryMovedNoteFailed -> stringResource(Res.string.settings_sync_move_note_failed)
         null -> null
     }
+
+/**
+ * What a stop of sharing that failed says, one link's or [isEverything]'s. A connection without the permission to make
+ * links, or one the service no longer takes, is told as Share tells it, since connecting again is what lets a stop
+ * through too.
+ */
+private fun stopSharingFailureText(reason: SharingFailure, provider: SyncProviderId?, isEverything: Boolean) = when (reason) {
+    SharingFailure.NETWORK -> if (isEverything) {
+        providerString(provider, Res.string.share_stop_all_failed_network, Res.string.share_stop_all_failed_network_google_drive)
+    } else {
+        providerString(provider, Res.string.share_stop_failed_network, Res.string.share_stop_failed_network_google_drive)
+    }
+    SharingFailure.SCOPE_MISSING -> providerString(provider, Res.string.share_scope_missing, Res.string.share_scope_missing_google_drive)
+    SharingFailure.AUTHORIZATION -> providerString(provider, Res.string.share_authorization, Res.string.share_authorization_google_drive)
+    else -> if (isEverything) Res.string.share_stop_all_failed else Res.string.share_stop_failed
+}
 
 /** How many of the files an export left out its message names, the rest being counted rather than listed. */
 private const val MAXIMUM_NAMED_FILES = 3

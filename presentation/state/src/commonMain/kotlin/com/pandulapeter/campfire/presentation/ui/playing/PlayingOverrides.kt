@@ -336,19 +336,60 @@ class PlayingOverrides(
         }
         val semitones = asPlayed.transposition
         val moved = if (semitones == 0) emptySet() else moveTranspositions(placesTransposing(fileName) + place, -semitones) ?: return
+        val move = SongFileMove(
+            place = place,
+            before = text,
+            after = written,
+            selectors = selectors,
+            semitones = semitones,
+            moved = moved,
+            tempo = tempoOverrides.current()[place].takeIf { asPlayed.tempo != null },
+            capo = capoOverrides.current()[place].takeIf { asPlayed.capo != null },
+        )
         val isWritten = songFiles.replaceSongText(fileName = fileName, expectedText = text, text = written) {
             holds.hold(writtenSongOf(fileName = fileName, text = written, selectors = selectors))
             holds.settle(moved, -semitones)
-            if (asPlayed.tempo != null) tempoOverrides.reset(place)
-            if (asPlayed.capo != null) capoOverrides.reset(place)
+            if (move.tempo != null) tempoOverrides.reset(place)
+            if (move.capo != null) capoOverrides.reset(place)
         }
         if (isWritten) {
             println("Save to song: written")
+            messageSink.sendMessage(Message.MovedToSongFile { undo(move) })
         } else {
             println("Save to song: not written, the file changed")
             moveTranspositions(moved, semitones)
             holds.settle(moved, 0)
             messageSink.sendMessage(Message.OperationFailed)
+        }
+    }
+
+    /**
+     * Writes back the text a save replaced and every override it took back, the other places' transpositions included,
+     * only over the text the save wrote: a file edited or synced since is never written over, and is said so instead.
+     */
+    private fun undo(move: SongFileMove) = messageSink.launchLibraryChange("undo saving how a song is played into its file") {
+        saveMutex.withLock {
+            val fileName = move.place.songFileName
+            if ((songFiles.songTexts.value[fileName] ?: songFiles.readSongText(fileName)) != move.after) {
+                println("Save to song: not undone, the file changed")
+                messageSink.sendMessage(Message.MoveToSongFileUndoGone)
+                return@withLock
+            }
+            val moved = moveTranspositions(move.moved, move.semitones) ?: return@withLock
+            val isWritten = songFiles.replaceSongText(fileName = fileName, expectedText = move.after, text = move.before) {
+                holds.hold(writtenSongOf(fileName = fileName, text = move.before, selectors = move.selectors))
+                holds.settle(moved, move.semitones)
+                move.tempo?.let { tempoOverrides.set(move.place, it) }
+                move.capo?.let { capoOverrides.set(move.place, it) }
+            }
+            if (isWritten) {
+                println("Save to song: undone")
+            } else {
+                println("Save to song: not undone, the file changed")
+                moveTranspositions(moved, -move.semitones)
+                holds.settle(moved, 0)
+                messageSink.sendMessage(Message.MoveToSongFileUndoGone)
+            }
         }
     }
 
@@ -411,3 +452,23 @@ class PlayingOverrides(
         startSettling(scope)
     }
 }
+
+/**
+ * What one Save to song changed, for its Undo ([PlayingOverrides.saveIntoSong]).
+ *
+ * @param before The song file's text the save replaced, written back only over [after].
+ * @param selectors The instrument the file was read for, which the text written back is read for too.
+ * @param semitones The transposition saved, taken off every place of [moved].
+ * @param tempo The tempo override the save took back at [place], or null where it wrote no tempo.
+ * @param capo The capo override the save took back at [place], or null where it wrote no capo.
+ */
+private class SongFileMove(
+    val place: SongPlace,
+    val before: String,
+    val after: String,
+    val selectors: List<String>,
+    val semitones: Int,
+    val moved: Set<SongPlace>,
+    val tempo: Int?,
+    val capo: Int?,
+)

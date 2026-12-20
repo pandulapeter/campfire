@@ -1648,6 +1648,8 @@
     <string name="song_details_overrides_kept_setlist">Změny jsou uložené v tomto setlistu. Soubor písně zůstává beze změny.</string>
     <string name="song_details_overrides_kept_app">Změny jsou uložené v aplikaci. Soubor písně zůstává beze změny.</string>
     <string name="song_details_overrides_save">Uložit do písně</string>
+    <string name="song_details_moved_to_file">Přesunuto do souboru písně</string>
+    <string name="song_details_move_undo_gone">Soubor písně se mezitím změnil, takže to už nelze vrátit zpět</string>
     <string name="song_details_tempo_kept_setlist">Tempo je uložené v tomto setlistu, přízvuky v aplikaci. Soubor písně zůstává beze změny.</string>
     <string name="song_details_dock_key">Tónina</string>
     <string name="song_details_dock_key_short">Tónina %1$s</string>

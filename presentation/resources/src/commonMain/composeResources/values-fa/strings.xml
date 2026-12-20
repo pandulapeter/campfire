@@ -1603,6 +1603,8 @@
     <string name="song_details_overrides_kept_setlist">تغییرات در این فهرست اجرا نگه داشته می‌شوند. فایل آهنگ همان‌طور می‌ماند.</string>
     <string name="song_details_overrides_kept_app">تغییرات در برنامه نگه داشته می‌شوند. فایل آهنگ همان‌طور می‌ماند.</string>
     <string name="song_details_overrides_save">ذخیره در آهنگ</string>
+    <string name="song_details_moved_to_file">به فایل آهنگ منتقل شد</string>
+    <string name="song_details_move_undo_gone">فایل آهنگ از آن زمان تغییر کرده است، پس دیگر نمی‌توان این را واگرداند</string>
     <string name="song_details_tempo_kept_setlist">تمپو در این فهرست اجرا و تأکیدها در برنامه نگه داشته می‌شوند. فایل آهنگ همان‌طور می‌ماند.</string>
     <string name="song_details_dock_key">گام</string>
     <string name="song_details_dock_key_short">گام %1$s</string>

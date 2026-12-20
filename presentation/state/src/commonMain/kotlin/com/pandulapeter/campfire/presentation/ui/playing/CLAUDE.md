@@ -83,7 +83,9 @@ The values a song is played with and where each is kept.
   song opened from a setlist saves too: the file is the song everywhere. A transposition of n saved is taken off every
   other place's (the library's and every setlist's, archived too, each store in one step), so each plays as it did;
   tempos and capos are absolute and stay. A device that syncs the file before the preferences or setlists plays those
-  places moved twice until they arrive: sync has no transactions, and the stores catch up within the same run.
+  places moved twice until they arrive (sync has no transactions). The message after a save offers Undo, no dialog:
+  it writes the old text back only over the text the save wrote (else it says it can no longer be undone) and puts
+  back every override the save changed.
   The dock's metronome panel has no Save: its stepper is set mid-song, and a write stays a sheet's deliberate act.
 - Chords off removes key and capo; metronome off removes tempo and time.
 - Card details after the artist are fixed per list (`SongCardOptions`): key and tempo on Songs, plus the duration on

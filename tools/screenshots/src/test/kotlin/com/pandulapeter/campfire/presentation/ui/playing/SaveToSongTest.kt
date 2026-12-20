@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -23,6 +24,7 @@ import com.pandulapeter.campfire.presentation.resources.song_details_overrides_s
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
+import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.openPlayingSheet
@@ -76,6 +78,35 @@ internal class SaveToSongTest {
         openPlayingSheet()
         assertTrue(stateOf(Res.string.song_details_transpose_up).startsWith("0 "), stateOf(Res.string.song_details_transpose_up))
         onNode(saveToSong()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `Undo puts the song file and the transposition back`() = runAppTest {
+        val before = songText()
+        openSong()
+        openPlayingSheet()
+        tap(hasContentDescription(string(Res.string.song_details_transpose_up)))
+        tap(saveToSong())
+        waitForLibrary { songText() != before }
+        tap(hasText(string(Res.string.song_editor_undo)) and hasClickAction())
+        waitForLibrary { songText() == before }
+        waitUntil { stateOf(Res.string.song_details_transpose_up).startsWith("+1 ") }
+        onNode(saveToSong()).assertExists()
+    }
+
+    @Test
+    fun `pressed twice within one frame the chords move once`() = runAppTest {
+        openSong()
+        openPlayingSheet()
+        tap(hasContentDescription(string(Res.string.song_details_transpose_up)))
+        val press = checkNotNull(onNode(saveToSong()).fetchSemanticsNode().config[SemanticsActions.OnClick].action)
+        runOnIdle {
+            check(press())
+            check(press())
+        }
+        waitForLibrary { "[Am]" !in songText() }
+        waitUntil { onAllNodes(saveToSong()).fetchSemanticsNodes().isEmpty() }
+        assertTrue("[A#m]" in songText() || "[Bbm]" in songText(), songText())
     }
 
     private fun AppTestScope.saveToSong() = hasText(string(Res.string.song_details_overrides_save)) and hasClickAction()

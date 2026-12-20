@@ -281,6 +281,45 @@ class PlayingOverridesTest {
         assertEquals("{title: Song}\n{capo: 3}\n{tempo: 120}\n[E]One\n", songText)
     }
 
+    @Test
+    fun `Undo writes the text back and every override the save took back`() = runTest {
+        setlists.value = listOf(setlist(Setlist.Entry(songFileName = SONG, capo = 2)), setlist(Setlist.Entry(songFileName = SONG, transposition = 5)).copy(fileName = OTHER_SETLIST))
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, SETLIST, 2)
+        overrides.stepTransposition(SONG, null, 1)
+        settle()
+        overrides.saveIntoSong(SONG, SETLIST, SongSavePart.PLAYING)
+        settle()
+        assertEquals("{title: Song}\n{capo: 2}\n{tempo: 120}\n[A]One\n", songText)
+        undoLastMove()
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
+        assertEquals(listOf(Setlist.Entry(songFileName = SONG, transposition = 2, capo = 2), Setlist.Entry(songFileName = SONG, transposition = 5)), setlists.value.map { it.entries.single() })
+        assertEquals(mapOf(SONG to 1), preferences.value.transpositions)
+        assertEquals(2, overrides.capos.value[SONG, SETLIST])
+        assertEquals(2, overrides.transpositions.value[SONG, SETLIST])
+    }
+
+    @Test
+    fun `Undo writes nothing over a file changed since and says it can no longer be undone`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, null, 2)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        settle()
+        val edited = "{title: Song}\n{tempo: 120}\n[A]One, edited\n"
+        texts.update { it + (SONG to edited) }
+        undoLastMove()
+        settle()
+        assertEquals(edited, songText)
+        assertEquals(emptyMap(), preferences.value.transpositions)
+        assertEquals(0, overrides.transpositions.value[SONG, null])
+        assertEquals(Message.MoveToSongFileUndoGone, messages().last())
+    }
+
+    /** The snackbar's Undo for the last Save to song. */
+    private fun undoLastMove() = messages().filterIsInstance<Message.MovedToSongFile>().last().undo()
+
     /** What the rename's use case does to the store before the screens follow: every reference moved to the new name. */
     private fun renameSong() {
         preferences.update { it.withSongRenamed(SONG, RENAMED) }

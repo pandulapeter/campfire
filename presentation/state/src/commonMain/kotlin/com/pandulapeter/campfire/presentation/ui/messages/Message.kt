@@ -176,6 +176,12 @@ sealed interface Message {
     /** A change to the library (a new setlist, a deleted song, a moved entry) that could not be written. */
     data object OperationFailed : Message
 
+    /** Save to song moved how a song is played into its file; [undo] moves it back, the snackbar's Undo. */
+    class MovedToSongFile(val undo: () -> Unit) : Message
+
+    /** The Undo of Save to song found the song file changed since, so it wrote nothing. */
+    data object MoveToSongFileUndoGone : Message
+
     /** A write refused because the device has no room left, said instead of the failure it would otherwise be. */
     data object StorageFull : Message
 

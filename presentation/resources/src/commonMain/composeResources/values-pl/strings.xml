@@ -1643,6 +1643,8 @@
     <string name="song_details_overrides_kept_setlist">Zmiany są zapisane w tej setliście. Plik piosenki pozostaje bez zmian.</string>
     <string name="song_details_overrides_kept_app">Zmiany są zapisane w aplikacji. Plik piosenki pozostaje bez zmian.</string>
     <string name="song_details_overrides_save">Zapisz w piosence</string>
+    <string name="song_details_moved_to_file">Przeniesiono do pliku piosenki</string>
+    <string name="song_details_move_undo_gone">Plik piosenki zmienił się w międzyczasie, więc nie można już tego cofnąć</string>
     <string name="song_details_tempo_kept_setlist">Tempo jest zapisane w tej setliście, a akcenty w aplikacji. Plik piosenki pozostaje bez zmian.</string>
     <string name="song_details_dock_key">Tonacja</string>
     <string name="song_details_dock_key_short">Ton. %1$s</string>
