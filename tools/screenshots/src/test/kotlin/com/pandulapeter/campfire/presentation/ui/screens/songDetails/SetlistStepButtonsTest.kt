@@ -14,9 +14,11 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
@@ -25,6 +27,7 @@ import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.chord_names_title
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
@@ -34,6 +37,7 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
@@ -84,6 +88,27 @@ internal class SetlistStepButtonsTest {
         onNode(hasText(string(Res.string.song_details_step_again)), useUnmergedTree = true).assertIsDisplayed()
     }
 
+    @Test
+    fun `stepping on to a song with a capo asks nothing which opening it does`() = runSetlistTest(
+        songLayout = SongLayout.PAGES,
+        pageTurn = PageTurn.PAGE,
+        extraPreferences = mapOf("isChordNamesChosen" to JsonPrimitive(false)),
+    ) {
+        val question = hasText(string(Res.string.chord_names_title)) and hasAnyAncestor(isDialog())
+        tap(hasText(PLAYED, substring = true) and hasClickAction())
+        waitForIdle()
+        val next = centerOfNext()
+        repeat(2) { press(next) }
+        assertTrue(isShown(LAST), "The setlist did not step on to the song with a capo.")
+        mainClock.advanceTimeBy(ASKING_MILLIS)
+        waitForIdle()
+        assertTrue(onAllNodes(question).fetchSemanticsNodes().isEmpty(), "The question about the capo came up between two songs.")
+        pressBack()
+        waitForIdle()
+        tap(hasText(LAST, substring = true) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     private fun assertPressTooManyStartsNothing(songLayout: SongLayout, pageTurn: PageTurn) = runSetlistTest(songLayout, pageTurn) { metronome ->
         tap(hasText(SUNG, substring = true) and hasClickAction())
         waitForIdle()
@@ -102,15 +127,16 @@ internal class SetlistStepButtonsTest {
         songLayout: SongLayout,
         pageTurn: PageTurn,
         isDockFull: Boolean = false,
+        extraPreferences: Map<String, JsonElement> = emptyMap(),
         test: AppTestScope.(SilentMetronome) -> Unit,
     ) = runAppTest(
         songLayout = songLayout,
         pageTurn = pageTurn,
-        extraPreferences = mapOf("areChordDiagramsEnabled" to JsonPrimitive(isDockFull), "areScaleSuggestionsEnabled" to JsonPrimitive(isDockFull)),
+        extraPreferences = extraPreferences + mapOf("areChordDiagramsEnabled" to JsonPrimitive(isDockFull), "areScaleSuggestionsEnabled" to JsonPrimitive(isDockFull)),
         libraryFiles = mapOf(
             "songs/$SUNG_FILE" to "{title: $SUNG}\n{artist: Nobody}\n\nWords [G]alone\n".encodeToByteArray(),
             "songs/$PLAYED_FILE" to "{title: $PLAYED}\n{artist: Nobody}\n\n{start_of_grid}\n| G . . . | C . . . |\n{end_of_grid}\n".encodeToByteArray(),
-            "songs/$LAST_FILE" to "{title: $LAST}\n{artist: Nobody}\n\nWords [G]alone\n".encodeToByteArray(),
+            "songs/$LAST_FILE" to "{title: $LAST}\n{artist: Nobody}\n{capo: 2}\n\nWords [G]alone\n".encodeToByteArray(),
             "setlists/friday.setlist.json" to
                 """{"title": "Friday", "songs": [{"file": "$SUNG_FILE"}, {"file": "$PLAYED_FILE"}, {"file": "$LAST_FILE"}]}""".encodeToByteArray(),
         ),
@@ -140,6 +166,9 @@ internal class SetlistStepButtonsTest {
 
     private companion object {
         const val TIMEOUT_MILLIS = 10_000L
+
+        /** Longer than the question waits for the screen and the pager to be quiet. */
+        const val ASKING_MILLIS = 5_000L
         const val SUNG = "Campfire sung alone"
         const val PLAYED = "Campfire played along"
         const val LAST = "Campfire sung last"

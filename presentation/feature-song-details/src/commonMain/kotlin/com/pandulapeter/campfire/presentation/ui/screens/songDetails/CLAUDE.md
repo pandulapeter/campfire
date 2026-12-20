@@ -79,8 +79,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
 
 ## The questions asked once over a song
 
-- First the layout (`autoScroll/`), then the chord names: the first time a song with chords is opened or paged to with a
-  capo on, or its capo stepped while read (asked once the stepper has rested 1.5 s, so a capo stepped through to the
+- First the layout (`autoScroll/`), then the chord names: the first time a song with chords is opened with a capo on, or its
+  capo stepped while read, never as a setlist is stepped on to one, which is being played (asked once the stepper has rested 1.5 s, so a capo stepped through to the
   third fret is not asked about at the first). Not where the answer changes nothing (chords off, the keyboard) or the
   reader is playing (read only mode's performance mode; an archived setlist's song still asks), never in an import
   preview or the editor.

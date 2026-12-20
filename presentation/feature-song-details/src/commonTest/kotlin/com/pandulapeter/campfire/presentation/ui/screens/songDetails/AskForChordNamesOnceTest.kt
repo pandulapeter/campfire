@@ -31,12 +31,14 @@ class AskForChordNamesOnceTest {
         hasChords: Boolean = true,
         capo: Int = 2,
         isCapoChanged: Boolean = false,
+        isPagedTo: Boolean = false,
         isPerformanceModeEnabled: Boolean = false,
     ) = isChordNamesQuestionOwed(
         preferences = preferences,
         hasChords = hasChords,
         capo = capo,
         isCapoChanged = isCapoChanged,
+        isPagedTo = isPagedTo,
         isPerformanceModeEnabled = isPerformanceModeEnabled,
     )
 
@@ -50,6 +52,12 @@ class AskForChordNamesOnceTest {
     fun `a capo stepped while the song is read asks - to none included`() {
         assertTrue(isOwed(capo = 1, isCapoChanged = true))
         assertTrue(isOwed(capo = 0, isCapoChanged = true))
+    }
+
+    @Test
+    fun `a capoed song a setlist is stepped on to does not ask until its capo is moved there`() {
+        assertFalse(isOwed(capo = 2, isPagedTo = true))
+        assertTrue(isOwed(capo = 3, isCapoChanged = true, isPagedTo = true))
     }
 
     @Test

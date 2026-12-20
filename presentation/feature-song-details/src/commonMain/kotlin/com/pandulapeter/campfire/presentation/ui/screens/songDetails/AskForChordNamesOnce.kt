@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,7 +39,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Asks how a capoed song's chords are to be named ([DialogType.ChordNames]) the first time the answer changes what the
- * reader sees: a song opened (or paged to) with a capo on, or its capo stepped while it is read, to none included. Only
+ * reader sees: a song opened with a capo on, or its capo stepped while it is read, to none included; never as a setlist
+ * is stepped through to one, which is being played and not to be interrupted. Only
  * once the layout question is behind ([isChordNamesQuestionOwed]), only while this screen is on top with nothing over
  * it, so that it follows that question, What's new, or an import's questions rather than stacking on them. Asked once
  * per song until its Confirm answers it: a sheet put away without it asks again over the next song it matters on. It waits
@@ -67,6 +69,9 @@ internal fun AskForChordNamesOnce(
     val capo = playback?.capo?.fret ?: 0
     // The capo the song had when this screen first showed it, so that stepping it back to none still counts as a change.
     val openedCapo = remember(song?.fileName) { capo }
+    // The song the screen was opened on, the only one whose own capo asks: the ones paged to are a setlist being played.
+    var openedSong by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(song == null) { if (openedSong == null) openedSong = song?.fileName }
     // Put up over this song already: a sheet put away unanswered uncovers the screen, which would otherwise ask again at
     // once, rather than at the next song it matters on.
     var isAskedOverSong by remember(song?.fileName) { mutableStateOf(false) }
@@ -75,6 +80,7 @@ internal fun AskForChordNamesOnce(
         hasChords = song?.hasChords == true,
         capo = capo,
         isCapoChanged = capo != openedCapo,
+        isPagedTo = song?.fileName != (openedSong ?: song?.fileName),
         isPerformanceModeEnabled = isPerformanceModeEnabled,
     )
     // The example needs the song's text, which is read as the screen opens: the question waits the few frames that takes.
@@ -140,6 +146,7 @@ private const val EXAMPLE_CHORD_COUNT = 4
 
 /**
  * Whether the question about chord names is to be asked over a song with [capo] on, [isCapoChanged] while it is read: not
+ * over a song only paged to ([isPagedTo]) unless its capo is moved there, not
  * before the preferences are read, nor once it was answered (or a name picked in Preferences), nor where the answer
  * would change nothing on screen (chords off, the keyboard, which always names what sounds, a song without chords, a
  * capo that is none and was not moved), nor in performance mode, which is for playing rather than for questions. Never
@@ -151,6 +158,7 @@ internal fun isChordNamesQuestionOwed(
     hasChords: Boolean,
     capo: Int,
     isCapoChanged: Boolean,
+    isPagedTo: Boolean,
     isPerformanceModeEnabled: Boolean,
 ) = preferences != null &&
     !preferences.isChordNamesChosen &&
@@ -159,4 +167,4 @@ internal fun isChordNamesQuestionOwed(
     !preferences.playsWithoutCapo &&
     hasChords &&
     !isPerformanceModeEnabled &&
-    (capo != 0 || isCapoChanged)
+    (capo != 0 && !isPagedTo || isCapoChanged)
