@@ -83,7 +83,7 @@ class NaturalOrderTest {
     @Test
     fun `texts without digits compare as plain text`() {
         val random = Random(1)
-        val texts = List(200) { String(CharArray(random.nextInt(9)) { LETTERS[random.nextInt(LETTERS.length)] }) }
+        val texts = List(200) { CharArray(random.nextInt(9)) { LETTERS[random.nextInt(LETTERS.length)] }.concatToString() }
         texts.zipWithNext().forEach { (x, y) ->
             assertEquals(x.compareTo(y).sign, NaturalOrder.compare(x, y).sign, "\"$x\" against \"$y\"")
         }
