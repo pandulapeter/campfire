@@ -64,9 +64,9 @@ internal class EditorVisualPartLinksTest {
     ) {
         openVisualPane()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(linkTo(PART)).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
         onNode(hasSetTextAction()).performTextReplacement(SONG.replace(PART, SHORTER_PART))
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         // Visual comes back to the part holding the caret, at the song's end, far below the grid: up there as a user scrolls,
         // from the page's middle, under the bars.
         waitForIdle()
@@ -92,7 +92,7 @@ internal class EditorVisualPartLinksTest {
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
     }
 

@@ -61,7 +61,7 @@ internal class EditorStylesTest {
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openEditor()
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
         // The editor's title is the one way to the About the song sheet, whose Song defaults are the tempo and the time
         // signature, edited nowhere on the pane.
@@ -81,7 +81,7 @@ internal class EditorStylesTest {
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openEditor()
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         val play = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
         onAllNodes(play)[0].performScrollTo().performClick()
@@ -97,14 +97,14 @@ internal class EditorStylesTest {
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
     ) {
         openEditor()
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         val play = hasContentDescription(string(Res.string.song_details_backing_play)) and hasClickAction()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
         onAllNodes(play)[0].performScrollTo().performClick()
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { (metronome.playback.value as? MetronomePlayback.Playing)?.pattern?.accompaniment != null }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.song_details_backing_stop))).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
         waitForIdle()
         assertTrue(metronome.playback.value is MetronomePlayback.Playing, "Text picked, the backing stopped.")
     }

@@ -38,7 +38,7 @@ internal class EditorBackStopTest {
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        val textTab = hasText(string(Res.string.backing_view_text)) and hasClickAction()
+        val textTab = (hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(textTab).fetchSemanticsNodes().isNotEmpty() }
         tap(hasContentDescription(string(Res.string.metronome_start)) and hasClickAction())
         val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome

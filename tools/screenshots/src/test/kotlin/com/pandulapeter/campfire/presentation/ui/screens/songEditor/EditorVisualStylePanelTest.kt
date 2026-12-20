@@ -103,7 +103,7 @@ internal class EditorVisualStylePanelTest {
         val step = hasContentDescription(text(Res.string.backing_track_step, string(Res.string.instrument_bass), "2")) and hasClickAction()
         onNode(step).performScrollTo().performTouchInput { click() }
         waitForIdle()
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText().lines().any { it.startsWith("{x_campfire_track: bass:") && it != BASS_LINE } }
     }
 
@@ -136,7 +136,7 @@ internal class EditorVisualStylePanelTest {
         onNode(folk).performScrollTo()
         tap(folk)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText().lines().count { it == "{x_campfire_style: $BASS_STYLE}" } == 3 }
         assertTrue(BASS_LINE !in fieldText(), "The style picked did not replace the one edited.")
         assertTrue(fieldText().contains("{x_campfire_start_of_style: label=\"$BASS_STYLE\""), "The style replaced lost its name.")
@@ -161,7 +161,7 @@ internal class EditorVisualStylePanelTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isNotEmpty() }
         tap(done)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart_replace))).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
         // The song holds a second style, named as the song's own beside the two parts' Walking Bass.
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             val lines = fieldText().lines()
@@ -207,7 +207,7 @@ internal class EditorVisualStylePanelTest {
         }
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText().lines().count { it.startsWith("{x_campfire_start_of_style") } == 2 }
     }
 
@@ -247,7 +247,7 @@ internal class EditorVisualStylePanelTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(done).fetchSemanticsNodes().isEmpty() }
         pressBack()
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
             val lines = fieldText().lines()
             lines.count { it.startsWith("{x_campfire_start_of_style") } == 2 &&
@@ -273,7 +273,7 @@ internal class EditorVisualStylePanelTest {
         // The panel is on the sheet's style, not the song's own (the automatic one, which has no Replace…).
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.backing_chart_replace))).fetchSemanticsNodes().isNotEmpty() }
         onNode(hasText(BASS_STYLE) and isSelected()).assertExists("The panel does not show the style the sheet showed.")
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { fieldText().lines().any { it.startsWith("{x_campfire_track: bass:") && it != BASS_LINE } }
     }
 
@@ -282,7 +282,7 @@ internal class EditorVisualStylePanelTest {
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
     }
 

@@ -22,7 +22,6 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.presentation.ui.components.controls.key.KeyChipText
 import com.pandulapeter.campfire.presentation.ui.components.controls.keyOfTextChip
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.rendering.writtenKeyOfText
@@ -35,16 +34,17 @@ import kotlinx.coroutines.withContext
  * a `{key}` would name it ([writtenKeyOfText]), as song details' key chip names one, and its capo. Over a capo the key is
  * the one its shapes are in, whichever the file wrote ([SongKeys.capoChartKeyOf]). A `{key}` naming no key is shown as the
  * question mark of no key, as the field marks it as an error. The chords are read off the main thread, in the file's
- * notation: the text the editor opens with at once, any later one once the typing pauses ([collectOncePaused]).
+ * notation: the text the editor opens with at once, any later one once the typing pauses ([collectOncePaused]). With it,
+ * every key a step can reach in that notation ([StepperKey.widestKeys]).
  */
 @Composable
-internal fun rememberStepperKeyText(
+internal fun rememberStepperKey(
     summary: ChordProSummary,
     text: State<String>,
     songRenderer: SongRenderer,
     notation: UserPreferences.Notation,
     canTranspose: Boolean,
-): KeyChipText {
+): StepperKey {
     val written = summary.metadata.key
     val name = written?.takeIf(ChordProTransposer::isKey)?.let(SongKeys::nameOf)
     val infers = written == null && summary.hasChords
@@ -63,5 +63,11 @@ internal fun rememberStepperKeyText(
         }
     }
     val key = (keyOfChords ?: name)?.let { songRenderer.editorKeyOf(it, notation) }
-    return keyOfTextChip(key = key, capo = summary.metadata.capo, canTranspose = canTranspose)
+    // Each note spelled either way, major and minor.
+    val widestKeys = remember(songRenderer, notation) {
+        STEPPED_ROOTS.flatMap { root -> listOf(root, "${root}m") }.mapNotNull { songRenderer.editorKeyOf(it, notation) }
+    }
+    return StepperKey(text = keyOfTextChip(key = key, capo = summary.metadata.capo, canTranspose = canTranspose), widestKeys = widestKeys)
 }
+
+private val STEPPED_ROOTS = listOf("C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B")

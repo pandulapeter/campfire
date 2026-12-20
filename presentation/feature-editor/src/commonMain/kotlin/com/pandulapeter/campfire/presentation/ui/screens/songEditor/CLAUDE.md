@@ -52,7 +52,8 @@ key leaves numbers nothing to count from.
 - **Its value is song details' key chip** (`ui/components/controls/key`), so a key and a capo read alike in both. Over a
   capo the key is always the shapes', whatever the Chord names preference, since the chords written are the shapes. Where
   the row is narrow the words around the key go, never the key or the capo, and the row stays one line (tested at 360 dp
-  in every language).
+  in every language). The pill is as wide as the widest key a step reaches in the editor's notation, so that its buttons
+  stand still under a finger stepping, even where that leaves the pane choice its icons rather than its names.
 - Every whole-text rewrite keeps the caret and selection next to their text. A revert keeps the offset.
 - Over 50,000 characters, a whole-document rewrite clears the undo history first, since each is recorded as the whole
   text twice.

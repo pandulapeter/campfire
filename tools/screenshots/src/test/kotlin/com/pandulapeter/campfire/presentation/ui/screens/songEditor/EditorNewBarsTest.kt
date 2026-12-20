@@ -87,7 +87,7 @@ internal class EditorNewBarsTest {
 
     private fun AppTestScope.openVisualPane() {
         openEditor()
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
     }
 

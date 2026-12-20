@@ -134,7 +134,7 @@ internal class EditorVisualAddTest {
         pickFrom(Res.string.picture_source_files)
         // The text pane shows when the picture picked has arrived.
         waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(hasAnyAncestor(isDialog())).fetchSemanticsNodes().isEmpty() }
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_text)) or hasContentDescription(string(Res.string.backing_view_text))) and hasClickAction())
         waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { libraryName(replacement) in fieldText() }
         save()
         val lines = songFile().readText().lines()
@@ -168,7 +168,7 @@ internal class EditorVisualAddTest {
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        tap(hasText(string(Res.string.backing_view_visual)) and hasClickAction())
+        tap((hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction())
         waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(string(Res.string.visual_add_here))).fetchSemanticsNodes().isNotEmpty() }
         block()
     }

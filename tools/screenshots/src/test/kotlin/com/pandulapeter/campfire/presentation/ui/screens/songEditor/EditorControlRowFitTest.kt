@@ -57,7 +57,7 @@ internal class EditorControlRowFitTest {
         tap(hasText(RISING_SUN_TITLE) and hasClickAction())
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        tap(hasText(string(Res.string.backing_view_text)) and hasClickAction())
+        selectPane(Res.string.backing_view_text)
         waitForIdle()
         onNode(hasText(string(Res.string.song_editor_shortcuts))).assertDoesNotExist()
         resizeWindow(TestWindow.DESKTOP.width, TestWindow.DESKTOP.height)
@@ -107,6 +107,21 @@ internal class EditorControlRowFitTest {
         }
     }
 
+    @Test
+    fun `the stepper’s buttons stay where they are as the key is stepped through every key with and without a capo`() = listOf(KEY_SONG, CAPO_SONG).forEach { song ->
+        runEditorTest(AppLanguage.ENGLISH, song = song) {
+            val buttons = listOf(Res.string.song_editor_transpose_text_down, Res.string.song_editor_transpose_text_up)
+                .map { hasContentDescription(string(it)) and hasClickAction() }
+            fun positions() = buttons.map { onNode(it).fetchSemanticsNode().boundsInRoot }
+            val first = positions()
+            repeat(12) { step ->
+                tap(buttons.last())
+                waitForIdle()
+                assertEquals(first, positions(), "Step ${step + 1} of ${song.lineSequence().first { "{key" in it }}: a button moved.")
+            }
+        }
+    }
+
     private fun AppTestScope.selectPane(pane: StringResource) = tap(segment(string(pane)))
 
     private fun AppTestScope.segmentBounds(): List<Rect> = PANES.map { onNode(segment(string(it))).fetchSemanticsNode().boundsInRoot }
@@ -146,6 +161,7 @@ internal class EditorControlRowFitTest {
 
         /** No key and no chords, so that the stepper shows its narrowest value and leaves the choice the most room. */
         val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\nPaper boat\n{end_of_verse}\n"
+        const val KEY_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{key: C}\n\n{start_of_verse}\n[C]Paper [G]boat on a [Am]river\n{end_of_verse}\n"
         const val CAPO_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{key: F#m}\n{capo: 12}\n\n{start_of_verse}\n[F#m]Paper [D]boat [C#m]on a [F#m]river\n{end_of_verse}\n"
     }
 }

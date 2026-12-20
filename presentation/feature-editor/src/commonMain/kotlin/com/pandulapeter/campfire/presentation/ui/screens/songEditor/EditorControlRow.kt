@@ -31,7 +31,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
 import com.pandulapeter.campfire.presentation.ui.components.controls.areKeyWordsShownIn
-import com.pandulapeter.campfire.presentation.ui.components.controls.key.KeyChipText
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
 import com.pandulapeter.campfire.presentation.ui.workbench.VISUAL_TEXT_TOGGLE_MIN_WIDTH
@@ -46,7 +45,7 @@ import com.pandulapeter.campfire.presentation.ui.workbench.VisualTextToggle
 internal fun EditorControlRow(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues,
-    key: KeyChipText,
+    key: StepperKey,
     isTranspositionEnabled: Boolean,
     onKeyClicked: () -> Unit,
     onTransposed: (Int) -> Unit,
@@ -69,9 +68,10 @@ internal fun EditorControlRow(
     ) {
         BoxWithConstraints(modifier = placement) {
             TextTranspositionControls(
-                text = key,
+                text = key.text,
                 isEnabled = isTranspositionEnabled,
-                areWordsShown = areKeyWordsShownIn(availableWidth = maxWidth, text = key),
+                areWordsShown = areKeyWordsShownIn(availableWidth = maxWidth, text = key.text, widestKeys = key.widestKeys),
+                widestKeys = key.widestKeys,
                 onKeyClicked = onKeyClicked,
                 onTransposed = onTransposed,
             )

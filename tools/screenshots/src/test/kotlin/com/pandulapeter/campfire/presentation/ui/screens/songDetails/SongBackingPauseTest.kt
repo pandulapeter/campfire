@@ -198,7 +198,7 @@ internal class SongBackingPauseTest {
         val unplayedLine = firstLinePixels()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        val visualTab = hasText(string(Res.string.backing_view_visual)) and hasClickAction()
+        val visualTab = (hasText(string(Res.string.backing_view_visual)) or hasContentDescription(string(Res.string.backing_view_visual))) and hasClickAction()
         tap(visualTab)
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(playChip()).fetchSemanticsNodes().isNotEmpty() }
         val chip = onAllNodes(playChip()).onFirst()
