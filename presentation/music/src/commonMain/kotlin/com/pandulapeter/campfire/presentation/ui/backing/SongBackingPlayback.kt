@@ -116,7 +116,7 @@ class SongBackingPlayback(
         holdsPause: Boolean,
         resumed: SongBackingPause?,
     ) {
-        forgetPause()
+        forgetHeldPause()
         playedText = text
         this.holdsPause = holdsPause
         if (_song.value == fileName && player.isPlaying.value && _tab.value == null) {
@@ -145,7 +145,7 @@ class SongBackingPlayback(
      * does not play at its place. Whatever played is stopped first.
      */
     fun playTab(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer, tab: PlayableTab, tunes: Map<Int, PlayableTune> = emptyMap()) {
-        forgetPause()
+        forgetHeldPause()
         playedText = text
         holdsPause = false
         if (player.isPlaying.value) player.stop()
@@ -213,8 +213,18 @@ class SongBackingPlayback(
         holdPause(fileName, bar)
     }
 
-    /** Forgets a pause and the light the page holds for it: the screen holding it is left. */
+    /**
+     * Forgets a pause and the light the page holds for it, and that the song's screen holds one at all: the screen is
+     * left, so an interruption ending the backing in the frames before the screen's stop reaches the engine pauses
+     * nothing that screen could show, resume, or forget.
+     */
     fun forgetPause() {
+        forgetHeldPause()
+        holdsPause = false
+    }
+
+    /** Forgets a pause and the light the page holds for it, its screen still holding the next one. */
+    private fun forgetHeldPause() {
         _paused.value = null
         _held.value = null
     }
@@ -226,7 +236,7 @@ class SongBackingPlayback(
     fun stop(fileName: String) {
         if (_held.value?.fileName == fileName) {
             if (_song.value != fileName) println("Song backing stopped while paused")
-            forgetPause()
+            forgetHeldPause()
         }
         if (_song.value != fileName) return
         println("Song backing stopped")
@@ -238,7 +248,7 @@ class SongBackingPlayback(
      * plays. A new text forgets the song's pause, whose bar may no longer be where it was; a new playback keeps it.
      */
     fun update(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, tunes: Map<Int, PlayableTune> = emptyMap()) {
-        if (_held.value?.let { it.fileName == fileName && it.text != text } == true) forgetPause()
+        if (_held.value?.let { it.fileName == fileName && it.text != text } == true) forgetHeldPause()
         if (_song.value != fileName || !player.isPlaying.value) return
         playedText = text
         player.update(sourceOf(text, playback, tabs, tunes).copy(onlyTab = _tab.value))
@@ -246,7 +256,7 @@ class SongBackingPlayback(
 
     /** Stops a song's backing, and forgets its pause, unless it is [fileName]'s: the page turned to another song of the setlist. */
     fun stopUnless(fileName: String?) {
-        if (_held.value?.fileName.let { it != null && it != fileName }) forgetPause()
+        if (_held.value?.fileName.let { it != null && it != fileName }) forgetHeldPause()
         val playing = _song.value ?: return
         if (playing != fileName) {
             println("Song backing stopped: another song shown")

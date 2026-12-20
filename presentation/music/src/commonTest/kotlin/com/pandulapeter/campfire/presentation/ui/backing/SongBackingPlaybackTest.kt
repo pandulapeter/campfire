@@ -326,6 +326,30 @@ class SongBackingPlaybackTest {
     }
 
     @Test
+    fun `an interruption ending the song after its screen is left holds no pause`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        songBacking.forgetPause()
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.AUDIO_INTERRUPTED)
+        assertNull(songBacking.paused.value)
+        assertNull(songBacking.held.value)
+    }
+
+    @Test
+    fun `a new text during a resume’s count-in still lets a call pause the song`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        songBacking.pause("song.cho")
+        songBacking.playOrResume("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        songBacking.update("song.cho", "$text\n", playback, tabs = null)
+        metronome.beats.emit(beat(bar = 4))
+        metronome.playback.value = MetronomePlayback.Stopped(MetronomeStopReason.AUDIO_INTERRUPTED)
+        assertEquals(4, songBacking.paused.value?.bar)
+    }
+
+    @Test
     fun `the output going away pauses the song as a call does`() = runTest(UnconfinedTestDispatcher()) {
         val songBacking = songBacking()
         songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
