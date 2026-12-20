@@ -949,11 +949,12 @@
          grid's); its sheet picks the grid, the times, and the style, or adds backing as the head's chip does ("Add backing", read as "Add backing to Verse 1"); a hidden grid's head and
          switch; the one-press suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Grana na: %1$s</string>
+    <string name="backing_sung_over_bars">Grana na taktach „%1$s”</string>
     <string name="backing_no_backing">Bez podkładu</string>
     <string name="backing_sung_over_title">Grana na</string>
     <string name="backing_sung_matching">Ma akordy tej części</string>
     <string name="backing_grids_style">Styl siatki</string>
-    <string name="backing_bars_style">Styl jej taktów</string>
+    <string name="backing_bars_style">Taki sam jak jej takty</string>
     <string name="backing_add">Dodaj podkład</string>
     <string name="backing_add_to">Dodaj podkład: %1$s</string>
     <string name="backing_offer_matching">Takty z akordami tej części</string>

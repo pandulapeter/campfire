@@ -22,7 +22,7 @@ a style or a style of the library.
 
 - **A style chip opens this song's styles** (`SongStylesHost`, rows by `songStyleRowsOf`, tested), titled by the
   part's label in the text ("Style for Riff", `sectionLabelOf`): "Default style" first (what it plays beneath), or for
-  a lyric section "Style of its bars" (its grid's, `SongStylePick.gridStyle`: the grid's own, else the song's), which
+  a lyric section "Same as its bars" (its grid's, `SongStylePick.gridStyle`: the grid's own, else the song's), which
   takes the section's own away, then the file's other styles of the section's meter by name (`songStylesOf`; a
   built-in named by id under its copy's name, `builtInCopiesOf`), the one played marked. A row picked is named on the
   section, written at once (`SongStyleWrites.pick`), nothing copied. Each row's Edit style opens the style sheet on

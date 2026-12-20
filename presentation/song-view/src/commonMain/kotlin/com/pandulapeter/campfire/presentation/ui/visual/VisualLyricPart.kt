@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_played_under
 import com.pandulapeter.campfire.presentation.resources.backing_sung_over
+import com.pandulapeter.campfire.presentation.resources.backing_sung_over_bars
 import com.pandulapeter.campfire.presentation.ui.chart.HeadNote
 import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.headNoteOf
@@ -45,7 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.rememberSectionFill
 
 /**
  * A part of a song that is no grid on the Visual pane, [lyrics] of [part]: its head, as a grid section's ([title], and for a lyric section
- * on a song with grids what plays under it, in a note as a grid names the parts heard under it: "Played over Intro", the
+ * on a song with grids what plays under it, in a note as a grid names the parts heard under it: "Played over the bars of Intro", the
  * grid's name a link to it, its times and style on the head's line; else Add backing in the note's place where it can
  * be given backing, else "No backing"; lit while heard,
  * its pencil opening its sheet), then what it holds ([PartLines]). A part with no line
@@ -181,8 +182,12 @@ private fun notesOf(lyrics: VisualPartKind.Lyrics, gridTitle: String?): List<Hea
     }
     if (backing == null || lyrics.offeredSection != null) return emptyList()
     if (gridTitle == null) return listOf(HeadNote(stringResource(Res.string.backing_no_backing)))
-    val target = backing.grid?.let(PartJump::Grid) ?: lyrics.playedOverItem?.let(PartJump::Lyrics)
-    return listOf(headNoteOf(textResource(Res.string.backing_sung_over, gridTitle), listOfNotNull(target?.let { gridTitle to it })))
+    // A grid is named as its bars: a chorus over its own grid would else read as played over itself.
+    val (text, target) = when (val grid = backing.grid) {
+        null -> Res.string.backing_sung_over to lyrics.playedOverItem?.let(PartJump::Lyrics)
+        else -> Res.string.backing_sung_over_bars to PartJump.Grid(grid)
+    }
+    return listOf(headNoteOf(textResource(text, gridTitle), listOfNotNull(target?.let { gridTitle to it })))
 }
 
 /**

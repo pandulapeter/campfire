@@ -914,11 +914,12 @@
          switch, naming the parts played over it; a part's name in those, a link read as "Go to Verse 1"; the one-press
          suggestion over the parts ("3 parts have Intro’s chords", then its button). -->
     <string name="backing_sung_over">Played over %1$s</string>
+    <string name="backing_sung_over_bars">Played over the bars of %1$s</string>
     <string name="backing_no_backing">No backing</string>
     <string name="backing_sung_over_title">Played over</string>
     <string name="backing_sung_matching">Has this part’s chords</string>
     <string name="backing_grids_style">Grid’s style</string>
-    <string name="backing_bars_style">Style of its bars</string>
+    <string name="backing_bars_style">Same as its bars</string>
     <string name="backing_add">Add backing</string>
     <string name="backing_add_to">Add backing to %1$s</string>
     <string name="backing_offer_matching">Bars with this part’s chords</string>
