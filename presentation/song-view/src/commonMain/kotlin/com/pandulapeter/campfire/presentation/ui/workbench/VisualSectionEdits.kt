@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.edit.ChordProRowTokens
@@ -136,10 +137,10 @@ internal fun LaneEdits.chordsCopied(source: Int, target: Int) {
     changeText { current -> ChordProBlockChords.withChordsCopied(current, source, target) ?: current }
 }
 
-/** [text] pasted at [place] ([withLyricsPasted]), one undo step. */
-internal fun LaneEdits.lyricsPasted(place: PendingLine, text: String) {
+/** [text], its chords in [notation], pasted at [place] ([withLyricsPasted]), one undo step. */
+internal fun LaneEdits.lyricsPasted(place: PendingLine, text: String, notation: ChordNotation) {
     var pasted: PastedLyrics? = null
-    changeText { current -> withLyricsPasted(current, place.block, place.before, text)?.also { pasted = it }?.text ?: current }
+    changeText { current -> withLyricsPasted(current, place.block, place.before, text, notation)?.also { pasted = it }?.text ?: current }
     pasted?.let {
         println(
             when (it.readAs) {

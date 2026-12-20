@@ -172,6 +172,7 @@ internal fun VisualSongHost(
         drawnContents = drawnContents,
         reading = reading,
         lane = lane,
+        notation = notation,
         session = session,
         edits = edits,
         sheets = sheets,
@@ -228,6 +229,7 @@ private fun rememberVisualSongActions(
     drawnContents: VisualDrawnContents?,
     reading: BackingDraftReading,
     lane: ChordLane?,
+    notation: ChordNotation,
     session: BackingSession,
     edits: LaneEdits,
     sheets: OpenedLyricSheets,
@@ -241,6 +243,7 @@ private fun rememberVisualSongActions(
     val currentDrawnContents by rememberUpdatedState(drawnContents)
     val currentReading by rememberUpdatedState(reading)
     val currentLane by rememberUpdatedState(lane)
+    val currentNotation by rememberUpdatedState(notation)
     val currentOnBarOpened by rememberUpdatedState(onBarOpened)
     val currentOnSectionOpened by rememberUpdatedState(onSectionOpened)
     val scope = rememberCoroutineScope()
@@ -277,7 +280,7 @@ private fun rememberVisualSongActions(
                     lineAcross = { line, isUp -> lineAcrossOf(typedLines, line, isUp) },
                 ),
                 // The page model runs off the main thread, so the paste lands a moment later, in the part it was made in.
-                onLyricsPasted = { place, text -> scope.launch { edits.lyricsPasted(place, cropPasted?.invoke(text) ?: text) } },
+                onLyricsPasted = { place, text -> scope.launch { edits.lyricsPasted(place, cropPasted?.invoke(text) ?: text, currentNotation) } },
                 items = VisualItemActions(
                     sourceOf = { currentDrawnContents?.sourceOf(it) },
                     onEdited = { line, previous, edit, run -> edits.changeTextMerged(run) { current -> withSourceEdited(current, line, previous, edit) } },
