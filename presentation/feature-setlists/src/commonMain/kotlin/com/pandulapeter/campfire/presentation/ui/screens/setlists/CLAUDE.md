@@ -82,7 +82,8 @@
 - The countdown (off by default) is the only place the date shows outside the sheet, so the only way in performance
   mode. A tap on it opens the calendar alone (writing only the day), outside read only mode and on a setlist not
   archived; its pressed pill is drawn in an outset, so the label stands where it would without it. The running time
-  sums the songs' `{duration}`s (`+` where some have none).
+  sums the songs' `{duration}`s, a song writing none counting its backing's length (`Song.shownDuration`) unmarked, as
+  the rows show it (`+` where some have neither).
 - Sorting by date puts the latest day first, same-day setlists by title.
 - An entry finds its song by identity (case and Unicode form folded): the app reads every setlist with its entries
   respelt as the library's files (`state/SetlistSpellings.kt`), and every write finds the entry by identity in the

@@ -13,8 +13,9 @@ import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlin.time.Duration
 
 /**
- * How long a setlist takes to play, from the durations of its songs. [isMinimum] where some of them declared none that
- * could be read, or are missing from the library, since the total then leaves them out rather than guessing at them.
+ * How long a setlist takes to play, from the durations its songs show (`Song.shownDuration`: the backing's where one
+ * writes none). [isMinimum] where some of them have none that could be read, or are missing from the library, since the
+ * total then leaves them out rather than guessing at them.
  */
 internal data class SetlistTotalDuration(val total: Duration, val isMinimum: Boolean)
 
@@ -26,4 +27,4 @@ internal fun setlistTotalDuration(durations: List<Duration?>): SetlistTotalDurat
 }
 
 internal val SetlistWithSongs.totalDuration
-    get() = setlistTotalDuration(entries.map { (it as? SetlistWithSongs.Entry.Present)?.song?.duration })
+    get() = setlistTotalDuration(entries.map { (it as? SetlistWithSongs.Entry.Present)?.song?.shownDuration })

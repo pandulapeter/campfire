@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration
@@ -41,6 +42,18 @@ class SetlistSummaryTextTest {
         assertFalse(setlistWithSongs(description = "For the encore").hasSummary(isOpen = false))
         assertTrue(setlistWithSongs(description = "For the encore", isCountdownShown = true).hasSummary(isOpen = false))
         assertTrue(setlistWithSongs(durations = listOf(3.minutes)).hasSummary(isOpen = false))
+    }
+
+    @Test
+    fun `a song writing no duration adds its backing’s length to the running time`() {
+        val setlist = setlistWithSongs(durations = listOf(3.minutes, null))
+        val withBacking = setlist.copy(
+            entries = setlist.entries.map { entry ->
+                if (entry is SetlistWithSongs.Entry.Present && entry.song.duration == null) entry.copy(song = entry.song.copy(backingDuration = 2.minutes)) else entry
+            },
+        )
+        assertEquals(SetlistTotalDuration(total = 5.minutes, isMinimum = false), withBacking.totalDuration)
+        assertEquals(SetlistTotalDuration(total = 3.minutes, isMinimum = true), setlist.totalDuration)
     }
 
     private fun setlistWithSongs(

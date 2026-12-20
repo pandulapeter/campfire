@@ -368,7 +368,7 @@ private fun SetlistEntryCard(
                 overrides = playingOverrides,
             ).tempo.bpm.takeIf { cardOptions.isTempoShown },
             shouldShowChords = cardOptions.shouldShowChords,
-            duration = entry.song.duration?.takeIf { cardOptions.isDurationShown },
+            duration = entry.song.shownDuration?.takeIf { cardOptions.isDurationShown },
             coverArtUrl = entry.song.coverArtUrl?.takeIf { cardOptions.isCoverArtEnabled },
             labelsOnEverySong = labelsOnEverySong,
             shouldShowLabels = false,

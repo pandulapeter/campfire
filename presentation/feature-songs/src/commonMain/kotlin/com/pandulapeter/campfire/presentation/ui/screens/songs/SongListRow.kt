@@ -104,7 +104,7 @@ internal fun SongListRow(
         key = key,
         tempo = tempo.bpm.takeIf { cardOptions.isTempoShown },
         shouldShowChords = cardOptions.shouldShowChords,
-        duration = song.duration?.takeIf { cardOptions.isDurationShown },
+        duration = song.shownDuration?.takeIf { cardOptions.isDurationShown },
         coverArtUrl = song.coverArtUrl?.takeIf { cardOptions.isCoverArtEnabled },
         labelsOnEverySong = labelsOnEverySong,
         isArtistShown = isArtistShown,
