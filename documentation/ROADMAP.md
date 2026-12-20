@@ -26,6 +26,9 @@ What's planned for Campfire, grouped by area.
 - **CI's web build now and then cannot find `@js-joda/core`** (four times since 4 December 2026, on unrelated commits):
   most likely yarn's workspace linking, where the root package `Campfire` and `:app:web`'s `campfire` differ only in
   case. The next failure's log prints what settles it ("Compile every platform").
+- **A laptop with a touchscreen gets no keyboard shortcut hints on the web** (the Save tooltip among them):
+  `Platform.wasmJs.kt` takes any `navigator.maxTouchPoints` above zero for a phone; asking for the primary pointer
+  (`pointer: fine`) is the likely fix, each `isDesktopPlatform` use checked.
 - **An import cut short by Android killing the app** says nothing on the next start, though the web says it was
   interrupted, as `ui/screens/importReport` rules for every platform; nothing is lost, and importing again skips what
   was written.
