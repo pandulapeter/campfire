@@ -36,10 +36,10 @@ fun ImportRequest.isReportedWhileRead(areSongsEnabled: Boolean) = shouldReview &
  * a name the user never gave it.
  */
 internal val ImportRequest.loadingReport: ImportReport.Loading
-    get() {
-        val isText = isNewSongFromText && source is ImportSource.Files
-        return ImportReport.Loading(sourceName = source.name.takeUnless { isText }, sourceCount = source.fileCount, isText = isText)
-    }
+    get() = ImportReport.Loading(sourceName = source.name.takeUnless { isText }, sourceCount = source.fileCount, isText = isText)
+
+/** Whether the batch is a text pasted, dropped, or shared as a new song, rather than files or a page read by its address. */
+internal val ImportRequest.isText get() = isNewSongFromText && source is ImportSource.Files
 
 private fun List<ImportedFile>.isSingleSong() = singleOrNull()?.let { LibraryFiles.isSongFileName(it.name) && !LibraryFiles.isArchiveFileName(it.name) } == true
 

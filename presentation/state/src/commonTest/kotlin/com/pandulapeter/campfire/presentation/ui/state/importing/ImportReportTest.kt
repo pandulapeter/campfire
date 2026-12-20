@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.state.importing
 
 import com.pandulapeter.campfire.data.model.importing.ImportChoices
 import com.pandulapeter.campfire.data.model.importing.ImportPlan
+import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import kotlinx.datetime.LocalDate
@@ -48,6 +49,15 @@ class ImportReportTest {
         assertEquals("Riverlight", review(ImportPlan(songs = songs.take(1)), sharedLinkTitle = "Old title").subtitleName)
         assertEquals("Old title", review(ImportPlan(songs = songs), sharedLinkTitle = "Old title").subtitleName)
         assertEquals("abcdefghijklmnop.zip", review(withSetlist, sharedLinkTitle = null).subtitleName)
+    }
+
+    @Test
+    fun `a pasted text’s review names no file`() {
+        val plan = ImportPlan(songs = listOf(song("a.cho", "Riverlight"), song("b.cho", "Wonderwall")), sourceNames = listOf("untitled.txt"))
+        val files = ImportSource.Files(listOf(ImportedFile(name = "untitled.txt", bytes = ByteArray(0))))
+        fun ImportRequest.subtitle() = reviewOf(plan = plan, recorded = null, sharedLinkTitle = null, isSongPreview = false).subtitleName
+        assertNull(ImportRequest(source = files, isNewSongFromText = true).subtitle())
+        assertEquals("untitled.txt", ImportRequest(source = files).subtitle())
     }
 
     @Test
