@@ -358,6 +358,22 @@ class PlayingOverridesTest {
         assertEquals(0, overrides.transpositions.value[SONG, null])
     }
 
+    @Test
+    fun `Undo keeps a tempo set since the save`() = runTest {
+        val overrides = overrides()
+        overrides.setTempo(SONG, null, 130)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongSavePart.TEMPO)
+        settle()
+        songs.value = mapOf(SONG to song().copy(tempo = 130))
+        overrides.setTempo(SONG, null, 140)
+        settle()
+        undoLastMove()
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
+        assertEquals(mapOf(SONG to 140), preferences.value.tempos)
+    }
+
     /** The snackbar's Undo for the last Save to song. */
     private fun undoLastMove() = messages().filterIsInstance<Message.MovedToSongFile>().last().undo()
 

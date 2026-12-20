@@ -406,8 +406,9 @@ class PlayingOverrides(
         val result = replaceSongText(fileName = fileName, expectedText = move.after, text = move.before) {
             holds.hold(writtenSongOf(fileName = fileName, text = move.before, selectors = move.selectors))
             holds.settle(moved, move.semitones)
-            move.tempo?.let { tempoOverrides.set(move.place, it) }
-            move.capo?.let { capoOverrides.set(move.place, it) }
+            // A tempo or capo set since the save is newer than the one it took back, and stays.
+            move.tempo?.takeIf { tempoOverrides.current()[move.place] == null }?.let { tempoOverrides.set(move.place, it) }
+            move.capo?.takeIf { capoOverrides.current()[move.place] == null }?.let { capoOverrides.set(move.place, it) }
         }
         if (result.getOrDefault(false)) {
             println("Save to song: undone")
