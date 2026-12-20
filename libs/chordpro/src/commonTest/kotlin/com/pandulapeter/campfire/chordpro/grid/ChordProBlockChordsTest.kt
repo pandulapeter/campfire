@@ -26,6 +26,12 @@ class ChordProBlockChordsTest {
     }
 
     @Test
+    fun `a chord one letter into a word keeps its place only over the same word`() {
+        val text = "{start_of_verse}\nA[G]mazing g[C]race\n{end_of_verse}\n\n{start_of_verse}\nAmazing when\n{end_of_verse}\n"
+        assertEquals("A[G]mazing [C]when", ChordProBlockChords.withChordsCopied(text, source = 0, target = 1)?.lines()?.get(5))
+    }
+
+    @Test
     fun `a target line’s chords are replaced but its annotations stay`() {
         assertEquals(listOf("[*Softly][G]Twas [C]grace that [G]tau[D]ght"), copied("[*Softly][A]Twas grace [B]that taught"))
         assertEquals("[G]One [C]two [*loud][G]thr[D]ee", copied("[E]One two [*loud]three")!![0])

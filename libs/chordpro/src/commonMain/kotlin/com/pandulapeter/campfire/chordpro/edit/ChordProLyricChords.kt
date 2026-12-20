@@ -51,8 +51,22 @@ public object ChordProLyricChords {
         val words = lyrics.text
         // From the chord outwards, since it is asked of every chord of a line.
         val places = if (isForward) (position + 1).coerceAtLeast(0)..words.lastIndex else minOf(position - 1, words.lastIndex) downTo 0
-        return places.firstOrNull { !words[it].isWhitespace() && (it == 0 || words[it - 1].isWhitespace()) }
+        return places.firstOrNull { isWordStart(words, it) }
     }
+
+    /**
+     * The place a chord asked for by a press at [position] of [lyrics] is meant for: the start of a word the press is one
+     * letter off, the word it landed in before the one it stands in front of; [position] itself farther in, at the line's end,
+     * and where a chord stands at that start already.
+     */
+    public fun pressedPlaceOf(lyrics: ChordProLine.Lyrics, position: Int): Int {
+        val words = lyrics.text
+        if (position !in words.indices || isWordStart(words, position)) return position
+        return listOf(position - 1, position + 1).firstOrNull { isWordStart(words, it) && lyrics.chords.none { chord -> chord.position == it } } ?: position
+    }
+
+    private fun isWordStart(words: String, position: Int) =
+        position in words.indices && !words[position].isWhitespace() && (position == 0 || words[position - 1].isWhitespace())
 
     /** [text] with the chord [bracket] of the line [line] named [name] (written as `[name]`). */
     public fun withChordNamed(text: String, line: Int, bracket: Int, name: String): String = withLine(text, line) { raw ->

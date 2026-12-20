@@ -22,12 +22,12 @@ public object ChordProBlockChords {
     /**
      * [text] with the chords of every lyric line of the block [target] replaced by those of the line at the same place
      * among the lyric lines of the block [source] (blank lines not counted), in the source's order: each starts on the
-     * word with the source's word index, as far into it as in the source where the target word is that long, else on
-     * its first character; a chord after the source's last word goes after the target's, and one past the target's
-     * words on its last word, by the same rule. A place another copied chord took gives the next free character after it. Annotations and
-     * a chord row's marks on the target stay, and so do the chords of a line the source has none for, and of a line
-     * written over several (whose places the line edits cannot name). Null where either names no lyric section, or
-     * nothing changes.
+     * word with the source's word index, as far into it as in the source where the target word is that long, else (and
+     * one letter into another word, where no syllable of it is likely to start) on its first character; a chord after
+     * the source's last word goes after the target's, and one past the target's words on its last word, by the same
+     * rule. A place another copied chord took gives the next free character after it. Annotations and a chord row's
+     * marks on the target stay, and so do the chords of a line the source has none for, and of a line written over
+     * several (whose places the line edits cannot name). Null where either names no lyric section, or nothing changes.
      */
     public fun withChordsCopied(text: String, source: Int, target: Int): String? {
         if (source == target) return null
@@ -53,7 +53,7 @@ public object ChordProBlockChords {
         val to = wordsOf(lyrics.text)
         val taken = HashSet<Int>()
         source.chords.filter { it.isChord }.forEach { chord ->
-            val position = freePlace(lyrics.text, placeOf(chord.position, from, to, lyrics.text.length), taken)
+            val position = freePlace(lyrics.text, placeOf(chord.position, source.text, lyrics.text, from, to), taken)
             taken += position
             result = ChordProLyricChords.withChordAdded(result, line, position, chord.name)
         }
@@ -62,12 +62,13 @@ public object ChordProBlockChords {
 
     private val ChordProLine.Lyrics.Chord.isChord get() = !isMark && !isAnnotation && name.isNotEmpty()
 
-    /** Where in a line of the words [to] (its text [length] long) a chord standing at [position] over the words [from] goes. */
-    private fun placeOf(position: Int, from: List<IntRange>, to: List<IntRange>, length: Int): Int {
+    /** Where in [targetText], its words [to], a chord standing at [position] of [sourceText], its words [from], goes. */
+    private fun placeOf(position: Int, sourceText: String, targetText: String, from: List<IntRange>, to: List<IntRange>): Int {
         val word = from.indexOfFirst { position <= it.last }
-        if (word < 0 || to.isEmpty()) return if (to.isEmpty()) 0 else length
+        if (word < 0 || to.isEmpty()) return if (to.isEmpty()) 0 else targetText.length
         val target = to[minOf(word, to.lastIndex)]
         val offset = (position - from[word].first).coerceAtLeast(0)
+        if (offset == 1 && !sourceText.substring(from[word]).equals(targetText.substring(target), ignoreCase = true)) return target.first
         return if (offset <= target.last - target.first) target.first + offset else target.first
     }
 

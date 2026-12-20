@@ -50,7 +50,7 @@ import kotlin.math.roundToInt
  * sung over a grid), its chords in the reader's notation, and edited in place: selecting its words types into them
  * ([editing], the caret at the character selected, what is typed handed to [typing], [WrittenLineTyping]), selecting a
  * chord, an annotation, or a chord row's mark opens it ([onChordClicked], [lyricChordPlaceOf]), selecting the chord row
- * anywhere else a place to add one there (its bracket null), and a chord or mark dragged sideways ([lyricLineGestures])
+ * anywhere else a place to add one there (its bracket null), at a word's start where the press is a letter off it, and a chord or mark dragged sideways ([lyricLineGestures])
  * leaves its place, following the finger, and is dropped where its first character then stands ([onChordMoved],
  * [onMarkMoved]), so it keeps its column over the syllable it lands on (between two tokens, on a chord row holding
  * marks); a screen reader is offered the same ([lyricLineSemantics], [onChordRemoved]). A chord row holding marks,
@@ -198,7 +198,7 @@ private fun onLineTapped(
     when {
         areWordsEditable && isOverWords -> position?.let { editing.start(line, it) }
         chord != null -> onChordClicked(lyricChordPlaceOf(line, lyrics, chord))
-        areWordsEditable -> position?.let { onChordClicked(LyricChordPlace(line, null, it, null)) }
+        areWordsEditable -> position?.let { onChordClicked(LyricChordPlace(line, null, ChordProLyricChords.pressedPlaceOf(lyrics, it), null)) }
         // A row of marks is selected, the place pressed where its Chord adds one.
         else -> editing.start(line, position ?: lyrics.text.length)
     }

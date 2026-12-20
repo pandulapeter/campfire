@@ -104,6 +104,16 @@ class ChordProLyricChordsTest {
     }
 
     @Test
+    fun `a press within a letter of a word’s start is meant for it and one farther in for its own letter`() {
+        val lyrics = ChordProParser.parseLyrics("One [G]for a summer")
+        assertEquals(listOf(0, 0, 2), (0..2).map { ChordProLyricChords.pressedPlaceOf(lyrics, it) })
+        // Where a chord stands at the start already, the letter pressed is the one meant.
+        assertEquals(listOf(3, 4, 5), (3..5).map { ChordProLyricChords.pressedPlaceOf(lyrics, it) })
+        assertEquals(listOf(8, 8, 8, 10, 10, 12), listOf(7, 8, 9, 10, 11, 12).map { ChordProLyricChords.pressedPlaceOf(lyrics, it) })
+        assertEquals(lyrics.text.length, ChordProLyricChords.pressedPlaceOf(lyrics, lyrics.text.length))
+    }
+
+    @Test
     fun `a chord steps one word at a time and no further than the line’s words`() {
         val lyrics = ChordProParser.parseLyrics("[G]Paper  boat on[C]ward")
         assertEquals(7, ChordProLyricChords.wordStepOf(lyrics, 0, isForward = true))
