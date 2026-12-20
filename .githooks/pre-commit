@@ -14,8 +14,9 @@ set -e
 . "$(dirname "$0")/lib.sh"
 sweep_dead_worktrees
 fast_checks
-# Spotless, the unit tests, and the UI tests of the packages the commit changes (lib.sh's ui_test_args) need Gradle, so
-# they run only when the commit stages more than Markdown. Gradle reruns only the modules a change reaches: a few seconds
+# Spotless, the unit tests, the UI tests of the packages the commit changes (lib.sh's ui_test_args), and the web
+# compilation of the common tests it changes (wasm_test_tasks) need Gradle, so they run only when the commit stages more
+# than Markdown. Gradle reruns only the modules a change reaches: a few seconds
 # when none, under a minute for :presentation, a minute or two more for a screen's UI tests. The rest of the UI tests
 # take minutes and stay in CI. Git holds the checkout's index lock for as long as this hook runs, so a tree .githooks/verify already
 # checked is not built again: the lock is then held for seconds rather than for a build. Anything else is built here,

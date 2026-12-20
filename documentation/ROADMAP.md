@@ -44,9 +44,6 @@ What's planned for Campfire, grouped by area.
 - **Resuming a backing from Android's notification, lock screen, or headphones**: Pause there keeps the backing's place
   but ends the media session, so nothing is left to press to resume it. Keeping the session paused with a Play action
   that resumes the backing would fix it, if a paused session is wanted (`CampfireMetronomeService` has no paused state).
-- **The pre-commit build compiles tests for the desktop JVM only**, so a common test that compiles there but not on the
-  web or iOS reaches CI (`String(CharArray)` on 20 December 2026): compiling the changed modules'
-  `compileTestKotlinWasmJs` in `.githooks` would catch it before the commit.
 
 ## Long-term
 

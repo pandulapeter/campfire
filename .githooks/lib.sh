@@ -125,12 +125,27 @@ ui_test_args() {
     done
 }
 
-# Spotless, the unit tests, and the UI tests of the packages the given files change, in one queued Gradle run.
+# The web build's compilation of the common tests of the modules whose commonTest the given files change. desktopTest
+# compiles a common test for the JVM alone, where a call the web and iOS lack (`String(CharArray)`) still compiles, and
+# such a test failed only in CI; the web's compiler, which every machine has, refuses it as the iOS one does. A change
+# to no common test compiles nothing more, and a module's own code is left to CI, since compiling it for the web would
+# cost every commit.
+wasm_test_tasks() {
+    for module in $(echo "$1" | sed -nE 's#^(.+)/src/commonTest/.+$#\1#p' | sort -u); do
+        if [ -f "$module/build.gradle.kts" ]; then
+            printf ' :%s:compileTestKotlinWasmJs' "$(echo "$module" | tr / :)"
+        fi
+    done
+}
+
+# Spotless, the unit tests, the UI tests of the packages the given files change, and the web compilation of the common
+# tests they change, in one queued Gradle run.
 gradle_checks() {
     tests=$(ui_test_args "$1")
     if [ -n "$tests" ]; then
         echo "Running the UI tests of the changed packages:$(echo "$tests" | sed 's/ --tests [^ ]*\./ /g')"
     fi
-    # shellcheck disable=SC2086 # the test filters are one word each, split on purpose
-    gradle_queued spotlessCheck desktopTest ${tests:+:tools:screenshots:test} $tests --quiet
+    wasm=$(wasm_test_tasks "$1")
+    # shellcheck disable=SC2086 # the test filters and tasks are one word each, split on purpose
+    gradle_queued spotlessCheck desktopTest ${tests:+:tools:screenshots:test} $tests $wasm --quiet
 }
