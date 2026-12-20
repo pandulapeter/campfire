@@ -15,10 +15,7 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,7 +23,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.pluralTextResource
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
@@ -43,9 +39,11 @@ import com.pandulapeter.campfire.presentation.resources.backing_sung_similar
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.visual_content_tab_for
 import com.pandulapeter.campfire.presentation.resources.visual_content_tune_for
+import com.pandulapeter.campfire.presentation.ui.components.ActionListItem
 import com.pandulapeter.campfire.presentation.ui.components.RadioListItem
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * What a lyric section's sheet on the editor's Visual pane says of its backing: **Sung over** (No backing first, then
@@ -93,20 +91,18 @@ internal fun SungSectionContent(
 }
 
 /**
- * The one button under the choices that makes bars of the part's chords: Add backing while it plays nothing, New bars
- * while it plays something, one turning into the other as a pick changes which (a crossfade in one place, never two
- * buttons). None without chords.
+ * The one row under the choices, a list item as they are with a plus where they have a radio button, that makes bars
+ * of the part's chords: Add backing while it plays nothing, New bars while it plays something, one turning into the
+ * other as a pick changes which (a crossfade in one place, never two rows). None without chords.
  */
 @Composable
 private fun BarsAction(isShown: Boolean, isPlaying: Boolean, onBackingAdded: () -> Unit, onNewBars: () -> Unit) = AnimatedVisibility(visible = isShown) {
     AnimatedContent(targetState = isPlaying, transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) }) { isNew ->
-        Box(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
-            SectionAction(
-                icon = Res.drawable.ic_add,
-                label = if (isNew) Res.string.backing_new_bars else Res.string.backing_add,
-                onClick = if (isNew) onNewBars else onBackingAdded,
-            )
-        }
+        ActionListItem(
+            title = stringResource(if (isNew) Res.string.backing_new_bars else Res.string.backing_add),
+            icon = painterResource(Res.drawable.ic_add),
+            onClick = if (isNew) onNewBars else onBackingAdded,
+        )
     }
 }
 
