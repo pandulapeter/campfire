@@ -11,7 +11,9 @@ package com.pandulapeter.campfire.presentation.ui.backing
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -29,11 +31,13 @@ import com.pandulapeter.campfire.presentation.resources.backing_mix_song
 import com.pandulapeter.campfire.presentation.resources.backing_tabs
 import com.pandulapeter.campfire.presentation.resources.metronome_volume
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.tuner_reference_pitch
 import com.pandulapeter.campfire.presentation.resources.tuner_reference_pitch_increase
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.openBacking
 import com.pandulapeter.campfire.screenshots.openSettingsTab
+import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.openTuner
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -99,6 +103,18 @@ internal class BackingPageTest {
         waitUntil(timeoutMillis = SHEET_TIMEOUT_MILLIS) { onAllNodes(band and inSheet).fetchSemanticsNodes().isNotEmpty() }
         onNode(song and inSheet).assertDoesNotExist()
         onNode(tabs and inSheet).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the Preferences sheet of a song mixes the song’s own parts beside the band`() = runAppTest {
+        openSong()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.settings_preferences)) and hasClickAction())
+        tap(hasContentDescription(string(Res.string.backing)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
+        val inSheet = hasAnyAncestor(isDialog())
+        onNode(hasText(string(Res.string.backing_mix_band)) and inSheet).performScrollTo().assertExists()
+        onNode(hasText(string(Res.string.backing_mix_song)) and inSheet).performScrollTo().assertExists()
+        onNode(hasText(string(Res.string.backing_tabs)) and isToggleable() and inSheet).performScrollTo().assertExists()
     }
 
     private fun AppTestScope.storedDrums() = storedPreferences()["backingMixer"]?.jsonObject?.get(BackingMixKind.DRUMS.id)?.jsonObject
