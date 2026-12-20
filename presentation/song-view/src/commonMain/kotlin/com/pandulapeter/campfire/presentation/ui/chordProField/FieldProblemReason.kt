@@ -30,12 +30,15 @@ import com.pandulapeter.campfire.presentation.resources.field_problem_shadowed_g
 import com.pandulapeter.campfire.presentation.resources.field_problem_shadowed_style
 import com.pandulapeter.campfire.presentation.resources.field_problem_stray_attribute
 import com.pandulapeter.campfire.presentation.resources.field_problem_sung_chords_unmatched
+import com.pandulapeter.campfire.presentation.resources.field_problem_tab_without_bar_lines
 import com.pandulapeter.campfire.presentation.resources.field_problem_unclosed_quote
 import com.pandulapeter.campfire.presentation.resources.field_problem_uneven_bar
+import com.pandulapeter.campfire.presentation.resources.field_problem_uneven_tab_bar_lines
 import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_grid
 import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_style
 import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_instrument
 import com.pandulapeter.campfire.presentation.resources.field_problem_unknown_tune_instrument
+import com.pandulapeter.campfire.presentation.resources.field_problem_unnamed_tab_strings
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_cell
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_meter
 import com.pandulapeter.campfire.presentation.resources.field_problem_unreadable_step
@@ -74,6 +77,9 @@ internal fun FieldProblem.Reason.text() = when (this) {
             ChordProProblem.Kind.UNKNOWN_STYLE -> Res.string.field_problem_unknown_style
             ChordProProblem.Kind.SHADOWED_STYLE -> Res.string.field_problem_shadowed_style
             ChordProProblem.Kind.UNREADABLE_TAB_BAR -> Res.string.field_problem_unreadable_tab_bar
+            ChordProProblem.Kind.TAB_WITHOUT_BAR_LINES -> Res.string.field_problem_tab_without_bar_lines
+            ChordProProblem.Kind.UNEVEN_TAB_BAR_LINES -> Res.string.field_problem_uneven_tab_bar_lines
+            ChordProProblem.Kind.UNNAMED_TAB_STRINGS -> Res.string.field_problem_unnamed_tab_strings
             ChordProProblem.Kind.UNSETTLED_TAB_TUNING -> Res.string.field_problem_unsettled_tab_tuning
             ChordProProblem.Kind.PLAIN_TAB_REPEAT -> Res.string.field_problem_plain_tab_repeat
         },

@@ -1457,8 +1457,11 @@
     <string name="field_problem_shadowed_grid">Siatka powyżej ma już tę nazwę, więc części grane na niej dostają tamtą. Zmień nazwę jednej z nich.</string>
     <string name="field_problem_unknown_style">Żaden styl nie ma tej nazwy, więc zamiast niego gra automatyczny.</string>
     <string name="field_problem_shadowed_style">Styl powyżej ma już tę nazwę, więc ten nigdy nie gra. Zmień jego nazwę.</string>
-    <string name="field_problem_unreadable_tab_bar">Nuty tego taktu nie wypadają na żaden równy podział taktu, więc brzmią tylko jego akordy.</string>
-    <string name="field_problem_unsettled_tab_tuning">Żaden instrument nie ma tylu strun, więc nic nie mówi, jak brzmią te nuty, i pozostają ciche.</string>
+    <string name="field_problem_unreadable_tab_bar">Nuty nie są tu rozmieszczone równo, więc nic nie mówi, kiedy je zagrać. Daj każdej mierze taktu tyle samo kresek.</string>
+    <string name="field_problem_tab_without_bar_lines">Nie ma tu kresek taktowych, więc nic nie mówi, gdzie zaczyna się każdy takt. Dodaj | między taktami na każdej strunie.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Kreski taktowe nie na wszystkich strunach są pod sobą, więc nuty też mogą nie być. Dodawaj lub usuwaj kreski, aż się wyrównają.</string>
+    <string name="field_problem_unsettled_tab_tuning">Żaden instrument nie ma tylu strun, więc nic nie mówi, jak brzmią te nuty. Zapisz wszystkie struny, nawet te bez nut.</string>
+    <string name="field_problem_unnamed_tab_strings">Tylko niektóre struny są nazwane, więc nic nie mówi, jak nastrojone są pozostałe. Nazwij każdą strunę przed jej pierwszym znakiem |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire nie odczytuje tego powtórzenia w tabulaturze, więc gra je jak zwykłą kreskę taktową.</string>
 
     <!-- Song details screen -->
@@ -2126,6 +2129,18 @@
     <string name="backing_tab_played">Graj w piosence</string>
     <string name="backing_tab_not_played">Nie grana w piosence</string>
     <string name="backing_tab_played_choose">Wybierz, czy piosenka gra tę tabulaturę</string>
+    <string name="tab_silent">Nie gra</string>
+    <string name="tab_silent_reasons">Dlaczego nuty nie brzmią</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Takt %1$s</item>
+        <item quantity="few">Takty %1$s</item>
+        <item quantity="other">Takty %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">System %1$s</item>
+        <item quantity="few">Systemy %1$s</item>
+        <item quantity="other">Systemy %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Domyślny · Automatyczny</string>
     <string name="backing_songs_style_choose">Wybierz</string>
     <string name="backing_songs_style_choose_label">Wybierz styl domyślny piosenki</string>

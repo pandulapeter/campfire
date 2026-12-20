@@ -1464,8 +1464,11 @@
     <string name="field_problem_shadowed_grid">לרשת שמופיעה מעל כבר יש השם הזה, ולכן חלקים שמנוגנים עליה מקבלים אותה. שנו את שמה של אחת מהן.</string>
     <string name="field_problem_unknown_style">אין סגנון בשם הזה, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
     <string name="field_problem_shadowed_style">לסגנון שמופיע מעל כבר יש את השם הזה, ולכן הסגנון הזה לעולם לא מתנגן. שנו את שמו.</string>
-    <string name="field_problem_unreadable_tab_bar">התווים של התיבה הזאת לא נופלים על חלוקה שווה של התיבה, ולכן מתנגנים רק האקורדים שלה.</string>
-    <string name="field_problem_unsettled_tab_tuning">לאף כלי אין כל כך הרבה מיתרים, ולכן שום דבר לא אומר איך התווים האלה נשמעים, והם נשארים שקטים.</string>
+    <string name="field_problem_unreadable_tab_bar">הרווחים בין התווים כאן לא שווים, ולכן שום דבר לא אומר מתי לנגן אותם. כתבו בכל פעמה של התיבה אותו מספר מקפים.</string>
+    <string name="field_problem_tab_without_bar_lines">אין כאן קווי תיבה, ולכן שום דבר לא אומר איפה כל תיבה מתחילה. הוסיפו | בין התיבות בכל מיתר.</string>
+    <string name="field_problem_uneven_tab_bar_lines">קווי התיבה לא נמצאים זה מתחת לזה בכל המיתרים, ולכן אולי גם התווים לא. הוסיפו או הסירו מקפים עד שיתיישרו.</string>
+    <string name="field_problem_unsettled_tab_tuning">לאף כלי אין מספר כזה של מיתרים, ולכן שום דבר לא אומר איך התווים האלה נשמעים. כתבו את כל המיתרים, גם כאלה בלי תווים.</string>
+    <string name="field_problem_unnamed_tab_strings">רק לחלק מהמיתרים יש שם, ולכן שום דבר לא אומר איך האחרים מכוונים. כתבו את שם כל מיתר לפני ה-| הראשון שלו.</string>
     <string name="field_problem_plain_tab_repeat">Campfire לא קורא את החזרה הזאת בטאב, ולכן היא מתנגנת כקו תיבה רגיל.</string>
 
     <!-- Song details screen -->
@@ -2136,6 +2139,18 @@
     <string name="backing_tab_played">לנגן בשיר</string>
     <string name="backing_tab_not_played">לא מנוגן בשיר</string>
     <string name="backing_tab_played_choose">בחירה אם הטאב הזה מנוגן בשיר</string>
+    <string name="tab_silent">שקט</string>
+    <string name="tab_silent_reasons">למה תווים לא נשמעים</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">תיבה %1$s</item>
+        <item quantity="two">תיבות %1$s</item>
+        <item quantity="other">תיבות %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">מערכת %1$s</item>
+        <item quantity="two">מערכות %1$s</item>
+        <item quantity="other">מערכות %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">ברירת מחדל · אוטומטי</string>
     <string name="backing_songs_style_choose">בחירה</string>
     <string name="backing_songs_style_choose_label">בחירת סגנון ברירת המחדל של השיר</string>

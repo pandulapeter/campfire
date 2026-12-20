@@ -69,6 +69,8 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.HEADER_VERT
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.songView.HEADER_ELEVATION
 import com.pandulapeter.campfire.presentation.ui.songView.HEADER_HORIZONTAL_PADDING
+import com.pandulapeter.campfire.presentation.ui.songView.LocalTabProblems
+import com.pandulapeter.campfire.presentation.ui.songView.at
 import com.pandulapeter.campfire.presentation.ui.songView.sectionContainerColor
 import org.jetbrains.compose.resources.painterResource
 
@@ -138,7 +140,7 @@ internal fun SectionHead(
     backingOffer: BackingOffer? = null,
 ) {
     // Composed for a part that can be given backing too, so that the play and style chips travel in as it lands.
-    val hasControls = LocalGridBacking.current != null && (place != null || backingOffer != null)
+    val hasControls = LocalGridBacking.current != null && (place != null || backingOffer != null) || LocalTabProblems.current.at(place).isNotEmpty()
     val isNarrow = isSectionHeadNarrow()
     SectionName(
         // As far from what comes before it as song details keeps its sections apart, and its header from its content, so

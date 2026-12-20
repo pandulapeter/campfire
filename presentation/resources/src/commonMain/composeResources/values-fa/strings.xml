@@ -1420,8 +1420,11 @@
     <string name="field_problem_shadowed_grid">جدولی در بالا همین نام را دارد، پس بخش‌هایی که روی آن نواخته می‌شوند همان را می‌گیرند. نام یکی را تغییر دهید.</string>
     <string name="field_problem_unknown_style">هیچ سبکی این نام را ندارد، پس سبک خودکار به‌جایش نواخته می‌شود.</string>
     <string name="field_problem_shadowed_style">سبکی در بالا همین نام را دارد، پس این یکی هرگز نواخته نمی‌شود. نامش را تغییر دهید.</string>
-    <string name="field_problem_unreadable_tab_bar">نت‌های این میزان روی هیچ تقسیم یکسانی از میزان نمی‌افتند، پس فقط آکوردهایش نواخته می‌شوند.</string>
-    <string name="field_problem_unsettled_tab_tuning">هیچ سازی این تعداد سیم ندارد، پس هیچ چیز نمی‌گوید این نت‌ها چه صدایی دارند و بی‌صدا می‌مانند.</string>
+    <string name="field_problem_unreadable_tab_bar">فاصلهٔ نت‌ها در اینجا یکسان نیست، پس هیچ چیز نمی‌گوید چه زمانی نواخته شوند. برای هر ضرب میزان تعداد خط تیرهٔ برابر بگذارید.</string>
+    <string name="field_problem_tab_without_bar_lines">اینجا خط میزانی نیست، پس هیچ چیز نمی‌گوید هر میزان از کجا شروع می‌شود. روی هر سیم بین میزان‌ها یک | بگذارید.</string>
+    <string name="field_problem_uneven_tab_bar_lines">خط‌های میزان در همهٔ سیم‌ها زیر هم نیستند، پس شاید نت‌ها هم نباشند. خط تیره اضافه یا کم کنید تا زیر هم قرار بگیرند.</string>
+    <string name="field_problem_unsettled_tab_tuning">هیچ سازی این تعداد سیم ندارد، پس هیچ چیز نمی‌گوید این نت‌ها چه صدایی دارند. همهٔ سیم‌ها را بنویسید، حتی سیم‌های بدون نت.</string>
+    <string name="field_problem_unnamed_tab_strings">فقط نام بعضی از سیم‌ها نوشته شده، پس هیچ چیز نمی‌گوید بقیه چطور کوک شده‌اند. نام هر سیم را پیش از اولین | آن بنویسید.</string>
     <string name="field_problem_plain_tab_repeat">Campfire این تکرار را در تبلچر نمی‌خواند، پس به‌صورت خط میزان ساده نواخته می‌شود.</string>
 
     <!-- Song details screen -->
@@ -2078,6 +2081,16 @@
     <string name="backing_tab_played">نواختن در آهنگ</string>
     <string name="backing_tab_not_played">در آهنگ نواخته نمی‌شود</string>
     <string name="backing_tab_played_choose">انتخاب کنید آهنگ این تبلچر را بنوازد یا نه</string>
+    <string name="tab_silent">بی‌صدا</string>
+    <string name="tab_silent_reasons">چرا نت‌ها بی‌صدا هستند</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">میزان %1$s</item>
+        <item quantity="other">میزان‌های %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">حامل %1$s</item>
+        <item quantity="other">حامل‌های %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">پیش‌فرض · خودکار</string>
     <string name="backing_songs_style_choose">انتخاب</string>
     <string name="backing_songs_style_choose_label">انتخاب سبک پیش‌فرض آهنگ</string>

@@ -37,7 +37,8 @@
 - `ChordProTabPlayback.tabsOf` reads the song as parsed, never moved for a reader: a tab is heard as written, on its own
   instrument, in its system's tuning (`ChordProTabRetuner.systemsOf`, the one reading the retuning uses). Its rules are
   the object's KDoc; **a bar the columns do not settle (`TabBarLattice`) plays no notes** but keeps its length and chords,
-  so a sloppy tab is silent rather than wrong.
+  so a sloppy tab is silent rather than wrong. Why is `TabSilence`, the one source of every explanation; the Text pane
+  marks only tabs that play (`TabProblems`), the Visual pane's chip explains every one, and song details none.
 - `{x_campfire_tab: play="false"}` and a style line inside a tab are read into every line of it
   (`ChordProLine.Tab.isPlayed`, `style`) wherever they stand in it, never into the metadata; one outside a tab, or in a
   tab holding no line, says nothing. **A tab plays at its place by default**; `play="false"` leaves it a demonstration,

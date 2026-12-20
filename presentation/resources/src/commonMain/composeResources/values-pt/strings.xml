@@ -1411,8 +1411,11 @@
     <string name="field_problem_shadowed_grid">Uma grade mais acima já tem este nome, por isso as partes tocadas sobre ele usam essa. Renomeie uma delas.</string>
     <string name="field_problem_unknown_style">Nenhum estilo tem este nome, por isso toca o automático no seu lugar.</string>
     <string name="field_problem_shadowed_style">Um estilo mais acima já tem este nome, por isso este nunca toca. Mude-lhe o nome.</string>
-    <string name="field_problem_unreadable_tab_bar">As notas deste compasso não caem em nenhuma divisão regular do compasso, por isso só soam os seus acordes.</string>
-    <string name="field_problem_unsettled_tab_tuning">Nenhum instrumento tem tantas cordas, por isso nada diz como soam estas notas, e elas ficam em silêncio.</string>
+    <string name="field_problem_unreadable_tab_bar">As notas aqui não estão espaçadas por igual, por isso nada diz quando tocá-las. Dê a cada tempo do compasso o mesmo número de hífenes.</string>
+    <string name="field_problem_tab_without_bar_lines">Não há barras de compasso aqui, por isso nada diz onde começa cada compasso. Adicione um | entre os compassos em todas as cordas.</string>
+    <string name="field_problem_uneven_tab_bar_lines">As barras de compasso não estão alinhadas em todas as cordas, por isso talvez as notas também não. Adicione ou retire hífenes até coincidirem.</string>
+    <string name="field_problem_unsettled_tab_tuning">Nenhum instrumento tem tantas cordas, por isso nada diz como soam estas notas. Escreva todas as cordas, mesmo as que não têm notas.</string>
+    <string name="field_problem_unnamed_tab_strings">Só algumas cordas têm nome, por isso nada diz como estão afinadas as outras. Escreva o nome de cada corda antes do seu primeiro |.</string>
     <string name="field_problem_plain_tab_repeat">O Campfire não lê esta repetição numa tablatura, por isso ela soa como uma simples barra de compasso.</string>
 
     <!-- Song details screen -->
@@ -2068,6 +2071,16 @@
     <string name="backing_tab_played">Tocar na música</string>
     <string name="backing_tab_not_played">Não tocada na música</string>
     <string name="backing_tab_played_choose">Escolher se a música toca esta tablatura</string>
+    <string name="tab_silent">Sem som</string>
+    <string name="tab_silent_reasons">Por que as notas não soam</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Compasso %1$s</item>
+        <item quantity="other">Compassos %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">Sistema %1$s</item>
+        <item quantity="other">Sistemas %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Padrão · Automático</string>
     <string name="backing_songs_style_choose">Escolher</string>
     <string name="backing_songs_style_choose_label">Escolher o estilo padrão da música</string>

@@ -1462,8 +1462,11 @@
     <string name="field_problem_shadowed_grid">Tento název už má mřížka výše, a tak části, které se na něj hrají, dostanou tu. Jednu z nich přejmenujte.</string>
     <string name="field_problem_unknown_style">Žádný styl nemá tento název, a tak místo něj hraje automatický.</string>
     <string name="field_problem_shadowed_style">Tento název už má styl výše, a tak tento nikdy nehraje. Přejmenujte ho.</string>
-    <string name="field_problem_unreadable_tab_bar">Noty tohoto taktu nepadají na žádné rovnoměrné dělení taktu, takže zní jen jeho akordy.</string>
-    <string name="field_problem_unsettled_tab_tuning">Žádný nástroj nemá tolik strun, takže nic neříká, jak tyto noty znějí, a zůstávají tiché.</string>
+    <string name="field_problem_unreadable_tab_bar">Noty tu nejsou rovnoměrně rozmístěné, takže nic neříká, kdy se mají hrát. Dejte každé době taktu stejný počet pomlček.</string>
+    <string name="field_problem_tab_without_bar_lines">Nejsou tu žádné taktové čáry, takže nic neříká, kde začíná který takt. Přidejte mezi takty na každé struně znak |.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Taktové čáry nejsou na všech strunách pod sebou, takže nemusí být ani noty. Přidávejte nebo odebírejte pomlčky, dokud nebudou zarovnané.</string>
+    <string name="field_problem_unsettled_tab_tuning">Žádný nástroj nemá tolik strun, takže nic neříká, jak tyto noty znějí. Napište všechny struny, i ty bez not.</string>
+    <string name="field_problem_unnamed_tab_strings">Pojmenované jsou jen některé struny, takže nic neříká, jak jsou naladěné ostatní. Pojmenujte každou strunu před jejím prvním znakem |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire toto opakování v tabulatuře nečte, takže se hraje jako obyčejná taktová čára.</string>
 
     <!-- Song details screen -->
@@ -2132,6 +2135,18 @@
     <string name="backing_tab_played">Hrát v písni</string>
     <string name="backing_tab_not_played">Nehraje se v písni</string>
     <string name="backing_tab_played_choose">Vyber, zda píseň tuto tabulaturu hraje</string>
+    <string name="tab_silent">Nehraje</string>
+    <string name="tab_silent_reasons">Proč noty neznějí</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Takt %1$s</item>
+        <item quantity="few">Takty %1$s</item>
+        <item quantity="other">Takty %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">Osnova %1$s</item>
+        <item quantity="few">Osnovy %1$s</item>
+        <item quantity="other">Osnovy %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Výchozí · Automatický</string>
     <string name="backing_songs_style_choose">Vybrat</string>
     <string name="backing_songs_style_choose_label">Vybrat výchozí styl písně</string>

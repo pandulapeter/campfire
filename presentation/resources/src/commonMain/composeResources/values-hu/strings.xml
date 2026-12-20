@@ -1409,8 +1409,11 @@
     <string name="field_problem_shadowed_grid">Egy fentebbi rácsnak már ez a neve, ezért a rajta játszott részek azt kapják. Nevezd át az egyiket.</string>
     <string name="field_problem_unknown_style">Nincs ilyen nevű stílus, ezért helyette az automatikus szól.</string>
     <string name="field_problem_shadowed_style">Egy fentebbi stílusnak már ez a neve, ezért ez soha nem szól. Nevezd át.</string>
-    <string name="field_problem_unreadable_tab_bar">Ennek az ütemnek a hangjai nem esnek az ütem egyenletes felosztására, ezért csak az akkordjai szólnak.</string>
-    <string name="field_problem_unsettled_tab_tuning">Egyik hangszernek sincs ennyi húrja, így semmi sem mondja meg, hogyan szólnak ezek a hangok, ezért némák maradnak.</string>
+    <string name="field_problem_unreadable_tab_bar">A hangok itt nem egyenletes távolságra állnak, így semmi sem mondja meg, mikor kell őket játszani. Írj az ütem minden ütéséhez ugyanannyi kötőjelet.</string>
+    <string name="field_problem_tab_without_bar_lines">Itt nincsenek ütemvonalak, így semmi sem mondja meg, hol kezdődnek az ütemek. Írj egy | jelet az ütemek közé minden húron.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Az ütemvonalak nem minden húron vannak egymás alatt, így lehet, hogy a hangok sem. Adj hozzá vagy vegyél el kötőjeleket, amíg egymás alá nem kerülnek.</string>
+    <string name="field_problem_unsettled_tab_tuning">Egyik hangszernek sincs ennyi húrja, így semmi sem mondja meg, hogyan szólnak ezek a hangok. Írd le az összes húrt, azt is, amelyiken nincs hang.</string>
+    <string name="field_problem_unnamed_tab_strings">Csak néhány húrnak van neve, így semmi sem mondja meg, hogyan vannak hangolva a többiek. Írd oda minden húr nevét az első | jele elé.</string>
     <string name="field_problem_plain_tab_repeat">A Campfire nem olvassa ezt az ismétlést a tabban, ezért sima ütemvonalként szól.</string>
 
     <!-- Song details screen -->
@@ -2066,6 +2069,16 @@
     <string name="backing_tab_played">Lejátszás a dalban</string>
     <string name="backing_tab_not_played">Nem szól a dalban</string>
     <string name="backing_tab_played_choose">Válaszd ki, szóljon-e ez a tab a dalban</string>
+    <string name="tab_silent">Néma</string>
+    <string name="tab_silent_reasons">Miért némák a hangok</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">%1$s. ütem</item>
+        <item quantity="other">%1$s. ütem</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">%1$s. sor</item>
+        <item quantity="other">%1$s. sor</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Alapértelmezett · Automatikus</string>
     <string name="backing_songs_style_choose">Kiválasztás</string>
     <string name="backing_songs_style_choose_label">A dal alapértelmezett stílusának kiválasztása</string>

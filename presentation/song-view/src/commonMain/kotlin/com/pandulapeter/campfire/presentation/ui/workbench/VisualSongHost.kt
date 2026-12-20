@@ -52,6 +52,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.GridBacking
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBackingFollower
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.songView.LocalTabProblems
 import com.pandulapeter.campfire.presentation.ui.songView.LocalTuneNotesHeard
 import com.pandulapeter.campfire.presentation.ui.songView.TuneBeatHeard
 import com.pandulapeter.campfire.presentation.ui.songView.rememberWhileEqual
@@ -69,7 +70,9 @@ import com.pandulapeter.campfire.presentation.ui.visual.LocalVisualPagePlace
 import com.pandulapeter.campfire.presentation.ui.visual.VisualPagePlace
 import com.pandulapeter.campfire.presentation.ui.visual.partOfSection
 import androidx.compose.runtime.DisposableEffect
+import com.pandulapeter.campfire.chordpro.edit.TabProblem
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSong
 import com.pandulapeter.campfire.presentation.ui.visual.VisualItemActions
@@ -187,6 +190,7 @@ internal fun VisualSongHost(
     val pageFollow = rememberPageFollow(sectionDragScroll, editing, isFollowing = gridBacking != null)
     CompositionLocalProvider(
         LocalGridBacking provides gridBacking,
+        LocalTabProblems provides rememberTabProblems(reading, session.tabs.takeIf { isBackingShown }),
         LocalTuneNotesHeard provides tuneNotesHeard,
         LocalBackingFollower provides follower,
         LocalVisualBackingFollow provides pageFollow,
@@ -439,6 +443,11 @@ private fun rememberGridBacking(
     }
     return backing to rememberTuneNotesHeard(backing, grids?.tunes.orEmpty(), grids?.tuneTexts.orEmpty())
 }
+
+/** Why the tabs of [reading] are silent for [player] ([LocalTabProblems]), none without it (the backing not shown). */
+@Composable
+private fun rememberTabProblems(reading: BackingDraftReading, player: TabPlayer?): Map<Int, List<TabProblem>> =
+    rememberWhileEqual(remember(reading, player) { if (player == null) emptyMap() else TabProblem.problemsIn(reading.song, player) })
 
 private val NOTHING_SUNG = SongSungLines(emptyMap())
 

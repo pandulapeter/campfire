@@ -31,8 +31,8 @@ import com.pandulapeter.campfire.chordpro.model.TabTuning
  *   what a play's bars are for a tab, read by the backing as a grid's.
  * @property tuning The strings of its system as it is written, or null where nothing settles them: its notes are then
  *   none, since nothing says what they sound.
- * @property isReadable Whether its columns settle when each note is played; one they do not plays no notes but keeps its
- *   length and its chords.
+ * @property silences Why its notes stay silent, what they are ([tuning] null) before when they play, none where they
+ *   sound; a silent bar keeps its length and its chords.
  * @property keyChange The semitones a `{transpose}` after the song has begun moves it by where it is written
  *   ([com.pandulapeter.campfire.chordpro.model.ChordProBlock.Transpose]), in neither its notes nor its [chords], which are
  *   as written: whoever plays them adds it ([PlayableTab.withChordsMovedBy]).
@@ -46,9 +46,13 @@ public data class TabPlayedBar(
     val moments: List<TabMoment>,
     val chords: GridPlayedBar,
     val tuning: TabTuning?,
-    val isReadable: Boolean,
+    val silences: List<TabSilence>,
     val keyChange: Int = 0,
-)
+) {
+
+    /** Whether its columns settle when each note is played. */
+    val isReadable: Boolean get() = silences.all { it == TabSilence.STRING_COUNT || it == TabSilence.STRING_NAMES }
+}
 
 /**
  * The column where at least one fret number of a bar starts, [step] steps of [TabPlayedBar.steps] into the bar (an exact

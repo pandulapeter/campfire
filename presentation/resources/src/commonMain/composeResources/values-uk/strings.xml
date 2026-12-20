@@ -1466,8 +1466,11 @@
     <string name="field_problem_shadowed_grid">Сітка вище вже має цю назву, тож частини, що грають на ній, отримують ту. Перейменуйте одну з них.</string>
     <string name="field_problem_unknown_style">Жоден стиль не має такої назви, тож замість нього грає автоматичний.</string>
     <string name="field_problem_shadowed_style">Стиль вище вже має цю назву, тож цей ніколи не грає. Перейменуйте його.</string>
-    <string name="field_problem_unreadable_tab_bar">Ноти цього такту не припадають на жоден рівномірний поділ такту, тож звучать лише його акорди.</string>
-    <string name="field_problem_unsettled_tab_tuning">Жоден інструмент не має стільки струн, тож ніщо не каже, як звучать ці ноти, і вони мовчать.</string>
+    <string name="field_problem_unreadable_tab_bar">Ноти тут розставлені нерівномірно, тож ніщо не каже, коли їх грати. Дайте кожній долі такту однакову кількість дефісів.</string>
+    <string name="field_problem_tab_without_bar_lines">Тут немає тактових рисок, тож ніщо не каже, де починається кожен такт. Додайте | між тактами на кожній струні.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Тактові риски не на всіх струнах стоять одна під одною, тож, можливо, і ноти теж. Додавайте або прибирайте дефіси, доки вони не вирівняються.</string>
+    <string name="field_problem_unsettled_tab_tuning">Жоден інструмент не має стільки струн, тож ніщо не каже, як звучать ці ноти. Запишіть усі струни, навіть ті, що без нот.</string>
+    <string name="field_problem_unnamed_tab_strings">Названо лише деякі струни, тож ніщо не каже, як налаштовані інші. Назвіть кожну струну перед її першою рискою |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire не читає це повторення в табулатурі, тож воно звучить як звичайна тактова риска.</string>
 
     <!-- Song details screen -->
@@ -2139,6 +2142,18 @@
     <string name="backing_tab_played">Грати в пісні</string>
     <string name="backing_tab_not_played">Не грається в пісні</string>
     <string name="backing_tab_played_choose">Вибери, чи пісня грає цю табулатуру</string>
+    <string name="tab_silent">Не звучить</string>
+    <string name="tab_silent_reasons">Чому ноти не звучать</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Такт %1$s</item>
+        <item quantity="few">Такти %1$s</item>
+        <item quantity="other">Такти %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">Рядок %1$s</item>
+        <item quantity="few">Рядки %1$s</item>
+        <item quantity="other">Рядки %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Типовий · Автоматичний</string>
     <string name="backing_songs_style_choose">Вибрати</string>
     <string name="backing_songs_style_choose_label">Вибрати типовий стиль пісні</string>

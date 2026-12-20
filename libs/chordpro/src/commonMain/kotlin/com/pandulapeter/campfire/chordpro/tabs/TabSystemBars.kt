@@ -55,8 +55,9 @@ internal object TabSystemBars {
         var carried: String? = null
         val written = spans.mapIndexed { bar, span ->
             val frets = notes[bar]
-            val lattice = TabBarLattice.of(span.width, frets.map { it.column }.toSet(), resolutions)
-            val isEmptyAndUnplaced = lattice == null && frets.isEmpty()
+            val placed = TabBarLattice.of(span.width, frets.map { it.column }.toSet(), resolutions)
+            val untimed = if (frets.isEmpty()) null else untimedReasonOf(staff, span, isOnlyBar = spans.size == 1, isPlaced = placed != null)
+            val lattice = placed.takeIf { untimed == null }
             val steps = lattice?.steps ?: span.width
             val changes = mutableListOf<Pair<Int, String>>()
             carried?.let { changes += 0 to it }
@@ -84,13 +85,26 @@ internal object TabSystemBars {
                     moments = moments,
                     chords = GridPlayedBar(chords = chords, cells = steps, strokes = null, line = staffLines.first, bar = bar, isTab = true),
                     tuning = system.tuning,
-                    isReadable = lattice != null || isEmptyAndUnplaced,
+                    silences = listOfNotNull(system.unknownTuning, untimed),
                 ),
                 repeatOpening = if (span.opens) TabPlace(staffLines, span.first - 2..span.first - 1) else null,
                 repeatClosing = if (span.closes) TabPlace(staffLines, span.last + 1..span.last + 2) else null,
             )
         }
         return Reading(written, count, held, voltasOf(lines, system, tabLines))
+    }
+
+    /**
+     * Why the notes of the bar at [span] of [staff] say no time, or null where they do: a lattice places them
+     * ([isPlaced]), no string but those that end there has a bar line inside it (a row out of line with the others, whose
+     * notes are then under the wrong ones), and the system's [only bar][isOnlyBar] is closed by a bar line or no wider than
+     * a bar is written. A line of tab with no bar lines holds any number of bars, and would be rushed through in one.
+     */
+    private fun untimedReasonOf(staff: List<String>, span: Span, isOnlyBar: Boolean, isPlaced: Boolean): TabSilence? = when {
+        staff.any { line -> (span.first..minOf(span.last, line.trimEnd().lastIndex - 1)).any { line[it] == BAR } } -> TabSilence.UNEVEN_BAR_LINES
+        isOnlyBar && span.width > WIDEST_UNBARRED && (!isPlaced || staff.none { it.indexOf(BAR, startIndex = span.last + 1) >= 0 }) -> TabSilence.NO_BAR_LINES
+        isPlaced -> null
+        else -> TabSilence.SPACING
     }
 
     /**
@@ -219,6 +233,8 @@ internal object TabSystemBars {
 
     private val Char.isAsciiDigit get() = this in '0'..'9'
 
+    /** The columns of a bar of eighths two columns apart, with room for a pad on either side: one written finer is closed. */
+    private const val WIDEST_UNBARRED = 20
     private const val BAR = '|'
     private const val COLON = ':'
     private const val DASH = '-'

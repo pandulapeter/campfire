@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlayChip
 import com.pandulapeter.campfire.presentation.ui.songView.GridBackingControls
 import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
+import com.pandulapeter.campfire.presentation.ui.songView.TabSilenceChip
 
 /**
  * What a part's head plays and with what, as song details' headings show it ([GridBackingControls]): song details' play
@@ -31,6 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalGridBacking
  * given backing ([place] arriving). A hidden grid has the play button alone ([isHidden]): it plays no style at a place
  * of its own, the parts played over it naming theirs. What a part is played over is never said here but in the head's
  * notes, as a grid's parts are, so that the bars and the style they play in never stand in each other's place.
+ * A tab with silent bars has the chip that says why after them, or in their place ([TabSilenceChip]).
  * Level with the pencil on the head's top line ([isOnOwnLine] false), or on a line of its own under the pill, starting
  * at the pill's edge, where the window is too narrow to keep the name whole beside them ([isSectionHeadNarrow]).
  */
@@ -41,7 +44,7 @@ internal fun SectionHeadControls(
     isHidden: Boolean,
     isOnOwnLine: Boolean,
 ) {
-    val backing = LocalGridBacking.current ?: return
+    val backing = LocalGridBacking.current
     val style = MaterialTheme.typography.titleSmall
     Box(
         // The song details' controls keep a gap before them, the play button alone none.
@@ -50,7 +53,14 @@ internal fun SectionHeadControls(
             .heightIn(min = if (isOnOwnLine) 0.dp else SECTION_HEAD_HEIGHT),
         contentAlignment = Alignment.CenterStart,
     ) {
-        if (isHidden) place?.let { BackingPlayChip(backing = backing, place = it, style = style) } else GridBackingControls(place = place, style = style)
+        if (isHidden) {
+            if (backing != null && place != null) BackingPlayChip(backing = backing, place = place, style = style)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GridBackingControls(modifier = Modifier.weight(1f, fill = false), place = place, style = style)
+                TabSilenceChip(place = place, style = style)
+            }
+        }
     }
 }
 

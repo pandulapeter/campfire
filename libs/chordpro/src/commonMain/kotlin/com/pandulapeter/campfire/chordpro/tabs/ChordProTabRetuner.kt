@@ -154,6 +154,9 @@ internal object ChordProTabRetuner {
         val notation: ChordNotation,
     ) {
 
+        /** Why nothing says which notes its strings are tuned to, or null where their [tuning] is known. */
+        val unknownTuning get() = if (tuning != null) null else if (isUnknown) TabSilence.STRING_COUNT else TabSilence.STRING_NAMES
+
         fun fretsOf(line: Int) = ChordProTabTransposer.fretNumbers(lines[staff[line]].substring(prefixes[line].bodyStart))
 
         /**

@@ -1410,8 +1410,11 @@
     <string name="field_problem_shadowed_grid">Una cuadrícula de más arriba ya tiene este nombre, así que las partes que se tocan sobre él usan esa. Cámbiale el nombre a una de las dos.</string>
     <string name="field_problem_unknown_style">Ningún estilo tiene este nombre, así que en su lugar suena el automático.</string>
     <string name="field_problem_shadowed_style">Un estilo de más arriba ya tiene este nombre, así que este nunca suena. Cámbiale el nombre.</string>
-    <string name="field_problem_unreadable_tab_bar">Las notas de este compás no caen en ninguna división regular del compás, así que solo suenan sus acordes.</string>
-    <string name="field_problem_unsettled_tab_tuning">Ningún instrumento tiene tantas cuerdas, así que nada indica cómo suenan estas notas y quedan en silencio.</string>
+    <string name="field_problem_unreadable_tab_bar">Las notas no están espaciadas por igual, así que nada indica cuándo tocarlas. Da a cada tiempo del compás el mismo número de guiones.</string>
+    <string name="field_problem_tab_without_bar_lines">Aquí no hay líneas de compás, así que nada indica dónde empieza cada compás. Añade un | entre los compases en todas las cuerdas.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Las líneas de compás no están alineadas en todas las cuerdas, así que puede que las notas tampoco. Añade o quita guiones hasta que coincidan.</string>
+    <string name="field_problem_unsettled_tab_tuning">Ningún instrumento tiene tantas cuerdas, así que nada indica cómo suenan estas notas. Escribe todas las cuerdas, incluso las que no tienen notas.</string>
+    <string name="field_problem_unnamed_tab_strings">Solo algunas cuerdas tienen nombre, así que nada indica cómo están afinadas las demás. Escribe el nombre de cada cuerda antes de su primer |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire no lee esta repetición en una tablatura, así que suena como una simple barra de compás.</string>
 
     <!-- Song details screen -->
@@ -2067,6 +2070,16 @@
     <string name="backing_tab_played">Tocar en la canción</string>
     <string name="backing_tab_not_played">No se toca en la canción</string>
     <string name="backing_tab_played_choose">Elige si la canción toca esta tablatura</string>
+    <string name="tab_silent">Sin sonido</string>
+    <string name="tab_silent_reasons">Por qué no suenan las notas</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Compás %1$s</item>
+        <item quantity="other">Compases %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">Sistema %1$s</item>
+        <item quantity="other">Sistemas %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Predeterminado · Automático</string>
     <string name="backing_songs_style_choose">Elegir</string>
     <string name="backing_songs_style_choose_label">Elegir el estilo predeterminado de la canción</string>

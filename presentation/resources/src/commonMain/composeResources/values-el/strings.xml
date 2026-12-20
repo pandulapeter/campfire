@@ -1410,8 +1410,11 @@
     <string name="field_problem_shadowed_grid">Ένα πλέγμα πιο πάνω έχει ήδη αυτό το όνομα, οπότε τα μέρη που παίζονται πάνω του παίρνουν εκείνο. Μετονομάστε ένα από τα δύο.</string>
     <string name="field_problem_unknown_style">Κανένα στιλ δεν έχει αυτό το όνομα, οπότε στη θέση του παίζει το αυτόματο.</string>
     <string name="field_problem_shadowed_style">Ένα στιλ πιο πάνω έχει ήδη αυτό το όνομα, οπότε αυτό δεν παίζει ποτέ. Μετονομάστε το.</string>
-    <string name="field_problem_unreadable_tab_bar">Οι νότες αυτού του μέτρου δεν πέφτουν σε καμία ισόποση διαίρεση του μέτρου, οπότε ακούγονται μόνο οι συγχορδίες του.</string>
-    <string name="field_problem_unsettled_tab_tuning">Κανένα όργανο δεν έχει τόσες χορδές, οπότε τίποτα δεν λέει πώς ακούγονται αυτές οι νότες, και μένουν σιωπηλές.</string>
+    <string name="field_problem_unreadable_tab_bar">Οι νότες εδώ δεν απέχουν ομοιόμορφα, οπότε τίποτα δεν λέει πότε παίζονται. Δώστε σε κάθε χρόνο του μέτρου τον ίδιο αριθμό από παύλες.</string>
+    <string name="field_problem_tab_without_bar_lines">Δεν υπάρχουν διαστολές εδώ, οπότε τίποτα δεν λέει πού αρχίζει κάθε μέτρο. Προσθέστε ένα | ανάμεσα στα μέτρα σε κάθε χορδή.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Οι διαστολές δεν βρίσκονται η μία κάτω από την άλλη σε όλες τις χορδές, οπότε ίσως ούτε οι νότες. Προσθέστε ή αφαιρέστε παύλες μέχρι να ευθυγραμμιστούν.</string>
+    <string name="field_problem_unsettled_tab_tuning">Κανένα όργανο δεν έχει τόσες χορδές, οπότε τίποτα δεν λέει πώς ακούγονται αυτές οι νότες. Γράψτε κάθε χορδή, ακόμα κι όσες δεν έχουν νότες.</string>
+    <string name="field_problem_unnamed_tab_strings">Μόνο μερικές χορδές έχουν όνομα, οπότε τίποτα δεν λέει πώς κουρδίζονται οι άλλες. Γράψτε το όνομα κάθε χορδής πριν από το πρώτο της |.</string>
     <string name="field_problem_plain_tab_repeat">Το Campfire δεν διαβάζει αυτή την επανάληψη σε ταμπλατούρα, οπότε παίζεται σαν απλή διαστολή.</string>
 
     <!-- Song details screen -->
@@ -2067,6 +2070,16 @@
     <string name="backing_tab_played">Παίξιμο στο τραγούδι</string>
     <string name="backing_tab_not_played">Δεν παίζεται στο τραγούδι</string>
     <string name="backing_tab_played_choose">Επίλεξε αν το τραγούδι παίζει αυτή την ταμπλατούρα</string>
+    <string name="tab_silent">Σιωπηλή</string>
+    <string name="tab_silent_reasons">Γιατί δεν ακούγονται νότες</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Μέτρο %1$s</item>
+        <item quantity="other">Μέτρα %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">Σύστημα %1$s</item>
+        <item quantity="other">Συστήματα %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Προεπιλεγμένο · Αυτόματος</string>
     <string name="backing_songs_style_choose">Επιλογή</string>
     <string name="backing_songs_style_choose_label">Επιλογή του προεπιλεγμένου στιλ του τραγουδιού</string>

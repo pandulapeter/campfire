@@ -1466,8 +1466,11 @@
     <string name="field_problem_shadowed_grid">O grilă de mai sus are deja acest nume, așa că părțile acompaniate de el primesc aceea. Redenumește una dintre ele.</string>
     <string name="field_problem_unknown_style">Niciun stil nu are acest nume, așa că în locul lui cântă cel automat.</string>
     <string name="field_problem_shadowed_style">Un stil de mai sus are deja acest nume, așa că acesta nu se cântă niciodată. Redenumește-l.</string>
-    <string name="field_problem_unreadable_tab_bar">Notele acestei măsuri nu cad pe nicio împărțire egală a măsurii, așa că se cântă doar acordurile ei.</string>
-    <string name="field_problem_unsettled_tab_tuning">Niciun instrument nu are atâtea corzi, așa că nimic nu spune cum sună aceste note, iar ele rămân mute.</string>
+    <string name="field_problem_unreadable_tab_bar">Notele de aici nu sunt spațiate uniform, așa că nimic nu spune când se cântă. Dă fiecărui timp al măsurii același număr de liniuțe.</string>
+    <string name="field_problem_tab_without_bar_lines">Aici nu există bare de măsură, așa că nimic nu spune unde începe fiecare măsură. Adaugă un | între măsuri pe fiecare coardă.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Barele de măsură nu sunt una sub alta pe toate corzile, așa că poate nici notele nu sunt. Adaugă sau șterge liniuțe până se aliniază.</string>
+    <string name="field_problem_unsettled_tab_tuning">Niciun instrument nu are atâtea corzi, așa că nimic nu spune cum sună aceste note. Scrie toate corzile, chiar și pe cele fără note.</string>
+    <string name="field_problem_unnamed_tab_strings">Doar unele corzi au nume, așa că nimic nu spune cum sunt acordate celelalte. Scrie numele fiecărei corzi înaintea primului ei |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire nu citește această repetiție într-o tabulatură, așa că se cântă ca o simplă bară de măsură.</string>
 
     <!-- Song details screen -->
@@ -2139,6 +2142,18 @@
     <string name="backing_tab_played">Cântă în cântec</string>
     <string name="backing_tab_not_played">Nu se cântă în cântec</string>
     <string name="backing_tab_played_choose">Alege dacă acest tab se cântă în cântec</string>
+    <string name="tab_silent">Mută</string>
+    <string name="tab_silent_reasons">De ce unele note nu se aud</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Măsura %1$s</item>
+        <item quantity="few">Măsurile %1$s</item>
+        <item quantity="other">Măsurile %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">Portativul %1$s</item>
+        <item quantity="few">Portativele %1$s</item>
+        <item quantity="other">Portativele %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Implicit · Automat</string>
     <string name="backing_songs_style_choose">Alege</string>
     <string name="backing_songs_style_choose_label">Alege stilul implicit al cântecului</string>

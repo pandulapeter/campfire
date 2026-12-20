@@ -118,6 +118,24 @@ class ChordProTabPlaybackTest {
     }
 
     @Test
+    fun `a bar after two pad dashes starts on its first note where the steps then fill it exactly`() {
+        val bar = tabsOf(staffOf("--0-2-3-0-2-3-0-2-")).single().writtenBars.single()
+        assertEquals((0..7).toList(), bar.moments.map { it.step * 8 / bar.steps })
+        assertTrue(tabsOf("{time: 3/4}\n" + staffOf("--8-----")).single().writtenBars.single().isReadable)
+    }
+
+    @Test
+    fun `a line of tab with no bar lines and a bar only some strings have a bar line in play nothing`() {
+        val unclosed = tabsOf(staffOf("--0-----2-----3-----0-----2-----3--").replace("--|", "--")).single()
+        assertEquals(listOf(TabSilence.NO_BAR_LINES), unclosed.writtenBars.single().silences)
+        val uneven = "{sot}\nG|-1-2-3-4-|-1-2-3-4-|\nD|----------|--------|\nA|---------|---------|\nE|---------|---------|\n{eot}"
+        assertEquals(listOf(TabSilence.UNEVEN_BAR_LINES), tabsOf(uneven).single().writtenBars.single().silences)
+    }
+
+    /** A guitar staff whose low string holds [notes] between its bar lines. */
+    private fun staffOf(notes: String) = "{sot}\n" + "eBGDA".map { "$it|${"-".repeat(notes.length)}|" }.joinToString("\n") + "\nE|$notes|\n{eot}"
+
+    @Test
     fun `a count after a system plays it so many times and a repeat inside one plays its bars twice`() {
         val counted = tabsOf("{time: 4/4}\n{sot}\ne|-0-0-0-0-|-2-2-2-2-| x3\n{eot}").single()
         assertEquals(2, counted.writtenBars.size)

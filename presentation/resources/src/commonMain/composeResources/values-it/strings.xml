@@ -1410,8 +1410,11 @@
     <string name="field_problem_shadowed_grid">Una griglia più in alto ha già questo nome, quindi le parti suonate su questo nome usano quella. Rinominane una.</string>
     <string name="field_problem_unknown_style">Nessuno stile ha questo nome, quindi al suo posto suona quello automatico.</string>
     <string name="field_problem_shadowed_style">Uno stile più in alto ha già questo nome, quindi questo non suona mai. Rinominalo.</string>
-    <string name="field_problem_unreadable_tab_bar">Le note di questa battuta non cadono su nessuna divisione regolare della battuta, quindi suonano solo i suoi accordi.</string>
-    <string name="field_problem_unsettled_tab_tuning">Nessuno strumento ha così tante corde, quindi nulla dice come suonano queste note, che restano mute.</string>
+    <string name="field_problem_unreadable_tab_bar">Le note qui non sono distanziate in modo uniforme, quindi nulla dice quando suonarle. Dai a ogni movimento della battuta lo stesso numero di trattini.</string>
+    <string name="field_problem_tab_without_bar_lines">Qui non ci sono stanghette, quindi nulla dice dove inizia ogni battuta. Aggiungi un | tra le battute su ogni corda.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Le stanghette non sono allineate su tutte le corde, quindi forse neanche le note. Aggiungi o togli trattini finché non coincidono.</string>
+    <string name="field_problem_unsettled_tab_tuning">Nessuno strumento ha così tante corde, quindi nulla dice come suonano queste note. Scrivi tutte le corde, anche quelle senza note.</string>
+    <string name="field_problem_unnamed_tab_strings">Solo alcune corde hanno un nome, quindi nulla dice come sono accordate le altre. Scrivi il nome di ogni corda prima del suo primo |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire non legge questa ripetizione in un’intavolatura, quindi viene suonata come una semplice stanghetta.</string>
 
     <!-- Song details screen -->
@@ -2067,6 +2070,16 @@
     <string name="backing_tab_played">Suona nella canzone</string>
     <string name="backing_tab_not_played">Non suonata nella canzone</string>
     <string name="backing_tab_played_choose">Scegli se la canzone suona questa tablatura</string>
+    <string name="tab_silent">Muta</string>
+    <string name="tab_silent_reasons">Perché alcune note sono mute</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Battuta %1$s</item>
+        <item quantity="other">Battute %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">Sistema %1$s</item>
+        <item quantity="other">Sistemi %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Predefinito · Automatico</string>
     <string name="backing_songs_style_choose">Scegli</string>
     <string name="backing_songs_style_choose_label">Scegli lo stile predefinito della canzone</string>

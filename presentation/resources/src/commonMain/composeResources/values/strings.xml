@@ -1420,8 +1420,11 @@
     <string name="field_problem_shadowed_grid">A grid above already has this name, so parts played over it get that one. Rename one of them.</string>
     <string name="field_problem_unknown_style">No style has this name, so the automatic one plays in its place.</string>
     <string name="field_problem_shadowed_style">A style above already has this name, so this one never plays. Rename it.</string>
-    <string name="field_problem_unreadable_tab_bar">The notes of this bar fall on no even division of the bar, so it plays only its chords.</string>
-    <string name="field_problem_unsettled_tab_tuning">No instrument has this many strings, so nothing says what these notes sound, and they stay silent.</string>
+    <string name="field_problem_unreadable_tab_bar">The notes here aren’t evenly spaced, so nothing says when to play them. Give every beat of the bar the same number of dashes.</string>
+    <string name="field_problem_tab_without_bar_lines">There are no bar lines here, so nothing says where each bar begins. Add a | between the bars on every string.</string>
+    <string name="field_problem_uneven_tab_bar_lines">The bar lines aren’t under each other on every string, so the notes may not be either. Add or remove dashes until they line up.</string>
+    <string name="field_problem_unsettled_tab_tuning">No instrument has this many strings, so nothing says what these notes sound. Write every string, even one with no notes.</string>
+    <string name="field_problem_unnamed_tab_strings">Only some of the strings are named, so nothing says how the others are tuned. Name each string before its first |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire doesn’t read this repeat in a tab, so it plays as a plain bar line.</string>
 
     <!-- Song details screen -->
@@ -2078,6 +2081,16 @@
     <string name="backing_tab_played">Play in the song</string>
     <string name="backing_tab_not_played">Not played in the song</string>
     <string name="backing_tab_played_choose">Choose whether the song plays this tab</string>
+    <string name="tab_silent">Silent</string>
+    <string name="tab_silent_reasons">Why notes are silent</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Bar %1$s</item>
+        <item quantity="other">Bars %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">Staff %1$s</item>
+        <item quantity="other">Staves %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Default · Automatic</string>
     <string name="backing_songs_style_choose">Choose</string>
     <string name="backing_songs_style_choose_label">Choose the song’s default style</string>

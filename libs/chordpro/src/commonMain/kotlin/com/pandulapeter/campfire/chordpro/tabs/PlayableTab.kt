@@ -51,7 +51,7 @@ public data class PlayableTab(
      * Whether any bar both has its columns say when its notes play and a tuning saying what they sound: a tab with none
      * sounds nothing and is offered no play.
      */
-    val hasReadableBar: Boolean get() = writtenBars.any { it.isReadable && it.tuning != null }
+    val hasReadableBar: Boolean get() = writtenBars.any { it.silences.isEmpty() }
 
     /**
      * This tab with the chords of its heard [bars] moved by [semitones] and each bar's own [TabPlayedBar.keyChange], as

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.edit.ChordProProblem.Kind
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlaybackTest
 import com.pandulapeter.campfire.chordpro.tabs.RealTabs
@@ -89,12 +90,28 @@ class TabProblemsTest {
     }
 
     @Test
+    fun `each reason a tab is silent is said of the bars or the staves it holds for`() {
+        assertEquals(listOf(TabProblem(Kind.UNREADABLE_TAB_BAR, bars = listOf(3))), silences(riff))
+        val unclosed = List(6) { "EADGBe"[5 - it] + "|--0-----2-----3-----0-----2-----3--" }
+        assertEquals(listOf(TabProblem(Kind.TAB_WITHOUT_BAR_LINES)), silences(tab(*unclosed.toTypedArray())))
+        val uneven = listOf("G|-1-2-3-4-|-1-2-3-4-|", "D|----------|--------|", "A|---------|---------|", "E|---------|---------|")
+        assertEquals(listOf(TabProblem(Kind.UNEVEN_TAB_BAR_LINES)), silences(tab(*uneven.toTypedArray())))
+        assertEquals(listOf(TabProblem(Kind.UNSETTLED_TAB_TUNING)), silences(tab("|-1-2-3-4-|", "|---------|", "|---------|")))
+        val bass = arrayOf("G|-1-2-3-4-|", "D|---------|", "A|---------|", "E|---------|")
+        assertEquals(listOf(TabProblem(Kind.UNSETTLED_TAB_TUNING, systems = listOf(2))), silences(tab(*bass, "", "|-1-2-3-4-|", "|---------|", "|---------|")))
+        assertEquals(emptyMap(), TabProblem.problemsIn(ChordProParser.parse(tab(*bass)), ChordProTabPlaybackTest.PLAYER))
+    }
+
+    /** The problems of the only tab of [text]. */
+    private fun silences(text: String) = TabProblem.problemsIn(ChordProParser.parse(text), ChordProTabPlaybackTest.PLAYER).values.single()
+
+    @Test
     fun `a text of many tabs is read in time proportional to its length`() {
         fun text(size: Int) = (0 until size).joinToString("\n\n") { riff }
         assertTakesTimeInProportion(wholeSize = 1_024, inputOf = ::text) { ChordProProblems.of(it, tabPlayer = ChordProTabPlaybackTest.PLAYER) }
     }
 
     private companion object {
-        val TAB_KINDS = setOf(Kind.UNREADABLE_TAB_BAR, Kind.UNSETTLED_TAB_TUNING, Kind.PLAIN_TAB_REPEAT)
+        val TAB_KINDS = setOf(Kind.UNREADABLE_TAB_BAR, Kind.UNSETTLED_TAB_TUNING, Kind.PLAIN_TAB_REPEAT, Kind.TAB_WITHOUT_BAR_LINES, Kind.UNEVEN_TAB_BAR_LINES, Kind.UNNAMED_TAB_STRINGS)
     }
 }

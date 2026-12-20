@@ -150,11 +150,23 @@ public data class ChordProProblem(val kind: Kind, val range: IntRange) {
          */
         UNREADABLE_TAB_BAR,
 
+        /** A system of a tab (its columns, on every staff line) that runs on past a bar's width with no bar line: none of it plays. */
+        TAB_WITHOUT_BAR_LINES,
+
+        /** A bar of a tab (as [UNREADABLE_TAB_BAR]) that only some of its strings have a bar line in: it plays no notes. */
+        UNEVEN_TAB_BAR_LINES,
+
         /**
          * A system of a tab (its first staff line) whose strings no instrument has as many of, so that nothing settles what
          * its notes sound: none of them plays.
          */
         UNSETTLED_TAB_TUNING,
+
+        /**
+         * A system of a tab (its first staff line) that names only some of its strings, and not as a standard tuning has
+         * them, so that nothing settles what the others sound: none of its notes plays.
+         */
+        UNNAMED_TAB_STRINGS,
 
         /**
          * A repeat sign of a tab that is played as a plain bar line (the sign, on every staff line; a volta's number where

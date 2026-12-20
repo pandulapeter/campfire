@@ -1414,8 +1414,11 @@
     <string name="field_problem_shadowed_grid">Une grille plus haut porte déjà ce nom, les parties jouées dessus prennent donc celle-là. Renommez l’une des deux.</string>
     <string name="field_problem_unknown_style">Aucun style ne porte ce nom, c’est donc le style automatique qui joue à sa place.</string>
     <string name="field_problem_shadowed_style">Un style plus haut porte déjà ce nom, celui-ci ne joue donc jamais. Renommez-le.</string>
-    <string name="field_problem_unreadable_tab_bar">Les notes de cette mesure ne tombent sur aucune division régulière de la mesure, seuls ses accords sont donc joués.</string>
-    <string name="field_problem_unsettled_tab_tuning">Aucun instrument n’a autant de cordes, rien n’indique donc comment sonnent ces notes, qui restent muettes.</string>
+    <string name="field_problem_unreadable_tab_bar">Les notes ne sont pas espacées régulièrement, rien n’indique donc quand les jouer. Donnez à chaque temps de la mesure le même nombre de tirets.</string>
+    <string name="field_problem_tab_without_bar_lines">Il n’y a pas de barres de mesure ici, rien n’indique donc où commence chaque mesure. Ajoutez un | entre les mesures sur chaque corde.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Les barres de mesure ne sont pas alignées sur toutes les cordes, les notes ne le sont donc peut-être pas non plus. Ajoutez ou retirez des tirets jusqu’à ce qu’elles le soient.</string>
+    <string name="field_problem_unsettled_tab_tuning">Aucun instrument n’a autant de cordes, rien n’indique donc comment sonnent ces notes. Écrivez toutes les cordes, même celles sans notes.</string>
+    <string name="field_problem_unnamed_tab_strings">Seules certaines cordes sont nommées, rien n’indique donc comment les autres sont accordées. Nommez chaque corde avant son premier |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire ne lit pas cette reprise dans une tablature, elle est donc jouée comme une simple barre de mesure.</string>
 
     <!-- Song details screen -->
@@ -2073,6 +2076,16 @@
     <string name="backing_tab_played">Jouer dans la chanson</string>
     <string name="backing_tab_not_played">Pas joué dans la chanson</string>
     <string name="backing_tab_played_choose">Choisir si la chanson joue cette tablature</string>
+    <string name="tab_silent">Muette</string>
+    <string name="tab_silent_reasons">Pourquoi des notes sont muettes</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Mesure %1$s</item>
+        <item quantity="other">Mesures %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">Système %1$s</item>
+        <item quantity="other">Systèmes %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Par défaut · Automatique</string>
     <string name="backing_songs_style_choose">Choisir</string>
     <string name="backing_songs_style_choose_label">Choisir le style par défaut de la chanson</string>

@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.chart.PART_HEAD_MAX_WIDTH
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.GridBackingControls
 import com.pandulapeter.campfire.presentation.ui.songView.LocalOpensSongImages
+import com.pandulapeter.campfire.presentation.ui.songView.TabSilenceChip
 
 /**
  * One quiet row standing where the song holds something the Visual pane does not draw as words (a tab, sheet music, a
@@ -44,7 +45,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalOpensSongImages
  * the row ([VisualDrawnContent], from [drawn], its lines as [LocalVisualContentDrawing] reads them), and under the field
  * too, following the typing once it rests. A press on the picture is one on its row, its sheet opening it over the window. A tab's or a tune's row has the backing chips of its [backingPlace] after its
  * name, as a grid's head has: on this pane the style chip alone ([GridBackingControls]), which opens the song's styles
- * for it. Where the part's head names it and stands for its chips ([isNamedByHead]), there is no row but its lines as
+ * for it, and the one saying why a tab is silent ([TabSilenceChip]). Where the part's head names it and stands for its chips ([isNamedByHead]), there is no row but its lines as
  * written.
  */
 @Composable
@@ -101,6 +102,7 @@ private fun OtherContentRow(
     }
     if (backingPlace != null) {
         GridBackingControls(place = backingPlace, style = MaterialTheme.typography.titleSmall)
+        TabSilenceChip(place = backingPlace, style = MaterialTheme.typography.titleSmall)
         Spacer(modifier = Modifier.weight(1f))
     }
 }

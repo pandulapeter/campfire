@@ -1410,8 +1410,11 @@
     <string name="field_problem_shadowed_grid">Ein Raster weiter oben hat bereits diesen Namen, daher bekommen Teile, die darüber gespielt werden, jenes. Benenne eines der beiden um.</string>
     <string name="field_problem_unknown_style">Kein Stil hat diesen Namen, daher spielt an seiner Stelle der automatische.</string>
     <string name="field_problem_shadowed_style">Ein Stil weiter oben hat bereits diesen Namen, daher spielt dieser nie. Benenne ihn um.</string>
-    <string name="field_problem_unreadable_tab_bar">Die Noten dieses Takts fallen auf keine gleichmäßige Teilung des Takts, daher erklingen nur seine Akkorde.</string>
-    <string name="field_problem_unsettled_tab_tuning">Kein Instrument hat so viele Saiten, also sagt nichts, wie diese Noten klingen, und sie bleiben stumm.</string>
+    <string name="field_problem_unreadable_tab_bar">Die Noten stehen hier nicht in gleichmäßigen Abständen, also sagt nichts, wann sie gespielt werden. Gib jedem Schlag des Takts gleich viele Striche.</string>
+    <string name="field_problem_tab_without_bar_lines">Hier gibt es keine Taktstriche, also sagt nichts, wo die einzelnen Takte beginnen. Setze auf jeder Saite ein | zwischen die Takte.</string>
+    <string name="field_problem_uneven_tab_bar_lines">Die Taktstriche stehen nicht auf allen Saiten untereinander, also vielleicht auch die Noten nicht. Füge Striche hinzu oder entferne welche, bis sie übereinstimmen.</string>
+    <string name="field_problem_unsettled_tab_tuning">Kein Instrument hat so viele Saiten, also sagt nichts, wie diese Noten klingen. Schreib jede Saite auf, auch eine ohne Noten.</string>
+    <string name="field_problem_unnamed_tab_strings">Nur einige Saiten sind benannt, also sagt nichts, wie die anderen gestimmt sind. Benenne jede Saite vor ihrem ersten |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire liest diese Wiederholung in einer Tabulatur nicht, daher wird sie wie ein einfacher Taktstrich gespielt.</string>
 
     <!-- Song details screen -->
@@ -2067,6 +2070,16 @@
     <string name="backing_tab_played">Im Lied spielen</string>
     <string name="backing_tab_not_played">Nicht im Lied gespielt</string>
     <string name="backing_tab_played_choose">Wähle, ob das Lied diese Tabulatur spielt</string>
+    <string name="tab_silent">Stumm</string>
+    <string name="tab_silent_reasons">Warum Noten stumm bleiben</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Takt %1$s</item>
+        <item quantity="other">Takte %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">System %1$s</item>
+        <item quantity="other">Systeme %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Standard · Automatisch</string>
     <string name="backing_songs_style_choose">Auswählen</string>
     <string name="backing_songs_style_choose_label">Standardstil des Lieds auswählen</string>

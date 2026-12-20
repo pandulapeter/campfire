@@ -1410,8 +1410,11 @@
     <string name="field_problem_shadowed_grid">Een raster hierboven heeft al deze naam, dus delen die erover gespeeld worden krijgen dat raster. Geef een van beide een andere naam.</string>
     <string name="field_problem_unknown_style">Geen enkele stijl heeft deze naam, dus in plaats daarvan speelt de automatische.</string>
     <string name="field_problem_shadowed_style">Een stijl hierboven heeft deze naam al, dus deze stijl speelt nooit. Geef hem een andere naam.</string>
-    <string name="field_problem_unreadable_tab_bar">De noten van deze maat vallen op geen gelijkmatige verdeling van de maat, dus klinken alleen de akkoorden.</string>
-    <string name="field_problem_unsettled_tab_tuning">Geen instrument heeft zoveel snaren, dus niets zegt hoe deze noten klinken, en ze blijven stil.</string>
+    <string name="field_problem_unreadable_tab_bar">De noten staan hier niet op gelijke afstand, dus niets zegt wanneer ze gespeeld worden. Geef elke tel van de maat evenveel streepjes.</string>
+    <string name="field_problem_tab_without_bar_lines">Er staan hier geen maatstrepen, dus niets zegt waar elke maat begint. Zet op elke snaar een | tussen de maten.</string>
+    <string name="field_problem_uneven_tab_bar_lines">De maatstrepen staan niet op alle snaren onder elkaar, dus de noten misschien ook niet. Voeg streepjes toe of haal ze weg tot ze gelijk staan.</string>
+    <string name="field_problem_unsettled_tab_tuning">Geen instrument heeft zoveel snaren, dus niets zegt hoe deze noten klinken. Schrijf elke snaar op, ook een zonder noten.</string>
+    <string name="field_problem_unnamed_tab_strings">Maar een deel van de snaren heeft een naam, dus niets zegt hoe de andere gestemd zijn. Zet de naam van elke snaar voor de eerste |.</string>
     <string name="field_problem_plain_tab_repeat">Campfire leest deze herhaling in een tabulatuur niet, dus klinkt ze als een gewone maatstreep.</string>
 
     <!-- Song details screen -->
@@ -2067,6 +2070,16 @@
     <string name="backing_tab_played">Spelen in het liedje</string>
     <string name="backing_tab_not_played">Niet gespeeld in het liedje</string>
     <string name="backing_tab_played_choose">Kies of het liedje deze tab speelt</string>
+    <string name="tab_silent">Stil</string>
+    <string name="tab_silent_reasons">Waarom noten stil blijven</string>
+    <plurals name="tab_silent_bars">
+        <item quantity="one">Maat %1$s</item>
+        <item quantity="other">Maten %1$s</item>
+    </plurals>
+    <plurals name="tab_silent_staves">
+        <item quantity="one">Systeem %1$s</item>
+        <item quantity="other">Systemen %1$s</item>
+    </plurals>
     <string name="backing_songs_style_automatic">Standaard · Automatisch</string>
     <string name="backing_songs_style_choose">Kiezen</string>
     <string name="backing_songs_style_choose_label">Standaardstijl van het liedje kiezen</string>
