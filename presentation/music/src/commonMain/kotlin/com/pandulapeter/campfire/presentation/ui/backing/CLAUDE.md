@@ -50,7 +50,9 @@ Campfire ships. The arranger is pure: the caller hands it all. `BackingPlayer` p
   on the Metronome tab, which plays no backing. The reference pitch is written through `TunerController` so it never
   races a tuner's pending write; no play-A toggle, a tuner's tone living only with a tuner. Breadcrumbs name a style's
   kind, never its name.
-- **The groovebox's track mix is the session's**, never written: the format has no per-track level. A song on its screen
+- **The groovebox's track mix is never in the text**: the format has no per-track level. The volumes are kept on the
+  device beside the draft (`BackingDraft.keepTrackVolumes`), as its styles were left sounding; mutes and solos are for
+  listening and end with the session, as a song's sheets' whole mix does. A song on its screen
   is heard without it, whatever the screen muted. An undo or a redo keeps it in step with the tracks the draft then has.
 
 ## A song's backing

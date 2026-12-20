@@ -13,9 +13,9 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 
 /**
- * The groovebox's mute, solo, and volume of each track of the style it plays, by the track's index: the session's,
- * never written into the draft or kept past the process, since the format has no word for a track's level and the mix
- * a player keeps is the per-device one by kind (`BackingMixer`). A track it says nothing of is heard at full volume.
+ * The groovebox's mute, solo, and volume of each track of the style it plays, by the track's index. None of
+ * it is written into the draft's text, since the format has no word for a track's level; the Backing screen's volumes are
+ * kept beside its draft ([BackingDraft.keepTrackVolumes]), and its mutes and solos are the session's. A track it says nothing of is heard at full volume.
  */
 @Immutable
 data class BackingTrackMix(val tracks: List<BackingTrackLevel> = emptyList()) {

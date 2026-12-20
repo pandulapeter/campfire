@@ -205,7 +205,7 @@ class BackingStyles(
             val start = draft.starting()
             println("Backing started over")
             draft.pick(start.origin) { start.text }?.let { text ->
-                session.player.updateTrackMix { BackingTrackMixes() }
+                session.updateTrackMix { BackingTrackMixes() }
                 session.heard(text)
             }
             session.edit(null)

@@ -122,6 +122,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import org.koin.mp.KoinPlatform
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -686,6 +687,29 @@ internal class BackingFlowTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(trackHead(mandolin)).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(onAllNodes(trackHead(guitar)).fetchSemanticsNodes().isEmpty(), "The guitar row kept its name.")
         waitForLibrary { storedBackingDraft()?.contains("mandolin") == true }
+    }
+
+    @Test
+    fun `a track’s level is kept with the draft over a restart and its mute is not`() = runAppTest {
+        openBacking()
+        val bass = string(Res.string.instrument_bass)
+        val inSheet = hasAnyAncestor(isDialog())
+        val slider = hasContentDescription(string(Res.string.backing_track_level)) and inSheet
+        val mute = hasText(string(Res.string.backing_track_mute)) and isToggleable() and inSheet
+        fun level() = onNode(slider).fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
+        openTrackSheet(bass)
+        val full = level()
+        onNode(slider).performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> assertTrue(setProgress(full / 2)) }
+        tap(mute)
+        val lowered = level()
+        assertNotEquals(full, lowered)
+        waitForLibrary { File(dataDirectory, "preferences/backing-draft-origin.json").let { it.exists() && it.readText().contains("trackVolumes") } }
+
+        restart()
+        openBacking()
+        openTrackSheet(bass)
+        assertEquals(lowered, level())
+        onNode(mute).assertIsOff()
     }
 
     @Test

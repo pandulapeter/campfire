@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordTuning
 import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
@@ -116,7 +117,8 @@ class BackingPlayer(
     private val _trackMix = MutableStateFlow(BackingTrackMixes())
 
     /**
-     * The groovebox's mute, solo, and volume per track of each style, the session's (never written): applied to every
+     * The groovebox's mute, solo, and volume per track of each style, which its session changes
+     * ([BackingSession.updateTrackMix]): applied to every
      * loop of a style of its own or a built-in, from the next beat, nothing arranged again, except a song's
      * ([start]'s `isTrackMixed`): a song naming a built-in plays it whole, whatever the Backing screen muted in it.
      */
@@ -128,6 +130,11 @@ class BackingPlayer(
      */
     var interruption: BackingInterruption? = null
         private set
+
+    /** Starts [trackMix] with the volumes kept with the Backing screen's draft, nothing muted or soloed. */
+    fun hearVolumesOf(stored: StoredBackingDraft?) {
+        if (stored != null) _trackMix.value = BackingTrackMixes.ofVolumes(stored.trackVolumes)
+    }
 
     /** Changes [trackMix], which reaches the loop that plays from the next beat. */
     fun updateTrackMix(change: BackingTrackMixes.() -> BackingTrackMixes) {

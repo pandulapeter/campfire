@@ -63,7 +63,7 @@ internal fun BackingEditedStyle(
             grid = grid,
             canRemove = style.tracks.size > 1,
             styleName = style.name,
-            player = session.player,
+            session = session,
             stamps = stamps,
             onMoved = { openedTrack = it },
             onStyleChanged = { edit -> edits.changeStyle(edit = edit) },

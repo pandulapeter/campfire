@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraft
+import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackMixes
 import com.pandulapeter.campfire.presentation.ui.navigation.LocalScreenPlayback
 import com.pandulapeter.campfire.presentation.ui.navigation.StopPlaybackOnBack
 import kotlinx.coroutines.delay
@@ -35,6 +36,9 @@ import kotlinx.coroutines.flow.collectLatest
  * Typed text ([isFieldShown]) reaches the draft only once typing rests for [BackingDraft.TYPING_REST_MILLIS], so that a
  * chord or a bar half typed is neither read nor heard; an undo or a redo of the bar, and any edit while the field is not
  * shown, reach it at once.
+ *
+ * The pane's track mix is its own, the Backing screen's put back as the editor closes, so that a level kept with the
+ * Backing screen's draft is never heard in a song's style of the same name.
  */
 @Composable
 internal fun FollowFieldAndStopWithEditor(
@@ -61,6 +65,12 @@ internal fun FollowFieldAndStopWithEditor(
             if (controls.player.isPlaying.value) controls.player.stop()
         },
     )
+    DisposableEffect(backing) {
+        val player = backing.songControls.player
+        val held = player.trackMix.value
+        player.updateTrackMix { BackingTrackMixes() }
+        onDispose { player.updateTrackMix { held } }
+    }
     DisposableEffect(backing, isBackingShown) {
         onDispose {
             val controls = backing.songControls

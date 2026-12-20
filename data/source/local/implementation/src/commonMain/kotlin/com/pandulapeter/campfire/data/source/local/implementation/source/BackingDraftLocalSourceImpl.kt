@@ -22,8 +22,8 @@ import kotlinx.serialization.json.Json
 import org.koin.core.annotation.Single
 
 /**
- * The draft as the plain ChordPro text it is, so that the file reads as a song does, and its origin as a small document
- * beside it. Both stay out of the device backup, as the editor's draft does (`isInDeviceBackup`): they are one device's
+ * The draft as the plain ChordPro text it is, so that the file reads as a song does, and its origin and its tracks' volumes as a small
+ * document beside it. Both stay out of the device backup, as the editor's draft does (`isInDeviceBackup`): they are one device's
  * work in progress, not the library.
  */
 @Single
@@ -45,7 +45,12 @@ internal class BackingDraftLocalSourceImpl(
         }
         if (text.isNullOrBlank()) return null
         val origins = loadOrigins()
-        return StoredBackingDraft(text = text, origin = origins?.toModel(), styleOrigins = origins?.styles.orEmpty().mapNotNull { (name, origin) -> origin.toModel()?.let { name to it } }.toMap())
+        return StoredBackingDraft(
+            text = text,
+            origin = origins?.toModel(),
+            styleOrigins = origins?.styles.orEmpty().mapNotNull { (name, origin) -> origin.toModel()?.let { name to it } }.toMap(),
+            trackVolumes = origins?.trackVolumes.orEmpty(),
+        )
     }
 
     /**
@@ -85,10 +90,14 @@ internal class BackingDraftLocalSourceImpl(
         }
         val origin = draft?.origin
         val styleOrigins = draft?.styleOrigins.orEmpty()
-        if (origin == null && styleOrigins.isEmpty()) {
+        val trackVolumes = draft?.trackVolumes.orEmpty()
+        if (origin == null && styleOrigins.isEmpty() && trackVolumes.isEmpty()) {
             fileStorage.delete(StorageDirectory.PREFERENCES, ORIGIN_FILE_NAME)
         } else {
-            val document = (origin?.toDocument() ?: BackingDraftOriginDocument()).copy(styles = styleOrigins.mapValues { it.value.toDocument() })
+            val document = (origin?.toDocument() ?: BackingDraftOriginDocument()).copy(
+                styles = styleOrigins.mapValues { it.value.toDocument() },
+                trackVolumes = trackVolumes,
+            )
             fileStorage.writeText(StorageDirectory.PREFERENCES, ORIGIN_FILE_NAME, json.encodeToString(document))
         }
     }

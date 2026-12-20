@@ -75,8 +75,8 @@ lit, no style, tempo, or Chart heading.
 
 - **A head's name** is the instrument, then the file's own track name, else its number among its instrument's tracks
   from the second on; broken only between words.
-- **Mute, solo, and volume are the session's**, never written: the format has no per-track level, and the mix kept is
-  the per-device one by kind. Kept per style; picking a style clears the replaced style's.
+- **Mute, solo, and volume are never written into a style**: the format has no per-track level. The Backing screen's
+  volumes are kept with its draft, its mutes and solos only for the session. Kept per style; picking a style clears the replaced style's.
 - **What is lit is heard**: a track the mix silences (muted, or left out of a solo) is faded whole, its cells with its
   head, and the playhead never lights it; its cells stay editable.
 - **The instrument, Add track, Move up, Move down, and Remove are written** into the style: Add track is disabled at eight tracks (the

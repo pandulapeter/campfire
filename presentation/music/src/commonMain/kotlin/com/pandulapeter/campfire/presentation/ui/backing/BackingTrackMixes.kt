@@ -30,6 +30,9 @@ data class BackingTrackMixes(val byStyle: Map<String, BackingTrackMix> = emptyMa
         return copy(byStyle = if (changed == BackingTrackMix()) byStyle - styleName else byStyle + (styleName to changed))
     }
 
+    /** How loud the tracks of each style play, by its name, the styles heard in full left out: what outlasts the session. */
+    val volumes get() = byStyle.mapValues { (_, mix) -> mix.tracks.map { it.volume }.dropLastWhile { it == 1f } }.filterValues { it.isNotEmpty() }
+
     /** These mixes without the style named [styleName]'s, as a style replaced by another clears the mix it was set for. */
     fun without(styleName: String?) = if (styleName == null) this else copy(byStyle = byStyle - styleName)
 
@@ -58,4 +61,11 @@ data class BackingTrackMixes(val byStyle: Map<String, BackingTrackMix> = emptyMa
             mix.alignedTo(before = before?.let { ChordProBacking.styleIn(it, name) }, after = ChordProBacking.styleIn(after, name))
         }.filterValues { it != BackingTrackMix() },
     )
+
+    companion object {
+
+        /** The mixes a session starts with from the [volumes] kept ([BackingTrackMixes.volumes]): nothing muted or soloed. */
+        fun ofVolumes(volumes: Map<String, List<Float>>) =
+            BackingTrackMixes(volumes.mapValues { (_, levels) -> BackingTrackMix(levels.map { BackingTrackLevel(volume = it) }) })
+    }
 }

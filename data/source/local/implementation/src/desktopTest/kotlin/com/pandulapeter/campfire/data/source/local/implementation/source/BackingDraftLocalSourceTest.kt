@@ -84,6 +84,16 @@ class BackingDraftLocalSourceTest {
     }
 
     @Test
+    fun `the volumes of the tracks are read back with no origin kept beside them`() = runBlocking {
+        val draft = StoredBackingDraft(text = "{tempo: 96}\n", origin = null, trackVolumes = mapOf("Folk" to listOf(1f, 0.25f)))
+        localSource.saveBackingDraft(draft)
+        assertEquals(draft, localSource.loadBackingDraft())
+
+        localSource.saveBackingDraft(draft.copy(trackVolumes = emptyMap()))
+        assertEquals(draft.copy(trackVolumes = emptyMap()), localSource.loadBackingDraft())
+    }
+
+    @Test
     fun `an unreadable origin costs only the origin`() = runBlocking {
         localSource.saveBackingDraft(StoredBackingDraft(text = "{tempo: 96}\n", origin = StyleOrigin.BuiltIn("rock")))
         val originName = fileStorage.listNames(StorageDirectory.PREFERENCES).single { it.endsWith(".json") }

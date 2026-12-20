@@ -17,11 +17,11 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
-import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
+import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.backing.BackingTrackLevel
 
 /**
- * The sheet of the track at [index] of [grid], the style named [styleName]'s: its mix is the player's for the session, kept
+ * The sheet of the track at [index] of [grid], the style named [styleName]'s: its mix is the [session]'s, kept
  * per style, its instrument and its removal
  * are written into the draft's style. A track removed takes its place in the mix with it, so the tracks after it keep
  * their own. Once Remove is pressed the sheet shows the track and its level as they were until it has slid out, every
@@ -38,14 +38,14 @@ internal fun BackingTrackSheetHost(
     grid: StepGrid,
     canRemove: Boolean,
     styleName: String,
-    player: BackingPlayer,
+    session: BackingSession,
     stamps: StepStamps,
     onMoved: (index: Int) -> Unit,
     onStyleChanged: (edit: (BackingStyle, StepGrid) -> BackingStyle) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var removed by remember { mutableStateOf<RemovedTrack?>(null) }
-    val trackMix by player.trackMix.collectAsStateWithLifecycle()
+    val trackMix by session.player.trackMix.collectAsStateWithLifecycle()
     val track = removed?.track ?: grid.tracks.getOrNull(index) ?: return
     val level = removed?.level ?: trackMix.of(styleName).of(track.index)
     val moves = removed?.moves ?: TrackMoves(up = style.trackOrderMoving(track.index, -1), down = style.trackOrderMoving(track.index, 1))
@@ -67,7 +67,7 @@ internal fun BackingTrackSheetHost(
             if (isRemoved) return@onTrackMoved
             println(if (isUp) "Backing track moved up" else "Backing track moved down")
             val index = order.indexOf(track.index)
-            player.updateTrackMix { with(styleName) { withTrackOrder(order) } }
+            session.updateTrackMix { with(styleName) { withTrackOrder(order) } }
             onStyleChanged { current, _ -> current.withTrackOrder(order) }
             // Its key counts the tracks of its instrument before it, so passing one of them would leave the strip on the other.
             if (stamp != null) stamps.touch(stepGridOf(style.withTrackOrder(order)).tracks[index].key)
@@ -79,7 +79,7 @@ internal fun BackingTrackSheetHost(
                 changed.isMuted != level.isMuted -> println(if (changed.isMuted) "Backing track muted" else "Backing track unmuted")
                 changed.isSoloed != level.isSoloed -> println(if (changed.isSoloed) "Backing track soloed" else "Backing track unsoloed")
             }
-            player.updateTrackMix { with(styleName) { withTrack(track.index) { changed } } }
+            session.updateTrackMix { with(styleName) { withTrack(track.index) { changed } } }
         },
         onInstrumentPicked = onInstrumentPicked@{ instrument ->
             if (isRemoved) return@onInstrumentPicked
@@ -90,7 +90,7 @@ internal fun BackingTrackSheetHost(
             if (isRemoved) return@onFillChanged
             println(if (isOn) "Backing track fill added" else "Backing track fill removed")
             val fills = style.fillsOf(track.index)
-            player.updateTrackMix {
+            session.updateTrackMix {
                 with(styleName) { if (isOn) withTrackInserted(track.index + 1) else fills.asReversed().fold(this) { mix, fill -> mix.withoutTrack(fill) } }
             }
             onStyleChanged { current, currentGrid -> current.withFill(currentGrid, track.index, isOn) }
@@ -110,7 +110,7 @@ internal fun BackingTrackSheetHost(
             removed = RemovedTrack(track, level, moves)
             println("Backing track removed")
             val gone = (style.fillsOf(track.index) + track.index).sortedDescending()
-            player.updateTrackMix { with(styleName) { gone.fold(this) { mix, removedTrack -> mix.withoutTrack(removedTrack) } } }
+            session.updateTrackMix { with(styleName) { gone.fold(this) { mix, removedTrack -> mix.withoutTrack(removedTrack) } } }
             onStyleChanged { current, _ -> current.withTrackRemoved(track.index) }
         },
         onDismiss = onDismiss,

@@ -122,14 +122,6 @@ class MetronomeController(
     /** Whether the Backing tracks feature is on, which the mixer's section is drawn for (`FeatureSwitches`). */
     val areBackingTracksEnabled = userPreferences.map { FeatureSwitches.of(it).areBackingTracksEnabled }.asState(scope, true)
 
-    /** What the Backing screen plays and edits, kept on the device, see `ui/backing`. */
-    val backingDraft = BackingDraft(
-        scope = scope,
-        loadStored = useCases.getBackingDraft::invoke,
-        storedWrite = pendingWrites.write<StoredBackingDraft>(useCases.saveBackingDraft::invoke)::set,
-        readBuiltInStyle = BuiltInBackingStyles::read,
-    )
-
     private val clickDecisions = ClickDecisions(scope, metronome)
 
     /** The backing track, a layer of the click's engine beside the clicks, see `ui/backing`. */
@@ -145,6 +137,14 @@ class MetronomeController(
         arrangingDispatcher = Dispatchers.Default,
         arrange = ::backingLoopOf,
         onNothingToPlay = { messageSink.sendMessage(Message.BackingNothingToPlay) },
+    )
+
+    /** What the Backing screen plays and edits, kept on the device, see `ui/backing`. */
+    val backingDraft = BackingDraft(
+        scope = scope,
+        loadStored = { useCases.getBackingDraft().also(backingPlayer::hearVolumesOf) },
+        storedWrite = pendingWrites.write<StoredBackingDraft>(useCases.saveBackingDraft::invoke)::set,
+        readBuiltInStyle = BuiltInBackingStyles::read,
     )
 
     /** The Backing screen's draft as its player hears it, exactly as written. */

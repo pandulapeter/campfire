@@ -25,7 +25,8 @@ import kotlinx.coroutines.launch
  * The Backing screen's draft ([BackingDraftText]), kept on the device in a file of its own (`SaveBackingDraftUseCase`)
  * so that it survives a restart, written once it holds still ([storedWrite]), and never synced or written into the
  * library. Before anything is changed on the screen it is the first built-in style of 4/4 over the starting grid,
- * written nowhere. Where its style came from ([origin]) is kept with it, since the text cannot say.
+ * written nowhere. Where its style came from ([origin]) and how loud its tracks play ([keepTrackVolumes]) are kept with it,
+ * since the text cannot say.
  *
  * Its edits can be undone and redone ([undo], [redo]): the last [MAX_UNDO_STEPS] texts before them are kept in memory
  * only, so that they survive switching tabs and leaving the screen, not a restart, after which the stored draft is the
@@ -191,8 +192,21 @@ class BackingDraft(
         _styleOrigins.value = origins.styles
     }
 
+    private var trackVolumes = emptyMap<String, List<Float>>()
+
+    /**
+     * Keeps [volumes] with the draft ([BackingTrackMixes.volumes], of its styles alone), where its session turned a track of
+     * it up or down: no edit of the text, so no undo step.
+     */
+    fun keepTrackVolumes(volumes: Map<String, List<Float>>) {
+        val current = current ?: return
+        if (volumes == trackVolumes) return
+        trackVolumes = volumes
+        store(current)
+    }
+
     private fun store(text: String) {
-        if (!isStoredUnread) storedWrite(StoredBackingDraft(text, _origin.value, _styleOrigins.value))
+        if (!isStoredUnread) storedWrite(StoredBackingDraft(text, _origin.value, _styleOrigins.value, trackVolumes))
     }
 
     /** What the draft starts as with none stored, which Start over goes back to, and where its style came from. */
@@ -269,6 +283,7 @@ class BackingDraft(
             // The origin first, so that the text's first reader already knows where its style came from.
             _origin.value = start.origin
             _styleOrigins.value = start.styleOrigins
+            trackVolumes = start.trackVolumes
             _text.value = start.text
         }
     }

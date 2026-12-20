@@ -52,8 +52,8 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
 import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSubsection
 
 /**
- * What a track's head opens: Move up and Move down among the style's tracks where it has another to pass, its Volume section, mute, solo, and the level (the session's, heard from the next beat and
- * never written), its Steps section ([TrackStepActions], each action closing the sheet so that its result is seen in the
+ * What a track's head opens: Move up and Move down among the style's tracks where it has another to pass, its Volume section, mute, solo, and the level (heard from the next beat, never written
+ * into the style), its Steps section ([TrackStepActions], each action closing the sheet so that its result is seen in the
  * grid at once), then the instrument it plays on (written into the draft's style) and its fill's switch, with Remove in
  * the header where the style keeps another track. Nothing to save: every change is made as it is picked, so the close
  * button only closes it.

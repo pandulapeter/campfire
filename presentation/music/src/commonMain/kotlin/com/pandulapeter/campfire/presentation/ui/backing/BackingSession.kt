@@ -104,8 +104,9 @@ class BackingSession(
         draft.text.value?.let(::heard)
     }
 
-    /** The style edited, renamed from [from] to [to] (a save under another name), still the one edited. */
+    /** The style named [from] named [to] (a save under another name), its mix with it, still the one edited where it was. */
     fun renamed(from: String, to: String) {
+        updateTrackMix { renamed(from = from, to = to) }
         if (_editedStyleName.value == from) setEdited(to)
     }
 
@@ -117,9 +118,18 @@ class BackingSession(
     fun rename(from: String, to: String, merge: Any? = null, rename: (String) -> String) {
         val written = draft.renamed(from = from, to = to, merge = merge, change = rename) ?: return
         println("Backing style renamed")
-        player.updateTrackMix { renamed(from = from, to = to) }
         renamed(from = from, to = to)
         heard(written)
+    }
+
+    /**
+     * Changes the mix the draft's tracks are heard in ([BackingPlayer.trackMix]), the volumes of its styles kept with it: a
+     * mute and a solo are for listening, and end with the session, while a level is how the style was left sounding.
+     */
+    fun updateTrackMix(change: BackingTrackMixes.() -> BackingTrackMixes) {
+        player.updateTrackMix(change)
+        val styles = draft.current?.let { text -> draft.readingOf(text).styles.mapTo(HashSet()) { it.name } } ?: return
+        draft.keepTrackVolumes(player.trackMix.value.volumes.filterKeys { it in styles })
     }
 
     /** The style edited ([editedStyleName]), as the draft holds it now. */
@@ -144,7 +154,7 @@ class BackingSession(
         val written = draft.pick(choice.origin, styleName = choice.style.name, merge = merge) { BackingDraftText.withStyleReplaced(it, replaced, choice.style) }
         if (replaced != null) setEdited(choice.style.normalized().name)
         written?.let {
-            player.updateTrackMix { without(before) }
+            updateTrackMix { without(before) }
             heard(it)
         }
     }
@@ -268,7 +278,7 @@ class BackingSession(
         val written = draft.pick(origin = null, styleName = name, merge = merge) { BackingDraftText.withNewStyle(it, name, replaced) }
         if (replaced != null) setEdited(name)
         written?.let {
-            player.updateTrackMix { without(before) }
+            updateTrackMix { without(before) }
             heard(it)
         }
     }
@@ -326,7 +336,7 @@ class BackingSession(
         setEdited(null)
         // Looping the song's style instead would play on as if nothing had changed.
         _isEditedLooped.value = false
-        player.updateTrackMix { without(styleName) }
+        updateTrackMix { without(styleName) }
         heard(written)
     }
 
@@ -359,7 +369,7 @@ class BackingSession(
         breadcrumb?.let(::println)
         val editedAfter = draft.editedStyleName
         if (alignsMix) {
-            player.updateTrackMix {
+            updateTrackMix {
                 // By the names the texts give them, the song's style (edited as null) among them.
                 val from = before?.let { draft.readingOf(it).styleNamed(editedBefore)?.name }
                 val to = draft.readingOf(after).styleNamed(editedAfter)?.name

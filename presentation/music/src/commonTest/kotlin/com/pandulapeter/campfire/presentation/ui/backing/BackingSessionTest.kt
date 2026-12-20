@@ -46,6 +46,32 @@ class BackingSessionTest {
     }
 
     @Test
+    fun `the volumes of the draft’s styles are kept with it and follow its edits while mutes and solos are not`() = runTest(UnconfinedTestDispatcher()) {
+        var kept = emptyMap<String, List<Float>>()
+        val session = fieldSession(opened = songOf("bass", "kick"), storedWrite = { kept = it.trackVolumes })
+        session.updateTrackMix { with("Rock") { withTrack(0) { copy(isMuted = true) } } }
+        assertEquals(emptyMap(), kept)
+        session.updateTrackMix { with("Rock") { withTrack(1) { copy(volume = 0.25f) } }.with("Another song’s") { withTrack(0) { copy(volume = 0.5f) } } }
+        assertEquals(mapOf("Rock" to listOf(1f, 0.25f)), kept)
+        assertEquals(listOf(1f, 0.25f), (0..1).map(BackingTrackMixes.ofVolumes(kept).of("Rock")::levelOf))
+        session.follow(songOf("bass", "guitar", "kick"), isHistoryMove = true)
+        assertEquals(mapOf("Rock" to listOf(1f, 1f, 0.25f)), kept)
+        session.follow(songOf("bass"), isHistoryMove = true)
+        session.updateTrackMix { without("Rock") }
+        assertEquals(emptyMap(), kept)
+    }
+
+    @Test
+    fun `a style saved under another name keeps its volumes`() = runTest(UnconfinedTestDispatcher()) {
+        var kept = emptyMap<String, List<Float>>()
+        val session = fieldSession(opened = songOf("bass", "kick"), storedWrite = { kept = it.trackVolumes })
+        session.updateTrackMix { with("Rock") { withTrack(1) { copy(volume = 0.25f) } } }
+        session.draft.update { songOf("bass", "kick", styleName = "Mine") }
+        session.renamed(from = "Rock", to = "Mine")
+        assertEquals(mapOf("Mine" to listOf(1f, 0.25f)), kept)
+    }
+
+    @Test
     fun `only a text the draft did not write itself counts as a move`() = runTest(UnconfinedTestDispatcher()) {
         val session = fieldSession(opened = songOf("bass"))
         session.draft.update { songOf("bass", "kick") }
@@ -102,11 +128,11 @@ class BackingSessionTest {
             listOf("{start_of_grid}", "| C . . . |", "{end_of_grid}")
         ).joinToString("\n")
 
-    private fun TestScope.fieldSession(opened: String) = BackingSession(
+    private fun TestScope.fieldSession(opened: String, storedWrite: (StoredBackingDraft) -> Unit = {}) = BackingSession(
         draft = BackingDraft(
             scope = backgroundScope,
             loadStored = { StoredBackingDraft(text = opened, origin = null) },
-            storedWrite = {},
+            storedWrite = storedWrite,
             readBuiltInStyle = { null },
             namesKey = false,
             field = { _, _ -> },
