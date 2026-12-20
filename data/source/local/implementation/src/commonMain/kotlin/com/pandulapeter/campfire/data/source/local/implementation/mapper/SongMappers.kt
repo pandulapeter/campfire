@@ -136,7 +136,7 @@ private val Song.isCapoChart get() = key != null && (capo ?: 0) != 0
 private fun backingDurationOf(metadata: ChordProMetadata, text: String): Duration? {
     if (!metadata.duration.isNullOrBlank() || !ChordProBackingLength.mayHaveLength(text)) return null
     val read = if (ChordProConditionals.mayHold(text)) ChordProConditionals.resolved(text, emptyList()) else text
-    return ChordProBackingLength.of(ChordProParser.parse(read))
+    return ChordProBackingLength.of(read)
 }
 
 private fun backingChartOf(text: String, metadata: ChordProMetadata) = if (ChordProChartCopy.mayHoldGrid(text)) ChordProChartCopy.chartOf(text, metadata) else null

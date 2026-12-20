@@ -76,6 +76,23 @@ class ChordProBackingLengthTest {
     }
 
     @Test
+    fun `a text has the length its song has wherever its words and tabs stand`() {
+        val tab = "{start_of_tab: Riff}\ne|--0-2-3-5-|\nB|----------|\n{end_of_tab}"
+        val lengths = listOf(
+            tab,
+            "{start_of_verse}\nWords\n$tab\n{end_of_verse}",
+            "{start_of_verse}\nWords\n{end_of_tab}\n$tab\n{end_of_verse}",
+            "{start_of_verse}\n{end_of_verse}\n$tab",
+            "$tab\nWords",
+            "$tab\n{start_of_verse}\nWords\n{end_of_verse}",
+            "$tab\n{sov}\n{comment: Softly}\nWords\n{eov}",
+            "Words",
+        ).map { text -> ChordProBackingLength.of(text).also { assertEquals(lengthOf(text), it, text) } }
+
+        assertEquals(listOf(true, true, true, true, true, false, false, false), lengths.map { it != null })
+    }
+
+    @Test
     fun `a chart of grids alone lasts as long as its bars`() {
         assertEquals(6.seconds, lengthOf("{tempo: 120}", "{time: 6/8}", "{start_of_grid}", "| C | G |", "{end_of_grid}"))
     }

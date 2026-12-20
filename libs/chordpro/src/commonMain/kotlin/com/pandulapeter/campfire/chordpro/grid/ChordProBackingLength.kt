@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
@@ -17,6 +18,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
+import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
+import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
 import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
@@ -57,6 +60,44 @@ public object ChordProBackingLength {
             (shortBars[index] ?: beats[index]) * MILLIS_PER_MINUTE / bpm
         }
         return millis.milliseconds
+    }
+
+    /**
+     * [of] for the song [text] holds as it is written, whoever reads it, parsed only where it may have a length: a song
+     * with a tab beside its words and no grid, as most songs with a tab are, is told from its lines at a fraction of the
+     * cost, which a scan of a whole library would pay on every start.
+     */
+    public fun of(text: String): Duration? =
+        if (!ChordProChartCopy.mayHoldGrid(text) && hasUnplayedWords(text)) null else of(ChordProParser.parse(text))
+
+    /**
+     * Whether a section of [text], which holds no grid, has words nothing plays: only a tab or a tune among its own lines
+     * could. Answered for a section the file opens and closes, its words right after its start; any other is left to the
+     * parse, a directive above the words (a comment) maybe cutting the section in two before them.
+     */
+    private fun hasUnplayedWords(text: String): Boolean {
+        var isInSection = false
+        var hasWords = false
+        ChordProLineScanner.read(text).forEach { line ->
+            val directive = line.directive
+            if (line.isSourceComment || line.trimmed.isEmpty()) return@forEach
+            if (directive == null) {
+                hasWords = isInSection
+                return@forEach
+            }
+            val started = ChordProEnvironments.startOfEnvironment(directive.name)
+            if (hasWords && (started ?: ChordProEnvironments.endOfEnvironment(directive.name)).isSection()) return true
+            if (started != null || !hasWords) {
+                isInSection = started.isSection()
+                hasWords = false
+            }
+        }
+        return false
+    }
+
+    /** Whether the environment is a section of its own, which its start opens and any such end closes, unlike a tab in one. */
+    private fun String?.isSection() = this != null && lowercase().let { name ->
+        name != ChordProVocabulary.TAB && name != ChordProVocabulary.GRID && name !in ChordProEnvironments.delegateEnvironments
     }
 
     /**
