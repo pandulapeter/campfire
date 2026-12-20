@@ -22,26 +22,36 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.library_key_up
+import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
 import com.pandulapeter.campfire.presentation.resources.save
+import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_green
+import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_red
+import com.pandulapeter.campfire.presentation.resources.song_details_capo
+import com.pandulapeter.campfire.presentation.resources.song_details_key_change
+import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_decrease
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_capo
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord_color
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_key
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_tempo
+import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add
+import com.pandulapeter.campfire.presentation.resources.visual_add_here
 import com.pandulapeter.campfire.presentation.resources.visual_add_tempo_change
-import com.pandulapeter.campfire.presentation.resources.visual_change_key_change
 import com.pandulapeter.campfire.presentation.resources.visual_change_chord_color
 import com.pandulapeter.campfire.presentation.resources.visual_change_chord_color_ends
-import com.pandulapeter.campfire.presentation.resources.song_details_key_change
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_key
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord_color
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_red
-import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_green
+import com.pandulapeter.campfire.presentation.resources.visual_change_key_change
+import com.pandulapeter.campfire.presentation.resources.visual_section
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -49,16 +59,8 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import java.io.File
 import kotlin.test.Test
-import kotlin.test.assertTrue
-import com.pandulapeter.campfire.presentation.resources.visual_add_here
-import com.pandulapeter.campfire.presentation.resources.visual_section
-import com.pandulapeter.campfire.presentation.resources.song_editor_section_bridge
-import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
-import com.pandulapeter.campfire.presentation.resources.song_editor_insert_capo
-import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performClick
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The changes on the editor's Visual pane: Add's Tempo change under a selected line writes the tempo in force after it
@@ -121,6 +123,13 @@ internal class EditorVisualChangesTest {
         closeSheet()
         tap(hasText(string(Res.string.song_editor_insert_capo)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.song_details_playing_edit)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `a song that has a capo has no chip for it as its key card names it`() = runChangesTest(SONG.replace("{tempo: 100}", "{capo: 2}")) {
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.song_editor_insert_tempo)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasText(string(Res.string.song_editor_insert_capo)) and hasClickAction()).assertDoesNotExist()
+        onNode(hasText(string(Res.string.song_details_capo, 2)) and hasClickAction()).assertDoesNotExist()
     }
 
     @Test

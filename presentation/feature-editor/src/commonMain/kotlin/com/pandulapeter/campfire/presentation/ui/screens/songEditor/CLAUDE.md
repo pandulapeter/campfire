@@ -88,7 +88,7 @@ key leaves numbers nothing to count from.
 - **From `WindowSize.EXPANDED` the side panel is the style sheet**: no style sheet opens over the pane.
 - **Only the song's own tempo, time signature, and capo are pinned at its top, in one row** (the owner's: the About the
   song sheet alone was too far for a tempo), folded while a touch keyboard is up. The capo opens Song defaults, since it
-  can move the key with it. No New style, which would replace the song's style,
+  can move the key with it, and is there only while the song has none (the owner's): the control row's key card names one. No New style, which would replace the song's style,
   only Remove taking one out. No key pill of the chart's: the control row's stepper is the song's key, never shown
   twice. The retired Edit backing's address opens Visual without being remembered as the player's pick.
 - **The Visual / Text toggle keeps the place**: Text opens with the caret on the first line of the part at Visual's top

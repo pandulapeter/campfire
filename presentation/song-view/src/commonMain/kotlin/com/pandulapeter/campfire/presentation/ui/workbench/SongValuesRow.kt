@@ -10,9 +10,11 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -38,7 +40,6 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.metronome_time_signature
-import com.pandulapeter.campfire.presentation.resources.song_details_capo
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_capo
@@ -57,8 +58,9 @@ import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
  * The song's own values in one row over the song editor's Visual pane, each chip saying the value the song names, or what
  * it would set where it names none: the tempo and the time signature ([isTimingShown]), each opening its control in a
  * sheet, written into the [session]'s draft at once and heard from the next beat, and the capo ([isCapoShown]), opening
- * the Song defaults ([onOpenSongDefaults]), since a capo changed may move the key with it. The row folds while a touch
- * keyboard is up, whose room is the line's typed into; the sheets stand outside it, so that a tempo typed keeps its sheet.
+ * the Song defaults ([onOpenSongDefaults]), since a capo changed may move the key with it. A song that has a capo has no
+ * chip for it, the key card over the row naming it. The row folds while a touch keyboard is up, whose room is the line's
+ * typed into; the sheets stand outside it, so that a tempo typed keeps its sheet.
  */
 @Composable
 fun SongValuesRow(
@@ -101,11 +103,12 @@ fun SongValuesRow(
             onDismiss = { timeOpening = null },
         )
     }
+    val isCapoOffered = isCapoShown && (metadata.capo ?: 0) <= 0
     val ime = WindowInsets.ime
     val density = LocalDensity.current
     val isKeyboardVisible by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
     AnimatedVisibility(
-        visible = !isKeyboardVisible && (isTimingShown || isCapoShown),
+        visible = !isKeyboardVisible && (isTimingShown || isCapoOffered),
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
@@ -137,10 +140,14 @@ fun SongValuesRow(
                     onClick = { timeOpening = TimeSignatureSheetOpening(reading.styles.filter { it.fits(reading.songTimeSignature) }) },
                 )
             }
-            if (isCapoShown) {
+            AnimatedVisibility(
+                visible = isCapoOffered,
+                enter = fadeIn() + expandHorizontally(),
+                exit = fadeOut() + shrinkHorizontally(),
+            ) {
                 PickerChip(
                     modifier = chip,
-                    text = metadata.capo?.takeIf { it > 0 }?.let { stringResource(Res.string.song_details_capo, it) } ?: stringResource(Res.string.song_editor_insert_capo),
+                    text = stringResource(Res.string.song_editor_insert_capo),
                     onClickLabel = stringResource(Res.string.song_details_playing_edit),
                     onClick = onOpenSongDefaults,
                 )
