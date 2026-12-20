@@ -97,7 +97,7 @@ internal fun VisualSectionSheetHost(
         } else {
             null
         },
-        onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus && remember(parts) { ChordProSongBlocks.chorusRecallsAfter(parts.parts.map { it.songBlock }) }[part.block]) {
+        onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus && isChorusRecalledAfter(shownParts, part)) {
             {
                 if (!isGone) {
                     edits.chorusRepeated(part.block)
@@ -195,7 +195,7 @@ private fun OwnLyricActions(
             onTypedAfterClose(edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { { editing.startPending(PendingLine(it, before = null)) } })
             close()
         },
-        onChorusRepeated = if (remember(parts) { ChordProSongBlocks.chorusRecallsAfter(parts.parts.map { it.songBlock }) }[part.block]) {
+        onChorusRepeated = if (isChorusRecalledAfter(parts, part)) {
             {
                 edits.chorusRepeated(part.block)
                 onShownAfterClose(part.block + 1)
@@ -261,3 +261,11 @@ private fun partNamesOf(
 
 /** What merges the names typed into one part's field into one undo step. */
 private data class PartNameEdit(val block: Int)
+
+/**
+ * Whether a `{chorus}` after [part] repeats everybody's chorus ([ChordProSongBlocks.chorusRecallsAfter]), read in the
+ * [parts] it is among: a part gone stands past the end of those left while its sheet slides out.
+ */
+@Composable
+private fun isChorusRecalledAfter(parts: SongChartParts, part: SongPart) =
+    remember(parts) { ChordProSongBlocks.chorusRecallsAfter(parts.parts.map { it.songBlock }) }.getOrElse(part.block) { false }
