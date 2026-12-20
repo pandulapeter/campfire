@@ -82,7 +82,7 @@ class ITunesSearchTest {
                     artist = "Green Day",
                     year = "1996",
                     type = null,
-                    coverArtUrl = "https://is1-ssl.mzstatic.com/image/a/b.jpg/250x250bb.jpg",
+                    coverArtUrl = "https://is1-ssl.mzstatic.com/image/a/b.jpg/500x500bb.jpg",
                 ),
                 CoverArtCandidate(
                     catalogue = Catalogue.ITUNES,
@@ -91,7 +91,7 @@ class ITunesSearchTest {
                     artist = "Green Day & Friends",
                     year = "1998",
                     type = "Single",
-                    coverArtUrl = "https://is1-ssl.mzstatic.com/image/c/d.png/250x250bb.jpg",
+                    coverArtUrl = "https://is1-ssl.mzstatic.com/image/c/d.png/500x500bb.jpg",
                 ),
             ),
             ITunesSearch.candidates(body),

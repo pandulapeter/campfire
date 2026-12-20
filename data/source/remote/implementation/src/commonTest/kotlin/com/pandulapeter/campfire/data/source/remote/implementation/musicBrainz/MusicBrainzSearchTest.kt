@@ -83,7 +83,7 @@ class MusicBrainzSearchTest {
                     artist = "Green Day",
                     year = "1994",
                     type = "Album",
-                    coverArtUrl = "https://coverartarchive.org/release-group/rg1/front-250",
+                    coverArtUrl = "https://coverartarchive.org/release-group/rg1/front-500",
                 ),
                 CoverArtCandidate(
                     catalogue = Catalogue.MUSIC_BRAINZ,
@@ -92,7 +92,7 @@ class MusicBrainzSearchTest {
                     artist = "A feat. B",
                     year = null,
                     type = null,
-                    coverArtUrl = "https://coverartarchive.org/release-group/rg2/front-250",
+                    coverArtUrl = "https://coverartarchive.org/release-group/rg2/front-500",
                 ),
             ),
             MusicBrainzSearch.candidates(request, body),

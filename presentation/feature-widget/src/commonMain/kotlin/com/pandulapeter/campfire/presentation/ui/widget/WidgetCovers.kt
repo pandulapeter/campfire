@@ -51,7 +51,7 @@ internal fun WidgetSnapshot.withCovers(addresses: Map<String, String>, available
  * widgets never come near what a home screen lets them hold: Android's limit on a widget's bitmaps, and the memory an iOS
  * widget extension may use.
  */
-internal suspend fun widgetCoverThumbnail(bytes: ByteArray) = pictureThumbnail(bytes = bytes, side = WIDGET_COVER_SIDE, maxBytes = MAX_THUMBNAIL_BYTES)
+internal suspend fun widgetCoverThumbnail(bytes: ByteArray) = pictureThumbnail(bytes = bytes, sides = listOf(WIDGET_COVER_SIDE), maxBytes = MAX_THUMBNAIL_BYTES)
 
 /**
  * The shorter side of a cover's thumbnail, in pixels: sharp at about three pixels a point or dp for the rows' covers,

@@ -38,7 +38,7 @@ internal fun rememberMediaArtwork(isShown: Boolean, coverArtUrl: String?, getSto
             mediaArtworkOf(
                 coverArtUrl = coverArtUrl,
                 storedCoverArt = getStoredCoverArt::invoke,
-                makeThumbnail = { pictureThumbnail(bytes = it, side = ARTWORK_SIDE, maxBytes = MAX_ARTWORK_BYTES) },
+                makeThumbnail = { pictureThumbnail(bytes = it, sides = ARTWORK_SIDES, maxBytes = MAX_ARTWORK_BYTES) },
                 readLogo = { Res.readBytes(LOGO) },
             ).collect { artwork = it }
         }
@@ -60,11 +60,11 @@ internal fun mediaArtworkOf(
     emitAll((if (coverArtUrl == null) flowOf(null) else storedCoverArt(coverArtUrl)).map { cover -> cover?.let { makeThumbnail(it) } ?: logo })
 }.distinctUntilChanged()
 
-/** Campfire's default icon whatever the theme color, 512 pixels wide. */
+/** Campfire's default icon whatever the theme color, as wide as the largest of [ARTWORK_SIDES]. */
 private const val LOGO = "files/media_logo.jpg"
 
-/** Sharp in an iPhone's lock screen and Android's media card, neither of which draws a cover larger. */
-private const val ARTWORK_SIDE = 512
+/** Sharp where an iPhone's lock screen opens the cover over its whole width, and the smaller one where a detailed cover is too much. */
+private val ARTWORK_SIDES = listOf(1024, 512)
 
 /** Small enough to be handed to Android's service in an intent, whose buffer every running call of the app shares. */
-private const val MAX_ARTWORK_BYTES = 160L * 1024
+private const val MAX_ARTWORK_BYTES = 256L * 1024

@@ -12,14 +12,15 @@ package com.pandulapeter.campfire.presentation.ui.platform
 import com.pandulapeter.campfire.data.formats.image.ImageInfo
 
 /**
- * A small JPEG of the picture [bytes] hold, its shorter side brought down to [side] pixels and never made larger, or null
- * where it is no picture this can read or it does not come out within [maxBytes]. Runs away from the main thread.
+ * A small JPEG of the picture [bytes] hold, its shorter side brought down to the first of [sides] (in pixels, the largest
+ * first) it comes out within [maxBytes] at and never made larger, or null where it is no picture this can read or it does
+ * so at none. Runs away from the main thread.
  */
-suspend fun pictureThumbnail(bytes: ByteArray, side: Int, maxBytes: Long): ByteArray? {
+suspend fun pictureThumbnail(bytes: ByteArray, sides: List<Int>, maxBytes: Long): ByteArray? {
     val info = ImageInfo.of(bytes) ?: return null
     return reencodePicture(
         bytes = bytes,
-        attempts = listOf(PictureAttempt(encoding = PictureEncoding.JPEG, quality = THUMBNAIL_QUALITY, scale = thumbnailScale(info.width, info.height, side))),
+        attempts = sides.map { side -> PictureAttempt(encoding = PictureEncoding.JPEG, quality = THUMBNAIL_QUALITY, scale = thumbnailScale(info.width, info.height, side)) },
         maxBytes = maxBytes,
     )
 }

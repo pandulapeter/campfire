@@ -114,7 +114,9 @@ internal object ITunesSearch {
     private val RECORD_TYPE_SUFFIXES = listOf(" - Single" to TYPE_SINGLE, " - EP" to "EP")
     private val ARTWORK_SIZE = Regex("""/\d+x\d+bb\.(jpg|png)$""")
     private const val BASE_URL = "https://itunes.apple.com/search"
-    private const val COVER_SIZE = 250
+
+    /** Larger than any screen of the app draws one: an iPhone's lock screen shows it over most of its width. */
+    private const val COVER_SIZE = 500
 
     /** Enough songs to find a couple dozen records among, since the same album comes back once for every song on it. */
     private const val SONG_LIMIT = 100

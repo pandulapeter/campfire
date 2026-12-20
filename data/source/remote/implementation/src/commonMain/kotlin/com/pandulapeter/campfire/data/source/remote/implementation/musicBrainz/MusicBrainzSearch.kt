@@ -137,8 +137,8 @@ internal object MusicBrainzSearch {
         }
     }.distinctBy { it.id }
 
-    /** The address of the front cover the Cover Art Archive keeps for the release group [id], at the size used everywhere. */
-    fun coverArtUrl(id: String) = "https://coverartarchive.org/release-group/$id/front-250"
+    /** The address of the front cover the Cover Art Archive keeps for the release group [id], at the size `ITunesSearch` asks for too. */
+    fun coverArtUrl(id: String) = "https://coverartarchive.org/release-group/$id/front-500"
 
     private fun MusicBrainzReleaseGroup.toCandidate(artistCredit: List<MusicBrainzArtistCredit>, year: String?) =
         id.takeIf { it.isNotBlank() }?.let {
