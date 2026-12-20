@@ -12,8 +12,6 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import com.pandulapeter.campfire.presentation.ui.chordProField.replaceWithTransposition
 import com.pandulapeter.campfire.presentation.ui.chordProField.LONG_DOCUMENT_LENGTH
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 
@@ -28,6 +26,9 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 internal class TranspositionStepper {
     private val texts = mutableMapOf<Int, String>()
     private var total = 0
+
+    /** Whether [text] is one the stepping began from or led to, rather than one typed or followed from elsewhere. */
+    fun isOwn(text: String) = texts.containsValue(text)
 
     /** [text] moved by [semitones] more, [transpose] moving a text by a number of semitones. */
     fun step(text: String, semitones: Int, transpose: (text: String, semitones: Int) -> String): String {
@@ -47,18 +48,15 @@ internal class TranspositionStepper {
     }
 }
 
-/** What a press of the stepper does to the field's text, which is written in [notation], see [TranspositionStepper]. */
-@Composable
-internal fun rememberTextTransposition(
+/** What a press of [stepper] does to the field's text, which is written in [notation], see [TranspositionStepper]. */
+internal fun textTransposition(
     textFieldState: TextFieldState,
+    stepper: TranspositionStepper,
     songRenderer: SongRenderer,
     accidentals: UserPreferences.Accidentals,
     notation: UserPreferences.Notation,
-): (semitones: Int) -> Unit {
-    val stepper = remember(textFieldState, accidentals, notation) { TranspositionStepper() }
-    return { semitones ->
-        textFieldState.replaceWithTransposition(
-            stepper.step(textFieldState.text.toString(), semitones) { text, total -> songRenderer.transposeText(text, total, accidentals, notation) }
-        )
-    }
+): (semitones: Int) -> Unit = { semitones ->
+    textFieldState.replaceWithTransposition(
+        stepper.step(textFieldState.text.toString(), semitones) { text, total -> songRenderer.transposeText(text, total, accidentals, notation) }
+    )
 }

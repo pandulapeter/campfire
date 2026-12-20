@@ -22,12 +22,14 @@ internal const val TYPING_PAUSE_MILLIS = 150L
 
 /**
  * Collects [this] with [read] as `collectLatest` does, the first value at once (what the editor shows as it opens), every
- * later one only once no newer one came for [TYPING_PAUSE_MILLIS].
+ * later one only once no newer one came for [TYPING_PAUSE_MILLIS], but for one [isReadAtOnce] answers for: a press that
+ * rewrites the text, such as a step of the key, is seen at once, and a held stepper, stepping faster than the pause, would
+ * otherwise show none of its keys until it is let go.
  */
-internal suspend fun <T> Flow<T>.collectOncePaused(read: suspend (T) -> Unit) {
+internal suspend fun <T> Flow<T>.collectOncePaused(isReadAtOnce: (T) -> Boolean = { false }, read: suspend (T) -> Unit) {
     var isFirst = true
     collectLatest { value ->
-        if (!isFirst) delay(TYPING_PAUSE_MILLIS)
+        if (!isFirst && !isReadAtOnce(value)) delay(TYPING_PAUSE_MILLIS)
         isFirst = false
         read(value)
     }

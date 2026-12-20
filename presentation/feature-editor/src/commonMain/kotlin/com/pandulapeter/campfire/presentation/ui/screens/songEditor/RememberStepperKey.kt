@@ -34,8 +34,8 @@ import kotlinx.coroutines.withContext
  * a `{key}` would name it ([writtenKeyOfText]), as song details' key chip names one, and its capo. Over a capo the key is
  * the one its shapes are in, whichever the file wrote ([SongKeys.capoChartKeyOf]). A `{key}` naming no key is shown as the
  * question mark of no key, as the field marks it as an error. The chords are read off the main thread, in the file's
- * notation: the text the editor opens with at once, any later one once the typing pauses ([collectOncePaused]). With it,
- * every key a step can reach in that notation ([StepperKey.widestKeys]).
+ * notation: the text the editor opens with and one [stepper] wrote at once, any other once the typing pauses
+ * ([collectOncePaused]). With it, every key a step can reach in that notation ([StepperKey.widestKeys]).
  */
 @Composable
 internal fun rememberStepperKey(
@@ -44,6 +44,7 @@ internal fun rememberStepperKey(
     songRenderer: SongRenderer,
     notation: UserPreferences.Notation,
     canTranspose: Boolean,
+    stepper: TranspositionStepper,
 ): StepperKey {
     val written = summary.metadata.key
     val name = written?.takeIf(ChordProTransposer::isKey)?.let(SongKeys::nameOf)
@@ -52,9 +53,9 @@ internal fun rememberStepperKey(
     // Started over whenever the song stops or starts naming its key, so that a key inferred before a `{key}` was written
     // and deleted again is not shown while its chords are read anew.
     var keyOfChords by remember(infers, readsCapoChart, notation) { mutableStateOf<String?>(null) }
-    LaunchedEffect(songRenderer, infers, readsCapoChart, notation) {
+    LaunchedEffect(songRenderer, infers, readsCapoChart, notation, stepper) {
         if (!infers && !readsCapoChart) return@LaunchedEffect
-        snapshotFlow { text.value }.collectOncePaused { current ->
+        snapshotFlow { text.value }.collectOncePaused(isReadAtOnce = stepper::isOwn) { current ->
             keyOfChords = withContext(Dispatchers.Default) {
                 // The field is in the reader's notation, the reading in the standard one: a German B is the standard Bb.
                 val fileText = songRenderer.fileTextOf(current, notation)

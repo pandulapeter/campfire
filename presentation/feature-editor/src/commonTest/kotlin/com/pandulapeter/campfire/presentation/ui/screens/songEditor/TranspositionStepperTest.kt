@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class TranspositionStepperTest {
 
@@ -48,5 +50,13 @@ class TranspositionStepperTest {
         steps("[C]la", 1, 1)
         assertEquals("[A]la", steps("[G]la", 2))
         assertEquals("[G]la", steps("[A]la", -2))
+    }
+
+    @Test
+    fun `a text the stepping began from or led to is its own and one typed is not`() {
+        val once = steps("[C]la", 1)
+        val twice = steps(once, 1)
+        assertTrue(stepper.isOwn("[C]la") && stepper.isOwn(once) && stepper.isOwn(twice))
+        assertFalse(stepper.isOwn("[C]lal"))
     }
 }

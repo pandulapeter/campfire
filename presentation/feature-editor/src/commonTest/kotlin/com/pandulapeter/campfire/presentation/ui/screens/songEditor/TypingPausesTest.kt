@@ -35,4 +35,18 @@ class TypingPausesTest {
         assertEquals(listOf("", "abc"), read)
         collecting.cancel()
     }
+
+    @Test
+    fun `a value read at once is read without waiting for the typing to pause`() = runTest {
+        val text = MutableStateFlow("")
+        val read = mutableListOf<String>()
+        val collecting = launch { text.collectOncePaused(isReadAtOnce = { it == "stepped" }) { read += it } }
+        runCurrent()
+        text.value = "typed"
+        advanceTimeBy(TYPING_PAUSE_MILLIS / 2)
+        text.value = "stepped"
+        runCurrent()
+        assertEquals(listOf("", "stepped"), read)
+        collecting.cancel()
+    }
 }

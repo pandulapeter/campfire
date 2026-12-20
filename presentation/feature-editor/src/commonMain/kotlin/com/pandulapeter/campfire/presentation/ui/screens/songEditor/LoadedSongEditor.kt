@@ -144,7 +144,7 @@ internal fun LoadedSongEditor(
         search.open(mode)
     }
     val chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
-    val onTransposed = rememberTextTransposition(textFieldState, songRenderer, chordSpelling.accidentals, notation)
+    val transpositionStepper = remember(textFieldState, chordSpelling.accidentals, notation) { TranspositionStepper() }
     val keyboard = rememberEditorKeyboard()
     val isKeyboardVisible by keyboard.isKeyboardVisibleState
     val isTypingInShortWindow by keyboard.isTypingInShortWindowState
@@ -222,10 +222,10 @@ internal fun LoadedSongEditor(
                 AnimatedVisibility(visible = !isControlRowHidden) {
                     EditorControlRow(
                         contentPadding = contentPadding,
-                        key = rememberStepperKey(summary = summary, text = text, songRenderer = songRenderer, notation = notation, canTranspose = canTransposeText(summary)),
+                        key = rememberStepperKey(summary = summary, text = text, songRenderer = songRenderer, notation = notation, canTranspose = canTransposeText(summary), stepper = transpositionStepper),
                         isTranspositionEnabled = canTransposeText(summary),
                         onKeyClicked = { onOpenSongDefaults(latestEditorSong) },
-                        onTransposed = onTransposed,
+                        onTransposed = textTransposition(textFieldState, transpositionStepper, songRenderer, chordSpelling.accidentals, notation),
                         panes = panes,
                         onPanesSelected = { picked ->
                             println("Editor pane picked: ${picked.name.lowercase()}")

@@ -19,6 +19,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.done
@@ -137,6 +138,28 @@ internal class EditorStepperKeyTest {
     }
 
     @Test
+    fun `a step names the key it moves to at once rather than once the typing pauses`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    ) {
+        openEditor(TITLE)
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(keyValue("D")).fetchSemanticsNodes().isNotEmpty() }
+        mainClock.autoAdvance = false
+        try {
+            repeat(2) { onNode(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()).performClick() }
+            // Fewer frames than the typing's pause lasts, each given the moment the key is read in off the main thread.
+            var frames = 0
+            while (frames < STEP_FRAMES && onAllNodes(keyValue("E")).fetchSemanticsNodes().isEmpty()) {
+                Thread.sleep(READ_MILLIS)
+                mainClock.advanceTimeByFrame()
+                frames++
+            }
+            onNode(keyValue("E")).assertExists("The stepper still named the key the steps moved from.")
+        } finally {
+            mainClock.autoAdvance = true
+        }
+    }
+
+    @Test
     fun `a key written with more than its name is shown by its name alone here and on song details`() = runAppTest(
         libraryFiles = mapOf(SAID_PATH to SAID_SONG.encodeToByteArray()),
     ) {
@@ -184,6 +207,9 @@ internal class EditorStepperKeyTest {
     }
 
     private companion object {
+        /** Frames of 16 ms, together shorter than the typing's pause in the editor. */
+        const val STEP_FRAMES = 8
+        const val READ_MILLIS = 50L
         const val CAPO_TITLE = "Campfire stepper capo test"
         const val CAPO_PATH = "songs/campfire_tests-editor_stepper_capo.cho"
         const val CAPO_SONG = "{title: $CAPO_TITLE}\n{artist: Campfire Tests}\n{key: F#m}\n{capo: 2}\n\n{start_of_verse}\n[F#m]Paper boat [D]on the [C#m]river [F#m]home\n{end_of_verse}\n"
