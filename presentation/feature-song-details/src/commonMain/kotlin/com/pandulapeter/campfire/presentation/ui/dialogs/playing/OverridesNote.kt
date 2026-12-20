@@ -9,13 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.playing
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,76 +24,85 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_attachment_document
 import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
+import com.pandulapeter.campfire.presentation.resources.song_details_overrides_none
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The end of the Playing and Tempo sheets while the song plays otherwise than its file says: a quiet status naming where
- * the change is already kept ([status], the words Song defaults uses: a setlist's entry or the library's preferences,
- * which sync), and Move to song file, a secondary pill with a file's icon, for making it the file's instead
- * ([onMoveToSongFile], null where the file cannot take it). A state and a move rather than a hint and a Save, so that
- * nothing reads as unsaved: doing nothing keeps the change too. Both leave once the song plays as its file says, the move
- * included. It scrolls with the steppers, costing nothing of the sheet's pinned height, and the pill wraps under the
- * status where the two do not fit on one line (a long language at a large text size).
+ * The end of the Playing and Tempo sheets: a quiet status saying whether the song plays as its file says or, once
+ * [isAdjusted], where the change is already kept (the words Song defaults uses: the entry of the setlist
+ * [setlistFileName], or the library's preferences for null, which sync), and then Move to song file, a secondary pill with
+ * a file's icon, for making it the file's instead ([onMoveToSongFile], null where the file cannot take it). A state and a
+ * move rather than a hint and a Save, so that nothing reads as unsaved: doing nothing keeps the change too. It scrolls with
+ * the steppers, costing nothing of the sheet's pinned height, and the pill wraps under the status where the two do not fit
+ * on one line.
+ *
+ * **It is as tall whatever it says**: a sheet stands on the window's bottom, so a row coming or going under the steppers
+ * would carry the one being pressed away from under the finger. Both statuses and the pill are always measured, and only
+ * the ones that apply are shown, fading in place.
  */
 @Composable
 internal fun OverridesNote(
     modifier: Modifier = Modifier,
-    status: String?,
+    setlistFileName: String?,
+    isAdjusted: Boolean,
     onMoveToSongFile: (() -> Unit)?,
+) = FlowRow(
+    modifier = modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+    itemVerticalAlignment = Alignment.CenterVertically,
 ) {
-    // The last status and action stay while the row slides away, so it never leaves empty.
-    val last = remember { LastState() }
-    status?.let { last.status = it }
-    onMoveToSongFile?.let { last.action = it }
-    AnimatedVisibility(
-        modifier = modifier,
-        visible = status != null,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+    Box(modifier = Modifier.padding(end = 8.dp)) {
+        OverridesStatus(text = stringResource(Res.string.song_details_overrides_none), isShown = !isAdjusted)
+        OverridesStatus(text = overridesStatus(setlistFileName), isShown = isAdjusted)
+    }
+    FilledTonalButton(
+        modifier = Modifier.shownInPlace(isAdjusted && onMoveToSongFile != null),
+        onClick = { onMoveToSongFile?.invoke() },
+        // The tone of the dock's outlined pills: a tonal button's own hides the outline in the dark themes, and then
+        // reads as the sheet's button to press.
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
     ) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                modifier = Modifier.padding(end = 8.dp),
-                text = last.status.orEmpty(),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            AnimatedVisibility(
-                visible = onMoveToSongFile != null,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                FilledTonalButton(
-                    onClick = { last.action?.invoke() },
-                    // The tone of the dock's outlined pills: a tonal button's own hides the outline in the dark themes, and then
-                    // reads as the sheet's button to press.
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                ) {
-                    Icon(modifier = Modifier.size(ButtonDefaults.IconSize), painter = painterResource(Res.drawable.ic_attachment_document), contentDescription = null)
-                    Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
-                    Text(stringResource(Res.string.song_details_overrides_move))
-                }
-            }
-        }
+        Icon(modifier = Modifier.size(ButtonDefaults.IconSize), painter = painterResource(Res.drawable.ic_attachment_document), contentDescription = null)
+        Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
+        Text(stringResource(Res.string.song_details_overrides_move))
     }
 }
 
-private class LastState(var status: String? = null, var action: (() -> Unit)? = null)
+@Composable
+private fun OverridesStatus(text: String, isShown: Boolean) = Text(
+    modifier = Modifier.shownInPlace(isShown),
+    text = text,
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
+/**
+ * Fades what it is on in and out, its room kept. Faded out it is not placed, so that it takes no press and no focus, and
+ * from the moment it starts leaving a screen reader no longer finds it.
+ */
+@Composable
+private fun Modifier.shownInPlace(isShown: Boolean): Modifier {
+    val shownAlpha by animateFloatAsState(if (isShown) 1f else 0f)
+    return layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, placeable.height) {
+            if (shownAlpha > 0f) placeable.placeWithLayer(0, 0) { alpha = shownAlpha }
+        }
+    }.then(if (isShown) Modifier else Modifier.clearAndSetSemantics {})
+}

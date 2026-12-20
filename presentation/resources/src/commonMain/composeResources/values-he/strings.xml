@@ -1515,6 +1515,7 @@
     <string name="song_details_playing_description_library">הערכים האלה נשמרים בקובץ השיר, ומהם השיר מתחיל בכל מקום. הפקדים שעל השיר משנים אותם כשהוא נפתח מהספרייה, בלי לשנות סט־ליסט כלשהו.</string>
     <string name="song_details_playing_override_setlist">מותאם לסט־ליסט הזה</string>
     <string name="song_details_playing_override_library">מותאם בספרייה</string>
+    <string name="song_details_overrides_none">כמו בקובץ השיר</string>
     <string name="song_details_playing_override_transposition">טרנספוזיציה %1$s</string>
     <string name="song_details_playing_override_reset">איפוס</string>
     <plurals name="song_details_playing_key_transposed">

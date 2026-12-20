@@ -1508,6 +1508,7 @@
     <string name="song_details_playing_description_library">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je, gdy jest otwierana z biblioteki, bez zmiany żadnej setlisty.</string>
     <string name="song_details_playing_override_setlist">Zmienione dla tej setlisty</string>
     <string name="song_details_playing_override_library">Zmienione w bibliotece</string>
+    <string name="song_details_overrides_none">Jak w pliku piosenki</string>
     <string name="song_details_playing_override_transposition">Transpozycja %1$s</string>
     <string name="song_details_playing_override_reset">Resetuj</string>
     <plurals name="song_details_playing_key_transposed">

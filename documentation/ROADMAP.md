@@ -55,8 +55,6 @@ What's planned for Campfire, grouped by area.
 - **A first sync's downloads listing the songs folder once each**: for 3,000 songs, about 4.5 million names listed under
   the library lock. Estimated only, so nothing changes until the Mac's measured first sync shows it is worth it.
   Plan: [first-sync-listing.md](plans/first-sync-listing.md)
-- The appearance / disappearance of the "Adjusted for the library" / "Adjusted for this setlist" message + button row both for the Playing
-  and the Metronome bottom sheets causes UI components that are being used to move, which is bad UX. Find a better solution,
 - If the Song details screen's dock only has the Metronome enabled and nothing else, there is no way to way to trigger the "Move to song file" feature
 - **A song's first open without dropped frames**: a new user's first open of a demo song drops frames on a phone.
   Measure what they are lost to, do that work before the tap or off the frame, and show a loading state in the

@@ -1460,6 +1460,7 @@
     <string name="song_details_playing_description_library">Αποθηκεύονται στο αρχείο του τραγουδιού και από αυτές ξεκινά το τραγούδι παντού. Τα χειριστήρια στο τραγούδι τις προσαρμόζουν όταν το ανοίγεις από τη βιβλιοθήκη, χωρίς να αλλάζουν κάποια setlist.</string>
     <string name="song_details_playing_override_setlist">Προσαρμογή για αυτή τη setlist</string>
     <string name="song_details_playing_override_library">Προσαρμογή στη βιβλιοθήκη</string>
+    <string name="song_details_overrides_none">Όπως στο αρχείο του τραγουδιού</string>
     <string name="song_details_playing_override_transposition">Αλλαγή τόνου %1$s</string>
     <string name="song_details_playing_override_reset">Επαναφορά</string>
     <plurals name="song_details_playing_key_transposed">

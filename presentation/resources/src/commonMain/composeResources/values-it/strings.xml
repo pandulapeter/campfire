@@ -1460,6 +1460,7 @@
     <string name="song_details_playing_description_library">Salvati nel file della canzone, sono i valori da cui la canzone parte ovunque. I controlli sulla canzone li regolano quando la apri dalla libreria, senza modificare alcuna scaletta.</string>
     <string name="song_details_playing_override_setlist">Regolato per questa scaletta</string>
     <string name="song_details_playing_override_library">Regolato nella libreria</string>
+    <string name="song_details_overrides_none">Come nel file della canzone</string>
     <string name="song_details_playing_override_transposition">Trasposizione %1$s</string>
     <string name="song_details_playing_override_reset">Azzera</string>
     <plurals name="song_details_playing_key_transposed">

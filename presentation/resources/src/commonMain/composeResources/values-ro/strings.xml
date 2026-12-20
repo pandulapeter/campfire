@@ -1517,6 +1517,7 @@
     <string name="song_details_playing_description_library">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează când este deschis din bibliotecă, fără să modifice vreo listă.</string>
     <string name="song_details_playing_override_setlist">Ajustat pentru această listă</string>
     <string name="song_details_playing_override_library">Ajustat în bibliotecă</string>
+    <string name="song_details_overrides_none">Ca în fișierul cântecului</string>
     <string name="song_details_playing_override_transposition">Transpunere %1$s</string>
     <string name="song_details_playing_override_reset">Resetează</string>
     <plurals name="song_details_playing_key_transposed">

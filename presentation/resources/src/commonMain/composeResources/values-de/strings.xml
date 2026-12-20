@@ -1460,6 +1460,7 @@
     <string name="song_details_playing_description_library">Diese Werte stehen in der Song-Datei und gelten überall als Ausgangspunkt. Die Regler am Song passen sie an, wenn er aus der Bibliothek geöffnet wird, ohne eine Setlist zu ändern.</string>
     <string name="song_details_playing_override_setlist">Für diese Setlist angepasst</string>
     <string name="song_details_playing_override_library">In der Bibliothek angepasst</string>
+    <string name="song_details_overrides_none">Wie in der Song-Datei</string>
     <string name="song_details_playing_override_transposition">Transposition: %1$s</string>
     <string name="song_details_playing_override_reset">Zurücksetzen</string>
     <plurals name="song_details_playing_key_transposed">

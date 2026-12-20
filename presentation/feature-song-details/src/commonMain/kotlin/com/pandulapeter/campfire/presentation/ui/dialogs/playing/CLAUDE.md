@@ -14,11 +14,12 @@
   (`songView/firstSection`'s) and nothing else. The dock's tempo chip (`screens/songDetails/dock`) opens the **Tempo
   sheet**: the tempo stepper ending in Tap, the song's accents, and play and stop. In read only mode neither chip opens
   anything; U opens the tuner over either sheet.
-- While the song plays otherwise than its file says, both end in a status and a move (`OverridesNote`, scrolling with
-  them): where the change is already kept, in Song defaults' words ("Adjusted for this setlist", "Adjusted in the
+- Both end in a status (`OverridesNote`, scrolling with them): "As in the song file", or, while the song plays
+  otherwise, where the change is already kept, in Song defaults' words ("Adjusted for this setlist", "Adjusted in the
   library"), and Move to song file, an outlined tonal pill with a file's icon (`rememberSaveToSong`, `ui/playing`),
   never a filled or header action, never disabled: a state and a move, not a hint and a Save, since doing nothing keeps
-  the change too. Both leave once the file says it all; the accents are never the file's and are not named.
+  the change too. **Its room is kept whatever it says**: the sheet stands on the window's bottom, so a row coming or
+  going would move the stepper being pressed. The accents are never the file's and are not named.
 - The Tempo sheet then offers a song with chords and no chart a backing made from them (`isBackingOfferedFor`, tested:
   the Backing tracks and the chords on), a `SuggestionRow` whose Add backing closes it and opens the editor on Visual
   adding backing to every section (`SongEditor.addsBacking`), one undo step; the editor's Save is the only write.

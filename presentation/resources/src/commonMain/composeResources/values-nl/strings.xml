@@ -1460,6 +1460,7 @@
     <string name="song_details_playing_description_library">Deze waarden staan in het bestand van het nummer en bepalen overal hoe het begint. Met de knoppen bij het nummer pas je ze aan voor wanneer je het vanuit de bibliotheek opent, zonder een setlist te wijzigen.</string>
     <string name="song_details_playing_override_setlist">Aangepast voor deze setlist</string>
     <string name="song_details_playing_override_library">Aangepast in de bibliotheek</string>
+    <string name="song_details_overrides_none">Zoals in het bestand van het nummer</string>
     <string name="song_details_playing_override_transposition">Transpositie %1$s</string>
     <string name="song_details_playing_override_reset">Herstellen</string>
     <plurals name="song_details_playing_key_transposed">

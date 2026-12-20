@@ -157,7 +157,7 @@ fun TempoSheet(
                 )
             }
             // About the tempo alone: the accents are the song's wherever it is opened (`UserPreferences.beatLevels`), never the file's.
-            OverridesNote(status = overridesStatus(dialog.setlistFileName).takeIf { tempo?.tempo?.isDefault == false }, onMoveToSongFile = onSaveToSong)
+            OverridesNote(setlistFileName = dialog.setlistFileName, isAdjusted = tempo?.tempo?.isDefault == false, onMoveToSongFile = onSaveToSong)
             if (isBackingOfferedFor(song, userPreferences)) {
                 SuggestionRow(
                     text = stringResource(Res.string.song_details_tempo_backing_offer),

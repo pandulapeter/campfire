@@ -154,9 +154,9 @@ fun PlayingSheet(
                     )
                 }
             }
-            // About the steppers alone (the instrument is the app's, for every song), so it leaves with them.
-            val isChanged = controls?.key?.isDefault == false || controls?.capo?.capo?.isDefault == false
-            OverridesNote(status = overridesStatus(dialog.setlistFileName).takeIf { isChanged }, onMoveToSongFile = onSaveToSong)
+            // About the steppers alone: the instrument is the app's, for every song.
+            val isAdjusted = controls?.key?.isDefault == false || controls?.capo?.capo?.isDefault == false
+            OverridesNote(setlistFileName = dialog.setlistFileName, isAdjusted = isAdjusted, onMoveToSongFile = onSaveToSong)
         }
     }
 }

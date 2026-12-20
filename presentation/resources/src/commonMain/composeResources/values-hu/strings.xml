@@ -1459,6 +1459,7 @@
     <string name="song_details_playing_description_library">A dal fájljába mentett értékek: a dal mindenhol ezekből indul. A dalnál lévő vezérlők a könyvtárból megnyitva módosítják őket, a listákat nem változtatják meg.</string>
     <string name="song_details_playing_override_setlist">Ebben a listában módosítva</string>
     <string name="song_details_playing_override_library">A könyvtárban módosítva</string>
+    <string name="song_details_overrides_none">A dal fájlja szerint</string>
     <string name="song_details_playing_override_transposition">Transzponálás: %1$s</string>
     <string name="song_details_playing_override_reset">Visszaállítás</string>
     <plurals name="song_details_playing_key_transposed">

@@ -1513,6 +1513,7 @@
     <string name="song_details_playing_description_library">Tyto hodnoty jsou uložené v souboru písně a určují, jak píseň všude začíná. Ovládací prvky u písně je mění, když ji otevřeš z knihovny, a žádný setlist nemění.</string>
     <string name="song_details_playing_override_setlist">Upraveno pro tento setlist</string>
     <string name="song_details_playing_override_library">Upraveno v knihovně</string>
+    <string name="song_details_overrides_none">Jako v souboru písně</string>
     <string name="song_details_playing_override_transposition">Transpozice %1$s</string>
     <string name="song_details_playing_override_reset">Resetovat</string>
     <plurals name="song_details_playing_key_transposed">

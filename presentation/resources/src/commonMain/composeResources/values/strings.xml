@@ -1470,6 +1470,7 @@
     <string name="song_details_playing_description_library">Saved in the song file, these are where the song starts out everywhere. The controls on the song adjust them when it is opened from the library, leaving every setlist as it is.</string>
     <string name="song_details_playing_override_setlist">Adjusted for this setlist</string>
     <string name="song_details_playing_override_library">Adjusted in the library</string>
+    <string name="song_details_overrides_none">As in the song file</string>
     <string name="song_details_playing_override_transposition">Transposition %1$s</string>
     <string name="song_details_playing_override_reset">Reset</string>
     <plurals name="song_details_playing_key_transposed">

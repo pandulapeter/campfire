@@ -1514,6 +1514,7 @@
     <string name="song_details_playing_description_library">Tieto hodnoty sú uložené v súbore piesne a určujú, ako pieseň všade začína. Ovládacie prvky pri piesni ich menia, keď ju otvoríš z knižnice, bez zmeny niektorého setlistu.</string>
     <string name="song_details_playing_override_setlist">Upravené pre tento setlist</string>
     <string name="song_details_playing_override_library">Upravené v knižnici</string>
+    <string name="song_details_overrides_none">Ako v súbore piesne</string>
     <string name="song_details_playing_override_transposition">Transpozícia %1$s</string>
     <string name="song_details_playing_override_reset">Obnoviť</string>
     <plurals name="song_details_playing_key_transposed">

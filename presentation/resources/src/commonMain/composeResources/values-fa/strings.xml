@@ -1470,6 +1470,7 @@
     <string name="song_details_playing_description_library">این‌ها در فایل آهنگ ذخیره شده‌اند و نقطهٔ شروع آهنگ در همه‌جا هستند. کنترل‌های روی آهنگ آن‌ها را وقتی آهنگ از کتابخانه باز شود تنظیم می‌کنند، بی‌آنکه فهرست اجرایی تغییر کند.</string>
     <string name="song_details_playing_override_setlist">تنظیم‌شده برای این فهرست اجرا</string>
     <string name="song_details_playing_override_library">تنظیم‌شده در کتابخانه</string>
+    <string name="song_details_overrides_none">مانند فایل آهنگ</string>
     <string name="song_details_playing_override_transposition">تغییر گام %1$s</string>
     <string name="song_details_playing_override_reset">بازنشانی</string>
     <plurals name="song_details_playing_key_transposed">

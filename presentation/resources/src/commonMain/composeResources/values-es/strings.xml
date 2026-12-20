@@ -1460,6 +1460,7 @@
     <string name="song_details_playing_description_library">Guardados en el archivo de la canción, son los valores con los que la canción empieza en todas partes. Los controles de la canción los ajustan cuando se abre desde la biblioteca, sin cambiar ningún repertorio.</string>
     <string name="song_details_playing_override_setlist">Ajustado para este repertorio</string>
     <string name="song_details_playing_override_library">Ajustado en la biblioteca</string>
+    <string name="song_details_overrides_none">Como en el archivo de la canción</string>
     <string name="song_details_playing_override_transposition">Transposición %1$s</string>
     <string name="song_details_playing_override_reset">Restablecer</string>
     <plurals name="song_details_playing_key_transposed">
