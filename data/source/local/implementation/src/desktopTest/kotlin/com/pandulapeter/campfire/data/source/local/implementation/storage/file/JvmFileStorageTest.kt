@@ -90,6 +90,22 @@ class JvmFileStorageTest {
     }
 
     @Test
+    fun `replaces and deletes a file Windows marked read only`() = runBlocking {
+        fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "old")
+        fileStorage.writeText(StorageDirectory.SONGS, "b.cho", "old")
+        val files = listOf("a.cho", "b.cho").map { name -> root.walk().first { it.name == name }.toPath() }
+        // Only Windows' file systems keep the attribute, and only Windows refuses a replace or a deletion for it.
+        if ("dos" !in files.first().fileSystem.supportedFileAttributeViews()) return@runBlocking
+        files.forEach { Files.setAttribute(it, "dos:readonly", true) }
+
+        fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "new")
+        fileStorage.delete(StorageDirectory.SONGS, "b.cho")
+
+        assertEquals("new", fileStorage.readText(StorageDirectory.SONGS, "a.cho"))
+        assertNull(fileStorage.readText(StorageDirectory.SONGS, "b.cho"))
+    }
+
+    @Test
     fun `reports a file it cannot read as a failure rather than as missing`() = runBlocking {
         fileStorage.writeText(StorageDirectory.SONGS, "a.cho", "content")
         val file = root.walk().first { it.name == "a.cho" }

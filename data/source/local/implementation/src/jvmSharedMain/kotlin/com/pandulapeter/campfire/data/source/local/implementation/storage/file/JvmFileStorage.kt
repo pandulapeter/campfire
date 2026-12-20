@@ -210,7 +210,7 @@ internal class JvmFileStorage(
         val target = file(to, toName).toPath()
         failingAsStorage(fromName) {
             directoryFile(to).mkdirs()
-            withNameLock(to, toName) { retryingWhileDenied { moveReplacing(source, target) } }
+            withNameLock(to, toName) { retryingWhileDenied { clearingReadOnly(target) { moveReplacing(source, target) } } }
         }
     }
 
@@ -230,7 +230,8 @@ internal class JvmFileStorage(
         val file = file(directory, name)
         // Not File.delete(), whose false says nothing about why: an AccessDeniedException is a file somebody else is
         // holding open and worth retrying, and anything else belongs in the message.
-        failingAsStorage(name) { withNameLock(directory, name) { retryingWhileDenied { Files.deleteIfExists(file.toPath()) } } }
+        val path = file.toPath()
+        failingAsStorage(name) { withNameLock(directory, name) { retryingWhileDenied { clearingReadOnly(path) { Files.deleteIfExists(path) } } } }
         Unit
     }
 
@@ -322,11 +323,29 @@ internal class JvmFileStorage(
             write(temporary.toFile())
             // Flushed to the device before the rename, or a power loss right after could keep the name and lose the bytes.
             FileChannel.open(temporary, StandardOpenOption.WRITE).use { it.force(true) }
-            withNameLock(directory, name) { retryingWhileDenied { moveReplacing(temporary, target) } }
+            withNameLock(directory, name) { retryingWhileDenied { clearingReadOnly(target) { moveReplacing(temporary, target) } } }
         } finally {
             Files.deleteIfExists(temporary)
         }
     }
+
+    /**
+     * [operation] on [target], run once more with Windows' read-only attribute taken off [target] where that is what
+     * refused it. The attribute is no permission but a flag a file keeps when it is copied in from a read-only source,
+     * and Windows refuses every replacement and deletion of a file carrying it: a song copied into the library that way
+     * could never be saved, deleted, or updated by sync, each attempt failing as a file held open. The library is the
+     * app's own folder, so a write it was asked for wins over the flag, as it does over the file's previous content.
+     */
+    private fun <T> clearingReadOnly(target: Path, operation: () -> T): T = try {
+        operation()
+    } catch (exception: AccessDeniedException) {
+        if (!isWindows || !target.isReadOnlyOnWindows()) throw exception
+        Files.setAttribute(target, DOS_READ_ONLY, false)
+        operation()
+    }
+
+    private fun Path.isReadOnlyOnWindows() =
+        "dos" in fileSystem.supportedFileAttributeViews() && Files.exists(this) && Files.getAttribute(this, DOS_READ_ONLY) == true
 
     private fun moveReplacing(source: Path, target: Path) {
         try {
@@ -394,6 +413,7 @@ internal class JvmFileStorage(
         const val DEVICE_NAME_ESCAPE = '_'
         /** The characters Windows refuses in a file name; `/` and `\` are already refused everywhere by `requireValidFileName`. */
         const val WINDOWS_RESERVED_CHARACTERS = "?:*\"<>|"
+        const val DOS_READ_ONLY = "dos:readonly"
         const val DENIED_RETRIES = 3
         const val DENIED_RETRY_DELAY_MILLIS = 20L
         const val NAME_LOCK_STRIPES = 64
