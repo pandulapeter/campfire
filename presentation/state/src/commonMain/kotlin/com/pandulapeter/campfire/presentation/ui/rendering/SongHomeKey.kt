@@ -20,7 +20,8 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
  * The key of the home [SongScaleSuggestions] finds among [groups] (`ScaleGroup.isHome`), in the standard notation and in
  * the frame of the chords it was found in: its root, minor (`Am`) where the home scale has a minor third and no major
  * one (natural minor, Dorian, Phrygian, a riff's minor pentatonic), major otherwise (major, Lydian, Mixolydian, Phrygian
- * dominant). Null for a song with no home, in several keys or in none the engine could tell.
+ * dominant, and a dominant blues, whose minor pentatonic is played over major chords: it is told from a riff by the major
+ * pentatonic suggested beside it, and a blues over A7 is in A). Null for a song with no home, in several keys or in none the engine could tell.
  *
  * It is the engine's rather than the file's `{key}` because the engine has already read the key in force against the
  * chords, a capo chart's included (`{key: G}{capo: 5}` over D shapes is D, sounding G), so it is the key of the chords
@@ -28,8 +29,10 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
  */
 fun homeKeyOf(groups: List<ScaleGroup>): String? {
     val home = groups.firstOrNull { it.isHome } ?: return null
-    val intervals = home.scales.firstOrNull()?.intervals ?: return home.rootName
-    return if (MINOR_THIRD in intervals && MAJOR_THIRD !in intervals) home.rootName + "m" else home.rootName
+    val first = home.scales.firstOrNull() ?: return home.rootName
+    val isBlues = first.id == MINOR_PENTATONIC_ID && home.scales.any { it.id == MAJOR_PENTATONIC_ID }
+    val isMinor = MINOR_THIRD in first.intervals && MAJOR_THIRD !in first.intervals && !isBlues
+    return if (isMinor) home.rootName + "m" else home.rootName
 }
 
 /** The key [song]'s file names, null where it names none. */
@@ -60,5 +63,7 @@ fun SongRenderer.writtenKeyOfText(text: String) = inferredKeyOfText(text)?.let {
     movedKey(inferredKey = key, transposition = -ChordProParser.parseMetadata(text).transpose, spelling = UserPreferences.ChordSpelling.Default)
 }
 
+private const val MINOR_PENTATONIC_ID = "minor_pentatonic"
+private const val MAJOR_PENTATONIC_ID = "major_pentatonic"
 private const val MINOR_THIRD = 3
 private const val MAJOR_THIRD = 4

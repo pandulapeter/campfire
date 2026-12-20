@@ -70,6 +70,15 @@ class SongHomeKeyTest {
     }
 
     @Test
+    fun `a dominant blues is in its major key and a riff or a minor blues in its minor one`() {
+        fun keyOf(chords: String) = inferredKeyOf(ChordProParser.parse(chords.split(" ").joinToString(" ") { "[$it]la" }))
+        assertEquals("A", keyOf("A7 A7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7"))
+        assertEquals("E", keyOf("E E E E7 A7 A7 E E B7 A7 E B7"))
+        assertEquals("Am", keyOf("Am Am Am Am Dm Dm Am Am E7 Dm Am E7"))
+        assertEquals("Em", keyOf("E5 G5 A5 E5 G5 Bb5 A5 E5 G5 A5 G5 E5"))
+    }
+
+    @Test
     fun `a song with no home has no key of its own`() {
         assertNull(homeKeyOf(emptyList()))
         assertNull(homeKeyOf(listOf(home("D", "major", isHome = false), home("E", "major", isHome = false))))
