@@ -6,11 +6,11 @@
     "studio": "remotion studio src/index.ts"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.549",
-    "@types/react": "19.3.3",
+    "@remotion/cli": "4.0.550",
+    "@types/react": "19.3.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.549",
-    "typescript": "7.0.2"
+    "remotion": "4.0.550",
+    "typescript": "7.1.2"
   }
 }

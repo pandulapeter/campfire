@@ -411,7 +411,3 @@ branches is in the roadmap, each with its plan (`sheet-music-cache.md`, `song-fi
 6. **The key in song details' bar** (`15e326773c`, `91f01ee292`): on the iOS simulator and in Safari, open a song from
    the list several times, a song never opened before among them. Expected: the key chip is there from the first
    frame and the subtitle never names a key that then goes.
-7. **Dependency updates were not done** on the review's laptop. As `.claude/working-style.md` has it: the Gradle
-   catalog (its comments say what moves together), the Gradle wrapper, and every `package.json` (`git ls-files | grep
-   package.json`; `npm install`, then `npx tsc --noEmit -p .`), in one commit, after a clean build of every target
-   and every suite. A `commonMain` dependency must still publish a wasmJs variant.

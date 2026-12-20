@@ -15,7 +15,7 @@ android-compileSdkMinor = "1" # Compose 1.13 asks for 37.1
 android-minSdk = "28"
 #noinspection UnusedVersionCatalogEntry
 android-deviceTestMinSdk = "30" # DEX 040, the first to allow a space in a name, which every test's has
-androidx-activity = "1.13.0" # https://developer.android.com/jetpack/androidx/releases/activity
+androidx-activity = "1.13.1" # https://developer.android.com/jetpack/androidx/releases/activity
 androidx-benchmark = "1.5.0" # https://developer.android.com/jetpack/androidx/releases/benchmark
 androidx-browser = "1.10.0" # https://developer.android.com/jetpack/androidx/releases/browser
 androidx-glance = "1.2.0" # https://developer.android.com/jetpack/androidx/releases/glance
@@ -61,13 +61,13 @@ kotlin-datetime = "0.8.0" # https://github.com/Kotlin/kotlinx-datetime/releases
 kotlin-serialization = "1.13.0" # https://github.com/Kotlin/kotlinx.serialization/releases
 #noinspection UnusedVersionCatalogEntry
 ktlint = "1.8.0" # https://github.com/pinterest/ktlint/releases
-ktor = "3.6.2" # https://github.com/ktorio/ktor/releases
+ktor = "3.6.3" # https://github.com/ktorio/ktor/releases
 quickjs = "1.1.3" # https://github.com/dokar3/quickjs-kt/releases
 #noinspection NewerVersionAvailable
 skiko = "0.156.1" # Must equal the skiko version Compose brings in: ./gradlew :app:desktop:dependencies --configuration runtimeClasspath | grep skiko
 spotless = "8.12.0" # https://github.com/diffplug/spotless/blob/main/plugin-gradle/CHANGES.md
 webview2 = "1.0.4370.26" # https://www.nuget.org/packages/Microsoft.Web.WebView2 (its SHA-256 is in :app:desktop's build file)
-zxing = "3.5.4" # https://github.com/zxing/zxing/releases
+zxing = "3.6.0" # https://github.com/zxing/zxing/releases
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
