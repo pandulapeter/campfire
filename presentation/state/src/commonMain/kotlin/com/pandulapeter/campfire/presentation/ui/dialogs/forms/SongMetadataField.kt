@@ -13,19 +13,27 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.presentation.ui.state.online.isPlaceholderArtist
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields.Field
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -51,20 +59,32 @@ internal fun SongMetadataField(
 ) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
+    // Holds the selection the field is given as the keyboard reaches it; the words are always [value]'s, as the String
+    // overload of the field keeps them.
+    var held by remember { mutableStateOf(TextFieldValue(value)) }
+    val shown = held.copy(text = value)
+    SideEffect { if (shown.selection != held.selection || shown.composition != held.composition) held = shown }
     // The value based text field, whose VisualTransformation Compose 1.13 deprecates for TextFieldState's
     // OutputTransformation, which this has not moved to yet.
     @Suppress("DEPRECATION")
     OutlinedTextField(
-        modifier = modifier.focusRequester(focusRequester),
-        value = value,
-        onValueChange = { newValue ->
-            onValueChange(
-                when (field) {
-                    Field.YEAR -> typedDigits(newValue).take(YEAR_LENGTH)
-                    Field.DURATION -> durationDigitsTyped(newValue)
-                    else -> ChordProDirectiveValues.typed(newValue).take(maxLength)
-                },
-            )
+        modifier = modifier
+            .focusRequester(focusRequester)
+            // What a new song says of an artist nobody named is typed over rather than typed before. A press still puts the
+            // caret where it lands, as it is heard after the focus.
+            .onFocusChanged { if (it.isFocused && field == Field.ARTIST && value.isPlaceholderArtist()) held = shown.copy(selection = TextRange(0, value.length)) },
+        value = shown,
+        onValueChange = { typed ->
+            held = typed
+            if (typed.text != value) {
+                onValueChange(
+                    when (field) {
+                        Field.YEAR -> typedDigits(typed.text).take(YEAR_LENGTH)
+                        Field.DURATION -> durationDigitsTyped(typed.text)
+                        else -> ChordProDirectiveValues.typed(typed.text).take(maxLength)
+                    },
+                )
+            }
         },
         label = {
             val label = stringResource(field.label)

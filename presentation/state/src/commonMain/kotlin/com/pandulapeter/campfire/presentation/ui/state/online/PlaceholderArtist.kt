@@ -14,4 +14,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.new_song_placeholder_artist
 
 /** [this] artist, or none where it is only what a new song says of an artist nobody named, which no catalogue knows. */
-internal fun String.withoutPlaceholderArtist() = if (this == LocalizedStrings.get(Res.string.new_song_placeholder_artist)) "" else this
+internal fun String.withoutPlaceholderArtist() = if (isPlaceholderArtist()) "" else this
+
+/** Whether [this] is only what a new song says of an artist nobody named. */
+internal fun String.isPlaceholderArtist() = this == LocalizedStrings.get(Res.string.new_song_placeholder_artist)
