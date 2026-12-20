@@ -1370,6 +1370,10 @@
             forgetOtherBuilds();
         };
 
+        // Called from Kotlin each time the first read of the library hands on what it has read so far: on a slow phone
+        // that read alone can outlast SLOW_TIMEOUT, and a start doing work must not be offered a Retry that throws it away.
+        window.campfireProgress = noteProgress;
+
         // One library, one page: the app reads its files once and writes them whole from what it remembers, so a
         // second tab would take back what the first one saved. The Web Lock is asked for before anything of the
         // app is downloaded, which is why campfire.js is added from here rather than by a tag of its own - a tab

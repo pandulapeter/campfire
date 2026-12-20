@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWorkState
 import kotlinx.browser.window
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.takeWhile
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny
 import org.koin.compose.koinInject
@@ -63,6 +64,14 @@ fun CampfireWebApp(
     // Asked as the app starts rather than as the tuner opens, so that the tab's first frame already knows the answer.
     LaunchedEffect(Unit) { refreshMicrophoneStatus() }
     LaunchedEffect(Unit) { startScalingAccessibilityMirror() }
+    // The loading page offers Retry after 30 seconds without progress, and the first read of a large library on a slow
+    // phone takes longer than that with nothing else to report: each part of the library the read hands on counts as
+    // progress until the app is on screen, so only a start that has really stopped is offered the Retry.
+    LaunchedEffect(viewModel) {
+        combine(viewModel.libraryState.screenData, viewModel.launchState.isAppOnScreen) { _, isAppOnScreen -> isAppOnScreen }
+            .takeWhile { isAppOnScreen -> !isAppOnScreen }
+            .collect { noteLoadingProgress() }
+    }
     GraphicsLossEffect(viewModel = viewModel, onRestarting = ::stopWarningBeforeUnload)
     DisposableEffect(Unit) {
         startNamingLettersByLayout()
@@ -196,6 +205,11 @@ private fun stopWarningBeforeUnload() {
  */
 private fun dismissLoadingScreen() {
     js("window.campfireReady && window.campfireReady()")
+}
+
+/** Tells index.html that the start is still moving, which puts off its offer to load the page again (`SLOW_TIMEOUT`). */
+private fun noteLoadingProgress() {
+    js("window.campfireProgress && window.campfireProgress()")
 }
 
 /**
