@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.domain.api.importing.PageSongLines
 import com.pandulapeter.campfire.domain.api.importing.pageTextLinesOf
 import com.pandulapeter.campfire.pageSong.PageLineSource
 import com.pandulapeter.campfire.pageSong.PageSong
+import com.pandulapeter.campfire.pageSong.textLinesOf
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -41,8 +42,9 @@ import kotlinx.serialization.json.jsonPrimitive
  * app read itself is, and any other by the plain one; every page is then cropped again by the plain model as a paste of
  * its text, which is printed beside it. Its numbers are only held-out ones for pages added after the weights were
  * trained; on the rest they show what the shipped models do, not how they generalize. It prints and asserts only loose
- * sanity bounds on the app's crop, which a broken model or a broken crop would miss by far. A page whose lines the
- * import's split of its text would number differently (a lone carriage return in a line) is skipped, so no label shifts.
+ * sanity bounds on the app's crop, which a broken model or a broken crop would miss by far. A line the
+ * import parts further (a soft line break in it) gives its label to each part, and a page whose text would still be split
+ * otherwise (a line ending in a carriage return) is skipped, so no label shifts.
  * Skipped where the property is blank or either weights file is not there; never in CI.
  */
 class PageCorpusTest {
@@ -64,19 +66,22 @@ class PageCorpusTest {
             val id = labelled.getValue("id").jsonPrimitive.content
             if (labelled["source"]?.jsonPrimitive?.content != "page" || id.startsWith("synthetic__")) return@mapNotNull null
             val page = File(corpus, "pages/$id.json").takeIf { it.isFile } ?: return@mapNotNull null
-            val labels = labelled.getValue("labels").jsonArray.map { it.jsonPrimitive.content }
+            val readLabels = labelled.getValue("labels").jsonArray.map { it.jsonPrimitive.content }
             val read = Json.parseToJsonElement(page.readText()).jsonObject
             val allLines = read.getValue("lines").jsonArray.map { it.jsonPrimitive.content }
-            val lines = allLines.take(labels.size)
-            if (lines.joinToString("\n").lines().size != lines.size) {
+            val readLines = allLines.take(readLabels.size)
+            val text = readLines.joinToString("\n")
+            val lines = readLines.flatMap(::textLinesOf)
+            val labels = readLines.zip(readLabels).flatMap { (line, label) -> textLinesOf(line).map { label } }
+            if (textLinesOf(text) != lines) {
                 skipped++
                 return@mapNotNull null
             }
-            val marks = read["marks"]?.jsonArray?.takeIf { it.size == allLines.size }?.take(lines.size)?.map(::marksOf)
-            val isMarked = pageTextLinesOf(lines.joinToString("\n"), marks).any { it.marks != null }
+            val marks = read["marks"]?.jsonArray?.takeIf { it.size == allLines.size }?.take(readLines.size)?.map(::marksOf)
+            val isMarked = pageTextLinesOf(text, marks).any { it.marks != null }
             PageScores(
-                app = score(id, lines, marks, labels, labelled.isNoSong(), if (isMarked) marked else plain),
-                paste = score(id, lines, null, labels, labelled.isNoSong(), plain),
+                app = score(id, text, lines, marks, labels, labelled.isNoSong(), if (isMarked) marked else plain),
+                paste = score(id, text, lines, null, labels, labelled.isNoSong(), plain),
                 isMarked = isMarked,
             )
         }
@@ -118,14 +123,14 @@ class PageCorpusTest {
         """.trimIndent()
     }
 
-    private fun score(id: String, lines: List<String>, marks: List<PageLineMarks?>?, labels: List<String>, isNoSong: Boolean, pageSong: PageSong): PageScore {
-        val crop = pageSong.crop(pageTextLinesOf(lines.joinToString("\n"), marks), PageLineSource.PAGE)
+    private fun score(id: String, text: String, lines: List<String>, marks: List<PageLineMarks?>?, labels: List<String>, isNoSong: Boolean, pageSong: PageSong): PageScore {
+        val crop = pageSong.crop(pageTextLinesOf(text, marks), PageLineSource.PAGE)
         val found = PageSongLines.of(crop)
         val cropped = found?.let { PageTextCrop.croppedLines(lines, it) }
         val withHeader = cropped?.withHeader?.toSet() ?: lines.indices.toSet()
         val heading = cropped?.heading.orEmpty()
         val converted = runBlocking {
-            PageTextCrop.cropped(lines.joinToString("\n"), marks, FakePageCropper(songLinesOf = { found }), Logger { })?.let(PageTextCrop::converted)
+            PageTextCrop.cropped(text, marks, FakePageCropper(songLinesOf = { found }), Logger { })?.let(PageTextCrop::converted)
         }
         // The header lines leave the song only where the converter reads no title from the crop with them, as the import does.
         val isHeaderRead = heading.isNotEmpty() && converted != null && (converted.title != null || converted.artist != null)

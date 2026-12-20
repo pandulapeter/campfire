@@ -73,10 +73,22 @@ class PageTextCropTest {
         val cropper = FakePageCropper { songLines(2, 3) }
 
         PageTextCrop.cropped(PAGE, List(PAGE.split('\n').size - 1) { marks(isLink = true) }, cropper, Logger { })
-        PageTextCrop.cropped("Menu\rSign in\nG   D", List(2) { marks(isLink = true) }, cropper, Logger { })
 
-        assertTrue(cropper.askedLines.flatten().all { it.marks == null })
-        assertEquals(listOf(9, 3), cropper.askedLines.map { it.size })
+        assertTrue(cropper.askedLines.single().all { it.marks == null })
+        assertEquals(9, cropper.askedLines.single().size)
+    }
+
+    @Test
+    fun `a line parted at a soft break gives its marks to each printed part and starts one block`() = runTest {
+        val cropper = FakePageCropper { songLines(2, 3) }
+        val marks = listOf(marks(isLink = true), marks(isLink = false, isNewBlock = true), null, marks(isLink = true))
+
+        PageTextCrop.cropped("Menu\r\nG   D\u2028\u0085Down by\rthe river\n\nComments", marks, cropper, Logger { })
+
+        val lines = cropper.askedLines.single()
+        assertEquals(listOf("Menu", "G   D", "", "Down by", "the river", "", "Comments"), lines.map { it.text })
+        assertEquals(listOf(true, false, null, false, false, null, true), lines.map { it.marks?.isLink })
+        assertEquals(listOf(false, true, null, false, false, null, false), lines.map { it.marks?.isNewBlock })
     }
 
     @Test
@@ -145,8 +157,16 @@ class PageTextCropTest {
         assertEquals(PageTextCrop.CroppedLines(withHeader = (1..8).toList(), body = (2..8).toList(), heading = setOf(1)), cropped)
     }
 
-    private fun marks(isLink: Boolean) =
-        PageLineMarks(size = 1f, isBold = false, isItalic = false, isMonospace = false, isHeading = false, isLink = isLink, isNewBlock = false, isLandmark = false)
+    private fun marks(isLink: Boolean, isNewBlock: Boolean = false) = PageLineMarks(
+        size = 1f,
+        isBold = false,
+        isItalic = false,
+        isMonospace = false,
+        isHeading = false,
+        isLink = isLink,
+        isNewBlock = isNewBlock,
+        isLandmark = false,
+    )
 
     private companion object {
         const val PAGE = "Menu\nSign in\nG   D\nDown by the river\n\nC   G\nWe sang\n\nComments"
