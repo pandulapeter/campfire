@@ -21,7 +21,7 @@ The web shell (page-side quirks: `app/web/CLAUDE.md`).
 - The interface is drawn at `interfaceScale` by scaling the density, which Compose's accessibility mirror divides each
   node's pixels by, so `startScalingAccessibilityMirror` scales the mirror back in Compose's shadow root; otherwise
   every box a screen reader or a switch lands on is too large and displaced towards the bottom right.
-- The media session is cleared from the engine's own playback state, not only from the composition, since a hidden tab's
+- The media session follows the engine and a backing's held pause themselves, not only the composition, since a hidden tab's
   composition stops collecting.
 - Drops: a folder is read to the bottom like the desktop's, unknown names peeked at (`fileHead`) and read only as an
   archive or a text; an unreadable file arrives as one that could not be read. A picked or dropped archive's `File`

@@ -269,6 +269,25 @@ class CoverArtRepositoryImplTest {
     }
 
     @Test
+    fun `the stored copy of a cover is never downloaded for the asking and follows once something else downloads it`() = runTest {
+        val remote = FakeCoverArtRemoteSource { CoverArtDownload.Image(IMAGE) }
+        val repository = repository(remote = remote)
+        val copies = mutableListOf<ByteArray?>()
+        val reading = backgroundScope.launch { repository.storedCoverArt(URL).collect { copies += it } }
+        runCurrent()
+        assertEquals(listOf<ByteArray?>(null), copies)
+        assertEquals(0, remote.requestCount)
+
+        repository.getCoverArt(OTHER_URL)
+        repository.getCoverArt(URL)
+        runCurrent()
+
+        assertEquals(2, copies.size)
+        assertContentEquals(IMAGE, copies.last())
+        assertTrue(reading.isCompleted)
+    }
+
+    @Test
     fun `an address given back to a song after no song named it is asked again`() = runTest {
         val remote = FakeCoverArtRemoteSource { CoverArtDownload.Missing }
         val songs = MutableStateFlow<DataState<List<Song>>>(DataState.Idle(listOf(song(URL))))

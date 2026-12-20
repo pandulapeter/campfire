@@ -114,7 +114,7 @@ fun CampfireApp(
     ImportHandOverEffects(viewModel = viewModel, filesToImport = filesToImport, sharedTexts = sharedTexts, shareLinks = shareLinks)
     val showSyncNotification = rememberSyncNotifications(viewModel.syncController.syncState)
     ImportNotificationEffect()
-    MetronomeNotificationEffect(metronomeController = viewModel.metronomeController, songsByFileNameFlow = viewModel.libraryState.songsByFileName)
+    MediaControlsEffect(viewModel)
     MetronomeHapticsEffect(viewModel.metronomeController)
     ProvideCoverArtImageLoader()
     LibraryRefreshEffects(viewModel)
@@ -325,3 +325,12 @@ private fun CountTextInputSessions(overlayState: OverlayState, content: @Composa
     }
     InterceptPlatformTextInput(interceptor = interceptor, content = content)
 }
+
+/** What plays, handed to the platform's media controls. */
+@Composable
+private fun MediaControlsEffect(viewModel: CampfireViewModel) = MetronomeNotificationEffect(
+    metronomeController = viewModel.metronomeController,
+    songsByFileNameFlow = viewModel.libraryState.songsByFileName,
+    userPreferencesFlow = viewModel.userPreferences,
+    getStoredCoverArt = koinInject(),
+)

@@ -28,10 +28,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -144,6 +146,14 @@ internal class CoverArtRepositoryImpl(
             withContext(NonCancellable) { mutex.withLock { download.waiters-- } }
         }
     }
+
+    override fun storedCoverArt(url: String): Flow<ByteArray?> = cacheChanges
+        .map { coverArtLocalSource.loadCoverArt(keyOf(url))?.takeIf { it.isNotEmpty() } }
+        .distinctUntilChanged()
+        .transformWhile { copy ->
+            emit(copy)
+            copy == null
+        }
 
     override fun searchCoverArt(query: CoverArtQuery): Flow<CoverArtSearchResults> = searchCatalogues(
         catalogues = coverArtSearchRemoteSources.all.map { it.catalogue },

@@ -23,7 +23,7 @@ class MetronomeAnnouncementTest {
         artist = "Traditional American",
         stopLabel = "Stop",
         resumeLabel = "Resume",
-        isHeard = false,
+        artwork = null,
     )
 
     @Test

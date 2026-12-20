@@ -22,6 +22,9 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.SessionRequest
+import com.pandulapeter.campfire.metronome.api.pauseFromSession
+import com.pandulapeter.campfire.metronome.api.playFromSession
+import com.pandulapeter.campfire.metronome.api.stopFromSession
 import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
 import com.pandulapeter.campfire.presentation.ui.metronome.RecordingMetronome
 import com.pandulapeter.campfire.presentation.ui.playing.EffectiveCapo
@@ -563,10 +566,10 @@ class SongBackingPlaybackTest {
         songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
         arranging.scheduler.runCurrent()
         metronome.beats.emit(beat(bar = 3))
-        metronome.pause()
-        metronome.request(SessionRequest.PLAY)
+        metronome.pauseFromSession()
+        metronome.playFromSession()
         assertEquals(HeldPauseState.RESUMING, pauseState)
-        metronome.request(SessionRequest.PAUSE)
+        metronome.pauseFromSession()
         assertEquals(HeldPauseState.PAUSED, pauseState)
         assertEquals(3, songBacking.paused.value?.bar)
         arranging.scheduler.runCurrent()
@@ -597,7 +600,7 @@ class SongBackingPlaybackTest {
         songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
         metronome.beats.emit(beat(bar = 3))
         metronome.pause()
-        metronome.request(SessionRequest.STOP)
+        metronome.stopFromSession()
         assertNull(songBacking.paused.value)
         assertNull(songBacking.held.value)
         assertEquals(HeldPauseState.NONE, pauseState)

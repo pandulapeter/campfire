@@ -16,7 +16,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.metronome.api.model.mediaSessionStateOf
+import com.pandulapeter.campfire.metronome.api.pauseFromSession
+import com.pandulapeter.campfire.metronome.api.playFromSession
+import com.pandulapeter.campfire.metronome.api.stopFromSession
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.navigation.BrowserHistoryEffect
 import com.pandulapeter.campfire.presentation.ui.navigation.navigateToBrowserAddress
@@ -110,13 +115,23 @@ fun CampfireWebApp(
         }
     }
     PlainKeyShortcutsEffect(viewModel)
-    LaunchedEffect(viewModel) {
-        WebMetronomeNotifier.forEachRequest(onPause = viewModel.metronomeController::pauseMetronome, onStop = viewModel.metronomeController::stopMetronome)
+    val metronome = koinInject<Metronome>()
+    LaunchedEffect(viewModel, metronome) {
+        WebMetronomeNotifier.forEachRequest(
+            onPlay = metronome::playFromSession,
+            onPause = {
+                if (metronome.playback.value is MetronomePlayback.Playing) viewModel.metronomeController.pauseMetronome() else metronome.pauseFromSession()
+            },
+            onStop = {
+                viewModel.metronomeController.stopMetronome()
+                metronome.stopFromSession()
+            },
+        )
     }
     // The composition stops collecting while the tab is hidden (Compose moves the lifecycle to CREATED), and a hidden tab
     // is when the browser's media controls are used: the session follows the engine itself, as Android's service does.
-    LaunchedEffect(viewModel) {
-        viewModel.metronomeController.metronomePlayback.collect { if (it !is MetronomePlayback.Playing) WebMetronomeNotifier.onMetronomeNotificationChanged(null) }
+    LaunchedEffect(metronome) {
+        combine(metronome.playback, metronome.pauseState, ::mediaSessionStateOf).collect(WebMetronomeNotifier::onSessionStateChanged)
     }
     BrowserZoomEffect(viewModel)
     BrowserThemeColorEffect(viewModel)

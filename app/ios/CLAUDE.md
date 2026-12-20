@@ -125,9 +125,11 @@ skiko's, and the Kotlin runtime's calls are the app's to declare. After updating
 - Imports on iOS 26+ use a continued processing task, a fresh identifier registered just before each submit (one
   registered twice, or submitted unregistered, ends the app). A refused submit (always, on the simulator) and older iOS
   hold a background task instead, whose expiry only pauses the import (`ImportKeepAlive`, tested).
-- `IosMetronomeNotifier.kt` only draws Now Playing and answers remote commands (Pause is `metronome.pause()`, only Stop
-  stops; a pause takes Now Playing down, its resume only in the app); the audio session belongs to
-  `:libs:metronome:implementation`.
+- `IosMetronomeNotifier.kt` only draws Now Playing and answers remote commands (`:libs:metronome:api`'s
+  `…FromSession`); a song's backing paused stays there as paused, for its Play to resume
+  (`MediaSessionFace`). The audio session belongs to `:libs:metronome:implementation` and is let go of during a pause,
+  so other apps' audio can come back; Play wakes the suspended app, which a background task then keeps awake until the
+  click is heard.
 
 ## Xcode project and building
 

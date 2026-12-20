@@ -146,24 +146,22 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
 
 - `mediaPlayback` foreground service: a framework `MediaSession` (no Media3; minSdk 28) and a `MediaStyle`
   notification on its own low-importance channel (needs no notification permission). Plays nothing: the `Metronome`
-  singleton's audio output owns focus and the noisy receiver. Every stop control means `metronome.stop()` and the
-  backing's `SessionRequest.STOP` (its pause forgotten, as the app's Stop does), but Pause means `metronome.pause()`,
-  which a song's backing keeps its place on.
+  singleton's audio output owns focus and the noisy receiver. Its controls are `:libs:metronome:api`'s
+  `playFromSession`, `pauseFromSession`, and `stopFromSession`, as every platform's are.
 - Shows `mediaSessionStateOf` the engine's `playback` and the backing's `pauseState` (`:libs:metronome:api`), starting
   in `onStartCommand` once in the foreground (same `startForeground`-first rule), never on a timer: a pause a song's
-  backing holds shows as paused, with Play and Stop, out of the foreground with a notification that can be swiped
-  away (a swipe ends only the session); a resume is playing, in the foreground, from the press, however long its loop
-  takes; a stop the backing has yet to turn into a pause or not (`KEPT`) keeps what is shown. Presses meant for the
-  backing go to it as `SessionRequest`s: Play, and Pause while a resume is still starting.
+  backing holds shows as paused, with Play and Stop (a swipe, where the system takes one, ends only the session); a resume is playing, in the foreground, from the press, however long its loop
+  takes; a stop the backing has yet to turn into a pause or not (`KEPT`) keeps what is shown.
 - **Started from the press**, in the app's front: the composition hands words over from a song's backing pressed (a
   pause held too), not only once the engine plays, again on every change of the session's state (a resume reads as its
   pause) and on every return to the front, so the service never has to reach the foreground from the background but for
   a resume, a press the system allows. Audible playback never goes without it: a foreground the
   system refuses pauses what plays instead.
-- **The paused notification is posted through `startForeground`, then detached**: without notification permission a
-  media notification posted out of the foreground is dropped. Android stops the detached service about a minute after
-  the app leaves the front (app idle), so `onDestroy` takes the notification down; the app's own Resume stays, and the
-  card comes back with the return to the front. Play
+- **A pause stays in the foreground for ten minutes** (`PAUSED_FOREGROUND`, as Media3's services do): out of it Android
+  stops the service about a minute after the app leaves the front (app idle), which a break between songs outlasts, and
+  without notification permission a media notification posted there is dropped. After it the service is let go of, so
+  `onDestroy` takes the notification down; the app's own Resume stays, and the card comes back with the return to the
+  front. Play
   from the background is allowed as a media button or a notification action (tested on API 28 and 35).
 - Actions carry icons: Android 9 to 12 draw a media notification's own actions, by their icons alone.
 - Swiping the app away stops the engine and the service in `onTaskRemoved`, which is why `stopWithTask` is false (the

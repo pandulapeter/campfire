@@ -1,0 +1,70 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.metronome
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.pandulapeter.campfire.domain.api.catalogue.GetStoredCoverArtUseCase
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.ui.platform.pictureThumbnail
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+
+/**
+ * The picture the platform's media controls show for what plays (`MetronomeNotification.artwork`) while [isShown]: the
+ * cover at [coverArtUrl], null for a song without one or a click of no song, see [mediaArtworkOf]. Null until it is
+ * known, and at once again for another cover, so that a song never shows the one before it.
+ */
+@Composable
+internal fun rememberMediaArtwork(isShown: Boolean, coverArtUrl: String?, getStoredCoverArt: GetStoredCoverArtUseCase): ByteArray? {
+    var artwork by remember(coverArtUrl) { mutableStateOf<ByteArray?>(null) }
+    if (isShown) {
+        LaunchedEffect(coverArtUrl) {
+            mediaArtworkOf(
+                coverArtUrl = coverArtUrl,
+                storedCoverArt = getStoredCoverArt::invoke,
+                makeThumbnail = { pictureThumbnail(bytes = it, side = ARTWORK_SIDE, maxBytes = MAX_ARTWORK_BYTES) },
+                readLogo = { Res.readBytes(LOGO) },
+            ).collect { artwork = it }
+        }
+    }
+    return artwork
+}
+
+/**
+ * The cover at [coverArtUrl] where the device has a copy of it, else Campfire's logo, and then the cover once the app has
+ * downloaded it for a screen of its own: nothing is downloaded for the media controls.
+ */
+internal fun mediaArtworkOf(
+    coverArtUrl: String?,
+    storedCoverArt: (url: String) -> Flow<ByteArray?>,
+    makeThumbnail: suspend (ByteArray) -> ByteArray?,
+    readLogo: suspend () -> ByteArray,
+): Flow<ByteArray> = flow {
+    val logo = readLogo()
+    emitAll((if (coverArtUrl == null) flowOf(null) else storedCoverArt(coverArtUrl)).map { cover -> cover?.let { makeThumbnail(it) } ?: logo })
+}.distinctUntilChanged()
+
+/** Campfire's default icon whatever the theme color, 512 pixels wide. */
+private const val LOGO = "files/media_logo.jpg"
+
+/** Sharp in an iPhone's lock screen and Android's media card, neither of which draws a cover larger. */
+private const val ARTWORK_SIDE = 512
+
+/** Small enough to be handed to Android's service in an intent, whose buffer every running call of the app shares. */
+private const val MAX_ARTWORK_BYTES = 160L * 1024

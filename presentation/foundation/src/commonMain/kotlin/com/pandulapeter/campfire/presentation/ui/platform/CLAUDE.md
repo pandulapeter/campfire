@@ -36,6 +36,8 @@ reads as plain CMYK (a CMYK or YCCK JPEG, washed out where Adobe-inverted) goes 
 
 - The notifiers' strings are resolved in the composition (in-app language) and handed over once per run or when the
   words change; the shells keep the count moving themselves.
+- The media controls' picture is chosen once, for every platform (`ui/metronome`'s `MediaArtwork.kt`): the cover only
+  where the device has a copy, never a download for them, else Campfire's logo.
 - The run started by leaving the app (`AppExitController.onAppPaused`) is handed over from the ON_PAUSE callback itself,
   not through state: turning the screen off pauses and stops with no frame between, and shells can only be told while in
   front.

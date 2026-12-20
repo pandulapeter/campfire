@@ -15,8 +15,6 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            // A cover's size is read from its header before its thumbnail is made.
-            implementation(project(":data:formats"))
             // The next gig and the countdown are worked out from the device's day.
             implementation(libs.kotlin.datetime)
             // The snapshot the widgets read is written as JSON.

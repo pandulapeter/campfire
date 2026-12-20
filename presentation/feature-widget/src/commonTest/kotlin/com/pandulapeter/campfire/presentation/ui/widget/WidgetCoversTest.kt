@@ -10,11 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.widget
 
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.presentation.ui.platform.reencodedSizeOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
-import kotlin.test.assertTrue
 
 class WidgetCoversTest {
 
@@ -61,18 +59,6 @@ class WidgetCoversTest {
         val addresses = mapOf("a.cho" to "https://covers/a.jpg", "b.cho" to "https://covers/b.jpg")
         val covers = snapshot.withCovers(addresses = addresses, available = setOf(widgetCoverName("https://covers/a.jpg"))).songs.map { it.cover }
         assertEquals(listOf(widgetCoverName("https://covers/a.jpg"), null), covers)
-    }
-
-    @Test
-    fun `a cover’s thumbnail has its shorter side at the thumbnail’s size and is never made larger`() {
-        fun shorterSide(width: Int, height: Int): Int {
-            val size = reencodedSizeOf(width, height, widgetCoverScale(width, height))
-            return minOf(size.width, size.height)
-        }
-        assertEquals(WIDGET_COVER_SIDE, shorterSide(1200, 1200))
-        assertEquals(WIDGET_COVER_SIDE, shorterSide(1600, 900))
-        assertEquals(1f, widgetCoverScale(60, 60))
-        assertTrue(widgetCoverScale(8000, 8000) < 1f)
     }
 
     @Test

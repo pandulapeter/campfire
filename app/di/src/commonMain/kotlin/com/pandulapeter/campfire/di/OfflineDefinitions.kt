@@ -137,6 +137,8 @@ private class OfflineSharedLinksRepository : SharedLinksRepository {
 private class OfflineCoverArtRepository : CoverArtRepository {
     override suspend fun getCoverArt(url: String): CoverArtResult = CoverArtResult.Missing
 
+    override fun storedCoverArt(url: String) = flowOf<ByteArray?>(null)
+
     override fun searchCoverArt(query: CoverArtQuery) = flowOf(
         CoverArtSearchResults(candidates = emptyList(), pending = emptySet(), busy = emptySet(), failed = emptySet()),
     )

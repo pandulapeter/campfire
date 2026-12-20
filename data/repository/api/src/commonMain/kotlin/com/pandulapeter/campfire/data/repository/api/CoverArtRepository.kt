@@ -33,6 +33,12 @@ interface CoverArtRepository {
     suspend fun getCoverArt(url: String): CoverArtResult
 
     /**
+     * The device's own copy of the cover at [url], never downloaded for the asking: the copy, or null where there is none
+     * and then the copy once something else has downloaded it, after which the flow completes.
+     */
+    fun storedCoverArt(url: String): Flow<ByteArray?>
+
+    /**
      * Asks every cover search service about [query] at once, and emits where the search is: first with every service
      * pending, then again whenever one of them has to wait or answers. A service that fails is reported in
      * [CoverArtSearchResults.failed] rather than thrown, so the flow only ever completes, once the last one has
