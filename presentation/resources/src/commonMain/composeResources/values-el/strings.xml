@@ -1463,6 +1463,7 @@
     <string name="song_details_overrides_none">Όπως στο αρχείο του τραγουδιού</string>
     <string name="song_details_playing_override_transposition">Αλλαγή τόνου %1$s</string>
     <string name="song_details_playing_override_reset">Επαναφορά</string>
+    <string name="song_details_playing_key_error">Δεν είναι τόνος</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">Ο τόνος στον οποίο είναι γραμμένες οι συγχορδίες. Το αρχείο τις μετακινεί κατά %1$s ημιτόνιο όταν εμφανίζεται το τραγούδι.</item>
         <item quantity="other">Ο τόνος στον οποίο είναι γραμμένες οι συγχορδίες. Το αρχείο τις μετακινεί κατά %1$s ημιτόνια όταν εμφανίζεται το τραγούδι.</item>

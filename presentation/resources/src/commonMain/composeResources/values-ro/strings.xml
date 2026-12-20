@@ -1520,6 +1520,7 @@
     <string name="song_details_overrides_none">Ca în fișierul cântecului</string>
     <string name="song_details_playing_override_transposition">Transpunere %1$s</string>
     <string name="song_details_playing_override_reset">Resetează</string>
+    <string name="song_details_playing_key_error">Nu este o tonalitate</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">Tonalitatea în care sunt scrise acordurile. Fișierul le mută cu %1$s semiton când cântecul este afișat.</item>
         <item quantity="few">Tonalitatea în care sunt scrise acordurile. Fișierul le mută cu %1$s semitonuri când cântecul este afișat.</item>

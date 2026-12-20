@@ -389,6 +389,19 @@ class ChordProTransposerTest {
     }
 
     @Test
+    fun `a key typed in small letters is named in capitals so that it can be moved`() {
+        listOf("g major" to "G major", "am" to "Am", "a minor" to "A minor", " g " to "G", "bb" to "Bb", "f#m" to "F#m", "a-moll" to "A-moll").forEach { (typed, key) ->
+            assertEquals(key, ChordProTransposer.typedKey(typed, isLowercaseMinor = false))
+            assertEquals(true, ChordProTransposer.isMovableKey(key), key)
+        }
+        listOf("a" to "a", "a-moll" to "A-moll", "Am" to "Am").forEach { (typed, key) ->
+            assertEquals(key, ChordProTransposer.typedKey(typed, isLowercaseMinor = true))
+        }
+        assertEquals("Sol mayor", ChordProTransposer.typedKey("sol mayor", isLowercaseMinor = false))
+        assertEquals("some key", ChordProTransposer.typedKey("some key", isLowercaseMinor = false))
+    }
+
+    @Test
     fun `only a key the text transposition changes is movable`() {
         listOf("F#m", "a", "Bb-Dur", "G major").forEach { key ->
             assertEquals(true, ChordProTransposer.isMovableKey(key), key)

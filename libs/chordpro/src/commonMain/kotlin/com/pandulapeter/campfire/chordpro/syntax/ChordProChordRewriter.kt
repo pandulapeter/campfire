@@ -160,6 +160,17 @@ internal object ChordProChordRewriter {
             centralEuropeanNote.matches(note)
     }
 
+    /** See `ChordProTransposer.typedKey`. */
+    internal fun typedKey(key: String, isLowercaseMinor: Boolean): String {
+        val text = key.trim()
+        val capitalized = text.replaceFirstChar(Char::uppercaseChar)
+        return when {
+            !isKey(capitalized) -> text
+            isLowercaseMinor && isKey(text) && spelledOutKeyNoteLength(capitalized) == null -> text
+            else -> capitalized
+        }
+    }
+
     /**
      * The names [rewriteChords] hands to its rename that decide how a song is written — its key and the chords of the lines
      * of its sections, without rewriting anything. The brackets of comments and labels and the chorus a recall repeats are

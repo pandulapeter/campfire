@@ -1463,6 +1463,7 @@
     <string name="song_details_overrides_none">Wie in der Song-Datei</string>
     <string name="song_details_playing_override_transposition">Transposition: %1$s</string>
     <string name="song_details_playing_override_reset">Zurücksetzen</string>
+    <string name="song_details_playing_key_error">Keine Tonart</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">Die Tonart, in der die Akkorde notiert sind. Die Datei verschiebt sie beim Anzeigen um %1$s Halbton.</item>
         <item quantity="other">Die Tonart, in der die Akkorde notiert sind. Die Datei verschiebt sie beim Anzeigen um %1$s Halbtöne.</item>

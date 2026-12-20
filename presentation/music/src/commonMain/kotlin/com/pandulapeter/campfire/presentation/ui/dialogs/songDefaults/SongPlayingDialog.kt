@@ -73,6 +73,8 @@ import com.pandulapeter.campfire.presentation.ui.playing.transpositionLabel
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.flow.StateFlow
+import com.pandulapeter.campfire.presentation.resources.song_details_playing_key_error
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 
 /**
  * "Song defaults": what the song's own file declares for the four values it is played by — its key, its capo, its
@@ -97,7 +99,7 @@ import kotlinx.coroutines.flow.StateFlow
  * plays it as, and stays in the file until it is changed here.
  * Each field goes with its feature: the key and the capo with the chords, the tempo and the time signature with the
  * metronome, so a reader who switched one off is not asked about it here either. The key is typed in the reader's
- * notation. Like the metadata form it opens with no field focused, since it is opened to look the values up as often as
+ * notation, and one that names no key is refused rather than saved as a key nothing can transpose. Like the metadata form it opens with no field focused, since it is opened to look the values up as often as
  * to change one.
  *
  * The key is the one the chords are written in, which a `{transpose}` the file opens with moves before anything is
@@ -121,6 +123,7 @@ fun SongPlayingDialog(
     val timeSignature = remember(values[Field.TIME]) {
         timeSignatureOf(values[Field.TIME]) ?: TimeSignature.COMMON_TIME
     }
+    var isKeyWrong by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     val fileTranspose = dialog.song.transpose
     val keyNote = if (fileTranspose == 0) {
@@ -165,7 +168,11 @@ fun SongPlayingDialog(
                     SongKeyField(
                         value = values[Field.KEY].orEmpty(),
                         note = keyNote,
-                        onValueChange = { values = values + (Field.KEY to it) },
+                        isWrong = isKeyWrong,
+                        onValueChange = {
+                            values = values + (Field.KEY to it)
+                            isKeyWrong = false
+                        },
                     )
                 }
                 if (shouldShowChords || shouldShowTempo) {
@@ -197,8 +204,13 @@ fun SongPlayingDialog(
             BottomSheetConfirmButton(
                 enabled = SONG_PLAYING_FIELDS.any { values[it].orEmpty().trim() != offeredValues[it].orEmpty().trim() },
                 onClick = {
-                    setSongPlaying(dialog.target, values, offeredValues)
-                    close()
+                    isKeyWrong = isKeyRefused(typed = values[Field.KEY].orEmpty(), offered = offeredValues[Field.KEY].orEmpty())
+                    if (isKeyWrong) {
+                        println("Song defaults refused: no key")
+                    } else {
+                        setSongPlaying(dialog.target, values, offeredValues)
+                        close()
+                    }
                 },
             ) { Text(stringResource(if (dialog.target is SongEditTarget.EditorDraft) Res.string.done else Res.string.save)) }
         },
@@ -268,14 +280,19 @@ private fun SongDefaultStepper(
     stepper()
 }
 
+/** Whether the key [typed] over the one [offered] names none: the file's own is left as it is, whatever it says. */
+internal fun isKeyRefused(typed: String, offered: String) = typed.isNotBlank() && typed.trim() != offered.trim() &&
+    !ChordProTransposer.isKey(ChordProTransposer.typedKey(typed, isLowercaseMinor = false))
+
 /**
  * The key, typed: anything a directive can hold, as the metadata form's fields do, its placeholder-less emptiness being
- * the song declaring no key. A [note] is said under the field.
+ * the song declaring no key. A [note] is said under the field, or that it names no key where it [isWrong].
  */
 @Composable
 private fun SongKeyField(
     value: String,
     note: String?,
+    isWrong: Boolean,
     onValueChange: (String) -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -291,7 +308,8 @@ private fun SongKeyField(
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        supportingText = note?.let { { Text(it) } },
+        isError = isWrong,
+        supportingText = (if (isWrong) stringResource(Res.string.song_details_playing_key_error) else note)?.let { { Text(it) } },
         trailingIcon = rememberClearTextButton(isVisible = value.isNotEmpty(), focusRequester = focusRequester, onClear = { onValueChange("") }),
         singleLine = true,
         textStyle = LocalTextStyle.current.forSingleLineField(),

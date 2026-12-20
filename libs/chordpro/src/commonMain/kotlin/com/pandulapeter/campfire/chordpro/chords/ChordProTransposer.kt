@@ -139,6 +139,13 @@ public object ChordProTransposer {
     public fun isKey(key: String): Boolean = ChordProChordRewriter.isKey(key)
 
     /**
+     * [key] typed by hand as a `{key}` names it, its note in capitals (`g major`, `am`, `sol mayor`), given back as it is
+     * where it names no key. A note in small letters with no mode spelled out (`a`) is left so where [isLowercaseMinor],
+     * for who writes a minor key that way.
+     */
+    public fun typedKey(key: String, isLowercaseMinor: Boolean): String = ChordProChordRewriter.typedKey(key, isLowercaseMinor)
+
+    /**
      * Whether [transposeText] moves a song's `{key}` of [key], read the way it reads one, so that a stepper offering to
      * move a song with no chords offers it only where the key would change: `D dorian` and `a-moll` stay as written.
      */

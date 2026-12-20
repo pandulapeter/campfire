@@ -86,6 +86,7 @@ import kotlinx.coroutines.delay
  * empty, the pill is as long as its value.
  * @param repeatsOnHold Whether a button held down keeps stepping, faster the longer it is held, for a value that is a
  * long way from where it starts: fine for a tempo, while a semitone or a text size is a few taps away at most.
+ * @param valueAction What a tap on the value does where there is nothing to reset, for a value set somewhere else.
  * @param entry Makes the value a field its number can also be typed into ([StepperField]), for the few values with a
  * range too wide to step across; a tap on it then starts typing, and only the reset icon after it resets it.
  * @param trailing A second way to the very same value, drawn inside the pill after the increase button and behind a
@@ -118,6 +119,7 @@ fun Stepper(
     resetLabel: String?,
     onReset: (() -> Unit)?,
     repeatsOnHold: Boolean = false,
+    valueAction: StepperValueAction? = null,
     entry: StepperEntry? = null,
     shortcuts: Pair<KeyShortcut, KeyShortcut>? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -176,6 +178,7 @@ fun Stepper(
                         isDefault = isDefault,
                         resetLabel = resetLabel,
                         onReset = onReset,
+                        action = valueAction,
                         fontScale = fontScale,
                     )
                 }
@@ -293,6 +296,7 @@ private fun StepperValue(
     isDefault: Boolean,
     resetLabel: String?,
     onReset: (() -> Unit)?,
+    action: StepperValueAction?,
     fontScale: Float,
 ) {
     // A progress value instead of an animated color, so that the label follows the color scheme immediately while it
@@ -306,7 +310,9 @@ private fun StepperValue(
     val style = stepperValueStyle(fontScale)
     Box(
         modifier = Modifier.fillMaxHeight()
-            .clickable(enabled = canReset, onClickLabel = resetLabel) { onReset?.invoke() }
+            .clickable(enabled = canReset || action != null, onClickLabel = action?.label.takeUnless { canReset } ?: resetLabel) {
+                if (canReset) onReset.invoke() else action?.onClick?.invoke()
+            }
             .widthIn(min = STEPPER_VALUE_MIN_WIDTH * fontScale),
         contentAlignment = Alignment.Center,
     ) {
@@ -341,6 +347,12 @@ private fun StepperValue(
         }
     }
 }
+
+/** What a tap on a [Stepper]'s value does, named to a screen reader by [label]. */
+class StepperValueAction(
+    val label: String,
+    val onClick: () -> Unit,
+)
 
 /** A stepper's value with the key that decides whether a change of it is animated, see [Stepper]. */
 internal data class StepperLabel(

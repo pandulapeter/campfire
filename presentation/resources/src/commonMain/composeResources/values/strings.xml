@@ -1473,6 +1473,7 @@
     <string name="song_details_overrides_none">As in the song file</string>
     <string name="song_details_playing_override_transposition">Transposition %1$s</string>
     <string name="song_details_playing_override_reset">Reset</string>
+    <string name="song_details_playing_key_error">Not a key</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">The key the chords are written in. The file moves them %1$s semitone when the song is shown.</item>
         <item quantity="other">The key the chords are written in. The file moves them %1$s semitones when the song is shown.</item>

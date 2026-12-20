@@ -1473,6 +1473,7 @@
     <string name="song_details_overrides_none">مانند فایل آهنگ</string>
     <string name="song_details_playing_override_transposition">تغییر گام %1$s</string>
     <string name="song_details_playing_override_reset">بازنشانی</string>
+    <string name="song_details_playing_key_error">گام نیست</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">گامی که آکوردها در آن نوشته شده‌اند. فایل هنگام نمایش آهنگ آن‌ها را %1$s نیم‌پرده جابه‌جا می‌کند.</item>
         <item quantity="other">گامی که آکوردها در آن نوشته شده‌اند. فایل هنگام نمایش آهنگ آن‌ها را %1$s نیم‌پرده جابه‌جا می‌کند.</item>

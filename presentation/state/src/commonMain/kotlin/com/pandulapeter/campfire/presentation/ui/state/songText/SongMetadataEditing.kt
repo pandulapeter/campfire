@@ -38,6 +38,7 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorTextEdit
 import com.pandulapeter.campfire.presentation.ui.songInfo.hasSongInfo
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 
 /**
  * The sheets that each write one part of what a song says about itself - its tags, languages, details, links, cover
@@ -287,8 +288,12 @@ class SongMetadataEditing(
         SavedDialog.SongEdit.Kind.COVER_ART -> showSongCoverArtDialog(song, saved.target)
     }
 
-    /** A key typed in the editor's notation, as the file is to hold it; the inverse of [SongRenderer.editorKeyOf]. */
-    private fun fileKeyOf(key: String) = key.trim().takeIf { it.isNotEmpty() }?.let { typed ->
+    /**
+     * A key typed in the editor's notation, as the file is to hold it; the inverse of [SongRenderer.editorKeyOf]. A note in
+     * small letters is a minor key only to a reader of the other notations, whose charts write one so.
+     */
+    private fun fileKeyOf(key: String) = key.trim().takeIf { it.isNotEmpty() }?.let { entered ->
+        val typed = ChordProTransposer.typedKey(entered, isLowercaseMinor = editorNotation() != UserPreferences.Notation.STANDARD)
         ChordProParser.parse(songRenderer.fileTextOf("{key: $typed}", editorNotation())).metadata.key ?: typed
     }.orEmpty()
 }

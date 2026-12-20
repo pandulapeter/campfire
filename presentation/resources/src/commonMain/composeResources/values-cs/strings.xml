@@ -1516,6 +1516,7 @@
     <string name="song_details_overrides_none">Jako v souboru písně</string>
     <string name="song_details_playing_override_transposition">Transpozice %1$s</string>
     <string name="song_details_playing_override_reset">Resetovat</string>
+    <string name="song_details_playing_key_error">Toto není tónina</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">Tónina, ve které jsou akordy zapsané. Soubor je při zobrazení písně posune o %1$s půltón.</item>
         <item quantity="few">Tónina, ve které jsou akordy zapsané. Soubor je při zobrazení písně posune o %1$s půltóny.</item>

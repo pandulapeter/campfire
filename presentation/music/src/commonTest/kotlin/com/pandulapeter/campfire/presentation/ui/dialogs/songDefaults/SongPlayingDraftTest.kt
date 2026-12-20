@@ -23,6 +23,13 @@ class SongPlayingDraftTest {
     }
 
     @Test
+    fun `a key typed that names none is refused while the file’s own stays`() {
+        listOf("", " ", "G", "g major", "a", "Sol mayor", "D dorian").forEach { assertEquals(false, isKeyRefused(typed = it, offered = ""), it) }
+        assertEquals(true, isKeyRefused(typed = "some key", offered = ""))
+        assertEquals(false, isKeyRefused(typed = "some key ", offered = "some key"))
+    }
+
+    @Test
     fun `a value outside its range is shown as the nearest end`() {
         assertEquals(12, capoOf("${Int.MAX_VALUE}"))
         assertEquals(0, capoOf("${Int.MIN_VALUE}"))

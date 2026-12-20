@@ -1467,6 +1467,7 @@
     <string name="song_details_overrides_none">Comme dans le fichier de la chanson</string>
     <string name="song_details_playing_override_transposition">Transposition %1$s</string>
     <string name="song_details_playing_override_reset">Réinitialiser</string>
+    <string name="song_details_playing_key_error">Ce n’est pas une tonalité</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">La tonalité dans laquelle les accords sont écrits. Le fichier les décale de %1$s demi-ton à l\'affichage de la chanson.</item>
         <item quantity="other">La tonalité dans laquelle les accords sont écrits. Le fichier les décale de %1$s demi-tons à l\'affichage de la chanson.</item>

@@ -1518,6 +1518,7 @@
     <string name="song_details_overrides_none">כמו בקובץ השיר</string>
     <string name="song_details_playing_override_transposition">טרנספוזיציה %1$s</string>
     <string name="song_details_playing_override_reset">איפוס</string>
+    <string name="song_details_playing_key_error">זו לא טונליות</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">הטונליות שבה כתובים האקורדים. הקובץ מזיז אותם ב־%1$s חצי טון כשהשיר מוצג.</item>
         <item quantity="other">הטונליות שבה כתובים האקורדים. הקובץ מזיז אותם ב־%1$s חצאי טונים כשהשיר מוצג.</item>

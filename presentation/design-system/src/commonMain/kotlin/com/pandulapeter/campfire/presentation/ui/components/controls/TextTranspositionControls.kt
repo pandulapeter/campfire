@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.resources.ic_subtract
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_down
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import org.jetbrains.compose.resources.painterResource
+import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
 
 /**
  * The transposition stepper for a text that is rewritten rather than read differently (the editor's field, the Backing
@@ -28,6 +29,7 @@ import org.jetbrains.compose.resources.painterResource
  *   rewrite nothing.
  * @param widestValues The keys the pill is kept wide enough for, so that it keeps its width while its key moves: what a
  *   row of controls beside it would otherwise be pushed around by on every step.
+ * @param onKeyClicked Opens where the key is set, which a text naming none asks for; null where the key is set beside it.
  */
 @Composable
 fun TextTranspositionControls(
@@ -35,6 +37,7 @@ fun TextTranspositionControls(
     key: String?,
     isEnabled: Boolean,
     widestValues: List<String> = emptyList(),
+    onKeyClicked: (() -> Unit)? = null,
     onTransposed: (semitones: Int) -> Unit,
 ) = Stepper(
     modifier = modifier,
@@ -51,6 +54,7 @@ fun TextTranspositionControls(
     onIncrease = { onTransposed(1) },
     resetLabel = null,
     onReset = null,
+    valueAction = onKeyClicked?.let { StepperValueAction(label = stringResource(Res.string.song_details_playing_edit), onClick = it) },
 )
 
 /** What the stepper shows for a text that names no key. */

@@ -1464,6 +1464,7 @@
     <string name="song_details_overrides_none">Como no arquivo da música</string>
     <string name="song_details_playing_override_transposition">Transposição %1$s</string>
     <string name="song_details_playing_override_reset">Redefinir</string>
+    <string name="song_details_playing_key_error">Não é um tom</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">O tom em que os acordes estão escritos. O arquivo os move %1$s semitom ao exibir a música.</item>
         <item quantity="other">O tom em que os acordes estão escritos. O arquivo os move %1$s semitons ao exibir a música.</item>

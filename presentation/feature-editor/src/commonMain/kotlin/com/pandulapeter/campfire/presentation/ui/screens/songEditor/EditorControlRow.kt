@@ -34,7 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.components.panes.isFieldShown
 import com.pandulapeter.campfire.presentation.ui.workbench.VisualTextToggle
 
 /**
- * The editor's control row: transposing, switching pane (Visual and Text, the Backing screen's [VisualTextToggle]), and
+ * The editor's control row: transposing (its key opening the Song defaults), switching pane (Visual and Text, the Backing screen's [VisualTextToggle]), and
  * folding the insertions away, the things here that do not write at the caret, and so the ones that stay when the
  * insertions leave.
  */
@@ -44,6 +44,7 @@ internal fun EditorControlRow(
     contentPadding: PaddingValues,
     key: String?,
     isTranspositionEnabled: Boolean,
+    onKeyClicked: () -> Unit,
     onTransposed: (Int) -> Unit,
     panes: EditorPanes,
     onPanesSelected: (EditorPanes) -> Unit,
@@ -66,6 +67,7 @@ internal fun EditorControlRow(
             modifier = placement,
             key = key,
             isEnabled = isTranspositionEnabled,
+            onKeyClicked = onKeyClicked,
             onTransposed = onTransposed,
         )
         VisualTextToggle(

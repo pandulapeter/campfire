@@ -1463,6 +1463,7 @@
     <string name="song_details_overrides_none">Come nel file della canzone</string>
     <string name="song_details_playing_override_transposition">Trasposizione %1$s</string>
     <string name="song_details_playing_override_reset">Azzera</string>
+    <string name="song_details_playing_key_error">Non è una tonalità</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">La tonalità in cui sono scritti gli accordi. Il file li sposta di %1$s semitono quando la canzone viene mostrata.</item>
         <item quantity="other">La tonalità in cui sono scritti gli accordi. Il file li sposta di %1$s semitoni quando la canzone viene mostrata.</item>

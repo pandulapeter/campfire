@@ -10,10 +10,18 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.resources.song_details_playing_key_error
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_key
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_down
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
@@ -26,7 +34,8 @@ import kotlin.test.assertEquals
 
 /**
  * The editor's transposition stepper names the key a song's chords are in where the song names none, in the reader's
- * notation, and moves the field's chords, a step back giving the text it started from.
+ * notation, and moves the field's chords, a step back giving the text it started from; with no key to name, it opens the
+ * Song defaults to set one.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorStepperKeyTest {
@@ -77,8 +86,34 @@ internal class EditorStepperKeyTest {
         waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText("B")).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test
+    fun `the question mark of no key opens the Song defaults, where a key is read leniently and what is none is refused`() = runAppTest(
+        libraryFiles = mapOf(WORDS_PATH to WORDS.encodeToByteArray()),
+    ) {
+        tap(hasText(WORDS_TITLE) and hasClickAction())
+        waitForIdle()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        tap(hasText("?") and hasClickAction())
+        val inSheet = hasAnyAncestor(isDialog())
+        val keyField = hasSetTextAction() and hasText(string(Res.string.song_editor_insert_key)) and inSheet
+        val done = hasText(string(Res.string.done)) and hasClickAction() and inSheet
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(keyField).fetchSemanticsNodes().isNotEmpty() }
+        onNode(keyField).performTextReplacement("some key")
+        tap(done)
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText(string(Res.string.song_details_playing_key_error)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+        onNode(hasSetTextAction() and hasText("some key") and inSheet).performTextReplacement("g major")
+        tap(done)
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        waitUntil(timeoutMillis = 10_000L) { "{key: G major}" in fieldText() }
+        onNode(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()).assertIsEnabled()
+    }
+
     private companion object {
         const val TITLE = "Campfire stepper key test"
+        const val WORDS_TITLE = "Campfire stepper no key test"
+        const val WORDS_PATH = "songs/campfire_tests-editor_stepper_no_key.cho"
+        const val WORDS = "{title: $WORDS_TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\nPaper boat on the river\n{end_of_verse}\n"
         const val SONG_PATH = "songs/campfire_tests-editor_stepper_key.cho"
         const val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\n[D]Paper boat [G]on the [A]river [D]home\n" +
             "[Bm]Drifting [G]down to the [A]sea and [D]back\n{end_of_verse}\n"

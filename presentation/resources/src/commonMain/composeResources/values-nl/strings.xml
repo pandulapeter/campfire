@@ -1463,6 +1463,7 @@
     <string name="song_details_overrides_none">Zoals in het bestand van het nummer</string>
     <string name="song_details_playing_override_transposition">Transpositie %1$s</string>
     <string name="song_details_playing_override_reset">Herstellen</string>
+    <string name="song_details_playing_key_error">Geen toonsoort</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">De toonsoort waarin de akkoorden zijn geschreven. Het bestand verschuift ze %1$s halve toon bij het weergeven van het nummer.</item>
         <item quantity="other">De toonsoort waarin de akkoorden zijn geschreven. Het bestand verschuift ze %1$s halve tonen bij het weergeven van het nummer.</item>

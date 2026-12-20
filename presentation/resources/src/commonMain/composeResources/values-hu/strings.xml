@@ -1462,6 +1462,7 @@
     <string name="song_details_overrides_none">A dal fájlja szerint</string>
     <string name="song_details_playing_override_transposition">Transzponálás: %1$s</string>
     <string name="song_details_playing_override_reset">Visszaállítás</string>
+    <string name="song_details_playing_key_error">Ez nem hangnem</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">Az akkordok leírt hangneme. A fájl megjelenítéskor %1$s félhanggal eltolja őket.</item>
         <item quantity="other">Az akkordok leírt hangneme. A fájl megjelenítéskor %1$s félhanggal eltolja őket.</item>

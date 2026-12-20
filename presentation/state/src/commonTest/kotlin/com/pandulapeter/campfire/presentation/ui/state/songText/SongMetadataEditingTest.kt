@@ -122,6 +122,23 @@ class SongMetadataEditingTest {
     }
 
     @Test
+    fun `a key typed in words and small letters is written as one the transposition moves`() = runTest {
+        val editing = editing()
+        listOf(
+            Triple(UserPreferences.Notation.STANDARD, "g major", "G major"),
+            Triple(UserPreferences.Notation.STANDARD, "a minor", "A minor"),
+            Triple(UserPreferences.Notation.STANDARD, "g", "G"),
+            Triple(UserPreferences.Notation.GERMAN, "h-moll", "B-moll"),
+            Triple(UserPreferences.Notation.GERMAN, "a", "Am"),
+        ).forEach { (typedIn, typed, saved) ->
+            edits.clear()
+            notation = typedIn
+            editing.setSongPlaying(draftTarget, values = mapOf(Field.KEY to typed), offeredValues = mapOf(Field.KEY to ""))
+            assertEquals(saved, ChordProParser.parse(testSongRenderer().fileTextOf(editedText("{title: A}"), notation)).metadata.key)
+        }
+    }
+
+    @Test
     fun `the draft’s text is read from the editor’s field first then from the draft it last reported for that file`() = runTest {
         val editing = editing()
         draft = SongContent(fileName = FILE, text = "reported")

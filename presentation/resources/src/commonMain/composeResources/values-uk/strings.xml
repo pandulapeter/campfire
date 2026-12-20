@@ -1520,6 +1520,7 @@
     <string name="song_details_overrides_none">Як у файлі пісні</string>
     <string name="song_details_playing_override_transposition">Транспонування %1$s</string>
     <string name="song_details_playing_override_reset">Скинути</string>
+    <string name="song_details_playing_key_error">Це не тональність</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">Тональність, у якій записано акорди. Під час показу пісні файл зсуває їх на %1$s півтон.</item>
         <item quantity="few">Тональність, у якій записано акорди. Під час показу пісні файл зсуває їх на %1$s півтони.</item>
