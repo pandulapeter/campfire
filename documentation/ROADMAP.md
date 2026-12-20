@@ -13,9 +13,6 @@ What's planned for Campfire, grouped by area.
 
 ## Bugs
 
-- **Checks only a Mac can run before the release after 6.1.0**: live sync on two Google Drive accounts and one Dropbox
-  account, the iOS simulator, Safari, the macOS desktop, and a first sync of 3,000 songs timed, for an agent on the
-  owner's Mac. Plan: [mac-checks-before-6-2.md](plans/mac-checks-before-6-2.md)
 - **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0: a
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
