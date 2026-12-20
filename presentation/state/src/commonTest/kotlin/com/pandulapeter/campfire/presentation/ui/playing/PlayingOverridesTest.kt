@@ -117,7 +117,7 @@ class PlayingOverridesTest {
         val overrides = overrides()
         overrides.setTempo(SONG, null, 130)
         settle()
-        overrides.saveIntoSong(SONG, null, SongAsPlayed(semitones = 0, capo = null, tempo = 130, transposition = 0, preferFlats = null), ::write)
+        overrides.saveIntoSong(song(), null, SongAsPlayed(semitones = 0, capo = null, tempo = 130, transposition = 0, preferFlats = null), emptyList(), ::write)
         runCurrent()
         assertEquals("{title: Song}\n{tempo: 130}\n[G]One\n", songText)
         // Until the library lists the written file, the override still says what the screen plays.
@@ -135,7 +135,7 @@ class PlayingOverridesTest {
         overrides.stepTransposition(SONG, SETLIST, 2)
         overrides.stepTransposition(SONG, null, 1)
         settle()
-        overrides.saveIntoSong(SONG, SETLIST, SongAsPlayed(semitones = 2, capo = null, tempo = null, transposition = 2, preferFlats = null), ::write)
+        overrides.saveIntoSong(song(), SETLIST, SongAsPlayed(semitones = 2, capo = null, tempo = null, transposition = 2, preferFlats = null), emptyList(), ::write)
         runCurrent()
         assertEquals("{title: Song}\n{tempo: 120}\n[A]One\n", songText)
         assertEquals(0, overrides.transpositions.value[SONG, SETLIST])
@@ -154,7 +154,7 @@ class PlayingOverridesTest {
         overrides.stepCapo(SONG, null, 2)
         overrides.stepTransposition(SONG, null, 2)
         settle()
-        overrides.saveIntoSong(SONG, null, SongAsPlayed(semitones = 2, capo = 2, tempo = null, transposition = 2, preferFlats = null)) { false }
+        overrides.saveIntoSong(song(), null, SongAsPlayed(semitones = 2, capo = 2, tempo = null, transposition = 2, preferFlats = null), emptyList()) { false }
         settle()
         assertEquals(mapOf(SONG to 2), preferences.value.capos)
         assertEquals(mapOf(SONG to 2), preferences.value.transpositions)

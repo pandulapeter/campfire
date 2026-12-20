@@ -279,17 +279,26 @@ class PlayingOverrides(
      * and the capo once the library lists the file as written, since until then the song's own values are the old ones,
      * which a reset would show for those frames.
      *
+     * The file is written as the player of [selectors] reads it, and only where it then says what the screen played
+     * ([writtenInto]); where it would not, nothing is written and nothing taken back.
+     *
+     * @param song The song as the screen played it, which the file has to still say.
      * @param writeSong Writes the edit into the song file and answers whether the text on the screens now holds it.
      */
     fun saveIntoSong(
-        songFileName: String,
+        song: Song,
         setlistFileName: String?,
         asPlayed: SongAsPlayed,
+        selectors: List<String>,
         writeSong: suspend (edit: (String) -> String) -> Boolean,
     ) = messageSink.launchLibraryChange("save how a song is played into its file") {
+        val songFileName = song.fileName
         val place = SongPlace(songFileName = songFileName, setlistFileName = setlistFileName)
         val listed = songsByFileName.value[songFileName]
-        if (!writeSong(asPlayed::applyTo)) {
+        val isWritten = writeSong { text ->
+            asPlayed.writtenInto(text, song, selectors) ?: text.also { println("Save to song: the file would not say it") }
+        }
+        if (!isWritten) {
             println("Save to song: not written")
             return@launchLibraryChange
         }

@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.chordpro.scales.SongKeys
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
@@ -45,17 +46,22 @@ data class SongAsPlayed(
      * their spelling too, which the reader's accidentals would otherwise respell. The song's later changes of tempo are
      * scaled with [tempo] as the page plays them ([withTempo]). A `{key}` naming what sounds above the file's own capo is
      * true with that capo alone, so another capo is written under the key of the chords, which every reader finds.
+     *
+     * @param selectors The instrument of the reader whose values these are (`ChordProConditionals.resolved`): the lines
+     *   rewritten are the ones this reader reads (`ChordProMetadataFields.set`), a `{capo-guitar: 5}` kept a guitar's
+     *   line. Null for a song read as written, which is how an export goes out.
      */
-    fun applyTo(text: String): String = ChordProMetadataFields.set(
-        text = (if (capo == null) text else text.withKeyOfChords()).transposed().withTempoChangesScaled(),
+    fun applyTo(text: String, selectors: List<String>? = null): String = ChordProMetadataFields.set(
+        text = (if (capo == null) text else text.withKeyOfChords(selectors)).transposed().withTempoChangesScaled(selectors),
         values = buildMap {
             capo?.let { put(ChordProMetadataFields.Field.CAPO, it.takeIf { fret -> fret != 0 }?.toString()) }
             tempo?.let { put(ChordProMetadataFields.Field.TEMPO, it.toString()) }
         },
+        selectors = selectors,
     )
 
-    private fun String.withKeyOfChords() = SongKeys.capoChartKeyOf(ChordProParser.parse(this))?.let { key ->
-        ChordProMetadataFields.set(text = inStandardNotation(), values = mapOf(ChordProMetadataFields.Field.KEY to key))
+    private fun String.withKeyOfChords(selectors: List<String>?) = SongKeys.capoChartKeyOf(ChordProParser.parse(readBy(selectors)))?.let { key ->
+        ChordProMetadataFields.set(text = inStandardNotation(), values = mapOf(ChordProMetadataFields.Field.KEY to key), selectors = selectors)
     } ?: this
 
     private fun String.transposed() = if (semitones == 0) this else ChordProTransposer.transposeText(inStandardNotation(), semitones, preferFlats)
@@ -70,9 +76,9 @@ data class SongAsPlayed(
      * with no number is kept, as the page plays it as written, and so is one the metronome's range holds at its own
      * number, which keeps its spelling (`{tempo: 30 bpm}`).
      */
-    private fun String.withTempoChangesScaled(): String {
+    private fun String.withTempoChangesScaled(selectors: List<String>?): String {
         val playedBpm = tempo ?: return this
-        val songFileBpm = ChordProTempo.parse(ChordProParser.parseMetadata(this).tempo)?.let(MetronomePattern::coerceBpm)
+        val songFileBpm = ChordProTempo.parse(ChordProParser.parseMetadata(readBy(selectors)).tempo)?.let(MetronomePattern::coerceBpm)
         if (songFileBpm == null || songFileBpm == playedBpm) return this
         return ChordProMetadataFields.mapTempoChanges(this) { value ->
             ChordProTempo.parse(value)?.let { sectionFileBpm ->
@@ -121,3 +127,6 @@ fun SongAsPlayed.tempoAlone() = tempo?.let { SongAsPlayed(semitones = 0, capo = 
  * the Tempo sheet's; null where both are the file's own.
  */
 fun SongAsPlayed.withoutTempo() = copy(tempo = null).takeIf { it.semitones != 0 || it.capo != null }
+
+/** [this] as the player of the instrument named by [selectors] reads it, or as written for null. */
+internal fun String.readBy(selectors: List<String>?) = if (selectors == null) this else ChordProConditionals.resolved(this, selectors)

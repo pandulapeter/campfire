@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
@@ -89,8 +90,21 @@ public object ChordProMetadataFields {
      * a value is read as a space, since it would otherwise end the directive and leave the rest in the song as lyrics. A
      * text that already says all of it returns unchanged.
      */
-    public fun set(text: String, values: Map<Field, String?>): String = values.entries.fold(text) { current, (field, value) ->
-        set(text = current, field = field, value = value)
+    public fun set(text: String, values: Map<Field, String?>): String = set(text = text, values = values, selectors = null)
+
+    /**
+     * [set] as the player of an instrument named by [selectors] reads the song (`ChordProConditionals.resolved`): the line
+     * rewritten is the one this reader takes the value from, a `{capo-guitar: 5}` kept a guitar's line, and the lines no
+     * reader of the instrument reads are left as they are. A line another reader also reads is dropped only where every
+     * reader read past it, so a value written for one instrument never takes another's away. A field this reader reads no
+     * line of gets a plain line, after every line of the field written for some instrument, so those still come first for
+     * their readers. A capo cleared where this reader would then read another line is written as `0`, a capo too.
+     *
+     * With [selectors] null the song is read as written, by nobody in particular, which is what [set] does. A text whose
+     * continued directives this reader joins otherwise than the file comes back unchanged.
+     */
+    public fun set(text: String, values: Map<Field, String?>, selectors: List<String>?): String = values.entries.fold(text) { current, (field, value) ->
+        set(text = current, field = field, value = value, selectors = selectors)
     }
 
     /**
@@ -131,20 +145,27 @@ public object ChordProMetadataFields {
         return if (kept == lines) text else ChordProLines.joinLines(kept, text)
     }
 
-    private fun set(text: String, field: Field, value: String?): String {
+    private fun set(text: String, field: Field, value: String?, selectors: List<String>?): String {
         val newValue = value?.replace('\r', ' ')?.replace('\n', ' ')?.trim()?.takeIf { it.isNotEmpty() }
         val lines = linesOf(text) { it == field.directiveName }
-        val indices = lines.indices.filter { lines[it].kind() == field.directiveName }
+        // What this reader reads of each line, line for line: a line left out for its instrument is a bare comment.
+        val readLines = if (selectors == null || !ChordProConditionals.mayHold(text)) {
+            lines
+        } else {
+            linesOf(ChordProConditionals.resolved(text, selectors)) { it == field.directiveName }.takeIf { it.size == lines.size } ?: return text
+        }
+        val isReaderAware = readLines !== lines
+        val indices = lines.indices.filter { readLines[it].kind() == field.directiveName }
         // Several lines of a credit are edited as the one value they are shown as, so the same value keeps them apart.
-        if (newValue != null && field.kind.isCredit && newValue == CreditValue().apply { indices.forEach { consume(lines[it].value().orEmpty()) } }.value) {
+        if (newValue != null && field.kind.isCredit && newValue == CreditValue().apply { indices.forEach { consume(readLines[it].value().orEmpty()) } }.value) {
             return text
         }
         // The lines of a field the song changes mid-song are its changes from the body on, which are always kept; only
         // the header's are the song's own value, and every field of any other kind is all header.
-        val bodyStart = if (field.kind.isKeptInBody) ChordProHeaderLayout.bodyStartIndex(lines) else lines.size
+        val bodyStart = if (field.kind.isKeptInBody) ChordProHeaderLayout.bodyStartIndex(readLines) else lines.size
         val (header, body) = indices.partition { it < bodyStart }
-        fun List<Int>.declaring() = filter { !lines[it].value().isNullOrEmpty() }
-        fun List<Int>.readable() = declaring().filter { field.kind.isReadable(lines[it].value().orEmpty()) }
+        fun List<Int>.declaring() = filter { !readLines[it].value().isNullOrEmpty() }
+        fun List<Int>.readable() = declaring().filter { field.kind.isReadable(readLines[it].value().orEmpty()) }
         // The line the parser takes the value from: the first one that names one it can read, since a later one is a
         // change mid-song for a key, tempo or time signature and a contradiction for every other field, then the first
         // one it cannot read. An empty line of the template stands in where none says anything, so that filling a field
@@ -155,20 +176,48 @@ public object ChordProMetadataFields {
         // Clearing the header's value while the body still changes it keeps an empty line in the header, which is what
         // tells the parser the song declares nothing rather than starting in the body's first change.
         val isKeptEmpty = newValue == null && effectiveIndex in header && body.declaring().isNotEmpty()
+        // Read by every reader where it holds without a selector, so another instrument may be reading it.
+        fun isEveryones(index: Int) = !isReaderAware || readLines[index] == lines[index]
+        // Another line of the field this reader reads past: dropped only where every reader read past it.
+        fun isKeptPast(index: Int) = isReaderAware && !(isEveryones(index) && effectiveIndex != null && isEveryones(effectiveIndex))
+        // A capo is a value at zero too: cleared where this reader would go on to read another line, it is written as 0.
+        val written = newValue ?: CAPO_OFF.takeIf {
+            field == Field.CAPO && indices.readable().any { it != effectiveIndex && isKeptPast(it) }
+        }
         val kept = mutableListOf<String>()
+        val readKept = mutableListOf<String>()
         lines.forEachIndexed { index, line ->
-            when {
-                index !in indices || (index in body && index != effectiveIndex) -> kept += line
-                index != effectiveIndex -> Unit
-                newValue != null -> kept += if (line.value() == newValue) line else line.rewritten(field, newValue)
-                isKeptEmpty -> kept += if (line.value().isNullOrEmpty()) line else line.rewritten(field, "")
+            val keptLine = when {
+                index !in indices || (index in body && index != effectiveIndex) -> line
+                index != effectiveIndex -> line.takeIf { isKeptPast(index) }
+                written != null -> if (readLines[index].value() == written) line else line.rewritten(field, written)
+                isKeptEmpty -> if (readLines[index].value().isNullOrEmpty()) line else line.rewritten(field, "")
+                else -> null
+            }
+            if (keptLine != null) {
+                kept += keptLine
+                readKept += if (keptLine == line) readLines[index] else keptLine
             }
         }
-        if (newValue != null && effectiveIndex == null) {
-            kept.add(ChordProHeaderLayout.metadataInsertionIndex(kept, field.directiveName), "{${field.directiveName}: $newValue}")
+        if (written != null && effectiveIndex == null) {
+            val insertion = maxOf(
+                ChordProHeaderLayout.metadataInsertionIndex(readKept, field.directiveName),
+                if (isReaderAware) lastWrittenForAnInstrument(kept, field, bodyStart) + 1 else 0,
+            )
+            kept.add(insertion, "{${field.directiveName}: $written}")
         }
         return if (kept == lines) text else ChordProLines.joinLines(kept, text)
     }
+
+    /**
+     * The index of the last line of [lines] before [bodyStart] that writes [field] for some instrument
+     * (`{capo-guitar: 5}`), or -1: a plain line inserted before it would come first for that instrument's readers.
+     */
+    private fun lastWrittenForAnInstrument(lines: List<String>, field: Field, bodyStart: Int) = lines.indices.lastOrNull { index ->
+        index < bodyStart && lines[index].directive()?.name?.lowercase()?.let { name ->
+            ChordProDirectives.hasSelectorSuffix(name) && name.substringBeforeLast('-').let { ChordProHeaderLayout.metadataAliases[it] ?: it } == field.directiveName
+        } == true
+    } ?: -1
 
     /** The lines of [text], the directives of the kinds [isEdited] holds for on one line each. */
     private fun linesOf(text: String, isEdited: (kind: String?) -> Boolean) =
@@ -193,4 +242,7 @@ public object ChordProMetadataFields {
         val gap = trimmed.substring(valueStart).takeWhile { it.isWhitespace() }.ifEmpty { " " }
         return "$indentation${trimmed.substring(0, valueStart).trimEnd()}$gap$value}"
     }
+
+    /** The capo a reader-aware clearing writes where removing the line would leave another one read, see [set]. */
+    private const val CAPO_OFF = "0"
 }
