@@ -81,6 +81,13 @@ public object ChordProLyricChords {
         return listOf(position - 1, position + 1).firstOrNull { isWordStart(words, it) && lyrics.chords.none { chord -> chord.position == it } } ?: position
     }
 
+    /**
+     * The place a chord dropped at [position] of [lyrics] is meant for: the word starting right after the space it landed
+     * on, unless a chord stands there already; [position] itself anywhere else, as a chord inside a word is meant for that letter.
+     */
+    public fun droppedPlaceOf(lyrics: ChordProLine.Lyrics, position: Int): Int =
+        (position + 1).takeIf { lyrics.text.getOrNull(position)?.isWhitespace() == true && isWordStart(lyrics.text, it) && lyrics.chords.none { chord -> chord.position == it } } ?: position
+
     private fun isWordStart(words: String, position: Int) =
         position in words.indices && !words[position].isWhitespace() && (position == 0 || words[position - 1].isWhitespace())
 

@@ -276,7 +276,7 @@ private fun movedChord(
  */
 private fun droppedChordOf(placement: LyricLinePlacement, lyrics: ChordProLine.Lyrics, chord: DraggedChord, distance: Float): Int? {
     val target = placement.boundsOf(chord.index)?.let { Offset(it.left + distance + 1f, it.bottom + 1f) } ?: return null
-    val position = placement.positionAt(target) ?: return null
+    val position = placement.positionAt(target)?.let { ChordProLyricChords.droppedPlaceOf(lyrics, it) } ?: return null
     return position.takeIf { position != lyrics.chords[chord.index].position }
 }
 

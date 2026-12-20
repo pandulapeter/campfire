@@ -129,6 +129,14 @@ class ChordProLyricChordsTest {
     }
 
     @Test
+    fun `a chord dropped on the space before a word is meant for the word and one dropped in it for its letter`() {
+        val lyrics = ChordProParser.parseLyrics("It  all [G]goes")
+        assertEquals(listOf(0, 1, 2, 4, 4, 5), (0..5).map { ChordProLyricChords.droppedPlaceOf(lyrics, it) })
+        // A chord stands at the word's start already, so the space is the only place left for another.
+        assertEquals(listOf(7, 8, lyrics.text.length), listOf(7, 8, lyrics.text.length).map { ChordProLyricChords.droppedPlaceOf(lyrics, it) })
+    }
+
+    @Test
     fun `a chord steps one word at a time and no further than the line’s words`() {
         val lyrics = ChordProParser.parseLyrics("[G]Paper  boat on[C]ward")
         assertEquals(7, ChordProLyricChords.wordStepOf(lyrics, 0, isForward = true))
