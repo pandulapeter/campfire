@@ -30,28 +30,28 @@ class MetronomeNowPlayingTest {
 
     @Test
     fun `the clicks alone are the tempo by the metronome`() =
-        assertEquals(MetronomeNowPlaying(title = "120 BPM · 4/4", artist = "Metronome"), nowPlayingOf(click))
+        assertEquals(MetronomeNowPlaying(title = "120 BPM · 4/4", artist = "Metronome", isBacking = false), nowPlayingOf(click))
 
     @Test
     fun `a backing is named as what plays the tempo with its clicks on or off`() {
-        assertEquals(MetronomeNowPlaying(title = "120 BPM · 4/4", artist = "Backing track"), nowPlayingOf(backing))
-        assertEquals(MetronomeNowPlaying(title = "120 BPM · 4/4", artist = "Backing track"), nowPlayingOf(backing.copy(isClickSounding = false)))
+        assertEquals(MetronomeNowPlaying(title = "120 BPM · 4/4", artist = "Backing track", isBacking = true), nowPlayingOf(backing))
+        assertEquals(MetronomeNowPlaying(title = "120 BPM · 4/4", artist = "Backing track", isBacking = true), nowPlayingOf(backing.copy(isClickSounding = false)))
     }
 
     @Test
     fun `a song is named by its artist`() =
-        assertEquals(MetronomeNowPlaying(title = "Song", artist = "The Band"), nowPlayingOf(backing, songTitle = "Song", songArtist = "The Band"))
+        assertEquals(MetronomeNowPlaying(title = "Song", artist = "The Band", isBacking = true), nowPlayingOf(backing, songTitle = "Song", songArtist = "The Band"))
 
     @Test
     fun `a song with no artist is named by what plays it`() {
-        assertEquals(MetronomeNowPlaying(title = "Song", artist = "Backing track"), nowPlayingOf(backing, songTitle = "Song", songArtist = ""))
-        assertEquals(MetronomeNowPlaying(title = "Song", artist = "Metronome"), nowPlayingOf(click, songTitle = "Song", songArtist = " "))
+        assertEquals(MetronomeNowPlaying(title = "Song", artist = "Backing track", isBacking = true), nowPlayingOf(backing, songTitle = "Song", songArtist = ""))
+        assertEquals(MetronomeNowPlaying(title = "Song", artist = "Metronome", isBacking = false), nowPlayingOf(click, songTitle = "Song", songArtist = " "))
     }
 
     @Test
     fun `the backing of a song still starting or paused is named by its song before anything is heard`() {
-        assertEquals(MetronomeNowPlaying(title = "Song", artist = "The Band"), nowPlayingOf(null, songTitle = "Song", songArtist = "The Band"))
-        assertEquals(MetronomeNowPlaying(title = "Song", artist = "Backing track"), nowPlayingOf(null, songTitle = "Song"))
-        assertEquals(MetronomeNowPlaying(title = "Backing track", artist = "Backing track"), nowPlayingOf(null))
+        assertEquals(MetronomeNowPlaying(title = "Song", artist = "The Band", isBacking = true), nowPlayingOf(null, songTitle = "Song", songArtist = "The Band"))
+        assertEquals(MetronomeNowPlaying(title = "Song", artist = "Backing track", isBacking = true), nowPlayingOf(null, songTitle = "Song"))
+        assertEquals(MetronomeNowPlaying(title = "Backing track", artist = "Backing track", isBacking = true), nowPlayingOf(null))
     }
 }

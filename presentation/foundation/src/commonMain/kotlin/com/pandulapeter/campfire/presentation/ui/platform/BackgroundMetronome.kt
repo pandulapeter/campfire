@@ -41,6 +41,7 @@ fun interface MetronomeNotifier {
  * @param resumeLabel What plays a song's backing paused from the media session again (Android's paused notification).
  * @param artwork The picture of the song, a small JPEG: its cover where the device has a copy, else Campfire's logo; null
  *   until it is known which. Every platform draws the one handed over and chooses none itself.
+ * @param isBacking Whether a backing track plays, rather than the metronome alone, which Android's small icon says.
  */
 data class MetronomeNotification(
     val channelName: String,
@@ -50,6 +51,7 @@ data class MetronomeNotification(
     val pauseLabel: String,
     val resumeLabel: String,
     val artwork: ByteArray?,
+    val isBacking: Boolean,
 )
 
 /** No-op by default, which is right for the desktop, whose window keeps the process and has no media controls. */

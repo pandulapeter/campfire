@@ -11,8 +11,11 @@ package com.pandulapeter.campfire.presentation.ui.metronome
 
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 
-/** The two lines the platform's media controls show for a playing click, see `MetronomeNotification`. */
-internal data class MetronomeNowPlaying(val title: String, val artist: String)
+/**
+ * The two lines the platform's media controls show for a playing click, see `MetronomeNotification`, and whether a backing
+ * track plays it rather than the metronome.
+ */
+internal data class MetronomeNowPlaying(val title: String, val artist: String, val isBacking: Boolean)
 
 /**
  * What the platform's media controls (Now Playing, Android's media card, the browser's media session) name for the
@@ -29,7 +32,11 @@ internal fun metronomeNowPlayingOf(
     tempoAndMeter: String?,
     metronomeTitle: String,
     backingTitle: String,
-) = MetronomeNowPlaying(
-    title = songTitle ?: tempoAndMeter ?: backingTitle,
-    artist = songArtist?.takeIf { songTitle != null && it.isNotBlank() } ?: if (pattern?.accompaniment == null && pattern != null) metronomeTitle else backingTitle,
-)
+): MetronomeNowPlaying {
+    val isBacking = pattern == null || pattern.accompaniment != null
+    return MetronomeNowPlaying(
+        title = songTitle ?: tempoAndMeter ?: backingTitle,
+        artist = songArtist?.takeIf { songTitle != null && it.isNotBlank() } ?: if (isBacking) backingTitle else metronomeTitle,
+        isBacking = isBacking,
+    )
+}

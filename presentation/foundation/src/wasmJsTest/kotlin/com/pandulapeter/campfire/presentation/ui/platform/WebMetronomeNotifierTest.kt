@@ -29,6 +29,7 @@ class WebMetronomeNotifierTest {
                 pauseLabel = "",
                 resumeLabel = "",
                 artwork = byteArrayOf(1, 2, 3),
+                isBacking = true,
             ),
         )
         WebMetronomeNotifier.onSessionStateChanged(MediaSessionState.PLAYING)

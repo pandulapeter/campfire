@@ -25,6 +25,7 @@ class MetronomeAnnouncementTest {
         pauseLabel = "Pause",
         resumeLabel = "Resume",
         artwork = null,
+        isBacking = true,
     )
 
     @Test

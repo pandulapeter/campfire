@@ -136,6 +136,7 @@ class CampfireMetronomeService : Service() {
             pauseLabel = intent?.getStringExtra(EXTRA_PAUSE_LABEL).orEmpty(),
             resumeLabel = intent?.getStringExtra(EXTRA_RESUME_LABEL).orEmpty(),
             artwork = intent?.getByteArrayExtra(EXTRA_ARTWORK),
+            isBacking = intent?.getBooleanExtra(EXTRA_IS_BACKING, false) == true,
         )
         followArtwork(words?.artwork)
         // A start through startForegroundService must reach the foreground whatever the engine did meanwhile, so it is shown
@@ -306,7 +307,7 @@ class CampfireMetronomeService : Service() {
         // Android 9 to 12 draw a media notification's own actions, by their icons alone; later ones draw the session's.
         val stop = action(R.drawable.ic_notification_stop, words.stopLabel, serviceIntent(1, ACTION_STOP))
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification_metronome)
+            .setSmallIcon(if (words.isBacking) R.drawable.ic_notification_backing else R.drawable.ic_notification_metronome)
             .setContentTitle(words.title)
             .setContentText(words.artist)
             .setLargeIcon(artwork)
@@ -381,6 +382,7 @@ class CampfireMetronomeService : Service() {
         private const val EXTRA_PAUSE_LABEL = "pauseLabel"
         private const val EXTRA_RESUME_LABEL = "resumeLabel"
         private const val EXTRA_ARTWORK = "artwork"
+        private const val EXTRA_IS_BACKING = "isBacking"
 
         /**
          * Takes down the paused notification of a process that was killed while it held a pause (the playing one is the
@@ -403,6 +405,7 @@ class CampfireMetronomeService : Service() {
                 .putExtra(EXTRA_PAUSE_LABEL, notification.pauseLabel)
                 .putExtra(EXTRA_RESUME_LABEL, notification.resumeLabel)
                 .putExtra(EXTRA_ARTWORK, notification.artwork)
+                .putExtra(EXTRA_IS_BACKING, notification.isBacking)
             try {
                 if (isRunning) context.startService(intent) else ContextCompat.startForegroundService(context, intent)
             } catch (exception: Exception) {

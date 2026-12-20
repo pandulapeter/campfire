@@ -85,6 +85,7 @@ fun MetronomeNotificationEffect(
             pauseLabel = stringResource(Res.string.song_details_backing_pause),
             resumeLabel = stringResource(Res.string.song_details_backing_resume),
             artwork = artwork,
+            isBacking = nowPlaying.isBacking,
         )
     }
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()

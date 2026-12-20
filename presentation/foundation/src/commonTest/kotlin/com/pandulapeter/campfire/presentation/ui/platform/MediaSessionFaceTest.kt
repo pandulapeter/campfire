@@ -69,5 +69,5 @@ class MediaSessionFaceTest {
         assertEquals("Greensleeves playing", shown)
     }
 
-    private fun words(title: String) = MetronomeNotification(channelName = "", title = title, artist = "", stopLabel = "", pauseLabel = "", resumeLabel = "", artwork = null)
+    private fun words(title: String) = MetronomeNotification(channelName = "", title = title, artist = "", stopLabel = "", pauseLabel = "", resumeLabel = "", artwork = null, isBacking = true)
 }
