@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.chords
 
+import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyNames
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ACCIDENTALS
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.NOTE_COUNT
 
@@ -37,7 +38,7 @@ internal object ChordProNashville {
      * no note. The key is in the standard notation, and may be spelled out in words (`A minor`, `a-moll`) or carry a
      * note after it (`Dm (capo 2)`).
      */
-    fun tonicOf(key: String) = ChordProChords.pitchClass(key.trim())
+    fun tonicOf(key: String) = ChordProChords.pitchClass(ChordProKeyNames.inStandardLetters(key))
 
     /**
      * [name], a chord in the standard notation, as the step of the key on [tonic] it stands on, in numbers or in

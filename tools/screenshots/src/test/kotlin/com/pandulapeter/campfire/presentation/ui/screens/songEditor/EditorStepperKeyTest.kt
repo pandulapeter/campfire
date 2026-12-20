@@ -144,6 +144,12 @@ internal class EditorStepperKeyTest {
         openEditor(SAID_TITLE) { onNode(hasContentDescription("E (", substring = true)).assertDoesNotExist() }
         onNode(value).assertExists()
         assertTrue("{key: E (capo 2, sounds in F#)}" in fieldText(), fieldText())
+        tap(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction())
+        val moved = hasContentDescription("${string(Res.string.song_details_capo, 2)}, ${text(Res.string.song_details_shapes_of, "F")}") and hasClickAction()
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(moved).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("{key: F (capo 2, sounds in F#)}" in fieldText() && "[F]Paper boat" in fieldText(), fieldText())
+        tap(hasContentDescription(string(Res.string.song_editor_transpose_text_down)) and hasClickAction())
+        waitUntil(timeoutMillis = 10_000L) { "{key: E (capo 2, sounds in F#)}" in fieldText() }
     }
 
     @Test

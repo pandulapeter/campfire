@@ -28,6 +28,8 @@ class SheetMusicHeaderTest {
     @Test
     fun `a minor key is minor however it is written`() {
         assertEquals("K:Am", keyLineOf("a-moll"))
+        assertEquals("K:Bm", keyLineOf("h-moll"))
+        assertEquals("K:F#m", keyLineOf("fisz-moll"))
         assertEquals("K:Am", keyLineOf("A minor"))
         assertEquals("K:Am", keyLineOf("Am7"))
         assertEquals("K:Dm", keyLineOf("Dm (capo 2)"))

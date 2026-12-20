@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
+import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyNames
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
@@ -137,7 +138,7 @@ public object ChordProNotation {
     }
 
     /** A song's key as [withAccidentalSigns] draws a chord, its note signed where it is spelled out in words (`B♭ major`). */
-    public fun keyWithAccidentalSigns(key: String): String = ChordProChordRewriter.renameKey(key, ::withAccidentalSigns)
+    public fun keyWithAccidentalSigns(key: String): String = ChordProKeyNames.renameKey(key, rename = ::withAccidentalSigns)
 
     /**
      * [song], already in the notation it is shown in, with [withAccidentalSigns] applied to every chord it shows: its
@@ -246,7 +247,7 @@ public object ChordProNotation {
         if (ChordProHeaderLayout.metadataKind(directive) != ChordProVocabulary.KEY) return false
         val key = (ChordProMetaItems.standardMeta(directive) ?: directive).value?.trim() ?: return false
         return GERMAN_B_NATURAL in key.uppercase() ||
-            ChordProChordRewriter.renameKey(key) { ChordProChordNames.latinExpanded(it, isLowercaseRead = true) ?: it } != key
+            ChordProKeyNames.renameKey(key) { ChordProChordNames.latinExpanded(it, isLowercaseRead = true) ?: it } != key
     }
 
     private fun String.mayNameNonStandardChord() = GERMAN_B_NATURAL in uppercase() || ChordProChordNames.mayHoldLatinName(this)
@@ -319,8 +320,9 @@ public object ChordProNotation {
         val names = ChordProChordRewriter.writtenChordNames(song)
         val german = notation == ChordNotation.GERMAN || isGermanNotated(song)
         val hasLowercaseMinors = names.any { ChordProChordNames.lowercaseMinorExpanded(it) != null }
-        if (!german && !hasLowercaseMinors && !hasLatinName(song) && names.none { SHARP_SIGN in it || FLAT_SIGN in it }) return song
         val rename = { name: String -> read(name, german) }
+        val isKeyRenamed = song.metadata.key?.let { ChordProKeyNames.renameKey(it, rename = rename) != it } == true
+        if (!german && !hasLowercaseMinors && !isKeyRenamed && !hasLatinName(song) && names.none { SHARP_SIGN in it || FLAT_SIGN in it }) return song
         val namesFrom = if (notation.isNumbering) ChordNotation.STANDARD else notation
         return ChordProChordRewriter.rewriteChords(song) {
             ChordProChordRewriter.ChordRewrite(
@@ -340,7 +342,7 @@ public object ChordProNotation {
      */
     private fun hasLatinName(song: ChordProSong) = ChordProChordRewriter.anyWrittenChordName(song) { ChordProChordNames.latinExpanded(it, isLowercaseRead = true) != null } ||
         song.metadata.definitions.any { ChordProChordNames.latinExpanded(it.name, isLowercaseRead = true) != null } ||
-        song.metadata.key?.let { key -> ChordProChordRewriter.renameKey(key) { ChordProChordNames.latinExpanded(it, isLowercaseRead = true) ?: it } != key } == true
+        song.metadata.key?.let { key -> ChordProKeyNames.renameKey(key) { ChordProChordNames.latinExpanded(it, isLowercaseRead = true) ?: it } != key } == true
 
     /**
      * The rewrite of each stretch of [song] in [notation], by the offset a `{transpose}` moved it by, or null where the

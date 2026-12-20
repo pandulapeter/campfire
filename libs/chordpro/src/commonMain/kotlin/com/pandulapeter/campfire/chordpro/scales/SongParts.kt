@@ -14,7 +14,7 @@ import com.pandulapeter.campfire.chordpro.model.Chord
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.SectionType
-import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
+import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyNames
 
 /** A song read into the parts [SongScaleGroups] fits scales to: its chorded sections, their chords, and their keys. */
 internal object SongParts {
@@ -86,9 +86,11 @@ internal object SongParts {
      * The key [text] names, minor where what follows its root starts with an `m` other than `ma`, in either case (`Am`,
      * `A minor`, `A Minor`, `A-moll`), so that `Amaj`, `A major`, `A mayor`, and `A Mixolydian` stay major.
      */
-    private fun keyOf(text: String): SongKey? = rootOf(text)?.let { root ->
-        val mode = ChordProChordRewriter.keyWordOf(text.trim().drop(root.name.length))
-        SongKey(root, isMinor = mode.startsWith('m') && mode.getOrNull(1) != 'a' && !mode.startsWith("mixo"))
+    private fun keyOf(text: String): SongKey? {
+        val name = ChordProKeyNames.inStandardLetters(text)
+        val root = rootOf(name) ?: return null
+        val mode = ChordProKeyNames.keyWordOf(name.drop(root.name.length))
+        return SongKey(root, isMinor = mode.startsWith('m') && mode.getOrNull(1) != 'a' && !mode.startsWith("mixo"))
     }
 
     /**

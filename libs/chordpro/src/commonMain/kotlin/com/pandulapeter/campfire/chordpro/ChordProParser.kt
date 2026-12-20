@@ -22,13 +22,13 @@ import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProAttachmentDirectives
-import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChorusRecalls
 import com.pandulapeter.campfire.chordpro.syntax.ChordProColors
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProImageDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyNames
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
@@ -235,7 +235,7 @@ public object ChordProParser {
         transposition.finish()
         val declared = metadata.build(transpose = transposition.wholeSong)
         val isGerman = isGermanNotated || declared.key?.let(ChordProNotation::isGermanName) == true
-        val key = declared.key?.let { written -> ChordProChordRewriter.renameKey(written) { name -> ChordProNotation.read(name, isGerman) } }
+        val key = declared.key?.let { written -> ChordProKeyNames.renameKey(written) { name -> ChordProNotation.read(name, isGerman) } }
         return ChordProSummary(
             metadata = declared.copy(key = key),
             hasChords = hasChords,

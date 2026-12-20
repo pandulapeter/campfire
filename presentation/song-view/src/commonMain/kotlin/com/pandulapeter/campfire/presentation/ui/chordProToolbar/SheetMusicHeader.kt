@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.scales.SongKeys
 
 /**
  * The lines an empty Sheet music block starts with: `X:1`, which abc2svg draws no tune without, the song's meter where
@@ -23,8 +24,8 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
  * `A`–`G` in either case with its `#` or `b`, then `m` for minor or a mode's three letters, else nothing. abc2svg throws
  * on a German `K:H`, reads a key written in words (`K:A-moll`) or with a Central European suffix (`K:Fis`) as its
  * letter's major, and has no tune at all once it throws; [key] arrives in standard notation from the editor's summary,
- * but a key spelled out in words keeps its words there. A Central European `Fis` therefore starts on `F`, one key
- * signature wrong but never a tune that fails to draw. No key, or none read, is `K:C`. The key is the one the chords
+ * but a key spelled out in words keeps its words there, and a `Fis` or an `h-moll` its name, which
+ * [SongKeys.standardNameOf] reads. No key, or none read, is `K:C`. The key is the one the chords
  * are named in, so a capo chart whose `{key}` names the sounding key starts a capo's distance off, for the writer to
  * correct with the rest of the tune.
  */
@@ -51,7 +52,7 @@ private fun meterOf(time: String?): String? {
 }
 
 private fun abcKeyOf(key: String?): String {
-    val trimmed = key?.trim().orEmpty()
+    val trimmed = key?.let(SongKeys::standardNameOf).orEmpty()
     val letter = trimmed.firstOrNull()?.uppercaseChar()?.takeIf { it in 'A'..'G' } ?: return "C"
     val accidental = trimmed.getOrNull(1)?.let { accidentalLetters[it] }
     val root = letter + (accidental?.toString() ?: "")

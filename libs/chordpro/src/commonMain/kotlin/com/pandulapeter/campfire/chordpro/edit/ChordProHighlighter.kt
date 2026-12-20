@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.chordpro.voicings.ChordProDefinitions
 import com.pandulapeter.campfire.chordpro.voicings.DefinitionWords
 import com.pandulapeter.campfire.chordpro.chords.ChordProNashville
 import com.pandulapeter.campfire.chordpro.chords.ChordProSargam
-import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
+import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyNames
 import com.pandulapeter.campfire.chordpro.syntax.ChordProColors
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
@@ -368,7 +368,7 @@ public object ChordProHighlighter {
         }
         return when {
             !ChordProMetaItems.isReadableValue(directive.name, value) -> true
-            directive.name == KEY -> !ChordProChordRewriter.isKey(value)
+            directive.name == KEY -> !ChordProKeyNames.isKey(value)
             directive.name == TRANSPOSE -> ChordProParser.transposeSemitones(value) == null
             directive.name == CHORD_COLOUR || directive.name == TEXT_COLOUR -> !ChordProColors.isReadable(value)
             directive.name == ChordProImageDirectives.IMAGE -> !ImageBlocks.namesPicture(value)

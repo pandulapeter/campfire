@@ -36,6 +36,13 @@ public object SongKeys {
     public fun nameOf(key: String): String = ChordProKeyNames.nameOf(key)
 
     /**
+     * [nameOf] with a capital letter and a sign for the note, where the key writes it in another way that is the same note
+     * in every notation (`B-moll` for `h-moll`, `Eb-dúr` for `Esz-dúr`, `Bb major` for `B flat major`): what a reader of
+     * the note itself goes by, never what is shown or written.
+     */
+    public fun standardNameOf(key: String): String = ChordProKeyNames.inStandardLetters(key)
+
+    /**
      * The key the chords of [song], in the standard notation, are written in, as a key name (`D`, `Am`): its `{key}` (or
      * the key a `{transpose}` before its first chord names), read as [capoChartKeyOf] reads a capo chart's. Null where the
      * song names no key or plays no chord. What a caller counts the chords from where `SongScaleSuggestions` finds no home.

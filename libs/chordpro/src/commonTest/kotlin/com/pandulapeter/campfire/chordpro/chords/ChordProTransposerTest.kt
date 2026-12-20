@@ -373,9 +373,67 @@ class ChordProTransposerTest {
     }
 
     @Test
-    fun `a key that is not a chord name is left alone`() {
-        assertEquals("{key: Dm (capo 2)}", ChordProTransposer.transposeText("{key: Dm (capo 2)}", 2))
-        assertEquals("{key: Em}", ChordProTransposer.transposeText("{key: Dm}", 2))
+    fun `a key saying more than its name has its note moved and the rest kept`() {
+        listOf(
+            "F# (capo 2, E shapes)" to "G (capo 2, E shapes)",
+            "Dm (capo 2)" to "D#m (capo 2)",
+            "D dorian" to "D# dorian",
+            "G - capo 2" to "G# - capo 2",
+            "A minor (original)" to "A# minor (original)",
+            "C-Dur, Kapo 1" to "C#-Dur, Kapo 1",
+            "e (capo 2)" to "f (capo 2)",
+        ).forEach { (key, moved) ->
+            assertEquals("{key: $moved}\n[F]a", ChordProTransposer.transposeText("{key: $key}\n[E]a", 1, preferFlats = false), key)
+            assertEquals("{key: $key}\n[E]a", ChordProTransposer.transposeText("{key: $moved}\n[F]a", -1, preferFlats = false), moved)
+            assertEquals("{key: $key}\n[E]a", ChordProTransposer.transposeText("{key: $key}\n[E]a", 12, preferFlats = false), key)
+        }
+        assertEquals("{ meta : key G (capo 2) }", ChordProTransposer.transposeText("{ meta : key F (capo 2) }", 2))
+    }
+
+    @Test
+    fun `a key in small letters keeps its case where a word names its mode`() {
+        listOf("a-moll" to "h-moll", "g major" to "a major", "a minor" to "b minor", "e-moll (Kapo 2)" to "f#-moll (Kapo 2)", "f#-moll" to "g#-moll").forEach { (key, moved) ->
+            assertEquals("{key: $moved}", ChordProTransposer.transposeText("{key: $key}", 2, preferFlats = false))
+            assertEquals("{key: $key}", ChordProTransposer.transposeText("{key: $moved}", -2, preferFlats = false))
+            assertEquals("{key: $key}", ChordProTransposer.transposeText("{key: $key}", 12, preferFlats = false))
+        }
+        assertEquals("a-moll", ChordProParser.parse("{key: a-moll}\n[a]la").metadata.key)
+        assertEquals("h-moll", ChordProTransposer.transpose(ChordProParser.parse("{key: a-moll}\n[a]la"), 2).metadata.key)
+    }
+
+    @Test
+    fun `a key whose accidental is spelled out is moved as the sign`() {
+        listOf("Esz-dúr" to "F-dúr", "cisz-moll" to "eb-moll", "Fis" to "Ab", "B flat major" to "C major", "F #m" to "G#m", "E b minor (x)" to "F minor (x)").forEach { (key, moved) ->
+            assertEquals("{key: $moved}", ChordProTransposer.transposeText("{key: $key}", 2), key)
+            assertEquals("{key: $key}", ChordProTransposer.transposeText("{key: $key}", 12), key)
+        }
+    }
+
+    @Test
+    fun `a key that could be two notes or none is left alone`() {
+        listOf("b-moll", "b-dúr", "As written", "capo 2", "xyz").forEach { key ->
+            assertEquals("{key: $key}", ChordProTransposer.transposeText("{key: $key}", 2), key)
+        }
+    }
+
+    @Test
+    fun `a key of a German text is moved as its chords are`() {
+        assertEquals("{key: C (Kapo 2)}\n[C]a", ChordProTransposer.transposeText("{key: H (Kapo 2)}\n[H]a", 1))
+        assertEquals("{key: H (Kapo 2)}\n[H]a [E]b", ChordProTransposer.transposeText("{key: A (Kapo 2)}\n[A]a [D]b [H]c", 2).substringBefore(" [C#]"))
+        assertEquals("{key: H (Kapo 2)}\n[H]a", ChordProNotation.convertText("{key: B (Kapo 2)}\n[B]a", ChordNotation.STANDARD, ChordNotation.GERMAN))
+        assertEquals("{key: B (Kapo 2)}\n[B]a", ChordProNotation.convertText("{key: H (Kapo 2)}\n[H]a", ChordNotation.GERMAN, ChordNotation.STANDARD))
+        listOf("h-moll", "b-moll", "B flat major", "Esz-dúr").forEach { key ->
+            assertEquals("{key: $key}\n[B]a", ChordProNotation.convertText("{key: $key}\n[Bb]a", ChordNotation.STANDARD, ChordNotation.GERMAN))
+        }
+    }
+
+    @Test
+    fun `a key saying more is read alike by the summary and the parser`() {
+        listOf("a (capo 2)", "Sol (cejilla 2)", "H-moll", "h-moll", "Bb (x)", "D♭ dorian").forEach { key ->
+            val text = "{key: $key}\n[B]a [E]b"
+            assertEquals(ChordProParser.parse(text).metadata.key, ChordProParser.summarize(text).metadata.key, key)
+            assertEquals(listOf("B", "E"), ChordProParser.parse(text).chordNames())
+        }
     }
 
     @Test
@@ -403,10 +461,10 @@ class ChordProTransposerTest {
 
     @Test
     fun `only a key the text transposition changes is movable`() {
-        listOf("F#m", "a", "Bb-Dur", "G major").forEach { key ->
+        listOf("F#m", "a", "Bb-Dur", "G major", "D dorian", "Dm (capo 2)", "a-moll").forEach { key ->
             assertEquals(true, ChordProTransposer.isMovableKey(key), key)
         }
-        listOf("S", "D dorian", "Dm (capo 2)", "a-moll").forEach { key ->
+        listOf("S", "b-moll", "As written").forEach { key ->
             assertEquals(false, ChordProTransposer.isMovableKey(key), key)
         }
     }
@@ -435,11 +493,6 @@ class ChordProTransposerTest {
     @Test
     fun `a key spelled out in words keeps choosing the spelling`() {
         assertTrue(ChordProTransposer.prefersFlats(ChordProParser.parse("{key: D minor}\n[Dm]a"), 0))
-    }
-
-    @Test
-    fun `a lowercase key stays as written`() {
-        assertEquals("{key: a-moll}", ChordProTransposer.transposeText("{key: a-moll}", 2))
     }
 
     @Test

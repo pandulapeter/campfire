@@ -22,7 +22,6 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.GridToken
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ACCIDENTALS
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.ANNOTATION_MARKER
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BRACKET_CLOSE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BRACKET_OPEN
@@ -47,6 +46,8 @@ internal object ChordProChordRewriter {
         val rewriteTabLines: (List<String>) -> List<String>,
         val rename: (String) -> String,
         val renameInKey: (String) -> String = rename,
+        /** What moves the note of a key [ChordProKeyNames.renameKey] reads apart from the notation, only a transposition. */
+        val moveKeyNote: ((String) -> String)? = null,
         val rewriteDefinition: (ChordDefinition) -> ChordDefinition = { it.copy(name = rename(it.name)) },
         /**
          * What a run of tablature is rewritten with in place of [rewriteTabLines] where it is given, with the selector
@@ -83,7 +84,7 @@ internal object ChordProChordRewriter {
         val opening = rewriteAt(0)
         return song.copy(
             metadata = song.metadata.copy(
-                key = song.metadata.key?.let { key -> renameKey(key, opening.renameInKey) },
+                key = song.metadata.key?.let { key -> ChordProKeyNames.renameKey(key, opening.moveKeyNote, opening.renameInKey) },
                 // Moved by what the whole song is moved by: a modulation further down does not move them again, and a
                 // chord after it is matched by the name it is shown under.
                 definitions = song.metadata.definitions.map(opening.rewriteDefinition),
@@ -114,63 +115,8 @@ internal object ChordProChordRewriter {
         is ChordProBlock.ChordDiagram -> block.copy(name = rewrite.rename(block.name))
         is ChordProBlock.Comment -> block.copy(text = rewriteLyricsLineChords(block.text, rewrite.rename))
         // Handed the rewrite of the stretch it starts, so the key it names is the one that stretch is in.
-        is ChordProBlock.Transpose -> block.copy(key = block.key?.let { renameKey(it, rewrite.renameInKey) })
+        is ChordProBlock.Transpose -> block.copy(key = block.key?.let { ChordProKeyNames.renameKey(it, rewrite.moveKeyNote, rewrite.renameInKey) })
         else -> block
-    }
-
-    /**
-     * [rename] applied to a key: a chord name is renamed whole, and a key spelled out in words (`G major`, `A minor`,
-     * `Bb-Dur`, `C-dúr`, `Sol mayor`) has its note renamed and its words kept. Anything else — `Dm (capo 2)` — is handed to [rename]
-     * as it is, which leaves what is not a chord name alone.
-     */
-    internal fun renameKey(key: String, rename: (String) -> String): String {
-        val noteLength = spelledOutKeyNoteLength(key) ?: return rename(key)
-        return rename(key.substring(0, noteLength)) + key.substring(noteLength)
-    }
-
-    /**
-     * The length of the note a key spelled out in words starts with, or null for a key that is not one. The note has
-     * to start with a capital, in the standard notation or the Latin one: a lowercase root is how a Central European
-     * chart writes a minor chord (`a` is `Am`), which the normalization would expand into an `Am-moll`, so `a-moll` is
-     * left as it is written.
-     */
-    private fun spelledOutKeyNoteLength(key: String): Int? {
-        val letterLength = if (key.firstOrNull() in 'A'..'H') 1 else ChordProChordNames.latinNoteLength(key) ?: return null
-        val noteLength = if (key.getOrNull(letterLength)?.let { it in ACCIDENTALS } == true) letterLength + 1 else letterLength
-        return noteLength.takeIf { keyWordOf(key.substring(noteLength)) in keyWords }
-    }
-
-    /** The word a key spelled out in words names its mode with, in lowercase: `minor` for `A minor`, `moll` for `a-moll`. */
-    internal fun keyWordOf(suffix: String) = suffix.trimStart { it.isWhitespace() || it == '-' }.lowercase()
-
-    /**
-     * Whether [key] names a key at all, however much is written after its note: it has to start with a chord name
-     * (`F#m`, `a`, `Lam`) or a note in the Central European spelling (`Esz`, `fisz`, `Fis`), ended by whitespace, a
-     * dash or a parenthesis, so that `D dorian`, `Dm (capo 2)`, `Bb-Dur`, `a-moll` and `Esz-dúr` are keys and `S` and
-     * `capo 2` are not. Whether the transposition can move it is another question: it moves only a chord name or a key
-     * spelled out the way [renameKey] reads one.
-     */
-    internal fun isKey(key: String): Boolean {
-        val text = key.trim()
-        val note = text.substring(0, keyNoteEnd(text))
-        return ChordProChordNames.isChordName(note) ||
-            ChordProChordNames.lowercaseMinorExpanded(note) != null ||
-            ChordProChordNames.latinExpanded(note, isLowercaseRead = true) != null ||
-            centralEuropeanNote.matches(note)
-    }
-
-    /** Where the note a trimmed [key] starts with ends, see [isKey]. */
-    internal fun keyNoteEnd(key: String) = (1 until key.length).firstOrNull { key[it].isWhitespace() || key[it] == '-' || key[it] == '(' } ?: key.length
-
-    /** See `ChordProTransposer.typedKey`. */
-    internal fun typedKey(key: String, isLowercaseMinor: Boolean): String {
-        val text = key.trim()
-        val capitalized = text.replaceFirstChar(Char::uppercaseChar)
-        return when {
-            !isKey(capitalized) -> text
-            isLowercaseMinor && isKey(text) && spelledOutKeyNoteLength(capitalized) == null -> text
-            else -> capitalized
-        }
     }
 
     /**
@@ -292,13 +238,14 @@ internal object ChordProChordRewriter {
      *
      * Every `{define}` and `{chord}` line is handed to [rewriteDefinition], with the directive's selector: a change of
      * notation renames the chords it names, and a transposition moves its shape along the neck with them (see
-     * [ChordProDefinitions.rewrittenLine]).
+     * [ChordProDefinitions.rewrittenLine]). [moveKeyNote] is [ChordRewrite.moveKeyNote]'s.
      */
     internal fun rewriteChordNamesInText(
         text: String,
         rewriteTab: (List<String>) -> List<String>,
         rename: (String) -> String,
         rewriteDefinition: (rawLine: String, selector: String) -> String = { rawLine, _ -> rawLine },
+        moveKeyNote: ((String) -> String)? = null,
     ): String {
         // The scanner reads the lines as the file has them, and the loop writes its rewrites into a copy, so a line is
         // never read after it was rewritten.
@@ -328,7 +275,7 @@ internal object ChordProChordRewriter {
                         lines.rewriteTab(tabLineIndices, rewriteTab)
                     }
                     (ChordProMetaItems.standardMeta(directive) ?: directive).takeIf { it.name == KEY }?.value?.takeIf { it.isNotEmpty() }?.let { key ->
-                        lines[index] = rewriteKeyLine(rawLine, key, rename)
+                        lines[index] = rewriteKeyLine(rawLine, key) { ChordProKeyNames.renameKey(it, moveKeyNote, rename) }
                     }
                     // The directive's name holds no brackets, so the line can be read as a line of lyrics whole.
                     if (ChordProDirectives.hasChordsInValue(directive.name)) lines[index] = rewriteLyricsLineChords(rawLine, rename)
@@ -476,9 +423,9 @@ internal object ChordProChordRewriter {
      * keeps the spelling and the spacing the file gives it; the value is the last thing before the closing brace, give
      * or take whitespace, however the directive is written.
      */
-    private fun rewriteKeyLine(rawLine: String, key: String, rename: (String) -> String): String {
+    private fun rewriteKeyLine(rawLine: String, key: String, renameKey: (String) -> String): String {
         val valueEnd = rawLine.substring(0, rawLine.trimEnd().lastIndex).trimEnd().length
-        return rawLine.substring(0, valueEnd - key.length) + renameKey(key, rename) + rawLine.substring(valueEnd)
+        return rawLine.substring(0, valueEnd - key.length) + renameKey(key) + rawLine.substring(valueEnd)
     }
 
     /** Swaps the trimmed part of a line for [replacement], keeping the surrounding whitespace. */
@@ -486,9 +433,4 @@ internal object ChordProChordRewriter {
         val start = length - trimStart().length
         return substring(0, start) + replacement + substring(start + trimmedLine.length)
     }
-
-    /** A note as a German or Hungarian chart names it: `B`, `H`, `Fis`, `Es`, `As`, `Cisz`, `Esz`, in either case. */
-    private val centralEuropeanNote = Regex("[a-h]((is|es|s)z?)?", RegexOption.IGNORE_CASE)
-
-    internal val keyWords = setOf("major", "minor", "maj", "min", "dur", "dúr", "moll", "mayor", "menor", "majeur", "mineur", "maggiore", "minore")
 }

@@ -20,11 +20,10 @@ import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.ChordRewrite
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.keepingLowercaseMinors
-import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.keyWordOf
-import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.keyWords
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.rewriteChordNamesInText
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.rewriteChords
 import com.pandulapeter.campfire.chordpro.syntax.ChordProChordRewriter.writtenChordNames
+import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyNames
 import com.pandulapeter.campfire.chordpro.syntax.ChordProOffsetMapping
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.NOTE_COUNT
 
@@ -92,6 +91,7 @@ public object ChordProTransposer {
         return ChordRewrite(
             rewriteTabLines = if (isMoved || fretShift != 0) { lines -> ChordProTabTransposer.transpose(lines, fretShift, rename) } else { lines -> lines },
             rename = rename,
+            moveKeyNote = rename.takeIf { isMoved },
             rewriteDefinition = if (isMoved) { definition -> ChordProDefinitions.transposed(definition, shift, rename) } else { definition -> definition },
             rewriteTabRun = tabPlayer?.let { player -> { lines, selector -> ChordProTabRetuner.retune(lines, fretShift, rename, selector, player) } },
         )
@@ -112,7 +112,7 @@ public object ChordProTransposer {
         val song = if (isGermanNotated) ChordProNotation.fromGerman(written) else written
         val flats = preferFlats ?: prefersFlats(song, semitones)
         val transposeName = { name: String -> transposeChord(name, semitones, flats, isBassSpelledByChord = preferFlats == null) }
-        if (!isGermanNotated) return rewriteText(text, semitones, capo, keepingLowercaseMinors(transposeName))
+        if (!isGermanNotated) return rewriteText(text, semitones, capo, moveKeyNote = transposeName, rename = keepingLowercaseMinors(transposeName))
         // Judged by the names as they will be written, a tab's row included: a row moved onto a lone `H` is a row of
         // hammer-ons to the reader, so it cannot be what keeps the song German.
         val staysGermanNotated = ChordProChordRewriter.anyNotationVote(
@@ -124,7 +124,8 @@ public object ChordProTransposer {
             text,
             semitones,
             capo,
-            keepingLowercaseMinors { name ->
+            moveKeyNote = { note -> transposeName(note).let { if (staysGermanNotated && it == "B") "H" else it } },
+            rename = keepingLowercaseMinors { name ->
                 val transposedName = transposeName(ChordProNotation.fromGerman(name))
                 if (staysGermanNotated) ChordProNotation.toGerman(transposedName) else transposedName
             },
@@ -133,21 +134,22 @@ public object ChordProTransposer {
 
     /**
      * Whether a `{key}` value names a key, which the editor marks where it does not: a note with anything after it
-     * (`D dorian`, `Dm (capo 2)`, `a-moll`), but not `S`. It may still be one [transposeText] cannot move, see
+     * (`D dorian`, `Dm (capo 2)`, `a-moll`), but not `S`. It may still be one [transposeText] leaves as it is, see
      * [isMovableKey].
      */
-    public fun isKey(key: String): Boolean = ChordProChordRewriter.isKey(key)
+    public fun isKey(key: String): Boolean = ChordProKeyNames.isKey(key)
 
     /**
      * [key] typed by hand as a `{key}` names it, its note in capitals (`g major`, `am`, `sol mayor`), given back as it is
      * where it names no key. A note in small letters with no mode spelled out (`a`) is left so where [isLowercaseMinor],
      * for who writes a minor key that way.
      */
-    public fun typedKey(key: String, isLowercaseMinor: Boolean): String = ChordProChordRewriter.typedKey(key, isLowercaseMinor)
+    public fun typedKey(key: String, isLowercaseMinor: Boolean): String = ChordProKeyNames.typedKey(key, isLowercaseMinor)
 
     /**
      * Whether [transposeText] moves a song's `{key}` of [key], read the way it reads one, so that a stepper offering to
-     * move a song with no chords offers it only where the key would change: `D dorian` and `a-moll` stay as written.
+     * move a song with no chords offers it only where the key would change: a `b-moll`, which is B flat minor in German
+     * and B minor in the standard notation, stays as written.
      */
     public fun isMovableKey(key: String): Boolean = "{key: $key}".let { line -> transposeText(line, 1) != line }
 
@@ -168,12 +170,13 @@ public object ChordProTransposer {
      * [text] with its chords renamed by [rename], its tabs' frets moved by [semitones] less [capo], and its ABC tunes
      * moved by [semitones], see [AbcTranspositions.moved].
      */
-    private fun rewriteText(text: String, semitones: Int, capo: Int, rename: (String) -> String) = AbcTranspositions.moved(
+    private fun rewriteText(text: String, semitones: Int, capo: Int, moveKeyNote: (String) -> String, rename: (String) -> String) = AbcTranspositions.moved(
         text = rewriteChordNamesInText(
             text = text,
             rewriteTab = { lines -> ChordProTabTransposer.transpose(lines, semitones - capo, rename) },
             rename = rename,
             rewriteDefinition = { rawLine, selector -> ChordProDefinitions.rewrittenLine(rawLine, selector, rename, semitones) },
+            moveKeyNote = moveKeyNote,
         ),
         semitones = semitones,
     )
@@ -193,12 +196,12 @@ public object ChordProTransposer {
     internal fun isMinorKey(key: String): Boolean? = keyOf(key)?.isMinor
 
     private fun keyOf(name: String): Key? {
-        val root = ChordProChordNames.notes(name.trim()).first()
+        val root = ChordProChordNames.notes(ChordProKeyNames.inStandardLetters(name)).first()
         val noteIndex = noteIndices[root.getOrNull(0)] ?: return null
         val accidental = accidentals[root.getOrNull(1)]
         val suffix = root.substring(if (accidental == null) 1 else 2).trimStart()
-        val word = keyWordOf(suffix)
-        val isMinor = if (word in keyWords) word in minorKeyWords else suffix.startsWith("m") && !majorSuffix.matchesAt(suffix, 0)
+        val word = ChordProKeyNames.keyWordOf(suffix)
+        val isMinor = if (word in ChordProKeyNames.keyWords) word in minorKeyWords else suffix.startsWith("m") && !majorSuffix.matchesAt(suffix, 0)
         return Key((noteIndex + (accidental ?: 0)).mod(NOTE_COUNT), isMinor)
     }
 

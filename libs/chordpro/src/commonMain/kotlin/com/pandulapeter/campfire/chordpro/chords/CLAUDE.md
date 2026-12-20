@@ -39,6 +39,11 @@
   stays). The text transposition leaves `{transpose}` alone, since each is relative to the song as written, and moves
   each `abc` tune by a `%%transpose` line of its own (removed at 0). A move's `capo` moves every chord name but no tab
   fret, tabs being counted from the capo.
+- **A `{key}`'s note moves with the chords whatever is written after it, which stays as it is** (`ChordProKeyNames`); a
+  key left behind names the wrong one. A note the key says in any notation (`a-moll`, `Esz-dúr`, `B flat major`) is
+  rewritten by a move alone, never by a change of notation, B natural as `h` before `moll` or `dur`. Only a `b-moll` or
+  `b-dur` stays: it is B flat to its German writer and B in the standard notation. A key saying more than a chord name
+  never votes on the notation, files holding an `H-moll` over standard chords.
 - `ChordProChords.parse` reads a name through the same walk as `isChordName`. **`Chord.id` (`C#:0.3.7.10`) is what
   player shape choices are stored under**, inside a `voicingKey` (the instrument id where it `drawsDefinitions`, else
   the tuning id); both are synced and stored, so never change either format.
