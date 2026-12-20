@@ -591,6 +591,38 @@ class SongBackingPlaybackTest {
     }
 
     @Test
+    fun `a Stop from the media session forgets the pause as the app stop does`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        backgroundScope.launch { songBacking.answerSessionRequests {} }
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        metronome.pause()
+        metronome.request(SessionRequest.STOP)
+        assertNull(songBacking.paused.value)
+        assertNull(songBacking.held.value)
+        assertEquals(HeldPauseState.NONE, pauseState)
+    }
+
+    @Test
+    fun `a Stop from the media session ends a resume still starting`() = runTest(UnconfinedTestDispatcher()) {
+        val arranging = StandardTestDispatcher(testScheduler)
+        val songBacking = songBacking(player(arrangingDispatcher = arranging))
+        backgroundScope.launch {
+            songBacking.answerSessionRequests { songBacking.playOrResume(it, text, playback, tabs = null, verse, holdsPause = true) }
+        }
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        arranging.scheduler.runCurrent()
+        metronome.beats.emit(beat(bar = 3))
+        metronome.pause()
+        metronome.request(SessionRequest.PLAY)
+        metronome.request(SessionRequest.STOP)
+        arranging.scheduler.runCurrent()
+        assertEquals(1, metronome.starts.size, "The resume stopped started anyway.")
+        assertNull(songBacking.song.value)
+        assertEquals(HeldPauseState.NONE, pauseState)
+    }
+
+    @Test
     fun `a pause held goes with its view model`() = runTest(UnconfinedTestDispatcher()) {
         val viewModelScope = CoroutineScope(backgroundScope.coroutineContext + Job())
         val songBacking = SongBackingPlayback(scope = viewModelScope, player = player(), metronome = metronome)

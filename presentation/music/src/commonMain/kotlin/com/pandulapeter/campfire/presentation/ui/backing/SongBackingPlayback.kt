@@ -317,8 +317,9 @@ class SongBackingPlayback(
 
     /**
      * Answers the media session's presses for as long as the screen holding pauses calls it: Play plays the held pause
-     * again with [resume] (the screen's own play, by the paused song's file name), and Pause holds the pause of a resume
-     * still starting again, which the engine has nothing yet to pause for. A press with nothing to act on does nothing.
+     * again with [resume] (the screen's own play, by the paused song's file name), Pause holds the pause of a resume still
+     * starting again, which the engine has nothing yet to pause for, and Stop forgets the pause as the screen's own Stop
+     * does ([stop]), ending a resume still starting. A press with nothing to act on does nothing.
      */
     suspend fun answerSessionRequests(resume: (fileName: String) -> Unit): Nothing = metronome.sessionRequests.collect { request ->
         when (request) {
@@ -333,6 +334,12 @@ class SongBackingPlayback(
                 val fileName = _song.value ?: return@collect
                 println("Song backing: the media session paused a resume still starting")
                 pause(fileName)
+            }
+            SessionRequest.STOP -> {
+                // The engine is stopped by the session itself; what is left is the pause, and a resume of it still starting.
+                val pause = _held.value ?: return@collect
+                println("Song backing: the media session stopped it")
+                stop(pause.fileName)
             }
         }
     }

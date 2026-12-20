@@ -17,4 +17,7 @@ public enum class SessionRequest {
 
     /** Pause a resume still starting, which the engine has nothing yet to pause for. */
     PAUSE,
+
+    /** Stop: forget the held pause, and end its resume where one is starting, as the app's own Stop does. */
+    STOP,
 }

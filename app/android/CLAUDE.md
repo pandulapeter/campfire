@@ -146,8 +146,9 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
 
 - `mediaPlayback` foreground service: a framework `MediaSession` (no Media3; minSdk 28) and a `MediaStyle`
   notification on its own low-importance channel (needs no notification permission). Plays nothing: the `Metronome`
-  singleton's audio output owns focus and the noisy receiver. Every stop control means `metronome.stop()`, but Pause
-  means `metronome.pause()`, which a song's backing keeps its place on.
+  singleton's audio output owns focus and the noisy receiver. Every stop control means `metronome.stop()` and the
+  backing's `SessionRequest.STOP` (its pause forgotten, as the app's Stop does), but Pause means `metronome.pause()`,
+  which a song's backing keeps its place on.
 - Shows `mediaSessionStateOf` the engine's `playback` and the backing's `pauseState` (`:libs:metronome:api`), starting
   in `onStartCommand` once in the foreground (same `startForeground`-first rule), never on a timer: a pause a song's
   backing holds shows as paused, with Play and Stop, out of the foreground with a notification that can be swiped

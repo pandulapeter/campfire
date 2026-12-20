@@ -84,10 +84,7 @@ class CampfireMetronomeService : Service() {
 
                 override fun onPlay() = metronome.request(SessionRequest.PLAY)
 
-                override fun onStop() {
-                    metronome.stop()
-                    if (isPaused) stop()
-                }
+                override fun onStop() = stopFromSession()
             })
             isActive = true
         }
@@ -96,8 +93,7 @@ class CampfireMetronomeService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
-                metronome.stop()
-                stop()
+                stopFromSession()
                 return START_NOT_STICKY
             }
             ACTION_RESUME -> {
@@ -139,6 +135,16 @@ class CampfireMetronomeService : Service() {
             MediaSessionState.WAITING -> Unit
             MediaSessionState.ENDED -> stop()
         }
+    }
+
+    /**
+     * Stops everything, the engine and the holder's pause with it, as the app's own Stop would: a pause held, or a resume
+     * of it still starting, is forgotten rather than left for the page to show and resume.
+     */
+    private fun stopFromSession() {
+        metronome.stop()
+        metronome.request(SessionRequest.STOP)
+        stop()
     }
 
     private fun sessionStateNow() = mediaSessionStateOf(metronome.playback.value, metronome.pauseState.value)
