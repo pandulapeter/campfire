@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongUnits
+import com.pandulapeter.campfire.presentation.ui.songView.model.SharedSections
 import com.pandulapeter.campfire.presentation.ui.songView.model.UnitContent
 import com.pandulapeter.campfire.presentation.ui.songView.model.flatPastWidestOf
 import com.pandulapeter.campfire.presentation.ui.songView.model.unitContentsOf
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.presentation.ui.notation.SongNotations
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 
@@ -184,9 +186,7 @@ fun SongLyrics(
             }
         }
     }
-    val sectionMeasurements = remember(units, sectionSizesPool, foldedSections, notations) {
-        SectionMeasurements(sectionSizesPool.sizesFor(unitContentsOf(units, sections, foldedSections, notations)), flatPastWidestOf(units, sections))
-    }
+    val sectionMeasurements = rememberSectionMeasurements(units, sections, sectionSizesPool, foldedSections, notations)
     val sectionKeys = remember(sections) { sectionKeysOf(sections) }
     val unitKeys = remember(units, sectionKeys) { unitKeysOf(units, sectionKeys) }
     val cardKeys = remember(units, sectionKeys) { cardKeysOf(units, sectionKeys) }
@@ -285,3 +285,18 @@ internal val NARROW_COLUMN_WIDTH = 288.dp
 internal val MAX_COLUMN_WIDTH = 560.dp
 
 private val ROW_GAP = 16.dp
+
+/** The measurements of the chunks of [units] of [sections], those whose content did not change taking their sizes from [sizesPool]. */
+@Composable
+private fun rememberSectionMeasurements(
+    units: SongUnits,
+    sections: List<RenderSection>,
+    sizesPool: SectionSizesPool<UnitContent>,
+    foldedSections: Set<String>,
+    notations: SongNotations,
+): SectionMeasurements {
+    val sharedSections = remember { SharedSections() }
+    return remember(units, sizesPool, foldedSections, notations) {
+        SectionMeasurements(sizesPool.sizesFor(unitContentsOf(units, sections, sharedSections, foldedSections, notations)), flatPastWidestOf(units, sections))
+    }
+}

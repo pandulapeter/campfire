@@ -34,11 +34,11 @@ internal data class CardKey(
 
 /**
  * What a chunk of a section holds, which is what its measurements are reused by (see [SectionSizesPool]): the section
- * and its items from [firstItem] to [lastItem], the folds of the section, which are part of what it holds since they
+ * ([SharedSections]) and its items from [firstItem] to [lastItem], the folds of the section, which are part of what it holds since they
  * change its height, and what its tune slots draw ([unitContentsOf]).
  */
 internal data class UnitContent(
-    val section: RenderSection,
+    val section: SharedSection,
     val firstItem: Int,
     val lastItem: Int,
     /** The keys of [foldedSections][FoldedRuns] that fold this section or a run inside it, see [foldedKeysOf]. */

@@ -30,13 +30,21 @@ internal data class NotationMeasureToken(
 /**
  * The content of every chunk of [units] of [sections], which their sizes are reused by ([UnitContent]): the folds of
  * [foldedSections] that change it, and of each slot of an ABC tune what it draws of [notations] (null where it is drawn
- * as its text), so that a rendering arriving measures again only the chunks that draw a tune.
+ * as its text), so that a rendering arriving measures again only the chunks that draw a tune. Contents are compared only
+ * with those made with the same [sharedSections].
  */
-internal fun unitContentsOf(units: SongUnits, sections: List<RenderSection>, foldedSections: Set<String>, notations: SongNotations): List<UnitContent> {
+internal fun unitContentsOf(
+    units: SongUnits,
+    sections: List<RenderSection>,
+    sharedSections: SharedSections,
+    foldedSections: Set<String>,
+    notations: SongNotations,
+): List<UnitContent> {
+    val shared = sharedSections.of(sections)
     val foldedKeys = sections.map { foldedKeysOf(it, foldedSections) }
     return units.itemRanges.mapIndexed { unit, items ->
         val section = units.unitSections[unit]
-        UnitContent(sections[section], items.first, items.last, foldedKeys[section], notationOf(sections[section], items, notations))
+        UnitContent(shared[section], items.first, items.last, foldedKeys[section], notationOf(sections[section], items, notations))
     }
 }
 
