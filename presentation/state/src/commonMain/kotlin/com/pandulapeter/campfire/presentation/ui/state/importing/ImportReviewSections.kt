@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.data.model.importing.SkippedFile
 import com.pandulapeter.campfire.data.model.importing.namesOf
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.domain.api.text.NaturalOrder
 import kotlinx.datetime.LocalDate
 
 /**
@@ -98,11 +99,17 @@ data class ImportReviewRow(
  * What a review of [plan] lists, every group that has any rows in it. The library's songs and setlists are named the
  * way [songs] and [setlists] name them now; a repeat of an earlier entry of the batch is not listed at all, since it
  * follows that entry in or out, and the row of that entry counts it instead.
+ *
+ * Within a group the songs, the setlists, and the styles are each listed by title as the song lists order theirs
+ * ([byTitle]), never in the order the batch brought them, which for a zip is its own and puts "Song 10" before "Song 2".
+ *
+ * @param normalize The folding the song lists sort by, so that the review agrees with them on case and accents.
  */
 fun importReviewSections(
     plan: ImportPlan,
     songs: List<Song>,
     setlists: List<Setlist>,
+    normalize: (String) -> String,
 ): List<ImportReviewSection> {
     val songsByFileName = songs.associateBy { it.fileName }
     val setlistsByFileName = setlists.associateBy { it.fileName }
@@ -154,7 +161,7 @@ fun importReviewSections(
             title = entry.style.name,
             libraryFileName = entry.fileName.takeIf { status != ImportPlan.Status.NEW },
         )
-    }
+    }.byTitle(normalize)
     fun songRows(kind: ImportReviewSection.Kind, status: ImportPlan.Status) = plan.songs.mapIndexedNotNull { index, entry ->
         if (entry.status != status || entry.repeatedEntryIndex != null) return@mapIndexedNotNull null
         songRow(
@@ -167,7 +174,7 @@ fun importReviewSections(
                 ImportPlan.Status.IDENTICAL -> entry.fileName
             },
         )
-    }
+    }.byTitle(normalize)
     fun setlistRows(kind: ImportReviewSection.Kind, status: ImportPlan.Status) = plan.setlists.mapIndexedNotNull { index, entry ->
         if (entry.status != status) return@mapIndexedNotNull null
         setlistRow(
@@ -176,7 +183,7 @@ fun importReviewSections(
             entry = entry,
             libraryFileName = (entry.replacesFileName ?: entry.fileName).takeIf { status != ImportPlan.Status.NEW },
         )
-    }
+    }.byTitle(normalize)
     return listOf(
         ImportReviewSection(
             ImportReviewSection.Kind.CONFLICTS,
@@ -193,21 +200,31 @@ fun importReviewSections(
             songRows(ImportReviewSection.Kind.DUPLICATES, ImportPlan.Status.IDENTICAL).map { row ->
                 val song = row.libraryFileName?.let(songsByFileName::get)
                 if (song == null) row else row.copy(title = song.title, subtitle = song.artist.takeIf { it.isNotBlank() })
-            } + setlistRows(ImportReviewSection.Kind.DUPLICATES, ImportPlan.Status.IDENTICAL).map { row ->
+            }.byTitle(normalize) + setlistRows(ImportReviewSection.Kind.DUPLICATES, ImportPlan.Status.IDENTICAL).map { row ->
                 row.copy(title = row.libraryTitle ?: row.title)
-            } + styleRows(ImportReviewSection.Kind.DUPLICATES, ImportPlan.Status.IDENTICAL),
+            }.byTitle(normalize) + styleRows(ImportReviewSection.Kind.DUPLICATES, ImportPlan.Status.IDENTICAL),
         ),
-        skippedSection(plan, ImportReviewSection.Kind.SKIPPED, SkippedFile.Reason.UNSUPPORTED),
-        skippedSection(plan, ImportReviewSection.Kind.OVERSIZED, SkippedFile.Reason.OVERSIZED),
-        skippedSection(plan, ImportReviewSection.Kind.UNREADABLE, SkippedFile.Reason.UNREADABLE_DOCUMENT),
-        skippedSection(plan, ImportReviewSection.Kind.UNOPENED, SkippedFile.Reason.UNOPENED_ARCHIVE),
-        skippedSection(plan, ImportReviewSection.Kind.NOT_READ, SkippedFile.Reason.UNREADABLE_FILE),
+        skippedSection(plan, ImportReviewSection.Kind.SKIPPED, SkippedFile.Reason.UNSUPPORTED, normalize),
+        skippedSection(plan, ImportReviewSection.Kind.OVERSIZED, SkippedFile.Reason.OVERSIZED, normalize),
+        skippedSection(plan, ImportReviewSection.Kind.UNREADABLE, SkippedFile.Reason.UNREADABLE_DOCUMENT, normalize),
+        skippedSection(plan, ImportReviewSection.Kind.UNOPENED, SkippedFile.Reason.UNOPENED_ARCHIVE, normalize),
+        skippedSection(plan, ImportReviewSection.Kind.NOT_READ, SkippedFile.Reason.UNREADABLE_FILE, normalize),
     ).filter { it.rows.isNotEmpty() }
 }
 
 /** The section of the files [plan] skips for [reason]. */
-private fun skippedSection(plan: ImportPlan, kind: ImportReviewSection.Kind, reason: SkippedFile.Reason) =
-    ImportReviewSection(kind, plan.skippedFiles.namesOf(reason).toReviewRows(kind))
+private fun skippedSection(plan: ImportPlan, kind: ImportReviewSection.Kind, reason: SkippedFile.Reason, normalize: (String) -> String) =
+    ImportReviewSection(kind, plan.skippedFiles.namesOf(reason).toReviewRows(kind).byTitle(normalize))
+
+/**
+ * The rows in the order the song lists sort by title: the [normalize]d title (the file name where none is known), its
+ * numbers by value ([NaturalOrder]), then the artist; rows tying on both keep the batch's order. Each key is folded once,
+ * not on every comparison, since a large zip's review sorts thousands of rows.
+ */
+private fun List<ImportReviewRow>.byTitle(normalize: (String) -> String) =
+    map { row -> Triple(normalize(row.title ?: row.fileName), normalize(row.subtitle.orEmpty()), row) }
+        .sortedWith(compareBy<Triple<String, String, ImportReviewRow>, String>(NaturalOrder) { it.first }.thenBy(NaturalOrder) { it.second })
+        .map { it.third }
 
 /** The rows of files left out for a reason of their own, numbered by occurrence so that each has a key of its own. */
 private fun List<String>.toReviewRows(kind: ImportReviewSection.Kind): List<ImportReviewRow> {

@@ -31,7 +31,7 @@ class ImportReviewSectionsTest {
 
     @Test
     fun `the groups come in order and a repeat is counted on the row it follows rather than listed`() {
-        val sections = importReviewSections(PLAN, LIBRARY_SONGS, emptyList())
+        val sections = importReviewSections(PLAN, LIBRARY_SONGS, emptyList(), fold)
 
         assertEquals(listOf(Kind.CONFLICTS, Kind.SONGS, Kind.SETLISTS, Kind.DUPLICATES, Kind.SKIPPED), sections.map { it.kind })
         val songs = sections.first { it.kind == Kind.SONGS }.rows
@@ -44,7 +44,7 @@ class ImportReviewSectionsTest {
     fun `an archive that could not be opened is listed and counted under a reason of its own`() {
         val plan = PLAN.copy(skippedFiles = PLAN.skippedFiles + SkippedFile("broken.zip", SkippedFile.Reason.UNOPENED_ARCHIVE))
 
-        val sections = importReviewSections(plan, LIBRARY_SONGS, emptyList())
+        val sections = importReviewSections(plan, LIBRARY_SONGS, emptyList(), fold)
 
         assertEquals(listOf(Kind.SKIPPED, Kind.UNOPENED), sections.map { it.kind }.takeLast(2))
         assertEquals(listOf("broken.zip"), sections.last().rows.map { it.fileName })
@@ -56,7 +56,7 @@ class ImportReviewSectionsTest {
     fun `a file that could not be read is listed and counted under a reason of its own`() {
         val plan = PLAN.copy(skippedFiles = PLAN.skippedFiles + SkippedFile("offline.cho", SkippedFile.Reason.UNREADABLE_FILE))
 
-        val sections = importReviewSections(plan, LIBRARY_SONGS, emptyList())
+        val sections = importReviewSections(plan, LIBRARY_SONGS, emptyList(), fold)
 
         assertEquals(listOf("offline.cho"), sections.single { it.kind == Kind.NOT_READ }.rows.map { it.fileName })
         assertEquals(listOf("cover.jpg"), sections.single { it.kind == Kind.SKIPPED }.rows.map { it.fileName })
@@ -65,7 +65,7 @@ class ImportReviewSectionsTest {
 
     @Test
     fun `a taken name names the library song it is about and what is already there has no box`() {
-        val sections = importReviewSections(PLAN, LIBRARY_SONGS, emptyList())
+        val sections = importReviewSections(PLAN, LIBRARY_SONGS, emptyList(), fold)
 
         val conflict = sections.first { it.kind == Kind.CONFLICTS }.rows.single()
         assertEquals(ImportEntryKey(ImportEntryKey.Kind.SONG, 2), conflict.key)
@@ -87,7 +87,7 @@ class ImportReviewSectionsTest {
             ),
         )
 
-        val sections = importReviewSections(plan, emptyList(), emptyList())
+        val sections = importReviewSections(plan, emptyList(), emptyList(), fold)
 
         assertEquals(listOf(Kind.CONFLICTS, Kind.STYLES, Kind.DUPLICATES), sections.map { it.kind })
         assertEquals(listOf("Folk strum"), sections.first { it.kind == Kind.STYLES }.rows.map { it.title })
@@ -101,7 +101,7 @@ class ImportReviewSectionsTest {
 
     @Test
     fun `a setlist says how many of its songs arrive with it`() {
-        val row = importReviewSections(PLAN, LIBRARY_SONGS, emptyList()).first { it.kind == Kind.SETLISTS }.rows.single()
+        val row = importReviewSections(PLAN, LIBRARY_SONGS, emptyList(), fold).first { it.kind == Kind.SETLISTS }.rows.single()
 
         assertEquals(2, row.setlistSongCount)
         assertEquals(1, row.setlistSongsInImport)
@@ -109,15 +109,35 @@ class ImportReviewSectionsTest {
 
     @Test
     fun `a preview pages through the songs listed - in their order - the one already there included and no setlist`() {
-        val sections = importReviewSections(PLAN, LIBRARY_SONGS, emptyList())
+        val sections = importReviewSections(PLAN, LIBRARY_SONGS, emptyList(), fold)
 
         assertEquals(listOf(2, 0, 1, 3), sections.previewSongIndices)
         assertEquals(listOf(1), sections.matchingReview("two") { it.lowercase() }.previewSongIndices)
     }
 
     @Test
+    fun `each group lists its rows by title with numbers by value rather than in the order the batch brought them`() {
+        val titles = listOf("Song 10", "song 2", "Ábc", "Song 1", "Zed")
+        val plan = ImportPlan(
+            songs = titles.mapIndexed { index, title -> song(fileName = "$index.cho", title = title, status = ImportPlan.Status.NEW) } +
+                song(fileName = "taken.cho", title = "Taken 10", status = ImportPlan.Status.CONFLICTING) +
+                song(fileName = "taken2.cho", title = "Taken 9", status = ImportPlan.Status.CONFLICTING),
+            skippedFiles = SkippedFile.all(listOf("track 12.mp3", "track 3.mp3"), SkippedFile.Reason.UNSUPPORTED),
+        )
+        val folded: (String) -> String = { it.lowercase().replace('á', 'a') }
+
+        val sections = importReviewSections(plan, emptyList(), emptyList(), folded)
+
+        assertEquals(listOf(Kind.CONFLICTS, Kind.SONGS, Kind.SKIPPED), sections.map { it.kind })
+        assertEquals(listOf("Taken 9", "Taken 10"), sections.first { it.kind == Kind.CONFLICTS }.rows.map { it.title })
+        assertEquals(listOf("Ábc", "Song 1", "song 2", "Song 10", "Zed"), sections.first { it.kind == Kind.SONGS }.rows.map { it.title })
+        assertEquals(listOf("track 3.mp3", "track 12.mp3"), sections.first { it.kind == Kind.SKIPPED }.rows.map { it.fileName })
+        assertEquals(listOf(6, 5, 2, 3, 1, 0, 4), sections.previewSongIndices)
+    }
+
+    @Test
     fun `every row has a key of its own`() {
-        val keys = importReviewSections(PLAN, LIBRARY_SONGS, emptyList()).flatMap { it.rows }.map { it.rowKey }
+        val keys = importReviewSections(PLAN, LIBRARY_SONGS, emptyList(), fold).flatMap { it.rows }.map { it.rowKey }
 
         assertEquals(keys.distinct(), keys)
     }
@@ -184,7 +204,7 @@ class ImportReviewSectionsTest {
 
     @Test
     fun `a group’s box is ticked or empty or in between by the rows it holds`() {
-        val rows = importReviewSections(PLAN, LIBRARY_SONGS, emptyList()).first { it.kind == Kind.SONGS }.rows
+        val rows = importReviewSections(PLAN, LIBRARY_SONGS, emptyList(), fold).first { it.kind == Kind.SONGS }.rows
 
         assertEquals(ToggleableState.On, groupBoxState(rows, ImportChoices()))
         assertEquals(ToggleableState.Indeterminate, groupBoxState(rows, ImportChoices(leftOut = setOf(rows.first().key!!))))
@@ -193,7 +213,7 @@ class ImportReviewSectionsTest {
 
     @Test
     fun `a search narrows a group and its box speaks for the rows it shows`() {
-        val sections = importReviewSections(PLAN, LIBRARY_SONGS, emptyList()).matchingReview("two", fold)
+        val sections = importReviewSections(PLAN, LIBRARY_SONGS, emptyList(), fold).matchingReview("two", fold)
 
         val songs = sections.single { it.kind == Kind.SONGS }.rows
         assertEquals(listOf("Two"), songs.map { it.title })
@@ -243,7 +263,7 @@ class ImportReviewSectionsTest {
             taken.setlist.copy(date = LocalDate(2026, 1, 1)),
             taken.setlist.copy(fileName = "gig_2.setlist.json", date = LocalDate(2026, 2, 2)),
         )
-        fun rowOf(entry: ImportPlan.SetlistEntry) = importReviewSections(ImportPlan(setlists = listOf(entry)), songs = emptyList(), setlists = library).single().rows.single()
+        fun rowOf(entry: ImportPlan.SetlistEntry) = importReviewSections(ImportPlan(setlists = listOf(entry)), songs = emptyList(), setlists = library, normalize = fold).single().rows.single()
 
         rowOf(taken).let { row ->
             assertEquals("gig_2.setlist.json", row.libraryFileName)

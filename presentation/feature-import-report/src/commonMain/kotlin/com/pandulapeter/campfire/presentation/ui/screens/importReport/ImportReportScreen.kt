@@ -112,7 +112,7 @@ fun ImportReportScreen(
     val choices = remember { { (report as? ImportReport.Review)?.choices ?: ImportChoices() } }
     val plan = (shown as? ImportReport.Review)?.plan
     val normalizeForSearch = remember { foldedOnce(holders.songRenderer::normalizeForSearch) }
-    val reviewSections = remember(plan, songs, setlists) { plan?.let { importReviewSections(it, songs, setlists) }.orEmpty() }
+    val reviewSections = remember(plan, songs, setlists) { plan?.let { importReviewSections(it, songs, setlists, normalizeForSearch) }.orEmpty() }
     val matchingReviewSections = remember(reviewSections, query) { reviewSections.matchingReview(query, normalizeForSearch) }
     val importCount by remember(plan) { derivedStateOf { plan?.takeIf { it.hasEntriesToChoose }?.let { importReviewSummary(it, choices()).importCount } } }
     val result = (shown as? ImportReport.Finished)?.result
