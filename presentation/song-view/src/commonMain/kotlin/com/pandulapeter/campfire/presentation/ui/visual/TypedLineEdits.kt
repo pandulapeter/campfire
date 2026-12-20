@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
  * on at the caret; by its keys, of the part's own kind, [ownEnvironment]), the line deleted ([onDeleted]), the line moved
  * up or down ([onMoved], where [canMove] says it can go, typing going on in it at the caret), a style or a colour set
  * on the words selected or the whole line ([onFormatted], [LineFormat], also Ctrl / Cmd + B, I, and U), and typing
- * going on in the line above or below ([onArrow], Up or Down at the field's first or last row, answering whether there
+ * going on in the line above or below ([onArrow], Up or Down at the field's first or last row and Tab anywhere, answering whether there
  * was one), and Add's picture menu ([pictures], pictures written after [pictureAfter], also Ctrl / Cmd + Shift + I). Each is handed the caret's place in the line's words as typed where it needs it.
  */
 @Stable

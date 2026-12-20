@@ -59,7 +59,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
  * as the line for both the press and the keyboard; their keys ([LINE_SHORTCUTS]: Chord, Move up and down, a new section
  * from here, Bold, Italic, and Underline) go to [onShortcut], press and release both taken, so that the field never also selects by them. Up or Down is
  * offered to [onArrow] first, which takes it where the caret stands on the field's first or last row and typing goes on
- * in the line above or below.
+ * in the line above or below. Escape and Tab ([onTab]) leave the line as [LineLeavingKeys] says.
  */
 @Composable
 internal fun rememberLyricLineField(
@@ -71,6 +71,7 @@ internal fun rememberLyricLineField(
     row: TypedLineRow? = null,
     onShortcut: ((KeyShortcut) -> Unit)? = null,
     onArrow: ((isUp: Boolean) -> Boolean)? = null,
+    onTab: ((isUp: Boolean) -> Boolean)? = null,
 ): LyricLineField {
     val session = remember(state) { editing.session }
     val focusRequester = remember { FocusRequester() }
@@ -118,8 +119,12 @@ internal fun rememberLyricLineField(
     }
     val currentOnShortcut by rememberUpdatedState(onShortcut)
     val currentOnArrow by rememberUpdatedState(onArrow)
+    val currentOnTab by rememberUpdatedState(onTab)
     val currentOverlayState by rememberUpdatedState(overlayState)
     val keptAboveKeyboard = rememberKeptAboveKeyboard(isBelowShown = row != null, below = { currentRow?.boundsInRoot()?.bottom })
+    val leavingKeys = remember(state) {
+        LineLeavingKeys(isMenuOpen = { currentOverlayState.isAnyMenuOpen }, onLineLeft = { currentOnTab?.invoke(it) == true }, onEnded = endTyping)
+    }
     val modifier = remember(state) {
         Modifier
             .then(keptAboveKeyboard)
@@ -149,11 +154,7 @@ internal fun rememberLyricLineField(
                     if (keyEvent.type == KeyEventType.KeyDown) currentTyping.joined()
                     return@onPreviewKeyEvent true
                 }
-                // On its release, and the press swallowed too: Compose turns an Escape nobody consumed into a back,
-                // which would leave the editor rather than the line.
-                if (keyEvent.key != Key.Escape) return@onPreviewKeyEvent false
-                if (keyEvent.type == KeyEventType.KeyUp) endTyping()
-                true
+                leavingKeys.isTaken(keyEvent)
             }
     }
     return remember(state) {

@@ -104,6 +104,7 @@ internal fun VisualLyricLine(
             row = row.takeIf { edits != null },
             onShortcut = edits?.let { { shortcut -> it.onShortcut(shortcut, state.selection) } },
             onArrow = edits?.let { { isUp -> placement.isOnEdgeRow(state.caret, isLast = !isUp) == true && it.onArrow(isUp, state.caret) } },
+            onTab = edits?.let { { isUp -> it.onArrow(isUp, 0) } },
         )
     }
     val drawn = fieldState?.lyrics ?: lyrics

@@ -104,6 +104,44 @@ internal class EditorVisualLineActionsTest {
     }
 
     @Test
+    fun `Tab goes on in the next line and Shift + Tab in the one before and neither writes white space`() = runLineActionsTest {
+        startTyping(SECOND_LINE)
+        typedLine().performKeyInput { pressKey(Key.Tab) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField and hasText(PLAIN_LINE, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        typedLine().performTextInput("So ")
+        typedLine().performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField and hasText("Drifting", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        typedLine().performTextInput("Now ")
+        save()
+        assertEquals(listOf(VERSE_LINE, "Now $SECOND_LINE", "So $PLAIN_LINE"), linesOf(songFile().readText(), "verse"))
+    }
+
+    @Test
+    fun `Tab in the song’s last line leaves it as it was`() = runLineActionsTest {
+        startTyping(PLAIN_LINE)
+        typedLine().performKeyInput { pressKey(Key.Tab) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+        assertDrawn(hasContentDescription(PLAIN_LINE))
+    }
+
+    @Test
+    fun `Escape closes the line’s menu first and only the next one ends the typing`() = runLineActionsTest {
+        startTyping(SECOND_LINE)
+        tap(action(Res.string.backing_bar_more))
+        val entry = hasText(string(Res.string.visual_delete_line)) and hasClickAction() and inMenu
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(entry).fetchSemanticsNodes().isNotEmpty() }
+        typedLine().performKeyInput { pressKey(Key.Escape) }
+        waitForIdle()
+        // The line leaves the key to the window, which turns it into the back that closes the menu.
+        assertEquals(1, onAllNodes(typedField).fetchSemanticsNodes().size, "Escape ended the typing under the open menu.")
+        pressBack()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(entry).fetchSemanticsNodes().isEmpty() }
+        waitForIdle()
+        typedLine().performKeyInput { pressKey(Key.Escape) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
     fun `New section from here cuts the part before the line typed into`() = runLineActionsTest {
         startTyping(SECOND_LINE)
         tap(action(Res.string.backing_bar_more))

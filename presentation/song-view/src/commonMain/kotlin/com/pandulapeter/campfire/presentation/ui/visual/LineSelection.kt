@@ -51,6 +51,7 @@ internal fun rememberLineSelection(
     val overlayState = LocalOverlayState.current
     val placed = remember { PlacedLine() }
     val currentEdits by rememberUpdatedState(edits)
+    val currentOverlayState by rememberUpdatedState(overlayState)
     LaunchedEffect(session) { focusRequester.requestFocus() }
     DisposableEffect(overlayState, session) {
         overlayState.onValueTypingStarted(
@@ -64,6 +65,7 @@ internal fun rememberLineSelection(
     }
     return remember(session) {
         var hasBeenFocused = false
+        val leavingKeys = LineLeavingKeys(isMenuOpen = { currentOverlayState.isAnyMenuOpen }, onLineLeft = { currentEdits.onArrow(it, 0) }, onEnded = endTyping)
         Modifier
             .onGloballyPositioned { placed.coordinates = it }
             .focusRequester(focusRequester)
@@ -73,10 +75,7 @@ internal fun rememberLineSelection(
                 when {
                     shortcut != null -> if (keyEvent.type == KeyEventType.KeyDown) currentEdits.onShortcut(shortcut, TextRange(editing.caret))
                     isPlainArrow(keyEvent) -> return@onPreviewKeyEvent keyEvent.type == KeyEventType.KeyDown && currentEdits.onArrow(keyEvent.key == Key.DirectionUp, editing.caret)
-                    // On its release, and the press swallowed too: Compose turns an Escape nobody consumed into a back,
-                    // which would leave the editor rather than the line.
-                    keyEvent.key == Key.Escape -> if (keyEvent.type == KeyEventType.KeyUp) endTyping()
-                    else -> return@onPreviewKeyEvent false
+                    else -> return@onPreviewKeyEvent leavingKeys.isTaken(keyEvent)
                 }
                 true
             }
