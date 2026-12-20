@@ -212,6 +212,43 @@ public object ChordProPlays {
         return plays
     }
 
+    /**
+     * Whether [plays] reach every section of [song] that holds a line its reader sees: sung over what one of them plays, or
+     * holding a grid, a tab, or a tune one of them plays where it is written. The rest of a section cut in two goes with its
+     * first piece, and a recalled chorus with the chorus it repeats. A section holding only hidden grids, or only tabs and
+     * tunes written for other instruments than the one [selectors] name, is no part of the song read, so it asks for nothing:
+     * the backing is parsed from the whole file, every instrument's tabs in it, and a grid hidden is heard under the sections
+     * sung over it.
+     */
+    public fun isEverySectionPlayed(song: ChordProSong, plays: List<SongPlay>, selectors: List<String>?): Boolean {
+        val sung = plays.mapNotNullTo(mutableSetOf()) { it.sung }
+        val atPlace = plays.filter { it.sung == null }
+        val grids = atPlace.filter { it.source is PlayedGrid }.mapTo(mutableSetOf()) { it.source.environment }
+        val tabs = atPlace.filter { it.source is PlayedTab }.mapTo(mutableSetOf()) { it.source.environment }
+        val tunes = atPlace.filter { it.source is PlayedTune }.mapTo(mutableSetOf()) { it.source.environment }
+        return song.blocks.all { block ->
+            block !is ChordProBlock.Section || block.isContinuation || block.lines.none { it.isShownTo(selectors) } ||
+                block.sungOver?.ordinal in sung ||
+                block.lines.any { line ->
+                    when (line) {
+                        is ChordProLine.Grid -> line.environment in grids
+                        is ChordProLine.Tab -> line.environment in tabs
+                        is ChordProLine.Verbatim -> line.tune in tunes
+                        else -> false
+                    }
+                }
+        }
+    }
+
+    /** Whether the reader of the instrument [selectors] name (any, where null) sees this line in the song. */
+    private fun ChordProLine.isShownTo(selectors: List<String>?) = when (this) {
+        is ChordProLine.Lyrics -> true
+        is ChordProLine.Grid -> !isHidden
+        is ChordProLine.Tab -> selectors == null || ChordProConditionals.holds(selector, selectors)
+        is ChordProLine.Verbatim -> selectors == null || ChordProConditionals.holds(selector, selectors)
+        ChordProLine.Blank -> false
+    }
+
     /** The tabs of [song] played at their places that [player] is shown, by their environments. */
     private fun playedTabsOf(song: ChordProSong, player: TabPlayer): Map<Int, PlayableTab> {
         if (song.blocks.none { block -> block is ChordProBlock.Section && block.lines.any { it is ChordProLine.Tab && it.isPlayed } }) return emptyMap()

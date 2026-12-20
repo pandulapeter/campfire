@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.grid.GridPlayedBar
+import com.pandulapeter.campfire.chordpro.grid.GridShortBars
 import com.pandulapeter.campfire.chordpro.model.ChordVoicing
 import com.pandulapeter.campfire.metronome.api.model.Accompaniment
 import com.pandulapeter.campfire.metronome.api.model.AccompanimentSpan
@@ -37,7 +38,7 @@ fun arrangeBacking(
  * sounding only in the bars of the sections playing it, a track on an instrument Campfire does not know muted (no hits,
  * at level 0), so a mixer's rows can follow the styles'. A pattern restarts where each section starts
  * ([barsIntoSectionOf]). A bar of a chart counted a cell to the beat that holds fewer beats than the meter's is that
- * short ([shortBarsOf]). A section's last bar plays its style's fills in place of the tracks they fill ([fillBarsOf]),
+ * short ([GridShortBars.of]). A section's last bar plays its style's fills in place of the tracks they fill ([fillBarsOf]),
  * a swung style's off-beats are moved later ([BackingSwing]), and a bar opening on a hold holds on the sound before it
  * ([tiedOverBarLines]). Each section plays in its own meter and tempo ([BackingSetting.sectionTimings]), which reach the
  * engine at its first bar where they change (`Accompaniment.spans`). The rules are `ui/backing/CLAUDE.md`'s.
@@ -72,7 +73,7 @@ fun arrangeBacking(
     val styleOfBar = sectionOfBar.map { styleOfSection.getOrElse(it) { 0 } }
     val timingOfBar = sectionOfBar.map { timingOfSection[it] }
     val beatsOfBar = timingOfBar.map { it.timeSignature.beats }
-    val shortBars = shortBarsOf(heard, beatsOfBar)
+    val shortBars = GridShortBars.of(heard, beatsOfBar)
     val timing = BackingTiming(timingOfBar)
     val fillBars = fillBarsOf(sectionOfBar)
     val swings = styles.map(::BackingSwing)

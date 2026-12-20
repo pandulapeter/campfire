@@ -28,7 +28,6 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.TabPlayer
-import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlayback
 import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
 import com.pandulapeter.campfire.metronome.api.model.TimeSignature
@@ -57,7 +56,7 @@ import com.pandulapeter.campfire.presentation.mapper.timeSignatureOf
  *   ([ChordProTunes.piecesOf]), by which a page's section finds it.
  * @param tunePieces The pieces each of [tunes] is drawn as, by its environment.
  * @param tuneStyles The style each of [tunes] names in its own style line (null for none), by its environment.
- * @param isWhole Whether the backing plays every section of the song ([isEverySectionPlayed]), where song details invites
+ * @param isWhole Whether the backing plays every section of the song ([ChordProPlays.isEverySectionPlayed]), where song details invites
  *   the reader to its play button.
  */
 @Immutable
@@ -137,45 +136,8 @@ fun songBackingPlaysOf(song: ChordProSong, text: String, tabs: TabPlayer?, tunes
         tuneTexts = written?.let { tuneTextsOf(it, tunes.keys) }.orEmpty(),
         tunePieces = written?.let(ChordProTunes::piecesOf)?.withIndex()?.filter { it.index in tunes }?.associate { it.index to it.value }.orEmpty(),
         tuneStyles = if (tunes.isEmpty()) emptyMap() else ChordProTunes.stylesOf(text).withIndex().filter { it.index in tunes }.associate { it.index to it.value },
-        isWhole = isEverySectionPlayed(read, plays, tabs?.selectors),
+        isWhole = ChordProPlays.isEverySectionPlayed(read, plays, tabs?.selectors),
     )
-}
-
-/**
- * Whether [plays] reach every section of [song] that holds a line its reader sees: sung over what one of them plays, or
- * holding a grid, a tab, or a tune one of them plays where it is written. The rest of a section cut in two goes with its
- * first piece, and a recalled chorus with the chorus it repeats. A section holding only hidden grids, or only tabs and
- * tunes written for other instruments than the one [selectors] name, is no part of the song read, so it asks for nothing:
- * the backing is parsed from the whole file, every instrument's tabs in it, and a grid hidden is heard under the sections
- * sung over it.
- */
-internal fun isEverySectionPlayed(song: ChordProSong, plays: List<SongPlay>, selectors: List<String>?): Boolean {
-    val sung = plays.mapNotNullTo(mutableSetOf()) { it.sung }
-    val atPlace = plays.filter { it.sung == null }
-    val grids = atPlace.filter { it.source is PlayedGrid }.mapTo(mutableSetOf()) { it.source.environment }
-    val tabs = atPlace.filter { it.source is PlayedTab }.mapTo(mutableSetOf()) { it.source.environment }
-    val tunes = atPlace.filter { it.source is PlayedTune }.mapTo(mutableSetOf()) { it.source.environment }
-    return song.blocks.all { block ->
-        block !is ChordProBlock.Section || block.isContinuation || block.lines.none { it.isShownTo(selectors) } ||
-            block.sungOver?.ordinal in sung ||
-            block.lines.any { line ->
-                when (line) {
-                    is ChordProLine.Grid -> line.environment in grids
-                    is ChordProLine.Tab -> line.environment in tabs
-                    is ChordProLine.Verbatim -> line.tune in tunes
-                    else -> false
-                }
-            }
-    }
-}
-
-/** Whether the reader of the instrument [selectors] name (any, where null) sees this line in the song. */
-private fun ChordProLine.isShownTo(selectors: List<String>?) = when (this) {
-    is ChordProLine.Lyrics -> true
-    is ChordProLine.Grid -> !isHidden
-    is ChordProLine.Tab -> selectors == null || ChordProConditionals.holds(selector, selectors)
-    is ChordProLine.Verbatim -> selectors == null || ChordProConditionals.holds(selector, selectors)
-    ChordProLine.Blank -> false
 }
 
 /**

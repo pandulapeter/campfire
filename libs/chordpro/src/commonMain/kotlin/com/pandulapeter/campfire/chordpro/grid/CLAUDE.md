@@ -15,8 +15,8 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
 ## Playing order
 
 - **A played bar lasts one bar of the time signature, and its cells divide it evenly** (`| C . . G |` in 4/4 is three
-  beats and one). The module stays meter-free: a consumer scales by its bar length. The backing alone shortens a bar
-  counted a cell to the beat (`ui/backing`).
+  beats and one). The module stays meter-free: a consumer scales by its bar length. Only the backing shortens a bar
+  counted a cell to the beat (`GridShortBars`, which its engine and a song's length both count by).
 - `.`, `/`, and a `%` among other cells lengthen the chord before (`/` re-strikes nothing: the style decides what is
   struck). `N.C.` and anything before the first chord is silence; a grid where no chord sounds plays its bars, silent
   (whoever plays them decides whether a text with no chord at all plays anything).
@@ -44,6 +44,10 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
   (`ChordProSectionTimings`), so no tool shows it in another than it is heard in.
 - **A heard bar is matched to a drawn one** by `environment`, `line`, and `bar`; no cutting into runs changes them.
 - **Chord names are the given song's**: `playsOf` moves none, only the player does (`SongPlay.inKeyHeard`).
+- **A song's length by its backing** (`ChordProBackingLength`) is the plays once through at the file's own tempos and
+  meters (never an override, never the count-in), only where the backing plays every section its reader sees
+  (`isEverySectionPlayed`, the one rule, which song details' invitation reads too); it is shown where the file writes no
+  `{duration}`, never written into one. Tabs count where the file plays them, tunes only where the caller hears them.
 
 ## Sung over a grid, and hidden grids
 
