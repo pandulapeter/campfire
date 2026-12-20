@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.model.ChordVoicing
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
 import com.pandulapeter.campfire.metronome.api.model.InstrumentVoice
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -22,6 +23,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.PhraseHit
 import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
+import com.pandulapeter.campfire.metronome.api.model.SessionRequest
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import com.pandulapeter.campfire.presentation.ui.scales.SCALE_NOTE_LEAD_MILLIS
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -191,10 +193,10 @@ class PhrasePlayerTest {
         override fun preview(sound: MetronomeSound, level: BeatLevel) = Unit
         override fun stop() = Unit
         override fun pause() = Unit
-        override val isResumable = MutableStateFlow(false)
-        override fun setResumable(isResumable: Boolean) = Unit
-        override val playRequests = MutableSharedFlow<Unit>()
-        override fun requestPlay() = Unit
+        override val pauseState = MutableStateFlow(HeldPauseState.NONE)
+        override fun setPauseState(state: HeldPauseState) = Unit
+        override val sessionRequests = MutableSharedFlow<SessionRequest>()
+        override fun request(request: SessionRequest) = Unit
         override fun setStartable(isStartable: Boolean) = Unit
     }
 }

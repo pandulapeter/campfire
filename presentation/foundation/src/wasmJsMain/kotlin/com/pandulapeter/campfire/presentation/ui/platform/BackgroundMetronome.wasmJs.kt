@@ -27,7 +27,7 @@ import kotlin.js.Promise
 object WebMetronomeNotifier : MetronomeNotifier {
 
     override fun onMetronomeNotificationChanged(notification: MetronomeNotification?) {
-        if (notification == null) clearMediaSession() else setMediaSession(notification.title, notification.artist)
+        if (notification == null || !notification.isHeard) clearMediaSession() else setMediaSession(notification.title, notification.artist)
     }
 
     /**

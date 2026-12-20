@@ -67,7 +67,7 @@ internal fun SongBackingPageEffect(songs: List<Song>, pagerState: PagerState) {
     val controls = LocalSongBackingControls.current ?: return
     val currentSongs = rememberUpdatedState(songs)
     LaunchedEffect(controls, pagerState) { stopOnPageChange(controls, pagerState, currentSongs) }
-    LaunchedEffect(controls) { controls.answerPlayRequests() }
+    LaunchedEffect(controls) { controls.answerSessionRequests() }
     DisposableEffect(controls) { onDispose { controls.playback.forgetPause() } }
 }
 

@@ -72,10 +72,10 @@ class SongBackingControls(
     val starts = mutableStateMapOf<String, () -> Unit>()
 
     /**
-     * Plays the held pause again from the media session's Play ([SongBackingPlayback.answerPlayRequests]) as the backing
-     * button would ([starts]), for as long as the screen holding the pause calls it.
+     * Answers the media session's presses ([SongBackingPlayback.answerSessionRequests]), its Play playing the held pause
+     * again as the backing button would ([starts]), for as long as the screen holding the pause calls it.
      */
-    suspend fun answerPlayRequests(): Nothing = playback.answerPlayRequests { fileName ->
+    suspend fun answerSessionRequests(): Nothing = playback.answerSessionRequests { fileName ->
         starts[fileName]?.invoke() ?: println("Song backing: no page plays the paused song")
     }
 

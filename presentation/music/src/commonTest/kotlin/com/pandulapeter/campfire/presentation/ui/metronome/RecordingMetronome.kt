@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.metronome
 
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -18,6 +19,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.PhraseHit
 import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
+import com.pandulapeter.campfire.metronome.api.model.SessionRequest
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -99,16 +101,16 @@ internal class RecordingMetronome : Metronome {
     override fun stopPhrase() = Unit
     override fun setStartable(isStartable: Boolean) = Unit
 
-    override val isResumable = MutableStateFlow(false)
+    override val pauseState = MutableStateFlow(HeldPauseState.NONE)
 
-    override fun setResumable(isResumable: Boolean) {
-        this.isResumable.value = isResumable
+    override fun setPauseState(state: HeldPauseState) {
+        pauseState.value = state
     }
 
-    override val playRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 16)
+    override val sessionRequests = MutableSharedFlow<SessionRequest>(extraBufferCapacity = 16)
 
-    /** Play from the media session, heard by whoever collects [playRequests] at once. */
-    override fun requestPlay() {
-        playRequests.tryEmit(Unit)
+    /** A press of the media session's, heard by whoever collects [sessionRequests] at once. */
+    override fun request(request: SessionRequest) {
+        sessionRequests.tryEmit(request)
     }
 }

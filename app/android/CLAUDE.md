@@ -148,10 +148,16 @@ Play Store app only, read on a first launch (`presentation/foundation/src/androi
   notification on its own low-importance channel (needs no notification permission). Plays nothing: the `Metronome`
   singleton's audio output owns focus and the noisy receiver. Every stop control means `metronome.stop()`, but Pause
   means `metronome.pause()`, which a song's backing keeps its place on.
-- Follows the engine's `playback` and `isResumable`, starting in `onStartCommand` once in the foreground (same
-  `startForeground`-first rule): a pause a song's backing holds shows as paused, Play (`requestPlay`) and Stop, out of
-  the foreground with a notification that can be swiped away; a swipe ends only the session. A stop waits 0.5 s
-  after a pausing reason, the backing holding its pause just after the engine stops.
+- Shows `mediaSessionStateOf` the engine's `playback` and the backing's `pauseState` (`:libs:metronome:api`), starting
+  in `onStartCommand` once in the foreground (same `startForeground`-first rule), never on a timer: a pause a song's
+  backing holds shows as paused, with Play and Stop, out of the foreground with a notification that can be swiped
+  away (a swipe ends only the session); a resume is playing, in the foreground, from the press, however long its loop
+  takes; a stop the backing has yet to turn into a pause or not (`KEPT`) keeps what is shown. Presses meant for the
+  backing go to it as `SessionRequest`s: Play, and Pause while a resume is still starting.
+- **Started from the press**, in the app's front: the composition hands words over from a song's backing pressed (a
+  pause held too), not only once the engine plays, so the service never has to reach the foreground from the
+  background but for a resume, a press the system allows. Audible playback never goes without it: a foreground the
+  system refuses pauses what plays instead.
 - **The paused notification is posted through `startForeground`, then detached**: without notification permission a
   media notification posted out of the foreground is dropped. Android stops the detached service about a minute after
   the app leaves the front (app idle), so `onDestroy` takes the notification down; the app's own Resume stays. Play

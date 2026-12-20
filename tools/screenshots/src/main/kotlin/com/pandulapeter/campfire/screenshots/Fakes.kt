@@ -25,6 +25,7 @@ import com.pandulapeter.campfire.data.model.update.UpdatePlatform
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
+import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -32,6 +33,7 @@ import com.pandulapeter.campfire.metronome.api.model.MetronomeSound
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
 import com.pandulapeter.campfire.metronome.api.model.PhraseHit
 import com.pandulapeter.campfire.metronome.api.model.PhrasePlayback
+import com.pandulapeter.campfire.metronome.api.model.SessionRequest
 import com.pandulapeter.campfire.presentation.ui.platform.FilePicker
 import com.pandulapeter.campfire.tuner.api.Tuner
 import com.pandulapeter.campfire.tuner.api.model.TunerConfig
@@ -181,16 +183,16 @@ internal class SilentMetronome : Metronome {
 
     override fun setStartable(isStartable: Boolean) = Unit
 
-    override val isResumable = MutableStateFlow(false)
+    override val pauseState = MutableStateFlow(HeldPauseState.NONE)
 
-    override fun setResumable(isResumable: Boolean) {
-        this.isResumable.value = isResumable
+    override fun setPauseState(state: HeldPauseState) {
+        pauseState.value = state
     }
 
-    override val playRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    override val sessionRequests = MutableSharedFlow<SessionRequest>(extraBufferCapacity = 1)
 
-    override fun requestPlay() {
-        playRequests.tryEmit(Unit)
+    override fun request(request: SessionRequest) {
+        sessionRequests.tryEmit(request)
     }
 
     /**

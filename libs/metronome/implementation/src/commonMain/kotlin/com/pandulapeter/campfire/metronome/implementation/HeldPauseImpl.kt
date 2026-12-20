@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.metronome.implementation
 
 import com.pandulapeter.campfire.metronome.api.HeldPause
+import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
+import com.pandulapeter.campfire.metronome.api.model.SessionRequest
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,18 +21,18 @@ import kotlinx.coroutines.flow.asStateFlow
 /** The engine's [HeldPause]: no state of the click, and never on the engine's thread. */
 internal class HeldPauseImpl : HeldPause {
 
-    private val _isResumable = MutableStateFlow(false)
-    override val isResumable = _isResumable.asStateFlow()
+    private val _pauseState = MutableStateFlow(HeldPauseState.NONE)
+    override val pauseState = _pauseState.asStateFlow()
 
-    // One press is enough to keep: a second one before the first is heard would only ask for the same pause again.
-    private val _playRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-    override val playRequests = _playRequests.asSharedFlow()
+    // One press is enough to keep: the latest one a holder busy with an earlier press hears is the one meant.
+    private val _sessionRequests = MutableSharedFlow<SessionRequest>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    override val sessionRequests = _sessionRequests.asSharedFlow()
 
-    override fun setResumable(isResumable: Boolean) {
-        _isResumable.value = isResumable
+    override fun setPauseState(state: HeldPauseState) {
+        _pauseState.value = state
     }
 
-    override fun requestPlay() {
-        _playRequests.tryEmit(Unit)
+    override fun request(request: SessionRequest) {
+        _sessionRequests.tryEmit(request)
     }
 }

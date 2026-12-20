@@ -28,16 +28,16 @@ import androidx.core.content.ContextCompat
 import com.pandulapeter.campfire.CampfireMainActivity
 import com.pandulapeter.campfire.R
 import com.pandulapeter.campfire.metronome.api.Metronome
-import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
-import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
+import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
+import com.pandulapeter.campfire.metronome.api.model.MediaSessionState
+import com.pandulapeter.campfire.metronome.api.model.SessionRequest
+import com.pandulapeter.campfire.metronome.api.model.mediaSessionStateOf
 import com.pandulapeter.campfire.presentation.ui.platform.MetronomeNotification
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatform
@@ -49,16 +49,19 @@ import org.koin.mp.KoinPlatform
  * Like the sync service it plays nothing itself - the engine is the `Metronome` singleton, whose audio output also owns
  * the audio focus and the headphones being pulled - and it follows the engine's own state rather than being told, since
  * the activity that started it may be gone by the time the click ends - from `onStartCommand` on, once it is in the
- * foreground, since stopping before that is a crash. The session's Pause pauses ([Metronome.pause]); a stop ends the
- * session, unless a song's backing holds the pause ([Metronome.isResumable]): the session then shows it paused, its
- * Play resuming it ([Metronome.requestPlay]), out of the foreground with a notification that can be swiped away, as
- * media apps do, since nothing plays. The pause forgotten in the app, or the notification swiped away or stopped, ends
- * the session; a swipe forgets nothing in the app, whose Resume stays.
+ * foreground, since stopping before that is a crash. What it shows is [mediaSessionStateOf] the engine's playback and
+ * where the holder of a song's pause stands ([Metronome.pauseState]), never a timer. The session's Pause pauses
+ * ([Metronome.pause]); a held pause shows as paused, its Play resuming it ([SessionRequest.PLAY]), out of the foreground
+ * with a notification that can be swiped away, as media apps do, since nothing plays. A resume is in the foreground
+ * from the press, whatever its loop takes to arrange, and audible playback never goes without it: one the system refuses
+ * the foreground is paused rather than left playing unseen. The pause forgotten in the app, or the notification swiped
+ * away or stopped, ends the session; a swipe forgets nothing in the app, whose Resume stays.
  *
- * Started by the activity the moment a click starts, which is always a tap with the app in front, so the background
- * start restrictions never apply; the words arrive in the intent so that the notification is in the language chosen
- * in the app. A media session's notification needs no notification permission. Back in the foreground from a pause, it
- * is started by the session's Play or the notification's Resume, both a press the system allows a background start for.
+ * Started by the activity the moment a click or a song's backing is pressed, which is always a tap with the app in front,
+ * so the background start restrictions never apply; the words arrive in the intent so that the notification is in the
+ * language chosen in the app. A media session's notification needs no notification permission. Back in the foreground
+ * from a pause, it is brought by the session's Play or the notification's Resume, both a press the system allows a
+ * background start for.
  */
 class CampfireMetronomeService : Service() {
 
@@ -66,6 +69,7 @@ class CampfireMetronomeService : Service() {
     private val metronome by lazy { KoinPlatform.getKoin().get<Metronome>() }
     private var session: MediaSession? = null
     private var isInForeground = false
+    private var hasBeenInForeground = false
     private var isPaused = false
     private var words: MetronomeNotification? = null
     private var stateJob: Job? = null
@@ -76,10 +80,9 @@ class CampfireMetronomeService : Service() {
         super.onCreate()
         session = MediaSession(this, SESSION_TAG).apply {
             setCallback(object : MediaSession.Callback() {
-                // A song's backing keeps its place on a pause (`Metronome.pause`), which Play resumes; a stop ends it.
-                override fun onPause() = metronome.pause()
+                override fun onPause() = pauseFromSession()
 
-                override fun onPlay() = metronome.requestPlay()
+                override fun onPlay() = metronome.request(SessionRequest.PLAY)
 
                 override fun onStop() {
                     metronome.stop()
@@ -99,7 +102,7 @@ class CampfireMetronomeService : Service() {
             }
             ACTION_RESUME -> {
                 // A notification outliving the process it was paused in (killed while the pause was held) names nothing.
-                if (words == null) stop() else metronome.requestPlay()
+                if (words == null) stop() else metronome.request(SessionRequest.PLAY)
                 return START_NOT_STICKY
             }
             ACTION_DISMISS -> {
@@ -113,10 +116,11 @@ class CampfireMetronomeService : Service() {
             artist = intent?.getStringExtra(EXTRA_ARTIST).orEmpty(),
             stopLabel = intent?.getStringExtra(EXTRA_STOP_LABEL).orEmpty(),
             resumeLabel = intent?.getStringExtra(EXTRA_RESUME_LABEL).orEmpty(),
+            isHeard = true,
         )
-        // A start always arrives with a click playing, and one through startForegroundService must reach the foreground
-        // whatever the engine did meanwhile, so it is shown playing first and corrected by the engine's state below.
-        if (isPaused) showPaused() else showPlaying()
+        // A start through startForegroundService must reach the foreground whatever the engine did meanwhile, so it is shown
+        // as the state of the moment has it, a pause too through the foreground, and corrected by the state followed below.
+        if (sessionStateNow() == MediaSessionState.PAUSED) showPaused() else showPlaying()
         isRunning = true
         // Followed only from here, once the service is in the foreground: stopping before startForeground is a crash, and a
         // collector that saw (and had to ignore) a stop earlier would not be told about the next one, a StateFlow never
@@ -127,20 +131,24 @@ class CampfireMetronomeService : Service() {
         return START_NOT_STICKY
     }
 
-    /**
-     * Shows the session as the engine plays it, paused while a pause is held, else ended. A stop is not final for a moment
-     * after a pause, either way: the engine stops on its own before the app holds the pause it makes, and a held pause is
-     * let go of before the engine plays it again.
-     */
-    private suspend fun followEngine() = combine(metronome.playback, metronome.isResumable, ::Pair).collectLatest { (playback, isResumable) ->
-        when {
-            playback is MetronomePlayback.Playing -> showPlaying()
-            isResumable -> showPaused()
-            else -> {
-                if (isPaused || (playback as? MetronomePlayback.Stopped)?.reason in PAUSING_REASONS) delay(PAUSE_GRACE_MILLIS)
-                stop()
-            }
+    /** Shows the session as [mediaSessionStateOf] has it: what waits for the holder of a pause keeps what it shows. */
+    private suspend fun followEngine() = combine(metronome.playback, metronome.pauseState, ::mediaSessionStateOf).collect { state ->
+        when (state) {
+            MediaSessionState.PLAYING -> showPlaying()
+            MediaSessionState.PAUSED -> showPaused()
+            MediaSessionState.WAITING -> Unit
+            MediaSessionState.ENDED -> stop()
         }
+    }
+
+    private fun sessionStateNow() = mediaSessionStateOf(metronome.playback.value, metronome.pauseState.value)
+
+    /**
+     * Pauses what plays: a resume still starting through its holder, who holds its pause again where the engine has
+     * nothing yet to pause, anything else on the engine ([Metronome.pause]), which a song's backing keeps its place on.
+     */
+    private fun pauseFromSession() {
+        if (metronome.pauseState.value == HeldPauseState.RESUMING) metronome.request(SessionRequest.PAUSE) else metronome.pause()
     }
 
     /**
@@ -179,10 +187,10 @@ class CampfireMetronomeService : Service() {
             startForeground(notification)
             isInForeground = true
         } catch (exception: Exception) {
-            // Refused only coming back from a pause in the background without a press the system counts: the click
-            // plays on and stays reachable, only less sure to survive the app being in the background.
+            // Refused only coming back from a pause in the background without a press the system counts: paused rather
+            // than heard with nothing on the screen to stop it, its notification showing it paused once the engine has.
             println("Could not bring the metronome service back to the foreground: ${exception.message}")
-            notificationManager().notify(NOTIFICATION_ID, notification)
+            pauseFromSession()
         }
     }
 
@@ -199,7 +207,8 @@ class CampfireMetronomeService : Service() {
         val notification = buildNotification(words, isPaused = true)
         // Posted as the foreground's own notification and then let go of: a media notification needs no permission only
         // as a foreground service's, so one posted after leaving the foreground is dropped where it was not granted.
-        if (isInForeground) {
+        // A start through startForegroundService that finds a pause still has to reach the foreground once.
+        if (isInForeground || !hasBeenInForeground) {
             startForeground(notification)
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
             isInForeground = false
@@ -208,12 +217,15 @@ class CampfireMetronomeService : Service() {
         }
     }
 
-    private fun startForeground(notification: Notification) = ServiceCompat.startForeground(
-        this,
-        NOTIFICATION_ID,
-        notification,
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0,
-    )
+    private fun startForeground(notification: Notification) {
+        ServiceCompat.startForeground(
+            this,
+            NOTIFICATION_ID,
+            notification,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0,
+        )
+        hasBeenInForeground = true
+    }
 
     private fun stop() {
         if (isInForeground) ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -296,14 +308,6 @@ class CampfireMetronomeService : Service() {
         var isRunning = false
             private set
 
-        /** The engine's stops that a song's backing may turn into a pause, which the session waits a moment for. */
-        private val PAUSING_REASONS = setOf(
-            MetronomeStopReason.PAUSED_REMOTELY,
-            MetronomeStopReason.AUDIO_INTERRUPTED,
-            MetronomeStopReason.OUTPUT_DISCONNECTED,
-            MetronomeStopReason.AUDIO_REFUSED,
-        )
-        private const val PAUSE_GRACE_MILLIS = 500L
         private const val SESSION_TAG = "Metronome"
         private const val CHANNEL_ID = "metronome"
         private const val NOTIFICATION_ID = 2

@@ -13,7 +13,9 @@ import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.chordpro.tabs.PlayableTab
 import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
 import com.pandulapeter.campfire.metronome.api.model.MetronomeStopReason
+import com.pandulapeter.campfire.metronome.api.model.SessionRequest
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.awaitCancellation
@@ -41,8 +43,9 @@ import kotlinx.coroutines.launch
  * While it is held, and through its resume's count-in, the page holds its light at the bar it comes in at ([held]). A
  * call, another app's audio, or the output going away pauses a song the same way, where its screen holds a pause
  * (`holdsPause`), and so does a resume the platform refuses while the call is still on, which keeps the pause it resumed.
- * A pause held is told to [metronome] ([Metronome.setResumable]) for as long as it is held, so that the platform's media
- * session stays up as paused, and its Play ([Metronome.playRequests]) resumes it through the screen ([answerPlayRequests]).
+ * Where it stands is told to [metronome] ([Metronome.setPauseState]), so that the platform's media session stays up as
+ * paused while a pause is held and as playing through its resume, and its presses ([Metronome.sessionRequests]) reach
+ * the screen ([answerSessionRequests]).
  *
  * Every text is handed with the reader its tabs are read for (`TabReading.player`, the page's) and its tunes as heard
  * (`rememberPlayableTunes`), which the page's own reading of the plays (`songBackingPlaysOf`) is given too, so that the
@@ -77,6 +80,9 @@ class SongBackingPlayback(
      * lit rather than the page clearing for the count-in; null otherwise.
      */
     val held: StateFlow<SongBackingPause?> = _held.asStateFlow()
+
+    /** Where this holder stands, as the media session reads it ([Metronome.pauseState]). */
+    val pauseState: StateFlow<HeldPauseState> = metronome.pauseState
 
     /** The text of the song whose backing plays, which a pause keeps ([SongBackingPause.text]). */
     private var playedText: String? = null
@@ -121,27 +127,29 @@ class SongBackingPlayback(
         holdsPause: Boolean,
         resumed: SongBackingPause?,
     ) {
-        forgetHeldPause()
-        playedText = text
-        this.holdsPause = holdsPause
-        if (_song.value == fileName && player.isPlaying.value && _tab.value == null) {
-            println("Song backing moved to ${section.named()}, bar ${section.firstBar}")
-            tab?.let { println("Song backing moved to a tab in the song: ${it.barCounts()}") }
-            _pending.value = PendingSection(section, isMove = true)
-            player.moveTo(section.firstBar)
-            return
+        told {
+            forgetHeldPause()
+            playedText = text
+            this.holdsPause = holdsPause
+            if (_song.value == fileName && player.isPlaying.value && _tab.value == null) {
+                println("Song backing moved to ${section.named()}, bar ${section.firstBar}")
+                tab?.let { println("Song backing moved to a tab in the song: ${it.barCounts()}") }
+                _pending.value = PendingSection(section, isMove = true)
+                player.moveTo(section.firstBar)
+                return
+            }
+            // Another song's would otherwise be updated to this one's text rather than started over.
+            if (player.isPlaying.value) player.stop()
+            println("Song backing played from ${section.named()}, bar ${section.firstBar}")
+            tab?.let { println("Song backing started with a tab in the song: ${it.barCounts()}") }
+            setSong(fileName)
+            _pending.value = PendingSection(section, isMove = false)
+            setTab(null)
+            if (tunes.isNotEmpty()) println("Song backing started with ${tunes.size} tunes, ${tunes.values.sumOf { it.notes.size }} notes")
+            // Held through the count-in, and before the player starts, so that a start the platform refuses at once finds it.
+            setHeld(resumed)
+            player.start(sourceOf(text, playback, tabs, tunes), startBar = section.firstBar, isPlayedOnce = true, isTrackMixed = false)
         }
-        // Another song's would otherwise be updated to this one's text rather than started over.
-        if (player.isPlaying.value) player.stop()
-        println("Song backing played from ${section.named()}, bar ${section.firstBar}")
-        tab?.let { println("Song backing started with a tab in the song: ${it.barCounts()}") }
-        _song.value = fileName
-        _pending.value = PendingSection(section, isMove = false)
-        _tab.value = null
-        if (tunes.isNotEmpty()) println("Song backing started with ${tunes.size} tunes, ${tunes.values.sumOf { it.notes.size }} notes")
-        // Held through the count-in, and before the player starts, so that a start the platform refuses at once finds it.
-        _held.value = resumed
-        player.start(sourceOf(text, playback, tabs, tunes), startBar = section.firstBar, isPlayedOnce = true, isTrackMixed = false)
     }
 
     /**
@@ -150,15 +158,17 @@ class SongBackingPlayback(
      * does not play at its place. Whatever played is stopped first.
      */
     fun playTab(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer, tab: PlayableTab, tunes: Map<Int, PlayableTune> = emptyMap()) {
-        forgetHeldPause()
-        playedText = text
-        holdsPause = false
-        if (player.isPlaying.value) player.stop()
-        println("Song backing played a tab alone: ${tab.barCounts()}")
-        _song.value = fileName
-        _pending.value = null
-        _tab.value = tab.environment
-        player.start(sourceOf(text, playback, tabs, tunes).copy(onlyTab = tab.environment), isTrackMixed = false)
+        told {
+            forgetHeldPause()
+            playedText = text
+            holdsPause = false
+            if (player.isPlaying.value) player.stop()
+            println("Song backing played a tab alone: ${tab.barCounts()}")
+            setSong(fileName)
+            _pending.value = null
+            setTab(tab.environment)
+            player.start(sourceOf(text, playback, tabs, tunes).copy(onlyTab = tab.environment), isTrackMixed = false)
+        }
     }
 
     /**
@@ -179,13 +189,15 @@ class SongBackingPlayback(
      * song plays.
      */
     fun pause(fileName: String) {
-        if (_song.value != fileName) return
-        val bar = resumeBar(player.heardBeat.value?.accompanimentBar)
-        if (_tab.value != null || bar == null || playedText == null) return stop(fileName)
-        println("Song backing paused at bar $bar")
-        // Held before the player stops, so that the page never sees the backing stopped with nothing held.
-        holdPause(fileName, bar)
-        stop()
+        told {
+            if (_song.value != fileName) return
+            val bar = resumeBar(player.heardBeat.value?.accompanimentBar)
+            if (_tab.value != null || bar == null || playedText == null) return stop(fileName)
+            println("Song backing paused at bar $bar")
+            // Held before the player stops, so that the page never sees the backing stopped with nothing held.
+            holdPause(fileName, bar)
+            stop()
+        }
     }
 
     /**
@@ -200,7 +212,7 @@ class SongBackingPlayback(
     private fun holdPause(fileName: String, bar: Int) {
         val pause = SongBackingPause(fileName = fileName, bar = bar, text = playedText ?: return)
         setPaused(pause)
-        _held.value = pause
+        setHeld(pause)
     }
 
     /**
@@ -224,30 +236,92 @@ class SongBackingPlayback(
      * nothing that screen could show, resume, or forget.
      */
     fun forgetPause() {
-        forgetHeldPause()
-        holdsPause = false
+        told {
+            holdsPause = false
+            forgetHeldPause()
+        }
     }
 
     /** Forgets a pause and the light the page holds for it, its screen still holding the next one. */
     private fun forgetHeldPause() {
         setPaused(null)
-        _held.value = null
+        setHeld(null)
     }
 
-    /** Sets [paused], and says at once whether one is held, before the engine's stop that the pause makes can be seen. */
     private fun setPaused(pause: SongBackingPause?) {
         _paused.value = pause
-        metronome.setResumable(pause != null)
+        tellEngine()
+    }
+
+    private fun setHeld(pause: SongBackingPause?) {
+        _held.value = pause
+        tellEngine()
+    }
+
+    private fun setSong(fileName: String?) {
+        _song.value = fileName
+        tellEngine()
+    }
+
+    private fun setTab(environment: Int?) {
+        _tab.value = environment
+        tellEngine()
     }
 
     /**
-     * Plays the held pause again with [resume] (the screen's own play, by the paused song's file name) whenever the media
-     * session's Play is pressed, for as long as the screen holding pauses calls it; a press with no pause held does nothing.
+     * Says where this holder stands ([HeldPauseState]) at once with every change, so that the media session knows of a
+     * pause before the engine's stop that makes it can be seen, and of a resume from the press on, whatever its loop takes
+     * to arrange: a held pause; its resume, until the bar it comes in at is heard or the start ends ([held] alone); a song
+     * playing or starting on a screen that turns an interruption into a pause; else nothing.
      */
-    suspend fun answerPlayRequests(resume: (fileName: String) -> Unit): Nothing = metronome.playRequests.collect {
-        val pause = _paused.value ?: return@collect println("Song backing: the media session's Play found no pause")
-        println("Song backing resumed from the media session")
-        resume(pause.fileName)
+    private fun tellEngine() {
+        if (changes == 0) metronome.setPauseState(pauseStateNow())
+    }
+
+    private fun pauseStateNow() = when {
+            _paused.value != null -> HeldPauseState.PAUSED
+            _held.value != null -> HeldPauseState.RESUMING
+            _song.value != null && holdsPause && _tab.value == null -> HeldPauseState.KEPT
+            else -> HeldPauseState.NONE
+        }
+
+    /** How many changes are under way ([told]), which tell the engine once, when the outermost one ends. */
+    private var changes = 0
+
+    /**
+     * Makes the changes of [block] as one, telling the engine where this holder stands only once they are made, so that
+     * the media session never sees a state passed through on the way (a resume forgetting its pause before holding its
+     * light): it follows on the main thread, which an immediate dispatch would let it see one.
+     */
+    private inline fun <T> told(block: () -> T): T {
+        changes++
+        try {
+            return block()
+        } finally {
+            changes--
+            tellEngine()
+        }
+    }
+
+    /**
+     * Answers the media session's presses for as long as the screen holding pauses calls it: Play plays the held pause
+     * again with [resume] (the screen's own play, by the paused song's file name), and Pause holds the pause of a resume
+     * still starting again, which the engine has nothing yet to pause for. A press with nothing to act on does nothing.
+     */
+    suspend fun answerSessionRequests(resume: (fileName: String) -> Unit): Nothing = metronome.sessionRequests.collect { request ->
+        when (request) {
+            SessionRequest.PLAY -> {
+                val pause = _paused.value ?: return@collect println("Song backing: the media session's Play found no pause")
+                println("Song backing resumed from the media session")
+                resume(pause.fileName)
+            }
+            SessionRequest.PAUSE -> {
+                if (_held.value == null || _paused.value != null) return@collect
+                val fileName = _song.value ?: return@collect
+                println("Song backing: the media session paused a resume still starting")
+                pause(fileName)
+            }
+        }
     }
 
     /**
@@ -255,13 +329,15 @@ class SongBackingPlayback(
      * plays. A paused song is stopped too (song details' stop button), its next play starting from its first bar.
      */
     fun stop(fileName: String) {
-        if (_held.value?.fileName == fileName) {
-            if (_song.value != fileName) println("Song backing stopped while paused")
-            forgetHeldPause()
+        told {
+            if (_held.value?.fileName == fileName) {
+                if (_song.value != fileName) println("Song backing stopped while paused")
+                forgetHeldPause()
+            }
+            if (_song.value != fileName) return
+            println("Song backing stopped")
+            stop()
         }
-        if (_song.value != fileName) return
-        println("Song backing stopped")
-        stop()
     }
 
     /**
@@ -269,19 +345,23 @@ class SongBackingPlayback(
      * plays. A new text forgets the song's pause, whose bar may no longer be where it was; a new playback keeps it.
      */
     fun update(fileName: String, text: String, playback: SongPlayback, tabs: TabPlayer?, tunes: Map<Int, PlayableTune> = emptyMap()) {
-        if (_held.value?.let { it.fileName == fileName && it.text != text } == true) forgetHeldPause()
-        if (_song.value != fileName || !player.isPlaying.value) return
-        playedText = text
-        player.update(sourceOf(text, playback, tabs, tunes).copy(onlyTab = _tab.value))
+        told {
+            if (_held.value?.let { it.fileName == fileName && it.text != text } == true) forgetHeldPause()
+            if (_song.value != fileName || !player.isPlaying.value) return
+            playedText = text
+            player.update(sourceOf(text, playback, tabs, tunes).copy(onlyTab = _tab.value))
+        }
     }
 
     /** Stops a song's backing, and forgets its pause, unless it is [fileName]'s: the page turned to another song of the setlist. */
     fun stopUnless(fileName: String?) {
-        if (_held.value?.fileName.let { it != null && it != fileName }) forgetHeldPause()
-        val playing = _song.value ?: return
-        if (playing != fileName) {
-            println("Song backing stopped: another song shown")
-            stop()
+        told {
+            if (_held.value?.fileName.let { it != null && it != fileName }) forgetHeldPause()
+            val playing = _song.value ?: return
+            if (playing != fileName) {
+                println("Song backing stopped: another song shown")
+                stop()
+            }
         }
     }
 
@@ -295,10 +375,12 @@ class SongBackingPlayback(
     private fun PlayableTab.barCounts() = writtenBars.count { it.isReadable }.let { readable -> "$readable readable bars, ${writtenBars.size - readable} unreadable" }
 
     private fun stop() {
-        _song.value = null
-        _pending.value = null
-        _tab.value = null
-        player.stop()
+        told {
+            setSong(null)
+            _pending.value = null
+            setTab(null)
+            player.stop()
+        }
     }
 
     /**
@@ -307,12 +389,12 @@ class SongBackingPlayback(
      */
     private fun startFollowingPlayer(scope: CoroutineScope) = scope.launch {
         player.isPlaying.collect { isPlaying ->
-            if (!isPlaying) {
+            if (!isPlaying) told {
                 // Read in the same step that sees the end, before the song is let go of.
                 player.interruption?.let(::pauseInterrupted)
-                _song.value = null
+                setSong(null)
                 _pending.value = null
-                _tab.value = null
+                setTab(null)
                 if (_paused.value == null) _held.value = null
             }
         }
@@ -325,7 +407,7 @@ class SongBackingPlayback(
     private fun startFollowingBars(scope: CoroutineScope) = scope.launch {
         player.heardBeat.collect { beat ->
             val bar = beat?.accompanimentBar ?: return@collect
-            _held.value = null
+            told { setHeld(null) }
             val bars = player.loop.value?.accompaniment?.bars ?: return@collect
             if (_pending.value?.section?.firstBar?.mod(bars) == bar) _pending.value = null
         }
@@ -339,7 +421,7 @@ class SongBackingPlayback(
             try {
                 awaitCancellation()
             } finally {
-                if (_paused.value != null) metronome.setResumable(false)
+                metronome.setPauseState(HeldPauseState.NONE)
             }
         }
     }

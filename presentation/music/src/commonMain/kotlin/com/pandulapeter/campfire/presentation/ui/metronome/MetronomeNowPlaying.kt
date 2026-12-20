@@ -19,16 +19,17 @@ internal data class MetronomeNowPlaying(val title: String, val artist: String)
  * [pattern] being heard: the song it plays for by its artist, else the tempo and the time signature ([tempoAndMeter]) by
  * what plays them. What plays them, which also stands in for a song with no artist, is the backing track where one plays
  * (from its count-in on, and with the clicks on or off), else the metronome. Read from the heard pattern, so it changes as
- * a backing comes in or is taken away, not as it is asked for.
+ * a backing comes in or is taken away, not as it is asked for. With nothing heard ([pattern] and [tempoAndMeter] null), a
+ * song's backing is starting or paused, which its song names, else the backing track.
  */
 internal fun metronomeNowPlayingOf(
-    pattern: MetronomePattern,
+    pattern: MetronomePattern?,
     songTitle: String?,
     songArtist: String?,
-    tempoAndMeter: String,
+    tempoAndMeter: String?,
     metronomeTitle: String,
     backingTitle: String,
 ) = MetronomeNowPlaying(
-    title = songTitle ?: tempoAndMeter,
-    artist = songArtist?.takeIf { songTitle != null && it.isNotBlank() } ?: if (pattern.accompaniment != null) backingTitle else metronomeTitle,
+    title = songTitle ?: tempoAndMeter ?: backingTitle,
+    artist = songArtist?.takeIf { songTitle != null && it.isNotBlank() } ?: if (pattern?.accompaniment == null && pattern != null) metronomeTitle else backingTitle,
 )

@@ -9,31 +9,34 @@
  */
 package com.pandulapeter.campfire.metronome.api
 
+import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
+import com.pandulapeter.campfire.metronome.api.model.SessionRequest
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The media session's word about a pause a caller of the [Metronome] holds (a song's backing paused on its screen): the
- * engine keeps no state of a stopped session and plays nothing for it, so this only carries whether one is held and the
- * session's Play to whoever holds it. Every function returns at once and never throws.
+ * engine keeps no state of a stopped session and plays nothing for it, so this only carries where the holder stands and
+ * the session's presses to it. Every function returns at once and never throws.
  */
 public interface HeldPause {
 
     /**
-     * Whether a caller holds a pause that [requestPlay] plays again, which the platform's media session then shows as
-     * paused, with Play, while the click is stopped. Set by that caller alone ([setResumable]).
+     * Where the holder of pauses stands ([HeldPauseState]), which the platform's media session follows beside the
+     * engine's playback ([mediaSessionStateOf]). Set by that holder alone ([setPauseState]), at once with every change, so
+     * that a pause is known before the engine's stop that makes it can be seen.
      */
-    public val isResumable: StateFlow<Boolean>
+    public val pauseState: StateFlow<HeldPauseState>
 
-    /** Says whether a pause is held, see [isResumable]: set as one is made, and cleared as it is forgotten or played. */
-    public fun setResumable(isResumable: Boolean)
+    /** Says where the holder stands, see [pauseState]. */
+    public fun setPauseState(state: HeldPauseState)
 
     /**
-     * Play pressed on headphones, the lock screen, or the notification ([requestPlay]), one item a press, for the holder
-     * of the pause ([isResumable]) to play it again. No replay: a press nobody hears does nothing.
+     * Presses on headphones, the lock screen, or the notification meant for the holder ([request]), one item a press. No
+     * replay: a press nobody hears does nothing.
      */
-    public val playRequests: SharedFlow<Unit>
+    public val sessionRequests: SharedFlow<SessionRequest>
 
-    /** Asks for the held pause to be played again, see [playRequests]; plays nothing by itself. */
-    public fun requestPlay()
+    /** Hands a press to the holder, see [sessionRequests]; plays and stops nothing by itself. */
+    public fun request(request: SessionRequest)
 }

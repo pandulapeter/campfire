@@ -19,11 +19,11 @@ class MetronomeNowPlayingTest {
     private val click = MetronomePattern(bpm = 120)
     private val backing = click.copy(accompaniment = Accompaniment(tracks = emptyList(), bars = 1, countInBars = 1))
 
-    private fun nowPlayingOf(pattern: MetronomePattern, songTitle: String? = null, songArtist: String? = null) = metronomeNowPlayingOf(
+    private fun nowPlayingOf(pattern: MetronomePattern?, songTitle: String? = null, songArtist: String? = null) = metronomeNowPlayingOf(
         pattern = pattern,
         songTitle = songTitle,
         songArtist = songArtist,
-        tempoAndMeter = "120 BPM · 4/4",
+        tempoAndMeter = pattern?.let { "120 BPM · 4/4" },
         metronomeTitle = "Metronome",
         backingTitle = "Backing track",
     )
@@ -46,5 +46,12 @@ class MetronomeNowPlayingTest {
     fun `a song with no artist is named by what plays it`() {
         assertEquals(MetronomeNowPlaying(title = "Song", artist = "Backing track"), nowPlayingOf(backing, songTitle = "Song", songArtist = ""))
         assertEquals(MetronomeNowPlaying(title = "Song", artist = "Metronome"), nowPlayingOf(click, songTitle = "Song", songArtist = " "))
+    }
+
+    @Test
+    fun `the backing of a song still starting or paused is named by its song before anything is heard`() {
+        assertEquals(MetronomeNowPlaying(title = "Song", artist = "The Band"), nowPlayingOf(null, songTitle = "Song", songArtist = "The Band"))
+        assertEquals(MetronomeNowPlaying(title = "Song", artist = "Backing track"), nowPlayingOf(null, songTitle = "Song"))
+        assertEquals(MetronomeNowPlaying(title = "Backing track", artist = "Backing track"), nowPlayingOf(null))
     }
 }

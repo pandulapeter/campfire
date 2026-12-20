@@ -16,7 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pandulapeter.campfire.metronome.api.model.MediaSessionState
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
+import com.pandulapeter.campfire.metronome.api.model.mediaSessionStateOf
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_notification_title
@@ -44,15 +46,18 @@ fun MetronomeNotificationEffect(
 ) {
     val notifier = LocalMetronomeNotifier.current
     val playback by metronomeController.metronomePlayback.collectAsStateWithLifecycle()
+    val pauseState by metronomeController.songBackingPlayback.pauseState.collectAsStateWithLifecycle()
     val songsByFileName by songsByFileNameFlow.collectAsStateWithLifecycle()
     val pattern = (playback as? MetronomePlayback.Playing)?.pattern
     val song = (metronomeController.metronomeContext as? MetronomeContext.Song)?.let { songsByFileName[it.songFileName] }
-    val notification = pattern?.let {
+    // Shown from the press of a song's backing, before its loop is arranged, so that the service is in the foreground
+    // while the app still is, and kept while its pause is held.
+    val notification = if (mediaSessionStateOf(playback, pauseState) == MediaSessionState.ENDED) null else {
         val nowPlaying = metronomeNowPlayingOf(
-            pattern = it,
+            pattern = pattern,
             songTitle = song?.title,
             songArtist = song?.artist,
-            tempoAndMeter = "${stringResource(Res.string.song_details_tempo, it.bpm.toString())} $KEY_SEPARATOR ${it.timeSignature}",
+            tempoAndMeter = pattern?.let { "${stringResource(Res.string.song_details_tempo, it.bpm.toString())} $KEY_SEPARATOR ${it.timeSignature}" },
             metronomeTitle = stringResource(Res.string.metronome),
             backingTitle = stringResource(Res.string.backing_notification_title),
         )
@@ -62,6 +67,7 @@ fun MetronomeNotificationEffect(
             artist = nowPlaying.artist,
             stopLabel = stringResource(Res.string.metronome_stop),
             resumeLabel = stringResource(Res.string.song_details_backing_resume),
+            isHeard = pattern != null,
         )
     }
     var hasShown by remember { mutableStateOf(false) }

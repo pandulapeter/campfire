@@ -14,8 +14,10 @@ no settings of its own.
 
 - `Metronome`: **every call returns at once and never throws**; a start that cannot happen ends in `Stopped(reason)`.
   `pause` is a stop that leaves `Stopped(PAUSED_REMOTELY)`: the media session's Pause, never a caller's own stop.
-  Its `HeldPause` is only a caller's word that it holds a pause (`isResumable`) that `requestPlay` (the session's
-  Play) plays again: the engine keeps no stopped session, and a request nobody hears does nothing.
+  Its `HeldPause` is only a caller's word of where it stands (`pauseState`: nothing, a backing that keeps a pause, a
+  pause held, its resume) and the session's presses to it (`sessionRequests`): the engine keeps no stopped session, and
+  a press nobody hears does nothing. `mediaSessionStateOf` is what a media session shows for both, waiting on the
+  holder rather than a timer.
   `beats` emits when a click is *heard*, not scheduled. `update` applies timing from the next beat (or, with
   `fromNextBar`, after the current bar as beat one of a new count) and sound, volume, and accents from the next click.
   `setStartable` matters only to the web output, which needs a user gesture for audio.
