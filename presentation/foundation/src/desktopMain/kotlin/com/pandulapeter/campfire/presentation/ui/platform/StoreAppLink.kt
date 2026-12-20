@@ -46,8 +46,8 @@ internal fun macAppStoreAppUri(url: String): String? =
 /**
  * Opens a store's listing in the store's app under [storeAppUri], or, where that app cannot take it, [url] in the
  * browser. The https page stays the fallback because the Microsoft Store app can be missing (removed, or never there,
- * as on LTSC editions), and a launch of a scheme nothing claims shows Windows' "Pick an app" dialog rather than failing:
- * so the scheme's registration is asked first, and only a launch that reports success is trusted.
+ * as on LTSC editions), and a launch of a scheme nothing claims shows Windows' "Pick an app" dialog while reporting
+ * success: so the scheme's registration is asked first, and the launch is not trusted to tell.
  */
 internal fun openStoreListing(
     url: String,
@@ -74,9 +74,9 @@ internal fun openStoreListing(
 internal fun isMicrosoftStoreSchemeRegistered() = runAndWait("reg", "query", "HKCR\\ms-windows-store", "/v", "URL Protocol")
 
 /**
- * Hands [uri] to the scheme's handler and answers whether the shell reported it taken: the protocol handler exits with
- * 0 at once when it passed the address on, while for a scheme nothing claims it stays open behind the "Pick an app"
- * dialog, so one still running after the bound is a failure.
+ * Hands [uri] to the scheme's handler and answers whether `rundll32` ran. It exits with 0 within a second even for a
+ * scheme nothing claims, starting "Pick an app" as a process of its own, so only [isMicrosoftStoreSchemeRegistered]
+ * keeps that dialog away; this answers false only where the command itself could not run.
  */
 internal fun launchInMicrosoftStoreApp(uri: String) = runAndWait("rundll32", "url.dll,FileProtocolHandler", uri)
 
