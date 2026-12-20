@@ -35,7 +35,6 @@ import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.components.appBar.CampfireTopAppBar
-import com.pandulapeter.campfire.presentation.ui.tuner.tunerAction
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesContext
 import com.pandulapeter.campfire.presentation.ui.dialogs.PreferencesPage
@@ -45,8 +44,9 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The song details screen's app bar: the way back, the title block that opens the sheet of what the song is, the key
- * chip with the chords on ([shouldShowChords]) for the page the pager is on or heading for ([targetPage]), and the song's actions, whose menu holds the tuner ([isTunerInMenu], never an import preview's, which
- * has none). A composable of its own because [SongDetailsScreen] recomposes on every
+ * chip with the chords on ([shouldShowChords]) for the page the pager is on or heading for ([targetPage]), and the
+ * song's actions, whose menu holds the tuner and the Tempo sheet where the dock does not open them ([menuTools]),
+ * never an import preview's, which has neither. A composable of its own because [SongDetailsScreen] recomposes on every
  * page change: what only the bar reads is collected and decided here, so that a change of it recomposes the bar rather
  * than the whole screen.
  */
@@ -66,7 +66,7 @@ internal fun SongDetailsAppBar(
     isReadOnly: Boolean,
     isPerformanceModeEnabled: Boolean,
     shouldShowChords: Boolean,
-    isTunerInMenu: Boolean,
+    menuTools: SongMenuTools,
     targetPage: () -> Int,
     isCoverArtEnabled: Boolean,
     chordSpelling: UserPreferences.ChordSpelling,
@@ -107,16 +107,12 @@ internal fun SongDetailsAppBar(
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val showsSetlistAssignmentsInBar = areSetlistsEnabled && appBarButtons.isSetlistAssignmentsShown
     val openPreferences = { page: PreferencesPage -> dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
-    val tunerAction = if (isTunerInMenu) {
-        tunerAction(
-            onClick = {
-                println("Menu: tuner")
-                onTunerClicked()
-            },
-        )
-    } else {
-        null
-    }
+    val toolActions = songToolActions(
+        onTempoClicked = currentSong?.takeIf { menuTools.hasTempo }?.let { song ->
+            { dialogHost.showDialog(DialogType.Tempo(song = song, setlistFileName = destination.setlistFileName)) }
+        },
+        onTunerClicked = onTunerClicked.takeIf { menuTools.hasTuner },
+    )
     CampfireTopAppBar(
         navigationIcon = {
             CampfireIconButton(
@@ -165,7 +161,7 @@ internal fun SongDetailsAppBar(
                 areSetlistsEnabled = areSetlistsEnabled,
                 showsSetlistAssignmentsInBar = showsSetlistAssignmentsInBar,
                 aboutSongAction = openCurrentSongInfo?.let { aboutSongAction(onClick = it.open) },
-                tunerAction = tunerAction,
+                toolActions = toolActions,
                 preferencesAction = preferencesAction(onClick = { openPreferences(PreferencesPage.SONG) }),
                 onReadOnlyMarkClicked = { openPreferences(PreferencesPage.GENERAL) },
             )

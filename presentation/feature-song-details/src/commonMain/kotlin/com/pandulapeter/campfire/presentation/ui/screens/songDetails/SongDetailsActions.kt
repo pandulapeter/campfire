@@ -49,8 +49,8 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * The song details screen's app bar actions: the key chip ([keyChip]), then read only mode's mark and menu, or the
- * song's setlists and the song's menu, which holds what the bar has no room for, the tuner ([tunerAction]) after
- * Preferences and before About the song ([songMenuItems]), and at its end the text size, which a pinch and the zoom keys
+ * song's setlists and the song's menu, which holds what the bar has no room for, the tools the dock does not open
+ * ([toolActions]) after Preferences and before About the song ([songMenuItems]), and at its end the text size, which a pinch and the zoom keys
  * reach as well.
  */
 @Composable
@@ -67,7 +67,7 @@ internal fun RowScope.SongDetailsActions(
     areSetlistsEnabled: Boolean,
     showsSetlistAssignmentsInBar: Boolean,
     aboutSongAction: ActionsMenuItem?,
-    tunerAction: ActionsMenuItem?,
+    toolActions: List<ActionsMenuItem>,
     preferencesAction: ActionsMenuItem,
     onReadOnlyMarkClicked: () -> Unit,
 ) {
@@ -110,7 +110,7 @@ internal fun RowScope.SongDetailsActions(
                         songMenuItems(
                             setlistAssignments = null,
                             preferences = preferencesAction,
-                            tuner = tunerAction,
+                            tools = toolActions,
                             aboutSong = aboutSongAction,
                         )
                     },
@@ -128,7 +128,7 @@ internal fun RowScope.SongDetailsActions(
                         areSetlistsEnabled = areSetlistsEnabled,
                         showsSetlistAssignmentsInBar = heldWhileLeaving(showsSetlistAssignmentsInBar),
                         aboutSongAction = aboutSongAction,
-                        tunerAction = tunerAction,
+                        toolActions = toolActions,
                         preferencesAction = preferencesAction,
                         menuFooter = fontScaleMenuFooter,
                     )
@@ -173,7 +173,7 @@ private fun SongActionsWithSetlists(
     areSetlistsEnabled: Boolean,
     showsSetlistAssignmentsInBar: Boolean,
     aboutSongAction: ActionsMenuItem?,
-    tunerAction: ActionsMenuItem?,
+    toolActions: List<ActionsMenuItem>,
     preferencesAction: ActionsMenuItem,
     menuFooter: @Composable () -> Unit,
 ) {
@@ -215,7 +215,7 @@ private fun SongActionsWithSetlists(
                     )
                 },
                 preferences = preferencesAction,
-                tuner = tunerAction,
+                tools = toolActions,
                 aboutSong = aboutSongAction,
             )
         },

@@ -14,10 +14,13 @@ import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_info
+import com.pandulapeter.campfire.presentation.resources.ic_metronome
 import com.pandulapeter.campfire.presentation.resources.ic_tune
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
+import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenuItem
+import com.pandulapeter.campfire.presentation.ui.tuner.tunerAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
@@ -55,11 +58,39 @@ internal fun preferencesAction(onClick: () -> Unit) = ActionsMenuItem(
 )
 
 /**
- * The song's own entries at the head of song details' menu, in the one order both menus (read only mode's too) keep:
- * Choose setlists ([setlistAssignments], where the bar has no room for its star), Preferences, the tuner ([tuner], where
- * the dock's card or the Tuner feature does not leave it out), then About the song ([aboutSong], never in a preview): the
- * tuner follows Preferences, both being how the player sets up to play, and About the song, read rather than set, comes
- * after them, before the song's own Edit song file.
+ * The tools the menu holds because the dock does not open them, each left out where its callback is null: the Tempo sheet
+ * ([onTempoClicked], `SongDetailsTools.isTempoInMenu`) and the tuner ([onTunerClicked], `SongDetailsTools.isTunerInMenu`).
+ * Never let out of the menu.
  */
-internal fun <T : Any> songMenuItems(setlistAssignments: T?, preferences: T, tuner: T?, aboutSong: T?) =
-    listOfNotNull(setlistAssignments, preferences, tuner, aboutSong)
+@Composable
+internal fun songToolActions(onTempoClicked: (() -> Unit)?, onTunerClicked: (() -> Unit)?): List<ActionsMenuItem> = listOfNotNull(
+    onTempoClicked?.let { onClick ->
+        ActionsMenuItem(
+            title = stringResource(Res.string.song_details_dock_tempo),
+            icon = painterResource(Res.drawable.ic_metronome),
+            isAlwaysInMenu = true,
+            onClick = {
+                println("Menu: tempo")
+                onClick()
+            },
+        )
+    },
+    onTunerClicked?.let { onClick ->
+        tunerAction(
+            onClick = {
+                println("Menu: tuner")
+                onClick()
+            },
+        )
+    },
+)
+
+/**
+ * The song's own entries at the head of song details' menu, in the one order both menus (read only mode's too) keep:
+ * Choose setlists ([setlistAssignments], where the bar has no room for its star), Preferences, the [tools] the dock does
+ * not open ([songToolActions]), then About the song ([aboutSong], never in a preview): the tools follow Preferences, all
+ * being how the player sets up to play, and About the song, read rather than set, comes after them, before the song's own
+ * Edit song file.
+ */
+internal fun <T : Any> songMenuItems(setlistAssignments: T?, preferences: T, tools: List<T>, aboutSong: T?) =
+    listOfNotNull(setlistAssignments, preferences) + tools + listOfNotNull(aboutSong)

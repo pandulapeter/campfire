@@ -28,7 +28,22 @@ internal data class SongDetailsTools(
      * and wherever the card is not shown whatever the Dock's switch says, so that it is never out of reach.
      */
     fun isTunerInMenu(hasInstrumentCard: Boolean) = isTunerEnabled && !(isTunerInCard && hasInstrumentCard)
+
+    /**
+     * Whether the song's menu holds the way to the Tempo sheet: only where the dock draws its metronome panel
+     * ([hasMetronomePanel]), whose stepper stands in the tempo chip's place, so that nothing there opens the sheet and its
+     * Move to song file would be out of reach. Never in read only mode ([isReadOnly]), where the sheet would write an
+     * override.
+     */
+    fun isTempoInMenu(hasMetronomePanel: Boolean, isReadOnly: Boolean) = isMetronomeEnabled && hasMetronomePanel && !isReadOnly
+
+    /** What the song's menu holds of them, see [isTunerInMenu] and [isTempoInMenu]. */
+    fun inMenu(hasInstrumentCard: Boolean, hasMetronomePanel: Boolean, isReadOnly: Boolean) =
+        SongMenuTools(hasTuner = isTunerInMenu(hasInstrumentCard), hasTempo = isTempoInMenu(hasMetronomePanel, isReadOnly))
 }
+
+/** Which tools the song's menu holds, because the dock does not open them ([SongDetailsTools.inMenu]). */
+internal data class SongMenuTools(val hasTuner: Boolean, val hasTempo: Boolean)
 
 /**
  * The tools of song details under [userPreferences]: the Metronome feature less what the Song page's Dock section leaves

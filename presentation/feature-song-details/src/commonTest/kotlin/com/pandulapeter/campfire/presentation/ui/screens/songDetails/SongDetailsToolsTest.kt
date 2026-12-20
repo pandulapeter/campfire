@@ -51,6 +51,14 @@ internal class SongDetailsToolsTest {
     }
 
     @Test
+    fun `the menu holds the tempo only where the dock draws its metronome panel outside read only mode`() {
+        val tools = songDetailsToolsOf(testPreferences(), isImportPreview = false)
+        assertTrue(tools.isTempoInMenu(hasMetronomePanel = true, isReadOnly = false))
+        assertFalse(tools.isTempoInMenu(hasMetronomePanel = false, isReadOnly = false))
+        assertFalse(tools.isTempoInMenu(hasMetronomePanel = true, isReadOnly = true))
+    }
+
+    @Test
     fun `an import preview offers no tuner`() {
         val tools = songDetailsToolsOf(testPreferences(), isImportPreview = true)
         assertFalse(tools.isTunerEnabled || tools.isTunerInCard || tools.isTunerInMenu(hasInstrumentCard = false))

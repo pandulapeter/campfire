@@ -20,18 +20,23 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_increase
+import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
+import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.openPlayingSheet
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.openTempoSheet
+import com.pandulapeter.campfire.screenshots.opensTempoSheet
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import java.io.File
 import kotlin.test.Test
@@ -109,6 +114,26 @@ internal class SaveToSongTest {
         assertTrue("[A#m]" in songText() || "[Bbm]" in songText(), songText())
     }
 
+    @Test
+    fun `with the metronome alone in the dock its adjusted tempo is moved into the file from the menu’s Tempo`() = runAppTest(extraPreferences = METRONOME_ALONE) {
+        openSong()
+        onNode(opensTempoSheet()).assertDoesNotExist()
+        tap(hasContentDescription(string(Res.string.song_details_tempo_increase)))
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.song_details_dock_tempo)) and hasClickAction())
+        tap(saveToSong())
+        waitForLibrary { "{tempo: 237}" in songText() }
+    }
+
+    @Test
+    fun `with a tempo chip in the dock the menu does not offer the Tempo sheet again`() = runAppTest {
+        openSong()
+        onNode(opensTempoSheet()).assertExists()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        onNode(hasText(string(Res.string.songs_edit_song)) and hasClickAction()).assertExists()
+        onNode(hasText(string(Res.string.song_details_dock_tempo)) and hasClickAction()).assertDoesNotExist()
+    }
+
     private fun AppTestScope.saveToSong() = hasText(string(Res.string.song_details_overrides_move)) and hasClickAction()
 
     private fun AppTestScope.songText() = File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText()
@@ -123,3 +148,6 @@ internal class SaveToSongTest {
         openSong()
     }
 }
+
+/** A dock holding the metronome alone: neither diagrams, scale suggestions, nor the tuner's instrument card. */
+private val METRONOME_ALONE = listOf("areChordDiagramsEnabled", "areScaleSuggestionsEnabled", "isDockTunerEnabled").associateWith { JsonPrimitive(false) }

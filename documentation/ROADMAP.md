@@ -55,7 +55,6 @@ What's planned for Campfire, grouped by area.
 - **A first sync's downloads listing the songs folder once each**: for 3,000 songs, about 4.5 million names listed under
   the library lock. Estimated only, so nothing changes until the Mac's measured first sync shows it is worth it.
   Plan: [first-sync-listing.md](plans/first-sync-listing.md)
-- If the Song details screen's dock only has the Metronome enabled and nothing else, there is no way to way to trigger the "Move to song file" feature
 - **A song's first open without dropped frames**: a new user's first open of a demo song drops frames on a phone.
   Measure what they are lost to, do that work before the tap or off the frame, and show a loading state in the
   content area only where a slow open is foreseen. Plan: [song-first-open.md](plans/song-first-open.md)
