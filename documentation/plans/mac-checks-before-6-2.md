@@ -375,3 +375,43 @@ lock screen, Control Center, or AirPods ends the song's backing (next press play
    stopped for a call or another app."; plugging headphones in also pauses it (known: its snackbar says the output went
    away).
 
+
+### Added on 2026-12-20 (the review's second day)
+
+What landed on `main` on 2026-12-20 and could only be checked on Windows, the Android emulator (API 35), and the
+offscreen desktop renderer. Find a commit by its message if a hash is not found. Unfinished work handed over as
+branches is in the roadmap, each with its plan (`sheet-music-cache.md`, `song-first-open.md`).
+
+1. **The Text editor no longer scrolls when the keyboard opens** (`e96ec61e27`, `ui/chordProField/TopLineKeeping.kt`):
+   under `SHORT_WINDOW_HEIGHT` (480 dp) the field switches to compact leading, and the line at the top is now kept
+   through that restyle. Checked on Android phones only. On the iOS simulator (an iPhone SE, and any iPhone on its
+   side) and in Safari at a phone's size: open a long song's Text pane, scroll to its middle, note the top line, tap
+   into the text. Expected: the same line is still the top one once the keyboard is up, and again once it is closed.
+2. **A song's backing resumed from Android's notification** (eight commits, `8b5a098d7f` to `aad33f7633`:
+   `HeldPauseState`, `SessionRequest`, `CampfireMetronomeService.clearStaleNotification`). Checked on API 35 only. On
+   the `campfire-api28` kind of emulator (Android 9) and, if one is at hand, a real phone with a headset: play a song's
+   backing, pause from the notification, resume from it (plays on from the bar), pause and press the headset key
+   (resumes), pause and leave the app in the background for over a minute (the paused card goes, which is intended:
+   no permanent paused notification), return (the card is back, Resume works), then Stop (no card left, none after the
+   app is swiped away).
+3. **iOS Now Playing**, with the step above this section's own (`IosMetronomeNotifier`): the same sequence from the
+   lock screen.
+4. **Move to song file** (14 commits ending in `dfeba91f82`; `ui/playing/CLAUDE.md` holds its rulings). On iOS and the
+   web: change a song's transposition from its Playing sheet; the sheet says "Adjusted in the library" with the outlined
+   pill "Move to song file"; press it: "Moved to the song file · Undo", the file's chords moved, no override left; Undo
+   puts both back. Repeat from a setlist ("Adjusted for this setlist"), with a capo and a tempo as a guitarist and as
+   a ukulele player on a song with `{capo-guitar: …}`, at the smallest phone with double text size (the status and the
+   pill must not overlap or clip), and on the macOS desktop with the song's file made read only (`chmod 444`):
+   the move must refuse and leave every override where it was. Known and accepted, not findings: the move is not
+   atomic across devices, and a process killed between its two writes leaves the file moved and the override on.
+5. **A song's length from its backing** (`2760c391e8` to `442094dd86`): the demo "House of the Rising Sun" with its
+   `{duration}` line removed shows a calculated length in the setlists' rows and "Duration (backing)" in About the
+   song (4:16, or 4:23 as a guitarist); "Jingle Bells" shows none (a tune's bars are not counted: roadmap). Compile
+   check only on iOS and the web: code moved into `:libs:chordpro`, so build clean.
+6. **The key in song details' bar** (`15e326773c`, `91f01ee292`): on the iOS simulator and in Safari, open a song from
+   the list several times, a song never opened before among them. Expected: the key chip is there from the first
+   frame and the subtitle never names a key that then goes.
+7. **Dependency updates were not done** on the review's laptop. As `.claude/working-style.md` has it: the Gradle
+   catalog (its comments say what moves together), the Gradle wrapper, and every `package.json` (`git ls-files | grep
+   package.json`; `npm install`, then `npx tsc --noEmit -p .`), in one commit, after a clean build of every target
+   and every suite. A `commonMain` dependency must still publish a wasmJs variant.

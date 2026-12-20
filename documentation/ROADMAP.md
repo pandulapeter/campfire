@@ -26,6 +26,19 @@ What's planned for Campfire, grouped by area.
 - **CI's web build now and then cannot find `@js-joda/core`** (four times since 4 December 2026, on unrelated commits):
   most likely yarn's workspace linking, where the root package `Campfire` and `:app:web`'s `campfire` differ only in
   case. The next failure's log prints what settles it ("Compile every platform").
+- **A song opened right after a start can still glide into place**: where its text reaches the screen in the
+  composition after the dock's first one, the page is laid out once against the dock's first guess (456 dp against
+  528 dp on a phone) and its sections then glide. On `main` today; traced, not fixed, with the likely fixes in
+  [sheet-music-cache.md](plans/sheet-music-cache.md) ("Open before landing", 1).
+- **The Backing item's shortcut tooltip covers the Setlists label** on the desktop's navigation rail ("Ctrl+3" drawn
+  over the item above it); seen on Windows by the 86th review, not looked into.
+- **A lyric section written for another instrument still counts as unplayed** where song details decides whether a
+  song's backing plays the whole song (`isEverySectionPlayed`), so for such a song the backing button's halo and the
+  calculated length are withheld; the length's own check already drops those sections.
+- **`OpfsStagedUnpackTimeTest` holds a fixed time budget** ("a staged archive of 70000 entries is unpacked within the
+  budget") and failed once on a loaded machine: it should compare within its own run (`assertTakesTimeInProportion`).
+- **Duplicating a song's style logs "Backing style added: blank"** after "Song style duplicated":
+  `BackingSession.pickHeld`'s own breadcrumb, which `duplicateSongStyle` should be able to leave out.
 
 # Improvements
 
@@ -38,6 +51,16 @@ What's planned for Campfire, grouped by area.
 - **A first sync's downloads listing the songs folder once each**: for 3,000 songs, about 4.5 million names listed under
   the library lock. Estimated only, so nothing changes until the Mac's measured first sync shows it is worth it.
   Plan: [first-sync-listing.md](plans/first-sync-listing.md)
+- **A song's first open without dropped frames**: a new user's first open of a demo song drops frames on a phone.
+  Measure what they are lost to, do that work before the tap or off the frame, and show a loading state in the
+  content area only where a slow open is foreseen. Plan: [song-first-open.md](plans/song-first-open.md)
+- **Sheet music kept between opens**: a tune engraved once is read back the next time instead of engraved again.
+  Written and reviewed on the branch `wip/details-settle`, not landed: its gain was never timed on a quiet machine,
+  and its restart test fails on the bug above about half of the time. Plan: [sheet-music-cache.md](plans/sheet-music-cache.md)
+- **A song's length from its backing, the rest**: a song with an `abc` tune gets no calculated length (its bars are
+  not handed to the count: the owner's call whether a tune's length counts), auto-scroll still paces by a written
+  `{duration}` only, and the import's preview does not show it.
+- **The window's size and place are not remembered** between launches, on any desktop.
 
 ## Long-term
 
