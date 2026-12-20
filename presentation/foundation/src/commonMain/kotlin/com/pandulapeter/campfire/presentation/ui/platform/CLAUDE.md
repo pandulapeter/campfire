@@ -70,7 +70,8 @@ reads as plain CMYK (a CMYK or YCCK JPEG, washed out where Adobe-inverted) goes 
   `ExportController.launchFileTransfer` runs one transfer at a time and ignores others, so one that never answers blocks
   import and export for good.
 - The clipboard is read only on a tap, never to decide whether to show the entry (the web's read prompts). A refusal is
-  `ClipboardText.Refused`; the web's points at Ctrl / Cmd + V, whose `paste` event needs no permission. Only Android 13+
+  `ClipboardText.Refused`, saying what to do instead: the web's points at Ctrl / Cmd + V, whose `paste` event needs no
+  permission; iOS's says Campfire was not allowed to paste (a text copied from a web page, refused). Only Android 13+
   confirms a copy itself (`isCopyConfirmedBySystem`). iOS alone can say a web address seems to be there without reading
   it (`ClipboardLinkReader.kt`), the one question asked without a tap (the first run's link offer).
 - **Arriving archives** are copied into the staging folder by a job started at once on the `ApplicationScope`, so a
