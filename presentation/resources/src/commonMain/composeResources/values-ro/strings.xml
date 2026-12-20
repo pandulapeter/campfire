@@ -991,6 +991,7 @@
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Repetă</string>
+    <string name="visual_section_make_repeat">Transformă în repetare</string>
     <string name="visual_add_line">Adaugă un rând</string>
     <string name="visual_type_the_words">Scrie versurile</string>
     <string name="visual_add_bars">Adaugă măsuri</string>

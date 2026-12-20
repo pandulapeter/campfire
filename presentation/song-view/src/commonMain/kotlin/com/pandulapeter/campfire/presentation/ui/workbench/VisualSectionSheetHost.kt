@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
@@ -21,6 +22,8 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
+import com.pandulapeter.campfire.presentation.ui.chart.LocalPartJumps
+import com.pandulapeter.campfire.presentation.ui.chart.PartJump
 import com.pandulapeter.campfire.presentation.ui.chart.SongChartParts
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 import com.pandulapeter.campfire.presentation.ui.players.LocalWritingFor
@@ -34,6 +37,7 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionSheet
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
 import com.pandulapeter.campfire.presentation.ui.visual.isChorus
 import com.pandulapeter.campfire.presentation.ui.visual.visualPartTitleOf
+import kotlinx.coroutines.launch
 
 /**
  * The sheet of the part at [opened] of the Visual pane's song ([VisualSectionSheet]), a part that is no grid: every edit
@@ -62,7 +66,10 @@ internal fun VisualSectionSheetHost(
     // The part gone and the parts it was among, so that its title, a place's name, is the one it had.
     var gone by remember { mutableStateOf<Pair<SongChartParts, SongPart.Lyrics>?>(null) }
     var typedAfterClose by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val writingFor = LocalWritingFor.current
+    val jumps = LocalPartJumps.current
+    val scope = rememberCoroutineScope()
+    // Shown once the sheet, which stood over it, has slid out.
+    val shownAfterClose = { written: Int -> typedAfterClose = { scope.launch { jumps?.flash(PartJump.Lyrics(written)) } } }
     val shownParts = gone?.first ?: parts
     val part = gone?.second ?: opened?.let(parts.parts::getOrNull) as? SongPart.Lyrics ?: return
     val isGone = gone != null
@@ -82,7 +89,25 @@ internal fun VisualSectionSheetHost(
         canMoveDown = blockOffsetOf(shownBlocks, part.block, 1) != null,
         canRemove = isGone || parts.parts.size > 1,
         onDuplicate = { edit("duplicated") { ChordProSongBlocks.withBlockDuplicated(it, part.block) } },
-        onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus) { { edit("repeated") { ChordProSongBlocks.withChorusRecalled(it, part.block) } } } else null,
+        onMadeRepeat = if (isOwnLyrics && !isGone && remember(reading.text, part.block) { ChordProBlockSections.withChorusRepeated(reading.text, part.block) != null }) {
+            {
+                edit("made a repeat") { ChordProBlockSections.withChorusRepeated(it, part.block)?.text ?: it }
+                gone = parts to part
+                shownAfterClose(part.block)
+            }
+        } else {
+            null
+        },
+        onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus) {
+            {
+                if (!isGone) {
+                    edits.chorusRepeated(part.block)
+                    shownAfterClose(part.block + 1)
+                }
+            }
+        } else {
+            null
+        },
         onMoved = { offset ->
             blockOffsetOf(shownBlocks, part.block, offset)?.let { by ->
                 edit("moved") { ChordProSongBlocks.withBlockMoved(it, part.block, by) }
@@ -110,40 +135,18 @@ internal fun VisualSectionSheetHost(
             null
         } else {
             @Composable { close ->
-                LyricSectionActions(
-                    onSectionAdded = { environment, label ->
-                        typedAfterClose = edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { { editing.startPending(PendingLine(it, before = null)) } }
-                        close()
-                    },
-                    onChorusRepeated = if (parts.parts.take(part.block + 1).any { it.songBlock.isChorus() }) {
-                        {
-                            edits.chorusRepeated(part.block)
-                            close()
-                        }
-                    } else {
-                        null
-                    },
-                    metadata = reading.song.metadata,
-                    pictureAfter = { pictureLineAfter(block) },
-                    isBarsOffered = isBackingShown,
-                    onAdded = { addition ->
-                        typedAfterClose = edits.partAdded(part.block, addition, selector = writingFor?.selector, onNote = onNoteAdded)?.let { { editing.startSource(it.first, it.count()) } }
-                        close()
-                    },
-                    onMerged = if (remember(reading.text, part.block) { ChordProBlockSections.withBlockMerged(reading.text, part.block) != null }) {
-                        {
-                            edits.sectionMerged(part.block)
-                            gone = parts to part
-                            close()
-                        }
-                    } else {
-                        null
-                    },
-                    chordSources = remember(parts, part) { chordSourcesOf(parts, part) }.map { it.block to visualPartTitleOf(parts, it) },
-                    onChordsCopied = { source ->
-                        edits.chordsCopied(source, part.block)
-                        close()
-                    },
+                OwnLyricActions(
+                    parts = parts,
+                    part = part,
+                    reading = reading,
+                    edits = edits,
+                    editing = editing,
+                    isBackingShown = isBackingShown,
+                    onNoteAdded = onNoteAdded,
+                    onTypedAfterClose = { typedAfterClose = it },
+                    onShownAfterClose = shownAfterClose,
+                    onMerged = { gone = parts to part },
+                    close = close,
                 )
             }
         },
@@ -164,6 +167,64 @@ internal fun VisualSectionSheetHost(
             }
         } else {
             null
+        },
+    )
+}
+
+/**
+ * What a lyric section of the song's own can have done to it and around it ([LyricSectionActions]), each closing the sheet
+ * ([close]): what is added typed into once it has slid out ([onTypedAfterClose]), a chorus repeated shown then
+ * ([onShownAfterClose], the repeat's place), the part merged away gone at once ([onMerged]).
+ */
+@Composable
+private fun OwnLyricActions(
+    parts: SongChartParts,
+    part: SongPart.Lyrics,
+    reading: BackingDraftReading,
+    edits: LaneEdits,
+    editing: VisualLineEditing,
+    isBackingShown: Boolean,
+    onNoteAdded: (after: Int?) -> Unit,
+    onTypedAfterClose: ((() -> Unit)?) -> Unit,
+    onShownAfterClose: (block: Int) -> Unit,
+    onMerged: () -> Unit,
+    close: () -> Unit,
+) {
+    val writingFor = LocalWritingFor.current
+    LyricSectionActions(
+        onSectionAdded = { environment, label ->
+            onTypedAfterClose(edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { { editing.startPending(PendingLine(it, before = null)) } })
+            close()
+        },
+        onChorusRepeated = if (parts.parts.take(part.block + 1).any { it.songBlock.isChorus() }) {
+            {
+                edits.chorusRepeated(part.block)
+                onShownAfterClose(part.block + 1)
+                close()
+            }
+        } else {
+            null
+        },
+        metadata = reading.song.metadata,
+        pictureAfter = { pictureLineAfter(part.songBlock) },
+        isBarsOffered = isBackingShown,
+        onAdded = { addition ->
+            onTypedAfterClose(edits.partAdded(part.block, addition, selector = writingFor?.selector, onNote = onNoteAdded)?.let { { editing.startSource(it.first, it.count()) } })
+            close()
+        },
+        onMerged = if (remember(reading.text, part.block) { ChordProBlockSections.withBlockMerged(reading.text, part.block) != null }) {
+            {
+                edits.sectionMerged(part.block)
+                onMerged()
+                close()
+            }
+        } else {
+            null
+        },
+        chordSources = remember(parts, part) { chordSourcesOf(parts, part) }.map { it.block to visualPartTitleOf(parts, it) },
+        onChordsCopied = { source ->
+            edits.chordsCopied(source, part.block)
+            close()
         },
     )
 }

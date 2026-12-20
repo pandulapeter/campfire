@@ -941,6 +941,7 @@
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Repetir</string>
+    <string name="visual_section_make_repeat">Convertir en repetición</string>
     <string name="visual_add_line">Añadir línea</string>
     <string name="visual_type_the_words">Escribe la letra</string>
     <string name="visual_add_bars">Añadir compases</string>

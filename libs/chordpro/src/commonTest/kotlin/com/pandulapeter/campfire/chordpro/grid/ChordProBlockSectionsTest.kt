@@ -48,6 +48,58 @@ class ChordProBlockSectionsTest {
         }
     }
 
+    private fun withTwoChoruses(second: List<String>, start: String = "{start_of_chorus}") = text(
+        "{start_of_chorus}", "[C]Two", "{comment: Softly}", "Three", "{end_of_chorus}", "", "{start_of_verse}", "One", "{end_of_verse}", "",
+        "{tempo: 80}", start, *second.toTypedArray(), "{end_of_chorus}", "", "{start_of_verse}", "Four", "{end_of_verse}",
+    )
+
+    @Test
+    fun `a chorus written again word for word becomes a recall which sings the same`() {
+        val written = withTwoChoruses(listOf("", "[C]Two", "{comment: Softly}", "Three "), start = "{start_of_chorus: Last one}")
+        val repeated = ChordProBlockSections.withChorusRepeated(written, block = 2)!!
+        assertEquals(
+            text(
+                "{start_of_chorus}", "[C]Two", "{comment: Softly}", "Three", "{end_of_chorus}", "", "{start_of_verse}", "One", "{end_of_verse}", "",
+                "{tempo: 80}", "{chorus: Last one}", "", "{start_of_verse}", "Four", "{end_of_verse}",
+            ),
+            repeated.text,
+        )
+        assertEquals(listOf(2), repeated.blocks)
+        assertEquals(tempos(written), tempos(repeated.text))
+    }
+
+    @Test
+    fun `a chorus of other words or chords or notes is never made a recall`() {
+        listOf(
+            listOf("[C]Two", "{comment: Softly}", "Four"),
+            listOf("[D]Two", "{comment: Softly}", "Three"),
+            listOf("[C]Two", "Three"),
+            listOf("[C]Two", "{comment: Softly}", "Three", "More"),
+        ).forEach { second -> assertNull(ChordProBlockSections.withChorusRepeated(withTwoChoruses(second), block = 2), second.toString()) }
+    }
+
+    @Test
+    fun `neither the first chorus nor a verse nor a chorus compared past another one is made a recall`() {
+        val written = withTwoChoruses(listOf("[C]Two", "{comment: Softly}", "Three"))
+        listOf(0, 1, 3, 4).forEach { assertNull(ChordProBlockSections.withChorusRepeated(written, block = it)) }
+        val other = text("{soc}", "Two", "{eoc}", "", "{soc}", "Three", "{eoc}", "", "{soc}", "Two", "{eoc}")
+        assertNull(ChordProBlockSections.withChorusRepeated(other, block = 2))
+    }
+
+    @Test
+    fun `a chorus playing other bars than the same words before it is never made a recall`() {
+        val grids = listOf("{start_of_grid: A}", "| C |", "{end_of_grid}", "", "{start_of_grid: B}", "| F |", "{end_of_grid}", "").toTypedArray()
+        val over = { second: String -> text(*grids, "{soc}", "{x_campfire_over: A}", "[C]Two", "{eoc}", "", "{soc}", "{x_campfire_over: $second}", "[C]Two", "{eoc}") }
+        assertNull(ChordProBlockSections.withChorusRepeated(over("B"), block = 3))
+        assertEquals("{chorus}", ChordProBlockSections.withChorusRepeated(over("A"), block = 3)!!.text.trim().lines().last())
+    }
+
+    @Test
+    fun `a chorus changing the tempo inside it is never made a recall which would leave the change out`() {
+        val chorus = listOf("{soc}", "Two", "{tempo: 60}", "Three", "{eoc}").toTypedArray()
+        assertNull(ChordProBlockSections.withChorusRepeated(text(*chorus, "", *chorus), block = 1))
+    }
+
     @Test
     fun `a section inserted after a block lands before the next one’s tempo and leaves every tempo as it was`() {
         val inserted = ChordProBlockSections.withSectionInserted(song, after = 0, environment = "bridge", label = "Middle")!!

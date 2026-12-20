@@ -49,6 +49,9 @@ import com.pandulapeter.campfire.presentation.resources.visual_bars
 import com.pandulapeter.campfire.presentation.resources.visual_add_section_below
 import com.pandulapeter.campfire.presentation.resources.visual_merge_above
 import com.pandulapeter.campfire.presentation.resources.visual_section
+import com.pandulapeter.campfire.presentation.resources.visual_section_make_repeat
+import com.pandulapeter.campfire.presentation.resources.visual_part_repeated
+import com.pandulapeter.campfire.presentation.resources.visual_section_repeat
 import com.pandulapeter.campfire.presentation.resources.visual_use_chords_of
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -175,6 +178,32 @@ internal class EditorVisualSectionsTest {
     }
 
     @Test
+    fun `a chorus written again is turned into a repeat in one step which no other part offers`() = runSectionsTest(CHORUS_TWICE) {
+        val makeRepeat = hasText(string(Res.string.visual_section_make_repeat)) and hasClickAction() and inSheet
+        openSheetOf(FIRST)
+        assertEquals(0, onAllNodes(makeRepeat).fetchSemanticsNodes().size)
+        closeSheet()
+        openSheetOf(SECOND)
+        onNode(makeRepeat).performScrollTo()
+        tap(makeRepeat)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        save()
+        assertEquals(CHORUS_TWICE.substringBefore("{start_of_chorus: $SECOND}") + "{chorus: $SECOND}\n", songFile().readText())
+    }
+
+    @Test
+    fun `Repeat closes the sheet and flashes the repeat it added`() = runSectionsTest(LOWERCASE_CHORUS) {
+        openSheetOf("chorus")
+        val repeat = hasText(string(Res.string.visual_section_repeat)) and hasClickAction() and inSheet
+        onNode(repeat).performScrollTo()
+        tap(repeat)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
+        val added = text(Res.string.visual_part_repeated, string(Res.string.song_editor_section_chorus))
+        val (flashed) = flashesSeenAt(hasContentDescription(text(Res.string.backing_section_edit, added)) and hasClickAction())
+        assertTrue(flashed, "The repeat did not flash once the sheet had closed.")
+    }
+
+    @Test
     fun `a tab given a kind is headed by it`() = runSectionsTest(TAB_FIRST) {
         openSheetOf(string(Res.string.song_editor_section_tab))
         tap(hasText(string(Res.string.song_editor_section_intro)) and hasClickAction() and inSheet)
@@ -273,6 +302,9 @@ internal class EditorVisualSectionsTest {
         val TAB_FIRST = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
             "{start_of_tab}\ne|-0-2-3-2-|\nB|-0-0-0-0-|\nG|---------|\nD|---------|\nA|---------|\nE|---------|\n{end_of_tab}\n\n" +
             "{start_of_verse: label=\"$FIRST\"}\n$FIRST_LINE\n{end_of_verse}\n"
+        val CHORUS_TWICE = "{title: $TITLE}\n{artist: Campfire Tests}\n\n" +
+            "{start_of_chorus: $FIRST}\n$FIRST_LINE\n{end_of_chorus}\n\n{start_of_chorus: $SECOND}\n$FIRST_LINE\n{end_of_chorus}\n"
+        val LOWERCASE_CHORUS = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_chorus: chorus}\n$FIRST_LINE\n{end_of_chorus}\n"
         val THREE_PARTS = "$SONG\n{start_of_verse: label=\"$THIRD\"}\nEmbers\n{end_of_verse}\n"
     }
 }

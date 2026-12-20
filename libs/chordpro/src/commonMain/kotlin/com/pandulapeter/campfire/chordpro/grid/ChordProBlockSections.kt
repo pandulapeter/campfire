@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.grid
 
+import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProHeaderLayout
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
@@ -141,6 +142,40 @@ public object ChordProBlockSections {
         val written = aboveLines + between.filter { it.isNotBlank() } + joined + listOfNotNull(lines[above.lastLine].takeIf { aboveEnds }) +
             lines.subList(below.lastLine + 1, lines.size)
         return SongBlockEdit(ChordProLines.joinLines(written, text), blocks = listOf(block - 1))
+    }
+
+    /**
+     * [text] with the chorus [block] written as a `{chorus}` recall of the one written before it, which must be the same
+     * line for line (its words, chords, notes, and the bars it names; only the label may differ, which the recall keeps)
+     * and play the same, so that nothing it held is lost; null for any other block. One holding a `{tempo}`, a `{time}`,
+     * or a key change is never one either, as a recall leaves those out of the chorus it repeats, nor is one holding a
+     * grid, which other sections may be played over.
+     */
+    public fun withChorusRepeated(text: String, block: Int): SongBlockEdit? {
+        val choruses = ChordProSongBlocks.blocksOf(text).withIndex()
+            .filter { (_, it) -> it.type == SectionType.Chorus && it.recall == null && it.isLyricSection && it.environment != null && it.section != null }
+        val at = choruses.indexOfFirst { it.index == block }
+        val (repeated, written) = listOf(choruses.getOrNull(at), choruses.getOrNull(at - 1)).map { it?.value ?: return null }
+        if (repeated.environment != written.environment || repeated.selector != written.selector) return null
+        if (repeated.lines.isEmpty() || repeated.grids.isNotEmpty() || repeated.contents.any { it is SongBlockContent.Change && it.line >= repeated.firstLine }) return null
+        val lines = ChordProLines.splitLines(text)
+        if (contentOf(text, lines, repeated) != contentOf(text, lines, written)) return null
+        val played = ChordProSungSections.sectionsOf(text, SectionMatches.NONE).filter { !it.isRecall }
+            .associate { it.section to listOf(it.grid, it.tab, it.times, it.sungOver?.name, it.sungOver?.styleName, it.isNone) }
+        if (played[repeated.section] != played[written.section]) return null
+        val recall = ChordProSongBlocks.recallLineOf(repeated.label)
+        val result = lines.subList(0, repeated.firstLine) + recall + lines.subList(repeated.lastLine + 1, lines.size)
+        return SongBlockEdit(
+            text = ChordProBlockTimings.withTimingsKept(text, ChordProLines.joinLines(result, text), ChordProSongBlocks.blocksOf(text).indices.toList()),
+            blocks = listOf(block),
+        )
+    }
+
+    /** What [block] of [text] holds as written, but for its start and end lines and the blank lines beside those. */
+    private fun contentOf(text: String, lines: List<String>, block: SongBlock): List<String> {
+        val heading = lines.subList(block.firstLine, ChordProSongBlocks.startLineOf(text, block))
+        val end = if (ChordProSongBlocks.isEndLine(lines[block.lastLine])) block.lastLine else block.lastLine + 1
+        return heading + lines.subList(ChordProSongBlocks.openingLineOf(text, block), end).map { it.trimEnd() }.dropWhile { it.isEmpty() }.dropLastWhile { it.isEmpty() }
     }
 
     /** [lines] with [added] before the line [before], a blank line after them, and one before them where a line precedes. */

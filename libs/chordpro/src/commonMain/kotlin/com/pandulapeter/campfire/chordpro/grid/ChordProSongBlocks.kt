@@ -218,8 +218,7 @@ public object ChordProSongBlocks {
         val (start, end) = environmentLinesOf(environment, label) ?: return text
         val lines = ChordProContinuations.endedAt(ChordProLines.splitLines(text), renamed.lastLine).toMutableList()
         if (renamed.recall != null) {
-            val value = label?.let(::labelValueOf)
-            lines.writeOver(renamed.firstLine, renamed.lastLine - renamed.firstLine + 1, if (value == null) CHORUS else "{chorus: $value}")
+            lines.writeOver(renamed.firstLine, renamed.lastLine - renamed.firstLine + 1, recallLineOf(label))
             return ChordProLines.joinLines(lines, text)
         }
         val startLine = startLineOf(text, renamed)
@@ -387,6 +386,9 @@ public object ChordProSongBlocks {
         val value = label?.let(::labelValueOf)
         return (if (value == null) "{start_of_$name}" else "{start_of_$name: $value}") to "{end_of_$name}"
     }
+
+    /** A `{chorus}` recall labelled [label] (none where null or blank). */
+    internal fun recallLineOf(label: String?): String = label?.let(::labelValueOf)?.let { "{chorus: $it}" } ?: CHORUS
 
     /** A label as a section's start line writes it: bare where ChordPro reads it back whole, else quoted. */
     private fun labelValueOf(label: String): String? {

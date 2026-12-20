@@ -941,6 +941,7 @@
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Wiederholen</string>
+    <string name="visual_section_make_repeat">In Wiederholung umwandeln</string>
     <string name="visual_add_line">Zeile hinzufügen</string>
     <string name="visual_type_the_words">Text eingeben</string>
     <string name="visual_add_bars">Takte hinzufügen</string>

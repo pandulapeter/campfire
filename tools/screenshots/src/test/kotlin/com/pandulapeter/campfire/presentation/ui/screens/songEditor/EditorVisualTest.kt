@@ -162,7 +162,8 @@ internal class EditorVisualTest {
 
         openSectionSheet(CHORUS)
         tapScrolled(hasText(string(Res.string.visual_section_repeat)) and hasClickAction() and inSheet)
-        closeSheet()
+        // It closes by itself, as the repeat lands under it.
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(inSheet).fetchSemanticsNodes().isEmpty() }
         val recall = text(Res.string.visual_part_repeated, string(Res.string.song_editor_section_chorus))
         assertDrawn(pencilOf(recall))
         undo()
