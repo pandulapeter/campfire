@@ -853,6 +853,7 @@
     <string name="backing_tracks">Piste de acompaniament</string>
     <string name="settings_backing_tracks_description">O formație sintetizată în buclă peste o progresie de acorduri, pe un ecran separat</string>
     <string name="backing_drums">Tobe</string>
+    <string name="backing_melodic_instruments">Instrumente melodice</string>
     <string name="backing_pad">Covor sonor</string>
     <string name="backing_keys">Clape</string>
     <string name="backing_organ">Orgă</string>

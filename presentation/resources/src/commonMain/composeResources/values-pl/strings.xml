@@ -844,6 +844,7 @@
     <string name="backing_tracks">Podkłady</string>
     <string name="settings_backing_tracks_description">Syntetyczny zespół w pętli pod progresją akordów, na osobnym ekranie</string>
     <string name="backing_drums">Perkusja</string>
+    <string name="backing_melodic_instruments">Instrumenty melodyczne</string>
     <string name="backing_pad">Plama</string>
     <string name="backing_keys">Klawisze</string>
     <string name="backing_organ">Organy</string>

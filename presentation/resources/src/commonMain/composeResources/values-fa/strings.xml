@@ -806,6 +806,7 @@
     <string name="backing_tracks">ترک‌های همراهی</string>
     <string name="settings_backing_tracks_description">گروهی سنتزشده که روی یک توالی آکورد تکرار می‌شود، در صفحه‌ای مخصوص خودش</string>
     <string name="backing_drums">درامز</string>
+    <string name="backing_melodic_instruments">سازهای ملودیک</string>
     <string name="backing_pad">پد</string>
     <string name="backing_keys">کیبورد</string>
     <string name="backing_organ">ارگ</string>

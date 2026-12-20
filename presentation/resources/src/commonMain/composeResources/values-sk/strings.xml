@@ -850,6 +850,7 @@
     <string name="backing_tracks">Sprievodné stopy</string>
     <string name="settings_backing_tracks_description">Syntetizovaná kapela v slučke nad sledom akordov, na vlastnej obrazovke</string>
     <string name="backing_drums">Bicie</string>
+    <string name="backing_melodic_instruments">Melodické nástroje</string>
     <string name="backing_pad">Plocha</string>
     <string name="backing_keys">Klávesy</string>
     <string name="backing_organ">Organ</string>

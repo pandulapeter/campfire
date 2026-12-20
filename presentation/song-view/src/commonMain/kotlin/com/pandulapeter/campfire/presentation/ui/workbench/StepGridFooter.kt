@@ -37,16 +37,19 @@ import com.pandulapeter.campfire.chordpro.backing.BackingInstrument
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add_track
+import com.pandulapeter.campfire.presentation.resources.backing_drums
+import com.pandulapeter.campfire.presentation.resources.backing_melodic_instruments
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.ui.chart.PART_HEAD_MAX_WIDTH
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.components.menu.CampfireMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenu
+import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTitle
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * Under the step grid's rows, scrolling with them: Add track, a dropdown of the instruments Campfire plays (disabled
+ * Under the step grid's rows, scrolling with them: Add track, a dropdown of the instruments Campfire plays, the drums and the others each under a heading (disabled
  * once the style holds [MAX_ADDED_TRACKS]), the steps per beat ([StepsPerBeatPicker], where the meter offers a choice),
  * and the pattern's length ([PatternBarsStepper]). The pills keep to the end, each wrapping whole to a line of its own
  * where the row is narrow.
@@ -87,11 +90,17 @@ internal fun StepGridFooter(
             }
         },
     ) { select ->
-        BackingInstrument.entries.forEach { instrument ->
-            CampfireMenuItem(
-                text = { Text(instrumentNameOf(instrument)) },
-                onClick = { select { onTrackAdded(instrument) } },
+        BackingInstrument.entries.groupBy { it.isDrum }.forEach { (areDrums, instruments) ->
+            SettingsSectionTitle(
+                text = stringResource(if (areDrums) Res.string.backing_drums else Res.string.backing_melodic_instruments),
+                contentPadding = STEP_GRID_MENU_TITLE_PADDING,
             )
+            instruments.forEach { instrument ->
+                CampfireMenuItem(
+                    text = { Text(instrumentNameOf(instrument)) },
+                    onClick = { select { onTrackAdded(instrument) } },
+                )
+            }
         }
     }
     Spacer(modifier = Modifier.weight(1f))
