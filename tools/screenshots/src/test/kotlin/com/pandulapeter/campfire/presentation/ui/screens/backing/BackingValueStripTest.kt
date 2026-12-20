@@ -122,6 +122,16 @@ internal class BackingValueStripTest {
     }
 
     @Test
+    fun `a track just added is the one the strip serves`() = runAppTest {
+        openBacking()
+        val kick = string(Res.string.backing_kick)
+        tap(hasText(string(Res.string.backing_add_track)) and hasClickAction())
+        tap(hasText(kick) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(trackHead(kick)).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(true, onNode(trackHead(kick)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Selected))
+    }
+
+    @Test
     fun `a tap on a track’s head selects it for the strip and a second opens its sheet`() = runAppTest {
         openBacking()
         val guitar = string(Res.string.instrument_guitar)

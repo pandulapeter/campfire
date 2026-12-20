@@ -124,6 +124,8 @@ private fun BackingStyleGrid(
         onTrackAdded = { instrument ->
             println("Backing track added: ${instrument.id}")
             edits.changeStyle { current, currentGrid -> current.withTrackAdded(currentGrid, instrument) }
+            // The strip serves the track just added, so that its values are there to pick before the first tap writes one.
+            stamps.touch(addedTrackKeyOf(grid, instrument))
         },
         onStepsPerBeatPicked = { steps ->
             println("Backing steps per beat picked: $steps steps a bar")

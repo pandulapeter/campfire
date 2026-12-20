@@ -28,6 +28,10 @@ internal data class StepTrackKey(val written: String, val name: String?, val sam
 
 internal val StepGridTrack.key get() = StepTrackKey(written, name, sameInstrumentBefore, isFill)
 
+/** The key of a track of [instrument] added to [grid] after the others ([withTrackAdded]). */
+internal fun addedTrackKeyOf(grid: StepGrid, instrument: BackingInstrument) =
+    StepTrackKey(written = instrument.id, name = null, sameInstrumentBefore = grid.tracks.count { !it.isFill && it.instrument == instrument }, isFill = false)
+
 /** What a tap writes before any pick on the strip: a hit on a drum, the root on a bass, the whole chord on anything else. */
 internal fun defaultStampOf(instrument: BackingInstrument?): BackingStep = when {
     instrument?.isDrum == true -> BackingStep.Hit(isAccent = false)
