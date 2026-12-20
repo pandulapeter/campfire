@@ -46,7 +46,9 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomShe
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
+import com.pandulapeter.campfire.presentation.ui.playing.songAsPlayedOf
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
+import com.pandulapeter.campfire.presentation.ui.playing.withoutTempo
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.instrument.CapoControls
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.TranspositionControls
@@ -79,18 +81,29 @@ fun PlayingSheet(
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     val playingOverrides by overrides.playingOverrides.collectAsStateWithLifecycle()
     val inferredKeys by songTextStore.inferredKeys.keys.collectAsStateWithLifecycle()
+    val playback = songPlaybackOf(song = song, setlistFileName = dialog.setlistFileName, overrides = playingOverrides)
     val controls = rememberSongPlayingControls(
         overrides = overrides,
         songRenderer = songRenderer,
         song = song,
         setlistFileName = dialog.setlistFileName,
-        playback = songPlaybackOf(song = song, setlistFileName = dialog.setlistFileName, overrides = playingOverrides),
+        playback = playback,
         userPreferences = userPreferences,
         chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default,
         shouldShowChords = userPreferences?.areChordsEnabled != false,
         shouldShowTempo = false,
         inferredKey = inferredKeys[song.fileName],
         onPlayingClicked = null,
+    )
+    val onSaveToSong = rememberSaveToSong(
+        overrides = overrides,
+        songTextStore = songTextStore,
+        preferencesController = preferencesController,
+        song = song,
+        isInLibrary = songs.any { it.fileName == song.fileName },
+        setlistFileName = dialog.setlistFileName,
+        asPlayed = songAsPlayedOf(playback, userPreferences)?.withoutTempo(),
+        sheetName = "Playing sheet",
     )
     CampfireBottomSheet(
         title = stringResource(Res.string.song_details_dock_playing),
@@ -150,7 +163,7 @@ fun PlayingSheet(
                 if (dialog.setlistFileName == null) Res.string.song_details_overrides_kept_app else Res.string.song_details_overrides_kept_setlist,
             )
             AnimatedPlayingRow(value = note.takeIf { controls?.key != null || controls?.capo != null }) { text ->
-                OverridesNote(text = text)
+                OverridesNote(text = text, onSaveToSong = onSaveToSong)
             }
         }
     }

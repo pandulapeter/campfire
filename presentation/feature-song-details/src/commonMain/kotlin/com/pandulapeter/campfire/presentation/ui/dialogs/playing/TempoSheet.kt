@@ -54,8 +54,11 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
 import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomePanelState
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
+import com.pandulapeter.campfire.presentation.ui.playing.songAsPlayedOf
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
+import com.pandulapeter.campfire.presentation.ui.playing.tempoAlone
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
+import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongTempoControl
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.rememberSongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -88,12 +91,13 @@ fun TempoSheet(
     val song = songs.firstOrNull { it.fileName == dialog.song.fileName } ?: dialog.song
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     val playingOverrides by overrides.playingOverrides.collectAsStateWithLifecycle()
+    val playback = songPlaybackOf(song = song, setlistFileName = dialog.setlistFileName, overrides = playingOverrides)
     val tempo = rememberSongPlayingControls(
         overrides = overrides,
         songRenderer = songRenderer,
         song = song,
         setlistFileName = dialog.setlistFileName,
-        playback = songPlaybackOf(song = song, setlistFileName = dialog.setlistFileName, overrides = playingOverrides),
+        playback = playback,
         userPreferences = userPreferences,
         chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default,
         shouldShowChords = false,
@@ -101,6 +105,16 @@ fun TempoSheet(
         inferredKey = null,
         onPlayingClicked = null,
     )?.tempo
+    val onSaveToSong = rememberSaveToSong(
+        overrides = overrides,
+        songTextStore = songTextStore,
+        preferencesController = preferencesController,
+        song = song,
+        isInLibrary = songs.any { it.fileName == song.fileName },
+        setlistFileName = dialog.setlistFileName,
+        asPlayed = songAsPlayedOf(playback, userPreferences)?.tempoAlone(),
+        sheetName = "Tempo sheet",
+    )
     val panel = rememberMetronomePanelState(metronomeController, libraryState, songTextStore)
     CampfireBottomSheet(
         title = stringResource(Res.string.song_details_dock_tempo),
@@ -120,24 +134,7 @@ fun TempoSheet(
                 .padding(top = 12.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (tempo != null) {
-                TempoStepper(
-                    bpm = tempo.tempo.bpm,
-                    isDefault = tempo.tempo.isDefault,
-                    onStep = { delta ->
-                        println("Tempo sheet: tempo stepped")
-                        tempo.onStep(delta)
-                    },
-                    onSet = { bpm ->
-                        println("Tempo sheet: tempo set")
-                        tempo.onSet(bpm)
-                    },
-                    onReset = {
-                        println("Tempo sheet: tempo reset")
-                        tempo.onReset()
-                    },
-                )
-            }
+            if (tempo != null) SheetTempoStepper(tempo)
             Row(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -168,6 +165,7 @@ fun TempoSheet(
                 text = stringResource(
                     if (dialog.setlistFileName == null) Res.string.song_details_overrides_kept_app else Res.string.song_details_tempo_kept_setlist,
                 ),
+                onSaveToSong = onSaveToSong,
             )
             if (isBackingOfferedFor(song, userPreferences)) {
                 SuggestionRow(
@@ -188,6 +186,24 @@ fun TempoSheet(
  * Play and stop for the click as a round floating button at the end of the bar, as the Metronome tab's stands at the end
  * of its own: the stepper and the accents are best judged by ear, so the click is started and stopped right here.
  */
+@Composable
+private fun SheetTempoStepper(tempo: SongTempoControl) = TempoStepper(
+    bpm = tempo.tempo.bpm,
+    isDefault = tempo.tempo.isDefault,
+    onStep = { delta ->
+        println("Tempo sheet: tempo stepped")
+        tempo.onStep(delta)
+    },
+    onSet = { bpm ->
+        println("Tempo sheet: tempo set")
+        tempo.onSet(bpm)
+    },
+    onReset = {
+        println("Tempo sheet: tempo reset")
+        tempo.onReset()
+    },
+)
+
 @Composable
 private fun TempoPlayStopButton(isPlaying: Boolean, onClick: () -> Unit) {
     val label = stringResource(if (isPlaying) Res.string.metronome_stop else Res.string.metronome_start)

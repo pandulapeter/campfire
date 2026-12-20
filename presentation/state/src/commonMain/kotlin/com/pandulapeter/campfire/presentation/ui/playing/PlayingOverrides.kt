@@ -20,15 +20,22 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import com.pandulapeter.campfire.presentation.ui.state.asState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * How every song is played where it is opened - its transposition, tempo and capo - as the preferences and the setlists
  * hold them, with the tempos and capos set here and still on their way to the store over them, and the steppers that
  * set all three.
  *
- * @param songsByFileName The library by file name as it is now, which the steppers read the song's own values from.
+ * @param songsByFileName The library by file name, which the steppers read the song's own values from, and which
+ *   [saveIntoSong] waits for to list a file it wrote.
  * @param updateEditableSetlist A setlist changed unless it is archived, see `CampfireViewModel.updateEditableSetlist`.
  * @param pendingWrites How long a stepper has to hold still before its value is written, and what writes it on the way out.
  */
@@ -36,7 +43,7 @@ class PlayingOverrides(
     scope: CoroutineScope,
     userPreferences: StateFlow<UserPreferences?>,
     setlists: StateFlow<List<Setlist>>,
-    private val songsByFileName: () -> Map<String, Song>,
+    private val songsByFileName: StateFlow<Map<String, Song>>,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
     private val updateEditableSetlist: suspend (fileName: String, transform: (Setlist) -> Setlist) -> Setlist?,
     private val messageSink: MessageSink,
@@ -47,8 +54,19 @@ class PlayingOverrides(
      * Where a song's transposition is kept depends on how it was opened, so both places are folded into one lookup:
      * a song opened from a setlist reads the setlist's entry, one opened from the library reads the preferences.
      */
-    val transpositions = combine(userPreferences, setlists) { userPreferences, setlists ->
-        Transpositions(SongOverrides.of(userPreferences?.transpositions.orEmpty(), setlists) { it.transposition.takeIf { semitones -> semitones != 0 } })
+    private val storedTranspositions = combine(userPreferences, setlists) { userPreferences, setlists ->
+        SongOverrides.of(userPreferences?.transpositions.orEmpty(), setlists) { it.transposition.takeIf { semitones -> semitones != 0 } }
+    }.asState(scope, SongOverrides())
+
+    /**
+     * The places whose transposition [saveIntoSong] has just written into the song's chords, read as none from the moment
+     * the written text reaches the screens until the store says the same: the page would otherwise play the song moved
+     * twice for the frames the store takes.
+     */
+    private val savedTranspositions = MutableStateFlow<Set<SongPlace>>(emptySet())
+
+    val transpositions = combine(storedTranspositions, savedTranspositions) { stored, saved ->
+        Transpositions(saved.fold(stored) { overrides, place -> overrides.with(place, null) })
     }.asState(scope, Transpositions())
 
     /** The tempo overrides as the preferences and the setlists hold them, folded the way [transpositions] are. */
@@ -115,8 +133,11 @@ class PlayingOverrides(
      * One step of the transposition stepper. A song opened from a setlist transposes inside that setlist; one opened from
      * the library, in the preferences.
      */
-    fun stepTransposition(songFileName: String, setlistFileName: String?, semitones: Int) =
-        changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { it + semitones }
+    fun stepTransposition(songFileName: String, setlistFileName: String?, semitones: Int): Job {
+        // A step is applied to what the store holds when it runs, which is after the saved reset, so it starts from zero.
+        savedTranspositions.update { it - SongPlace(songFileName = songFileName, setlistFileName = setlistFileName) }
+        return changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { it + semitones }
+    }
 
     /** The stepper's value tapped: the song goes back to the key its file is written in. */
     fun resetTransposition(songFileName: String, setlistFileName: String?) =
@@ -157,7 +178,7 @@ class PlayingOverrides(
 
     /** The tempo a song plays at where it is opened, the override waiting to be written included. */
     fun effectiveTempoOf(songFileName: String, setlistFileName: String?) =
-        effectiveTempo(song = songsByFileName()[songFileName], setlistFileName = setlistFileName, tempos = tempos.value, songFileName = songFileName)
+        effectiveTempo(song = songsByFileName.value[songFileName], setlistFileName = setlistFileName, tempos = tempos.value, songFileName = songFileName)
 
     /** One step of the tempo stepper, in the setlist the song was opened from or in the preferences, like a transposition. */
     fun stepTempo(songFileName: String, setlistFileName: String?, delta: Int) =
@@ -219,7 +240,7 @@ class PlayingOverrides(
 
     /** The fret a song is capoed at where it is opened, the override waiting to be written included. */
     fun effectiveCapoOf(songFileName: String, setlistFileName: String?) =
-        effectiveCapo(song = songsByFileName()[songFileName], setlistFileName = setlistFileName, capos = capos.value, songFileName = songFileName)
+        effectiveCapo(song = songsByFileName.value[songFileName], setlistFileName = setlistFileName, capos = capos.value, songFileName = songFileName)
 
     /** One step of the capo stepper, in the setlist the song was opened from or in the preferences, like a tempo. */
     fun stepCapo(songFileName: String, setlistFileName: String?, delta: Int) =
@@ -250,13 +271,57 @@ class PlayingOverrides(
         capoOverrides.followRename(from, to)
     }
 
-    /** Lets the tempos and capos set here go once the store says the same, see [PendingOverrides.start]. */
-    private fun startSettling() {
+    /**
+     * Writes how a song is played where it is opened into its file, [asPlayed] (`SongAsPlayed.applyTo`, the one rewriter of
+     * a song as played), and then takes back the overrides it wrote, so that the file says what the screen played and the
+     * song stays as it sounded. Nothing is taken back where the write did not land (a full disk, a file gone), which
+     * [writeSong] answers. The transposition is taken back on the turn the written chords reach the screens; the tempo
+     * and the capo once the library lists the file as written, since until then the song's own values are the old ones,
+     * which a reset would show for those frames.
+     *
+     * @param writeSong Writes the edit into the song file and answers whether the text on the screens now holds it.
+     */
+    fun saveIntoSong(
+        songFileName: String,
+        setlistFileName: String?,
+        asPlayed: SongAsPlayed,
+        writeSong: suspend (edit: (String) -> String) -> Boolean,
+    ) = messageSink.launchLibraryChange("save how a song is played into its file") {
+        val place = SongPlace(songFileName = songFileName, setlistFileName = setlistFileName)
+        val listed = songsByFileName.value[songFileName]
+        if (!writeSong(asPlayed::applyTo)) {
+            println("Save to song: not written")
+            return@launchLibraryChange
+        }
+        if (asPlayed.transposition != 0) {
+            savedTranspositions.update { it + place }
+            changeTransposition(songFileName = songFileName, setlistFileName = setlistFileName) { 0 }
+        }
+        if (asPlayed.tempo != null || asPlayed.capo != null) {
+            withTimeoutOrNull(LISTING_TIMEOUT_MILLIS) { songsByFileName.first { it[songFileName] != listed } }
+            if (asPlayed.tempo != null) tempoOverrides.reset(place)
+            if (asPlayed.capo != null) capoOverrides.reset(place)
+        }
+        println("Save to song: written")
+    }
+
+    /**
+     * Lets the tempos and capos set here go once the store says the same, see [PendingOverrides.start], and the
+     * transpositions saved into their songs once it holds none for them.
+     */
+    private fun startSettling(scope: CoroutineScope) {
         tempoOverrides.start()
         capoOverrides.start()
+        scope.launch {
+            combine(storedTranspositions, savedTranspositions) { stored, saved -> saved.filter { stored[it] == null }.toSet() }
+                .collect { settled -> if (settled.isNotEmpty()) savedTranspositions.update { it - settled } }
+        }
     }
 
     init {
-        startSettling()
+        startSettling(scope)
     }
 }
+
+/** How long [PlayingOverrides.saveIntoSong] waits for the library to list a file it wrote before taking its overrides back. */
+private const val LISTING_TIMEOUT_MILLIS = 2_000L

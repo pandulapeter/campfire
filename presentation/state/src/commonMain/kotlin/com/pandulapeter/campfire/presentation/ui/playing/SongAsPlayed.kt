@@ -112,3 +112,12 @@ fun songAsPlayedOf(playback: SongPlayback, preferences: UserPreferences?): SongA
 
 /** [text] of the song file [fileName] as it goes out: rewritten where this names how it is played, else as stored. */
 fun Map<String, SongAsPlayed>.rewritten(fileName: String, text: String) = this[fileName]?.applyTo(text) ?: text
+
+/** What the Tempo sheet's Save to song writes into the file: the tempo alone, null where the file's own is the one played. */
+fun SongAsPlayed.tempoAlone() = tempo?.let { SongAsPlayed(semitones = 0, capo = null, tempo = it, transposition = 0, preferFlats = null) }
+
+/**
+ * What the Playing sheet's Save to song writes into the file: the chords moved and the capo, never the tempo, which is
+ * the Tempo sheet's; null where both are the file's own.
+ */
+fun SongAsPlayed.withoutTempo() = copy(tempo = null).takeIf { it.semitones != 0 || it.capo != null }

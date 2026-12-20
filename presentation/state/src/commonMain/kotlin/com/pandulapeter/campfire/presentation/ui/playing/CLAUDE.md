@@ -22,7 +22,7 @@ The values a song is played with and where each is kept.
   setlist's entry (left out of the file where null, so it travels through export, import, and sync), one opened from the
   library `UserPreferences` (never exported, but synced). **Neither reads the other.** A song put into a setlist starts
   from the library's three overrides, copied once into its new entry, so it keeps its key, capo, and speed; with none
-  the entry stays null and follows the file. The file's values change only in the editor and Song defaults.
+  the entry stays null and follows the file. The file's values change only in the editor, Song defaults, and Save to song.
 - Effective value: entry, then override, then the file, then 120 (tempo) or none (capo, within `Song.CAPO_RANGE`). An
   override equal to the song's own counts as none. The tempo counts the bar's clicks (6/8 at 120 is six clicks a bar at
   120 a minute).
@@ -72,6 +72,13 @@ The values a song is played with and where each is kept.
 
 - Of the overridden values, **only the time signature is written into the file** (`{time}`), and the click counts by it.
   The **Song defaults sheet** (only from About the song) edits the file's four values; empty means the default.
+- **Save to song** (the Tempo and Playing sheets, only while an override differs; never in read only mode or an import
+  preview) writes what is played into the file through `SongAsPlayed.applyTo`, the export's one rewriter: the Tempo
+  sheet the tempo alone (its later changes scaled), the Playing sheet the chords moved and the capo, never the tempo.
+  Then it takes back the overrides it wrote, where the song was opened (a setlist's entry or the device), the
+  transposition on the turn the chords reach the screens, the tempo and capo once the library lists the file, so no
+  frame plays the song moved twice or back. A song opened from a setlist saves too: the file is the song everywhere.
+  The dock's metronome panel has no Save: its stepper is set mid-song, and a write stays a sheet's deliberate act.
 - Chords off removes key and capo; metronome off removes tempo and time.
 - Card details after the artist are fixed per list (`SongCardOptions`): key and tempo on Songs, plus the duration on
   Setlists; the key goes with the chords switch and the tempo with the metronome's, nothing written.

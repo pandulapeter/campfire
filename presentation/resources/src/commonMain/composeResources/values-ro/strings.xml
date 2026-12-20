@@ -1651,6 +1651,7 @@
     <string name="song_details_tempo_backing_offer">Cântă împreună cu un acompaniament făcut din acordurile cântecului.</string>
     <string name="song_details_overrides_kept_setlist">Modificările rămân în această listă. Fișierul cântecului nu se schimbă.</string>
     <string name="song_details_overrides_kept_app">Modificările rămân în aplicație. Fișierul cântecului nu se schimbă.</string>
+    <string name="song_details_overrides_save">Salvează în cântec</string>
     <string name="song_details_tempo_kept_setlist">Tempoul rămâne în această listă, accentele în aplicație. Fișierul cântecului nu se schimbă.</string>
     <string name="song_details_dock_key">Tonalitate</string>
     <string name="song_details_dock_key_short">Ton. %1$s</string>

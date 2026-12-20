@@ -383,7 +383,7 @@ class CampfireViewModel(
         scope = viewModelScope,
         userPreferences = userPreferences,
         setlists = libraryState.setlists,
-        songsByFileName = { libraryState.songsByFileName.value },
+        songsByFileName = libraryState.songsByFileName,
         updateUserPreferences = updateUserPreferences,
         updateEditableSetlist = { fileName, transform -> setlistsController.updateEditableSetlist(fileName, transform) },
         messageSink = messageSink,

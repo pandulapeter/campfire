@@ -143,8 +143,8 @@ whichever `:presentation` module holds it). Every switch and preference only hid
   never as a built-in's id, and defines its styles at the top, after its metadata: `ui/backing`, `chordpro/backing`.
   Song details only plays a song's backing; its styles, and what plays a tune's melody, are picked on the editor's
   Visual pane: `ui/songBacking`.
-- Transposition, capo, and tempo are overridden per setlist or per device; only the time signature is written:
-  `ui/playing`.
+- Transposition, capo, and tempo are overridden per setlist or per device; only the time signature is written, unless
+  the sheet's Save to song writes them into the file (the chords moved, never a header `{transpose}`): `ui/playing`.
 - Setlists show every song they name whatever the filters hide: `ui/screens/setlists`. Selection mode never deletes in
   bulk: `ui/screens/songs`.
 - A song is named by its own header; renames happen only when asked or when lossless: `domain/implementation`.

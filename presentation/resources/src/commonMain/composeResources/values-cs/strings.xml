@@ -1647,6 +1647,7 @@
     <string name="song_details_tempo_backing_offer">Hraj spolu s doprovodem z akordů písně.</string>
     <string name="song_details_overrides_kept_setlist">Změny jsou uložené v tomto setlistu. Soubor písně zůstává beze změny.</string>
     <string name="song_details_overrides_kept_app">Změny jsou uložené v aplikaci. Soubor písně zůstává beze změny.</string>
+    <string name="song_details_overrides_save">Uložit do písně</string>
     <string name="song_details_tempo_kept_setlist">Tempo je uložené v tomto setlistu, přízvuky v aplikaci. Soubor písně zůstává beze změny.</string>
     <string name="song_details_dock_key">Tónina</string>
     <string name="song_details_dock_key_short">Tónina %1$s</string>

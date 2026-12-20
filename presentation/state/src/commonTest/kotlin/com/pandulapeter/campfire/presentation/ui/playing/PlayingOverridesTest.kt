@@ -33,6 +33,8 @@ class PlayingOverridesTest {
 
     private val preferences = MutableStateFlow(testPreferences())
     private val setlists = MutableStateFlow(listOf(setlist(Setlist.Entry(songFileName = SONG))))
+    private val songs = MutableStateFlow(mapOf(SONG to song()))
+    private var songText = "{title: Song}\n{tempo: 120}\n[G]One\n"
     private lateinit var sink: MessageSink
 
     @Test
@@ -110,6 +112,62 @@ class PlayingOverridesTest {
         assertEquals(emptyList(), messages())
     }
 
+    @Test
+    fun `a tempo saved into the song is written there and its override taken back once the library lists the file`() = runTest {
+        val overrides = overrides()
+        overrides.setTempo(SONG, null, 130)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongAsPlayed(semitones = 0, capo = null, tempo = 130, transposition = 0, preferFlats = null), ::write)
+        runCurrent()
+        assertEquals("{title: Song}\n{tempo: 130}\n[G]One\n", songText)
+        // Until the library lists the written file, the override still says what the screen plays.
+        assertEquals(mapOf(SONG to 130), preferences.value.tempos)
+        songs.value = mapOf(SONG to song().copy(tempo = 130))
+        settle()
+        assertEquals(emptyMap(), preferences.value.tempos)
+        assertNull(overrides.tempos.value[SONG, null])
+        assertEquals(130, overrides.effectiveTempoOf(SONG, null).bpm)
+    }
+
+    @Test
+    fun `a setlist’s transposition saved into the song moves its chords and reads as none at once - the library’s kept`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, SETLIST, 2)
+        overrides.stepTransposition(SONG, null, 1)
+        settle()
+        overrides.saveIntoSong(SONG, SETLIST, SongAsPlayed(semitones = 2, capo = null, tempo = null, transposition = 2, preferFlats = null), ::write)
+        runCurrent()
+        assertEquals("{title: Song}\n{tempo: 120}\n[A]One\n", songText)
+        assertEquals(0, overrides.transpositions.value[SONG, SETLIST])
+        settle()
+        assertEquals(0, setlists.value.single().entries.single().transposition)
+        assertEquals(mapOf(SONG to 1), preferences.value.transpositions)
+        // A step after the save starts from the key now written.
+        overrides.stepTransposition(SONG, SETLIST, 1)
+        settle()
+        assertEquals(1, overrides.transpositions.value[SONG, SETLIST])
+    }
+
+    @Test
+    fun `a save that is not written keeps every override`() = runTest {
+        val overrides = overrides()
+        overrides.stepCapo(SONG, null, 2)
+        overrides.stepTransposition(SONG, null, 2)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongAsPlayed(semitones = 2, capo = 2, tempo = null, transposition = 2, preferFlats = null)) { false }
+        settle()
+        assertEquals(mapOf(SONG to 2), preferences.value.capos)
+        assertEquals(mapOf(SONG to 2), preferences.value.transpositions)
+        assertEquals(2, overrides.transpositions.value[SONG, null])
+    }
+
+    /** The song file, written as `SongTextStore.writesInto` writes it. */
+    @Suppress("RedundantSuspendModifier")
+    private suspend fun write(edit: (String) -> String): Boolean {
+        songText = edit(songText)
+        return true
+    }
+
     /** What the rename's use case does to the store before the screens follow: every reference moved to the new name. */
     private fun renameSong() {
         preferences.update { it.withSongRenamed(SONG, RENAMED) }
@@ -129,7 +187,7 @@ class PlayingOverridesTest {
             scope = backgroundScope,
             userPreferences = preferences,
             setlists = setlists,
-            songsByFileName = { mapOf(SONG to song()) },
+            songsByFileName = songs,
             updateUserPreferences = object : UpdateUserPreferencesUseCase {
                 override suspend fun invoke(update: (UserPreferences) -> UserPreferences) = preferences.update(update)
             },

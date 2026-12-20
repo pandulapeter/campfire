@@ -1592,6 +1592,7 @@
     <string name="song_details_tempo_backing_offer">Παίξε μαζί με μια συνοδεία φτιαγμένη από τις συγχορδίες του τραγουδιού.</string>
     <string name="song_details_overrides_kept_setlist">Οι αλλαγές μένουν σε αυτή τη setlist. Το αρχείο του τραγουδιού δεν αλλάζει.</string>
     <string name="song_details_overrides_kept_app">Οι αλλαγές μένουν στην εφαρμογή. Το αρχείο του τραγουδιού δεν αλλάζει.</string>
+    <string name="song_details_overrides_save">Αποθήκευση στο τραγούδι</string>
     <string name="song_details_tempo_kept_setlist">Το τέμπο μένει σε αυτή τη setlist και οι τονισμοί στην εφαρμογή. Το αρχείο του τραγουδιού δεν αλλάζει.</string>
     <string name="song_details_dock_key">Τόνος</string>
     <string name="song_details_dock_key_short">Τόνος %1$s</string>

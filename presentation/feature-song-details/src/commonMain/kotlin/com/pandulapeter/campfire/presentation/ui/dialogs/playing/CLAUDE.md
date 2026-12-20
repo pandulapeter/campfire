@@ -16,7 +16,8 @@
   anything; U opens the tuner over either sheet.
 - Both end in a quiet line (`OverridesNote`, scrolling with them) saying where what they change is kept, the setlist's
   entry or else the app, the accents always the app (`UserPreferences.beatLevels`), and that the song file stays as it
-  is; the Playing sheet's leaves with its steppers.
+  is; the Playing sheet's leaves with its steppers. Save to song ends the line while there is something to write
+  (`rememberSaveToSong`, `ui/playing`), sliding in and out, never disabled.
 - The Tempo sheet then offers a song with chords and no chart a backing made from them (`isBackingOfferedFor`, tested:
   the Backing tracks and the chords on), a `SuggestionRow` whose Add backing closes it and opens the editor on Visual
   adding backing to every section (`SongEditor.addsBacking`), one undo step; the editor's Save is the only write.

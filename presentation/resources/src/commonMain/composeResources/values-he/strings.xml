@@ -1648,6 +1648,7 @@
     <string name="song_details_tempo_backing_offer">נגנו יחד עם ליווי שנוצר מהאקורדים של השיר.</string>
     <string name="song_details_overrides_kept_setlist">השינויים נשמרים בסט־ליסט הזה. קובץ השיר נשאר כמו שהוא.</string>
     <string name="song_details_overrides_kept_app">השינויים נשמרים באפליקציה. קובץ השיר נשאר כמו שהוא.</string>
+    <string name="song_details_overrides_save">שמירה בשיר</string>
     <string name="song_details_tempo_kept_setlist">הטמפו נשמר בסט־ליסט הזה, וההדגשות באפליקציה. קובץ השיר נשאר כמו שהוא.</string>
     <string name="song_details_dock_key">טונליות</string>
     <string name="song_details_dock_key_short">סולם %1$s</string>

@@ -153,4 +153,38 @@ class SongAsPlayedTest {
         "{title: Song}\n{tempo: 110}\n[G]One\n{tempo: 30 bpm}\n[C]two\n",
         atTempo(110, "{title: Song}\n{tempo: 120}\n[G]One\n{tempo: 30 bpm}\n[C]two\n"),
     )
+
+    @Test
+    fun `the Tempo sheet’s save writes the tempo alone - its later changes scaled and the key and capo kept`() {
+        val played = assertNotNull(songAsPlayedOf(playback(transposition = 2, capo = 4, bpm = 110), guitar)?.tempoAlone())
+        assertEquals(
+            "{title: Song}\n{key: G}\n{capo: 2}\n{tempo: 110}\n[G]One [C]two\n",
+            played.applyTo("{title: Song}\n{key: G}\n{capo: 2}\n[G]One [C]two\n"),
+        )
+        assertEquals(
+            "{title: Song}\n{tempo: 110}\n[G]One\n{tempo: 55}\n[C]two\n",
+            played.applyTo("{title: Song}\n{tempo: 120}\n[G]One\n{tempo: 60}\n[C]two\n"),
+        )
+        assertNull(songAsPlayedOf(playback(transposition = 2), guitar)?.tempoAlone())
+    }
+
+    @Test
+    fun `the Playing sheet’s save moves the chords and the capo and leaves the tempo as the file has it`() {
+        val played = assertNotNull(songAsPlayedOf(playback(transposition = 2, capo = 3, bpm = 110), guitar)?.withoutTempo())
+        assertEquals("{title: Song}\n{key: A}\n{capo: 3}\n{tempo: 90}\n[A]One [D]two\n", played.applyTo("{title: Song}\n{key: G}\n{capo: 2}\n{tempo: 90}\n[G]One [C]two\n"))
+        assertNull(songAsPlayedOf(playback(bpm = 110), guitar)?.withoutTempo())
+    }
+
+    @Test
+    fun `a capo saved keeps the lines written for other instruments as they are`() {
+        val played = assertNotNull(songAsPlayedOf(playback(capo = 3).copy(capo = EffectiveCapo(fret = 3, songFret = 0)), guitar)?.withoutTempo())
+        assertEquals(
+            "{title: Song}\n{capo: 3}\n{capo-ukulele: 5}\n[G]One\n",
+            played.applyTo("{title: Song}\n{capo-ukulele: 5}\n[G]One\n"),
+        )
+        assertEquals(
+            "{title: Song}\n{capo: 3}\n{capo-ukulele: 5}\n[G]One\n",
+            played.applyTo("{title: Song}\n{capo: 1}\n{capo-ukulele: 5}\n[G]One\n"),
+        )
+    }
 }

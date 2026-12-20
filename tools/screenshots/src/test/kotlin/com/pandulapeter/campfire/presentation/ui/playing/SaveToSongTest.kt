@@ -1,0 +1,94 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.playing
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.back
+import com.pandulapeter.campfire.presentation.resources.song_details_capo_increase
+import com.pandulapeter.campfire.presentation.resources.song_details_overrides_save
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
+import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
+import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
+import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
+import com.pandulapeter.campfire.screenshots.openPlayingSheet
+import com.pandulapeter.campfire.screenshots.openSong
+import com.pandulapeter.campfire.screenshots.openTempoSheet
+import com.pandulapeter.campfire.screenshots.runAppTest
+import com.pandulapeter.campfire.screenshots.tap
+import org.jetbrains.compose.resources.StringResource
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalTestApi::class)
+internal class SaveToSongTest {
+
+    @Test
+    fun `a tempo saved from the Tempo sheet is the file’s and stays once the song is opened again`() = runAppTest {
+        openSong()
+        openTempoSheet()
+        onNode(saveToSong()).assertDoesNotExist()
+        tap(hasContentDescription(string(Res.string.song_details_tempo_increase)))
+        tap(saveToSong())
+        waitForLibrary { "{tempo: 237}" in songText() }
+        waitUntil { onAllNodes(saveToSong()).fetchSemanticsNodes().isEmpty() }
+        // The value reads as the song's own again: no reset is offered.
+        onNode(hasContentDescription(string(Res.string.song_details_tempo_reset)) and hasClickAction()).assertDoesNotExist()
+        assertEquals("237", stateOf(Res.string.song_details_tempo_increase).substringBefore(' '))
+        reopenSong()
+        openTempoSheet()
+        assertEquals("237", stateOf(Res.string.song_details_tempo_increase).substringBefore(' '))
+        onNode(saveToSong()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a transposition and a capo saved from the Playing sheet move the file’s chords and leave nothing to save`() = runAppTest {
+        val before = songText()
+        openSong()
+        openPlayingSheet()
+        onNode(saveToSong()).assertDoesNotExist()
+        tap(hasContentDescription(string(Res.string.song_details_transpose_up)))
+        tap(hasContentDescription(string(Res.string.song_details_capo_increase)))
+        tap(saveToSong())
+        waitForLibrary { songText() != before && "{capo: 1}" in songText() }
+        waitUntil { onAllNodes(saveToSong()).fetchSemanticsNodes().isEmpty() && stateOf(Res.string.song_details_transpose_up).startsWith("0 ") }
+        // Am, the song's first chord, a semitone up.
+        assertFalse("[Am]" in songText(), songText())
+        assertTrue("[A#m]" in songText() || "[Bbm]" in songText(), songText())
+        reopenSong()
+        openPlayingSheet()
+        assertTrue(stateOf(Res.string.song_details_transpose_up).startsWith("0 "), stateOf(Res.string.song_details_transpose_up))
+        onNode(saveToSong()).assertDoesNotExist()
+    }
+
+    private fun AppTestScope.saveToSong() = hasText(string(Res.string.song_details_overrides_save)) and hasClickAction()
+
+    private fun AppTestScope.songText() = File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText()
+
+    /** What a stepper reads, which its buttons carry as their state for a screen reader. */
+    private fun AppTestScope.stateOf(button: StringResource) = onNodeWithContentDescription(string(button))
+        .fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription).orEmpty()
+
+    private fun AppTestScope.reopenSong() {
+        pressBack()
+        tap(hasContentDescription(string(Res.string.back)))
+        openSong()
+    }
+}
