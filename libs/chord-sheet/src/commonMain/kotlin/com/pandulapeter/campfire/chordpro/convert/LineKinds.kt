@@ -105,10 +105,10 @@ internal object LineKinds {
     )
 
     fun of(lines: List<Rendered>, features: List<LineFeatures>, candidates: List<List<Token>?>): List<LineKind> {
-        fun isString(index: Int) = lines.getOrNull(index)?.let { isTabString(it.text.trim()) } == true
+        val strings = tabStrings(lines.map { it.text.trim() })
+        fun isString(index: Int) = strings.getOrElse(index) { false }
         val isStaff = lines.indices.map { index ->
-            val text = lines[index].text.trim()
-            (isTabString(text) || tabMarks.matches(text)) && (isString(index - 1) || isString(index + 1))
+            (isString(index) || tabMarks.matches(lines[index].text.trim())) && (isString(index - 1) || isString(index + 1))
         }
         val context = Context(lines, features, candidates, isStaff, hasStructure(lines, candidates), hasUnambiguousChords(candidates), italicComments(lines, features, candidates))
         val firstPass = lines.indices.map { index -> rules.firstNotNullOfOrNull { rule -> rule.give(context, index) }?.kind ?: LineKind.LYRIC }
@@ -330,7 +330,8 @@ internal object LineKinds {
      * print it. The B string is named `H` in a sheet written in German or Hungarian (`H|---`). The second needs the dash to touch the name and at least three dashes on the line, since a chord written
      * with dashes for its beats (`A - - -`, `E - x2`) is otherwise a staff too, two such lines a tab, its chords lost. Its
      * techniques are written as letters too: hammer-on, pull-off, bend, release, dead note, and slide (`4s5`), and as
-     * marks: an artificial harmonic (`3*`), a natural one (`<12>`), a tap (`t`), and a vibrato bar (`v`, `^`).
+     * marks: an artificial harmonic (`3*`), a natural one (`<12>`, `[12]`), a tap (`t`), a vibrato bar (`v`, `^`), and a note
+     * held (`5==`); an `o` is a repeat's dot (`|o---`).
      *
      * A string may carry a short note of its own, in parentheses inside the staff (`-0(let ring)|`) or in the margin
      * after its last bar line (`|(repeat`, `|  5x)`, `| repeat once`), as a sheet prints a repeat beside the middle
@@ -345,12 +346,32 @@ internal object LineKinds {
      * chord or word stands, and only inside a line that is a staff by every other rule: so a row of chords between bars
      * (`B | H | E`, `H7 | E`) never becomes one, and the letter, part of the staff, never says what notation a sheet is in.
      */
-    private fun isTabString(text: String) = tab.matches(capitalTechnique.replace(staffNote.replace(text, "~"), "$1h"))
+    private fun isTabString(text: String) = tab.matches(withoutNotes(text))
 
-    private val tab = Regex(
-        "^[eEaAbBdDgGhH](?:[#b])?(?:\\s*\\||-(?=(?:[^-]*-){2}))[-0-9|hpbrsxtv/\\\\~(). :*<>^]+" +
-            "(?:\\|\\s*[^|\\s][^|]{0,23})?$",
-    )
+    /** [text] with what a string carries besides its frets and techniques swapped for marks of the staff's own, see [isTabString]. */
+    private fun withoutNotes(text: String) = capitalTechnique.replace(staffNote.replace(text, "~"), "$1h")
+
+    /**
+     * Which of [texts] are strings of a tab: the named ones ([isTabString]), and those of a staff that names none, as some
+     * sites print theirs (`|--0--2--|`): four lines or more in a row, as few as an instrument has, each opening with a
+     * bar line and holding nothing but a staff's marks, which no table and no chord grid is written as.
+     */
+    private fun tabStrings(texts: List<String>): List<Boolean> {
+        val strings = texts.map(::isTabString).toMutableList()
+        var runStart = 0
+        for (index in 0..texts.size) {
+            if (index < texts.size && DASHES in texts[index] && unnamedTab.matches(withoutNotes(texts[index]))) continue
+            if (index - runStart >= FEWEST_STRINGS) (runStart until index).forEach { strings[it] = true }
+            runStart = index + 1
+        }
+        return strings
+    }
+
+    private const val DASHES = "--"
+    private const val FEWEST_STRINGS = 4
+    private const val STAFF_MARKS = "[-0-9|hpbrsxXtvo=/\\\\~(). :*<>^\\[\\]]+(?:\\|\\s*[^|\\s][^|]{0,23})?$"
+    private val tab = Regex("^[a-hA-H](?:[#b])?(?:\\s*\\||-(?=(?:[^-]*-){2}))$STAFF_MARKS")
+    private val unnamedTab = Regex("^\\|$STAFF_MARKS")
 
     private val staffNote = Regex("\\([A-Za-z][A-Za-z .]{0,15}\\)")
 

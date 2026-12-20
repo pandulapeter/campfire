@@ -642,6 +642,19 @@ class ChordSheetConverterTest {
     }
 
     @Test
+    fun `a staff naming no string is a tab from four lines on`() {
+        val staff = "|-----0---|\n|---1---1-|\n|---------|\n|-3-------|"
+        assertEquals("{start_of_tab}\n$staff\n{end_of_tab}\n", convert(staff))
+        assertTrue("{start_of_tab}" !in convert("|---------|---------|\n| Verse   | Am C    |\n|---------|---------|"))
+    }
+
+    @Test
+    fun `a string tuned to C and the marks sites write on a staff keep it whole`() {
+        val staff = "D|o--X--0==-|\nA|---X--[12]|\nF|---------o|\nC|-0-------o|"
+        assertEquals("{start_of_tab}\n$staff\n{end_of_tab}\n", convert(staff))
+    }
+
+    @Test
     fun `a heading naming no section of its own opens one around the tab under it`() {
         val result = convert(
             "[Intro]\n\ne|---0---|---3---|\nB|---1---|---1---|\n\n" +
