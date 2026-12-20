@@ -232,11 +232,21 @@ class ChordProNotationTest {
 
     @Test
     fun `the names of a staff are converted with the chords above it and back`() {
-        val text = "{sot}\n  Bb    B\ne|--0--1--|\nB|--1--2--|\n{eot}"
+        val text = "{sot}\n  Bb    Bm\ne|--0--1--|\nB|--1--2--|\n{eot}"
         val german = ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.GERMAN)
 
-        assertEquals("{sot}\n  B     H\ne|--0--1--|\nH|--1--2--|\n{eot}", german)
+        assertEquals("{sot}\n  B     Hm\ne|--0--1--|\nH|--1--2--|\n{eot}", german)
         assertEquals(text, ChordProNotation.convertText(german, ChordNotation.GERMAN, ChordNotation.STANDARD))
+    }
+
+    @Test
+    fun `a tab row of only B flat and B chords is read as hammer-ons and bends once shown in German`() {
+        // German writes these two chords with the two letters a standard chart marks its techniques with, and a row of
+        // those letters is tablature in every notation: the price of a hammer-on never turning into a B.
+        val german = ChordProNotation.convertText("{sot}\n  Bb    B\ne|--0--1--|\n{eot}", ChordNotation.STANDARD, ChordNotation.GERMAN)
+
+        assertEquals("{sot}\n  B     H\ne|--0--1--|\n{eot}", german)
+        assertEquals(german, ChordProNotation.convertText(german, ChordNotation.GERMAN, ChordNotation.STANDARD))
     }
 
     @Test
@@ -312,10 +322,10 @@ class ChordProNotationTest {
 
     @Test
     fun `the names of a staff in a file are read as standard ones whatever its chords look like`() {
-        val text = "[H]x\n{sot}\n  H\nB|--0--|\n{eot}"
+        val text = "[H]x\n{sot}\n  H7\nB|--0--|\n{eot}"
 
-        assertEquals("[B]x\n{sot}\n  B\nB|--0--|\n{eot}", ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD))
-        assertEquals(listOf("   B", "Bb|--0--|"), ChordProParser.parse("{sot}\n  H\nB|--0--|\n{eot}", ChordNotation.GERMAN).tabLines())
+        assertEquals("[B]x\n{sot}\n  B7\nB|--0--|\n{eot}", ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.STANDARD))
+        assertEquals(listOf("   B7", "Bb|--0--|"), ChordProParser.parse("{sot}\n  H7\nB|--0--|\n{eot}", ChordNotation.GERMAN).tabLines())
     }
 
     @Test
@@ -341,11 +351,32 @@ class ChordProNotationTest {
     }
 
     @Test
-    fun `a German song keeps reading its row of H in German`() {
+    fun `a German song keeps its tab row of bare H as written`() {
         assertEquals(
-            "[B7]la [Bb]lo\n{sot}\n  B\ne|--0--|\n{eot}",
+            "[B7]la [Bb]lo\n{sot}\n  H\ne|--0--|\n{eot}",
             ChordProNotation.convertText("[H7]la [B]lo\n{sot}\n  H\ne|--0--|\n{eot}", ChordNotation.STANDARD, ChordNotation.STANDARD),
         )
+    }
+
+    @Test
+    fun `a German reader saving a standard song keeps its hammer-ons and bends`() {
+        listOf("  H     H", "  H   B", "  (H)   (B)").forEach { row ->
+            val file = "[B]la [Bb]lo\n{sot}\n  B     E\n$row\ne|--7--9--|\n{eot}"
+            val shown = ChordProNotation.convertText(file, ChordNotation.STANDARD, ChordNotation.GERMAN)
+
+            assertEquals("[H]la [B]lo\n{sot}\n  H     E\n$row\ne|--7--9--|\n{eot}", shown, row)
+            assertEquals(file, ChordProNotation.convertText(shown, ChordNotation.GERMAN, ChordNotation.STANDARD), row)
+            assertEquals(row, ChordProNotation.toNotation(ChordProParser.parse(file), ChordNotation.GERMAN).tabLines()[1], row)
+        }
+    }
+
+    @Test
+    fun `German input with a tab keeps its hammer-ons and converts its chords both ways`() {
+        val typed = "[H7]la [B]lo\n{sot}\n  H7    B   H\n  H     H\ne|--7--9--|\n{eot}"
+        val file = ChordProNotation.convertText(typed, ChordNotation.GERMAN, ChordNotation.STANDARD)
+
+        assertEquals("[B7]la [Bb]lo\n{sot}\n  B7    Bb  B\n  H     H\ne|--7--9--|\n{eot}", file)
+        assertEquals(typed, ChordProNotation.convertText(file, ChordNotation.STANDARD, ChordNotation.GERMAN))
     }
 
     @Test
@@ -422,7 +453,7 @@ class ChordProNotationTest {
 
     @Test
     fun `a standard text comes back from German notation as it was`() {
-        val text = "{title: T}\n{key: Bm}\n\n[Bm]a [b]b [Bb]c [D/b]d [A#]e\n{sot}\n  Bb    B\ne|--0--3--|\n{eot}\n"
+        val text = "{title: T}\n{key: Bm}\n\n[Bm]a [b]b [Bb]c [D/b]d [A#]e\n{sot}\n  Bb    Bm\ne|--0--3--|\n{eot}\n"
         val german = ChordProNotation.convertText(text, ChordNotation.STANDARD, ChordNotation.GERMAN)
 
         assertEquals("[Hm]a [h]b [B]c [D/h]d [A#]e", german.lines()[3])

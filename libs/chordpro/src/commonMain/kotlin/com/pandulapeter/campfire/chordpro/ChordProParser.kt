@@ -229,7 +229,7 @@ public object ChordProParser {
                 hasChords = names.isNotEmpty() || (environment == TAB && ChordProTokens.isStaffLine(rawLine))
             }
             if (isLookingForNotation) {
-                isGermanNotated = !(environment == TAB && ChordProTabTransposer.isTechniqueRow(names)) && names.any(ChordProNotation::isGermanName)
+                isGermanNotated = names.any(ChordProNotation::isGermanName)
             }
         }
         transposition.finish()

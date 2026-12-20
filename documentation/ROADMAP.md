@@ -29,8 +29,6 @@ What's planned for Campfire, grouped by area.
 - **A tab in pasted plain text that writes its techniques in capitals** inside the staff (`B|--3H5P3--`) is not read as
   a tab and splits into pieces (`chord-sheet`'s `convert/LineKinds.kt` takes lowercase only); to be changed only with
   the import corpus at hand, checking that a technique row still never votes on the notation.
-- **A reader using German notation who saves a standard song** still gets a tab's hammer-on `H` written as `B` (the
-  song's chords are safe).
 
 # Improvements
 

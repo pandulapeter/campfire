@@ -184,8 +184,10 @@ public object ChordProNotation {
      *
      * Converting a text out of a notation and back into it returns it, apart from that folding of the accidentals, a
      * German `Bb`, which is read as the B flat its writer meant rather than as a double flat, and a lowercase minor
-     * taken through the Latin notation, which has no lowercase spelling to keep it in (`a` comes back as `Am`), and a
-     * placed row a longer name does not fit in, which comes back with its later chords moved, still placed.
+     * taken through the Latin notation, which has no lowercase spelling to keep it in (`a` comes back as `Am`), a
+     * placed row a longer name does not fit in, which comes back with its later chords moved, still placed, and a tab's
+     * row of only B flat and B chords, which German writes as a row of bends and hammer-ons, kept as written from then on
+     * ([ChordProTabTransposer.rewriteChordNames]).
      */
     public fun convertText(text: String, from: ChordNotation, to: ChordNotation): String {
         val written = if (from == ChordNotation.GERMAN) null else ChordProParser.parseAsWritten(text)

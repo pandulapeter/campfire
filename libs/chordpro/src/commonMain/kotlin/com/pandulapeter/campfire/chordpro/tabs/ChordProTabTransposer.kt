@@ -55,9 +55,15 @@ internal object ChordProTabTransposer {
      * Rewrites the chord names of the lines of one tab environment with [rename], leaving the tablature untouched:
      * nothing moves on the fingerboard, only the names above it are spelled differently. It is how a notation the
      * viewer prefers reaches a tab, where transposing would mean the frets instead.
+     *
+     * A row of hammer-ons and bends ([isTechniqueRow]) is tablature too, kept as written in every notation: German shows
+     * the B as `H` and the B flat as `B`, so renaming the row one way and back turns a standard chart's hammer-on into a
+     * bend and its bend into a B flat, and whether such a row was meant as chords no notation can say.
      */
     fun rewriteChordNames(lines: List<String>, rename: (String) -> String) =
-        lines.map { line -> if (ChordProTokens.isStaffLine(line)) line else rewriteChordLine(line, rename) }
+        lines.map { line -> if (ChordProTokens.isStaffLine(line) || isTechniqueLine(line)) line else rewriteChordLine(line, rename) }
+
+    private fun isTechniqueLine(line: String) = chordWords(line)?.let { words -> isTechniqueRow(words.map { it.value }) } == true
 
     /** The chord names [rewriteChordNames] would rewrite in [lines], in order. */
     fun chordNames(lines: List<String>): List<String> = buildList {
@@ -65,7 +71,7 @@ internal object ChordProTabTransposer {
     }
 
     /**
-     * Whether the chord names of one row over a staff, as [chordNames] answers them, are only the two technique letters
+     * Whether the chord names of one row over a staff, as [chordWords] answers them, are only the two technique letters
      * that are also chord names: `H`, a hammer-on, and `B`, a bend, either one in parentheses too (`(H)`, which a chord
      * name may be). Such a row says nothing about the notation a file is written in, since a standard chart marks its
      * hammer-ons with the very letter a German one names its B with.
