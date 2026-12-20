@@ -574,6 +574,23 @@ class SongBackingPlaybackTest {
     }
 
     @Test
+    fun `a pause is offered to nothing outside while the sound is covered and again once it is not`() = runTest(UnconfinedTestDispatcher()) {
+        val songBacking = songBacking()
+        val resumed = mutableListOf<String>()
+        backgroundScope.launch { songBacking.answerSessionRequests { resumed += it } }
+        songBacking.play("song.cho", text, playback, tabs = null, verse, holdsPause = true)
+        metronome.beats.emit(beat(bar = 3))
+        songBacking.pause("song.cho")
+        songBacking.setCovered(true)
+        assertEquals(HeldPauseState.NONE, pauseState)
+        metronome.request(SessionRequest.PLAY)
+        assertEquals(emptyList(), resumed, "The media session played the backing under the export screen or the tuner.")
+        songBacking.setCovered(false)
+        assertEquals(HeldPauseState.PAUSED, pauseState)
+        assertEquals(3, songBacking.paused.value?.bar)
+    }
+
+    @Test
     fun `a pause held goes with its view model`() = runTest(UnconfinedTestDispatcher()) {
         val viewModelScope = CoroutineScope(backgroundScope.coroutineContext + Job())
         val songBacking = SongBackingPlayback(scope = viewModelScope, player = player(), metronome = metronome)

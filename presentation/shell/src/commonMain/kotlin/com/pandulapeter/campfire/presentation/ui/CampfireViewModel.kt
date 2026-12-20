@@ -67,7 +67,7 @@ import com.pandulapeter.campfire.presentation.ui.tuner.TunerController
 import com.pandulapeter.campfire.tuner.api.Tuner
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
-import com.pandulapeter.campfire.presentation.ui.metronome.SoundLifetime
+import com.pandulapeter.campfire.presentation.ui.metronome.soundLifetimeOf
 import com.pandulapeter.campfire.presentation.ui.dialogs.SavedDialogRestorer
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.presentation.ui.navigation.closeScreensShowing
@@ -218,10 +218,9 @@ class CampfireViewModel(
     )
 
     /** Built before the dialog host and the navigator, as [modeEndings] is. */
-    private val soundLifetime = SoundLifetime(
-        stopSound = { metronomeController.stopSound() },
+    private val soundLifetime = soundLifetimeOf(
+        metronomeController = { metronomeController },
         stopTuner = { tunerController.stopTuner() },
-        stopPhrase = { metronomeController.phrasePlayer.stop() },
         dismissTunerSheet = { dialogHost.dismissSheet(DialogType.Tuner) },
     )
 

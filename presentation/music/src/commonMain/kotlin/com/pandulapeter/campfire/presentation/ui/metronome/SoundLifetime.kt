@@ -16,12 +16,14 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
  * Sound and listening end with what they were started on: the click with its screen, the tuner with its tab or the
  * song its sheet is over, a scale or a chord with its sheet. The view model registers [onBackStackChanged] with the navigator and
  * [onBeforeDialogChange] with the dialog host. Every stop of the click goes through [stopSound], which also ends a backing
- * still being arranged, one the engine does not carry yet.
+ * still being arranged, one the engine does not carry yet; [coverSound] says whether a sheet or screen that stopped it is
+ * up, under which nothing from outside (the media session's Play) may start it again.
  */
 class SoundLifetime(
     private val stopSound: () -> Unit,
     private val stopTuner: () -> Unit,
     private val stopPhrase: () -> Unit,
+    private val coverSound: (Boolean) -> Unit,
     private val dismissTunerSheet: () -> Unit,
 ) {
 
@@ -46,7 +48,9 @@ class SoundLifetime(
         // The export screen covers the song the click is played from as a screen of its own would, and leaves no way
         // to stop it, so it stops a click the way pushing a destination does (see navigator.updateBackStack). The tuner sheet
         // listens to the room through the audio session the click plays in, and the two never hold the audio together.
-        if (dialogType is DialogType.Export || dialogType is DialogType.Tuner) stopSound()
+        val isCovering = dialogType is DialogType.Export || dialogType is DialogType.Tuner
+        if (isCovering) stopSound()
+        if (isCovering != (previousDialog is DialogType.Export || previousDialog is DialogType.Tuner)) coverSound(isCovering)
         // The tuner sheet listens for as long as it is up and not a moment longer, as the Tuner tab does.
         if (previousDialog is DialogType.Tuner && dialogType !is DialogType.Tuner) stopTuner()
         // A scale or a chord plays only under the sheet that shows it: closed, or covered by another sheet (a chord's over
@@ -54,6 +58,18 @@ class SoundLifetime(
         if (previousDialog.playsPhrase && dialogType != previousDialog) stopPhrase()
     }
 }
+
+/**
+ * The [SoundLifetime] of [metronomeController]'s sound (the click, its backing, and the phrases) besides the tuner's, the
+ * controller read only when one is acted on, since it is built after the navigator and the dialog host this serves.
+ */
+fun soundLifetimeOf(metronomeController: () -> MetronomeController, stopTuner: () -> Unit, dismissTunerSheet: () -> Unit) = SoundLifetime(
+    stopSound = { metronomeController().stopSound() },
+    stopTuner = stopTuner,
+    stopPhrase = { metronomeController().phrasePlayer.stop() },
+    coverSound = { metronomeController().songBackingPlayback.setCovered(it) },
+    dismissTunerSheet = dismissTunerSheet,
+)
 
 /** Whether this is a sheet that plays its notes: a scale's, or a chord's, from a song or the Chords tab. */
 internal val DialogType?.playsPhrase get() = this is DialogType.Scale || this is DialogType.ChordShape || this is DialogType.ChordReference

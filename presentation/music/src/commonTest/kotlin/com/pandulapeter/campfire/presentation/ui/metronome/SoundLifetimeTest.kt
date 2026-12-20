@@ -34,6 +34,7 @@ class SoundLifetimeTest {
     private var soundStops = 0
     private var tunerStops = 0
     private var phraseStops = 0
+    private val coverings = mutableListOf<Boolean>()
 
     private fun soundLifetime(scope: CoroutineScope): Pair<Navigator, DialogHost> {
         val dialogHost = DialogHost(scope)
@@ -41,6 +42,7 @@ class SoundLifetimeTest {
             stopSound = { soundStops++ },
             stopTuner = { tunerStops++ },
             stopPhrase = { phraseStops++ },
+            coverSound = { coverings += it },
             dismissTunerSheet = { dialogHost.dismissSheet(DialogType.Tuner) },
         )
         dialogHost.addBeforeDialogChange(soundLifetime::onBeforeDialogChange)
@@ -109,6 +111,20 @@ class SoundLifetimeTest {
         dialogHost.dismissDialog()
         dialogHost.showDialog(DialogType.Tuner)
         assertEquals(stopsWhileOpen + 2, soundStops)
+    }
+
+    @Test
+    fun `the export screen and the tuner sheet cover the sound for as long as they are up`() = runTest {
+        val (navigator, dialogHost) = soundLifetime(backgroundScope)
+        navigator.updateBackStack { add(song()) }
+        dialogHost.showDialog(DialogType.Export())
+        assertEquals(true, coverings.last())
+        dialogHost.dismissDialog()
+        assertEquals(false, coverings.last())
+        dialogHost.showDialog(DialogType.Tuner)
+        assertEquals(true, coverings.last())
+        dialogHost.dismissDialog()
+        assertEquals(false, coverings.last())
     }
 
     @Test

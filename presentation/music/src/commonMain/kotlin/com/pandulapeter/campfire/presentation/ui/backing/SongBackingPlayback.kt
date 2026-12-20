@@ -231,6 +231,17 @@ class SongBackingPlayback(
     }
 
     /**
+     * Whether the export screen or the tuner sheet is up over the screen (`SoundLifetime`), which stopped the sound and
+     * leaves no way to stop it again: a pause it kept is offered to nothing outside the app meanwhile (the media session
+     * ends), and again once it is gone, if still held.
+     */
+    private var isCovered = false
+
+    fun setCovered(isCovered: Boolean) = told {
+        this.isCovered = isCovered
+    }
+
+    /**
      * Forgets a pause and the light the page holds for it, and that the song's screen holds one at all: the screen is
      * left, so an interruption ending the backing in the frames before the screen's stop reaches the engine pauses
      * nothing that screen could show, resume, or forget.
@@ -279,6 +290,7 @@ class SongBackingPlayback(
     }
 
     private fun pauseStateNow() = when {
+            isCovered -> HeldPauseState.NONE
             _paused.value != null -> HeldPauseState.PAUSED
             _held.value != null -> HeldPauseState.RESUMING
             _song.value != null && holdsPause && _tab.value == null -> HeldPauseState.KEPT
@@ -311,6 +323,7 @@ class SongBackingPlayback(
     suspend fun answerSessionRequests(resume: (fileName: String) -> Unit): Nothing = metronome.sessionRequests.collect { request ->
         when (request) {
             SessionRequest.PLAY -> {
+                if (isCovered) return@collect println("Song backing: the media session's Play came under the export screen or the tuner")
                 val pause = _paused.value ?: return@collect println("Song backing: the media session's Play found no pause")
                 println("Song backing resumed from the media session")
                 resume(pause.fileName)
