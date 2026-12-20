@@ -218,7 +218,9 @@ public object ChordProPlays {
      * first piece, and a recalled chorus with the chorus it repeats. A section holding only hidden grids, or only tabs and
      * tunes written for other instruments than the one [selectors] name, is no part of the song read, so it asks for nothing:
      * the backing is parsed from the whole file, every instrument's tabs in it, and a grid hidden is heard under the sections
-     * sung over it.
+     * sung over it. A lyric section does not say whom it is written for (`{start_of_verse-ukulele}`), so one standing in
+     * [song] is asked for whoever reads it: a caller asking for one reader parses the text they read
+     * ([ChordProConditionals.resolved]).
      */
     public fun isEverySectionPlayed(song: ChordProSong, plays: List<SongPlay>, selectors: List<String>?): Boolean {
         val sung = plays.mapNotNullTo(mutableSetOf()) { it.sung }

@@ -14,12 +14,15 @@ import com.pandulapeter.campfire.chordpro.backing.BackingPattern
 import com.pandulapeter.campfire.chordpro.backing.BackingStep
 import com.pandulapeter.campfire.chordpro.backing.BackingStyle
 import com.pandulapeter.campfire.chordpro.backing.BackingTrack
+import com.pandulapeter.campfire.chordpro.grid.ChordProBackingLength
+import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.metronome.api.model.BeatLevel
 import com.pandulapeter.campfire.metronome.api.model.MetronomeBeat
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.seconds
 
 class SongGridBackingTest {
 
@@ -137,6 +140,26 @@ class SongGridBackingTest {
         assertEquals(true, songBackingPlaysOf(ChordProParser.parse(whole), whole, tabs = null)?.isWhole)
         val spoken = whole + "\n\n{start_of_bridge}\nSpoken words\n{end_of_bridge}\n"
         assertEquals(false, songBackingPlaysOf(ChordProParser.parse(spoken), spoken, tabs = null)?.isWhole)
+    }
+
+    @Test
+    fun `a lyric section written for another instrument neither keeps a backing from being whole nor a song from having a length`() {
+        val written = text(
+            "{title: Song}", "",
+            "{start_of_grid: Verse}", "| G . . . | D . . . |", "{end_of_grid}", "",
+            "{start_of_verse}", "{x_campfire_over: Verse}", "[G]Words", "{end_of_verse}", "",
+            "{start_of_bridge-ukulele}", "Words for the ukulele", "{end_of_bridge}",
+        )
+        fun isWholeFor(vararg selectors: String): Boolean? {
+            val read = ChordProConditionals.resolved(written, selectors.toList())
+            return songBackingPlaysOf(ChordProParser.parse(read), read, tabs = null)?.isWhole
+        }
+        fun lengthFor(vararg selectors: String) =
+            ChordProBackingLength.of(ChordProParser.parse(ChordProConditionals.resolved(written, selectors.toList())), selectors.toList())
+        assertEquals(true, isWholeFor("guitar"))
+        assertEquals(8.seconds, lengthFor("guitar"))
+        assertEquals(false, isWholeFor("ukulele"))
+        assertNull(lengthFor("ukulele"))
     }
 
     @Test
