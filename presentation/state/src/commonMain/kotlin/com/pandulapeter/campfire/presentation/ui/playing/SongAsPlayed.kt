@@ -119,6 +119,24 @@ fun songAsPlayedOf(playback: SongPlayback, preferences: UserPreferences?): SongA
 /** [text] of the song file [fileName] as it goes out: rewritten where this names how it is played, else as stored. */
 fun Map<String, SongAsPlayed>.rewritten(fileName: String, text: String) = this[fileName]?.applyTo(text) ?: text
 
+/** What one sheet's Save to song writes into the song's file ([PlayingOverrides.saveIntoSong]). */
+enum class SongSavePart {
+
+    /** The Tempo sheet's: [tempoAlone]. */
+    TEMPO,
+
+    /** The Playing sheet's: [withoutTempo]. */
+    PLAYING,
+}
+
+/** What [part] writes of [playback] into its song's file, or null where the file already says it all. */
+fun songSaveOf(playback: SongPlayback, preferences: UserPreferences?, part: SongSavePart) = songAsPlayedOf(playback, preferences)?.let { asPlayed ->
+    when (part) {
+        SongSavePart.TEMPO -> asPlayed.tempoAlone()
+        SongSavePart.PLAYING -> asPlayed.withoutTempo()
+    }
+}
+
 /** What the Tempo sheet's Save to song writes into the file: the tempo alone, null where the file's own is the one played. */
 fun SongAsPlayed.tempoAlone() = tempo?.let { SongAsPlayed(semitones = 0, capo = null, tempo = it, transposition = 0, preferFlats = null) }
 

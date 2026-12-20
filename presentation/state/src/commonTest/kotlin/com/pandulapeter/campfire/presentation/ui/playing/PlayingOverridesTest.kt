@@ -26,7 +26,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /** Over a store that keeps whatever is written into it, as the preferences and the setlist files do. */
@@ -134,7 +133,7 @@ class PlayingOverridesTest {
         val overrides = overrides()
         overrides.setTempo(SONG, null, 130)
         settle()
-        overrides.saveIntoSong(song(), null, SongAsPlayed(semitones = 0, capo = null, tempo = 130, transposition = 0, preferFlats = null), emptyList())
+        overrides.saveIntoSong(SONG, null, SongSavePart.TEMPO)
         runCurrent()
         assertEquals("{title: Song}\n{tempo: 130}\n[G]One\n", songText)
         assertNull(overrides.tempos.value[SONG, null])
@@ -152,7 +151,7 @@ class PlayingOverridesTest {
         val overrides = overrides()
         overrides.setTempo(SONG, null, 130)
         settle()
-        overrides.saveIntoSong(song(), null, SongAsPlayed(semitones = 0, capo = null, tempo = 130, transposition = 0, preferFlats = null), emptyList())
+        overrides.saveIntoSong(SONG, null, SongSavePart.TEMPO)
         runCurrent()
         overrides.stepTempo(SONG, null, 1)
         settle()
@@ -171,8 +170,7 @@ class PlayingOverridesTest {
         // The shapes shown are the file's chords moved by this, G moved three down to E shapes at the third fret.
         fun shapesMove() = songPlaybackOf(songs.value.getValue(SONG), null, overrides.playingOverrides.value).let { it.soundingTransposition - it.capo.fret }
         assertEquals(-3, shapesMove())
-        val asPlayed = assertNotNull(songAsPlayedOf(songPlaybackOf(song(), null, overrides.playingOverrides.value), preferences.value)?.withoutTempo())
-        overrides.saveIntoSong(song(), null, asPlayed, emptyList())
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
         runCurrent()
         assertEquals("{title: Song}\n{capo: 3}\n{tempo: 120}\n[E]One\n", songText)
         assertEquals(0, shapesMove())
@@ -190,7 +188,7 @@ class PlayingOverridesTest {
         overrides.stepTransposition(SONG, SETLIST, 2)
         overrides.stepTransposition(SONG, null, 1)
         settle()
-        overrides.saveIntoSong(song(), SETLIST, SongAsPlayed(semitones = 2, capo = null, tempo = null, transposition = 2, preferFlats = null), emptyList())
+        overrides.saveIntoSong(SONG, SETLIST, SongSavePart.PLAYING)
         runCurrent()
         assertEquals("{title: Song}\n{tempo: 120}\n[A]One\n", songText)
         assertEquals(0, overrides.transpositions.value[SONG, SETLIST])
@@ -210,7 +208,7 @@ class PlayingOverridesTest {
         overrides.stepTransposition(SONG, null, 2)
         settle()
         isFileWritable = false
-        overrides.saveIntoSong(song(), null, SongAsPlayed(semitones = 2, capo = 2, tempo = null, transposition = 2, preferFlats = null), emptyList())
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
         settle()
         assertEquals(mapOf(SONG to 2), preferences.value.capos)
         assertEquals(mapOf(SONG to 2), preferences.value.transpositions)
@@ -224,11 +222,49 @@ class PlayingOverridesTest {
         overrides.stepTransposition(SONG, SETLIST, 2)
         settle()
         setlists.update { all -> all.map { it.copy(isArchived = true) } }
-        overrides.saveIntoSong(song(), SETLIST, SongAsPlayed(semitones = 2, capo = null, tempo = null, transposition = 2, preferFlats = null), emptyList())
+        overrides.saveIntoSong(SONG, SETLIST, SongSavePart.PLAYING)
         settle()
         assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
         assertEquals(2, setlists.value.single().entries.single().transposition)
         assertEquals(2, overrides.transpositions.value[SONG, SETLIST])
+    }
+
+    @Test
+    fun `pressed twice the chords move once`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, null, 2)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[A]One\n", songText)
+        assertEquals(emptyMap(), preferences.value.transpositions)
+    }
+
+    @Test
+    fun `saved then stepped then saved again the chords move by both`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, null, 2)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        overrides.stepTransposition(SONG, null, 1)
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[Bb]One\n", songText)
+        assertEquals(emptyMap(), preferences.value.transpositions)
+        assertEquals(0, overrides.transpositions.value[SONG, null])
+    }
+
+    @Test
+    fun `a capo saved twice where the capo keeps the key moves the shapes once`() = runTest {
+        preferences.update { it.copy(capoKeepsKey = true) }
+        val overrides = overrides()
+        overrides.stepCapo(SONG, null, 3)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        settle()
+        assertEquals("{title: Song}\n{capo: 3}\n{tempo: 120}\n[E]One\n", songText)
     }
 
     /** What the rename's use case does to the store before the screens follow: every reference moved to the new name. */

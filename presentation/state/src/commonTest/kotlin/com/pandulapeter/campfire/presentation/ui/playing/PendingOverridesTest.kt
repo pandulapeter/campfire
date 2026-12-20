@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.playing
 
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -42,8 +41,6 @@ class PendingOverridesTest {
         },
         onFailed = { failures++ },
     ).also { it.start() }
-
-    private suspend fun PendingOverrides<Int>.current() = effective.first()
 
     @Test
     fun `a value is seen at once and written once after the delay`() = runTest {

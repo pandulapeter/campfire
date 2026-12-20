@@ -46,9 +46,8 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomShe
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.sheetContainerColor
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
-import com.pandulapeter.campfire.presentation.ui.playing.songAsPlayedOf
+import com.pandulapeter.campfire.presentation.ui.playing.SongSavePart
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
-import com.pandulapeter.campfire.presentation.ui.playing.withoutTempo
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.instrument.CapoControls
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.TranspositionControls
@@ -102,8 +101,8 @@ fun PlayingSheet(
         song = song,
         isInLibrary = songs.any { it.fileName == song.fileName },
         setlistFileName = dialog.setlistFileName,
-        asPlayed = songAsPlayedOf(playback, userPreferences)?.withoutTempo(),
-        sheetName = "Playing sheet",
+        playback = playback,
+        part = SongSavePart.PLAYING,
     )
     CampfireBottomSheet(
         title = stringResource(Res.string.song_details_dock_playing),

@@ -54,9 +54,8 @@ import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
 import com.pandulapeter.campfire.presentation.ui.metronome.TempoStepper
 import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomePanelState
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
-import com.pandulapeter.campfire.presentation.ui.playing.songAsPlayedOf
+import com.pandulapeter.campfire.presentation.ui.playing.SongSavePart
 import com.pandulapeter.campfire.presentation.ui.playing.songPlaybackOf
-import com.pandulapeter.campfire.presentation.ui.playing.tempoAlone
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongTempoControl
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.rememberSongPlayingControls
@@ -112,8 +111,8 @@ fun TempoSheet(
         song = song,
         isInLibrary = songs.any { it.fileName == song.fileName },
         setlistFileName = dialog.setlistFileName,
-        asPlayed = songAsPlayedOf(playback, userPreferences)?.tempoAlone(),
-        sheetName = "Tempo sheet",
+        playback = playback,
+        part = SongSavePart.TEMPO,
     )
     val panel = rememberMetronomePanelState(metronomeController, libraryState, songTextStore)
     CampfireBottomSheet(

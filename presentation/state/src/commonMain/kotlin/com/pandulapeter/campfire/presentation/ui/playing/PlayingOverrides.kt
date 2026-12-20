@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.playing
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.selectors
 import com.pandulapeter.campfire.domain.api.setlists.UpdateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUseCase
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
@@ -39,7 +40,7 @@ import kotlinx.coroutines.sync.withLock
  */
 class PlayingOverrides(
     scope: CoroutineScope,
-    userPreferences: StateFlow<UserPreferences?>,
+    private val userPreferences: StateFlow<UserPreferences?>,
     setlists: StateFlow<List<Setlist>>,
     private val songsByFileName: StateFlow<Map<String, Song>>,
     private val songFiles: SongFileTexts,
@@ -293,9 +294,10 @@ class PlayingOverrides(
     }
 
     /**
-     * Writes how a song is played where it is opened into its file, [asPlayed] (`SongAsPlayed.applyTo`, the one rewriter of
-     * a song as played), as the player of [selectors] reads it, and takes back the overrides it wrote, so that the file
-     * says what the screen played and the song stays as it sounded. Nothing is written where the file would not then say
+     * Writes [part] of how a song is played where it is opened into its file ([songSaveOf], `SongAsPlayed.applyTo`, the one
+     * rewriter of a song as played), as the player's instrument reads it, and takes back the overrides it wrote, so that
+     * the file says what the screen played and the song stays as it sounded. What is written is worked out when the save
+     * runs, after any save before it, from what plays then: pressed twice, the second finds the file saying it all. Nothing is written where the file would not then say
      * it ([writtenInto]) or has changed since the screen read it, and nothing is taken back where the write did not land.
      *
      * The text reaches the screens on the frame it is written, the stores and the library's listing on their own time, so
@@ -303,18 +305,24 @@ class PlayingOverrides(
      * before the file is written and back again if it is not, held where it was until the file's chords show it moved;
      * the song's own key, capo, and tempo as the file now says them; and the tempo and capo overrides, equal to those,
      * removed on that frame, so that a step taken after it is one of its own.
-     *
-     * @param song The song as the screen played it, which the file has to still say.
      */
-    fun saveIntoSong(song: Song, setlistFileName: String?, asPlayed: SongAsPlayed, selectors: List<String>) =
+    fun saveIntoSong(songFileName: String, setlistFileName: String?, part: SongSavePart) =
         messageSink.launchLibraryChange("save how a song is played into its file") {
-            saveMutex.withLock { save(song = song, place = SongPlace(songFileName = song.fileName, setlistFileName = setlistFileName), asPlayed = asPlayed, selectors = selectors) }
+            saveMutex.withLock { save(place = SongPlace(songFileName = songFileName, setlistFileName = setlistFileName), part = part) }
         }
 
-    private suspend fun save(song: Song, place: SongPlace, asPlayed: SongAsPlayed, selectors: List<String>) {
-        val fileName = song.fileName
+    private suspend fun save(place: SongPlace, part: SongSavePart) {
+        val fileName = place.songFileName
+        val song = songsByFileName.value[fileName]?.let(holds::readingOf)
+        val preferences = userPreferences.value
+        val asPlayed = song?.let { songSaveOf(songPlaybackOf(it, place.setlistFileName, snapshotNow()), preferences, part) }
+        if (song == null || asPlayed == null) {
+            println("Save to song: nothing to write")
+            return
+        }
+        val selectors = preferences?.instrument?.selectors.orEmpty()
         val text = songFiles.songTexts.value[fileName] ?: songFiles.readSongText(fileName)
-        val written = text?.let { asPlayed.writtenInto(it, holds.readingOf(song), selectors) }
+        val written = text?.let { asPlayed.writtenInto(it, song, selectors) }
         if (text == null || written == null) {
             println("Save to song: nothing written, the file would not say it")
             return
@@ -337,6 +345,15 @@ class PlayingOverrides(
             messageSink.sendMessage(Message.OperationFailed)
         }
     }
+
+    /** [playingOverrides] as they are now, read from their sources rather than from the flow, which may be a turn behind. */
+    private fun snapshotNow() = PlayingOverridesSnapshot(
+        transpositions = Transpositions(holds.over(storedTranspositions.value, holds.pins.value)),
+        capos = capoOverrides.current(),
+        tempos = tempoOverrides.current(),
+        capoKeepsKey = userPreferences.value?.capoKeepsKey == true,
+        writtenSongs = holds.writtenSongs.value,
+    )
 
     /**
      * Moves the stored transposition of every place of [places] by [semitones], each held on screen where it was until

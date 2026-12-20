@@ -53,6 +53,9 @@ class PendingOverrides<T : Any>(
         pending.entries.fold(stored) { overrides, (place, value) -> overrides.with(place, value.value) }
     }
 
+    /** [effective] as it is now, for a reader that cannot wait for the flow. */
+    fun current() = pending.value.entries.fold(stored.value) { overrides, (place, value) -> overrides.with(place, value.value) }
+
     /**
      * Lets a pending value go once its write has landed and the store says the same, so that the value on screen never
      * steps back to the stored one for the frames in between.
