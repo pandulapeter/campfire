@@ -1085,6 +1085,7 @@
     <string name="backing_track_clear">Golește toți pașii</string>
     <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
     <string name="backing_swing">Swing %1$s</string>
+    <string name="backing_swing_shuffle">Shuffle</string>
     <string name="backing_swing_less">Mai puțin swing</string>
     <string name="backing_swing_more">Mai mult swing</string>
     <string name="backing_swing_straight">Drept</string>

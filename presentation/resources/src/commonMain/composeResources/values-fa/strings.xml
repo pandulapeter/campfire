@@ -1043,6 +1043,7 @@
     <string name="backing_track_clear">پاک کردن همهٔ قدم‌ها</string>
     <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
     <string name="backing_swing">سوئینگ %1$s</string>
+    <string name="backing_swing_shuffle">شافل</string>
     <string name="backing_swing_less">سوئینگ کمتر</string>
     <string name="backing_swing_more">سوئینگ بیشتر</string>
     <string name="backing_swing_straight">صاف</string>

@@ -1084,6 +1084,7 @@
     <string name="backing_track_clear">ניקוי כל הצעדים</string>
     <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
     <string name="backing_swing">סווינג %1$s</string>
+    <string name="backing_swing_shuffle">שאפל</string>
     <string name="backing_swing_less">פחות סווינג</string>
     <string name="backing_swing_more">יותר סווינג</string>
     <string name="backing_swing_straight">ישר</string>

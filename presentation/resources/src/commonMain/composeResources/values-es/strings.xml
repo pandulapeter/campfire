@@ -1033,6 +1033,7 @@
     <string name="backing_track_clear">Vaciar todos los pasos</string>
     <!-- The Backing screen's swing stepper: its value (e.g. "Swing 60%"), its buttons, and its reset to no swing. -->
     <string name="backing_swing">Swing %1$s</string>
+    <string name="backing_swing_shuffle">Shuffle</string>
     <string name="backing_swing_less">Menos swing</string>
     <string name="backing_swing_more">Más swing</string>
     <string name="backing_swing_straight">Recto</string>

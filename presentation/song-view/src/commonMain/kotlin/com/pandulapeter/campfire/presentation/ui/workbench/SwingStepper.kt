@@ -18,6 +18,7 @@ import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_swing
 import com.pandulapeter.campfire.presentation.resources.backing_swing_less
 import com.pandulapeter.campfire.presentation.resources.backing_swing_more
+import com.pandulapeter.campfire.presentation.resources.backing_swing_shuffle
 import com.pandulapeter.campfire.presentation.resources.backing_swing_straight
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_subtract
@@ -26,7 +27,8 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * The style's swing ([BackingStyle.swing]) beside its time signature: "Swing 60%", stepped by [SWING_STEP] and reset to
- * straight, each step written into the style; how far the off-beats are moved towards a triplet's long-short.
+ * straight, each step written into the style; how far the off-beats are moved towards a triplet's long-short, which is
+ * the most and is named as musicians name it, "Shuffle", so that the percentages say what they are a share of.
  */
 @Composable
 internal fun SwingStepper(
@@ -35,8 +37,8 @@ internal fun SwingStepper(
     onSwingChanged: (Int) -> Unit,
 ) = Stepper(
     modifier = modifier,
-    value = textResource(Res.string.backing_swing, swingText(swing)),
-    widestValues = listOf(textResource(Res.string.backing_swing, swingText(BackingStyle.MAX_SWING))),
+    value = if (swing == BackingStyle.MAX_SWING) stringResource(Res.string.backing_swing_shuffle) else textResource(Res.string.backing_swing, swingText(swing)),
+    widestValues = listOf(stringResource(Res.string.backing_swing_shuffle), textResource(Res.string.backing_swing, swingText(BackingStyle.MAX_SWING - SWING_STEP))),
     isDefault = swing == BackingStyle.STRAIGHT,
     decreaseIcon = painterResource(Res.drawable.ic_subtract),
     decreaseLabel = stringResource(Res.string.backing_swing_less),
