@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -116,7 +117,7 @@ internal fun DraggedSection(
  * details' play button and style chip ([SectionHeadControls]), the stop mark while the backing plays from it; on a line
  * of their own under the pill in a narrow window. Add backing, where the part plays nothing and can be given backing
  * ([backingOffer], [AddBackingMenu]), stands where its notes do, under the pill: the note naming the bars it is played
- * over takes its place once it has them.
+ * over takes its place once it has them. A right click on the head opens its sheet too, as one on a song's row opens its menu.
  */
 @Composable
 internal fun SectionHead(
@@ -142,7 +143,7 @@ internal fun SectionHead(
     SectionName(
         // As far from what comes before it as song details keeps its sections apart, and its header from its content, so
         // that a part's head never crowds the lines, grid, or comment above it, nor the bars under it.
-        modifier = Modifier.fillMaxWidth().padding(top = SECTION_GAP, bottom = HEADER_GAP).then(modifier),
+        modifier = Modifier.fillMaxWidth().padding(top = SECTION_GAP, bottom = HEADER_GAP).onContextClick(onEdit).then(modifier),
         title = title,
         passes = passes,
         // The style chip names it, and a hidden grid's is named by the chips of the parts played over it.

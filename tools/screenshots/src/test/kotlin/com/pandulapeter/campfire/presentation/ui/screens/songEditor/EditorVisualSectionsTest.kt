@@ -25,11 +25,13 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.rightClick
 import com.pandulapeter.campfire.chordpro.grid.ChordProSectionTimings
 import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -63,6 +65,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import androidx.compose.ui.geometry.Offset
 
 /**
  * Lyric sections made on the editor's Visual pane: Add section at the song's end and Add section below on a part's sheet
@@ -201,6 +204,12 @@ internal class EditorVisualSectionsTest {
         val added = text(Res.string.visual_part_repeated, string(Res.string.song_editor_section_chorus))
         val (flashed) = flashesSeenAt(hasContentDescription(text(Res.string.backing_section_edit, added)) and hasClickAction())
         assertTrue(flashed, "The repeat did not flash once the sheet had closed.")
+    }
+
+    @Test
+    fun `a right click on a part’s name opens its sheet`() = runSectionsTest {
+        onNode(hasText(SECOND) and !inSheet).performMouseInput { rightClick(Offset(height / 2f, height / 2f)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and hasText(SECOND) and inSheet).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
