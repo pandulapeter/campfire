@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.backing
 
+import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,6 +47,21 @@ class BackingLoopSungTest {
         )
         assertEquals(listOf("Kick", "Pad", "Bass"), loop.styles.map { it.name })
         assertEquals(8, loop.accompaniment.bars)
+    }
+
+    @Test
+    fun `a chorus given another style plays it at every repeat of it`() = runTest {
+        val song = listOf(
+            *styles,
+            "{start_of_grid: Chorus}", "{x_campfire_style: Pad}", "{x_campfire_hidden}", "| C . . . |", "{end_of_grid}", "",
+            "{start_of_chorus}", "[C]One", "{end_of_chorus}", "",
+            "{chorus}", "",
+            "{chorus: Last chorus}",
+        ).joinToString("\n")
+        suspend fun stylesHeard(text: String) = loopOf(text).let { loop -> loop.spans.map { loop.styles[it.styleIndex].name } }
+        assertEquals(listOf("Pad", "Pad", "Pad"), stylesHeard(song))
+        val bass = ChordProBacking.styleIn(song, "Bass")
+        assertEquals(listOf("Bass", "Bass", "Bass"), stylesHeard(BackingDraftText.withSungSectionStyle(song, ordinal = 0, style = bass, keepsStyle = true)))
     }
 
     @Test
