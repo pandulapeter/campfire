@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.metronome.api.model
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -44,5 +49,33 @@ class MediaSessionStateTest {
     fun `a stop with no pause held ends the session at once even for a plain click paused`() {
         assertEquals(MediaSessionState.ENDED, mediaSessionStateOf(paused, HeldPauseState.NONE))
         assertEquals(MediaSessionState.ENDED, mediaSessionStateOf(stopped, HeldPauseState.NONE))
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `the session follows changes of what it shows and every end but not a mix changed while playing`() = runTest(UnconfinedTestDispatcher()) {
+        val playback = MutableStateFlow<MetronomePlayback>(stopped)
+        val pause = MutableStateFlow(HeldPauseState.NONE)
+        val states = mutableListOf<MediaSessionState>()
+        val job = launch { mediaSessionStates(playback, pause).collect(states::add) }
+        playback.value = playing
+        // A fader dragged: the engine hands over a new playing state for every step.
+        playback.value = MetronomePlayback.Playing(MetronomePattern(bpm = 101))
+        playback.value = MetronomePlayback.Playing(MetronomePattern(bpm = 102))
+        pause.value = HeldPauseState.PAUSED
+        playback.value = paused
+        pause.value = HeldPauseState.NONE
+        playback.value = stopped
+        job.cancel()
+        assertEquals(
+            listOf(
+                MediaSessionState.ENDED,
+                MediaSessionState.PLAYING,
+                MediaSessionState.PAUSED,
+                MediaSessionState.ENDED,
+                MediaSessionState.ENDED,
+            ),
+            states,
+        )
     }
 }

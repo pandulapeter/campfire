@@ -34,13 +34,19 @@ object WebMetronomeNotifier : MetronomeNotifier {
             setMediaSession(
                 title = notification.title,
                 artist = notification.artist,
-                artworkUrl = notification.artwork?.let { "data:$ARTWORK_TYPE;base64,${Base64.encode(it)}" },
+                artworkUrl = notification.artwork?.let(::artworkUrlOf),
                 artworkType = ARTWORK_TYPE,
                 playbackState = if (isPaused) "paused" else "playing",
             )
         },
         clear = ::clearMediaSession,
     )
+
+    /** The picture last shown as an address and the bytes it is of, so that a pause or a resume does not encode it again. */
+    private var artworkUrl: Pair<ByteArray, String>? = null
+
+    private fun artworkUrlOf(artwork: ByteArray) = artworkUrl?.takeIf { it.first === artwork }?.second
+        ?: "data:$ARTWORK_TYPE;base64,${Base64.encode(artwork)}".also { artworkUrl = artwork to it }
 
     override fun onMetronomeNotificationChanged(notification: MetronomeNotification?) = face.onNotificationChanged(notification)
 

@@ -34,6 +34,7 @@ import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
 import com.pandulapeter.campfire.metronome.api.model.MediaSessionState
 import com.pandulapeter.campfire.metronome.api.model.mediaSessionStateOf
+import com.pandulapeter.campfire.metronome.api.model.mediaSessionStates
 import com.pandulapeter.campfire.metronome.api.pauseFromSession
 import com.pandulapeter.campfire.metronome.api.playFromSession
 import com.pandulapeter.campfire.metronome.api.stopFromSession
@@ -44,7 +45,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.mp.KoinPlatform
@@ -152,8 +152,8 @@ class CampfireMetronomeService : Service() {
         return START_NOT_STICKY
     }
 
-    /** Shows the session as [mediaSessionStateOf] has it: what waits for the holder of a pause keeps what it shows. */
-    private suspend fun followEngine() = combine(metronome.playback, metronome.pauseState, ::mediaSessionStateOf).collect { state ->
+    /** Shows the session as [mediaSessionStates] has it: what waits for the holder of a pause keeps what it shows. */
+    private suspend fun followEngine() = mediaSessionStates(metronome.playback, metronome.pauseState).collect { state ->
         when (state) {
             MediaSessionState.PLAYING -> showPlaying()
             MediaSessionState.PAUSED -> showPaused()

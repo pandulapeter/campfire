@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
 import com.pandulapeter.campfire.metronome.api.model.MediaSessionState
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.mediaSessionStateOf
+import com.pandulapeter.campfire.metronome.api.model.mediaSessionStates
 import com.pandulapeter.campfire.metronome.api.pauseFromSession
 import com.pandulapeter.campfire.metronome.api.playFromSession
 import com.pandulapeter.campfire.metronome.api.stopFromSession
@@ -25,7 +26,6 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -68,7 +68,7 @@ class IosMetronomeNotifier(private val metronome: Metronome) : MetronomeNotifier
     private var artwork: Pair<ByteArray, MPMediaItemArtwork?>? = null
 
     init {
-        scope.launch { combine(metronome.playback, metronome.pauseState, ::mediaSessionStateOf).collect(face::onStateChanged) }
+        scope.launch { mediaSessionStates(metronome.playback, metronome.pauseState).collect(face::onStateChanged) }
     }
 
     override fun onMetronomeNotificationChanged(notification: MetronomeNotification?) = face.onNotificationChanged(notification)

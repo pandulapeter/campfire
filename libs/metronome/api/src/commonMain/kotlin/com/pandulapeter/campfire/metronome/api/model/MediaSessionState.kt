@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.metronome.api.model
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+
 /** What the platform's media session shows, see [mediaSessionStateOf]. */
 public enum class MediaSessionState {
 
@@ -36,3 +40,13 @@ public fun mediaSessionStateOf(playback: MetronomePlayback, pause: HeldPauseStat
     pause == HeldPauseState.KEPT -> MediaSessionState.WAITING
     else -> MediaSessionState.ENDED
 }
+
+/**
+ * What the media session shows ([mediaSessionStateOf]) as the engine's [playback] and the holder's [pause] change, the one
+ * flow every platform's session follows. A state is passed on only when it differs from the one before, since the engine
+ * hands over a new playing state for every change of its mix (a fader dragged, a part muted, a backing edited) and each
+ * would draw the whole session again (on Android its notification, posted at a rate the system limits); an end alone is
+ * passed on every time, as a stop is what ends a session that may have been started again since the last one.
+ */
+public fun mediaSessionStates(playback: Flow<MetronomePlayback>, pause: Flow<HeldPauseState>): Flow<MediaSessionState> =
+    combine(playback, pause, ::mediaSessionStateOf).distinctUntilChanged { old, new -> old == new && new != MediaSessionState.ENDED }

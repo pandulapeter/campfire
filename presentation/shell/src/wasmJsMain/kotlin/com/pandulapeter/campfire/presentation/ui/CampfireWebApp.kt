@@ -18,7 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
-import com.pandulapeter.campfire.metronome.api.model.mediaSessionStateOf
+import com.pandulapeter.campfire.metronome.api.model.mediaSessionStates
 import com.pandulapeter.campfire.metronome.api.pauseFromSession
 import com.pandulapeter.campfire.metronome.api.playFromSession
 import com.pandulapeter.campfire.metronome.api.stopFromSession
@@ -131,7 +131,7 @@ fun CampfireWebApp(
     // The composition stops collecting while the tab is hidden (Compose moves the lifecycle to CREATED), and a hidden tab
     // is when the browser's media controls are used: the session follows the engine itself, as Android's service does.
     LaunchedEffect(metronome) {
-        combine(metronome.playback, metronome.pauseState, ::mediaSessionStateOf).collect(WebMetronomeNotifier::onSessionStateChanged)
+        mediaSessionStates(metronome.playback, metronome.pauseState).collect(WebMetronomeNotifier::onSessionStateChanged)
     }
     BrowserZoomEffect(viewModel)
     BrowserThemeColorEffect(viewModel)
