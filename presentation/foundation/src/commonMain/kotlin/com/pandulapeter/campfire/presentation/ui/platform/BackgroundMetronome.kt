@@ -25,6 +25,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 fun interface MetronomeNotifier {
 
     fun onMetronomeNotificationChanged(notification: MetronomeNotification?)
+
+    /**
+     * The app's icon in the colors of the system, a small square JPEG, for [MetronomeNotification.artwork] while the theme is
+     * the system's: those colors are known only as it runs, so no file holds it. Null where the system has none to take.
+     */
+    suspend fun systemColorLogo(): ByteArray? = null
 }
 
 /**

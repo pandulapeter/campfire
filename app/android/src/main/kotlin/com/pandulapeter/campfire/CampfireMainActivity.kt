@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.importing.ImportServiceStarter
 import com.pandulapeter.campfire.presentation.ui.CampfireAndroidApp
 import com.pandulapeter.campfire.presentation.ui.platform.SetlistWidgetPinner
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportWork
+import com.pandulapeter.campfire.metronome.AndroidMetronomeNotifier
 import com.pandulapeter.campfire.metronome.CampfireMetronomeService
 import com.pandulapeter.campfire.shortcuts.LauncherShortcutPublisher
 import com.pandulapeter.campfire.shortcuts.appLinksToOpen
@@ -68,6 +69,7 @@ class CampfireMainActivity : ComponentActivity() {
 
     private val widgetFiles by lazy { WidgetFilesImpl(context = applicationContext) }
     private val widgetPlacement by lazy { WidgetPlacementImpl(context = applicationContext) }
+    private val metronomeNotifier by lazy { AndroidMetronomeNotifier(context = applicationContext) }
 
     /**
      * Google Drive's sign-in consent, a screen of Play services' own: registered with the activity, so a result that
@@ -118,11 +120,7 @@ class CampfireMainActivity : ComponentActivity() {
                 appLinks = appLinksToOpen,
                 syncNotifier = syncServiceStarter::onSyncNotificationChanged,
                 importNotifier = importServiceStarter::onImportNotificationChanged,
-                metronomeNotifier = { notification ->
-                    // Nothing is done for a click that ended: the service follows the engine itself, since this activity
-                    // may be gone by then.
-                    if (notification != null) CampfireMetronomeService.start(context = this, notification = notification)
-                },
+                metronomeNotifier = metronomeNotifier,
                 onAppReady = { isAppReady = true },
                 onAppIconChanged = { themeColor ->
                     appIconColor = themeColor
