@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalLayoutDirection
 import com.pandulapeter.campfire.presentation.ui.components.rememberRetainedScrollState
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
@@ -129,10 +131,18 @@ internal fun SettingsTabPager(
             state = pagerState,
             beyondViewportPageCount = tabs.size - 1,
             key = { tabs[it] },
-        ) {
+        ) { index ->
             // A page at the end of its scroll would hand a trackpad's vertical swipe to the pager, which turns pages by
-            // the swipe's sideways drift.
-            Box(modifier = Modifier.fillMaxSize().holdingVerticalWheelScrolls(), propagateMinConstraints = true) { page(tabs[it]) }
+            // the swipe's sideways drift. Every page is composed and placed, so Tab and Shift+Tab past the open page's
+            // ends would go on into another one's rows, the pager turning to it under the keyboard: focus enters only the
+            // page being headed for, and leaves the open one for the tab row or the chrome instead.
+            Box(
+                modifier = Modifier.fillMaxSize()
+                    .holdingVerticalWheelScrolls()
+                    .focusProperties { onEnter = { if (index != pagerState.targetPage) cancelFocusChange() } }
+                    .focusGroup(),
+                propagateMinConstraints = true,
+            ) { page(tabs[index]) }
         }
     }
 }
