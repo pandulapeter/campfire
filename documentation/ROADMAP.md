@@ -22,7 +22,14 @@ What's planned for Campfire, grouped by area.
 - **Typing in long songs on the web**: letters can change places on slow computers, as they also did before 6.1.0: a
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
-  (`app/web/CLAUDE.md`). What 6.1.0 does in Safari and on an iPhone is untried (`type_in_a_browser.mjs`).
+  (`app/web/CLAUDE.md`). Safari on a Mac and on an iPhone (simulator) keeps every letter, line break, and Backspace in
+  order in a song of 2,000 lines.
+- **An iPhone's suggestions and autocorrection on the web**: a suggestion tapped above the keyboard, or a word iOS
+  corrects on a space, stays as it was typed, and what is typed next can land in the wrong place, inside a chord too.
+  Safari gives the new word in the edit's `dataTransfer`, its `data` being null (`insertReplacementText`), and Compose
+  1.13 reads only `data`; it also leaves autocorrection on in fields that switch it off. Handing Compose that text as
+  `data` cured both when tried on the simulator, but it would go into `campfire-text-input`, which is ruled to grow no
+  further: the owner's decision, else a report to Compose.
 - **Compose 1.13.1, once it is released**: it fixes a crash on iOS where a text field loses focus with text still being
   composed, as Japanese and Chinese keyboards do (CMP-11242, met by about 1% of another app's users). Take it with the
   Skiko it names; the sibling crash on returning to the app (CMP-11241) waits for 1.14.
