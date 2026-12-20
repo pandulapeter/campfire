@@ -9,12 +9,10 @@
 -->
 # Plan: a per-device store of sheet music engravings
 
-**Status:** implemented and reviewed once, not landable yet. The branch is `wip/details-settle`, rebased on `main` at
-`dfeba91f82`. The last `.githooks/verify --branch` (on `e50d53fb62`) failed one UI test, which this branch adds:
-`SheetMusicReopenTest` "a tune engraved before a restart is its room from the first frame its song is opened after it
-and moves nothing". It fails about half of the time on a loaded Windows laptop. The cause is a layout race in song
-details, not in the store (see "Open before landing", 1). Nothing has been measured that would justify landing it before
-a release (see "The gate").
+**Status:** implemented and reviewed, not landable yet. The branch is `wip/details-settle`. Its restart test
+(`SheetMusicReopenTest`, "a tune engraved before a restart is its room from the first frame its song is opened after it
+and moves nothing") failed about half of the time on a layout race of `main`'s own, since fixed there (see "Open before
+landing", 1). Nothing has been measured that would justify landing it before a release (see "The gate").
 
 The branch's commits, oldest first:
 
@@ -152,30 +150,9 @@ time. Only movement in pixels is trustworthy; no timing taken there is.
 
 ## Open before landing
 
-1. **The restart UI test's race.** Seen in about half of the runs, 4 of 5 in some batches. On the open after a restart,
-   the song's text can reach the screen in the very next composition after the dock's first one. In that frame, the
-   page's `BoxWithConstraints` (`SongDetailsPage`) recomposes its content with the constraints of the previous layout:
-   `maxHeight` 456 dp, against the dock's first all-rows guess of 120 dp. It then gets 528 dp in that frame's layout
-   pass,
-   once the dock has snapped to 48 dp.
-
-   Traced and confirmed: `SongDockState` and `DockRowsBox` are already at 48 dp in that composition, and
-   `PagesAbovePreviewBar`'s constraints say 456 and then 528. The settled height and grid decided in the 456 pass are
-   replaced in the 528 pass, and the sections glide (gap 610 → 414 px over 22 frames). A `println` inside
-   `SectionGlides.follow` makes the race vanish (0 of 5 failures), so trace with a lighter touch.
-
-   Tried and not kept:
-   - making `DockDp.snapped` a snapshot state;
-   - clearing it only for its own target.
-   Neither changed the failure rate measurably.
-
-   Likely fixes to evaluate:
-   - Have the page ignore the composition pass whose constraints predate the dock snap. For example, decide
-     `SettledViewport`'s first height in the layout pass rather than at `remember` time.
-   - Or have `SectionGlides` take the previous grid only from a pass that was placed.
-
-   This race exists on `main` too, wherever a song's text arrives right after the dock's first composition (the glide
-   after a cold start). The branch's test only exposes it.
+1. **The restart UI test's race: fixed on `main`** (`RemeasuredWithDock.kt`, guarded by `LateSongTextTest`). It was
+   `main`'s own: where the song's text arrived on the frame the enter transition first moves, the pages were measured in
+   the room the dock left before, and only then again with its new height.
 2. Batch reads (`loadEngravings(keys)` over `FileStorage.readTexts`) through source, repository and use case, for
    `readFirstFrameFacts`. On OPFS, each tune is now one `getFile()` per key.
 3. Show B1's test failing on a revert of commit 4 (swap `deviceNotation.engine` back to the stored renderer in

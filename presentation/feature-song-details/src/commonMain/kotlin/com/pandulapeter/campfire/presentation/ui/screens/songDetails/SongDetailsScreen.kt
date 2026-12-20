@@ -225,7 +225,7 @@ fun SongDetailsScreen(
         val baseBottom = (contentPadding.calculateBottomPadding() - dock.height - if (hasPagerControls) contentPadding.calculateBottomPadding() else 0.dp).coerceAtLeast(0.dp)
         val metronome = rememberDockMetronome(holders.metronomeController, holders.libraryState, holders.songTextStore)
         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f).remeasuredWithDock(dock.height)) {
                 PagesAbovePreviewBar(
                     modifier = Modifier.weight(1f).fillMaxWidth().readAfterDock(),
                     baseBottom = baseBottom,

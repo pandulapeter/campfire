@@ -28,10 +28,6 @@ What's planned for Campfire, grouped by area.
   lock). Never reproduced on a Mac, so why is not known. The two no longer run at once, and an install that left nothing
   fails at once and is retried (`build.gradle.kts`, `gradlew_retrying.sh`): drop this line once a few weeks of runs
   show neither the missing package nor "yarn ended without installing".
-- **A song opened right after a start can still glide into place**: where its text reaches the screen in the
-  composition after the dock's first one, the page is laid out once against the dock's first guess (456 dp against
-  528 dp on a phone) and its sections then glide. On `main` today; traced, not fixed, with the likely fixes in
-  [sheet-music-cache.md](plans/sheet-music-cache.md) ("Open before landing", 1).
 
 # Improvements
 
@@ -48,8 +44,8 @@ What's planned for Campfire, grouped by area.
   Measure what they are lost to, do that work before the tap or off the frame, and show a loading state in the
   content area only where a slow open is foreseen. Plan: [song-first-open.md](plans/song-first-open.md)
 - **Sheet music kept between opens**: a tune engraved once is read back the next time instead of engraved again.
-  Written and reviewed on the branch `wip/details-settle`, not landed: its gain was never timed on a quiet machine,
-  and its restart test fails on the bug above about half of the time. Plan: [sheet-music-cache.md](plans/sheet-music-cache.md)
+  Written and reviewed on the branch `wip/details-settle`, not landed: its gain was never timed on a quiet
+  machine. Plan: [sheet-music-cache.md](plans/sheet-music-cache.md)
 - **A song's length from its backing, the rest**: a song with an `abc` tune gets no calculated length (its bars are
   not handed to the count: the owner's call whether a tune's length counts), auto-scroll still paces by a written
   `{duration}` only, and the import's preview does not show it.
