@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -128,5 +129,15 @@ class ChordProChartCopyTest {
         assertTrue(ChordProChartCopy.mayHoldGrid("{SOG: Intro}\n| G |"))
         assertTrue(ChordProChartCopy.mayHoldGrid("{Start_Of_Grid}"))
         assertFalse(ChordProChartCopy.mayHoldGrid("{title: Soggy}\n[G]Words"))
+        assertFalse(ChordProChartCopy.mayHoldGrid("{comment: start_of_grid}\nstart_of_grid"))
+    }
+
+    @Test
+    fun `a grid whose name stands apart from its brace is copied too`() {
+        listOf("{ sog}", "{\tStart_of_grid: Intro}", "{\\\n  start_of_grid}").forEach { start ->
+            val song = "{title: A}\n$start\n| G |\n{end_of_grid}"
+            assertTrue(ChordProChartCopy.mayHoldGrid(song), start)
+            assertNotNull(chartOf(song), start)
+        }
     }
 }

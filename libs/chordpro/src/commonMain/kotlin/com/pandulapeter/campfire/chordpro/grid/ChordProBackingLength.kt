@@ -64,7 +64,7 @@ public object ChordProBackingLength {
      * tune, which this module does not hear. A cheap look at the text, so that a scan parses no other file for it.
      */
     public fun mayHaveLength(text: String): Boolean = ChordProChartCopy.mayHoldGrid(text) ||
-        ChordProVocabulary.mayHold(text, "start_of_tab") || ChordProVocabulary.mayHold(text, "{sot")
+        ChordProVocabulary.mayHold(text, "start_of_tab") || ChordProVocabulary.mayHold(text, "sot")
 
     /** Each tab of [song] the reader of [selectors] sees that the file plays at its place, as a play at its place. */
     private fun tabPlaysOf(song: ChordProSong, selectors: List<String>): List<SongPlay> {

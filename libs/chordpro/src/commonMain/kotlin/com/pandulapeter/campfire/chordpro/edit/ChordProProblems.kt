@@ -31,7 +31,6 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
-import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TIME
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TUNE
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
@@ -112,7 +111,7 @@ public object ChordProProblems {
         grid?.end()
         backing.end()
         StyleReferenceProblems.addTo(problems, directives, knownStyles)
-        if (tabPlayer != null && (ChordProVocabulary.mayHold(text, TAB) || ChordProVocabulary.mayHold(text, SHORT_TAB_START))) {
+        if (tabPlayer != null && (ChordProVocabulary.mayHold(text, TAB_START) || ChordProVocabulary.mayHold(text, SHORT_TAB_START))) {
             TabProblems.addTo(problems, text, lineStarts, tabPlayer)
         }
         return problems.sortedBy { it.range.first }
@@ -193,6 +192,7 @@ public object ChordProProblems {
     }
 
     private const val CHORUS = "chorus"
+    private const val TAB_START = "start_of_tab"
     private const val SHORT_TAB_START = "sot"
     private const val DEFAULT_BEATS = 4
 }

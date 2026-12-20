@@ -27,7 +27,7 @@ public object ChordProChartCopy {
      * Whether [text] may hold a grid, found by a case-blind search for the directives opening one, so that a caller walking
      * many files reads [chartOf] only for those that may.
      */
-    public fun mayHoldGrid(text: String): Boolean = ChordProVocabulary.mayHold(text, "start_of_grid") || ChordProVocabulary.mayHold(text, "{sog")
+    public fun mayHoldGrid(text: String): Boolean = ChordProVocabulary.mayHold(text, "start_of_grid") || ChordProVocabulary.mayHold(text, "sog")
 
     /**
      * The chart [text] holds as a text of its own, or null where it holds no grid with a line: the song's key (its
