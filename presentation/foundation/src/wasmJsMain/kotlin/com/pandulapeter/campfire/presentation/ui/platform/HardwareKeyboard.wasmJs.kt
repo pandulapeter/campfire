@@ -16,9 +16,14 @@ import kotlin.js.ExperimentalWasmJsInterop
 
 actual val isAppleKeyboard = isApplePlatform()
 
-// A browser cannot say whether a keyboard is attached, so the page goes by its input as the rest of it does.
+// A browser cannot say whether a keyboard is attached, so the page goes by its pointer: a mouse or a trackpad as the
+// first one means a computer, a laptop with a touchscreen too, which the page otherwise treats as a touch device.
 @Composable
-actual fun rememberHasHardwareKeyboard() = isDesktopPlatform
+actual fun rememberHasHardwareKeyboard() = isDesktopPlatform || hasFinePrimaryPointer
+
+private val hasFinePrimaryPointer = isPrimaryPointerFine()
+
+private fun isPrimaryPointerFine(): Boolean = js("window.matchMedia('(pointer: fine)').matches")
 
 private fun isApplePlatform(): Boolean = js(
     """/mac|iphone|ipad|ipod/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '')"""
