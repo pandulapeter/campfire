@@ -55,17 +55,8 @@ internal fun withLyricsPasted(text: String, block: Int, before: Int?, pasted: St
     }
     val isChordPro = readAs != PastedAs.LYRICS
     val stanzas = PastedStanzas.stanzasOf(converted ?: lyrics).ifEmpty { return null }
-    var written = ChordProBlockLines.withLinesAdded(text, block, before, stanzas.first(), isChordPro)?.text ?: return null
-    var after = block
-    stanzas.drop(1).forEach { stanza ->
-        val section = ChordProBlockSections.withSectionInserted(written, after, VERSE, label = null) ?: return@forEach
-        val added = section.blocks.first()
-        written = ChordProBlockLines.withLinesAdded(section.text, added, before = null, stanza, isChordPro)?.text ?: section.text
-        after = added
-    }
-    return PastedLyrics(written, readAs)
+    val written = ChordProBlockLines.withLinesAdded(text, block, before, stanzas.first(), isChordPro)?.text ?: return null
+    return PastedLyrics(ChordProBlockSections.withVersesAdded(written, block, stanzas.drop(1), isChordPro)?.text ?: written, readAs)
 }
 
 private fun String.hasSections() = ChordProSongBlocks.blocksOf(this).any { it.environment != null || it.recall != null || !it.isLyricSection }
-
-private const val VERSE = "verse"

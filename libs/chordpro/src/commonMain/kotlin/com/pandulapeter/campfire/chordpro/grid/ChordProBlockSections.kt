@@ -60,6 +60,19 @@ public object ChordProBlockSections {
     }
 
     /**
+     * [text] with a verse for each of [stanzas] after the block [after], else (null) before the first, in order, a blank
+     * line between them: each stanza's lines written as [ChordProBlockLines.withLinesAdded] writes them into an empty
+     * verse inserted by [withSectionInserted], in one edit, so that the text is read once however many stanzas there are.
+     * Null where there is no stanza, or [after] names no block.
+     */
+    public fun withVersesAdded(text: String, after: Int?, stanzas: List<List<String>>, isChordPro: Boolean): SongBlockEdit? {
+        val added = stanzas.map { ChordProBlockLines.writtenLinesOf(it, isChordPro, keepsGaps = true) }.flatMapIndexed { index, lines ->
+            (if (index == 0) emptyList() else listOf("")) + VERSE_START + lines + VERSE_END
+        }.ifEmpty { return null }
+        return withBlocksAdded(text, after, added)
+    }
+
+    /**
      * [text] with the environment [lines] write (a tab's staff, a tune's header, as written) after the block [after], else
      * (null) before the first; after the song's last block it goes after everything that follows it, ending the song.
      */

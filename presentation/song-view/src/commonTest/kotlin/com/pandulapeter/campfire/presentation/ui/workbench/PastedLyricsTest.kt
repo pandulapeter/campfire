@@ -10,6 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.workbench
 
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -107,5 +110,14 @@ class PastedLyricsTest {
             val read = lyricsPasted(newSong, block = 0, before = null, pasted = pasted, notation = ChordNotation.GERMAN)!!
             assertEquals("{title: Song}\n\n{start_of_verse}\n[Bb]Paper [B7]boat\n[Bb]Drifting\n{end_of_verse}\n", read.text)
         }
+    }
+
+    @Test
+    fun `a page of stanzas pasted takes time in proportion to its length`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
+        assertTakesTimeInProportion(
+            wholeSize = 64 * 16,
+            inputOf = { size -> List(size) { "Line number $it of the page" }.joinToString("\n\n") },
+            read = { pasted -> lyricsPasted(newSong, block = 0, before = null, pasted = pasted) },
+        )
     }
 }

@@ -184,7 +184,7 @@ public object ChordProBlockLines {
         (0 until gapCount(from, direction)).flatMap { this[from + direction * it].let { gap -> gap.line..gap.lastLine } }.toSet()
 
     /** [lines] as lyric lines of a block: split at their breaks, blank ones only between others where [keepsGaps], one for a run. */
-    private fun writtenLinesOf(lines: List<String>, isChordPro: Boolean, keepsGaps: Boolean): List<String> {
+    internal fun writtenLinesOf(lines: List<String>, isChordPro: Boolean, keepsGaps: Boolean): List<String> {
         val written = mutableListOf<String>()
         lines.flatMap { it.replace("\r\n", "\n").replace('\r', '\n').split('\n') }.forEach { line ->
             val trimmed = line.trimEnd()
