@@ -10,8 +10,8 @@
 package com.pandulapeter.campfire.chordpro.syntax
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
-import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.model.GridToken
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

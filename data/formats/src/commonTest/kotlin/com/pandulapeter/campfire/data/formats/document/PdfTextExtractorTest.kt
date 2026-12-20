@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.data.formats.document
 
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
+import com.pandulapeter.campfire.testing.assertTakesTimeCapped
+import com.pandulapeter.campfire.testing.assertTakesTimeLikeItsTwin
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch

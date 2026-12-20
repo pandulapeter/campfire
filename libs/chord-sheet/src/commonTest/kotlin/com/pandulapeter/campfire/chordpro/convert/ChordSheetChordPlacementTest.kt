@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.chordpro.convert
 
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

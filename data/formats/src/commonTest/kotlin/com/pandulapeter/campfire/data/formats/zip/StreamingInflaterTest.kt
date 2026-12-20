@@ -9,9 +9,9 @@
  */
 package com.pandulapeter.campfire.data.formats.zip
 
-import com.pandulapeter.campfire.data.formats.document.TIMED_TEST_TIMEOUT
-import com.pandulapeter.campfire.data.formats.document.assertTakesTimeInProportion
 import com.pandulapeter.campfire.data.model.hashing.Sha256
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin

@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.data.formats.zip
 
-import com.pandulapeter.campfire.data.formats.document.assertTakesTimeInProportion
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

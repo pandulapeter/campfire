@@ -39,8 +39,6 @@ What's planned for Campfire, grouped by area.
 - **A first sync's downloads listing the songs folder once each**: for 3,000 songs, about 4.5 million names listed under
   the library lock. Estimated only, so nothing changes until the Mac's measured first sync shows it is worth it.
   Plan: [first-sync-listing.md](plans/first-sync-listing.md)
-- **One timing helper for the tests**: the cost-in-proportion helpers move from five hand-kept copies to one
-  `:libs:testing` module. Plan: [shared-timing-helper.md](plans/shared-timing-helper.md)
 - **Resuming a backing from Android's notification, lock screen, or headphones**: Pause there keeps the backing's place
   but ends the media session, so nothing is left to press to resume it. Keeping the session paused with a Play action
   that resumes the backing would fix it, if a paused session is wanted (`CampfireMetronomeService` has no paused state).

@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.data.formats.document
 
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
+import com.pandulapeter.campfire.testing.assertTakesTimeLikeItsTwin
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

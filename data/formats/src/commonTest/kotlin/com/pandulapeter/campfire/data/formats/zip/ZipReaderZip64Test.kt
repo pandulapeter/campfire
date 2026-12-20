@@ -9,8 +9,6 @@
  */
 package com.pandulapeter.campfire.data.formats.zip
 
-import com.pandulapeter.campfire.data.formats.document.TIMED_TEST_TIMEOUT
-import com.pandulapeter.campfire.data.formats.document.assertTakesTimeInProportion
 import com.pandulapeter.campfire.data.formats.zip.RealWriterArchives.LARGE_AFTER
 import com.pandulapeter.campfire.data.formats.zip.RealWriterArchives.LARGE_BEFORE
 import com.pandulapeter.campfire.data.formats.zip.RealWriterArchives.LARGE_ENTRY_SIZE
@@ -18,6 +16,8 @@ import com.pandulapeter.campfire.data.formats.zip.Zip64Field.COMPRESSED_SIZE
 import com.pandulapeter.campfire.data.formats.zip.Zip64Field.LOCAL_HEADER_OFFSET
 import com.pandulapeter.campfire.data.formats.zip.Zip64Field.UNCOMPRESSED_SIZE
 import com.pandulapeter.campfire.data.model.importing.ImportLimits
+import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

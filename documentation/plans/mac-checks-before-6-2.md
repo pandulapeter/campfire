@@ -13,8 +13,8 @@
 release. The 86th review (2026-12-19, on a Windows laptop) fixed about 70 findings and carried out its plans on
 `main` (a tab's `H` row, a tab's rhythm row, the 1,500-line notice, the backing's pause on interruptions, the
 metronome switch, the pinned titles, the typing cost in part, and the smaller ones named below by their commits). That laptop could not build or run anything Apple, had no sync accounts, and had no import corpus. This file holds everything you need. The owner asked for this file (2026-12-19), and live sync in
-particular. Sync was not restructured (the first sync's listing, the full device, and the shared timing helper are roadmap plans:
-`first-sync-listing.md`, `sync-device-full.md`, `shared-timing-helper.md`), but the release ships all of it.
+particular. Sync was not restructured (the first sync's listing and the full device are roadmap plans:
+`first-sync-listing.md`, `sync-device-full.md`), but the release ships all of it.
 
 ## Before you start
 

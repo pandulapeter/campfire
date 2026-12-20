@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.chordpro.model.SungOver
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProTokens
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals

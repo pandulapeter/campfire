@@ -166,8 +166,7 @@ on the summary cache only if a 3,000-song start at 4x is still several seconds o
   read). With the summary cache: a start of an unchanged library reads and parses no song, and one changed file is the
   only one read.
 - **Timed in proportion**: `loadSongs` of 3,008 songs against a sixty-fourth of them, with `assertTakesTimeInProportion`
-  (root `CLAUDE.md`, Tests). `:data:source:local:implementation` has no copy of the helper. Take it from
-  `:libs:testing` if `plans/shared-timing-helper.md` has landed, or add a copy, which that plan then moves.
+  (root `CLAUDE.md`, Tests), from `:libs:testing` as a `commonTest` dependency.
 - Step 0's Node page test (above).
 
 ## Product decisions

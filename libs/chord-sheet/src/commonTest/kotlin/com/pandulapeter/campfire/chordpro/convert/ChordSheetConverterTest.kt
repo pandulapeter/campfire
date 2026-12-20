@@ -16,6 +16,8 @@ import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentPlacement
 import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.testing.assertTakesLessThan
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -15,6 +15,9 @@ kotlin {
     // The public surface of a module every other one sees is written on purpose: a declaration says it is public.
     explicitApi()
     sourceSets {
+        commonTest.dependencies {
+            implementation(project(":libs:testing"))
+        }
         desktopTest.dependencies {
             // Reads the model's Kotlin visibility for ComposeStabilityListTest; nothing ships it.
             implementation(libs.kotlin.reflect)

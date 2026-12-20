@@ -11,7 +11,7 @@
 
 package com.pandulapeter.campfire.data.source.remote.implementation.page
 
-import com.pandulapeter.campfire.data.source.remote.implementation.assertTakesTimeInProportion
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.test.Test
 import kotlin.test.assertEquals

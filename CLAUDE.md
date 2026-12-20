@@ -84,6 +84,7 @@ app:android / desktop / ios / web     entry points, platform chrome, "open with"
     chordpro                          dependency-free ChordPro parser, transposer, chords, tabs, scales, ABC reading
       chord-sheet                     chord sheets (text, PDF, Word lines) converted into ChordPro
     page-song                         the page model: which lines of a page or document are the song
+    testing                           what tests in every layer share: timing a run against another run in the same test
     abc:api / :implementation         ABC tunes engraved by abc2svg in an embedded engine
     metronome:api / :implementation   the click engine
     tuner:api / :implementation       pitch detection, tones, mic input
@@ -223,8 +224,9 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 
 Pure logic is tested in `commonTest`, run on the desktop target; UI tests drive the whole app offscreen on the desktop
 JVM; a release is still checked by hand. Add or update tests with every change to tested logic. A test guarding
-against quadratic work compares times within its own run (its input against a sixty-fourth of it,
-`assertTakesTimeInProportion`), never with a fixed bound: the iOS simulator runs debug test binaries (`.github`).
+against quadratic work compares times within its own run (its input against a sixty-fourth of it, `:libs:testing`'s
+`assertTakesTimeInProportion`, which any module's `commonTest` may depend on), never with a fixed bound: the iOS
+simulator runs debug test binaries (`.github`).
 
 ```
 ./gradlew desktopTest                            # every module's commonTest, on the desktop target

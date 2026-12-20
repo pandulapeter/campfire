@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.data.source.remote.implementation.googleDrive
 
 import com.pandulapeter.campfire.data.model.library.LibraryCollections
-import com.pandulapeter.campfire.data.source.remote.implementation.assertTakesTimeInProportion
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

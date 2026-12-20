@@ -9,10 +9,10 @@
  */
 package com.pandulapeter.campfire.chordpro.edit
 
-import com.pandulapeter.campfire.chordpro.assertTakesTimeInProportion
 import com.pandulapeter.campfire.chordpro.edit.ChordProProblem.Kind
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabPlaybackTest
 import com.pandulapeter.campfire.chordpro.tabs.RealTabs
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -7,9 +7,8 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.data.formats.document
+package com.pandulapeter.campfire.testing
 
-import kotlin.test.fail
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.nanoseconds
@@ -20,23 +19,20 @@ import kotlin.time.measureTime
 
 /**
  * The wall-clock limit of a `runTest` that times its own work: `runTest`'s default minute is a harness limit, not a
- * performance guard, and an unoptimized iOS test binary on a busy CI runner takes minutes over such a test. What guards against the slowdown is the comparison inside the test.
+ * performance guard, and an unoptimized iOS test binary on a busy CI runner takes minutes over such a test. What guards
+ * against the slowdown is the comparison inside the test.
  */
-internal val TIMED_TEST_TIMEOUT = 30.minutes
+val TIMED_TEST_TIMEOUT = 30.minutes
 
 /**
  * Compares the time [read] takes over the input [inputOf] builds of [wholeSize] with the time it takes over one a
  * sixty-fourth as large, rather than with a fixed bound, since a CI runner is several times slower than a laptop and an
- * unoptimized test binary several times slower again: work growing with the product of two parts of a hostile document
- * (a margin's lines and the page's, a run of marks and what follows each) outgrows the reader's own work in proportion
- * to the input at the sizes these tests pick. Both inputs are built before any run is timed, since building a million
- * spans is often slower than reading them and the collections its garbage brings land on whichever run follows. Their
- * fastest runs are then compared: a shared runner's other test workers and a collection pause land on single runs, often
- * ten times slower than the rest. Even the fastest run of a linear reader over the whole there takes several times its
- * share, the small input living in the caches and the whole in memory, so the sizes lie far apart: a linear reader grows
+ * unoptimized test binary (the iOS simulator's) several times slower again. Both inputs are built before any run is
+ * timed, and their fastest runs compared. Even the fastest run of linear work over the whole takes several times its
+ * share, the small input living in the caches and the whole in memory, so the sizes lie far apart: linear work grows
  * sixty-four times, a step gone quadratic four thousand, and the bound sits between them, eight times from either.
  */
-internal inline fun <T> assertTakesTimeInProportion(wholeSize: Int, inputOf: (size: Int) -> T, read: (input: T) -> Unit) {
+inline fun <T> assertTakesTimeInProportion(wholeSize: Int, inputOf: (size: Int) -> T, read: (input: T) -> Unit) {
     assertTakesLessThan(times = 512, baseline = inputOf(wholeSize / 64), input = inputOf(wholeSize), read = read)
 }
 
@@ -48,7 +44,7 @@ internal inline fun <T> assertTakesTimeInProportion(wholeSize: Int, inputOf: (si
  * about as long, while work done before it is charged, or again at every use, grows with them, sixteen times. The bound
  * sits between, four times from either, and holds on any machine and binary, since both sides run on the same one.
  */
-internal inline fun <T> assertTakesTimeCapped(wholeSize: Int, inputOf: (size: Int) -> T, read: (input: T) -> Unit) {
+inline fun <T> assertTakesTimeCapped(wholeSize: Int, inputOf: (size: Int) -> T, read: (input: T) -> Unit) {
     assertTakesLessThan(times = 4, baseline = inputOf(wholeSize / 16), input = inputOf(wholeSize), read = read)
 }
 
@@ -58,7 +54,7 @@ internal inline fun <T> assertTakesTimeCapped(wholeSize: Int, inputOf: (size: In
  * or reads it at the twin's pace, stays within [times] the twin's time, while one that does the work the hostile input
  * asks for (billions of writes) takes thousands of times as long, on any machine and binary.
  */
-internal inline fun <T> assertTakesTimeLikeItsTwin(input: T, twin: T, times: Int, read: (input: T) -> Unit) {
+inline fun <T> assertTakesTimeLikeItsTwin(input: T, twin: T, times: Int, read: (input: T) -> Unit) {
     assertTakesLessThan(times = times, baseline = twin, input = input, read = read)
 }
 
@@ -78,7 +74,7 @@ internal inline fun <T> assertTakesTimeLikeItsTwin(input: T, twin: T, times: Int
  * A baseline quicker than the nanosecond a time is counted in is taken for one: runs the compiler has emptied read as
  * no time at all, of which no multiple is more than the input's.
  */
-internal inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, read: (input: T) -> Unit) {
+inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, read: (input: T) -> Unit) {
     val warmUp = TimeSource.Monotonic.markNow()
     for (round in 1..5) {
         timeOfOneRun { read(baseline) }
@@ -98,7 +94,7 @@ internal inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, r
         val fastestBaseline = baselineRuns.min()
         if (fastestInput < fastestBaseline.coerceAtLeast(1.nanoseconds) * times) return
         if (rounds >= 8 && started.elapsedNow() > 2.seconds || rounds >= 5 && started.elapsedNow() > 20.seconds) {
-            fail("$fastestInput for the input, $fastestBaseline for what it is compared with, of which it may take $times times")
+            throw AssertionError("$fastestInput for the input, $fastestBaseline for what it is compared with, of which it may take $times times")
         }
     }
 }
@@ -108,7 +104,7 @@ internal inline fun <T> assertTakesLessThan(times: Int, baseline: T, input: T, r
  * as a whole tick when it happens to straddle one, so a quick run is repeated until the clock reads at least twenty
  * milliseconds, and each input only as often as it needs: the small one's repetitions would take the large one minutes.
  */
-internal inline fun timeOfOneRun(run: () -> Unit): Duration {
+inline fun timeOfOneRun(run: () -> Unit): Duration {
     var repetitions = 1
     while (true) {
         val time = TimeSource.Monotonic.measureTime { repeat(repetitions) { run() } }

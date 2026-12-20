@@ -140,6 +140,7 @@ kotlin {
         commonTest.dependencies {
             implementation(project(":data:source:remote:testing"))
             implementation(libs.ktor.client.mock)
+            implementation(project(":libs:testing"))
         }
         androidMain {
             kotlin.srcDir(generateGoogleDriveKeysAndroid)
