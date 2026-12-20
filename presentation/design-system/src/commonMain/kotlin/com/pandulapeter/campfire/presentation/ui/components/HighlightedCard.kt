@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -151,7 +152,8 @@ private fun HighlightedCardText(
                     contentColor = MaterialTheme.colorScheme.inverseSurface,
                 ),
             ) {
-                Text(button)
+                // A narrow card wraps the label onto two lines, which then sit centered in the pill as one line does.
+                Text(text = button, textAlign = TextAlign.Center)
             }
         } else {
             OutlinedButton(
@@ -161,7 +163,8 @@ private fun HighlightedCardText(
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalContentColor.current),
                 border = BorderStroke(width = 1.dp, color = LocalContentColor.current),
             ) {
-                Text(button)
+                // A narrow card wraps the label onto two lines, which then sit centered in the pill as one line does.
+                Text(text = button, textAlign = TextAlign.Center)
             }
         }
     }
