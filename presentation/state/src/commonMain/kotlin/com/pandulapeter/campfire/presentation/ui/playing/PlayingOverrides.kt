@@ -23,6 +23,8 @@ import com.pandulapeter.campfire.presentation.ui.state.asState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
@@ -335,6 +337,14 @@ class PlayingOverrides(
             return
         }
         val semitones = asPlayed.transposition
+        // From the first store moved to the file written or every store moved back, nothing stops halfway: a store left
+        // moved over a file that was not would play the song in another key everywhere from then on.
+        withContext(NonCancellable) { moveIntoFile(place, text, written, selectors, semitones, asPlayed) }
+    }
+
+    /** What [save] writes once it knows what: every store moved with the file, or none of them. */
+    private suspend fun moveIntoFile(place: SongPlace, text: String, written: String, selectors: List<String>, semitones: Int, asPlayed: SongAsPlayed) {
+        val fileName = place.songFileName
         val moved = if (semitones == 0) emptySet() else moveTranspositions(placesTransposing(fileName) + place, -semitones) ?: return
         val move = SongFileMove(
             place = place,
@@ -346,21 +356,31 @@ class PlayingOverrides(
             tempo = tempoOverrides.current()[place].takeIf { asPlayed.tempo != null },
             capo = capoOverrides.current()[place].takeIf { asPlayed.capo != null },
         )
-        val isWritten = songFiles.replaceSongText(fileName = fileName, expectedText = text, text = written) {
+        val result = replaceSongText(fileName = fileName, expectedText = text, text = written) {
             holds.hold(writtenSongOf(fileName = fileName, text = written, selectors = selectors))
             holds.settle(moved, -semitones)
             if (move.tempo != null) tempoOverrides.reset(place)
             if (move.capo != null) capoOverrides.reset(place)
         }
-        if (isWritten) {
+        if (result.getOrDefault(false)) {
             println("Save to song: written")
             messageSink.sendMessage(Message.MovedToSongFile { undo(move) })
         } else {
-            println("Save to song: not written, the file changed")
+            println("Save to song: not written")
             moveTranspositions(moved, semitones)
             holds.settle(moved, 0)
+            // A write that failed says why (a full disk has its own message); one refused over a changed file says so.
+            result.exceptionOrNull()?.let { throw it }
             messageSink.sendMessage(Message.OperationFailed)
         }
+    }
+
+    /** [SongFileTexts.replaceSongText], a failure to write answered rather than thrown, so that what moved first is moved back. */
+    private suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit) = try {
+        Result.success(songFiles.replaceSongText(fileName = fileName, expectedText = expectedText, text = text, beforeShown = beforeShown))
+    } catch (exception: Exception) {
+        if (exception is CancellationException) throw exception
+        Result.failure(exception)
     }
 
     /**
@@ -375,21 +395,28 @@ class PlayingOverrides(
                 messageSink.sendMessage(Message.MoveToSongFileUndoGone)
                 return@withLock
             }
-            val moved = moveTranspositions(move.moved, move.semitones) ?: return@withLock
-            val isWritten = songFiles.replaceSongText(fileName = fileName, expectedText = move.after, text = move.before) {
-                holds.hold(writtenSongOf(fileName = fileName, text = move.before, selectors = move.selectors))
-                holds.settle(moved, move.semitones)
-                move.tempo?.let { tempoOverrides.set(move.place, it) }
-                move.capo?.let { capoOverrides.set(move.place, it) }
-            }
-            if (isWritten) {
-                println("Save to song: undone")
-            } else {
-                println("Save to song: not undone, the file changed")
-                moveTranspositions(moved, -move.semitones)
-                holds.settle(moved, 0)
-                messageSink.sendMessage(Message.MoveToSongFileUndoGone)
-            }
+            withContext(NonCancellable) { undoIntoFile(move) }
+        }
+    }
+
+    /** What [undo] writes once it holds the lock: every store moved back with the file, or none of them. */
+    private suspend fun undoIntoFile(move: SongFileMove) {
+        val fileName = move.place.songFileName
+        val moved = moveTranspositions(move.moved, move.semitones) ?: return
+        val result = replaceSongText(fileName = fileName, expectedText = move.after, text = move.before) {
+            holds.hold(writtenSongOf(fileName = fileName, text = move.before, selectors = move.selectors))
+            holds.settle(moved, move.semitones)
+            move.tempo?.let { tempoOverrides.set(move.place, it) }
+            move.capo?.let { capoOverrides.set(move.place, it) }
+        }
+        if (result.getOrDefault(false)) {
+            println("Save to song: undone")
+        } else {
+            println("Save to song: not undone")
+            moveTranspositions(moved, -move.semitones)
+            holds.settle(moved, 0)
+            result.exceptionOrNull()?.let { throw it }
+            messageSink.sendMessage(Message.MoveToSongFileUndoGone)
         }
     }
 
@@ -452,23 +479,3 @@ class PlayingOverrides(
         startSettling(scope)
     }
 }
-
-/**
- * What one Save to song changed, for its Undo ([PlayingOverrides.saveIntoSong]).
- *
- * @param before The song file's text the save replaced, written back only over [after].
- * @param selectors The instrument the file was read for, which the text written back is read for too.
- * @param semitones The transposition saved, taken off every place of [moved].
- * @param tempo The tempo override the save took back at [place], or null where it wrote no tempo.
- * @param capo The capo override the save took back at [place], or null where it wrote no capo.
- */
-private class SongFileMove(
-    val place: SongPlace,
-    val before: String,
-    val after: String,
-    val selectors: List<String>,
-    val semitones: Int,
-    val moved: Set<SongPlace>,
-    val tempo: Int?,
-    val capo: Int?,
-)

@@ -17,6 +17,9 @@ import com.pandulapeter.campfire.domain.api.preferences.UpdateUserPreferencesUse
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.state.PendingWrites
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
@@ -38,6 +41,8 @@ class PlayingOverridesTest {
     private val songText get() = texts.value.getValue(SONG)
     private var isFileWritable = true
     private var isPreferencesFailing = false
+    private var fileFailure: Exception? = null
+    private var fileGate: CompletableDeferred<Unit>? = null
 
     /** The song files, written as `SongTextStore.replaceSongText` writes them. */
     private val files = object : SongFileTexts {
@@ -46,6 +51,9 @@ class PlayingOverridesTest {
         override suspend fun readSongText(fileName: String) = texts.value[fileName]
 
         override suspend fun replaceSongText(fileName: String, expectedText: String, text: String, beforeShown: () -> Unit): Boolean {
+            // Waiting for the library's lock, then failing to write, as a full disk or a locked file does.
+            fileGate?.await()
+            fileFailure?.let { throw it }
             if (!isFileWritable || texts.value[fileName] != expectedText) return false
             beforeShown()
             texts.update { it + (fileName to text) }
@@ -53,6 +61,7 @@ class PlayingOverridesTest {
         }
     }
     private lateinit var sink: MessageSink
+    private lateinit var sinkJob: Job
 
     @Test
     fun `a library transposition stepped back to zero leaves nothing behind in the preferences`() = runTest {
@@ -317,6 +326,38 @@ class PlayingOverridesTest {
         assertEquals(Message.MoveToSongFileUndoGone, messages().last())
     }
 
+    @Test
+    fun `a file write that fails leaves every transposition and the file as they were`() = runTest {
+        setlists.value = listOf(setlist(Setlist.Entry(songFileName = SONG)), setlist(Setlist.Entry(songFileName = SONG, transposition = 5)).copy(fileName = OTHER_SETLIST))
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, null, 2)
+        settle()
+        fileFailure = IllegalStateException("The disk is full.")
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
+        assertEquals(mapOf(SONG to 2), preferences.value.transpositions)
+        assertEquals(listOf(0, 5), setlists.value.map { it.entries.single().transposition })
+        assertEquals(2, overrides.transpositions.value[SONG, null])
+        assertEquals(Message.OperationFailed, messages().last())
+    }
+
+    @Test
+    fun `a save cancelled while it waits for the file finishes what it started`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, null, 2)
+        settle()
+        val gate = CompletableDeferred<Unit>().also { fileGate = it }
+        overrides.saveIntoSong(SONG, null, SongSavePart.PLAYING)
+        runCurrent()
+        sinkJob.cancel()
+        gate.complete(Unit)
+        settle()
+        assertEquals("{title: Song}\n{tempo: 120}\n[A]One\n", songText)
+        assertEquals(emptyMap(), preferences.value.transpositions)
+        assertEquals(0, overrides.transpositions.value[SONG, null])
+    }
+
     /** The snackbar's Undo for the last Save to song. */
     private fun undoLastMove() = messages().filterIsInstance<Message.MovedToSongFile>().last().undo()
 
@@ -334,7 +375,8 @@ class PlayingOverridesTest {
     private fun messages() = sink.messageQueue.value.map { it.value }
 
     private fun TestScope.overrides(): PlayingOverrides {
-        sink = MessageSink(backgroundScope)
+        sinkJob = Job(backgroundScope.coroutineContext[Job])
+        sink = MessageSink(CoroutineScope(backgroundScope.coroutineContext + sinkJob))
         return PlayingOverrides(
             scope = backgroundScope,
             userPreferences = preferences,
