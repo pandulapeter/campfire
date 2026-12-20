@@ -26,6 +26,17 @@ What's planned for Campfire, grouped by area.
 - **CI's web build now and then cannot find `@js-joda/core`** (four times since 4 December 2026, on unrelated commits):
   most likely yarn's workspace linking, where the root package `Campfire` and `:app:web`'s `campfire` differ only in
   case. The next failure's log prints what settles it ("Compile every platform").
+- **An import cut short by Android killing the app** says nothing on the next start, though the web says it was
+  interrupted, as `ui/screens/importReport` rules for every platform; nothing is lost, and importing again skips what
+  was written.
+- **A tab in pasted plain text that writes its techniques in capitals** inside the staff (`B|--3H5P3--`) is not read as
+  a tab and splits into pieces (`chord-sheet`'s `convert/LineKinds.kt` takes lowercase only); to be changed only with
+  the import corpus at hand, checking that a technique row still never votes on the notation.
+- **A reader using German notation who saves a standard song** still gets a tab's hammer-on `H` written as `B` (the
+  song's chords are safe).
+- **Android's media card names the tempo and meter as the artist** ("by 236 BPM · 6/8", TalkBack too): System UI shows
+  the notification's text where the artist is missing, so leaving it out is not expected to help, and it reads no
+  subtitle field; to be tried on a device (`CampfireMetronomeService`).
 
 # Improvements
 
@@ -41,6 +52,14 @@ What's planned for Campfire, grouped by area.
   Plan: [first-sync-listing.md](plans/first-sync-listing.md)
 - **One timing helper for the tests**: the cost-in-proportion helpers move from five hand-kept copies to one
   `:libs:testing` module. Plan: [shared-timing-helper.md](plans/shared-timing-helper.md)
+- **Resuming a backing from Android's notification, lock screen, or headphones**: Pause there keeps the backing's place
+  but ends the media session, so nothing is left to press to resume it. Keeping the session paused with a Play action
+  that resumes the backing would fix it, if a paused session is wanted (`CampfireMetronomeService` has no paused state).
+- **The import review lists songs in the order they arrived** (a zip's own, often "Song 10" before "Song 2"), where the
+  lists sort titles with numbers by value; sorting the review by title too.
+- **The pre-commit build compiles tests for the desktop JVM only**, so a common test that compiles there but not on the
+  web or iOS reaches CI (`String(CharArray)` on 20 December 2026): compiling the changed modules'
+  `compileTestKotlinWasmJs` in `.githooks` would catch it before the commit.
 
 ## Long-term
 
