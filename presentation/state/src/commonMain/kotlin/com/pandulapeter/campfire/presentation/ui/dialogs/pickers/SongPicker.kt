@@ -18,8 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +38,9 @@ import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongPickerState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
+import com.pandulapeter.campfire.presentation.ui.search.LyricsMatch
+import com.pandulapeter.campfire.presentation.ui.search.LyricsMatches
+import com.pandulapeter.campfire.presentation.ui.search.LyricsQuery
 import com.pandulapeter.campfire.presentation.ui.search.PickerFilterOptions
 import com.pandulapeter.campfire.presentation.ui.search.songPickerMatches
 import com.pandulapeter.campfire.presentation.ui.components.checklist.CheckboxListItem
@@ -95,7 +100,6 @@ fun SongPicker(
     // the sheet opens or on every keystroke, since the search runs over every song on every character typed and the
     // sheet's first frames are its slide up.
     val pickerSongs by songPickerState.pickerSongs.collectAsStateWithLifecycle()
-    val pickableSongs = pickerSongs.list
     val filters by songPickerState.songPickerFilters.collectAsStateWithLifecycle()
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     // Only what the chips still offer narrows the list: a tag that left the library while the sheet was open would
@@ -109,12 +113,14 @@ fun SongPicker(
     val isFiltered = activeTags.isNotEmpty() || activeLanguages.isNotEmpty()
     // Several values of one group widen the list and the two groups narrow each other, which is what the songs
     // screen's filters do by default: "Hungarian or English, and Christmas".
-    val matches = remember(pickableSongs, query, activeTags, activeLanguages) {
+    val lyrics = rememberPickerLyrics(libraryState, query)
+    val matches = remember(pickerSongs, query, activeTags, activeLanguages, lyrics) {
         songPickerMatches(
-            songs = pickableSongs,
+            songs = pickerSongs.list,
             normalizedQuery = songRenderer.normalizeForSearch(query),
             activeTags = activeTags,
             activeLanguages = activeLanguages,
+            lyrics = lyrics.matches,
         )
     }
     // An entry whose file has gone missing is not listed, so it is neither unticked here nor counted as ticked.
@@ -145,7 +151,7 @@ fun SongPicker(
             noResultsText = when {
                 // Reached from an empty setlist's "Choose songs" in an empty library, which the setlists screen lists as well.
                 songs.isEmpty() -> stringResource(Res.string.songs_empty_title)
-                matches.isEmpty() && (query.isNotBlank() || isFiltered) -> stringResource(Res.string.songs_no_search_results)
+                matches.isEmpty() && (query.isNotBlank() || isFiltered) && lyrics.isAnswered -> stringResource(Res.string.songs_no_search_results)
                 else -> null
             },
             revealRowsKey = query.takeIf { it.isNotBlank() },
@@ -178,7 +184,7 @@ fun SongPicker(
                 CheckboxListItem(
                     modifier = listItemAnimation(listState),
                     title = pickableSong.song.title,
-                    description = pickableSong.song.artist.ifBlank { null },
+                    description = lyrics.matches[fileName]?.excerpt ?: pickableSong.song.artist.ifBlank { null },
                     isChecked = fileName in selectedSongFileNames,
                     coverArtUrl = pickableSong.song.coverArtUrl?.takeIf { userPreferences?.isCoverArtEnabled == true },
                     onCheckedChange = { isChecked ->
@@ -188,6 +194,25 @@ fun SongPicker(
                 )
             }
         }
+    }
+}
+
+/**
+ * What the lyrics search finds for [query], the songs whose names it finds already left out ([matches]), and whether it
+ * has answered [query] itself rather than the letters before it ([isAnswered]), which the empty list waits for.
+ */
+private class PickerLyrics(val matches: Map<String, LyricsMatch>, val isAnswered: Boolean)
+
+@Composable
+private fun rememberPickerLyrics(libraryState: LibraryState, query: String): PickerLyrics {
+    val currentQuery by rememberUpdatedState(query)
+    val lyrics by remember(libraryState) { libraryState.lyricsSearch.matchesOf(snapshotFlow { currentQuery }) }.collectAsStateWithLifecycle(LyricsMatches.None)
+    return remember(lyrics, query) {
+        val normalize = libraryState.lyricsSearch.normalizeSearchText
+        PickerLyrics(
+            matches = lyrics.withoutSongsFoundByName(normalize(query), libraryState.indexedSongs.value.search.byFileName),
+            isAnswered = lyrics.query == LyricsQuery.of(query, normalize),
+        )
     }
 }
 

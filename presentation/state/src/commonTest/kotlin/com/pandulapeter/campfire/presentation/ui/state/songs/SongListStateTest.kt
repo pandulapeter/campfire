@@ -31,6 +31,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import com.pandulapeter.campfire.domain.api.songs.GetSungLyricsUseCase
+import com.pandulapeter.campfire.domain.api.songs.SungLyrics
+import com.pandulapeter.campfire.presentation.ui.state.SongLookup
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -249,7 +254,16 @@ class SongListStateTest {
         tags = tags,
         languages = languages,
         isImporting = MutableStateFlow(false),
-        normalizeSearchText = LowercaseSearchText,
+        lyricsSearch = LyricsSearch(
+            scope = backgroundScope,
+            dispatcher = UnconfinedTestDispatcher(testScheduler),
+            songLookup = MutableStateFlow(SongLookup.Empty),
+            instrument = MutableStateFlow(UserPreferences.Instrument.GUITAR),
+            getSungLyrics = object : GetSungLyricsUseCase {
+                override fun invoke(fileNames: List<String>, instrument: UserPreferences.Instrument) = emptyFlow<SungLyrics>()
+            },
+            normalizeSearchText = LowercaseSearchText::invoke,
+        ),
         changeUserPreferences = {},
         userPreferences = userPreferences,
         randomPicksSeed = MutableStateFlow(0L),

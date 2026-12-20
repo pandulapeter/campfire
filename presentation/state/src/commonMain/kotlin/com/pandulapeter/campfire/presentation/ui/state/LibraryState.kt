@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.state
 
 import com.pandulapeter.campfire.data.model.DataState
 import com.pandulapeter.campfire.data.model.library.LibraryFileSizes
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.library.ScreenData
@@ -20,6 +21,7 @@ import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
 import com.pandulapeter.campfire.presentation.ui.components.labels.LabelsOnEverySong
 import com.pandulapeter.campfire.presentation.ui.components.labels.labelsOnEverySongOf
+import com.pandulapeter.campfire.presentation.ui.state.songs.LyricsSearch
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroups
 import com.pandulapeter.campfire.presentation.ui.search.SongSearchIndex
 import com.pandulapeter.campfire.presentation.ui.search.SongSearchSnapshot
@@ -175,6 +177,16 @@ class LibraryState(
 
     /** Shared file-name lookup for screens that resolve songs from a destination or a setlist. */
     val songsByFileName = songLookup.map { it.songsByFileName }.asState(scope, emptyMap())
+
+    /** The search through the songs' words, for the songs screen and the song picker alike. */
+    val lyricsSearch = LyricsSearch(
+        scope = scope,
+        dispatcher = Dispatchers.Default,
+        songLookup = songLookup,
+        instrument = useCases.getUserPreferences().map { it.data?.instrument ?: UserPreferences.Instrument.GUITAR },
+        getSungLyrics = useCases.getSungLyrics,
+        normalizeSearchText = normalizeSearchText::invoke,
+    )
 
     /**
      * Null until the library and its styles have actually been read and its files listed, so that the settings screen

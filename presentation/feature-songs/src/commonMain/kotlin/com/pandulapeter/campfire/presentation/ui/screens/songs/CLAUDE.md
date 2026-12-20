@@ -16,6 +16,8 @@ The songs screen.
   collapsed first row as a scroll offset. `ListTopFade` treats leading collapsed header slots as zero scroll distance.
 - An open search runs the sections together, so cards fill the columns a section's last row left open; the Selection
   group loses its header too and keeps the divider.
+- **The search finds lyrics too** (`LyricsSearch`) from three letters, after every song found by name; no tier for
+  words scattered over a song (no line to show). Its lyrics are read as a search starts and kept in memory, never stored.
 - **The top left card in sight stays where it is on screen** as the search opens and closes; closing unscrolled over the
   same songs puts it back where it was, a trip to another tab meanwhile included (the opening is held in `SongListState`
   beside the scroll position). A random pick there gives way to the first card after the picks. Cards coming into sight

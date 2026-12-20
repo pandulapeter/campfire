@@ -15,9 +15,11 @@ import com.pandulapeter.campfire.data.model.style.LibraryStyle
 import com.pandulapeter.campfire.data.model.style.StyleOrigin
 import com.pandulapeter.campfire.data.model.style.StoredBackingDraft
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.backing.GetBackingDraftUseCase
 import com.pandulapeter.campfire.domain.api.backing.SaveBackingDraftUseCase
+import com.pandulapeter.campfire.domain.api.preferences.GetUserPreferencesUseCase
 import com.pandulapeter.campfire.domain.api.styles.DeleteStyleUseCase
 import com.pandulapeter.campfire.domain.api.styles.GetStyleUseCase
 import com.pandulapeter.campfire.domain.api.styles.GetStylesUseCase
@@ -27,6 +29,7 @@ import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.library.LoadScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.library.SongFilter
 import com.pandulapeter.campfire.domain.api.songs.CreateSongFromTextUseCase
+import com.pandulapeter.campfire.domain.api.songs.GetSungLyricsUseCase
 import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import com.pandulapeter.campfire.presentation.ui.metronome.ClickDecisions
@@ -202,6 +205,12 @@ class BackingStylesTest {
         },
         createSongFromText = object : CreateSongFromTextUseCase {
             override suspend fun invoke(text: String) = error("Not used")
+        },
+        getSungLyrics = object : GetSungLyricsUseCase {
+            override fun invoke(fileNames: List<String>, instrument: UserPreferences.Instrument) = error("Not used")
+        },
+        getUserPreferences = object : GetUserPreferencesUseCase {
+            override fun invoke() = error("Not used")
         },
     )
 }

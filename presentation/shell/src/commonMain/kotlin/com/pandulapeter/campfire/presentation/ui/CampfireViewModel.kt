@@ -520,7 +520,7 @@ class CampfireViewModel(
         tags = libraryState.tags,
         languages = libraryState.languages,
         isImporting = importController.isImporting,
-        normalizeSearchText = normalizeSearchText,
+        lyricsSearch = libraryState.lyricsSearch,
         changeUserPreferences = { preferencesController.changeUserPreferences(it) },
         userPreferences = preferencesController.userPreferences,
         randomPicksSeed = randomPicksDraw.seed,

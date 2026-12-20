@@ -48,6 +48,10 @@ kotlin {
                 implementation(libs.kotlin.serialization.json)
             }
         }
+        commonTest.dependencies {
+            // The lyrics search is timed against itself, see :libs:testing.
+            implementation(project(":libs:testing"))
+        }
         desktopTest.dependencies {
             // The image tests decode and draw real bitmaps off screen and therefore need Skia's native runtime.
             implementation(compose.desktop.currentOs)

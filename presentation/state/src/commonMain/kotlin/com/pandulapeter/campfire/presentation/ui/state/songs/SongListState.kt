@@ -24,10 +24,11 @@ import com.pandulapeter.campfire.data.model.song.tagKey
 import com.pandulapeter.campfire.domain.api.library.ScreenData
 import com.pandulapeter.campfire.domain.api.library.SongFilter
 import com.pandulapeter.campfire.domain.api.library.SongSection
-import com.pandulapeter.campfire.domain.api.text.NormalizeSearchTextUseCase
 import com.pandulapeter.campfire.presentation.ui.components.Placeholder
 import com.pandulapeter.campfire.presentation.ui.components.ScrollPosition
 import com.pandulapeter.campfire.presentation.ui.components.SearchState
+import com.pandulapeter.campfire.presentation.ui.search.LyricsMatch
+import com.pandulapeter.campfire.presentation.ui.search.LyricsQuery
 import com.pandulapeter.campfire.presentation.ui.search.SearchableSong
 import com.pandulapeter.campfire.presentation.ui.search.rankSongs
 import com.pandulapeter.campfire.presentation.ui.state.SavedStateStore.Companion.SONGS_SEARCH_KEY
@@ -49,6 +50,8 @@ import kotlinx.coroutines.launch
  *
  * @param mutableSongFilter The filter, shared with [LibraryState], which builds the library from it.
  * @param isImporting Whether an import is running, which an empty library is waiting for.
+ * @param lyricsSearch What finds the songs by their words, which come after the ones found by their names, and the
+ *   folding the names are searched with.
  * @param changeUserPreferences See [PreferencesController.changeUserPreferences].
  * @param randomPicksSeed What the random picks are drawn with, see [RandomPicksDraw].
  */
@@ -61,7 +64,7 @@ class SongListState(
     private val tags: StateFlow<List<Tag>>,
     private val languages: StateFlow<List<SongLanguage>>,
     isImporting: StateFlow<Boolean>,
-    private val normalizeSearchText: NormalizeSearchTextUseCase,
+    private val lyricsSearch: LyricsSearch,
     private val changeUserPreferences: (UserPreferences.() -> UserPreferences) -> Unit,
     userPreferences: StateFlow<UserPreferences?>,
     randomPicksSeed: StateFlow<Long?>,
@@ -110,24 +113,32 @@ class SongListState(
         songsSearch.activeQuery,
         userPreferences.map { RandomPicksPreferences.of(it) }.distinctUntilChanged(),
         randomPicksSeed,
-    ) { indexed, query, randomPicksPreferences, seed ->
-        val normalizedQuery = normalizeSearchText(query)
+        lyricsSearch.matchesOf(songsSearch.activeQuery),
+    ) { indexed, query, randomPicksPreferences, seed, lyrics ->
+        val normalizedQuery = lyricsSearch.normalizeSearchText(query)
+        // The matches for the letters before the last one stay until the new ones arrive, a moment later: taken out
+        // meanwhile, their cards would go and come back with every letter typed.
+        val lyricsMatches = lyrics.withoutSongsFoundByName(normalizedQuery, indexed.search.byFileName)
+        val groups = songGroupsFor(
+            sections = indexed.sections,
+            filtered = indexed.search.filtered,
+            normalizedQuery = normalizedQuery,
+            lyricsMatches = lyricsMatches,
+            randomPicksSeed = seed?.takeIf { randomPicksPreferences.isEnabled && indexed.isLibraryRead },
+            isRandomPicksQuestionAsked = !randomPicksPreferences.isQuestionAnswered,
+        )
         // The picks are a draw over the whole library, and a first read publishes it in growing batches: drawn from
         // each, they would be swapped under the reader as each larger batch arrived.
         SongGroups(
             filterKey = "$normalizedQuery|${indexed.filterKey}",
             orderKey = "$normalizedQuery|${indexed.orderKey}",
-            groups = songGroupsFor(
-                sections = indexed.sections,
-                filtered = indexed.search.filtered,
-                normalizedQuery = normalizedQuery,
-                randomPicksSeed = seed?.takeIf { randomPicksPreferences.isEnabled && indexed.isLibraryRead },
-                isRandomPicksQuestionAsked = !randomPicksPreferences.isQuestionAnswered,
-            ),
+            groups = groups,
             isLibraryRead = indexed.isLibraryRead,
             areRandomPicksAwaited = randomPicksPreferences.isAwaited && !indexed.isLibraryRead && normalizedQuery.isEmpty(),
             librarySongCount = indexed.search.byFileName.size,
             filteredSongCount = indexed.search.filtered.size,
+            lyricsMatches = lyricsMatches,
+            areLyricsAwaited = groups.isEmpty() && normalizedQuery.isNotEmpty() && lyrics.query != LyricsQuery.of(query, lyricsSearch.normalizeSearchText),
         )
     }.flowOn(Dispatchers.Default).asState(
         scope,
@@ -142,10 +153,11 @@ class SongListState(
      * The list carries the counts it was built from, and while it is behind the library ([isListBehind]) the
      * placeholder keeps the value it had: the list is put together on another dispatcher and lands frames after the
      * library, and a placeholder answering for the old list in between would say "no songs match" as the first songs
-     * arrive, or that the library is empty as an import into an empty one ends.
+     * arrive, or that the library is empty as an import into an empty one ends. So it does while the lyrics are still
+     * searched for a query no name answers, which would otherwise say that nothing matches just before something does.
      */
     val songsPlaceholder = combine(screenData, songGroups, isImporting) { screenData, songGroups, isImporting -> Triple(screenData, songGroups, isImporting) }
-        .filterNot { (screenData, songGroups, _) -> isListBehind(screenData = screenData, listedCount = songGroups.librarySongCount) { it.unfilteredSongs.size } }
+        .filterNot { (screenData, songGroups, _) -> isListBehind(screenData = screenData, listedCount = songGroups.librarySongCount) { it.unfilteredSongs.size } || songGroups.areLyricsAwaited }
         .map { (screenData, songGroups, isImporting) -> songListPlaceholder(screenData = screenData, songGroups = songGroups, isImporting = isImporting) }
         .asState(scope, Placeholder.LOADING)
 
@@ -206,7 +218,7 @@ class SongListState(
 /**
  * What the song list shows for [normalizedQuery]: the [sections] as they are when there is nothing to search for, led
  * by the [randomPicks] of their songs for [randomPicksSeed] (none while it is null, the picks switched off), and
- * otherwise the ranked matches of [filtered] as one headerless group. The decision is made on the normalized query
+ * otherwise the ranked matches of [filtered], the songs [lyricsMatches] found included, as one headerless group. The decision is made on the normalized query
  * rather than on the typed one, since a query of punctuation, symbols or emoji alone folds to nothing and would
  * otherwise "rank" the whole list in its own order, without its headers.
  *
@@ -217,6 +229,7 @@ internal fun songGroupsFor(
     sections: List<SongSection>,
     filtered: List<SearchableSong>,
     normalizedQuery: String,
+    lyricsMatches: Map<String, LyricsMatch> = emptyMap(),
     randomPicksSeed: Long?,
     isRandomPicksQuestionAsked: Boolean,
 ): List<SongGroup> = if (normalizedQuery.isEmpty()) {
@@ -226,7 +239,7 @@ internal fun songGroupsFor(
     }
     listOfNotNull(picksGroup) + sections.map { SongGroup(header = SongGroupHeader.Section(it.header), songs = it.songs) }
 } else {
-    rankSongs(filtered, normalizedQuery).takeIf { it.isNotEmpty() }?.let { listOf(SongGroup(header = null, songs = it)) }.orEmpty()
+    rankSongs(filtered, normalizedQuery, lyricsMatches).takeIf { it.isNotEmpty() }?.let { listOf(SongGroup(header = null, songs = it)) }.orEmpty()
 }
 
 /**

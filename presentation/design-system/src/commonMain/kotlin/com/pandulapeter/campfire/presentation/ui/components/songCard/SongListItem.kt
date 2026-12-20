@@ -66,6 +66,8 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 import com.pandulapeter.campfire.presentation.mapper.timeSignatureOrDefault
 import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
 import kotlin.time.Duration
+import androidx.compose.animation.togetherWith
+import com.pandulapeter.campfire.presentation.ui.components.AnimatedContentOnChange
 
 /**
  * @param index The song's zero-based place in the setlist it is listed in, drawn one-based in a column in front of the
@@ -78,6 +80,8 @@ import kotlin.time.Duration
  * @param shouldShowChords False with the Chords switch off, where the row says nothing about chords at all: not the
  *   key, and not the "Lyrics only" marker either, which only tells this song from the others while the others are
  *   showing chords.
+ * @param lyricsExcerpt The words a search found the song by, where its name is not what it was found by. Drawn in place of
+ *   the key, the tempo, and the duration, so that the card keeps its height and says why it is listed.
  * @param duration The song's duration, where the list's cards show it (`SongCardOptions`), even with the
  *   chords switched off.
  * @param labelsOnEverySong The tags and languages the row leaves off, because every song in the library carries
@@ -115,6 +119,7 @@ fun SongListItem(
     indexDigits: Int = 1,
     key: String? = null,
     tempo: Int? = null,
+    lyricsExcerpt: String? = null,
     shouldShowChords: Boolean = true,
     duration: Duration? = null,
     labelsOnEverySong: LabelsOnEverySong,
@@ -137,28 +142,14 @@ fun SongListItem(
     // Worked out before the row is laid out rather than inside it, because it is also one of the things that decide
     // whether the row has a line under the title at all: a song written in the app carries no artist, no language and no tag,
     // and its key is then the only thing there is to put under the title.
-    val note = when {
-        !shouldShowChords -> null
-
-        !song.hasChords -> SongListItemNote(
-            text = stringResource(Res.string.songs_lyrics_only),
-            isEmphasized = false,
-        )
-
-        !key.isNullOrBlank() -> SongListItemNote(
-            text = key,
-            isEmphasized = true,
-            description = textResource(Res.string.songs_key, key),
-        )
-
-        else -> null
-    }
+    val note = chordsNoteOf(song = song, key = key).takeIf { shouldShowChords }
     val timeSignature = song.timeSignatureOrDefault.takeUnless { it == TimeSignature.COMMON_TIME }
     val tempoNote = tempo?.let { tempoNoteOf(tempo = it, timeSignature = timeSignature) }
     // Only a narrow window's cards run out of room for the time signature, and a card there composes both.
     val shortTempoNote = tempo?.takeIf { timeSignature != null && isNarrowSongCardWindow }?.let { tempoNoteOf(tempo = it, timeSignature = null) }
+    val hasDetails = lyricsExcerpt != null || note != null || tempoNote != null || displayedDuration != null
     val hasArtist = song.artist.isNotBlank()
-    val isArtistDrawn = hasArtist && (isArtistShown || (note == null && tempoNote == null && displayedDuration == null))
+    val isArtistDrawn = hasArtist && (isArtistShown || !hasDetails)
     // Remembered, so that a row composed again with the same song hands the same lists on and the labels under it skip.
     val languages = remember(song.languages, labelsOnEverySong, shouldShowLabels) {
         if (shouldShowLabels) song.languages.filterNot { it in labelsOnEverySong.languages } else emptyList()
@@ -185,19 +176,23 @@ fun SongListItem(
                 ListItemHeadline(title = song.title)
             },
             supportingContent = if (!hasArtist) null else ({ SongCardArtist(artist = song.artist, isDrawn = isArtistDrawn) }),
-            detailsContent = if (note == null && tempoNote == null && displayedDuration == null) {
-                null
-            } else {
+            detailsContent = if (!hasDetails) null else {
                 {
-                    SongCardDetails(
-                        note = note,
-                        tempo = tempoNote,
-                        shortTempo = shortTempoNote,
-                        duration = displayedDuration,
-                    )
+                    AnimatedContentOnChange(targetState = lyricsExcerpt, transitionSpec = { fadeIn() togetherWith fadeOut() }) { excerpt ->
+                        if (excerpt != null) {
+                            SongCardLyrics(excerpt)
+                        } else {
+                            SongCardDetails(
+                                note = note,
+                                tempo = tempoNote,
+                                shortTempo = shortTempoNote,
+                                duration = displayedDuration,
+                            )
+                        }
+                    }
                 }
             },
-            isThreeLine = isArtistDrawn && (note != null || tempoNote != null || displayedDuration != null),
+            isThreeLine = isArtistDrawn && hasDetails,
             labelsContent = if (languages.isEmpty() && tags.isEmpty()) {
                 null
             } else {
@@ -254,6 +249,33 @@ private fun SongCardArtist(
         Box(modifier = Modifier.semantics { text = AnnotatedString(artist) })
     }
 }
+
+/** What the details line says about the song's chords: the [key] they sound in, or that it has none; null where it names no key. */
+@Composable
+private fun chordsNoteOf(song: Song, key: String?) = when {
+    !song.hasChords -> SongListItemNote(
+        text = stringResource(Res.string.songs_lyrics_only),
+        isEmphasized = false,
+    )
+
+    !key.isNullOrBlank() -> SongListItemNote(
+        text = key,
+        isEmphasized = true,
+        description = textResource(Res.string.songs_key, key),
+    )
+
+    else -> null
+}
+
+/** The line of the lyrics a search found the song by, in the style of the details it stands in place of. */
+@Composable
+private fun SongCardLyrics(excerpt: String) = Text(
+    text = excerpt,
+    style = nameStyle(excerpt, MaterialTheme.typography.labelMedium),
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+)
 
 /**
  * The tempo a song is played at, as a number of its own rather than a second emphasized value next to the key: the key

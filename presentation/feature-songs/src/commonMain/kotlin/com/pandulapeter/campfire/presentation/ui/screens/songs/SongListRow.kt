@@ -50,6 +50,8 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.navigation.Navigator
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongSelection
+import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.presentation.ui.search.LyricsMatch
 
 /**
  * One song of the song list: its card, which opens it, or ticks it in the selection mode, and the menu hanging from it.
@@ -69,6 +71,7 @@ internal fun SongListRow(
     cardPadding: PaddingValues,
     topFade: ListTopFade,
     playingOverrides: PlayingOverridesSnapshot,
+    lyricsMatch: LyricsMatch?,
     cardOptions: SongCardOptions,
     labelsOnEverySong: LabelsOnEverySong,
     isArtistShown: Boolean,
@@ -103,6 +106,7 @@ internal fun SongListRow(
         cardPadding = cardPadding,
         key = key,
         tempo = tempo.bpm.takeIf { cardOptions.isTempoShown },
+        lyricsExcerpt = remember(lyricsMatch) { lyricsMatch?.excerpt },
         shouldShowChords = cardOptions.shouldShowChords,
         duration = song.shownDuration?.takeIf { cardOptions.isDurationShown },
         coverArtUrl = song.coverArtUrl?.takeIf { cardOptions.isCoverArtEnabled },

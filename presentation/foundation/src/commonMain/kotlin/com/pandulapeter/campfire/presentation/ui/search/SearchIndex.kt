@@ -76,15 +76,16 @@ class SongSearchIndex(private val normalize: (String) -> String) {
  * The songs that answer [query], best first: a title that starts with it, then an artist that does, then any other
  * title or artist match, and last a song found by one of its tags alone - a tag is shared by a whole shelf of songs, so
  * a query that names one song and also happens to be part of a tag would otherwise have that song buried somewhere in
- * the shelf. Ties keep the order of the list.
+ * the shelf. Songs that only their [lyrics] answer for come after every one of those, the ones holding the query as a
+ * phrase before the ones holding its words in one line. Ties keep the order of the list.
  *
- * Runs on every keystroke over the whole library. The three ranking keys have only eight combinations, so each match is
+ * Runs on every keystroke over the whole library. The ranks are few ([SEARCH_RANK_COUNT]), so each match is
  * dropped into its bucket as it is found instead of the matches being sorted afterwards.
  */
-fun rankSongs(songs: List<SearchableSong>, query: String): List<Song> {
+fun rankSongs(songs: List<SearchableSong>, query: String, lyrics: Map<String, LyricsMatch> = emptyMap()): List<Song> {
     val buckets = Array(SEARCH_RANK_COUNT) { mutableListOf<Song>() }
     for (song in songs) {
-        val rank = searchRank(title = song.title, artist = song.artist, tags = song.tags, query = query) ?: continue
+        val rank = searchRank(song.title, song.artist, song.tags, query, lyrics[song.song.fileName]) ?: continue
         buckets[rank] += song.song
     }
     return buildList { for (rank in buckets.indices.reversed()) addAll(buckets[rank]) }
@@ -92,15 +93,18 @@ fun rankSongs(songs: List<SearchableSong>, query: String): List<Song> {
 
 /**
  * [rankSongs]' bucket for a song with these folded fields, higher being better, or null where [query] does not find
- * it. Shared with the song picker ([songPickerMatches]), so that the same search over the same library answers the
+ * it, neither in them nor, as [lyricsMatch], in its lyrics. Shared with the song picker ([songPickerMatches]), so that the same search over the same library answers the
  * same way in both places.
  */
-internal fun searchRank(title: String, artist: String, tags: List<String>, query: String): Int? {
+internal fun searchRank(title: String, artist: String, tags: List<String>, query: String, lyricsMatch: LyricsMatch?): Int? {
     val titleHit = title.contains(query)
     val artistHit = artist.contains(query)
-    if (!titleHit && !artistHit && tags.none { it.contains(query) }) return null
-    return (if (title.startsWith(query)) 4 else 0) + (if (artist.startsWith(query)) 2 else 0) + (if (titleHit || artistHit) 1 else 0)
+    if (!titleHit && !artistHit && tags.none { it.contains(query) }) return lyricsMatch?.let { if (it.isPhrase) 1 else 0 }
+    return LYRICS_RANK_COUNT + (if (title.startsWith(query)) 4 else 0) + (if (artist.startsWith(query)) 2 else 0) + (if (titleHit || artistHit) 1 else 0)
 }
 
-/** How many values [searchRank] has: its three keys have eight combinations. */
-internal const val SEARCH_RANK_COUNT = 8
+/** The lowest ranks: a song found by its lyrics alone, by the words in one line and by the phrase. */
+private const val LYRICS_RANK_COUNT = 2
+
+/** How many values [searchRank] has: the three keys of what names a song have eight combinations. */
+internal const val SEARCH_RANK_COUNT = LYRICS_RANK_COUNT + 8

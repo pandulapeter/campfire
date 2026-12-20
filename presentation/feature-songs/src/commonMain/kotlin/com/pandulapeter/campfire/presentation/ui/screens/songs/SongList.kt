@@ -312,7 +312,7 @@ internal fun SongList(
                                 itemKey = itemKey,
                                 cardPadding = songCardPadding(group.leadingGap + songIndex, columnCount),
                                 topFade = topFade,
-                                playingOverrides = playingOverrides,
+                                playingOverrides = playingOverrides, lyricsMatch = songGroups.lyricsMatches[song.fileName],
                                 cardOptions = cardOptions,
                                 labelsOnEverySong = labelsOnEverySong,
                                 isArtistShown = isArtistShown || song.artist != song.filedArtist,

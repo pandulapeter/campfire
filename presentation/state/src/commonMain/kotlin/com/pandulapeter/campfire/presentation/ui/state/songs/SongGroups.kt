@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.songs
 
+import com.pandulapeter.campfire.presentation.ui.search.LyricsMatch
+
 /**
  * The song list with the filter, the sort and the query it was built for: two equal lists for two filters are two
  * values. The song list keeps a tapped row in place once the list built for [filterKey] arrives, and with the key read
@@ -26,6 +28,8 @@ package com.pandulapeter.campfire.presentation.ui.state.songs
  * @param librarySongCount The songs in the library the list was built from, and [filteredSongCount] those of them the
  * filters let through, before the search: counted in the same pass as [groups], so that the placeholder tells its empty
  * states apart by the list alone and never pairs it with a library that is newer.
+ * @param lyricsMatches What the songs found by their lyrics alone were found by, which their cards show.
+ * @param areLyricsAwaited Whether nothing is listed for a query whose search through the lyrics has not answered yet.
  */
 data class SongGroups(
     val filterKey: String,
@@ -35,6 +39,8 @@ data class SongGroups(
     val areRandomPicksAwaited: Boolean,
     val librarySongCount: Int,
     val filteredSongCount: Int,
+    val lyricsMatches: Map<String, LyricsMatch> = emptyMap(),
+    val areLyricsAwaited: Boolean = false,
 ) {
 
     /** The songs listed, by file name, in the list's order and each once: what Select all ticks. */

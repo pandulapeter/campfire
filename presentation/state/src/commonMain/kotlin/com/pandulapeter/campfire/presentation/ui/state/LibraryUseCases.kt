@@ -19,10 +19,12 @@ import com.pandulapeter.campfire.domain.api.styles.SaveStyleUseCase
 import com.pandulapeter.campfire.domain.api.library.GetScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.library.LoadScreenDataUseCase
 import com.pandulapeter.campfire.domain.api.songs.CreateSongFromTextUseCase
+import com.pandulapeter.campfire.domain.api.preferences.GetUserPreferencesUseCase
+import com.pandulapeter.campfire.domain.api.songs.GetSungLyricsUseCase
 import org.koin.core.annotation.Factory
 
 /**
- * The use cases [LibraryState] reads the library and its styles with, those the Backing screen's draft and Edit
+ * The use cases [LibraryState] reads the library, its styles, and its songs' words for whoever plays with, those the Backing screen's draft and Edit
  * backing's working text are kept on the device with, and those its style is saved into the library with and a library
  * style renamed or deleted with (`BackingStyles`), which the view model passes on as one.
  */
@@ -38,4 +40,6 @@ class LibraryUseCases(
     val renameStyle: RenameStyleUseCase,
     val deleteStyle: DeleteStyleUseCase,
     val createSongFromText: CreateSongFromTextUseCase,
+    val getSungLyrics: GetSungLyricsUseCase,
+    val getUserPreferences: GetUserPreferencesUseCase,
 )
