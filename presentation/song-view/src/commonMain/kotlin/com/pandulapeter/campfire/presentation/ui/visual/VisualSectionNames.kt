@@ -55,14 +55,17 @@ internal fun VisualSectionNames(
             },
         )
     }
+    val onPicked = { picked: SectionKind ->
+        picks++
+        onRenamed(picked.environment, block.label?.takeUnless { sectionKindOf(it, names) != null })
+    }
     SectionKindChips(
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
         selected = kind,
         names = names,
-        onSelected = { picked ->
-            picks++
-            onRenamed(picked.environment, block.label?.takeUnless { sectionKindOf(it, names) != null })
-        },
+        onSelected = onPicked,
+        // A label that only spells the kind ("chorus", as a pasted song may head it) goes as it does for another kind.
+        onSelectedAgain = { if (kind != null && sectionKindOf(block.label, names) == kind) onPicked(kind) },
     )
 }
 

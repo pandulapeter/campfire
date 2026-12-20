@@ -207,6 +207,15 @@ internal class EditorVisualSectionsTest {
     }
 
     @Test
+    fun `the chip of the kind a part already is clears a label that only spells it`() = runSectionsTest(LOWERCASE_CHORUS) {
+        openSheetOf("chorus")
+        tap(hasText(string(Res.string.song_editor_section_chorus)) and hasClickAction() and inSheet)
+        closeSheet()
+        save()
+        assertTrue("\n{start_of_chorus}\n" in songFile().readText(), songFile().readText())
+    }
+
+    @Test
     fun `a right click on a part’s name opens its sheet`() = runSectionsTest {
         onNode(hasText(SECOND) and !inSheet).performMouseInput { rightClick(Offset(height / 2f, height / 2f)) }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasSetTextAction() and hasText(SECOND) and inSheet).fetchSemanticsNodes().isNotEmpty() }

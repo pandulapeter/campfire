@@ -24,7 +24,8 @@ import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableC
 
 /**
  * Every [SectionKind] as a chip, [selected] marked, in one radio group with whatever [trailing] adds after them (the
- * Backing section sheet's own name). A kind picked again changes nothing.
+ * Backing section sheet's own name). A kind picked again is told apart ([onSelectedAgain]), as it changes nothing but what
+ * a caller has of its own to set right by it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -33,6 +34,7 @@ fun SectionKindChips(
     selected: SectionKind?,
     names: Map<SectionKind, String>,
     onSelected: (SectionKind) -> Unit,
+    onSelectedAgain: () -> Unit = {},
     trailing: @Composable () -> Unit = {},
 ) = FlowRow(
     modifier = modifier.fillMaxWidth().selectableGroup(),
@@ -43,7 +45,7 @@ fun SectionKindChips(
         SelectableChip(
             isSelected = kind == selected,
             role = Role.RadioButton,
-            onClick = { if (kind != selected) onSelected(kind) },
+            onClick = { if (kind != selected) onSelected(kind) else onSelectedAgain() },
         ) { contentColor -> Text(text = names[kind].orEmpty(), style = MaterialTheme.typography.labelLarge, color = contentColor) }
     }
     trailing()
