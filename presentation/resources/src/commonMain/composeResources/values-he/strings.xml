@@ -1770,6 +1770,7 @@
     <string name="settings_sync_failed_unknown">הסנכרון לא הושלם.</string>
     <string name="settings_sync_failed_remote_full">תיקיית הענן מלאה, ולכן אי אפשר להעלות אליה עוד. פנו בה מקום וסנכרנו שוב.</string>
     <string name="settings_sync_failed_local_full">המכשיר הזה מלא, ולכן אי אפשר להוריד אליו עוד. פנו בו מקום וסנכרנו שוב.</string>
+    <string name="settings_sync_files_did_not_fit">חלק מהקבצים לא נכנסו למכשיר הזה. פנו בו מקום וסנכרנו שוב.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">קובץ אחד לא סונכרן: %2$s</item>
         <item quantity="two">שני קבצים לא סונכרנו. ביניהם: %2$s</item>

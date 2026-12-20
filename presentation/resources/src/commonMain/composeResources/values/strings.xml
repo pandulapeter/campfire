@@ -1720,6 +1720,7 @@
     <string name="settings_sync_failed_unknown">The sync did not finish.</string>
     <string name="settings_sync_failed_remote_full">The cloud folder is full, so nothing more can be uploaded. Free up some space there and sync again.</string>
     <string name="settings_sync_failed_local_full">This device is full, so nothing more can be downloaded. Free up some space on it and sync again.</string>
+    <string name="settings_sync_files_did_not_fit">Some files did not fit on this device. Free up some space on it and sync again.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">One file could not be synced: %2$s</item>
         <item quantity="other">%1$d files could not be synced. Among them: %2$s</item>

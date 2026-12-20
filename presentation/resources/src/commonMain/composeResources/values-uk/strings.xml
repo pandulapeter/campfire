@@ -1773,6 +1773,7 @@
     <string name="settings_sync_failed_unknown">Синхронізацію не завершено.</string>
     <string name="settings_sync_failed_remote_full">Хмарна папка заповнена, тому більше нічого не можна вивантажити. Звільни там місце і синхронізуй ще раз.</string>
     <string name="settings_sync_failed_local_full">Цей пристрій заповнений, тому більше нічого не можна завантажити. Звільни на ньому місце і синхронізуй ще раз.</string>
+    <string name="settings_sync_files_did_not_fit">Деякі файли не вмістилися на цьому пристрої. Звільни на ньому місце і синхронізуй ще раз.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Не вдалося синхронізувати %1$d файл: %2$s</item>
         <item quantity="few">Не вдалося синхронізувати %1$d файли. Серед них: %2$s</item>

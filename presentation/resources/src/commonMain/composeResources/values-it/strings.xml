@@ -1710,6 +1710,7 @@
     <string name="settings_sync_failed_unknown">La sincronizzazione non è stata completata.</string>
     <string name="settings_sync_failed_remote_full">La cartella cloud è piena, quindi non si può caricare altro. Libera un po\' di spazio e sincronizza di nuovo.</string>
     <string name="settings_sync_failed_local_full">Questo dispositivo è pieno, quindi non si può scaricare altro. Libera un po\' di spazio e sincronizza di nuovo.</string>
+    <string name="settings_sync_files_did_not_fit">Alcuni file non sono entrati in questo dispositivo. Libera un po\' di spazio e sincronizza di nuovo.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Impossibile sincronizzare un file: %2$s</item>
         <item quantity="other">Impossibile sincronizzare %1$d file, tra cui: %2$s</item>

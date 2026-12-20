@@ -1709,6 +1709,7 @@
     <string name="settings_sync_failed_unknown">A szinkronizálás nem fejeződött be.</string>
     <string name="settings_sync_failed_remote_full">A felhőmappa megtelt, így több fájl nem tölthető fel. Szabadíts fel helyet, majd szinkronizálj újra.</string>
     <string name="settings_sync_failed_local_full">Ez az eszköz megtelt, így több fájl nem tölthető le. Szabadíts fel rajta helyet, majd szinkronizálj újra.</string>
+    <string name="settings_sync_files_did_not_fit">Néhány fájl nem fért el ezen az eszközön. Szabadíts fel rajta helyet, majd szinkronizálj újra.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Egy fájlt nem sikerült szinkronizálni: %2$s</item>
         <item quantity="other">%1$d fájlt nem sikerült szinkronizálni. Köztük: %2$s</item>

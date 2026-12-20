@@ -1710,6 +1710,7 @@
     <string name="settings_sync_failed_unknown">Ο συγχρονισμός δεν ολοκληρώθηκε.</string>
     <string name="settings_sync_failed_remote_full">Ο φάκελος στο cloud είναι γεμάτος, οπότε δεν χωρά τίποτα άλλο. Ελευθέρωσε χώρο εκεί και συγχρόνισε ξανά.</string>
     <string name="settings_sync_failed_local_full">Αυτή η συσκευή είναι γεμάτη, οπότε δεν χωρά τίποτα άλλο. Ελευθέρωσε χώρο σε αυτήν και συγχρόνισε ξανά.</string>
+    <string name="settings_sync_files_did_not_fit">Ορισμένα αρχεία δεν χώρεσαν σε αυτήν τη συσκευή. Ελευθέρωσε χώρο σε αυτήν και συγχρόνισε ξανά.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Ένα αρχείο δεν συγχρονίστηκε: %2$s</item>
         <item quantity="other">%1$d αρχεία δεν συγχρονίστηκαν. Ανάμεσά τους: %2$s</item>

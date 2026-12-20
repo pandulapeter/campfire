@@ -1770,6 +1770,7 @@
     <string name="settings_sync_failed_unknown">Synchronizácia sa nedokončila.</string>
     <string name="settings_sync_failed_remote_full">Priečinok v cloude je plný, takže sa už nič viac nedá nahrať. Uvoľni v ňom miesto a synchronizuj znova.</string>
     <string name="settings_sync_failed_local_full">Toto zariadenie je plné, takže sa už nič viac nedá stiahnuť. Uvoľni na ňom miesto a synchronizuj znova.</string>
+    <string name="settings_sync_files_did_not_fit">Niektoré súbory sa do tohto zariadenia nezmestili. Uvoľni na ňom miesto a synchronizuj znova.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Jeden súbor sa nepodarilo synchronizovať: %2$s</item>
         <item quantity="few">%1$d súbory sa nepodarilo synchronizovať. Medzi nimi: %2$s</item>

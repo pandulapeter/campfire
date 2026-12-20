@@ -1710,6 +1710,7 @@
     <string name="settings_sync_failed_unknown">De synchronisatie is niet voltooid.</string>
     <string name="settings_sync_failed_remote_full">De cloudmap is vol, dus er kan niets meer worden geüpload. Maak daar wat ruimte vrij en synchroniseer opnieuw.</string>
     <string name="settings_sync_failed_local_full">Dit apparaat is vol, dus er kan niets meer worden gedownload. Maak er wat ruimte vrij en synchroniseer opnieuw.</string>
+    <string name="settings_sync_files_did_not_fit">Sommige bestanden pasten niet op dit apparaat. Maak er wat ruimte vrij en synchroniseer opnieuw.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Eén bestand kon niet worden gesynchroniseerd: %2$s</item>
         <item quantity="other">%1$d bestanden konden niet worden gesynchroniseerd, waaronder: %2$s</item>

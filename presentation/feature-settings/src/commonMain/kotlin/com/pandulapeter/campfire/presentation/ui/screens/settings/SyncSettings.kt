@@ -49,6 +49,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_sync_deletions_
 import com.pandulapeter.campfire.presentation.resources.settings_sync_description
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnect
 import com.pandulapeter.campfire.presentation.resources.settings_sync_disconnecting
+import com.pandulapeter.campfire.presentation.resources.settings_sync_files_did_not_fit
 import com.pandulapeter.campfire.presentation.resources.settings_sync_files_failed
 import com.pandulapeter.campfire.presentation.resources.settings_sync_preferences_failed
 import com.pandulapeter.campfire.presentation.resources.settings_sync_failed_authorization
@@ -280,7 +281,7 @@ private fun SyncState.Connected.statusText(): String = when (val current = progr
         // both sides now. What it could not move is, and so is a file that now exists twice; with neither, the one
         // thing only the app knows is that the run did finish, and when.
         is SyncOutcome.Success -> listOfNotNull(
-            if (outcome.summary.isLocalStorageFull) stringResource(Res.string.settings_sync_failed_local_full) else null,
+            if (outcome.summary.isLocalStorageFull) stringResource(Res.string.settings_sync_files_did_not_fit) else null,
             outcome.summary.failed.takeIf { it.isNotEmpty() }?.let { failed ->
                 pluralTextResource(
                     Res.plurals.settings_sync_files_failed,

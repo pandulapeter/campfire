@@ -1720,6 +1720,7 @@
     <string name="settings_sync_failed_unknown">همگام‌سازی به پایان نرسید.</string>
     <string name="settings_sync_failed_remote_full">پوشهٔ ابری پر است، پس چیز بیشتری بارگذاری نمی‌شود. آنجا کمی فضا آزاد کنید و دوباره همگام‌سازی کنید.</string>
     <string name="settings_sync_failed_local_full">این دستگاه پر است، پس چیز بیشتری دانلود نمی‌شود. کمی فضا روی آن آزاد کنید و دوباره همگام‌سازی کنید.</string>
+    <string name="settings_sync_files_did_not_fit">بعضی از فایل‌ها در این دستگاه جا نشدند. کمی فضا روی آن آزاد کنید و دوباره همگام‌سازی کنید.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">%1$d فایل همگام‌سازی نشد: %2$s</item>
         <item quantity="other">%1$d فایل همگام‌سازی نشدند. از جمله: %2$s</item>

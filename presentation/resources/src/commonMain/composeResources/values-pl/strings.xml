@@ -1763,6 +1763,7 @@
     <string name="settings_sync_failed_unknown">Synchronizacja nie została ukończona.</string>
     <string name="settings_sync_failed_remote_full">Folder w chmurze jest pełny, więc nie można już nic wysłać. Zwolnij tam trochę miejsca i zsynchronizuj ponownie.</string>
     <string name="settings_sync_failed_local_full">To urządzenie jest pełne, więc nie można już nic pobrać. Zwolnij na nim trochę miejsca i zsynchronizuj ponownie.</string>
+    <string name="settings_sync_files_did_not_fit">Niektóre pliki nie zmieściły się na tym urządzeniu. Zwolnij na nim trochę miejsca i zsynchronizuj ponownie.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Nie udało się zsynchronizować jednego pliku: %2$s</item>
         <item quantity="other">Nie udało się zsynchronizować %1$d plików. Wśród nich: %2$s</item>

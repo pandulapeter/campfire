@@ -1773,6 +1773,7 @@
     <string name="settings_sync_failed_unknown">Sincronizarea nu s-a încheiat.</string>
     <string name="settings_sync_failed_remote_full">Dosarul din cloud este plin, așa că nu se mai poate încărca nimic. Eliberează spațiu acolo și sincronizează din nou.</string>
     <string name="settings_sync_failed_local_full">Acest dispozitiv este plin, așa că nu se mai poate descărca nimic. Eliberează spațiu pe el și sincronizează din nou.</string>
+    <string name="settings_sync_files_did_not_fit">Unele fișiere nu au încăput pe acest dispozitiv. Eliberează spațiu pe el și sincronizează din nou.</string>
     <plurals name="settings_sync_files_failed">
         <item quantity="one">Un fișier nu a putut fi sincronizat: %2$s</item>
         <item quantity="few">%1$d fișiere nu au putut fi sincronizate. Printre ele: %2$s</item>

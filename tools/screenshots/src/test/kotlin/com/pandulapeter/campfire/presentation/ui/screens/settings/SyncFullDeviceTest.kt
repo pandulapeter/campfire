@@ -18,7 +18,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncSummary
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_library
-import com.pandulapeter.campfire.presentation.resources.settings_sync_failed_local_full
+import com.pandulapeter.campfire.presentation.resources.settings_sync_files_did_not_fit
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.connectedSyncFakesOffering
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -39,7 +39,7 @@ internal class SyncFullDeviceTest {
             tap(hasText(string(Res.string.settings)) and hasClickAction())
             tap(hasText(string(Res.string.settings_library)) and hasClickAction())
 
-            onNode(hasText(string(Res.string.settings_sync_failed_local_full), substring = true) and hasText("backing.mp3", substring = true)).assertExists()
+            onNode(hasText(string(Res.string.settings_sync_files_did_not_fit), substring = true) and hasText("backing.mp3", substring = true)).assertExists()
         }
     }
 }
