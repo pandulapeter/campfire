@@ -53,7 +53,6 @@ What's planned for Campfire, grouped by area.
 - **A song's length from its backing, the rest**: a song with an `abc` tune gets no calculated length (its bars are
   not handed to the count: the owner's call whether a tune's length counts), auto-scroll still paces by a written
   `{duration}` only, and the import's preview does not show it.
-- **The window's size and place are not remembered** between launches, on any desktop.
 
 ## Long-term
 

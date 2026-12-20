@@ -47,6 +47,7 @@ widget/snapshot.json                   Android: what the home screen widgets sho
                                        backed up (iOS: Widget/ in the App Group's container)
 widget/covers/<sha256 hex>.jpg         thumbnails of the covers the snapshot names (by address), deleted once unnamed
 instance.lock / instance.endpoint      desktop only: single-instance guard
+window.properties                      desktop only: where the window was left; never synced or exported
 campfire.log / campfire.log.1          desktop only, here (the other platforms keep it elsewhere, ui/platform)
 ```
 

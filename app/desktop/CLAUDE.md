@@ -46,8 +46,11 @@ only.
 
 ## Window
 
-- Size and minimum are capped to the screen (`fitSizeToScreen`), since a window below its minimum is grown past the
-  screen edge.
+- Size and minimum are capped to the screen (`windowOpeningOf`, `setMinimumSizeWithinScreen`), since a window below its
+  minimum is grown past the screen edge.
+- The window opens where it was left (`WindowPlaceStore`), maximized too, but never in full screen, and always whole on a
+  screen there is now. The place is this device's: no preference, never synced or exported. The screen tour neither reads
+  nor writes it.
 - macOS and Windows: content is laid out under the title bar via the JBR custom title bar (`jbr-api`, interfaces kept
   by name). JBR treats the strip as title bar only where nothing listens to the mouse, so a toolkit-wide listener marks
   events over it `forceHitTest(false)` (not in full screen). Not apple.awt.fullWindowContent: it lets the double

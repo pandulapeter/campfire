@@ -24,12 +24,7 @@ import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.SwingWindow
 import androidx.compose.ui.configureSwingGlobalsForCompose
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
-import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
-import androidx.compose.ui.window.rememberWindowState
 import com.pandulapeter.campfire.di.loadOfflineDefinitions
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
 import com.pandulapeter.campfire.domain.api.sync.SynchronizeOnReturnUseCase
@@ -41,12 +36,10 @@ import com.pandulapeter.campfire.presentation.ui.handlePreviewKeyEvent
 import com.pandulapeter.campfire.presentation.ui.resetEscapeKey
 import com.pandulapeter.campfire.data.model.library.desktopDataDirectory
 import com.pandulapeter.campfire.presentation.ui.platform.installProcessLog
-import com.pandulapeter.campfire.presentation.ui.theme.interfaceScale
 import java.awt.Color
 import java.awt.Component
 import java.awt.Container
 import java.awt.Desktop
-import java.awt.Dimension
 import java.awt.Toolkit
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
@@ -122,7 +115,7 @@ fun main(args: Array<String>) {
     startCampfireDependencyGraph()
     if (isScreenTour) loadOfflineDefinitions()
     application {
-        val windowState = rememberWindowState(size = INITIAL_WINDOW_SIZE)
+        val windowState = rememberPlacedWindowState(places = if (isScreenTour) null else WindowPlaceStore(desktopDataDirectory()))
         val scope = rememberCoroutineScope()
         val leave = { end: () -> Unit, stay: () -> Unit ->
             scope.launch { desktopExit.leave(end = end, stay = stay) }
@@ -143,7 +136,7 @@ fun main(args: Array<String>) {
             onKeyEvent = { keyEvent -> viewModel.value?.handleKeyEvent(keyEvent, onExit = exit) == true },
             init = { window -> titleBar = window.extendContentIntoTitleBar() },
         ) {
-            WindowInputEffects(window = window, windowState = windowState, viewModel = viewModel)
+            WindowInputEffects(window = window, viewModel = viewModel)
             StartupLogEffect(window = window)
             // Another process was asked to open Campfire and handed over to this one, so this is the window the
             // user is looking for.
@@ -237,11 +230,10 @@ private fun MacQuitHandlerEffect(leave: (end: () -> Unit, stay: () -> Unit) -> U
 @Composable
 private fun WindowInputEffects(
     window: ComposeWindow,
-    windowState: WindowState,
     viewModel: State<CampfireViewModel?>,
 ) {
     DisposableEffect(window) {
-        window.fitSizeToScreen(windowState)
+        window.setMinimumSizeWithinScreen()
         onDispose { }
     }
     DisposableEffect(window) {
@@ -272,15 +264,6 @@ private fun WindowInputEffects(
 }
 
 /**
- * The initial size is in AWT's units, which are the scaled ones the platform's dp map to, so it looks the same at any
- * display scaling, and it gives the lists room without covering a laptop's screen. The minimum is in the app's own dp
- * instead - the smallest window its layouts are made for - and the app draws a dp smaller than the platform does
- * (`interfaceScale`), so the window it takes is smaller by the same amount.
- */
-private val MINIMUM_CONTENT_SIZE = DpSize(480.dp, 480.dp)
-private val INITIAL_WINDOW_SIZE = DpSize(800.dp, 600.dp)
-
-/**
  * The one argument that has the app tour every screen (`ScreenTour`) offline and end with the tour, which only
  * `.github/scripts/start_release_build.sh` passes: the system hands the app files and `campfire://` links, never this.
  */
@@ -301,24 +284,6 @@ private fun ComposeWindow.setUndrawnAreaColor(color: Color) {
         (this as? Container)?.components?.forEach { it.paintUndrawnArea() }
     }
     rootPane.paintUndrawnArea()
-}
-
-/**
- * A window smaller than its minimum is grown to it, past the edge of the screen if need be, so on a display with less
- * room than these sizes ask for, both are brought down to the area the task bar or the dock leaves free.
- */
-private fun ComposeWindow.fitSizeToScreen(windowState: WindowState) {
-    val insets = Toolkit.getDefaultToolkit().getScreenInsets(graphicsConfiguration)
-    val bounds = graphicsConfiguration.bounds
-    val available = DpSize(
-        width = (bounds.width - insets.left - insets.right).dp,
-        height = (bounds.height - insets.top - insets.bottom).dp,
-    )
-    windowState.size = DpSize(min(windowState.size.width, available.width), min(windowState.size.height, available.height))
-    minimumSize = Dimension(
-        min(MINIMUM_CONTENT_SIZE.width * interfaceScale, available.width).value.toInt(),
-        min(MINIMUM_CONTENT_SIZE.height * interfaceScale, available.height).value.toInt(),
-    )
 }
 
 /**
