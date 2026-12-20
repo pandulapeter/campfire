@@ -158,7 +158,7 @@ fun CampfireWebApp(
                 urlOpener = ::openInNewTab,
                 filesToImport = remember(viewModel) { droppedFiles() },
                 shareLinks = remember { sharedLinks() },
-                onAppReady = ::dismissLoadingScreen,
+                onAppReady = ::showApp,
             )
         }
     }
@@ -211,6 +211,12 @@ private fun stopWarningBeforeUnload() {
             window.campfireUnloadWarning = null;
         })()"""
     )
+}
+
+/** Hands the page over to the app, its keys too, once its first frames are drawn. */
+private fun showApp() {
+    dismissLoadingScreen()
+    focusAppCanvas(findAppCanvas())
 }
 
 /**

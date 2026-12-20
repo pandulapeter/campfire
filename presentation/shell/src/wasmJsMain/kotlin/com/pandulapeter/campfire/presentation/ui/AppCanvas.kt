@@ -27,3 +27,14 @@ internal fun findAppCanvas(): JsAny? = js(
         return null;
     })(document)"""
 )
+
+/**
+ * Gives [canvas] the page's focus unless something on the page has it already. A page just loaded has none, and Compose hears
+ * only the keys its canvas gets, so a song opened by its address or loaded again would leave a pedal unheard until
+ * something on it is pressed.
+ */
+internal fun focusAppCanvas(canvas: JsAny?): Unit = js(
+    """{
+        if (canvas && (!document.activeElement || document.activeElement === document.body)) canvas.focus({ preventScroll: true });
+    }"""
+)

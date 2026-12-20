@@ -162,8 +162,11 @@ async function evaluate(expression) {
     return (await page('Runtime.evaluate', { expression, returnByValue: true })).result.value;
 }
 
-/** Opens the app in a new tab, the one before it closed first: a start of the app, its library kept in the profile. */
-async function startApp() {
+/**
+ * Opens the app at the address in a new tab, the one before it closed first: a start of the app, its library kept in the
+ * profile. A screen's address is given as the website's 404 page hands it on (?/song/...), the server here having none.
+ */
+async function startApp(address = '') {
     const { targetInfos } = await send('Target.getTargets');
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
     for (const target of targetInfos.filter((target) => target.type === 'page')) {
@@ -182,7 +185,7 @@ async function startApp() {
     if (exceptionDetails) {
         throw new Error(`The closed tab did not let go of the library: ${exceptionDetails.exception?.description ?? exceptionDetails.text}.`);
     }
-    await page('Page.navigate', { url: `${origin}/app/` });
+    await page('Page.navigate', { url: `${origin}/app/${address}` });
     // The loading screen covers the app, and takes every press, until the page takes it away.
     const startedAt = Date.now();
     for (;;) {
@@ -366,6 +369,7 @@ const KEYS = {
         key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8, commands: ['deleteWordBackward'],
         modifiers: process.platform === 'darwin' ? 1 : 2,
     },
+    Edit: { key: 'e', code: 'KeyE', windowsVirtualKeyCode: 69, modifiers: process.platform === 'darwin' ? 4 : 2 },
     SelectAll: {
         key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, commands: ['selectAll'],
         modifiers: process.platform === 'darwin' ? 4 : 2,
@@ -602,6 +606,12 @@ try {
         // The answer is written as the sheet leaves, and a tab closed before that would be asked again.
         await waitForGone(/^How should songs be laid out\?$/);
         await waitFor(/Typed by the flow/);
+        // A song opened by its address hears the keys, and so a pedal, before anything on the page is pressed.
+        await startApp('?/song/campfire_tests-a_new_song');
+        await waitFor(/^A New Song$/);
+        await frames(30);
+        await press('Edit');
+        await waitFor(/^Save$/);
         await startApp();
         await tap(/^Typed Song$/);
         await waitFor(/Typed by the flow/);
