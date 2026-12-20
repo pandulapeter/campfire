@@ -20,7 +20,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_increase
-import com.pandulapeter.campfire.presentation.resources.song_details_overrides_save
+import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
@@ -109,7 +109,7 @@ internal class SaveToSongTest {
         assertTrue("[A#m]" in songText() || "[Bbm]" in songText(), songText())
     }
 
-    private fun AppTestScope.saveToSong() = hasText(string(Res.string.song_details_overrides_save)) and hasClickAction()
+    private fun AppTestScope.saveToSong() = hasText(string(Res.string.song_details_overrides_move)) and hasClickAction()
 
     private fun AppTestScope.songText() = File(songsFolder, HOUSE_OF_THE_RISING_SUN).readText()
 

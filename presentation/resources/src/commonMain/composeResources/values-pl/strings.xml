@@ -1504,8 +1504,8 @@
     <string name="song_details_capo_increase">Kapodaster wyżej</string>
     <string name="song_details_capo_reset">Resetuj kapodaster</string>
     <string name="song_details_playing_edit">Edytuj domyślne ustawienia piosenki</string>
-    <string name="song_details_playing_description_setlist">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je tylko dla tej setlisty, bez zmiany pliku.</string>
-    <string name="song_details_playing_description_library">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je, gdy jest otwierana z biblioteki, bez zmiany pliku ani żadnej setlisty.</string>
+    <string name="song_details_playing_description_setlist">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je tylko dla tej setlisty.</string>
+    <string name="song_details_playing_description_library">Zapisane w pliku piosenki, określają, od czego piosenka zaczyna się wszędzie. Przyciski przy piosence zmieniają je, gdy jest otwierana z biblioteki, bez zmiany żadnej setlisty.</string>
     <string name="song_details_playing_override_setlist">Zmienione dla tej setlisty</string>
     <string name="song_details_playing_override_library">Zmienione w bibliotece</string>
     <string name="song_details_playing_override_transposition">Transpozycja %1$s</string>
@@ -1640,12 +1640,9 @@
     <string name="song_details_dock_playing">Granie</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Graj razem z akompaniamentem zrobionym z akordów piosenki.</string>
-    <string name="song_details_overrides_kept_setlist">Zmiany są zapisane w tej setliście. Plik piosenki pozostaje bez zmian.</string>
-    <string name="song_details_overrides_kept_app">Zmiany są zapisane w aplikacji. Plik piosenki pozostaje bez zmian.</string>
-    <string name="song_details_overrides_save">Zapisz w piosence</string>
+    <string name="song_details_overrides_move">Przenieś do pliku piosenki</string>
     <string name="song_details_moved_to_file">Przeniesiono do pliku piosenki</string>
     <string name="song_details_move_undo_gone">Plik piosenki zmienił się w międzyczasie, więc nie można już tego cofnąć</string>
-    <string name="song_details_tempo_kept_setlist">Tempo jest zapisane w tej setliście, a akcenty w aplikacji. Plik piosenki pozostaje bez zmian.</string>
     <string name="song_details_dock_key">Tonacja</string>
     <string name="song_details_dock_key_short">Ton. %1$s</string>
     <string name="song_details_dock_shapes_short">Chwyty %1$s</string>

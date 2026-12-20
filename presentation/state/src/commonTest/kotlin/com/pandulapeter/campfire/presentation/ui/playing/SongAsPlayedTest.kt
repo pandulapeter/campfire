@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.playing
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -187,4 +190,18 @@ class SongAsPlayedTest {
             played.applyTo("{title: Song}\n{capo: 1}\n{capo-ukulele: 5}\n[G]One\n"),
         )
     }
+
+    @Test
+    fun `each tempo saved leaves the song playing every section at the tempo it played`() {
+        var text = "{title: Song}\n{tempo: 100}\n[G]One\n{tempo: 150}\n[C]two\n"
+        listOf(97, 103, 97, 100).forEach { bpm ->
+            val played = sectionTempos(ChordProParser.parse(text).withTempo(bpm))
+            text = atTempo(bpm, text)
+            assertEquals(played, sectionTempos(ChordProParser.parse(text)))
+        }
+        // Each save is what played, rounded to a whole tempo, so steps away and back can land a beat off the start.
+        assertEquals("{title: Song}\n{tempo: 100}\n[G]One\n{tempo: 151}\n[C]two\n", text)
+    }
+
+    private fun sectionTempos(song: ChordProSong) = song.blocks.filterIsInstance<ChordProBlock.Timing>().map { it.tempo }
 }

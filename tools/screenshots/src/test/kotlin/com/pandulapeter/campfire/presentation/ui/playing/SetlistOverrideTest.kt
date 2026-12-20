@@ -22,8 +22,8 @@ import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.setlists
-import com.pandulapeter.campfire.presentation.resources.song_details_overrides_kept_app
-import com.pandulapeter.campfire.presentation.resources.song_details_overrides_kept_setlist
+import com.pandulapeter.campfire.presentation.resources.song_details_playing_override_library
+import com.pandulapeter.campfire.presentation.resources.song_details_playing_override_setlist
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.screenshots.AppTestScope
@@ -50,12 +50,13 @@ internal class SetlistOverrideTest {
         // A setlist's row is numbered, which its text starts with.
         tap(hasText(RISING_SUN_TITLE, substring = true) and hasClickAction())
         openPlayingSheet()
-        onNode(hasText(string(Res.string.song_details_overrides_kept_setlist))).assertExists()
+        onNode(hasText(string(Res.string.song_details_playing_override_setlist))).assertDoesNotExist()
         tap(hasContentDescription(string(Res.string.song_details_transpose_up)))
         waitForLibrary { setlistEntries().singleOrNull()?.second == 1 }
         // The setlist file can land before the stepper's next frame, since the write and the view model's state both
         // arrive from other threads than the test clock's composition, so the stepper is waited for on its own.
         waitUntil { transposition().startsWith("+1 ") }
+        onNode(hasText(string(Res.string.song_details_playing_override_setlist))).assertExists()
         assertEquals(songsBefore, songContents())
         assertEquals(listOf(HOUSE_OF_THE_RISING_SUN to 1), setlistEntries())
         pressBack()
@@ -63,7 +64,7 @@ internal class SetlistOverrideTest {
         tap(hasText(string(Res.string.songs)) and hasClickAction())
         tap(hasText(RISING_SUN_TITLE) and hasClickAction())
         openPlayingSheet()
-        onNode(hasText(string(Res.string.song_details_overrides_kept_app))).assertExists()
+        onNode(hasText(string(Res.string.song_details_playing_override_library))).assertDoesNotExist()
         assertTrue(transposition().startsWith("0 "), "The library's stepper reads ${transposition()}.")
     }
 

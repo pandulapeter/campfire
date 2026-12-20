@@ -1513,8 +1513,8 @@
     <string name="song_details_capo_increase">Capodastru mai sus</string>
     <string name="song_details_capo_reset">Resetează capodastrul</string>
     <string name="song_details_playing_edit">Editează valorile implicite ale cântecului</string>
-    <string name="song_details_playing_description_setlist">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează doar pentru această listă, fără să modifice fișierul.</string>
-    <string name="song_details_playing_description_library">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează când este deschis din bibliotecă, fără să modifice fișierul sau vreo listă.</string>
+    <string name="song_details_playing_description_setlist">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează doar pentru această listă.</string>
+    <string name="song_details_playing_description_library">Salvate în fișierul cântecului, acestea sunt valorile de la care pornește cântecul peste tot. Comenzile de pe cântec le ajustează când este deschis din bibliotecă, fără să modifice vreo listă.</string>
     <string name="song_details_playing_override_setlist">Ajustat pentru această listă</string>
     <string name="song_details_playing_override_library">Ajustat în bibliotecă</string>
     <string name="song_details_playing_override_transposition">Transpunere %1$s</string>
@@ -1649,12 +1649,9 @@
     <string name="song_details_dock_playing">Interpretare</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Cântă împreună cu un acompaniament făcut din acordurile cântecului.</string>
-    <string name="song_details_overrides_kept_setlist">Modificările rămân în această listă. Fișierul cântecului nu se schimbă.</string>
-    <string name="song_details_overrides_kept_app">Modificările rămân în aplicație. Fișierul cântecului nu se schimbă.</string>
-    <string name="song_details_overrides_save">Salvează în cântec</string>
+    <string name="song_details_overrides_move">Mută în fișierul cântecului</string>
     <string name="song_details_moved_to_file">Mutat în fișierul cântecului</string>
     <string name="song_details_move_undo_gone">Fișierul cântecului s-a schimbat între timp, așa că acest lucru nu mai poate fi anulat</string>
-    <string name="song_details_tempo_kept_setlist">Tempoul rămâne în această listă, accentele în aplicație. Fișierul cântecului nu se schimbă.</string>
     <string name="song_details_dock_key">Tonalitate</string>
     <string name="song_details_dock_key_short">Ton. %1$s</string>
     <string name="song_details_dock_shapes_short">Poziții de %1$s</string>

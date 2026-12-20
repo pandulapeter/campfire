@@ -1456,8 +1456,8 @@
     <string name="song_details_capo_increase">Subir el capo</string>
     <string name="song_details_capo_reset">Restablecer el capo</string>
     <string name="song_details_playing_edit">Editar los valores de la canción</string>
-    <string name="song_details_playing_description_setlist">Guardados en el archivo de la canción, son los valores con los que la canción empieza en todas partes. Los controles de la canción los ajustan solo para este repertorio, sin cambiar el archivo.</string>
-    <string name="song_details_playing_description_library">Guardados en el archivo de la canción, son los valores con los que la canción empieza en todas partes. Los controles de la canción los ajustan cuando se abre desde la biblioteca, sin cambiar el archivo ni ningún repertorio.</string>
+    <string name="song_details_playing_description_setlist">Guardados en el archivo de la canción, son los valores con los que la canción empieza en todas partes. Los controles de la canción los ajustan solo para este repertorio.</string>
+    <string name="song_details_playing_description_library">Guardados en el archivo de la canción, son los valores con los que la canción empieza en todas partes. Los controles de la canción los ajustan cuando se abre desde la biblioteca, sin cambiar ningún repertorio.</string>
     <string name="song_details_playing_override_setlist">Ajustado para este repertorio</string>
     <string name="song_details_playing_override_library">Ajustado en la biblioteca</string>
     <string name="song_details_playing_override_transposition">Transposición %1$s</string>
@@ -1590,12 +1590,9 @@
     <string name="song_details_dock_playing">Cómo se toca</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Toca con un acompañamiento hecho con los acordes de la canción.</string>
-    <string name="song_details_overrides_kept_setlist">Los cambios se guardan en este repertorio. El archivo de la canción no cambia.</string>
-    <string name="song_details_overrides_kept_app">Los cambios se guardan en la app. El archivo de la canción no cambia.</string>
-    <string name="song_details_overrides_save">Guardar en la canción</string>
+    <string name="song_details_overrides_move">Mover al archivo de la canción</string>
     <string name="song_details_moved_to_file">Movido al archivo de la canción</string>
     <string name="song_details_move_undo_gone">El archivo de la canción ha cambiado desde entonces, así que ya no se puede deshacer</string>
-    <string name="song_details_tempo_kept_setlist">El tempo se guarda en este repertorio y los acentos en la app. El archivo de la canción no cambia.</string>
     <string name="song_details_dock_key">Tonalidad</string>
     <string name="song_details_dock_key_short">Ton. %1$s</string>
     <string name="song_details_dock_shapes_short">Formas de %1$s</string>

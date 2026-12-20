@@ -1509,8 +1509,8 @@
     <string name="song_details_capo_increase">Kapodastr výš</string>
     <string name="song_details_capo_reset">Resetovat kapodastr</string>
     <string name="song_details_playing_edit">Upravit výchozí hodnoty písně</string>
-    <string name="song_details_playing_description_setlist">Tyto hodnoty jsou uložené v souboru písně a určují, jak píseň všude začíná. Ovládací prvky u písně je mění jen pro tento setlist, aniž by se změnil soubor.</string>
-    <string name="song_details_playing_description_library">Tyto hodnoty jsou uložené v souboru písně a určují, jak píseň všude začíná. Ovládací prvky u písně je mění, když ji otevřeš z knihovny, aniž by se změnil soubor nebo některý setlist.</string>
+    <string name="song_details_playing_description_setlist">Tyto hodnoty jsou uložené v souboru písně a určují, jak píseň všude začíná. Ovládací prvky u písně je mění jen pro tento setlist.</string>
+    <string name="song_details_playing_description_library">Tyto hodnoty jsou uložené v souboru písně a určují, jak píseň všude začíná. Ovládací prvky u písně je mění, když ji otevřeš z knihovny, a žádný setlist nemění.</string>
     <string name="song_details_playing_override_setlist">Upraveno pro tento setlist</string>
     <string name="song_details_playing_override_library">Upraveno v knihovně</string>
     <string name="song_details_playing_override_transposition">Transpozice %1$s</string>
@@ -1645,12 +1645,9 @@
     <string name="song_details_dock_playing">Hraní</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Hraj spolu s doprovodem z akordů písně.</string>
-    <string name="song_details_overrides_kept_setlist">Změny jsou uložené v tomto setlistu. Soubor písně zůstává beze změny.</string>
-    <string name="song_details_overrides_kept_app">Změny jsou uložené v aplikaci. Soubor písně zůstává beze změny.</string>
-    <string name="song_details_overrides_save">Uložit do písně</string>
+    <string name="song_details_overrides_move">Přesunout do souboru písně</string>
     <string name="song_details_moved_to_file">Přesunuto do souboru písně</string>
     <string name="song_details_move_undo_gone">Soubor písně se mezitím změnil, takže to už nelze vrátit zpět</string>
-    <string name="song_details_tempo_kept_setlist">Tempo je uložené v tomto setlistu, přízvuky v aplikaci. Soubor písně zůstává beze změny.</string>
     <string name="song_details_dock_key">Tónina</string>
     <string name="song_details_dock_key_short">Tónina %1$s</string>
     <string name="song_details_dock_shapes_short">Hmaty %1$s</string>

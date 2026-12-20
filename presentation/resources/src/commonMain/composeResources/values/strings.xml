@@ -1466,8 +1466,8 @@
     <string name="song_details_capo_increase">Capo up</string>
     <string name="song_details_capo_reset">Reset capo</string>
     <string name="song_details_playing_edit">Edit song defaults</string>
-    <string name="song_details_playing_description_setlist">Saved in the song file, these are where the song starts out everywhere. The controls on the song adjust them for this setlist only, without changing the file.</string>
-    <string name="song_details_playing_description_library">Saved in the song file, these are where the song starts out everywhere. The controls on the song adjust them when it is opened from the library, without changing the file or any setlist.</string>
+    <string name="song_details_playing_description_setlist">Saved in the song file, these are where the song starts out everywhere. The controls on the song adjust them for this setlist only.</string>
+    <string name="song_details_playing_description_library">Saved in the song file, these are where the song starts out everywhere. The controls on the song adjust them when it is opened from the library, leaving every setlist as it is.</string>
     <string name="song_details_playing_override_setlist">Adjusted for this setlist</string>
     <string name="song_details_playing_override_library">Adjusted in the library</string>
     <string name="song_details_playing_override_transposition">Transposition %1$s</string>
@@ -1600,12 +1600,9 @@
     <string name="song_details_dock_playing">Playing</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Play along with a backing made from this song’s chords.</string>
-    <string name="song_details_overrides_kept_setlist">Changes kept in this setlist. The song file stays as it is.</string>
-    <string name="song_details_overrides_kept_app">Changes kept in the app. The song file stays as it is.</string>
-    <string name="song_details_overrides_save">Save to song</string>
+    <string name="song_details_overrides_move">Move to song file</string>
     <string name="song_details_moved_to_file">Moved to the song file</string>
     <string name="song_details_move_undo_gone">The song file has changed since, so this can no longer be undone</string>
-    <string name="song_details_tempo_kept_setlist">The tempo is kept in this setlist, the accents in the app. The song file stays as it is.</string>
     <string name="song_details_dock_key">Key</string>
     <string name="song_details_dock_key_short">Key of %1$s</string>
     <string name="song_details_dock_shapes_short">%1$s shapes</string>

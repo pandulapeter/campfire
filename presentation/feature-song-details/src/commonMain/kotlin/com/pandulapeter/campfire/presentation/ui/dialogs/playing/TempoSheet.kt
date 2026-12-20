@@ -35,8 +35,6 @@ import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
-import com.pandulapeter.campfire.presentation.resources.song_details_overrides_kept_app
-import com.pandulapeter.campfire.presentation.resources.song_details_tempo_kept_setlist
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_backing_offer
 import com.pandulapeter.campfire.presentation.ui.chart.SuggestionRow
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
@@ -159,13 +157,8 @@ fun TempoSheet(
                     },
                 )
             }
-            // The accents are the song's wherever it is opened (`UserPreferences.beatLevels`), never a setlist entry's.
-            OverridesNote(
-                text = stringResource(
-                    if (dialog.setlistFileName == null) Res.string.song_details_overrides_kept_app else Res.string.song_details_tempo_kept_setlist,
-                ),
-                onSaveToSong = onSaveToSong,
-            )
+            // About the tempo alone: the accents are the song's wherever it is opened (`UserPreferences.beatLevels`), never the file's.
+            OverridesNote(status = overridesStatus(dialog.setlistFileName).takeIf { tempo?.tempo?.isDefault == false }, onMoveToSongFile = onSaveToSong)
             if (isBackingOfferedFor(song, userPreferences)) {
                 SuggestionRow(
                     text = stringResource(Res.string.song_details_tempo_backing_offer),

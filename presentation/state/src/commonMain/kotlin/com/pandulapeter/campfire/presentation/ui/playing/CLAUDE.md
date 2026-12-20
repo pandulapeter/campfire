@@ -22,7 +22,7 @@ The values a song is played with and where each is kept.
   setlist's entry (left out of the file where null, so it travels through export, import, and sync), one opened from the
   library `UserPreferences` (never exported, but synced). **Neither reads the other.** A song put into a setlist starts
   from the library's three overrides, copied once into its new entry, so it keeps its key, capo, and speed; with none
-  the entry stays null and follows the file. The file's values change only in the editor, Song defaults, and Save to song.
+  the entry stays null and follows the file. The file's values change only in the editor, Song defaults, and Move to song file.
 - Effective value: entry, then override, then the file, then 120 (tempo) or none (capo, within `Song.CAPO_RANGE`). An
   override equal to the song's own counts as none. The tempo counts the bar's clicks (6/8 at 120 is six clicks a bar at
   120 a minute).
@@ -72,7 +72,7 @@ The values a song is played with and where each is kept.
 
 - Of the overridden values, **only the time signature is written into the file** (`{time}`), and the click counts by it.
   The **Song defaults sheet** (only from About the song) edits the file's four values; empty means the default.
-- **Save to song** (the Tempo and Playing sheets, only while an override differs; never in read only mode or an import
+- **Move to song file** (the Tempo and Playing sheets, only while an override differs; never in read only mode or an import
   preview) writes what is played into the file through `SongAsPlayed.applyTo`, the export's one rewriter: the Tempo
   sheet the tempo alone (its later changes scaled), the Playing sheet the chords moved and the capo, never the tempo.
   It writes the lines the player's instrument reads (`{capo-guitar}` for a guitarist), and nothing where the file

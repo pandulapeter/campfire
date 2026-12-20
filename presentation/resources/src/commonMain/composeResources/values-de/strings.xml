@@ -1456,8 +1456,8 @@
     <string name="song_details_capo_increase">Capo hoch</string>
     <string name="song_details_capo_reset">Capo zurücksetzen</string>
     <string name="song_details_playing_edit">Song-Standardwerte bearbeiten</string>
-    <string name="song_details_playing_description_setlist">Diese Werte stehen in der Song-Datei und gelten überall als Ausgangspunkt. Die Regler am Song passen sie nur für diese Setlist an, ohne die Datei zu ändern.</string>
-    <string name="song_details_playing_description_library">Diese Werte stehen in der Song-Datei und gelten überall als Ausgangspunkt. Die Regler am Song passen sie an, wenn er aus der Bibliothek geöffnet wird, ohne die Datei oder eine Setlist zu ändern.</string>
+    <string name="song_details_playing_description_setlist">Diese Werte stehen in der Song-Datei und gelten überall als Ausgangspunkt. Die Regler am Song passen sie nur für diese Setlist an.</string>
+    <string name="song_details_playing_description_library">Diese Werte stehen in der Song-Datei und gelten überall als Ausgangspunkt. Die Regler am Song passen sie an, wenn er aus der Bibliothek geöffnet wird, ohne eine Setlist zu ändern.</string>
     <string name="song_details_playing_override_setlist">Für diese Setlist angepasst</string>
     <string name="song_details_playing_override_library">In der Bibliothek angepasst</string>
     <string name="song_details_playing_override_transposition">Transposition: %1$s</string>
@@ -1590,12 +1590,9 @@
     <string name="song_details_dock_playing">Spielweise</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Spiel zu einer Begleitung aus den Akkorden des Lieds.</string>
-    <string name="song_details_overrides_kept_setlist">Änderungen werden in dieser Setlist gespeichert. Die Song-Datei bleibt unverändert.</string>
-    <string name="song_details_overrides_kept_app">Änderungen werden in der App gespeichert. Die Song-Datei bleibt unverändert.</string>
-    <string name="song_details_overrides_save">Im Song speichern</string>
+    <string name="song_details_overrides_move">In Song-Datei verschieben</string>
     <string name="song_details_moved_to_file">In die Song-Datei verschoben</string>
     <string name="song_details_move_undo_gone">Die Song-Datei hat sich inzwischen geändert, deshalb lässt sich das nicht mehr rückgängig machen</string>
-    <string name="song_details_tempo_kept_setlist">Das Tempo wird in dieser Setlist gespeichert, die Betonungen in der App. Die Song-Datei bleibt unverändert.</string>
     <string name="song_details_dock_key">Tonart</string>
     <string name="song_details_dock_key_short">Tonart %1$s</string>
     <string name="song_details_dock_shapes_short">%1$s-Griffe</string>

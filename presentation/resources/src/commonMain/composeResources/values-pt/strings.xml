@@ -1457,8 +1457,8 @@
     <string name="song_details_capo_increase">Subir capotraste</string>
     <string name="song_details_capo_reset">Redefinir capotraste</string>
     <string name="song_details_playing_edit">Editar padrões da música</string>
-    <string name="song_details_playing_description_setlist">Salvos no arquivo da música, estes são os valores com que a música começa em todo lugar. Os controles na música os ajustam só para este repertório, sem alterar o arquivo.</string>
-    <string name="song_details_playing_description_library">Salvos no arquivo da música, estes são os valores com que a música começa em todo lugar. Os controles na música os ajustam quando ela é aberta pela biblioteca, sem alterar o arquivo nem nenhum repertório.</string>
+    <string name="song_details_playing_description_setlist">Salvos no arquivo da música, estes são os valores com que a música começa em todo lugar. Os controles na música os ajustam só para este repertório.</string>
+    <string name="song_details_playing_description_library">Salvos no arquivo da música, estes são os valores com que a música começa em todo lugar. Os controles na música os ajustam quando ela é aberta pela biblioteca, sem alterar nenhum repertório.</string>
     <string name="song_details_playing_override_setlist">Ajustado para este repertório</string>
     <string name="song_details_playing_override_library">Ajustado na biblioteca</string>
     <string name="song_details_playing_override_transposition">Transposição %1$s</string>
@@ -1591,12 +1591,9 @@
     <string name="song_details_dock_playing">Execução</string>
     <string name="song_details_dock_tempo">Andamento</string>
     <string name="song_details_tempo_backing_offer">Toque junto com um acompanhamento feito com os acordes da música.</string>
-    <string name="song_details_overrides_kept_setlist">As alterações ficam salvas neste repertório. O arquivo da música continua como está.</string>
-    <string name="song_details_overrides_kept_app">As alterações ficam salvas no app. O arquivo da música continua como está.</string>
-    <string name="song_details_overrides_save">Salvar na música</string>
+    <string name="song_details_overrides_move">Mover para o arquivo da música</string>
     <string name="song_details_moved_to_file">Movido para o arquivo da música</string>
     <string name="song_details_move_undo_gone">O arquivo da música mudou desde então, por isso não é mais possível desfazer</string>
-    <string name="song_details_tempo_kept_setlist">O andamento fica salvo neste repertório, e os acentos no app. O arquivo da música continua como está.</string>
     <string name="song_details_dock_key">Tom</string>
     <string name="song_details_dock_key_short">Tom %1$s</string>
     <string name="song_details_dock_shapes_short">Formatos de %1$s</string>

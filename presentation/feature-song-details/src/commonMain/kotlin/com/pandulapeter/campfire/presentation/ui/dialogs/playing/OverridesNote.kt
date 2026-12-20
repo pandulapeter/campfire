@@ -14,56 +14,83 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.song_details_overrides_save
+import com.pandulapeter.campfire.presentation.resources.ic_attachment_document
+import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
+import org.jetbrains.compose.resources.painterResource
 
 /**
- * A quiet line at the end of the Playing and Tempo sheets saying where what they change is kept (a setlist's entry or the
- * app's preferences), and that the song file stays as it is unless Save to song writes it: without it the steppers read
- * as editing the song. It scrolls with the steppers rather than being pinned, so it costs nothing of the sheet's pinned
- * height.
- *
- * Save to song follows it, at the end, only while there is something to write ([onSaveToSong] not null), sliding in and
- * out rather than staying disabled. Under the line rather than beside it: beside it, a long language at a large text size
- * squeezed the line into a column of syllables.
+ * The end of the Playing and Tempo sheets while the song plays otherwise than its file says: a quiet status naming where
+ * the change is already kept ([status], the words Song defaults uses: a setlist's entry or the library's preferences,
+ * which sync), and Move to song file, a secondary pill with a file's icon, for making it the file's instead
+ * ([onMoveToSongFile], null where the file cannot take it). A state and a move rather than a hint and a Save, so that
+ * nothing reads as unsaved: doing nothing keeps the change too. Both leave once the song plays as its file says, the move
+ * included. It scrolls with the steppers, costing nothing of the sheet's pinned height, and the pill wraps under the
+ * status where the two do not fit on one line (a long language at a large text size).
  */
 @Composable
 internal fun OverridesNote(
     modifier: Modifier = Modifier,
-    text: String,
-    onSaveToSong: (() -> Unit)?,
-) = Column(
-    modifier = modifier.fillMaxWidth(),
-    horizontalAlignment = Alignment.End,
+    status: String?,
+    onMoveToSongFile: (() -> Unit)?,
 ) {
-    Text(
-        modifier = Modifier.fillMaxWidth(),
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    // The last action stays while the button slides away, so it never leaves empty.
-    val last = remember { LastAction() }
-    onSaveToSong?.let { last.action = it }
+    // The last status and action stay while the row slides away, so it never leaves empty.
+    val last = remember { LastState() }
+    status?.let { last.status = it }
+    onMoveToSongFile?.let { last.action = it }
     AnimatedVisibility(
-        visible = onSaveToSong != null,
+        modifier = modifier,
+        visible = status != null,
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
-        TextButton(onClick = { last.action?.invoke() }) {
-            Text(stringResource(Res.string.song_details_overrides_save))
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                modifier = Modifier.padding(end = 8.dp),
+                text = last.status.orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            AnimatedVisibility(
+                visible = onMoveToSongFile != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                FilledTonalButton(
+                    onClick = { last.action?.invoke() },
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                ) {
+                    Icon(modifier = Modifier.size(ButtonDefaults.IconSize), painter = painterResource(Res.drawable.ic_attachment_document), contentDescription = null)
+                    Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(stringResource(Res.string.song_details_overrides_move))
+                }
+            }
         }
     }
 }
 
-private class LastAction(var action: (() -> Unit)? = null)
+private class LastState(var status: String? = null, var action: (() -> Unit)? = null)
