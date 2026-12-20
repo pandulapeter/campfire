@@ -10,13 +10,16 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.metronome.api.Metronome
@@ -26,6 +29,7 @@ import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
 import com.pandulapeter.campfire.presentation.resources.song_details_next_song
 import com.pandulapeter.campfire.presentation.resources.song_details_step_again
+import com.pandulapeter.campfire.presentation.resources.song_details_up_next
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -34,6 +38,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import org.koin.mp.KoinPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -67,6 +72,18 @@ internal class SetlistStepButtonsTest {
         assertTrue(isShown(LAST), "The setlist did not step on to its last song.")
     }
 
+    @Test
+    fun `the next song is named whole before the press that steps on to it`() = runSetlistTest(SongLayout.PAGES, PageTurn.PAGE, isDockFull = true) {
+        tap(hasText(SUNG, substring = true) and hasClickAction())
+        waitForIdle()
+        press(centerOfNext())
+        val prompt = onNode(hasText(text(Res.string.song_details_up_next, PLAYED)), useUnmergedTree = true).fetchSemanticsNode()
+        val layouts = mutableListOf<TextLayoutResult>()
+        assertEquals(true, prompt.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts))
+        assertFalse(layouts.single().isLineEllipsized(0), "The next song's name was cut short.")
+        onNode(hasText(string(Res.string.song_details_step_again)), useUnmergedTree = true).assertIsDisplayed()
+    }
+
     private fun assertPressTooManyStartsNothing(songLayout: SongLayout, pageTurn: PageTurn) = runSetlistTest(songLayout, pageTurn) { metronome ->
         tap(hasText(SUNG, substring = true) and hasClickAction())
         waitForIdle()
@@ -84,11 +101,12 @@ internal class SetlistStepButtonsTest {
     private fun runSetlistTest(
         songLayout: SongLayout,
         pageTurn: PageTurn,
+        isDockFull: Boolean = false,
         test: AppTestScope.(SilentMetronome) -> Unit,
     ) = runAppTest(
         songLayout = songLayout,
         pageTurn = pageTurn,
-        extraPreferences = mapOf("areChordDiagramsEnabled" to JsonPrimitive(false), "areScaleSuggestionsEnabled" to JsonPrimitive(false)),
+        extraPreferences = mapOf("areChordDiagramsEnabled" to JsonPrimitive(isDockFull), "areScaleSuggestionsEnabled" to JsonPrimitive(isDockFull)),
         libraryFiles = mapOf(
             "songs/$SUNG_FILE" to "{title: $SUNG}\n{artist: Nobody}\n\nWords [G]alone\n".encodeToByteArray(),
             "songs/$PLAYED_FILE" to "{title: $PLAYED}\n{artist: Nobody}\n\n{start_of_grid}\n| G . . . | C . . . |\n{end_of_grid}\n".encodeToByteArray(),

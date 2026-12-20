@@ -18,6 +18,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -34,10 +35,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -226,38 +229,71 @@ private fun SetlistPosition(
 }
 
 /**
- * The song the next step goes to ([title]), and that it takes one more. Only the title gives way, since the hint is
- * what the prompt is for. A polite live region, as it appears on its own.
+ * The song the next step goes to ([title]), and that it takes one more: the title over the hint, so that it has all the
+ * bar's width, or beside it at a text size the bar is not tall enough for both at, where only the title gives way. A polite
+ * live region, as it appears on its own.
  */
 @Composable
 private fun NextSongPrompt(
     title: String,
     onClick: () -> Unit,
-) = Row(
-    modifier = Modifier
+) {
+    val titleStyle = MaterialTheme.typography.labelLarge
+    val hintStyle = MaterialTheme.typography.labelMedium
+    val areStacked = with(LocalDensity.current) { (titleStyle.lineHeight.toPx() + hintStyle.lineHeight.toPx()).toDp() } <= PAGER_CONTROLS_HEIGHT
+    val hintColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = HINT_ALPHA)
+    val modifier = Modifier
         .fillMaxSize()
         .clickable(onClick = onClick)
-        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-    horizontalArrangement = Arrangement.Center,
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    Text(
-        modifier = Modifier.weight(1f, fill = false),
-        text = textResource(Res.string.song_details_up_next, title),
-        style = MaterialTheme.typography.labelLarge,
-        textAlign = TextAlign.Center,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-    Separator(color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = HINT_ALPHA))
-    Text(
-        text = stringResource(Res.string.song_details_step_again),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = HINT_ALPHA),
-        textAlign = TextAlign.Center,
-        maxLines = 1,
-    )
+        .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+    if (areStacked) {
+        Column(
+            modifier = modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            NextSongTitle(title = title, style = titleStyle)
+            StepAgainHint(style = hintStyle, color = hintColor)
+        }
+    } else {
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NextSongTitle(modifier = Modifier.weight(1f, fill = false), title = title, style = titleStyle)
+            Separator(color = hintColor)
+            StepAgainHint(style = titleStyle, color = hintColor)
+        }
+    }
 }
+
+@Composable
+private fun NextSongTitle(
+    modifier: Modifier = Modifier,
+    title: String,
+    style: TextStyle,
+) = Text(
+    modifier = modifier,
+    text = textResource(Res.string.song_details_up_next, title),
+    style = style,
+    textAlign = TextAlign.Center,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+)
+
+@Composable
+private fun StepAgainHint(
+    style: TextStyle,
+    color: Color,
+) = Text(
+    text = stringResource(Res.string.song_details_step_again),
+    style = style,
+    color = color,
+    textAlign = TextAlign.Center,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+)
 
 @Composable
 private fun Separator(color: Color) = Text(
