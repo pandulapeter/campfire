@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,6 +64,7 @@ import com.pandulapeter.campfire.presentation.ui.components.checklist.rememberCh
 import com.pandulapeter.campfire.presentation.ui.components.ScrollToStartWhenChanged
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
+import com.pandulapeter.campfire.presentation.ui.components.labels.PickableLanguage
 import com.pandulapeter.campfire.presentation.ui.components.labels.pickableLanguages
 import com.pandulapeter.campfire.presentation.ui.components.rememberClearTextButton
 import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableContent
@@ -83,6 +85,8 @@ import com.pandulapeter.campfire.presentation.ui.components.bounceScrollableCont
  * [pickableLanguages] — is found by typing its code, which is also what such a row is labelled with. A language
  * nobody can name is still a language the file can be filed under, and the code is the one thing the app always
  * knows about it.
+ *
+ * The keyboard's Search ticks the only language left by what is typed, and puts the keyboard away.
  *
  * @param sheetKey What the draft is kept under across a recreated Activity: the sheet it belongs to.
  * @param onChange Called after every tap with the draft and the code of the row it changed.
@@ -118,17 +122,7 @@ internal fun LanguagesSheet(
     }
     val focusRequester = rememberFirstFieldFocusRequester()
     val keyboardController = LocalSoftwareKeyboardController.current
-    val matches = remember(languages, query) {
-        val normalizedQuery = songRenderer.normalize(query)
-        // What was typed may be a code, and not the one the library files the language under: `HUN`, `hu-HU` and
-        // `hu` all name Hungarian, and whichever of them a reader knows has to find the single row that is.
-        val queryCode = songRenderer.languageCode(query)
-        if (normalizedQuery.isEmpty()) {
-            languages.filter { it.isListed }
-        } else {
-            languages.filter { it.code == queryCode || normalizedQuery in it.sortKey || it.code.startsWith(normalizedQuery) }
-        }
-    }
+    val matches = remember(languages, query) { languagesMatching(languages, query, songRenderer) }
     val languageOrder = rememberChecklistOrder(draft.checkedKeys, listOf(sortingMode, query, appLanguageCode))
     val languageLayout = remember(matches, languageOrder) { languageOrder.layout(matches) { it.code } }
     TextFieldBottomSheet(
@@ -151,7 +145,15 @@ internal fun LanguagesSheet(
                     textStyle = LocalTextStyle.current.forSingleLineField(),
                     // What is typed here is as often a code as a name, and autocorrect would make a word of either.
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            matches.singleOrNull()?.code?.takeIf { query.isNotBlank() && draft.stateOf(it) != ToggleableState.On }?.let { code ->
+                                draft = draft.checked(code)
+                                onChange(draft, code)
+                            }
+                            keyboardController?.hide()
+                        },
+                    ),
                 )
                 if (matches.isEmpty()) {
                     Text(
@@ -201,4 +203,14 @@ internal fun LanguagesSheet(
         },
         confirmButton = {},
     )
+}
+
+/** The [languages] that [query] finds by name or code, those the sheet lists unasked where nothing is typed. */
+private fun languagesMatching(languages: List<PickableLanguage>, query: String, songRenderer: SongRenderer): List<PickableLanguage> {
+    val normalizedQuery = songRenderer.normalize(query)
+    if (normalizedQuery.isEmpty()) return languages.filter { it.isListed }
+    // What was typed may be a code, and not the one the library files the language under: `HUN`, `hu-HU` and `hu` all name
+    // Hungarian, and whichever of them a reader knows has to find the single row that is.
+    val queryCode = songRenderer.languageCode(query)
+    return languages.filter { it.code == queryCode || normalizedQuery in it.sortKey || it.code.startsWith(normalizedQuery) }
 }
