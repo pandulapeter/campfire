@@ -317,9 +317,9 @@ class SongBackingPlayback(
 
     /**
      * Answers the media session's presses for as long as the screen holding pauses calls it: Play plays the held pause
-     * again with [resume] (the screen's own play, by the paused song's file name), Pause holds the pause of a resume still
-     * starting again, which the engine has nothing yet to pause for, and Stop forgets the pause as the screen's own Stop
-     * does ([stop]), ending a resume still starting. A press with nothing to act on does nothing.
+     * again with [resume] (the screen's own play, by the paused song's file name), Pause pauses a backing still starting
+     * (a first start or a resume), which the engine has nothing yet to pause for, and Stop forgets the pause as the
+     * screen's own Stop does ([stop]), ending a backing still starting. A press with nothing to act on does nothing.
      */
     suspend fun answerSessionRequests(resume: (fileName: String) -> Unit): Nothing = metronome.sessionRequests.collect { request ->
         when (request) {
@@ -330,16 +330,17 @@ class SongBackingPlayback(
                 resume(pause.fileName)
             }
             SessionRequest.PAUSE -> {
-                if (_held.value == null || _paused.value != null) return@collect
+                if (_paused.value != null) return@collect
                 val fileName = _song.value ?: return@collect
-                println("Song backing: the media session paused a resume still starting")
-                pause(fileName)
+                println("Song backing: the media session paused a backing still starting")
+                // As the screen's own Pause, but where the screen keeps no pause, as a media Pause of one playing does.
+                if (holdsPause) pause(fileName) else stop(fileName)
             }
             SessionRequest.STOP -> {
-                // The engine is stopped by the session itself; what is left is the pause, and a resume of it still starting.
-                val pause = _held.value ?: return@collect
+                // The engine is stopped by the session itself; what is left is the pause, and a backing still starting.
+                val fileName = _held.value?.fileName ?: _song.value ?: return@collect
                 println("Song backing: the media session stopped it")
-                stop(pause.fileName)
+                stop(fileName)
             }
         }
     }

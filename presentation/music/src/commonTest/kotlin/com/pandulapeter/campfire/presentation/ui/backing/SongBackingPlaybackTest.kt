@@ -623,6 +623,45 @@ class SongBackingPlaybackTest {
     }
 
     @Test
+    fun `a Stop from the media session ends a first start still being arranged`() = runTest(UnconfinedTestDispatcher()) {
+        val arranging = StandardTestDispatcher(testScheduler)
+        val songBacking = songBacking(player(arrangingDispatcher = arranging))
+        backgroundScope.launch { songBacking.answerSessionRequests {} }
+        songBacking.play("song.cho", text, playback, tabs = null, chorus, holdsPause = true)
+        metronome.request(SessionRequest.STOP)
+        arranging.scheduler.runCurrent()
+        assertEquals(0, metronome.starts.size, "The backing stopped from the media session started anyway.")
+        assertNull(songBacking.song.value)
+        assertEquals(HeldPauseState.NONE, pauseState)
+    }
+
+    @Test
+    fun `a Pause from the media session holds a first start still being arranged at its first bar`() = runTest(UnconfinedTestDispatcher()) {
+        val arranging = StandardTestDispatcher(testScheduler)
+        val songBacking = songBacking(player(arrangingDispatcher = arranging))
+        backgroundScope.launch { songBacking.answerSessionRequests {} }
+        songBacking.play("song.cho", text, playback, tabs = null, chorus, holdsPause = true)
+        metronome.request(SessionRequest.PAUSE)
+        arranging.scheduler.runCurrent()
+        assertEquals(0, metronome.starts.size, "The backing paused from the media session started anyway.")
+        assertEquals(chorus.firstBar, songBacking.paused.value?.bar)
+        assertEquals(HeldPauseState.PAUSED, pauseState)
+    }
+
+    @Test
+    fun `a Pause from the media session stops a first start still being arranged where no pause is kept`() = runTest(UnconfinedTestDispatcher()) {
+        val arranging = StandardTestDispatcher(testScheduler)
+        val songBacking = songBacking(player(arrangingDispatcher = arranging))
+        backgroundScope.launch { songBacking.answerSessionRequests {} }
+        songBacking.play("song.cho", text, playback, tabs = null, chorus)
+        metronome.request(SessionRequest.PAUSE)
+        arranging.scheduler.runCurrent()
+        assertEquals(0, metronome.starts.size)
+        assertNull(songBacking.song.value)
+        assertNull(songBacking.paused.value)
+    }
+
+    @Test
     fun `a pause held goes with its view model`() = runTest(UnconfinedTestDispatcher()) {
         val viewModelScope = CoroutineScope(backgroundScope.coroutineContext + Job())
         val songBacking = SongBackingPlayback(scope = viewModelScope, player = player(), metronome = metronome)

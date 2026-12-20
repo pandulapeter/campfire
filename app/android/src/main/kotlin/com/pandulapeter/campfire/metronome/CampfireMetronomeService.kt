@@ -28,8 +28,8 @@ import androidx.core.content.ContextCompat
 import com.pandulapeter.campfire.CampfireMainActivity
 import com.pandulapeter.campfire.R
 import com.pandulapeter.campfire.metronome.api.Metronome
-import com.pandulapeter.campfire.metronome.api.model.HeldPauseState
 import com.pandulapeter.campfire.metronome.api.model.MediaSessionState
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.metronome.api.model.SessionRequest
 import com.pandulapeter.campfire.metronome.api.model.mediaSessionStateOf
 import com.pandulapeter.campfire.presentation.ui.platform.MetronomeNotification
@@ -150,11 +150,12 @@ class CampfireMetronomeService : Service() {
     private fun sessionStateNow() = mediaSessionStateOf(metronome.playback.value, metronome.pauseState.value)
 
     /**
-     * Pauses what plays: a resume still starting through its holder, who holds its pause again where the engine has
-     * nothing yet to pause, anything else on the engine ([Metronome.pause]), which a song's backing keeps its place on.
+     * Pauses what plays: what the engine plays on the engine ([Metronome.pause]), which a song's backing keeps its place
+     * on, and a backing still starting (a first press or a resume, its loop still being arranged) through its holder,
+     * the engine having nothing yet to pause.
      */
     private fun pauseFromSession() {
-        if (metronome.pauseState.value == HeldPauseState.RESUMING) metronome.request(SessionRequest.PAUSE) else metronome.pause()
+        if (metronome.playback.value is MetronomePlayback.Playing) metronome.pause() else metronome.request(SessionRequest.PAUSE)
     }
 
     /**
