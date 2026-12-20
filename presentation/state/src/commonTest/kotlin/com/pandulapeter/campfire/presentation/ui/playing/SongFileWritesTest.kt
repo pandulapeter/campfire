@@ -99,6 +99,20 @@ class SongFileWritesTest {
         assertNull(asPlayed.writtenInto("{title: S}\n{capo: 3}\n[G]la\n", songReadBy(GUITAR, "{title: S}\n{capo: 3}\n[G]la\n"), GUITAR))
     }
 
+    @Test
+    fun `a guitarist’s capo is not saved where it would change what the others read from a line the guitar skips`() {
+        val text = "{title: S}\n{capo-guitar!: 2}\n[G]la\n"
+        assertNull(SongAsPlayed(semitones = 0, capo = 3, tempo = null, transposition = 0, preferFlats = null).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
+    }
+
+    @Test
+    fun `a tempo is not saved where a change of tempo in the body is written for some instruments only`() {
+        val text = "{title: S}\n{tempo: 100}\n[G]la\n{tempo-guitar: 150}\n[C]la\n"
+        assertNull(tempoMove(120).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
+    }
+
+    private fun tempoMove(bpm: Int) = SongAsPlayed(semitones = 0, capo = null, tempo = bpm, transposition = 0, preferFlats = null)
+
     private fun capoOf(text: String, selectors: List<String>?) = ChordProParser.parseMetadata(text.readBy(selectors)).capo ?: 0
 
     private fun tempoOf(text: String, selectors: List<String>?) = ChordProTempo.parse(ChordProParser.parseMetadata(text.readBy(selectors)).tempo)
