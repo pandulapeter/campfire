@@ -109,7 +109,7 @@ internal class EditorVisualAddTest {
     }
 
     @Test
-    fun `a picture added from a line goes after it and its sheet sizes it`() = runAddTest {
+    fun `a picture added from a line goes after it and a press on it opens the sheet that sizes it`() = runAddTest {
         pickedFiles = listOf(ImportedFile(name = "chart.png", bytes = png()))
         onNode(hasContentDescription(LINE)).performTouchInput { click(Offset(CHORD_INSET, height - CHORD_INSET)) }
         openLineAdd()
@@ -117,7 +117,14 @@ internal class EditorVisualAddTest {
         pickFrom(Res.string.picture_source_files)
         val picture = hasText(string(Res.string.song_details_attachment_picture)) and hasClickAction() and !hasAnyAncestor(isDialog())
         waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(picture).fetchSemanticsNodes().isNotEmpty() }
-        tap(picture)
+        // The picture itself is pressed, which opens its sheet, where a press opens it over the window.
+        val image = hasContentDescription(string(Res.string.song_image))
+        waitUntil(timeoutMillis = EDITOR_TIMEOUT_MILLIS) { onAllNodes(picture and image).fetchSemanticsNodes().isNotEmpty() }
+        onNode(picture).performTouchInput { click(Offset(30f * density, height - 30f * density)) }
+        tap(image and hasClickAction() and hasAnyAncestor(isDialog()))
+        // Back is the topmost window's, the viewer's, its sheet staying.
+        pressBack()
+        waitForIdle()
         tap(hasText(string(Res.string.visual_picture_medium)) and hasClickAction() and hasAnyAncestor(isDialog()))
         // Replace draws another picture on the same line, its size kept.
         val replacement = png(blue = 200)

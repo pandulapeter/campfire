@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
@@ -32,6 +33,7 @@ import com.pandulapeter.campfire.presentation.resources.visual_edit_source
 import com.pandulapeter.campfire.presentation.ui.chart.PART_HEAD_MAX_WIDTH
 import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
 import com.pandulapeter.campfire.presentation.ui.songView.GridBackingControls
+import com.pandulapeter.campfire.presentation.ui.songView.LocalOpensSongImages
 
 /**
  * One quiet row standing where the song holds something the Visual pane does not draw as words (a tab, sheet music, a
@@ -40,7 +42,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.GridBackingControls
  * field over its lines ([VisualSourceField]), then stands in the row's place. The row is as wide as a part's head at
  * most, so that its chips stay by its name in a wide window. A tab, a tune, or a picture is drawn under it, as wide as
  * the row ([VisualDrawnContent], from [drawn], its lines as [LocalVisualContentDrawing] reads them), and under the field
- * too, following the typing once it rests. A tab's or a tune's row has the backing chips of its [backingPlace] after its
+ * too, following the typing once it rests. A press on the picture is one on its row, its sheet opening it over the window. A tab's or a tune's row has the backing chips of its [backingPlace] after its
  * name, as a grid's head has: on this pane the style chip alone ([GridBackingControls]), which opens the song's styles
  * for it. Where the part's head names it and stands for its chips ([isNamedByHead]), there is no row but its lines as
  * written.
@@ -72,7 +74,11 @@ internal fun VisualOtherContent(
     }
     val drawing = LocalVisualContentDrawing.current
     val shown = rememberRested(drawn, isTyping = source != null)
-    if (shown != null && drawing != null) VisualDrawnContent(drawing = drawing, text = shown, tab = (backingPlace as? BackingPlace.Tab)?.environment)
+    if (shown != null && drawing != null) {
+        CompositionLocalProvider(LocalOpensSongImages provides (onType == null)) {
+            VisualDrawnContent(drawing = drawing, text = shown, tab = (backingPlace as? BackingPlace.Tab)?.environment)
+        }
+    }
 }
 
 /** The row's own line: its icon, its name (or its lines as written), and its backing chips. */

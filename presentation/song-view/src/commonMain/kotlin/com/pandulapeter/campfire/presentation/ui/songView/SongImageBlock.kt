@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -57,6 +58,12 @@ import kotlin.math.roundToInt
  * page has, which [SongLyrics] provides where the song holds a picture; unspecified where nothing limits it.
  */
 internal val LocalSongImageRoom = compositionLocalOf { Dp.Unspecified }
+
+/**
+ * Whether a press on a song's picture opens it over the window. False where the picture stands in something pressed as a
+ * whole (an item of the editor's Visual pane, which opens its sheet), which then hears the press.
+ */
+internal val LocalOpensSongImages = staticCompositionLocalOf { true }
 
 /**
  * The room a picture of [sections] is fitted to, a page being [availableHeight] tall: what a rest shows of a row, which is
@@ -122,7 +129,9 @@ private fun KnownImage(
  * a right click, the tap left to step it. Screen readers open it as its action either way.
  */
 @Composable
-private fun Modifier.opensViewer(label: String, onOpen: () -> Unit): Modifier = if (!LocalTapsStepSong.current) {
+private fun Modifier.opensViewer(label: String, onOpen: () -> Unit): Modifier = if (!LocalOpensSongImages.current) {
+    this
+} else if (!LocalTapsStepSong.current) {
     clickable(onClickLabel = label, onClick = onOpen)
 } else {
     onContextClick {
