@@ -24,6 +24,7 @@ internal class KeptAcrossLyricEdits<T>(private val compute: (String) -> T) {
 
     fun of(text: String): T {
         val lastInput = input
+
         @Suppress("UNCHECKED_CAST")
         val lastOutput = output as T
         if (lastInput != null) {
