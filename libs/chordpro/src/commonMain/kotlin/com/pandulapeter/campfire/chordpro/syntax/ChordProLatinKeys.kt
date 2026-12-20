@@ -16,7 +16,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProKeyNames.wordAt
 /**
  * A `{key}` whose note is written in Latin (`Re mayor`, `Sol (cejilla 2)`, `Mi bemol mayor`, `Lam`), which a transposition
  * moves in Latin, so that a file keeps the key in the notation it was written in: the syllable in the case it was written
- * in, an accidental written as a word written as a word of the same language, and everything after the note as it was.
+ * in and with the accents of its language ([accentsOf]), an accidental written as a word written as a word of the same language, and everything after the note as it was.
  */
 internal object ChordProLatinKeys {
 
@@ -25,14 +25,17 @@ internal object ChordProLatinKeys {
         val note = noteOf(key) ?: return null
         val moved = move(note.standard).takeIf { it != note.standard } ?: return key
         val latin = ChordProNotation.toLatin(moved)
-        val syllable = latin.substring(0, ChordProChordNames.latinNoteLength(latin) ?: return key)
+        val plain = latin.substring(0, ChordProChordNames.latinNoteLength(latin) ?: return key)
         val written = key.substring(0, note.syllableLength)
+        val title = written.lowercase().replaceFirstChar(Char::uppercaseChar)
+        // A syllable moved onto itself (`Ré` to `Ré#`) keeps its accent, or the lack of one, whatever its language.
+        val syllable = if ((unaccented[title] ?: title) == plain) title else accentsOf(written, key.substring(note.syllableLength))[plain] ?: plain
         val cased = when {
             written.length > 1 && written.all { !it.isLetter() || it.isUpperCase() } -> syllable.uppercase()
             written.first().isLowerCase() -> syllable.lowercase()
             else -> syllable
         }
-        val rest = latin.substring(syllable.length)
+        val rest = latin.substring(plain.length)
         val sign = rest.firstOrNull()?.takeIf { it == '#' || it == 'b' }
         val word = note.accidentalWord
         val spelled = if (sign == null || word == null) {
@@ -69,6 +72,35 @@ internal object ChordProLatinKeys {
      * ending at [end], and the accidental written apart as [accidentalWord] at [wordStart], as written, or null.
      */
     private class LatinNote(val standard: String, val syllableLength: Int, val end: Int, val wordStart: Int, val accidentalWord: String?)
+
+    /**
+     * The syllables a key written as [written] and [rest] (what follows the syllable) spells with an accent, by its
+     * language: French accents `Ré` alone, Portuguese `Dó`, `Ré`, `Fá`, and `Lá`, and a key in neither, none. A word of
+     * the key names the language, else an accented syllable does, a lone `Ré` being French, since Spanish and Italian
+     * accent none. A key moved back is then written as it was, but for an unaccented one moved through another syllable
+     * into one its language accents (`Re majeur` comes back as `Ré majeur`).
+     */
+    private fun accentsOf(written: String, rest: String): Map<String, String> {
+        val words = String(CharArray(rest.length) { if (rest[it].isLetter()) rest[it].lowercaseChar() else ' ' }).split(' ').toSet()
+        val syllable = written.lowercase()
+        return when {
+            words.any { it in frenchWords } -> frenchAccents
+            words.any { it in portugueseWords } || syllable in portugueseSyllables -> portugueseAccents
+            syllable == FRENCH_SYLLABLE -> if (words.any { it in iberianWords }) portugueseAccents else frenchAccents
+            else -> emptyMap()
+        }
+    }
+
+    private const val FRENCH_SYLLABLE = "ré"
+    private val frenchAccents = mapOf("Re" to "Ré")
+    private val portugueseAccents = mapOf("Do" to "Dó", "Re" to "Ré", "Fa" to "Fá", "La" to "Lá")
+    private val frenchWords = setOf("majeur", "mineur", "bémol", "dièse")
+    private val portugueseWords = setOf("maior", "sustenido")
+    private val portugueseSyllables = setOf("dó", "fá", "lá")
+    private val unaccented = portugueseAccents.entries.associate { (plain, accented) -> accented to plain }
+
+    /** Words Portuguese shares with Spanish, which accents no syllable: beside a `Ré`, Portuguese. */
+    private val iberianWords = setOf("menor", "bemol")
 
     /** The word for a flat or a sharp in the language and the case of [word], which names one of them. */
     private fun wordFor(word: String, isFlat: Boolean): String {

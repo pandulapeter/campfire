@@ -45,7 +45,8 @@
   `b-dur` stays: it is B flat to its German writer and B in the standard notation. A key saying more than a chord name
   never votes on the notation, files holding an `H-moll` over standard chords.
   A Latin key (`Re mayor`, `Mi bemol mayor`) that reaches a move as written, as a key change does, is moved in Latin, its
-  accidental word kept in its language; a file brought into the standard notation brings its key with its chords.
+  syllable accented and its accidental word kept in its language (`Ré majeur`, `Dó maior`); a file brought into the
+  standard notation brings its key with its chords.
 - `ChordProChords.parse` reads a name through the same walk as `isChordName`. **`Chord.id` (`C#:0.3.7.10`) is what
   player shape choices are stored under**, inside a `voicingKey` (the instrument id where it `drawsDefinitions`, else
   the tuning id); both are synced and stored, so never change either format.

@@ -438,6 +438,29 @@ class ChordProTransposerTest {
     }
 
     @Test
+    fun `a Latin key moved in French or Portuguese is written with the accents of its language`() {
+        listOf(
+            "Ré majeur" to "Do majeur",
+            "RÉ MINEUR" to "DO MINEUR",
+            "Ré maior" to "Dó maior",
+            "Ré menor" to "Dó menor",
+            "Fá maior" to "Mib maior",
+            "Re mayor" to "Do mayor",
+        ).forEach { (key, moved) ->
+            assertEquals("{key: $moved}", ChordProTransposer.transposeText("{key: $key}", -2), key)
+            assertEquals("{key: $key}", ChordProTransposer.transposeText("{key: $moved}", 2), moved)
+        }
+        // Neither says its language once moved, and Spanish accents nothing.
+        assertEquals("{key: Do}", ChordProTransposer.transposeText("{key: Ré}", -2))
+        assertEquals("{key: sol menor}", ChordProTransposer.transposeText("{key: lá menor}", -2))
+        assertEquals("{key: la menor}", ChordProTransposer.transposeText("{key: sol menor}", 2))
+        assertEquals("{key: Réb majeur}", ChordProTransposer.transposeText("{key: Ré majeur}", -1))
+        assertEquals("{key: Ré# majeur}", ChordProTransposer.transposeText("{key: Ré majeur}", 1, preferFlats = false))
+        assertEquals("{key: Re# majeur}", ChordProTransposer.transposeText("{key: Re majeur}", 1, preferFlats = false))
+        assertEquals("{key: Ré bémol majeur}", ChordProTransposer.transposeText("{key: Do dièse majeur}", 0, preferFlats = true))
+    }
+
+    @Test
     fun `a key that could be two notes or none is left alone`() {
         listOf("b-moll", "b-dúr", "As written", "capo 2", "xyz").forEach { key ->
             assertEquals("{key: $key}", ChordProTransposer.transposeText("{key: $key}", 2), key)
