@@ -119,6 +119,14 @@ class SongKeysTest {
     }
 
     @Test
+    fun `a key saying more is moved once whether its file or its page is transposed`() {
+        val text = "{key: D dorian (x)}\n[Dm]one [G]two"
+        val moved = ChordProTransposer.transposeText(text, 2)
+        assertEquals("{key: E dorian (x)}\n[Em]one [A]two", moved)
+        assertEquals("F# dorian", ChordProTransposer.transpose(SongKeys.withKeyOfChords(ChordProParser.parse(moved)), 2).metadata.key)
+    }
+
+    @Test
     fun `a chord first played after a key change is counted from the key it moved to`() {
         val verse = "{start_of_verse}\n[F]la [Bb]la [Bbm]la [C]la [F]la\n{end_of_verse}"
         val written = ChordProParser.parse("{key: F}\n$verse\n${verse.replace("[F]", "[Ab]").replace("[Bb]", "[Db]").replace("[Bbm]", "[Dbm]").replace("[C]", "[Eb]")}")
