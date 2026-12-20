@@ -88,8 +88,20 @@ internal class BackingPlan(private val text: String) {
             sungOver[place] = match.name
             return true
         }
+        val sung = (sharing[sections[place].lines.flatten()].orEmpty().filter(::isWaiting) + place).toSet()
+        return giveGrid(place, label, sung, beatsPerBar)
+    }
+
+    /**
+     * Has the section at [place] sung over a new hidden grid of its own chords in bars of [beatsPerBar] beats, named by
+     * [label], whatever it plays now and whichever grid already matches it: New bars, for that section alone, the grid it
+     * played kept. False where nothing is left of [label] to name the grid by.
+     */
+    fun giveNew(place: Int, label: String, beatsPerBar: Int) = giveGrid(place, label, setOf(place), beatsPerBar)
+
+    /** Has the sections [sung] sung over a new hidden grid of the chords of the one at [place], written above the first. */
+    private fun giveGrid(place: Int, label: String, sung: Set<Int>, beatsPerBar: Int): Boolean {
         val lyric = sections[place]
-        val sung = (sharing[lyric.lines.flatten()].orEmpty().filter(::isWaiting) + place).toSet()
         val name = nameOf(label, sung) ?: return false
         fun blockOf(lines: List<List<String>>) = ChordProGridSections.linesOf(ChordProChartFromChords.sectionOf(name, lines, beatsPerBar).copy(isHidden = true))
         val grid = ChordProGrids.gridsOf(ChordProParser.parse(blockOf(lyric.lines).joinToString("\n"))).single()

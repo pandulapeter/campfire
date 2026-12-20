@@ -394,4 +394,47 @@ class ChordProAddedBackingTest {
         val sections = ChordProSungSections.sectionsOf(backed(bound, section = 0, label = "Prechorus"))
         assertEquals(listOf(true, true), sections.map { it.isMatched })
     }
+
+    private val riff = text(
+        "{start_of_grid: Riff}", "| G | C |", "{end_of_grid}", "",
+        "{start_of_verse}", "{x_campfire_over: Riff times=\"2\"}", "{x_campfire_style: Pad}", "[G]One [C]two", "{end_of_verse}", "",
+        "{start_of_verse}", "{x_campfire_over: Riff}", "[G]Three [C]four", "{end_of_verse}",
+    )
+
+    @Test
+    fun `new bars give a section played over another grid a hidden grid of its own chords and leave the rest as they were`() {
+        val added = written(ChordProAddedBacking.withNewBars(riff, section = 1, label = "Verse 1", beatsPerBar = 4))
+        assertEquals(1, added.newGrids)
+        assertEquals(1, added.parts)
+        assertEquals(listOf(false to "Riff", true to "Verse 1"), ChordProGridSections.sectionsOf(added.text).map { it.isHidden to it.label }.sortedBy { it.first })
+        assertEquals(listOf("Verse 1", "Riff"), sungOver(added.text))
+        val lines = added.text.lines()
+        val grid = lines.indexOf("{start_of_grid: label=\"Verse 1\"}").takeIf { it >= 0 } ?: lines.indexOfFirst { "Verse 1" in it && "grid" in it }
+        assertTrue(grid in lines.indexOf("{end_of_grid}") until lines.indexOf("{start_of_verse}"), added.text)
+        assertTrue("| G | C |" in lines.subList(grid, lines.indexOf("{start_of_verse}")), added.text)
+    }
+
+    @Test
+    fun `new bars keep the style a section names and drop the passes of the grid it played`() {
+        val added = written(ChordProAddedBacking.withNewBars(riff, section = 1, label = "Verse 1", beatsPerBar = 4))
+        val verse = ChordProSungSections.sectionsOf(added.text).first()
+        assertEquals("Pad", verse.sungOver?.styleName)
+        assertEquals(null, verse.sungOver?.times)
+    }
+
+    @Test
+    fun `new bars are numbered apart from a grid of their name and each press makes its own`() {
+        val first = written(ChordProAddedBacking.withNewBars(riff, section = 1, label = "Riff", beatsPerBar = 4)).text
+        assertEquals("Riff 2", sungOver(first).first())
+        // The grid written before the first verse is a section of its own, so the second verse now stands one further on.
+        val second = written(ChordProAddedBacking.withNewBars(first, section = 3, label = "Riff", beatsPerBar = 4)).text
+        assertEquals(listOf("Riff 2", "Riff 3"), sungOver(second))
+        assertEquals(3, ChordProGridSections.sectionsOf(second).size)
+    }
+
+    @Test
+    fun `new bars are refused to a section without chords`() {
+        val plain = text("{start_of_verse}", "Only words", "{end_of_verse}")
+        assertEquals(BackingAddition.Reason.NO_CHORDS, assertIs<BackingAddition.Refused>(ChordProAddedBacking.withNewBars(plain, section = 0, label = "Verse", beatsPerBar = 4)).reason)
+    }
 }

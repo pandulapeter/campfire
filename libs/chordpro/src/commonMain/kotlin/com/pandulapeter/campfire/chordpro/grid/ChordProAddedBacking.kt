@@ -37,6 +37,23 @@ public object ChordProAddedBacking {
     }
 
     /**
+     * [text] with the lyric section [section] played over new bars of its own chords, a hidden grid labelled [label] (or the
+     * label numbered) of bars of [beatsPerBar] beats written before it, whatever it plays now and whichever grid already
+     * matches it, or why not: New bars, for that section alone, the style its directive names kept, the grid, tab, or tune
+     * it played kept in the song, and its `times` dropped, since the new bars are its chords once through.
+     */
+    public fun withNewBars(text: String, section: Int, label: String, beatsPerBar: Int): BackingAddition {
+        val plan = BackingPlan(text)
+        val place = plan.sections.indexOfFirst { it.section == section }
+        return when {
+            place < 0 -> BackingAddition.Refused(BackingAddition.Reason.NOT_A_LYRIC_SECTION)
+            plan.sections[place].lines.isEmpty() -> BackingAddition.Refused(BackingAddition.Reason.NO_CHORDS)
+            !plan.giveNew(place, label, beatsPerBar) -> BackingAddition.Refused(BackingAddition.Reason.NO_FREE_NAME)
+            else -> BackingAddition.Written(plan.applied(), newGrids = 1, parts = 1)
+        }
+    }
+
+    /**
      * [text] with every lyric section that holds chords, plays nothing (no grid, tab, or tune), and does not say `none` given backing as
      * [withBackingAdded] gives it, in the order they are sung, each labelled by [labelOf] its place among the song's
      * lyric sections that are no recall (which no grid written moves, as a grid is no lyric section).

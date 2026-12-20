@@ -152,6 +152,9 @@ song view draws from it and `ChordProGridPlayback` plays from it, so drawing and
   section of those chords playing nothing played over it too. A section saying `none` keeps it, unless it is the one
   asked for. No style line is written. The label is numbered until no other section binds to it by label. A recall
   plays its chorus's, so it is never asked for.
+- **New bars** (`withNewBars`) is the one exception to reuse: a new hidden grid of the section's chords for that section
+  alone, whatever it plays and whatever matches it; what it played stays in the song, its style line stays, its `times`
+  goes.
 
 ## Suggesting chords
 

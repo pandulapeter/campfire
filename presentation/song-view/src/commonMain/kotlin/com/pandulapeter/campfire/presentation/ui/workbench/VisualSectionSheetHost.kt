@@ -158,6 +158,7 @@ internal fun VisualSectionSheetHost(
                     lyric = lyric,
                     changeText = { action -> if (!isGone) edits.changeText(action) },
                     addBacking = { section, label -> if (isGone) 0 else edits.backingAdded(section, label) },
+                    addNewBars = { section, label -> if (isGone) 0 else edits.newBarsAdded(section, label) },
                     onMoved = { by -> onOpened(part.block + by) },
                 )
             }

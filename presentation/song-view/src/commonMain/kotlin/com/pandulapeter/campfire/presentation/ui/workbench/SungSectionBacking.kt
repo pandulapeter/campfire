@@ -32,7 +32,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungTuneChoicesOf
  * style chip on its head. Every pick is written into the draft's text as
  * it is when the edit runs ([changeText]), the section found again by its index there. Add backing, where it plays
  * nothing, is the head's chip's ([addBacking], answering how many parts it wrote before the section, which then stands
- * that much further on, so the sheet is moved along with it, [onMoved]).
+ * that much further on, so the sheet is moved along with it, [onMoved]); New bars, where it plays something, gives it
+ * bars of its own chords the same way ([addNewBars]).
  */
 @Composable
 internal fun SungSectionBacking(
@@ -42,6 +43,7 @@ internal fun SungSectionBacking(
     lyric: LyricSection,
     changeText: (edit: (String) -> String) -> Unit,
     addBacking: (section: Int, label: String) -> Int,
+    addNewBars: (section: Int, label: String) -> Int,
     onMoved: (by: Int) -> Unit,
 ) {
     val backing = sungBackingOf(lyric, lane, reading.tuneNames)
@@ -56,7 +58,7 @@ internal fun SungSectionBacking(
         sungOver = backing.targetOn(lane),
         times = backing.times,
         writtenTimes = backing.writtenTimes,
-        canAddBacking = lyric.lines.isNotEmpty() && backing.targetOn(lane) == null,
+        hasChords = lyric.lines.isNotEmpty(),
         name = label,
         onSungOver = { choice ->
             println("Backing part sung over: ${if (choice == null) "none" else if (choice.isTune) "tune" else if (choice.matchingTimes != null) "matching" else "other"}")
@@ -69,6 +71,7 @@ internal fun SungSectionBacking(
             }
         },
         onBackingAdded = { named -> addBacking(lyric.section, named).takeIf { it != 0 }?.let(onMoved) },
+        onNewBars = { named -> addNewBars(lyric.section, named).takeIf { it != 0 }?.let(onMoved) },
     )
 }
 

@@ -22,12 +22,25 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingDraftReading
  * the meter in force at the section, which a grid sung over is heard in; [text] itself where nothing was written. The
  * Visual pane's Add backing chip and a part's sheet alike.
  */
-internal fun withBackingAdded(text: String, section: Int, label: String): String {
+internal fun withBackingAdded(text: String, section: Int, label: String): String =
+    writtenOf(text, ChordProAddedBacking.withBackingAdded(text, section, label, sectionBeatsPerBarOf(text, section)), everywhere = false)
+
+/**
+ * [text] with the lyric section [section] played over new bars of its own chords (`ChordProAddedBacking.withNewBars`: a
+ * hidden grid labelled [label], for that section alone, whatever it plays now), its bars counted as [withBackingAdded]
+ * counts them; [text] itself where nothing was written. A part's sheet's New bars.
+ */
+internal fun withNewBars(text: String, section: Int, label: String): String =
+    when (val addition = ChordProAddedBacking.withNewBars(text, section, label, sectionBeatsPerBarOf(text, section))) {
+        is BackingAddition.Written -> addition.text.also { println("Visual backing added: new bars for a part") }
+        is BackingAddition.Refused -> text.also { println("Visual backing not added: ${addition.reason.breadcrumb}") }
+    }
+
+/** The beats of a bar the chords of the lyric section [section] of [text] are counted in: the meter in force at it. */
+private fun sectionBeatsPerBarOf(text: String, section: Int): Int {
     val reading = BackingDraftReading(text)
     val block = reading.blocks.indexOfFirst { it.section == section }
-    val meter = timeSignatureOf(reading.blockTimings.getOrNull(block)?.time) ?: reading.timeSignature
-    val beatsPerBar = chartBeatsPerBarOf(meter)
-    return writtenOf(text, ChordProAddedBacking.withBackingAdded(text, section, label, beatsPerBar), everywhere = false)
+    return chartBeatsPerBarOf(timeSignatureOf(reading.blockTimings.getOrNull(block)?.time) ?: reading.timeSignature)
 }
 
 /**
@@ -40,6 +53,20 @@ internal fun LaneEdits.backingAdded(section: Int, label: String): Int {
     var inserted = 0
     changeText { current ->
         withBackingAdded(current, section, label).also { written ->
+            inserted = ChordProSongBlocks.blocksOf(written).size - ChordProSongBlocks.blocksOf(current).size
+        }
+    }
+    return inserted
+}
+
+/**
+ * The draft with the lyric section [section] played over new bars of its own chords ([withNewBars], labelled [label]), one
+ * undo step of the editor's field: how many blocks were written before it, as [backingAdded] answers.
+ */
+internal fun LaneEdits.newBarsAdded(section: Int, label: String): Int {
+    var inserted = 0
+    changeText { current ->
+        withNewBars(current, section, label).also { written ->
             inserted = ChordProSongBlocks.blocksOf(written).size - ChordProSongBlocks.blocksOf(current).size
         }
     }

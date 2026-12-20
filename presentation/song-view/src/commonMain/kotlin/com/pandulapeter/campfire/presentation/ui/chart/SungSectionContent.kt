@@ -9,8 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.chart
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
@@ -26,6 +33,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.localization.grouped
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add
+import com.pandulapeter.campfire.presentation.resources.backing_new_bars
 import com.pandulapeter.campfire.presentation.resources.backing_no_backing
 import com.pandulapeter.campfire.presentation.resources.backing_section_times
 import com.pandulapeter.campfire.presentation.resources.backing_section_times_automatic
@@ -44,9 +52,10 @@ import com.pandulapeter.campfire.presentation.ui.settingsPage.SettingsSectionTit
  * the grids it can be sung over, those its chords match first and saying so, then those they come close to, saying how
  * many chords differ), and while it is sung over one, its
  * **Times** (Automatic first, naming the passes its chords take, then the counts a grid section offers; its style is
- * picked from the style chip on its head); then, where it has chords and plays nothing ([canAddBacking]), **Add
- * backing**, the head's chip's action, new bars named first ([NewBarsNameSheet], on [name]). Every pick is written at
- * once and heard from the next beat.
+ * picked from the style chip on its head). Right under the choices, where it has chords ([hasChords]), what makes it
+ * bars: while it plays nothing **Add backing**, the head's chip's action, and while it plays something **New bars from
+ * this part's chords** ([onNewBars], for this part alone, the bars it played kept as a choice), new bars named first
+ * ([NewBarsNameSheet], on [name]). Every pick is written at once and heard from the next beat.
  *
  * @param sungOver The grid or the tab it is sung over, or null for none.
  * @param times The passes of it that play; [writtenTimes] its directive's `times`, null where it writes none.
@@ -57,29 +66,47 @@ internal fun SungSectionContent(
     sungOver: SungTarget?,
     times: Int,
     writtenTimes: Int?,
-    canAddBacking: Boolean,
+    hasChords: Boolean,
     name: String,
     onSungOver: (SungChoice?) -> Unit,
     onTimesChanged: (Int?) -> Unit,
     onBackingAdded: (label: String) -> Unit,
+    onNewBars: (label: String) -> Unit,
 ) = Column {
-    var isNaming by rememberSaveable { mutableStateOf(false) }
-    if (isNaming) {
-        NewBarsNameSheet(name = name, onNamed = onBackingAdded, onDismiss = { isNaming = false })
+    // What the name sheet names: Add backing's bars, or New bars.
+    var naming by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    naming?.let { isNew ->
+        NewBarsNameSheet(name = name, onNamed = if (isNew) onNewBars else onBackingAdded, onDismiss = { naming = null })
     }
     SettingsSectionTitle(text = stringResource(Res.string.backing_sung_over_title))
     SungOverChoices(choices = choices, sungOver = sungOver, onSungOver = onSungOver)
+    BarsAction(
+        isShown = hasChords,
+        isPlaying = sungOver != null,
+        // Bars its chords match are what Add backing plays, so there is nothing new to name.
+        onBackingAdded = if (choices.any { it.matchingTimes != null && !it.isTab && !it.isTune }) ({ onBackingAdded(name) }) else ({ naming = false }),
+        onNewBars = { naming = true },
+    )
     AnimatedVisibility(visible = sungOver != null) {
         SungTimes(times = times, writtenTimes = writtenTimes, onTimesChanged = onTimesChanged)
     }
-    AnimatedVisibility(visible = canAddBacking) {
-        SectionAction(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
-            icon = Res.drawable.ic_add,
-            label = Res.string.backing_add,
-            // Bars its chords match are what Add backing plays, so there is nothing new to name.
-            onClick = if (choices.any { it.matchingTimes != null && !it.isTab && !it.isTune }) ({ onBackingAdded(name) }) else ({ isNaming = true }),
-        )
+}
+
+/**
+ * The one button under the choices that makes bars of the part's chords: Add backing while it plays nothing, New bars
+ * while it plays something, one turning into the other as a pick changes which (a crossfade in one place, never two
+ * buttons). None without chords.
+ */
+@Composable
+private fun BarsAction(isShown: Boolean, isPlaying: Boolean, onBackingAdded: () -> Unit, onNewBars: () -> Unit) = AnimatedVisibility(visible = isShown) {
+    AnimatedContent(targetState = isPlaying, transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) }) { isNew ->
+        Box(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
+            SectionAction(
+                icon = Res.drawable.ic_add,
+                label = if (isNew) Res.string.backing_new_bars else Res.string.backing_add,
+                onClick = if (isNew) onNewBars else onBackingAdded,
+            )
+        }
     }
 }
 

@@ -33,6 +33,8 @@ to Text or is transposed.
   (`ui/songBacking`), never on heads or in sheets.
 - **Add backing** (a lyric section of chords playing nothing) is one undo step, reusing bars holding its chords, else a
   new hidden grid every like part is played over too. Nothing plays, and the part holds still as the grid comes in.
+- **New bars from this part's chords**, in the part's sheet in Add backing's place once it plays something, gives that
+  part alone a new hidden grid of its chords, one undo step; the bars it played stay a choice.
 - **The backing is followed as song details follows it**, suspended by the reader's scroll and while typing; a part
   played over a grid by its own lines, a grid only where it plays at its place (`ChordLane.isFollowedAt`).
 - **With the Backing tracks off** only the song's editing stays: no suggestions, Add's Bars, styles, or backing;
