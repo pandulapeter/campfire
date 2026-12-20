@@ -75,6 +75,9 @@ internal class TestWindow(val width: Dp, val height: Dp) {
         /** The smallest phone held on its side. */
         val PHONE_ON_ITS_SIDE = TestWindow(width = 640.dp, height = 360.dp)
 
+        /** A tablet held upright. */
+        val TABLET = TestWindow(width = 800.dp, height = 1280.dp)
+
         /** A laptop's window, for a test impersonating [ImpersonatedPlatform.WINDOWS]. */
         val DESKTOP = TestWindow(width = 1024.dp, height = 720.dp)
     }

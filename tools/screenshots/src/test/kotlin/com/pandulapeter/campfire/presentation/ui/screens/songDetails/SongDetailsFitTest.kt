@@ -9,19 +9,12 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.TextUnit
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.instrument_choose
 import com.pandulapeter.campfire.presentation.resources.instrument_tuning_choose
@@ -32,10 +25,14 @@ import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.TestAppearance
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.ancestry
 import com.pandulapeter.campfire.screenshots.breaksAWord
 import com.pandulapeter.campfire.screenshots.demoSongText
-import com.pandulapeter.campfire.screenshots.isWhole
+import com.pandulapeter.campfire.screenshots.fitsItsRoom
+import com.pandulapeter.campfire.screenshots.label
+import com.pandulapeter.campfire.screenshots.leaves
 import com.pandulapeter.campfire.screenshots.openSong
+import com.pandulapeter.campfire.screenshots.overlapsBeyondRounding
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.textLayout
 import kotlin.test.Test
@@ -134,48 +131,5 @@ private fun AppTestScope.opening(label: String) = node(isPressedTo(label))
 private fun AppTestScope.openingOrNull(label: String) = onAllNodes(isPressedTo(label), useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
 
 private fun isPressedTo(label: String) = SemanticsMatcher("is pressed to $label") { it.config.getOrNull(SemanticsActions.OnClick)?.label == label }
-
-/** This node and its parents, nearest first. */
-private fun SemanticsNode.ancestry() = generateSequence(this) { it.parent }.toList()
-
-/**
- * The texts and icons inside this node that have a size and say something, each the innermost node saying it. A part
- * cleared of semantics is left out with what it holds: a stepper's room for its widest value is measured and never
- * drawn, and its drawn value is silent over the field that says the same.
- */
-private fun SemanticsNode.leaves(): List<SemanticsNode> = children.filterNot { it.config.isClearingSemantics }.flatMap { child ->
-    child.leaves().ifEmpty { listOfNotNull(child.takeIf { it.boundsInRoot.isVisible && it.label().isNotEmpty() }) }
-}
-
-/**
- * Whether the text is whole as `isWhole` asks, except that a line's leading may reach past a control's fixed height:
- * a stepper is exactly as tall as the song's controls, and at a large system text size its value's line height outgrows
- * it by a pixel above and below its letters, which is not drawn. Only the letters themselves, laid out without that
- * leading, must fit the height.
- */
-private val TextLayoutResult.fitsItsRoom
-    get() = isWhole ||
-        !multiParagraph.didExceedMaxLines &&
-        (0 until lineCount).none { getLineRight(it) - getLineLeft(it) > size.width + TOLERANCE } &&
-        lettersHeight() <= size.height + TOLERANCE
-
-/** How tall this text's lines are without the leading their line height adds. */
-private fun TextLayoutResult.lettersHeight() = TextMeasurer(layoutInput.fontFamilyResolver, LocaleList("en"), layoutInput.density, layoutInput.layoutDirection)
-    .measure(
-        text = layoutInput.text,
-        style = layoutInput.style.copy(lineHeight = TextUnit.Unspecified),
-        maxLines = layoutInput.maxLines,
-        constraints = Constraints(maxWidth = size.width),
-    ).size.height
-
-/** What this node says, its text or else its description. */
-private fun SemanticsNode.label() = config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }
-    ?: config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString().orEmpty()
-
-private val Rect.isVisible get() = width > 0f && height > 0f
-
-/** Whether this and [other] share more than the half a dp a layout rounds by in both directions. */
-private fun Rect.overlapsBeyondRounding(other: Rect) = minOf(right, other.right) - maxOf(left, other.left) > TOLERANCE &&
-    minOf(bottom, other.bottom) - maxOf(top, other.top) > TOLERANCE
 
 private const val TOLERANCE = 0.5f

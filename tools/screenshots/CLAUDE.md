@@ -73,6 +73,10 @@ and drives it like a user, through Compose's
 - **The screen tour** (`ScreenTourTest`) runs `:presentation:shell`'s `ScreenTour`, the one every release build's start
   check runs too (`runAppTest`'s `onScreenTourFinished`, through `CampfireAppHost.Content`'s `wrapApp`), and checks
   that it reached every `DialogType` the JVM lists.
+- **Combinations of settings** (`SongDetailsCombinationsTest`, `MainScreensCombinationsTest`): every pair of values of two
+  settings is met once, so a new preference goes into `songDetailsSettings` or `mainScreensSettings`, or into
+  `unvariedPreferences` with the reason (`PreferencesClassedTest` fails until it does), and three settings deciding one
+  thing together into `songDetailsCombinations`. `CAMPFIRE_COMBINATION=<number>` runs a failed one alone.
 - **Assert what a user sees or what lands on disk**: semantics found by text read from the resources (`string`,
   `pluralString`, never typed English) or the library folder, or pixels where semantics cannot tell. Never the view
   model's fields; a test that would fail after a correct rewrite of the screen is the wrong test. The ways to a screen

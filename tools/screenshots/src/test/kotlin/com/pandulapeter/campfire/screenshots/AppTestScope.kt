@@ -21,6 +21,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.InternalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -71,13 +72,16 @@ internal class AppTestScope(
     private val currentViewModel: () -> CampfireViewModel,
     private val restartApp: () -> Unit,
     private val picks: TestPicks,
-    private val locale: AppLocale,
+    locale: AppLocale,
     keyboardHeight: MutableState<Dp>,
     private val windowSizeState: MutableState<IntSize>,
     private val backInput: DirectNavigationEventInput,
 ) : ComposeUiTest by test {
 
     var keyboardHeight by keyboardHeight
+
+    /** The language [string] and its like read the resources in: the test's own, unless it has the app speak another. */
+    var locale = locale
 
     /** The window's size as the app reads it, in dp (the scene's density is one), which [resizeWindow] changes. */
     val windowSize: IntSize get() = windowSizeState.value
@@ -162,6 +166,12 @@ internal class AppTestScope(
     fun resizeWindow(width: Dp, height: Dp) {
         windowSizeState.value = IntSize(width.value.roundToInt(), height.value.roundToInt())
         test.scene.size = windowSizeState.value
+    }
+
+    /** The system's text size set to [scale] while the app runs, as from the system's own settings. */
+    @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
+    fun setTextScale(scale: Float) {
+        test.scene.density = Density(density = 1f, fontScale = scale)
     }
 
     /**

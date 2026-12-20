@@ -14,6 +14,10 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 
 /** The app's languages, every one a user can pick. */
@@ -39,7 +43,35 @@ internal val SemanticsNode.textLayout: TextLayoutResult
  */
 internal val TextLayoutResult.isWhole
     get() = !multiParagraph.didExceedMaxLines && !didOverflowHeight &&
-        (0 until lineCount).none { getLineRight(it) - getLineLeft(it) > size.width + 0.5f }
+        !hasLineWiderThanItself
+
+/**
+ * Whether the text is whole as [isWhole] asks, except that a line's leading may reach past a control's fixed height:
+ * a stepper is exactly as tall as the song's controls, and at a large system text size its value's line height outgrows
+ * it by a pixel above and below its letters, which is not drawn. Only the letters themselves, laid out without that
+ * leading, must fit the height.
+ */
+internal val TextLayoutResult.fitsItsRoom
+    get() = isWhole ||
+        !multiParagraph.didExceedMaxLines &&
+        !hasLineWiderThanItself &&
+        lettersHeight() <= size.height + 0.5f
+
+/**
+ * Whether a line is wider than the text it is in. Never one laid out in a room without an end, where a text written from
+ * the right has its lines so far from zero that their width is lost in the rounding.
+ */
+private val TextLayoutResult.hasLineWiderThanItself
+    get() = layoutInput.constraints.hasBoundedWidth && (0 until lineCount).any { getLineRight(it) - getLineLeft(it) > size.width + 0.5f }
+
+/** How tall this text's lines are without the leading their line height adds. */
+private fun TextLayoutResult.lettersHeight() = TextMeasurer(layoutInput.fontFamilyResolver, LocaleList("en"), layoutInput.density, layoutInput.layoutDirection)
+    .measure(
+        text = layoutInput.text,
+        style = layoutInput.style.copy(lineHeight = TextUnit.Unspecified),
+        maxLines = layoutInput.maxLines,
+        constraints = Constraints(maxWidth = size.width),
+    ).size.height
 
 /** Whether a line ends between two letters of one word, which reads as two words. */
 internal val TextLayoutResult.breaksAWord: Boolean
