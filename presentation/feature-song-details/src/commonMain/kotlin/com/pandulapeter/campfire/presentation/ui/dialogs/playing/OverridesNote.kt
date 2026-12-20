@@ -81,6 +81,12 @@ internal fun OverridesNote(
             ) {
                 FilledTonalButton(
                     onClick = { last.action?.invoke() },
+                    // The tone of the dock's outlined pills: a tonal button's own hides the outline in the dark themes, and then
+                    // reads as the sheet's button to press.
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 ) {
