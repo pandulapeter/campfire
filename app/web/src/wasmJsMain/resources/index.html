@@ -172,6 +172,33 @@
             }, true);
         }(window));
     </script>
+    <!-- Safari on an iPhone scrolls the page to show a focused field above its keyboard, and then shrinks the page to what
+         the keyboard leaves, which Compose lays the app out in. The scroll stays, so the toolbar would stand above the
+         screen and an empty strip below the app: once the page has shrunk, it goes back to its top. A browser that lays its
+         keyboard over the page instead leaves the height as it was, and there the scroll is what shows the field. -->
+    <script id="campfire-keyboard-scroll" type="application/javascript">
+        (function (win) {
+            // More than a browser's own bars take as they come and go, and less than any keyboard.
+            var KEYBOARD_HEIGHT = 150;
+            var viewport = win.visualViewport;
+            var page = win.document.documentElement;
+            var width = 0;
+            var tallest = 0;
+            if (!viewport) return;
+            function keepInPlace() {
+                if (page.clientWidth !== width) {
+                    width = page.clientWidth;
+                    tallest = 0;
+                }
+                tallest = Math.max(tallest, page.clientHeight);
+                var isMagnified = viewport.scale > 1.01;
+                if (win.scrollY && !isMagnified && tallest - page.clientHeight > KEYBOARD_HEIGHT) win.scrollTo(0, 0);
+            }
+            keepInPlace();
+            viewport.addEventListener('resize', keepInPlace);
+            win.addEventListener('scroll', keepInPlace);
+        }(window));
+    </script>
     <!-- The decisions behind keeping the app in the browser and handing it shared links (see the end of the page),
          apart from everything that acts on them so that app/web/tests/offline.test.cjs can run them as they are. Plain
          functions of what the build says, what the cache holds, what the deployment answered, and what the address and

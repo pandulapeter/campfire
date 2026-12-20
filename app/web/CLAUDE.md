@@ -78,6 +78,8 @@ Kotlin/Wasm entry point (`wasmJs` browser target only); the webpack output is na
   draws on the one WebGL context it made and never makes another (CMP-10898; remove once it does). What only the page
   holds is written first, the library stays claimed until the reload, a hidden page waits until it is in front, and one
   that loses its graphics again within a minute says so with a Retry instead of going round.
+- **`campfire-keyboard-scroll` takes back Safari's scroll to a focused field only once the keyboard has shrunk the page**
+  (tested): where a keyboard lies over the page instead, that scroll is all that shows the field.
 - `#app` has `touch-action: none`, overriding Compose's `pan-x pan-y`, so the browser never takes a drag still inside
   Compose's touch slop. Set on the container because the canvas is in Compose's shadow root.
 
