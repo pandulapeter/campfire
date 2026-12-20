@@ -252,7 +252,7 @@ Use Safari on the Mac, and the simulator's Safari where it says so.
    - Visual pane: 11.2 ms at 200 lines, 25.9 ms at 2,000;
    - Text pane: 4.2 ms at 200 lines, 37.3 ms at 2,000.
 
-   Report the figures. A 2,000-line letter far above 4× those means that change did not reach the web (`documentation/plans/editor-typing-cost.md` holds the rest).
+   Report the figures. A 2,000-line letter far above 4× those means that change did not reach the web.
 
 ## 5. Android and the macOS desktop
 

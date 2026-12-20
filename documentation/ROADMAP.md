@@ -35,8 +35,6 @@ What's planned for Campfire, grouped by area.
   songs take 3.0–3.6 s at full speed and 8.6 s and 16.1–16.6 s at 4x and 6x CPU throttling, against 1.8, 2.8, and
   5.2 s for the demo library. The scan now counts as the loading page's progress and reads each song once; what is left
   is the choice of a summary cache (a stored file). Plan: [large-library-start.md](plans/large-library-start.md)
-- **Opening very long songs on the Visual pane**: a song written as one block of 2,000 lines is composed whole, 2.4 s
-  without a frame at 4x on the web; window the rows inside a part. Plan: [editor-typing-cost.md](plans/editor-typing-cost.md)
 - **A first sync's downloads listing the songs folder once each**: for 3,000 songs, about 4.5 million names listed under
   the library lock. Estimated only, so nothing changes until the Mac's measured first sync shows it is worth it.
   Plan: [first-sync-listing.md](plans/first-sync-listing.md)
