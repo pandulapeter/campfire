@@ -16,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.selectors
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.playing.PlayingOverrides
+import com.pandulapeter.campfire.presentation.ui.playing.SongFileReadings
 import com.pandulapeter.campfire.presentation.ui.playing.SongPlayback
 import com.pandulapeter.campfire.presentation.ui.playing.SongSavePart
 import com.pandulapeter.campfire.presentation.ui.playing.songSaveOf
@@ -47,9 +48,10 @@ internal fun rememberSaveToSong(
     val songTexts by songTextStore.songTexts.collectAsStateWithLifecycle()
     val text = songTexts[song.fileName]
     val read = playingOverrides.readingOf(song)
-    val isWritable = remember(playback, userPreferences, part, text, read) {
-        val asPlayed = songSaveOf(playback, userPreferences, part)
-        text != null && asPlayed?.writtenInto(text, read, userPreferences?.instrument?.selectors.orEmpty()) != null
+    val selectors = userPreferences?.instrument?.selectors.orEmpty()
+    val file = remember(text, selectors) { text?.let { SongFileReadings(text = it, selectors = selectors) } }
+    val isWritable = remember(playback, userPreferences, part, file, read) {
+        file != null && songSaveOf(playback, userPreferences, part)?.writtenInto(file, read) != null
     }
     return remember(overrides, song.fileName, isInLibrary, setlistFileName, part, isReadOnly, isWritable) {
         if (!isInLibrary || isReadOnly || !isWritable) {

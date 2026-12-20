@@ -23,7 +23,7 @@ class SongFileWritesTest {
 
     /** [text] saved by a guitarist at [capo], with the capo each reader reads in what is written: guitar, ukulele, nobody. */
     private fun savedAtCapo(text: String, capo: Int): Pair<String, Triple<Int, Int, Int>> {
-        val written = assertNotNull(SongAsPlayed(semitones = 0, capo = capo, tempo = null, transposition = 0, preferFlats = null).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
+        val written = assertNotNull(SongAsPlayed(semitones = 0, capo = capo, tempo = null, transposition = 0, preferFlats = null).writtenInto(SongFileReadings(text, GUITAR), songReadBy(GUITAR, text)))
         return written to Triple(capoOf(written, GUITAR), capoOf(written, UKULELE), capoOf(written, null))
     }
 
@@ -77,7 +77,7 @@ class SongFileWritesTest {
     @Test
     fun `a guitar’s own tempo line is the one a guitarist’s tempo rewrites`() {
         val text = "{title: S}\n{tempo-guitar: 100}\n[G]la\n"
-        val written = SongAsPlayed(semitones = 0, capo = null, tempo = 97, transposition = 0, preferFlats = null).writtenInto(text, songReadBy(GUITAR, text), GUITAR)
+        val written = SongAsPlayed(semitones = 0, capo = null, tempo = 97, transposition = 0, preferFlats = null).writtenInto(SongFileReadings(text, GUITAR), songReadBy(GUITAR, text))
         assertEquals("{title: S}\n{tempo-guitar: 97}\n[G]la\n", written)
         assertEquals(97, tempoOf(written!!, GUITAR))
         assertNull(tempoOf(written, UKULELE))
@@ -87,7 +87,7 @@ class SongFileWritesTest {
     @Test
     fun `a tempo with no number is saved as the number the page plays`() {
         val text = "{title: S}\n{tempo: fast}\n[G]la\n"
-        val written = SongAsPlayed(semitones = 0, capo = null, tempo = 97, transposition = 0, preferFlats = null).writtenInto(text, songReadBy(GUITAR, text), GUITAR)
+        val written = SongAsPlayed(semitones = 0, capo = null, tempo = 97, transposition = 0, preferFlats = null).writtenInto(SongFileReadings(text, GUITAR), songReadBy(GUITAR, text))
         assertEquals("{title: S}\n{tempo: 97}\n[G]la\n", written)
     }
 
@@ -95,28 +95,44 @@ class SongFileWritesTest {
     fun `nothing is saved over a file that no longer says what the screen played or where nothing changes`() {
         val text = "{title: S}\n{capo: 2}\n[G]la\n"
         val asPlayed = SongAsPlayed(semitones = 0, capo = 3, tempo = null, transposition = 0, preferFlats = null)
-        assertNull(asPlayed.writtenInto(text, songReadBy(GUITAR, text).copy(capo = 1), GUITAR))
-        assertNull(asPlayed.writtenInto("{title: S}\n{capo: 3}\n[G]la\n", songReadBy(GUITAR, "{title: S}\n{capo: 3}\n[G]la\n"), GUITAR))
+        assertNull(asPlayed.writtenInto(SongFileReadings(text, GUITAR), songReadBy(GUITAR, text).copy(capo = 1)))
+        assertNull(asPlayed.writtenInto(SongFileReadings("{title: S}\n{capo: 3}\n[G]la\n", GUITAR), songReadBy(GUITAR, "{title: S}\n{capo: 3}\n[G]la\n")))
     }
 
     @Test
     fun `a guitarist’s capo is not saved where it would change what the others read from a line the guitar skips`() {
         val text = "{title: S}\n{capo-guitar!: 2}\n[G]la\n"
-        assertNull(SongAsPlayed(semitones = 0, capo = 3, tempo = null, transposition = 0, preferFlats = null).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
+        assertNull(SongAsPlayed(semitones = 0, capo = 3, tempo = null, transposition = 0, preferFlats = null).writtenInto(SongFileReadings(text, GUITAR), songReadBy(GUITAR, text)))
     }
 
     @Test
     fun `a tempo is not saved where a change of tempo in the body is written for some instruments only`() {
         val text = "{title: S}\n{tempo: 100}\n[G]la\n{tempo-guitar: 150}\n[C]la\n"
-        assertNull(tempoMove(120).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
+        assertNull(tempoMove(120).writtenInto(SongFileReadings(text, GUITAR), songReadBy(GUITAR, text)))
     }
 
     @Test
     fun `a tempo is not saved where a change in the body would leave the metronome’s range or fall onto the song’s own`() {
         val text = "{title: S}\n{tempo: 100}\n[G]la\n{tempo: 67}\n[C]la\n{tempo: 101}\n[D]la\n"
-        assertNull(tempoMove(40).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
-        assertNull(tempoMove(44).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
-        assertNotNull(tempoMove(60).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
+        assertNull(tempoMove(40).writtenInto(SongFileReadings(text, GUITAR), songReadBy(GUITAR, text)))
+        assertNull(tempoMove(44).writtenInto(SongFileReadings(text, GUITAR), songReadBy(GUITAR, text)))
+        assertNotNull(tempoMove(60).writtenInto(SongFileReadings(text, GUITAR), songReadBy(GUITAR, text)))
+    }
+
+    @Test
+    fun `values tried one after another against a file are written as each would be alone`() {
+        val texts = listOf(
+            "{title: S}\n{key: A}\n{capo: 2}\n{tempo: 100}\n[G]la [C]la [D]la\n{tempo: 50}\n[G]la\n",
+            "{title: S}\n{capo-guitar: 5}\n{capo: 1}\n{tempo-ukulele!: 100}\n{start_of_pre-chorus}\n[G]la\n{end_of_pre-chorus}\n",
+            "{title: S}\n{capo-guitar!: 2}\n{tempo: 100}\n[G]la\n{tempo-bass: 150}\n[C]la\n",
+        )
+        val values = listOf(3, 0, 5, 3).map { SongAsPlayed(semitones = it, capo = it, tempo = null, transposition = it, preferFlats = null) } +
+            listOf(60, 120, 60).map(::tempoMove)
+        for (text in texts) {
+            val file = SongFileReadings(text, GUITAR)
+            val song = songReadBy(GUITAR, text)
+            assertEquals(values.map { it.writtenInto(SongFileReadings(text, GUITAR), song) }, values.map { it.writtenInto(file, song) }, text)
+        }
     }
 
     private fun tempoMove(bpm: Int) = SongAsPlayed(semitones = 0, capo = null, tempo = bpm, transposition = 0, preferFlats = null)

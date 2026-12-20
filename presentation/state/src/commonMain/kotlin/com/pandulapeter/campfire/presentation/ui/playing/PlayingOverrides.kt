@@ -332,7 +332,7 @@ class PlayingOverrides(
         }
         val selectors = preferences?.instrument?.selectors.orEmpty()
         val text = songFiles.songTexts.value[fileName] ?: songFiles.readSongText(fileName)
-        val written = text?.let { asPlayed.writtenInto(it, song, selectors) }
+        val written = text?.let { asPlayed.writtenInto(SongFileReadings(text = it, selectors = selectors), song) }
         if (text == null || written == null) {
             println("Save to song: nothing written, the file would not say it")
             return

@@ -50,9 +50,15 @@ data class SongAsPlayed(
      * @param selectors The instrument of the reader whose values these are (`ChordProConditionals.resolved`): the lines
      *   rewritten are the ones this reader reads (`ChordProMetadataFields.set`), a `{capo-guitar: 5}` kept a guitar's
      *   line. Null for a song read as written, which is how an export goes out.
+     * @param keyOfChords The key the chords of [text] are in where it is a capo chart ([keyOfChordsIn]), for a caller who
+     *   knows it already; asked for only where a capo is written.
      */
-    fun applyTo(text: String, selectors: List<String>? = null): String = ChordProMetadataFields.set(
-        text = (if (capo == null) text else text.withKeyOfChords(selectors)).transposed().withTempoChangesScaled(selectors),
+    fun applyTo(
+        text: String,
+        selectors: List<String>? = null,
+        keyOfChords: () -> String? = { keyOfChordsIn(text.readBy(selectors)) },
+    ): String = ChordProMetadataFields.set(
+        text = (if (capo == null) text else text.withKey(keyOfChords(), selectors)).transposed().withTempoChangesScaled(selectors),
         values = buildMap {
             capo?.let { put(ChordProMetadataFields.Field.CAPO, it.takeIf { fret -> fret != 0 }?.toString()) }
             tempo?.let { put(ChordProMetadataFields.Field.TEMPO, it.toString()) }
@@ -60,9 +66,8 @@ data class SongAsPlayed(
         selectors = selectors,
     )
 
-    private fun String.withKeyOfChords(selectors: List<String>?) = SongKeys.capoChartKeyOf(ChordProParser.parse(readBy(selectors)))?.let { key ->
-        ChordProMetadataFields.set(text = inStandardNotation(), values = mapOf(ChordProMetadataFields.Field.KEY to key), selectors = selectors)
-    } ?: this
+    private fun String.withKey(key: String?, selectors: List<String>?) =
+        if (key == null) this else ChordProMetadataFields.set(text = inStandardNotation(), values = mapOf(ChordProMetadataFields.Field.KEY to key), selectors = selectors)
 
     private fun String.transposed() = if (semitones == 0) this else ChordProTransposer.transposeText(inStandardNotation(), semitones, preferFlats)
 
@@ -145,6 +150,9 @@ fun SongAsPlayed.tempoAlone() = tempo?.let { SongAsPlayed(semitones = 0, capo = 
  * the Tempo sheet's; null where both are the file's own.
  */
 fun SongAsPlayed.withoutTempo() = copy(tempo = null).takeIf { it.semitones != 0 || it.capo != null }
+
+/** The key the chords of [text] are in where it is a capo chart, whose `{key}` is the one it sounds in; null for any other. */
+internal fun keyOfChordsIn(text: String) = SongKeys.capoChartKeyOf(ChordProParser.parse(text))
 
 /** [this] as the player of the instrument named by [selectors] reads it, or as written for null. */
 internal fun String.readBy(selectors: List<String>?) = if (selectors == null) this else ChordProConditionals.resolved(this, selectors)
