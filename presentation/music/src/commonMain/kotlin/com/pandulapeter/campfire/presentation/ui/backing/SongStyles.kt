@@ -23,18 +23,19 @@ import com.pandulapeter.campfire.metronome.api.model.TimeSignature
 data class SongStyle(val name: String, val title: String)
 
 /**
- * The styles the song [text] holds besides the song's own, of [timeSignature]'s meter, by title: each block it defines,
- * and each built-in ([builtIns]) a section names by its id alone, titled as the style sheet opens its copy
- * ([SongBackingText.builtInCopiesOf]: apart from a block of the built-in's name). What a part's style chip offers on
- * the editor's Visual pane, under the song's own: the song's file is where its styles live, so nothing of the library is listed.
+ * The styles the song [text] holds besides the song's own ([withSongs] lists that one too), of [timeSignature]'s meter, by
+ * title: each block it defines, and each built-in ([builtIns]) a section names by its id alone, titled as the style sheet
+ * opens its copy ([SongBackingText.builtInCopiesOf]: apart from a block of the built-in's name). What a part's style chip
+ * offers on the editor's Visual pane, under the song's own: the song's file is where its styles live, so nothing of the
+ * library is listed.
  */
-fun songStylesOf(text: String, builtIns: List<Pair<String, BackingStyle>>, timeSignature: TimeSignature): List<SongStyle> {
+fun songStylesOf(text: String, builtIns: List<Pair<String, BackingStyle>>, timeSignature: TimeSignature, withSongs: Boolean = false): List<SongStyle> {
     val reading = BackingDraftReading(text)
-    val songs = ChordProBacking.styleNameOf(reading.song)
-    val own = ChordProBacking.stylesIn(text).filter { it.name != songs && it.fits(timeSignature) }
+    val left = if (withSongs) null else ChordProBacking.styleNameOf(reading.song)
+    val own = ChordProBacking.stylesIn(text).filter { it.name != left && it.fits(timeSignature) }
     val ownNames = own.map { it.name }.toSet()
     val copies = SongBackingText.builtInCopiesOf(text, builtIns)
-    val named = reading.referencedStyles.filter { it != songs && it !in ownNames }.mapNotNull { id ->
+    val named = reading.referencedStyles.filter { it != left && it !in ownNames }.mapNotNull { id ->
         builtIns.firstOrNull { it.first == id }?.second?.takeIf { it.fits(timeSignature) }?.let { SongStyle(name = id, title = copies[id] ?: it.name) }
     }
     return (own.map { SongStyle(name = it.name, title = it.name) } + named).sortedWith(compareBy(NaturalOrder) { it.title.lowercase() })

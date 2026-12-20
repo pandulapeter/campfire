@@ -26,9 +26,10 @@ import com.pandulapeter.campfire.presentation.ui.songView.BackingPlace
  * What the sheet of a section's styles lists ([SongStylesHost]), under the default row (the song's style, a lyric
  * section's grid's, [SongStylePick.gridStyle]): what that row says it plays ([defaultDescription]), whether the
  * section plays it ([isDefaultPlayed]), and the style its Edit opens ([defaultEdited], none for the automatic style);
- * then the song's other styles of the section's meter ([styles]), the one the section plays named [played] as its file
- * names it; and the other styles it holds of its own meter ([songChoices]) that may become its own style instead (a
- * built-in its sections name by id among them, by its name), none where the default row is a grid's own style, not the song's.
+ * then the song's other styles of the section's meter ([styles], the song's own among them where the default row is a
+ * grid's own style), the one the section plays named [played] as its file names it; and the other styles it holds of its
+ * own meter ([songChoices]) that may become its own style instead (a built-in its sections name by id among them, by its
+ * name), none where the default row is a grid's own style, not the song's.
  * [unfitDefault] is the song's own style where the section cannot play it, being of another meter than the section: the
  * default row then says the automatic style plays in its place, and why.
  */
@@ -60,7 +61,9 @@ internal fun songStyleRowsOf(pick: SongStylePick, builtIns: List<Pair<String, Ba
 }
 
 private fun rowsOf(pick: SongStylePick, builtIns: List<Pair<String, BackingStyle>>, description: String, edited: String?): SongStyleRows {
-    val styles = songStylesOf(pick.text, builtIns, pick.timeSignature)
+    // Over bars of a style of their own the first row is that style, so the song's has a row among the others.
+    val isOverOwnStyle = pick.place is BackingPlace.Sung && pick.gridStyle?.isOwn == true
+    val styles = songStylesOf(pick.text, builtIns, pick.timeSignature, withSongs = isOverOwnStyle)
     val played = pick.style.takeIf { it.isOwn }?.let { (it.origin as? StyleOrigin.BuiltIn)?.id ?: it.name }
     return SongStyleRows(
         defaultDescription = description,
@@ -69,7 +72,7 @@ private fun rowsOf(pick: SongStylePick, builtIns: List<Pair<String, BackingStyle
         defaultEdited = edited,
         styles = styles,
         played = played,
-        songChoices = if (pick.place is BackingPlace.Sung && pick.gridStyle?.isOwn == true) {
+        songChoices = if (isOverOwnStyle) {
             emptyList()
         } else {
             songStylesOf(pick.text, builtIns, BackingDraftReading(pick.text).timeSignature)

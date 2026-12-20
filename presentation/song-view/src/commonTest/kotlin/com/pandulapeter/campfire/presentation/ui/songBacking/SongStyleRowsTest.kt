@@ -118,6 +118,15 @@ class SongStyleRowsTest {
     }
 
     @Test
+    fun `a lyric section over bars of a style of their own lists the song’s style too and marks it where it plays it`() {
+        val grid = SongGridStyle(name = "Pad", isOwn = true, style = null, origin = null)
+        val rows = songStyleRowsOf(pick(SongGridStyle(name = "Kick", isOwn = true, style = null, origin = null), place = BackingPlace.Sung(0), gridStyle = grid), builtIns, AUTOMATIC)
+        assertEquals(listOf("Folk", "Kick", "Pad"), rows.styles.map { it.title })
+        assertEquals("Kick", rows.played)
+        assertEquals(false, rows.isDefaultPlayed)
+    }
+
+    @Test
     fun `a section in another meter than the song’s style names that style as the one it cannot play`() {
         val automatic = SongGridStyle(name = null, isOwn = false, style = null, origin = null)
         assertEquals("Kick", songStyleRowsOf(pick(automatic).copy(timeSignature = TimeSignature(3, 4)), builtIns, AUTOMATIC).unfitDefault)
