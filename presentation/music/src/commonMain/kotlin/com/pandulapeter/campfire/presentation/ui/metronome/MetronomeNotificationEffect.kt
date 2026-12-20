@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.ui.components.KEY_SEPARATOR
 import com.pandulapeter.campfire.presentation.ui.platform.LocalMetronomeNotifier
 import com.pandulapeter.campfire.presentation.ui.platform.MetronomeNotification
 import com.pandulapeter.campfire.presentation.ui.platform.MetronomeNotifier
+import com.pandulapeter.campfire.presentation.ui.theme.appIconThemeColor
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
 import kotlinx.coroutines.flow.StateFlow
@@ -66,6 +67,7 @@ fun MetronomeNotificationEffect(
     val artwork = rememberMediaArtwork(
         isShown = sessionState != MediaSessionState.ENDED,
         coverArtUrl = song?.coverArtUrl?.takeIf { userPreferences?.isCoverArtEnabled == true && it.isNotBlank() },
+        logoColor = userPreferences.appIconThemeColor,
         getStoredCoverArt = getStoredCoverArt,
     )
     val notification = if (sessionState == MediaSessionState.ENDED) null else {

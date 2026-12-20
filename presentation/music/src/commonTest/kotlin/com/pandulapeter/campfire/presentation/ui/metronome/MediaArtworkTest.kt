@@ -9,12 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.metronome
 
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.resources.Res
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class MediaArtworkTest {
 
@@ -32,6 +35,11 @@ class MediaArtworkTest {
     fun `the logo is shown once for a song without a cover and for a copy that is no picture`() = runTest {
         assertEquals(listOf("logo"), artworkOf(null) { error("No cover to look for") })
         assertEquals(listOf("logo"), artworkOf(URL) { flowOf(null, "broken".encodeToByteArray()) })
+    }
+
+    @Test
+    fun `every theme color has a logo`() = runTest {
+        UserPreferences.ThemeColor.entries.forEach { color -> assertTrue(Res.readBytes(logoPathOf(color)).isNotEmpty(), color.id) }
     }
 
     private suspend fun artworkOf(url: String?, storedCoverArt: (String) -> Flow<ByteArray?>) = mediaArtworkOf(

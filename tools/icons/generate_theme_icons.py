@@ -35,6 +35,8 @@ What is written, for every color:
   rather than after the page, because a browser keeps a favicon by its address and would go on showing an earlier icon
   that had the same one.
 - The desktop: `app_icon.png` and `app_icon_<color>.png`, the window icon of Windows and Linux.
+- Every platform: `media_logo/<color>.jpg`, the iOS icon's light appearance as the picture the media controls show for a
+  song without a cover.
 
 And, in the app's own colors alone, the packaged icons: `appIcon.icns` and `appIcon.ico`. Android's icons are not
 written here: the app's own launcher icon and its Play listing icon (`app/android/appIcon.png`) are drawn as they are,
@@ -57,6 +59,7 @@ IOS_ASSETS = os.path.join(ROOT, 'app/ios/iosApp/iosApp/AppIcons.xcassets')
 WEB_RESOURCES = os.path.join(ROOT, 'app/web/src/wasmJsMain/resources')
 DESKTOP_DRAWABLES = os.path.join(ROOT, 'app/desktop/src/main/composeResources/drawable')
 DESKTOP_RESOURCES = os.path.join(ROOT, 'app/desktop/src/main/resources')
+MEDIA_LOGOS = os.path.join(ROOT, 'presentation/resources/src/commonMain/composeResources/files/media_logo')
 
 # The background of Android's launcher icon, which the gradient of the app's own icons everywhere else is read from.
 GRADIENT_SOURCE = os.path.join(ROOT, 'app/android/src/main/res/mipmap-xxxhdpi/ic_launcher_background.webp')
@@ -234,6 +237,11 @@ def write_ios_icon_set(name, light, dark, tinted):
     shutil.copyfile(os.path.join(SOURCES, 'ios/Contents.json'), os.path.join(directory, 'Contents.json'))
 
 
+def write_media_logo(color, light):
+    os.makedirs(MEDIA_LOGOS, exist_ok=True)
+    light.convert('RGB').save(os.path.join(MEDIA_LOGOS, f'{color}.jpg'), quality=85, optimize=True)
+
+
 def write_packaged_icons(seed):
     with tempfile.TemporaryDirectory() as directory:
         source = iconset(os.path.join(SOURCES, 'appIcon.icns'), directory)
@@ -252,9 +260,11 @@ def main():
     window_icon = Image.open(os.path.join(SOURCES, 'app_icon.png'))
     for color, (seed, dark_seed) in SEEDS.items():
         is_own = color == 'campfire'
+        light = recolor(ios_light, seed)
+        write_media_logo(color, light)
         write_ios_icon_set(
             name='AppIcon' if is_own else f'AppIcon-{color.capitalize()}',
-            light=recolor(ios_light, seed),
+            light=light,
             dark=recolor(ios_dark, dark_seed),
             tinted=ios_tinted,
         )

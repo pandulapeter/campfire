@@ -15,9 +15,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.domain.api.catalogue.GetStoredCoverArtUseCase
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.ui.platform.pictureThumbnail
+import com.pandulapeter.campfire.presentation.ui.theme.appIconColor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -27,19 +29,24 @@ import kotlinx.coroutines.flow.map
 
 /**
  * The picture the platform's media controls show for what plays (`MetronomeNotification.artwork`) while [isShown]: the
- * cover at [coverArtUrl], null for a song without one or a click of no song, see [mediaArtworkOf]. Null until it is
- * known, and at once again for another cover, so that a song never shows the one before it.
+ * cover at [coverArtUrl], null for a song without one or a click of no song, else the app's icon in [logoColor], see
+ * [mediaArtworkOf]. Null until it is known, and at once again for another cover, so that a song never shows the one before it.
  */
 @Composable
-internal fun rememberMediaArtwork(isShown: Boolean, coverArtUrl: String?, getStoredCoverArt: GetStoredCoverArtUseCase): ByteArray? {
+internal fun rememberMediaArtwork(
+    isShown: Boolean,
+    coverArtUrl: String?,
+    logoColor: UserPreferences.ThemeColor,
+    getStoredCoverArt: GetStoredCoverArtUseCase,
+): ByteArray? {
     var artwork by remember(coverArtUrl) { mutableStateOf<ByteArray?>(null) }
     if (isShown) {
-        LaunchedEffect(coverArtUrl) {
+        LaunchedEffect(coverArtUrl, logoColor) {
             mediaArtworkOf(
                 coverArtUrl = coverArtUrl,
                 storedCoverArt = getStoredCoverArt::invoke,
                 makeThumbnail = { pictureThumbnail(bytes = it, sides = ARTWORK_SIDES, maxBytes = MAX_ARTWORK_BYTES) },
-                readLogo = { Res.readBytes(LOGO) },
+                readLogo = { Res.readBytes(logoPathOf(logoColor)) },
             ).collect { artwork = it }
         }
     }
@@ -60,8 +67,8 @@ internal fun mediaArtworkOf(
     emitAll((if (coverArtUrl == null) flowOf(null) else storedCoverArt(coverArtUrl)).map { cover -> cover?.let { makeThumbnail(it) } ?: logo })
 }.distinctUntilChanged()
 
-/** Campfire's default icon whatever the theme color, as wide as the largest of [ARTWORK_SIDES]. */
-private const val LOGO = "files/media_logo.jpg"
+/** The app's icon in [color], as wide as the largest of [ARTWORK_SIDES], written by `tools/icons/generate_theme_icons.py`. */
+internal fun logoPathOf(color: UserPreferences.ThemeColor) = "files/media_logo/${color.appIconColor.id}.jpg"
 
 /** Sharp where an iPhone's lock screen opens the cover over its whole width, and the smaller one where a detailed cover is too much. */
 private val ARTWORK_SIDES = listOf(1024, 512)
