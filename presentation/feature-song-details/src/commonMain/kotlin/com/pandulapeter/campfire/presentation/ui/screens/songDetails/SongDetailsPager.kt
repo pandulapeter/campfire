@@ -51,7 +51,7 @@ import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
  * A song laid out in one column that scrolls by itself ([SongDetailsSteps.isContinuous]) has no step buttons and no dots: their column
  * holds the controls of the scroll instead ([AutoScrollControls]). Songs turned a column at a time have them in a row
  * along the bottom instead ([StepControls]). Their last is the song's backing's play and pause wherever the song has one
- * ([SongBackingButton]), its stop just before it while it plays or is paused ([SongBackingStopButton]), the halo behind the songs inviting the reader to it ([songBackingInvitation]).
+ * ([SongBackingButton]), its stop beyond the step button beside it while it plays or is paused ([SongBackingStopButton]), the halo behind the songs inviting the reader to it ([songBackingInvitation]).
  */
 @Composable
 internal fun SongDetailsPager(
@@ -138,6 +138,7 @@ internal fun SongDetailsPager(
     }
     val controlsPadding = stepControlsPadding(pagePadding, layoutDirection)
     SongControlsOverPages(
+        songs = songs,
         steps = steps,
         dock = dock,
         isRow = !steps.isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,

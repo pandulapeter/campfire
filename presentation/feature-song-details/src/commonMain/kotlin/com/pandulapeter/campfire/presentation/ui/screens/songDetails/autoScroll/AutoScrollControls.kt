@@ -81,18 +81,18 @@ import kotlin.time.Duration.Companion.seconds
  * slider by the edge would only be read as a scrollbar.
  *
  * @param contentPadding Where the step buttons are: their top, their end, and their bottom.
- * @param hasBackingButton Whether the song's backing has its button under the next button (`StepControls`), which
- * lifts the next button and these with it, as its stop button does while it has something to stop ([hasStopButton]).
+ * @param hasBackingRoom Whether a backing's button has its room under the next button (`StepControls`), which lifts the
+ * next button and these with it; its stop button lifts these alone while it has something to stop ([hasStopButton]).
  */
 @Composable
 internal fun BoxScope.AutoScrollControls(
     isVisible: Boolean,
     autoScrolling: SongAutoScrolling,
     contentPadding: PaddingValues,
-    hasBackingButton: Boolean,
+    hasBackingRoom: Boolean,
     hasStopButton: Boolean,
 ) {
-    val backingRoom by animateDpAsState((if (hasBackingButton) STEP_BUTTON_SIZE + STEP_BUTTON_GAP else 0.dp) + if (hasStopButton) BACKING_STOP_ROOM else 0.dp)
+    val backingRoom by animateDpAsState((if (hasBackingRoom) STEP_BUTTON_SIZE + STEP_BUTTON_GAP else 0.dp) + if (hasStopButton) BACKING_STOP_ROOM else 0.dp)
     val scroller = autoScrolling.scroller
     // Worked out from the scroll on every frame, but only a new whole second recomposes what shows it: a drag, a fling,
     // a nudge, a fold, and the speed being dragged all move it, as playing does.

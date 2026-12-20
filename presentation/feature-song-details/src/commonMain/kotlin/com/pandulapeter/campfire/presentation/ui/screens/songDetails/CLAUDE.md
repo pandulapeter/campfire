@@ -99,13 +99,15 @@ a song's styles: they are picked and edited on the song editor's Visual pane alo
 - **Its play and pause is the last of the step buttons, never the dock's** (the owner's), whatever the dock's switches:
   round and in the primary color as the Backing screen's, set apart from the steps. Only on a song with a backing (one
   that leaves sections out keeps it, since it plays), there from the screen's first frame, then grown and shrunk as the
-  pager turns, the step buttons gliding. It plays from the start, a section's chip from its section; it pauses, and
+  pager turns. **Nothing takes a step button's place as the song changes** (tested): in a setlist holding a backing its
+  room is kept beside every song, or the press after the one that steps on would start it on stage. It plays from the start, a section's chip from its section; it pauses, and
   plays again from the start of the bar heard after the count-in (`SongBackingPlayback.pause`, tested: a player comes
   back in on beat one, and no stopped engine session is kept), never from the sample it stopped on. A call, another
   app's audio, or the output going away pauses it the same way (`SongBackingPlayback`, tested). Paused, the page
   keeps its dimming and the bar it comes in at lit (`ui/songView`), and a scroll by hand forgets nothing. **Stop is a
-  button of its own**, smaller, just before it while the backing plays or is paused (a tab looping alone stops from its
-  own button and has none): a plain stop, the page back at the song's start; restarting is the first chip's. The pause
+  button of its own**, smaller, while the backing plays or is paused, beyond the step button beside it, which its coming
+  and going would else move (a tab looping alone stops from its own button and has none): a plain stop, the page back at
+  the song's start; restarting is the first chip's. The pause
   is forgotten by another song shown, a stop, a section played, a new text, and the screen left.
   A screen reader hears the part heard in a polite live region only as the backing starts, never per part.
 - **The Metronome and Backing screens' halo** points at it until it is first pressed on the device

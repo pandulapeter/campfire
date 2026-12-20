@@ -12,7 +12,9 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.AutoScrollControls
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
@@ -20,10 +22,12 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 /**
  * The controls drawn over the pager ([SongDetailsPager]) within [contentPadding]: the step buttons ([StepControls], a row
  * where [isRow]), the song's backing's play and pause and its stop at their end, and the controls of a song scrolling by
- * itself ([AutoScrollControls]); the backing's button tells the halo inviting to it ([invitation]) where it is.
+ * itself ([AutoScrollControls]); the backing's button tells the halo inviting to it ([invitation]) where it is. [songs]
+ * are all the pager's, which one room for that button is kept for.
  */
 @Composable
 internal fun BoxScope.SongControlsOverPages(
+    songs: List<Song>,
     steps: SongDetailsSteps,
     dock: SongDockState,
     isRow: Boolean,
@@ -35,6 +39,9 @@ internal fun BoxScope.SongControlsOverPages(
     val backing = dock.backing
     val backingFileName = dock.songKey
     val hasBackingButton = dock.rows.hasBackingButton && backing != null && backingFileName != null
+    // The pages composed beside this one know of a backing the library's listing does not say.
+    val isBackingInSetlist = remember(songs) { songs.size > 1 && songs.any { it.isListedWithBacking } } || songs.size > 1 && dock.contents.values.any { it.hasBacking }
+    val hasBackingRoom = hasBackingButton || backing != null && isBackingInSetlist
     val hasStopButton = hasBackingButton && rememberHasBackingStop(backing, backingFileName)
     StepControls(
         isNudging = steps.isContinuous,
@@ -49,7 +56,7 @@ internal fun BoxScope.SongControlsOverPages(
         onStepBack = { steps.stepBack(null) },
         onStepForward = { steps.stepForward(null) },
         onBackToTop = { coroutineScope.scrollBackToTop(steps.current.scrollState, "a long press on the step back button") },
-        hasBackingButton = hasBackingButton,
+        hasBackingRoom = hasBackingRoom,
         backingButton = {
             if (backing != null && backingFileName != null) {
                 SongBackingButton(
@@ -78,7 +85,10 @@ internal fun BoxScope.SongControlsOverPages(
         isVisible = steps.isContinuous && steps.isSongScrollable,
         autoScrolling = steps.autoScrolling,
         contentPadding = contentPadding,
-        hasBackingButton = hasBackingButton,
+        hasBackingRoom = hasBackingRoom,
         hasStopButton = hasStopButton,
     )
 }
+
+/** Whether the library's listing says the song has something a backing plays: a grid, or a tab where no `{duration}` is written. */
+private val Song.isListedWithBacking get() = backingChart != null || backingDuration != null

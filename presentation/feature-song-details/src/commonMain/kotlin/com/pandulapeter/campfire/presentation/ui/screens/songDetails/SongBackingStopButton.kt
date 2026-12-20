@@ -34,7 +34,7 @@ import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcu
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongBackingControls
 
 /**
- * The song's backing's stop, beside its play and pause ([SongBackingButton]), there while [isVisible]
+ * The song's backing's stop, the step buttons between it and its play and pause ([SongBackingButton]), there while [isVisible]
  * ([rememberHasBackingStop]): it stops the backing, or forgets where it was paused, which the page's light goes with, and
  * [onStopped] takes the page back to the song's start, so that the next play starts there too. A plain stop: playing from
  * the start is the first section's chip's. Smaller than the buttons beside it and in their colour, not the primary one of
