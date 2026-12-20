@@ -155,12 +155,13 @@ data class ChordLane(
 
     /**
      * The text with a bar added after the last of the section at [section], holding the chord the section ends on (or the
-     * one sounding before it): a new bar goes on with what was playing, rather than as a silence nobody asked for.
+     * one sounding before it): a new bar goes on with what was playing, rather than as a silence nobody asked for. It is
+     * written in as many cells as the bar before it, so that it is drawn as one more of them.
      */
     fun withBarAdded(text: String, section: Int = sections.lastIndex): String {
         val environment = sections.getOrNull(section)?.environment ?: return text
         val end = firstBarOf(section) + sections[section].bars.size
-        val cells = listOf(listOfNotNull(chordBefore(bars, end, 0)))
+        val cells = List(sections[section].bars.lastOrNull()?.cells?.size?.coerceAtLeast(1) ?: 1) { cell -> if (cell == 0) listOfNotNull(chordBefore(bars, end, 0)) else emptyList() }
         return ChordProGridSections.withBarAppended(text, environment, cells)
     }
 

@@ -156,7 +156,7 @@ class ChordLaneTest {
     @Test
     fun `an added bar comes after the last and holds the chord the lane ends on`() {
         val edited = chordLaneOf(draft)!!.withBarAdded(draft)
-        assertEquals(listOf(listOf("G")), cellsOf(edited).last().take(1))
+        assertEquals(cellsOf(draft).first(), cellsOf(edited).last())
         assertEquals(5, cellsOf(edited).size)
     }
 
