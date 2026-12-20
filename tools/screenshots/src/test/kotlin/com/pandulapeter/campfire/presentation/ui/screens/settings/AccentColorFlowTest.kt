@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.settings
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -29,6 +31,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_user_interface_
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_red
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_color_teal
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.flipSwitch
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.contentOrNull
@@ -48,7 +51,9 @@ internal class AccentColorFlowTest {
         pick(color(Res.string.settings_user_interface_theme_color_blue))
         waitForLibrary { stored("themeColor") == "blue" }
         accent(Res.string.settings_user_interface_theme_color_blue).assertIsSelected()
-        onNode(hasText(string(Res.string.settings_app_icon_launcher))).assertExists()
+        // The icon's switch leaves the theme alone; which icon the two ask for is AppIconColorTest's.
+        flipSwitch(Res.string.settings_app_icon_launcher)
+        waitForLibrary { stored("isAppIconThemed") == "false" && stored("themeColor") == "blue" }
         pick(color(Res.string.settings_user_interface_theme_color_red))
         waitForLibrary { stored("themeColor") == "red" && stored("accentColor") == null }
         accent(Res.string.settings_user_interface_theme_color_red).assertIsSelected()
@@ -65,6 +70,11 @@ internal class AccentColorFlowTest {
         pick(color(Res.string.settings_user_interface_theme_color_blue))
         waitForLibrary { stored("themeColor") == "blue" }
         accent(Res.string.settings_user_interface_theme_color_teal).assertIsSelected()
+        onNode(hasText(string(Res.string.settings_app_icon_launcher))).assertIsOff()
+        flipSwitch(Res.string.settings_app_icon_launcher)
+        // A default is left out of the stored preferences, so the key goes rather than turning true.
+        waitForLibrary { stored("isAppIconThemed") == null && stored("themeColor") == "blue" }
+        onNode(hasText(string(Res.string.settings_app_icon_launcher))).assertIsOn()
     }
 
     @Test

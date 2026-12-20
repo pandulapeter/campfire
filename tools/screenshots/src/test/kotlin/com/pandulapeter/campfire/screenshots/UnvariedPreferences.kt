@@ -22,13 +22,13 @@ internal val unvariedPreferences = mapOf(
     UserPreferences::accentColor to "a color",
     UserPreferences::backgroundWarmth to "a color",
     UserPreferences::tagColors to "a color",
-    UserPreferences::isAppIconThemed to "the icon outside the app",
+    UserPreferences::isAppIconThemed to "the icon outside the app (`AccentColorFlowTest`, `AppIconColorTest`)",
     // Switches of what leaves the device, or of a sheet's one row, hiding nothing else.
-    UserPreferences::isSongDetailsLookupEnabled to "a button of the Edit song details form",
+    UserPreferences::isSongDetailsLookupEnabled to "a button of the Edit song details form (`SongDetailsLookupSwitchTest`)",
     UserPreferences::isPictureLinkDownloadEnabled to "what an import downloads",
-    UserPreferences::isPageLinkLoadingEnabled to "what an import reads",
-    UserPreferences::isUpdateCheckEnabled to "whether the website is asked",
-    UserPreferences::isAttachmentsEnabled to "a group of the About the song sheet",
+    UserPreferences::isPageLinkLoadingEnabled to "what an import reads (`PagesFromLinksSwitchTest`)",
+    UserPreferences::isUpdateCheckEnabled to "whether the website is asked (`UpdatePromptFlowTest`)",
+    UserPreferences::isAttachmentsEnabled to "a group of the About the song sheet and a button of the editor (`AttachmentsSwitchTest`)",
     UserPreferences::areTooltipsEnabled to "what a hover shows (`TooltipTest`)",
     // Heard or seen only while something plays, whose own tests vary them.
     UserPreferences::shouldAutoScrollThroughSetlist to "a playing column (`AutoScrollTest`)",

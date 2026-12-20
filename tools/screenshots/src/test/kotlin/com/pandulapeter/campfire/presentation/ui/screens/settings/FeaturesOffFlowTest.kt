@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.settings
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -19,8 +18,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
@@ -37,6 +34,7 @@ import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.tuner
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.flipSwitch
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -74,7 +72,7 @@ internal class FeaturesOffFlowTest {
         // The tab is not handed over, so Settings opens on General.
         tap(features())
         awaitText(string(Res.string.settings_everything_off))
-        flip(switch(Res.string.songs))
+        flipSwitch(Res.string.songs)
         // A default is left out of the stored preferences, so the key goes rather than turning true.
         waitForLibrary { stored("areSongsEnabled") == null }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(navigationItem(Res.string.songs)).fetchSemanticsNodes().isNotEmpty() }
@@ -109,19 +107,12 @@ internal class FeaturesOffFlowTest {
     ) {
         if (onAllNodes(navigationItem(title)).fetchSemanticsNodes().isNotEmpty()) tap(navigationItem(title))
         openSettingsTab(string(Res.string.settings_features))
-        flip(switch(switchTitle))
+        flipSwitch(switchTitle)
         waitForLibrary { stored(key) == false }
         if (home == null) return
         repeat(2) { pressBack() }
         awaitHome(home)
         assertNoItem(title)
-    }
-
-    /** Flips a Features switch, scrolled into view first: the page's last rows start under the navigation bar. */
-    private fun AppTestScope.flip(switch: SemanticsMatcher) {
-        onNode(switch).performScrollTo()
-        onNode(switch).performSemanticsAction(SemanticsActions.OnClick)
-        waitForIdle()
     }
 
     private fun AppTestScope.awaitHome(home: CampfireDestination) = waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
@@ -143,8 +134,6 @@ internal class FeaturesOffFlowTest {
     }
 
     private fun AppTestScope.stored(key: String) = storedPreferences()[key]?.jsonPrimitive?.boolean
-
-    private fun AppTestScope.switch(title: StringResource) = hasText(string(title)) and isToggleable()
 
     private fun AppTestScope.features() = hasText(string(Res.string.settings_features)) and hasClickAction()
 

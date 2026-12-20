@@ -22,6 +22,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -37,6 +38,7 @@ import com.pandulapeter.campfire.presentation.resources.scales
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_actions
 import com.pandulapeter.campfire.presentation.resources.setlists_edit_details
+import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_open_playing
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_open_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_duration
@@ -83,9 +85,25 @@ internal fun AppTestScope.openSettingsTab(tab: String) {
     // ones at the top.
     val tabs = onAllNodes(hasText(tab) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
     val settingsTab = tabs[tabs.fetchSemanticsNodes().withIndex().minBy { it.value.boundsInRoot.top }.index]
-    settingsTab.performScrollTo()
+    // A desktop window shows every tab, its row scrolling nowhere.
+    if (generateSequence(settingsTab.fetchSemanticsNode().parent) { it.parent }.any { SemanticsActions.ScrollBy in it.config }) settingsTab.performScrollTo()
     settingsTab.performTouchInput { click() }
     waitForIdle()
+}
+
+/** Flips the switch named [title] of the Settings tab on screen, scrolled into view first: the last rows start under the navigation bar. */
+internal fun AppTestScope.flipSwitch(title: StringResource) {
+    val switch = onNode(hasText(string(title)) and isToggleable())
+    switch.performScrollTo()
+    switch.performSemanticsAction(SemanticsActions.OnClick)
+    waitForIdle()
+}
+
+/** Flips the switch named [title] on Settings' Features tab from a main screen, and goes back there. */
+internal fun AppTestScope.flipFeature(title: StringResource) {
+    openSettingsTab(string(Res.string.settings_features))
+    flipSwitch(title)
+    repeat(2) { pressBack() }
 }
 
 /**

@@ -28,12 +28,17 @@ import com.pandulapeter.campfire.presentation.resources.app_update_new_version
 import com.pandulapeter.campfire.presentation.resources.app_update_update
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_about
+import com.pandulapeter.campfire.presentation.resources.settings_features
+import com.pandulapeter.campfire.presentation.resources.settings_update_check
 import com.pandulapeter.campfire.presentation.ui.handleKeyEvent
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.flipSwitch
+import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import org.koin.dsl.module
 import kotlin.test.Test
@@ -131,6 +136,38 @@ internal class UpdatePromptFlowTest {
         pressBack()
         waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isEmpty() }
         assertNull(viewModel.dialogHost.visibleDialog.value)
+    }
+
+    @Test
+    fun `with the Update check off nothing is asked and a version already found is hidden until it is on again`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        extraFakes = listOf(answeringRepository),
+        extraPreferences = mapOf("isUpdateCheckEnabled" to JsonPrimitive(false), "latestUpdateVersion" to JsonPrimitive(NEWER_VERSION)),
+    ) {
+        val prompt = hasText(string(Res.string.app_update_new_version, NEWER_VERSION))
+        val row = hasText(string(Res.string.app_update_update)) and hasText(text(Res.string.app_update_new_version, NEWER_VERSION)) and hasClickAction()
+        openSettingsTab(string(Res.string.settings_about))
+        onNode(prompt).assertDoesNotExist()
+        onNode(row).assertDoesNotExist()
+        openSettingsTab(string(Res.string.settings_features))
+        assertEquals(emptyList(), requests)
+
+        flipSwitch(Res.string.settings_update_check)
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isNotEmpty() }
+        waitForLibrary { storedPreferences()["isUpdateCheckEnabled"] == null }
+
+        restart()
+        waitUntil(timeoutMillis = 10_000) { requests.size == 1 && onAllNodes(prompt).fetchSemanticsNodes().isNotEmpty() }
+        pressBack()
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isEmpty() }
+        openSettingsTab(string(Res.string.settings_about))
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(row).fetchSemanticsNodes().isNotEmpty() }
+        openSettingsTab(string(Res.string.settings_features))
+        flipSwitch(Res.string.settings_update_check)
+        openSettingsTab(string(Res.string.settings_about))
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(row).fetchSemanticsNodes().isEmpty() }
+        assertEquals(NEWER_VERSION, storedLatestVersion())
     }
 
     private fun AppTestScope.storedLatestVersion() =
