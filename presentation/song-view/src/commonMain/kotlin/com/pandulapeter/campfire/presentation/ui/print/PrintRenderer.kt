@@ -326,17 +326,23 @@ private fun String.withSpans(formatting: List<Formatting>): AnnotatedString {
 private val DIAGRAM_ROOT_COLOR = Color(110, 110, 110)
 private val DIAGRAM_MUTED_COLOR = Color(90, 90, 90)
 
-/** The grays of [printGray], so that the preview shows a picture as the file holds it. */
-private val PREVIEW_GRAYS = ColorFilter.colorMatrix(
-    ColorMatrix(
-        floatArrayOf(
-            0.299f, 0.587f, 0.114f, 0f, 0f,
-            0.299f, 0.587f, 0.114f, 0f, 0f,
-            0.299f, 0.587f, 0.114f, 0f, 0f,
-            0f, 0f, 0f, 1f, 0f,
+/**
+ * The grays of [printGray], so that the preview shows a picture as the file holds it. Made on its first draw: the web
+ * build may set a top-level value up before anything of its file is used, and a color filter needs the graphics library,
+ * which the PDF's own writing (and its tests in a browser) never loads.
+ */
+private val PREVIEW_GRAYS by lazy {
+    ColorFilter.colorMatrix(
+        ColorMatrix(
+            floatArrayOf(
+                0.299f, 0.587f, 0.114f, 0f, 0f,
+                0.299f, 0.587f, 0.114f, 0f, 0f,
+                0.299f, 0.587f, 0.114f, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f,
+            ),
         ),
-    ),
-)
+    )
+}
 
 /** Where a picture that cannot be decoded, or is still being decoded for the preview, stands. */
 private val PICTURE_PLACEHOLDER_COLOR = Color(230, 230, 230)
