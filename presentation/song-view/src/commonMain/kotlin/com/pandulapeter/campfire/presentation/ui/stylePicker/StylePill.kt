@@ -18,7 +18,7 @@ import org.jetbrains.compose.resources.painterResource
 
 /**
  * A pill that changes a style: the shared [PickerChip] led by the style mark the Visual pane's style chips carry, so that
- * every control picking, starting, or pouring a style reads as one, wherever it stands.
+ * every control picking, starting, or pouring a style reads as one, wherever it stands. [lengthOf] as [PickerChip] takes it.
  */
 @Composable
 fun StylePill(
@@ -26,6 +26,7 @@ fun StylePill(
     text: String,
     onClickLabel: String,
     isEnabled: Boolean = true,
+    lengthOf: String = text,
     onClick: () -> Unit,
 ) = PickerChip(
     modifier = modifier,
@@ -33,5 +34,6 @@ fun StylePill(
     onClickLabel = onClickLabel,
     isEnabled = isEnabled,
     icon = painterResource(Res.drawable.ic_backing),
+    lengthOf = lengthOf,
     onClick = onClick,
 )

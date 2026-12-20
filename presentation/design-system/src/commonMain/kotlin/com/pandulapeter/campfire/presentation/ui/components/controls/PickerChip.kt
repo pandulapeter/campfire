@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.components.controls
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,14 +26,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 
 /**
  * A choice made in a sheet, named by what is chosen now and opening the sheet that changes it: a tonal pill like the
@@ -40,6 +46,9 @@ import androidx.compose.ui.unit.dp
  * pill has none: the filled pill naming a value is what says it is a choice. The text crossfades as it changes and the pill resizes with it, and a text too long for the row is cut short
  * rather than wrapped. [onClickLabel] is what a screen reader says a tap does. An [icon] before the text says what kind
  * of thing is chosen where the value alone would not (a style's name), and is not spoken.
+ *
+ * @param lengthOf What of [text] the pill is as long as, where it ends in a mark that comes and goes (a changed style's
+ *   `*`): the mark hangs into the pill's end padding, so neither the pill nor anything after it moves.
  */
 @Composable
 fun PickerChip(
@@ -49,6 +58,7 @@ fun PickerChip(
     style: TextStyle = MaterialTheme.typography.titleSmall,
     isEnabled: Boolean = true,
     icon: Painter? = null,
+    lengthOf: String = text,
     onClick: () -> Unit,
 ) = Surface(
     // Dimmed the way the list items of Settings are while their section is switched off.
@@ -72,12 +82,18 @@ fun PickerChip(
             )
         }
         val fadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+        val measurer = rememberTextMeasurer()
         AnimatedContent(
             modifier = Modifier.weight(1f, fill = false),
-            targetState = text,
-            transitionSpec = { fadeIn(fadeSpec) togetherWith fadeOut(fadeSpec) },
-        ) { shownText ->
+            targetState = text to lengthOf,
+            // Unclipped, as a mark hanging past the text's length would be cut off until the crossfade is over.
+            transitionSpec = { fadeIn(fadeSpec) togetherWith fadeOut(fadeSpec) using SizeTransform(clip = false) },
+        ) { (shownText, shownLengthOf) ->
+            val hanging = remember(shownText, shownLengthOf, style, measurer) {
+                if (shownText == shownLengthOf) 0 else measurer.lengthOf(shownText, style) - measurer.lengthOf(shownLengthOf, style)
+            }
             Text(
+                modifier = Modifier.hangingBy(hanging),
                 text = shownText,
                 style = style,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -86,6 +102,15 @@ fun PickerChip(
             )
         }
     }
+}
+
+private fun TextMeasurer.lengthOf(text: String, style: TextStyle) = measure(text = text, style = style, softWrap = false, maxLines = 1).size.width
+
+/** Laid out [length] pixels shorter than it is drawn, its end hanging into the chip's padding, never past it. */
+private fun Modifier.hangingBy(length: Int) = if (length <= 0) this else layout { measurable, constraints ->
+    val hanging = length.coerceAtMost(PICKER_CHIP_HORIZONTAL_PADDING.roundToPx())
+    val placeable = measurable.measure(constraints.offset(horizontal = hanging).copy(minWidth = 0))
+    layout(width = (placeable.width - hanging).coerceAtLeast(constraints.minWidth), height = placeable.height) { placeable.placeRelative(0, 0) }
 }
 
 /** How tall a [PickerChip] is, which the instrument pill among them takes too (the Preferences' Chords page). */

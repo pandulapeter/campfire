@@ -112,6 +112,8 @@ internal fun BackingSettingsRow(
         StylePill(
             modifier = placement,
             text = style?.name?.let { name -> if (isEdited) textResource(Res.string.backing_style_name_edited, name) else name } ?: title,
+            // The first edit of a step brings the mark in, under the finger tapping the grid below: nothing may move.
+            lengthOf = style?.name ?: title,
             onClickLabel = title,
             onClick = { isPickerOpen = true },
         )

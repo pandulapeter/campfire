@@ -243,6 +243,18 @@ internal class BackingStylesTest {
     }
 
     @Test
+    fun `a style’s first edit marks it without moving anything beside or under its name`() = runAppTest {
+        openBacking()
+        val inUse = listOf(hasText("4/4") and hasClickAction(), step(string(Res.string.instrument_bass), 1))
+        fun places() = inUse.map { onNode(it).fetchSemanticsNode().boundsInRoot }
+        val before = places()
+        editFirstBassStep()
+        assertNamed(BOOM_CHUCK, isEdited = true)
+        waitForIdle()
+        assertEquals(before, places())
+    }
+
+    @Test
     fun `picking over a changed style asks first and keeps it on Cancel`() = runAppTest {
         openBacking()
         editFirstBassStep()
