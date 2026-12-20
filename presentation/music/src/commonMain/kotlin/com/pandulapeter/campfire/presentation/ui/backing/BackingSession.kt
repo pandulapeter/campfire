@@ -195,12 +195,9 @@ class BackingSession(
     /**
      * Adds a copy of [choice]'s style to the draft as a style nothing plays yet, which a song's session keeps
      * ([keepsStyles]) and a section's style chip can then name; its origin the choice's, one undo step; the style
-     * edited becomes it. Breadcrumb: the [tab], or blank.
+     * edited becomes it. The caller leaves the breadcrumb, knowing whether the style was made or duplicated.
      */
-    fun pickHeld(choice: StyleChoice, tab: StylePickerTab?, merge: Any? = null) {
-        println("Backing style added: ${tab?.name?.lowercase() ?: "blank"}")
-        pickFor(choice, merge) { text -> BackingDraftText.withEditedStyle(text, choice.style) }
-    }
+    fun pickHeld(choice: StyleChoice, merge: Any? = null) = pickFor(choice, merge) { text -> BackingDraftText.withEditedStyle(text, choice.style) }
 
     private fun pickFor(choice: StyleChoice?, merge: Any?, change: (String) -> String) {
         val written = if (choice == null) draft.update(merge = merge, change = change) else draft.pick(choice.origin, styleName = choice.style.normalized().name, merge = merge, change = change)

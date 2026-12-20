@@ -41,7 +41,7 @@ fun BackingSession.createSongStyle(start: StyleStart, target: SongStyleTarget, n
         target.sung != null -> pickForSung(target.sung, choice, tab, merge = merge)
         target.tune != null -> pickForTune(target.tune, choice, tab, merge = merge)
         target.tab != null -> pickForTab(target.tab, choice, tab, merge = merge)
-        target.isSong -> pickHeld(choice, tab, merge = merge)
+        target.isSong -> pickHeld(choice, merge = merge)
         else -> pickForSections(target.environments, choice, tab, merge = merge)
     }
     return style.name
@@ -62,7 +62,7 @@ fun BackingSession.duplicateSongStyle(styleName: String, merge: Any): String? {
     val taken = reading.heldStyles.map { it.name } + reading.referencedStyles
     val copy = original.normalized().copy(name = duplicateStyleNameOf(original.name, taken))
     println("Song style duplicated")
-    pickHeld(StyleChoice(style = copy, origin = null, description = null), tab = null, merge = merge)
+    pickHeld(StyleChoice(style = copy, origin = null, description = null), merge = merge)
     return copy.name
 }
 

@@ -35,8 +35,6 @@ What's planned for Campfire, grouped by area.
   [sheet-music-cache.md](plans/sheet-music-cache.md) ("Open before landing", 1).
 - **`OpfsStagedUnpackTimeTest` holds a fixed time budget** ("a staged archive of 70000 entries is unpacked within the
   budget") and failed once on a loaded machine: it should compare within its own run (`assertTakesTimeInProportion`).
-- **Duplicating a song's style logs "Backing style added: blank"** after "Song style duplicated":
-  `BackingSession.pickHeld`'s own breadcrumb, which `duplicateSongStyle` should be able to leave out.
 
 # Improvements
 
