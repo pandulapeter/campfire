@@ -333,6 +333,7 @@
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">پیوند یا محتوای یک آهنگ را کپی کنید و اینجا بچسبانید. Campfire فقط خود آهنگ را نگه می‌دارد، بدون تبلیغ و شلوغی، همه روی دستگاه خودتان.</string>
     <string name="add_songs_tip_import_title">آهنگ‌هایتان را از برنامهٔ دیگری بیاورید</string>
     <string name="add_songs_tip_import_hint">آهنگ‌هایتان را از برنامهٔ آهنگ‌نامهٔ دیگری، ترجیحاً به‌صورت فایل zip یا پشتیبان، خروجی بگیرید و اینجا وارد کنید. فایل‌های ChordPro، PDF، Word و متنی هم کار می‌کنند.</string>
+    <string name="add_songs_tip_write_hint">کلمه‌ها را بنویسید و بعد آکوردها را بالایشان بگذارید.</string>
     <string name="songs_paste_converted">از آکوردهای نوشته‌شده بالای متن تبدیل شد. عنوان و هنرمند را بررسی کنید، سپس ذخیره کنید.</string>
     <string name="songs_paste_chordpro">به همان شکل ChordPro که نوشته شده نگه داشته شد. عنوان و هنرمند را بررسی کنید، سپس ذخیره کنید.</string>
     <string name="songs_paste_no_chords">آکوردی پیدا نشد، پس این آهنگی فقط با متن است. عنوان و هنرمند را بررسی کنید، سپس ذخیره کنید.</string>

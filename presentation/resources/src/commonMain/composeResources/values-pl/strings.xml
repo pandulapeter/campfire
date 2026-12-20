@@ -369,6 +369,7 @@
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Skopiuj link do piosenki albo jej treść i wklej tutaj. Campfire zostawi tylko piosenkę, bez reklam i zbędnych dodatków, wprost na twoim urządzeniu.</string>
     <string name="add_songs_tip_import_title">Przenieś piosenki z innej aplikacji</string>
     <string name="add_songs_tip_import_hint">Wyeksportuj piosenki z innej aplikacji śpiewnikowej, najlepiej jako archiwum zip lub kopię zapasową, i zaimportuj je tutaj. Pliki ChordPro, PDF, Word i tekstowe też działają.</string>
+    <string name="add_songs_tip_write_hint">Wpisz słowa, a potem dodaj nad nimi akordy.</string>
     <string name="songs_paste_converted">Przekonwertowano z akordów zapisanych nad tekstem. Sprawdź tytuł i wykonawcę, a potem zapisz.</string>
     <string name="songs_paste_chordpro">Zachowano w formacie ChordPro, w którym jest zapisana. Sprawdź tytuł i wykonawcę, a potem zapisz.</string>
     <string name="songs_paste_no_chords">Nie znaleziono akordów, więc to piosenka z samym tekstem. Sprawdź tytuł i wykonawcę, a potem zapisz.</string>

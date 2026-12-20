@@ -373,6 +373,7 @@
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Skopíruj odkaz na pieseň alebo jej obsah a vlož ho sem. Campfire si nechá len pieseň, bez reklám a zbytočností, a to priamo v tvojom zariadení.</string>
     <string name="add_songs_tip_import_title">Prenes piesne z inej aplikácie</string>
     <string name="add_songs_tip_import_hint">Exportuj piesne z inej spevníkovej aplikácie, ideálne ako archív zip alebo zálohu, a importuj ich sem. Fungujú aj súbory ChordPro, PDF, Word a textové súbory.</string>
+    <string name="add_songs_tip_write_hint">Napíš text a potom nad neho pridaj akordy.</string>
     <string name="songs_paste_converted">Prevedené z akordov zapísaných nad textom. Skontroluj názov a interpreta a potom ulož.</string>
     <string name="songs_paste_chordpro">Ponechané vo formáte ChordPro, v ktorom je zapísané. Skontroluj názov a interpreta a potom ulož.</string>
     <string name="songs_paste_no_chords">Nenašli sa žiadne akordy, takže ide o pieseň len s textom. Skontroluj názov a interpreta a potom ulož.</string>

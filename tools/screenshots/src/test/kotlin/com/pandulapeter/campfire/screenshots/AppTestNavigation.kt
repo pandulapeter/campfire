@@ -156,7 +156,7 @@ internal fun AppTestScope.openCoverSearch() {
 
 internal fun AppTestScope.openNewSong() {
     tap(hasContentDescription(string(Res.string.songs_new_song)))
-    tap(hasText(string(Res.string.songs_create_song)))
+    tap(hasText(string(Res.string.songs_create_song)) and hasClickAction())
     keyboardHeight = KEYBOARD_HEIGHT
 }
 

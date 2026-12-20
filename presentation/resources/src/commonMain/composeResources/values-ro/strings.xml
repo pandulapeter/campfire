@@ -375,6 +375,7 @@
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Copiază linkul sau conținutul unui cântec și lipește-l aici. Campfire păstrează doar cântecul, fără reclame și alte elemente inutile, chiar pe dispozitivul tău.</string>
     <string name="add_songs_tip_import_title">Adu-ți cântecele din altă aplicație</string>
     <string name="add_songs_tip_import_hint">Exportă cântecele din altă aplicație de cântece, ideal ca arhivă zip sau backup, și importă-le aici. Merg și fișierele ChordPro, PDF, Word și text.</string>
+    <string name="add_songs_tip_write_hint">Scrie versurile, apoi adaugă acordurile deasupra lor.</string>
     <string name="songs_paste_converted">Convertit din acorduri scrise deasupra versurilor. Verifică titlul și artistul, apoi salvează.</string>
     <string name="songs_paste_chordpro">Păstrat în formatul ChordPro în care e scris. Verifică titlul și artistul, apoi salvează.</string>
     <string name="songs_paste_no_chords">Nu s-au găsit acorduri, așa că acesta e un cântec doar cu versuri. Verifică titlul și artistul, apoi salvează.</string>

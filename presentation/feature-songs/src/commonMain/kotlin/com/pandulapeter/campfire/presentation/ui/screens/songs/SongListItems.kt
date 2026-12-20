@@ -105,6 +105,7 @@ internal fun LazyGridScope.smallLibraryItems(
     isSelecting: Boolean,
     isPerformanceModeEnabled: Boolean,
     isImporting: Boolean,
+    dialogHost: DialogHost,
     preferencesController: PreferencesController,
     importController: ImportController,
     pastedSongController: PastedSongController,
@@ -145,6 +146,7 @@ internal fun LazyGridScope.smallLibraryItems(
             canReadLinks = pastedSongController.isPageLoadingSupported && userPreferences?.isPageLinkLoadingEnabled != false,
             onPaste = { pastedSongController.newSongFromClipboard(clipboardReader) },
             onImport = { importController.importFiles(filePicker) },
+            onNewSong = { dialogHost.showDialog(DialogType.NewSong) },
         )
     }
 }

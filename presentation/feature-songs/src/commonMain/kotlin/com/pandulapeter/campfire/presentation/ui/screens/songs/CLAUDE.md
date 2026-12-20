@@ -53,8 +53,8 @@ The songs screen.
 ## The add songs hint
 
 - Under three songs in the whole library (the demo library is two) the list ends in a hint: pasting a song copied off
-  any web page, and importing another app's export. It continues the onboarding, so it has no dismiss button; the third
-  song takes it away. Not under a placeholder, a search, the selection, or performance mode.
+  any web page, importing another app's export, and, last, writing one. It continues the onboarding, so it has no
+  dismiss button; the third song takes it away. Not under a placeholder, a search, the selection, or performance mode.
 - It is the last grid item, never the first, so the item and section indices need not count it.
 
 ## The Christmas card

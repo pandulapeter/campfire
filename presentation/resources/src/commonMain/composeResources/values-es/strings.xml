@@ -333,6 +333,7 @@
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Copia el enlace o el contenido de una canción y pégalo aquí. Campfire se queda solo con la canción, sin anuncios ni relleno, en tu propio dispositivo.</string>
     <string name="add_songs_tip_import_title">Trae tus canciones de otra app</string>
     <string name="add_songs_tip_import_hint">Exporta tus canciones desde otra app de cancionero, idealmente como archivo zip o copia de seguridad, e impórtalas aquí. También sirven archivos ChordPro, PDF, Word y de texto.</string>
+    <string name="add_songs_tip_write_hint">Escribe la letra y luego añade los acordes encima.</string>
     <string name="songs_paste_converted">Convertida a partir de acordes escritos sobre la letra. Revisa el título y el artista, y guárdala.</string>
     <string name="songs_paste_chordpro">Se mantiene en el ChordPro en que está escrita. Revisa el título y el artista, y guárdala.</string>
     <string name="songs_paste_no_chords">No se encontraron acordes, así que es una canción solo con letra. Revisa el título y el artista, y guárdala.</string>

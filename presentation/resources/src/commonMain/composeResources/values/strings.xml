@@ -333,6 +333,7 @@
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Copy a song\'s link or contents and paste it here. Campfire keeps just the song, without the ads or clutter, all on your device.</string>
     <string name="add_songs_tip_import_title">Bring your songs from another app</string>
     <string name="add_songs_tip_import_hint">Export your songs from another songbook app, ideally as a zip archive or a backup, and import them here. ChordPro, PDF, Word, and text files work too.</string>
+    <string name="add_songs_tip_write_hint">Type the words, then add the chords above them.</string>
     <string name="songs_paste_converted">Converted from chords written over the lyrics. Check the title and the artist, then save.</string>
     <string name="songs_paste_chordpro">Kept as the ChordPro it is written in. Check the title and the artist, then save.</string>
     <string name="songs_paste_no_chords">No chords were found, so this is a song of lyrics only. Check the title and the artist, then save.</string>

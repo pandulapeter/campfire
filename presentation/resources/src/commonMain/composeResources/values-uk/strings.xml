@@ -375,6 +375,7 @@
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Скопіюй посилання на пісню або її вміст і встав сюди. Campfire залишить лише пісню, без реклами й зайвого, і все це на твоєму пристрої.</string>
     <string name="add_songs_tip_import_title">Перенеси пісні з іншого застосунку</string>
     <string name="add_songs_tip_import_hint">Експортуй пісні з іншого застосунку-пісенника, найкраще як zip-архів або резервну копію, та імпортуй їх сюди. Файли ChordPro, PDF, Word і текстові файли теж підходять.</string>
+    <string name="add_songs_tip_write_hint">Введи слова, а потім додай над ними акорди.</string>
     <string name="songs_paste_converted">Перетворено з акордів, записаних над текстом. Перевір назву й виконавця, а тоді збережи.</string>
     <string name="songs_paste_chordpro">Залишено у форматі ChordPro, у якому записано. Перевір назву й виконавця, а тоді збережи.</string>
     <string name="songs_paste_no_chords">Акордів не знайдено, тож це пісня лише з текстом. Перевір назву й виконавця, а тоді збережи.</string>

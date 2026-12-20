@@ -333,6 +333,7 @@
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">Kopieer de link of de inhoud van een nummer en plak die hier. Campfire houdt alleen het nummer over, zonder advertenties of rommel, helemaal op je apparaat.</string>
     <string name="add_songs_tip_import_title">Haal je nummers uit een andere app</string>
     <string name="add_songs_tip_import_hint">Exporteer je nummers uit een andere songbook-app, het liefst als zip-archief of back-up, en importeer ze hier. ChordPro-, PDF-, Word- en tekstbestanden werken ook.</string>
+    <string name="add_songs_tip_write_hint">Typ de tekst en zet daarna de akkoorden erboven.</string>
     <string name="songs_paste_converted">Omgezet vanuit akkoorden boven de songtekst. Controleer de titel en de artiest en sla dan op.</string>
     <string name="songs_paste_chordpro">Behouden als de ChordPro waarin het is geschreven. Controleer de titel en de artiest en sla dan op.</string>
     <string name="songs_paste_no_chords">Er zijn geen akkoorden gevonden, dus dit is een nummer met alleen songtekst. Controleer de titel en de artiest en sla dan op.</string>

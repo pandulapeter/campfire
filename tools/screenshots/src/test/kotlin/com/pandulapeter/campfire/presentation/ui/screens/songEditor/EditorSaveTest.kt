@@ -158,7 +158,7 @@ internal class EditorSaveTest {
         onNodeWithContentDescription(string(Res.string.back)).performClick()
         waitForIdle()
         onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
-        onNodeWithText(string(Res.string.songs_create_song)).performClick()
+        onNode(hasText(string(Res.string.songs_create_song)) and hasClickAction()).performClick()
         onAllNodes(hasSetTextAction())[0].performTextInput(NEW_SONG_TITLE)
         onNodeWithText(string(Res.string.create)).performClick()
         waitForLibrary { songFileNames().size > songsBefore.size }

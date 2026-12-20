@@ -31,20 +31,24 @@ import com.pandulapeter.campfire.presentation.resources.add_songs_tip_paste_hint
 import com.pandulapeter.campfire.presentation.resources.add_songs_tip_paste_hint_with_links
 import com.pandulapeter.campfire.presentation.resources.add_songs_tip_paste_hint_with_links_without_sharing
 import com.pandulapeter.campfire.presentation.resources.add_songs_tip_paste_title
+import com.pandulapeter.campfire.presentation.resources.add_songs_tip_write_hint
 import com.pandulapeter.campfire.presentation.resources.ic_content_paste
+import com.pandulapeter.campfire.presentation.resources.ic_edit
 import com.pandulapeter.campfire.presentation.resources.ic_import
 import com.pandulapeter.campfire.presentation.resources.import_files
+import com.pandulapeter.campfire.presentation.resources.songs_create_song
+import com.pandulapeter.campfire.presentation.resources.songs_new_song
 import com.pandulapeter.campfire.presentation.resources.songs_paste_from_clipboard
 import com.pandulapeter.campfire.presentation.ui.platform.isDesktopPlatform
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 
 /**
- * The two ways most people fill their library, each with a button that does it: bringing a song in from any web page,
- * whose song the page model finds and the paste converter turns into ChordPro however it was laid out, and importing
- * what another songbook app exports. Shown as a card at the end of a library too small to be anybody's own yet.
+ * The ways a library is filled, each with a button that does it, the ones most people take first: bringing a song in from
+ * any web page, whose song the page model finds and the paste converter turns into ChordPro however it was laid out,
+ * importing what another songbook app exports, and writing a song. Shown as a card at the end of a library too small to be anybody's own yet.
  *
- * @param isEnabled False disables both buttons, for while an import runs or performance mode is on.
+ * @param isEnabled False disables the buttons, for while an import runs or performance mode is on.
  * @param canReadLinks Whether a page's address alone is read here (the platform can, and Pages from links is on), so
  *   the hint says that a link will do.
  */
@@ -55,6 +59,7 @@ fun AddSongsTips(
     canReadLinks: Boolean,
     onPaste: () -> Unit,
     onImport: () -> Unit,
+    onNewSong: () -> Unit,
 ) = Column(
     modifier = modifier,
     verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -74,6 +79,14 @@ fun AddSongsTips(
         actionText = stringResource(Res.string.import_files),
         isEnabled = isEnabled,
         onClick = onImport,
+    )
+    AddSongsTip(
+        icon = painterResource(Res.drawable.ic_edit),
+        title = stringResource(Res.string.songs_create_song),
+        hint = stringResource(Res.string.add_songs_tip_write_hint),
+        actionText = stringResource(Res.string.songs_new_song),
+        isEnabled = isEnabled,
+        onClick = onNewSong,
     )
 }
 

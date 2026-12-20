@@ -12,7 +12,9 @@ package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -92,7 +94,7 @@ internal class NewSongDialogTest {
 
     private fun AppTestScope.openNewSong() {
         onNodeWithContentDescription(string(Res.string.songs_new_song)).performClick()
-        onNodeWithText(string(Res.string.songs_create_song)).performClick()
+        onNode(hasText(string(Res.string.songs_create_song)) and hasClickAction()).performClick()
     }
 }
 

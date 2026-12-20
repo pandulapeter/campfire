@@ -374,6 +374,7 @@
     <string name="add_songs_tip_paste_hint_with_links_without_sharing">העתיקו את הקישור לשיר או את התוכן שלו והדביקו אותו כאן. Campfire ישמור רק את השיר, בלי פרסומות ועומס מיותר, ישירות במכשיר שלכם.</string>
     <string name="add_songs_tip_import_title">העברת השירים מאפליקציה אחרת</string>
     <string name="add_songs_tip_import_hint">ייצאו את השירים מאפליקציית שירים אחרת, רצוי כארכיון zip או כגיבוי, וייבאו אותם כאן. גם קובצי ChordPro, PDF, Word וטקסט עובדים.</string>
+    <string name="add_songs_tip_write_hint">כתבו את המילים, ואז הוסיפו את האקורדים מעליהן.</string>
     <string name="songs_paste_converted">הומר מאקורדים שנכתבו מעל המילים. בדקו את השם ואת האמן, ואז שמרו.</string>
     <string name="songs_paste_chordpro">נשמר כ־ChordPro, כפי שנכתב. בדקו את השם ואת האמן, ואז שמרו.</string>
     <string name="songs_paste_no_chords">לא נמצאו אקורדים, ולכן זה שיר עם מילים בלבד. בדקו את השם ואת האמן, ואז שמרו.</string>

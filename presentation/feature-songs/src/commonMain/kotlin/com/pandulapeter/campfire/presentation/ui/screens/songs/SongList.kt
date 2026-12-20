@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.domain.api.library.SongSection
@@ -68,6 +69,7 @@ import com.pandulapeter.campfire.presentation.ui.state.songs.SongListState
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongSelection
 import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
+import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.measuresFastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberFastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.withSectionStartRoom
@@ -229,12 +231,7 @@ internal fun SongList(
     }
 
     val scrollerColumn = rememberFastScrollerColumn(gridState = listState, position = songListState.songsScrollPosition)
-    // The header row reaches through the grid's end padding to the edge the app bar's reach is measured from, while
-    // cards stop before the scroller's touch column. Both follow the column's spring, so they are read while laid out.
-    val layoutDirection = LocalLayoutDirection.current
-    val headerEndPadding = remember(scrollerColumn, contentPadding, layoutDirection) {
-        { scrollerColumn.width() + contentPadding.calculateEndPadding(layoutDirection) }
-    }
+    val headerEndPadding = rememberHeaderEndPadding(scrollerColumn, contentPadding)
     val trailingKeylineAdjustment = remember(scrollerColumn) { { listItemTrailingKeylineAdjustment(scrollerColumn.width()) } }
     val placeholderItem: LazyGridScope.() -> Unit = {
         songListPlaceholder(
@@ -374,6 +371,7 @@ internal fun SongList(
                     isSelecting = isSelecting,
                     isPerformanceModeEnabled = isPerformanceModeEnabled,
                     isImporting = isImporting,
+                    dialogHost = dialogHost,
                     preferencesController = preferencesController,
                     importController = importController,
                     pastedSongController = pastedSongController,
@@ -414,6 +412,19 @@ internal fun SongList(
                 labelForItem = { if (isSearchOpen) null else sectionIndex.labelForItem(it) },
             )
         }
+    }
+}
+
+/**
+ * The room after a section header's content: the header row reaches through the grid's end padding to the edge the app
+ * bar's reach is measured from, while cards stop before the scroller's touch column. Both follow the column's spring, so
+ * they are read while laid out.
+ */
+@Composable
+private fun rememberHeaderEndPadding(scrollerColumn: FastScrollerColumn, contentPadding: PaddingValues): () -> Dp {
+    val layoutDirection = LocalLayoutDirection.current
+    return remember(scrollerColumn, contentPadding, layoutDirection) {
+        { scrollerColumn.width() + contentPadding.calculateEndPadding(layoutDirection) }
     }
 }
 

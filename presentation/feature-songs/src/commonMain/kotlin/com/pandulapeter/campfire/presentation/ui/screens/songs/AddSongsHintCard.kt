@@ -42,6 +42,7 @@ internal fun AddSongsHintCard(
     canReadLinks: Boolean,
     onPaste: () -> Unit,
     onImport: () -> Unit,
+    onNewSong: () -> Unit,
 ) = Surface(
     modifier = modifier.fillMaxWidth().padding(horizontal = SONG_CARD_OUTER_PADDING, vertical = SONG_CARD_VERTICAL_PADDING + 8.dp),
     shape = MaterialTheme.shapes.medium,
@@ -59,6 +60,7 @@ internal fun AddSongsHintCard(
             canReadLinks = canReadLinks,
             onPaste = onPaste,
             onImport = onImport,
+            onNewSong = onNewSong,
         )
     }
 }
@@ -73,6 +75,7 @@ internal fun LazyGridScope.addSongsHintItem(
     canReadLinks: Boolean,
     onPaste: () -> Unit,
     onImport: () -> Unit,
+    onNewSong: () -> Unit,
 ) = item(key = ADD_SONGS_HINT_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "add_songs_hint") {
     AddSongsHintCard(
         modifier = itemModifier(),
@@ -80,6 +83,7 @@ internal fun LazyGridScope.addSongsHintItem(
         canReadLinks = canReadLinks,
         onPaste = onPaste,
         onImport = onImport,
+        onNewSong = onNewSong,
     )
 }
 
