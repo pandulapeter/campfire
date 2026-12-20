@@ -9,7 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DatePicker
@@ -26,9 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.currentLanguage
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -102,17 +98,12 @@ fun SetlistDatePickerSheet(
             // system's language rather than the app's, and there is no parameter for any of them.
             showModeToggle = false,
             // Material's own headline formats the day in the system's locale whatever the state's is, so it is
-            // drawn here in the calendar's, with the paddings and the color Material gives it.
+            // drawn here in the calendar's.
             headline = {
                 val pickDate = stringResource(Res.string.setlists_pick_date)
-                val description = dateFormatter.formatDate(state.selectedDateMillis, locale, forContentDescription = true) ?: pickDate
-                Text(
-                    modifier = Modifier
-                        .padding(PaddingValues(start = 24.dp, end = 12.dp, bottom = 12.dp))
-                        .semantics { contentDescription = description },
+                SetlistDateHeadline(
                     text = dateFormatter.formatDate(state.selectedDateMillis, locale, forContentDescription = false) ?: pickDate,
-                    color = DatePickerDefaults.colors().headlineContentColor,
-                    maxLines = 1,
+                    description = dateFormatter.formatDate(state.selectedDateMillis, locale, forContentDescription = true) ?: pickDate,
                 )
             },
         )
