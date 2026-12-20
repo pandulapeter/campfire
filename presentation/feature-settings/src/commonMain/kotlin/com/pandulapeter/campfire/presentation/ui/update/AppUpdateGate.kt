@@ -56,6 +56,7 @@ import com.pandulapeter.campfire.presentation.resources.app_update_restart
 import com.pandulapeter.campfire.presentation.resources.app_update_update
 import com.pandulapeter.campfire.presentation.resources.ic_update
 import com.pandulapeter.campfire.presentation.ui.components.EmptyState
+import com.pandulapeter.campfire.presentation.ui.components.menu.CountAsOverlay
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalIsCoveredByRequiredUpdate
 import com.pandulapeter.campfire.presentation.ui.platform.appBuild
 import org.jetbrains.compose.resources.painterResource
@@ -265,6 +266,7 @@ private fun AppUpdateRequiredScreen(
 /**
  * Dismissible on purpose, in every way a dialog can be: an update offered is still an update the user may say no to.
  * A tap outside, back, or Escape is [onDismissRequest], the same as Later unless the caller tells an accident apart.
+ * It is none of the view model's dialogs, so it counts itself as an overlay, which is what leaves Escape to it.
  */
 @Composable
 private fun AppUpdateDialog(
@@ -274,14 +276,17 @@ private fun AppUpdateDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     onDismissRequest: () -> Unit = onDismiss,
-) = AlertDialog(
-    onDismissRequest = onDismissRequest,
-    title = { Text(title) },
-    text = { Text(text) },
-    confirmButton = {
-        TextButton(onClick = onConfirm) { Text(confirmLabel) }
-    },
-    dismissButton = {
-        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.app_update_later)) }
-    },
-)
+) {
+    CountAsOverlay()
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(confirmLabel) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.app_update_later)) }
+        },
+    )
+}

@@ -9,6 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.update
 
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -24,6 +28,7 @@ import com.pandulapeter.campfire.presentation.resources.app_update_new_version
 import com.pandulapeter.campfire.presentation.resources.app_update_update
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_about
+import com.pandulapeter.campfire.presentation.ui.handleKeyEvent
 import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -33,6 +38,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.koin.dsl.module
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 /**
@@ -106,6 +112,25 @@ internal class UpdatePromptFlowTest {
         waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isEmpty() }
         waitForIdle()
         assertNull(storedDismissedVersion())
+    }
+
+    @OptIn(InternalComposeUiApi::class)
+    @Test
+    fun `Escape is left to the prompt rather than asking to close the app over it`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+        extraFakes = listOf(answeringRepository),
+    ) {
+        val prompt = hasText(string(Res.string.app_update_new_version, NEWER_VERSION))
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isNotEmpty() }
+        // The window's own key handler, which the scene has none of: a key it does not take goes on to the dialog as a back.
+        val isTakenByWindow = runOnIdle { viewModel.handleKeyEvent(KeyEvent(key = Key.Escape, type = KeyEventType.KeyDown), onExit = {}) }
+        assertFalse(isTakenByWindow)
+        assertNull(viewModel.dialogHost.visibleDialog.value)
+
+        pressBack()
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(prompt).fetchSemanticsNodes().isEmpty() }
+        assertNull(viewModel.dialogHost.visibleDialog.value)
     }
 
     private fun AppTestScope.storedLatestVersion() =
