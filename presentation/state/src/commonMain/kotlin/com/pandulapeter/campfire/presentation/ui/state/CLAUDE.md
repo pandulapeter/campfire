@@ -40,7 +40,8 @@ The holders `CampfireViewModel` (`:presentation:shell`) builds, and the rules th
   Escape handler, outside the composition, can close it (field rules: `screens/CLAUDE.md`).
 - **Renames** (`state/songs/SongFilesController.kt`; metronome and navigator follow themselves): back stack entries on
   the old name are rewritten, not popped (each song once, or two pages would share a key). The library drops the old
-  name before the screens follow, so `songsBeingRenamed` carries the song under its old name meanwhile; the metronome
+  name before the screens follow and may list the new one only after, so `songsBeingRenamed` carries the song under both
+  until it does; the metronome
   holds a playing click's changes until its context names the new file (`metronomeRenames`). A state, not a wait: no
   emission says it is the last.
 - The tag/language *filter* (`songFilter`) is neither a file nor a preference: view model and saved state only.

@@ -20,6 +20,8 @@ import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -34,6 +36,7 @@ class SongFilesControllerTest {
     private var songsBeingRenamedWhenRenamed: Map<String, Song>? = null
     private var rename: suspend (Song) -> SongFileRename? = { null }
     private var haveReferencesBeenRemoved = true
+    private val libraryFileNames = MutableStateFlow(setOf("new.cho"))
     private lateinit var songTextStore: SongTextStore
     private lateinit var messageSink: MessageSink
 
@@ -47,13 +50,13 @@ class SongFilesControllerTest {
             showDialog = {},
             duplicateSongDialog = { _, _ -> error("Not used.") },
             openEditor = { _, _ -> },
-            clearEditorDraft = { calls += "draft of $it" },
             followPlayingRename = { _, _ -> calls += "metronome" },
             followScreensRename = { _, _ ->
                 songTextKeysWhenScreensFollowed = songTextStore.songTexts.value.keys
                 calls += "screens"
             },
             closeScreensShowing = { calls += "close" },
+            awaitInLibrary = { fileName -> libraryFileNames.first { fileName in it } },
             followReportedFileNames = { calls += "reported" },
             getSongContent = files,
             createSongFile = object : CreateSongUseCase {
@@ -92,6 +95,29 @@ class SongFilesControllerTest {
     }
 
     @Test
+    fun `a renamed song is held under its new name until the library holds it`() = runTest {
+        val controller = controller()
+        libraryFileNames.value = setOf("old.cho")
+        rename = { SongFileRename(fileName = "new.cho", haveReferencesFollowed = true) }
+        controller.updateSongFileName(song("old.cho"))
+        runCurrent()
+        assertTrue("screens" in calls)
+        assertEquals("new.cho", songTextStore.songsBeingRenamed.value["new.cho"]?.fileName)
+        libraryFileNames.value = setOf("new.cho")
+        runCurrent()
+        assertTrue(songTextStore.songsBeingRenamed.value.isEmpty())
+    }
+
+    @Test
+    fun `a renamed song the library never holds is let go of`() = runTest {
+        val controller = controller()
+        libraryFileNames.value = emptySet()
+        rename = { SongFileRename(fileName = "new.cho", haveReferencesFollowed = true) }
+        controller.updateSongFileName(song("old.cho")).join()
+        assertTrue(songTextStore.songsBeingRenamed.value.isEmpty())
+    }
+
+    @Test
     fun `a rename that moves nothing or fails lets go of the song and follows nothing`() = runTest {
         val controller = controller()
         controller.updateSongFileName(song("old.cho"))
@@ -115,12 +141,12 @@ class SongFilesControllerTest {
     }
 
     @Test
-    fun `a deleted song lets go of the draft before the screens close`() = runTest {
+    fun `a deleted song closes its screens before its text is let go of`() = runTest {
         val controller = controller()
         songTextStore.updateSongTexts { mapOf("gone.cho" to "{title: Gone}") }
         controller.deleteSong("gone.cho")
         runCurrent()
-        assertEquals(listOf("draft of gone.cho", "close", "reported"), calls)
+        assertEquals(listOf("close", "reported"), calls)
         assertTrue("gone.cho" !in songTextStore.songTexts.value)
     }
 

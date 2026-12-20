@@ -20,12 +20,17 @@ import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.messages.Message
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Creating, duplicating, renaming and deleting a song file, and making everything that holds the file's name in memory
  * follow: the texts read from it, the metronome and the overrides it is played with, the screens opened on it and the
  * import report. The holders it calls are
  * passed in as the narrow functions it uses of them.
+ *
+ * @param closeScreensShowing Lets go of the editor's draft of the file first, since nobody is asked to save a file that
+ *   has just been deleted.
+ * @param awaitInLibrary Returns once the lookup the screens resolve songs from holds the file.
  */
 class SongFilesController(
     private val messageSink: MessageSink,
@@ -33,10 +38,10 @@ class SongFilesController(
     private val showDialog: (DialogType) -> Unit,
     private val duplicateSongDialog: (song: Song, text: String) -> DialogType,
     private val openEditor: (fileName: String, shouldStartInsideFirstSection: Boolean) -> Unit,
-    private val clearEditorDraft: (fileName: String) -> Unit,
     private val followPlayingRename: (from: String, to: String) -> Unit,
     private val followScreensRename: (from: String, to: String) -> Unit,
     private val closeScreensShowing: (fileName: String) -> Unit,
+    private val awaitInLibrary: suspend (fileName: String) -> Unit,
     private val followReportedFileNames: ((String) -> String?) -> Unit,
     private val getSongContent: GetSongContentUseCase,
     private val createSongFile: CreateSongUseCase,
@@ -96,35 +101,44 @@ class SongFilesController(
     fun updateSongFileName(song: Song) = messageSink.launchLibraryChange("update a song's file name") {
         // Before the file moves, so that the moment the library drops the old name is already covered.
         songTextStore.updateSongsBeingRenamed { it + (song.fileName to song) }
+        var renamedTo = song.fileName
         try {
             val rename = renameSongFile(song) ?: return@launchLibraryChange
             val fileName = rename.fileName
+            renamedTo = fileName
             // Only while the screen being rewritten is the one on top, which is what makes sure the context moves off
             // the old name and the entry is taken out again. Before the screens follow: the metronome reads whether
             // the click plays for the old name from the back stack, which must still name it, and a tempo or capo set
             // under the old name is on the new one by the time a screen reads it there.
             followPlayingRename(song.fileName, fileName)
             songTextStore.updateSongTexts { texts -> texts[song.fileName]?.let { texts - song.fileName + (fileName to it) } ?: texts }
+            // The library's lookup is built anew on another dispatcher, so it may hold neither name by the time the screens
+            // name the new one, and a screen finding none of its songs closes itself: the song is here until it does.
+            songTextStore.updateSongsBeingRenamed { it + (fileName to song.copy(fileName = fileName, canUpdateFileName = false)) }
             followScreensRename(song.fileName, fileName)
             followReportedFileNames { if (it == song.fileName) fileName else it }
             // Said after the screens have followed the file, which has moved whatever else could not be rewritten.
             if (!rename.haveReferencesFollowed) messageSink.sendMessage(Message.SongFileRenamedPartly)
+            // Bounded, since a sync run may delete the new file before the library was ever seen to hold it.
+            val _ = withTimeoutOrNull(LIBRARY_TIMEOUT_MILLIS) { awaitInLibrary(fileName) }
         } finally {
-            // Cleared once the screens name the new file - and on the paths that never got that far: a rename that
-            // found nothing to do, one that threw, and a view model going away mid-rename.
-            songTextStore.updateSongsBeingRenamed { it - song.fileName }
+            // Cleared once the screens name the new file and the library holds it - and on the paths that never got that
+            // far: a rename that found nothing to do, one that threw, and a view model going away mid-rename.
+            songTextStore.updateSongsBeingRenamed { it - song.fileName - renamedTo }
         }
     }
 
     fun deleteSong(fileName: String) = messageSink.launchLibraryChange("delete a song") {
         val haveReferencesBeenRemoved = deleteSongFile(fileName)
-        // Nobody is asked to save a file that has just been deleted, so the draft goes before the screens holding it.
-        clearEditorDraft(fileName)
         // A screen showing the file that has just gone is closed first, or it would sit there on nothing.
         closeScreensShowing(fileName)
         songTextStore.updateSongTexts { it - fileName }
         followReportedFileNames { it.takeUnless { it == fileName } }
         // Said once the screens have let go of the file, which is gone whatever else could not be rewritten.
         if (!haveReferencesBeenRemoved) messageSink.sendMessage(Message.SongDeletedPartly)
+    }
+
+    private companion object {
+        const val LIBRARY_TIMEOUT_MILLIS = 10_000L
     }
 }

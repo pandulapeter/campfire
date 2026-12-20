@@ -83,14 +83,15 @@ class SongTextStore(
     val dockFacts = mutableMapOf<String, SongDockFacts>()
 
     /**
-     * The songs whose files are being renamed right now, under the names they had when it started.
+     * The songs whose files are being renamed right now, under the names they had when it started, and once the screens
+     * name the new file, under that one too.
      *
      * A rename moves the file - and with it the song in the library - before the screens that were opened on the old
      * name have been rewritten, since every setlist naming the song and its saved transposition are written in
      * between (see `SongFilesController.updateSongFileName`). For those few writes the details screen's destination names a song the
      * library no longer holds, and a screen that resolved that as "gone" closed itself, or dropped a page and left a
      * setlist on the next song. Resolved through rather than waited out: the song is here from before the file moves
-     * until after the back stack names it by its new name, so there is no window to miss and no delay to tune.
+     * until the back stack names it by its new name and the library holds that, so there is no window to miss.
      */
     private val _songsBeingRenamed = MutableStateFlow(emptyMap<String, Song>())
     val songsBeingRenamed: StateFlow<Map<String, Song>> = _songsBeingRenamed.asStateFlow()
