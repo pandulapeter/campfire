@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.navigation
 
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.playing.testPreferences
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -230,5 +231,30 @@ internal class FeatureDestinationsTest {
             search.withoutDisabledFeatures(songsOff),
         )
         assertEquals(tuner.copy(backStack = listOf(CampfireDestination.Backing, CampfireDestination.Tuner)), tuner.withoutDisabledFeatures(songsOff))
+    }
+
+    /** Every state the seven switches can be in, from every main screen somebody can flip them on or come back to. */
+    @Test
+    fun `whatever is switched off every main screen left opens over the first of them and the others open nothing`() {
+        val switches = listOf<UserPreferences.(Boolean) -> UserPreferences>(
+            { copy(areSongsEnabled = it) },
+            { copy(areSetlistsEnabled = it) },
+            { copy(areBackingTracksEnabled = it) },
+            { copy(isMetronomeEnabled = it) },
+            { copy(isTunerEnabled = it) },
+            { copy(isChordLibraryEnabled = it) },
+            { copy(areScalesEnabled = it) },
+        )
+        repeat(1 shl switches.size) { combination ->
+            val features = FeatureSwitches.of(
+                switches.foldIndexed(testPreferences()) { index, preferences, switch -> preferences.switch(combination shr index and 1 == 1) },
+            )
+            val left = CampfireDestination.TopLevel.entries(features)
+            assertEquals(CampfireDestination.Settings, left.last(), "$features")
+            CampfireDestination.TopLevel.entries.forEach { screen ->
+                val expected = if (screen in left) listOf(left.first(), screen).distinct() else listOf(left.first())
+                assertEquals(expected, listOf(CampfireDestination.Songs, screen).distinct().rootedAt(features), "$screen with $features")
+            }
+        }
     }
 }

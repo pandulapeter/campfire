@@ -71,4 +71,61 @@ internal class DockPartsTest {
             dockPartsOf(cardAndTempo, dockLayoutOf(cardAndTempo, 1000.dp, isOneRow = false, metronomePanelFitsBesideCard = false)),
         )
     }
+
+    /** Every set of rows the switches and a song can ask for, in every room a window can leave them. */
+    @Test
+    fun `whatever the switches and the window the dock draws each thing asked of it exactly once`() {
+        val booleans = listOf(true, false)
+        val everyRows = booleans.flatMap { chords ->
+            booleans.flatMap { scales ->
+                booleans.flatMap { tempo ->
+                    booleans.map { chip -> DockRows(hasChordRow = chords, hasScaleRow = scales, hasTempo = tempo, hasInstrumentChip = chip && !chords) }
+                }
+            }
+        }.distinct()
+        everyRows.forEach { rows ->
+            booleans.forEach { isOneRow ->
+                booleans.forEach { scalesFit ->
+                    booleans.forEach { fitsPagerBar ->
+                        booleans.forEach { panelFits ->
+                            listOf(0.dp, 1000.dp).forEach { budget ->
+                                val layout = dockLayoutOf(
+                                    rows = rows,
+                                    budget = budget,
+                                    isOneRow = isOneRow,
+                                    scalesFitBesideControls = scalesFit,
+                                    controlsFitPagerBar = fitsPagerBar,
+                                    metronomePanelFitsBesideCard = panelFits,
+                                )
+                                val parts = dockPartsOf(rows, layout)
+                                val case = "$rows as $layout draws $parts"
+                                assertEquals(if (rows.hasTempo) 1 else 0, parts.count { it in tempoParts }, case)
+                                assertEquals(if (rows.hasInstrumentCard) 1 else 0, parts.count { it in cardParts }, case)
+                                assertEquals(if (rows.hasChordRow) 1 else 0, parts.count { it in chordParts }, case)
+                                assertEquals(if (rows.hasScaleRow) 1 else 0, parts.count { it in scaleParts }, case)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private val tempoParts = setOf(
+        DockPart.CHIP_ROW_TEMPO,
+        DockPart.CONTROLS_ROW_TEMPO,
+        DockPart.DIAGRAM_ROW_TEMPO,
+        DockPart.METRONOME_PANEL,
+        DockPart.METRONOME_PANEL_WITH_CARD,
+        DockPart.PAGER_BAR_TEMPO,
+    )
+    private val cardParts = setOf(
+        DockPart.CHIP_ROW_CARD,
+        DockPart.CONTROLS_ROW_CARD,
+        DockPart.DIAGRAM_ROW_CARD,
+        DockPart.METRONOME_PANEL_WITH_CARD,
+        DockPart.PAGER_BAR_CARD,
+    )
+    private val chordParts = setOf(DockPart.CHIP_ROW_CHORDS, DockPart.CHIP_ROW_CHORDS_AND_SCALES, DockPart.FULL_DIAGRAMS, DockPart.SMALL_DIAGRAMS)
+    private val scaleParts = setOf(DockPart.CHIP_ROW_SCALES, DockPart.CHIP_ROW_CHORDS_AND_SCALES)
 }
