@@ -108,6 +108,18 @@ class SongStyleEditing(
     }
 
     /**
+     * Duplicate, one undo step with the name it is given next ([named]), as [create] is: a copy of the song's style named
+     * [styleName] ([duplicateSongStyle]), held by the song with nothing playing it, edited next; the sheet then asks for
+     * its name, the numbered one offered ([naming]).
+     */
+    fun duplicate(styleName: String) {
+        val step = Any()
+        val name = session.duplicateSongStyle(styleName, merge = step) ?: return
+        namingStep = step
+        _naming.value = name
+    }
+
+    /**
      * The name the style just created is given ([naming]): renamed in the same undo step as its creation where [name]
      * differs and is free ([canRename]), else kept as it was named; null where the sheet asking was dismissed.
      */

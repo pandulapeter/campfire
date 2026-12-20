@@ -2041,6 +2041,7 @@
     <string name="style_extra_name">Extra stijl</string>
     <string name="style_own_name">Mijn stijl</string>
     <string name="rename_style">Stijl hernoemen</string>
+    <string name="duplicate_style">Stijl dupliceren</string>
     <string name="name_style">Geef de stijl een naam</string>
     <string name="delete_style">Stijl verwijderen</string>
     <string name="delete_style_confirmation">‘%1$s’ verwijderen? Hij wordt uit je bibliotheek verwijderd; nummers die hem spelen houden hun eigen kopie.</string>

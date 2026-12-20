@@ -74,6 +74,18 @@ class SongStylesTest {
     }
 
     @Test
+    fun `a copy of a style numbered apart from another counts on from that one`() {
+        assertEquals("Ballad 2", duplicateStyleNameOf("Ballad", listOf("Ballad")))
+        assertEquals("Ballad 3", duplicateStyleNameOf("Ballad", listOf("Ballad", "Ballad 2")))
+        assertEquals("Ballad 3", duplicateStyleNameOf("Ballad 2", listOf("Ballad", "Ballad 2")))
+        // A number that is part of the name, with no style of the name before it, stays part of it.
+        assertEquals("Funk 70 2", duplicateStyleNameOf("Funk 70", listOf("Funk 70")))
+        assertEquals("Take 1 2", duplicateStyleNameOf("Take 1", listOf("Take", "Take 1")))
+        val long = "A".repeat(200)
+        assertEquals("$long 2", duplicateStyleNameOf(long, listOf(long)))
+    }
+
+    @Test
     fun `a style renamed is renamed in its block and every grid and sung section naming it`() {
         val text = listOf(
             "{x_campfire_style: Pad}",

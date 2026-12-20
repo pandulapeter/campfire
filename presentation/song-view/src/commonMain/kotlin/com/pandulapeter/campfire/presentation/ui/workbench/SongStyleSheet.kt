@@ -84,10 +84,11 @@ fun SongStyleSheet(
         titleEdit = name?.let { TitleEdit(label = renameLabel, onClick = { renamed = it }) },
         // Removing is one undo step of the sheet's history, so the sheet stays open rather than closing as other sheets'
         // Remove does: closing would write the removal before Undo could take it back.
-        actions = name?.let { removed ->
+        actions = name?.let { shown ->
             {
+                DuplicateStyleButton(onClick = { editing.duplicate(shown) })
                 SaveStyleAsNewButton(onClick = { styles.saveAsNew(from = session) })
-                SheetRemoveButton(modifier = Modifier.overlappingAction(start = ACTION_BUTTON_OVERLAP, end = 0.dp), onRemove = { session.remove(removed) }, close = {})
+                SheetRemoveButton(modifier = Modifier.overlappingAction(start = ACTION_BUTTON_OVERLAP, end = 0.dp), onRemove = { session.remove(shown) }, close = {})
             }
         },
         onDismiss = onDismiss,

@@ -2106,6 +2106,7 @@
     <string name="style_extra_name">Další styl</string>
     <string name="style_own_name">Můj styl</string>
     <string name="rename_style">Přejmenovat styl</string>
+    <string name="duplicate_style">Duplikovat styl</string>
     <string name="name_style">Pojmenuj styl</string>
     <string name="delete_style">Smazat styl</string>
     <string name="delete_style_confirmation">Smazat „%1$s“? Odstraní se z knihovny; písně, které ho hrají, si ponechají vlastní kopii.</string>

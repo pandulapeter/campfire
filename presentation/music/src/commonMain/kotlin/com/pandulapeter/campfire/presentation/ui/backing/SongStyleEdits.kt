@@ -48,6 +48,25 @@ fun BackingSession.createSongStyle(start: StyleStart, target: SongStyleTarget, n
 }
 
 /**
+ * Duplicate: a copy of the song's style named [styleName], written in full under a name of its own ([duplicateStyleNameOf]),
+ * every line of its block with it (the tracks put aside with `#` too), held by the song with nothing playing it, as a
+ * style added from the starting points is ([BackingSession.pickHeld]); no origin, the copy being the song's own. The
+ * original and every part naming it stay as they were, and the style edited becomes the copy, one undo step ([merge] the
+ * step's). Its name, which the caller asks to be changed next; null where the draft is not read yet or holds no such
+ * style.
+ */
+fun BackingSession.duplicateSongStyle(styleName: String, merge: Any): String? {
+    val text = draft.current ?: return null
+    val reading = draft.readingOf(text)
+    val original = reading.heldStyles.firstOrNull { it.name == styleName } ?: return null
+    val taken = reading.heldStyles.map { it.name } + reading.referencedStyles
+    val copy = original.normalized().copy(name = duplicateStyleNameOf(original.name, taken))
+    println("Song style duplicated")
+    pickHeld(StyleChoice(style = copy, origin = null, description = null), tab = null, merge = merge)
+    return copy.name
+}
+
+/**
  * The song's style named [from] named [name] wherever the song names it ([withStyleRenamed]), one undo step ([merge]
  * the step's where it joins one), still the style edited where it was; nothing where the name is taken
  * ([isStyleNameFree]) or the draft is not read yet.

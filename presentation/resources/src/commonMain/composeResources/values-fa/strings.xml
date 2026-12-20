@@ -2052,6 +2052,7 @@
     <string name="style_extra_name">سبک افزوده</string>
     <string name="style_own_name">سبک من</string>
     <string name="rename_style">تغییر نام سبک</string>
+    <string name="duplicate_style">رونوشت از سبک</string>
     <string name="name_style">نام‌گذاری سبک</string>
     <string name="delete_style">حذف سبک</string>
     <string name="delete_style_confirmation">«%1$s» حذف شود؟ از کتابخانهٔ شما برداشته می‌شود؛ آهنگ‌هایی که آن را می‌نوازند رونوشت خودشان را نگه می‌دارند.</string>

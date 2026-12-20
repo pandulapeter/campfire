@@ -2041,6 +2041,7 @@
     <string name="style_extra_name">Weiterer Stil</string>
     <string name="style_own_name">Mein Stil</string>
     <string name="rename_style">Stil umbenennen</string>
+    <string name="duplicate_style">Stil duplizieren</string>
     <string name="name_style">Stil benennen</string>
     <string name="delete_style">Stil löschen</string>
     <string name="delete_style_confirmation">„%1$s“ löschen? Er wird aus deiner Bibliothek entfernt; Songs, die ihn spielen, behalten ihre eigene Kopie.</string>

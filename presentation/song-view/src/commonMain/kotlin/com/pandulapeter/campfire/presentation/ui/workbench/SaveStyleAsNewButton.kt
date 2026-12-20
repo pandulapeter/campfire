@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.style_save_to_yours
-import com.pandulapeter.campfire.presentation.resources.ic_duplicate
+import com.pandulapeter.campfire.presentation.resources.ic_library_add
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import org.jetbrains.compose.resources.painterResource
@@ -32,7 +32,7 @@ internal fun SaveStyleAsNewButton(
     iconModifier: Modifier = Modifier,
 ) = CampfireIconButton(
     modifier = modifier,
-    icon = painterResource(Res.drawable.ic_duplicate),
+    icon = painterResource(Res.drawable.ic_library_add),
     label = stringResource(Res.string.style_save_to_yours),
     shortcut = shortcut,
     onClick = onClick,

@@ -61,6 +61,16 @@ fun numberedStyleName(name: String, taken: Collection<String>): String {
 }
 
 /**
+ * The name a copy of the style named [name] is given among the song's names ([taken]): numbered apart as any new style
+ * is ([numberedStyleName]), from the name it was numbered from where [name] is itself one so numbered ("Ballad 2" beside
+ * a "Ballad"), so that the copies of one style count on ("Ballad 3") rather than stacking numbers ("Ballad 2 2").
+ */
+fun duplicateStyleNameOf(name: String, taken: Collection<String>): String {
+    val base = name.substringBeforeLast(' ').takeIf { it != name && name.substringAfterLast(' ').toIntOrNull()?.let { number -> number >= 2 } == true }
+    return numberedStyleName(base?.takeIf { it in taken } ?: name, taken)
+}
+
+/**
  * Whether a style of the song read as [reading] named [from] may be named [name]: never a blank name, nor one another
  * style of the song holds already (a block of its own, or a name a line of it plays, a built-in's id among them), nor the
  * name a built-in it names by id is shown under ([builtIns]), compared as the file compares style names, so that a rename

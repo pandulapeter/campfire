@@ -68,6 +68,9 @@ a style or a style of the library.
   from scratch; apart from the song's styles (`numberedStyleName`: "Chorus style 2"). The name sheet then opens over the
   style sheet (`naming`, `named`), that name offered selected so a key typed replaces it, Done or a dismissal keeping
   it; the creation and that first name are one undo step. A pour names nothing.
+- **Duplicate style** (the header, the side panel's actions) copies into the draft, no Save first: played by no part,
+  named on from the original, then named as a new style is, one undo step. Duplicate song's icon is its; Save to your
+  styles takes another. Not on the Backing screen, whose Save as new style… is its copy.
 - **The title renames the style** (`CampfireBottomSheet`'s `titleEdit`; none for the automatic style): Rename style
   (`StyleNameSheet`, counted as an overlay), whose Done is disabled while the name is blank or another style's of the
   song (`isStyleNameFree`). Done renames it wherever the song names it (`SongStyleEditing.rename`,

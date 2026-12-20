@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.presentation.resources.backing_save_as_new
 import com.pandulapeter.campfire.presentation.resources.backing_save_as_song
 import com.pandulapeter.campfire.presentation.resources.backing_start_over
 import com.pandulapeter.campfire.presentation.resources.ic_add
-import com.pandulapeter.campfire.presentation.resources.ic_duplicate
+import com.pandulapeter.campfire.presentation.resources.ic_library_add
 import com.pandulapeter.campfire.presentation.resources.ic_refresh
 import com.pandulapeter.campfire.presentation.resources.ic_save
 import com.pandulapeter.campfire.presentation.resources.ic_songs
@@ -69,7 +69,7 @@ fun BackingMenu(
         onSaveAsNew?.let {
             ActionsMenuItem(
                 title = stringResource(Res.string.backing_save_as_new),
-                icon = painterResource(Res.drawable.ic_duplicate),
+                icon = painterResource(Res.drawable.ic_library_add),
                 shortcut = KeyShortcut.SAVE_AS_NEW,
                 isAlwaysInMenu = true,
                 onClick = it,

@@ -34,6 +34,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SongStyleEditingTest {
 
@@ -285,6 +286,68 @@ class SongStyleEditingTest {
         val pad = ChordProBacking.styleIn(text, "Pad")!!
         val editing = editing(styleName = null, text = plain, start = StyleStart.StartingPoint(StyleChoice(pad, origin = null, description = null), StylePickerTab.FROM_SONGS), isAutomatic = true)
         assertEquals("Main style", BackingDraftReading(editing.session.draft.current!!).style?.name)
+    }
+
+    @Test
+    fun `a style duplicated is a numbered copy in full that nothing plays and is edited next`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(styleName = "Pad")
+        editing.duplicate("Pad")
+        val reading = BackingDraftReading(editing.session.draft.current!!)
+        assertEquals(listOf("Kick", "Pad", "Pad 2"), ChordProBacking.stylesIn(reading.text).map { it.name })
+        assertEquals(reading.styleNamed("Pad")?.tracks, reading.styleNamed("Pad 2")?.tracks)
+        assertEquals(listOf(null, "Pad"), ChordProGridSections.stylesOf(reading.text))
+        assertEquals("Kick", reading.style?.name)
+        assertEquals("Pad 2", editing.session.editedStyleName.value)
+        assertEquals("Pad 2", editing.naming.value)
+        // The copy is defined at the top with the other styles, before the first section.
+        val lines = reading.text.lines()
+        assertTrue(lines.indexOf("{x_campfire_start_of_style: label=\"Pad 2\"}") < lines.indexOf("{start_of_grid: Verse}"))
+    }
+
+    @Test
+    fun `a style duplicated and named is undone in one step and redone with its name`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(styleName = "Pad")
+        editing.duplicate("Pad")
+        editing.named("Soft pad")
+        assertEquals("Soft pad", editing.session.editedStyleName.value)
+        assertNull(editing.naming.value)
+        assertEquals(true, editing.session.undo())
+        assertEquals(text, editing.session.draft.current)
+        assertEquals("Pad", editing.session.editedStyleName.value)
+        assertEquals(true, editing.session.redo())
+        assertEquals(listOf("Kick", "Pad", "Soft pad"), ChordProBacking.stylesIn(editing.session.draft.current!!).map { it.name })
+    }
+
+    @Test
+    fun `the copies of one style count on rather than stacking numbers`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(styleName = "Pad")
+        editing.duplicate("Pad")
+        editing.named(null)
+        editing.duplicate("Pad")
+        editing.named(null)
+        editing.duplicate("Pad 2")
+        editing.named(null)
+        assertEquals(listOf("Kick", "Pad", "Pad 2", "Pad 3", "Pad 4"), ChordProBacking.stylesIn(editing.session.draft.current!!).map { it.name })
+    }
+
+    @Test
+    fun `the song’s own style duplicated leaves the song playing the original`() = runTest(UnconfinedTestDispatcher()) {
+        val editing = editing(styleName = null)
+        editing.duplicate("Kick")
+        val reading = BackingDraftReading(editing.session.draft.current!!)
+        assertEquals("Kick", reading.style?.name)
+        assertEquals(reading.styleNamed("Kick")?.tracks, reading.styleNamed("Kick 2")?.tracks)
+        assertEquals("Kick 2", editing.session.editedStyleName.value)
+    }
+
+    @Test
+    fun `a style duplicated keeps the tracks put aside in its block`() = runTest(UnconfinedTestDispatcher()) {
+        val aside = text.replace("{x_campfire_track: pad: ~}", "{x_campfire_track: pad: ~}\n# {x_campfire_track: bass: R . 5 .}")
+        val editing = editing(styleName = "Pad", text = aside)
+        editing.duplicate("Pad")
+        val copy = ChordProBacking.styleIn(editing.session.draft.current!!, "Pad 2")!!
+        assertEquals(listOf("# {x_campfire_track: bass: R . 5 .}"), copy.otherLines)
+        assertEquals(ChordProBacking.styleIn(aside, "Pad"), ChordProBacking.styleIn(editing.session.draft.current!!, "Pad"))
     }
 
     private fun TestScope.editing(styleName: String?, text: String = this@SongStyleEditingTest.text, start: StyleStart? = null, isAutomatic: Boolean = false, target: SongStyleTarget? = null, player: BackingPlayer? = null, sectionStyleName: String? = null) = SongStyleEditing(

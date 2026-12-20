@@ -2041,6 +2041,7 @@
     <string name="style_extra_name">Stile aggiuntivo</string>
     <string name="style_own_name">Il mio stile</string>
     <string name="rename_style">Rinomina stile</string>
+    <string name="duplicate_style">Duplica stile</string>
     <string name="name_style">Dai un nome allo stile</string>
     <string name="delete_style">Elimina stile</string>
     <string name="delete_style_confirmation">Eliminare «%1$s»? Viene rimosso dalla tua libreria; le canzoni che lo suonano ne conservano una copia propria.</string>

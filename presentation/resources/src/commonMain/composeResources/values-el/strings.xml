@@ -2041,6 +2041,7 @@
     <string name="style_extra_name">Επιπλέον στιλ</string>
     <string name="style_own_name">Το στιλ μου</string>
     <string name="rename_style">Μετονομασία στιλ</string>
+    <string name="duplicate_style">Δημιουργία αντιγράφου στιλ</string>
     <string name="name_style">Ονομασία του στιλ</string>
     <string name="delete_style">Διαγραφή στιλ</string>
     <string name="delete_style_confirmation">Να διαγραφεί το στιλ «%1$s»; Αφαιρείται από τη βιβλιοθήκη σου· τα τραγούδια που το παίζουν κρατούν το δικό τους αντίγραφο.</string>

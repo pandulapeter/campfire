@@ -53,6 +53,7 @@ import com.pandulapeter.campfire.presentation.ui.backing.NewStyleNames
 import com.pandulapeter.campfire.presentation.ui.backing.StyleStart
 import com.pandulapeter.campfire.presentation.ui.backing.SongStyleTarget
 import com.pandulapeter.campfire.presentation.ui.backing.createSongStyle
+import com.pandulapeter.campfire.presentation.ui.backing.duplicateSongStyle
 import com.pandulapeter.campfire.presentation.ui.backing.isStyleNameFree
 import com.pandulapeter.campfire.presentation.ui.backing.renameSongStyle
 import com.pandulapeter.campfire.presentation.ui.chart.SheetRemoveButton
@@ -187,6 +188,10 @@ internal fun SongStylePanel(
                     note = note,
                     contentPadding = contentPadding,
                     onRename = { name -> naming = StyleNaming(name, step = null) },
+                    onDuplicate = { name ->
+                        val step = Any()
+                        session.duplicateSongStyle(name, merge = step)?.let { naming = StyleNaming(it, step) }
+                    },
                 )
             }
         }
@@ -206,6 +211,7 @@ private fun SongEditedStyle(
     note: HeadNote,
     contentPadding: PaddingValues,
     onRename: (name: String) -> Unit,
+    onDuplicate: (name: String) -> Unit,
 ) = BackingEditedStyle(
     session = session,
     styles = styles,
@@ -230,6 +236,7 @@ private fun SongEditedStyle(
                 {
                     StyleActions(
                         onRename = { onRename(name) },
+                        onDuplicate = { onDuplicate(name) },
                         onSaveAsNew = { styles.saveAsNew(from = session) },
                         onRemove = { session.remove(name) },
                     )
@@ -277,9 +284,10 @@ private fun songTargetOf(reading: BackingDraftReading) =
  * sheet): one group, its small icons as far apart as a screen's are, and as near the controls on either side of it.
  */
 @Composable
-private fun StyleActions(onRename: () -> Unit, onSaveAsNew: () -> Unit, onRemove: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
+private fun StyleActions(onRename: () -> Unit, onDuplicate: () -> Unit, onSaveAsNew: () -> Unit, onRemove: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
     val reach = Modifier.overlappingAction(start = STYLE_ACTION_OVERLAP / 2, end = STYLE_ACTION_OVERLAP / 2)
     EditPencil(modifier = reach, label = stringResource(Res.string.rename_style), onClick = onRename)
+    DuplicateStyleButton(modifier = reach, onClick = onDuplicate, iconModifier = Modifier.size(STYLE_ACTION_ICON_SIZE))
     SaveStyleAsNewButton(modifier = reach, onClick = onSaveAsNew, shortcut = KeyShortcut.SAVE_AS_NEW, iconModifier = Modifier.size(STYLE_ACTION_ICON_SIZE))
     SheetRemoveButton(modifier = reach, onRemove = onRemove, close = {}, iconModifier = Modifier.size(STYLE_ACTION_ICON_SIZE))
 }
