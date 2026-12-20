@@ -37,16 +37,28 @@ internal class EditorBackingField(
     private var lastMerge: Any? = null
     private var lastWritten: String? = null
 
+    /**
+     * The readings [draftTextOf] and [fieldTextOf] make, kept across the field's lyric edits, since each would read the
+     * whole song again for every letter typed on either pane ([LineWiseMemo], [KeptAcrossLyricEdits]). Called on the main
+     * thread only, as the draft is: [standardTextOf] is not kept, since the Text pane's playhead asks it off the main thread.
+     */
+    private val standardTexts = LineWiseMemo { songRenderer.fileTextOf(it, notation) }
+    private val openedTexts = LineWiseMemo { SongBackingText.openedTextOf(it, builtIns) }
+    private val builtInCopies = KeptAcrossLyricEdits { SongBackingText.builtInCopiesOf(it, builtIns) }
+    private val savedTexts = LineWiseMemo { text -> SongBackingText.savedTextOf(text, builtIns, savedCopies) }
+    private val fieldTexts = LineWiseMemo { songRenderer.editorTextOf(it, notation) }
+    private var savedCopies = emptyMap<String, String>()
+
     /** The field's [text] in the standard notation, line for line: what the file would hold. */
     fun standardTextOf(text: String) = songRenderer.fileTextOf(text, notation)
 
     /** The draft the Visual pane edits of the field's [text]. */
-    fun draftTextOf(text: String) = SongBackingText.openedTextOf(standardTextOf(text), builtIns)
+    fun draftTextOf(text: String) = openedTexts.of(standardTexts.of(text))
 
     /** What the field holds of the draft's [text], the built-ins the field names by id now read off it. */
     fun fieldTextOf(text: String): String {
-        val copies = SongBackingText.builtInCopiesOf(songRenderer.fileTextOf(textFieldState.text.toString(), notation), builtIns)
-        return songRenderer.editorTextOf(SongBackingText.savedTextOf(text, builtIns, copies), notation)
+        savedCopies = builtInCopies.of(standardTexts.of(textFieldState.text.toString()))
+        return fieldTexts.of(savedTexts.of(text, key = savedCopies))
     }
 
     /** Whether an edit naming [merge] would be one undo step with the last one written. */

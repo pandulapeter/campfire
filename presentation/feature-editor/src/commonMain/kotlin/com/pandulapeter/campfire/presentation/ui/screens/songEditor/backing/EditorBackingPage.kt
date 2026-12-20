@@ -49,6 +49,8 @@ import com.pandulapeter.campfire.presentation.ui.visual.rememberVisualContentDra
 import com.pandulapeter.campfire.presentation.ui.visual.LocalTypingEndFocus
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingWorkbench
 import com.pandulapeter.campfire.presentation.ui.workbench.addedBackingLabelsOf
+import com.pandulapeter.campfire.presentation.ui.workbench.addedBackingPartsOf
+import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -172,9 +174,15 @@ private fun AddBackingOffer(
 ) {
     val draft = backing.session.draft
     val read by draft.text.collectAsStateWithLifecycle()
-    val reading = remember(read) { read?.let(draft::readingOf) }
-    val isOffered = reading != null && remember(reading) { isAddBackingOfferedFor(reading) }
-    val labels = reading?.let { addedBackingLabelsOf(it) }.orEmpty()
+    val names = rememberDefaultSectionLabels()
+    // Whether it is offered and what it labels read every section of the song, which a letter typed into a lyric line
+    // changes nothing of, so they are kept across such letters.
+    val offers = remember(draft, names) {
+        KeptAcrossLyricEdits { text -> draft.readingOf(text).let { isAddBackingOfferedFor(it) to addedBackingPartsOf(it, names) } }
+    }
+    val offer = read?.let(offers::of)
+    val isOffered = offer?.first == true
+    val labels = addedBackingLabelsOf(offer?.second.orEmpty())
     val currentLabels by rememberUpdatedState(labels)
     LaunchedEffect(backing) {
         // Null while the draft is still loading, which says nothing yet about the song's chords.

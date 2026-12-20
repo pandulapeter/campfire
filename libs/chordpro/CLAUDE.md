@@ -21,9 +21,10 @@ reads.
 ## Rules that span the module
 
 - **The dialect is defined once, in `syntax/`.** `ChordProLineScanner` is the one walk over lines; only
-  `ChordProSummaryCache.safeLineAt` and `ChordProPrettifier` keep their own. A line ending in a backslash goes on in the
-  next: what reads a song reads joined lines, what edits its text scans them as written. `MetadataKind` describes every metadata directive once, in header order, for every
-  reader.
+  `ChordProLyricEdits` (in `edit/`: the lyric edits the summary and the editor's caches carry their answers
+  across) and `ChordProPrettifier` keep their own. A line ending in a backslash goes on in the next: what reads a song
+  reads joined lines, what edits its text scans them as written. `MetadataKind` describes every metadata directive
+  once, in header order, for every reader.
 - **Whitespace is `Char.isWhitespace`, never regex `\s`**: the platforms' regex engines disagree, and pasted charts are
   full of non-breaking spaces.
 - **`text/findAllInOnePass` is every module's `findAll`** in code Android runs (`.github/scripts/check_regexes.py`
