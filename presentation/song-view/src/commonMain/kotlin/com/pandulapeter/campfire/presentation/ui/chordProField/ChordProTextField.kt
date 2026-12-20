@@ -186,6 +186,7 @@ fun ChordProTextField(
             // anywhere in it places the caret. The field asks its ancestors to bring the caret into view as it moves,
             // so both follow the typing on their own.
             .verticalFieldScroll(scrollState, edgeFadeColor, contentPadding, restingBottomInset, onTopMoved = { viewportTop = it })
+            .keepingTopLineThroughRestyle(scrollState, textLayout)
             .bounceHorizontalScroll(horizontalScrollState)
             .editorArrowKeys(textFieldState = textFieldState, songDirection = { textDirection.value })
             .then(fieldModifier),
