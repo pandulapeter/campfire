@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.search
 
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.testing.TIMED_TEST_TIMEOUT
+import com.pandulapeter.campfire.testing.assertTakesTimeCapped
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -113,6 +114,15 @@ class SongLyricsTest {
 
         assertEquals(listOf("byTitle", "byPhrase", "byPhrase2", "byLine"), rankSongs(songs, "risingsun", lyrics).map { it.title })
         assertEquals(setOf("byLine.cho", "byPhrase.cho", "byPhrase2.cho"), LyricsMatches(query("rising sun"), lyrics).withoutSongsFoundByName("risingsun", songs.associateBy { it.song.fileName }).keys)
+    }
+
+    @Test
+    fun `the line shown for a match near a long song’s start takes no longer to read than in a short song`() = runTest(timeout = TIMED_TEST_TIMEOUT) {
+        assertTakesTimeCapped(
+            wholeSize = 16 * 4_096,
+            inputOf = { size -> assertNotNull(lyrics("Hold me closer", "tiny dancer", *Array(size) { "count the headlights on the highway" }).find(query("closer tiny"))) },
+            read = { match -> match.excerpt },
+        )
     }
 
     @Test

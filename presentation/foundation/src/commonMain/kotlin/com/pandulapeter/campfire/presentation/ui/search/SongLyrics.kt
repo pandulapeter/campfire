@@ -75,16 +75,30 @@ class SongLyrics private constructor(
         return low
     }
 
-    /** What [LyricsMatch.excerpt] shows for the words from [start] until [end] of [folded]. */
+    /**
+     * What [LyricsMatch.excerpt] shows for the words from [start] until [end] of [folded]. Only the lines up to the match's
+     * are walked, none copied but its own, since a list may read it for every row it shows at every recomposition.
+     */
     internal fun excerpt(start: Int, end: Int): String {
         val firstLine = lineAt(start)
-        val lines = shown.split('\n')
-        val line = lines[firstLine]
+        val lineStart = shownLineStart(firstLine, from = 0, line = 0)
+        val lineEnd = shownLineStart(firstLine + 1, from = lineStart, line = firstLine) - 1
+        val line = shown.substring(lineStart, lineEnd)
         val matchStart = shownOffset(line = line, foldedLineStart = lineStarts[firstLine], offset = start)
-        val text = lines.subList(firstLine, lineAt(end - 1) + 1).joinToString(" / ")
+        val text = shown.substring(lineStart, shownLineStart(lineAt(end - 1) + 1, from = lineStart, line = firstLine) - 1).replace("\n", " / ")
         if (matchStart <= MAX_LEAD) return text
         val lead = (matchStart - MAX_LEAD until matchStart).firstOrNull { line[it] == ' ' }?.plus(1) ?: matchStart
         return if (lead == 0) text else ELLIPSIS + text.substring(lead)
+    }
+
+    /**
+     * Where the line [target] of [shown] starts, walking from [from], where its line [line] starts; one past the end of
+     * [shown] for the line after its last, so that a line always ends one before the next one starts.
+     */
+    private fun shownLineStart(target: Int, from: Int, line: Int): Int {
+        var index = from
+        repeat(target - line) { index = shown.indexOf('\n', index).let { if (it < 0) shown.length else it } + 1 }
+        return index
     }
 
     /** Where the word at [offset] of [folded] starts in [line] as written, found by counting the words before it. */
