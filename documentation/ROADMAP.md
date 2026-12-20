@@ -23,6 +23,9 @@ What's planned for Campfire, grouped by area.
   regression of Compose 1.13, reported and reproduced there (CMP-11260, CMP-11268, CMP-11238). Not to be worked around
   any further: it waits for a Compose release that fixes it, which then lets the page's own scripts go
   (`app/web/CLAUDE.md`). What 6.1.0 does in Safari and on an iPhone is untried (`type_in_a_browser.mjs`).
+- **Compose 1.13.1, once it is released**: it fixes a crash on iOS where a text field loses focus with text still being
+  composed, as Japanese and Chinese keyboards do (CMP-11242, met by about 1% of another app's users). Take it with the
+  Skiko it names; the sibling crash on returning to the app (CMP-11241) waits for 1.14.
 
 # Improvements
 
