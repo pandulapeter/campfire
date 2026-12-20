@@ -20,6 +20,7 @@ import platform.Foundation.NSNumber
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
+import platform.Foundation.NSURLVolumeAvailableCapacityForImportantUsageKey
 import platform.posix.S_IRUSR
 import platform.posix.S_IRWXU
 import platform.posix.chmod
@@ -29,6 +30,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -54,6 +56,13 @@ class IosFileStorageContractTest : FileStorageContractTest() {
     @AfterTest
     override fun tearDown() {
         fileManager.removeItemAtPath(root, null)
+    }
+
+    @Test
+    fun `a volume naming no free space cannot say rather than is full`() {
+        assertNull(availableSpaceIn(null))
+        assertNull(availableSpaceIn(mapOf<Any?, Any?>(NSURLIsExcludedFromBackupKey to NSNumber(bool = false))))
+        assertEquals(5_000_000_000, availableSpaceIn(mapOf<Any?, Any?>(NSURLVolumeAvailableCapacityForImportantUsageKey to NSNumber(longLong = 5_000_000_000))))
     }
 
     @Test

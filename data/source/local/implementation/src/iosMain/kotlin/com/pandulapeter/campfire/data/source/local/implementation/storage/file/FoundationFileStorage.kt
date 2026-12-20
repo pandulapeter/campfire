@@ -248,8 +248,7 @@ internal class FoundationFileStorage(
     override suspend fun availableSpace(directory: StorageDirectory) = withContext(Dispatchers.IO) {
         // The nearest folder that is there, since a directory is only created by its first write.
         val existing = generateSequence(directoryPath(directory)) { it.substringBeforeLast('/', "").ifEmpty { null } }.first { fileManager.fileExistsAtPath(it) }
-        val values = NSURL.fileURLWithPath(existing).resourceValuesForKeys(listOf(NSURLVolumeAvailableCapacityForImportantUsageKey), null)
-        (values?.get(NSURLVolumeAvailableCapacityForImportantUsageKey) as? NSNumber)?.longLongValue ?: 0L
+        availableSpaceIn(NSURL.fileURLWithPath(existing).resourceValuesForKeys(listOf(NSURLVolumeAvailableCapacityForImportantUsageKey), null))
     }
 
     override fun pathOf(directory: StorageDirectory, name: String) = filePath(directory, name)
@@ -353,6 +352,13 @@ internal class FoundationFileStorage(
         val FOLDER_MARKED = setOf(StorageDirectory.COVERS, StorageDirectory.DRAFT_IMAGES, StorageDirectory.IMPORTS)
     }
 }
+
+/**
+ * The free space a volume's resource [values] name, or null where they name none (the volume does not report it, or could
+ * not be read at all), which is a storage that cannot say rather than a full one.
+ */
+internal fun availableSpaceIn(values: Map<Any?, *>?): Long? =
+    (values?.get(NSURLVolumeAvailableCapacityForImportantUsageKey) as? NSNumber)?.longLongValue
 
 private fun NSData.toByteArray(): ByteArray {
     val size = length.toInt()

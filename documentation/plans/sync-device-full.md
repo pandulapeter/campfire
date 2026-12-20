@@ -9,8 +9,8 @@
 -->
 # Plan: a sync that fills the device says so and stops fetching what cannot fit
 
-**Status:** not started. Written on 2026-12-20 against `main` at `bbd89aff34`, from the 86th review's plan as its
-challenge redesigned it. Held back on purpose: sync is not restructured before the release after 6.1.0 (the owner,
+**Status:** only step 1 of "Before it lands" (iOS) is done. Written on 2026-12-20 against `main` at `bbd89aff34`, from
+the 86th review's plan as its challenge redesigned it. Held back on purpose: sync is not restructured before the release after 6.1.0 (the owner,
 2026-12-19), and the design relies on each platform's answer for free space, which nobody has checked on every
 platform. Section "Before it lands" says what has to be proven first. `run/` is
 `data/sync/implementation/src/commonMain/kotlin/com/pandulapeter/campfire/data/sync/implementation/run/`.
@@ -101,9 +101,8 @@ than today's wasted downloads. What the code answers today:
 - **Web**: `OpfsFileStorage.availableSpace` is `navigator.storage.estimate()`'s quota minus usage. It answers null for
   Chrome's fixed "usage + 10 GiB". The KDoc calls Safari's figure "imprecise on purpose", and Firefox's group limit is
   an estimate too. Of all the platforms, this one is most likely to answer too low.
-- **iOS**: `FoundationFileStorage` reads `NSURLVolumeAvailableCapacityForImportantUsageKey` and falls back to **`0L`**
-  where the key is missing: `(values?.get(...) as? NSNumber)?.longLongValue ?: 0L`. With this design, a missing key
-  would skip every download. Make that fallback `null` before anything else.
+- **iOS**: `FoundationFileStorage` reads `NSURLVolumeAvailableCapacityForImportantUsageKey`, and answers null where the
+  key is missing.
 - **Android and desktop**: `JvmFileStorage` returns `File.usableSpace` of the nearest existing folder. On Android, the
   system can free cache space on demand (`StorageManager.getAllocatableBytes` can be larger), so `usableSpace` errs
   low on a nearly full phone. That would be a refusal where the write would have succeeded.
@@ -112,7 +111,7 @@ than today's wasted downloads. What the code answers today:
 
 Each item is a test or a run on a real platform, recorded in the commit's message or in this plan:
 
-1. iOS: the `0L` fallback becomes `null`, with a test, landed first and on its own.
+1. Done: iOS answers null, not 0, where the volume does not name its free space (`availableSpaceIn`, tested).
 2. On every platform (Android emulator and a real phone, the iOS simulator and a device, Windows, macOS, Linux,
    Chrome, Firefox, Safari), with plenty of room, `availableSpace(StorageDirectory.SONGS)` is non-null where expected
    and at least the free space the system reports. The existing `FileStorageContractTest` can assert "null or
