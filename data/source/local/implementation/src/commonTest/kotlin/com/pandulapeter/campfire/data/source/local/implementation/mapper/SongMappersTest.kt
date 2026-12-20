@@ -21,6 +21,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 internal class SongMappersTest {
 
@@ -144,6 +146,31 @@ internal class SongMappersTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun `a song writing no duration lasts as long as a backing that plays all of it`() {
+        val text = "{title: A}\n{tempo: 120}\n{start_of_grid: Verse}\n{x_campfire_hidden}\n| C | G |\n{end_of_grid}\n" +
+            "{start_of_verse}\n[C]One [G]two\n{end_of_verse}\n"
+        val song = song("a.cho", text)
+        assertNull(song.duration)
+        assertEquals(4.seconds, song.backingDuration)
+        assertEquals(4.seconds, song.shownDuration)
+    }
+
+    @Test
+    fun `a duration the song writes wins over its backing’s even where it is not a duration`() {
+        val text = "{title: A}\n{start_of_grid}\n| C | G |\n{end_of_grid}\n"
+        assertEquals(3.minutes, song("a.cho", "{duration: 3:00}\n$text").shownDuration)
+        assertNull(song("a.cho", "{duration: about four minutes}\n$text").backingDuration)
+    }
+
+    @Test
+    fun `a part written for one instrument neither counts nor stands unplayed in a song’s length`() {
+        val text = "{title: A}\n{start_of_grid}\n| C | G |\n{end_of_grid}\n{start_of_verse-ukulele}\n[C]Only for ukulele\n{end_of_verse}\n"
+        val song = song("a.cho", text)
+        assertEquals(4.seconds, song.backingDuration)
+        assertTrue(song.instrumentReadings.values.all { it.backingDuration == 4.seconds })
     }
 
     private fun song(fileName: String, text: String) = StoredFileInfo(name = fileName, size = 0, lastModified = 0)

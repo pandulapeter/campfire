@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.chordpro.ChordProDuration
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.backing.ChordProBacking
+import com.pandulapeter.campfire.chordpro.grid.ChordProBackingLength
 import com.pandulapeter.campfire.chordpro.grid.ChordProChartCopy
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.model.ChordProSummary
@@ -28,6 +29,7 @@ import com.pandulapeter.campfire.data.source.local.implementation.knownExtension
 import com.pandulapeter.campfire.data.source.local.implementation.songFileName
 import com.pandulapeter.campfire.data.source.local.implementation.storage.file.StoredFileInfo
 import com.pandulapeter.campfire.data.source.local.implementation.withoutExtension
+import kotlin.time.Duration
 
 /**
  * A song file becomes a list entry: the directives win, and whatever they leave out falls back on the file name,
@@ -99,6 +101,7 @@ private fun StoredFileInfo.toSongAsWritten(summary: ChordProSummary, text: Strin
         lastModified = lastModified,
         size = size,
         duration = ChordProDuration.parse(summary.metadata.duration),
+        backingDuration = backingDurationOf(summary.metadata, text),
         tempo = ChordProTempo.parse(summary.metadata.tempo),
         time = summary.metadata.time?.takeIf { it.isNotBlank() },
         capo = summary.metadata.capo,
@@ -122,6 +125,19 @@ private fun capoChartKeyOf(key: String?, capo: Int?, text: String) =
     if (key == null || (capo ?: 0) == 0) null else SongKeys.capoChartKeyOf(ChordProParser.parse(text))
 
 private val Song.isCapoChart get() = key != null && (capo ?: 0) != 0
+
+/**
+ * How long the backing of [text] plays, for a song writing no `{duration}` (one written but unreadable is still the
+ * user's own, never replaced; an empty one is none), parsed only from a file that may have one, so that the scan of
+ * every other file stays the one walk the summary is. It is the song as no instrument in particular reads it, so that a
+ * part written for some players alone neither counts nor stands unplayed, and the list shows one length whatever the
+ * instrument picked.
+ */
+private fun backingDurationOf(metadata: ChordProMetadata, text: String): Duration? {
+    if (!metadata.duration.isNullOrBlank() || !ChordProBackingLength.mayHaveLength(text)) return null
+    val read = if (ChordProConditionals.mayHold(text)) ChordProConditionals.resolved(text, emptyList()) else text
+    return ChordProBackingLength.of(ChordProParser.parse(read))
+}
 
 private fun backingChartOf(text: String, metadata: ChordProMetadata) = if (ChordProChartCopy.mayHoldGrid(text)) ChordProChartCopy.chartOf(text, metadata) else null
 

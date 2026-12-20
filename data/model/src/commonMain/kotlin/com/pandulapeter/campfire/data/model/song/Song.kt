@@ -68,6 +68,13 @@ data class Song(
      */
     val duration: Duration? = null,
     /**
+     * How long the song's backing plays once through (`:libs:chordpro`'s `ChordProBackingLength`), for a song writing no
+     * `{duration}` whose backing plays every part every reader reads; null otherwise. Shown where [duration] would be
+     * ([shownDuration]), never written: the file and its editor know nothing of it. Worked out in the scan, from a file
+     * naming a grid or a tab only, so that a list never parses a file for it.
+     */
+    val backingDuration: Duration? = null,
+    /**
      * The first `{tempo}` in beats per minute, rounded (see `ChordProTempo`), or null where the song names none that
      * reads as one. Read with the rest of the metadata rather than from the text, so that a metronome paged on to the
      * next song of a setlist has its tempo before that song's text is loaded. Not clamped: what the file says is shown
@@ -137,6 +144,9 @@ data class Song(
 
     /** Every library file the song keeps, its pictures and its attachments: what the pruning and sync keep for it. */
     val libraryFileNames: Set<String> get() = imageNames + attachmentNames
+
+    /** How long the song lasts wherever a list shows it: its own [duration], else its [backingDuration]. */
+    val shownDuration: Duration? get() = duration ?: backingDuration
 
     /** [key] read as the key the file's chords are written in, which is what every list names the sounding key from. */
     val chordsKey: String? get() = capoChartKey ?: key
