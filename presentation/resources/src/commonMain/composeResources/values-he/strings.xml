@@ -1689,6 +1689,8 @@
     <string name="song_details_duration_backing">משך (ליווי)</string>
     <string name="song_details_empty">אין עדיין תוכן בקובץ הזה.</string>
     <string name="song_details_cut">השיר הזה ארוך מכדי להציג אותו כאן במלואו, ולכן הוא נעצר בנקודה הזו. הקובץ עצמו שלם, והעורך מציג את כולו.</string>
+    <string name="visual_song_too_long">השיר הזה ארוך מכדי להציג אותו כאן</string>
+    <string name="visual_song_too_long_hint">השיר שלם. התצוגה “טקסט” מציגה את כולו, ושם אפשר לערוך אותו.</string>
     <string name="song_details_no_data">לא ניתן היה לטעון את השיר הזה</string>
     <string name="song_details_no_data_hint">לא ניתן היה לקרוא את הקובץ.</string>
 

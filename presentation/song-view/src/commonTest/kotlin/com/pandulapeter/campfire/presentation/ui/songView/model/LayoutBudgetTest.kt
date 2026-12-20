@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView.model
 
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import kotlin.test.Test
@@ -77,6 +78,23 @@ class LayoutBudgetTest {
         assertTrue((fitting.single() as RenderSection.Lines).lines.isEmpty())
         assertTrue(isCut)
     }
+
+    @Test
+    fun `a song fits whole up to the lines and the characters of the budget`() {
+        assertTrue(LayoutBudget.fits(songOf("la\n".repeat(LayoutBudget.MAX_LINES))))
+        assertFalse(LayoutBudget.fits(songOf("la\n".repeat(LayoutBudget.MAX_LINES + 1))))
+        assertTrue(LayoutBudget.fits(songOf("la ".repeat(LayoutBudget.MAX_CHARACTERS / 3 - 1))))
+        assertFalse(LayoutBudget.fits(songOf("la ".repeat(LayoutBudget.MAX_CHARACTERS / 3 + 2))))
+    }
+
+    @Test
+    fun `a song of comments or with a word too long to break does not fit`() {
+        assertFalse(LayoutBudget.fits(songOf("{comment: Softly}\n".repeat(LayoutBudget.MAX_LINES + 1))))
+        assertFalse(LayoutBudget.fits(songOf("x".repeat(LayoutBudget.MAX_UNBROKEN_CHARACTERS + 1))))
+        assertFalse(LayoutBudget.fits(songOf("{comment: ${"x".repeat(LayoutBudget.MAX_UNBROKEN_CHARACTERS + 1)}}")))
+    }
+
+    private fun songOf(text: String) = ChordProParser.parse(text)
 
     private fun section(lines: Int, lineLength: Int = 10, line: String = "x".repeat(lineLength)) = RenderSection.Lines(
         header = null,

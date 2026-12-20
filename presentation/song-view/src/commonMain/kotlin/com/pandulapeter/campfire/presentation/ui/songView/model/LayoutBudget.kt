@@ -10,7 +10,9 @@
 package com.pandulapeter.campfire.presentation.ui.songView.model
 
 import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.GridToken
 
 /**
@@ -58,6 +60,33 @@ internal object LayoutBudget {
             characters += sectionCharacters
         }
         return sections to false
+    }
+
+    /**
+     * Whether the whole of [song] fits the budget, which the Visual pane asks: it draws a song whole or not at all, as a
+     * song cut short could not be edited past the cut. Past it the page's thousands of parts hold every frame up.
+     */
+    fun fits(song: ChordProSong): Boolean {
+        var lines = 0
+        var characters = 0
+        return song.blocks.all { block ->
+            when (block) {
+                is ChordProBlock.Section -> {
+                    lines += block.lines.size
+                    characters += block.lines.sumOf { it.characterCount() }
+                    block.lines.none { it.hasUnbrokenRun() }
+                }
+                is ChordProBlock.Comment -> {
+                    lines++
+                    characters += block.text.length
+                    !block.text.isUnbrokenTooLong()
+                }
+                else -> {
+                    lines++
+                    true
+                }
+            } && lines <= MAX_LINES && characters <= MAX_CHARACTERS
+        }
     }
 
     /** The lines of [this] that fit the budget on their own, with the comments between them. */

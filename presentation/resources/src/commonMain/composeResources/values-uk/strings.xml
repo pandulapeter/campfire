@@ -1692,6 +1692,8 @@
     <string name="song_details_duration_backing">Тривалість (акомпанемент)</string>
     <string name="song_details_empty">У цьому файлі ще нічого немає.</string>
     <string name="song_details_cut">Ця пісня задовга, щоб показати її тут повністю, тому вона обривається на цьому місці. Сам файл повний, і редактор показує його весь.</string>
+    <string name="visual_song_too_long">Ця пісня задовга, щоб показати її тут</string>
+    <string name="visual_song_too_long_hint">Пісня повна. Режим «Текст» показує її всю, і там її можна редагувати.</string>
     <string name="song_details_no_data">Не вдалося завантажити цю пісню</string>
     <string name="song_details_no_data_hint">Не вдалося прочитати файл.</string>
 

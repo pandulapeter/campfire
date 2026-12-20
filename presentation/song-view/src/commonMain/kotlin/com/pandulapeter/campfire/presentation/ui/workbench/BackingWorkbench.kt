@@ -55,6 +55,7 @@ import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.fadingUnderTopOverlay
 import com.pandulapeter.campfire.presentation.ui.components.only
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeController
+import com.pandulapeter.campfire.presentation.ui.songView.model.LayoutBudget
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.roundToInt
 
@@ -109,6 +110,7 @@ fun BackingWorkbench(
     val preferences by userPreferences.collectAsStateWithLifecycle()
     // After any edit the draft already holds this text's reading, so drawing it parses nothing.
     val reading = remember(session, draft) { session.draft.readingOf(draft) }
+    if (isSong && !remember(reading) { LayoutBudget.fits(reading.song) }) return SongTooLongNotice(modifier = modifier, contentPadding = contentPadding)
     val editedStyleName by session.editedStyleName.collectAsStateWithLifecycle()
     val style = reading.styleNamed(editedStyleName)
     val grid = remember(style) { style?.let(::stepGridOf) }

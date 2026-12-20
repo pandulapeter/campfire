@@ -1632,6 +1632,8 @@
     <string name="song_details_duration_backing">Duur (begeleiding)</string>
     <string name="song_details_empty">Dit bestand heeft nog geen inhoud.</string>
     <string name="song_details_cut">Dit nummer is te lang om hier helemaal te tonen en stopt daarom op dit punt. Het bestand zelf is compleet en de editor toont alles.</string>
+    <string name="visual_song_too_long">Dit nummer is te lang om hier te tonen</string>
+    <string name="visual_song_too_long_hint">Het nummer is compleet. Tekst toont het helemaal, en daar kun je het bewerken.</string>
     <string name="song_details_no_data">Dit nummer kon niet worden geladen</string>
     <string name="song_details_no_data_hint">Het bestand kon niet worden gelezen.</string>
 

@@ -1642,6 +1642,8 @@
     <string name="song_details_duration_backing">مدت (همراهی)</string>
     <string name="song_details_empty">این فایل هنوز محتوایی ندارد.</string>
     <string name="song_details_cut">این آهنگ برای نمایش کامل در اینجا بیش از حد طولانی است، پس در این نقطه متوقف می‌شود. خود فایل کامل است و ویرایشگر همهٔ آن را نشان می‌دهد.</string>
+    <string name="visual_song_too_long">این آهنگ برای نمایش در اینجا بیش از حد طولانی است</string>
+    <string name="visual_song_too_long_hint">آهنگ کامل است. نمای «متنی» همهٔ آن را نشان می‌دهد و آنجا می‌توان آن را ویرایش کرد.</string>
     <string name="song_details_no_data">این آهنگ بارگذاری نشد</string>
     <string name="song_details_no_data_hint">فایل خوانده نشد.</string>
 

@@ -36,9 +36,6 @@ What's planned for Campfire, grouped by area.
 
 # Improvements
 
-- **Songs past what the app handles well**: a song written as one block of 2,000 lines is composed whole on the Visual
-  pane, 2.4 s without a frame at 4x on the web. Draw such a part in pieces, and where the app has a limit it cannot
-  lift, say so rather than freeze.
 - **A song's first open without dropped frames**: a new user's first open of a demo song drops frames on a phone.
   Measure what they are lost to, do that work before the tap or off the frame, and show a loading state in the
   content area only where a slow open is foreseen. Plan: [song-first-open.md](plans/song-first-open.md)

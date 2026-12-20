@@ -179,8 +179,8 @@ internal class EditorBacking(
 
     /**
      * Keeps the place as the panes change [from] one [to] another: Text shown in Visual's place opens with the caret on
-     * the first line of the part at the pane's top ([pagePlace], the text's start where the pane stands above every part),
-     * scrolled into view but not typed into, a selection alone and so no step of the history; Visual shown in Text's place
+     * the first line of the part at the pane's top ([pagePlace], the text's start where the pane stands above every part,
+     * where it was where the pane drew no song), scrolled into view but not typed into, a selection alone and so no step of the history; Visual shown in Text's place
      * takes its page to the part holding the caret ([takeStartPart]).
      */
     fun keepPlace(from: EditorPanes, to: EditorPanes) {
@@ -188,9 +188,11 @@ internal class EditorBacking(
         if (!to.isFieldShown) return editorField.showCaretPartWhenShown()
         val draft = session.draft.current ?: return
         val field = editorField.textFieldState
-        val line = pagePlace.topBlock()?.let { ChordProSongBlocks.blocksOf(draft).getOrNull(it)?.firstLine }
-        val offset = line?.let { ChordProLineOffsets.lineStartOf(field.text, fieldLineOf(draft = draft, field = field.text, line = it)) } ?: 0
-        field.edit { selection = TextRange(offset) }
+        if (pagePlace.isShown) {
+            val line = pagePlace.topBlock()?.let { ChordProSongBlocks.blocksOf(draft).getOrNull(it)?.firstLine }
+            val offset = line?.let { ChordProLineOffsets.lineStartOf(field.text, fieldLineOf(draft = draft, field = field.text, line = it)) } ?: 0
+            field.edit { selection = TextRange(offset) }
+        }
         editorField.revealCaretWhenShown()
     }
 

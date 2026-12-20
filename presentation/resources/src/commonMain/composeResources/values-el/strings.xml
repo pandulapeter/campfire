@@ -1632,6 +1632,8 @@
     <string name="song_details_duration_backing">Διάρκεια (συνοδεία)</string>
     <string name="song_details_empty">Αυτό το αρχείο δεν έχει ακόμη περιεχόμενο.</string>
     <string name="song_details_cut">Το τραγούδι είναι πολύ μεγάλο για να εμφανιστεί ολόκληρο εδώ, οπότε σταματά σε αυτό το σημείο. Το ίδιο το αρχείο είναι πλήρες και ο επεξεργαστής το δείχνει όλο.</string>
+    <string name="visual_song_too_long">Το τραγούδι είναι πολύ μεγάλο για να εμφανιστεί εδώ</string>
+    <string name="visual_song_too_long_hint">Το τραγούδι είναι πλήρες. Η προβολή «Κείμενο» το δείχνει όλο, και εκεί μπορείτε να το επεξεργαστείτε.</string>
     <string name="song_details_no_data">Δεν ήταν δυνατή η φόρτωση του τραγουδιού</string>
     <string name="song_details_no_data_hint">Δεν ήταν δυνατή η ανάγνωση του αρχείου.</string>
 

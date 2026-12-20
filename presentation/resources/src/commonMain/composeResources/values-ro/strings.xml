@@ -1692,6 +1692,8 @@
     <string name="song_details_duration_backing">Durată (acompaniament)</string>
     <string name="song_details_empty">Acest fișier nu are încă niciun conținut.</string>
     <string name="song_details_cut">Acest cântec este prea lung pentru a fi afișat întreg aici, așa că se oprește în acest punct. Fișierul în sine este complet, iar editorul îl arată în întregime.</string>
+    <string name="visual_song_too_long">Acest cântec este prea lung pentru a fi afișat aici</string>
+    <string name="visual_song_too_long_hint">Cântecul este complet. Text îl arată în întregime și poate fi editat acolo.</string>
     <string name="song_details_no_data">Acest cântec nu a putut fi încărcat</string>
     <string name="song_details_no_data_hint">Fișierul nu a putut fi citit.</string>
 

@@ -342,7 +342,7 @@ private fun KeepPagePlace(jumps: PartJumps, parts: SongChartParts) {
                 null -> null
             }
         }
-        onDispose { place.readTopBlock = { null } }
+        onDispose { place.readTopBlock = null }
     }
 }
 

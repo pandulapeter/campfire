@@ -1642,6 +1642,8 @@
     <string name="song_details_duration_backing">Duration (backing)</string>
     <string name="song_details_empty">This file has no content yet.</string>
     <string name="song_details_cut">This song is too long to be shown whole here, so it stops at this point. The file itself is complete, and the editor shows all of it.</string>
+    <string name="visual_song_too_long">This song is too long to be drawn here</string>
+    <string name="visual_song_too_long_hint">The song is complete. Text shows all of it, and it can be edited there.</string>
     <string name="song_details_no_data">This song could not be loaded</string>
     <string name="song_details_no_data_hint">The file could not be read.</string>
 

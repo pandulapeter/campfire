@@ -1683,6 +1683,8 @@
     <string name="song_details_duration_backing">Czas trwania (podkład)</string>
     <string name="song_details_empty">Ten plik nie ma jeszcze treści.</string>
     <string name="song_details_cut">Ta piosenka jest za długa, aby pokazać ją tu w całości, więc urywa się w tym miejscu. Sam plik jest kompletny, a edytor pokazuje go w całości.</string>
+    <string name="visual_song_too_long">Ta piosenka jest za długa, aby ją tu pokazać</string>
+    <string name="visual_song_too_long_hint">Piosenka jest kompletna. Widok Tekst pokazuje ją w całości i tam można ją edytować.</string>
     <string name="song_details_no_data">Nie udało się wczytać tej piosenki</string>
     <string name="song_details_no_data_hint">Nie udało się odczytać pliku.</string>
 

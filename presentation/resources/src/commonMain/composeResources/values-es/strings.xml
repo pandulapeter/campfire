@@ -1632,6 +1632,8 @@
     <string name="song_details_duration_backing">Duración (base)</string>
     <string name="song_details_empty">Este archivo aún no tiene contenido.</string>
     <string name="song_details_cut">Esta canción es demasiado larga para mostrarla entera aquí, así que se corta en este punto. El archivo está completo y el editor la muestra entera.</string>
+    <string name="visual_song_too_long">Esta canción es demasiado larga para mostrarla aquí</string>
+    <string name="visual_song_too_long_hint">La canción está completa. Texto la muestra entera y allí se puede editar.</string>
     <string name="song_details_no_data">No se pudo cargar esta canción</string>
     <string name="song_details_no_data_hint">No se pudo leer el archivo.</string>
 

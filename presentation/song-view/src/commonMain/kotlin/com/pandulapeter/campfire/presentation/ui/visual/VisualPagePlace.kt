@@ -17,13 +17,16 @@ import androidx.compose.runtime.staticCompositionLocalOf
  */
 class VisualPagePlace {
 
-    internal var readTopBlock: () -> Int? = { null }
+    internal var readTopBlock: (() -> Int?)? = null
+
+    /** Whether the song is drawn: not before its text is read, nor for one too long for the pane, which then has no place. */
+    val isShown get() = readTopBlock != null
 
     /**
      * The part at the pane's top, by its index among the draft's blocks (`ChordProSongBlocks.blocksOf`): the last whose
      * top is at or above the pane's; null where the pane is scrolled above every part, or shows none.
      */
-    fun topBlock(): Int? = readTopBlock()
+    fun topBlock(): Int? = readTopBlock?.invoke()
 }
 
 /** The editor's [VisualPagePlace], which the Visual pane's song keeps; null elsewhere. */

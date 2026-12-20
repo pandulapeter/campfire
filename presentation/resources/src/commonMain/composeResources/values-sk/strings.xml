@@ -1689,6 +1689,8 @@
     <string name="song_details_duration_backing">Dĺžka (sprievod)</string>
     <string name="song_details_empty">Tento súbor zatiaľ nemá žiadny obsah.</string>
     <string name="song_details_cut">Táto pieseň je príliš dlhá na to, aby sa tu zobrazila celá, preto na tomto mieste končí. Samotný súbor je úplný a editor ho zobrazuje celý.</string>
+    <string name="visual_song_too_long">Táto pieseň je príliš dlhá na to, aby sa tu zobrazila</string>
+    <string name="visual_song_too_long_hint">Pieseň je úplná. Zobrazenie Text ju ukazuje celú a dá sa tam upraviť.</string>
     <string name="song_details_no_data">Túto pieseň sa nepodarilo načítať</string>
     <string name="song_details_no_data_hint">Súbor sa nepodarilo prečítať.</string>
 

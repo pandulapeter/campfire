@@ -20,8 +20,10 @@ to Text or is transposed.
 - **Tabs, tunes, and pictures are drawn by song details' song view**; LilyPond, SVG, and grids among the words stay
   rows, as all of it does on the Backing screen, which provides no drawing. A tab's row is the chart's row of a tab,
   never its bars again in lane form, since no note is edited on a staff.
-- **Only parts near the viewport, focused, typed into, or heard are composed** (`PartWindow`); the page stays a
-  `Column` in the scroll the Backing screen's chart shares, not a lazy list.
+- **Only parts near the viewport, focused, typed into, or heard are composed** (`PartWindow`), and of a long part only
+  such rows (`WindowedRows`); the page stays a `Column` in the scroll the Backing screen's chart shares, not a lazy list.
+- **A song past the reader's `LayoutBudget` is not drawn**: the pane says so and Text edits it. Never cut short here, as
+  nothing past the cut could be edited.
 - **A part holding a grid draws its bars first, then all else as a lyric part**: no line is written inside a grid, no
   part cut above one. A part that is one item is its head alone with the item under it.
 

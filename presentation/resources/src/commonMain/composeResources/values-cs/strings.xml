@@ -1688,6 +1688,8 @@
     <string name="song_details_duration_backing">Délka (doprovod)</string>
     <string name="song_details_empty">Tento soubor zatím nemá žádný obsah.</string>
     <string name="song_details_cut">Tato píseň je příliš dlouhá na to, aby se tu zobrazila celá, proto v tomto místě končí. Samotný soubor je kompletní a editor ukazuje celý.</string>
+    <string name="visual_song_too_long">Tato píseň je příliš dlouhá na to, aby se tu zobrazila</string>
+    <string name="visual_song_too_long_hint">Píseň je kompletní. Zobrazení Text ji ukazuje celou a lze ji tam upravit.</string>
     <string name="song_details_no_data">Tuto píseň se nepodařilo načíst</string>
     <string name="song_details_no_data_hint">Soubor se nepodařilo přečíst.</string>
 
