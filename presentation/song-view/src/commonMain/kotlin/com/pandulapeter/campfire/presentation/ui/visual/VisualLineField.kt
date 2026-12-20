@@ -149,6 +149,17 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
         if (lyrics.text.isEmpty() && lyrics.chords.isEmpty()) typing.emptied(merge) else typing.edited(TypedEdit(edit.start, edit.end, typed), merge)
     }
 
+    /**
+     * Takes a change typed into the field ([buffer]) after typing went on in another line, whose field is not there yet:
+     * what it adds handed to [onTyped], the words left as they are.
+     */
+    fun typedAhead(buffer: TextFieldBuffer, onTyped: (String) -> Unit) {
+        val words = buffer.asCharSequence().toString().replaceFirst(WORDS_START, "")
+        val added = typedEditOf(lyrics.text, words, (buffer.selection.end - WORDS_START.length).coerceIn(0, words.length)).words
+        buffer.revertAllChanges()
+        if (added.isNotEmpty()) onTyped(added)
+    }
+
     private fun TextFieldBuffer.setWords(words: String, selection: TextRange) {
         replace(0, length, WORDS_START + words)
         this.selection = fieldSelectionOf(selection, words.length)

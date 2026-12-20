@@ -78,10 +78,20 @@ internal fun rememberLyricLineField(
     val overlayState = LocalOverlayState.current
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val currentRow by rememberUpdatedState(row)
+    val currentTyping by rememberUpdatedState(typing)
     LaunchedEffect(state, written) { state.follow(written) }
     LaunchedEffect(state) {
         focusRequester.requestFocus()
         keyboard?.show()
+        // One change at a time, as two lines at once are a paste, which ends the typing. What follows an Enter is the next
+        // line's.
+        editing.takeTypedAhead().forEach { words ->
+            if (editing.session != session) return@forEach editing.typedAhead(words)
+            state.text.edit {
+                replace(selection.min, selection.max, words)
+                state.change(this, currentTyping)
+            }
+        }
     }
     DisposableEffect(overlayState, state) {
         overlayState.onValueTypingStarted(
@@ -100,7 +110,6 @@ internal fun rememberLyricLineField(
     LaunchedEffect(isImeVisible) {
         if (isImeVisible) hasImeBeenVisible = true else if (hasImeBeenVisible) endTyping()
     }
-    val currentTyping by rememberUpdatedState(typing)
     val currentOnShortcut by rememberUpdatedState(onShortcut)
     val currentOnArrow by rememberUpdatedState(onArrow)
     val currentOverlayState by rememberUpdatedState(overlayState)
@@ -148,7 +157,7 @@ internal fun rememberLyricLineField(
             state = state.text,
             wordsStart = VisualLineFieldState.WORDS_START.length,
             line = { line },
-            inputTransformation = { state.change(this, currentTyping) },
+            inputTransformation = { if (editing.session == session) state.change(this, currentTyping) else state.typedAhead(this, editing::typedAhead) },
             modifier = modifier,
         )
     }

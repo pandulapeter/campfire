@@ -12,6 +12,49 @@ package com.pandulapeter.campfire.presentation.ui.visual
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 
 /**
+ * What the line of the Visual pane at [place] among its part's lines ([readLines]), drawn as [line] (null while it is not
+ * yet written), does with what is typed into it, told by what [editing] types into now rather than by what is drawn: the
+ * letters a text expander or a keyboard commits between two frames reach a line its first letter has just written, or
+ * its last one taken has just left pending, before it is drawn as one.
+ */
+internal class CurrentLineTyping(
+    private val editing: PartLineEditing,
+    private val actions: VisualLineActions,
+    private val endTyping: () -> Unit,
+    private val place: LinePlace,
+    private val line: SongBlockLine?,
+    private val readLines: () -> List<SongBlockLine>,
+    private val words: () -> String,
+) : LineTyping {
+
+    private val current: LineTyping?
+        get() {
+            editing.pendingNow?.let { return PendingLineTyping(editing, actions, endTyping, it, lineAboveOf(readLines(), place.at), words) }
+            val written = editing.lineNow ?: return null
+            val drawn = line?.takeIf { it.line == written }
+            return WrittenLineTyping(
+                editing = editing,
+                actions = actions,
+                endTyping = endTyping,
+                place = place,
+                line = drawn ?: SongBlockLine(line = written, lyrics = null),
+                joinedTo = drawn?.let { joinedLineOf(readLines(), place.at) },
+                words = words,
+            )
+        }
+
+    override fun edited(edit: TypedEdit, run: TypingRun) = current?.edited(edit, run) ?: Unit
+
+    override fun emptied(run: TypingRun) = current?.emptied(run) ?: Unit
+
+    override fun broken(edit: TypedEdit) = current?.broken(edit) ?: Unit
+
+    override fun pasted(text: String) = current?.pasted(text) ?: Unit
+
+    override fun joined() = current?.joined() ?: Unit
+}
+
+/**
  * What a written line of the Visual pane, [line] at [place] among its part's lines, does with what is typed into it: the
  * words written; every word of a line with no chord taken removing it, typing going on in a pending line at its place
  * ([VisualLineEditing.lineEmptied]); Enter at the end of its words starting a pending line after it, at their start
@@ -91,5 +134,13 @@ internal class PendingLineTyping(
         if (!editing.pendingJoined(lineAbove)) endTyping()
     }
 
-    private fun write(typed: String, run: TypingRun?) = editing.pendingTyped(typed) { place, lines -> actions.onLinesAdded(place, lines, run) }
+    private fun write(typed: String, run: TypingRun?) = editing.pendingTyped(typed) { place, lines ->
+        actions.onLinesAdded(place, lines, run)?.also { written ->
+            // A line is added without the spaces at its end, which a keyboard committing a word with the space after it
+            // has the next word follow.
+            val line = lines.singleOrNull() ?: return@also
+            val end = line.trimEnd().length
+            if (end < line.length) actions.onWordsEdited(written, end, end, line.substring(end), run)
+        }
+    }
 }

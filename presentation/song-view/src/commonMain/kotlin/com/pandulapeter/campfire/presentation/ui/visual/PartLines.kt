@@ -135,7 +135,7 @@ internal fun PartLines(
 /**
  * The [line] at [place] among its part's lines ([readLines], read only as it acts), or, where given, the line [pending]
  * there, not yet written: a lyric line drawn
- * and edited in place ([VisualLyricLine], the pending one with no words, its typing [PendingLineTyping]), its typing and
+ * and edited in place ([VisualLyricLine], the pending one with no words), its typing ([CurrentLineTyping]) and
  * its actions wired to [actions]; a blank line between stanzas as the room of a line. Both kinds of lyric line are the
  * one call, so that the pending line and the line it is written as are one field.
  */
@@ -177,13 +177,7 @@ private fun PartLine(
                 notation = notation,
                 styles = styles,
                 editing = editing,
-                typing = { words ->
-                    if (pending != null) {
-                        PendingLineTyping(editing, lineActions, endTyping, pending, lineAboveOf(readLines(), place.at), words)
-                    } else {
-                        readLines().let { lines -> WrittenLineTyping(editing, lineActions, endTyping, place, lines[place.at], joinedLineOf(lines, place.at), words) }
-                    }
-                },
+                typing = { words -> CurrentLineTyping(editing, lineActions, endTyping, place, line, readLines, words) },
                 edits = line?.let { typedLineEditsOf(editing, actions, endTyping, it, readLines, place, environment, isSplitOffered, metadata) },
                 onChordClicked = lineActions.onChordClicked,
                 onChordMoved = { bracket, position -> line?.let { lineActions.onChordMoved(it.line, bracket, position) } },

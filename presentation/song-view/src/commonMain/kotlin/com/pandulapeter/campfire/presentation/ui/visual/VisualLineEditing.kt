@@ -65,6 +65,8 @@ internal class VisualLineEditing {
     var caret = 0
         private set
 
+    private val ahead = mutableListOf<String>()
+
     /** Whether anything is typed into: a line, written or pending, or an item as written. */
     val isTyping get() = line != null || pending != null || source != null
 
@@ -74,15 +76,31 @@ internal class VisualLineEditing {
     /** Starts typing into the line [line], the caret at [caret]. */
     fun start(line: Int, caret: Int) {
         this.caret = caret
-        session++
+        startSession()
         pending = null
         source = null
         this.line = line
     }
 
+    private fun startSession() {
+        session++
+        ahead.clear()
+    }
+
+    /**
+     * Keeps [words], typed into the field of a session left for another before the new one's field was there to take them
+     * (Enter and the next line's first letter between two frames), for that field ([takeTypedAhead]).
+     */
+    fun typedAhead(words: String) {
+        ahead += words
+    }
+
+    /** What was [typedAhead] of the field of the session going on, each change of it as it was typed, handed over once. */
+    fun takeTypedAhead() = ahead.toList().also { ahead.clear() }
+
     /** Starts typing the item whose first line is [line] as written, its [lineCount] lines in one field. */
     fun startSource(line: Int, lineCount: Int) {
-        session++
+        startSession()
         this.line = null
         pending = null
         sourceLineCount = lineCount
@@ -92,7 +110,7 @@ internal class VisualLineEditing {
     /** Starts typing into a line not yet written, at [place]. */
     fun startPending(place: PendingLine) {
         caret = 0
-        session++
+        startSession()
         line = null
         source = null
         pending = place
@@ -100,7 +118,7 @@ internal class VisualLineEditing {
 
     /** Ends whatever typing goes on. */
     fun stop() {
-        session++
+        startSession()
         line = null
         pending = null
         source = null

@@ -48,6 +48,12 @@ internal class PartLineEditing(private val song: VisualLineEditing, private val 
 
     val sourceLineCount get() = song.sourceLineCount
 
+    /** The part's own line typed into now, which what was last drawn may not know yet. */
+    val lineNow get() = song.line?.let(place::ownLineOf)
+
+    /** The line not yet written that is typed into now, its place the part's own, which what was last drawn may not know yet. */
+    val pendingNow get() = song.pending?.let(place::ownOf)
+
     val session get() = song.session
 
     val caret get() = song.caret
@@ -71,6 +77,10 @@ internal class PartLineEditing(private val song: VisualLineEditing, private val 
     fun startPending(pending: PendingLine) = song.startPending(place.textOf(pending))
 
     fun end(session: Int) = song.end(session)
+
+    fun typedAhead(words: String) = song.typedAhead(words)
+
+    fun takeTypedAhead() = song.takeTypedAhead()
 
     fun pendingTyped(words: String, write: (place: PendingLine, lines: List<String>) -> Int?) =
         song.pendingTyped(words) { pending, lines -> write(place.ownOf(pending), lines)?.let(place::textLineOf) }
