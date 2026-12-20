@@ -95,6 +95,14 @@ class ChordProBlockSectionsTest {
     }
 
     @Test
+    fun `a chorus written for some players alone is never made a recall which the others would read empty`() {
+        listOf("guitar", "guitar!").forEach { selector ->
+            val chorus = listOf("{start_of_chorus-$selector}", "[C]Two", "{end_of_chorus}").toTypedArray()
+            assertNull(ChordProBlockSections.withChorusRepeated(text("{soc}", "One", "{eoc}", "", *chorus, "", *chorus), block = 2), selector)
+        }
+    }
+
+    @Test
     fun `a chorus changing the tempo inside it is never made a recall which would leave the change out`() {
         val chorus = listOf("{soc}", "Two", "{tempo: 60}", "Three", "{eoc}").toTypedArray()
         assertNull(ChordProBlockSections.withChorusRepeated(text(*chorus, "", *chorus), block = 1))

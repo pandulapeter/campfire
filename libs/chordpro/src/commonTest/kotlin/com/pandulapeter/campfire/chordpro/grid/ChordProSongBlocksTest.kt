@@ -122,6 +122,15 @@ class ChordProSongBlocksTest {
     }
 
     @Test
+    fun `a recall is written only after a chorus every player reads`() {
+        val song = listOf("{soc}", "One", "{eoc}", "", "{start_of_chorus-guitar}", "Two", "{eoc}", "", "{sov}", "Three", "{eov}", "", "{soc}", "Four", "{eoc}")
+            .joinToString("\n", postfix = "\n")
+        assertEquals(listOf(true, false, false, true), ChordProSongBlocks.chorusRecallsAfter(ChordProSongBlocks.blocksOf(song)))
+        assertEquals(song, ChordProSongBlocks.withChorusRecalled(song, block = 2))
+        assertEquals(listOf(false), ChordProSongBlocks.chorusRecallsAfter(ChordProSongBlocks.blocksOf("{sov}\nOne\n{eov}\n")))
+    }
+
+    @Test
     fun `a section removed takes one blank line with it and its tempo while the rest keep theirs`() {
         val removed = ChordProSongBlocks.withBlockRemoved(song, block = 2)
         assertEquals(listOf("Intro", "Verse", "recall", "Paragraph"), names(removed))

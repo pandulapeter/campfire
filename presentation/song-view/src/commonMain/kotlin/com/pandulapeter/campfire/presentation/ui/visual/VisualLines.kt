@@ -16,7 +16,6 @@ import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
-import com.pandulapeter.campfire.chordpro.model.SectionType
 import com.pandulapeter.campfire.presentation.ui.chart.SongPart
 
 /**
@@ -100,9 +99,6 @@ internal fun sectionAfterMove(parts: List<SongPart>, section: Int, offset: Int):
     val before = order.subList(0, order.indexOf(part)).sumOf { (it as? SongPart.Grids)?.sections?.size ?: 0 }
     return before + part.sections.indexOf(section)
 }
-
-/** Whether [this] is a chorus a `{chorus}` after it recalls: one written out, never a recall itself. */
-internal fun SongBlock.isChorus(): Boolean = type == SectionType.Chorus && recall == null && isLyricSection
 
 /**
  * Where the selection goes once the line at [index] of [lines] is deleted, as a written line and the caret's place in its

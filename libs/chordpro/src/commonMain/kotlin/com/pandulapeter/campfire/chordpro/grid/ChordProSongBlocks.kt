@@ -174,11 +174,30 @@ public object ChordProSongBlocks {
         return ChordProBlockTimings.withTimingsKept(text, ChordProLines.joinLines(inserted, text), origins)
     }
 
-    /** [text] with a `{chorus}` recall right after the block [block], a blank line between them. */
+    /**
+     * [text] with a `{chorus}` recall right after the block [block], a blank line between them; [text] itself where
+     * [chorusRecallsAfter] says no.
+     */
     public fun withChorusRecalled(text: String, block: Int): String {
-        val after = blocksOf(text).getOrNull(block) ?: return text
+        val blocks = blocksOf(text)
+        if (!chorusRecallsAfter(blocks).getOrElse(block) { false }) return text
+        val after = blocks[block]
         val lines = ChordProLines.splitLines(text)
         return ChordProLines.joinLines(withLinesAfter(lines, after.lastLine, listOf(CHORUS)), text)
+    }
+
+    /**
+     * For each of [blocks], whether a `{chorus}` recall after it repeats the same chorus for every reader: the last chorus
+     * written at or before it must be everybody's. One with a selector (`{start_of_chorus-guitar}`) is left out for every
+     * other instrument, whose players would recall an earlier chorus, or an empty one; a recall written with the selector
+     * instead is dropped where the song is read as written, so the editor would lose the part it adds.
+     */
+    public fun chorusRecallsAfter(blocks: List<SongBlock>): List<Boolean> {
+        var chorus: SongBlock? = null
+        return blocks.map { block ->
+            if (block.type == SectionType.Chorus && block.recall == null && block.isLyricSection) chorus = block
+            chorus.let { it != null && it.selector == null }
+        }
     }
 
     /**

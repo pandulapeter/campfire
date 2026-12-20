@@ -35,7 +35,6 @@ import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionNames
 import com.pandulapeter.campfire.presentation.ui.visual.VisualPartPlayers
 import com.pandulapeter.campfire.presentation.ui.visual.VisualSectionSheet
 import com.pandulapeter.campfire.presentation.ui.visual.blockOffsetOf
-import com.pandulapeter.campfire.presentation.ui.visual.isChorus
 import com.pandulapeter.campfire.presentation.ui.visual.visualPartTitleOf
 import kotlinx.coroutines.launch
 
@@ -98,7 +97,7 @@ internal fun VisualSectionSheetHost(
         } else {
             null
         },
-        onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus) {
+        onRepeat = if (isOwnLyrics && block.type == SectionType.Chorus && remember(parts) { ChordProSongBlocks.chorusRecallsAfter(parts.parts.map { it.songBlock }) }[part.block]) {
             {
                 if (!isGone) {
                     edits.chorusRepeated(part.block)
@@ -196,7 +195,7 @@ private fun OwnLyricActions(
             onTypedAfterClose(edits.sectionInserted(part.block, environment, label, writingFor?.selector, "Visual section inserted")?.let { { editing.startPending(PendingLine(it, before = null)) } })
             close()
         },
-        onChorusRepeated = if (parts.parts.take(part.block + 1).any { it.songBlock.isChorus() }) {
+        onChorusRepeated = if (remember(parts) { ChordProSongBlocks.chorusRecallsAfter(parts.parts.map { it.songBlock }) }[part.block]) {
             {
                 edits.chorusRepeated(part.block)
                 onShownAfterClose(part.block + 1)

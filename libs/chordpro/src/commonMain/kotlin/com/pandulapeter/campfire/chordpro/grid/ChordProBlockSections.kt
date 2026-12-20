@@ -160,7 +160,8 @@ public object ChordProBlockSections {
     /**
      * [text] with the chorus [block] written as a `{chorus}` recall of the one written before it, which must be the same
      * line for line (its words, chords, notes, and the bars it names; only the label may differ, which the recall keeps)
-     * and play the same, so that nothing it held is lost; null for any other block. One holding a `{tempo}`, a `{time}`,
+     * and play the same, so that nothing it held is lost; null for any other block. Neither may be written for some
+     * players alone ([ChordProSongBlocks.chorusRecallsAfter]). One holding a `{tempo}`, a `{time}`,
      * or a key change is never one either, as a recall leaves those out of the chorus it repeats, nor is one holding a
      * grid, which other sections may be played over.
      */
@@ -169,7 +170,8 @@ public object ChordProBlockSections {
             .filter { (_, it) -> it.type == SectionType.Chorus && it.recall == null && it.isLyricSection && it.environment != null && it.section != null }
         val at = choruses.indexOfFirst { it.index == block }
         val (repeated, written) = listOf(choruses.getOrNull(at), choruses.getOrNull(at - 1)).map { it?.value ?: return null }
-        if (repeated.environment != written.environment || repeated.selector != written.selector) return null
+        // A recall repeats everybody's chorus alone, see ChordProSongBlocks.chorusRecallsAfter.
+        if (repeated.environment != written.environment || repeated.selector != null || written.selector != null) return null
         if (repeated.lines.isEmpty() || repeated.grids.isNotEmpty() || repeated.contents.any { it is SongBlockContent.Change && it.line >= repeated.firstLine }) return null
         val lines = ChordProLines.splitLines(text)
         if (contentOf(text, lines, repeated) != contentOf(text, lines, written)) return null

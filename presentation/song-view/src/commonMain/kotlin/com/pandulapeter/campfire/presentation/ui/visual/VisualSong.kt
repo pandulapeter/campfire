@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.chordpro.language.textDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
@@ -129,7 +130,7 @@ internal fun VisualSong(
         metadata = song.metadata,
         pictureAfter = { pictureLineAfter(currentParts.parts.lastOrNull()?.songBlock) },
         onSectionAdded = { environment, label -> actions.adding.onSectionAdded(last, environment, label)?.let { editing.startPending(PendingLine(block = it, before = null)) } },
-        onChorusRepeated = last?.takeIf { parts.parts.any { it.songBlock.isChorus() } }?.let { after -> { actions.adding.onChorusRepeated(after) } },
+        onChorusRepeated = last?.takeIf { ChordProSongBlocks.chorusRecallsAfter(parts.parts.map { it.songBlock })[it] }?.let { after -> { actions.adding.onChorusRepeated(after) } },
         onAdded = { actions.adding.onAdded(last, it) },
     )
 }

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.runtime.Immutable
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.SongBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.presentation.ui.chart.ChordLane
@@ -30,7 +31,8 @@ import com.pandulapeter.campfire.presentation.ui.chart.sungBackingOf
  *
  * @param block Its place among the song's blocks.
  * @param isChangeOffered Whether the gap over it offers a tempo, time signature, or key change holding from it on.
- * @param isChorusOffered Whether the gap over it offers Repeat chorus: a chorus is written before it.
+ * @param isChorusOffered Whether the gap over it offers Repeat chorus ([ChordProSongBlocks.chorusRecallsAfter] the part
+ *   before it).
  * @param drawnContents What its tabs, tunes, and pictures are drawn from, null where the editor draws none.
  * @param typed What is typed into in it ([typedInto]), null while nothing is.
  */
@@ -92,14 +94,14 @@ internal fun visualPartsOf(
     val backingLane = lane?.takeIf { isBackingShown }
     val items = if (backingLane != null && drawnContents != null) playedOverItemsOf(parts, backingLane, drawnContents) else PlayedOverItems()
     val pasteTarget = pasteTargetOf(parts.parts)
-    val firstChorus = parts.parts.firstOrNull { it.songBlock.isChorus() }?.block
+    val recalls = ChordProSongBlocks.chorusRecallsAfter(parts.parts.map { it.songBlock })
     return shownBlocks.map { block ->
         val part = parts.parts[block]
         VisualPart(
             block = block,
             songBlock = part.songBlock.inOwnLines(),
             isChangeOffered = block > 0 && parts.blockTimings.getOrNull(block)?.isOpening != true,
-            isChorusOffered = firstChorus != null && firstChorus < block,
+            isChorusOffered = recalls.getOrElse(block - 1) { false },
             drawnContents = drawnContents?.ofPart(part.songBlock),
             kind = when (part) {
                 is SongPart.Grids -> VisualPartKind.Grids(
