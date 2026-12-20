@@ -19,8 +19,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -65,6 +68,10 @@ internal fun PartLines(
     metadata: ChordProMetadata,
 ) {
     val lines = songBlock.lines
+    // The rows read the part's lines only as they act, so that a letter typed into one line recomposes that row alone,
+    // never the hundreds of others a long part holds.
+    val currentLines by rememberUpdatedState(lines)
+    val readLines = remember { { currentLines } }
     val pending = editing.pending
     val endTyping = rememberTypingEnd()
     val contents = remember(songBlock, pending) { partContentsOf(songBlock, pending) }
@@ -79,7 +86,8 @@ internal fun PartLines(
                 is PartRow.Line -> PartLine(
                     place = LinePlace(block, row.at),
                     pending = pending?.takeIf { row.isPending },
-                    lines = lines,
+                    line = WrittenLine(lines.takeUnless { row.isPending }?.getOrNull(row.at)),
+                    readLines = readLines,
                     sung = sungOrdinal?.takeUnless { row.isPending }?.let { sung -> sungLines.getOrNull(row.at)?.let { SungLine(sung, it) } },
                     notation = notation,
                     styles = styles,
@@ -104,7 +112,8 @@ internal fun PartLines(
 }
 
 /**
- * The line at [place] among its part's [lines], or, where given, the line [pending] there, not yet written: a lyric line drawn
+ * The [line] at [place] among its part's lines ([readLines], read only as it acts), or, where given, the line [pending]
+ * there, not yet written: a lyric line drawn
  * and edited in place ([VisualLyricLine], the pending one with no words, its typing [PendingLineTyping]), its typing and
  * its actions wired to [actions]; a blank line between stanzas as the room of a line. Both kinds of lyric line are the
  * one call, so that the pending line and the line it is written as are one field.
@@ -113,7 +122,8 @@ internal fun PartLines(
 private fun PartLine(
     place: LinePlace,
     pending: PendingLine?,
-    lines: List<SongBlockLine>,
+    line: WrittenLine,
+    readLines: () -> List<SongBlockLine>,
     sung: SungLine?,
     notation: ChordNotation,
     styles: VisualLineStyles,
@@ -125,7 +135,7 @@ private fun PartLine(
     metadata: ChordProMetadata,
 ) {
     val lineActions = actions.lines
-    val line = if (pending != null) null else lines[place.at]
+    val line = line.line
     val lyrics = if (line == null) EMPTY_LINE else line.lyrics
     if (lyrics == null) {
         Spacer(modifier = Modifier.height(with(LocalDensity.current) { styles.measurements.lyricsLineHeight.toDp() }))
@@ -148,12 +158,12 @@ private fun PartLine(
                 editing = editing,
                 typing = { words ->
                     if (pending != null) {
-                        PendingLineTyping(editing, lineActions, endTyping, pending, lineAboveOf(lines, place.at), words)
+                        PendingLineTyping(editing, lineActions, endTyping, pending, lineAboveOf(readLines(), place.at), words)
                     } else {
-                        WrittenLineTyping(editing, lineActions, endTyping, place, lines[place.at], joinedLineOf(lines, place.at), words)
+                        readLines().let { lines -> WrittenLineTyping(editing, lineActions, endTyping, place, lines[place.at], joinedLineOf(lines, place.at), words) }
                     }
                 },
-                edits = line?.let { typedLineEditsOf(editing, actions, endTyping, lines, place, environment, isSplitOffered, metadata) },
+                edits = line?.let { typedLineEditsOf(editing, actions, endTyping, it, readLines, place, environment, isSplitOffered, metadata) },
                 onChordClicked = lineActions.onChordClicked,
                 onChordMoved = { bracket, position -> line?.let { lineActions.onChordMoved(it.line, bracket, position) } },
                 onMarkMoved = { mark, position -> line?.let { lineActions.onMarkMoved(it.line, mark, position) } },
@@ -163,6 +173,14 @@ private fun PartLine(
     }
 }
 
+/**
+ * A row's written [line] (null for one not yet written), told equal to another holding an equal line: a new reading of
+ * the text makes every line a new instance, which the Compose compiler compares by instance, as `:libs:chordpro` is not
+ * compiled with it, and the stability configuration names the model's classes alone.
+ */
+@Immutable
+private data class WrittenLine(val line: SongBlockLine?)
+
 /** The key of the row of the line typed into ([PartRow.Line.isTyped]) in its [session]. */
 private data class TypedRow(val session: Int)
 
@@ -170,7 +188,7 @@ private data class TypedRow(val session: Int)
 private val EMPTY_LINE = ChordProLine.Lyrics(text = "", chords = emptyList())
 
 /**
- * What the actions under the line at [place] among [lines] do: a chord at the caret, its sheet opened
+ * What the actions under the [line] at [place] among the part's lines ([readLines], read as they act) do: a chord at the caret, its sheet opened
  * ([VisualTypedLineActions.onChordAdded]); Add: a note or a change after it, typing ending as its sheet opens, a tab or
  * sheet music after its part ([VisualAddActions.onAdded]), typing going on in it; its part cut before it, but for its first line and
  * where it stands above a grid of the part ([isSplitOffered] false), typing going on in it at the same caret; the line moved up or down where a line typed into stands that way, typing going on in it at the same caret; and
@@ -181,14 +199,14 @@ private fun typedLineEditsOf(
     editing: PartLineEditing,
     songActions: VisualSongActions,
     endTyping: () -> Unit,
-    lines: List<SongBlockLine>,
+    line: SongBlockLine,
+    readLines: () -> List<SongBlockLine>,
     place: LinePlace,
     environment: String?,
     isSplitOffered: Boolean,
     metadata: ChordProMetadata,
 ): TypedLineEdits {
     val actions = songActions.lines
-    val line = lines[place.at]
     return TypedLineEdits(
         metadata = metadata,
         onChord = { caret -> actions.typed.onChordAdded(LyricChordPlace(line.line, null, caret, null)) },
@@ -213,7 +231,7 @@ private fun typedLineEditsOf(
         // A paragraph has no kind to keep, so its keys cut it into a verse, as a name typed with no kind picked is.
         ownEnvironment = environment ?: SectionKind.VERSE.environment,
         onDeleted = {
-            val next = typedAfterDeletionOf(lines, place.at)
+            val next = typedAfterDeletionOf(readLines(), place.at)
             if (next == null) endTyping()
             actions.typed.onLineDeleted(place)
             next?.let { (written, caret) -> editing.start(written, caret) }
