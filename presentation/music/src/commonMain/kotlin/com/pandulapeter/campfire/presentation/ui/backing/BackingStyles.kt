@@ -56,8 +56,11 @@ class BackingStyles(
 
     private val draft = session.draft
 
-    /** Every built-in that reads, by id, in the picker's order; null until they are read, once. */
-    val builtIns: StateFlow<List<Pair<String, BackingStyle>>?> = flow { emit(readBuiltIns()) }.asState(scope, null)
+    /**
+     * Every built-in that reads, by id, in the picker's order; null until they are read, once, off the main thread: they
+     * are read while the view model is built, before the app's first frame.
+     */
+    val builtIns: StateFlow<List<Pair<String, BackingStyle>>?> = flow { emit(readBuiltIns()) }.flowOn(Dispatchers.Default).asState(scope, null)
 
     /** The library's styles, null until they are read. */
     val styles: StateFlow<List<LibraryStyle>?> = useCases.getStyles().map { it.data }.asState(scope, null)
@@ -72,9 +75,9 @@ class BackingStyles(
 
     /**
      * The progressions Replace… offers ([BuiltInCharts]), in their reference keys, null until they are read; the sheet
-     * moves them to the draft's key ([chartSongInKeyOf]).
+     * moves them to the draft's key ([chartSongInKeyOf]). Parsed off the main thread, like [builtIns].
      */
-    val chartPresets: StateFlow<List<ChartSong>?> = flow { emit(BuiltInCharts.readAll()) }.asState(scope, null)
+    val chartPresets: StateFlow<List<ChartSong>?> = flow { emit(BuiltInCharts.readAll()) }.flowOn(Dispatchers.Default).asState(scope, null)
 
     /**
      * The songs whose chart Replace… offers ([chartSongsOf]), by title, null until worked out, off the main thread,
