@@ -161,7 +161,9 @@ internal class EditorVisualChangesTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.metronome_time_signature)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
         tap(hasText("6/8") and hasClickAction() and inSheet)
         closeSheet()
-        tap(hasContentDescription(text(Res.string.song_details_key_change, "E")) and hasClickAction())
+        // The stepper over the song, which draws no text of its own to a reader, is in E too.
+        val keyChip = text(Res.string.song_details_key_change, "E")
+        tap(hasContentDescription(keyChip) and hasText(keyChip) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(string(Res.string.song_editor_insert_key)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
         tap(hasContentDescription(string(Res.string.library_key_up)) and hasClickAction() and inSheet)
         closeSheet()

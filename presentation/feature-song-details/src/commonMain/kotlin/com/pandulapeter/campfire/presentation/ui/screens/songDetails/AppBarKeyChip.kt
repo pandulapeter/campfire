@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.KeyChipText
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -19,10 +20,8 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.data.model.song.Song
 
@@ -48,25 +47,23 @@ internal fun AppBarKeyChip(
     enter = fadeIn() + expandHorizontally(),
     exit = fadeOut() + shrinkHorizontally(),
 ) {
-    CompositionLocalProvider(LocalDensity provides appBarKeyDensity()) {
-        AnimatedContent(
-            targetState = targetPage(),
-            contentAlignment = Alignment.CenterEnd,
-            transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
-        ) { page ->
-            val song = songs.getOrNull(page)
-            val text = song?.let(keyChipOf)
-            if (song != null && text != null) {
-                KeyChip(
-                    modifier = Modifier.padding(start = APP_BAR_KEY_CHIP_GAP),
-                    text = text,
-                    onClick = if (text.opensPlaying) {
-                        { onPlayingClicked(song) }
-                    } else {
-                        null
-                    },
-                )
-            }
+    AnimatedContent(
+        targetState = targetPage(),
+        contentAlignment = Alignment.CenterEnd,
+        transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
+    ) { page ->
+        val song = songs.getOrNull(page)
+        val text = song?.let(keyChipOf)
+        if (song != null && text != null) {
+            KeyChip(
+                modifier = Modifier.padding(start = APP_BAR_KEY_CHIP_GAP),
+                text = text,
+                onClick = if (text.opensSheet) {
+                    { onPlayingClicked(song) }
+                } else {
+                    null
+                },
+            )
         }
     }
 }

@@ -7,12 +7,12 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+package com.pandulapeter.campfire.presentation.ui.components.controls.key
 
 import androidx.compose.runtime.Immutable
 
 /**
- * The muted words the key chip ([KeyChip]) sets around its key, in the order the language puts them ("Key of G", "G
+ * The muted words the key chip ([KeyChipContent]) sets around its key, in the order the language puts them ("Key of G", "G
  * shapes", "G-Griffe"): [before] and [after] the key, each with a gap beside the key only where the template spaces it
  * from the key, so that a hyphenated compound stays joined to it.
  */

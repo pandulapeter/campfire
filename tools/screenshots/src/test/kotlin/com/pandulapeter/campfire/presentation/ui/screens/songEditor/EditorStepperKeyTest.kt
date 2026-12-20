@@ -10,27 +10,35 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.performTextReplacement
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.done
+import com.pandulapeter.campfire.presentation.resources.song_details_capo
+import com.pandulapeter.campfire.presentation.resources.song_details_dock_key
+import com.pandulapeter.campfire.presentation.resources.song_details_key_change
 import com.pandulapeter.campfire.presentation.resources.song_details_playing_key_error
+import com.pandulapeter.campfire.presentation.resources.song_details_shapes_of
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_key
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_down
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * The editor's transposition stepper names the key a song's chords are in where the song names none, in the reader's
@@ -46,12 +54,12 @@ internal class EditorStepperKeyTest {
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText("D")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(keyValue("D")).fetchSemanticsNodes().isNotEmpty() }
         // Two steps up take the field's chords, and the key the stepper names, to E.
         val up = hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()
         repeat(2) { tap(up) }
         waitUntil(timeoutMillis = 10_000L) { "[E]Paper boat [A]on the [B]river [E]home" in fieldText() }
-        waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText("E")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(keyValue("E")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
@@ -67,7 +75,7 @@ internal class EditorStepperKeyTest {
         // Two semitones, so that no step lands on a key spelled with a sharp or a flat.
         repeat(2) { tap(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()) }
         waitUntil(timeoutMillis = 10_000L) { "[E]Paper boat [A]on the [B]river" in fieldText() }
-        onNode(hasText("E")).assertExists("The stepper does not name the key the chords moved to.")
+        onNode(keyValue("E")).assertExists("The stepper does not name the key the chords moved to.")
         repeat(2) { tap(hasContentDescription(string(Res.string.song_editor_transpose_text_down)) and hasClickAction()) }
         waitUntil(timeoutMillis = 10_000L) { "[D]Paper boat" in fieldText() }
         assertEquals(original, fieldText())
@@ -83,18 +91,18 @@ internal class EditorStepperKeyTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
         // B flat, which German writes B: the field's B read as the standard B would name another key.
-        waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasText("B")).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(keyValue("B")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test
-    fun `the question mark of no key opens the Song defaults, where a key is read leniently and what is none is refused`() = runAppTest(
+    fun `the bare label of no key opens the Song defaults, where a key is read leniently and what is none is refused`() = runAppTest(
         libraryFiles = mapOf(WORDS_PATH to WORDS.encodeToByteArray()),
     ) {
         tap(hasText(WORDS_TITLE) and hasClickAction())
         waitForIdle()
         tap(hasContentDescription(string(Res.string.songs_actions)))
         tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
-        tap(hasText("?") and hasClickAction())
+        tap(hasContentDescription(string(Res.string.song_details_dock_key)) and hasClickAction())
         val inSheet = hasAnyAncestor(isDialog())
         val keyField = hasSetTextAction() and hasText(string(Res.string.song_editor_insert_key)) and inSheet
         val done = hasText(string(Res.string.done)) and hasClickAction() and inSheet
@@ -109,7 +117,65 @@ internal class EditorStepperKeyTest {
         onNode(hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()).assertIsEnabled()
     }
 
+    @Test
+    fun `a key over a capo is named as the shapes, its value opening the Song defaults and its steps moving it alone`() = runAppTest(
+        libraryFiles = mapOf(CAPO_PATH to CAPO_SONG.encodeToByteArray()),
+    ) {
+        openEditor(CAPO_TITLE)
+        val capo = string(Res.string.song_details_capo, 2)
+        val value = { key: String -> hasContentDescription("$capo, ${text(Res.string.song_details_shapes_of, key)}") and hasClickAction() }
+        val up = hasContentDescription(string(Res.string.song_editor_transpose_text_up)) and hasClickAction()
+        // What the file says about the key is not its name, and stays in the file.
+        onNode(value("F♯m")).assertExists()
+        onNode(up).assert(hasStateDescription("$capo, ${text(Res.string.song_details_shapes_of, "F♯m")}"))
+        tap(up)
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(value("Gm")).fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("{key: Gm}\n{capo: 2}" in fieldText(), fieldText())
+        tap(value("Gm"))
+        val inSheet = hasAnyAncestor(isDialog())
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(hasSetTextAction() and hasText(string(Res.string.song_editor_insert_key)) and inSheet).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `a key written with more than its name is shown by its name alone here and on song details`() = runAppTest(
+        libraryFiles = mapOf(SAID_PATH to SAID_SONG.encodeToByteArray()),
+    ) {
+        val value = hasContentDescription("${string(Res.string.song_details_capo, 2)}, ${text(Res.string.song_details_shapes_of, "E")}") and hasClickAction()
+        openEditor(SAID_TITLE) { onNode(hasContentDescription("E (", substring = true)).assertDoesNotExist() }
+        onNode(value).assertExists()
+        assertTrue("{key: E (capo 2, sounds in F#)}" in fieldText(), fieldText())
+    }
+
+    @Test
+    fun `a capo chart naming the key that sounds is named by the shapes its chords are`() = runAppTest(
+        libraryFiles = mapOf(CHART_PATH to CHART_SONG.encodeToByteArray()),
+    ) {
+        openEditor(CHART_TITLE)
+        val shapes = hasContentDescription("${string(Res.string.song_details_capo, 5)}, ${text(Res.string.song_details_shapes_of, "D")}") and hasClickAction()
+        waitUntil(timeoutMillis = 10_000L) { onAllNodes(shapes).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun AppTestScope.keyValue(key: String) = hasContentDescription(text(Res.string.song_details_key_change, key)) and hasClickAction()
+
+    private fun AppTestScope.openEditor(title: String, onSongOpened: AppTestScope.() -> Unit = {}) {
+        tap(hasText(title) and hasClickAction())
+        waitForIdle()
+        onSongOpened()
+        tap(hasContentDescription(string(Res.string.songs_actions)))
+        tap(hasText(string(Res.string.songs_edit_song)) and hasClickAction())
+        waitUntil(timeoutMillis = 10_000L) { fieldText().isNotEmpty() }
+    }
+
     private companion object {
+        const val CAPO_TITLE = "Campfire stepper capo test"
+        const val CAPO_PATH = "songs/campfire_tests-editor_stepper_capo.cho"
+        const val CAPO_SONG = "{title: $CAPO_TITLE}\n{artist: Campfire Tests}\n{key: F#m}\n{capo: 2}\n\n{start_of_verse}\n[F#m]Paper boat [D]on the [C#m]river [F#m]home\n{end_of_verse}\n"
+        const val CHART_TITLE = "Campfire stepper capo chart test"
+        const val CHART_PATH = "songs/campfire_tests-editor_stepper_capo_chart.cho"
+        const val CHART_SONG = "{title: $CHART_TITLE}\n{artist: Campfire Tests}\n{key: G}\n{capo: 5}\n\n{start_of_verse}\n[D]Paper [G]boat [A]on a [Bm]river [D]drifting [G]to the [A]sea and [D]back\n{end_of_verse}\n"
+        const val SAID_TITLE = "Campfire stepper said key test"
+        const val SAID_PATH = "songs/campfire_tests-editor_stepper_said_key.cho"
+        const val SAID_SONG = "{title: $SAID_TITLE}\n{artist: Campfire Tests}\n{key: E (capo 2, sounds in F#)}\n{capo: 2}\n\n{start_of_verse}\n[E]Paper boat [A]on the [B]river [E]home\n{end_of_verse}\n"
         const val TITLE = "Campfire stepper key test"
         const val WORDS_TITLE = "Campfire stepper no key test"
         const val WORDS_PATH = "songs/campfire_tests-editor_stepper_no_key.cho"

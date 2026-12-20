@@ -142,3 +142,6 @@ private val VIEW_SEGMENT_WIDTH = 56.dp
 
 /** What a segment showing its name holds besides the name: the padding Material gives a label at either side, and its border. */
 private val VIEW_LABELED_SEGMENT_CHROME = 12.dp * 2 + 1.dp
+
+/** The width of the whole choice showing its icons alone, the least it takes: what a row beside it leaves free for it. */
+val VISUAL_TEXT_TOGGLE_MIN_WIDTH = VIEW_SEGMENT_WIDTH * 2

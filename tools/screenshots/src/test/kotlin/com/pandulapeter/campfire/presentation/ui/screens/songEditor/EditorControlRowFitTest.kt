@@ -25,8 +25,13 @@ import com.pandulapeter.campfire.presentation.resources.backing_view_text
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
+import com.pandulapeter.campfire.presentation.resources.song_details_capo
+import com.pandulapeter.campfire.presentation.resources.song_details_shapes_of
 import com.pandulapeter.campfire.presentation.resources.song_editor_shortcuts
+import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_down
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
+import com.pandulapeter.campfire.presentation.ui.components.controls.STEPPER_BUTTON_LENGTH
+import com.pandulapeter.campfire.presentation.ui.workbench.VISUAL_TEXT_TOGGLE_MIN_WIDTH
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestAppearance
@@ -81,6 +86,27 @@ internal class EditorControlRowFitTest {
         }
     }
 
+    @Test
+    fun `a key over the highest capo stays on one line with the pane choice on both panes in every language at a large text size`() = AppLanguage.entries.forEach { language ->
+        runEditorTest(language, textScale = 2f, song = CAPO_SONG) {
+            val value = hasContentDescription("${string(Res.string.song_details_capo, 12)}, ${text(Res.string.song_details_shapes_of, "F♯m")}") and hasClickAction()
+            PANES.forEach { pane ->
+                selectPane(pane)
+                waitForIdle()
+                val message = "${language.id}, ${string(pane)}"
+                val buttons = listOf(Res.string.song_editor_transpose_text_down, Res.string.song_editor_transpose_text_up)
+                    .map { onNode(hasContentDescription(string(it)) and hasClickAction()).fetchSemanticsNode().size.width }
+                assertEquals(listOf(STEPPER_BUTTON_LENGTH.value.toInt(), STEPPER_BUTTON_LENGTH.value.toInt()), buttons, "$message: a button was squeezed.")
+                val key = onNode(value).fetchSemanticsNode().boundsInRoot
+                val segments = segmentBounds()
+                assertTrue(segments.none { it.overlaps(key) }, "$message: the key at $key runs into the pane choice at $segments.")
+                assertTrue(segments.all { it.left >= END_INSET - TOLERANCE && it.right <= windowSize.width - END_INSET + TOLERANCE }, "$message: the pane choice at $segments leaves the window.")
+                assertTrue(segments.all { it.width >= VISUAL_TEXT_TOGGLE_MIN_WIDTH.value / 2 - 1 }, "$message: the pane choice was squeezed to $segments.")
+                assertTrue(segments.all { it.center.y in key.top..key.bottom }, "$message: the pane choice left the key’s line.")
+            }
+        }
+    }
+
     private fun AppTestScope.selectPane(pane: StringResource) = tap(segment(string(pane)))
 
     private fun AppTestScope.segmentBounds(): List<Rect> = PANES.map { onNode(segment(string(it))).fetchSemanticsNode().boundsInRoot }
@@ -95,10 +121,10 @@ internal class EditorControlRowFitTest {
 
     private fun segment(label: String) = (hasText(label) or hasContentDescription(label)) and isSelectable() and hasClickAction()
 
-    private fun runEditorTest(language: AppLanguage, block: AppTestScope.() -> Unit) = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+    private fun runEditorTest(language: AppLanguage, textScale: Float = 1f, song: String = SONG, block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to song.encodeToByteArray()),
         window = TestWindow.PHONE,
-        appearance = TestAppearance(language = language),
+        appearance = TestAppearance(language = language, textScale = textScale),
     ) {
         tap(hasText(TITLE) and hasClickAction())
         waitForIdle()
@@ -120,5 +146,6 @@ internal class EditorControlRowFitTest {
 
         /** No key and no chords, so that the stepper shows its narrowest value and leaves the choice the most room. */
         val SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n\n{start_of_verse}\nPaper boat\n{end_of_verse}\n"
+        const val CAPO_SONG = "{title: $TITLE}\n{artist: Campfire Tests}\n{key: F#m}\n{capo: 12}\n\n{start_of_verse}\n[F#m]Paper [D]boat [C#m]on a [F#m]river\n{end_of_verse}\n"
     }
 }

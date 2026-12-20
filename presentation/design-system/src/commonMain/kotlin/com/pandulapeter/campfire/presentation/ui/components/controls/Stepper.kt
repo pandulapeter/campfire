@@ -87,6 +87,9 @@ import kotlinx.coroutines.delay
  * @param repeatsOnHold Whether a button held down keeps stepping, faster the longer it is held, for a value that is a
  * long way from where it starts: fine for a tempo, while a semitone or a text size is a few taps away at most.
  * @param valueAction What a tap on the value does where there is nothing to reset, for a value set somewhere else.
+ * @param valueContent Drawn in the value's place, with its own motion and its own words for a screen reader, for a value of
+ * more than one text (the editor's key and capo); [value] then only says it on the buttons. It is given the room the buttons
+ * leave, so the pill needs a bounded width.
  * @param entry Makes the value a field its number can also be typed into ([StepperField]), for the few values with a
  * range too wide to step across; a tap on it then starts typing, and only the reset icon after it resets it.
  * @param trailing A second way to the very same value, drawn inside the pill after the increase button and behind a
@@ -120,6 +123,7 @@ fun Stepper(
     onReset: (() -> Unit)?,
     repeatsOnHold: Boolean = false,
     valueAction: StepperValueAction? = null,
+    valueContent: (@Composable () -> Unit)? = null,
     entry: StepperEntry? = null,
     shortcuts: Pair<KeyShortcut, KeyShortcut>? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -155,7 +159,7 @@ fun Stepper(
                     onClick = onDecrease,
                 )
             }
-            val stepperValue = @Composable {
+            val stepperValue = @Composable { valueModifier: Modifier ->
                 if (entry != null) {
                     StepperField(
                         value = value,
@@ -171,6 +175,7 @@ fun Stepper(
                     )
                 } else {
                     StepperValue(
+                        modifier = valueModifier,
                         value = value,
                         valueDescription = valueDescription,
                         valueKey = valueKey,
@@ -179,6 +184,7 @@ fun Stepper(
                         resetLabel = resetLabel,
                         onReset = onReset,
                         action = valueAction,
+                        content = valueContent,
                         fontScale = fontScale,
                     )
                 }
@@ -199,7 +205,8 @@ fun Stepper(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StepperButtonSlot(isShown = areButtonsShown, button = decreaseButton)
-                stepperValue()
+                // Measured after the buttons, so that a value with less room than it asks for never takes theirs.
+                stepperValue(if (valueContent != null) Modifier.weight(1f, fill = false) else Modifier)
                 StepperButtonSlot(isShown = areButtonsShown, button = increaseButton)
                 if (trailing != null) {
                     StepperDivider()
@@ -289,6 +296,7 @@ private class HoldState(var hasRepeated: Boolean = false)
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun StepperValue(
+    modifier: Modifier,
     value: String,
     valueDescription: String?,
     valueKey: Any,
@@ -297,6 +305,7 @@ private fun StepperValue(
     resetLabel: String?,
     onReset: (() -> Unit)?,
     action: StepperValueAction?,
+    content: (@Composable () -> Unit)?,
     fontScale: Float,
 ) {
     // A progress value instead of an animated color, so that the label follows the color scheme immediately while it
@@ -309,7 +318,7 @@ private fun StepperValue(
     val canReset = !isDefault && onReset != null
     val style = stepperValueStyle(fontScale)
     Box(
-        modifier = Modifier.fillMaxHeight()
+        modifier = modifier.fillMaxHeight()
             .clickable(enabled = canReset || action != null, onClickLabel = action?.label.takeUnless { canReset } ?: resetLabel) {
                 if (canReset) onReset.invoke() else action?.onClick?.invoke()
             }
@@ -323,6 +332,10 @@ private fun StepperValue(
             isResetPressable = false,
             fontScale = fontScale,
         )
+        if (content != null) {
+            content()
+            return@Box
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             AnimatedContent(
                 targetState = StepperLabel(value = value, key = valueKey),

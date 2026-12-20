@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.KeyChipLine
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.KeyChipText
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
@@ -31,7 +33,7 @@ internal class KeyChipTextTest {
 
     @Test
     fun `the chip names the key the transposition stepper names and a capo other than zero and opens the sheet`() =
-        assertEquals(KeyChipText(key = "Bm", capo = 2, opensPlaying = true), chip(song(key = "Am", capo = 2), sounding, transposition = 0))
+        assertEquals(KeyChipText(key = "Bm", capo = 2, opensSheet = true), chip(song(key = "Am", capo = 2), sounding, transposition = 0))
 
     @Test
     fun `a capo of zero is not named`() = assertNull(chip(song(key = "Am"))?.capo)
@@ -41,9 +43,9 @@ internal class KeyChipTextTest {
 
     @Test
     fun `read only the chip reads the song as the page shows it and opens nothing`() {
-        assertEquals(KeyChipText(key = "Cm", capo = 3, opensPlaying = false), chip(song(key = "Am", capo = 3), sounding, isReadOnly = true))
+        assertEquals(KeyChipText(key = "Cm", capo = 3, opensSheet = false), chip(song(key = "Am", capo = 3), sounding, isReadOnly = true))
         assertEquals(
-            KeyChipText(key = "Am", capo = 3, opensPlaying = false, namesShapes = true),
+            KeyChipText(key = "Am", capo = 3, opensSheet = false, namesShapes = true),
             chip(song(key = "Am", capo = 3), shapes, isReadOnly = true),
         )
     }
@@ -57,7 +59,7 @@ internal class KeyChipTextTest {
 
     @Test
     fun `a song with nothing to transpose names only its capo`() =
-        assertEquals(KeyChipText(key = null, capo = 2, opensPlaying = true), chip(song(key = "G", capo = 2, hasChords = false)))
+        assertEquals(KeyChipText(key = null, capo = 2, opensSheet = true), chip(song(key = "G", capo = 2, hasChords = false)))
 
     @Test
     fun `a moved song names its semitones beside the key`() = assertEquals("+2", chip(song(key = "Am"), transposition = 2)?.transposition)
@@ -87,11 +89,11 @@ internal class KeyChipTextTest {
 
     @Test
     fun `a song with no key whose chip opens the sheet reads the Key label alone`() =
-        assertEquals(KeyChipLine.LABEL_ALONE, KeyChipText(key = null, capo = null, opensPlaying = true).keyLine)
+        assertEquals(KeyChipLine.LABEL_ALONE, KeyChipText(key = null, capo = null, opensSheet = true).keyLine)
 
     @Test
     fun `a song with a capo and no key whose chip opens the sheet has only its capo line`() =
-        assertEquals(KeyChipLine.NONE, KeyChipText(key = null, capo = 2, opensPlaying = true).keyLine)
+        assertEquals(KeyChipLine.NONE, KeyChipText(key = null, capo = 2, opensSheet = true).keyLine)
 
     @Test
     fun `read only a song with a capo and no key has only its capo line`() =
@@ -99,13 +101,13 @@ internal class KeyChipTextTest {
 
     @Test
     fun `a key naming the shapes above a capo is labelled as the shapes`() {
-        assertEquals(KeyChipText(key = "Em", capo = 2, opensPlaying = true, namesShapes = true), chip(song(key = "Em", capo = 2), shapes))
+        assertEquals(KeyChipText(key = "Em", capo = 2, opensSheet = true, namesShapes = true), chip(song(key = "Em", capo = 2), shapes))
         assertEquals(true, chip(song(key = "Em", capo = 2), shapes, isReadOnly = true)?.namesShapes)
     }
 
     @Test
     fun `a key naming what sounds is labelled as the key`() {
-        assertEquals(KeyChipText(key = "F♯m", capo = 2, opensPlaying = true), chip(song(key = "Em", capo = 2), sounding))
+        assertEquals(KeyChipText(key = "F♯m", capo = 2, opensSheet = true), chip(song(key = "Em", capo = 2), sounding))
         assertEquals(false, chip(song(key = "Em", capo = 2), sounding, isReadOnly = true)?.namesShapes)
     }
 

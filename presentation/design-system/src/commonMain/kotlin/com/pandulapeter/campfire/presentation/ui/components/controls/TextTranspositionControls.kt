@@ -9,54 +9,122 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.controls
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_add
 import com.pandulapeter.campfire.presentation.resources.ic_subtract
+import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_down
 import com.pandulapeter.campfire.presentation.resources.song_editor_transpose_text_up
-import com.pandulapeter.campfire.chordpro.chords.ChordProNotation
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.KeyChipContent
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.KeyChipText
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.UNKNOWN_KEY
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.appBarKeyDensity
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.keyChipDescription
+import com.pandulapeter.campfire.presentation.ui.components.controls.key.keyChipWidth
 import org.jetbrains.compose.resources.painterResource
-import com.pandulapeter.campfire.presentation.resources.song_details_playing_edit
 
 /**
  * The transposition stepper for a text that is rewritten rather than read differently (the editor's field, the Backing
- * screen's draft). There is no amount to show and nothing to reset to, so the value is the key the text is in - or a
- * question mark, since a text that declares no `{key}`, or one that names no key, still has chords that move.
+ * screen's draft). There is no amount to show and nothing to reset to, so the value is the key the text is in, as song
+ * details' key chip draws it ([KeyChipContent]), its capo over it.
  *
+ * @param text What the key and the capo are said as, see [keyOfTextChip].
  * @param isEnabled False for a text with neither chords nor a key the transposition moves, where both buttons would
  *   rewrite nothing.
- * @param widestValues The keys the pill is kept wide enough for, so that it keeps its width while its key moves: what a
+ * @param areWordsShown Whether the key keeps the words naming it, see [areKeyWordsShownIn].
+ * @param widestKeys The keys the pill is kept wide enough for, so that it keeps its width while its key moves: what a
  *   row of controls beside it would otherwise be pushed around by on every step.
  * @param onKeyClicked Opens where the key is set, which a text naming none asks for; null where the key is set beside it.
  */
 @Composable
 fun TextTranspositionControls(
     modifier: Modifier = Modifier,
-    key: String?,
+    text: KeyChipText,
     isEnabled: Boolean,
-    widestValues: List<String> = emptyList(),
+    areWordsShown: Boolean = true,
+    widestKeys: List<String> = emptyList(),
     onKeyClicked: (() -> Unit)? = null,
     onTransposed: (semitones: Int) -> Unit,
-) = Stepper(
-    modifier = modifier,
-    value = key?.takeIf { it.isNotBlank() }?.let(ChordProNotation::keyWithAccidentalSigns) ?: UNKNOWN_KEY,
-    widestValues = widestValues.map(ChordProNotation::keyWithAccidentalSigns),
-    isDefault = true,
-    decreaseIcon = painterResource(Res.drawable.ic_subtract),
-    decreaseLabel = stringResource(Res.string.song_editor_transpose_text_down),
-    canDecrease = isEnabled,
-    onDecrease = { onTransposed(-1) },
-    increaseIcon = painterResource(Res.drawable.ic_add),
-    increaseLabel = stringResource(Res.string.song_editor_transpose_text_up),
-    canIncrease = isEnabled,
-    onIncrease = { onTransposed(1) },
-    resetLabel = null,
-    onReset = null,
-    valueAction = onKeyClicked?.let { StepperValueAction(label = stringResource(Res.string.song_details_playing_edit), onClick = it) },
-)
+) {
+    val height by animateDpAsState(keyStepperHeight(hasCapo = text.capo != null), MaterialTheme.motionScheme.defaultSpatialSpec())
+    Stepper(
+        modifier = modifier,
+        value = keyChipDescription(text),
+        height = height,
+        isDefault = true,
+        decreaseIcon = painterResource(Res.drawable.ic_subtract),
+        decreaseLabel = stringResource(Res.string.song_editor_transpose_text_down),
+        canDecrease = isEnabled,
+        onDecrease = { onTransposed(-1) },
+        increaseIcon = painterResource(Res.drawable.ic_add),
+        increaseLabel = stringResource(Res.string.song_editor_transpose_text_up),
+        canIncrease = isEnabled,
+        onIncrease = { onTransposed(1) },
+        resetLabel = null,
+        onReset = null,
+        valueAction = onKeyClicked?.let { StepperValueAction(label = stringResource(Res.string.song_details_playing_edit), onClick = it) },
+        valueContent = {
+            Box(contentAlignment = Alignment.Center) {
+                widestKeys.forEach { key ->
+                    KeyChipContent(
+                        modifier = Modifier.clearAndSetSemantics {}.drawWithContent {},
+                        text = text.copy(key = ChordProNotation.keyWithAccidentalSigns(key), isSemitones = false),
+                        areWordsShown = areWordsShown,
+                    )
+                }
+                KeyChipContent(text = text, areWordsShown = areWordsShown)
+            }
+        },
+    )
+}
 
-/** What the stepper shows for a text that names no key. */
-private const val UNKNOWN_KEY = "?"
+/**
+ * What the stepper of a text says: its [key], in the text's notation, as the shapes' wherever the text has a [capo], since
+ * its chords are the ones fingered above it; a question mark for a text whose chords tell no key; and where nothing can be
+ * moved either ([canTranspose]), the capo alone or the bare label, which still names what a press sets.
+ */
+fun keyOfTextChip(key: String?, capo: Int?, canTranspose: Boolean): KeyChipText {
+    val name = key?.takeIf { it.isNotBlank() }?.let(ChordProNotation::keyWithAccidentalSigns)
+    val shownCapo = capo?.takeIf { it > 0 }
+    return KeyChipText(
+        key = name ?: UNKNOWN_KEY.takeIf { canTranspose },
+        capo = shownCapo,
+        opensSheet = true,
+        namesShapes = name != null && shownCapo != null,
+        isSemitones = name == null && canTranspose,
+    )
+}
+
+/**
+ * Whether a [TextTranspositionControls] saying [text] fits [availableWidth] with the words naming its key. Judged by the
+ * widest key a step commonly reaches as well as by its own, so that the words do not come and go, and the buttons with
+ * them, as the key is stepped.
+ */
+@Composable
+fun areKeyWordsShownIn(availableWidth: Dp, text: KeyChipText): Boolean {
+    val widest = maxOf(keyChipWidth(text), if (text.key == null) 0.dp else keyChipWidth(text.copy(key = WIDE_KEY)))
+    return STEPPER_BUTTON_LENGTH * 2 + widest <= availableWidth
+}
+
+/** The height of the pill: [STEPPER_HEIGHT], more where a large text size makes the key's line, or it and the capo's, taller. */
+@Composable
+private fun keyStepperHeight(hasCapo: Boolean): Dp {
+    val typography = MaterialTheme.typography
+    val lines = with(appBarKeyDensity()) { typography.labelLarge.lineHeight.toDp() + if (hasCapo) typography.labelSmall.lineHeight.toDp() else 0.dp }
+    return maxOf(STEPPER_HEIGHT, lines)
+}
+
+private const val WIDE_KEY = "G♯m"

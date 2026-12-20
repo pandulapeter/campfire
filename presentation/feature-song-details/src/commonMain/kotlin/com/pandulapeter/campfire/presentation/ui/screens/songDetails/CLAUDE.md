@@ -62,6 +62,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   called the key left the reader guessing. A moved song's semitones follow the key in parentheses, never the shapes
   ("Key of G# (+1)": bare, "+1" read as one up from G#); the label and the semitones centred on the key rather than on
   its baseline (there the small label read as its subscript). A song with no key reads "Key +2", never "Key of +2".
+- What the chip draws and says is `ui/components/controls/key`'s, the song editor's stepper showing the same; only its
+  outline and what it opens are this screen's.
 - **A capo other than zero is always on the key chip**, on a second line; a screen reader hears the chip as one
   description.
 - The key chip is outlined with no fill (filled, it read as a section header), a rounded rectangle so the round ends of

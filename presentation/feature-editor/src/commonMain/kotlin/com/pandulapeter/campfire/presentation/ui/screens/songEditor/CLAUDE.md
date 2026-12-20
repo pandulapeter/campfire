@@ -49,6 +49,10 @@ key leaves numbers nothing to count from.
 ## Transposition, caret, and undo
 
 - The stepper rewrites the file text: no amount or reset. An `abc` tune moves through a `%%transpose` line.
+- **Its value is song details' key chip** (`ui/components/controls/key`), so a key and a capo read alike in both. Over a
+  capo the key is always the shapes', whatever the Chord names preference, since the chords written are the shapes. Where
+  the row is narrow the words around the key go, never the key or the capo, and the row stays one line (tested at 360 dp
+  in every language).
 - Every whole-text rewrite keeps the caret and selection next to their text. A revert keeps the offset.
 - Over 50,000 characters, a whole-document rewrite clears the undo history first, since each is recorded as the whole
   text twice.

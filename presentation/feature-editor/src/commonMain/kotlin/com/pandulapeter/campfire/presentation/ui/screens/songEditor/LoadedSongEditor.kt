@@ -222,7 +222,7 @@ internal fun LoadedSongEditor(
                 AnimatedVisibility(visible = !isControlRowHidden) {
                     EditorControlRow(
                         contentPadding = contentPadding,
-                        key = rememberStepperKey(summary = summary, text = text, songRenderer = songRenderer, notation = notation),
+                        key = rememberStepperKeyText(summary = summary, text = text, songRenderer = songRenderer, notation = notation, canTranspose = canTransposeText(summary)),
                         isTranspositionEnabled = canTransposeText(summary),
                         onKeyClicked = { onOpenSongDefaults(latestEditorSong) },
                         onTransposed = onTransposed,

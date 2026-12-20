@@ -37,6 +37,8 @@ import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayer
 import com.pandulapeter.campfire.presentation.ui.backing.BackingSession
 import com.pandulapeter.campfire.presentation.ui.components.animatePlacement
 import com.pandulapeter.campfire.presentation.ui.components.controls.TextTranspositionControls
+import com.pandulapeter.campfire.presentation.ui.components.controls.keyOfTextChip
+import com.pandulapeter.campfire.chordpro.scales.SongKeys
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -128,9 +130,9 @@ private fun BackingKeyAndTempo(
     if (onReplace != null) ChartReplaceButton(modifier = placement, onClick = onReplace)
     TextTranspositionControls(
         modifier = placement,
-        key = reading.key,
+        text = keyOfTextChip(key = reading.key?.let(SongKeys::nameOf), capo = null, canTranspose = true),
         isEnabled = true,
-        widestValues = WIDEST_KEYS,
+        widestKeys = WIDEST_KEYS,
         onTransposed = { semitones ->
             println("Backing key moved")
             edits.change(merge = KEY_EDIT) { current -> BackingDraftText.withKeyMoved(current, semitones) }

@@ -7,10 +7,10 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.screens.songDetails
+package com.pandulapeter.campfire.presentation.ui.components.controls.key
 
-/** The first line of the key chip ([KeyChip]), see [KeyChipText.keyLine]. */
-internal enum class KeyChipLine {
+/** The first line of the key chip ([KeyChipContent]), see [KeyChipText.keyLine]. */
+enum class KeyChipLine {
 
     /** The key and the small muted words naming it ("Key of G (+1)", "Em shapes"), see [keyLabelOf]. */
     LABELLED_KEY,
