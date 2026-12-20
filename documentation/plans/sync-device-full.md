@@ -139,6 +139,3 @@ Each item is a test or a run on a real platform, recorded in the commit's messag
   is flagged, and the small songs and the upload are done.
 - For item 4's variant, if taken: a run where the first large write is refused asks for free space before the next
   fetch and skips a second large file. A run with no refusal never asks (the fake counts the calls).
-
-`plans/first-sync-listing.md` touches `LibraryFileLocalSource` and its fakes too. If both go ahead, that one lands
-first.

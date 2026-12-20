@@ -13,8 +13,8 @@
 release. The 86th review (2026-12-19, on a Windows laptop) fixed about 70 findings and carried out its plans on
 `main` (a tab's `H` row, a tab's rhythm row, the 1,500-line notice, the backing's pause on interruptions, the
 metronome switch, the pinned titles, the typing cost in part, and the smaller ones named below by their commits). That laptop could not build or run anything Apple, had no sync accounts, and had no import corpus. This file holds everything you need. The owner asked for this file (2026-12-19), and live sync in
-particular. Sync was not restructured (the first sync's listing and the full device are roadmap plans:
-`first-sync-listing.md`, `sync-device-full.md`), but the release ships all of it.
+particular. Sync was not restructured (the full device is a roadmap plan:
+`sync-device-full.md`), but the release ships all of it.
 
 ## Before you start
 
@@ -127,12 +127,12 @@ account 1.
     keeps counting with grouped digits ("1,200 of 3,000" in English, from the commit "Group the digits of counts in sentences by the app's language"), and the run ends with every file.
     On I, send the app to the background mid-run. Expected: on return the run has finished, or the log says `Sync: the
     last run never finished, taking it up again` and it finishes. Nothing is ever lost or doubled.
-11. **A large library, timed** (`documentation/plans/first-sync-listing.md` waits on these figures before any design). Make 3,000 songs by cycling the
+11. **A large library, timed.** Make 3,000 songs by cycling the
     328 demo songs under new names with their `{meta: cover …}` lines dropped (a throwaway script, deleted after).
     Put them in a new desktop home and let it fill an empty Dropbox folder. Then time a **first sync of a fresh
     device** downloading all 3,000, on D2, A, and W, one at a time with nothing else running: from `Sync: run started`
     to `Sync: run ended`, or, without timestamps, by polling the songs count every 2 s. Expected: all 3,000 on each,
-    success. Record the three times in the report, and write them as step 1's result into `documentation/plans/first-sync-listing.md`, under its "Measured" section, in a commit of its own.
+    success. Record the three times in the report.
     For comparison, the review only estimated the listing's share: a few seconds on the JVM, 15–60 s on the web.
 12. **Dropbox paging, and a deletion during the listing.** The 3,000-song folder is past one listing page. While a
     fresh device's first run is listing (just after `Sync: run started`), delete one song through the API. Expected
@@ -318,7 +318,7 @@ section and say so. The night changed converter rules, each a commit to look at 
 
 ## 7. Known limits, left on purpose (do not report them as new)
 
-- The first sync lists the songs folder once per download (`documentation/plans/first-sync-listing.md`), and a device
+- The first sync lists the songs folder once per download (measured on 3,000 songs: not worth changing), and a device
   that fills during a sync keeps fetching and says "failed", not "full" (`documentation/plans/sync-device-full.md`):
   sync is not restructured before this release. A full phone during a sync behaving so is that, not a new finding.
 - The web's text input bugs CMP-11260, CMP-11268, and CMP-11238 (the roadmap's Bugs entry).

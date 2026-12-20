@@ -36,9 +36,6 @@ What's planned for Campfire, grouped by area.
 - **Songs past what the app handles well**: a song written as one block of 2,000 lines is composed whole on the Visual
   pane, 2.4 s without a frame at 4x on the web. Draw such a part in pieces, and where the app has a limit it cannot
   lift, say so rather than freeze.
-- **A first sync's downloads listing the songs folder once each**: for 3,000 songs, about 4.5 million names listed under
-  the library lock. Estimated only, so nothing changes until the Mac's measured first sync shows it is worth it.
-  Plan: [first-sync-listing.md](plans/first-sync-listing.md)
 - **A song's first open without dropped frames**: a new user's first open of a demo song drops frames on a phone.
   Measure what they are lost to, do that work before the tap or off the frame, and show a loading state in the
   content area only where a slow open is foreseen. Plan: [song-first-open.md](plans/song-first-open.md)
