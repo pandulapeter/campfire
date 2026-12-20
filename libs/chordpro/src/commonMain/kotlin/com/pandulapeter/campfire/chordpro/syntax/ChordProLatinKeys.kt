@@ -81,7 +81,7 @@ internal object ChordProLatinKeys {
      * into one its language accents (`Re majeur` comes back as `Ré majeur`).
      */
     private fun accentsOf(written: String, rest: String): Map<String, String> {
-        val words = String(CharArray(rest.length) { if (rest[it].isLetter()) rest[it].lowercaseChar() else ' ' }).split(' ').toSet()
+        val words = CharArray(rest.length) { if (rest[it].isLetter()) rest[it].lowercaseChar() else ' ' }.concatToString().split(' ').toSet()
         val syllable = written.lowercase()
         return when {
             words.any { it in frenchWords } -> frenchAccents
