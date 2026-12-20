@@ -9,16 +9,21 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.chord_names_title
 import com.pandulapeter.campfire.presentation.resources.song_layout_title
+import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.StringResource
@@ -70,6 +75,59 @@ internal class FirstSongQuestionsTest {
         waitUntil(timeoutMillis = ASKED_TIMEOUT_MILLIS) { onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test
+    fun `the question about the chord names never stays over the list the song was left for`() =
+        assertNeverAskedOverTheList("isChordNamesChosen", Res.string.chord_names_title)
+
+    @Test
+    fun `the question about the layout never stays over the list the song was left for`() =
+        assertNeverAskedOverTheList("isSongLayoutChosen", Res.string.song_layout_title)
+
+    /**
+     * The song is left at every few frames of its opening, by a press on Back held for a few more, between which the
+     * question comes up on some. One already up as Back would be pressed covers it, so the song is not left then.
+     */
+    private fun assertNeverAskedOverTheList(answered: String, title: StringResource) = runAppTest(
+        libraryFiles = mapOf("songs/campfire_tests-opened.cho" to songOf(OPENED).encodeToByteArray()),
+        extraPreferences = mapOf(answered to JsonPrimitive(false)),
+    ) {
+        val question = hasText(string(title)) and hasAnyAncestor(isDialog())
+        val back = hasContentDescription(string(Res.string.back)) and hasClickAction()
+        var leftCount = 0
+        val asked = (FIRST_LEFT_FRAME..LAST_LEFT_FRAME step LEFT_FRAME_STEP).filter { frame ->
+            mainClock.autoAdvance = false
+            try {
+                onNode(hasText(OPENED) and hasClickAction()).performTouchInput { click() }
+                advanceFrames(frame)
+                val isCovered = runWithoutImplicitWait { onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
+                if (!isCovered) {
+                    // Pressed from here on, the click landing as the button is released.
+                    advanceFrames(PRESS_FRAMES)
+                    runWithoutImplicitWait { onNode(back).performSemanticsAction(SemanticsActions.OnClick) }
+                    advanceFrames(OPENING_FRAMES)
+                    val isLeft = runWithoutImplicitWait { onAllNodes(back).fetchSemanticsNodes().isEmpty() }
+                    if (isLeft) leftCount++
+                    isLeft && runWithoutImplicitWait { onAllNodes(question).fetchSemanticsNodes().isNotEmpty() }
+                } else {
+                    false
+                }
+            } finally {
+                mainClock.autoAdvance = true
+                if (onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty()) pressBack()
+                waitUntil(timeoutMillis = ASKED_TIMEOUT_MILLIS) { onAllNodes(isDialog()).fetchSemanticsNodes().isEmpty() }
+                if (onAllNodes(back).fetchSemanticsNodes().isNotEmpty()) pressBack()
+                waitUntil(timeoutMillis = ASKED_TIMEOUT_MILLIS) { onAllNodes(back).fetchSemanticsNodes().isEmpty() }
+            }
+        }
+        assertTrue(leftCount > 0, "The song was never left.")
+        assertEquals(emptyList(), asked, "Asked over the list where the song was left on these frames.")
+    }
+
+    private fun AppTestScope.advanceFrames(count: Int) = repeat(count) {
+        Thread.sleep(REAL_MILLIS_PER_FRAME)
+        mainClock.advanceTimeByFrame()
+    }
+
     private class Frame(val isListShown: Boolean, val isAsked: Boolean)
 
     private fun songOf(title: String) = "{title: $title}\n{artist: Campfire Tests}\n{key: Em}\n{capo: 2}\n\n[Em]Words over [C]shapes a[G]bove a [D]capo\n"
@@ -80,5 +138,9 @@ internal class FirstSongQuestionsTest {
         const val OPENING_FRAMES = 90
         const val REAL_MILLIS_PER_FRAME = 5L
         const val ASKED_TIMEOUT_MILLIS = 5_000L
+        const val FIRST_LEFT_FRAME = 6
+        const val LAST_LEFT_FRAME = 54
+        const val LEFT_FRAME_STEP = 4
+        const val PRESS_FRAMES = 4
     }
 }

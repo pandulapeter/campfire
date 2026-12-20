@@ -11,10 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.snapshotFlow
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import kotlinx.coroutines.flow.first
 
 /**
  * Asks how songs are to be laid out ([DialogType.SongLayout]) the first time a song is opened by a reader who has not
@@ -27,15 +25,13 @@ import kotlinx.coroutines.flow.first
  */
 @Composable
 internal fun AskForSongLayoutOnce(
-    showIfNoneIsShown: (DialogType) -> Boolean,
+    questions: SongQuestions,
     userPreferences: UserPreferences?,
-    isQuiet: () -> Boolean,
 ) {
     val isOwed = userPreferences?.isSongLayoutChosen == false
     LaunchedEffect(isOwed) {
         if (isOwed) {
-            snapshotFlow { isQuiet() }.first { it }
-            val _ = showIfNoneIsShown(DialogType.SongLayout)
+            val _ = questions.ask(DialogType.SongLayout)
         }
     }
 }

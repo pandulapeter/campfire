@@ -391,8 +391,8 @@ private fun SongDetailsEffects(
         importPreview = importPreview,
         onBack = onBack,
     )
-    val isQuiet = rememberIsSongScreenQuiet(pagerState)
-    if (!isImportPreview) AskForSongLayoutOnce(showIfNoneIsShown = holders.dialogHost::showIfNoneIsShown, userPreferences = userPreferences, isQuiet = isQuiet)
+    val questions = rememberSongQuestions(holders.dialogHost, holders.navigator.backStack, destination, pagerState)
+    if (!isImportPreview) AskForSongLayoutOnce(questions = questions, userPreferences = userPreferences)
     FollowPager(
         onPageSettled = holders.navigator::onSongDetailsPageSettled,
         onPageChanged = holders.metronomeController::onSongDetailsPageChanged,
@@ -411,7 +411,7 @@ private fun SongDetailsEffects(
             songRenderer = holders.songRenderer,
             song = songs.getOrNull(currentPage),
             destination = destination,
-            isQuiet = isQuiet,
+            questions = questions,
         )
     }
     if (importPreview != null) {
