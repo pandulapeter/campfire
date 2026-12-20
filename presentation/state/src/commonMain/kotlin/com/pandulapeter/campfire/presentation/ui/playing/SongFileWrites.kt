@@ -12,6 +12,8 @@ package com.pandulapeter.campfire.presentation.ui.playing
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.metronome.api.model.MetronomePattern
+import kotlin.math.roundToInt
 import com.pandulapeter.campfire.chordpro.model.ChordProMetadata
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
@@ -36,7 +38,22 @@ fun SongAsPlayed.writtenInto(text: String, song: Song, selectors: List<String>):
     // not scaled for them: no tempo is written where the readers read different ones.
     val isTempoReadAlike = tempo == null || !ChordProConditionals.mayHold(text) ||
         (READERS + listOf(selectors)).map { tempoChangesOf(text, it) }.distinct().size == 1
-    return written.takeIf { PlayedValues.of(it, selectors) == target && isOthersKept && isTempoReadAlike }
+    return written.takeIf { PlayedValues.of(it, selectors) == target && isOthersKept && isTempoReadAlike && isEveryRatioKept(text, before.tempo, selectors) }
+}
+
+/**
+ * Whether every change of tempo in the body of [text] keeps its ratio to the song's tempo once scaled from
+ * [songFileBpm] to [tempo] (`sectionBpm`): one the metronome's range would clamp, or that would land on the new tempo
+ * itself, would say something else from then on, and a later save could not get the old ratio back.
+ */
+private fun SongAsPlayed.isEveryRatioKept(text: String, songFileBpm: Int?, selectors: List<String>): Boolean {
+    val playedBpm = tempo ?: return true
+    val fileBpm = songFileBpm?.let(MetronomePattern::coerceBpm)
+    if (fileBpm == null || fileBpm == playedBpm) return true
+    return tempoChangesOf(text, selectors).mapNotNull { ChordProTempo.parse(it)?.let(MetronomePattern::coerceBpm) }.all { sectionFileBpm ->
+        val exact = sectionFileBpm.toDouble() * playedBpm / fileBpm
+        exact >= MetronomePattern.BPM_RANGE.first && exact <= MetronomePattern.BPM_RANGE.last && (sectionFileBpm == fileBpm || exact.roundToInt() != playedBpm)
+    }
 }
 
 /** Every reader a song file may be read by: as written, by nobody in particular, and by the player of each instrument. */

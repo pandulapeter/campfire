@@ -111,6 +111,14 @@ class SongFileWritesTest {
         assertNull(tempoMove(120).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
     }
 
+    @Test
+    fun `a tempo is not saved where a change in the body would leave the metronome’s range or fall onto the song’s own`() {
+        val text = "{title: S}\n{tempo: 100}\n[G]la\n{tempo: 67}\n[C]la\n{tempo: 101}\n[D]la\n"
+        assertNull(tempoMove(40).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
+        assertNull(tempoMove(44).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
+        assertNotNull(tempoMove(60).writtenInto(text, songReadBy(GUITAR, text), GUITAR))
+    }
+
     private fun tempoMove(bpm: Int) = SongAsPlayed(semitones = 0, capo = null, tempo = bpm, transposition = 0, preferFlats = null)
 
     private fun capoOf(text: String, selectors: List<String>?) = ChordProParser.parseMetadata(text.readBy(selectors)).capo ?: 0
