@@ -45,6 +45,8 @@ internal class CurrentLineTyping(
 
     override fun edited(edit: TypedEdit, run: TypingRun) = current?.edited(edit, run) ?: Unit
 
+    override fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?) = current?.chordTyped(letters, name, run) ?: Unit
+
     override fun emptied(run: TypingRun) = current?.emptied(run) ?: Unit
 
     override fun broken(edit: TypedEdit) = current?.broken(edit) ?: Unit
@@ -71,7 +73,9 @@ internal class WrittenLineTyping(
     private val words: () -> String,
 ) : LineTyping {
 
-    override fun edited(edit: TypedEdit, run: TypingRun) = actions.onWordsEdited(line.line, edit.start, edit.end, edit.words, run)
+    override fun edited(edit: TypedEdit, run: TypingRun) = actions.onWordsEdited(line.line, edit, run)
+
+    override fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?) = actions.typed.onChordTyped(line.line, letters, name, run)
 
     override fun emptied(run: TypingRun) {
         if (!editing.lineEmptied { actions.onLineRemoved(place, run) }) endTyping()
@@ -83,7 +87,7 @@ internal class WrittenLineTyping(
             edit.words == "\n" && edit.start == edit.end && edit.start == length -> editing.startPending(PendingLine(place.block, before = line.lastLine + 1))
             edit.words == "\n" && edit.start == edit.end && edit.start == 0 -> editing.startPending(PendingLine(place.block, before = line.line))
             else -> {
-                actions.onWordsEdited(line.line, edit.start, edit.end, edit.words, null)
+                actions.onWordsEdited(line.line, edit, null)
                 editing.start(line.line + edit.words.count { it == '\n' }, edit.words.substringAfterLast('\n').length)
             }
         }
@@ -118,6 +122,9 @@ internal class PendingLineTyping(
 
     override fun edited(edit: TypedEdit, run: TypingRun) = write(words(), run)
 
+    /** The letters a chord is typed as have written the line already. */
+    override fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?) = Unit
+
     override fun emptied(run: TypingRun) = Unit
 
     override fun broken(edit: TypedEdit) {
@@ -140,7 +147,7 @@ internal class PendingLineTyping(
             // has the next word follow.
             val line = lines.singleOrNull() ?: return@also
             val end = line.trimEnd().length
-            if (end < line.length) actions.onWordsEdited(written, end, end, line.substring(end), run)
+            if (end < line.length) actions.onWordsEdited(written, TypedEdit(end, end, line.substring(end)), run)
         }
     }
 }

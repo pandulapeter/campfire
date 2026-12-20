@@ -71,6 +71,18 @@ internal class EditorVisualTypingTest {
     }
 
     @Test
+    fun `a chord’s name typed in brackets becomes the chord and Undo gives its letters back`() = runTypingTest {
+        startTyping(VERSE_LINE)
+        typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + "Paper ".length))
+        "[Am7]blue ".forEach { typedLine().performTextInput(it.toString()) }
+        assertDrawn(hasContentDescription("[G]Paper [Am7]blue boat on the river"))
+        typedLine().performKeyInput { pressKey(Key.Escape) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+        repeat(2) { onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } } }
+        assertDrawn(hasContentDescription("[G]Paper Am7boat on the river"))
+    }
+
+    @Test
     fun `Undo of a line split ends the typing rather than moving it into the next line`() = runTypingTest {
         startTyping(VERSE_LINE)
         typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + "Paper ".length))

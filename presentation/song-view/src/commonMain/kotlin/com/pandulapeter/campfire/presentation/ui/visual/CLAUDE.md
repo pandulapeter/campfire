@@ -79,8 +79,8 @@ to Text or is transposed.
 
 ## Typing into a line
 
-- **Words are typed in place**, one line at a time, the backdrop moving nothing; chords stay over their letters, typed
-  brackets left out. No right-click menu.
+- **Words are typed in place**, one line at a time, the backdrop moving nothing; chords stay over their letters. A
+  chord's name typed in brackets becomes the chord; any other brackets are left out, never their words. No right-click menu.
 - **A field's drawing changes only with its edits**: the words are padded from the line its own edit wrote, never from a
   recomposition, or a keyboard writing by offsets lands them where the padding moved them.
 - **Every line can be selected**; a row of marks with no caret. **Its actions are one row, never wrapping** (a phone's

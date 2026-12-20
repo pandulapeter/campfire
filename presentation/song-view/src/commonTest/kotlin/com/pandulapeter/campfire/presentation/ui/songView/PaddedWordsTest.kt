@@ -67,11 +67,12 @@ class PaddedWordsTest {
     /** Edits the field as the user would, then lets it take the change as its input transformation does. */
     private fun type(edit: TextFieldBuffer.() -> Unit) = state.text.edit {
         edit()
-        state.change(this, IgnoredTyping)
+        state.change(this, IgnoredTyping, chordOf = { null })
     }
 
     private object IgnoredTyping : LineTyping {
         override fun edited(edit: TypedEdit, run: TypingRun) = Unit
+        override fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?) = Unit
         override fun emptied(run: TypingRun) = Unit
         override fun broken(edit: TypedEdit) = Unit
         override fun pasted(text: String) = Unit

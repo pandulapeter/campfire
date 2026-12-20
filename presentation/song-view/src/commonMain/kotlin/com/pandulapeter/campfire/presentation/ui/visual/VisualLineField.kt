@@ -57,6 +57,12 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
     /** The run of typing the field goes on with ([TypingRun]), one undo step across the pending line written by it. */
     private var run: TypingRun? = null
 
+    /** Where in the words a bracket was typed that none has closed yet: what follows it may be a chord's name. */
+    private var bracketAt: Int? = null
+
+    /** Where a chord was just typed, so that the words typed next go after it. */
+    private var chordTypedAt: Int? = null
+
     private val unread = mutableListOf<String>()
     private var isEdited = false
 
@@ -84,17 +90,20 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
                 }
                 unread.clear()
                 run = null
+                bracketAt = null
+                chordTypedAt = null
             }
         }
     }
 
     /**
      * Takes a change typed into the field ([buffer]) and hands it to [typing]: the words typed (a run of typing one undo
-     * step), every word taken from a line left with no chord, a line break typed, or Backspace at the start. Brackets
-     * typed are left out, since they would write a chord, and so is [WORDS_START], which would be written into the file
-     * unseen; a no-break space is written as a space, as the field's words are wrapped and padded at spaces.
+     * step), every word taken from a line left with no chord, a line break typed, or Backspace at the start. A name
+     * typed in brackets becomes the chord [chordOf] reads in it; other brackets are left out, the words in them kept, and so
+     * is [WORDS_START], which would be written into the file unseen; a no-break space is written as a space, as the field's
+     * words are wrapped and padded at spaces.
      */
-    fun change(buffer: TextFieldBuffer, typing: LineTyping) {
+    fun change(buffer: TextFieldBuffer, typing: LineTyping, chordOf: (name: String) -> String?) {
         val content = buffer.asCharSequence().toString()
         val start = content.indexOf(WORDS_START)
         val words = if (start < 0) content else content.removeRange(start, start + WORDS_START.length)
@@ -116,7 +125,7 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
         val edit = typedEditOf(old, words, selection.end.coerceIn(0, words.length))
         val written = edit.words.replace("\r\n", "\n").replace('\r', '\n').replace(NO_BREAK_SPACE, ' ')
         val typed = written.filter { it !in LEFT_OUT }
-        if (typed.isEmpty() && edit.start == edit.end) {
+        if (typed.isEmpty() && edit.start == edit.end && written.none { it == '[' || it == ']' }) {
             buffer.revertAllChanges()
             return
         }
@@ -139,14 +148,67 @@ internal class VisualLineFieldState(written: ChordProLine.Lyrics, caret: Int) {
             println("Visual line edited")
         }
         val merge = TypingRun.of(run, TypedEdit(edit.start, edit.end, typed)).also { run = it }
-        lyrics = ChordProLyricWords.lyricsEdited(lyrics, edit.start, edit.end, typed)
-        unread += lyrics.text
-        if (typed != edit.words) {
-            buffer.setWords(lyrics.text, TextRange(edit.start + typed.length))
-        } else if (start != 0) {
-            buffer.setWords(lyrics.text, selection)
+        val caret = write(edit.copy(words = written), merge, typing, chordOf)
+        when {
+            lyrics.text == old -> buffer.revertAllChanges()
+            typed != edit.words -> buffer.setWords(lyrics.text, TextRange(caret))
+            start != 0 -> buffer.setWords(lyrics.text, selection)
         }
-        if (lyrics.text.isEmpty() && lyrics.chords.isEmpty()) typing.emptied(merge) else typing.edited(TypedEdit(edit.start, edit.end, typed), merge)
+    }
+
+    /**
+     * Writes [edit], its words as typed, a stretch between two brackets at a time, each bracket closed around a chord's
+     * name making the chord: where the caret then stands. The chord is an undo step of its own after a name typed letter
+     * by letter, which undoing it gives back, and part of [run] where it came whole (a line pasted).
+     */
+    private fun write(edit: TypedEdit, run: TypingRun, typing: LineTyping, chordOf: (name: String) -> String?): Int {
+        var start = edit.start
+        var end = edit.end
+        if (bracketAt?.let { start < it } == true) bracketAt = null
+        val writeStretch = { words: String ->
+            val typed = words.filter { it !in LEFT_OUT }
+            if (typed.isNotEmpty() || end > start) {
+                writeWords(TypedEdit(start, end, typed, isAfterChords = start == end && start == chordTypedAt), run, typing)
+                start += typed.length
+                end = start
+            }
+        }
+        var next = 0
+        edit.words.forEachIndexed { index, character ->
+            if (character != '[' && character != ']') return@forEachIndexed
+            writeStretch(edit.words.substring(next, index))
+            next = index + 1
+            if (character == '[') {
+                bracketAt = start
+            } else {
+                start = closeBracket(start, run.takeIf { edit.words.length > 1 }, typing, chordOf)
+                end = start
+            }
+        }
+        writeStretch(edit.words.substring(next))
+        return start
+    }
+
+    private fun writeWords(edit: TypedEdit, run: TypingRun, typing: LineTyping) {
+        chordTypedAt = null
+        lyrics = ChordProLyricWords.lyricsEdited(lyrics, edit.start, edit.end, edit.words, edit.isAfterChords)
+        unread += lyrics.text
+        if (lyrics.text.isEmpty() && lyrics.chords.isEmpty()) typing.emptied(run) else typing.edited(edit, run)
+    }
+
+    /** Makes the words from the open bracket until [end] the chord they name, if they do: where the caret then stands. */
+    private fun closeBracket(end: Int, run: TypingRun?, typing: LineTyping, chordOf: (name: String) -> String?): Int {
+        val start = bracketAt?.takeIf { it < end } ?: return end
+        bracketAt = null
+        val name = chordOf(lyrics.text.substring(start, end)) ?: return end
+        val rest = ChordProLyricWords.lyricsEdited(lyrics, start, end, "")
+        val (before, after) = rest.chords.partition { it.position <= start }
+        lyrics = rest.copy(chords = before + ChordProLine.Lyrics.Chord(position = start, name = name, isAnnotation = false) + after)
+        unread += lyrics.text
+        chordTypedAt = start
+        if (run == null) this.run = null
+        typing.chordTyped(TypedEdit(start, end, ""), name, run)
+        return start
     }
 
     /**
@@ -188,6 +250,9 @@ internal interface LineTyping {
 
     /** The words from [TypedEdit.start] until [TypedEdit.end] replaced by [TypedEdit.words], one undo step with the edits of [run]. */
     fun edited(edit: TypedEdit, run: TypingRun)
+
+    /** The words of [letters] made the chord [name], one undo step with the edits of [run], or one of its own. */
+    fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?)
 
     /** Every word of a line with no chord taken, the last of them as part of [run]. */
     fun emptied(run: TypingRun)

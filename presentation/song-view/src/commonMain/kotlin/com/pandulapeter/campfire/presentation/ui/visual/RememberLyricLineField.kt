@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.chart.typedChordOf
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
@@ -79,6 +80,8 @@ internal fun rememberLyricLineField(
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val currentRow by rememberUpdatedState(row)
     val currentTyping by rememberUpdatedState(typing)
+    val currentNotation by rememberUpdatedState(notation)
+    val chordOf = remember { { name: String -> typedChordOf(name, currentNotation) } }
     LaunchedEffect(state, written) { state.follow(written) }
     LaunchedEffect(state) {
         focusRequester.requestFocus()
@@ -89,7 +92,7 @@ internal fun rememberLyricLineField(
             if (editing.session != session) return@forEach editing.typedAhead(words)
             state.text.edit {
                 replace(selection.min, selection.max, words)
-                state.change(this, currentTyping)
+                state.change(this, currentTyping, chordOf)
             }
         }
     }
@@ -150,14 +153,13 @@ internal fun rememberLyricLineField(
                 true
             }
     }
-    val currentNotation by rememberUpdatedState(notation)
     return remember(state) {
         val line by derivedStateOf { shownIn(state.lyrics, currentNotation) }
         LyricLineField(
             state = state.text,
             wordsStart = VisualLineFieldState.WORDS_START.length,
             line = { line },
-            inputTransformation = { if (editing.session == session) state.change(this, currentTyping) else state.typedAhead(this, editing::typedAhead) },
+            inputTransformation = { if (editing.session == session) state.change(this, currentTyping, chordOf) else state.typedAhead(this, editing::typedAhead) },
             modifier = modifier,
         )
     }

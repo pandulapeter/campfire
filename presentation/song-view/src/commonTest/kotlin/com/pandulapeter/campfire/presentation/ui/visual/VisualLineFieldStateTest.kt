@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineFieldState.Companion.WORDS_START
 import kotlin.test.Test
@@ -95,11 +96,46 @@ class VisualLineFieldStateTest {
     }
 
     @Test
-    fun `brackets typed are left out`() {
+    fun `a chord typed in brackets takes the place of its letters and the words typed next follow it`() {
+        val field = fieldOf("Oh boat", caret = 3)
+        "[Am7]my ".forEach { letter -> field.type { insert(selection.start, letter.toString()) } }
+        assertEquals(listOf(Chord(TypedEdit(3, 6, ""), "Am7", isStep = true)), field.chords)
+        assertEquals("Oh my boat", field.state.lyrics.text)
+        assertEquals(listOf(3 to "Am7"), field.state.lyrics.chords.map { it.position to it.name })
+        assertEquals(WORDS_START + "Oh my boat", field.state.text.text.toString())
+        assertEquals(6, field.state.caret)
+    }
+
+    @Test
+    fun `brackets typed around no chord are left out and their words kept`() {
         val field = fieldOf("Paper boat", caret = 5)
-        field.type { insert(selection.start, "[G]") }
-        assertEquals(listOf(Written(5, 5, "G")), field.written)
-        assertEquals(WORDS_START + "PaperG boat", field.state.text.text.toString())
+        " [softly]]".forEach { letter -> field.type { insert(selection.start, letter.toString()) } }
+        assertEquals(emptyList(), field.chords)
+        assertEquals("Paper softly boat", field.state.lyrics.text)
+        assertEquals(WORDS_START + "Paper softly boat", field.state.text.text.toString())
+    }
+
+    @Test
+    fun `a line pasted with its chords has them over its words in the step of its words`() {
+        val field = fieldOf("", caret = 0)
+        field.type { insert(selection.start, "[G]Paper [C]boat") }
+        assertEquals("Paper boat", field.state.lyrics.text)
+        assertEquals(listOf(0 to "G", 6 to "C"), field.state.lyrics.chords.map { it.position to it.name })
+        assertEquals(listOf(false, false), field.chords.map { it.isStep })
+        assertEquals(1, field.runs.distinct().size)
+        assertEquals(WORDS_START + "Paper boat", field.state.text.text.toString())
+    }
+
+    @Test
+    fun `a bracket is closed only by one typed after it`() {
+        val field = fieldOf("Am boat", caret = 2)
+        field.type { insert(selection.start, "[") }
+        field.state.text.edit { selection = TextRange(WORDS_START.length) }
+        field.type { insert(selection.start, "A") }
+        field.state.text.edit { selection = TextRange(WORDS_START.length + 4) }
+        field.type { insert(selection.start, "]") }
+        assertEquals(emptyList(), field.chords)
+        assertEquals("AAm boat", field.state.lyrics.text)
     }
 
     @Test
@@ -159,6 +195,7 @@ class VisualLineFieldStateTest {
     private class Field(val state: VisualLineFieldState) {
         val written = mutableListOf<Written>()
         val runs = mutableListOf<TypingRun>()
+        val chords = mutableListOf<Chord>()
         val breaks = mutableListOf<TypedEdit>()
         val pastes = mutableListOf<String>()
         var emptied = 0
@@ -173,6 +210,10 @@ class VisualLineFieldStateTest {
                     override fun edited(edit: TypedEdit, run: TypingRun) {
                         written += Written(edit.start, edit.end, edit.words)
                         runs += run
+                    }
+
+                    override fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?) {
+                        chords += Chord(letters, name, isStep = run == null)
                     }
 
                     override fun emptied(run: TypingRun) {
@@ -191,9 +232,12 @@ class VisualLineFieldStateTest {
                         joins++
                     }
                 },
+                chordOf = { name -> name.takeIf { ChordProChords.parse(it) != null } },
             )
         }
     }
+
+    private data class Chord(val letters: TypedEdit, val name: String, val isStep: Boolean)
 
     private data class Written(val start: Int, val end: Int, val words: String)
 

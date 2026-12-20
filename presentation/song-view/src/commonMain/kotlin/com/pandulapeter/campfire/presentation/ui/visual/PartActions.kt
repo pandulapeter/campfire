@@ -32,7 +32,7 @@ private fun VisualLineActions.ofPart(place: PartPlace) = VisualLineActions(
     onChordMoved = { line, bracket, position -> onChordMoved(place.textLineOf(line), bracket, position) },
     onMarkMoved = { line, mark, position -> onMarkMoved(place.textLineOf(line), mark, position) },
     onChordRemoved = { line, bracket -> onChordRemoved(place.textLineOf(line), bracket) },
-    onWordsEdited = { line, start, end, words, merge -> onWordsEdited(place.textLineOf(line), start, end, words, merge) },
+    onWordsEdited = { line, edit, merge -> onWordsEdited(place.textLineOf(line), edit, merge) },
     onLineJoined = { onLineJoined(place.textLineOf(it)) },
     onLinesAdded = { pending, lines, merge -> onLinesAdded(place.textOf(pending), lines, merge)?.let(place::ownLineOf) },
     onLineRemoved = { line, merge -> onLineRemoved(line, merge)?.let(place::ownOf) },
@@ -43,6 +43,7 @@ private fun VisualLineActions.ofPart(place: PartPlace) = VisualLineActions(
 
 private fun VisualTypedLineActions.ofPart(place: PartPlace) = VisualTypedLineActions(
     onChordAdded = { onChordAdded(place.textOf(it)) },
+    onChordTyped = { line, letters, name, merge -> onChordTyped(place.textLineOf(line), letters, name, merge) },
     onSectionSplit = { line, environment, label -> onSectionSplit(line, environment, label)?.let(place::ownLineOf) },
     onNoteAdded = onNoteAdded,
     onChangeAdded = onChangeAdded,

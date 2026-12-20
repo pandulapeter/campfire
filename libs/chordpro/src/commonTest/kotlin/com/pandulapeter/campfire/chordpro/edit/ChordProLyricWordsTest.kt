@@ -37,6 +37,15 @@ class ChordProLyricWordsTest {
     }
 
     @Test
+    fun `words typed after a chord stay after it`() {
+        listOf("Oh [G]" to "Oh [G]my", "Oh [G]boat" to "Oh [G]myboat", "Oh [C][G]" to "Oh [C][G]my").forEach { (raw, expected) ->
+            assertEquals(expected, ChordProLyricWords.withWordsEdited("$raw\n", line = 0, start = 3, end = 3, words = "my", isAfterChords = true).removeSuffix("\n"))
+            val edited = ChordProLyricWords.lyricsEdited(ChordProParser.parseLyrics(raw), start = 3, end = 3, words = "my", isAfterChords = true)
+            assertEquals(ChordProParser.parseLyrics(expected), edited)
+        }
+    }
+
+    @Test
     fun `a chord whose letters are taken stays where they were`() {
         assertEquals(2, ChordProLyricWords.positionAfterEdit(3, start = 2, end = 5, inserted = 0))
         assertEquals(2, ChordProLyricWords.positionAfterEdit(2, start = 2, end = 5, inserted = 4))
