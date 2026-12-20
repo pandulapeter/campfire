@@ -69,6 +69,7 @@ fun MetronomeNotificationEffect(
         coverArtUrl = song?.coverArtUrl?.takeIf { userPreferences?.isCoverArtEnabled == true && it.isNotBlank() },
         logoColor = userPreferences.appIconThemeColor,
         getStoredCoverArt = getStoredCoverArt,
+        memory = metronomeController.mediaArtworkMemory,
     )
     val notification = if (sessionState == MediaSessionState.ENDED) null else {
         val nowPlaying = metronomeNowPlayingOf(

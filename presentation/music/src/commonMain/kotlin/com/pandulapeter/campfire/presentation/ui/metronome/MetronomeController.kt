@@ -56,6 +56,8 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+private const val SILENT_CLICK_GRACE_MILLIS = 3_000L
+
 /**
  * The click: its settings, what it plays for (the song the pager is heading for, or the Metronome tab), starting and
  * stopping it from the keyboard, the panel and the screens, and the collectors that keep a playing click on the
@@ -152,6 +154,8 @@ class MetronomeController(
 
     /** A song's backing on song details, see `ui/backing`. */
     val songBackingPlayback = SongBackingPlayback(scope = scope, player = backingPlayer, metronome = metronome)
+
+    val mediaArtworkMemory = MediaArtworkMemory()
 
     /** Whether the song read has a backing, which the shortcuts lists name Space by. */
     val songSpaceBackings = SongSpaceBackings(backStack)
@@ -486,10 +490,6 @@ class MetronomeController(
         val getBackingDraft: GetBackingDraftUseCase,
         val saveBackingDraft: SaveBackingDraftUseCase,
     )
-
-    private companion object {
-        const val SILENT_CLICK_GRACE_MILLIS = 3_000L
-    }
 
     init {
         startFollowingPattern()

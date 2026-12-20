@@ -32,7 +32,8 @@ import kotlinx.coroutines.flow.map
 /**
  * The picture the platform's media controls show for what plays (`MetronomeNotification.artwork`) while [isShown]: the
  * cover at [coverArtUrl], null for a song without one or a click of no song, else the app's icon in [logoColor], see
- * [mediaArtworkOf]. Null until it is known, and at once again for another cover, so that a song never shows the one before it.
+ * [mediaArtworkOf]. Null until it is known, and at once again for another cover, so that a song never shows the one before it;
+ * known from the start where [memory] has it.
  */
 @Composable
 internal fun rememberMediaArtwork(
@@ -40,9 +41,10 @@ internal fun rememberMediaArtwork(
     coverArtUrl: String?,
     logoColor: UserPreferences.ThemeColor,
     getStoredCoverArt: GetStoredCoverArtUseCase,
+    memory: MediaArtworkMemory,
 ): ByteArray? {
     val notifier = LocalMetronomeNotifier.current
-    var artwork by remember(coverArtUrl) { mutableStateOf<ByteArray?>(null) }
+    var artwork by remember(coverArtUrl) { mutableStateOf(memory.recall(coverArtUrl, logoColor)) }
     if (isShown) {
         LaunchedEffect(coverArtUrl, logoColor) {
             mediaArtworkOf(
@@ -50,7 +52,11 @@ internal fun rememberMediaArtwork(
                 storedCoverArt = getStoredCoverArt::invoke,
                 makeThumbnail = { pictureThumbnail(bytes = it, sides = ARTWORK_SIDES, maxBytes = MAX_ARTWORK_BYTES) },
                 readLogo = { readLogo(logoColor, notifier) },
-            ).collect { artwork = it }
+            ).collect { read ->
+                // The same picture read again keeps the copy handed over, which the platform does not draw again.
+                if (!read.contentEquals(artwork)) artwork = read
+                memory.keep(coverArtUrl, logoColor, read)
+            }
         }
     }
     return artwork
