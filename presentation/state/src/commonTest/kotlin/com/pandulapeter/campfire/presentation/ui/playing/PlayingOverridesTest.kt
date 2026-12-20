@@ -37,6 +37,7 @@ class PlayingOverridesTest {
     private val texts = MutableStateFlow(mapOf(SONG to "{title: Song}\n{tempo: 120}\n[G]One\n"))
     private val songText get() = texts.value.getValue(SONG)
     private var isFileWritable = true
+    private var isPreferencesFailing = false
 
     /** The song files, written as `SongTextStore.replaceSongText` writes them. */
     private val files = object : SongFileTexts {
@@ -183,18 +184,27 @@ class PlayingOverridesTest {
     }
 
     @Test
-    fun `a setlist’s transposition saved into the song moves its chords and reads as none at once - the library’s kept`() = runTest {
+    fun `a transposition saved into the song is taken off every other place so each still plays as it did`() = runTest {
+        setlists.value = listOf(
+            setlist(Setlist.Entry(songFileName = SONG)),
+            setlist(Setlist.Entry(songFileName = SONG, transposition = 5, tempo = 90, capo = 1)).copy(fileName = OTHER_SETLIST, isArchived = true),
+            setlist(Setlist.Entry(songFileName = SONG, transposition = 2)).copy(fileName = THIRD_SETLIST),
+        )
         val overrides = overrides()
         overrides.stepTransposition(SONG, SETLIST, 2)
-        overrides.stepTransposition(SONG, null, 1)
+        overrides.stepTransposition(SONG, null, -4)
         settle()
         overrides.saveIntoSong(SONG, SETLIST, SongSavePart.PLAYING)
         runCurrent()
         assertEquals("{title: Song}\n{tempo: 120}\n[A]One\n", songText)
-        assertEquals(0, overrides.transpositions.value[SONG, SETLIST])
+        // On the frame the moved chords reach the screens, every place reads what it will hold.
+        assertEquals(listOf(0, 3, 0, 6), listOf(SETLIST, OTHER_SETLIST, THIRD_SETLIST, null).map { overrides.transpositions.value[SONG, it] })
         settle()
-        assertEquals(0, setlists.value.single().entries.single().transposition)
-        assertEquals(mapOf(SONG to 1), preferences.value.transpositions)
+        assertEquals(mapOf(SONG to 6), preferences.value.transpositions)
+        assertEquals(
+            listOf(Setlist.Entry(songFileName = SONG), Setlist.Entry(songFileName = SONG, transposition = 3, tempo = 90, capo = 1), Setlist.Entry(songFileName = SONG)),
+            setlists.value.map { it.entries.single() },
+        )
         // A step after the save starts from the key now written.
         overrides.stepTransposition(SONG, SETLIST, 1)
         settle()
@@ -217,16 +227,20 @@ class PlayingOverridesTest {
     }
 
     @Test
-    fun `a transposition the store will not take back leaves the file as it is and nothing held over the store`() = runTest {
+    fun `a transposition the store will not take back leaves the file and every store as they are and nothing held`() = runTest {
         val overrides = overrides()
         overrides.stepTransposition(SONG, SETLIST, 2)
+        overrides.stepTransposition(SONG, null, 1)
         settle()
-        setlists.update { all -> all.map { it.copy(isArchived = true) } }
+        isPreferencesFailing = true
         overrides.saveIntoSong(SONG, SETLIST, SongSavePart.PLAYING)
         settle()
+        isPreferencesFailing = false
         assertEquals("{title: Song}\n{tempo: 120}\n[G]One\n", songText)
         assertEquals(2, setlists.value.single().entries.single().transposition)
+        assertEquals(mapOf(SONG to 1), preferences.value.transpositions)
         assertEquals(2, overrides.transpositions.value[SONG, SETLIST])
+        assertEquals(listOf<Message>(Message.OperationFailed), messages())
     }
 
     @Test
@@ -289,10 +303,13 @@ class PlayingOverridesTest {
             songsByFileName = songs,
             songFiles = files,
             updateUserPreferences = object : UpdateUserPreferencesUseCase {
-                override suspend fun invoke(update: (UserPreferences) -> UserPreferences) = preferences.update(update)
+                override suspend fun invoke(update: (UserPreferences) -> UserPreferences) {
+                    if (isPreferencesFailing) throw IllegalStateException("The disk is full.")
+                    preferences.update(update)
+                }
             },
-            updateEditableSetlist = { fileName, transform ->
-                setlists.value.firstOrNull { it.fileName == fileName }?.let { if (it.isArchived) it else transform(it) }?.also { updated ->
+            updateSetlist = { fileName, transform ->
+                setlists.value.firstOrNull { it.fileName == fileName }?.let(transform)?.also { updated ->
                     setlists.update { all -> all.map { if (it.fileName == fileName) updated else it } }
                 }
             },
@@ -321,6 +338,8 @@ class PlayingOverridesTest {
         const val SONG = "song.cho"
         const val RENAMED = "renamed.cho"
         const val SETLIST = "set.setlist.json"
+        const val OTHER_SETLIST = "other.setlist.json"
+        const val THIRD_SETLIST = "third.setlist.json"
         const val SONG_TEMPO = 120
     }
 }

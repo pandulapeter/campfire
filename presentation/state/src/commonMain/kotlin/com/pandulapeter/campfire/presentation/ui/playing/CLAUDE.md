@@ -80,7 +80,10 @@ The values a song is played with and where each is kept.
   setlist's entry or the device), on the frame the text reaches the screens, with nothing timed: `SaveHolds` holds the
   transpositions and the song's own key, capo, and tempo as the file now says them until the stores and the listing
   catch up, so no frame plays the song moved twice or back. Saves and transposition steps take turns (one mutex). A
-  song opened from a setlist saves too: the file is the song everywhere.
+  song opened from a setlist saves too: the file is the song everywhere. A transposition of n saved is taken off every
+  other place's (the library's and every setlist's, archived too, each store in one step), so each plays as it did;
+  tempos and capos are absolute and stay. A device that syncs the file before the preferences or setlists plays those
+  places moved twice until they arrive: sync has no transactions, and the stores catch up within the same run.
   The dock's metronome panel has no Save: its stepper is set mid-song, and a write stays a sheet's deliberate act.
 - Chords off removes key and capo; metronome off removes tempo and time.
 - Card details after the artist are fixed per list (`SongCardOptions`): key and tempo on Songs, plus the duration on

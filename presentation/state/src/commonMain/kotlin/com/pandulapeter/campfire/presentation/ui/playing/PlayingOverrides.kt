@@ -35,17 +35,18 @@ import kotlinx.coroutines.sync.withLock
  *
  * @param songsByFileName The library by file name, which the steppers read the song's own values from.
  * @param songFiles The song files' texts, which [saveIntoSong] writes.
- * @param updateEditableSetlist A setlist changed unless it is archived, see `CampfireViewModel.updateEditableSetlist`.
+ * @param updateSetlist A setlist changed as one step (`UpdateSetlistUseCase`), archived or not: an archived one is changed
+ *   only by [saveIntoSong], which keeps it playing as it did, never by a stepper.
  * @param pendingWrites How long a stepper has to hold still before its value is written, and what writes it on the way out.
  */
 class PlayingOverrides(
     scope: CoroutineScope,
     private val userPreferences: StateFlow<UserPreferences?>,
-    setlists: StateFlow<List<Setlist>>,
+    private val setlists: StateFlow<List<Setlist>>,
     private val songsByFileName: StateFlow<Map<String, Song>>,
     private val songFiles: SongFileTexts,
     private val updateUserPreferences: UpdateUserPreferencesUseCase,
-    private val updateEditableSetlist: suspend (fileName: String, transform: (Setlist) -> Setlist) -> Setlist?,
+    private val updateSetlist: suspend (fileName: String, transform: (Setlist) -> Setlist) -> Setlist?,
     private val messageSink: MessageSink,
     pendingWrites: PendingWrites,
 ) {
@@ -165,15 +166,16 @@ class PlayingOverrides(
         saveMutex.withLock {
             // A transposition a save holds on screen moves with the step, since the step lands in the store after the save's.
             holds.change(place, change)
-            if (!writeTransposition(place, change)) messageSink.sendMessage(Message.OperationFailed)
+            if (!writeTransposition(place, change = change)) messageSink.sendMessage(Message.OperationFailed)
         }
     }
 
     /**
      * Applies [change] to the transposition [place]'s store holds when the write runs, see [changeTransposition], and
-     * answers whether it was written: false where the setlist is gone or archived.
+     * answers whether it was written: false where the setlist is gone, no longer holds the song, or is archived and not
+     * [isArchiveChanged].
      */
-    private suspend fun writeTransposition(place: SongPlace, change: (Int) -> Int): Boolean {
+    private suspend fun writeTransposition(place: SongPlace, isArchiveChanged: Boolean = false, change: (Int) -> Int): Boolean {
         val setlistFileName = place.setlistFileName
         val songFileName = place.songFileName
         return if (setlistFileName == null) {
@@ -189,9 +191,14 @@ class PlayingOverrides(
             }
             true
         } else {
-            updateEditableSetlist(setlistFileName) { setlist ->
-                setlist.withEntry(songFileName) { it.copy(transposition = wrapTransposition(change(it.transposition))) } ?: setlist
-            }?.takeUnless { it.isArchived } != null
+            var hasEntry = false
+            updateSetlist(setlistFileName) { setlist ->
+                if (setlist.isArchived && !isArchiveChanged) {
+                    setlist
+                } else {
+                    setlist.withEntry(songFileName) { it.copy(transposition = wrapTransposition(change(it.transposition))) }.also { hasEntry = it != null } ?: setlist
+                }
+            } != null && hasEntry
         }
     }
 
@@ -251,8 +258,8 @@ class PlayingOverrides(
             // A song a sync run took out of the setlist while its screen stayed open has no entry to hold the value,
             // and nothing would ever settle it. A reset has nothing left to clear there, so that one still counts.
             var hasEntry = false
-            updateEditableSetlist(setlistFileName) { setlist ->
-                setlist.withEntry(place.songFileName) { withEntry(it, value) }.also { hasEntry = it != null } ?: setlist
+            updateSetlist(setlistFileName) { setlist ->
+                if (setlist.isArchived) setlist else setlist.withEntry(place.songFileName) { withEntry(it, value) }.also { hasEntry = it != null } ?: setlist
             }?.takeUnless { it.isArchived } != null && (hasEntry || value == null)
         }
     }
@@ -328,8 +335,7 @@ class PlayingOverrides(
             return
         }
         val semitones = asPlayed.transposition
-        val moved = if (semitones == 0) emptySet() else setOf(place)
-        if (!moveTranspositions(moved, -semitones)) return
+        val moved = if (semitones == 0) emptySet() else moveTranspositions(placesTransposing(fileName) + place, -semitones) ?: return
         val isWritten = songFiles.replaceSongText(fileName = fileName, expectedText = text, text = written) {
             holds.hold(writtenSongOf(fileName = fileName, text = written, selectors = selectors))
             holds.settle(moved, -semitones)
@@ -356,27 +362,39 @@ class PlayingOverrides(
     )
 
     /**
-     * Moves the stored transposition of every place of [places] by [semitones], each held on screen where it was until
-     * [SaveHolds.settle], and answers whether all of them moved. Where one could not (a setlist archived or gone, a store
-     * that failed), the ones moved are moved back, nothing stays held, and it is said.
+     * The places that hold a transposition of the song file [fileName]: the library's and every setlist's, archived ones
+     * too. Moving the file's chords by n moves every one of them by n; taking n off each keeps them all playing as they
+     * did, and a place holding none follows the file.
      */
-    private suspend fun moveTranspositions(places: Set<SongPlace>, semitones: Int): Boolean {
+    private fun placesTransposing(fileName: String) = buildSet {
+        if (wrapTransposition(userPreferences.value?.transpositions?.get(fileName) ?: 0) != 0) add(SongPlace(songFileName = fileName, setlistFileName = null))
+        setlists.value.forEach { setlist ->
+            if (setlist.entries.any { it.songFileName == fileName && wrapTransposition(it.transposition) != 0 }) add(SongPlace(songFileName = fileName, setlistFileName = setlist.fileName))
+        }
+    }
+
+    /**
+     * Moves the stored transposition of every place of [places] by [semitones], each store in one step of its own, each
+     * held on screen where it was until [SaveHolds.settle], and answers the places moved: a setlist that is gone or no
+     * longer holds the song had nothing to move. Null where a store failed, after moving back the ones moved, with
+     * nothing held and the failure said.
+     */
+    private suspend fun moveTranspositions(places: Set<SongPlace>, semitones: Int): Set<SongPlace>? {
         val shown = holds.over(storedTranspositions.value, holds.pins.value)
         holds.pin(places.associateWith { wrapTransposition(shown[it] ?: 0) })
-        val moved = mutableListOf<SongPlace>()
-        val isMoved = try {
-            places.all { place -> writeTransposition(place) { it + semitones }.also { isWritten -> if (isWritten) moved += place } }
+        val moved = mutableSetOf<SongPlace>()
+        try {
+            places.forEach { place -> if (writeTransposition(place, isArchiveChanged = true) { it + semitones }) moved += place }
         } catch (exception: Exception) {
             if (exception is CancellationException) throw exception
             println("Save to song: a transposition could not be moved: ${exception.message}")
-            false
-        }
-        if (!isMoved) {
-            moved.forEach { place -> writeTransposition(place) { it - semitones } }
+            moved.forEach { place -> writeTransposition(place, isArchiveChanged = true) { it - semitones } }
             holds.drop(places)
             messageSink.sendMessage(Message.OperationFailed)
+            return null
         }
-        return isMoved
+        holds.drop(places - moved)
+        return moved
     }
 
     /**

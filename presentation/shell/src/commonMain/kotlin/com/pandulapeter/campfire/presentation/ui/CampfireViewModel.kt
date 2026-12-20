@@ -386,7 +386,7 @@ class CampfireViewModel(
         songsByFileName = libraryState.songsByFileName,
         songFiles = songTextStore,
         updateUserPreferences = updateUserPreferences,
-        updateEditableSetlist = { fileName, transform -> setlistsController.updateEditableSetlist(fileName, transform) },
+        updateSetlist = { fileName, transform -> updateSetlist(fileName, transform) },
         messageSink = messageSink,
         pendingWrites = pendingWrites,
     )
