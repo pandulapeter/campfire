@@ -392,7 +392,7 @@ private fun describe(outcome: SyncOutcome?) = when (outcome) {
     null -> "no outcome"
     is SyncOutcome.Success -> with(outcome.summary) {
         "completed: $downloaded downloaded, $uploaded uploaded, ${deletedLocally + deletedRemotely} deleted, ${conflicts.size} conflicts, " +
-            "${failed.size} failed${failedSteps.sorted().joinToString(separator = "") { ", $it failed" }}"
+            "${failed.size} failed${failedSteps.sorted().joinToString(separator = "") { ", $it failed" }}${if (isLocalStorageFull) ", this device is full" else ""}"
     }
     is SyncOutcome.DeletionsNeedConfirmation -> "asks about ${outcome.count} deletions"
     SyncOutcome.Interrupted -> "stopped"

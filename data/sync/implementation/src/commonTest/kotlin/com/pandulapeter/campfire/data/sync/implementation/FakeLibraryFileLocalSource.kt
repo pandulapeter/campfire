@@ -12,10 +12,12 @@
 package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.data.sync.implementation.run.SyncEngine
+import com.pandulapeter.campfire.data.model.OutOfSpaceException
 import com.pandulapeter.campfire.data.model.library.LibraryFile
 import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
+import com.pandulapeter.campfire.data.source.local.api.LibraryStorageException
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -46,6 +48,9 @@ internal class FakeLibraryFileLocalSource(
 
     /** The collections whose folder is not there. */
     var missingFolders = emptySet<SyncCollection>()
+
+    /** The most bytes a write may hold before it is refused as a full disk refuses it, or null for a disk with room for all. */
+    var maxWrittenSize: Int? = null
 
     private val modifiedAt = mutableMapOf<SyncKey, Long>()
 
@@ -93,6 +98,7 @@ internal class FakeLibraryFileLocalSource(
     override suspend fun writeLibraryFile(kind: SyncCollection, name: String, bytes: ByteArray) {
         val key = SyncKey(kind = kind, name = name)
         onWrite(key)
+        refuseIfFull(bytes)
         put(key, bytes)
     }
 
@@ -109,6 +115,7 @@ internal class FakeLibraryFileLocalSource(
         val name = (sequenceOf(desiredName) + generateSequence(2) { it + 1 }.map { "$base ($it)$extension" }).first(::isFree)
         val key = SyncKey(kind = kind, name = name)
         onWrite(key)
+        refuseIfFull(bytes)
         put(key, bytes)
         return name
     }
@@ -137,6 +144,10 @@ internal class FakeLibraryFileLocalSource(
     }
 
     override fun canHoldFileName(kind: SyncCollection, name: String) = canHoldFileName(name)
+
+    private fun refuseIfFull(bytes: ByteArray) {
+        if (maxWrittenSize?.let { bytes.size > it } == true) throw LibraryStorageException("Could not write.", OutOfSpaceException())
+    }
 
     /** ".setlist.json" before the part after the last dot, as the real storage reads an extension. */
     private fun String.extension() = when {

@@ -105,7 +105,11 @@
     uploaded over the revision listed if the folder no longer holds it: one request per such rename, and none from a
     provider that does not confirm absences (`SyncFolder.confirmsAbsences`), whose listings are whole.
 - **Failures**: only `SyncRunEndingException`s end a run. `CancellationException` is caught *first* and rethrown. A
-  failed or still contested file is named beside `lastSyncedAt`, which any run that got to the end moves. A run ending
+  failed or still contested file is named beside `lastSyncedAt`, which any run that got to the end moves. A write refused
+  for space (`isOutOfSpace` alone) fails its file, and the rest of that run fetches no download listed as large or
+  larger, while smaller ones, uploads, and deletions go on (`SyncSummary.isLocalStorageFull`). The storage is never asked
+  how much room it has (a platform answering too low would silently stop downloads), and nothing is remembered for the
+  next run, or space freed meanwhile would go unnoticed. A run ending
   in a non-`Exception` throwable rescans the whole library if any operation had finished, since it may have come
   mid-write.
 - **Pictures** (a `CONTENT_FILE` collection, named by content, attachments included: every "a song names" below is

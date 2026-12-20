@@ -60,9 +60,12 @@ internal val fakes = module {
     single<UpdateCheckRepository> { SilentUpdateCheckRepository() }
 }
 
-/** [fakes]' connected account in a build offering [providers], for what a build with both services offers. */
-internal fun connectedSyncFakesOffering(providers: List<SyncProviderId>) = module {
-    single<SyncRepository> { ConnectedSyncRepository(providers) }
+/**
+ * [fakes]' connected account in a build offering [providers], for what a build with both services offers, its last run
+ * having done what [lastSummary] says.
+ */
+internal fun connectedSyncFakesOffering(providers: List<SyncProviderId>, lastSummary: SyncSummary = SyncSummary()) = module {
+    single<SyncRepository> { ConnectedSyncRepository(providers, lastSummary) }
 }
 
 /** The update check, which a run must never send: the website would count every start of the app as a device. */
@@ -76,6 +79,7 @@ private class SilentUpdateCheckRepository : UpdateCheckRepository {
  */
 private class ConnectedSyncRepository(
     override val availableProviders: List<SyncProviderId>,
+    lastSummary: SyncSummary = SyncSummary(),
 ) : SyncRepository {
 
     override val syncState = MutableStateFlow<SyncState>(
@@ -88,7 +92,7 @@ private class ConnectedSyncRepository(
             ),
             progress = null,
             lastSyncedAt = Clock.System.now().toEpochMilliseconds() - LAST_SYNC_AGE_MILLIS,
-            lastOutcome = SyncOutcome.Success(SyncSummary()),
+            lastOutcome = SyncOutcome.Success(lastSummary),
         ),
     )
 

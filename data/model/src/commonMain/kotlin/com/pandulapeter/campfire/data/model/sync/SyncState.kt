@@ -178,7 +178,8 @@ enum class SyncDeletionPolicy {
  * the files that could not be moved: one of those does not end a run, but a run that has any is not one that left
  * the two sides in step, and must not be reported as if it were. [failedSteps] names, by their ids, what the run could
  * not bring up to date besides the library files (an app's folder documents, a shared link's copy): the files are still
- * in step, and the next run tries again. What a failed step means to the user is the app's to say.
+ * in step, and the next run tries again. What a failed step means to the user is the app's to say. [isLocalStorageFull]
+ * says that some of the [failed] files found no room on this device: whatever else the run had to do was still done.
  */
 data class SyncSummary(
     val downloaded: Int = 0,
@@ -188,6 +189,7 @@ data class SyncSummary(
     val conflicts: List<String> = emptyList(),
     val failed: List<String> = emptyList(),
     val failedSteps: Set<String> = emptySet(),
+    val isLocalStorageFull: Boolean = false,
 ) {
 
     val hasChanges get() = downloaded > 0 || uploaded > 0 || deletedLocally > 0 || deletedRemotely > 0

@@ -16,6 +16,8 @@ import com.pandulapeter.campfire.data.sync.implementation.SyncKey
 import com.pandulapeter.campfire.data.model.library.SyncCollection
 import com.pandulapeter.campfire.data.model.sync.SyncProgress
 import com.pandulapeter.campfire.data.source.remote.api.sync.SyncFolder
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.JsonObject
 
 /** What stays the same for the whole of one [SyncEngine.synchronize] call, handed to everything a run does. */
@@ -26,7 +28,18 @@ internal class SyncRun(
     val onProgress: (SyncProgress) -> Unit,
     val onIndexChanged: suspend (snapshot: () -> SyncIndexDocument) -> Unit,
     val onLocalFileChanged: suspend (SyncKey) -> Unit,
-)
+) {
+
+    /**
+     * The smallest file this device refused for space during the run, which only falls: nothing as large is fetched again
+     * until the next run, which starts knowing nothing and so finds the space freed meanwhile.
+     */
+    private val smallestRefusedSize = MutableStateFlow(Long.MAX_VALUE)
+
+    fun onRefusedForSpace(size: Long) = smallestRefusedSize.update { minOf(it, size) }
+
+    fun wasRefusedForSpace(size: Long) = size >= smallestRefusedSize.value
+}
 
 /**
  * What stays the same for one pass of a run: the [index] the pass was planned from, the cloud folder's files as it

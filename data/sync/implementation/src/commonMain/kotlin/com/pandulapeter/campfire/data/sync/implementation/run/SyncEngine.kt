@@ -376,7 +376,7 @@ internal class SyncEngine(
         }
     } catch (exception: Exception) {
         if (exception.endsTheRun) throw exception
-        failedOutcome(operation.key, exception.message)
+        failedOutcome(operation.key, exception.message, isLocalStorageFull = pass.noteIfRefusedForSpace(operation, exception))
     }
 
     /**
@@ -407,9 +407,9 @@ internal class SyncEngine(
     }
 
     /** The index is left alone, so the next run sees this file as it was and tries again. */
-    private fun failedOutcome(key: SyncKey, reason: String?): OperationOutcome {
+    private fun failedOutcome(key: SyncKey, reason: String?, isLocalStorageFull: Boolean = false): OperationOutcome {
         logger.log("Could not sync \"${key.path}\": $reason")
-        return OperationOutcome(summary = SyncSummary(failed = listOf(key.name)))
+        return OperationOutcome(summary = SyncSummary(failed = listOf(key.name), isLocalStorageFull = isLocalStorageFull))
     }
 
     /**

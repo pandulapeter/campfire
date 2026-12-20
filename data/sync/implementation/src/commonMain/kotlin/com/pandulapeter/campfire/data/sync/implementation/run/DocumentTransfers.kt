@@ -59,7 +59,7 @@ internal class DocumentTransfers(
             // it is resolved as that rather than written over.
             return resolve(pass, SyncOperation.Resolve(key, operation.revision), isFirstMeeting = false)
         }
-        val downloaded = pass.downloadWithinLimit(key)
+        val downloaded = pass.downloadToWrite(key)
         // The request can take minutes under rate limiting, and the user is free to save this very file meanwhile, under
         // any spelling: decided again on what is there now, and the conflict it may be is resolved without the lock.
         val changed = libraryFileLock.withLock {

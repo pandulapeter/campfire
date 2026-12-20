@@ -18,4 +18,5 @@ internal operator fun SyncSummary.plus(other: SyncSummary) = SyncSummary(
     deletedRemotely = deletedRemotely + other.deletedRemotely,
     conflicts = conflicts + other.conflicts,
     failed = (failed + other.failed).distinct(),
+    isLocalStorageFull = isLocalStorageFull || other.isLocalStorageFull,
 )

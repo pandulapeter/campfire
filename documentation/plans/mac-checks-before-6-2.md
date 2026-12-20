@@ -13,8 +13,7 @@
 release. The 86th review (2026-12-19, on a Windows laptop) fixed about 70 findings and carried out its plans on
 `main` (a tab's `H` row, a tab's rhythm row, the 1,500-line notice, the backing's pause on interruptions, the
 metronome switch, the pinned titles, the typing cost in part, and the smaller ones named below by their commits). That laptop could not build or run anything Apple, had no sync accounts, and had no import corpus. This file holds everything you need. The owner asked for this file (2026-12-19), and live sync in
-particular. Sync was not restructured (the full device is a roadmap plan:
-`sync-device-full.md`), but the release ships all of it.
+particular. Sync was not restructured, but the release ships all of it.
 
 ## Before you start
 
@@ -318,9 +317,7 @@ section and say so. The night changed converter rules, each a commit to look at 
 
 ## 7. Known limits, left on purpose (do not report them as new)
 
-- The first sync lists the songs folder once per download (measured on 3,000 songs: not worth changing), and a device
-  that fills during a sync keeps fetching and says "failed", not "full" (`documentation/plans/sync-device-full.md`):
-  sync is not restructured before this release. A full phone during a sync behaving so is that, not a new finding.
+- The first sync lists the songs folder once per download (measured on 3,000 songs: not worth changing).
 - The web's text input bugs CMP-11260, CMP-11268, and CMP-11238 (the roadmap's Bugs entry).
 - An iOS headphone plug-in pauses the backing with a snackbar saying the output went away (a known limit of the pause change).
 - A web update's kept files survive only to the next launch that reaches the deployment's answer. A launch whose

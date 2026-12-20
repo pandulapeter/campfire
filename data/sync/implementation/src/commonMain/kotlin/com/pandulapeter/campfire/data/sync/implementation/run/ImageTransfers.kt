@@ -125,7 +125,7 @@ internal class ImageTransfers(
         val (settled, sizeHere) = settleWithCopyHere(pass, key, revision)
         if (settled != null) return settled
         if (isKnownDamaged(pass, key)) return damagedFolderCopy(pass, key, "the cloud folder's copy is still the damaged one, not downloaded again")
-        val downloaded = pass.downloadWithinLimit(key)
+        val downloaded = pass.downloadToWrite(key)
         if (!isIntact(key, downloaded.bytes)) {
             pass.run.provider.contentHashOf(downloaded.bytes)?.let { hash -> damagedInFolderLock.withLock { damagedInFolder[key.name] = hash } }
             return damagedFolderCopy(pass, key, "the cloud folder's copy is not the file its name says")
