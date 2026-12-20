@@ -11,10 +11,13 @@ package com.pandulapeter.campfire.presentation.ui.metronome
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.metronome.api.model.MediaSessionState
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
@@ -35,9 +38,10 @@ import com.pandulapeter.campfire.data.model.song.Song
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Hands a playing click to the shell in the language chosen in the app, see [MetronomeNotifier], and says it is over only
- * once it has said it began: reported on the first frame of every composition, "nothing to show" would reach the Android
- * shell of an activity recreated over a click that is still playing.
+ * Hands a playing click to the shell in the language chosen in the app, see [MetronomeNotifier], again on every change of
+ * the session's state and every return to the front ([metronomeAnnouncementOf]), and says it is over only once it has
+ * said it began: reported on the first frame of every composition, "nothing to show" would reach the Android shell of an
+ * activity recreated over a click that is still playing.
  */
 @Composable
 fun MetronomeNotificationEffect(
@@ -52,7 +56,8 @@ fun MetronomeNotificationEffect(
     val song = (metronomeController.metronomeContext as? MetronomeContext.Song)?.let { songsByFileName[it.songFileName] }
     // Shown from the press of a song's backing, before its loop is arranged, so that the service is in the foreground
     // while the app still is, and kept while its pause is held.
-    val notification = if (mediaSessionStateOf(playback, pauseState) == MediaSessionState.ENDED) null else {
+    val sessionState = mediaSessionStateOf(playback, pauseState)
+    val notification = if (sessionState == MediaSessionState.ENDED) null else {
         val nowPlaying = metronomeNowPlayingOf(
             pattern = pattern,
             songTitle = song?.title,
@@ -70,8 +75,12 @@ fun MetronomeNotificationEffect(
             isHeard = pattern != null,
         )
     }
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    val announcement = metronomeAnnouncementOf(notification, sessionState, isStarted = lifecycleState.isAtLeast(Lifecycle.State.STARTED))
     var hasShown by remember { mutableStateOf(false) }
-    LaunchedEffect(notification) {
+    LaunchedEffect(announcement) {
+        if (announcement == null) return@LaunchedEffect
+        val notification = announcement.notification
         if (notification != null) {
             hasShown = true
             notifier.onMetronomeNotificationChanged(notification)
