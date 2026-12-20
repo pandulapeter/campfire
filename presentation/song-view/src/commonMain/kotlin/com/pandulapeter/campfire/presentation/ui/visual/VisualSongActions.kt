@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.visual
 
 import androidx.compose.runtime.Stable
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricEdit
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
 import com.pandulapeter.campfire.presentation.ui.chart.OfferedBars
 
@@ -41,7 +42,7 @@ internal class VisualSongActions(
  * What the Visual pane's lines ask of its host: a lyric line's chord opened, or a place to add one ([onChordClicked]); a
  * chord or a chord row's mark dragged along its line ([onChordMoved], [onMarkMoved]) or removed by a screen reader's
  * action ([onChordRemoved]); a line's words typed into ([onWordsEdited], a line break splitting it, one undo step with the edit before it where both name `merge`) or the line
- * joined to the one above it ([onLineJoined]); a pending line's first words written ([onLinesAdded], answering the index
+ * joined to the one above it ([onLineJoined]); a pending line's first words and chords written, each line as ChordPro ([onLinesAdded], answering the index
  * of the last line written, null where none was); a line emptied by typing taken out ([onLineRemoved], answering
  * where it stood, null where its part is not kept); the line typed into's own actions ([typed]); lines pasted at a place in a part
  * ([onLyricsPasted]); and an item typed as written edited, moved, or removed ([items]).
@@ -52,7 +53,7 @@ internal class VisualLineActions(
     val onChordMoved: (line: Int, bracket: Int, position: Int) -> Unit,
     val onMarkMoved: (line: Int, mark: Int, position: Int) -> Unit,
     val onChordRemoved: (line: Int, bracket: Int) -> Unit,
-    val onWordsEdited: (line: Int, edit: TypedEdit, merge: Any?) -> Unit,
+    val onWordsEdited: (line: Int, edit: ChordProLyricEdit, merge: Any?) -> Unit,
     val onLineJoined: (line: Int) -> Unit,
     val onLinesAdded: (place: PendingLine, lines: List<String>, merge: Any?) -> Int?,
     val onLineRemoved: (place: LinePlace, merge: Any?) -> PendingLine?,

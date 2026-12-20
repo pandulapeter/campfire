@@ -82,8 +82,8 @@ internal class PartLineEditing(private val song: VisualLineEditing, private val 
 
     fun takeTypedAhead() = song.takeTypedAhead()
 
-    fun pendingTyped(words: String, write: (place: PendingLine, lines: List<String>) -> Int?) =
-        song.pendingTyped(words) { pending, lines -> write(place.ownOf(pending), lines)?.let(place::textLineOf) }
+    fun pendingTyped(words: String, written: List<String>, write: (place: PendingLine, lines: List<String>) -> Int?) =
+        song.pendingTyped(words, written) { pending, lines -> write(place.ownOf(pending), lines)?.let(place::textLineOf) }
 
     fun pendingJoined(above: SongBlockLine?) = song.pendingJoined(above?.copy(line = place.textLineOf(above.line)))
 

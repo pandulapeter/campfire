@@ -43,7 +43,6 @@ private fun VisualLineActions.ofPart(place: PartPlace) = VisualLineActions(
 
 private fun VisualTypedLineActions.ofPart(place: PartPlace) = VisualTypedLineActions(
     onChordAdded = { onChordAdded(place.textOf(it)) },
-    onChordTyped = { line, letters, name, merge -> onChordTyped(place.textLineOf(line), letters, name, merge) },
     onSectionSplit = { line, environment, label -> onSectionSplit(line, environment, label)?.let(place::ownLineOf) },
     onNoteAdded = onNoteAdded,
     onChangeAdded = onChangeAdded,

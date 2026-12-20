@@ -1,0 +1,194 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.workbench
+
+import com.pandulapeter.campfire.chordpro.chords.ChordNotation
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** What is typed into a line of the Visual pane and what the song's text then holds say the same. */
+class TypedSongTest {
+
+    @Test
+    fun `words typed or pasted after a chord made where another stands go between the two`() {
+        val typed = TypedSong("[G]Paper boat\n", line = 0, caret = 0)
+        typed.type("[Am]Blue ")
+        assertEquals("[Am]Blue [G]Paper boat\n", typed.text)
+        assertMatches(typed)
+        val pasted = TypedSong("[G]Paper boat\n", line = 0, caret = 0)
+        pasted.insert("[Am]Blue ")
+        assertEquals("[Am]Blue [G]Paper boat\n", pasted.text)
+        assertMatches(pasted)
+    }
+
+    @Test
+    fun `a chorded line pasted over a paragraph’s only line takes its place`() {
+        val song = TypedSong("Hello\n", line = 0, caret = 0)
+        song.select(0, 5)
+        song.insert("[C]Amazing [F]grace")
+        assertEquals("[C]Amazing [F]grace\n", song.text)
+        assertTrue(song.isTyping)
+        song.undo()
+        assertEquals("Hello\n", song.text)
+    }
+
+    @Test
+    fun `a bracket typed over a whole line keeps it until what follows takes its place`() {
+        val song = TypedSong("Hello\n", line = 0, caret = 0)
+        song.select(0, 5)
+        song.type("[")
+        assertEquals("Hello\n", song.text)
+        song.type("Am]my")
+        assertEquals("[Am]my\n", song.text)
+    }
+
+    @Test
+    fun `a line left with nothing but spaces leaves the text until a word is typed`() {
+        val song = TypedSong("{start_of_verse}\nOne\nTwo\n{end_of_verse}\n", line = 2, caret = 0)
+        song.select(0, 3)
+        song.type(" ")
+        assertEquals("{start_of_verse}\nOne\n{end_of_verse}\n", song.text)
+        song.type("my")
+        assertEquals("{start_of_verse}\nOne\n my\n{end_of_verse}\n", song.text)
+    }
+
+    @Test
+    fun `words taken and typed again after a chord stay after it`() {
+        val song = TypedSong("Oh boat\n", line = 0, caret = 3)
+        song.type("[Am]n")
+        song.backspace()
+        song.type("my ")
+        assertEquals("Oh [Am]my boat\n", song.text)
+        assertMatches(song)
+    }
+
+    @Test
+    fun `a syllable typed again keeps its chord and one taken before a chord stays before it`() {
+        val syllable = TypedSong("Oh [Am]boat\n", line = 0, caret = 7)
+        repeat(4) { syllable.backspace() }
+        syllable.type("ship")
+        assertEquals("Oh [Am]ship\n", syllable.text)
+        val before = TypedSong("[G]my [Am]boat\n", line = 0, caret = 3)
+        repeat(3) { before.backspace() }
+        before.type("our ")
+        assertEquals("[G]our [Am]boat\n", before.text)
+    }
+
+    @Test
+    fun `one chorded line pasted with its line break keeps its chords`() {
+        val song = TypedSong("{start_of_verse}\nOne\n{end_of_verse}\n", line = 1, caret = 0)
+        song.insert("[Am]Hello [G]world\n")
+        assertEquals("{start_of_verse}\n[Am]Hello [G]world\nOne\n{end_of_verse}\n", song.text)
+        assertMatches(song)
+        val new = TypedSong("{start_of_verse}\nOne\n{end_of_verse}\n", line = 1, caret = 3)
+        new.insert("\n")
+        new.insert("[Am]Hello [G]world\n")
+        assertEquals("{start_of_verse}\nOne\n[Am]Hello [G]world\n{end_of_verse}\n", new.text)
+    }
+
+    @Test
+    fun `a line pasted with its line break at the end of another leaves no blank line`() {
+        val song = TypedSong("{start_of_verse}\nOne\nTwo\n{end_of_verse}\n", line = 1, caret = 3)
+        song.insert(" [G]more\n")
+        assertEquals("{start_of_verse}\nOne [G]more\nTwo\n{end_of_verse}\n", song.text)
+        song.type("new")
+        assertEquals("{start_of_verse}\nOne [G]more\nnew\nTwo\n{end_of_verse}\n", song.text)
+    }
+
+    @Test
+    fun `chords pasted are read in the player’s notation however many lines hold them`() {
+        val line = TypedSong("One\n", line = 0, caret = 0, notation = ChordNotation.GERMAN)
+        line.insert("[B]Paper [H]boat ")
+        assertEquals("[Bb]Paper [B]boat One\n", line.text)
+        val lines = TypedSong("One\n", line = 0, caret = 0, notation = ChordNotation.GERMAN)
+        lines.insert("[B]Paper\n[H]Boat")
+        assertEquals("One\n[Bb]Paper\n[B]Boat\n", lines.text)
+    }
+
+    @Test
+    fun `a chord typed is a step that gives its letters back and a line pasted is one step`() {
+        val typed = TypedSong("[G]Paper boat\n", line = 0, caret = 6)
+        typed.type("[Am]my ")
+        listOf("[G]Paper [Am]boat\n", "[G]Paper Amboat\n", "[G]Paper boat\n").forEach { expected ->
+            typed.undo()
+            assertEquals(expected, typed.text)
+        }
+        val pasted = TypedSong("[G]Paper boat\n", line = 0, caret = 0)
+        pasted.insert("[Am]Blue [C]sea ")
+        pasted.undo()
+        assertEquals("[G]Paper boat\n", pasted.text)
+    }
+
+    @Test
+    fun `a new line starting with a chord is written with it`() {
+        val typed = TypedSong("One\n", line = 0, caret = 3)
+        typed.type("\n[Am]Two [C]")
+        assertEquals("One\n[Am]Two [C]\n", typed.text)
+        assertMatches(typed)
+        val pasted = TypedSong("One\n", line = 0, caret = 3)
+        pasted.insert("\n")
+        pasted.insert("  [Am]")
+        assertEquals("One\n  [Am]\n", pasted.text)
+    }
+
+    @Test
+    fun `whatever is typed pasted and taken the field and the text hold the same line`() {
+        repeat(SONGS) { seed ->
+            val random = Random(seed)
+            val history = mutableListOf<String>()
+            val song = TypedSong(LINES.random(random) + "\n", line = 0, caret = 0)
+            repeat(CHANGES) {
+                if (!song.isTyping) return@repeat
+                val length = song.words.length
+                when (random.nextInt(10)) {
+                    0, 1 -> random.nextInt(length + 1).let { start -> song.select(start, if (random.nextBoolean()) start else random.nextInt(start, length + 1)) }
+                    2, 3 -> if (length > 0) {
+                        if (song.caret == 0) song.select(length)
+                        history += "<"
+                        song.backspace()
+                    }
+                    4 -> PASTES.random(random).let { pasted ->
+                        history += "($pasted)@${song.caret}"
+                        song.insert(pasted)
+                    }
+                    else -> TYPED.random(random).let { typed ->
+                        history += "$typed@${song.caret}"
+                        song.type(typed, isDrawn = random.nextBoolean())
+                    }
+                }
+                val about = "seed $seed: $history"
+                assertMatches(song, about)
+                if (random.nextInt(3) == 0) song.draw()
+                assertMatches(song, about)
+            }
+        }
+    }
+
+    /** Asserts that the field holds the words and chords of its line as the text writes it. */
+    private fun assertMatches(song: TypedSong, about: String = "") {
+        if (!song.isTyping) return
+        assertEquals(song.lyrics.text, song.words, about)
+        val written = song.written ?: ChordProLine.Lyrics(text = "", chords = emptyList())
+        if (song.written == null && song.words.isBlank()) return
+        assertEquals(written.text, song.words, about)
+        assertEquals(written.chords.map { it.position to it.name }, song.lyrics.chords.map { it.position to it.name }, about)
+    }
+
+    private companion object {
+        const val SONGS = 300
+        const val CHANGES = 30
+        val LINES = listOf("[G]Paper boat", "Oh boat", "Oh [C][G]my <b>pa[D]per</b> boat & sea", "[Am]", "a")
+        val TYPED = listOf("[Am]", "[C]my ", "o", " ", "[softly]", "[", "]", "Am]", "[G", "&amp;", "<b>", "- ", "word")
+        val PASTES = listOf("[Am]Blue [C]sea ", "[G]", "x[y]z", "[C]a[G", "F]b", "one [Dm7] two", "#")
+    }
+}

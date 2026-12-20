@@ -14,6 +14,7 @@ import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricEdit
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineFieldState.Companion.WORDS_START
 import kotlin.test.Test
@@ -99,7 +100,7 @@ class VisualLineFieldStateTest {
     fun `a chord typed in brackets takes the place of its letters and the words typed next follow it`() {
         val field = fieldOf("Oh boat", caret = 3)
         "[Am7]my ".forEach { letter -> field.type { insert(selection.start, letter.toString()) } }
-        assertEquals(listOf(Chord(TypedEdit(3, 6, ""), "Am7", isStep = true)), field.chords)
+        assertEquals(listOf("Am7" to true), field.chords)
         assertEquals("Oh my boat", field.state.lyrics.text)
         assertEquals(listOf(3 to "Am7"), field.state.lyrics.chords.map { it.position to it.name })
         assertEquals(WORDS_START + "Oh my boat", field.state.text.text.toString())
@@ -121,8 +122,8 @@ class VisualLineFieldStateTest {
         field.type { insert(selection.start, "[G]Paper [C]boat") }
         assertEquals("Paper boat", field.state.lyrics.text)
         assertEquals(listOf(0 to "G", 6 to "C"), field.state.lyrics.chords.map { it.position to it.name })
-        assertEquals(listOf(false, false), field.chords.map { it.isStep })
-        assertEquals(1, field.runs.distinct().size)
+        assertEquals(listOf("G" to false, "C" to false), field.chords)
+        assertEquals(listOf(Written(0, 0, "Paper boat")), field.written)
         assertEquals(WORDS_START + "Paper boat", field.state.text.text.toString())
     }
 
@@ -144,7 +145,7 @@ class VisualLineFieldStateTest {
         field.type { insert(selection.start, "One\r\n\r\nTwo") }
         field.type { insert(selection.start, "Three\n") }
         assertEquals(listOf("One\n\nTwo"), field.pastes)
-        assertEquals(listOf(TypedEdit(6, 6, "Three\n")), field.breaks)
+        assertEquals(listOf(Written(6, 6, "Three\n")), field.breaks)
         assertEquals(WORDS_START + "Paper boat", field.state.text.text.toString())
     }
 
@@ -160,7 +161,7 @@ class VisualLineFieldStateTest {
         val field = fieldOf("Paper boat", caret = 6)
         field.type { insert(selection.start, "\n") }
         assertEquals(emptyList(), field.written)
-        assertEquals(listOf(TypedEdit(6, 6, "\n")), field.breaks)
+        assertEquals(listOf(Written(6, 6, "\n")), field.breaks)
         assertEquals(WORDS_START + "Paper boat", field.state.text.text.toString())
     }
 
@@ -181,6 +182,39 @@ class VisualLineFieldStateTest {
     }
 
     @Test
+    fun `a chord row’s marks are words while the line is typed into`() {
+        val field = fieldOf("", caret = 0)
+        "[G] - ".forEach { letter -> field.type { insert(selection.start, letter.toString()) } }
+        val row = listOf(
+            ChordProLine.Lyrics.Chord(position = 0, name = "G", isAnnotation = false),
+            ChordProLine.Lyrics.Chord(position = 1, name = "-", isAnnotation = true, isMark = true),
+        )
+        field.state.follow(ChordProLine.Lyrics(text = "   ", chords = row))
+        "oh".forEach { letter -> field.type { insert(selection.start, letter.toString()) } }
+        assertEquals(" - oh", field.state.lyrics.text)
+        assertEquals(listOf("G"), field.state.lyrics.chords.map { it.name })
+        assertEquals(WORDS_START + " - oh", field.state.text.text.toString())
+    }
+
+    @Test
+    fun `a word composed in a field typing has left is handed over once and whole`() {
+        val field = fieldOf("Paper", caret = 5)
+        var ahead = ""
+        // As a touch keyboard composes: the word so far replaced where it still stands, else put in at the caret.
+        var composed: TextRange? = null
+        listOf("H", "He", "Hel").forEach { word ->
+            field.state.text.edit {
+                val at = composed ?: selection
+                replace(at.min, at.max, word)
+                selection = TextRange(at.min + word.length)
+                field.state.typedAhead(this) { ahead = it }
+                composed = TextRange(at.min, at.min + word.length).takeIf { it.max <= length && asCharSequence().substring(it.min, it.max) == word }
+            }
+        }
+        assertEquals("Hel", ahead)
+    }
+
+    @Test
     fun `a run goes on once the line typed is written`() {
         val field = fieldOf("", caret = 0)
         field.type { insert(selection.start, "A") }
@@ -194,9 +228,11 @@ class VisualLineFieldStateTest {
     /** What a field typed into reported. */
     private class Field(val state: VisualLineFieldState) {
         val written = mutableListOf<Written>()
-        val runs = mutableListOf<TypingRun>()
-        val chords = mutableListOf<Chord>()
-        val breaks = mutableListOf<TypedEdit>()
+        val runs = mutableListOf<TypingRun?>()
+
+        /** The chords typed, and whether each was an undo step of its own. */
+        val chords = mutableListOf<Pair<String, Boolean>>()
+        val breaks = mutableListOf<Written>()
         val pastes = mutableListOf<String>()
         var emptied = 0
         var joins = 0
@@ -207,21 +243,18 @@ class VisualLineFieldStateTest {
             state.change(
                 buffer = this,
                 typing = object : LineTyping {
-                    override fun edited(edit: TypedEdit, run: TypingRun) {
+                    override fun edited(edit: ChordProLyricEdit, run: TypingRun?) {
                         written += Written(edit.start, edit.end, edit.words)
+                        chords += edit.chords.map { it.name to (run == null) }
                         runs += run
                     }
 
-                    override fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?) {
-                        chords += Chord(letters, name, isStep = run == null)
-                    }
-
-                    override fun emptied(run: TypingRun) {
+                    override fun emptied(run: TypingRun?) {
                         emptied++
                     }
 
-                    override fun broken(edit: TypedEdit) {
-                        breaks += edit
+                    override fun broken(edit: ChordProLyricEdit) {
+                        breaks += Written(edit.start, edit.end, edit.words)
                     }
 
                     override fun pasted(text: String) {
@@ -236,8 +269,6 @@ class VisualLineFieldStateTest {
             )
         }
     }
-
-    private data class Chord(val letters: TypedEdit, val name: String, val isStep: Boolean)
 
     private data class Written(val start: Int, val end: Int, val words: String)
 

@@ -65,7 +65,7 @@ internal class VisualLineEditing {
     var caret = 0
         private set
 
-    private val ahead = mutableListOf<String>()
+    private var ahead = ""
 
     /** Whether anything is typed into: a line, written or pending, or an item as written. */
     val isTyping get() = line != null || pending != null || source != null
@@ -84,19 +84,19 @@ internal class VisualLineEditing {
 
     private fun startSession() {
         session++
-        ahead.clear()
+        ahead = ""
     }
 
     /**
-     * Keeps [words], typed into the field of a session left for another before the new one's field was there to take them
-     * (Enter and the next line's first letter between two frames), for that field ([takeTypedAhead]).
+     * Keeps [words], all that was typed into the field of a session left for another before the new one's field was there to
+     * take them (Enter and the next line's first letters between two frames), for that field ([takeTypedAhead]).
      */
     fun typedAhead(words: String) {
-        ahead += words
+        ahead = words
     }
 
-    /** What was [typedAhead] of the field of the session going on, each change of it as it was typed, handed over once. */
-    fun takeTypedAhead() = ahead.toList().also { ahead.clear() }
+    /** What was [typedAhead] of the field of the session going on, handed over once. */
+    fun takeTypedAhead() = ahead.also { ahead = "" }
 
     /** Starts typing the item whose first line is [line] as written, its [lineCount] lines in one field. */
     fun startSource(line: Int, lineCount: Int) {
@@ -133,17 +133,16 @@ internal class VisualLineEditing {
     }
 
     /**
-     * The pending line's words now [words]: written by [write] once they hold more than spaces (each line of them, given
-     * the pending line's place, answering the index in the text of the last line it wrote, or null where it wrote none),
+     * The pending line's words now [words], written as [written], a line of it for each of theirs: put into the text by
+     * [write] once there is more than spaces (given the pending line's place and those lines, answering the index in the text of the last line it wrote, or null where it wrote none),
      * typing then going on at the end of the last line written, in the same session where that is the one line typed.
      */
-    fun pendingTyped(words: String, write: (place: PendingLine, lines: List<String>) -> Int?) {
+    fun pendingTyped(words: String, written: List<String>, write: (place: PendingLine, lines: List<String>) -> Int?) {
         val place = pending ?: return
-        if (words.isBlank()) return
-        val lines = words.split('\n')
-        val last = write(place, lines) ?: return
-        val caret = lines.last { it.isNotBlank() }.trimEnd().length
-        if (lines.size == 1) {
+        if (written.all { it.isBlank() }) return
+        val last = write(place, written) ?: return
+        val caret = words.split('\n')[written.indexOfLast { it.isNotBlank() }].trimEnd().length
+        if (written.size == 1) {
             this.caret = caret
             pending = null
             line = last

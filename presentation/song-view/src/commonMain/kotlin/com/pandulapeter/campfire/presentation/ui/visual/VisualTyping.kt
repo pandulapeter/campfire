@@ -13,11 +13,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-/**
- * What typing did to a line's words: the characters from [start] until [end] replaced by [words], standing after the chords
- * at [start] where [isAfterChords] (typed right after one), else before them.
- */
-internal data class TypedEdit(val start: Int, val end: Int, val words: String, val isAfterChords: Boolean = false)
+/** What typing did to a text: the characters from [start] until [end] replaced by [words]. */
+internal data class TypedEdit(val start: Int, val end: Int, val words: String)
 
 /**
  * What typing did to [old] to make it [new], the caret then standing at [caret]: the characters typed just before the

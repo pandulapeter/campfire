@@ -15,10 +15,10 @@ import androidx.compose.foundation.text.input.delete
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextRange
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricEdit
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.songLayout.padLyricsToFitChords
 import com.pandulapeter.campfire.presentation.ui.visual.LineTyping
-import com.pandulapeter.campfire.presentation.ui.visual.TypedEdit
 import com.pandulapeter.campfire.presentation.ui.visual.TypingRun
 import com.pandulapeter.campfire.presentation.ui.visual.VisualLineFieldState
 import kotlin.test.Test
@@ -71,10 +71,9 @@ class PaddedWordsTest {
     }
 
     private object IgnoredTyping : LineTyping {
-        override fun edited(edit: TypedEdit, run: TypingRun) = Unit
-        override fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?) = Unit
-        override fun emptied(run: TypingRun) = Unit
-        override fun broken(edit: TypedEdit) = Unit
+        override fun edited(edit: ChordProLyricEdit, run: TypingRun?) = Unit
+        override fun emptied(run: TypingRun?) = Unit
+        override fun broken(edit: ChordProLyricEdit) = Unit
         override fun pasted(text: String) = Unit
         override fun joined() = Unit
     }

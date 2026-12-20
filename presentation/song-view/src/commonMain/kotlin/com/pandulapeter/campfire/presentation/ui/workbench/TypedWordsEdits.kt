@@ -9,26 +9,26 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
-import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricEdit
 import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
-import com.pandulapeter.campfire.presentation.ui.visual.TypedEdit
+import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
+import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 
-/** [edit] of the words of the line [line] written, one undo step with the edit before it naming the same [merge]. */
-internal fun LaneEdits.wordsEdited(line: Int, edit: TypedEdit, merge: Any?) {
+/** [edit] of the line [line] written, one undo step with the edit before it naming the same [merge]. */
+internal fun LaneEdits.wordsEdited(line: Int, edit: ChordProLyricEdit, merge: Any?) {
     if ('\n' in edit.words) println("Visual line split")
-    changeLineMerged(merge) { current ->
-        ChordProLyricWords.withWordsEdited(ChordProLyricWords.withLineUnbroken(current, line), line, edit.start, edit.end, edit.words, edit.isAfterChords)
-    }
+    if (edit.chords.isNotEmpty()) println("Visual chord added: typed into its line")
+    changeLineMerged(merge) { current -> ChordProLyricWords.withWordsEdited(ChordProLyricWords.withLineUnbroken(current, line), line, edit) }
 }
 
-/**
- * The words of [letters] on the line [line] made the chord [name] standing where they started, one undo step with the edit
- * before it naming the same [merge]. The chord is written first, so that a line of nothing but its name is never blank.
- */
-internal fun LaneEdits.chordTyped(line: Int, letters: TypedEdit, name: String, merge: Any?) {
-    println("Visual chord added: typed into its line")
+/** What was first typed into the pending line at [place] written as its [lines], each as ChordPro: the index of the last one written, if any. */
+internal fun LaneEdits.linesAdded(place: PendingLine, lines: List<String>, merge: Any?): Int? {
+    var written: Int? = null
     changeLineMerged(merge) { current ->
-        val withChord = ChordProLyricChords.withChordAdded(ChordProLyricWords.withLineUnbroken(current, line), line, letters.start, name)
-        ChordProLyricWords.withWordsEdited(withChord, line, letters.start, letters.end, "")
+        val edit = ChordProBlockLines.withLinesAdded(current, place.block, place.before, lines, isChordPro = true)
+        written = edit?.lines?.lastOrNull()
+        edit?.text ?: current
     }
+    if (written != null) println("Visual line added")
+    return written
 }

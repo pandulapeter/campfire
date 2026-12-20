@@ -270,7 +270,6 @@ private fun rememberVisualSongActions(
                 onLineRemoved = edits::lineEmptied,
                 typed = VisualTypedLineActions(
                     onChordAdded = sheets::chordOpenedWhileTyping,
-                    onChordTyped = edits::chordTyped,
                     onSectionSplit = { place, environment, label -> edits.sectionSplit(place.block, place.at, environment, label) },
                     onNoteAdded = { sheets.note = OpenedNote.New(it) },
                     onChangeAdded = { after, setting -> edits.changeAdded(after, setting, currentReading)?.let { sheets.change = it } },
@@ -451,18 +450,6 @@ private fun LaneEdits.partDragged(block: Int, offset: Int) {
 private fun LaneEdits.chordMoved(line: Int, bracket: Int, position: Int) {
     println("Visual chord moved")
     changeLine { current -> ChordProLyricChords.withChordMoved(ChordProLyricWords.withLineUnbroken(current, line), line, bracket, position) }
-}
-
-/** The first words typed into the pending line at [place] written as its [lines]: the index of the last one written, if any. */
-private fun LaneEdits.linesAdded(place: PendingLine, lines: List<String>, merge: Any?): Int? {
-    var written: Int? = null
-    changeLineMerged(merge) { current ->
-        val edit = ChordProBlockLines.withLinesAdded(current, place.block, place.before, lines, isChordPro = false)
-        written = edit?.lines?.lastOrNull()
-        edit?.text ?: current
-    }
-    if (written != null) println("Visual line added")
-    return written
 }
 
 /**

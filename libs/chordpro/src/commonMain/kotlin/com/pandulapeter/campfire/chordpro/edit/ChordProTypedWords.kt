@@ -14,8 +14,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.chordpro.syntax.MarkupSymbols
 
 /**
- * Words typed into a lyric line, written so that the line reads back as the same words and stays a lyric line: a typed
- * bracket is left out (it would write a chord), and a `&` or a `<` is written as itself unless the parser would read a
+ * Words typed into a lyric line, written so that the line reads back as the same words and stays a lyric line: a `&` or a `<` is written as itself unless the parser would read a
  * character reference or a markup tag starting there once the edit is made, where it is written as the reference the
  * parser reads as itself (`&amp;`, `&lt;`). A `&` or a `<` already standing as itself in the line is written that way too
  * where the edit would make it start one (a bare `&` before typed `amp;`), so "Rock & Roll" stays as typed for every
@@ -31,9 +30,8 @@ internal object ChordProTypedWords {
      * a reference ([referenceOf]) for the line to read back as before around the words.
      */
     fun written(line: String, isTaken: BooleanArray, at: Int, words: String): Written {
-        val typed = words.filterNot { it == '[' || it == ']' }
         val wasRead = readAsItself(line)
-        val escapedTyped = BooleanArray(typed.length)
+        val escapedTyped = BooleanArray(words.length)
         val escapedLine = mutableSetOf<Int>()
         val segment = StringBuilder()
         // An index of the line, or -1 - the index of a typed character, for every character of the segment.
@@ -64,19 +62,20 @@ internal object ChordProTypedWords {
             origins += origin
         }
         for (index in 0 until at) if (!isTaken[index]) add(line[index], index)
-        typed.forEachIndexed { index, character -> if (character == '\n') checkSegment() else add(character, -1 - index) }
+        words.forEachIndexed { index, character -> if (character == '\n') checkSegment() else add(character, -1 - index) }
         for (index in at until line.length) if (!isTaken[index]) add(line[index], index)
         checkSegment()
-        val result = StringBuilder(typed.length)
-        typed.forEachIndexed { index, character -> if (escapedTyped[index]) result.append(referenceOf(character)) else result.append(character) }
-        return Written(words = result.toString(), escaped = escapedLine)
+        return Written(
+            characters = words.mapIndexed { index, character -> if (escapedTyped[index]) referenceOf(character) else character.toString() },
+            escaped = escapedLine,
+        )
     }
 
-    /** [words] (line breaks kept) written as a line of their own. */
-    fun escaped(words: String): String = written(line = "", isTaken = BooleanArray(0), at = 0, words = words).words
+    /** [words] (line breaks kept) written as a line of their own, a bracket in them, which would write a chord, left out. */
+    fun escaped(words: String): String = written(line = "", isTaken = BooleanArray(0), at = 0, words = words.filterNot { it == '[' || it == ']' }).characters.joinToString("")
 
-    /** What [written] writes. */
-    class Written(val words: String, val escaped: Set<Int>)
+    /** What [written] writes: each character of the words, and the characters of the line to be written as a reference. */
+    class Written(val characters: List<String>, val escaped: Set<Int>)
 
     /** Which characters of [line] the parser reads as themselves: none inside a reference or a tag. */
     private fun readAsItself(line: String): BooleanArray {

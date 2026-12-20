@@ -27,21 +27,21 @@ class ChordProTypedWordsTest {
 
     @Test
     fun `a line split before a hash sign stays a lyric line`() {
-        val split = ChordProLyricWords.withWordsEdited(song, line = 2, start = 6, end = 6, words = "\n")
+        val split = ChordProLyricWords.withWordsEdited(song, line = 2, ChordProLyricEdit(start = 6, end = 6, words = "\n"))
         assertEquals(listOf("Hello ", "#world"), sung(split))
         assertEquals(1, ChordProSongBlocks.blocksOf(split).size)
     }
 
     @Test
     fun `a line typed to start with a brace never becomes a directive or a recall`() {
-        val typed = ChordProLyricWords.withWordsEdited(song, line = 2, start = 0, end = 13, words = "{chorus}")
+        val typed = ChordProLyricWords.withWordsEdited(song, line = 2, ChordProLyricEdit(start = 0, end = 13, words = "{chorus}"))
         assertEquals(listOf("{chorus}"), sung(typed))
         assertEquals(0, ChordProParser.parse(typed).blocks.count { it is ChordProBlock.ChorusRecall })
     }
 
     @Test
     fun `a backslash typed at a line’s end never joins it with the next`() {
-        val typed = ChordProLyricWords.withWordsEdited(song, line = 2, start = 13, end = 13, words = "\\")
+        val typed = ChordProLyricWords.withWordsEdited(song, line = 2, ChordProLyricEdit(start = 13, end = 13, words = "\\"))
         assertEquals(listOf("Hello #world\\"), sung(typed))
         assertEquals("{end_of_verse}", typed.lines()[3])
     }
@@ -49,14 +49,14 @@ class ChordProTypedWordsTest {
     @Test
     fun `angle brackets and ampersands typed read back as themselves`() {
         listOf("<b>", "a<i>b</i>", "&amp;", "Rock & Roll", "&#35;", "<3", "x > y", "&lt;b&gt;").forEach { words ->
-            val typed = ChordProLyricWords.withWordsEdited(song, line = 2, start = 6, end = 12, words = words)
+            val typed = ChordProLyricWords.withWordsEdited(song, line = 2, ChordProLyricEdit(start = 6, end = 12, words = words))
             assertEquals(listOf("Hello $words"), sung(typed), words)
             assertEquals(emptyList(), ChordProParser.parseLyrics(typed.lines()[2]).formatting, words)
         }
     }
 
     /** [raw], a lyric line, with its words from [start] until [end] replaced by [words], as written. */
-    private fun typed(raw: String, start: Int, end: Int, words: String) = ChordProLyricWords.withWordsEdited("$raw\n", line = 0, start, end, words).removeSuffix("\n")
+    private fun typed(raw: String, start: Int, end: Int, words: String) = ChordProLyricWords.withWordsEdited("$raw\n", line = 0, ChordProLyricEdit(start, end, words)).removeSuffix("\n")
 
     @Test
     fun `an ampersand or a less-than sign that starts nothing is written as itself`() {
@@ -103,21 +103,21 @@ class ChordProTypedWordsTest {
 
     @Test
     fun `a tag completed by a later keystroke is no tag`() {
-        val first = ChordProLyricWords.withWordsEdited(song, line = 2, start = 13, end = 13, words = " <")
-        val second = ChordProLyricWords.withWordsEdited(first, line = 2, start = 15, end = 15, words = "b>")
+        val first = ChordProLyricWords.withWordsEdited(song, line = 2, ChordProLyricEdit(start = 13, end = 13, words = " <"))
+        val second = ChordProLyricWords.withWordsEdited(first, line = 2, ChordProLyricEdit(start = 15, end = 15, words = "b>"))
         assertEquals(listOf("Hello #world <b>"), sung(second))
     }
 
     @Test
     fun `right-to-left and emoji words are written as typed`() {
-        val typed = ChordProLyricWords.withWordsEdited(song, line = 2, start = 6, end = 12, words = "שָׁלוֹם 👍🏽")
+        val typed = ChordProLyricWords.withWordsEdited(song, line = 2, ChordProLyricEdit(start = 6, end = 12, words = "שָׁלוֹם 👍🏽"))
         assertEquals("[G]Hello שָׁלוֹם 👍🏽", typed.lines()[2])
     }
 
     @Test
     fun `a file written with CRLF keeps its line endings`() {
         val crlf = song.replace("\n", "\r\n")
-        val split = ChordProLyricWords.withWordsEdited(crlf, line = 2, start = 6, end = 6, words = "\n")
+        val split = ChordProLyricWords.withWordsEdited(crlf, line = 2, ChordProLyricEdit(start = 6, end = 6, words = "\n"))
         assertEquals("{title: S}\r\n{start_of_verse}\r\n[G]Hello \r\n&#35;world\r\n{end_of_verse}\r\n", split)
     }
 }

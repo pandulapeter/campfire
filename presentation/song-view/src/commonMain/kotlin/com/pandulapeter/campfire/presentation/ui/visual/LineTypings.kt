@@ -9,7 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.visual
 
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricEdit
+import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
 
 /**
  * What the line of the Visual pane at [place] among its part's lines ([readLines]), drawn as [line] (null while it is not
@@ -24,12 +27,12 @@ internal class CurrentLineTyping(
     private val place: LinePlace,
     private val line: SongBlockLine?,
     private val readLines: () -> List<SongBlockLine>,
-    private val words: () -> String,
+    private val lyrics: () -> ChordProLine.Lyrics,
 ) : LineTyping {
 
     private val current: LineTyping?
         get() {
-            editing.pendingNow?.let { return PendingLineTyping(editing, actions, endTyping, it, lineAboveOf(readLines(), place.at), words) }
+            editing.pendingNow?.let { return PendingLineTyping(editing, actions, endTyping, it, lineAboveOf(readLines(), place.at), lyrics) }
             val written = editing.lineNow ?: return null
             val drawn = line?.takeIf { it.line == written }
             return WrittenLineTyping(
@@ -39,17 +42,15 @@ internal class CurrentLineTyping(
                 place = place,
                 line = drawn ?: SongBlockLine(line = written, lyrics = null),
                 joinedTo = drawn?.let { joinedLineOf(readLines(), place.at) },
-                words = words,
+                lyrics = lyrics,
             )
         }
 
-    override fun edited(edit: TypedEdit, run: TypingRun) = current?.edited(edit, run) ?: Unit
+    override fun edited(edit: ChordProLyricEdit, run: TypingRun?) = current?.edited(edit, run) ?: Unit
 
-    override fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?) = current?.chordTyped(letters, name, run) ?: Unit
+    override fun emptied(run: TypingRun?) = current?.emptied(run) ?: Unit
 
-    override fun emptied(run: TypingRun) = current?.emptied(run) ?: Unit
-
-    override fun broken(edit: TypedEdit) = current?.broken(edit) ?: Unit
+    override fun broken(edit: ChordProLyricEdit) = current?.broken(edit) ?: Unit
 
     override fun pasted(text: String) = current?.pasted(text) ?: Unit
 
@@ -59,9 +60,9 @@ internal class CurrentLineTyping(
 /**
  * What a written line of the Visual pane, [line] at [place] among its part's lines, does with what is typed into it: the
  * words written; every word of a line with no chord taken removing it, typing going on in a pending line at its place
- * ([VisualLineEditing.lineEmptied]); Enter at the end of its words starting a pending line after it, at their start
- * (where there are any) one before it, anywhere else splitting it; several lines pasted going after it, typing ending;
- * and Backspace at the start joining it to [joinedTo] ([joinedLineOf]). [words] are the words as typed, which the draft may not hold yet.
+ * ([VisualLineEditing.lineEmptied]); Enter at the end of its words starting a pending line after it (with what was
+ * pasted before it written first), at their start (where there are any) one before it, anywhere else splitting it;
+ * several lines pasted going after it, typing ending; and Backspace at the start joining it to [joinedTo] ([joinedLineOf]). [lyrics] is the line as typed, which the draft may not hold yet.
  */
 internal class WrittenLineTyping(
     private val editing: PartLineEditing,
@@ -70,22 +71,33 @@ internal class WrittenLineTyping(
     private val place: LinePlace,
     private val line: SongBlockLine,
     private val joinedTo: SongBlockLine?,
-    private val words: () -> String,
+    private val lyrics: () -> ChordProLine.Lyrics,
 ) : LineTyping {
 
-    override fun edited(edit: TypedEdit, run: TypingRun) = actions.onWordsEdited(line.line, edit, run)
+    override fun edited(edit: ChordProLyricEdit, run: TypingRun?) = actions.onWordsEdited(line.line, edit, run)
 
-    override fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?) = actions.typed.onChordTyped(line.line, letters, name, run)
-
-    override fun emptied(run: TypingRun) {
+    override fun emptied(run: TypingRun?) {
         if (!editing.lineEmptied { actions.onLineRemoved(place, run) }) endTyping()
     }
 
-    override fun broken(edit: TypedEdit) {
-        val length = words().length
+    override fun broken(edit: ChordProLyricEdit) {
+        val typed = lyrics()
+        val isBreakLast = edit.words.indexOf('\n') == edit.words.lastIndex && edit.chords.none { it.position == edit.words.length }
         when {
-            edit.words == "\n" && edit.start == edit.end && edit.start == length -> editing.startPending(PendingLine(place.block, before = line.lastLine + 1))
-            edit.words == "\n" && edit.start == edit.end && edit.start == 0 -> editing.startPending(PendingLine(place.block, before = line.line))
+            isBreakLast && edit.end == typed.text.length -> {
+                val unbroken = edit.copy(words = edit.words.dropLast(1))
+                val left = ChordProLyricWords.lyricsEdited(typed, unbroken)
+                when {
+                    unbroken.isEmpty -> editing.startPending(PendingLine(place.block, before = line.lastLine + 1))
+                    left.text.isBlank() && left.chords.isEmpty() -> emptied(run = null)
+                    else -> {
+                        actions.onWordsEdited(line.line, unbroken, null)
+                        // The edit has written a continued line on one.
+                        editing.startPending(PendingLine(place.block, before = line.line + 1))
+                    }
+                }
+            }
+            isBreakLast && edit.words.length == 1 && edit.end == 0 -> editing.startPending(PendingLine(place.block, before = line.line))
             else -> {
                 actions.onWordsEdited(line.line, edit, null)
                 editing.start(line.line + edit.words.count { it == '\n' }, edit.words.substringAfterLast('\n').length)
@@ -109,7 +121,7 @@ internal class WrittenLineTyping(
  * What a pending line of the Visual pane at [place] does with what is typed into it ([VisualLineEditing.pendingTyped]): its
  * first words written as a line, typing going on in it; Enter with nothing typed ending typing; several lines pasted
  * going in its place, typing ending; and Backspace at the start
- * going to [lineAbove] ([lineAboveOf]), else ending typing. [words] are the words typed so far.
+ * going to [lineAbove] ([lineAboveOf]), else ending typing. [lyrics] is the line typed so far.
  */
 internal class PendingLineTyping(
     private val editing: PartLineEditing,
@@ -117,19 +129,16 @@ internal class PendingLineTyping(
     private val endTyping: () -> Unit,
     private val place: PendingLine,
     private val lineAbove: SongBlockLine?,
-    private val words: () -> String,
+    private val lyrics: () -> ChordProLine.Lyrics,
 ) : LineTyping {
 
-    override fun edited(edit: TypedEdit, run: TypingRun) = write(words(), run)
+    override fun edited(edit: ChordProLyricEdit, run: TypingRun?) = write(lyrics(), run)
 
-    /** The letters a chord is typed as have written the line already. */
-    override fun chordTyped(letters: TypedEdit, name: String, run: TypingRun?) = Unit
+    override fun emptied(run: TypingRun?) = Unit
 
-    override fun emptied(run: TypingRun) = Unit
-
-    override fun broken(edit: TypedEdit) {
-        val typed = words().replaceRange(edit.start, edit.end, edit.words)
-        if (typed.isBlank()) endTyping() else write(typed, run = null)
+    override fun broken(edit: ChordProLyricEdit) {
+        val typed = ChordProLyricWords.lyricsEdited(lyrics(), edit)
+        if (typed.text.isBlank() && typed.chords.isEmpty()) endTyping() else write(typed, run = null)
     }
 
     override fun pasted(text: String) {
@@ -141,13 +150,18 @@ internal class PendingLineTyping(
         if (!editing.pendingJoined(lineAbove)) endTyping()
     }
 
-    private fun write(typed: String, run: TypingRun?) = editing.pendingTyped(typed) { place, lines ->
-        actions.onLinesAdded(place, lines, run)?.also { written ->
-            // A line is added without the spaces at its end, which a keyboard committing a word with the space after it
-            // has the next word follow.
-            val line = lines.singleOrNull() ?: return@also
-            val end = line.trimEnd().length
-            if (end < line.length) actions.onWordsEdited(written, TypedEdit(end, end, line.substring(end)), run)
+    private fun write(typed: ChordProLine.Lyrics, run: TypingRun?) {
+        val chords = typed.chords.map { ChordProLyricEdit.Chord(position = it.position, name = it.name) }
+        editing.pendingTyped(typed.text, ChordProLyricWords.written(typed.text, chords)) { place, lines ->
+            actions.onLinesAdded(place, lines, run)?.also { written ->
+                // A line is added without the spaces at its end, which a keyboard committing a word with the space after it
+                // has the next word follow.
+                val line = lines.singleOrNull() ?: return@also
+                val end = typed.text.length - (line.length - line.trimEnd().length)
+                if (end < typed.text.length) {
+                    actions.onWordsEdited(written, ChordProLyricEdit(end, end, typed.text.substring(end), chordsBefore = chords.size), run)
+                }
+            }
         }
     }
 }

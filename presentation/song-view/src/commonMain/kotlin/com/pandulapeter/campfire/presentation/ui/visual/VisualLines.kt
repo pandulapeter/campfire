@@ -127,3 +127,10 @@ internal fun lineAcrossOf(typedLines: List<Int>, line: Int, isUp: Boolean): Int?
 
 /** Whether this is a lyric section holding nothing at all: no line, and no comment, tab, picture, or notation either. */
 internal fun SongBlock.isEmptyLyricSection() = isLyricSection && recall == null && lines.isEmpty() && contents.isEmpty()
+
+/** [lyrics] with a chord row's marks put back among its words, as it is while it is typed into. */
+internal fun withMarksAsWords(lyrics: ChordProLine.Lyrics): ChordProLine.Lyrics {
+    val (marks, chords) = lyrics.chords.partition { it.isMark }
+    if (marks.isEmpty()) return lyrics
+    return lyrics.copy(text = marks.fold(lyrics.text) { text, mark -> text.replaceRange(mark.position, mark.position + mark.name.length, mark.name) }, chords = chords)
+}

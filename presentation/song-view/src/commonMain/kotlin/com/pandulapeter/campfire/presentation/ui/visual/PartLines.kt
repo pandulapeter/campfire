@@ -177,7 +177,7 @@ private fun PartLine(
                 notation = notation,
                 styles = styles,
                 editing = editing,
-                typing = { words -> CurrentLineTyping(editing, lineActions, endTyping, place, line, readLines, words) },
+                typing = { typed -> CurrentLineTyping(editing, lineActions, endTyping, place, line, readLines, typed) },
                 edits = line?.let { typedLineEditsOf(editing, actions, endTyping, it, readLines, place, environment, isSplitOffered, metadata) },
                 onChordClicked = lineActions.onChordClicked,
                 onChordMoved = { bracket, position -> line?.let { lineActions.onChordMoved(it.line, bracket, position) } },

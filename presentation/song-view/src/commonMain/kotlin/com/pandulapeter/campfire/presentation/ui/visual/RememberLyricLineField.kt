@@ -86,13 +86,16 @@ internal fun rememberLyricLineField(
     LaunchedEffect(state) {
         focusRequester.requestFocus()
         keyboard?.show()
-        // One change at a time, as two lines at once are a paste, which ends the typing. What follows an Enter is the next
-        // line's.
-        editing.takeTypedAhead().forEach { words ->
-            if (editing.session != session) return@forEach editing.typedAhead(words)
+        // Each line break by itself, as two lines at once are a paste, which ends the typing. What follows an Enter is the
+        // next line's.
+        var ahead = editing.takeTypedAhead().replace("\r\n", "\n").replace('\r', '\n')
+        while (ahead.isNotEmpty()) {
+            val isLeft = editing.session != session
+            val words = if (isLeft) ahead else ahead.substringBefore('\n').ifEmpty { "\n" }
+            ahead = ahead.removePrefix(words)
             state.text.edit {
                 replace(selection.min, selection.max, words)
-                state.change(this, currentTyping, chordOf)
+                if (isLeft) state.typedAhead(this, editing::typedAhead) else state.change(this, currentTyping, chordOf)
             }
         }
     }

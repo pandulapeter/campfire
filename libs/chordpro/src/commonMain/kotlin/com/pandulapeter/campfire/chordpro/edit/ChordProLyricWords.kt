@@ -21,12 +21,12 @@ import com.pandulapeter.campfire.chordpro.syntax.MarkupSymbols
 
 /**
  * The words of a lyric line typed where the line is written, as the editor's Visual pane types them: a range of the
- * line's words ([ChordProLine.Lyrics.text], markup taken out) replaced, a line split where a line break is typed, and a
+ * line's words ([ChordProLine.Lyrics.text], markup taken out) replaced ([ChordProLyricEdit]), a line split where a line break is typed, and a
  * line joined to the one above it. Lines are named as [ChordProLyricChords] names them.
  *
  * Every chord stays over its letters ([positionAfterEdit]): one after the edit moves with the text, one whose letters
  * are taken stays where they were, and words typed where a chord stands go before it, so a word typed up to a chord's
- * syllable never takes the chord. The markup tags and the character references of the line are kept: a tag is never
+ * syllable never takes the chord, unless they were typed after it ([ChordProLyricEdit.chordsBefore]). The markup tags and the character references of the line are kept: a tag is never
  * taken out with the words around it, and words typed where a formatted run ends are formatted with it, while words
  * typed where one starts are not.
  */
@@ -43,36 +43,37 @@ public object ChordProLyricWords {
         else -> start
     }
 
-    /**
-     * [lyrics] with its words from [start] until [end] replaced by [words] (no line break), its chords and formatting
-     * moved with the text ([positionAfterEdit]), as [withWordsEdited] writes it; a chord standing at [start] kept before
-     * the words where [isAfterChords].
-     */
-    public fun lyricsEdited(lyrics: ChordProLine.Lyrics, start: Int, end: Int, words: String, isAfterChords: Boolean = false): ChordProLine.Lyrics {
-        val from = start.coerceIn(0, lyrics.text.length)
-        val to = end.coerceIn(from, lyrics.text.length)
-        val moved = { position: Int -> positionAfterEdit(position, from, to, words.length) }
+    /** [lyrics] (its marks, if any, among its words) with [edit] made, no line break in its words, as [withWordsEdited] writes it. */
+    public fun lyricsEdited(lyrics: ChordProLine.Lyrics, edit: ChordProLyricEdit): ChordProLine.Lyrics {
+        val from = edit.start.coerceIn(0, lyrics.text.length)
+        val to = edit.end.coerceIn(from, lyrics.text.length)
+        val moved = { position: Int -> positionAfterEdit(position, from, to, edit.words.length) }
+        val before = edit.chordsBefore ?: lyrics.chords.count { it.position < to }
         return lyrics.copy(
-            text = lyrics.text.replaceRange(from, to, words),
-            chords = lyrics.chords.map { if (isAfterChords && it.position == from) it else it.copy(position = moved(it.position)) },
+            text = lyrics.text.replaceRange(from, to, edit.words),
+            chords = lyrics.chords.take(before).map { it.copy(position = minOf(it.position, from)) } +
+                edit.chords.map { ChordProLine.Lyrics.Chord(position = from + it.position, name = it.name, isAnnotation = false) } +
+                lyrics.chords.drop(before).map { it.copy(position = moved(it.position)) },
             formatting = lyrics.formatting.map { it.copy(start = moved(it.start), end = moved(it.end)) }.filter { it.end > it.start },
         )
     }
 
     /**
-     * [text] with the words from [start] until [end] of the line [line] replaced by [words]. A line break in [words]
-     * splits the line there, the chords after it going to the new line with their letters. The words are written so that
-     * every line reads them back as typed and stays a lyric line ([ChordProTypedWords]): brackets typed are left out,
-     * since they would write a chord. A chord standing at [start] follows the words, unless they were typed after it
-     * ([isAfterChords]).
+     * [text] with [edit] made of the line [line]. A line break in its words splits the line there, the chords after it
+     * going to the new line with their letters. The words are written so that every line reads them back as typed and
+     * stays a lyric line ([ChordProTypedWords]).
      */
-    public fun withWordsEdited(text: String, line: Int, start: Int, end: Int, words: String, isAfterChords: Boolean = false): String {
+    public fun withWordsEdited(text: String, line: Int, edit: ChordProLyricEdit): String {
         val lines = ChordProLines.splitLines(text)
         val raw = lines.getOrNull(line) ?: return text
-        val edited = editedRaw(raw, start, end, words.replace("\r\n", "\n").replace('\r', '\n'), isAfterChords)
+        val edited = editedRaw(raw, edit)
         if (edited == raw) return text
         return ChordProLines.joinLines(lines.subList(0, line) + edited.split('\n').map(ChordProTypedWords::keptLyric) + lines.subList(line + 1, lines.size), text)
     }
+
+    /** [words] with [chords] among them as a line of its own is written, each line of them where they hold line breaks. */
+    public fun written(words: String, chords: List<ChordProLyricEdit.Chord>): List<String> =
+        editedRaw(raw = "", ChordProLyricEdit(start = 0, end = 0, words = words, chords = chords)).split('\n').map(ChordProTypedWords::keptLyric)
 
     /**
      * [text] with the line [line] joined to the end of the line above it, as a line break taken out; where a blank line
@@ -173,26 +174,26 @@ public object ChordProLyricWords {
     }
 
     /**
-     * [raw] with the words from [start] until [end] replaced by [words]. The line is read as the parser reads it: its
-     * brackets taken out, then its markup. Every character, character reference, or tag of what is left is a piece
-     * standing at a place in the words; the pieces of the range go, never a tag but one whose characters all do, and the words are written where the
-     * last of them ended, else before the first piece at or after [start], so the brackets standing there follow them,
-     * or go before them where [isAfterChords].
+     * [raw] with [edit] made. The line is read as the parser reads it: its brackets taken out, then its markup. Every
+     * character, character reference, or tag of what is left is a piece standing at a place in the words; the pieces of
+     * the range go, never a tag but one whose characters all do, and the words are written where the last of them ended,
+     * else before the first piece at or after the range's start, but never before a chord they go after
+     * ([ChordProLyricEdit.chordsBefore]).
      */
-    private fun editedRaw(raw: String, start: Int, end: Int, words: String, isAfterChords: Boolean): String {
+    private fun editedRaw(raw: String, edit: ChordProLyricEdit): String {
         val lyric = StringBuilder()
-        val brackets = mutableListOf<Pair<Int, String>>()
+        val brackets = mutableListOf<WrittenBracket>()
         var consumed = 0
         ChordProDirectives.brackets(raw).forEach { bracket ->
             lyric.append(raw, consumed, bracket.range.first)
-            brackets += lyric.length to raw.substring(bracket.range)
+            brackets += WrittenBracket(lyric.length, raw.substring(bracket.range), isChord = ChordProMarkup.bracketText(bracket.content).isNotEmpty())
             consumed = bracket.range.last + 1
         }
         lyric.append(raw, consumed, raw.length)
         val written = lyric.toString()
         val stripped = ChordProMarkup.strip(written)
-        val from = start.coerceIn(0, stripped.text.length)
-        val to = end.coerceIn(from, stripped.text.length)
+        val from = edit.start.coerceIn(0, stripped.text.length)
+        val to = edit.end.coerceIn(from, stripped.text.length)
         val isTaken = BooleanArray(written.length)
         var firstAfter = -1
         var lastTakenEnd = -1
@@ -211,22 +212,38 @@ public object ChordProLyricWords {
             }
             index += length
         }
-        val at = when {
+        val place = when {
             lastTakenEnd >= 0 -> lastTakenEnd
             firstAfter >= 0 -> firstAfter
             else -> written.length
         }
-        val typed = ChordProTypedWords.written(written, isTaken, at, words)
+        val before = maxOf(
+            brackets.count { it.at < place },
+            brackets.indices.filter { brackets[it].isChord }.let { chords -> chords.getOrNull(minOf(edit.chordsBefore ?: 0, chords.size) - 1)?.plus(1) } ?: 0,
+        )
+        val at = maxOf(place, brackets.getOrNull(before - 1)?.at ?: 0)
+        val typed = ChordProTypedWords.written(written, isTaken, at, edit.words)
         val result = StringBuilder()
         var next = 0
-        for (place in 0..written.length) {
-            if (place == at && !isAfterChords) result.append(typed.words)
-            while (next < brackets.size && brackets[next].first == place) result.append(brackets[next++].second)
-            if (place == at && isAfterChords) result.append(typed.words)
-            if (place < written.length && !isTaken[place]) {
-                if (place in typed.escaped) result.append(ChordProTypedWords.referenceOf(written[place])) else result.append(written[place])
+        for (piece in 0..written.length) {
+            while (next < before && brackets[next].at == piece) result.append(brackets[next++].raw)
+            if (piece == at) {
+                typed.characters.forEachIndexed { position, character ->
+                    edit.chords.forEach { if (it.position == position) result.append('[').append(it.name).append(']') }
+                    result.append(character)
+                }
+                edit.chords.forEach { if (it.position >= typed.characters.size) result.append('[').append(it.name).append(']') }
+            }
+            while (next < brackets.size && brackets[next].at == piece) result.append(brackets[next++].raw)
+            if (piece < written.length && !isTaken[piece]) {
+                // A bracket nothing closes is a character of the words, which a chord written after it would close.
+                val isClosedByChord = written[piece] == '[' && piece < at && edit.chords.isNotEmpty()
+                if (piece in typed.escaped || isClosedByChord) result.append(ChordProTypedWords.referenceOf(written[piece])) else result.append(written[piece])
             }
         }
         return result.toString()
     }
+
+    /** A bracket of a written line as it is written ([raw]), standing before the character [at] of the line without its brackets; [isChord] where the parser reads a chord or an annotation in it. */
+    private class WrittenBracket(val at: Int, val raw: String, val isChord: Boolean)
 }
