@@ -41,6 +41,7 @@ class PlayingOverridesTest {
     private val songText get() = texts.value.getValue(SONG)
     private var isFileWritable = true
     private var isPreferencesFailing = false
+    private var syncedTransposition: Int? = null
     private var fileFailure: Exception? = null
     private var fileGate: CompletableDeferred<Unit>? = null
 
@@ -385,6 +386,19 @@ class PlayingOverridesTest {
         assertEquals(3, setlists.value.single().entries.single().transposition)
     }
 
+    @Test
+    fun `a held transposition a sync run changes as the save lands follows the store`() = runTest {
+        setlists.value = listOf(setlist(Setlist.Entry(songFileName = SONG, transposition = 2)))
+        val overrides = overrides()
+        settle()
+        syncedTransposition = 4
+        overrides.saveIntoSong(SONG, SETLIST, SongSavePart.PLAYING)
+        settle()
+        syncedTransposition = null
+        assertEquals("{title: Song}\n{tempo: 120}\n[A]One\n", songText)
+        assertEquals(4, overrides.transpositions.value[SONG, SETLIST])
+    }
+
     /** The snackbar's Undo for the last Save to song. */
     private fun undoLastMove() = messages().filterIsInstance<Message.MovedToSongFile>().last().undo()
 
@@ -419,6 +433,8 @@ class PlayingOverridesTest {
             updateSetlist = { fileName, transform ->
                 setlists.value.firstOrNull { it.fileName == fileName }?.let(transform)?.also { updated ->
                     setlists.update { all -> all.map { if (it.fileName == fileName) updated else it } }
+                    // A sync run landing a change of its own to the entry on the same turn.
+                    syncedTransposition?.let { semitones -> setlists.update { all -> all.map { it.copy(entries = it.entries.map { entry -> entry.copy(transposition = semitones) }) } } }
                 }
             },
             messageSink = sink,

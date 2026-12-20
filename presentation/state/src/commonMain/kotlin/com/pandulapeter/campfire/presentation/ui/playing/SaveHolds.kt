@@ -33,17 +33,30 @@ internal class SaveHolds {
     private val _writtenSongs = MutableStateFlow<Map<String, WrittenSong>>(emptyMap())
     val writtenSongs: StateFlow<Map<String, WrittenSong>> = _writtenSongs
 
-    /** Holds the transposition of every place of [values] where it is, until [settle] says what the stores will hold. */
-    fun pin(values: Map<SongPlace, Int>) = _pins.update { pins -> pins + values.mapValues { (_, value) -> Pin(value, isSettling = false) } }
+    /**
+     * Holds the transposition of every place of [values] where it is, until [settle] says what the stores will hold, over
+     * [stored], what the stores held as far as the screens knew.
+     */
+    fun pin(values: Map<SongPlace, Int>, stored: SongOverrides<Int>) = _pins.update { pins ->
+        pins + values.mapValues { (place, value) -> Pin(value, isSettling = false, expected = setOf(wrapTransposition(stored[place] ?: 0))) }
+    }
 
     /** [change] applied to the transposition held at [place], where one is; a step taken while a save holds it. */
     fun change(place: SongPlace, change: (Int) -> Int) = _pins.update { pins ->
         pins[place]?.let { pin -> pins + (place to pin.copy(value = wrapTransposition(change(pin.value)))) } ?: pins
     }
 
-    /** Moves the transposition held at each of [places] by [semitones] and lets it go once the store holds the same. */
+    /**
+     * Moves the transposition held at each of [places] by [semitones] and lets it go once the store holds the same, or
+     * anything but what it held when pinned and what the save wrote there: a sync run's change landing meanwhile is
+     * followed rather than held over for the session.
+     */
     fun settle(places: Set<SongPlace>, semitones: Int) = _pins.update { pins ->
-        pins + places.mapNotNull { place -> pins[place]?.let { place to Pin(wrapTransposition(it.value + semitones), isSettling = true) } }
+        pins + places.mapNotNull { place ->
+            pins[place]?.let { pin ->
+                place to Pin(wrapTransposition(pin.value + semitones), isSettling = true, expected = pin.expected + pin.expected.map { wrapTransposition(it + semitones) })
+            }
+        }
     }
 
     /** Lets go of the transpositions held at [places] at once, for a store that will never hold them. */
@@ -59,7 +72,7 @@ internal class SaveHolds {
     fun start(scope: CoroutineScope, stored: StateFlow<SongOverrides<Int>>, songTexts: StateFlow<Map<String, String>>, songsByFileName: StateFlow<Map<String, Song>>) {
         scope.launch {
             combine(stored, _pins) { stored, pins ->
-                pins.filter { (place, pin) -> pin.isSettling && wrapTransposition(stored[place] ?: 0) == pin.value }.keys
+                pins.filter { (place, pin) -> pin.isSettling && wrapTransposition(stored[place] ?: 0).let { it == pin.value || it !in pin.expected } }.keys
             }.collect { settled -> if (settled.isNotEmpty()) _pins.update { pins -> pins - settled.filter { pins[it]?.isSettling == true }.toSet() } }
         }
         scope.launch {
@@ -81,10 +94,12 @@ internal class SaveHolds {
      * A transposition held on screen.
      *
      * @param isSettling Whether the save has said what the store is going to hold, after which it is let go of once it does.
+     * @param expected What the store may hold while the save is under way: what it held, and what the save writes.
      */
     data class Pin(
         val value: Int,
         val isSettling: Boolean,
+        val expected: Set<Int>,
     )
 }
 

@@ -450,8 +450,9 @@ class PlayingOverrides(
      * nothing held and the failure said.
      */
     private suspend fun moveTranspositions(places: Set<SongPlace>, semitones: Int): Set<SongPlace>? {
-        val shown = holds.over(storedTranspositions.value, holds.pins.value)
-        holds.pin(places.associateWith { wrapTransposition(shown[it] ?: 0) })
+        val stored = storedTranspositions.value
+        val shown = holds.over(stored, holds.pins.value)
+        holds.pin(places.associateWith { wrapTransposition(shown[it] ?: 0) }, stored)
         val moved = mutableSetOf<SongPlace>()
         try {
             places.forEach { place -> if (writeTransposition(place, isArchiveChanged = true) { it + semitones }) moved += place }
