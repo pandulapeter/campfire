@@ -1687,6 +1687,7 @@
     <string name="song_details_album">Альбом</string>
     <string name="song_details_year">Рік</string>
     <string name="song_details_duration">Тривалість</string>
+    <string name="song_details_duration_backing">Тривалість (акомпанемент)</string>
     <string name="song_details_empty">У цьому файлі ще нічого немає.</string>
     <string name="song_details_cut">Ця пісня задовга, щоб показати її тут повністю, тому вона обривається на цьому місці. Сам файл повний, і редактор показує його весь.</string>
     <string name="song_details_no_data">Не вдалося завантажити цю пісню</string>

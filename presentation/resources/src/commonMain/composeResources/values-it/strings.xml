@@ -1627,6 +1627,7 @@
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Anno</string>
     <string name="song_details_duration">Durata</string>
+    <string name="song_details_duration_backing">Durata (base)</string>
     <string name="song_details_empty">Questo file non ha ancora contenuto.</string>
     <string name="song_details_cut">Questa canzone è troppo lunga per essere mostrata intera qui, quindi si ferma a questo punto. Il file è completo e l\'editor lo mostra tutto.</string>
     <string name="song_details_no_data">Impossibile caricare questa canzone</string>

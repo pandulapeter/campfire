@@ -1637,6 +1637,7 @@
     <string name="song_details_album">آلبوم</string>
     <string name="song_details_year">سال</string>
     <string name="song_details_duration">مدت</string>
+    <string name="song_details_duration_backing">مدت (همراهی)</string>
     <string name="song_details_empty">این فایل هنوز محتوایی ندارد.</string>
     <string name="song_details_cut">این آهنگ برای نمایش کامل در اینجا بیش از حد طولانی است، پس در این نقطه متوقف می‌شود. خود فایل کامل است و ویرایشگر همهٔ آن را نشان می‌دهد.</string>
     <string name="song_details_no_data">این آهنگ بارگذاری نشد</string>

@@ -1678,6 +1678,7 @@
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Rok</string>
     <string name="song_details_duration">Czas trwania</string>
+    <string name="song_details_duration_backing">Czas trwania (podkład)</string>
     <string name="song_details_empty">Ten plik nie ma jeszcze treści.</string>
     <string name="song_details_cut">Ta piosenka jest za długa, aby pokazać ją tu w całości, więc urywa się w tym miejscu. Sam plik jest kompletny, a edytor pokazuje go w całości.</string>
     <string name="song_details_no_data">Nie udało się wczytać tej piosenki</string>

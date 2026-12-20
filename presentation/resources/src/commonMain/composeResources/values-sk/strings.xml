@@ -1684,6 +1684,7 @@
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Rok</string>
     <string name="song_details_duration">Dĺžka</string>
+    <string name="song_details_duration_backing">Dĺžka (sprievod)</string>
     <string name="song_details_empty">Tento súbor zatiaľ nemá žiadny obsah.</string>
     <string name="song_details_cut">Táto pieseň je príliš dlhá na to, aby sa tu zobrazila celá, preto na tomto mieste končí. Samotný súbor je úplný a editor ho zobrazuje celý.</string>
     <string name="song_details_no_data">Túto pieseň sa nepodarilo načítať</string>

@@ -1683,6 +1683,7 @@
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Rok</string>
     <string name="song_details_duration">Délka</string>
+    <string name="song_details_duration_backing">Délka (doprovod)</string>
     <string name="song_details_empty">Tento soubor zatím nemá žádný obsah.</string>
     <string name="song_details_cut">Tato píseň je příliš dlouhá na to, aby se tu zobrazila celá, proto v tomto místě končí. Samotný soubor je kompletní a editor ukazuje celý.</string>
     <string name="song_details_no_data">Tuto píseň se nepodařilo načíst</string>

@@ -1626,6 +1626,7 @@
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Év</string>
     <string name="song_details_duration">Hossz</string>
+    <string name="song_details_duration_backing">Hossz (kíséret)</string>
     <string name="song_details_empty">Ez a fájl még üres.</string>
     <string name="song_details_cut">Ez a dal túl hosszú ahhoz, hogy itt egészében megjelenjen, ezért ezen a ponton véget ér. Maga a fájl teljes, és a szerkesztő az egészet mutatja.</string>
     <string name="song_details_no_data">Ezt a dalt nem sikerült betölteni</string>

@@ -1684,6 +1684,7 @@
     <string name="song_details_album">אלבום</string>
     <string name="song_details_year">שנה</string>
     <string name="song_details_duration">משך</string>
+    <string name="song_details_duration_backing">משך (ליווי)</string>
     <string name="song_details_empty">אין עדיין תוכן בקובץ הזה.</string>
     <string name="song_details_cut">השיר הזה ארוך מכדי להציג אותו כאן במלואו, ולכן הוא נעצר בנקודה הזו. הקובץ עצמו שלם, והעורך מציג את כולו.</string>
     <string name="song_details_no_data">לא ניתן היה לטעון את השיר הזה</string>

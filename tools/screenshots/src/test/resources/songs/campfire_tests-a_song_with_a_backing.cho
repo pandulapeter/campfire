@@ -1,0 +1,26 @@
+{title: A Song with a Backing}
+{artist: Campfire Tests}
+{key: C}
+{tempo: 120}
+{time: 4/4}
+
+{start_of_grid: Verse}
+{x_campfire_hidden}
+| C | G | Am | F |
+{end_of_grid}
+
+{start_of_grid: Intro}
+|: C | G :|
+{end_of_grid}
+
+{start_of_verse}
+{x_campfire_over: Verse}
+[C]Every part is [G]played,
+[Am]so the song lasts as [F]long as its band
+{end_of_verse}
+
+{tempo: 60}
+{time: 3/4}
+{start_of_grid: Outro}
+| F | C |
+{end_of_grid}

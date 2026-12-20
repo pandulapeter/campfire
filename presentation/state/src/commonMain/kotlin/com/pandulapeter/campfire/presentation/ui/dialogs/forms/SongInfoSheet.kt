@@ -114,6 +114,8 @@ fun SongInfoSheet(
                 coverArtUrl = metadata.coverArt.takeIf { userPreferences?.isCoverArtEnabled == true },
                 horizontalPadding = 16.dp,
                 editing = editing.takeUnless { isReadOnly },
+                // The library's reading of the file as saved, which says nothing of a draft being typed.
+                backingDuration = song.backingDuration.takeUnless { isDraft },
                 // Each value goes with its feature, and the group with both of them, see SongPlayingDialog.
                 defaults = if (shouldShowChords || shouldShowTempo) {
                     SongDefaults(

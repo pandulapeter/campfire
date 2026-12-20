@@ -1627,6 +1627,7 @@
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Jaar</string>
     <string name="song_details_duration">Duur</string>
+    <string name="song_details_duration_backing">Duur (begeleiding)</string>
     <string name="song_details_empty">Dit bestand heeft nog geen inhoud.</string>
     <string name="song_details_cut">Dit nummer is te lang om hier helemaal te tonen en stopt daarom op dit punt. Het bestand zelf is compleet en de editor toont alles.</string>
     <string name="song_details_no_data">Dit nummer kon niet worden geladen</string>

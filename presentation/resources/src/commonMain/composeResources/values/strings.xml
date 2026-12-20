@@ -1637,6 +1637,7 @@
     <string name="song_details_album">Album</string>
     <string name="song_details_year">Year</string>
     <string name="song_details_duration">Duration</string>
+    <string name="song_details_duration_backing">Duration (backing)</string>
     <string name="song_details_empty">This file has no content yet.</string>
     <string name="song_details_cut">This song is too long to be shown whole here, so it stops at this point. The file itself is complete, and the editor shows all of it.</string>
     <string name="song_details_no_data">This song could not be loaded</string>

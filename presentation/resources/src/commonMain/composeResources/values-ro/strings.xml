@@ -1687,6 +1687,7 @@
     <string name="song_details_album">Album</string>
     <string name="song_details_year">An</string>
     <string name="song_details_duration">Durată</string>
+    <string name="song_details_duration_backing">Durată (acompaniament)</string>
     <string name="song_details_empty">Acest fișier nu are încă niciun conținut.</string>
     <string name="song_details_cut">Acest cântec este prea lung pentru a fi afișat întreg aici, așa că se oprește în acest punct. Fișierul în sine este complet, iar editorul îl arată în întregime.</string>
     <string name="song_details_no_data">Acest cântec nu a putut fi încărcat</string>
