@@ -32,15 +32,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.setlists_move_down
-import com.pandulapeter.campfire.presentation.resources.setlists_move_up
 import com.pandulapeter.campfire.presentation.resources.setlists_reorder
 import com.pandulapeter.campfire.presentation.ui.components.AnimatedVisibilityOnChange
 import com.pandulapeter.campfire.presentation.ui.components.DragHandle
@@ -108,7 +103,6 @@ internal fun LazyGridItemScope.SetlistSongRow(
     val keyboardController = LocalSoftwareKeyboardController.current
     val entry = row.entry
     val key = SetlistItemKey(setlistFileName = setlistWithSongs.setlist.fileName, songFileName = entry.songFileName)
-    // Explicit move actions remain available while browsing; only drag gestures require the mode.
     val canMove = !isPerformanceModeEnabled && setlistWithSongs.canReorder
     val isReorderable = canMove && isReordering && reorderingSetlistFileName == setlistWithSongs.setlist.fileName
     // Above the branch below, which composes the row anew whenever reorder mode starts or ends: a
@@ -130,16 +124,16 @@ internal fun LazyGridItemScope.SetlistSongRow(
             actionsMenuState.open()
         }
     }
-    // The drag written as two steps, for whoever cannot drag: a screen reader, a keyboard. Each is the
-    // same single write a finished drag makes, and a row with nowhere to go in a direction is offered
-    // no step that way.
-    val onMoveUp: (() -> Unit)? = if (canMove && rowIndex > 0) {
-        { setlistsController.reorderSetlist(setlistFileName = setlistWithSongs.setlist.fileName, songFileNames = songFileNames().movedOnePlace(rowIndex, by = -1)) }
-    } else null
-    val onMoveDown: (() -> Unit)? = if (canMove && !isLastRow) {
-        { setlistsController.reorderSetlist(setlistFileName = setlistWithSongs.setlist.fileName, songFileNames = songFileNames().movedOnePlace(rowIndex, by = 1)) }
-    } else null
-    val moveActions = moveActionsSemantics(onMoveUp = onMoveUp, onMoveDown = onMoveDown)
+    val moves = rememberSetlistRowMoves(
+        setlistsController = setlistsController,
+        reorder = reorder,
+        setlistFileName = setlistWithSongs.setlist.fileName,
+        rowIndex = rowIndex,
+        isLastRow = isLastRow,
+        songFileNames = songFileNames,
+        canMove = canMove,
+        isReorderable = isReorderable,
+    )
     val onDragStarted: (Offset) -> Unit = { reorder.onDragStarted(setlistWithSongs.setlist.fileName) }
     // The setlist's own transposition and capo for this song, which is why the same song can be
     // listed in one key here and in another one two setlists down. Remembered as on the songs
@@ -159,7 +153,7 @@ internal fun LazyGridItemScope.SetlistSongRow(
     // draggedListItemContainerColor's own documentation says a list of this size cannot afford.
     val rowContent: @Composable (scope: ReorderableCollectionItemScope?, isBeingDragged: Boolean, itemModifier: Modifier) -> Unit = { scope, isBeingDragged, itemModifier ->
         SetlistRowContent(
-            modifier = itemModifier.then(moveActions).graphicsLayer { alpha = contentAlpha() }.fadingUnderListTop(fade = topFade, cardShape = MaterialTheme.shapes.medium, cardPadding = songCardPadding(rowIndex, columnCount)),
+            modifier = itemModifier.then(moves.accessibilityActions()).graphicsLayer { alpha = contentAlpha() }.fadingUnderListTop(fade = topFade, cardShape = MaterialTheme.shapes.medium, cardPadding = songCardPadding(rowIndex, columnCount)),
             scope = scope,
             isBeingDragged = isBeingDragged,
             isReordering = isReordering,
@@ -180,8 +174,7 @@ internal fun LazyGridItemScope.SetlistSongRow(
             hasActions = hasActions,
             handleVisibility = handleVisibility,
             actionsMenuState = actionsMenuState,
-            onMoveUp = onMoveUp,
-            onMoveDown = onMoveDown,
+            moves = moves,
             onContextClick = onContextClick,
         )
     }
@@ -230,8 +223,7 @@ private fun SetlistRowContent(
     hasActions: Boolean,
     handleVisibility: MutableTransitionState<Boolean>,
     actionsMenuState: OverflowMenuState,
-    onMoveUp: (() -> Unit)?,
-    onMoveDown: (() -> Unit)?,
+    moves: SetlistRowMoves,
     onContextClick: (() -> Unit)?,
 ) {
     val elevation = if (isReordering) {
@@ -267,8 +259,7 @@ private fun SetlistRowContent(
                     Modifier
                 },
                 actionsMenuState = actionsMenuState,
-                onMoveUp = onMoveUp,
-                onMoveDown = onMoveDown,
+                moves = moves,
             )
         }
     }
@@ -300,8 +291,7 @@ private fun SetlistRowActions(
     handleVisibility: MutableTransitionState<Boolean>,
     handleModifier: Modifier,
     actionsMenuState: OverflowMenuState,
-    onMoveUp: (() -> Unit)?,
-    onMoveDown: (() -> Unit)?,
+    moves: SetlistRowMoves,
 ) = AnimatedVisibilityOnChange(
     visible = hasActions,
     enter = fadeIn() + expandHorizontally(),
@@ -329,8 +319,7 @@ private fun SetlistRowActions(
             entry = entry,
             setlistFileName = setlistWithSongs.setlist.fileName,
             isArchived = setlistWithSongs.setlist.isArchived,
-            onMoveUp = onMoveUp,
-            onMoveDown = onMoveDown,
+            moves = moves,
         )
     }
 }
@@ -392,22 +381,6 @@ private fun SetlistEntryCard(
         onContextClick = onContextClick,
         actions = actions,
     )
-}
-
-/**
- * The drag written as two steps, for whoever cannot drag. Merged so that a missing song's row, which has no clickable of
- * its own, is still the one node a screen reader lands on; a present row is merged by its own click handling already.
- */
-@Composable
-private fun moveActionsSemantics(onMoveUp: (() -> Unit)?, onMoveDown: (() -> Unit)?): Modifier {
-    val moveUpLabel = stringResource(Res.string.setlists_move_up)
-    val moveDownLabel = stringResource(Res.string.setlists_move_down)
-    return Modifier.semantics(mergeDescendants = true) {
-        customActions = listOfNotNull(
-            onMoveUp?.let { CustomAccessibilityAction(moveUpLabel) { it(); true } },
-            onMoveDown?.let { CustomAccessibilityAction(moveDownLabel) { it(); true } },
-        )
-    }
 }
 
 /** The library's own `Press` and `LongPress`, but for the list staying still under a finger held still ([detectHeldDrag]). */

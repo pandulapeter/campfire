@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -18,7 +19,10 @@ import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_actions
+import com.pandulapeter.campfire.presentation.resources.setlists_done_reordering
+import com.pandulapeter.campfire.presentation.resources.setlists_move_down
 import com.pandulapeter.campfire.presentation.resources.setlists_reorder
+import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -40,9 +44,25 @@ internal class SetlistReorderDragTest {
     @Test
     fun `a song dragged by a long press and held still leaves the list where it is`() = assertListStaysUnderHeldSong(isLongPress = true)
 
+    @Test
+    fun `a song’s own menu starts reordering its setlist and then offers it no more`() = runAppTest(libraryFiles = libraryFiles) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(titleOf(songFiles.first()), substring = true)).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasContentDescription(string(Res.string.songs_actions)) and hasAnyAncestor(hasText(titleOf(songFiles.first()), substring = true)))
+        val entry = hasText(string(Res.string.setlists_reorder)) and hasClickAction()
+        tap(entry)
+        waitForIdle()
+        onNode(hasContentDescription(string(Res.string.setlists_done_reordering))).assertExists("The setlist is not being reordered.")
+        tap(hasContentDescription(string(Res.string.songs_actions)) and hasAnyAncestor(hasText(titleOf(songFiles.first()), substring = true)))
+        onNode(hasText(string(Res.string.setlists_move_down)) and hasClickAction()).assertExists("The song's menu did not open.")
+        onNode(entry).assertDoesNotExist()
+    }
+
+    private val libraryFiles get() = songFiles.associate { "songs/$it" to "{title: ${titleOf(it)}}\n{artist: Nobody}\n[C]La\n".encodeToByteArray() } +
+        ("setlists/$SETLIST" to """{"title": "A Long Evening", "songs": [${songFiles.joinToString { "{\"file\": \"$it\"}" }}]}""".encodeToByteArray())
+
     private fun assertListStaysUnderHeldSong(isLongPress: Boolean) = runAppTest(
-        libraryFiles = songFiles.associate { "songs/$it" to "{title: ${titleOf(it)}}\n{artist: Nobody}\n[C]La\n".encodeToByteArray() } +
-            ("setlists/$SETLIST" to """{"title": "A Long Evening", "songs": [${songFiles.joinToString { "{\"file\": \"$it\"}" }}]}""".encodeToByteArray()),
+        libraryFiles = libraryFiles,
     ) {
         tap(hasText(string(Res.string.setlists)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasText(titleOf(songFiles.first()), substring = true)).fetchSemanticsNodes().isNotEmpty() }

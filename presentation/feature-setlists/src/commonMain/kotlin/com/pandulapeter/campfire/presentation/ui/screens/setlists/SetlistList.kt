@@ -181,7 +181,7 @@ internal fun SetlistList(
         }
     }
     val cardOptions = SongCardOptions.forSetlists(userPreferences = userPreferences)
-    val reorder = rememberSetlistReorder(listState = listState, setlistsWithSongs = setlistsWithSongs, onReorder = setlistsController::reorderSetlist)
+    val reorder = rememberSetlistReorder(listState = listState, setlistsWithSongs = setlistsWithSongs, onReorder = setlistsController::reorderSetlist, onStart = onReorderingSetlistChanged)
     val filePicker = LocalFilePicker.current
     val coroutineScope = rememberCoroutineScope()
     val rowsCache = rememberSetlistRowsCache(setlistsWithSongs)

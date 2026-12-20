@@ -29,7 +29,8 @@ import sh.calvin.reorderable.rememberReorderableLazyGridState
  * A drag of a setlist's rows: the order they are drawn in while it is in flight ([draggedSetlist]) and the setlist it
  * was started in ([draggingSetlistFileName]), both read through their states so that only what draws them follows a
  * move, and what lifts and sets the row down. One instance lasts as long as the grid's reorderable state does: a new one
- * on every move would be a new parameter of every row and keep each of them from skipping the move.
+ * on every move would be a new parameter of every row and keep each of them from skipping the move. [startReordering]
+ * puts a setlist into its reorder mode, where its rows can be dragged.
  */
 internal class SetlistReorder(
     val reorderableState: ReorderableLazyGridState,
@@ -37,6 +38,7 @@ internal class SetlistReorder(
     private val draggingSetlistFileNameState: State<String?>,
     val onDragStarted: (setlistFileName: String) -> Unit,
     val onDragStopped: () -> Unit,
+    val startReordering: (setlistFileName: String) -> Unit,
 ) {
     val draggedSetlist get() = draggedSetlistState.value
 
@@ -46,12 +48,13 @@ internal class SetlistReorder(
     val isRearranging by derivedStateOf { draggedSetlistState.value != null }
 }
 
-/** The [SetlistReorder] of the setlists screen's grid, writing a finished drag through [onReorder]. */
+/** The [SetlistReorder] of the setlists screen's grid, writing a finished drag through [onReorder], [onStart] starting a setlist's reorder mode. */
 @Composable
 internal fun rememberSetlistReorder(
     listState: LazyGridState,
     setlistsWithSongs: List<SetlistWithSongs>,
     onReorder: (setlistFileName: String, songFileNames: List<String>, onNotWritten: () -> Unit) -> Unit,
+    onStart: (setlistFileName: String) -> Unit,
 ): SetlistReorder {
     // The order the rows are drawn in while a drag is in flight, before any of it has been written down. The
     // reorderable state has to see every move answered in the frame it reports it, and the library is several frames
@@ -69,6 +72,7 @@ internal fun rememberSetlistReorder(
     val latestHapticFeedback = rememberUpdatedState(LocalHapticFeedback.current)
     val latestSetlists = rememberUpdatedState(setlistsWithSongs)
     val latestOnReorder = rememberUpdatedState(onReorder)
+    val latestOnStart = rememberUpdatedState(onStart)
     val reorderableState = rememberReorderableLazyGridState(listState) { from, to ->
         draggedSetlist.value.afterMove(from = SetlistItemKey(from.key as? String), to = SetlistItemKey(to.key as? String), setlists = latestSetlists.value)?.let {
             draggedSetlist.value = it
@@ -106,6 +110,7 @@ internal fun rememberSetlistReorder(
                     latestOnReorder.value(dragged.setlistFileName, dragged.songFileNames) { if (draggedSetlist.value === dragged) draggedSetlist.value = null }
                 }
             },
+            startReordering = { latestOnStart.value(it) },
         )
     }
 }
