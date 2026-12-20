@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -64,5 +66,18 @@ class LineWiseMemoTest {
         memo.of(song, key = 1)
         memo.of(song, key = 2)
         assertEquals(2, rewrites)
+    }
+
+    @Test
+    fun `an accidental sign typed into a lyric line and taken out again is answered as the file conversion would`() {
+        val renderer = testSongRenderer()
+        val toFile = { text: String -> renderer.fileTextOf(text, UserPreferences.Notation.STANDARD) }
+        val memo = LineWiseMemo(toFile)
+        val song = "{title: Mixed}\r\n{x_campfire_style: folk}\r\n[G]Line one\nLine [C]two B\r\nLine three\n"
+        val sharp = song.replace("two B", "two B♯")
+        listOf(song, song.replace("two B", "two Ba"), sharp, song).forEach { text ->
+            // Whether a song spells its chords with signs is read from all of it, so a sign typed anywhere counts.
+            assertEquals(toFile(text), memo.of(text), "Answered wrongly for:\n$text")
+        }
     }
 }
