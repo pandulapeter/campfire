@@ -84,6 +84,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   third fret is not asked about at the first). Not where the answer changes nothing (chords off, the keyboard) or the
   reader is playing (read only mode's performance mode; an archived setlist's song still asks), never in an import
   preview or the editor.
+- **Neither comes up before the screen and the pager are quiet** (tested): making a sheet's window takes longer than a
+  frame, which would be dropped from the slide of the first song a new reader ever opens.
 - A capo just stepped to none is exemplified by the one it was stepped from, so the two cards never read alike.
 - Both have no close button, swipe, or scrim, so a stray tap never puts them away. Only Confirm (or a pick in
   Preferences) marks them answered; one put away without it asks again the next time it matters (once per song, or

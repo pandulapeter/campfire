@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
@@ -32,6 +33,7 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
@@ -39,7 +41,8 @@ import kotlinx.coroutines.withContext
  * reader sees: a song opened (or paged to) with a capo on, or its capo stepped while it is read, to none included. Only
  * once the layout question is behind ([isChordNamesQuestionOwed]), only while this screen is on top with nothing over
  * it, so that it follows that question, What's new, or an import's questions rather than stacking on them. Asked once
- * per song until its Confirm answers it: a sheet put away without it asks again over the next song it matters on.
+ * per song until its Confirm answers it: a sheet put away without it asks again over the next song it matters on. It waits
+ * for the screen and the pager to be quiet, as [AskForSongLayoutOnce] does.
  */
 @Composable
 internal fun AskForChordNamesOnce(
@@ -51,6 +54,7 @@ internal fun AskForChordNamesOnce(
     songRenderer: SongRenderer,
     song: Song?,
     destination: CampfireDestination.SongDetails,
+    isQuiet: () -> Boolean,
 ) {
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     val overrides by playingOverrides.collectAsStateWithLifecycle()
@@ -75,7 +79,7 @@ internal fun AskForChordNamesOnce(
     )
     // The example needs the song's text, which is read as the screen opens: the question waits the few frames that takes.
     val text = song?.let { songTexts[it.fileName] }
-    LaunchedEffect(isOwed, isUncovered, text != null, capo) {
+    LaunchedEffect(song?.fileName, isOwed, isUncovered, text != null, capo) {
         if (!isOwed || !isUncovered || isAskedOverSong || song == null || playback == null || text == null) return@LaunchedEffect
         // A capo stepped from none to the third fret passes the first two: asked at once, the example would be a capo
         // the reader never meant. Each step restarts this effect, so the question waits for the stepper to rest.
@@ -93,6 +97,7 @@ internal fun AskForChordNamesOnce(
                 inferredKey = inferredKeys[song.fileName],
             )
         }
+        snapshotFlow { isQuiet() }.first { it }
         if (dialogHost.showIfNoneIsShown(dialog)) isAskedOverSong = true
     }
 }
