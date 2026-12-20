@@ -89,6 +89,17 @@ internal fun Modifier.appKeyboardShortcuts(viewModel: CampfireViewModel): Modifi
                 KeyEventType.KeyDown -> lastPress.isRepeat = !heldKeys.add(keyEvent.key)
                 KeyEventType.KeyUp -> heldKeys.remove(keyEvent.key)
             }
+            // A menu over a field typed into takes no focus, so the field hears the Escape meant for the menu; passed on,
+            // Android would move the focus out of the field, ending its typing. Taken here first, its repeats and release too.
+            if (keyEvent.key == Key.Escape) {
+                if (keyEvent.type == KeyEventType.KeyDown) {
+                    lastPress.isEscapeClosingMenu = dialogHost.overlayState.closeUnfocusedMenu() || lastPress.isRepeat && lastPress.isEscapeClosingMenu
+                }
+                if (lastPress.isEscapeClosingMenu) {
+                    if (keyEvent.type == KeyEventType.KeyUp) lastPress.isEscapeClosingMenu = false
+                    return@onPreviewKeyEvent true
+                }
+            }
             // Space plays and stops the Backing screen's backing whatever is focused there, so it is taken here, before a
             // focused button reads it as its own press; its release too, which would otherwise press that button.
             if (KeyShortcut.PLAY.matches(keyEvent) && viewModel.isBackingPlayedBySpace()) {
@@ -138,4 +149,7 @@ private class KeyPress {
 
     /** Whether something under the root has the focus, rather than the root itself. */
     var isFocusUnder = false
+
+    /** Whether the Escape held closed a menu that takes no focus, whose release is taken too. */
+    var isEscapeClosingMenu = false
 }

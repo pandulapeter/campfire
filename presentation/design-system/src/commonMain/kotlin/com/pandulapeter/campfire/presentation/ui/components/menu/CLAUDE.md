@@ -24,6 +24,9 @@
 - `OverflowMenu` counts open menus (for the desktop Escape handler outside the composition), and
   `OverflowMenuState.select` runs an entry once per opening: a `DropdownMenu` stays tappable during its exit, so a
   double tap on Export would export twice.
+- **A menu over a field typed into takes no focus** (`isFocusable = false`), so the field keeps its keyboard and its
+  typing: Escape closes it at the app's root before the field hears it (Android moves the focus out on an Escape nobody
+  consumes), and a press outside it, which reaches what is under it too, only closes it, ending no typing.
 - **A dropdown's padding above and below its entries scrolls with them**, so a menu that scrolls is never cut off at a
   blank strip on either edge: Material's own padding, outside its scroll, is placed outside the menu and clipped away.
   A sheet or viewer a screen hosts itself counts itself in as one of the open menus (`CountAsOverlay`).

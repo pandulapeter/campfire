@@ -44,7 +44,8 @@ import androidx.navigationevent.compose.rememberNavigationEventState
  * @param state Whether the menu is open, hoisted only where something other than [button] opens it too.
  * @param isFocusable False for a menu that writes into a text field which is being typed into (the editor's toolbar):
  *   a popup that takes the focus takes it out of the field, which closes the keyboard under the menu on every tap. Such
- *   a menu hears no back press or Escape of its own, so it is closed by a back handler of its own instead.
+ *   a menu hears no back press or Escape of its own, so it is closed by a back handler of its own instead, and by the app's
+ *   root on Escape (`OverlayState.closeUnfocusedMenu`), before the field passes the key on.
  * @param button The button that opens the menu, handed the way to open it.
  * @param content The entries of the menu. Actions that should close it use the handed [OverflowMenuState.select]
  *   helper; choices that keep it open act directly.
@@ -76,9 +77,14 @@ fun OverflowMenu(
         // outside it, or the row it hangs from leaving the list.
         // Keyed on the state it counted into, so that the close goes to the same one even if the app is handed another
         // while the menu is up.
-        DisposableEffect(overlayState) {
+        DisposableEffect(overlayState, isFocusable) {
+            val dismiss = state::dismiss
             overlayState.onMenuOpened()
-            onDispose { overlayState.onMenuClosed() }
+            if (!isFocusable) overlayState.onUnfocusedMenuOpened(dismiss)
+            onDispose {
+                overlayState.onMenuClosed()
+                if (!isFocusable) overlayState.onUnfocusedMenuClosed(dismiss)
+            }
         }
     }
     // Where the menu hangs from, followed only while it is up and read while it is measured, so that a button moving under

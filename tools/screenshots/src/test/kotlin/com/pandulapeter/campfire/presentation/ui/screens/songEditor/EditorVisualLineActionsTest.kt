@@ -24,6 +24,8 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -127,18 +129,32 @@ internal class EditorVisualLineActionsTest {
     @Test
     fun `Escape closes the line’s menu first and only the next one ends the typing`() = runLineActionsTest {
         startTyping(SECOND_LINE)
+        val entry = openLineMenu()
+        typedLine().performKeyInput { pressKey(Key.Escape) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(entry).fetchSemanticsNodes().isEmpty() }
+        waitForIdle()
+        assertEquals(1, onAllNodes(typedField).fetchSemanticsNodes().size, "Escape ended the typing under the open menu.")
+        typedLine().performKeyInput { pressKey(Key.Escape) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+    }
+
+    @Test
+    fun `a press outside the line’s menu only closes the menu`() = runLineActionsTest {
+        startTyping(SECOND_LINE)
+        val entry = openLineMenu()
+        // Below the song, where nothing is drawn: a press there ends the typing once no menu is up.
+        onAllNodes(isRoot()).onFirst().performTouchInput { click(Offset(centerX, bottom - 4f)) }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(entry).fetchSemanticsNodes().isEmpty() }
+        waitForIdle()
+        assertEquals(1, onAllNodes(typedField).fetchSemanticsNodes().size, "The press closing the menu ended the typing.")
+    }
+
+    /** Opens the More menu of the line typed into, answering its Delete line entry. */
+    private fun AppTestScope.openLineMenu(): SemanticsMatcher {
         tap(action(Res.string.backing_bar_more))
         val entry = hasText(string(Res.string.visual_delete_line)) and hasClickAction() and inMenu
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(entry).fetchSemanticsNodes().isNotEmpty() }
-        typedLine().performKeyInput { pressKey(Key.Escape) }
-        waitForIdle()
-        // The line leaves the key to the window, which turns it into the back that closes the menu.
-        assertEquals(1, onAllNodes(typedField).fetchSemanticsNodes().size, "Escape ended the typing under the open menu.")
-        pressBack()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(entry).fetchSemanticsNodes().isEmpty() }
-        waitForIdle()
-        typedLine().performKeyInput { pressKey(Key.Escape) }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isEmpty() }
+        return entry
     }
 
     @Test
