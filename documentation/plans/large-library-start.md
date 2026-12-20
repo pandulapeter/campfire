@@ -9,8 +9,9 @@
 -->
 # Plan: starting with a large library without reading every song first
 
-**Status:** not started. Written on 2026-12-20 against `main` at `bbd89aff34`, from the 86th review's live runs of the
-build at `bef08fa93d`. The first step is a profile, and the only design work before it is the small step 0.
+**Status:** steps 0 to 2 done on 2026-12-20 (branch `perf`, from `main` at `3d5318cea3`): the scan counts as the loading
+page's progress, and the profile found no repeated work to remove. What is left is the choice of step 3, by the figures
+below.
 
 **This reopens a closed entry.** A roadmap entry "Web start with a very large library" was removed on 2026-12-19
 (`5ca9599007`, "measured at under a second for 3,000 songs"), after `3bd76a816f` read each song through the file handle
@@ -37,6 +38,23 @@ each; the OPFS calls counted by wrapping `getFile`, `Blob.arrayBuffer`, and `tex
 
 That is about 0.4 ms a song at 1x and 3.7 ms a song at 6x, on every start, with nothing shown meanwhile. The last read
 ends 0.1 to 1.5 s before the list shows.
+
+**Again on 2026-12-20** (the production build of the `perf` branch, the same laptop, **every core busy with other
+builds throughout**, so the times are high and only comparable within a row; 3,000 songs cycled from the screenshot
+library, covers blocked):
+
+| Library | CPU | Loading screen gone (ms) | `getFile` / `arrayBuffer` | Long tasks / longest / sum (ms) |
+|---|---|---|---|---|
+| 3,000 songs | 1x | 8,096 | 3,001 / 3,000 | 14 / 369 / 1,555 |
+| 3,000 songs | 6x, without / with step 0 | 13,308, 15,100 / 12,791, 18,630 | 3,001 / 3,000 | 20 to 24 / up to 1,345 |
+| 12,000 songs | 20x, without step 0 | 62,428, "Taking longer than usual" at 31,928 | 12,001 / 12,000 | 142 / 4,834 / 31,632 |
+| 12,000 songs | 20x, with step 0 | 38,174, no message | 12,001 / 12,000 | 56 / 995 / 10,358 |
+
+- **One `getFile()` and one `arrayBuffer()` per song**, all from the scan (`readFileScans`), with the songs' covers or
+  without; the 12,344 calls counted above are not reproduced on this build, and no commit between touched the reading.
+  Item 2 of "The start, as read" is therefore not a cost; nothing else lists or reads the songs folder at start.
+- A CPU profile of the 1x start: 5.2 s of its 8.6 s idle (waiting on OPFS and on the busy machine), 0.6 s in the
+  browser's own work; the production Wasm keeps no function names, so the parse's share needs the development build.
 
 **Desktop** (the release app of `bef08fa93d`, the same laptop, 3,000 songs, nothing else running; "Started in" from the
 app's log / the list drawn and settled, in ms from launching the process): 3,578 / 4,738, 3,162 / 4,235, and
@@ -66,12 +84,8 @@ started while the names arrive gained nothing.
    (`SongMappers.toSong`), and hands the list on after the first batch and then each time the list has doubled. It runs
    on `Dispatchers.Default`, which on Kotlin/Wasm is the page's only thread, so parsing competes with drawing. The long
    tasks above (up to 827 ms at 6x) are that.
-2. **About four OPFS calls per file where the scan makes two.** On the web, `listForScan` lists names only and keeps
-   the handles. `readScan` then makes one `getFile()` and one `arrayBuffer()` per file (`OpfsBridge.kt`). The 12,344
-   calls for 3,008 files mean something else reads, or stats, every song again during the start. On OPFS a `list` opens
-   every file (`data/source/local/implementation/CLAUDE.md`, Performance). Candidates to check: a `fileStorage.list(SONGS)`
-   at start (`loadSongFileSizes`, `LibraryFileLocalSourceImpl.loadLibraryFiles` for the pictures), and any start-time
-   reader of every song's text. This is the cheapest win the profile can show.
+2. **Two OPFS calls per file** (`getFile()` and `arrayBuffer()`, from `readScan`), counted again on 2026-12-20; the
+   "about four" of the first count is not reproduced (above).
 3. **The launch screen waits for the whole library when random picks lead the list.** `LaunchState.hasLibraryToShow`
    would uncover the app at the first batch, except here:
 
@@ -82,47 +96,13 @@ started while the names arrive gained nothing.
    Over 20 songs the songs list starts with five random picks (a product rule), drawn only from the whole library
    (`ui/launch/CLAUDE.md`). So with 3,000 songs and the songs list as the first screen, which is the measured case, the
    progressive hand-over of step 1 never shows anything. The whole scan stays behind the loading screen.
-4. **The web's loading page cannot tell a working scan from a hang.** `index.html` offers Retry after 30 s without
-   progress (`SLOW_TIMEOUT = 30000`, `checkProgress` → `showRetry(text.slow)`, whose button runs `location.reload()`).
-   `noteProgress()` is called for downloaded bytes, kept files, and the app's start, never during the library scan. The
-   page is released by `window.campfireReady()`, which the app calls from `onAppReady` (`CampfireWebApp.kt`,
-   `dismissLoadingScreen`). On a phone slower than 4x, a 3,000-song start crosses 30 s, and Retry throws the scan away
-   and starts it again from zero.
+4. **The web's loading page takes each part of the scan as progress** (`window.campfireProgress`, called by
+   `CampfireWebApp.kt` at each hand-over until the app is on screen), so a working scan is never offered Retry; the
+   hand-overs double, so a gap is at most a third of the scan, under the 30 s `SLOW_TIMEOUT` for scans under about 90 s.
 
 ## Steps
 
-### 0. The scan counts as progress (small, no design risk)
-
-Expose the page's `noteProgress` (`window.campfireProgress = noteProgress` beside `campfireReady`) and have the web
-shell (`CampfireWebApp.kt`) call it each time the songs' `DataState` publishes while the launch screen is up. That
-needs no new plumbing below the shell. The scan already publishes after its first batch and at each doubling, so a gap
-is at most a third of the scan, under 30 s for any scan shorter than about 90 s. If the profile finds scans longer than
-that, publish a count per batch instead (a `StateFlow` of songs read, from the repository). A working scan then never
-shows "Taking longer than usual", and a hung one still does after 30 s. Optionally, the page can show the
-count ("Reading songs: 1,200 of 3,000", with grouped digits) once the scan passes a few seconds. That needs its
-sentence in each language block of `index.html`. It is a display choice, to be decided while building.
-Test: the Node page tests (`app/web`). A start that reports progress every few seconds for 40 s never shows the slow
-message, and one that goes quiet for 30 s does.
-
-### 1. Profile (decides everything after it)
-
-- **Web**: a Chrome performance trace of a start with 3,008 songs at 4x, from the production build if its Wasm keeps
-  function names, otherwise from the development build for shares only (its times are not the release's). Answer:
-  the share of listing, `getFile`/`arrayBuffer`, `summarize` and the instrument readings, the lists' filtering, sorting,
-  and grouping, and Compose's first frames. Find who makes the second pair of OPFS calls per file. Find how much of the
-  parsing runs in tasks over 50 ms.
-- **Desktop**: Java Flight Recorder over the release app's start with 3,000 songs, with the same questions, and the
-  demo library's start for the baseline.
-- The library: 3,000 songs made by cycling the demo songs under new names (a throwaway script, never committed). Where
-  the private import corpus is named in `local.properties`, also the longest real songs it holds.
-- Write the figures into this plan, in place of this step.
-
-### 2. Remove repeated work (no design risk)
-
-Whatever the profile shows being done twice per song at start (item 2 above first) is done once, at its cause, with a
-counting test (below). Then measure again at 4x and 6x.
-
-### 3. Then choose, by the figures left
+### Then choose, by the figures left
 
 - **A summary cache of the library**, the only design that makes an unchanged library's start cost nothing per song
   beyond its listing. Each song file's name, size, and date are kept with the `Song` the scan made of it, in one file
@@ -154,20 +134,12 @@ counting test (below). Then measure again at 4x and 6x.
   titled before its file is read); parsing in a Web Worker (Kotlin/Wasm would need a second instance of the whole app
   module, and the previous entry found the worker's sync access handles three times slower).
 
-## Recommendation
-
-Do step 0 now: it is small and removes the one outcome that throws a start away. Then the profile and step 2. Decide
-on the summary cache only if a 3,000-song start at 4x is still several seconds over the demo library's after them.
-
 ## Tests (the proportional cost the `app-review` skill asks for)
 
-- **Counted, on any machine**: `SongLocalSourceImplTest` over a storage that counts its calls. A start of N songs reads
-  each song file once and stats it at most once, so the calls per song do not grow with N (this catches item 2's double
-  read). With the summary cache: a start of an unchanged library reads and parses no song, and one changed file is the
-  only one read.
+- **Counted, on any machine**, with the summary cache: a start of an unchanged library reads and parses no song, and one
+  changed file is the only one read (`SongLocalSourceImplTest` over a storage that counts its calls).
 - **Timed in proportion**: `loadSongs` of 3,008 songs against a sixty-fourth of them, with `assertTakesTimeInProportion`
   (root `CLAUDE.md`, Tests), from `:libs:testing` as a `commonTest` dependency.
-- Step 0's Node page test (above).
 
 ## Product decisions
 

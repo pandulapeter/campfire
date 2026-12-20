@@ -31,8 +31,8 @@ What's planned for Campfire, grouped by area.
 
 - **Starting with a large library**: every start reads and parses every song before the list shows. On the web, 3,000
   songs take 3.0–3.6 s at full speed and 8.6 s and 16.1–16.6 s at 4x and 6x CPU throttling, against 1.8, 2.8, and
-  5.2 s for the demo library. A start slower than 30 s offers a Retry that starts it over. First the scan counts as
-  progress, then a profile. Plan: [large-library-start.md](plans/large-library-start.md)
+  5.2 s for the demo library. The scan now counts as the loading page's progress and reads each song once; what is left
+  is the choice of a summary cache (a stored file). Plan: [large-library-start.md](plans/large-library-start.md)
 - **Typing in very long songs**: on the Visual pane a letter still reads the whole song several times, and a song
   written as one block is composed whole. Measure first, then read each text once. Plan:
   [editor-typing-cost.md](plans/editor-typing-cost.md)
