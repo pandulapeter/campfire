@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.setlists_new_setlist
 import com.pandulapeter.campfire.presentation.resources.settings
 import com.pandulapeter.campfire.presentation.resources.settings_tooltips
@@ -40,6 +41,7 @@ import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 internal class TooltipTest {
@@ -109,6 +111,20 @@ internal class TooltipTest {
         onNodeWithContentDescription(searchName).performMouseInput { enter(center) }
         val tooltip = hasText(searchName, substring = true) and hasText(keys(KeyShortcut.FIND), substring = true)
         waitUntil { onAllNodes(tooltip).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `on a desktop the keys of a navigation item show beside it rather than over the item above`() = runAppTest(
+        window = TestWindow.DESKTOP,
+        platform = ImpersonatedPlatform.WINDOWS,
+    ) {
+        val item = onNode(hasText(string(Res.string.setlists)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+        item.performMouseInput { enter(center) }
+        val tooltip = hasText(keys(KeyShortcut.SCREEN_2), substring = true)
+        waitUntil { onAllNodes(tooltip).fetchSemanticsNodes().isNotEmpty() }
+        val itemBounds = item.fetchSemanticsNode().boundsInWindow
+        val tooltipBounds = onNode(tooltip).fetchSemanticsNode().boundsInWindow
+        assertTrue(tooltipBounds.left >= itemBounds.right, "The tooltip at $tooltipBounds is not beside the item at $itemBounds.")
     }
 
     @Test

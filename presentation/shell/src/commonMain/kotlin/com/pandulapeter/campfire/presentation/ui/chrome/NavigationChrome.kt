@@ -41,6 +41,7 @@ import androidx.compose.material3.WideNavigationRailItemDefaults
 import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -55,7 +56,9 @@ import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_tools
 import com.pandulapeter.campfire.presentation.ui.components.CampfireTooltip
+import com.pandulapeter.campfire.presentation.ui.components.LocalTooltipPlacement
 import com.pandulapeter.campfire.presentation.ui.components.ShrinkToFit
+import com.pandulapeter.campfire.presentation.ui.components.TooltipPlacement
 import com.pandulapeter.campfire.presentation.ui.navigation.screenShortcutOf
 import com.pandulapeter.campfire.presentation.ui.metronome.MetronomeIconBeat
 import com.pandulapeter.campfire.presentation.ui.metronome.rememberMetronomeIconBeat
@@ -164,7 +167,7 @@ internal fun NavigationChrome(
         ) {
             items.forEach { (item, isShown) ->
                 NavigationItemPresence(isShown = isShown) { presence ->
-                    NavigationItemTooltip(Modifier.collapsingNavigationItem(presence = presence, isHorizontal = false), item, destinations) {
+                    NavigationItemTooltip(Modifier.collapsingNavigationItem(presence = presence, isHorizontal = false), item, destinations, TooltipPlacement.END) {
                         WideNavigationRailItem(
                             selected = item.isSelected(currentTopLevelDestination),
                             onClick = { onItemClick(item) },
@@ -194,7 +197,7 @@ internal fun NavigationChrome(
             ) {
                 items.forEach { (item, isShown) ->
                     NavigationItemPresence(isShown = isShown) { presence ->
-                        NavigationItemTooltip(Modifier.collapsingNavigationItem(presence = presence, isHorizontal = false), item, destinations) {
+                        NavigationItemTooltip(Modifier.collapsingNavigationItem(presence = presence, isHorizontal = false), item, destinations, TooltipPlacement.END) {
                             NavigationRailItem(
                                 selected = item.isSelected(currentTopLevelDestination),
                                 onClick = { onItemClick(item) },
@@ -300,6 +303,7 @@ private fun RowScope.BarItem(
  * The keys that select [item] where they work, the item's tooltip ([screenShortcutOf]), and nothing for the Tools
  * item, whose tools are numbered in their button group.
  *
+ * @param placement Beside a rail's item, whose neighbour is right above it.
  * @param hiddenLabel The item's name where it shows only its icon, as the bar's unselected items do; elsewhere the
  *   label it shows already says it.
  */
@@ -308,14 +312,17 @@ private fun NavigationItemTooltip(
     modifier: Modifier,
     item: NavigationBarItem,
     destinations: List<CampfireDestination.TopLevel>,
+    placement: TooltipPlacement = TooltipPlacement.ABOVE,
     hiddenLabel: String? = null,
     content: @Composable () -> Unit,
-) = CampfireTooltip(
-    modifier = modifier,
-    label = hiddenLabel,
-    shortcut = (item as? NavigationBarItem.Destination)?.let { screenShortcutOf(it.destination, destinations) },
-    content = content,
-)
+) = CompositionLocalProvider(LocalTooltipPlacement provides placement) {
+    CampfireTooltip(
+        modifier = modifier,
+        label = hiddenLabel,
+        shortcut = (item as? NavigationBarItem.Destination)?.let { screenShortcutOf(it.destination, destinations) },
+        content = content,
+    )
+}
 
 /** An item's colors, disabled ones being the unselected ones: an item is disabled only while it shrinks away. */
 @Composable

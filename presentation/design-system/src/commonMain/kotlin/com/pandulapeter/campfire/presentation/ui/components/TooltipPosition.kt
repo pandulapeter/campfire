@@ -21,12 +21,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupPositionProvider
 
 /** Which side of its anchor a tooltip prefers; it takes the other where the preferred one has no room inside the safe area. */
-enum class TooltipPlacement { ABOVE, BELOW }
+enum class TooltipPlacement { ABOVE, BELOW, END }
 
 /**
  * The side the tooltips of a surface prefer: [TooltipPlacement.BELOW] inside a dialog, whose anchors are all in its last
- * row with the scrim under them, so that a bubble never covers the dialog's own text; above everywhere else, where the
- * content a control belongs to is under it.
+ * row with the scrim under them, so that a bubble never covers the dialog's own text; [TooltipPlacement.END] in a
+ * navigation rail, whose items are stacked, so that a bubble above one would cover the label of the one before it; above
+ * everywhere else, where the content a control belongs to is under it.
  */
 val LocalTooltipPlacement = staticCompositionLocalOf { TooltipPlacement.ABOVE }
 
@@ -54,6 +55,7 @@ internal fun rememberTooltipPositionProvider(): PopupPositionProvider {
                 popupSize = popupContentSize,
                 spacing = with(density) { TOOLTIP_SPACING.roundToPx() },
                 placement = placement,
+                layoutDirection = layoutDirection,
             )
         }
     }
@@ -61,8 +63,9 @@ internal fun rememberTooltipPositionProvider(): PopupPositionProvider {
 
 /**
  * Where a tooltip of [popupSize] goes: centred on [anchorBounds], [spacing] away from it on the side [placement]
- * prefers, or on the other where it does not fit inside [safeBounds] there, then moved inside [safeBounds]. A tooltip larger than the safe area keeps to its top start corner,
- * so that the start of its text stays readable.
+ * prefers, or on the other where it does not fit inside [safeBounds] there (above, for one that does not fit at the end
+ * side), then moved inside [safeBounds]. A tooltip larger than the safe area keeps to its top start corner, so that the
+ * start of its text stays readable.
  */
 internal fun tooltipPosition(
     anchorBounds: IntRect,
@@ -70,12 +73,20 @@ internal fun tooltipPosition(
     popupSize: IntSize,
     spacing: Int,
     placement: TooltipPlacement,
+    layoutDirection: LayoutDirection,
 ): IntOffset {
+    if (placement == TooltipPlacement.END) {
+        val x = if (layoutDirection == LayoutDirection.Ltr) anchorBounds.right + spacing else anchorBounds.left - spacing - popupSize.width
+        if (x >= safeBounds.left && x + popupSize.width <= safeBounds.right) {
+            val centeredY = anchorBounds.top + (anchorBounds.height - popupSize.height) / 2
+            return IntOffset(x = x, y = centeredY.coerceAtMost(safeBounds.bottom - popupSize.height).coerceAtLeast(safeBounds.top))
+        }
+    }
     val centeredX = anchorBounds.left + (anchorBounds.width - popupSize.width) / 2
     val above = anchorBounds.top - spacing - popupSize.height
     val below = anchorBounds.bottom + spacing
     val y = when (placement) {
-        TooltipPlacement.ABOVE -> if (above >= safeBounds.top) above else below
+        TooltipPlacement.ABOVE, TooltipPlacement.END -> if (above >= safeBounds.top) above else below
         TooltipPlacement.BELOW -> if (below + popupSize.height <= safeBounds.bottom) below else above
     }
     return IntOffset(

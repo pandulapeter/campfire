@@ -33,8 +33,6 @@ What's planned for Campfire, grouped by area.
   composition after the dock's first one, the page is laid out once against the dock's first guess (456 dp against
   528 dp on a phone) and its sections then glide. On `main` today; traced, not fixed, with the likely fixes in
   [sheet-music-cache.md](plans/sheet-music-cache.md) ("Open before landing", 1).
-- **The Backing item's shortcut tooltip covers the Setlists label** on the desktop's navigation rail ("Ctrl+3" drawn
-  over the item above it); seen on Windows by the 86th review, not looked into.
 - **A lyric section written for another instrument still counts as unplayed** where song details decides whether a
   song's backing plays the whole song (`isEverySectionPlayed`), so for such a song the backing button's halo and the
   calculated length are withheld; the length's own check already drops those sections.

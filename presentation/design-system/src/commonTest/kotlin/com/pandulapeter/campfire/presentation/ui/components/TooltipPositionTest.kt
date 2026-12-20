@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.presentation.ui.components
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -26,6 +27,7 @@ class TooltipPositionTest {
         popupSize = popupSize,
         spacing = 4,
         placement = TooltipPlacement.ABOVE,
+        layoutDirection = LayoutDirection.Ltr,
     )
 
     @Test
@@ -57,6 +59,7 @@ class TooltipPositionTest {
             popupSize = IntSize(width = 500, height = 30),
             spacing = 4,
             placement = TooltipPlacement.ABOVE,
+            layoutDirection = LayoutDirection.Ltr,
         )
         assertEquals(20, position.x)
     }
@@ -69,6 +72,7 @@ class TooltipPositionTest {
             popupSize = IntSize(width = 60, height = 30),
             spacing = 4,
             placement = TooltipPlacement.BELOW,
+            layoutDirection = LayoutDirection.Ltr,
         )
         assertEquals(344, position.y)
     }
@@ -81,7 +85,29 @@ class TooltipPositionTest {
             popupSize = IntSize(width = 60, height = 30),
             spacing = 4,
             placement = TooltipPlacement.BELOW,
+            layoutDirection = LayoutDirection.Ltr,
         )
         assertEquals(560 - 4 - 30, position.y)
     }
+
+    @Test
+    fun `a tooltip preferring the end stands beside its anchor on the content’s side`() {
+        val rail = IntRect(left = 60, top = 200, right = 160, bottom = 260)
+        assertEquals(IntOffset(x = 164, y = 215), positionAtEndOf(rail, LayoutDirection.Ltr))
+        assertEquals(IntOffset(x = 136, y = 215), positionAtEndOf(IntRect(left = 240, top = 200, right = 340, bottom = 260), LayoutDirection.Rtl))
+    }
+
+    @Test
+    fun `a tooltip with no room at the end goes above its anchor`() {
+        assertEquals(IntOffset(x = 250, y = 166), positionAtEndOf(IntRect(left = 250, top = 200, right = 350, bottom = 260), LayoutDirection.Ltr))
+    }
+
+    private fun positionAtEndOf(anchorBounds: IntRect, layoutDirection: LayoutDirection) = tooltipPosition(
+        anchorBounds = anchorBounds,
+        safeBounds = safeBounds,
+        popupSize = popupSize,
+        spacing = 4,
+        placement = TooltipPlacement.END,
+        layoutDirection = layoutDirection,
+    )
 }
