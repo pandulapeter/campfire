@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
@@ -163,7 +165,7 @@ class PrintRenderer(
                 val painter = if (decoded != null) decoded[image] else pictures?.previewPainterOf(image)
                 translate(image.x, image.y) {
                     val size = Size(image.width, image.height)
-                    if (painter == null) drawRect(PICTURE_PLACEHOLDER_COLOR, size = size) else with(painter) { draw(size) }
+                    if (painter == null) drawRect(PICTURE_PLACEHOLDER_COLOR, size = size) else with(painter) { draw(size, colorFilter = PREVIEW_GRAYS.takeIf { decoded == null }) }
                 }
             }
             page.boxes.forEach { box -> drawBox(box) }
@@ -323,6 +325,18 @@ private fun String.withSpans(formatting: List<Formatting>): AnnotatedString {
 // keyboard's other pressed keys are mixed from it and white, and lighter than the black of every other dot.
 private val DIAGRAM_ROOT_COLOR = Color(110, 110, 110)
 private val DIAGRAM_MUTED_COLOR = Color(90, 90, 90)
+
+/** The grays of [printGray], so that the preview shows a picture as the file holds it. */
+private val PREVIEW_GRAYS = ColorFilter.colorMatrix(
+    ColorMatrix(
+        floatArrayOf(
+            0.299f, 0.587f, 0.114f, 0f, 0f,
+            0.299f, 0.587f, 0.114f, 0f, 0f,
+            0.299f, 0.587f, 0.114f, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f,
+        ),
+    ),
+)
 
 /** Where a picture that cannot be decoded, or is still being decoded for the preview, stands. */
 private val PICTURE_PLACEHOLDER_COLOR = Color(230, 230, 230)

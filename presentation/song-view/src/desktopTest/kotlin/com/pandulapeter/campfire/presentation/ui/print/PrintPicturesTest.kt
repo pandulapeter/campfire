@@ -29,6 +29,17 @@ import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.toPixelMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** A PDF page holding a photo, and one holding a missing picture's sentence, rasterized and encoded for real. */
 internal class PrintPicturesTest {
@@ -67,6 +78,33 @@ internal class PrintPicturesTest {
         val row = (10 + 32) * 3 * 900
         val shades = (30 until 30 + 256 * 3).map { photoPixels[row + it].toInt() and 255 }.toSet()
         assertTrue(shades.size > 100, "The photo printed in only ${shades.size} shades.")
+    }
+
+    @Test fun `the preview shows a colour photo in the grays the file holds`() = runBlocking {
+        val red = ByteArrayOutputStream().also { output ->
+            ImageIO.write(BufferedImage(256, 64, BufferedImage.TYPE_INT_RGB).apply { for (y in 0 until 64) for (x in 0 until 256) setRGB(x, y, Color.RED.rgb) }, "png", output)
+        }.toByteArray()
+        val pictures = PrintPictures(Library(mapOf("photo.png" to red)), PlatformContext.INSTANCE, CoroutineScope(coroutineContext + Job()))
+        val renderer = PrintRenderer(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr), pictures = pictures)
+        val page = PrintPage(texts = emptyList(), images = listOf(PrintImage("photo.png", x = 10f, y = 10f, width = 256f, height = 64f)))
+        val expected = printGray(Color.RED.rgb)
+        // The photo is decoded beside the first draws, a pale box standing in its place until it is.
+        withTimeout(10_000) {
+            while (true) {
+                val shown = previewPixel(renderer, page)
+                val channels = listOf(shown.red, shown.green, shown.blue).map { (it * 255).roundToInt() }
+                if (channels.all { abs(it - expected) <= 1 }) break
+                assertTrue(channels.distinct().size == 1, "The preview showed the photo in colour: $channels.")
+                delay(20)
+            }
+        }
+    }
+
+    /** The pixel in the middle of the picture of [page] as the preview draws it. */
+    private fun previewPixel(renderer: PrintRenderer, page: PrintPage): androidx.compose.ui.graphics.Color {
+        val bitmap = ImageBitmap(300, 100)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(300f, 100f)) { renderer.draw(this, page, scale = 1f) }
+        return bitmap.toPixelMap()[138, 42]
     }
 
     private fun imageStreams(bytes: ByteArray): List<ByteArray> {
