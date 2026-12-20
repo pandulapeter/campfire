@@ -32,13 +32,19 @@ internal object PasteboardHtml {
 
     /**
      * The first item's text and HTML as [clipboardTextOf] answers them, read in one access (`items`), since each access
-     * may ask Allow Paste; nothing back is the user's no, and null.
+     * may ask Allow Paste; null for the user's no.
      */
-    fun read(pasteboard: UIPasteboard): ClipboardText? {
-        val item = pasteboard.items.firstOrNull() as? Map<*, *> ?: return null
+    fun read(pasteboard: UIPasteboard) = (pasteboard.items.firstOrNull() as? Map<*, *>)?.let(::read)
+
+    /**
+     * [read] of the pasteboard's first [item]. After the user's no it is still there with its contents left out, so one
+     * with neither text nor HTML is a refusal: the pasteboard said it had them before anything was read.
+     */
+    internal fun read(item: Map<*, *>): ClipboardText? {
         val html = item[HTML]?.let(::textOf) ?: WEB_ARCHIVES.firstNotNullOfOrNull { type -> (item[type] as? NSData)?.let(::webArchiveHtml) }
         val text = TEXTS.firstNotNullOfOrNull { type -> item[type]?.let(::textOf) }
             ?: UTF16_TEXTS.firstNotNullOfOrNull { type -> item[type]?.let { textOf(it, NSUTF16StringEncoding) } }
+        if (text == null && html == null) return null
         return clipboardTextOf(text = text, html = html)
     }
 

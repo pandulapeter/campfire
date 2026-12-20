@@ -164,7 +164,7 @@ fun Messages(
             val result = places.showSnackbar(
                 message = text,
                 actionLabel = actionLabel,
-                duration = if (actionLabel != null || '\n' in text) SnackbarDuration.Long else SnackbarDuration.Short,
+                duration = if (actionLabel != null || '\n' in text || head.value is Message.ClipboardRefused) SnackbarDuration.Long else SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) {
                 when {
