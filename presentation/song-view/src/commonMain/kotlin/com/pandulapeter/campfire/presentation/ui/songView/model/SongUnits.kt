@@ -199,6 +199,8 @@ internal fun sectionKeysOf(sections: List<RenderSection>): List<SectionKey> {
             // would trade keys on a step, each gliding to where the other stood.
             is RenderSection.KeyChange -> RenderSection.KeyChange::class
             is RenderSection.Comment -> RenderSection.Comment::class
+            // What it says changes once a tune of the song is heard, which is the same card saying it.
+            is RenderSection.BackingOffer -> RenderSection.BackingOffer::class
             else -> section
         }
         val occurrence = (occurrences[identity] ?: 0) + 1
