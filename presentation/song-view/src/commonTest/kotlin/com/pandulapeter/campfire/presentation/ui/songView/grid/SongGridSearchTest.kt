@@ -164,4 +164,33 @@ class SongGridSearchTest {
         val decided = search(sections, spec(availableHeight = 500, endInset = 50, turnsByColumn = true)).decide(settledWidth = 1_000)
         assertFalse(decided.grid.isStrip)
     }
+
+    private fun columnWidthsOf(sections: List<List<List<Int>>>, spec: SongGridSpec, width: Int) =
+        search(sections, spec).let { it.sectionWidthsOf(it.decide(settledWidth = width), layoutWidth = width).columnWidths.toList() }
+
+    @Test
+    fun `a line of lyrics wider than a readable column gets a column as wide as it where the width has the room`() {
+        val sections = song(count = 2, lines = 3, lineWidth = 700)
+        assertTrue(columnWidthsOf(sections, spec(), width = 1_000).all { it == 700 })
+        // With no room for it the column is what the width leaves, as before.
+        assertTrue(columnWidthsOf(sections, spec(), width = 600).all { it == 600 })
+    }
+
+    @Test
+    fun `a song of lines no wider than a readable column keeps readable columns on any width`() {
+        val sections = song(count = 2, lines = 3, lineWidth = 500)
+        assertTrue(columnWidthsOf(sections, spec(), width = 3_000).all { it <= 560 })
+    }
+
+    @Test
+    fun `a line too long to be read across wraps at the widest column`() {
+        val sections = song(count = 2, lines = 3, lineWidth = 5_000)
+        assertTrue(columnWidthsOf(sections, spec(), width = 3_000).all { it == 840 })
+    }
+
+    @Test
+    fun `a song that is never cut keeps readable columns whatever its lines are`() {
+        val sections = song(count = 2, lines = 3, lineWidth = 700)
+        assertTrue(columnWidthsOf(sections, spec(canCutSections = false), width = 1_000).all { it == 560 })
+    }
 }

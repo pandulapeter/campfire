@@ -15,7 +15,9 @@ Pure, over measurements; the layout only measures and places. Pedal reading driv
 the step keys, fewest pages first.
 
 - **Fewest (widest) columns that fit the song in one row**, else the fewest that fit it in several, from intrinsic
-  heights. Column width 384–560dp scaled by `fontScale` (288dp narrow). Columns narrow to their widest content, but a
+  heights. Column width 384–560dp scaled by `fontScale` (288dp narrow), and up to 840dp for a song whose widest lyric
+  line needs it, so a smaller text brings a long line onto one row; never where nothing is cut (the Visual pane's
+  column would move as its longest line is typed). Columns narrow to their widest content, but a
   row is centered by the widths its columns were given, since where lines wrap jumps as the text grows and would move
   the columns sideways. A row of fewer columns (the last page) starts at the fullest row's start edge.
 - **Several counts fit one row → the most even fill**; more columns only by a margin and wrapping no more lines.

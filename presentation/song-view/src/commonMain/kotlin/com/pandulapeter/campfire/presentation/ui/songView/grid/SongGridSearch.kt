@@ -59,7 +59,9 @@ internal data class SongGridSpec(
  * rows stepped through one at a time (see [searchColumnCount]). Songs that do not fit no matter what get as many
  * columns as the width allows in each row. Column widths stay between
  * [minColumnWidth] and [maxColumnWidth] and the whole block is centered, so a short
- * song does not end up as one screen-wide column of short lines. Within it a row narrower than the widest one is
+ * song does not end up as one screen-wide column of short lines; only a song with a line of lyrics wider than that gets
+ * columns as wide as the line wherever the width has the room, up to half as wide again ([WIDEST_COLUMN_WIDTH_PERCENT]), so that a line
+ * is never wrapped beside empty space it would have fitted. Within it a row narrower than the widest one is
  * centered too, a row of a single column included.
  *
  * What it places are the chunks of [units]: every section whole, or as the chunks it may be cut into, which follow each
@@ -102,7 +104,6 @@ internal class SongGridSearch(
     private val columnGapPx = spec.columnGap
     private val sectionGapPx = spec.sectionGap
     private val rowGapPx = spec.rowGap
-    private val maxColumnWidthPx = spec.maxColumnWidth
     private val availableHeightPx = spec.availableHeight
     private val maxRowHeightPx = spec.maxRowHeight
     private val endInsetPx = spec.endInset
@@ -121,9 +122,27 @@ internal class SongGridSearch(
     } else {
         maxOf(widthColumnCountFor(totalWidth), (totalWidth + columnGapPx) / (spec.narrowColumnWidth + columnGapPx))
     }
-    private fun columnWidthFor(totalWidth: Int, columnCount: Int) = ((totalWidth - columnGapPx * (columnCount - 1)) / columnCount).coerceIn(0, maxColumnWidthPx)
+    private fun columnWidthFor(totalWidth: Int, columnCount: Int): Int {
+        val share = ((totalWidth - columnGapPx * (columnCount - 1)) / columnCount).coerceAtLeast(0)
+        // The song's own limit is only asked for by a share past the readable one, since it takes the width of every line.
+        return if (share <= spec.maxColumnWidth) share else share.coerceAtMost(maxColumnWidthPx)
+    }
     private fun unitsOf(section: Int) = units.sectionStarts[section] until units.sectionStarts[section + 1]
     fun maxWidthOf(unit: Int) = metrics.maxWidth(unit)
+
+    // The widest a column of this song may be: the widest readable one, or as wide as the song's widest line of lyrics
+    // where that is wider, so that shrinking the text brings a long line onto one row rather than narrowing the column
+    // with it. Never past half as wide again, some hundred letters, past which a line is prose and wraps like it (a song
+    // pasted without its line breaks is one line), and never where nothing is cut either (the editor's Visual pane, a
+    // songbook): a column there would move sideways as its longest line is typed.
+    private val maxColumnWidthPx by lazy(LazyThreadSafetyMode.NONE) {
+        if (!spec.canCutSections || sectionCount > MAX_CUT_SECTION_COUNT) {
+            spec.maxColumnWidth
+        } else {
+            val widestLine = (0 until unitCount).maxOfOrNull { if (units.lineCount[it] > 0) maxWidthOf(it) else 0 } ?: 0
+            widestLine.coerceIn(spec.maxColumnWidth, spec.maxColumnWidth * WIDEST_COLUMN_WIDTH_PERCENT / 100)
+        }
+    }
 
     // Asked for by every unit of a section at every width tried, so each is worked out once, when first asked for: over
     // the section's units every time, a section of a whole song would cost its length squared.
@@ -453,3 +472,6 @@ private class SegmentLayout(
     /** Whether the song is read whole, with nothing to step through. */
     fun isReadWithoutStepping() = isReadWithoutStepping(searched.fits, searched.grid.pageCount)
 }
+
+/** How wide a column may grow for a line of lyrics wider than the widest readable column, in percents of that one. */
+private const val WIDEST_COLUMN_WIDTH_PERCENT = 150
