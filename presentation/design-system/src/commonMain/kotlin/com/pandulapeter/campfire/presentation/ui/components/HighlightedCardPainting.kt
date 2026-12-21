@@ -69,7 +69,7 @@ internal data class HighlightedCardLayout(
  * The words take most of a phone's card, which leaves the painting a corner, and a column as wide as the website's band
  * gives them on a wider one, which leaves it a strip. A card narrower than a phone's, as in a dialog, gives them more of
  * itself, or its button would wrap and the words stack up tall. The painting starts a little under the words' end padding and
- * fades in over half its width at most, so the words never stand on the painting itself.
+ * fades in over three quarters of its width at most, so the words never stand on the painting itself.
  */
 internal fun highlightedCardLayout(width: Dp): HighlightedCardLayout {
     val textWidth = if (width < NARROW_CARD_WIDTH) {
@@ -81,7 +81,7 @@ internal fun highlightedCardLayout(width: Dp): HighlightedCardLayout {
     return HighlightedCardLayout(
         textWidth = textWidth,
         paintingStart = paintingStart,
-        fade = minOf((width - paintingStart) * 0.5f, MAX_FADE),
+        fade = minOf((width - paintingStart) * 0.75f, MAX_FADE),
     )
 }
 
