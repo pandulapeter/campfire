@@ -28,13 +28,15 @@
   typing: Escape closes it at the app's root before the field hears it (Android moves the focus out on an Escape nobody
   consumes), and a press outside it, which reaches what is under it too, only closes it, ending no typing.
 - **A dropdown's padding above and below its entries scrolls with them**, so a menu that scrolls is never cut off at a
-  blank strip on either edge: Material's own padding, outside its scroll, is placed outside the menu and clipped away.
-  A sheet or viewer a screen hosts itself counts itself in as one of the open menus (`CountAsOverlay`).
-- A dropdown is bounded by the window less the system bars and keyboard (`PopupRoom`), resolved once in `CampfireApp` as
-  its own local (`OverlayState` outlives an Android activity; the insets belong to its view), read only while measured,
-  so no closed menu resolves insets and a resize recomposes nothing. It is also no taller than the larger side of its
-  button (`anchoredMenuHeightPx`), where it scrolls: Material centres one that fits neither side over the button itself
-  (a short window with the keyboard up), and Android never places a popup again for the keyboard alone.
+  blank strip on either edge: the menu is drawn here (`MenuDropdown`, in Material's `DropdownMenuPopup`), the padding
+  inside its scroll. A sheet or viewer a screen hosts itself counts itself in as one of the open menus (`CountAsOverlay`).
+- **A dropdown picks its own side** (`MenuPositionProvider`, `menuPlacement`): below its button where it fits above the
+  keyboard (or the bottom inset), else above, else on the larger side, cut to it and scrolling; over the button only
+  where neither side has room for an entry. Material's placing measures the window without the keyboard on iOS and
+  put a menu under a field typed into behind it. The room is `PopupRoom`'s (the window less the system bars and
+  keyboard), resolved once in `CampfireApp` as its own local (`OverlayState` outlives an Android activity; the insets
+  belong to its view), read only while measured, so no closed menu resolves insets and a resize recomposes nothing.
+  Across, Material's own placing stands. The arrow keys walk a focusable menu's entries from a focus target it takes.
 - **Every menu and dropdown is an `OverflowMenu`** (no other `DropdownMenu`), since each one registers itself with
   `LocalMenuTour` while composed, which is how the screen tour (`ScreenTour`) finds every menu to open. Provided only by
   the tour; null otherwise.
