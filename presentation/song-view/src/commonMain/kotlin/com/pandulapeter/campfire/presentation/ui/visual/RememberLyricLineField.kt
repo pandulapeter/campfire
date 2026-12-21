@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.chart.typedChordOf
@@ -53,7 +54,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LyricLineField
  * followed, its chords drawn in [notation]): focused with the keyboard up as it opens, the caret where the line was selected, and kept above the keyboard
  * ([rememberKeptAboveKeyboard]). Typing ends as the field
  * loses the focus: at a press anywhere outside the line (`OverlayState`'s value typing, which also keeps the page's own
- * keys from the letters typed), at Escape, and as a touch keyboard is put away, since a field left focused with nothing
+ * keys from the letters typed), at Escape, and as a touch keyboard is put away ([FieldKeyboard]), since a field left focused with nothing
  * to type with would keep its caret. The focus goes to the editor's own target ([rememberTypingEnd]), so its keys are
  * heard again. What is typed goes to [typing]. The line's actions under it ([row], null while none stand there) count
  * as the line for both the press and the keyboard; their keys ([LINE_SHORTCUTS]: Chord, Move up and down, a new section
@@ -113,9 +114,10 @@ internal fun rememberLyricLineField(
     val ime = WindowInsets.ime
     val density = LocalDensity.current
     val isImeVisible by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
-    var hasImeBeenVisible by remember(state) { mutableStateOf(false) }
-    LaunchedEffect(isImeVisible) {
-        if (isImeVisible) hasImeBeenVisible = true else if (hasImeBeenVisible) endTyping()
+    val isWindowFocused = LocalWindowInfo.current.isWindowFocused
+    val fieldKeyboard = remember(state) { FieldKeyboard() }
+    LaunchedEffect(fieldKeyboard, isImeVisible, isWindowFocused) {
+        if (fieldKeyboard.onChanged(isVisible = isImeVisible, isWindowFocused = isWindowFocused)) endTyping()
     }
     val currentOnShortcut by rememberUpdatedState(onShortcut)
     val currentOnArrow by rememberUpdatedState(onArrow)
