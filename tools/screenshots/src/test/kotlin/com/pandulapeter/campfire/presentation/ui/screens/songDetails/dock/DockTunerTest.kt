@@ -42,6 +42,7 @@ import com.pandulapeter.campfire.screenshots.openPlayingSheet
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import com.pandulapeter.campfire.tuner.api.model.TunerListening
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -132,6 +133,21 @@ internal class DockTunerTest {
     }
 
     @Test
+    fun `without a card the tuner sheet changes the instrument and listens again once its sheet closes`() = runAppTest(
+        extraPreferences = mapOf("areChordDiagramsEnabled" to JsonPrimitive(false), "isDockTunerEnabled" to JsonPrimitive(false)),
+    ) {
+        openSong()
+        waitForIdle()
+        assertMenuTuner(isThere = true)
+        tap(hasText(string(Res.string.tuner)) and hasClickAction())
+        waitUntil { isTunerListening() }
+        tap(hasText(string(Res.string.instrument_guitar)) and hasClickAction())
+        waitUntil { viewModel.dialogHost.visibleDialog.value is DialogType.Instrument && !isTunerListening() }
+        pressBack()
+        waitUntil { viewModel.dialogHost.visibleDialog.value is DialogType.Tuner && isTunerListening() }
+    }
+
+    @Test
     fun `a wide window's side panel has the tuner in its instrument card`() = runAppTest(window = TestWindow.DESKTOP) {
         openSong()
         waitForIdle()
@@ -212,6 +228,8 @@ internal class DockTunerTest {
         tap(hasContentDescription(string(Res.string.songs_actions)))
         assertMenuOrder(Res.string.settings_preferences, Res.string.tuner, Res.string.song_details_song_info)
     }
+
+    private fun AppTestScope.isTunerListening() = viewModel.tunerController.tunerState.value.listening is TunerListening.Hearing
 
     /** Asserts that the open menu lists the entries named by [titles] one right after the other, in that order. */
     private fun AppTestScope.assertMenuOrder(vararg titles: StringResource) {

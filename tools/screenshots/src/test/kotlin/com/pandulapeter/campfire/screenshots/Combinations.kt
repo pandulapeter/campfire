@@ -70,5 +70,7 @@ internal fun AppTestScope.show(preferences: UserPreferences, textScale: Float) {
     // Apart from the rest, as Settings writes it, and never synced with them: `ApplyLanguagePreference` writes state as it
     // is composed, for which Compose forgets what else changed in that frame inside a subcomposition, the navigation's.
     update { it.copy(language = preferences.language) }
-    update { preferences }
+    // The app's own notes, neither of them varied, are kept: it may write one more while this is awaited (the count of a
+    // song just opened, the tuner's of having asked for the microphone, which waits for its settings to hold still).
+    update { preferences.copy(songOpens = it.songOpens, tunerSettings = it.tunerSettings) }
 }

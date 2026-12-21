@@ -43,7 +43,7 @@ class SoundLifetimeTest {
             stopTuner = { tunerStops++ },
             stopPhrase = { phraseStops++ },
             coverSound = { coverings += it },
-            dismissTunerSheet = { dialogHost.dismissSheet(DialogType.Tuner) },
+            dismissTunerSheet = { dialogHost.dismissWithDialogsOver(DialogType.Tuner) },
         )
         dialogHost.addBeforeDialogChange(soundLifetime::onBeforeDialogChange)
         val navigator = Navigator(
@@ -136,6 +136,18 @@ class SoundLifetimeTest {
         navigator.updateBackStack { add(song()) }
         assertEquals(null, dialogHost.visibleDialog.value)
         assertEquals(true, tunerStops > tunerStopsWhileOpen)
+    }
+
+    @Test
+    fun `another song arriving on top closes the tuner sheet under its instrument’s choices too`() = runTest {
+        val (navigator, dialogHost) = soundLifetime(backgroundScope)
+        navigator.updateBackStack { add(song()) }
+        dialogHost.showDialog(DialogType.Tuner)
+        val tunerStopsWhileOpen = tunerStops
+        dialogHost.showDialog(DialogType.Instrument)
+        assertEquals(tunerStopsWhileOpen + 1, tunerStops)
+        navigator.updateBackStack { add(song()) }
+        assertEquals(emptyList(), dialogHost.openDialogs.value)
     }
 
     @Test

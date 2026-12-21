@@ -76,7 +76,8 @@ and drives it like a user, through Compose's
 - **Combinations of settings** (`SongDetailsCombinationsTest`, `MainScreensCombinationsTest`): every pair of values of two
   settings is met once, so a new preference goes into `songDetailsSettings` or `mainScreensSettings`, or into
   `unvariedPreferences` with the reason (`PreferencesClassedTest` fails until it does), and three settings deciding one
-  thing together into `songDetailsCombinations`. `CAMPFIRE_COMBINATION=<number>` runs a failed one alone.
+  thing together into `songDetailsCombinations`, where the dock's switches are in every combination. An expectation says
+  what a player must be able to reach, never the condition the screen itself is drawn by, which would agree with a hole. `CAMPFIRE_COMBINATION=<number>` runs a failed one alone.
 - **Assert what a user sees or what lands on disk**: semantics found by text read from the resources (`string`,
   `pluralString`, never typed English) or the library folder, or pixels where semantics cannot tell. Never the view
   model's fields; a test that would fail after a correct rewrite of the screen is the wrong test. The ways to a screen

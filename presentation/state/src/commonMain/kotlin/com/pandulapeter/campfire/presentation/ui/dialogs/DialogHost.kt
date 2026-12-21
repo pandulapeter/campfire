@@ -177,6 +177,12 @@ class DialogHost(
         if (_visibleDialog.value == dialogType) dismissDialog()
     }
 
+    /** Closes [dialogType] wherever in the stack it is open, and everything over it, uncovering what it was put over. */
+    fun dismissWithDialogsOver(dialogType: DialogType) {
+        val index = _openDialogs.value.indexOf(dialogType)
+        if (index >= 0) setVisibleDialog(_openDialogs.value.getOrNull(index - 1))
+    }
+
     /** The song a dialog is about, for the ones that are about one, see [startClosingWithSong]. */
     private val DialogType.songFileName: String?
         get() = when (this) {

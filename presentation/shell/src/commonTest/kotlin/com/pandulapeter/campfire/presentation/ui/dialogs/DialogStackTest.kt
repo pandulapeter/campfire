@@ -72,15 +72,18 @@ class DialogStackTest {
     }
 
     @Test
-    fun `the tuner stacks over a song’s Playing and Tempo sheets and the instrument’s choices stack over neither`() {
+    fun `the tuner stacks over a song’s Playing and Tempo sheets and the instrument’s choices over the tuner alone`() {
         val playing = DialogType.Playing(song = song, setlistFileName = null)
         val tempo = DialogType.Tempo(song = song, setlistFileName = null)
         assertEquals(listOf(playing), nextUnderlyingDialogs(openDialogs = listOf(playing), next = DialogType.Tuner))
         assertEquals(listOf(tempo), nextUnderlyingDialogs(openDialogs = listOf(tempo), next = DialogType.Tuner))
         listOf(DialogType.Instrument, DialogType.Tuning, DialogType.Notation).forEach { choice ->
             assertEquals(emptyList(), nextUnderlyingDialogs(openDialogs = listOf(playing), next = choice))
-            assertEquals(emptyList(), nextUnderlyingDialogs(openDialogs = listOf(DialogType.Tuner), next = choice))
         }
+        listOf(DialogType.Instrument, DialogType.Tuning).forEach { choice ->
+            assertEquals(listOf(playing, DialogType.Tuner), nextUnderlyingDialogs(openDialogs = listOf(playing, DialogType.Tuner), next = choice))
+        }
+        assertEquals(emptyList(), nextUnderlyingDialogs(openDialogs = listOf(DialogType.Tuner), next = DialogType.Notation))
         assertEquals(emptyList(), nextUnderlyingDialogs(openDialogs = listOf(info), next = DialogType.Tuner))
     }
 

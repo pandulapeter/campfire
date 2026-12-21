@@ -142,7 +142,7 @@ fun SongDetailsScreen(
     val shouldShowChords = userPreferences?.areChordsEnabled != false
     val tools = songDetailsToolsOf(userPreferences, isImportPreview)
     val backingControls = rememberSongBackingControls(holders, tools.isBackingEnabled, destination, readFileName = currentSong?.fileName)
-    val chordDiagrams = rememberChordDiagrams(userPreferences = userPreferences, isTunerInCard = tools.isTunerInCard)
+    val chordDiagrams = rememberChordDiagrams(userPreferences = userPreferences, isImportPreview = isImportPreview)
     val openCurrentSongInfo = rememberOpenSongInfo(
         holders = holders,
         song = currentSong?.takeIf { !isImportPreview },

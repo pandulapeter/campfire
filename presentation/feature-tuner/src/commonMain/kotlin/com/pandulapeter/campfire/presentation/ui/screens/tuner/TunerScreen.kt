@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.TunerSettings
+import com.pandulapeter.campfire.presentation.ui.tuner.isInstrumentHeard
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.tuner.api.model.TunerState
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
@@ -253,10 +254,7 @@ private fun TunerInstrumentRow(
     instrument = preferences.instrument,
     tuning = preferences.instrumentTuning,
     notation = notation,
-    // Chromatic reads every note whatever is picked here, so a pick would change nothing the tab shows. An instrument
-    // without strings hides the choice, and a microphone not allowed disables it, so it never leaves the pill dimmed with
-    // no way back.
-    isEnabled = mode == TunerSettings.Mode.STRINGS || preferences.instrumentTuning == null || !isModeEnabled,
+    isEnabled = isInstrumentHeard(mode = mode, instrumentTuning = preferences.instrumentTuning, isModeEnabled = isModeEnabled),
     onInstrumentClicked = onInstrumentClicked,
     onTuningClicked = onTuningClicked,
 ) {

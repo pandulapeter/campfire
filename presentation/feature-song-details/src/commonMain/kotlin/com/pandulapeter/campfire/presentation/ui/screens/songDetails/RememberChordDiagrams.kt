@@ -18,21 +18,22 @@ import com.pandulapeter.campfire.presentation.ui.instrument.model.chordTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.instrumentTuning
 import com.pandulapeter.campfire.presentation.ui.instrument.model.storedChordShapes
 import com.pandulapeter.campfire.presentation.ui.state.SongSections
+import com.pandulapeter.campfire.presentation.ui.state.isDockInstrumentCardShown
+
 /**
  * What the dock's diagrams of every page are drawn with, null where the diagrams are off. One for the whole pager, since
  * nothing in it belongs to one song: the instrument, the tuning, and the player's shapes are the same wherever a song is
  * read. An instrument without shapes still gets one, with no tuning to draw in, so that the dock keeps the instrument
  * pill that changes it; so do the diagrams switched off while the chords are on and the dock's card holds the tuner
- * ([isTunerInCard]), the switch taking the diagrams rather than the tuner and the instrument it listens for.
+ * ([isDockInstrumentCardShown]), the switch taking the diagrams rather than the tuner and the instrument it listens for.
  */
 @Composable
 internal fun rememberChordDiagrams(
     userPreferences: UserPreferences?,
-    isTunerInCard: Boolean,
+    isImportPreview: Boolean,
 ): ChordDiagrams? {
-    val preferences = userPreferences?.takeIf { it.areChordsEnabled } ?: return null
+    val preferences = userPreferences?.takeIf { isDockInstrumentCardShown(it, isImportPreview) } ?: return null
     val areDiagramsShown = SongSections.of(preferences).areDiagramsShown
-    if (!areDiagramsShown && !isTunerInCard) return null
     val chordTuning = preferences.chordTuning()?.takeIf { areDiagramsShown }
     val storedChordShapes = chordTuning?.let { preferences.storedChordShapes(it) }.orEmpty()
     val instrument = preferences.instrument

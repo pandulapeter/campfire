@@ -160,6 +160,8 @@ internal class SongDetailsCombinationsTest {
         val isReadOnly = preferences.isPerformanceModeEnabled || screen.source == SongSource.ARCHIVED_SETLIST
         val hasClick = preferences.isMetronomeEnabled && preferences.isDockMetronomeEnabled
         val isTunerInDock = preferences.isTunerEnabled && preferences.isDockTunerEnabled && preferences.areChordsEnabled
+        // A capo the band plays with raises the pitch for a pianist too, unless it keeps the key.
+        val isCapoShown = preferences.instrument != Instrument.KEYBOARD || !preferences.capoKeepsKey
         val problems = mutableListOf<String>()
         fun expect(what: String, count: Int, vararg matchers: SemanticsMatcher) {
             val found = matchers.sumOf { onAllNodes(it).fetchSemanticsNodes().size }
@@ -179,12 +181,23 @@ internal class SongDetailsCombinationsTest {
         expect("Preferences", 1, named(Res.string.settings_preferences))
         expect("About the song", count(!isReadOnly || screen.song.hasInfo), named(Res.string.song_details_song_info))
         expect("Edit song file", count(!preferences.isPerformanceModeEnabled), named(Res.string.songs_edit_song))
+        if (preferences.isTunerEnabled) {
+            if (tunersInDock > 0) {
+                pressBack()
+                tap(described(Res.string.tuner))
+            } else {
+                tap(named(Res.string.tuner))
+            }
+            waitForIdle()
+            // Whichever of the dock and the sheet has it: a tuner never listens for an instrument there is no way to change.
+            expect("The way to change the instrument the open tuner listens for", 1, hasClickLabel(string(Res.string.instrument_choose)) and isEnabled())
+        }
         pressBack()
 
         if (preferences.areChordsEnabled && !isReadOnly) {
             tap(opensPlayingSheet())
             expect("The way to undo the transposition", count(screen.overrides.transposition != 0 && screen.song.hasChords), undoes(Res.string.song_details_transpose_reset))
-            expect("The way to undo the capo", count(screen.overrides.capo != null && preferences.instrument != Instrument.KEYBOARD), undoes(Res.string.song_details_capo_reset))
+            expect("The way to undo the capo", count(screen.overrides.capo != null && isCapoShown), undoes(Res.string.song_details_capo_reset))
             pressBack()
         }
         if (tempoChips > 0) {

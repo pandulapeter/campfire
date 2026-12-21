@@ -127,7 +127,7 @@ sealed interface DialogType {
     ) : DialogType
     /**
      * The instrument in the player's hands and its tuning, opened from the instrument chip of every screen that depends on
-     * it (song details' Playing sheet and its dock, the Tuner tab, the Chords tab, Settings, and the onboarding), so that
+     * it (song details' dock, or its tuner sheet where the dock has no instrument card, the Tuner tab, the Chords tab, Settings, and the onboarding), so that
      * it is changed where its effect is seen.
      */
     data object Instrument : DialogType

@@ -38,12 +38,13 @@ internal data class SongScreen(
 )
 
 /**
- * The songs the combinations are read with, each of a kind the screen treats apart: with a tab or styles that play a
+ * The songs the combinations are read with, each of a kind the screen treats apart: with chords of its own to transpose
+ * ([hasChords], which the chord names inside a tune are not), with a tab or styles that play a
  * backing ([hasBacking]), or with details of its own for its sheet, which read only mode offers for no other ([hasInfo]).
  */
 internal enum class CombinedSong(val title: String, val fileName: String, val hasChords: Boolean = true, val hasBacking: Boolean = false, val hasInfo: Boolean = false) {
     CHORDS_AND_TABS("The Long Road North", "campfire_tests-the_long_road_north.cho", hasBacking = true),
-    TUNE("A Tune", "campfire_tests-a_tune.cho"),
+    TUNE("A Tune", "campfire_tests-a_tune.cho", hasChords = false),
     LYRICS_ONLY("Spoken Word Around the Fire", "campfire_tests-spoken_word_around_the_fire.cho", hasChords = false),
     RIGHT_TO_LEFT("Shir Aroch", "campfire_tests-shir_aroch.cho"),
     OWN_BACKING("A Song with a Backing", "campfire_tests-a_song_with_a_backing.cho", hasBacking = true),
@@ -97,7 +98,22 @@ internal fun songDetailsCombinations(): List<Map<Int, Int>> = with(songDetailsSe
         combination("song" to "OWN_BACKING", chords, "areBackingTracksEnabled" to "true", "reading" to "(CONTINUOUS, PAGE)", *metronome, "window" to "phone on its side"),
         combination("song" to "RIGHT_TO_LEFT", "language" to "ENGLISH", "reading" to "(PAGES, COLUMN)", "opened from" to "SETLIST", "window" to "tablet"),
         combination("song" to "VERY_LONG", "reading" to "(PAGES, PAGE)", "fontScale" to "2.5", "text scale" to "2.0", "window" to "phone"),
-    )
+    ) + dockCombinations()
+}
+
+/**
+ * Every combination of the switches that decide what the dock holds, all of its controls off at once included, with the
+ * features behind them on: what one of them takes from the dock has to be within reach elsewhere whatever the others say.
+ */
+private fun dockCombinations(): List<Map<Int, Int>> = with(songDetailsSettings) {
+    val switches = listOf("areChordsEnabled", "areChordDiagramsEnabled", "areScaleSuggestionsEnabled", "isDockMetronomeEnabled", "isDockTunerEnabled")
+    val features = arrayOf("song" to "CHORDS_AND_TABS", "areScalesEnabled" to "true", "isMetronomeEnabled" to "true", "isTunerEnabled" to "true")
+    val windows = combinedWindows.keys.toList()
+    List(1 shl switches.size) { index ->
+        val values = switches.mapIndexed { bit, name -> name to (index shr bit and 1 == 1).toString() }
+        // The windows in turn, shifted with every four, so that no switch is ever tied to the window it is shown in.
+        combination(*features, *values.toTypedArray(), "window" to windows[(index + index / windows.size + index / (windows.size * windows.size)) % windows.size])
+    }
 }
 
 /** What song details depends on besides the preferences. */

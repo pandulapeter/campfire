@@ -16,7 +16,8 @@ What the Tuner tab and song details' tuner sheet share.
 - Listens for the player's instrument and tuning (the keyboard and Other read every note) plus the reference pitch,
   following changes made on any screen. `hasTurnedOnMicrophone` is device-only, never exported or synced.
 - **Nothing of the tuner outlives its screen** (`metronome/SoundLifetime.kt`): it stops whenever the top of the back
-  stack changes, whenever the tuner sheet is no longer the visible dialog, and on exit; `TunerListeningEffect` follows
+  stack changes, whenever the tuner sheet is no longer the visible dialog (under its own instrument's choices too,
+  listening again once they close), and on exit; `TunerListeningEffect` follows
   the screen's lifecycle (app hidden, screen locked, required update drawn over), so the recording indicator is lit
   exactly while a tuner shows.
 
@@ -61,8 +62,8 @@ What the Tuner tab and song details' tuner sheet share.
   leaving is drawn as it was but plays nothing.
 - Both offer the reference pitch (`ReferencePitchControls`; its stepper alone, `ReferencePitchStepper`, is also the
   Preferences' Backing page's, the backing being played at it) and the Strings / Chromatic toggle, stored as `mode`.
-  Only the tab has the instrument pill: the sheet over a song tunes the instrument the song's dock card names, where it
-  is changed. Chromatic dims the tab's pill without changing the instrument, which the diagrams and scales share. The
+  The sheet has the instrument pill only where the song's dock has no instrument card (`isDockInstrumentCardShown`),
+  first under its header, its choices put over it: never none over a song, never two. Chromatic dims the pill without changing the instrument, which the diagrams and scales share. The
   toggle is hidden for the keyboard and Other (pill never dimmed); on the tab it only fades, keeping its line, so the
   display never moves. Without microphone permission it fades to disabled and the pill is not dimmed, since the mode
   only changes what is heard. The refusal notice points to the strings' tones only where there are strings.

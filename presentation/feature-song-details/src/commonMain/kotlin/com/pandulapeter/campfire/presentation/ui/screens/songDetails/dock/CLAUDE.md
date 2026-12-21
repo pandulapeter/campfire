@@ -73,8 +73,9 @@ itself starting at its first line. The first section's key and capo are the app 
   container, as light as `secondaryContainer` in every light scheme. A screen reader reads the tempo chip as one
   description.
 - **The instrument card is the app's `InstrumentPill`**, never a pill of the dock's own, opening the instrument's and
-  the tuning's sheets, read only mode included (the instrument is the device's). It is **the one place in song details
-  the instrument is changed**: the Playing and tuner sheets have no pill. Its names shrink to 11 sp before they are cut
+  the tuning's sheets, read only mode included (the instrument is the device's). It is **where a song's
+  instrument is changed**: the Playing sheet has no pill, and the tuner sheet only where the dock has no card
+  (`isDockInstrumentCardShown`), so the tuner never listens for an instrument with no way to change it. Its names shrink to 11 sp before they are cut
   short, the card's size unchanged.
 - **It holds the tuner**, built as the tempo chip is, so the row reads tune, the diagrams, play, mirrored at the row's
   two edges. Only with the Dock's Tuner switch on, never in an import preview; the song's menu holds the tuner wherever

@@ -33,7 +33,6 @@ import com.pandulapeter.campfire.presentation.ui.dialogs.slotKey
 import com.pandulapeter.campfire.presentation.ui.dialogs.songDisplay.PreferencesSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.songDisplay.ChordNamesSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.songDisplay.SongLayoutSheet
-import com.pandulapeter.campfire.presentation.ui.dialogs.instrument.TunerSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.instrument.TuningSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.pickers.AppLanguageSheet
 import com.pandulapeter.campfire.presentation.ui.dialogs.pickers.SelectionSetlistsSheet
@@ -209,7 +208,7 @@ private fun CampfireDialog(
         DialogType.Instrument, DialogType.Tuning, DialogType.Notation, is DialogType.Preferences, DialogType.SongLayout, is DialogType.ChordNames,
         -> PreferenceDialog(viewModel = viewModel, dialog = dialog, dismissSheet = dismissSheet)
 
-        DialogType.Tuner -> TunerSheet(tunerController = viewModel.tunerController, userPreferencesFlow = viewModel.userPreferences, onDismiss = dismissSheet)
+        DialogType.Tuner -> SongTunerSheet(viewModel = viewModel, onDismiss = dismissSheet)
 
         DialogType.AppLanguage -> AppLanguageSheet(preferencesController = preferencesController, onDismiss = dismissSheet)
         DialogType.KeyboardShortcuts -> KeyboardShortcutsSheet(preferencesController, viewModel.metronomeController.songSpaceBackings, dismissSheet)
