@@ -139,7 +139,6 @@ internal fun TagsSheet(
         onChange(newDraft, key, newSpellings)
     }
     val focusRequester = rememberFirstFieldFocusRequester()
-    val hideKeyboardAfterEntering = rememberKeyboardHideAfterEntering()
     val enterTypedTag = {
         if (typedTag.isNotEmpty()) {
             val key = typedTag.lowercase()
@@ -157,6 +156,7 @@ internal fun TagsSheet(
             LabelSortingToggle(sortingMode = sortingMode, onSortingModeSelected = preferencesController::setTagSortingMode)
         },
         text = { contentPadding ->
+            val hideKeyboardAfterEntering = rememberKeyboardHideAfterEntering()
             Column {
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),

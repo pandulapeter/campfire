@@ -98,7 +98,6 @@ fun SongAttachmentsDialog(
     val removal = remember { StagedRemoval() }
     val scope = rememberCoroutineScope()
     var isSaving by remember { mutableStateOf(false) }
-    HideKeyboardWhenScrolledDown(listState)
     LaunchedEffect(songAttachmentEditing, dialog.target) {
         songAttachmentEditing.picked.collect { picked ->
             if (picked.target == dialog.target && rows.none { it.source == picked.attachment.source }) {
@@ -113,6 +112,7 @@ fun SongAttachmentsDialog(
         subtitle = songLabel(dialog.song),
         retainHeight = true,
         text = { contentPadding ->
+            HideKeyboardWhenScrolledDown(listState)
             val currentRows = removal.shownFor(content = rows, itemKeys = { list -> list.map { it.source } }, isRemoval = { from, to -> to.size < from.size })
             LazyColumn(
                 modifier = Modifier.bounceScrollableContent(listState).fillMaxWidth().fadingTopEdge(listState, sheetContainerColor()),
