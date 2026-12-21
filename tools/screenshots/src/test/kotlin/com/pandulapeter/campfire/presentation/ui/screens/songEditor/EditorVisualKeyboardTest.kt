@@ -21,10 +21,12 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.presentation.resources.visual_add_here
@@ -35,23 +37,42 @@ import com.pandulapeter.campfire.screenshots.tap
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** On a phone, a line of the editor's Visual pane typed into rises above the touch keyboard as it comes up. */
+/**
+ * On a phone, a line of the editor's Visual pane typed into rises above the touch keyboard as it comes up, and its actions
+ * with it as its words wrap.
+ */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualKeyboardTest {
 
     private val inSheet = hasAnyAncestor(isDialog())
 
+    private val typedField = hasSetTextAction() and isFocused() and !inSheet
+
+    private val keyboardTop = TestWindow.PHONE.height.value - KEYBOARD_HEIGHT.value
+
     @Test
-    fun `a low line typed into is scrolled above the keyboard`() = runAppTest(
-        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
-        window = TestWindow.PHONE,
-    ) {
-        openVisual()
-        val keyboardTop = TestWindow.PHONE.height.value - KEYBOARD_HEIGHT.value
+    fun `a low line typed into is scrolled above the keyboard`() = runKeyboardTest {
+        startTypingLowLine()
+        val bounds = onNode(typedField).fetchSemanticsNode().boundsInRoot
+        assertTrue(bounds.top >= 0f, "The line typed into went up out of the window: $bounds.")
+    }
+
+    @Test
+    fun `a line typed into keeps its actions above the keyboard as its words wrap onto another row`() = runKeyboardTest {
+        startTypingLowLine()
+        val chord = (hasText(string(Res.string.song_editor_insert_chord)) or hasContentDescription(string(Res.string.song_editor_insert_chord))) and
+            hasClickAction() and !inSheet
+        val rowHeight = onNode(typedField).fetchSemanticsNode().boundsInRoot.height
+        onNode(typedField).performTextInput(" drifting slowly down the river all the way to the open sea")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(typedField).fetchSemanticsNode().boundsInRoot.height > rowHeight }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chord).fetchSemanticsNodes().singleOrNull()?.boundsInRoot?.let { it.bottom <= keyboardTop } == true }
+    }
+
+    /** Types into the lowest line drawn whole under where the keyboard will reach, then raises the keyboard. */
+    private fun AppTestScope.startTypingLowLine() {
         // The style and tempo over the song can reach past the window on a phone: the song's end is brought up to its bottom.
         onAllNodes(hasContentDescription(lineOf(LINES))).onFirst().performScrollTo()
         waitForIdle()
-        // The lowest line drawn whole in the window, under where the keyboard will reach.
         val low = (1..LINES).map { hasContentDescription(lineOf(it)) }.last { matcher ->
             // Bounds are clipped to the window, so a line cut by its bottom edge is shorter than its own size.
             onAllNodes(matcher).fetchSemanticsNodes().firstOrNull()?.let { node ->
@@ -59,13 +80,18 @@ internal class EditorVisualKeyboardTest {
             } == true
         }
         onNode(low).performTouchInput { click(Offset(width / 2f, height - 4f)) }
-        val field = hasSetTextAction() and isFocused() and !inSheet
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().isNotEmpty() }
         keyboardHeight = KEYBOARD_HEIGHT
         waitForIdle()
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(field).fetchSemanticsNodes().singleOrNull()?.boundsInRoot?.let { it.bottom <= keyboardTop } == true }
-        val bounds = onNode(field).fetchSemanticsNode().boundsInRoot
-        assertTrue(bounds.top >= 0f, "The line typed into went up out of the window: $bounds.")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(typedField).fetchSemanticsNodes().singleOrNull()?.boundsInRoot?.let { it.bottom <= keyboardTop } == true }
+    }
+
+    private fun runKeyboardTest(block: AppTestScope.() -> Unit) = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        window = TestWindow.PHONE,
+    ) {
+        openVisual()
+        block()
     }
 
     private fun AppTestScope.openVisual() {

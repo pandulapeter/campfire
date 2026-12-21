@@ -16,8 +16,10 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -33,7 +35,8 @@ import kotlinx.coroutines.flow.collectLatest
 
 /**
  * Keeps the line typed into above the touch keyboard, for the modifier this returns to be set on its field: as the line
- * starts being typed into and whenever the keyboard's height changes, a line the keyboard would cover is brought into
+ * starts being typed into, whenever the keyboard's height changes, and whenever the field's own does (its words wrapping
+ * onto another row as they are typed, which pushes its actions down), a line the keyboard would cover is brought into
  * view with the keyboard's height added below it. The pane runs on under the keyboard to the window's bottom edge, the
  * room the keyboard takes being the editor's content padding under the song, so a request reaching the window's bottom
  * scrolls the line just above the keyboard; one that only brought the line itself into view would leave it under the
@@ -52,7 +55,7 @@ internal fun rememberKeptAboveKeyboard(isBelowShown: Boolean, below: () -> Float
     val margin = with(density) { KEYBOARD_MARGIN.toPx() }
     val currentBelow by rememberUpdatedState(below)
     LaunchedEffect(requester, windowHeight, isBelowShown) {
-        snapshotFlow { ime.getBottom(density) }.collectLatest { keyboard ->
+        snapshotFlow { ime.getBottom(density) to placed.height }.collectLatest { (keyboard, _) ->
             if (keyboard <= 0) return@collectLatest
             // The room the keyboard's height makes under the song is laid out in the next frame, which the scroll would
             // otherwise be clamped short of.
@@ -65,12 +68,21 @@ internal fun rememberKeptAboveKeyboard(isBelowShown: Boolean, below: () -> Float
             requester.bringIntoView(Rect(0f, 0f, coordinates.size.width.toFloat(), height + keyboard + margin))
         }
     }
-    return remember(requester) { Modifier.bringIntoViewRequester(requester).onGloballyPositioned { placed.value = it } }
+    return remember(requester) {
+        Modifier.bringIntoViewRequester(requester).onGloballyPositioned {
+            placed.value = it
+            placed.height = it.size.height
+        }
+    }
 }
 
-/** Where the field was last placed, read only by the effect, so a move recomposes nothing. */
+/**
+ * Where the field was last placed, read only by the effect, so a move recomposes nothing. Its height is a state the effect
+ * follows, which nothing in the composition reads: it changes only as the words wrap onto another row or back.
+ */
 private class PlacedField {
     var value: LayoutCoordinates? = null
+    var height by mutableIntStateOf(0)
 }
 
 /** The room kept between the line typed into and the keyboard's top. */
