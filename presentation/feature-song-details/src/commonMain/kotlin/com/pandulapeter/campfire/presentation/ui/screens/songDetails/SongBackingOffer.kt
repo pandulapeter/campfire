@@ -9,95 +9,54 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
-import com.pandulapeter.campfire.data.model.preferences.PageTurn
-import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
-import com.pandulapeter.campfire.presentation.localization.stringResource
-import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add
-import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer
-import com.pandulapeter.campfire.presentation.ui.chart.SuggestionCard
+import com.pandulapeter.campfire.presentation.ui.songView.SongBackingOfferActions
 
 /**
- * Whether [song] can be offered a backing made from its chords: with the Backing tracks and the chords on, for a song that
- * has chords and no chart ([Song.backingChart] null where the file names no grid), which the editor's Add backing makes
- * into one.
+ * Whether song details may open a song with the card offering a backing made from its chords: with the Backing tracks and
+ * the chords on, until the card is closed on this device, which is for good and for every song, and only where the song
+ * can be edited, so never in read only mode ([isReadOnly]) or an import preview ([isImportPreview]). Which songs get the
+ * card is their own text's to say (`prepareSongLyrics`' `offersBacking`).
  */
-internal fun isBackingOfferedFor(song: Song, userPreferences: UserPreferences?) =
-    userPreferences != null && userPreferences.areBackingTracksEnabled && userPreferences.areChordsEnabled && song.hasChords && song.backingChart == null
+internal fun isBackingOffered(userPreferences: UserPreferences?, isReadOnly: Boolean, isImportPreview: Boolean) =
+    userPreferences != null && userPreferences.areBackingTracksEnabled && userPreferences.areChordsEnabled &&
+        !userPreferences.isBackingOfferDismissed && !isReadOnly && !isImportPreview
 
 /**
- * Whether song details heads [song] with the card offering that backing ([isBackingOfferedFor]): until the card is closed
- * on this device, which is for good and for every song, and only where the song can be edited, so never in read only mode
- * ([isReadOnly]) or an import preview ([isImportPreview]). Never over a song turned by the column ([turnsByColumn]), a
- * strip as tall as the screen that scrolls sideways, with no room over it.
- */
-internal fun isBackingOfferShownFor(
-    song: Song,
-    userPreferences: UserPreferences?,
-    isReadOnly: Boolean,
-    isImportPreview: Boolean,
-    turnsByColumn: Boolean,
-) = isBackingOfferedFor(song, userPreferences) && userPreferences?.isBackingOfferDismissed == false && !isReadOnly && !isImportPreview && !turnsByColumn
-
-/**
- * The card over a song's first line offering a backing made from its chords, scrolled away with the song's first screen
- * (`SongLyrics`' header): Add backing opens the editor on Visual adding backing to every section ([onAdd]), whose Save is
- * the only write, and its close button puts it away for every song, for good ([onClose]). It stays until closed, since
- * taking the offer for one song says nothing about the next. Where it is not shown ([isBackingOfferShownFor]) it takes no
- * room, coming and going by its height, never there on a first frame it does not belong to.
+ * What the presses of [song]'s backing offer card do, null where none is offered ([isBackingOffered]): Add backing opens
+ * the editor on Visual adding backing to every section that has none ([onAdd]), whose Save is the only write, and its
+ * close button puts the card away for every song, for good ([onClose]). It stays until closed, since taking the offer for
+ * one song says nothing about the next.
  */
 @Composable
-internal fun rememberSongBackingOfferHeader(
+internal fun rememberSongBackingOffer(
     song: Song,
     userPreferences: UserPreferences?,
     isReadOnly: Boolean,
     isImportPreview: Boolean,
     onAdd: (Song) -> Unit,
     onClose: () -> Unit,
-): @Composable () -> Unit {
-    val turnsByColumn = userPreferences?.songLayout != SongLayout.CONTINUOUS && userPreferences?.pageTurn == PageTurn.COLUMN
-    val isShown = isBackingOfferShownFor(song, userPreferences, isReadOnly = isReadOnly, isImportPreview = isImportPreview, turnsByColumn = turnsByColumn)
+): SongBackingOfferActions? {
     val latestSong by rememberUpdatedState(song)
-    // Read when pressed: a callback made anew by each composition would make the header a new one too, and compose the
-    // song under it again.
+    // Read when pressed: presses made anew by each composition would compose the song they are handed to again.
     val latestOnAdd by rememberUpdatedState(onAdd)
     val latestOnClose by rememberUpdatedState(onClose)
-    return remember(isShown) {
-        {
-            AnimatedVisibility(visible = isShown, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
-                SuggestionCard(
-                    // Clear of the step buttons, the first of which stands in the page's top end corner. A press on the card
-                    // beside its buttons is the card's, never a step through the song under it.
-                    modifier = Modifier
-                        .padding(end = STEP_BUTTON_SIZE + STEP_BUTTON_GAP)
-                        .pointerInput(Unit) { detectTapGestures { } },
-                    text = stringResource(Res.string.song_details_backing_offer),
-                    action = stringResource(Res.string.backing_add),
-                    onAction = {
-                        println("Backing offer: taken")
-                        latestOnAdd(latestSong)
-                    },
-                    onClose = {
-                        println("Backing offer: closed")
-                        latestOnClose()
-                    },
-                )
-            }
-        }
+    val actions = remember {
+        SongBackingOfferActions(
+            onAdd = {
+                println("Backing offer: taken")
+                latestOnAdd(latestSong)
+            },
+            onClose = {
+                println("Backing offer: closed")
+                latestOnClose()
+            },
+        )
     }
+    return actions.takeIf { isBackingOffered(userPreferences, isReadOnly = isReadOnly, isImportPreview = isImportPreview) }
 }

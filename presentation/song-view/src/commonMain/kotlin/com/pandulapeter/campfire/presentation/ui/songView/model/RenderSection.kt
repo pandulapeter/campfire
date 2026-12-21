@@ -169,6 +169,15 @@ sealed interface RenderSection {
      */
     @Immutable
     data class Image(val image: ChordProBlock.Image, val size: SongImageSize?) : RenderSection
+
+    /**
+     * The card offering a backing made from the song's chords, the song's first unit where the screen offers one
+     * ([prepareSongLyrics]' `offersBacking`) and the song has a section to give one to: a unit of its own, never cut or
+     * folded, and nothing the backing plays. [isPartial] where the song already plays some of its sections, which the card
+     * then says.
+     */
+    @Immutable
+    data class BackingOffer(val isPartial: Boolean) : RenderSection
 }
 
 /** A piece of a [RenderSection.Lines]: a run of its lines, or a comment standing between two of them. */

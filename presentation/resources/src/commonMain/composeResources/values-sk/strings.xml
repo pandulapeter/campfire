@@ -1656,6 +1656,7 @@
     <string name="song_details_dock_playing">Hranie</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_backing_offer">Hraj spolu so sprievodom z akordov piesne.</string>
+    <string name="song_details_backing_offer_partial">Niektoré časti piesne ešte nemajú sprievod.</string>
     <string name="song_details_overrides_move">Presunúť do súboru piesne</string>
     <string name="song_details_moved_to_file">Presunuté do súboru piesne</string>
     <string name="song_details_move_undo_gone">Súbor piesne sa medzitým zmenil, takže to už nemožno vrátiť späť</string>

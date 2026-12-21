@@ -80,6 +80,7 @@ class RenderSectionsTest {
             }
             is RenderSection.Chords -> "chords"
             is RenderSection.Image -> "image ${section.image.src} ${section.size}"
+            is RenderSection.BackingOffer -> "backing offer"
         }
     }
 

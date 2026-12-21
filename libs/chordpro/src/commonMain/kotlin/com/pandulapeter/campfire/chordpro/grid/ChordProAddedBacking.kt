@@ -63,6 +63,13 @@ public object ChordProAddedBacking {
         return written(plan, plan.sections.indices.filter(plan::isWaiting), labelOf, beatsPerBar) ?: BackingAddition.Refused(BackingAddition.Reason.NOTHING_TO_BACK)
     }
 
+    /**
+     * Whether [withBackingAddedEverywhere] has a section of [text] to give backing to: a lyric section that holds chords,
+     * plays nothing, and does not say `none`. What song details offers a backing by, for a song with none as for one whose
+     * backing leaves sections out.
+     */
+    public fun isAnySectionWaiting(text: String): Boolean = BackingPlan(text).let { plan -> plan.sections.indices.any(plan::isWaiting) }
+
     /** What giving each of [places] its backing writes, one sung over the grid of a section before it passed over; null where none was given any. */
     private fun written(start: BackingPlan, places: List<Int>, labelOf: (place: Int) -> String, beatsPerBar: Int): BackingAddition.Written? {
         var plan = start

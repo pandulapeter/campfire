@@ -51,7 +51,7 @@ internal object LayoutBudget {
                 is RenderSection.Comment -> section.text.length
                 is RenderSection.KeyChange -> section.key.length
                 is RenderSection.Timing -> section.time.length + (section.tempo?.length ?: 0)
-                is RenderSection.Chords, is RenderSection.Image -> 0
+                is RenderSection.Chords, is RenderSection.Image, is RenderSection.BackingOffer -> 0
             }
             if (lines + sectionLines > MAX_LINES || characters + sectionCharacters > MAX_CHARACTERS || section.hasUnbrokenRun()) {
                 return if (index == 0 && section is RenderSection.Lines) listOf(section.cut()) to true else sections.subList(0, index) to true
@@ -129,7 +129,7 @@ internal object LayoutBudget {
             }
         }
         is RenderSection.Comment -> text.isUnbrokenTooLong()
-        is RenderSection.KeyChange, is RenderSection.Timing, is RenderSection.Chords, is RenderSection.Image -> false
+        is RenderSection.KeyChange, is RenderSection.Timing, is RenderSection.Chords, is RenderSection.Image, is RenderSection.BackingOffer -> false
     }
 
     private fun ChordProLine.hasUnbrokenRun() = when (this) {

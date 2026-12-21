@@ -9,8 +9,6 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
-import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
-import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockContent
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockTempo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.ReadingWindow
@@ -23,6 +21,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.LocalTunesPending
 import com.pandulapeter.campfire.presentation.ui.songView.LocalTapsStepSong
 import com.pandulapeter.campfire.presentation.ui.songView.SectionMotion
 import com.pandulapeter.campfire.presentation.ui.songView.SongChange
+import com.pandulapeter.campfire.presentation.ui.songView.LocalSongBackingOffer
+import com.pandulapeter.campfire.presentation.ui.songView.SongBackingOfferActions
 import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.SongModelBuild
 import com.pandulapeter.campfire.presentation.ui.songView.rememberSongLyricsModel
@@ -33,7 +33,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.model.buildsModelInPlace
-import com.pandulapeter.campfire.presentation.ui.songView.model.prepareSongLyrics
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -74,7 +73,6 @@ import com.pandulapeter.campfire.presentation.resources.retry
 import com.pandulapeter.campfire.presentation.resources.song_details_empty
 import com.pandulapeter.campfire.presentation.resources.song_details_no_data
 import com.pandulapeter.campfire.presentation.resources.song_details_no_data_hint
-import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.components.DelayedLoadingIndicator
 import com.pandulapeter.campfire.presentation.ui.components.EDGE_FADE_SIZE
 import com.pandulapeter.campfire.presentation.ui.components.EmptyState
@@ -83,12 +81,9 @@ import com.pandulapeter.campfire.presentation.ui.pictures.LocalMissingImageActio
 import com.pandulapeter.campfire.presentation.ui.pictures.MissingImageActions
 import com.pandulapeter.campfire.presentation.ui.pictures.rememberSongImageSizes
 import com.pandulapeter.campfire.presentation.ui.playing.ShapeNames
-import com.pandulapeter.campfire.presentation.ui.playing.shownSongOf
-import com.pandulapeter.campfire.presentation.ui.playing.songReadingOf
 import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSectionLabels
 import com.pandulapeter.campfire.presentation.ui.tabs.TabReading
-import com.pandulapeter.campfire.presentation.ui.tabs.abcTablature
 import org.jetbrains.compose.resources.painterResource
 import com.pandulapeter.campfire.presentation.ui.songBacking.SongPageBacking
 import com.pandulapeter.campfire.presentation.ui.songBacking.rememberGridBacking
@@ -146,7 +141,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.rememberTuneNotesHe
  *   scrolls sideways wherever it is stepped through, see [songPageScroll], and stepped by a row of buttons along the
  *   bottom ([StepControls]) rather than a column of them at the end edge, whose room it leaves under it instead.
  * @param missingImageActions Picks and stores a picture the song names but the library lacks, see [LocalMissingImageActions].
- * @param header What stands over the song's first line and scrolls away with it (`SongLyrics`' header), null for nothing.
+ * @param backingOffer What the presses of the card offering the song a backing do, null where none is offered ([isBackingOffered]).
  * @param onDockContent Handed what the dock draws for this song (its playing controls, diagrams, and scale chips, which
  *   are not part of the song on this screen) whenever it changes, see [DockContent].
  */
@@ -196,7 +191,7 @@ internal fun SongDetailsPage(
     turnsByColumn: Boolean,
     missingImageActions: MissingImageActions?,
     backing: SongPageBacking?,
-    header: (@Composable () -> Unit)?,
+    backingOffer: SongBackingOfferActions?,
     onDockContent: (DockContent) -> Unit,
 ) = AnimatedContent(
     modifier = modifier.fillMaxSize(),
@@ -230,6 +225,7 @@ internal fun SongDetailsPage(
             showsDegrees = showsDegrees,
             imageSizes = rememberSongImageSizes(songText),
             tunes = backing?.tunes.orEmpty(),
+            offersBacking = backingOffer != null,
         )
         val built = rememberSongLyricsModel(inputs = lyricsInputs, buildsInPlace = buildsModelInPlace, build = modelBuild) { inputs, searchesShapes ->
             buildSongLyrics(songRenderer, inputs, searchesShapes)
@@ -314,7 +310,7 @@ internal fun SongDetailsPage(
             val settledPageWidth = settledSize(previous = settled.width, live = maxOf(settledWidth, maxWidth), isSettled = isViewportSettled()).also { settled.width = it }
             // Only one column scrolls on through the bottom inset; in a setlist the pager bar stands over it instead.
             val bottomInset = if (isContinuous) contentPadding.calculateBottomPadding() else 0.dp
-            CompositionLocalProvider(LocalSongChange provides songChange, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
+            CompositionLocalProvider(LocalSongChange provides songChange, LocalSongBackingOffer provides backingOffer, LocalMissingImageActions provides missingImageActions, LocalTapsStepSong provides true, LocalGridBacking provides gridBacking, LocalTunesPending provides areTunesPending(backing, model), LocalSongTimingPicks provides timingPicks.takeIf { metronomeTool != null }, LocalTuneNotesHeard provides rememberTuneNotesHeard(gridBacking, model.backingPlays?.tunes.orEmpty(), model.backingPlays?.tuneTexts.orEmpty())) {
                 SongLyrics(
                     modifier = Modifier
                         .fillMaxSize()
@@ -352,7 +348,6 @@ internal fun SongDetailsPage(
                     turnsByColumn = turnsByColumn,
                     viewportWidth = if (turnsByColumn) maxWidth - startPadding - endPadding else Dp.Unspecified,
                     chordDiagrams = frame.chordDiagrams,
-                    header = header,
                 )
             }
         }
@@ -417,37 +412,6 @@ private fun SongTextMissing(hasFailed: Boolean, contentPadding: PaddingValues, o
 private fun areTunesPending(backing: SongPageBacking?, model: SongLyricsModel) =
     backing != null && (backing.areTunesPending || (backing.tunes.isNotEmpty() && model.backingPlays?.tunes != backing.tunes))
 
-/** The model of the song [inputs] give, as [SongDetailsPage] builds it, see [rememberSongLyricsModel]. */
-private fun buildSongLyrics(songRenderer: SongRenderer, inputs: SongLyricsInputs, searchesShapes: Boolean): SongLyricsModel {
-    // The scales are read from the song as its file capos it, the capo saying only which shapes the file is written
-    // in; the page names the capo it is played at.
-    val reading = songRenderer.songReadingOf(inputs.text, inputs.transposition, inputs.tabCapo, inputs.spelling, inputs.tabs, inputs.shapeNames, inputs.inferredChordsKey)
-    return prepareSongLyrics(
-        song = songRenderer.shownSongOf(reading, inputs.spelling, inputs.tempoOverride, inputs.capoOverride, inputs.inferredKey),
-        standardSong = reading.transposed,
-        namedSong = reading.named,
-        nameCapo = reading.nameCapo,
-        namedInferredKey = reading.namedInferredKey,
-        shapesKey = reading.shapeNames?.shapesKey,
-        inferredKey = inputs.inferredChordsKey,
-        shapeCapo = inputs.shapeCapo,
-        shouldShowChords = inputs.shouldShowChords,
-        isCapoShown = inputs.isCapoShown,
-        labels = inputs.labels,
-        showsTiming = inputs.showsTiming,
-        chordTuning = inputs.chordTuning,
-        notation = inputs.spelling.notation.toChordNotation(),
-        searchesShapes = searchesShapes,
-        suggestsScales = inputs.suggestsScales,
-        showsDegrees = inputs.showsDegrees,
-        notationChords = notationChordsOf(inputs, transpose = reading.named.metadata.transpose, nameCapo = reading.nameCapo),
-        imageSizes = inputs.imageSizes,
-        backingText = inputs.text,
-        backingTabs = inputs.tabs?.player,
-        backingTunes = inputs.tunes,
-    )
-}
-
 /**
  * The viewport a page's rows are placed in, its height the extent of the scroll: across, for a strip scrolled sideways
  * ([isAcross]), so a viewport taller or shorter lays the strip out anew, as a resize would, rather than being followed
@@ -484,15 +448,3 @@ private fun CenteredInPage(contentPadding: PaddingValues, content: @Composable (
 
 /** What a song in one column pads its rows to: nothing, since it is not read a row at a time. */
 private val NO_ROW_VIEWPORT = { Dp.Unspecified }
-
-/**
- * How the page's sheet music is moved, its chords named, and its tabs fretted for [inputs]: by the file's [transpose]
- * and the reader's transposition, named [nameCapo] below what sounds, as the lyrics' chords are.
- */
-private fun notationChordsOf(inputs: SongLyricsInputs, transpose: Int, nameCapo: Int) = NotationChordSpelling(
-    semitones = transpose + inputs.transposition,
-    preferFlats = inputs.spelling.accidentals.toPreferFlats(),
-    notation = inputs.spelling.notation.toChordNotation(),
-    nameCapo = nameCapo,
-    tablature = inputs.tabs?.abcTablature(capo = inputs.tabCapo),
-)

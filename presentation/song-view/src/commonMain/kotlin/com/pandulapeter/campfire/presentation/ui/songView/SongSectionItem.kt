@@ -83,6 +83,8 @@ internal fun SongSectionItem(
 
     is RenderSection.Image -> SongImageBlock(modifier = modifier.padding(horizontal = CARD_PADDING), section = section)
 
+    is RenderSection.BackingOffer -> SongBackingOfferCard(modifier = modifier.padding(horizontal = CARD_PADDING), offer = section)
+
     is RenderSection.Lines -> LinesSectionItem(
         modifier = modifier,
         section = section,

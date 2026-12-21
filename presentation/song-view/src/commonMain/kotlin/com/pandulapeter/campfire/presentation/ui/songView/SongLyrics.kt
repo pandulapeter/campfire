@@ -111,8 +111,6 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
  * written, as wide as the part over it.
  * @param turnsByColumn Whether a song that is stepped through is set as a strip of columns turned one at a time, which
  * scrolls sideways, a scroll that hands it no width: [viewportWidth] is then the width it is read in.
- * @param header What the screen puts over the song's first line, see [SongHeader]; never over a strip of columns, which
- * scrolls sideways past none of it.
  */
 @Composable
 fun SongLyrics(
@@ -139,7 +137,6 @@ fun SongLyrics(
     turnsByColumn: Boolean = false,
     viewportWidth: Dp = Dp.Unspecified,
     chordDiagrams: ChordDiagrams? = null,
-    header: (@Composable () -> Unit)? = null,
 ) {
     // The fold toggles of the runs inside a section are named by these too, where the file names them nothing.
     val defaultLabels = rememberDefaultSectionLabels()
@@ -202,9 +199,7 @@ fun SongLyrics(
     val isResizing = extraWidth > 0.dp
     val notationArrival = notations.arrival
     val isNotationArriving = rememberIsNotationArriving(notationArrival)
-    val rowsBelowHeader = rememberRowsBelowHeader(rememberRowsWithSections(sections, notations.systemNotes, onRowsPlaced))
     Column(modifier = if (sectionGlides == null) modifier else modifier.appearingOnceEngraved(notations)) {
-        SongHeader(rowsBelowHeader, header)
         // The song's body is laid out in the song's direction, its columns, sections, and chord diagrams too; the first
         // section's controls are the screen's, and SongSectionItem gives them back its direction.
         CompositionLocalProvider(LocalLayoutDirection provides songLayoutDirection, LocalSongImageRoom provides songImageRoomOf(sections, availableHeight, ROW_GAP)) {
@@ -240,7 +235,7 @@ fun SongLyrics(
                     sectionMeasurements = sectionMeasurements,
                     lyricsLineHeight = textMeasurements.lyricsLineHeight,
                     centeringHold = centeringHold,
-                    onRowsPlaced = rowsBelowHeader::onRowsPlaced,
+                    onRowsPlaced = rememberRowsWithSections(sections, notations.systemNotes, onRowsPlaced),
                 ) {
                     SongSectionChildren(
                         sections = sections,

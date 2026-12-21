@@ -114,14 +114,18 @@ a song's styles: they are picked and edited on the song editor's Visual pane alo
   to where the reader was** (`BackingStart`, tested): a start by mistake on stage never costs the place. The pause
   is forgotten by another song shown, a stop, a section played, a new text, and the screen left.
   A screen reader hears the part heard in a polite live region only as the backing starts, never per part.
-- **A song with chords and no backing is headed by a card offering one** (`isBackingOfferShownFor`, tested), whose Add
-  backing opens the editor on Visual adding backing to every section (`SongEditor.addsBacking`), one undo step; the
+- **A song with a section waiting for a backing opens with a card offering one** (`RenderSection.BackingOffer`,
+  tested): a lyric section holding chords that plays nothing, in a song with no backing or with one that leaves sections
+  out, which the card then says (a player seeing half a backing wants the rest more than one seeing none). Its Add
+  backing opens the editor on Visual adding backing to every such section (`SongEditor.addsBacking`), one undo step; the
   editor's Save is the only write. **Its close button is for good and for every song**, on this device
-  (`isBackingOfferDismissed`); taking the offer does not close it, the next song being another question. It is over the
-  first line and scrolls away with the first screen, never a part of the song: the grid, the page count, and the steps
-  are those of the song without it (`SongLyrics`' header), so it costs at most a press on the first screen, never a
-  page of every song. Not in read only mode, an import preview, or a song turned by the column, a strip with no room
-  over it. A song that has a backing gets no card or row saying where it is changed: Edit song file is the way.
+  (`isBackingOfferDismissed`); taking the offer does not close it, the next song being another question. **The card is
+  a section of the song**, its first unit, so every way of reading it has it (pages, columns turned, one column) and it
+  is laid out, stepped past, and turned like any other; never a slot over the layout, which a strip of columns has no
+  room for. The model decides it from the song's text, the screen only whether it may offer (`isBackingOffered`): not
+  in read only mode or an import preview, and never in the PDF or the editor. Closed, it fades before the song moves up
+  (`SongLook.offersBacking`). A song with nothing to add gets no card or row saying where its backing is changed: Edit
+  song file is the way.
 - **The Metronome and Backing screens' halo** points at it until it is first pressed on the device
   (`isSongBackingPlayed`; a chip or Space playing only drains it for now), and only on a song whose backing plays every
   section (`SongBackingPlays.isWhole`), as its page says, never a guess, draining as the pager reaches one that does not.

@@ -77,9 +77,11 @@ data class LeavingParts(
     val timing: Boolean,
     /** The chevrons that fold the sections, which read only mode takes away. */
     val foldChevrons: Boolean = false,
+    /** The card offering a backing, closed or no longer offered. */
+    val backingOffer: Boolean = false,
 ) {
 
-    val isEmpty get() = !chords && !chordsSection && !timing && !foldChevrons
+    val isEmpty get() = !chords && !chordsSection && !timing && !foldChevrons && !backingOffer
 }
 
 /** The [SongChange] of the song being drawn, one that is never under way where nobody drives one (the editor's Visual pane). */
@@ -102,6 +104,7 @@ fun RenderSection.leavesWith(parts: LeavingParts, items: IntRange): Boolean = wh
     is RenderSection.Chords -> parts.chordsSection
     is RenderSection.KeyChange -> parts.chords
     is RenderSection.Timing -> parts.timing
+    is RenderSection.BackingOffer -> parts.backingOffer
     is RenderSection.Lines -> parts.chords && items.all { sectionItems[it].isChordsOnly() } &&
         (items.first > 0 || sectionItems.all { it.isChordsOnly() })
     is RenderSection.Comment, is RenderSection.Image -> false

@@ -1600,6 +1600,7 @@
     <string name="song_details_dock_playing">Spelen</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_backing_offer">Speel mee met een begeleiding gemaakt van de akkoorden van het lied.</string>
+    <string name="song_details_backing_offer_partial">Sommige secties van het lied hebben nog geen begeleiding.</string>
     <string name="song_details_overrides_move">Verplaatsen naar het bestand van het nummer</string>
     <string name="song_details_moved_to_file">Verplaatst naar het bestand van het nummer</string>
     <string name="song_details_move_undo_gone">Het bestand van het nummer is sindsdien gewijzigd, dus dit kan niet meer ongedaan worden gemaakt</string>

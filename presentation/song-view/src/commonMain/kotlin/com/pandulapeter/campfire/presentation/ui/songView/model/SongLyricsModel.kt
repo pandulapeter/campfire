@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView.model
 
+import com.pandulapeter.campfire.chordpro.grid.ChordProAddedBacking
 import com.pandulapeter.campfire.chordpro.grid.PlayableTune
 import com.pandulapeter.campfire.presentation.ui.notation.NotationChordSpelling
 import com.pandulapeter.campfire.presentation.ui.songView.SongLyrics
@@ -95,9 +96,15 @@ class SongLyricsModel(
     /**
      * This model with its backing's plays read again of the song's [text] and [tabs] once its ABC [tunes] are heard
      * ([songBackingPlaysOf]): the very same song and sections, so that a tune arriving after its page builds no song
-     * again and lays nothing out but the play buttons it brings.
+     * again and lays nothing out but the play buttons it brings, and the card offering a backing where a tune is the
+     * first thing the song plays, which the card then says ([RenderSection.BackingOffer.isPartial]).
      */
-    fun withBackingTunes(text: String, tabs: TabPlayer?, tunes: Map<Int, PlayableTune>) = with(backingPlays = songBackingPlaysOf(song, text, tabs, tunes))
+    fun withBackingTunes(text: String, tabs: TabPlayer?, tunes: Map<Int, PlayableTune>): SongLyricsModel {
+        val plays = songBackingPlaysOf(song, text, tabs, tunes)
+        val offer = sections.firstOrNull() as? RenderSection.BackingOffer
+        val isPartial = plays?.heard?.isNotEmpty() == true
+        return with(sections = if (offer == null || offer.isPartial == isPartial) sections else listOf(offer.copy(isPartial = isPartial)) + sections.drop(1), backingPlays = plays)
+    }
 
     private fun with(
         sections: List<RenderSection> = this.sections,
@@ -159,6 +166,9 @@ class SongLyricsModel(
  * worked out here too ([SongLyricsModel.backingPlays]), matching its sung sections to their bars being a pass of its own.
  * @param backingTabs The reader its tabs are read for there (`TabReading.player`), as the backing's loop reads them.
  * @param backingTunes Its ABC tunes as the backing's loop hears them (`BackingSource.tunes`).
+ * @param offersBacking Whether the song is headed by the card offering a backing made from its chords
+ * ([RenderSection.BackingOffer]) where it has a section waiting for one ([backingOfferOf]): the screen's own say, false
+ * wherever nothing can be added (the PDF, the editor, read only mode).
  */
 fun prepareSongLyrics(
     song: ChordProSong,
@@ -183,6 +193,7 @@ fun prepareSongLyrics(
     backingText: String? = null,
     backingTabs: TabPlayer? = null,
     backingTunes: Map<Int, PlayableTune> = emptyMap(),
+    offersBacking: Boolean = false,
 ): SongLyricsModel {
     val collected = if (shouldShowChords && chordTuning != null) {
         songChordsOf(standardSong, notation, chordTuning, searchesShapes = searchesShapes, capo = shapeCapo, inferredKey = inferredKey)
@@ -201,7 +212,12 @@ fun prepareSongLyrics(
     val (fitted, isCut) = LayoutBudget.fit(song.toRenderSections(shouldShowChords, labels, showsTiming, imageSizes, placedChordsOf(standardSong, chords), sectionBlocks))
     val shown = fitted.withoutEmptyTimings()
     val openingIndex = if (showsTiming) shown.openingTimingIndex() else -1
-    val sections = if (openingIndex < 0) shown else shown.toMutableList().apply { add(openingIndex, song.openingTiming()) }
+    val timed = if (openingIndex < 0) shown else shown.toMutableList().apply { add(openingIndex, song.openingTiming()) }
+    val backingPlays = backingText?.let { songBackingPlaysOf(song, it, backingTabs, backingTunes) }
+    val backingOffer = if (offersBacking && shouldShowChords && !isSongbook && backingText != null) backingOfferOf(backingText, backingPlays) else null
+    // The card is one section more above every other, which each list counted by the sections is moved down by.
+    val offered = if (backingOffer == null) 0 else 1
+    val sections = if (backingOffer == null) timed else listOf(backingOffer) + timed
     return SongLyricsModel(
         song = song,
         sections = sections,
@@ -225,7 +241,9 @@ fun prepareSongLyrics(
             namedInferredKey = namedInferredKey,
             // The sections are the shown song's and the groups the standard one's, the same blocks written another way.
             sectionBlocks = if (song.blocks.size == standardSong.blocks.size) {
-                shownSectionBlocks(fitted, shown, sectionBlocks).let { if (openingIndex < 0) it else it.toMutableList().apply { add(openingIndex, IntRange.EMPTY) } }
+                shownSectionBlocks(fitted, shown, sectionBlocks)
+                    .let { if (openingIndex < 0) it else it.toMutableList().apply { add(openingIndex, IntRange.EMPTY) } }
+                    .let { if (backingOffer == null) it else listOf(IntRange.EMPTY) + it }
             } else {
                 emptyList()
             },
@@ -233,10 +251,22 @@ fun prepareSongLyrics(
         notationChords = notationChords,
         capoNaming = CapoNaming(shapesKey = shapesKey, isCapoShown = isCapoShown),
         // The budget only ever cuts the song's end off, so the sections left are still counted as the ranges are.
-        joinedTimings = if (showsTiming) emptyList() else joinedTimingsOf(song.blocks, sectionBlocks).filter { it.section < sections.size },
-        backingPlays = backingText?.let { songBackingPlaysOf(song, it, backingTabs, backingTunes) },
+        joinedTimings = if (showsTiming) {
+            emptyList()
+        } else {
+            joinedTimingsOf(song.blocks, sectionBlocks).filter { it.section < timed.size }.map { if (offered == 0) it else JoinedTiming(it.section + offered, it.timing) }
+        },
+        backingPlays = backingPlays,
     )
 }
+
+/**
+ * The card heading the song of the file [text], whose backing plays [plays]: one where a lyric section holding chords
+ * waits for a backing (`ChordProAddedBacking.isAnySectionWaiting`, what the editor's Add backing to every section
+ * writes one for), partial where the song already plays something; null for a song with nothing to add.
+ */
+internal fun backingOfferOf(text: String, plays: SongBackingPlays?): RenderSection.BackingOffer? =
+    if (ChordProAddedBacking.isAnySectionWaiting(text)) RenderSection.BackingOffer(isPartial = plays?.heard?.isNotEmpty() == true) else null
 
 /**
  * The [ranges] of blocks each of [shown] was made from, [shown] being [sections] (whose [ranges] they are, one each) with
@@ -320,6 +350,8 @@ data class SongLyricsInputs(
     val imageSizes: Map<String, SongImageSize> = emptyMap(),
     /** The song's ABC tunes as heard (`rememberPlayableTunes`), which its backing plays: what its plays are read with. */
     val tunes: Map<Int, PlayableTune> = emptyMap(),
+    /** Whether the song may open with the card offering a backing (`prepareSongLyrics`' `offersBacking`). */
+    val offersBacking: Boolean = false,
 )
 
 /**

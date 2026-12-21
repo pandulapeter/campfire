@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.chordpro.grid
 import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -89,6 +90,17 @@ class ChordProAddedBackingTest {
         val added = written(ChordProAddedBacking.withBackingAdded(text, section = 0, label = "Chorus", beatsPerBar = 4))
         assertEquals("Chorus 2", ChordProGridSections.sectionsOf(added.text).single().label)
         assertEquals(listOf("Chorus 2", null), sungOver(added.text))
+    }
+
+    @Test
+    fun `a song has a section waiting while backing added everywhere would write one`() {
+        assertTrue(ChordProAddedBacking.isAnySectionWaiting(song))
+        val intro = text("{start_of_grid: label=\"Intro\"}", "| C | G |", "{end_of_grid}", "")
+        assertTrue(ChordProAddedBacking.isAnySectionWaiting(intro + song))
+        val backed = written(ChordProAddedBacking.withBackingAddedEverywhere(song, labelOf = { "Part $it" }, beatsPerBar = 4)).text
+        assertFalse(ChordProAddedBacking.isAnySectionWaiting(backed))
+        assertFalse(ChordProAddedBacking.isAnySectionWaiting(text("Only words")))
+        assertFalse(ChordProAddedBacking.isAnySectionWaiting(intro))
     }
 
     @Test

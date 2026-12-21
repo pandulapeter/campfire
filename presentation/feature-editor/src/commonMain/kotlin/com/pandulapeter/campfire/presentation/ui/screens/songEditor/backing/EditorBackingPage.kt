@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songEditor.backing
 
+import com.pandulapeter.campfire.chordpro.grid.ChordProAddedBacking
 import com.pandulapeter.campfire.presentation.ui.songBacking.LocalSongStyleOpener
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -166,7 +167,8 @@ private fun BackingHosts(
  * of the song's chords and a button doing it, one undo step, while the song has chords and no grid
  * ([isAddBackingOfferedFor], read from the draft). It goes once the song has a grid. The editor opened to add
  * backing (song details' offer, the player's own request) does it once the draft has its first text, where that text
- * has anything to back: the draft is unsaved, and Undo takes it back.
+ * has a section waiting for one, a grid in the song or not (song details offers the rest of a backing too): the draft
+ * is unsaved, and Undo takes it back.
  */
 @Composable
 private fun AddBackingOffer(
@@ -188,7 +190,7 @@ private fun AddBackingOffer(
         // Null while the draft is still loading, which says nothing yet about the song's chords.
         val opened = draft.text.filterNotNull().first()
         if (!backing.takeAddBackingRequest()) return@LaunchedEffect
-        if (isAddBackingOfferedFor(draft.readingOf(opened))) {
+        if (ChordProAddedBacking.isAnySectionWaiting(opened)) {
             println("Visual backing requested from song details")
             // The labels are those of the text drawn, which is the one opened by the time this runs a frame later.
             withFrameNanos { }

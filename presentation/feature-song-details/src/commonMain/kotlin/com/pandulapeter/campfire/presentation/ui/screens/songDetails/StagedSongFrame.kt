@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.LeavingParts
 import com.pandulapeter.campfire.presentation.ui.songView.SongChange
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +64,11 @@ internal data class SongLook(
     val shouldShowTempo: Boolean,
     val isFoldable: Boolean,
     val headsUnnamedSections: Boolean,
+    /**
+     * Whether the song opens with the card offering a backing, read off the model drawn: the card closed, or its offer
+     * switched off, fades out before the song moves up into its place.
+     */
+    val offersBacking: Boolean,
 )
 
 /** The look of [frame], written with [shouldShowChords], [showsDegrees], [chordSpelling], and [shouldNumberSections]. */
@@ -82,6 +88,7 @@ internal fun songLookOf(
     shouldShowTempo = frame.shouldShowTempo,
     isFoldable = frame.onFoldToggled != null,
     headsUnnamedSections = frame.headsUnnamedSections,
+    offersBacking = frame.model.sections.firstOrNull() is RenderSection.BackingOffer,
 )
 
 /** What a change from the [shown] look to the [target] one takes off the page. */
@@ -90,6 +97,7 @@ internal fun leavingPartsOf(shown: SongLook, target: SongLook) = LeavingParts(
     chordsSection = shown.hasChordDiagrams && !target.hasChordDiagrams,
     timing = shown.shouldShowTempo && !target.shouldShowTempo,
     foldChevrons = shown.isFoldable && !target.isFoldable,
+    backingOffer = shown.offersBacking && !target.offersBacking,
 )
 
 /**

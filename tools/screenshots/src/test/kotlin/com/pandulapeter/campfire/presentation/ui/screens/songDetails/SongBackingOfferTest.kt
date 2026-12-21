@@ -14,11 +14,14 @@ import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import com.pandulapeter.campfire.data.model.preferences.PageTurn
+import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
 import com.pandulapeter.campfire.presentation.resources.close
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer_partial
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.runAppTest
@@ -31,9 +34,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * A song with chords and no chart is headed by a card offering a backing made from them, until the card is closed, which is
- * for good: its Add backing opens the editor on Visual with backing added to every section, writing nothing until the
- * editor's Save; with the Backing tracks off there is no card.
+ * A song with chords and no backing opens with a card offering one made from them, however it is read, until the card is
+ * closed, which is for good: its Add backing opens the editor on Visual with backing added to every section, writing
+ * nothing until the editor's Save; with the Backing tracks off there is no card. A song whose backing leaves sections out
+ * is offered the rest.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class SongBackingOfferTest {
@@ -71,6 +75,43 @@ internal class SongBackingOfferTest {
     }
 
     @Test
+    fun `a song turned by the column opens with the card`() = runAppTest(
+        window = TestWindow.PHONE,
+        pageTurn = PageTurn.COLUMN,
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        extraPreferences = OFFER_OPEN,
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer()).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `a song scrolled in one column opens with the card`() = runAppTest(
+        window = TestWindow.PHONE,
+        songLayout = SongLayout.CONTINUOUS,
+        libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
+        extraPreferences = OFFER_OPEN,
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer()).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun `a song whose backing leaves a section out is offered the rest and its Add backing adds it`() = runAppTest(
+        window = TestWindow.PHONE,
+        libraryFiles = mapOf(SONG_PATH to PARTLY_BACKED.encodeToByteArray()),
+        extraPreferences = OFFER_OPEN,
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        val partial = hasText(string(Res.string.song_details_backing_offer_partial))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(partial).fetchSemanticsNodes().isNotEmpty() }
+        tap(hasText(string(Res.string.backing_add)) and hasClickAction())
+        val hiddenGrid = hasText(string(Res.string.backing_hidden_note))
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hiddenGrid).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals(PARTLY_BACKED, File(library, SONG_PATH).readText())
+    }
+
+    @Test
     fun `with the Backing tracks off no backing is offered`() = runAppTest(
         window = TestWindow.PHONE,
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
@@ -95,6 +136,19 @@ internal class SongBackingOfferTest {
 
             {start_of_verse}
             [G]Oh give me a [C]home where the [G]buffalo [D]roam
+            {end_of_verse}
+        """.trimIndent() + "\n"
+        val PARTLY_BACKED = """
+            {title: $TITLE}
+            {artist: Campfire Tests}
+            {tempo: 96}
+
+            {start_of_grid: label="Intro"}
+            | G | C | G | D |
+            {end_of_grid}
+
+            {start_of_verse}
+            [Em]Oh give me a [Am]home where the [Em]buffalo [B7]roam
             {end_of_verse}
         """.trimIndent() + "\n"
     }

@@ -249,7 +249,7 @@ internal fun SongPages(
             showsDegrees = showsDegrees,
             isContinuous = isContinuous,
             turnsByColumn = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
-            header = rememberSongBackingOfferHeader(song, userPreferences, isReadOnly = isReadOnly, isImportPreview = importPreview != null, onAdd = onBackingOffered, onClose = preferencesController::dismissBackingOffer),
+            backingOffer = rememberSongBackingOffer(song, userPreferences, isReadOnly = isReadOnly, isImportPreview = importPreview != null, onAdd = onBackingOffered, onClose = preferencesController::dismissBackingOffer),
             missingImageActions = rememberMissingImageActions(songTextStore, dialogHost, song, isWritable = !isReadOnly && importPreview == null),
             scaleSuggestions = remember(scaleSuggestions, shapeCapo) { scaleSuggestions?.copy(capo = shapeCapo) },
             backing = text?.takeIf { importPreview == null }?.let { rememberPageBacking(song.fileName, it, playback, tabs?.player, userPreferences) },

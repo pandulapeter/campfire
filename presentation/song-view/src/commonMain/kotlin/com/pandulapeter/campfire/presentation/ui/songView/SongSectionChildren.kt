@@ -107,7 +107,8 @@ internal fun SongSectionChildren(
             val plays = remember(playOrder, follower, sectionIndex) {
                 if (playOrder == null || follower == null) null else SectionPlays(follower, playOrder, sectionIndex)
             }
-            val dimming = remember(plays) { plays?.sectionDimming() }
+            // The card offering a backing is no part of what is played, so playing never dims it.
+            val dimming = remember(plays, section) { plays?.takeUnless { section is RenderSection.BackingOffer }?.sectionDimming() }
             CompositionLocalProvider(LocalSectionPlays provides plays, LocalBackingFollower provides follower) {
                 SongSectionItem(
                     modifier = if (dimming == null) unitModifier else unitModifier.dimmedBy(dimming),

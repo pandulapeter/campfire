@@ -1650,6 +1650,7 @@
     <string name="song_details_dock_playing">Granie</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_backing_offer">Graj razem z akompaniamentem zrobionym z akordów piosenki.</string>
+    <string name="song_details_backing_offer_partial">Niektóre sekcje piosenki nie mają jeszcze akompaniamentu.</string>
     <string name="song_details_overrides_move">Przenieś do pliku piosenki</string>
     <string name="song_details_moved_to_file">Przeniesiono do pliku piosenki</string>
     <string name="song_details_move_undo_gone">Plik piosenki zmienił się w międzyczasie, więc nie można już tego cofnąć</string>

@@ -1601,6 +1601,7 @@
     <string name="song_details_dock_playing">Execução</string>
     <string name="song_details_dock_tempo">Andamento</string>
     <string name="song_details_backing_offer">Toque junto com um acompanhamento feito com os acordes da música.</string>
+    <string name="song_details_backing_offer_partial">Algumas partes da música ainda não têm acompanhamento.</string>
     <string name="song_details_overrides_move">Mover para o arquivo da música</string>
     <string name="song_details_moved_to_file">Movido para o arquivo da música</string>
     <string name="song_details_move_undo_gone">O arquivo da música mudou desde então, por isso não é mais possível desfazer</string>
