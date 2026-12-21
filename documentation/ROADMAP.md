@@ -30,6 +30,10 @@ What's planned for Campfire, grouped by area.
 
 ## Long-term
 
+- **Updates of a shared setlist or song**: an item imported from a shared link remembers its link, and the app offers
+  the sender's later changes through the import's own review, never writing by itself; following a link is the
+  recipient's choice per item, and a switch in Settings → Features removes the check. One way only, sender to
+  recipients: setlists edited together by several people stay out (a second sync path).
 - **Notes and markups on music**: the ability to make notes and markups on a song's music.
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
