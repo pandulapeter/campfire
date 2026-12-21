@@ -107,6 +107,7 @@ internal fun rememberLyricLineField(
                 val field = coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero
                 currentRow?.boundsInRoot()?.let { Rect(minOf(field.left, it.left), minOf(field.top, it.top), maxOf(field.right, it.right), maxOf(field.bottom, it.bottom)) } ?: field
             },
+            isHandedOn = true,
             onEnd = endTyping,
         )
         onDispose { overlayState.onValueTypingEnded() }

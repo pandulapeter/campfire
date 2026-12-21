@@ -86,12 +86,23 @@ class OverlayStateTest {
     fun `a press taken over by what is under it ends no typing`() {
         val state = OverlayState()
         var ends = 0
-        state.onValueTypingStarted(bounds = { Rect(0f, 0f, 10f, 10f) }, onEnd = { ends++ })
+        state.onValueTypingStarted(bounds = { Rect(0f, 0f, 10f, 10f) }, isHandedOn = true, onEnd = { ends++ })
         state.onPointerPressed(Offset(50f, 50f))
         state.takePress()
         state.onPointerPressHandled()
         assertEquals(0, ends)
         state.press(Offset(50f, 50f))
+        assertEquals(1, ends)
+    }
+
+    @Test
+    fun `a press taken over still ends the typing into a stepper`() {
+        val state = OverlayState()
+        var ends = 0
+        state.onValueTypingStarted(bounds = { Rect(0f, 0f, 10f, 10f) }, onEnd = { ends++ })
+        state.onPointerPressed(Offset(50f, 50f))
+        state.takePress()
+        state.onPointerPressHandled()
         assertEquals(1, ends)
     }
 

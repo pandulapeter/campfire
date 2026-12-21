@@ -112,9 +112,11 @@ class OverlayState {
      * @param bounds Where the stepper being typed into is, in the coordinates of the app's root, read at each press
      *   since a scrolled page moves it.
      * @param onEnd Ends the typing and sets the number typed, as a press outside [bounds] or [endValueTyping] asks.
+     * @param isHandedOn Whether what is under a press outside may take the typing over ([takePress]): a line of the Visual
+     *   pane, never a stepper, which nothing goes on typing for.
      */
-    fun onValueTypingStarted(bounds: () -> Rect, onEnd: () -> Unit) {
-        typedValue = TypedValue(bounds = bounds, onEnd = onEnd)
+    fun onValueTypingStarted(bounds: () -> Rect, isHandedOn: Boolean = false, onEnd: () -> Unit) {
+        typedValue = TypedValue(bounds = bounds, isHandedOn = isHandedOn, onEnd = onEnd)
     }
 
     fun onValueTypingEnded() {
@@ -148,7 +150,7 @@ class OverlayState {
      * and the row under its line along, moving the page under the finger before its release, which then makes no tap.
      */
     fun takePress() {
-        pressedOutside = null
+        if (pressedOutside?.isHandedOn == true) pressedOutside = null
     }
 
     /** Everything under the press [onPointerPressed] last heard has seen it: a press outside a typed value ends it. */
@@ -160,6 +162,7 @@ class OverlayState {
 
     private class TypedValue(
         val bounds: () -> Rect,
+        val isHandedOn: Boolean,
         val onEnd: () -> Unit,
     )
 }

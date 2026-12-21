@@ -107,7 +107,7 @@ internal fun VisualSourceField(
         }
     }
     DisposableEffect(overlayState, state) {
-        overlayState.onValueTypingStarted(bounds = { coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero }, onEnd = endTyping)
+        overlayState.onValueTypingStarted(bounds = { coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero }, isHandedOn = true, onEnd = endTyping)
         onDispose { overlayState.onValueTypingEnded() }
     }
     val ime = WindowInsets.ime

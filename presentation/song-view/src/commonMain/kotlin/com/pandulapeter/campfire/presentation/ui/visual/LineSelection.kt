@@ -59,6 +59,7 @@ internal fun rememberLineSelection(
                 val line = placed.coordinates?.takeIf { it.isAttached }?.boundsInRoot() ?: Rect.Zero
                 row.boundsInRoot()?.let { Rect(minOf(line.left, it.left), minOf(line.top, it.top), maxOf(line.right, it.right), maxOf(line.bottom, it.bottom)) } ?: line
             },
+            isHandedOn = true,
             onEnd = endTyping,
         )
         onDispose { overlayState.onValueTypingEnded() }
