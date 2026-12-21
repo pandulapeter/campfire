@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateDpAsState
@@ -103,6 +104,7 @@ internal fun LazyGridItemScope.SetlistSongRow(
     val keyboardController = LocalSoftwareKeyboardController.current
     val entry = row.entry
     val key = SetlistItemKey(setlistFileName = setlistWithSongs.setlist.fileName, songFileName = entry.songFileName)
+    val removal = LocalStagedRemoval.current
     val canMove = !isPerformanceModeEnabled && setlistWithSongs.canReorder
     val isReorderable = canMove && isReordering && reorderingSetlistFileName == setlistWithSongs.setlist.fileName
     // Above the branch below, which composes the row anew whenever reorder mode starts or ends: a
@@ -153,7 +155,7 @@ internal fun LazyGridItemScope.SetlistSongRow(
     // draggedListItemContainerColor's own documentation says a list of this size cannot afford.
     val rowContent: @Composable (scope: ReorderableCollectionItemScope?, isBeingDragged: Boolean, itemModifier: Modifier) -> Unit = { scope, isBeingDragged, itemModifier ->
         SetlistRowContent(
-            modifier = itemModifier.then(moves.accessibilityActions()).graphicsLayer { alpha = contentAlpha() }.fadingUnderListTop(fade = topFade, cardShape = MaterialTheme.shapes.medium, cardPadding = songCardPadding(rowIndex, columnCount)),
+            modifier = itemModifier.then(moves.accessibilityActions()).graphicsLayer { alpha = contentAlpha() * removal.opacityOf(key.string.orEmpty()) }.fadingUnderListTop(fade = topFade, cardShape = MaterialTheme.shapes.medium, cardPadding = songCardPadding(rowIndex, columnCount)),
             scope = scope,
             isBeingDragged = isBeingDragged,
             isReordering = isReordering,

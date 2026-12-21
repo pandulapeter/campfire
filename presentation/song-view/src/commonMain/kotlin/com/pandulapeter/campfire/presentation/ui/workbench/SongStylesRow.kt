@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
+import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,7 +72,9 @@ internal fun SongStylesRow(
     val builtIns by styles.builtIns.collectAsStateWithLifecycle()
     val tabs = session.tabs
     val tunes = session.tunes
-    val chips = remember(reading, builtIns, tabs, tunes) { songStyleChipsOf(reading, builtIns, tabs, tunes) }
+    val latestChips = remember(reading, builtIns, tabs, tunes) { songStyleChipsOf(reading, builtIns, tabs, tunes) }
+    val removal = remember { StagedRemoval() }
+    val chips = removal.shownFor(content = latestChips, itemKeys = { list -> list.map { it.name.orEmpty() } }, isRemoval = { from, to -> to.size < from.size })
     val heard by rememberHeardStyle(session)
     val automatic = stringResource(Res.string.backing_songs_style_automatic)
     val editLabel = stringResource(Res.string.edit_style)
@@ -96,7 +100,7 @@ internal fun SongStylesRow(
             }
             val isSelected = selected?.let { chip.name == (it.styleName ?: reading.style?.name) }
             StyleNameChip(
-                modifier = Modifier.animateItem(),
+                modifier = Modifier.animateItem().fadingWithRemoval(chip.name.orEmpty(), removal),
                 name = name,
                 style = style,
                 // Its name alone, the row being headed Styles; the parts' chips say which style a part plays.

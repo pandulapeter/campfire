@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
+import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
@@ -103,6 +105,7 @@ fun SongLinksDialog(
     // Add link makes. Cleared then, so that a row scrolled out of the list and back does not take the caret again.
     var typedRowId by rememberSaveable(dialog.song.fileName) { mutableStateOf(if (dialog.links.isEmpty()) rows.firstOrNull()?.id else null) }
     val listState = rememberLazyListState()
+    val removal = remember { StagedRemoval() }
     val coroutineScope = rememberCoroutineScope()
     fun move(id: Int, offset: Int) {
         val index = rows.indexOfFirst { it.id == id }
@@ -129,7 +132,7 @@ fun SongLinksDialog(
             // The sheet is a composition of its own, so it can recompose with new rows before this function does: what
             // is derived from the rows is derived here, from the same read the list is built from, or an added row would
             // be looked up in a list of addresses that does not have it yet.
-            val currentRows = rows
+            val currentRows = removal.shownFor(content = rows, itemKeys = { list -> list.map { it.id } }, isRemoval = { from, to -> to.size < from.size })
             val urls = currentRows.map { ChordProLinks.usableUrl(it.link.url) }
             LazyColumn(
                 modifier = Modifier.bounceScrollableContent(listState).fillMaxWidth().fadingTopEdge(listState, sheetContainerColor()),
@@ -149,7 +152,7 @@ fun SongLinksDialog(
                     key = { _, row -> row.id },
                 ) { index, row ->
                     SongLinkFields(
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier.animateItem().fadingWithRemoval(row.id, removal),
                         link = row.link,
                         isDuplicate = urls[index] != null && urls.count { it == urls[index] } > 1,
                         isOpenedToType = row.id == typedRowId,

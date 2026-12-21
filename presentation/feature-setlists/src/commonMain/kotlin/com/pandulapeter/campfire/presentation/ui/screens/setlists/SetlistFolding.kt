@@ -69,7 +69,7 @@ internal class SetlistFolding(
 
     /**
      * True while a change is staged, when the headers glide with the items around them rather than only fading: a
-     * pinned one never does (`pinnedItemAnimation`), and one that stood still while its summary glided would come apart
+     * pinned one never does (`stickyItemAnimation`), and one that stood still while its summary glided would come apart
      * from it.
      */
     var isStaging by mutableStateOf(false)

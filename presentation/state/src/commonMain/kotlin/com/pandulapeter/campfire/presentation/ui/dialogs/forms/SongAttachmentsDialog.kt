@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.forms
 
+import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
+import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -93,6 +95,7 @@ fun SongAttachmentsDialog(
     val fileSizes by songAttachmentEditing.fileSizes.collectAsStateWithLifecycle()
     val filePicker = LocalFilePicker.current
     val listState = rememberLazyListState()
+    val removal = remember { StagedRemoval() }
     val scope = rememberCoroutineScope()
     var isSaving by remember { mutableStateOf(false) }
     HideKeyboardWhenScrolledDown(listState)
@@ -110,7 +113,7 @@ fun SongAttachmentsDialog(
         subtitle = songLabel(dialog.song),
         retainHeight = true,
         text = { contentPadding ->
-            val currentRows = rows
+            val currentRows = removal.shownFor(content = rows, itemKeys = { list -> list.map { it.source } }, isRemoval = { from, to -> to.size < from.size })
             LazyColumn(
                 modifier = Modifier.bounceScrollableContent(listState).fillMaxWidth().fadingTopEdge(listState, sheetContainerColor()),
                 state = listState,
@@ -126,7 +129,7 @@ fun SongAttachmentsDialog(
                 }
                 items(items = currentRows, key = { it.source }) { attachment ->
                     SongAttachmentFields(
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier.animateItem().fadingWithRemoval(attachment.source, removal),
                         attachment = attachment,
                         size = fileSizes?.get(attachment.source),
                         onChange = { updated -> rows = rows.map { if (it.source == attachment.source) updated else it } },

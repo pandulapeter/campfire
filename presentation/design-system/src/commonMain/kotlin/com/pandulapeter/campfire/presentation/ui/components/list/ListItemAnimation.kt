@@ -186,10 +186,18 @@ class ListAnchor {
  * @param canBePushedOff Whether the item can still be listed after a change that pushes it off screen
  *   ([ListAnchor.animateFrom]'s `listedAfter`), and so keeps what it last drew for that ([AnchorSnapshots]): the items
  *   that never are skip the cost.
+ * @param opacity What else fades the item, drawn in the same layer.
  */
-fun Modifier.anchoredTransition(anchor: ListAnchor, listState: LazyGridState, key: Any, canBePushedOff: Boolean = false) =
-    graphicsLayer { with(anchor) { applyTransition(listState, key) } }
-        .then(if (canBePushedOff) Modifier.anchorSnapshot(anchor.snapshots, key) else Modifier)
+fun Modifier.anchoredTransition(
+    anchor: ListAnchor,
+    listState: LazyGridState,
+    key: Any,
+    canBePushedOff: Boolean = false,
+    opacity: () -> Float = { 1f },
+) = graphicsLayer {
+    with(anchor) { applyTransition(listState, key) }
+    alpha *= opacity()
+}.then(if (canBePushedOff) Modifier.anchorSnapshot(anchor.snapshots, key) else Modifier)
 
 /** An item of the grid, how far below the start of the viewport its top was, in pixels, and where the rest were. */
 class AnchoredItem(val key: Any, val offset: Int, val visibleOffsets: Map<Any, IntOffset>)
@@ -401,7 +409,7 @@ fun LazyItemScope.listItemAnimation(
 private val ITEM_FADE_SPEC = spring<Float>(stiffness = Spring.StiffnessMediumLow)
 
 /** The placement animation [Modifier.animateItem] uses by default. */
-private val ITEM_PLACEMENT_SPEC = spring(
+internal val ITEM_PLACEMENT_SPEC = spring(
     stiffness = Spring.StiffnessMediumLow,
     visibilityThreshold = IntOffset.VisibilityThreshold,
 )

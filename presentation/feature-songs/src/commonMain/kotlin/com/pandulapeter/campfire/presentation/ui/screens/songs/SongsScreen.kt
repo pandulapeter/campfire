@@ -173,7 +173,7 @@ fun SongsScreen(
                     listState = listState,
                     placeholder = placeholder,
                     isSearchOpen = isSearchOpen,
-                    songGroups = shownSongGroups,
+                    latestSongGroups = shownSongGroups,
                     columnCount = layout.columnCount,
                     hasLoadedLibrary = hasLoadedLibrary,
                     contentPadding = contentPadding.withoutTopInset(),

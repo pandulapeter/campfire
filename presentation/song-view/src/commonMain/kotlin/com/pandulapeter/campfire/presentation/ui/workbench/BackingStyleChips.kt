@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
+import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
@@ -104,6 +106,8 @@ internal fun BackingStyleChips(
         enter = fadeIn() + expandVertically(),
         exit = fadeOut() + shrinkVertically(),
     ) {
+        val removal = remember { StagedRemoval() }
+        val listedChips = removal.shownFor(content = shown.chips, itemKeys = { list -> list.map { it.name.orEmpty() } }, isRemoval = { from, to -> to.size < from.size })
         val songsStyle = stringResource(Res.string.style_default)
         val heardDescription = stringResource(Res.string.backing_style_heard)
         LazyRow(
@@ -111,7 +115,7 @@ internal fun BackingStyleChips(
             contentPadding = PaddingValues(start = startPadding, end = endPadding),
             horizontalArrangement = Arrangement.spacedBy(CHIP_GAP),
         ) {
-            items(shown.chips, key = { it.name.orEmpty() }) { chip ->
+            items(listedChips, key = { it.name.orEmpty() }) { chip ->
                 val isHeard = heard?.let { it.name == chip.name } == true
                 val name = chip.name ?: songsStyle
                 // A song's default says so before its name, as the rows of its styles on the page do.
@@ -119,6 +123,7 @@ internal fun BackingStyleChips(
                 SelectableChip(
                     modifier = Modifier
                         .animateItem()
+                        .fadingWithRemoval(chip.name.orEmpty(), removal)
                         .semantics { if (isHeard) stateDescription = heardDescription },
                     isSelected = chip.name == (edited?.name ?: reading.style?.name),
                     role = Role.RadioButton,

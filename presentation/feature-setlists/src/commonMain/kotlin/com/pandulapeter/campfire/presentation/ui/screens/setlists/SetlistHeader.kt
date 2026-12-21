@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.components.list.stickyItemAnimation
+import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
+import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,8 +34,6 @@ import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.animateScrollToHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.isScrolledPastHeader
-import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
-import com.pandulapeter.campfire.presentation.ui.components.list.pinnedItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedOverList
 import com.pandulapeter.campfire.presentation.ui.components.list.heldAtTopWhilePulled
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberSectionHeaderState
@@ -70,15 +71,13 @@ internal fun LazyGridScope.setlistHeader(
     contentType = SetlistItemKey.HEADER_CONTENT_TYPE,
 ) { headerIndex ->
     val headerState = rememberSectionHeaderState(listState, headerIndex, continuationContentType = SetlistItemKey.SUMMARY_CONTENT_TYPE)
-    // Only below the pinned place, whose header a placement animation would leave displaced (pinnedItemAnimation).
-    val isBelowPinnedPlace by remember(listState, headerIndex) { derivedStateOf { headerIndex > listState.firstVisibleItemIndex } }
     // The open setlist read from inside it: a click goes to its top rather than folding it ([SetlistFolding.toggle]).
     val isScrolledPast by remember(listState, headerIndex) { derivedStateOf { listState.isScrolledPastHeader(headerIndex) } }
     val scrollToHeader: () -> Unit = { coroutineScope.launch { listState.animateScrollToHeader(headerIndex) } }
     SectionHeader(
         modifier = Modifier.pinnedOverList().then(
-            if (folding.isStaging && isBelowPinnedPlace) listItemAnimation(listState, hasLoadedLibrary) else pinnedItemAnimation(listState, hasLoadedLibrary),
-        ).heldAtTopWhilePulled(headerIndex).onContextClick(if (isPerformanceModeEnabled) null else menuState::open),
+            stickyItemAnimation(listState, headerIndex, isEnabled = hasLoadedLibrary, isStaged = folding.isStaging || LocalStagedRemoval.current.isStaged),
+        ).fadingWithRemoval(SetlistItemKey.header(setlistWithSongs.setlist.fileName), LocalStagedRemoval.current).heldAtTopWhilePulled(headerIndex).onContextClick(if (isPerformanceModeEnabled) null else menuState::open),
         state = { headerState.value },
         // The card fade and animated placement can settle on different frames near the top.
         // Keep the pinned row opaque throughout reordering.

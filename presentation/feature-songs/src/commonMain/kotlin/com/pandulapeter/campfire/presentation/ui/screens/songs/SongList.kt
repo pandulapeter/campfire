@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.presentation.ui.components.list.rememberHeaderEndPadding
+import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
+import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.rememberSearchHighlight
 import com.pandulapeter.campfire.presentation.ui.components.LocalSearchHighlight
 import androidx.compose.runtime.CompositionLocalProvider
@@ -33,7 +36,6 @@ import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroupHeader
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongGroups
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -42,15 +44,12 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.domain.api.library.SongSection
@@ -71,7 +70,6 @@ import com.pandulapeter.campfire.presentation.ui.state.songs.SongListState
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongSelection
 import kotlinx.coroutines.flow.StateFlow
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
-import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.measuresFastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberFastScrollerColumn
 import com.pandulapeter.campfire.presentation.ui.components.list.withSectionStartRoom
@@ -120,7 +118,7 @@ internal fun SongList(
     listState: LazyGridState,
     placeholder: Placeholder?,
     isSearchOpen: Boolean,
-    songGroups: SongGroups,
+    latestSongGroups: SongGroups,
     columnCount: Int,
     hasLoadedLibrary: Boolean,
     contentPadding: PaddingValues,
@@ -129,6 +127,8 @@ internal fun SongList(
     selection: Set<String>,
     sortChangeReveal: SortChangeReveal,
 ) {
+    val removal = remember { StagedRemoval() }
+    val songGroups = removal.shownSongGroups(latestSongGroups, listState)
     val songActions = rememberSongActionHandler(editorSession, songFilesController, dialogHost)
     val selectMultipleTitle = stringResource(Res.string.songs_select_multiple)
     val songCardPainters = rememberSongCardPainters()
@@ -215,22 +215,7 @@ internal fun SongList(
     val selectionBottomPaddingState = animateDpAsState(if (isSelecting) DONE_BUTTON_ROOM else 0.dp)
     val selectionBottomPadding = remember(selectionBottomPaddingState) { { selectionBottomPaddingState.value } }
 
-    // A lazy grid holds on to the key of its first visible item across a change of its contents, which is right for
-    // an edit and wrong for the library arriving: the read publishes a batch at a time in the order the files are
-    // listed rather than the order they are sorted in, so a later batch lands songs above the ones already showing and
-    // the grid follows its first row down, opening the app on a list that is already scrolled. Until the last batch
-    // is in, the position is held by index instead - unless the user is scrolling it themselves, which a request
-    // would cancel.
-    if (!hasLoadedLibrary) {
-        SideEffect {
-            if (!listState.isScrollInProgress) {
-                listState.requestScrollToItem(
-                    index = listState.firstVisibleItemIndex,
-                    scrollOffset = listState.firstVisibleItemScrollOffset,
-                )
-            }
-        }
-    }
+    if (!hasLoadedLibrary) HoldPositionByIndex(listState)
 
     val scrollerColumn = rememberFastScrollerColumn(gridState = listState, position = songListState.songsScrollPosition)
     val headerEndPadding = rememberHeaderEndPadding(scrollerColumn, contentPadding)
@@ -251,7 +236,7 @@ internal fun SongList(
             clipboardReader = clipboardReader,
         )
     }
-    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade, LocalSearchHighlight provides rememberSearchHighlight(songListState.songsSearch, songRenderer::normalizeForSearch)) {
+    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade, LocalStagedRemoval provides removal, LocalSearchHighlight provides rememberSearchHighlight(songListState.songsSearch, songRenderer::normalizeForSearch)) {
         Box(modifier = modifier) {
             LazyVerticalGrid(
                 columns = ListColumns(columnCount),
@@ -274,7 +259,7 @@ internal fun SongList(
                     songGroupHeader(
                         groupHeader = group.header,
                         listState = listState,
-                        hasLoadedLibrary = hasLoadedLibrary,
+                        hasLoadedLibrary = hasLoadedLibrary, itemPlacementSpec = itemPlacementSpec,
                         filterAnchor = filterAnchor,
                         headerEndPadding = headerEndPadding,
                         selectionHeading = selectionHeading,
@@ -300,7 +285,7 @@ internal fun SongList(
                         // the row, it would be a new modifier each time, and the whole row would be composed again with it.
                         Box(
                             modifier = listItemAnimation(listState, hasLoadedLibrary, placementSpec = itemPlacementSpec)
-                                .anchoredTransition(filterAnchor, listState, itemKey, canBePushedOff = true),
+                                .anchoredTransition(filterAnchor, listState, itemKey, canBePushedOff = true, opacity = { removal.opacityOf(itemKey) }),
                         ) {
                             // Worked out here rather than inside the row's actions, so that they capture what changes for this row
                             // alone rather than the set that is new on every write to any setlist.
@@ -414,19 +399,6 @@ internal fun SongList(
                 labelForItem = { if (isSearchOpen) null else sectionIndex.labelForItem(it) },
             )
         }
-    }
-}
-
-/**
- * The room after a section header's content: the header row reaches through the grid's end padding to the edge the app
- * bar's reach is measured from, while cards stop before the scroller's touch column. Both follow the column's spring, so
- * they are read while laid out.
- */
-@Composable
-private fun rememberHeaderEndPadding(scrollerColumn: FastScrollerColumn, contentPadding: PaddingValues): () -> Dp {
-    val layoutDirection = LocalLayoutDirection.current
-    return remember(scrollerColumn, contentPadding, layoutDirection) {
-        { scrollerColumn.width() + contentPadding.calculateEndPadding(layoutDirection) }
     }
 }
 

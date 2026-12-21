@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.presentation.ui.components.list.stickyItemAnimation
+import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
+import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -27,7 +30,6 @@ import com.pandulapeter.campfire.presentation.ui.components.list.ListPlaceholder
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
 import com.pandulapeter.campfire.presentation.ui.components.list.anchoredTransition
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemAnimation
-import com.pandulapeter.campfire.presentation.ui.components.list.pinnedItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.pinnedOverList
 import com.pandulapeter.campfire.presentation.ui.components.list.heldAtTopWhilePulled
 import com.pandulapeter.campfire.presentation.ui.components.list.animateScrollToHeader
@@ -159,6 +161,7 @@ internal fun LazyGridScope.songGroupHeader(
     groupHeader: SongGroupHeader?,
     listState: LazyGridState,
     hasLoadedLibrary: Boolean,
+    itemPlacementSpec: FiniteAnimationSpec<IntOffset>,
     filterAnchor: ListAnchor,
     headerEndPadding: () -> Dp,
     selectionHeading: String,
@@ -175,8 +178,9 @@ internal fun LazyGridScope.songGroupHeader(
             val headerState = rememberSectionHeaderState(listState, headerIndex)
             SectionHeader(
                 modifier = Modifier.pinnedOverList()
-                    .then(pinnedItemAnimation(listState, hasLoadedLibrary))
+                    .then(stickyItemAnimation(listState, headerIndex, hasLoadedLibrary, LocalStagedRemoval.current.isStaged, itemPlacementSpec))
                     .anchoredTransition(filterAnchor, listState, header.itemKey)
+                    .fadingWithRemoval(header.itemKey, LocalStagedRemoval.current)
                     .heldAtTopWhilePulled(headerIndex),
                 state = { headerState.value },
                 endPadding = headerEndPadding,

@@ -73,9 +73,13 @@
   distorts rather than moves, holds nothing.
 - **Every sticky item is `pinnedOverList()`** (z 0.5): Foundation gives a pinned item no drawing order, and its grids
   place it before rows that then draw over it, its background, and its fade below. Below a dragged setlist row (z 1).
-- **Every sticky item animates with `pinnedItemAnimation`**: fades only, never a placement animation, which Foundation
-  applies to a pinned header as if it were at its slot, so a filter or sort moving the slot can leave it stuck
-  elsewhere.
+- **Every sticky item animates with `stickyItemAnimation`**: fades only, but while a removal or a fold is staged, since
+  Foundation applies a placement animation to a pinned header as if it were at its slot, so a filter or sort moving the
+  slot can leave it stuck elsewhere.
+- **What is taken out of a list leaves in stages** (`StagedRemoval`): it fades where it stands, then all under it glides
+  up as one, headers too. Never `animateItem` alone for cards or chips that can be deleted: it slides them over the one
+  still fading. Its fade is a layer every item always has: one added as the fade starts makes the layer of the leaving
+  item draw itself, which overflows the native stack.
 - **A layer fed by a derived state is a `placedLayer`**, never a `graphicsLayer` block reading it (the header's
   opacity and settling, the pushed copy's fade): a derived state calculated inside a block lets other layers' blocks
   run on Compose's one shared layer scope, and the header keeps a sliding card's translation, drawn in another

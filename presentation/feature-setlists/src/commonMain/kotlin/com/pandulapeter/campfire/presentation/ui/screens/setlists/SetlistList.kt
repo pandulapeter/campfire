@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.components.list.rememberHeaderEndPadding
+import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
+import com.pandulapeter.campfire.presentation.ui.components.list.StagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.ListTopFade
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import com.pandulapeter.campfire.presentation.ui.components.NoSearchHighlight
@@ -20,7 +23,6 @@ import com.pandulapeter.campfire.presentation.ui.components.list.LocalListItemTr
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -42,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -121,7 +122,9 @@ internal fun SetlistList(
 ) {
     val songActions = rememberSongActionHandler(editorSession, songFilesController, dialogHost)
     val setlistActions = rememberSetlistActionHandler(dialogHost, setlistsController)
-    val listedSetlists by setlistsController.setlistsWithSongs.collectAsStateWithLifecycle()
+    val isPerformanceModeEnabled by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
+    val removal = remember { StagedRemoval() }
+    val listedSetlists = removal.shownSetlists(setlistsController, listState, isPerformanceModeEnabled, reorderingSetlistFileName.takeIf { isReordering })
     val setlistsWithSongs = listedSetlists.setlists
     // Keep validation and writes tied to the full library; only the rendered list is narrowed by this mode.
     var narrowedSetlistFileName by remember { mutableStateOf<String?>(null) }
@@ -172,8 +175,6 @@ internal fun SetlistList(
     val labelsOnEverySong by libraryState.labelsOnEverySong.collectAsStateWithLifecycle()
     val hasLoadedLibrary = rememberHasLoadedLibrary(isLoading = !listedSetlists.isLibraryRead)
     val topFade = rememberListTopFade(listState, sectionHeaderContentType = SetlistItemKey.HEADER_CONTENT_TYPE)
-    // Remembered, since a new modifier every time the list recomposes would recompose the grid with it.
-    val isPerformanceModeEnabled by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     // Read by the summaries alone, so midnight recomposes the ones counting down and not the list around them.
     val today by rememberToday()
     // Read once each, so that the branches below and the placeholders they render can never disagree about them.
@@ -215,12 +216,9 @@ internal fun SetlistList(
     val scrollerColumn = rememberFastScrollerColumn(gridState = listState, position = setlistsController.setlistsScrollPosition)
     // The header row reaches through the grid's end padding to the edge the app bar's reach is measured from, while
     // cards stop before the scroller's touch column. Both follow the column's spring, so they are read while laid out.
-    val layoutDirection = LocalLayoutDirection.current
-    val headerEndPadding = remember(scrollerColumn, contentPadding, layoutDirection) {
-        { scrollerColumn.width() + contentPadding.calculateEndPadding(layoutDirection) }
-    }
+    val headerEndPadding = rememberHeaderEndPadding(scrollerColumn, contentPadding)
     val trailingKeylineAdjustment = remember(scrollerColumn) { { listItemTrailingKeylineAdjustment(scrollerColumn.width()) } }
-    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade, LocalSearchHighlight provides rememberSearchHighlight(setlistsController.setlistsSearch, songRenderer::normalizeForSearch)) {
+    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade, LocalStagedRemoval provides removal, LocalSearchHighlight provides rememberSearchHighlight(setlistsController.setlistsSearch, songRenderer::normalizeForSearch)) {
         Box(modifier = modifier) {
             LazyVerticalGrid(
                 columns = ListColumns(columnCount),

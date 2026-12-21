@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
+import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -71,7 +73,7 @@ internal fun LazyGridScope.setlistSummary(
         contentType = SetlistItemKey.SUMMARY_CONTENT_TYPE,
     ) {
         SetlistSummary(
-            modifier = listItemAnimation(listState, hasLoadedLibrary).fadingUnderListTop(topFade),
+            modifier = listItemAnimation(listState, hasLoadedLibrary).fadingWithRemoval(SetlistItemKey.summary(setlistWithSongs.setlist.fileName), LocalStagedRemoval.current).fadingUnderListTop(topFade),
             countdown = setlistWithSongs.setlist.countdownText(today()),
             // An archived setlist is not edited, as its menu offers no Edit either.
             onCountdownClick = if (isPerformanceModeEnabled || setlistWithSongs.setlist.isArchived) null else {
@@ -117,7 +119,7 @@ internal fun LazyGridScope.chooseSongsItem(
     // The item animation goes on the item's root layout, the only one the grid animates, which is the visibility
     // wrapper here rather than the row inside it.
     AnimatedVisibility(
-        modifier = listItemAnimation(listState, hasLoadedLibrary),
+        modifier = listItemAnimation(listState, hasLoadedLibrary).fadingWithRemoval(SetlistItemKey.chooseSongs(setlistWithSongs.setlist.fileName), LocalStagedRemoval.current),
         visible = !setlistWithSongs.setlist.isArchived,
     ) {
         ActionListItem(
