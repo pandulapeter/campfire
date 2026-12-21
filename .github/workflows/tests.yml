@@ -6,32 +6,52 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
-# Every test the repository has: the unit tests of every module, run on the desktop target and again on macOS and
-# Windows, in headless Chrome, on the iOS simulator, and on an Android emulator, the UI tests (again on macOS), the
-# large-archive import test, the build logic's tests, the Node tests of the web build's storage worker and offline
-# support, and every Python script's tests (test_*.py); the checks the pre-commit hook runs too (license headers, store
-# listings, regular expressions, device-tested test names, file and function sizes, presentation modules' packages, and
-# sync seams); and a compilation of every
-# platform's code, the iOS one on a macOS runner, since desktopTest compiles only the desktop target's; and the release builds
-# started as they ship: Android's on an emulator, iOS's on a simulator, the desktop's ProGuarded app image on every system it ships for (Linux
-# on amd64 and arm64, the Mac App Store's sandboxed one on macOS, and the Microsoft Store's on Windows), and the web's in
-# headless Chrome, Android's, iOS's, and the web's then driven through the flows a user takes in the first minutes.
-# Run on every pull request, on every push to main (a merged pull request or a direct push) that changes more than
-# documentation/, by publish-all.yml for what the push run of the release's commit did not pass (`only`, the names of
-# the jobs to run; all of them where there was no push run), and dispatched by finish-release.yml from the release's tag
-# for what got no runner even on its third try. Every store waits for every job here (job_verdict.py, which judges them
-# from the API: a job that got no runner is still to be run, not a failure). A push or a pull request asks for the
-# macOS runners only once no release of another commit is running (ios-release-inputs), so that it never takes the
-# account's five from a release.
-# A push or a pull request takes from Gradle's build cache what an earlier push to main built and tested of code that did
-# not change since (.github/actions/setup-jdk; a test's platform is among its inputs, gradle/build-logic), and only a
-# push to main saves it. What runs the app (the release builds' start checks, the Android device tests) runs every time,
-# but the iOS release build, whose link alone takes a runner the better part of an hour: it is left out where the very
-# files it is made of were built and started by an earlier push to main (ios-release-inputs).
-# A release's run without a push run of its commit to rely on (`fresh`) reads no build cache and saves none: everything is
-# compiled and tested afresh, the iOS tests from optimized binaries, as the app ships, rather than the debug ones a push or
-# a pull request links quickly. There is no
-# nightly run: releases come often, and every test runs on every push to main, the random walk's long one included.
+
+# Every test the repository has, and the one verdict on them that a push, a pull request, and every store goes by.
+#
+# What runs
+#   - The unit tests of every module: on the desktop target, and again on macOS and Windows, in headless Chrome, on the
+#     iOS simulator, and on an Android emulator.
+#   - The UI tests (again on macOS), the large-archive import test, the build logic's tests, the Node tests of the web
+#     build's storage worker and offline support, and every Python script's tests (test_*.py).
+#   - The checks the pre-commit hook runs too: license headers, store listings, regular expressions, device-tested test
+#     names, file and function sizes, presentation modules' packages, and sync seams.
+#   - A compilation of every platform's code, the iOS one on a macOS runner, since desktopTest compiles only the
+#     desktop target's.
+#   - The release builds, started as they ship: Android's on an emulator, iOS's on a simulator, the desktop's ProGuarded
+#     app image on every system it ships for (Linux on amd64 and arm64, the Mac App Store's sandboxed one on macOS, and
+#     the Microsoft Store's on Windows), and the web's in headless Chrome; Android's, iOS's, and the web's are then
+#     driven through the flows a user takes in the first minutes.
+#
+# When it runs
+#   - On every pull request, and on every push to main (a merged pull request or a direct push) that changes more than
+#     documentation/.
+#   - Called by publish-all.yml for what the push run of the release's commit did not pass (`only`, the names of the
+#     jobs to run; all of them where there was no push run).
+#   - Dispatched by finish-release.yml from the release's tag for what got no runner even on its third try.
+#   - Never nightly: releases come often, and every test runs on every push to main, the random walk's long one
+#     included.
+#
+# The verdict
+#   Every store waits for every job here. They are judged from the API (job_verdict.py), where a job that got no runner
+#   is still to be run, not a failure: by `verdict`, the last job, on a push, a pull request, or a dispatch, and by
+#   publish-all.yml's gate in a release.
+#
+# The macOS runners
+#   An account gets five macOS jobs at once, and a job that waits for one too long is cancelled. So a push or a pull
+#   request asks for them only once no release of another commit is running (ios-release-inputs), never taking the five
+#   from a release, and every macOS job is tried up to three times (the jobs under "macOS" below say how).
+#
+# The caches
+#   - A push or a pull request takes from Gradle's build cache what an earlier push to main built and tested of code
+#     that did not change since (.github/actions/setup-jdk; a test's platform is among its inputs, gradle/build-logic),
+#     and only a push to main saves it.
+#   - What runs the app (the release builds' start checks, the Android device tests) runs every time, but the iOS
+#     release build, whose link alone takes a runner the better part of an hour: it is left out where the very files it
+#     is made of were built and started by an earlier push to main (ios-release-inputs).
+#   - A release's run without a push run of its commit to rely on (`fresh`) reads no build cache and saves none:
+#     everything is compiled and tested afresh, the iOS tests from optimized binaries, as the app ships, rather than
+#     the debug ones a push or a pull request links quickly.
 
 name: 'Run all tests'
 
@@ -84,6 +104,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # --------------------------------------------------------------------------------------------------------------------
+  # Linux runners
+  # --------------------------------------------------------------------------------------------------------------------
+
   test:
     name: Run the tests
     if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the tests') }}
@@ -285,6 +309,35 @@ jobs:
             --class-load "$RUNNER_TEMP/class-load.txt" --min-shared-percent 80 \
             -- xvfb-run --auto-servernum "$APP"
 
+  # Kotlin/Wasm has its own regular expressions, number and text formatting, and string identity, and the browser runs
+  # the code single-threaded: every module's common tests run again there, in headless Chrome, the web's file storage's
+  # contract over the origin private file system among them, which only a browser has. Unqualified, so a module that
+  # gains tests is run with no change here; --continue reports every module's failures rather than the first.
+  test-web:
+    name: Run the unit tests in headless Chrome
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the unit tests in headless Chrome') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+        with:
+          build-cache: test-web
+      - name: Run the unit tests
+        run: bash .github/scripts/gradlew_retrying.sh wasmJsBrowserTest --continue
+      - name: Save the Gradle caches
+        uses: ./.github/actions/save-gradle-cache
+      - name: Upload failed unit test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-unit-test-reports
+          path: |
+            **/build/reports/tests/wasmJsBrowserTest/**
+            **/build/test-results/wasmJsBrowserTest/*.xml
+          retention-days: 7
+
   # R8's full mode removes what a library's keep rules forget, and what it breaks fails only once the shrunk app runs,
   # which nothing else here does, often in a library's own startup initializer, before the first frame. The release
   # build as Play gets it, signed with the committed debug keystore the defaults name, is started on an emulator and
@@ -309,14 +362,16 @@ jobs:
       - name: Check the constructors made by reflection
         run: python3 .github/scripts/check_reflected_constructors.py app/android/build/outputs/mapping/release/seeds.txt app/android/src
       # The emulator needs hardware acceleration, which a Linux runner has but does not grant its user.
-      - name: Enable KVM
+      - &enable-kvm
+        name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       # The emulator action downloads the emulator and the system image once, and a download Google's server cuts short
       # (a broken zip) fails the job; installed here first, tried three times, they are already there when it asks.
-      - name: Install the emulator
+      - &install-emulator
+        name: Install the emulator
         run: |
           for attempt in 1 2 3; do
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator 'system-images;android-34;default;x86_64' \
@@ -374,23 +429,9 @@ jobs:
       # is retried by the script; the run below finds the test APKs built. Unqualified, as the run is.
       - name: Build the test APKs
         run: bash .github/scripts/gradlew_retrying.sh assembleAndroidDeviceTest --continue
-      # The emulator needs hardware acceleration, which a Linux runner has but does not grant its user.
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      # The emulator action downloads the emulator and the system image once, and a download Google's server cuts short
-      # (a broken zip) fails the job; installed here first, tried three times, they are already there when it asks.
-      - name: Install the emulator
-        run: |
-          for attempt in 1 2 3; do
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator 'system-images;android-34;default;x86_64' \
-              > /dev/null && exit 0
-            echo "::warning::The emulator's download failed (attempt $attempt)."
-            sleep 30
-          done
-          exit 1
+      # KVM and the emulator, as android-release sets them up.
+      - *enable-kvm
+      - *install-emulator
       # The unqualified task runs in every module that has tests, so a module that gains tests is covered without a
       # change here; --continue reports every module's failures rather than the first. The API level android-release
       # starts the app on; the test APKs need Android 11 or later (gradle/build-logic).
@@ -413,6 +454,212 @@ jobs:
             **/build/reports/androidTests/connected/**
             **/build/outputs/androidTest-results/connected/**/*.xml
           retention-days: 7
+
+  # The arm64 .deb and AppImage of publish-linux.yml are otherwise first built and started in a release: its arm64 leg
+  # up to the .deb, the web view helper compiled for arm64 included, and the image started as `compile` starts the
+  # amd64 one. On the runner publish-linux.yml builds on, the oldest Ubuntu the package supports, rather than a newer
+  # one: the helper and the launcher are built against its libraries, and the app starts over those the oldest
+  # supported system has.
+  desktop-release-linux-arm64:
+    name: Start the Linux arm64 desktop release build
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Start the Linux arm64 desktop release build') }}
+    runs-on: ubuntu-22.04-arm
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+        with:
+          build-cache: desktop-release-linux-arm64
+          save-shared: 'true'
+      # As publish-linux.yml installs them: jpackage builds the .deb with dpkg-deb under fakeroot, Xvfb is the display
+      # the image is started on, and the GL libraries, which the arm64 runner image lacks, are what Skiko's native
+      # library is linked against.
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install --yes fakeroot xvfb libegl1 libgl1
+      # publish-linux.yml's build of the .deb, whose packaging starts the image once to record its class data sharing
+      # archive, on Xvfb with Skiko drawing in software.
+      - name: Build the .deb
+        run: |
+          SKIKO_RENDER_API=SOFTWARE_FAST xvfb-run --auto-servernum bash .github/scripts/gradlew_retrying.sh \
+            :app:desktop:createReleaseDistributable :app:desktop:packageReleaseDeb
+      - name: Save the Gradle caches
+        uses: ./.github/actions/save-gradle-cache
+      - name: Start the desktop release build
+        run: |
+          APP="app/desktop/build/compose/binaries/main-release/app/Campfire/bin/Campfire"
+          HOME_DIRECTORY="$RUNNER_TEMP/campfire-home"
+          mkdir -p "$HOME_DIRECTORY"
+          export JAVA_TOOL_OPTIONS="-Duser.home=$HOME_DIRECTORY -Xlog:class+load=info:file=$RUNNER_TEMP/class-load.txt"
+          unset XDG_DATA_HOME
+          # Xvfb has no OpenGL. Skiko would fall back to software rendering on its own, but it logs the failed attempt
+          # as a RenderException first, which the check would take for a crash.
+          export SKIKO_RENDER_API=SOFTWARE_FAST
+          bash .github/scripts/start_release_build.sh \
+            --launcher "$APP" \
+            --data "$HOME_DIRECTORY/.local/share/campfire" \
+            --log "$RUNNER_TEMP/campfire.log" \
+            --class-load "$RUNNER_TEMP/class-load.txt" --min-shared-percent 80 \
+            -- xvfb-run --auto-servernum "$APP"
+
+  # --------------------------------------------------------------------------------------------------------------------
+  # Windows runners
+  # --------------------------------------------------------------------------------------------------------------------
+
+  test-windows:
+    name: Run the unit tests on Windows
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the unit tests on Windows') }}
+    runs-on: windows-latest
+    steps:
+      # The tree as committed: Git for Windows would turn every line ending into CRLF, which no user's file goes through.
+      - name: Keep the line endings as committed
+        run: git config --global core.autocrlf false
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+        with:
+          build-cache: test-windows
+          save-shared: 'true'
+      # The desktop app ships on the Microsoft Store, and paths, file locks, and atomic replaces behave differently on
+      # Windows; the UI tests stay on Linux, since what they draw does not depend on the file system.
+      - name: Run the unit tests
+        shell: bash
+        run: bash .github/scripts/gradlew_retrying.sh desktopTest --continue
+      # The web view helper over WebView2, with MSVC and the pinned WebView2 SDK, as the Microsoft Store build makes it.
+      - name: Compile the Windows web view helper
+        shell: bash
+        run: bash .github/scripts/gradlew_retrying.sh :app:desktop:compileWebViewHelper
+      - name: Save the Gradle caches
+        uses: ./.github/actions/save-gradle-cache
+      - name: Upload failed unit test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-unit-test-reports
+          path: |
+            **/build/reports/tests/desktopTest/**
+            **/build/test-results/desktopTest/*.xml
+            app/desktop/build/reports/tests/test/**
+            app/desktop/build/test-results/test/*.xml
+          retention-days: 7
+
+  # The Microsoft Store build, started as publish-windows.yml starts it before it submits one: ProGuard breaks things
+  # only a start shows, and the Windows image has a launcher, ANGLE's libraries, and a class data sharing archive of its
+  # own.
+  desktop-release-windows:
+    name: Start the Windows desktop release build
+    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Start the Windows desktop release build') }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        # Git Bash, so the steps read as publish-windows.yml's do.
+        shell: bash
+    steps:
+      # Git for Windows checks text files out with CRLF line endings unless told otherwise, and a gradlew that has them
+      # is not a script Bash can run.
+      - name: Keep the line endings as committed
+        run: git config --global core.autocrlf false
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up JDK 21 and Gradle
+        uses: ./.github/actions/setup-jdk
+        with:
+          build-cache: desktop-release-windows
+      # The .msix as the release makes it (makeappx and makepri from the runner image's Windows SDK), packaging the
+      # image started below. Its packaging starts the image once to record the class data sharing archive, and the
+      # runner has no GPU, for the start check's reason below.
+      - name: Build the Microsoft Store package
+        run: |
+          export SKIKO_RENDER_API=SOFTWARE_FAST
+          bash .github/scripts/gradlew_retrying.sh :app:desktop:packageReleaseMsix
+      - name: Save the Gradle caches
+        uses: ./.github/actions/save-gradle-cache
+      # publish-windows.yml's start check: the app image the package was made of, in an empty data directory, the log
+      # the app writes there read for an exception, and its class loading for the archive the packaging recorded
+      # (.github/scripts/start_release_build.sh, which says what it checks).
+      - name: Start the release build
+        run: |
+          HOME_DIRECTORY="$RUNNER_TEMP/campfire-home"
+          DATA="$HOME_DIRECTORY/AppData/Roaming/Campfire"
+          mkdir -p "$HOME_DIRECTORY"
+          # The log is a relative name, resolved against the checkout this step runs in: a drive letter's colon is a
+          # separator to -Xlog.
+          export JAVA_TOOL_OPTIONS="-Duser.home=$(cygpath -w "$HOME_DIRECTORY") -Xlog:class+load=info:file=class-load.txt"
+          export APPDATA="$(cygpath -w "$HOME_DIRECTORY/AppData/Roaming")"
+          # The runner has no GPU. Skiko would fall back to software rendering on its own, but it logs the failed
+          # attempt as a RenderException first, which the check would take for a crash.
+          export SKIKO_RENDER_API=SOFTWARE_FAST
+          bash .github/scripts/start_release_build.sh --windows \
+            --launcher "app/desktop/build/compose/binaries/main-release/app/Campfire/Campfire.exe" \
+            --data "$DATA" \
+            --log "$DATA/campfire.log" \
+            --class-load class-load.txt --min-shared-percent 80
+
+  # --------------------------------------------------------------------------------------------------------------------
+  # macOS runners
+  #
+  # All of them start after ios-release-inputs, the Linux job that lets a release go first.
+  #
+  # GitHub cancels a macOS job it finds no runner for, so each job here is a ladder of five, named after its first:
+  #
+  #   <job>                    the first try, whose steps the later tries share (a YAML anchor)
+  #   <job>-unacquired         asks the API whether that try ever got a runner; where it did not, waits 10 minutes
+  #   <job>-again              the second try, run only then
+  #   <job>-again-unacquired   asks about the second try; where it got none either, waits 30 minutes
+  #   <job>-third              the third try
+  #
+  # A try that ran and failed is never run again (find-unacquired.yml). The iOS tests' ladders are in
+  # ios-tests.yml, one for each leg, so a leg is tried again without waiting for its siblings.
+  # --------------------------------------------------------------------------------------------------------------------
+
+  # Every first macOS job waits for this one, which on a push or a pull request first waits, on a Linux runner, while a
+  # release of another commit runs: an account gets five macOS jobs at once, a job that waits for one too long is
+  # cancelled, and a release's are the ones somebody waits for. Nothing is left out, only started later; bounded, so a
+  # release that hangs holds nothing for good. Then it looks for what lets ios-release be left out (see there). Not a
+  # test itself (job_verdict.py leaves it out).
+  ios-release-inputs:
+    name: Let a release go first, look for the iOS release build
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      hash: ${{ steps.inputs.outputs.hash }}
+      unchanged: ${{ steps.started.outputs.cache-hit == 'true' }}
+    steps:
+      # A release waits for the push run of its own commit (publish-all.yml), so that one never waits for it.
+      - name: Wait while a release of another commit runs
+        if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 100); do
+            RELEASES=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-all.yml/runs?event=release&status=in_progress" \
+              --jq "[.workflow_runs[] | select(.head_sha != \"$GITHUB_SHA\") | .html_url] | join(\" \")" || true)
+            [ -z "$RELEASES" ] && exit 0
+            echo "A release is running ($RELEASES): its macOS jobs go first."
+            sleep 180
+          done
+          echo "::warning::A release has run for five hours; the macOS jobs start beside it."
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Hash what the iOS release build is made of
+        id: inputs
+        run: python3 -I .github/scripts/ios_release_inputs.py >> "$GITHUB_OUTPUT"
+      # The path is repeated where ios-release saves the entry, and must stay the same: an entry's version is made of
+      # it.
+      - name: Look for a build of the same files that started
+        id: started
+        if: ${{ env.CAMPFIRE_BUILD_CACHE != 'off' }}
+        uses: actions/cache/restore@v6
+        with:
+          path: ios-release-started
+          key: ios-release-started@${{ steps.inputs.outputs.hash }}
+          lookup-only: true
 
   # Every module's common tests and iOS tests on the simulator (ios-tests.yml), split over runners
   # (campfire.iosTestShard, gradle/build-logic): a module's test link cannot come from the build cache, and one after
@@ -459,59 +706,16 @@ jobs:
   # build is the first to make: the app is built as publish-ios.yml archives it (the Release configuration, the Gradle
   # phase linking the release framework), for the simulator, signed only to run there, and started, walked through its
   # app links. A job of its own, beside the iOS tests, since both take many minutes.
-  # Kotlin/Native's release link is not cacheable and keeps the three-core runner busy for some three quarters of an
-  # hour, more than twice what any other job of a push takes, so the job is left out where it could only repeat itself:
+  #
+  # Left out where it could only repeat itself: Kotlin/Native's release link is not cacheable and keeps the three-core
+  # runner busy for some three quarters of an hour, more than twice what any other job of a push takes. So
   # ios-release-inputs hashes every file that may reach the iOS app or this check (.github/scripts/
-  # ios_release_inputs.py: all but what is known not to), and a push to main that built and started it leaves an
-  # cache entry of a few bytes named by that hash. Found again (the notes, a test, another platform's code changed, and nothing
-  # else), the job is skipped, on a pull request too. Content decides, not what a push changed: a run a newer push
-  # cancelled left no entry, so the newer one runs the job. A run from scratch asks nothing and always runs it, which
-  # is also what tries the same files against a new runner image, Xcode, and simulator before every release.
-  # Every first macOS job waits for this one, which on a push or a pull request first waits, on a Linux runner, while a
-  # release of another commit runs: an account gets five macOS jobs at once, a job that waits for one too long is
-  # cancelled, and a release's are the ones somebody waits for. Nothing is left out, only started later; bounded, so a
-  # release that hangs holds nothing for good. Not a test itself (job_verdict.py leaves it out).
-  ios-release-inputs:
-    name: Let a release go first, look for the iOS release build
-    runs-on: ubuntu-latest
-    timeout-minutes: 330
-    permissions:
-      actions: read
-      contents: read
-    outputs:
-      hash: ${{ steps.inputs.outputs.hash }}
-      unchanged: ${{ steps.started.outputs.cache-hit == 'true' }}
-    steps:
-      # A release waits for the push run of its own commit (publish-all.yml), so that one never waits for it.
-      - name: Wait while a release of another commit runs
-        if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for attempt in $(seq 100); do
-            RELEASES=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-all.yml/runs?event=release&status=in_progress" \
-              --jq "[.workflow_runs[] | select(.head_sha != \"$GITHUB_SHA\") | .html_url] | join(\" \")" || true)
-            [ -z "$RELEASES" ] && exit 0
-            echo "A release is running ($RELEASES): its macOS jobs go first."
-            sleep 180
-          done
-          echo "::warning::A release has run for five hours; the macOS jobs start beside it."
-      - name: Check out repository
-        uses: actions/checkout@v7
-      - name: Hash what the iOS release build is made of
-        id: inputs
-        run: python3 -I .github/scripts/ios_release_inputs.py >> "$GITHUB_OUTPUT"
-      # The path is repeated where ios-release saves the entry, and must stay the same: an entry's version is made of
-      # it.
-      - name: Look for a build of the same files that started
-        id: started
-        if: ${{ env.CAMPFIRE_BUILD_CACHE != 'off' }}
-        uses: actions/cache/restore@v6
-        with:
-          path: ios-release-started
-          key: ios-release-started@${{ steps.inputs.outputs.hash }}
-          lookup-only: true
-
+  # ios_release_inputs.py: all but what is known not to), and a push to main that built and started it leaves a cache
+  # entry of a few bytes named by that hash. Found again (the notes, a test, another platform's code changed, and
+  # nothing else), the job is skipped, on a pull request too. Content decides, not what a push changed: a run a newer
+  # push cancelled left no entry, so the newer one runs the job. A run from scratch asks nothing and always runs it,
+  # which is also what tries the same files against a new runner image, Xcode, and simulator before every release.
+  #
   # Runs where ios-release-inputs failed, too: only its saying so leaves the job out.
   ios-release:
     name: Start the iOS release build
@@ -630,73 +834,6 @@ jobs:
     env: *ios-release-env
     steps: *ios-release
 
-  test-windows:
-    name: Run the unit tests on Windows
-    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the unit tests on Windows') }}
-    runs-on: windows-latest
-    steps:
-      # The tree as committed: Git for Windows would turn every line ending into CRLF, which no user's file goes through.
-      - name: Keep the line endings as committed
-        run: git config --global core.autocrlf false
-      - name: Check out repository
-        uses: actions/checkout@v7
-      - name: Set up JDK 21 and Gradle
-        uses: ./.github/actions/setup-jdk
-        with:
-          build-cache: test-windows
-          save-shared: 'true'
-      # The desktop app ships on the Microsoft Store, and paths, file locks, and atomic replaces behave differently on
-      # Windows; the UI tests stay on Linux, since what they draw does not depend on the file system.
-      - name: Run the unit tests
-        shell: bash
-        run: bash .github/scripts/gradlew_retrying.sh desktopTest --continue
-      # The web view helper over WebView2, with MSVC and the pinned WebView2 SDK, as the Microsoft Store build makes it.
-      - name: Compile the Windows web view helper
-        shell: bash
-        run: bash .github/scripts/gradlew_retrying.sh :app:desktop:compileWebViewHelper
-      - name: Save the Gradle caches
-        uses: ./.github/actions/save-gradle-cache
-      - name: Upload failed unit test reports
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: windows-unit-test-reports
-          path: |
-            **/build/reports/tests/desktopTest/**
-            **/build/test-results/desktopTest/*.xml
-            app/desktop/build/reports/tests/test/**
-            app/desktop/build/test-results/test/*.xml
-          retention-days: 7
-
-  # Kotlin/Wasm has its own regular expressions, number and text formatting, and string identity, and the browser runs
-  # the code single-threaded: every module's common tests run again there, in headless Chrome, the web's file storage's
-  # contract over the origin private file system among them, which only a browser has. Unqualified, so a module that
-  # gains tests is run with no change here; --continue reports every module's failures rather than the first.
-  test-web:
-    name: Run the unit tests in headless Chrome
-    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Run the unit tests in headless Chrome') }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-      - name: Set up JDK 21 and Gradle
-        uses: ./.github/actions/setup-jdk
-        with:
-          build-cache: test-web
-      - name: Run the unit tests
-        run: bash .github/scripts/gradlew_retrying.sh wasmJsBrowserTest --continue
-      - name: Save the Gradle caches
-        uses: ./.github/actions/save-gradle-cache
-      - name: Upload failed unit test reports
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: web-unit-test-reports
-          path: |
-            **/build/reports/tests/wasmJsBrowserTest/**
-            **/build/test-results/wasmJsBrowserTest/*.xml
-          retention-days: 7
-
   # APFS, which every Mac formats its disk with, ignores case in file names as Windows does, and keeps a name in the
   # Unicode form it was given yet finds it by either form, which neither Linux nor Windows does: the library's file
   # names (LibraryFiles.identityKey, NFC) meet both here. The UI tests too, over a Mac's file system and fonts.
@@ -814,106 +951,9 @@ jobs:
     timeout-minutes: 150
     steps: *test-macos
 
-  # The Microsoft Store build, started as publish-windows.yml starts it before it submits one: ProGuard breaks things
-  # only a start shows, and the Windows image has a launcher, ANGLE's libraries, and a class data sharing archive of its
-  # own.
-  desktop-release-windows:
-    name: Start the Windows desktop release build
-    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Start the Windows desktop release build') }}
-    runs-on: windows-latest
-    timeout-minutes: 45
-    defaults:
-      run:
-        # Git Bash, so the steps read as publish-windows.yml's do.
-        shell: bash
-    steps:
-      # Git for Windows checks text files out with CRLF line endings unless told otherwise, and a gradlew that has them
-      # is not a script Bash can run.
-      - name: Keep the line endings as committed
-        run: git config --global core.autocrlf false
-      - name: Check out repository
-        uses: actions/checkout@v7
-      - name: Set up JDK 21 and Gradle
-        uses: ./.github/actions/setup-jdk
-        with:
-          build-cache: desktop-release-windows
-      # The .msix as the release makes it (makeappx and makepri from the runner image's Windows SDK), packaging the
-      # image started below. Its packaging starts the image once to record the class data sharing archive, and the
-      # runner has no GPU, for the start check's reason below.
-      - name: Build the Microsoft Store package
-        run: |
-          export SKIKO_RENDER_API=SOFTWARE_FAST
-          bash .github/scripts/gradlew_retrying.sh :app:desktop:packageReleaseMsix
-      - name: Save the Gradle caches
-        uses: ./.github/actions/save-gradle-cache
-      # publish-windows.yml's start check: the app image the package was made of, in an empty data directory, the log
-      # the app writes there read for an exception, and its class loading for the archive the packaging recorded
-      # (.github/scripts/start_release_build.sh, which says what it checks).
-      - name: Start the release build
-        run: |
-          HOME_DIRECTORY="$RUNNER_TEMP/campfire-home"
-          DATA="$HOME_DIRECTORY/AppData/Roaming/Campfire"
-          mkdir -p "$HOME_DIRECTORY"
-          # The log is a relative name, resolved against the checkout this step runs in: a drive letter's colon is a
-          # separator to -Xlog.
-          export JAVA_TOOL_OPTIONS="-Duser.home=$(cygpath -w "$HOME_DIRECTORY") -Xlog:class+load=info:file=class-load.txt"
-          export APPDATA="$(cygpath -w "$HOME_DIRECTORY/AppData/Roaming")"
-          # The runner has no GPU. Skiko would fall back to software rendering on its own, but it logs the failed
-          # attempt as a RenderException first, which the check would take for a crash.
-          export SKIKO_RENDER_API=SOFTWARE_FAST
-          bash .github/scripts/start_release_build.sh --windows \
-            --launcher "app/desktop/build/compose/binaries/main-release/app/Campfire/Campfire.exe" \
-            --data "$DATA" \
-            --log "$DATA/campfire.log" \
-            --class-load class-load.txt --min-shared-percent 80
-
-  # The arm64 .deb and AppImage of publish-linux.yml are otherwise first built and started in a release: its arm64 leg
-  # up to the .deb, the web view helper compiled for arm64 included, and the image started as `compile` starts the
-  # amd64 one. On the runner publish-linux.yml builds on, the oldest Ubuntu the package supports, rather than a newer
-  # one: the helper and the launcher are built against its libraries, and the app starts over those the oldest
-  # supported system has.
-  desktop-release-linux-arm64:
-    name: Start the Linux arm64 desktop release build
-    if: ${{ !inputs.only || contains(fromJSON(inputs.only), 'Start the Linux arm64 desktop release build') }}
-    runs-on: ubuntu-22.04-arm
-    timeout-minutes: 45
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-      - name: Set up JDK 21 and Gradle
-        uses: ./.github/actions/setup-jdk
-        with:
-          build-cache: desktop-release-linux-arm64
-          save-shared: 'true'
-      # As publish-linux.yml installs them: jpackage builds the .deb with dpkg-deb under fakeroot, Xvfb is the display
-      # the image is started on, and the GL libraries, which the arm64 runner image lacks, are what Skiko's native
-      # library is linked against.
-      - name: Install packaging tools
-        run: sudo apt-get update && sudo apt-get install --yes fakeroot xvfb libegl1 libgl1
-      # publish-linux.yml's build of the .deb, whose packaging starts the image once to record its class data sharing
-      # archive, on Xvfb with Skiko drawing in software.
-      - name: Build the .deb
-        run: |
-          SKIKO_RENDER_API=SOFTWARE_FAST xvfb-run --auto-servernum bash .github/scripts/gradlew_retrying.sh \
-            :app:desktop:createReleaseDistributable :app:desktop:packageReleaseDeb
-      - name: Save the Gradle caches
-        uses: ./.github/actions/save-gradle-cache
-      - name: Start the desktop release build
-        run: |
-          APP="app/desktop/build/compose/binaries/main-release/app/Campfire/bin/Campfire"
-          HOME_DIRECTORY="$RUNNER_TEMP/campfire-home"
-          mkdir -p "$HOME_DIRECTORY"
-          export JAVA_TOOL_OPTIONS="-Duser.home=$HOME_DIRECTORY -Xlog:class+load=info:file=$RUNNER_TEMP/class-load.txt"
-          unset XDG_DATA_HOME
-          # Xvfb has no OpenGL. Skiko would fall back to software rendering on its own, but it logs the failed attempt
-          # as a RenderException first, which the check would take for a crash.
-          export SKIKO_RENDER_API=SOFTWARE_FAST
-          bash .github/scripts/start_release_build.sh \
-            --launcher "$APP" \
-            --data "$HOME_DIRECTORY/.local/share/campfire" \
-            --log "$RUNNER_TEMP/campfire.log" \
-            --class-load "$RUNNER_TEMP/class-load.txt" --min-shared-percent 80 \
-            -- xvfb-run --auto-servernum "$APP"
+  # --------------------------------------------------------------------------------------------------------------------
+  # The verdict
+  # --------------------------------------------------------------------------------------------------------------------
 
   # The verdict on a push, a pull request, or a dispatch: every job's, read from the API (job_verdict.py) rather than from
   # the jobs' results, so that a macOS job that got no runner and passed on a later try counts as passed, and one that

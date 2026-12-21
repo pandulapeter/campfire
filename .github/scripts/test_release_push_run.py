@@ -52,7 +52,7 @@ class LeftToTestTest(unittest.TestCase):
             unacquired("Run the unit tests on Windows"),
             job(IOS_RELEASE, "failure"),
         ]
-        self.assertEqual([IOS_RELEASE, "Run the unit tests on Windows"], self.only(run(conclusion="failure"), jobs))
+        self.assertEqual(["Run the unit tests on Windows", IOS_RELEASE], self.only(run(conclusion="failure"), jobs))
 
     def test_an_ancestors_passed_run_leaves_the_readers(self):
         self.assertEqual(["Run the tests"], self.only(run(head_sha="b"), passed_except()))
