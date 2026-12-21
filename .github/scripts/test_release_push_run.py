@@ -22,7 +22,6 @@ from test_job_verdict import job, skipped, unacquired
 WORKFLOW = Path(__file__).parents[1] / "workflows" / "tests.yml"
 EXPECTED = expected_tests(WORKFLOW.read_text(encoding="utf-8"))
 IOS_RELEASE = "Start the iOS release build"
-MACOS_RELEASE = "Start the macOS desktop release build"
 MACOS_TESTS = "Run the unit and UI tests on macOS"
 ASKER = "Ask whether the first try got a runner"
 
@@ -65,21 +64,21 @@ class LeftToTestTest(unittest.TestCase):
         self.assertEqual(["Run the tests", IOS_RELEASE], self.only(failed, jobs))
 
     def test_run_50512669751_cancelled_while_its_tests_ran(self):
-        jobs = passed_except("Run the tests", IOS_RELEASE, MACOS_RELEASE) + [
+        jobs = passed_except("Run the tests", IOS_RELEASE, MACOS_TESTS) + [
             job("Run the tests", "cancelled", steps=steps(26)),
             job(IOS_RELEASE, "cancelled", steps=steps(16)),
-            unacquired(MACOS_RELEASE),
-            unacquired(f"{MACOS_RELEASE}, again"),
-            unacquired(f"{MACOS_RELEASE}, a third time"),
+            unacquired(MACOS_TESTS),
+            unacquired(f"{MACOS_TESTS}, again"),
+            unacquired(f"{MACOS_TESTS}, a third time"),
             skipped(ASKER),
             skipped(ASKER),
             skipped(ASKER),
         ]
-        self.assertEqual(["Run the tests", IOS_RELEASE, MACOS_RELEASE], self.only(run(conclusion="cancelled"), jobs))
+        self.assertEqual(["Run the tests", IOS_RELEASE, MACOS_TESTS], self.only(run(conclusion="cancelled"), jobs))
 
     def test_runs_50515298520_and_50497395808_retries_cancelled_after_a_first_try_passed(self):
         jobs = passed_except()
-        for unit in (MACOS_TESTS, MACOS_RELEASE, IOS_RELEASE):
+        for unit in (MACOS_TESTS, IOS_RELEASE):
             jobs += [unacquired(f"{unit}, again"), unacquired(f"{unit}, a third time")]
         self.assertEqual([], self.only(run(conclusion="cancelled"), jobs))
 

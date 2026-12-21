@@ -415,10 +415,9 @@ jobs:
   # Every module's common tests and iOS tests on the simulator (ios-tests.yml), split over runners
   # (campfire.iosTestShard, gradle/build-logic): a module's test link cannot come from the build cache, and one after
   # another on one three-core runner they took the better part of an hour. Over two on a push or a pull request: GitHub
-  # runs five macOS jobs of an account at once, and with ios-release, test-macos, and desktop-release-macos a third leg
-  # made six. Over three in a run from scratch, whose optimized links take each leg well over an hour. A job per leg, each
-  # tried again on its own as soon as it got no runner. After ios-release-inputs, which holds a push's macOS jobs while a
-  # release runs.
+  # runs five macOS jobs of an account at once, and a third leg with ios-release and test-macos takes all of them. Over
+  # three in a run from scratch, whose optimized links take each leg well over an hour. A job per leg, each tried again on
+  # its own as soon as it got no runner. After ios-release-inputs, which holds a push's macOS jobs while a release runs.
   ios-tests-1:
     name: Run the iOS tests, part 1
     needs: ios-release-inputs
@@ -699,11 +698,16 @@ jobs:
   # APFS, which every Mac formats its disk with, ignores case in file names as Windows does, and keeps a name in the
   # Unicode form it was given yet finds it by either form, which neither Linux nor Windows does: the library's file
   # names (LibraryFiles.identityKey, NFC) meet both here. The UI tests too, over a Mac's file system and fonts.
+  # Then the Mac App Store build, sandboxed, started as publish-macos.yml starts it before it uploads one: ProGuard and
+  # the sandbox break things only a start shows, which a release would otherwise be the first to find, after other
+  # stores' builds went out. Apple silicon, as the store build is. In this job rather than one of its own, since each
+  # macOS job is one more that may get no runner.
   test-macos:
     name: Run the unit and UI tests on macOS
     needs: ios-release-inputs
     if: ${{ !cancelled() && (!inputs.only || contains(fromJSON(inputs.only), 'Run the unit and UI tests on macOS')) }}
     runs-on: macos-latest
+    timeout-minutes: 150
     steps: &test-macos
       - name: Check out repository
         uses: actions/checkout@v7
@@ -713,8 +717,6 @@ jobs:
           build-cache: test-macos
       - name: Run the unit and UI tests
         run: bash .github/scripts/gradlew_retrying.sh desktopTest :tools:screenshots:test --continue
-      - name: Save the Gradle caches
-        uses: ./.github/actions/save-gradle-cache
       - name: Upload failed unit test reports
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
@@ -728,65 +730,16 @@ jobs:
             tools/screenshots/build/reports/tests/test/**
             tools/screenshots/build/test-results/test/*.xml
           retention-days: 7
-
-  test-macos-unacquired:
-    name: Ask whether the first try got a runner
-    needs: test-macos
-    if: ${{ !cancelled() && needs.test-macos.result != 'success' && needs.test-macos.result != 'skipped' }}
-    permissions:
-      actions: read
-      contents: read
-    uses: ./.github/workflows/find-unacquired.yml
-    with:
-      title: Run the unit and UI tests on macOS
-      wait_minutes: 10
-
-  test-macos-again:
-    name: Run the unit and UI tests on macOS, again
-    needs: test-macos-unacquired
-    if: ${{ !cancelled() && needs.test-macos-unacquired.outputs.retry == 'true' }}
-    runs-on: macos-latest
-    steps: *test-macos
-
-  test-macos-again-unacquired:
-    name: Ask whether the second try got a runner
-    needs: test-macos-again
-    if: ${{ !cancelled() && needs.test-macos-again.result != 'success' && needs.test-macos-again.result != 'skipped' }}
-    permissions:
-      actions: read
-      contents: read
-    uses: ./.github/workflows/find-unacquired.yml
-    with:
-      title: Run the unit and UI tests on macOS, again
-      wait_minutes: 30
-
-  test-macos-third:
-    name: Run the unit and UI tests on macOS, a third time
-    needs: test-macos-again-unacquired
-    if: ${{ !cancelled() && needs.test-macos-again-unacquired.outputs.retry == 'true' }}
-    runs-on: macos-latest
-    steps: *test-macos
-
-  # The Mac App Store build, sandboxed, started as publish-macos.yml starts it before it uploads one: ProGuard and the
-  # sandbox break things only a start shows, which a release would otherwise be the first to find, after other stores'
-  # builds went out. Apple silicon, as the store build is.
-  desktop-release-macos:
-    name: Start the macOS desktop release build
-    # After test-macos, whatever came of it, so that a run asks for no more than the five macOS runners an account gets.
-    needs: test-macos
-    if: ${{ !cancelled() && (!inputs.only || contains(fromJSON(inputs.only), 'Start the macOS desktop release build')) }}
-    runs-on: macos-latest
-    timeout-minutes: 60
-    steps: &desktop-release-macos
-      - name: Check out repository
-        uses: actions/checkout@v7
-      - name: Set up JDK 21 and Gradle
-        uses: ./.github/actions/setup-jdk
-        with:
-          build-cache: desktop-release-macos
+      # The release build is built and started whatever came of the tests, so that one run tells of both; by a daemon of its
+      # own, as the tests leave theirs holding most of the runner's memory.
+      - name: Stop the tests' Gradle
+        if: ${{ !cancelled() }}
+        run: ./gradlew --stop
       # Asking for the .pkg is what makes the store build, sandbox entitlements and all (app/desktop/CLAUDE.md); with no
       # signing identity or provisioning profile configured it is signed ad hoc, as the copy below is anyway.
       - name: Build the Mac App Store package
+        id: package
+        if: ${{ !cancelled() }}
         run: bash .github/scripts/gradlew_retrying.sh :app:desktop:packageReleasePkg
       - name: Save the Gradle caches
         uses: ./.github/actions/save-gradle-cache
@@ -795,6 +748,7 @@ jobs:
       # (.github/scripts/start_release_build.sh, which says what it checks); the same steps here, on a runner whose
       # container is empty.
       - name: Start the release build
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         run: |
           COPY="$RUNNER_TEMP/Campfire.app"
           cp -R app/desktop/build/compose/binaries/main-release/app/Campfire.app "$COPY"
@@ -818,45 +772,45 @@ jobs:
             --log "$RUNNER_TEMP/campfire.log" \
             --started "The release build started in the sandbox"
 
-  desktop-release-macos-unacquired:
+  test-macos-unacquired:
     name: Ask whether the first try got a runner
-    needs: desktop-release-macos
-    if: ${{ !cancelled() && needs.desktop-release-macos.result != 'success' && needs.desktop-release-macos.result != 'skipped' }}
+    needs: test-macos
+    if: ${{ !cancelled() && needs.test-macos.result != 'success' && needs.test-macos.result != 'skipped' }}
     permissions:
       actions: read
       contents: read
     uses: ./.github/workflows/find-unacquired.yml
     with:
-      title: Start the macOS desktop release build
+      title: Run the unit and UI tests on macOS
       wait_minutes: 10
 
-  desktop-release-macos-again:
-    name: Start the macOS desktop release build, again
-    needs: desktop-release-macos-unacquired
-    if: ${{ !cancelled() && needs.desktop-release-macos-unacquired.outputs.retry == 'true' }}
+  test-macos-again:
+    name: Run the unit and UI tests on macOS, again
+    needs: test-macos-unacquired
+    if: ${{ !cancelled() && needs.test-macos-unacquired.outputs.retry == 'true' }}
     runs-on: macos-latest
-    timeout-minutes: 60
-    steps: *desktop-release-macos
+    timeout-minutes: 150
+    steps: *test-macos
 
-  desktop-release-macos-again-unacquired:
+  test-macos-again-unacquired:
     name: Ask whether the second try got a runner
-    needs: desktop-release-macos-again
-    if: ${{ !cancelled() && needs.desktop-release-macos-again.result != 'success' && needs.desktop-release-macos-again.result != 'skipped' }}
+    needs: test-macos-again
+    if: ${{ !cancelled() && needs.test-macos-again.result != 'success' && needs.test-macos-again.result != 'skipped' }}
     permissions:
       actions: read
       contents: read
     uses: ./.github/workflows/find-unacquired.yml
     with:
-      title: Start the macOS desktop release build, again
+      title: Run the unit and UI tests on macOS, again
       wait_minutes: 30
 
-  desktop-release-macos-third:
-    name: Start the macOS desktop release build, a third time
-    needs: desktop-release-macos-again-unacquired
-    if: ${{ !cancelled() && needs.desktop-release-macos-again-unacquired.outputs.retry == 'true' }}
+  test-macos-third:
+    name: Run the unit and UI tests on macOS, a third time
+    needs: test-macos-again-unacquired
+    if: ${{ !cancelled() && needs.test-macos-again-unacquired.outputs.retry == 'true' }}
     runs-on: macos-latest
-    timeout-minutes: 60
-    steps: *desktop-release-macos
+    timeout-minutes: 150
+    steps: *test-macos
 
   # The Microsoft Store build, started as publish-windows.yml starts it before it submits one: ProGuard breaks things
   # only a start shows, and the Windows image has a launcher, ANGLE's libraries, and a class data sharing archive of its
@@ -966,8 +920,8 @@ jobs:
   verdict:
     name: Every test passed
     needs: [ test, compile, android-release, test-android, ios-tests-1, ios-tests-2, ios-tests-3, ios-release, ios-release-again,
-             ios-release-third, test-windows, test-web, test-macos, test-macos-again, test-macos-third, desktop-release-macos,
-             desktop-release-macos-again, desktop-release-macos-third, desktop-release-windows, desktop-release-linux-arm64 ]
+             ios-release-third, test-windows, test-web, test-macos, test-macos-again, test-macos-third,
+             desktop-release-windows, desktop-release-linux-arm64 ]
     if: ${{ always() && github.event_name != 'release' }}
     runs-on: ubuntu-latest
     permissions:
