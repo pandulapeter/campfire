@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorPosition
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -71,8 +70,7 @@ internal fun MenuDropdown(
 ) {
     val density = LocalDensity.current
     val bounds = remember(popupRoom, anchor, density) { { anchor()?.let { popupRoom.menuBounds(density, it) } } }
-    val horizontal = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Below)
-    val positionProvider = remember(horizontal, bounds) { MenuPositionProvider(horizontal = horizontal, bounds = bounds) }
+    val positionProvider = remember(bounds) { MenuPositionProvider(bounds = bounds) }
     DropdownMenuPopup(
         expanded = isShown,
         onDismissRequest = onDismissRequest,

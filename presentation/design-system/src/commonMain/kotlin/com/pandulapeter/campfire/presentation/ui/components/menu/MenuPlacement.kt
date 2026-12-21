@@ -63,3 +63,23 @@ internal fun menuTop(height: Int, bounds: MenuBounds): Int = when (menuPlacement
     MenuPlacement.ABOVE -> bounds.anchorTop - height
     MenuPlacement.OVER_ANCHOR -> (bounds.anchorTop - height / 2).coerceIn(bounds.top, maxOf(bounds.top, bounds.bottom - height))
 }
+
+/**
+ * The x of the left edge of a menu [width] wide hanging from an anchor between [anchorLeft] and [anchorRight], in a
+ * popup's window [windowWidth] wide, as Material's own `DropdownMenu` places one: its start at the anchor's start, else
+ * its end at the anchor's end, else against the window's edge nearer the anchor, centred where it is wider than the
+ * window. Material's dropdown keeps no margin off the window's edges, so a menu hanging from a button at the window's
+ * edge lines up with that button's end; the placing its `DropdownMenuPopup` offers keeps 8 dp, which would move such a
+ * menu off its button.
+ */
+internal fun menuLeft(anchorLeft: Int, anchorRight: Int, width: Int, windowWidth: Int, isRightToLeft: Boolean): Int {
+    val start = if (isRightToLeft) anchorRight - width else anchorLeft
+    val end = if (isRightToLeft) anchorLeft else anchorRight - width
+    return when {
+        start >= 0 && start + width <= windowWidth -> start
+        end >= 0 && end + width <= windowWidth -> end
+        width >= windowWidth -> (windowWidth - width) / 2
+        (anchorLeft + anchorRight) / 2 < windowWidth / 2 -> 0
+        else -> windowWidth - width
+    }
+}

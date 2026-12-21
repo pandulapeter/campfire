@@ -18,15 +18,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.window.PopupPositionProvider
 
 /**
- * Places an [OverflowMenu]'s dropdown: across as Material places one ([horizontal]), and up or down by [menuTop], from
- * [bounds] (null before the anchor has been placed, when the menu hangs below it). Those are the window's pixels, and a
- * popup is placed in its own, which on iOS start below the status bar, so the anchor handed in tells the two apart.
+ * Places an [OverflowMenu]'s dropdown: across by [menuLeft], and up or down by [menuTop], from [bounds] (null before the
+ * anchor has been placed, when the menu hangs below it). Those are the window's pixels, and a popup is placed in its own,
+ * which on iOS start below the status bar, so the anchor handed in tells the two apart.
  */
 internal class MenuPositionProvider(
-    private val horizontal: PopupPositionProvider,
     private val bounds: () -> MenuBounds?,
 ) : DropdownMenuPopupPositionProvider {
 
@@ -34,7 +32,13 @@ internal class MenuPositionProvider(
         private set
 
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
-        val x = horizontal.calculatePosition(anchorBounds, windowSize, layoutDirection, popupContentSize).x
+        val x = menuLeft(
+            anchorLeft = anchorBounds.left,
+            anchorRight = anchorBounds.right,
+            width = popupContentSize.width,
+            windowWidth = windowSize.width,
+            isRightToLeft = layoutDirection == LayoutDirection.Rtl,
+        )
         val bounds = bounds()
         val top = if (bounds == null) anchorBounds.bottom else menuTop(popupContentSize.height, bounds) + anchorBounds.top - bounds.anchorTop
         val y = if (popupContentSize.height < windowSize.height) top.coerceIn(0, windowSize.height - popupContentSize.height) else 0

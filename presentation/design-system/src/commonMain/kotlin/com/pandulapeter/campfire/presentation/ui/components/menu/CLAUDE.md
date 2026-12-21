@@ -36,7 +36,9 @@
   put a menu under a field typed into behind it. The room is `PopupRoom`'s (the window less the system bars and
   keyboard), resolved once in `CampfireApp` as its own local (`OverlayState` outlives an Android activity; the insets
   belong to its view), read only while measured, so no closed menu resolves insets and a resize recomposes nothing.
-  Across, Material's own placing stands. The arrow keys walk a focusable menu's entries from a focus target it takes.
+  Across, as Material's `DropdownMenu` places one (`menuLeft`), with no margin off the window's edges, so a menu from a
+  button at the edge ends where the button does. The arrow keys walk a focusable menu's entries from a focus target it
+  takes.
 - **Every menu and dropdown is an `OverflowMenu`** (no other `DropdownMenu`), since each one registers itself with
   `LocalMenuTour` while composed, which is how the screen tour (`ScreenTour`) finds every menu to open. Provided only by
   the tour; null otherwise.

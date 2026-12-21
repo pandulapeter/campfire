@@ -55,6 +55,29 @@ class MenuPlacementTest {
         assertEquals(0, menuTop(height = 140, bounds = bounds))
     }
 
+    @Test
+    fun `a menu starts at the start of its anchor where it fits there`() {
+        assertEquals(100, menuLeft(anchorLeft = 100, anchorRight = 148, width = 300, windowWidth = 720, isRightToLeft = false))
+        assertEquals(500, menuLeft(anchorLeft = 752, anchorRight = 800, width = 300, windowWidth = 1000, isRightToLeft = true))
+    }
+
+    @Test
+    fun `a menu from a button at the window edge ends at the end of that button`() {
+        assertEquals(416, menuLeft(anchorLeft = 616, anchorRight = 712, width = 296, windowWidth = 720, isRightToLeft = false))
+        assertEquals(8, menuLeft(anchorLeft = 8, anchorRight = 104, width = 296, windowWidth = 720, isRightToLeft = true))
+    }
+
+    @Test
+    fun `a menu fitting at neither end of its anchor stands against the nearer window edge`() {
+        assertEquals(0, menuLeft(anchorLeft = 100, anchorRight = 200, width = 550, windowWidth = 600, isRightToLeft = false))
+        assertEquals(50, menuLeft(anchorLeft = 400, anchorRight = 500, width = 550, windowWidth = 600, isRightToLeft = false))
+    }
+
+    @Test
+    fun `a menu wider than the window is centred on it`() {
+        assertEquals(-50, menuLeft(anchorLeft = 100, anchorRight = 200, width = 700, windowWidth = 600, isRightToLeft = false))
+    }
+
     private fun bounds(anchorTop: Int, anchorBottom: Int, bottom: Int) =
         MenuBounds(anchorTop = anchorTop, anchorBottom = anchorBottom, top = 0, bottom = bottom, margin = 8, minimum = 64)
 }
