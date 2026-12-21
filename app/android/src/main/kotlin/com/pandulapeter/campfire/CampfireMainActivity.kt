@@ -26,13 +26,11 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.isAwaitingSyncRedirect
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.onSyncConsentResult
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.onSyncRedirectReceived
 import com.pandulapeter.campfire.data.source.remote.implementation.auth.syncConsentRequests
 import com.pandulapeter.campfire.data.source.remote.implementation.SyncRedirectScheme
-import com.pandulapeter.campfire.data.source.remote.implementation.isSyncRedirect
 import com.pandulapeter.campfire.importing.ImportServiceStarter
 import com.pandulapeter.campfire.presentation.ui.CampfireAndroidApp
 import com.pandulapeter.campfire.presentation.ui.platform.SetlistWidgetPinner
@@ -41,7 +39,6 @@ import com.pandulapeter.campfire.metronome.AndroidMetronomeNotifier
 import com.pandulapeter.campfire.metronome.CampfireMetronomeService
 import com.pandulapeter.campfire.shortcuts.LauncherShortcutPublisher
 import com.pandulapeter.campfire.shortcuts.appLinksToOpen
-import com.pandulapeter.campfire.shortcuts.isAppLink
 import com.pandulapeter.campfire.shortcuts.openAppLink
 import com.pandulapeter.campfire.sync.SyncServiceStarter
 import com.pandulapeter.campfire.widget.SetlistWidgetPinning
@@ -199,20 +196,15 @@ class CampfireMainActivity : ComponentActivity() {
     /**
      * The four things the system can hand this activity: a file to open, a shared song or setlist's link, the answer to a
      * sync authorization the app sent the user to the browser for, and one of the app's own links, which the launcher
-     * shortcuts are.
-     *
-     * An address in a link's form that does not read as one (the landing page without a payload, a link cut short by a
-     * messenger) only brings the app to the front: it is no file, and handing it to the file import would report an
-     * unreadable one.
+     * shortcuts are ([openedAddress] tells them apart).
      */
     private fun handle(intent: Intent?) {
-        val address = intent?.data?.takeIf { intent.action == Intent.ACTION_VIEW }
-        when {
-            address == null -> importFrom(intent)
-            isSyncRedirect(address.toString(), SyncRedirectScheme(BuildConfig.SYNC_REDIRECT_SCHEME)) -> onSyncRedirectReceived(address.toString())
-            ShareLinks.isLinkAddress(address.toString()) -> ShareLinks.parse(address.toString())?.let(::importShareLink)
-            isAppLink(address) -> intent.openAppLink(address) { id -> LauncherShortcutPublisher.reportUsed(context = this, id = id) }
-            else -> importFrom(intent)
+        when (val opened = openedAddress(intent?.action, intent?.data?.toString(), SyncRedirectScheme(BuildConfig.SYNC_REDIRECT_SCHEME))) {
+            is OpenedAddress.SyncRedirect -> onSyncRedirectReceived(opened.address)
+            is OpenedAddress.ShareLink -> importShareLink(opened.link)
+            OpenedAddress.UnreadableShareLink -> Unit
+            is OpenedAddress.AppLink -> intent?.openAppLink(opened.address) { id -> LauncherShortcutPublisher.reportUsed(context = this, id = id) }
+            OpenedAddress.Content -> importFrom(intent)
         }
     }
 

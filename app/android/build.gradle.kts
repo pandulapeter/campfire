@@ -37,6 +37,7 @@ dependencies {
     // The screen tour's view model, shared by the tour and the app it drives (ScreenTourStart.kt).
     implementation(libs.koin.compose.viewmodel)
     baselineProfile(project(":tools:baseline-profile"))
+    testImplementation(kotlin("test-junit"))
 }
 
 android {

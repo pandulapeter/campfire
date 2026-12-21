@@ -223,10 +223,12 @@ jobs:
       # the web one their wasmJsMain, into the distribution publish-web.yml ships, which is started below. The desktop
       # app goes through ProGuard as its release does, whose task also has every class it writes verified, since bytecode
       # its optimizer breaks only fails once the class is used.
+      # The Android app's own unit tests run here, where it is compiled anyway, rather than with desktopTest.
       - name: Compile the Android, desktop and web apps, the Baseline Profile generator and the screenshot tool
         run: >-
           bash .github/scripts/gradlew_retrying.sh --continue
           :app:android:assembleDebug
+          :app:android:testDebugUnitTest
           :tools:baseline-profile:compileNonMinifiedReleaseKotlin
           :app:desktop:proguardReleaseJars
           :app:desktop:compileWebViewHelper

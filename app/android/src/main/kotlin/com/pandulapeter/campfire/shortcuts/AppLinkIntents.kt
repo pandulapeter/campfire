@@ -25,15 +25,15 @@ private val pendingAppLinks = Channel<String>(Channel.BUFFERED)
 internal val appLinksToOpen = pendingAppLinks.receiveAsFlow()
 
 /** Whether [address] is one of the app's own links, asked after the sign-in redirect and the shared links of its scheme. */
-internal fun isAppLink(address: Uri) = address.scheme.equals(APP_LINK_SCHEME, ignoreCase = true)
+internal fun isAppLink(address: String) = address.startsWith("$APP_LINK_SCHEME:", ignoreCase = true)
 
 /**
  * Queues the app link [intent] carries, and tells the launcher where it was a shortcut's ([LauncherShortcutPublisher]),
  * so that it can learn which ones are used.
  */
-internal fun Intent.openAppLink(address: Uri, onShortcutUsed: (String) -> Unit) {
+internal fun Intent.openAppLink(address: String, onShortcutUsed: (String) -> Unit) {
     getStringExtra(LauncherShortcutPublisher.EXTRA_SHORTCUT_ID)?.let(onShortcutUsed)
-    pendingAppLinks.trySend(address.toString())
+    pendingAppLinks.trySend(address)
 }
 
 /**
