@@ -13,13 +13,6 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.song.Song
 
 /**
- * Whether the Tempo sheet says where [song]'s backing is changed: with the Backing tracks on, for a song that has a chart,
- * song details only playing it.
- */
-internal fun isBackingEditedFor(song: Song, userPreferences: UserPreferences?) =
-    userPreferences != null && userPreferences.areBackingTracksEnabled && song.backingChart != null
-
-/**
  * Whether the Tempo sheet offers a backing made from [song]'s chords: with the Backing tracks and the chords on, for a
  * song that has chords and no chart ([Song.backingChart] null where the file names no grid), which the editor's Chart
  * from chords makes into one.

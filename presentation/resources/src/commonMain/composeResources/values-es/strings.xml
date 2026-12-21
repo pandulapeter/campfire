@@ -917,7 +917,6 @@
     <string name="backing_grids_style">Estilo de la cuadrícula</string>
     <string name="backing_bars_style">El mismo que sus compases</string>
     <string name="backing_add">Añadir base</string>
-    <string name="backing_edit">Editar base</string>
     <string name="backing_add_to">Añadir base a %1$s</string>
     <string name="backing_offer_matching">Compases con los acordes de esta parte</string>
     <string name="backing_offer_similar">Compases con acordes parecidos</string>
@@ -1601,7 +1600,6 @@
     <string name="song_details_dock_playing">Cómo se toca</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Toca con un acompañamiento hecho con los acordes de la canción.</string>
-    <string name="song_details_tempo_backing_edit">El acompañamiento de esta canción se cambia en el editor.</string>
     <string name="song_details_overrides_move">Mover al archivo de la canción</string>
     <string name="song_details_moved_to_file">Movido al archivo de la canción</string>
     <string name="song_details_move_undo_gone">El archivo de la canción ha cambiado desde entonces, así que ya no se puede deshacer</string>

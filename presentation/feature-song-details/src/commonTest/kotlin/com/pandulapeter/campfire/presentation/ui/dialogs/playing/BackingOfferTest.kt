@@ -40,14 +40,6 @@ class BackingOfferTest {
         assertFalse(isBackingOfferedFor(song(), preferences.copy(areChordsEnabled = false)))
     }
 
-    @Test
-    fun `a song with a chart is said to be edited elsewhere while the Backing tracks are on`() {
-        val song = song(backingChart = "{start_of_grid}\n| G |\n{end_of_grid}")
-        assertTrue(isBackingEditedFor(song, preferences))
-        assertFalse(isBackingEditedFor(song, preferences.copy(areBackingTracksEnabled = false)))
-        assertFalse(isBackingEditedFor(song(), preferences))
-    }
-
     private fun song(hasChords: Boolean = true, backingChart: String? = null) = Song(
         fileName = "song.cho", title = "Song", artist = "", key = null, transpose = 0, tags = emptyList(), languages = emptyList(),
         coverArtUrl = null, hasChords = hasChords, canUpdateFileName = false, lastModified = 0, size = 0, backingChart = backingChart,

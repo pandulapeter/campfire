@@ -917,7 +917,6 @@
     <string name="backing_grids_style">Stijl van het raster</string>
     <string name="backing_bars_style">Zelfde als zijn maten</string>
     <string name="backing_add">Begeleiding toevoegen</string>
-    <string name="backing_edit">Begeleiding bewerken</string>
     <string name="backing_add_to">Begeleiding toevoegen aan %1$s</string>
     <string name="backing_offer_matching">Maten met de akkoorden van dit deel</string>
     <string name="backing_offer_similar">Maten met vergelijkbare akkoorden</string>
@@ -1601,7 +1600,6 @@
     <string name="song_details_dock_playing">Spelen</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Speel mee met een begeleiding gemaakt van de akkoorden van het lied.</string>
-    <string name="song_details_tempo_backing_edit">De begeleiding van dit lied pas je aan in de editor.</string>
     <string name="song_details_overrides_move">Verplaatsen naar het bestand van het nummer</string>
     <string name="song_details_moved_to_file">Verplaatst naar het bestand van het nummer</string>
     <string name="song_details_move_undo_gone">Het bestand van het nummer is sindsdien gewijzigd, dus dit kan niet meer ongedaan worden gemaakt</string>

@@ -917,7 +917,6 @@
     <string name="backing_grids_style">Stil des Rasters</string>
     <string name="backing_bars_style">Wie seine Takte</string>
     <string name="backing_add">Begleitung hinzufügen</string>
-    <string name="backing_edit">Begleitung bearbeiten</string>
     <string name="backing_add_to">Begleitung zu %1$s hinzufügen</string>
     <string name="backing_offer_matching">Takte mit den Akkorden dieses Teils</string>
     <string name="backing_offer_similar">Takte mit ähnlichen Akkorden</string>
@@ -1601,7 +1600,6 @@
     <string name="song_details_dock_playing">Spielweise</string>
     <string name="song_details_dock_tempo">Tempo</string>
     <string name="song_details_tempo_backing_offer">Spiel zu einer Begleitung aus den Akkorden des Lieds.</string>
-    <string name="song_details_tempo_backing_edit">Die Begleitung dieses Lieds wird im Editor geändert.</string>
     <string name="song_details_overrides_move">In Song-Datei verschieben</string>
     <string name="song_details_moved_to_file">In die Song-Datei verschoben</string>
     <string name="song_details_move_undo_gone">Die Song-Datei hat sich inzwischen geändert, deshalb lässt sich das nicht mehr rückgängig machen</string>

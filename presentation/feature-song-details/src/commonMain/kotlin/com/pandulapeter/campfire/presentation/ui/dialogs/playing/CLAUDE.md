@@ -23,8 +23,7 @@
 - The Tempo sheet then offers a song with chords and no chart a backing made from them (`isBackingOfferedFor`, tested:
   the Backing tracks and the chords on), a `SuggestionRow` whose Add backing closes it and opens the editor on Visual
   adding backing to every section (`SongEditor.addsBacking`), one undo step; the editor's Save is the only write. A
-  song with a chart gets a row in its place saying where its backing is changed (`isBackingEditedFor`, tested), whose
-  Edit backing opens the editor on Visual: song details only plays it.
+  song with a chart gets no row: song details only plays it, and Edit song file is the way to where it is changed.
 - **The instrument is changed where its diagrams are**: the dock's instrument card, the Tuner, Chords, and Scales tabs,
   onboarding, and the Preferences' Chords page; neither the Playing sheet nor the tuner sheet has it.
 - The key chip, the dock, and the sheets are drawn at the interface's text size, never the song's.
