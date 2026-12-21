@@ -10,6 +10,8 @@
 package com.pandulapeter.campfire.presentation.ui.dialogs.pickers
 
 import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.presentation.ui.components.LocalSearchHighlight
+import com.pandulapeter.campfire.presentation.ui.components.NoSearchHighlight
 import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -284,41 +287,44 @@ private fun PickerFilters(
     val languages = remember(filters.languages, languageSortingMode, appLanguageCode) {
         filters.languages.orderedBy(languageSortingMode) { code -> languageName(code = code, appLanguageCode = appLanguageCode) ?: code.uppercase() }
     }
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(CHIP_GAP),
-    ) {
-        if (filters.tags.isNotEmpty()) {
-            SortableChipRow(
-                items = tags,
-                key = { it.name.lowercase() },
-                order = tagOrder,
-                refreshKey = refreshKey,
-                sortingMode = tagSortingMode,
-                onSortingModeSelected = onTagSortingModeSelected,
-            ) { tag ->
-                val key = tagKey(tag.name)
-                TagFilterChip(
-                    tag = tag,
-                    isSelected = key in selectedTags,
-                    onClick = { onTagClicked(key) },
-                )
+    // What is typed narrows the songs, not these chips, which it marks nothing in.
+    CompositionLocalProvider(LocalSearchHighlight provides NoSearchHighlight) {
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(CHIP_GAP),
+        ) {
+            if (filters.tags.isNotEmpty()) {
+                SortableChipRow(
+                    items = tags,
+                    key = { it.name.lowercase() },
+                    order = tagOrder,
+                    refreshKey = refreshKey,
+                    sortingMode = tagSortingMode,
+                    onSortingModeSelected = onTagSortingModeSelected,
+                ) { tag ->
+                    val key = tagKey(tag.name)
+                    TagFilterChip(
+                        tag = tag,
+                        isSelected = key in selectedTags,
+                        onClick = { onTagClicked(key) },
+                    )
+                }
             }
-        }
-        if (filters.languages.isNotEmpty()) {
-            SortableChipRow(
-                items = languages,
-                key = { it.code },
-                order = languageOrder,
-                refreshKey = refreshKey to appLanguageCode,
-                sortingMode = languageSortingMode,
-                onSortingModeSelected = onLanguageSortingModeSelected,
-            ) { language ->
-                LanguageFilterChip(
-                    language = language,
-                    isSelected = language.code in selectedLanguages,
-                    onClick = { onLanguageClicked(language.code) },
-                )
+            if (filters.languages.isNotEmpty()) {
+                SortableChipRow(
+                    items = languages,
+                    key = { it.code },
+                    order = languageOrder,
+                    refreshKey = refreshKey to appLanguageCode,
+                    sortingMode = languageSortingMode,
+                    onSortingModeSelected = onLanguageSortingModeSelected,
+                ) { language ->
+                    LanguageFilterChip(
+                        language = language,
+                        isSelected = language.code in selectedLanguages,
+                        onClick = { onLanguageClicked(language.code) },
+                    )
+                }
             }
         }
     }
