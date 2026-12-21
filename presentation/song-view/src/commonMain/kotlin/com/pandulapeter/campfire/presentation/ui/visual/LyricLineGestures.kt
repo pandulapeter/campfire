@@ -26,12 +26,15 @@ import kotlin.math.abs
  *
  * Heard before what the line holds, so that on a line typed into a tap or a drag on its chord row is this detector's
  * alone, taken from the field under it; a press the field answers itself ([isLeftToField], its words) is left to it.
+ * Every other press is told to [onPressed] as it goes down, before the app's root would end the typing of another line
+ * for it: what the press makes of this line (typing, a chord opened) is decided at its release.
  */
 internal fun Modifier.lyricLineGestures(
     placement: LyricLinePlacement,
     isPageScrolling: () -> Boolean,
     chordAt: (Offset) -> Int?,
     isLeftToField: (Offset) -> Boolean,
+    onPressed: () -> Unit,
     onTap: (Offset) -> Unit,
     onDragStarted: (chord: Int) -> Unit,
     onDrag: (distance: Float) -> Unit,
@@ -40,6 +43,7 @@ internal fun Modifier.lyricLineGestures(
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         if (isLeftToField(down.position)) return@awaitEachGesture
+        onPressed()
         // Read before the page hears the press, which stops its fling: a press that stops one is no tap.
         val stopsFling = isPageScrolling()
         val chord = chordAt(down.position)

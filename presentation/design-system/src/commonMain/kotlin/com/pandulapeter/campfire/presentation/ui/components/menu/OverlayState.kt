@@ -36,7 +36,8 @@ import androidx.compose.ui.geometry.Rect
  * metronome otherwise take before anything focused sees them - but it is no overlay to the back stack or the browser's
  * history, and Escape is answered by the field itself. A press anywhere outside its stepper ends the typing
  * ([onPointerPressed], from the app's root): nothing else on the screen takes the focus from it, and a field left
- * focused once the user has moved on keeps its caret, and its keyboard.
+ * focused once the user has moved on keeps its caret, and its keyboard. A line of the editor's Visual pane is typed into
+ * as such a value, and a press on another line goes on typing there ([takePress]) rather than ending it.
  *
  * Any text field being typed into is counted too, by the platform text input sessions the fields open while they are
  * focused (`CampfireApp` intercepts them at the root): on the desktop and on iOS a field types its characters from an
@@ -125,14 +126,36 @@ class OverlayState {
         typedValue?.onEnd?.invoke()
     }
 
+    /** The typed value a press outside it is about to end, unless what is under the press takes the typing over. */
+    private var pressedOutside: TypedValue? = null
+
     /**
      * A pointer pressed at [position] in the app's root, seen before anything under it handles the press. With a menu up
      * that takes no focus it is the press that closes that menu, which reaches the app as well, and the typing goes on.
+     * A press outside the value typed into ends its typing once everything under it has seen the press
+     * ([onPointerPressHandled]), still before its release.
      */
     fun onPointerPressed(position: Offset) {
+        pressedOutside = null
         if (unfocusedMenus.isNotEmpty()) return
         val typed = typedValue ?: return
-        if (!typed.bounds().contains(position)) typed.onEnd()
+        if (!typed.bounds().contains(position)) pressedOutside = typed
+    }
+
+    /**
+     * The press [onPointerPressed] last heard is to go on the typing elsewhere (another line of the Visual pane, which
+     * starts its own as the press is released), so it ends none. Ended at the press, the typing would take its keyboard
+     * and the row under its line along, moving the page under the finger before its release, which then makes no tap.
+     */
+    fun takePress() {
+        pressedOutside = null
+    }
+
+    /** Everything under the press [onPointerPressed] last heard has seen it: a press outside a typed value ends it. */
+    fun onPointerPressHandled() {
+        val typed = pressedOutside ?: return
+        pressedOutside = null
+        if (typed === typedValue) typed.onEnd()
     }
 
     private class TypedValue(

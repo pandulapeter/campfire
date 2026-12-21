@@ -62,10 +62,54 @@ class OverlayStateTest {
         state.onValueTypingStarted(bounds = { Rect(0f, 0f, 10f, 10f) }, onEnd = { ends++ })
         val dismiss = {}
         state.onUnfocusedMenuOpened(dismiss)
-        state.onPointerPressed(Offset(50f, 50f))
+        state.press(Offset(50f, 50f))
         assertEquals(0, ends)
         state.onUnfocusedMenuClosed(dismiss)
-        state.onPointerPressed(Offset(50f, 50f))
+        state.press(Offset(50f, 50f))
         assertEquals(1, ends)
+    }
+
+    @Test
+    fun `a press outside a typed value ends the typing once what is under it has seen the press and one inside does not`() {
+        val state = OverlayState()
+        var ends = 0
+        state.onValueTypingStarted(bounds = { Rect(0f, 0f, 10f, 10f) }, onEnd = { ends++ })
+        state.onPointerPressed(Offset(50f, 50f))
+        assertEquals(0, ends)
+        state.onPointerPressHandled()
+        assertEquals(1, ends)
+        state.press(Offset(5f, 5f))
+        assertEquals(1, ends)
+    }
+
+    @Test
+    fun `a press taken over by what is under it ends no typing`() {
+        val state = OverlayState()
+        var ends = 0
+        state.onValueTypingStarted(bounds = { Rect(0f, 0f, 10f, 10f) }, onEnd = { ends++ })
+        state.onPointerPressed(Offset(50f, 50f))
+        state.takePress()
+        state.onPointerPressHandled()
+        assertEquals(0, ends)
+        state.press(Offset(50f, 50f))
+        assertEquals(1, ends)
+    }
+
+    @Test
+    fun `a press outside ends no typing that started after it`() {
+        val state = OverlayState()
+        var firstEnds = 0
+        var secondEnds = 0
+        state.onValueTypingStarted(bounds = { Rect(0f, 0f, 10f, 10f) }, onEnd = { firstEnds++ })
+        state.onPointerPressed(Offset(50f, 50f))
+        state.onValueTypingStarted(bounds = { Rect(40f, 40f, 60f, 60f) }, onEnd = { secondEnds++ })
+        state.onPointerPressHandled()
+        assertEquals(0, firstEnds)
+        assertEquals(0, secondEnds)
+    }
+
+    private fun OverlayState.press(position: Offset) {
+        onPointerPressed(position)
+        onPointerPressHandled()
     }
 }

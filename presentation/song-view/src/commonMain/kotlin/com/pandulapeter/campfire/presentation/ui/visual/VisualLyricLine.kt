@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.chart.laneChordNameOf
+import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLinePlacement
 import com.pandulapeter.campfire.presentation.ui.songView.SongLineWithChords
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
@@ -81,14 +82,7 @@ internal fun VisualLyricLine(
     onChordRemoved: (bracket: Int) -> Unit,
 ) {
     val isMarkedRow = line != null && lyrics.chords.any { it.isMark }
-    val fieldState = if (line == null || editing.line == line.line) {
-        // A line typed into keeps its field whatever its words make of it on the way, or the first `-` after a chord
-        // would close the keyboard.
-        val opened = remember(editing.session) { OpenedField() }
-        opened.state ?: if (isMarkedRow) null else VisualLineFieldState(lyrics, editing.caret).also { opened.state = it }
-    } else {
-        null
-    }
+    val fieldState = rememberFieldState(isTypedInto = line == null || editing.line == line.line, isMarkedRow, lyrics, editing)
     val areWordsEditable = fieldState != null || !isMarkedRow
     val isSelected = line != null && !areWordsEditable && editing.line == line.line
     val placement = remember { LyricLinePlacement() }
@@ -110,6 +104,7 @@ internal fun VisualLyricLine(
     val drawn = fieldState?.lyrics ?: lyrics
     val shown = remember(drawn, notation) { shownIn(drawn, notation) }
     val hapticFeedback = LocalHapticFeedback.current
+    val overlayState = LocalOverlayState.current
     val isPageScrolling = LocalIsPageScrolling.current
     val slop = with(LocalDensity.current) { CHORD_SLOP.toPx() }
     var dragged by remember { mutableStateOf<DraggedChord?>(null) }
@@ -140,6 +135,7 @@ internal fun VisualLyricLine(
                             isPageScrolling = isPageScrolling,
                             chordAt = chordAt,
                             isLeftToField = { point -> isTypedInto && isOverWords(point) },
+                            onPressed = overlayState::takePress,
                             onTap = { point ->
                                 // A line not yet written has no gestures, so there is always a line here.
                                 currentLine?.let {
@@ -299,6 +295,17 @@ private fun DraggedChordName(modifier: Modifier, name: String, chord: DraggedCho
  * being [lyrics] as it started.
  */
 private data class DraggedChord(val index: Int, val origin: Offset, val distance: Float, val lyrics: ChordProLine.Lyrics)
+
+/**
+ * The field of a line [isTypedInto], else null. A line typed into keeps its field whatever its words make of it on the
+ * way, or the first `-` after a chord would close the keyboard; a chord row of marks opens none (it is selected instead).
+ */
+@Composable
+private fun rememberFieldState(isTypedInto: Boolean, isMarkedRow: Boolean, lyrics: ChordProLine.Lyrics, editing: PartLineEditing): VisualLineFieldState? {
+    if (!isTypedInto) return null
+    val opened = remember(editing.session) { OpenedField() }
+    return opened.state ?: if (isMarkedRow) null else VisualLineFieldState(lyrics, editing.caret).also { opened.state = it }
+}
 
 /** The field of a line typed into, once there is one, for as long as its typing goes on. */
 private class OpenedField(var state: VisualLineFieldState? = null)

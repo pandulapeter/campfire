@@ -24,7 +24,7 @@ import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlaySta
  * as the app's root does for the screen, so that a press outside a stepper being typed into in the sheet ends the typing
  * there too: a sheet is a window of its own (a layer of its own on the desktop), whose presses never reach the root's.
  * The position is handed over in the sheet's root's coordinates, the ones the stepper measures its own bounds in. Seen in
- * the initial pass and never consumed, so that the press still does whatever it does underneath.
+ * the initial pass and never consumed, so that the press still does whatever it does underneath, and again in the final one.
  */
 @Composable
 internal fun Modifier.endingValueTypingOnPress(): Modifier {
@@ -37,6 +37,8 @@ internal fun Modifier.endingValueTypingOnPress(): Modifier {
                 val coordinates = placed.value?.takeIf { it.isAttached }
                 if (event.type == PointerEventType.Press && coordinates != null) {
                     event.changes.forEach { overlayState.onPointerPressed(coordinates.localToRoot(it.position)) }
+                    awaitPointerEvent(PointerEventPass.Final)
+                    overlayState.onPointerPressHandled()
                 }
             }
         }

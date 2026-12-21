@@ -110,6 +110,19 @@ internal class EditorVisualTypingTest {
     }
 
     @Test
+    fun `a touch on another line goes on typing there and keeps the letters typed next`() = runTypingTest {
+        startTyping(VERSE_LINE)
+        // Pressed and released on frames of their own, as a finger is: the row under the line typed into, gone at the
+        // press, would move the next line from under the finger before its release.
+        onNode(hasContentDescription(SECOND_LINE)).performTouchInput { down(Offset(CHORD_INSET, height - CHORD_INSET)) }
+        waitForIdle()
+        onRoot().performTouchInput { up() }
+        typedLine().performTextInput("Slowly ")
+        assertDrawn(hasContentDescription("Slowly $SECOND_LINE"))
+        assertDrawn(hasContentDescription(VERSE_LINE))
+    }
+
+    @Test
     fun `Undo of a line split ends the typing rather than moving it into the next line`() = runTypingTest {
         startTyping(VERSE_LINE)
         typedLine().performTextInputSelection(TextRange(FIELD_WORDS_START + "Paper ".length))
