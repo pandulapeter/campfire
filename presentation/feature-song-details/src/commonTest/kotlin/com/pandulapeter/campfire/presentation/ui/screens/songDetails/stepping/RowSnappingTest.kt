@@ -450,6 +450,8 @@ class RowSnappingTest {
         // On the card itself they are at the song’s top without it, and at the song’s top they are shown the card.
         assertEquals(0, anchoredScrollOffset(readingAnchorOf(scroll = 100, rows = offered)!!, plain, viewportHeight = 1000, maxValue = 4000))
         assertEquals(0, anchoredScrollOffset(readingAnchorOf(scroll = 0, rows = plain)!!, offered, viewportHeight = 1000, maxValue = 4000))
+        // Resting on the first verse under the card, they stay on it through a layout that changes neither.
+        assertEquals(200, anchoredScrollOffset(readingAnchorOf(scroll = 200, rows = offered)!!, offered, viewportHeight = 1000, maxValue = 4000))
     }
 
     @Test

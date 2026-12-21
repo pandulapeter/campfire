@@ -292,13 +292,14 @@ internal class RowSnapFlingBehavior(
  * Where the reader is in a song, in terms that outlive a new layout of it: the stop they are past - a row, or a section
  * where the song is not stepped through by rows - named by the section it starts with ([section], null above the first
  * one), and how far past it they are ([offset]). Sections are counted from the song's own first one
- * ([SongRows.offeredSectionCount]), so the card above them is before it, and its coming or going moves no reader.
+ * ([SongRows.offeredSectionCount]), so the card above them is before it, and its coming or going moves no reader;
+ * [wasOffered] says whether that card was there, which a reader at the song's top is shown only as it arrives.
  *
  * Inside a stop that is taller than the screen that offset is a number of pixels, which is a different line at every
  * text size, so there the reader is also anchored by the [line] they are reading, and the stop only stands in for it
  * where the new layout has no such line.
  */
-internal data class ReadingAnchor(val section: Int?, val offset: Int, val line: LineAnchor? = null)
+internal data class ReadingAnchor(val section: Int?, val offset: Int, val line: LineAnchor? = null, val wasOffered: Boolean = false)
 
 /**
  * The piece of a single column the reader is at (see [SongRows.lineTops]), named by its [section] and its [index] among
@@ -321,7 +322,7 @@ internal fun readingAnchorOf(scroll: Int, rows: SongRows, readingTop: Int = 0): 
     val stopSection = rows.stepSections[stop]
     val offered = rows.offeredSectionCount
     val offset = scroll - rows.stepOffsets[stop]
-    val anchor = ReadingAnchor(section = stopSection - offered, offset = offset.coerceAtLeast(0))
+    val anchor = ReadingAnchor(section = stopSection - offered, offset = offset.coerceAtLeast(0), wasOffered = offered > 0)
     if (offset <= POSITION_TOLERANCE || !rows.hasLines) return anchor
     // The rows before the stop hold only earlier sections, so a stop with no line of its own - a row of several
     // columns - finds none here and is anchored as before.
@@ -354,7 +355,7 @@ internal fun anchoredScrollOffset(anchor: ReadingAnchor, rows: SongRows, viewpor
     val offered = rows.offeredSectionCount
     val line = anchor.line?.let { it.copy(section = it.section + offered) }
     // A reader resting on the song's first section is at its top, where a card that arrives above it is shown.
-    val isAtSongTop = anchor.section == 0 && anchor.offset <= POSITION_TOLERANCE && line == null
+    val isAtSongTop = !anchor.wasOffered && anchor.section == 0 && anchor.offset <= POSITION_TOLERANCE && line == null
     val section = (anchor.section ?: return anchor.offset.coerceIn(0, rows.stepOffsets.min().coerceAtLeast(0)).coerceIn(0, maxValue)) +
         if (isAtSongTop) 0 else offered
     // The reader was on the card, which this layout has none of: the song's top is what took its place.
