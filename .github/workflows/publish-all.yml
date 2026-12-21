@@ -6,21 +6,36 @@
 # If a copy of the MPL was not distributed with this file, You can obtain one at
 # https://mozilla.org/MPL/2.0/.
 
-# The whole release, started by publishing a GitHub release: the Android build goes to Play, the web build onto the
-# website, the iOS and the macOS builds to App Store Connect, the Windows build to the Microsoft Store, and the Linux
-# packages, which no store offers, onto the release itself — a release carries only what no official channel does. Each
-# of the six is a workflow of its own that this one calls, so any of them can also be dispatched by hand with release_tag,
-# which is how finish-release.yml finishes a release that stopped short.
+# The whole release, started by publishing a GitHub release. Six channels, each a workflow of its own that this one
+# calls, so any of them can also be dispatched by hand with release_tag (which is how finish-release.yml finishes a
+# release that stopped short):
 #
-# The order: `prepare` checks the version and the notes, then waits for the push run of the tag's commit (tests.yml) and
-# relies on what it passed; `test` runs the rest (everything where no push tested the commit); `gate` judges both together;
-# only once every test of every platform passed are the screenshots rendered (where asked for) and the six stores built
-# and published, each after `images` where the release asked for new ones. A real test failure on any platform stops
-# every store; a test that got no runner on any of its three tries stops them only until finish-release.yml has run it.
-# Every verdict (`gate`, `images`, `finished`) is read from the API rather than from a called workflow's result or
-# outputs, which a job that got no runner spoils (job_verdict.py).
+#   Android   to Google Play                 publish-android.yml
+#   iOS       to App Store Connect           publish-ios.yml
+#   macOS     to App Store Connect           publish-macos.yml
+#   Windows   to the Microsoft Store         publish-windows.yml
+#   Web       onto the website               publish-web.yml
+#   Linux     onto the release itself        publish-linux.yml (a release carries only what no official channel does)
 #
-# The "what's new" text for the stores is read out of the release's description, from comments the rendered page hides:
+# The order
+#
+#   prepare               checks the version and the notes, then waits for the push run of the tag's commit (tests.yml)
+#                         and relies on what it passed
+#   test                  runs the rest (everything where no push tested the commit)
+#   gate                  judges both together: every test of every platform
+#   screenshots, images   where the release asked for them, render every store image and check that all are there
+#   the six stores        built and published, each after `images` where the release asked for new ones
+#   screenshots-website, website-images   the website's and the README's images, which no store waits for
+#   finished              says which stores have the release
+#
+# Nothing is built, rendered, or published before the gate. A real test failure on any platform stops every store; a
+# test that got no runner on any of its three tries stops them only until finish-release.yml has run it. Every verdict
+# (`gate`, `images`, `finished`) is read from the API rather than from a called workflow's result or outputs, which a
+# job that got no runner spoils (job_verdict.py).
+#
+# What the release's description says
+#
+# Read from comments the rendered page hides (.github/scripts/release_description.py), all of them optional:
 #
 #   <!-- whats-new en
 #   - Up to 500 characters of plain text
@@ -38,34 +53,36 @@
 #   <!-- microsoft-store listings: true -->
 #   <!-- screenshots: true -->
 #
-# The notes are written for every store that shows them, each language's into every locale of that language the store
-# has (fr-FR and fr-CA alike; a block is named by the language alone): Play gets them as its release notes, the App
-# Store and the Mac App Store as the "What's New" of the version the iOS and macOS jobs submit for review, and the
-# Microsoft Store as the "What's new in this version" of the submission the Windows job makes. A language without a
-# block gets the English. The priority is Play's alone (see ui/update/CLAUDE.md in :presentation:feature-settings for
-# what the number decides). A store's "submit: false" is its workflow's submit input turned off: the release is uploaded and left there
-# as a draft - a draft Play release, a version prepared in App Store Connect - for whatever it needs by hand, and is
-# sent from there. The Microsoft Store has no such switch and is always submitted, since Partner Center applies a draft
-# made through the API only when the API commits it. Every store's listing text is written from
-# documentation/store-listings/<store>/<language>.md by its workflow (.github/scripts/store_listings.py); a store's
-# "listings: false" leaves that store's listing text as it is in its console and writes only the notes. All of them
-# are optional. Without the English notes the visible description stands in for them, with its markdown and HTML (the
-# store badges) taken out, and where that is empty too, "Bug fixes and improvements.", without the priority it is 0, and without a store's submit or
-# listings it is true. What is there has to be readable, though (.github/scripts/release_description.py): a store name
-# it does not know, a submit or listings other than true or false, a priority outside 0-5, and a whats-new block in a
-# language the app does not have stop the release, and so does a comment that looks like one of them but is not
-# written the way one is read, and so do notes in any language longer than App Store Connect's 4000 characters or
-# Partner Center's 1500, whatever those stores' submit says; over Play's 500 is a warning, since Play gets the lines
-# that fit.
+# - whats-new: the notes, written for every store that shows them, each language's into every locale of that language
+#   the store has (fr-FR and fr-CA alike; a block is named by the language alone): Play gets them as its release notes,
+#   the App Store and the Mac App Store as the "What's New" of the version the iOS and macOS jobs submit for review, and
+#   the Microsoft Store as the "What's new in this version" of the submission the Windows job makes. A language without
+#   a block gets the English. Without the English notes the visible description stands in for them, with its markdown
+#   and HTML (the store badges) taken out, and where that is empty too, "Bug fixes and improvements.".
+# - update-priority (default 0): Play's alone; ui/update/CLAUDE.md in :presentation:feature-settings says what the
+#   number decides.
+# - submit (default true): a store's "submit: false" is its workflow's submit input turned off: the release is uploaded
+#   and left there as a draft - a draft Play release, a version prepared in App Store Connect - for whatever it needs by
+#   hand, and is sent from there. The Microsoft Store has no such switch and is always submitted, since Partner Center
+#   applies a draft made through the API only when the API commits it.
+# - listings (default true): every store's listing text is written from
+#   documentation/store-listings/<store>/<language>.md by its workflow (.github/scripts/store_listings.py); a store's
+#   "listings: false" leaves that store's listing text as it is in its console and writes only the notes.
+# - screenshots (default false): "screenshots: true" renders every store image, the website's screenshots and link
+#   preview, and the README banners from the tag (screenshots.yml, after the tests) and publishes them: each store's
+#   images are replaced (a store whose listings are off keeps its own), and website-images.yml commits the website's to
+#   the website and the banners to main. It is the one switch whose default is the weaker action: the render costs an
+#   hour of macOS runners and replaces what every store shows. A language the app gained since the previous release
+#   turns it on where it is absent, since a store may need the new listing's images, and stops the release where it
+#   says "screenshots: false" or a store's "listings: false", either of which would leave that listing unmade. Every
+#   store that shows them waits for the new images: where they failed, finish-release.yml renders them again and then
+#   dispatches the stores, for a day, whatever kept a store from its release.
 #
-# "screenshots: true" renders every store image, the website's screenshots and link preview, and the README banners from
-# the tag (screenshots.yml, after the tests) and publishes them: each store's images are replaced (a store whose listings
-# are off keeps its own), and website-images.yml commits the website's to the website and the banners to main. It is the one switch whose default is the weaker
-# action, false: the render costs an hour of macOS runners and replaces what every store shows. A language the app
-# gained since the previous release turns it on where it is absent, since a store may need the new listing's images, and
-# stops the release where it says "screenshots: false" or a store's "listings: false", either of which would leave that
-# listing unmade. Every store that shows them waits for the new images: where they failed, finish-release.yml renders them again and
-# then dispatches the stores, for a day, whatever kept a store from its release.
+# What is there has to be readable, though: a store name it does not know, a submit or listings other than true or
+# false, a priority outside 0-5, and a whats-new block in a language the app does not have stop the release, and so
+# does a comment that looks like one of them but is not written the way one is read, and so do notes in any language
+# longer than App Store Connect's 4000 characters or Partner Center's 1500, whatever those stores' submit says; over
+# Play's 500 is a warning, since Play gets the lines that fit.
 
 name: 'Publish all'
 
@@ -80,6 +97,10 @@ permissions:
   actions: read
 
 jobs:
+  # --------------------------------------------------------------------------------------------------------------------
+  # Before anything is built: the release's own checks, and what the push run of its commit already tested
+  # --------------------------------------------------------------------------------------------------------------------
+
   prepare:
     name: Check the version, read the notes, wait for the push run
     runs-on: ubuntu-latest
@@ -208,57 +229,7 @@ jobs:
         id: push
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 -I .github/scripts/push_run_commits.py --workflow .github/workflows/tests.yml --most 40 > "$RUNNER_TEMP/commits"
-          mapfile -t COMMITS < "$RUNNER_TEMP/commits"
-          COMMITTED=$(git log -1 --format=%ct HEAD)
-          cd "$RUNNER_TEMP"
-          # The newest push run of the commits, newest first, into push.json (empty without one); fails where the API does.
-          find_run() {
-            : > push.json
-            for commit in "${COMMITS[@]}"; do
-              gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=push&head_sha=$commit&per_page=1" \
-                --jq '.workflow_runs[0] // empty' > push.json || return 1
-              [ -s push.json ] && return 0
-            done
-            return 0
-          }
-          # A call the API fails is asked again, never taken for "no push run": the step failing would leave no plan, and
-          # finish-release.yml leaves a release without one alone.
-          for attempt in $(seq 150); do
-            if ! find_run; then
-              echo "::warning::The API did not answer; asking again."
-              sleep 90
-              continue
-            fi
-            # A push run appears in the API within seconds of its push, which the release may have followed as closely:
-            # for a commit made within the hour, two minutes are given to it before nothing counts as nothing.
-            if [ ! -s push.json ] && [ "$attempt" -le 8 ] && [ $(($(date +%s) - COMMITTED)) -lt 3600 ]; then
-              echo "No push run of $GITHUB_SHA yet; asking again."
-              sleep 15
-              continue
-            fi
-            if [ ! -s push.json ]; then
-              echo "No push run tested $GITHUB_SHA or an ancestor with the same code, so everything is tested from scratch."
-              { echo "fresh=true"; echo "only="; } >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            [ "$(jq -r .status push.json)" = completed ] && break
-            echo "Waiting for the push run of $(jq -r .head_sha push.json), $(jq -r .html_url push.json)"
-            sleep 90
-          done
-          ID=$(jq -r .id push.json)
-          ATTEMPT=$(jq -r .run_attempt push.json)
-          for attempt in 1 2 3 4 5; do
-            gh api --paginate --jq '.jobs[]' "repos/$GITHUB_REPOSITORY/actions/runs/$ID/attempts/$ATTEMPT/jobs?per_page=100" > push-jobs.jsonl && break
-            [ "$attempt" = 5 ] && exit 1
-            sleep 60
-          done
-          # What the run leaves: release_push_run.py, tested (a cancelled run's skipped jobs, an ancestor's readers).
-          ONLY=$(python3 "$GITHUB_WORKSPACE/.github/scripts/release_push_run.py" --workflow "$GITHUB_WORKSPACE/.github/workflows/tests.yml" \
-            --run push.json --jobs push-jobs.jsonl --sha "$GITHUB_SHA")
-          echo "The push run $(jq -r .html_url push.json) leaves to test: $ONLY"
-          { echo "fresh=false"; echo "push_run=$ID"; echo "push_attempt=$ATTEMPT"; echo "only=$ONLY"; } >> "$GITHUB_OUTPUT"
+        run: bash .github/scripts/wait_for_push_run.sh
       # What finish-release.yml goes by, should the run end short of a store: it dispatches from main what is missing,
       # with the switches this release was read with.
       - name: Write down the plan
@@ -282,6 +253,10 @@ jobs:
           path: ${{ runner.temp }}/plan
           overwrite: true
           retention-days: 7
+
+  # --------------------------------------------------------------------------------------------------------------------
+  # The tests, and the gate every store waits behind
+  # --------------------------------------------------------------------------------------------------------------------
 
   # Every test of every platform, that is what the push run of the commit did not pass (all of it without one): one call,
   # whose verdict is the gate's.
@@ -324,6 +299,10 @@ jobs:
           [ -n "$PUSH_RUN" ] && SOURCES+=("$PUSH_RUN" "$PUSH_ATTEMPT" '')
           bash .github/scripts/judge_tests.sh "${SOURCES[@]}" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" 'Tests / '
 
+  # --------------------------------------------------------------------------------------------------------------------
+  # The images, where the release asked for them
+  # --------------------------------------------------------------------------------------------------------------------
+
   # Every store image, rendered once the tests passed (nothing a release makes comes before that): Google Play's and the
   # Microsoft Store's on Linux, the App Store's and the Mac App Store's on macOS.
   screenshots:
@@ -361,25 +340,9 @@ jobs:
           done
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
-  # The website's and the README's images, which show devices of both parts, framed from the same renders; no store waits
-  # for them.
-  screenshots-website:
-    name: Website and README images
-    needs: images
-    if: ${{ !cancelled() && needs.images.outputs.ready == 'true' }}
-    uses: ./.github/workflows/screenshots.yml
-    with:
-      release_tag: ${{ github.event.release.tag_name }}
-      part: website
-
-  website-images:
-    name: Website images
-    needs: screenshots-website
-    if: ${{ !cancelled() && needs.screenshots-website.result == 'success' }}
-    uses: ./.github/workflows/website-images.yml
-    with:
-      release_tag: ${{ github.event.release.tag_name }}
-    secrets: inherit
+  # --------------------------------------------------------------------------------------------------------------------
+  # The six stores
+  # --------------------------------------------------------------------------------------------------------------------
 
   # Each store after the gate and, where the release asked for them, its new images: a release that asked for new ones
   # never reaches a store with the old.
@@ -476,6 +439,33 @@ jobs:
       listings: ${{ needs.prepare.outputs.mac_app_store_listings == 'true' }}
       screenshots: ${{ needs.images.outputs.ready == 'true' }}
     secrets: inherit
+
+  # --------------------------------------------------------------------------------------------------------------------
+  # The website's and the README's images, which no store waits for
+  # --------------------------------------------------------------------------------------------------------------------
+
+  # They show devices of both parts, framed from the same renders as the stores' images.
+  screenshots-website:
+    name: Website and README images
+    needs: images
+    if: ${{ !cancelled() && needs.images.outputs.ready == 'true' }}
+    uses: ./.github/workflows/screenshots.yml
+    with:
+      release_tag: ${{ github.event.release.tag_name }}
+      part: website
+
+  website-images:
+    name: Website images
+    needs: screenshots-website
+    if: ${{ !cancelled() && needs.screenshots-website.result == 'success' }}
+    uses: ./.github/workflows/website-images.yml
+    with:
+      release_tag: ${{ github.event.release.tag_name }}
+    secrets: inherit
+
+  # --------------------------------------------------------------------------------------------------------------------
+  # The verdict
+  # --------------------------------------------------------------------------------------------------------------------
 
   # The run's one verdict: which stores have the release, read from the API as the gate reads the tests (a store whose
   # build got no runner and went through on a later try is done). finish-release.yml finishes what is not.
