@@ -103,10 +103,10 @@ internal fun DockScaleChips(content: DockContent, order: DockRowsOrder) {
 /**
  * The title [row] of [groups] stands under in the dock's line of scale chips, [other] naming a group of no key of its
  * own: a chord worth a scale of its own's ("Over E7"), else a group's but the home group's where there are several, else
- * none. [DockScaleChips] draws it and `dockScaleChipsWidth` measures it, so that the two cannot tell different titles.
+ * none.
  */
 @Composable
-internal fun dockScaleRowTitle(row: ScaleChipBlock, groups: List<SongScaleGroup>, other: String): String? {
+private fun dockScaleRowTitle(row: ScaleChipBlock, groups: List<SongScaleGroup>, other: String): String? {
     val exception = row.exception
     return when {
         exception != null -> exception.title()

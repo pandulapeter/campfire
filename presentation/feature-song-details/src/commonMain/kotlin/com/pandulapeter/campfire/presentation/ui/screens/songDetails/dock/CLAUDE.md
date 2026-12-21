@@ -48,10 +48,10 @@ itself starting at its first line. The first section's key and capo are the app 
   **The owner chose diagrams on an upright phone at the cost of up to two pages on a long song**, and its 8 dp padding
   at one more in some cases, which `PageCountTest` holds.
 - **Where the controls stand**: without diagrams the instrument card and the tempo chip end the one row, unless the
-  song's scale chips are wider than the room between them (every width measured as text before layout); then they take
-  a row of their own (never in a short window). They take it in place of the metronome panel too where the panel's
-  least width does not fit beside the card. A switch that brings the scale row holds the dock until the page has the
-  song's scales, then stages once, straight to where they go.
+  room between them has no space for a few scale chips (`FEW_SCALES_ROOM`; the controls' widths measured as text
+  before layout); then they take a row of their own (never in a short window). A window with the room never spends
+  a row on the controls alone, though some chips then wait for a scroll (the owner's). They take it in place of the metronome panel too where the panel's
+  least width does not fit beside the card.
 - **Over a setlist's pager bar**, controls with nothing between them move onto it: the card alone always, the card and
   the tempo chip where all fit; never the tempo chip alone, which would leave the bar lopsided.
 - **The tempo chip always stands in the dock's bottom end corner**, and the instrument pill starts the chords' row. In

@@ -9,18 +9,15 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.songText
 
-import androidx.compose.ui.unit.Dp
-
 /**
  * What a song read gave song details' dock ([SongTextStore.dockFacts]): whether it has a chord diagram to draw
  * ([hasChords]), a scale to suggest ([hasScales]), and a backing to play ([hasBacking]), every section of it
- * ([isBackingWhole]), and how wide its scale chips were in one line when last measured ([scalesWidth]), the dock's guess on a song's first frame until its page says, each null until a page drawing it has
- * said.
+ * ([isBackingWhole]), the dock's guess on a song's first frame until its page says, each null until a page drawing it
+ * has said.
  */
 data class SongDockFacts(
     val hasChords: Boolean? = null,
     val hasScales: Boolean? = null,
     val hasBacking: Boolean? = null,
     val isBackingWhole: Boolean? = null,
-    val scalesWidth: Dp? = null,
 )

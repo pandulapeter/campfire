@@ -36,7 +36,7 @@ internal class DockControlsPlaceTest {
         )
 
     @Test
-    fun `scale chips too wide for the room between the controls get a row of their own over them`() {
+    fun `scale chips without the room for a few between the controls get a row of their own over them`() {
         val apart = layoutOf(cardScalesTempo, scalesFit = false)
         assertEquals(DockControlsPlace.OWN_ROW, apart.controls)
         assertEquals(oneRow.height + DOCK_ROW_GAP + oneRow.rowHeight, apart.height)
@@ -47,7 +47,7 @@ internal class DockControlsPlaceTest {
     }
 
     @Test
-    fun `a short window and a row with no control keep the scale chips in the one row however wide they are`() {
+    fun `a short window and a row with no control keep the scale chips in the one row however little room they have`() {
         assertEquals(oneRow, layoutOf(cardScalesTempo, scalesFit = false, isOneRow = true))
         val scalesOnly = cardScalesTempo.copy(hasTempo = false, hasInstrumentChip = false)
         assertEquals(DockControlsPlace.ROW, layoutOf(scalesOnly, scalesFit = false).controls)
@@ -74,7 +74,7 @@ internal class DockControlsPlaceTest {
     }
 
     @Test
-    fun `the pager bar takes the controls from under scale chips too wide for them and leaves those their row`() {
+    fun `the pager bar takes the controls from under scale chips without room beside them and leaves those their row`() {
         val layout = layoutOf(cardScalesTempo, scalesFit = false, fitsPagerBar = true)
         assertEquals(oneRow.height, layout.height)
         assertEquals(
@@ -88,13 +88,15 @@ internal class DockControlsPlaceTest {
         assertEquals(oneRow, layoutOf(cardScalesTempo, fitsPagerBar = true))
 
     @Test
-    fun `scale chips fit while their width is unknown or no wider than the room the controls leave`() {
-        val widths = DockControlWidths(card = 150.dp, tempoChip = 130.dp)
-        val room = 600.dp - 150.dp - 130.dp - DOCK_ITEM_GAP * 2
-        assertTrue(scalesFitBesideControls(widths, rowWidth = 600.dp, scalesWidth = null))
-        assertTrue(scalesFitBesideControls(widths, rowWidth = 600.dp, scalesWidth = room))
-        assertFalse(scalesFitBesideControls(widths, rowWidth = 600.dp, scalesWidth = room + 1.dp))
-        assertTrue(scalesFitBesideControls(DockControlWidths(card = 0.dp, tempoChip = 0.dp), rowWidth = 600.dp, scalesWidth = 600.dp))
+    fun `the scale chips share the row of the card or the tempo chip or both once a few of them fit`() {
+        listOf(
+            DockControlWidths(card = 0.dp, tempoChip = 130.dp) to 130.dp + DOCK_ITEM_GAP,
+            DockControlWidths(card = 150.dp, tempoChip = 0.dp) to 150.dp + DOCK_ITEM_GAP,
+            DockControlWidths(card = 150.dp, tempoChip = 130.dp) to 280.dp + DOCK_ITEM_GAP * 2,
+        ).forEach { (widths, taken) ->
+            assertTrue(scalesFitBesideControls(widths, rowWidth = taken + FEW_SCALES_ROOM))
+            assertFalse(scalesFitBesideControls(widths, rowWidth = taken + FEW_SCALES_ROOM - 1.dp))
+        }
     }
 
     @Test

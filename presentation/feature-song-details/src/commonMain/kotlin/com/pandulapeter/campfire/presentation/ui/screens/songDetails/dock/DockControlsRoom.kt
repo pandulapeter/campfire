@@ -24,13 +24,15 @@ internal class DockControlWidths(val card: Dp, val tempoChip: Dp) {
 }
 
 /**
- * Whether the song's scale chips, [scalesWidth] wide in one line (null for a song never seen with its scales, before its
- * page hands them up, when they are taken to fit), fit between the controls ([widths]) in the dock's one row [rowWidth]
- * wide: where they do not, a row of their own shows them whole rather than a few at a time through a gap
- * (`dockLayoutOf`).
+ * Whether the scale suggestions share the dock's one row [rowWidth] wide with the controls ([widths]): where a few of
+ * them fit between the controls ([FEW_SCALES_ROOM]), the rest a scroll away. Where not even that many fit they get a row
+ * of their own rather than scrolling one at a time through a gap (`dockLayoutOf`). Decided without the chips' own width:
+ * a song's are wider than that room in nearly every key, and so its dock is the same height whatever scales it has.
  */
-internal fun scalesFitBesideControls(widths: DockControlWidths, rowWidth: Dp, scalesWidth: Dp?) =
-    scalesWidth == null || scalesWidth <= widths.roomBetween(rowWidth)
+internal fun scalesFitBesideControls(widths: DockControlWidths, rowWidth: Dp) = widths.roomBetween(rowWidth) >= FEW_SCALES_ROOM
+
+/** Room for a few scale chips: two of a usual name whole and the start of a third, which says that they scroll. */
+internal val FEW_SCALES_ROOM = 320.dp
 
 /**
  * Whether the setlist's pager bar, [rowWidth] wide inside its padding, holds the dock's controls ([widths]) around its

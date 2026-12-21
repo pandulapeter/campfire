@@ -27,9 +27,9 @@ internal enum class DockTier { FULL_DIAGRAMS, SMALL_DIAGRAMS, CHORD_CHIPS }
 
 /**
  * Where the dock's controls (the instrument card and the tempo chip) stand: at the ends of its row of chords ([ROW]: the
- * diagram row, the one row, or the metronome panel); on a row of their own ([OWN_ROW]): under the scale row, where the
- * scale chips are too wide for the room between them, which is then left empty rather than scrolling a few chips through
- * a gap, or in place of the metronome panel, where its stepper, beats, and play and stop have no room beside the card;
+ * diagram row, the one row, or the metronome panel); on a row of their own ([OWN_ROW]): under the scale row, where
+ * the room between them has no space for a few scale chips, and is then left empty rather than scrolling them
+ * through a gap, or in place of the metronome panel, where its stepper, beats, and play and stop have no room beside the card;
  * or at the ends of the setlist's pager bar ([PAGER_BAR]), around its controls, where nothing else would stand between
  * them.
  */
@@ -137,7 +137,7 @@ internal fun dockBudgetOf(windowHeight: Dp, turnsByColumn: Boolean, hasPagerBar:
  * little room there is, a long song taking up to two pages more for them on an upright phone. Null where there is no row
  * at all: no dock. A window that gives the dock a side panel ([isDockSidePanel]) has none of this.
  *
- * Without diagrams the controls end the one row, unless the scale chips are wider than the room between them
+ * Without diagrams the controls end the one row, unless the room between them has no space for a few scale chips
  * ([scalesFitBesideControls] false, never in [isOneRow]'s windows, which spare no row), when they take a row of their own
  * under the scale row ([DockControlsPlace.OWN_ROW]); with a setlist's pager bar they move onto it where nothing would
  * stand between them in the dock ([controlsFitPagerBar], which says whether the bar has the room); and with the metronome

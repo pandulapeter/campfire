@@ -99,4 +99,4 @@ fun SelectableChip(
 }
 
 /** What a Material filter chip keeps between its border and its label, and between the check and the label. */
-val SELECTABLE_CHIP_PADDING = 16.dp
+private val SELECTABLE_CHIP_PADDING = 16.dp
