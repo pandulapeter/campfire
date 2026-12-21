@@ -43,6 +43,8 @@
 - From the moment a sheet starts closing its header actions (and keyboard Done) do nothing, so a Save during the slide
   never writes a cancelled draft. A close-button hide counts only if it ran to its end; a close after an action is
   final (drag off, a cut-short hide finished, Material's own hide), so a double tap never leaves an answered sheet up.
+- **A sheet's keyboard controller is read inside its content**: the sheet is a window of its own, and one read around it
+  asks the window under it, and on iOS the sheet's keyboard then stays up (`keyboardLocals`).
 - Every `visibleDialog` sheet dismisses through `dismissSheet(itsOwnDialog)`, a no-op once another dialog took its
   place: a sheet replaced while hiding reports the cancelled animation as a dismissal.
 - **Messages are drawn in the topmost open sheet** (`SheetMessages`, `ui/messages/MessagePlaces`), over its content's

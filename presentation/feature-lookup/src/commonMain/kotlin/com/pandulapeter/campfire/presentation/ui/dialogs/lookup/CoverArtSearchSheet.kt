@@ -91,17 +91,7 @@ fun CoverArtSearchSheet(
     // Saved like the selection it vouches for, and kept across searches: a thumbnail that has loaded is in Coil's
     // memory and draws again at once.
     var loadedUrls by rememberSaveable { mutableStateOf(emptySet<String>()) }
-    val keyboardController = LocalSoftwareKeyboardController.current
     val query = CoverArtQuery(artist = artist, album = album, title = title)
-    val search = {
-        keyboardController?.hide()
-        selectedUrl = null
-        // A new search asks every thumbnail again, since the repository forgets the addresses it could not reach when a
-        // search starts, while a record really without a cover is answered at once from its memory and drops out again.
-        unavailableKeys = emptySet()
-        unreachableKeys = emptySet()
-        coverArtSearchController.searchCoverArt(query)
-    }
     val usableAddress = ChordProCoverArt.usableUrl(address)
     CampfireBottomSheet(
         title = stringResource(if (dialog.song.coverArtUrl == null) Res.string.song_details_set_cover_art else Res.string.song_details_change_cover_art),
@@ -130,6 +120,16 @@ fun CoverArtSearchSheet(
         },
         onDismiss = { dialogHost.dismissSheet(dialog) },
     ) { contentPadding ->
+        val keyboardController = LocalSoftwareKeyboardController.current
+        val search = {
+            keyboardController?.hide()
+            selectedUrl = null
+            // A new search asks every thumbnail again, since the repository forgets the addresses it could not reach when a
+            // search starts, while a record really without a cover is answered at once from its memory and drops out again.
+            unavailableKeys = emptySet()
+            unreachableKeys = emptySet()
+            coverArtSearchController.searchCoverArt(query)
+        }
         // Choose the layout from the window, not the space above the keyboard. Moving a focused field between
         // the pinned area and a lazy grid item disposes that input as the IME opens and ends its editing session.
         // Small windows keep their fields in the scroll from the start; keyboard insets only change the padding.

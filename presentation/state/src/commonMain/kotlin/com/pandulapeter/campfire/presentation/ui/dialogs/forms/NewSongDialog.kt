@@ -69,7 +69,6 @@ fun NewSongDialog(
     var values by rememberSaveable(songFileName, offeredValues, stateSaver = songMetadataSaver) { mutableStateOf(offeredDraft) }
     val isValid = values[Field.TITLE].orEmpty().isNotBlank()
     val focusRequester = rememberFirstFieldFocusRequester(isFocused = songFileName == null)
-    val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
     val confirmOnce = rememberSingleConfirmation()
     val create: (close: () -> Unit) -> Unit = { close ->
@@ -78,8 +77,6 @@ fun NewSongDialog(
                 onCreate(values.fromSongMetadataDraft(), offeredDraft.fromSongMetadataDraft())
                 close()
             }
-        } else {
-            keyboardController?.hide()
         }
     }
     TextFieldBottomSheet(
@@ -87,6 +84,7 @@ fun NewSongDialog(
         title = title,
         subtitle = subtitle,
         text = { contentPadding ->
+            val keyboardController = LocalSoftwareKeyboardController.current
             val closeSheet = { close() }
             val isClosing = LocalIsSheetClosing.current
             val field: @Composable (Modifier, Field) -> Unit = { modifier, field ->
@@ -98,7 +96,13 @@ fun NewSongDialog(
                     isOptional = field != Field.TITLE,
                     maxLength = if (field == Field.TITLE || field == Field.ARTIST) MAX_TITLE_LENGTH else Int.MAX_VALUE,
                     // The close button leaves the keyboard up, so a Done during the slide that follows it is dropped.
-                    onDone = { if (!isClosing()) create(closeSheet) },
+                    onDone = {
+                        when {
+                            isClosing() -> Unit
+                            isValid -> create(closeSheet)
+                            else -> keyboardController?.hide()
+                        }
+                    },
                 )
             }
             Column(

@@ -65,7 +65,6 @@ fun PictureLinkSheet(
     val url = address.trim()
     val isValid = PictureLinks.isLink(url)
     val focusRequester = rememberFirstFieldFocusRequester()
-    val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
     val confirmOnce = rememberSingleConfirmation()
     val download: (close: () -> Unit) -> Unit = { close ->
@@ -74,14 +73,13 @@ fun PictureLinkSheet(
                 onDownload(url)
                 close()
             }
-        } else {
-            keyboardController?.hide()
         }
     }
     TextFieldBottomSheet(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.picture_source_link),
         text = { contentPadding ->
+            val keyboardController = LocalSoftwareKeyboardController.current
             val closeSheet = { close() }
             val isClosing = LocalIsSheetClosing.current
             Column(
@@ -104,7 +102,15 @@ fun PictureLinkSheet(
                     supportingText = { Crossfade(isInvalid) { if (it) Text(stringResource(Res.string.picture_link_invalid)) else Text("") } },
                     imeAction = ImeAction.Done,
                     // The close button leaves the keyboard up, so a Done during the slide that follows it is dropped.
-                    keyboardActions = KeyboardActions(onDone = { if (!isClosing()) download(closeSheet) }),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            when {
+                                isClosing() -> Unit
+                                isValid -> download(closeSheet)
+                                else -> keyboardController?.hide()
+                            }
+                        },
+                    ),
                 )
             }
         },

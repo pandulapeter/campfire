@@ -15,11 +15,16 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 
 /**
  * What the app's text fields know the keyboard by, in place of Compose's own: provided at the app's root and again in every
- * sheet, since Compose provides its own afresh in every layer it opens.
+ * sheet, since every layer Compose opens provides its own text input.
+ *
+ * The keyboard controller is replaced only on a computer, and left to Compose elsewhere. A layer (a sheet, a popup)
+ * resolves Compose's own from its own window, but one provided by hand is carried into every layer under it, where it
+ * would hide the keyboard of the window below rather than the layer's own (on iOS a sheet's Search and Done keys, and a
+ * scroll down, would hide nothing).
  */
 @Composable
 fun keyboardLocals(): Array<ProvidedValue<*>> = listOfNotNull(
-    LocalSoftwareKeyboardController provides rememberKeyboardController(),
+    if (isDesktopPlatform) LocalSoftwareKeyboardController provides rememberKeyboardController() else null,
     sessionOnlyTextInput(),
 ).toTypedArray()
 

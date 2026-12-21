@@ -91,14 +91,7 @@ fun SongDetailsLookupSheet(
     // The fields whose box the user changed from what it starts as, by name, so that the songwriters' rows arriving
     // later start as their own default rather than being reset or taken for changed.
     var toggledFields by rememberSaveable { mutableStateOf(emptySet<String>()) }
-    val keyboardController = LocalSoftwareKeyboardController.current
     val query = SongDetailsQuery(title = title, artist = artist, album = album)
-    val search = {
-        keyboardController?.hide()
-        selectedKey = null
-        toggledFields = emptySet()
-        songDetailsLookupController.searchSongDetails(query)
-    }
     val results = (searchState as? SongDetailsLookupState.Active)?.results
     val candidates = results?.candidates.orEmpty()
     val selected = candidates.firstOrNull { it.key == selectedKey }
@@ -124,6 +117,13 @@ fun SongDetailsLookupSheet(
         },
         onDismiss = onDismiss,
     ) { contentPadding ->
+        val keyboardController = LocalSoftwareKeyboardController.current
+        val search = {
+            keyboardController?.hide()
+            selectedKey = null
+            toggledFields = emptySet()
+            songDetailsLookupController.searchSongDetails(query)
+        }
         val listState = rememberLazyListState()
         val content = when {
             results == null -> LookupContent.HINT

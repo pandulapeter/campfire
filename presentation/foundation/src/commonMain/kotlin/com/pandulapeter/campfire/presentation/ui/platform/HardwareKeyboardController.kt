@@ -17,13 +17,17 @@ import androidx.compose.ui.platform.SoftwareKeyboardController
 /**
  * The keyboard controller the app's text fields hide the on-screen keyboard with, which hides nothing on a device typed on
  * with a real keyboard: there is none on screen, and on the web hiding it takes the browser's focus off the field, which
- * still looks focused and hears no key. Provided at the app's root and again in every sheet, since Compose provides its own
- * afresh in every layer it opens.
+ * still looks focused and hears no key. Provided at the app's root ([keyboardLocals]), from where it reaches every layer
+ * too, so one already wrapped is handed back as it is.
  */
 @Composable
 fun rememberKeyboardController(): SoftwareKeyboardController? {
     val controller = LocalSoftwareKeyboardController.current
-    return if (isDesktopPlatform) remember(controller) { controller?.let(::HardwareKeyboardController) } else controller
+    return if (isDesktopPlatform) {
+        remember(controller) { controller?.let { it as? HardwareKeyboardController ?: HardwareKeyboardController(it) } }
+    } else {
+        controller
+    }
 }
 
 /** A [SoftwareKeyboardController] that only ever shows the keyboard, which starts the typing in a field. */

@@ -90,7 +90,6 @@ fun DeleteLibraryDialog(
     // Delete waits, greyed, until that import is over, its reading, its failure, and its review included.
     val canDelete = isConfirmed && !isImporting && importReport.let { it !is ImportReport.Loading && it !is ImportReport.Failed && it !is ImportReport.Review }
     val focusRequester = rememberFirstFieldFocusRequester()
-    val keyboardController = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
     val confirmOnce = rememberSingleConfirmation()
     val deleteLibrary = { close: () -> Unit ->
@@ -103,6 +102,7 @@ fun DeleteLibraryDialog(
         onDismissRequest = onDismiss,
         title = stringResource(Res.string.settings_library_delete),
         text = { contentPadding ->
+            val keyboardController = LocalSoftwareKeyboardController.current
             val closeSheet = { close() }
             val isClosing = LocalIsSheetClosing.current
             Column(

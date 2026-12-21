@@ -14,9 +14,12 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.window.Popup
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 
 /** What the app's fields and lists hide the keyboard with, on a phone and on a computer, whose browser blurs the field on a hide. */
 @OptIn(ExperimentalTestApi::class)
@@ -32,6 +35,24 @@ internal class KeyboardControllerTest {
 
     @Test
     fun `hiding the keyboard leaves a field typed into on a computer alone`() = assertEquals(listOf("show"), callsOn(ImpersonatedPlatform.WINDOWS))
+
+    @Test
+    fun `a field in a sheet on a phone hides the keyboard of its own layer`() {
+        PlatformImpersonation.platform = ImpersonatedPlatform.IOS
+        var root: SoftwareKeyboardController? = null
+        var inPopup: SoftwareKeyboardController? = null
+        runComposeUiTest {
+            setContent {
+                root = LocalSoftwareKeyboardController.current
+                CompositionLocalProvider(*keyboardLocals()) {
+                    Popup { inPopup = LocalSoftwareKeyboardController.current }
+                }
+            }
+            waitForIdle()
+        }
+        assertNotNull(inPopup)
+        assertNotSame(root, inPopup, "The layer hides the keyboard of the window under it.")
+    }
 
     /** What reaches the system's keyboard on [platform] of showing it and then hiding it. */
     private fun callsOn(platform: ImpersonatedPlatform): List<String> {

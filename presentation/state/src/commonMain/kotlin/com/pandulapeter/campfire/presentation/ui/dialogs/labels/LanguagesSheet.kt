@@ -122,7 +122,6 @@ internal fun LanguagesSheet(
         leading.mapNotNull { code -> pickable.firstOrNull { it.code == code } } + pickable.filterNot { it.code in leading }
     }
     val focusRequester = rememberFirstFieldFocusRequester()
-    val keyboardController = LocalSoftwareKeyboardController.current
     val matches = remember(languages, query) { languagesMatching(languages, query, songRenderer) }
     val languageOrder = rememberChecklistOrder(draft.checkedKeys, listOf(sortingMode, query, appLanguageCode))
     val languageLayout = remember(matches, languageOrder) { languageOrder.layout(matches) { it.code } }
@@ -135,6 +134,7 @@ internal fun LanguagesSheet(
             LabelSortingToggle(sortingMode = sortingMode, onSortingModeSelected = preferencesController::setLanguageSortingMode)
         },
         text = { contentPadding ->
+            val keyboardController = LocalSoftwareKeyboardController.current
             Column {
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
