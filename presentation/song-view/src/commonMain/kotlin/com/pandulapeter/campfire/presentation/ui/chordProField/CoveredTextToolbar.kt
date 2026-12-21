@@ -19,10 +19,9 @@ import androidx.compose.ui.platform.TextToolbar
 import androidx.compose.ui.platform.TextToolbarStatus
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 
-/** The platform's text toolbar as a [CoveredTextToolbar], covered while any menu of the app is open. */
+/** [toolbar], by default the platform's text toolbar, as a [CoveredTextToolbar], covered while any menu of the app is open. */
 @Composable
-internal fun rememberCoveredTextToolbar(): TextToolbar {
-    val toolbar = LocalTextToolbar.current
+internal fun rememberCoveredTextToolbar(toolbar: TextToolbar = LocalTextToolbar.current): TextToolbar {
     val overlayState = LocalOverlayState.current
     val covered = remember(toolbar, overlayState) { CoveredTextToolbar(toolbar, isCovered = { overlayState.isAnyMenuOpen }) }
     LaunchedEffect(covered) { snapshotFlow { overlayState.isAnyMenuOpen }.collect(covered::onCoveredChanged) }
@@ -35,7 +34,8 @@ internal fun rememberCoveredTextToolbar(): TextToolbar {
  * field last asked for is kept meanwhile, and counts as shown until the field hides it, so that the field neither asks
  * again nor leaves a menu the platform closed by itself to come back.
  *
- * Android's field asks for no such menu: its own is emptied instead ([com.pandulapeter.campfire.presentation.ui.visual.rememberLyricLineField]).
+ * Android's field asks for no such menu: its own is emptied instead (`filterTextContextMenuComponents`, on the Visual
+ * pane's lines and on [ChordProFieldText]).
  */
 internal class CoveredTextToolbar(private val toolbar: TextToolbar, private val isCovered: () -> Boolean) : TextToolbar {
 

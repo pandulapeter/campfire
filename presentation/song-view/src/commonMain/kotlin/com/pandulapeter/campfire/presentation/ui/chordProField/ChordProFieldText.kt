@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.contextmenu.modifier.filterTextContextMenuComponents
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
@@ -35,6 +36,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.theme.LocalMonospaceFontFamily
 
 /**
@@ -67,9 +69,11 @@ internal fun ChordProFieldText(
     }
     val textStyle = fieldTextStyle(isCompactTyping = isCompactTyping, isRightToLeft = isRightToLeft)
     val fontStyles = remember(highlighting) { FieldFontStyles(tokenCache = highlighting.tokenCache, styles = highlighting.styles) }
+    val overlayState = LocalOverlayState.current
     ProvideFieldEnvironment(isRightToLeft = isRightToLeft) {
         BasicTextField(
-            modifier = modifier,
+            // Android's own menu is emptied rather than asked for through the toolbar above.
+            modifier = modifier.filterTextContextMenuComponents { !overlayState.isAnyMenuOpen },
             state = textFieldState,
             interactionSource = caret.interactionSource,
             // Laid out to place the caret and the selection, but never seen: the letters are drawn by highlightedLines.
@@ -181,13 +185,16 @@ private fun FieldMargins(
     }
 }
 
-/** Lays the field out in the song's own direction, with a menu that stays closed once the typing closed it. */
+/**
+ * Lays the field out in the song's own direction, with a menu that stays closed once the typing closed it and is put
+ * away while a menu of the app is open, which the platform would draw it over (the editor's toolbar's, over the field).
+ */
 @Composable
 private fun ProvideFieldEnvironment(
     isRightToLeft: Boolean,
     content: @Composable () -> Unit,
 ) = CompositionLocalProvider(
     LocalLayoutDirection provides if (isRightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr,
-    LocalTextToolbar provides rememberSteadyTextToolbar(),
+    LocalTextToolbar provides rememberCoveredTextToolbar(rememberSteadyTextToolbar()),
     content = content,
 )
