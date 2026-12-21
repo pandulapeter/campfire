@@ -19,7 +19,7 @@ import com.pandulapeter.campfire.data.model.sync.SyncProviderId
  * https://campfire-songbook.com/s/#2.gdrive.<kind>.<shareId>.<fileId>.<title>     (Google Drive)
  * https://campfire-songbook.com/s/#2.site.<kind>.<name>.<title>                   (a file on the website itself)
  * https://campfire-songbook.com/app/#<payload>        (the web app)
- * campfire://s/<payload>                              (the landing page's buttons)
+ * campfire://s/<payload>                              (the landing page's buttons, with any query after it ignored)
  * <payload>                                           (the web shell, the Android install referrer)
  * ```
  *
@@ -60,10 +60,12 @@ object ShareLinks {
 
     /**
      * The forms a payload arrives in. The https forms take a query before the fragment, which the payload never uses,
-     * because messengers append their own (`?fbclid=…`) to the links people send through them. The host is matched
-     * whole, so a look-alike such as `campfire-songbook.com.example` is not taken for it.
+     * because messengers append their own (`?fbclid=…`) to the links people send through them. The scheme form takes one
+     * after the payload for the same reason: Facebook's browser on Android adds it to the address the landing page's
+     * button opens. The host is matched whole, so a look-alike such as `campfire-songbook.com.example` is not taken for
+     * it. Each form has a group of its own for the payload.
      */
-    private val address = Regex("""(?:https://campfire-songbook\.com/(?:s|app)/(?:\?[^#\s]*)?#|campfire://s/)?(\S+)""")
+    private val address = Regex("""https://campfire-songbook\.com/(?:s|app)/(?:\?[^#\s]*)?#(\S+)|campfire://s/([^?\s]+)(?:\?\S*)?|(\S+)""")
 
     /**
      * A version 1 payload. The title is percent-encoded UTF-8 with only the unreserved characters left bare, the `.`
@@ -112,7 +114,7 @@ object ShareLinks {
     fun parse(address: String): SharedLink? {
         val trimmed = address.trim()
         if (trimmed.length > MAX_ADDRESS_LENGTH) return null
-        val payload = this.address.matchEntire(trimmed)?.groupValues?.get(1) ?: return null
+        val payload = this.address.matchEntire(trimmed)?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() } ?: return null
         versionOnePayload.matchEntire(payload)?.let { match ->
             val (kind, shareId, fileId, rlkey, title) = match.destructured
             return SharedLink.CloudCopy(

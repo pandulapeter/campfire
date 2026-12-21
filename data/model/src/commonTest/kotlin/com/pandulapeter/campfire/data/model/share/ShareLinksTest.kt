@@ -65,6 +65,14 @@ class ShareLinksTest {
     }
 
     @Test
+    fun `the query Facebook’s browser adds to the scheme is ignored`() {
+        assertEquals(link, ShareLinks.parse("campfire://s/${link.payload}?fbclid=IwSU9FWAWW_abc-1"))
+        assertTrue(ShareLinks.isLinkAddress("campfire://s/${link.payload}?fbclid=IwSU9FWAWW_abc-1"))
+        assertNull(ShareLinks.parse("campfire://s/?fbclid=IwSU9FWAWW_abc-1"))
+        assertNull(ShareLinks.parse("${link.payload}?fbclid=IwSU9FWAWW_abc-1"))
+    }
+
+    @Test
     fun `surrounding whitespace is ignored`() {
         assertEquals(link, ShareLinks.parse("  ${link.landingUrl}\n"))
     }
