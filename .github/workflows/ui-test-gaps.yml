@@ -11,9 +11,10 @@
 # ui_test_gaps.py lists what no test ran: first what changed since the last run (the changed lines and the callers of
 # the changed declarations), then a slice of the older gaps, a different one each run, so that the whole app comes up in
 # turn. Claude Code writes flows reaching them, as a user would. A test that shows the app wrong comes with its fix, or
-# is reported, and the run then fails, which is what notifies the owner. The changes are counted from the tag
-# `ui-tests-covered`, moved to the commit each run measured (from the last release before the first run). Once a day,
-# not on every push, since it adds tests rather than checking one (the one scheduled job of the tests), and by hand.
+# is reported, and the run then fails, which is what notifies the owner. The changes are counted from the ref
+# `refs/ci/ui-tests-covered` (not a tag, so that it is not listed among the releases), moved to the commit each run
+# measured (from the last release before the first run). Once a day, not on every push, since it adds tests rather than
+# checking one (the one scheduled job of the tests), and by hand.
 
 name: 'Fill the gaps of the UI tests'
 
@@ -43,7 +44,7 @@ jobs:
     timeout-minutes: 180
     env:
       BUDGET: ${{ inputs.budget || '10' }}
-      MARK: ui-tests-covered
+      MARK: refs/ci/ui-tests-covered
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -55,7 +56,9 @@ jobs:
       - name: Find the changes since the last run
         run: |
           echo "START=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
-          base="$(git rev-parse --verify --quiet "refs/tags/$MARK" || git describe --tags --abbrev=0 --match '[0-9]*')"
+          # The checkout fetches only branches and tags.
+          git fetch origin "+$MARK:$MARK" || echo "::warning::$MARK could not be fetched; counting from the last release."
+          base="$(git rev-parse --verify --quiet "$MARK" || git describe --tags --abbrev=0 --match '[0-9]*')"
           echo "BASE=$base" >> "$GITHUB_ENV"
       - name: Set up JDK 21 and Gradle
         uses: ./.github/actions/setup-jdk
@@ -208,8 +211,7 @@ jobs:
           if [ "$MEASURED" != "success" ]; then
             exit 0
           fi
-          git tag --force "$MARK" "$START"
-          git push --force origin "refs/tags/$MARK"
+          git push --force origin "$START:$MARK"
       - name: Fail on a bug found
         if: ${{ always() }}
         run: |
