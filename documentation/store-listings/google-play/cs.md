@@ -69,9 +69,9 @@ Setlisty
 • Datum koncertu s odpočtem a celková délka setu
 
 Organizace a úpravy
-• Hledej podle názvu, interpreta nebo štítku
+• Hledej podle názvu, interpreta, štítku nebo textu
 • Vyber několik písní najednou a přidej je do setlistů, označ štítky nebo exportuj
-• Štítky a jazyky uložené v souborech písní, se 14 barvami štítků
+• Štítky a jazyky v souborech písní, se 14 barvami štítků
 • Obaly a podrobnosti písní online, jen na požádání
 • Uprav píseň tak, jak je vykreslená, nebo jako text ChordPro se zvýrazněním syntaxe a označením chyb
 • Přilož k písni PDF, nahrávku či video a otevři je z ní

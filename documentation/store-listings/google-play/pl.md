@@ -69,7 +69,7 @@ Setlisty
 • Data koncertu z odliczaniem i łączny czas trwania setu
 
 Porządkowanie i edycja
-• Szukaj po tytule, wykonawcy lub tagu
+• Szukaj po tytule, wykonawcy, tagu lub słowach
 • Zaznacz kilka piosenek, by dodać je do setlist, otagować lub wyeksportować
 • Tagi i języki zapisane w plikach piosenek, z 14 kolorami tagów
 • Okładki i szczegóły piosenek z internetu, tylko na życzenie

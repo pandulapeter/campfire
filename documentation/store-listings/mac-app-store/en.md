@@ -18,7 +18,7 @@ sheet, or the wallpaper's colors.
 ## Promotional text (170 characters max)
 
 ```
-New in 6.1: a backing band that plays your songs' tabs and sheet music too, more to edit on the song as it is drawn, and adjustable line spacing.
+New in 6.2: find songs by their lyrics, pause a song's backing and resume from the same bar, move a changed tempo or key into the song file, and read lyrics in bold.
 ```
 
 ## Description (4,000 characters max)
@@ -64,7 +64,7 @@ Setlists
 • Archive a setlist after the gig instead of deleting it
 
 Organizing and editing
-• Search by title, artist, or tag
+• Search by title, artist, tag, or lyrics
 • Select several songs at once to add them to setlists, tag them, or export them
 • Tags and languages stored in the song files, with 14 tag colors
 • Find a song's cover art and details online, only when you ask
@@ -102,11 +102,12 @@ tuner,metronome,chordpro,guitar,ukulele,mandolin,banjo,bass,piano,capo,transpose
 ```
 Campfire has no account and nothing to sign in to. Two public-domain demo songs and a setlist are loaded on first launch, so every feature can be reviewed without adding content. The first launch also opens a short onboarding, which can be skipped.
 
-New in 6.1.0:
-• Tabs and sheet music play (Settings → Features → Backing tracks, on by default): click the play chip on the heading of "Picking pattern" in the demo "House of the Rising Sun" for a tab, or of the sheet music in the demo "Home on the Range". Each note lights up as it is heard.
-• The song editor's Visual pane (a song's menu → Edit song file) now adds and edits tabs, sheet music, pictures, notes, and tempo, time signature, and key changes: the Add button there offers them.
-• The Setlists screen opens one setlist at a time; click a header to open another.
-• Settings → Song: Line spacing and Chord change lines. Settings → General: Accent color, under every color but Campfire and System, and Persian among the languages.
+New in 6.2.0:
+• The search on the Songs screen finds lyrics too, from three letters: search for "Orleans" to find the demo "House of the Rising Sun", with the matching line under it.
+• That song's page has its own backing button beside the page buttons (Settings → Features → Backing tracks, on by default): it plays, pauses, and resumes from the same bar, with a stop button beside it while it plays.
+• In a song, click the key in the toolbar or the tempo at the bottom, change a value, then click Move to song file to write it into the song's file; the message that follows offers Undo.
+• Backing is now a tab of its own after Setlists.
+• Settings → Song: Bold lyrics.
 
 Files are only read and written where the user picks them in the system's open and save panels (Import files in the New button's menu on the Songs screen or in Settings → Library; Share or export in a song's or setlist's menu; Save QR code for a shared link; Files in the song editor's Image menu and Attachment), or dropped onto the window; the library itself stays inside the app's sandbox container.
 

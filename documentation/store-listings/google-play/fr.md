@@ -69,7 +69,7 @@ Setlists
 • Date de concert avec compte à rebours, et durée totale
 
 Organisation et édition
-• Recherche par titre, artiste ou étiquette
+• Recherche par titre, artiste, étiquette ou paroles
 • Sélection multiple pour ajouter à une setlist, étiqueter ou exporter
 • Étiquettes et langues dans les fichiers, 14 couleurs
 • Pochette et infos en ligne, sur demande

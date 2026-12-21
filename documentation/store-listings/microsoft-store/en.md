@@ -41,7 +41,7 @@ Reading
 • Or one column that scrolls by itself, at a speed set for each song
 • ABC tunes drawn as sheet music, in the PDF too
 • Pictures on a song's pages, such as a photo of the sheet music, in the PDF too
-• Adjustable text size, sections you can fold, and cover art and links to recordings with every song
+• Adjustable text size, bold lyrics, sections you can fold, and cover art and links to recordings with every song
 • Switch the chords off for the people in the room who only sing
 • Read only mode keeps a stray click from changing a song mid-set
 
@@ -74,7 +74,7 @@ Setlists
 • Archive a setlist after the gig instead of deleting it
 
 Organizing
-• Search by title, artist, or tag, with the closest matches first
+• Search by title, artist, tag, or lyrics, with the closest matches first
 • Select several songs at once to add them to setlists, tag them, set their languages, or export them in one go
 • Tags and languages that travel inside the song files, and one of 14 colors for every tag
 • Find a song's cover art and details online, only when you ask

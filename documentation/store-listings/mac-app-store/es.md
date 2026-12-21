@@ -21,7 +21,7 @@ in `../app-store/es.md`; the review notes and App Sandbox information are single
 ## Promotional text (170 characters max)
 
 ```
-Novedad en 6.1: la banda también toca las tablaturas y partituras de tus canciones, más que editar en la canción tal como se dibuja e interlineado ajustable.
+Novedad en 6.2: busca canciones por su letra, pausa el acompañamiento y sigue en el mismo compás, guarda tempo y tono en el archivo de la canción y lee en negrita.
 ```
 
 ## Description (4,000 characters max)
@@ -67,7 +67,7 @@ Repertorios
 • Archiva un repertorio tras el concierto, sin borrarlo
 
 Organización y edición
-• Busca por título, artista o etiqueta
+• Busca por título, artista, etiqueta o letra
 • Selecciona varias canciones para añadirlas a repertorios, etiquetarlas o exportarlas
 • Etiquetas e idiomas guardados en el archivo, con 14 colores
 • Portada y datos de la canción buscados en línea, solo si lo pides

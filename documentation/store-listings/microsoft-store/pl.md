@@ -43,7 +43,7 @@ Czytanie
 • Albo jedna kolumna, która przewija się sama, z prędkością ustawioną dla każdej piosenki
 • Melodie ABC rysowane jako nuty
 • Obrazy na stronach piosenki, na przykład zdjęcie nut
-• Regulowany rozmiar tekstu, sekcje, które możesz zwinąć, a przy każdej piosence okładka i linki do nagrań
+• Regulowany rozmiar tekstu, pogrubiony tekst, sekcje, które możesz zwinąć, a przy każdej piosence okładka i linki do nagrań
 • Wyłącz akordy dla tych, którzy tylko śpiewają
 • Tryb tylko do odczytu: przypadkowe kliknięcie nie zmieni piosenki w trakcie koncertu
 
@@ -76,7 +76,7 @@ Setlisty
 • Po koncercie zarchiwizuj setlistę, zamiast ją usuwać
 
 Porządkowanie
-• Szukaj po tytule, wykonawcy lub tagu, z najlepszymi trafieniami na początku
+• Szukaj po tytule, wykonawcy, tagu lub słowach, z najlepszymi trafieniami na początku
 • Zaznacz kilka piosenek naraz, by za jednym razem dodać je do setlist, otagować, ustawić ich języki lub wyeksportować
 • Tagi i języki zapisane w plikach piosenek, które z nimi wędrują, i jeden z 14 kolorów dla każdego tagu
 • Okładki i szczegóły piosenek z internetu, tylko gdy o nie poprosisz

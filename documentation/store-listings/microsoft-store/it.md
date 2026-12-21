@@ -43,7 +43,7 @@ Lettura
 • Oppure una sola colonna che scorre da sola, a una velocità impostata per ogni canzone
 • Le melodie ABC disegnate come spartito, anche nel PDF
 • Immagini sulle pagine di una canzone, come la foto di uno spartito, anche nel PDF
-• Dimensione del testo regolabile, sezioni da richiudere, e per ogni canzone la copertina e i link alle registrazioni
+• Dimensione del testo regolabile, testo in grassetto, sezioni da richiudere, e per ogni canzone la copertina e i link alle registrazioni
 • Disattiva gli accordi per chi, nella stanza, canta soltanto
 • La modalità Sola lettura evita che un clic accidentale modifichi una canzone in pieno concerto
 
@@ -76,7 +76,7 @@ Scalette
 • Archivia una scaletta dopo il concerto invece di eliminarla
 
 Organizzazione
-• Cerca per titolo, artista o tag, con i risultati più vicini per primi
+• Cerca per titolo, artista, tag o testo, con i risultati più vicini per primi
 • Seleziona più canzoni insieme per aggiungerle alle scalette, assegnare loro dei tag, impostarne le lingue o esportarle in un colpo solo
 • Tag e lingue che viaggiano dentro i file delle canzoni, e uno di 14 colori per ogni tag
 • Trova online la copertina e i dati di una canzone, solo quando lo chiedi

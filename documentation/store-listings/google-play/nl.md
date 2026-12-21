@@ -69,7 +69,7 @@ Setlists
 • Optreeddatum met aftellen en de totale speelduur van de set
 
 Ordenen en bewerken
-• Zoek op titel, artiest of tag
+• Zoek op titel, artiest, tag of songtekst
 • Meerdere nummers tegelijk aan setlists toevoegen, taggen of exporteren
 • Tags en talen in de nummerbestanden, 14 tagkleuren
 • Albumhoes en gegevens van een nummer online zoeken, alleen op verzoek
@@ -77,7 +77,7 @@ Ordenen en bewerken
 • PDF, opname of video aan een nummer koppelen en daaruit openen
 
 Importeren, exporteren, delen en synchroniseren
-• Plak, sleep of deel een akkoordenblad, webpagina of alleen de link: de rest van de pagina blijft weg, de akkoorden worden transponeerbaar
+• Plak, sleep of deel een akkoordenblad, webpagina of alleen de link: de rest blijft weg, de akkoorden worden transponeerbaar
 • Importeer ChordPro-, tekst-, PDF-, Word- en ABC-bestanden, zip-archieven en back-ups van andere songboek-apps
 • Printklare PDF-export met jouw papierformaat en kolommen
 • Deel een nummer of setlist als link of QR-code die iedereen in Campfire opent, altijd actueel

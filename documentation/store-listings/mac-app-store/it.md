@@ -21,7 +21,7 @@ review notes and App Sandbox information stay in `en.md`.
 ## Promotional text (170 characters max)
 
 ```
-Novità della 6.1: la band suona anche intavolature e spartiti delle tue canzoni, più cose da modificare sulla canzone come appare e interlinea regolabile.
+Novità della 6.2: cerca le canzoni dal testo, metti in pausa l'accompagnamento e riprendi dalla stessa battuta, salva tempo e tonalità nel file e leggi in grassetto.
 ```
 
 ## Description (4,000 characters max)
@@ -67,7 +67,7 @@ Scalette
 • Archivia una scaletta dopo il concerto invece di eliminarla
 
 Organizzazione e modifica
-• Cerca per titolo, artista o tag
+• Cerca per titolo, artista, tag o testo
 • Seleziona più canzoni per aggiungerle alle scalette, taggarle o esportarle
 • Tag e lingue salvati nei file delle canzoni, tag in 14 colori
 • Copertina e dati di una canzone online, solo quando lo chiedi

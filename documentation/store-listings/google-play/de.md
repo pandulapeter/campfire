@@ -69,7 +69,7 @@ Setlists
 • Auftrittsdatum mit Countdown und Gesamtdauer des Sets
 
 Organisieren und Bearbeiten
-• Suche nach Titel, Interpret oder Tag
+• Suche nach Titel, Interpret, Tag oder Liedtext
 • Mehrere Songs zu Setlists hinzufügen, taggen oder exportieren
 • Tags und Sprachen in den Songdateien, 14 Tag-Farben
 • Cover und Songangaben online finden, nur auf Wunsch
@@ -77,7 +77,7 @@ Organisieren und Bearbeiten
 • PDF, Aufnahme oder Video an einen Song anhängen und daraus öffnen
 
 Importieren, exportieren, teilen und synchronisieren
-• Akkordblatt, Webseite oder ihren Link einfügen, hineinziehen oder teilen: Der Rest der Seite bleibt weg, die Akkorde werden transponierbar
+• Akkordblatt, Webseite oder Link einfügen, hineinziehen oder teilen: Der Rest der Seite bleibt weg, die Akkorde werden transponierbar
 • Import von ChordPro-, Text-, PDF-, Word- und ABC-Dateien, Zip-Archiven und Backups anderer Songbook-Apps
 • Druckfertiger PDF-Export mit Papierformat und Spalten nach Wahl
 • Song oder Setlist als Link oder QR-Code teilen, den jeder in Campfire öffnet, immer aktuell

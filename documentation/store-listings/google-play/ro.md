@@ -69,9 +69,9 @@ Liste
 • Data concertului cu numărătoare inversă și durata totală a setului
 
 Organizare și editare
-• Căutare după titlu, artist sau etichetă
+• Căutare după titlu, artist, etichetă sau versuri
 • Selectezi mai multe cântece deodată, pentru liste, etichete sau export
-• Etichete și limbi păstrate în fișierele cântecelor, cu 14 culori
+• Etichete și limbi în fișierele cântecelor, cu 14 culori
 • Coperta și detaliile cântecului, căutate online doar la cerere
 • Editezi un cântec așa cum e desenat, sau ca text ChordPro cu sintaxă colorată și erori marcate
 • Atașezi unui cântec un PDF, o înregistrare sau un video și le deschizi din el

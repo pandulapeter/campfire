@@ -32,7 +32,7 @@ Texty, akordy a setlisty
 ## Promotional text (170 characters max)
 
 ```
-Novinka v 6.1: sprievodná kapela hrá aj tabulatúry a noty tvojich piesní, vo vykreslenej piesni upravíš viac a nastavíš si riadkovanie.
+Novinka v 6.2: hľadanie podľa textu piesní, sprievod, ktorý možno pozastaviť a pokračuje od toho istého taktu, tempo a tónina zapísané do súboru piesne a tučný text.
 ```
 
 ## Description (4,000 characters max)
@@ -78,7 +78,7 @@ Setlisty
 • Po koncerte setlist archivuj, nemaž ho
 
 Organizácia a úpravy
-• Hľadaj podľa názvu, interpreta alebo štítku
+• Hľadaj podľa názvu, interpreta, štítku alebo textu
 • Vyber viac piesní naraz a pridaj ich do setlistov, označ štítkami alebo exportuj
 • Štítky a jazyky uložené v súboroch piesní, so 14 farbami štítkov
 • Obaly a podrobnosti piesní z internetu, len keď o ne požiadaš

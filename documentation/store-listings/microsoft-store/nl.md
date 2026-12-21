@@ -43,7 +43,7 @@ Lezen
 • Of één kolom die vanzelf scrollt, met een snelheid die je per nummer instelt
 • ABC-melodieën getekend als bladmuziek
 • Afbeeldingen op de pagina's van een nummer, zoals een foto van de bladmuziek
-• Instelbare tekstgrootte, secties die je kunt inklappen, en bij elk nummer een albumhoes en links naar opnames
+• Instelbare tekstgrootte, vetgedrukte tekst, secties die je kunt inklappen, en bij elk nummer een albumhoes en links naar opnames
 • Zet de akkoorden uit voor iedereen in de zaal die alleen zingt
 • ‘Alleen lezen’ voorkomt dat een verdwaalde klik midden in een set een nummer verandert
 
@@ -76,7 +76,7 @@ Setlists
 • Archiveer een setlist na het optreden in plaats van hem te verwijderen
 
 Ordenen
-• Zoek op titel, artiest of tag, met de beste overeenkomsten bovenaan
+• Zoek op titel, artiest, tag of songtekst, met de beste overeenkomsten bovenaan
 • Selecteer meerdere nummers tegelijk om ze in één keer aan setlists toe te voegen, te taggen, hun talen in te stellen of te exporteren
 • Tags en talen die in de nummerbestanden meereizen, en een van 14 kleuren voor elke tag
 • Zoek online de albumhoes en gegevens van een nummer, alleen als je erom vraagt

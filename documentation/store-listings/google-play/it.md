@@ -69,7 +69,7 @@ Scalette
 • Data del concerto con conto alla rovescia e durata totale
 
 Organizzazione e modifica
-• Cerca per titolo, artista o tag
+• Cerca per titolo, artista, tag o testo
 • Seleziona più canzoni per aggiungerle alle scalette, taggarle o esportarle
 • Tag e lingue salvati nei file delle canzoni, tag in 14 colori
 • Copertina e dati di una canzone online, solo su richiesta

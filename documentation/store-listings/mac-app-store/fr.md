@@ -20,7 +20,7 @@ Paste into App Store Connect's French localizations: fr-FR and fr-CA.
 ## Promotional text (170 characters max)
 
 ```
-Nouveau en 6.1 : le groupe joue aussi les tablatures et partitions de tes chansons, plus à modifier sur la chanson telle qu'elle s'affiche, et interligne réglable.
+Nouveau en 6.2 : recherche dans les paroles, accompagnement mis en pause et repris à la même mesure, tempo et tonalité écrits dans le fichier, et paroles en gras.
 ```
 
 ## Description (4,000 characters max)
@@ -66,7 +66,7 @@ Setlists
 • Archive une setlist après le concert au lieu de la supprimer
 
 Organisation et édition
-• Recherche par titre, artiste ou étiquette
+• Recherche par titre, artiste, étiquette ou paroles
 • Sélection multiple pour ajouter à une setlist, étiqueter ou exporter
 • Étiquettes et langues dans les fichiers, 14 couleurs
 • Pochette et infos trouvées en ligne, à ta demande seulement

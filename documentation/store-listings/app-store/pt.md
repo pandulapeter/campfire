@@ -32,7 +32,7 @@ Cifras, letras e repertórios
 ## Promotional text (170 characters max)
 
 ```
-Novo na 6.1: a banda também toca as tablaturas e partituras das suas músicas, mais para editar na música como ela é desenhada e espaçamento entre linhas ajustável.
+Novo na 6.2: busque músicas pela letra, pause o acompanhamento e continue no mesmo compasso, grave andamento e tom no arquivo da música e leia a letra em negrito.
 ```
 
 ## Description (4,000 characters max)
@@ -78,7 +78,7 @@ Repertórios
 • Arquive um repertório depois do show em vez de excluí-lo
 
 Organização e edição
-• Busque por título, artista ou tag
+• Busque por título, artista, tag ou letra
 • Selecione várias músicas para pô-las em repertórios, marcá-las com tags ou exportá-las
 • Tags e idiomas guardados no próprio arquivo, com 14 cores
 • Capa e detalhes buscados online, só se você pedir

@@ -32,7 +32,7 @@ Texty, akordy a setlisty
 ## Promotional text (170 characters max)
 
 ```
-Novinka ve verzi 6.1: doprovodná kapela hraje i tabulatury a noty tvých písní, ve vykreslené písni upravíš víc a nastavíš si řádkování.
+Novinka ve verzi 6.2: hledání podle textu písní, doprovod, který jde pozastavit a naváže od stejného taktu, změny tempa a tóniny zapsané do souboru písně a tučný text.
 ```
 
 ## Description (4,000 characters max)
@@ -78,9 +78,9 @@ Setlisty
 • Po koncertě setlist archivuj, nemusíš ho mazat
 
 Organizace a úpravy
-• Hledej podle názvu, interpreta nebo štítku
+• Hledej podle názvu, interpreta, štítku nebo textu
 • Vyber několik písní najednou a přidej je do setlistů, označ štítky nebo exportuj
-• Štítky a jazyky uložené v souborech písní, se 14 barvami štítků
+• Štítky a jazyky v souborech písní, se 14 barvami štítků
 • Obaly a podrobnosti písní online, jen na požádání
 • Uprav píseň tak, jak je vykreslená, nebo jako text ChordPro se zvýrazněním syntaxe a označením chyb
 • Přilož k písni PDF, nahrávku či video a otevři je z ní

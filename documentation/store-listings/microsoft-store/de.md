@@ -43,7 +43,7 @@ Lesen
 • Oder eine einzige Spalte, die von selbst scrollt, mit eigener Geschwindigkeit für jeden Song
 • ABC-Melodien als Noten gezeichnet, auch im PDF
 • Bilder auf den Seiten eines Songs, etwa ein Foto der Noten, auch im PDF
-• Einstellbare Textgröße, einklappbare Abschnitte, und zu jedem Song Cover und Links zu Aufnahmen
+• Einstellbare Textgröße, fetter Liedtext, einklappbare Abschnitte, und zu jedem Song Cover und Links zu Aufnahmen
 • Schalte die Akkorde ab für alle im Raum, die nur singen
 • Der Modus „Nur lesen“ verhindert, dass ein versehentlicher Klick mitten im Set einen Song ändert
 
@@ -76,7 +76,7 @@ Setlists
 • Archiviere eine Setlist nach dem Auftritt, statt sie zu löschen
 
 Organisieren
-• Suche nach Titel, Interpret oder Tag, die besten Treffer zuerst
+• Suche nach Titel, Interpret, Tag oder Liedtext, die besten Treffer zuerst
 • Wähle mehrere Songs auf einmal aus, um sie in einem Rutsch zu Setlists hinzuzufügen, zu taggen, ihre Sprachen festzulegen oder sie zu exportieren
 • Tags und Sprachen, die in den Songdateien mitreisen, und eine von 14 Farben für jeden Tag
 • Cover und Songangaben online finden, nur wenn du danach fragst

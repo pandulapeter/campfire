@@ -43,7 +43,7 @@ Citire
 • Sau o singură coloană care se derulează singură, cu o viteză setată pentru fiecare cântec
 • Melodii ABC desenate ca partitură
 • Imagini în paginile cântecului, de exemplu o fotografie a partiturii
-• Mărimea textului reglabilă, secțiuni pe care le poți plia, iar la fiecare cântec coperta și linkuri spre înregistrări
+• Mărimea textului reglabilă, versuri îngroșate, secțiuni pe care le poți plia, iar la fiecare cântec coperta și linkuri spre înregistrări
 • Ascunde acordurile pentru cei din încăpere care doar cântă vocal
 • Modul Doar citire te ferește ca un clic rătăcit să schimbe un cântec în mijlocul concertului
 
@@ -76,7 +76,7 @@ Liste
 • Arhivează o listă după concert în loc s-o ștergi
 
 Organizare
-• Caută după titlu, artist sau etichetă, cu cele mai apropiate rezultate primele
+• Caută după titlu, artist, etichetă sau versuri, cu cele mai apropiate rezultate primele
 • Selectează mai multe cântece deodată ca să le adaugi în liste, să le etichetezi, să le setezi limbile sau să le exporți dintr-odată
 • Etichete și limbi care călătoresc în fișierele cântecelor și una din 14 culori pentru fiecare etichetă
 • Găsește online coperta și detaliile unui cântec, doar când ceri tu

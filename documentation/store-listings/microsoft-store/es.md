@@ -43,7 +43,7 @@ Lectura
 • O una sola columna que se desplaza sola, a la velocidad que fijes para cada canción
 • Melodías ABC dibujadas como partitura, también en el PDF
 • Imágenes en las páginas de una canción, como una foto de la partitura, también en el PDF
-• Tamaño de texto ajustable, secciones que puedes plegar, y portada y enlaces a grabaciones en cada canción
+• Tamaño de texto ajustable, letra en negrita, secciones que puedes plegar, y portada y enlaces a grabaciones en cada canción
 • Desactiva los acordes para quienes en la sala solo cantan
 • El modo Solo lectura evita que un clic accidental cambie una canción en pleno concierto
 
@@ -76,7 +76,7 @@ Repertorios
 • Archiva un repertorio después del concierto en lugar de eliminarlo
 
 Organización
-• Busca por título, artista o etiqueta, con los resultados más cercanos primero
+• Busca por título, artista, etiqueta o letra, con los resultados más cercanos primero
 • Selecciona varias canciones a la vez para añadirlas a repertorios, etiquetarlas, indicar sus idiomas o exportarlas de una sola vez
 • Etiquetas e idiomas que viajan dentro de los archivos de las canciones, y uno de 14 colores para cada etiqueta
 • Busca en línea la portada y los datos de una canción, solo cuando lo pidas

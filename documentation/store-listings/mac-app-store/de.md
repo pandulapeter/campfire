@@ -21,7 +21,7 @@ Information stay as in the English file.
 ## Promotional text (170 characters max)
 
 ```
-Neu in 6.1: eine Begleitband, die auch Tabs und Noten deiner Songs spielt, mehr Bearbeitung direkt im gezeichneten Song und einstellbarer Zeilenabstand.
+Neu in 6.2: Songs über ihren Text finden, die Begleitung anhalten und im selben Takt fortsetzen, Tempo und Tonart in die Song-Datei verschieben und fetter Liedtext.
 ```
 
 ## Description (4,000 characters max)
@@ -67,7 +67,7 @@ Setlists
 • Setlist nach dem Auftritt archivieren statt löschen
 
 Organisieren und Bearbeiten
-• Suche nach Titel, Interpret oder Tag
+• Suche nach Titel, Interpret, Tag oder Liedtext
 • Mehrere Songs zu Setlists hinzufügen, taggen oder exportieren
 • Tags und Sprachen in den Songdateien, 14 Tag-Farben
 • Cover und Songangaben online finden, nur auf Wunsch
@@ -76,7 +76,7 @@ Organisieren und Bearbeiten
 • PDF, Aufnahme oder Video an einen Song anhängen und daraus öffnen
 
 Importieren, exportieren, teilen und synchronisieren
-• Akkordblatt, Webseite oder ihren Link einfügen oder ins Fenster ziehen: Der Rest der Seite bleibt weg, die Akkorde werden transponierbar
+• Akkordblatt, Webseite oder Link einfügen oder ins Fenster ziehen: Der Rest der Seite bleibt weg, die Akkorde werden transponierbar
 • Import von ChordPro-, Text-, PDF-, Word- und ABC-Dateien, Zip-Archiven und Backups anderer Songbook-Apps
 • Druckfertiger PDF-Export mit deinem Papierformat und deinen Spalten
 • Song oder Setlist als Link oder QR-Code teilen, den jeder in Campfire öffnet, immer aktuell

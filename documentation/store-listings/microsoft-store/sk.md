@@ -43,7 +43,7 @@ Campfire nemá vlastné piesne. Je domovom pre tie tvoje. Napíš ich v zabudova
 • Alebo jeden stĺpec, ktorý sa posúva sám, rýchlosťou nastavenou pre každú pieseň
 • Melódie ABC vykreslené ako noty, aj v PDF
 • Obrázky na stranách piesne, napríklad fotka nôt, aj v PDF
-• Nastaviteľná veľkosť písma, časti, ktoré môžeš zbaliť, a pri každej piesni obal a odkazy na nahrávky
+• Nastaviteľná veľkosť písma, tučný text, časti, ktoré môžeš zbaliť, a pri každej piesni obal a odkazy na nahrávky
 • Vypni akordy pre tých, ktorí len spievajú
 • Režim len na čítanie: náhodné kliknutie nezmení pieseň uprostred vystúpenia
 
@@ -76,7 +76,7 @@ Setlisty
 • Po koncerte setlist archivuj, nemusíš ho mazať
 
 Organizácia
-• Hľadaj podľa názvu, interpreta alebo štítku, najbližšie zhody uvidíš ako prvé
+• Hľadaj podľa názvu, interpreta, štítku alebo textu, najbližšie zhody uvidíš ako prvé
 • Vyber niekoľko piesní naraz a jedným krokom ich pridaj do setlistov, označ štítkami, nastav ich jazyky alebo ich exportuj
 • Štítky a jazyky uložené priamo v súboroch piesní, takže putujú s nimi, a jedna zo 14 farieb pre každý štítok
 • Obaly a podrobnosti piesní z internetu, len keď o ne požiadaš

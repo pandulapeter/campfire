@@ -36,7 +36,7 @@ Campfire doesn't come with songs of its own. It is a home for yours.
 
 Reading
 • Turn a page or a column with a tap, a key, or a Bluetooth page-turner pedal, and reach every line with Up and Down alone
-• Or one column that scrolls by itself at each song's own speed
+• Or one column that scrolls by itself at each song's speed
 • ABC tunes drawn as sheet music
 • Pictures on a song's pages, such as a photo of the sheet music
 • Adjustable text size, foldable sections, cover art, and links to recordings
@@ -67,9 +67,9 @@ Setlists
 • A gig date with a countdown, and the set's total running time
 
 Organizing and editing
-• Search by title, artist, or tag
+• Search by title, artist, tag, or lyrics
 • Select several songs at once to add them to setlists, tag them, or export them
-• Tags and languages stored in the song files, with 14 tag colors
+• Tags and languages kept in song files, with 14 tag colors
 • Find a song's cover art and details online, only when you ask
 • Edit a song as it is drawn, or as ChordPro text with syntax highlighting and error marks
 • Attach a PDF, a recording, or a video to a song and open it there

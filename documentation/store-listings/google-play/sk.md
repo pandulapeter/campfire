@@ -69,7 +69,7 @@ Setlisty
 • Dátum koncertu s odpočítavaním a celková dĺžka setu
 
 Organizácia a úpravy
-• Hľadaj podľa názvu, interpreta alebo štítku
+• Hľadaj podľa názvu, interpreta, štítku alebo textu
 • Vyber viac piesní naraz a pridaj ich do setlistov, označ štítkami alebo exportuj
 • Štítky a jazyky uložené v súboroch piesní, so 14 farbami štítkov
 • Obaly a podrobnosti piesní z internetu, len na požiadanie

@@ -20,7 +20,7 @@ Paste into the App Store Connect locale: ro (the Mac version's own fields; the n
 ## Promotional text (170 characters max)
 
 ```
-Nou în 6.1: trupa cântă și tabulaturile și partiturile cântecelor tale, mai multe de editat direct în cântecul desenat și spațiere reglabilă între rânduri.
+Nou în 6.2: caută cântece după versuri, pune acompaniamentul pe pauză și reia din aceeași măsură, scrie tempoul și tonalitatea în fișier și citește versuri îngroșate.
 ```
 
 ## Description (4,000 characters max)
@@ -66,7 +66,7 @@ Liste
 • Arhivezi lista după concert în loc s-o ștergi
 
 Organizare și editare
-• Căutare după titlu, artist sau etichetă
+• Căutare după titlu, artist, etichetă sau versuri
 • Selectezi mai multe cântece deodată, pentru liste, etichete sau export
 • Etichete și limbi păstrate în fișierele cântecelor, cu 14 culori
 • Coperta și detaliile cântecului, căutate online doar la cerere

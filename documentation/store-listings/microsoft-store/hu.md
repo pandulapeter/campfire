@@ -43,7 +43,7 @@ Olvasás
 • Vagy olvasd egyetlen, magától gördülő hasábban, dalonként beállítható sebességgel
 • ABC-dallamok kottaként, a PDF-ben is
 • Képek a dal oldalain, például a kotta fényképe, a PDF-ben is
-• Állítható szövegméret, összecsukható szakaszok, és minden dalhoz borítókép és linkek a felvételekhez
+• Állítható szövegméret, félkövér dalszöveg, összecsukható szakaszok, és minden dalhoz borítókép és linkek a felvételekhez
 • Az akkordok kikapcsolhatók azoknak, akik csak énekelnek
 • Csak olvasás módban egy véletlen kattintás sem írja át a dalt fellépés közben
 
@@ -76,7 +76,7 @@ Listák
 • A fellépés után törlés helyett archiválhatod a listát
 
 Rendszerezés
-• Keresés cím, előadó vagy címke szerint, a legjobb találatokkal elöl
+• Keresés cím, előadó, címke vagy dalszöveg szerint, a legjobb találatokkal elöl
 • Jelölj ki egyszerre több dalt, hogy listákhoz add, felcímkézd, beállítsd a nyelvüket vagy egy lépésben exportáld őket
 • A címkék és a nyelvek a dalfájlokkal együtt utaznak, és minden címke 14 szín egyikét kaphatja
 • Borítókép és daladatok keresése online, csak ha kéred

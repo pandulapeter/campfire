@@ -69,9 +69,9 @@ Listák
 • A fellépés dátuma visszaszámlálással, és a lista teljes játékideje
 
 Rendszerezés és szerkesztés
-• Keresés cím, előadó vagy címke szerint
+• Keresés cím, előadó, címke vagy dalszöveg szerint
 • Több dal kijelölése egyszerre: listához adás, címkézés vagy exportálás
-• Címkék és nyelvek a dalfájlokban tárolva, 14 címkeszínnel
+• Címkék és nyelvek a dalfájlokban, 14 címkeszínnel
 • Borítókép és daladatok keresése online, csak ha kéred
 • Szerkeszd a dalt megjelenésében vagy ChordPro-szövegként, szintaxiskiemeléssel és hibajelzéssel
 • Csatolj PDF-et, felvételt vagy videót egy dalhoz, és nyisd meg a dalból

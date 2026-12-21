@@ -69,10 +69,10 @@ Repertorios
 • Fecha del concierto con cuenta atrás y duración total
 
 Organización y edición
-• Busca por título, artista o etiqueta
+• Busca por título, artista, etiqueta o letra
 • Selecciona varias canciones para añadirlas a repertorios, etiquetarlas o exportarlas
 • Etiquetas e idiomas guardados en el archivo, con 14 colores
-• Portada y datos de la canción buscados en línea, solo si lo pides
+• Portada y datos de la canción en línea, solo si lo pides
 • Edita una canción como se dibuja, o como texto ChordPro con resaltado y marcas de error
 • Adjunta un PDF, una grabación o un vídeo a una canción y ábrelo desde ella
 

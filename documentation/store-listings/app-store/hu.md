@@ -32,7 +32,7 @@ Akkordok, dalszövegek, listák
 ## Promotional text (170 characters max)
 
 ```
-Újdonság a 6.1-ben: a kísérőzenekar a dalaid tabjait és kottáit is játssza, több minden szerkeszthető a megrajzolt dalban, és állítható a sorköz.
+Újdonság a 6.2-ben: keresés a dalszövegekben, szüneteltethető és ugyanonnan folytatható kíséret, a dal fájljába írható tempó és hangnem, és félkövér dalszöveg.
 ```
 
 ## Description (4,000 characters max)
@@ -78,7 +78,7 @@ Listák
 • A fellépés után törlés helyett archiválhatod a listát
 
 Rendszerezés és szerkesztés
-• Keresés cím, előadó vagy címke szerint
+• Keresés cím, előadó, címke vagy dalszöveg szerint
 • Több dal kijelölése egyszerre: listához adás, címkézés vagy exportálás
 • Címkék és nyelvek a dalfájlokban tárolva, 14 címkeszínnel
 • Borítókép és daladatok keresése online, csak ha kéred

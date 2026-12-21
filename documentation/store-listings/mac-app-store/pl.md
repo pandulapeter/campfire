@@ -21,7 +21,7 @@ Paste into App Store Connect's pl localization of the macOS version. The name an
 ## Promotional text (170 characters max)
 
 ```
-Nowość w 6.1: zespół gra też tabulatury i nuty twoich piosenek, więcej edycji w narysowanej piosence i regulowany odstęp między wierszami.
+Nowość w 6.2: szukanie po słowach piosenek, podkład wstrzymywany i wznawiany od tego samego taktu, zmiany tempa i tonacji w pliku piosenki i pogrubiony tekst.
 ```
 
 ## Description (4,000 characters max)
@@ -67,7 +67,7 @@ Setlisty
 • Po koncercie zarchiwizuj setlistę, zamiast ją usuwać
 
 Porządkowanie i edycja
-• Szukaj po tytule, wykonawcy lub tagu
+• Szukaj po tytule, wykonawcy, tagu lub słowach
 • Zaznacz kilka piosenek, by dodać je do setlist, otagować lub wyeksportować
 • Tagi i języki zapisane w plikach piosenek, z 14 kolorami tagów
 • Okładki i szczegóły piosenek z internetu, tylko na życzenie

@@ -43,7 +43,7 @@ Lecture
 • Ou une seule colonne qui défile toute seule, à une vitesse réglée pour chaque chanson
 • Les airs ABC dessinés en partition, dans le PDF aussi
 • Des images sur les pages d'une chanson, comme une photo de la partition, dans le PDF aussi
-• Taille du texte réglable, sections repliables, et pour chaque chanson une pochette et des liens vers des enregistrements
+• Taille du texte réglable, paroles en gras, sections repliables, et pour chaque chanson une pochette et des liens vers des enregistrements
 • Masque les accords pour celles et ceux qui ne font que chanter
 • Le mode Lecture seule empêche un clic malencontreux de modifier une chanson en plein concert
 
@@ -76,7 +76,7 @@ Setlists
 • Archive une setlist après le concert au lieu de la supprimer
 
 Organisation
-• Recherche par titre, artiste ou étiquette, les résultats les plus proches en premier
+• Recherche par titre, artiste, étiquette ou paroles, les résultats les plus proches en premier
 • Sélectionne plusieurs chansons à la fois pour les ajouter à des setlists, les étiqueter, définir leurs langues ou les exporter d'un coup
 • Des étiquettes et des langues qui voyagent dans les fichiers des chansons, et une couleur parmi 14 pour chaque étiquette
 • Trouve en ligne la pochette et les infos d'une chanson, seulement quand tu le demandes

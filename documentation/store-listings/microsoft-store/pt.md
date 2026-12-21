@@ -44,7 +44,7 @@ Leitura
 • Ou uma única coluna que rola sozinha, na velocidade definida para cada música
 • Melodias ABC desenhadas como partitura, também no PDF
 • Imagens nas páginas da música, como uma foto da partitura, também no PDF
-• Tamanho do texto ajustável, seções que você pode recolher, e capa e links para gravações em cada música
+• Tamanho do texto ajustável, letra em negrito, seções que você pode recolher, e capa e links para gravações em cada música
 • Desative os acordes para quem na sala só canta
 • O modo Somente leitura impede que um clique sem querer altere uma música no meio do show
 
@@ -77,7 +77,7 @@ Repertórios
 • Arquive um repertório depois do show em vez de excluí-lo
 
 Organização
-• Busque por título, artista ou tag, com os resultados mais próximos primeiro
+• Busque por título, artista, tag ou letra, com os resultados mais próximos primeiro
 • Selecione várias músicas de uma vez para adicioná-las a repertórios, marcá-las com tags, definir os idiomas ou exportá-las de uma vez só
 • Tags e idiomas que viajam dentro dos arquivos das músicas, e uma de 14 cores para cada tag
 • Encontre online a capa e os detalhes de uma música, só quando você pedir

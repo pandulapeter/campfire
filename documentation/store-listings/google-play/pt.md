@@ -69,7 +69,7 @@ Repertórios
 • Data do show com contagem regressiva e duração total
 
 Organização e edição
-• Busque por título, artista ou tag
+• Busque por título, artista, tag ou letra
 • Selecione várias músicas para pô-las em repertórios, marcá-las com tags ou exportá-las
 • Tags e idiomas guardados no próprio arquivo, com 14 cores
 • Capa e detalhes buscados online, só se você pedir
