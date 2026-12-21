@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
  * A quiet card offering one edit that can be made, never made by itself ([SuggestionContent]), in the colors of the
  * editor's other offers (`ChordLinesAboveBanner`): it heads a page, and on the page itself it would read as part of the
  * song under it. At most [SUGGESTION_MAX_WIDTH] wide, so on a wide window the button stays by the words it answers.
- * [onClose] gives it a close button, for an offer that can be turned down for good. Its words stand [textInset] from
+ * [dismiss] gives it a second button of that wording ([onDismiss]), for an offer that can be put away for good. Its words stand [textInset] from
  * its edge ([SuggestionContent]), for a card set among lines that keep a keyline of their own.
  */
 @Composable
@@ -32,7 +32,8 @@ fun SuggestionCard(
     text: String,
     action: String,
     onAction: () -> Unit,
-    onClose: (() -> Unit)? = null,
+    dismiss: String? = null,
+    onDismiss: () -> Unit = {},
     textInset: Dp = SUGGESTION_TEXT_INSET,
 ) = Surface(
     modifier = modifier.padding(vertical = 8.dp).widthIn(max = SUGGESTION_MAX_WIDTH).fillMaxWidth(),
@@ -46,7 +47,8 @@ fun SuggestionCard(
         textColor = MaterialTheme.colorScheme.onSecondaryContainer,
         action = action,
         onAction = onAction,
-        onClose = onClose,
+        dismiss = dismiss,
+        onDismiss = onDismiss,
         textInset = textInset,
     )
 }

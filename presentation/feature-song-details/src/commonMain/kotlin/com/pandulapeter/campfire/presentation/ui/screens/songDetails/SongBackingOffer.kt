@@ -28,10 +28,10 @@ internal fun isBackingOffered(userPreferences: UserPreferences?, isReadOnly: Boo
         !userPreferences.isBackingOfferDismissed && !isReadOnly && !isImportPreview
 
 /**
- * What the presses of [song]'s backing offer card do, null where none is offered ([isBackingOffered]): Add backing opens
- * the editor on Visual adding backing to every section that has none ([onAdd]), whose Save is the only write, and its
- * close button puts the card away for every song, for good ([onClose]). It stays until closed, since taking the offer for
- * one song says nothing about the next.
+ * What the presses of [song]'s backing offer card do, null where none is offered ([isBackingOffered]): Open in the editor
+ * opens it on Visual adding backing to every section that has none ([onAdd]), whose Save is the only write, and Got it
+ * puts the card away for every song, for good ([onClose]). It stays until then, since opening the editor for one song
+ * says nothing about the next.
  */
 @Composable
 internal fun rememberSongBackingOffer(

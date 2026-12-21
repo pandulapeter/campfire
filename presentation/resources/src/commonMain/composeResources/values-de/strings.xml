@@ -1599,8 +1599,9 @@
     <string name="tab_notice_hidden_instrument">Tab für %1$s ausgeblendet</string>
     <string name="song_details_dock_playing">Spielweise</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">Spiel zu einer Begleitung aus den Akkorden des Lieds.</string>
-    <string name="song_details_backing_offer_partial">Einige Abschnitte des Lieds haben noch keine Begleitung.</string>
+    <string name="song_details_backing_offer">Dieses Lied hat noch keine Begleitung. Der Editor kann eine aus seinen Akkorden erstellen.</string>
+    <string name="song_details_backing_offer_partial">Einige Abschnitte des Lieds haben noch keine Begleitung. Der Editor kann sie aus ihren Akkorden ergänzen.</string>
+    <string name="song_details_backing_offer_dismiss">Verstanden</string>
     <string name="song_details_overrides_move">In Song-Datei verschieben</string>
     <string name="song_details_moved_to_file">In die Song-Datei verschoben</string>
     <string name="song_details_move_undo_gone">Die Song-Datei hat sich inzwischen geändert, deshalb lässt sich das nicht mehr rückgängig machen</string>

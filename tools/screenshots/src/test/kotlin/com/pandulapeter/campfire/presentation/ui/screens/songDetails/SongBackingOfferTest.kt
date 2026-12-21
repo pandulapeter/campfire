@@ -10,17 +10,15 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.backing_hidden_note
-import com.pandulapeter.campfire.presentation.resources.close
+import com.pandulapeter.campfire.presentation.resources.import_report_edit
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer_dismiss
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer_partial
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.TestWindow
@@ -35,7 +33,7 @@ import kotlin.test.assertTrue
 
 /**
  * A song with chords and no backing opens with a card offering one made from them, however it is read, until the card is
- * closed, which is for good: its Add backing opens the editor on Visual with backing added to every section, writing
+ * put away, which is for good: its Open in the editor opens the editor on Visual with backing added to every section, writing
  * nothing until the editor's Save; with the Backing tracks off there is no card. A song whose backing leaves sections out
  * is offered the rest.
  */
@@ -43,14 +41,14 @@ import kotlin.test.assertTrue
 internal class SongBackingOfferTest {
 
     @Test
-    fun `the card’s Add backing opens the editor with backing added and writes nothing`() = runAppTest(
+    fun `the card’s button opens the editor with backing added and writes nothing`() = runAppTest(
         window = TestWindow.PHONE,
         libraryFiles = mapOf(SONG_PATH to SONG.encodeToByteArray()),
         extraPreferences = OFFER_OPEN,
     ) {
         tap(hasText(TITLE) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer()).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasText(string(Res.string.backing_add)) and hasClickAction())
+        tap(hasText(string(Res.string.import_report_edit)) and hasClickAction())
         // The hidden grid made of the verse's chords heads the Visual pane once the editor added it.
         val hiddenGrid = hasText(string(Res.string.backing_hidden_note))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hiddenGrid).fetchSemanticsNodes().isNotEmpty() }
@@ -65,7 +63,7 @@ internal class SongBackingOfferTest {
     ) {
         tap(hasText(TITLE) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer()).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasContentDescription(string(Res.string.close)) and hasClickAction() and hasAnySibling(hasText(string(Res.string.backing_add))))
+        tap(hasText(string(Res.string.song_details_backing_offer_dismiss)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(offer()).fetchSemanticsNodes().isEmpty() }
         waitForLibrary { storedPreferences()["isBackingOfferDismissed"]?.jsonPrimitive?.content == "true" }
         assertEquals(SONG, File(library, SONG_PATH).readText())
@@ -97,7 +95,7 @@ internal class SongBackingOfferTest {
     }
 
     @Test
-    fun `a song whose backing leaves a section out is offered the rest and its Add backing adds it`() = runAppTest(
+    fun `a song whose backing leaves a section out is offered the rest and the card’s button adds it`() = runAppTest(
         window = TestWindow.PHONE,
         libraryFiles = mapOf(SONG_PATH to PARTLY_BACKED.encodeToByteArray()),
         extraPreferences = OFFER_OPEN,
@@ -105,7 +103,7 @@ internal class SongBackingOfferTest {
         tap(hasText(TITLE) and hasClickAction())
         val partial = hasText(string(Res.string.song_details_backing_offer_partial))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(partial).fetchSemanticsNodes().isNotEmpty() }
-        tap(hasText(string(Res.string.backing_add)) and hasClickAction())
+        tap(hasText(string(Res.string.import_report_edit)) and hasClickAction())
         val hiddenGrid = hasText(string(Res.string.backing_hidden_note))
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hiddenGrid).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(PARTLY_BACKED, File(library, SONG_PATH).readText())

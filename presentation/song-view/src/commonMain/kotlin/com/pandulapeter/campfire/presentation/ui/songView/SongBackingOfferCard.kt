@@ -19,8 +19,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add
+import com.pandulapeter.campfire.presentation.resources.import_report_edit
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer_dismiss
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_offer_partial
 import com.pandulapeter.campfire.presentation.ui.chart.SuggestionCard
 import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
@@ -28,7 +29,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 /**
  * The card a song opens with where the screen offers a backing made from its chords ([RenderSection.BackingOffer]): a
  * unit of the song's layout like any section, so it is read, paged, and turned with the song in every way of reading
- * it. It says what the song lacks, a backing or the rest of one, and its presses are the screen's ([LocalSongBackingOffer]).
+ * it. It says what the song lacks, a backing or the rest of one, and that the editor adds it, which is what it is for;
+ * its presses are the screen's ([LocalSongBackingOffer]).
  * It keeps the keylines of a section on a card: its edge where a header pill's is, hanging into the margin, and its
  * words on the lyrics' keyline ([CARD_PADDING]).
  * A press on the card beside its buttons is the card's, never a step through the song. No wider than
@@ -45,9 +47,10 @@ internal fun SongBackingOfferCard(
             .widthIn(max = BACKING_OFFER_MAX_WIDTH)
             .pointerInput(Unit) { detectTapGestures { } },
         text = stringResource(if (offer.isPartial) Res.string.song_details_backing_offer_partial else Res.string.song_details_backing_offer),
-        action = stringResource(Res.string.backing_add),
+        action = stringResource(Res.string.import_report_edit),
         onAction = { actions?.onAdd?.invoke() },
-        onClose = { actions?.onClose?.invoke() },
+        dismiss = stringResource(Res.string.song_details_backing_offer_dismiss),
+        onDismiss = { actions?.onClose?.invoke() },
         textInset = CARD_PADDING,
     )
 }
