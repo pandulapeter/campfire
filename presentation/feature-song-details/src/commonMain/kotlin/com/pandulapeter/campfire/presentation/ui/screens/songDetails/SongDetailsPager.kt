@@ -81,6 +81,7 @@ internal fun SongDetailsPager(
     pageContentPadding: PaddingValues,
     chordDiagrams: ChordDiagrams?,
     isViewportSettled: () -> Boolean,
+    onBackingOffered: (Song) -> Unit,
     steps: SongDetailsSteps,
     invitation: SongBackingInvitation = rememberSongBackingInvitation(),
 ) = if (songs.isEmpty()) {
@@ -133,6 +134,7 @@ internal fun SongDetailsPager(
             pageContentPadding = pagePadding,
             chordDiagrams = chordDiagrams,
             isViewportSettled = isViewportSettled,
+            onBackingOffered = onBackingOffered,
             onCurrentPage = steps::onCurrentPage,
         )
     }

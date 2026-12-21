@@ -20,10 +20,8 @@
   never a filled or header action, never disabled: a state and a move, not a hint and a Save, since doing nothing keeps
   the change too. **Its room is kept whatever it says**: the sheet stands on the window's bottom, so a row coming or
   going would move the stepper being pressed. The accents are never the file's and are not named.
-- The Tempo sheet then offers a song with chords and no chart a backing made from them (`isBackingOfferedFor`, tested:
-  the Backing tracks and the chords on), a `SuggestionRow` whose Add backing closes it and opens the editor on Visual
-  adding backing to every section (`SongEditor.addsBacking`), one undo step; the editor's Save is the only write. A
-  song with a chart gets no row: song details only plays it, and Edit song file is the way to where it is changed.
+- Neither sheet has a row for the song's backing: it is offered at the song's head (`screens/songDetails`), and changed
+  in the editor.
 - **The instrument is changed where its diagrams are**: the dock's instrument card, the Tuner, Chords, and Scales tabs,
   onboarding, and the Preferences' Chords page; neither the Playing sheet nor the tuner sheet has it.
 - The key chip, the dock, and the sheets are drawn at the interface's text size, never the song's.

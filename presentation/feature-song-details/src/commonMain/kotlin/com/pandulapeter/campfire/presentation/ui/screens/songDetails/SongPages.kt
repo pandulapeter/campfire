@@ -115,6 +115,7 @@ internal fun SongPages(
     pageContentPadding: PaddingValues,
     chordDiagrams: ChordDiagrams?,
     isViewportSettled: () -> Boolean,
+    onBackingOffered: (Song) -> Unit,
     onCurrentPage: (ScrollState, SongStepper, SongAutoScroller) -> Unit,
 ) {
     val failedSongFileNames by songTextStore.failedSongFileNames.collectAsStateWithLifecycle()
@@ -151,17 +152,7 @@ internal fun SongPages(
         // composed and laid out too, and take the scale once it has settled, or as soon as the pager starts moving, and
         // the height the viewport last rested at. A swipe makes its page the target, which follows at once.
         val isFollowingGesture = page == pagerState.currentPage || page == pagerState.targetPage
-        // Derived, so that a swipe recomposes the page only when the answer flips rather than on every frame.
-        val buildsInPlace by remember(pagerState, page) {
-            derivedStateOf {
-                buildsModelInPlace(
-                    page = page,
-                    currentPage = pagerState.currentPage,
-                    targetPage = pagerState.targetPage,
-                    isVisible = pagerState.layoutInfo.visiblePagesInfo.any { it.index == page },
-                )
-            }
-        }
+        val buildsInPlace = rememberBuildsModelInPlace(pagerState, page)
         val text = rememberReaderText(text = importPreview?.texts?.get(song.fileName) ?: songTexts[song.fileName], tabs = tabs)
         val shownText = rememberShownText(text = text, isFollowingGesture = isFollowingGesture, isPagerMoving = pagerState.isScrollInProgress)
         val folds = rememberPageFolds(song.fileName, importPreview, preferencesController, userPreferences, isPerformanceModeEnabled)
@@ -258,6 +249,7 @@ internal fun SongPages(
             showsDegrees = showsDegrees,
             isContinuous = isContinuous,
             turnsByColumn = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
+            header = rememberSongBackingOfferHeader(song, userPreferences, isReadOnly = isReadOnly, isImportPreview = importPreview != null, onAdd = onBackingOffered, onClose = preferencesController::dismissBackingOffer),
             missingImageActions = rememberMissingImageActions(songTextStore, dialogHost, song, isWritable = !isReadOnly && importPreview == null),
             scaleSuggestions = remember(scaleSuggestions, shapeCapo) { scaleSuggestions?.copy(capo = shapeCapo) },
             backing = text?.takeIf { importPreview == null }?.let { rememberPageBacking(song.fileName, it, playback, tabs?.player, userPreferences) },
@@ -421,3 +413,22 @@ private fun rememberScaleSuggestions(
 
 /** The pager's state learns of a longer list before the pages are composed with it, and asks for the keys in between. */
 private fun List<Song>.pageKeyAt(page: Int, pageKey: (Song) -> Any): Any = getOrNull(page)?.let(pageKey) ?: page
+
+/**
+ * Whether [page]'s model is built in place ([buildsModelInPlace]). Derived, so that a swipe recomposes the page only when
+ * the answer flips rather than on every frame.
+ */
+@Composable
+private fun rememberBuildsModelInPlace(pagerState: PagerState, page: Int): Boolean {
+    val buildsInPlace by remember(pagerState, page) {
+        derivedStateOf {
+            buildsModelInPlace(
+                page = page,
+                currentPage = pagerState.currentPage,
+                targetPage = pagerState.targetPage,
+                isVisible = pagerState.layoutInfo.visiblePagesInfo.any { it.index == page },
+            )
+        }
+    }
+    return buildsInPlace
+}

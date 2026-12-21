@@ -18,7 +18,7 @@
   `tunerSettings`, `backingMixer` (one room's mix, never in a song's file), `backingCountInBars` (0 to 2),
   `randomPicksSeed`, `seenWhatsNewVersions`, `isOnboardingPending` (default false so old installations skip
   onboarding), `demoLibraryContentHashes` (sync prefers the cloud's copy of an untouched demo file), `songOpens` /
-  `isSpreadTheWordShown` (asked once per device), `isChristmasCardDismissed`, `isMetronomePlayed` / `isBackingPlayed`
+  `isSpreadTheWordShown` (asked once per device), `isChristmasCardDismissed`, `isBackingOfferDismissed`, `isMetronomePlayed` / `isBackingPlayed`
   (the halo around a play button, until its screen first plays) / `isSongBackingPlayed` (until song details' backing button is first pressed), and `updateCheck` (the day the update check last had an answer, once
   per installation and UTC day, the version it named, and the version dismissed and when). Song filters are never
   stored.

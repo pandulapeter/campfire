@@ -165,7 +165,7 @@ private fun BackingHosts(
  * Add backing to every section offered at the head of the chart, never done by itself: a line saying backing can be made
  * of the song's chords and a button doing it, one undo step, while the song has chords and no grid
  * ([isAddBackingOfferedFor], read from the draft). It goes once the song has a grid. The editor opened to add
- * backing (the Tempo sheet's offer, the player's own request) does it once the draft has its first text, where that text
+ * backing (song details' offer, the player's own request) does it once the draft has its first text, where that text
  * has anything to back: the draft is unsaved, and Undo takes it back.
  */
 @Composable

@@ -353,6 +353,8 @@ data class UserPreferences(
     val isBackingPlayed: Boolean = false,
     /** [isMetronomePlayed] for song details' play button of a song's backing, pressed once. Never exported or synced. */
     val isSongBackingPlayed: Boolean = false,
+    /** Whether song details' card offering a backing made from a song's chords was closed on this device, which is for good and for every song. Never exported or synced. */
+    val isBackingOfferDismissed: Boolean = false,
     /** What the update check remembers on this device, see [UpdateCheck]. Never exported or synced. */
     val updateCheck: UpdateCheck = UpdateCheck(),
     val isImportUnfinished: Boolean = false,

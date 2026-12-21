@@ -182,6 +182,9 @@ class PreferencesController(
     /** [rememberMetronomePlayed] for song details' play button of a song's backing, once it is first pressed. */
     fun rememberSongBackingPlayed() = changeUserPreferences { copy(isSongBackingPlayed = true) }
 
+    /** Closes song details' card offering a backing made from a song's chords on this device, for good and for every song. */
+    fun dismissBackingOffer() = changeUserPreferences { copy(isBackingOfferDismissed = true) }
+
     fun setMetronomeEnabled(value: Boolean) = changeUserPreferences { copy(isMetronomeEnabled = value) }
 
     fun setTunerEnabled(value: Boolean) = changeUserPreferences { copy(isTunerEnabled = value) }

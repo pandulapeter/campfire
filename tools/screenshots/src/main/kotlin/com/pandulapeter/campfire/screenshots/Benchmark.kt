@@ -217,6 +217,7 @@ private fun writePreferences(dataDirectory: File) {
         putJsonArray("seenWhatsNewVersions") { add(JsonPrimitive(System.getProperty("campfire.screenshots.versionName"))) }
         put("isSongLayoutChosen", true)
         put("isChordNamesChosen", true)
+        put("isBackingOfferDismissed", true)
     }
     File(dataDirectory, "preferences").mkdirs()
     File(dataDirectory, "preferences/preferences.json").writeText(preferences.toString())

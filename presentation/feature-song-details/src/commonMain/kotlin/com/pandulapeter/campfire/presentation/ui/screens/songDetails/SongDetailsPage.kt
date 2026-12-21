@@ -146,6 +146,7 @@ import com.pandulapeter.campfire.presentation.ui.songBacking.rememberTuneNotesHe
  *   scrolls sideways wherever it is stepped through, see [songPageScroll], and stepped by a row of buttons along the
  *   bottom ([StepControls]) rather than a column of them at the end edge, whose room it leaves under it instead.
  * @param missingImageActions Picks and stores a picture the song names but the library lacks, see [LocalMissingImageActions].
+ * @param header What stands over the song's first line and scrolls away with it (`SongLyrics`' header), null for nothing.
  * @param onDockContent Handed what the dock draws for this song (its playing controls, diagrams, and scale chips, which
  *   are not part of the song on this screen) whenever it changes, see [DockContent].
  */
@@ -195,6 +196,7 @@ internal fun SongDetailsPage(
     turnsByColumn: Boolean,
     missingImageActions: MissingImageActions?,
     backing: SongPageBacking?,
+    header: (@Composable () -> Unit)?,
     onDockContent: (DockContent) -> Unit,
 ) = AnimatedContent(
     modifier = modifier.fillMaxSize(),
@@ -235,9 +237,7 @@ internal fun SongDetailsPage(
         if (built == null) {
             // A page beside the one being read whose first rendering is still being built in the background. Nobody is
             // looking at it, so it appears in one frame once it is there, the way data arriving does.
-            CenteredInPage(contentPadding) {
-                DelayedLoadingIndicator()
-            }
+            CenteredInPage(contentPadding) { DelayedLoadingIndicator() }
             return@AnimatedContent
         }
         val songChange = remember { SongChange() }
@@ -352,6 +352,7 @@ internal fun SongDetailsPage(
                     turnsByColumn = turnsByColumn,
                     viewportWidth = if (turnsByColumn) maxWidth - startPadding - endPadding else Dp.Unspecified,
                     chordDiagrams = frame.chordDiagrams,
+                    header = header,
                 )
             }
         }

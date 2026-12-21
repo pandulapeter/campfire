@@ -11,9 +11,8 @@ package com.pandulapeter.campfire.presentation.ui.chart
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,28 +21,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.presentation.localization.stringResource
+import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.close
+import com.pandulapeter.campfire.presentation.resources.ic_clear
+import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
+import org.jetbrains.compose.resources.painterResource
 
 /**
- * A quiet line in a chart offering one edit it can make, never made by itself: what it would do ([text]) and the one
- * press that does it or opens its sheet ([action], [onAction]), beside it while the text stands there on one line, else
- * under it: a sentence beside a button as long as itself would wrap to a word or two a line on a phone. At most
- * [SUGGESTION_MAX_WIDTH] wide, so on a wide window the button stays by the words it answers.
+ * What a [SuggestionCard] says and its presses: what the edit would do ([text]) and the one press that does it or opens
+ * its sheet ([action], [onAction]), beside it while the text stands there on one line, else under it: a sentence beside a
+ * button as long as itself would wrap to a word or two a line on a phone. Then the button that closes the offer, where it
+ * can be closed ([onClose]).
  */
-@Composable
-fun SuggestionRow(
-    modifier: Modifier = Modifier,
-    text: String,
-    action: String,
-    onAction: () -> Unit,
-) = SuggestionContent(
-    modifier = modifier.padding(top = 8.dp).widthIn(max = SUGGESTION_MAX_WIDTH).fillMaxWidth(),
-    text = text,
-    textColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    action = action,
-    onAction = onAction,
-)
-
-/** What a suggestion says and its press, on a sheet ([SuggestionRow]) or a card ([SuggestionCard]). */
 @Composable
 internal fun SuggestionContent(
     modifier: Modifier,
@@ -51,6 +41,7 @@ internal fun SuggestionContent(
     textColor: Color,
     action: String,
     onAction: () -> Unit,
+    onClose: (() -> Unit)?,
 ) = FlowRow(
     modifier = modifier,
     horizontalArrangement = Arrangement.SpaceBetween,
@@ -62,8 +53,13 @@ internal fun SuggestionContent(
         style = MaterialTheme.typography.bodyMedium,
         color = textColor,
     )
-    TextButton(onClick = onAction) {
-        Text(action)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = onAction) {
+            Text(action)
+        }
+        if (onClose != null) {
+            CampfireIconButton(icon = painterResource(Res.drawable.ic_clear), label = stringResource(Res.string.close), onClick = onClose)
+        }
     }
 }
 

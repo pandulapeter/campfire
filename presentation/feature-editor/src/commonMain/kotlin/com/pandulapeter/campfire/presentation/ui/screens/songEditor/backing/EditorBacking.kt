@@ -161,7 +161,7 @@ internal class EditorBacking(
     }
 
     /**
-     * Whether the editor was opened to add backing to the song (the Tempo sheet's offer), true once: the request is taken
+     * Whether the editor was opened to add backing to the song (song details' offer), true once: the request is taken
      * back as it is read, and held across a rotation or a process restore, so that it is never carried out twice.
      */
     fun takeAddBackingRequest() = addBackingAsked.value.also { addBackingAsked.value = false }

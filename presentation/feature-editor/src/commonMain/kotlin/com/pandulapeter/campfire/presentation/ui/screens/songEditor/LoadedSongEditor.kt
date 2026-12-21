@@ -135,7 +135,7 @@ internal fun LoadedSongEditor(
     // The one way the file is ever written, reached from the app bar's button and from Ctrl / Cmd + S alike.
     val onSaveRequested = { if (hasUnsavedChanges) editorSession.saveSongContent(destination.contentKey, textFieldState.text.toString()) }
     // The editor opens on whichever of Text and Visual was last picked, or on Visual where the style picker's Edit backing
-    // or the Tempo sheet's offer asks for it, which the remembered choice does not follow: only a pick of the player's own is kept.
+    // or song details' backing offer asks for it, which the remembered choice does not follow: only a pick of the player's own is kept.
     var panes by rememberSaveable(stateSaver = EditorPanes.Saver) { mutableStateOf(if (destination.startsOnBacking || destination.addsBacking || userPreferences?.isEditorVisualShown == true) EditorPanes.VISUAL else EditorPanes.EDIT) }
     val isBackingShown = FeatureSwitches.of(userPreferences).areBackingTracksEnabled
     // The matches are found in the field and shown there, so a search started over the Visual pane brings the field back.

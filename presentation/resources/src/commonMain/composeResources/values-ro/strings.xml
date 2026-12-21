@@ -1658,7 +1658,7 @@
     <string name="tab_notice_hidden_instrument">Tabulatură pentru %1$s ascunsă</string>
     <string name="song_details_dock_playing">Interpretare</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_tempo_backing_offer">Cântă împreună cu un acompaniament făcut din acordurile cântecului.</string>
+    <string name="song_details_backing_offer">Cântă împreună cu un acompaniament făcut din acordurile cântecului.</string>
     <string name="song_details_overrides_move">Mută în fișierul cântecului</string>
     <string name="song_details_moved_to_file">Mutat în fișierul cântecului</string>
     <string name="song_details_move_undo_gone">Fișierul cântecului s-a schimbat între timp, așa că acest lucru nu mai poate fi anulat</string>

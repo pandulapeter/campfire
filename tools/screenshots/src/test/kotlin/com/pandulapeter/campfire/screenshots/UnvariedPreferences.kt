@@ -63,6 +63,7 @@ internal val unvariedPreferences = mapOf(
     UserPreferences::songOpens to "a count",
     UserPreferences::isSpreadTheWordShown to "a note shown once",
     UserPreferences::isChristmasCardDismissed to "a card closed once",
+    UserPreferences::isBackingOfferDismissed to "a card closed once",
     UserPreferences::isMetronomePlayed to "a halo shown once",
     UserPreferences::isBackingPlayed to "a halo shown once",
     UserPreferences::isSongBackingPlayed to "a halo shown once",

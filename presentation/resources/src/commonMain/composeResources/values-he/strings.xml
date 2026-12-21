@@ -1655,7 +1655,7 @@
     <string name="tab_notice_hidden_instrument">טאב ל־%1$s מוסתר</string>
     <string name="song_details_dock_playing">נגינה</string>
     <string name="song_details_dock_tempo">טמפו</string>
-    <string name="song_details_tempo_backing_offer">נגנו יחד עם ליווי שנוצר מהאקורדים של השיר.</string>
+    <string name="song_details_backing_offer">נגנו יחד עם ליווי שנוצר מהאקורדים של השיר.</string>
     <string name="song_details_overrides_move">העברה לקובץ השיר</string>
     <string name="song_details_moved_to_file">הועבר לקובץ השיר</string>
     <string name="song_details_move_undo_gone">קובץ השיר השתנה מאז, ולכן כבר אי אפשר לבטל</string>

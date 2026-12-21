@@ -78,7 +78,7 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   accident is noticed and undone here. An import preview never has the mark: only Import makes it editable. **The
   overflow button is always the bar's last.**
 - About the song and Preferences stay in the menu, never let out as buttons. Edit song file is the one way into the
-  editor; no entry of its own for the backing (the Tempo sheet's row is the one way in, with a chart or without).
+  editor; no entry of its own for the backing, which a song with none is offered at its head (below).
 
 ## The questions asked once over a song
 
@@ -114,6 +114,14 @@ a song's styles: they are picked and edited on the song editor's Visual pane alo
   to where the reader was** (`BackingStart`, tested): a start by mistake on stage never costs the place. The pause
   is forgotten by another song shown, a stop, a section played, a new text, and the screen left.
   A screen reader hears the part heard in a polite live region only as the backing starts, never per part.
+- **A song with chords and no backing is headed by a card offering one** (`isBackingOfferShownFor`, tested), whose Add
+  backing opens the editor on Visual adding backing to every section (`SongEditor.addsBacking`), one undo step; the
+  editor's Save is the only write. **Its close button is for good and for every song**, on this device
+  (`isBackingOfferDismissed`); taking the offer does not close it, the next song being another question. It is over the
+  first line and scrolls away with the first screen, never a part of the song: the grid, the page count, and the steps
+  are those of the song without it (`SongLyrics`' header), so it costs at most a press on the first screen, never a
+  page of every song. Not in read only mode, an import preview, or a song turned by the column, a strip with no room
+  over it. A song that has a backing gets no card or row saying where it is changed: Edit song file is the way.
 - **The Metronome and Backing screens' halo** points at it until it is first pressed on the device
   (`isSongBackingPlayed`; a chip or Space playing only drains it for now), and only on a song whose backing plays every
   section (`SongBackingPlays.isWhole`), as its page says, never a guess, draining as the pager reaches one that does not.

@@ -1598,7 +1598,7 @@
     <string name="tab_notice_hidden_instrument">%1$s tabulatúra elrejtve</string>
     <string name="song_details_dock_playing">Játék</string>
     <string name="song_details_dock_tempo">Tempó</string>
-    <string name="song_details_tempo_backing_offer">Játssz együtt a dal akkordjaiból készült kísérettel.</string>
+    <string name="song_details_backing_offer">Játssz együtt a dal akkordjaiból készült kísérettel.</string>
     <string name="song_details_overrides_move">Áthelyezés a dal fájljába</string>
     <string name="song_details_moved_to_file">Áthelyezve a dal fájljába</string>
     <string name="song_details_move_undo_gone">A dal fájlja azóta megváltozott, ezért ez már nem vonható vissza</string>

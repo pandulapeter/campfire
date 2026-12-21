@@ -28,7 +28,6 @@ import com.pandulapeter.campfire.presentation.ui.songView.grid.flowLikeAMagazine
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -112,6 +111,8 @@ import com.pandulapeter.campfire.presentation.ui.songLayout.rememberDefaultSecti
  * written, as wide as the part over it.
  * @param turnsByColumn Whether a song that is stepped through is set as a strip of columns turned one at a time, which
  * scrolls sideways, a scroll that hands it no width: [viewportWidth] is then the width it is read in.
+ * @param header What the screen puts over the song's first line, see [SongHeader]; never over a strip of columns, which
+ * scrolls sideways past none of it.
  */
 @Composable
 fun SongLyrics(
@@ -138,6 +139,7 @@ fun SongLyrics(
     turnsByColumn: Boolean = false,
     viewportWidth: Dp = Dp.Unspecified,
     chordDiagrams: ChordDiagrams? = null,
+    header: (@Composable () -> Unit)? = null,
 ) {
     // The fold toggles of the runs inside a section are named by these too, where the file names them nothing.
     val defaultLabels = rememberDefaultSectionLabels()
@@ -198,12 +200,11 @@ fun SongLyrics(
     val centeringHold = if (onFoldToggled == null) null else rememberColumnCenteringHold(foldedSections)
     // A boolean rather than the width itself, which changes on every frame of a navigation rail animating.
     val isResizing = extraWidth > 0.dp
-    // The composition a tune's first rendering lands in lays the song out anew without narrating it (see SectionGlides).
     val notationArrival = notations.arrival
-    val seenArrival = remember { SeenArrival() }
-    val isNotationArriving = notationArrival != null && notationArrival !== seenArrival.value
-    SideEffect { seenArrival.value = notationArrival }
+    val isNotationArriving = rememberIsNotationArriving(notationArrival)
+    val rowsBelowHeader = rememberRowsBelowHeader(rememberRowsWithSections(sections, notations.systemNotes, onRowsPlaced))
     Column(modifier = if (sectionGlides == null) modifier else modifier.appearingOnceEngraved(notations)) {
+        SongHeader(rowsBelowHeader, header)
         // The song's body is laid out in the song's direction, its columns, sections, and chord diagrams too; the first
         // section's controls are the screen's, and SongSectionItem gives them back its direction.
         CompositionLocalProvider(LocalLayoutDirection provides songLayoutDirection, LocalSongImageRoom provides songImageRoomOf(sections, availableHeight, ROW_GAP)) {
@@ -239,7 +240,7 @@ fun SongLyrics(
                     sectionMeasurements = sectionMeasurements,
                     lyricsLineHeight = textMeasurements.lyricsLineHeight,
                     centeringHold = centeringHold,
-                    onRowsPlaced = rememberRowsWithSections(sections, notations.systemNotes, onRowsPlaced),
+                    onRowsPlaced = rowsBelowHeader::onRowsPlaced,
                 ) {
                     SongSectionChildren(
                         sections = sections,
@@ -270,9 +271,6 @@ fun SongLyrics(
         if (model.isCut) CutSongNotice(modifier = Modifier.padding(end = stepButtonInset))
     }
 }
-
-/** The tunes' arrival (`SongNotations.arrival`) [SongLyrics] was last composed with. Not a state. */
-private class SeenArrival(var value: Any? = null)
 
 val MIN_COLUMN_WIDTH = 384.dp
 

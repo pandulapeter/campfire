@@ -1658,7 +1658,7 @@
     <string name="tab_notice_hidden_instrument">Табулатуру (%1$s) приховано</string>
     <string name="song_details_dock_playing">Гра</string>
     <string name="song_details_dock_tempo">Темп</string>
-    <string name="song_details_tempo_backing_offer">Грай разом із супроводом, зробленим з акордів пісні.</string>
+    <string name="song_details_backing_offer">Грай разом із супроводом, зробленим з акордів пісні.</string>
     <string name="song_details_overrides_move">Перенести у файл пісні</string>
     <string name="song_details_moved_to_file">Перенесено у файл пісні</string>
     <string name="song_details_move_undo_gone">Файл пісні відтоді змінився, тож це вже не можна скасувати</string>

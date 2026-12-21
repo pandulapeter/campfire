@@ -168,9 +168,6 @@ fun SongDetailsScreen(
         backStop = SongBackStop(playback = holders.navigator.playback, isSoundPlaying = isSoundPlaying(holders.metronomeController), stopSound = holders.metronomeController::stopSound),
     )
     val songActions = rememberEditorRoundTrip(holders, steps.current, currentSong?.fileName, songTexts, userPreferences, shouldShowChords, steps.isContinuous)
-    // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so the pages decide
-    // their grid only once it is at rest, see SongDetailsPage's isViewportSettled.
-    val isViewportSettled = { dock.isSettled }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -255,6 +252,7 @@ fun SongDetailsScreen(
                             chordSpelling = chordSpelling,
                             shouldShowChords = shouldShowChords,
                             isMetronomeEnabled = tools.isMetronomeEnabled,
+                            onBackingOffered = { song -> holders.editorSession.openEditor(song.fileName, addsBacking = true) },
                             canPage = canPage,
                             settledWidth = settledWidth - dock.panelTarget,
                             pageContentPadding = PaddingValues(
@@ -263,7 +261,9 @@ fun SongDetailsScreen(
                                 bottom = bottomPadding,
                             ),
                             chordDiagrams = chordDiagrams,
-                            isViewportSettled = isViewportSettled,
+                            // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so
+                            // the pages decide their grid only once it is at rest, see SongDetailsPage's isViewportSettled.
+                            isViewportSettled = { dock.isSettled },
                             steps = steps,
                         )
                     }

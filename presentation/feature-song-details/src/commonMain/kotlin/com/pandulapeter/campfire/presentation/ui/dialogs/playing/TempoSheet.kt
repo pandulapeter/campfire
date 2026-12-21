@@ -28,15 +28,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
-import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
-import com.pandulapeter.campfire.presentation.resources.backing_add
 import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.metronome_stop
 import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
-import com.pandulapeter.campfire.presentation.resources.song_details_tempo_backing_offer
-import com.pandulapeter.campfire.presentation.ui.chart.SuggestionRow
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -67,9 +63,7 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
  * step, then the bar the click counts, whose accents are tapped here for this song alone (`UserPreferences.beatLevels`,
  * removed once tapped back to the signature's), with play and stop at its end, so that both are judged by ear here. The time signature is not here: it is written into the file, so it is
  * Song defaults'. Nothing to save: its close button only closes it. U opens the tuner over it ([onTunerClicked],
- * [tunerKeyShortcut]) with the Tuner feature on, which stops the click, as it does over the song. A song with chords and
- * no chart is offered a backing made from them last ([isBackingOfferedFor]): the editor opened on Visual adding backing to
- * every section ([onBackingOffered]), whose Save is the only write.
+ * [tunerKeyShortcut]) with the Tuner feature on, which stops the click, as it does over the song.
  */
 @Composable
 fun TempoSheet(
@@ -81,7 +75,6 @@ fun TempoSheet(
     metronomeController: MetronomeController,
     dialogHost: DialogHost,
     onTunerClicked: () -> Unit,
-    onBackingOffered: (Song) -> Unit,
     dialog: DialogType.Tempo,
 ) {
     val songs by libraryState.allSongs.collectAsStateWithLifecycle()
@@ -159,17 +152,6 @@ fun TempoSheet(
             }
             // About the tempo alone: the accents are the song's wherever it is opened (`UserPreferences.beatLevels`), never the file's.
             OverridesNote(setlistFileName = dialog.setlistFileName, isAdjusted = tempo?.tempo?.isDefault == false, onMoveToSongFile = onSaveToSong)
-            if (isBackingOfferedFor(song, userPreferences)) {
-                SuggestionRow(
-                    text = stringResource(Res.string.song_details_tempo_backing_offer),
-                    action = stringResource(Res.string.backing_add),
-                    onAction = {
-                        println("Tempo sheet: backing offer taken")
-                        dialogHost.dismissSheet(dialog)
-                        onBackingOffered(song)
-                    },
-                )
-            }
         }
     }
 }

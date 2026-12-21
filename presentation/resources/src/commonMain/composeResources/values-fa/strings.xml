@@ -1609,7 +1609,7 @@
     <string name="tab_notice_hidden_instrument">تبلچر %1$s پنهان است</string>
     <string name="song_details_dock_playing">نواختن</string>
     <string name="song_details_dock_tempo">تمپو</string>
-    <string name="song_details_tempo_backing_offer">با همراهی‌ای که از آکوردهای این آهنگ ساخته می‌شود بنوازید.</string>
+    <string name="song_details_backing_offer">با همراهی‌ای که از آکوردهای این آهنگ ساخته می‌شود بنوازید.</string>
     <string name="song_details_overrides_move">انتقال به فایل آهنگ</string>
     <string name="song_details_moved_to_file">به فایل آهنگ منتقل شد</string>
     <string name="song_details_move_undo_gone">فایل آهنگ از آن زمان تغییر کرده است، پس دیگر نمی‌توان این را واگرداند</string>

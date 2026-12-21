@@ -1599,7 +1599,7 @@
     <string name="tab_notice_hidden_instrument">Intavolatura per %1$s nascosta</string>
     <string name="song_details_dock_playing">Esecuzione</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_tempo_backing_offer">Suona insieme a un accompagnamento ricavato dagli accordi della canzone.</string>
+    <string name="song_details_backing_offer">Suona insieme a un accompagnamento ricavato dagli accordi della canzone.</string>
     <string name="song_details_overrides_move">Sposta nel file della canzone</string>
     <string name="song_details_moved_to_file">Spostato nel file della canzone</string>
     <string name="song_details_move_undo_gone">Il file della canzone è cambiato nel frattempo, quindi non si può più annullare</string>

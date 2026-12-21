@@ -347,6 +347,9 @@ private fun writeLibrary(
         putJsonArray("seenWhatsNewVersions") { add(JsonPrimitive(System.getProperty("campfire.screenshots.versionName"))) }
         // Offered in December alone, and a test sees the same songs screen all year.
         put("isChristmasCardDismissed", true)
+        // Closed, as for a returning player: it would stand at the head of every song with chords and no backing, and only
+        // its own test is about it.
+        put("isBackingOfferDismissed", true)
         put("songLayout", songLayout.id)
         put("isSongLayoutChosen", true)
         put("pageTurn", pageTurn.id)

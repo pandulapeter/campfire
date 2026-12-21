@@ -460,6 +460,14 @@ internal class UserPreferencesMappersTest {
     }
 
     @Test
+    fun `the backing offer closed is kept and an older file has it open`() {
+        val preferences = UserPreferencesDocument().toModel().copy(isBackingOfferDismissed = true)
+        val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(preferences.toDocument())).document.toModel()
+        assertTrue(reloaded.isBackingOfferDismissed)
+        assertEquals(false, UserPreferencesDocumentFormat.decode("{}").document.toModel().isBackingOfferDismissed)
+    }
+
+    @Test
     fun `the song editor starts on Visual and its Text survives saving and reloading`() {
         assertEquals(true, UserPreferencesDocumentFormat.decode("{}").document.toModel().isEditorVisualShown)
         val preferences = UserPreferencesDocument().toModel().copy(isEditorVisualShown = false)
