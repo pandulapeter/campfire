@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -32,7 +33,9 @@ import org.jetbrains.compose.resources.painterResource
  * What a [SuggestionCard] says and its presses: what the edit would do ([text]) and the one press that does it or opens
  * its sheet ([action], [onAction]), beside it while the text stands there on one line, else under it: a sentence beside a
  * button as long as itself would wrap to a word or two a line on a phone. Then the button that closes the offer, where it
- * can be closed ([onClose]).
+ * can be closed ([onClose]). The sentence, the button's label, and the close button's icon stand on one keyline,
+ * [textInset] from either edge: the buttons reach [BUTTON_LABEL_INSET] past what they draw, so their row starts that
+ * much nearer the edge.
  */
 @Composable
 internal fun SuggestionContent(
@@ -42,18 +45,19 @@ internal fun SuggestionContent(
     action: String,
     onAction: () -> Unit,
     onClose: (() -> Unit)?,
+    textInset: Dp,
 ) = FlowRow(
     modifier = modifier,
     horizontalArrangement = Arrangement.SpaceBetween,
     itemVerticalAlignment = Alignment.CenterVertically,
 ) {
     Text(
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier = Modifier.padding(horizontal = textInset, vertical = 4.dp),
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = textColor,
     )
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.padding(horizontal = textInset - BUTTON_LABEL_INSET), verticalAlignment = Alignment.CenterVertically) {
         TextButton(onClick = onAction) {
             Text(action)
         }
@@ -64,3 +68,9 @@ internal fun SuggestionContent(
 }
 
 internal val SUGGESTION_MAX_WIDTH = 640.dp
+
+/** How far from a suggestion's edge its words stand where nothing asks for another keyline. */
+internal val SUGGESTION_TEXT_INSET = 16.dp
+
+/** How far inside its own bounds a text button's label and an icon button's icon are drawn. */
+private val BUTTON_LABEL_INSET = 12.dp

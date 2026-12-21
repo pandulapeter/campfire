@@ -29,6 +29,8 @@ import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
  * The card a song opens with where the screen offers a backing made from its chords ([RenderSection.BackingOffer]): a
  * unit of the song's layout like any section, so it is read, paged, and turned with the song in every way of reading
  * it. It says what the song lacks, a backing or the rest of one, and its presses are the screen's ([LocalSongBackingOffer]).
+ * It keeps the keylines of a section on a card: its edge where a header pill's is, hanging into the margin, and its
+ * words on the lyrics' keyline ([CARD_PADDING]).
  * A press on the card beside its buttons is the card's, never a step through the song. No wider than
  * [BACKING_OFFER_MAX_WIDTH], so its sentence never asks the song for a wider column than its lines do.
  */
@@ -46,6 +48,7 @@ internal fun SongBackingOfferCard(
         action = stringResource(Res.string.backing_add),
         onAction = { actions?.onAdd?.invoke() },
         onClose = { actions?.onClose?.invoke() },
+        textInset = CARD_PADDING,
     )
 }
 
