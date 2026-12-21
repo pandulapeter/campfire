@@ -15,6 +15,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import com.pandulapeter.campfire.chordpro.edit.ChordProDirectiveValues
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -112,7 +113,9 @@ fun SongAttachmentsDialog(
         subtitle = songLabel(dialog.song),
         retainHeight = true,
         text = { contentPadding ->
-            HideKeyboardWhenScrolledDown(listState)
+            // Only as the list is dragged: it also scrolls by itself, to bring the row typed into above the keyboard that
+            // row has just raised.
+            HideKeyboardWhenScrolledDown(listState, isEnabled = listState.interactionSource.collectIsDraggedAsState().value)
             val currentRows = removal.shownRowsFor(rows = rows, key = { it.source })
             LazyColumn(
                 modifier = Modifier.bounceScrollableContent(listState).fillMaxWidth().fadingTopEdge(listState, sheetContainerColor()),

@@ -16,7 +16,8 @@
   art do not. Both assignment pickers leave search unfocused at every height.
 - Every typed field has a clear button, and every keyboard action does something (at least hiding the keyboard).
 - **Every list sharing a sheet with a text field hides the keyboard as it starts scrolling down**
-  (`HideKeyboardWhenScrolledDown`). The list screens' own instance stands down under a dialog: in Firefox the keyboard
+  (`HideKeyboardWhenScrolledDown`); one whose rows hold the fields (attachments) only while it is dragged, since it
+  also scrolls by itself to bring a row above the keyboard that row raised. The list screens' own instance stands down under a dialog: in Firefox the keyboard
   shortens the page, the list scrolls to keep the opening card in view, and would put away the keyboard the dialog just
   raised.
 - **New song** reuses Edit song details' fields and order; nonblank optional directives go into the template.
