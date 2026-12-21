@@ -498,6 +498,7 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
 			);
 			name = "Set version from the Gradle properties";
 			outputFileListPaths = (
@@ -517,6 +518,7 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
 			);
 			name = "Set version from the Gradle properties";
 			outputFileListPaths = (
@@ -536,6 +538,7 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
+				"$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)",
 			);
 			name = "Set version from the Gradle properties";
 			outputFileListPaths = (
