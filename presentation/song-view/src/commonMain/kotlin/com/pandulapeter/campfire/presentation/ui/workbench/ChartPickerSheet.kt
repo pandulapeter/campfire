@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.workbench
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
+import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -124,26 +125,28 @@ internal fun ChartPickerSheet(
             contentPadding = contentPadding,
             onTabSelected = { tab = it },
         ) {
-            ChartList(
-                charts = if (tab == ChartPickerTab.PROGRESSIONS) presets else songs,
-                tab = tab,
-                timeSignature = timeSignature,
-                query = query,
-                notation = notation,
-                normalizeForSearch = normalizeForSearch,
-                contentPadding = contentPadding,
-                onPicked = { song ->
-                    if (song.sectionCount < 2) {
-                        take(song, setOf(0))
-                    } else {
-                        // The checklist is a window of its own on Android, so focus moving into it would leave the
-                        // search's keyboard up and the checklist padded above it.
-                        keyboard?.hide()
-                        focusManager.clearFocus()
-                        checking = song
-                    }
-                },
-            )
+            SearchHighlightScope(query = query, normalizeForSearch = normalizeForSearch) {
+                ChartList(
+                    charts = if (tab == ChartPickerTab.PROGRESSIONS) presets else songs,
+                    tab = tab,
+                    timeSignature = timeSignature,
+                    query = query,
+                    notation = notation,
+                    normalizeForSearch = normalizeForSearch,
+                    contentPadding = contentPadding,
+                    onPicked = { song ->
+                        if (song.sectionCount < 2) {
+                            take(song, setOf(0))
+                        } else {
+                            // The checklist is a window of its own on Android, so focus moving into it would leave the
+                            // search's keyboard up and the checklist padded above it.
+                            keyboard?.hide()
+                            focusManager.clearFocus()
+                            checking = song
+                        }
+                    },
+                )
+            }
         }
         checking?.let { song ->
             ChartSectionPickerSheet(
@@ -266,8 +269,8 @@ private fun ChartRow(
     CampfireListItem(
         modifier = modifier.padding(horizontal = DIALOG_CHECKLIST_ROW_INSET),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        headlineContent = { Text(text = song.title, style = nameStyle(song.title)) },
-        supportingContent = { Text(text = supporting, style = nameStyle(song.artist)) },
+        headlineContent = { SearchableText(text = song.title, style = nameStyle(song.title)) },
+        supportingContent = { SearchableText(text = supporting, searched = if (tab == ChartPickerTab.FROM_SONGS) song.artist else "", style = nameStyle(song.artist)) },
         isEnabled = otherMeter == null,
         onClick = { onPicked(song) },
     )

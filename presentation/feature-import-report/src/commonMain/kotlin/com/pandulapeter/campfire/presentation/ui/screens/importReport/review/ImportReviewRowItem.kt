@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.review
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -179,7 +180,7 @@ private fun ImportReviewSongRow(
         onClickLabel = stringResource(Res.string.import_preview_open),
         onClick = onOpenPreview,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        headlineContent = { Text(text = title, style = nameStyle(title)) },
+        headlineContent = { SearchableText(text = title, style = nameStyle(title)) },
         supportingContent = if (description != null || conflictChoice != null) {
             {
                 Column {
@@ -233,7 +234,7 @@ private fun ImportReviewInfoRow(
     onClick = onClick,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     headlineContent = {
-        Text(
+        SearchableText(
             text = row.headline(),
             style = nameStyle(row.headline()),
             maxLines = 1,

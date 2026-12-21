@@ -69,13 +69,16 @@ class SearchState(
      */
     var backProgress by mutableFloatStateOf(0f)
 
+    /** [activeQuery] as it stands, read from snapshot state. */
+    val currentQuery: String get() = if (isOpenSnapshot) textFieldState.text.toString() else ""
+
     /**
      * What the list is actually narrowed by, which is nothing at all while the search is closed. The open state and the
      * text are read in one snapshot, so that reopening never narrows the list by the query it is about to clear: a
      * flow of the one combined with a snapshot flow of the other would see the search open a snapshot apply before it
      * saw the field emptied.
      */
-    val activeQuery: Flow<String> = snapshotFlow { if (isOpenSnapshot) textFieldState.text.toString() else "" }.distinctUntilChanged()
+    val activeQuery: Flow<String> = snapshotFlow { currentQuery }.distinctUntilChanged()
 
     /**
      * Whether the field still owes the latest opening the focus and the keyboard. The field takes it once

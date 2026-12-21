@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport.finished
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
@@ -163,7 +164,7 @@ private fun ImportReportRowItem(
     onClick = onClick,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     headlineContent = {
-        Text(
+        SearchableText(
             text = row.title ?: row.fileName,
             style = nameStyle(row.title ?: row.fileName),
             maxLines = 1,
@@ -179,8 +180,9 @@ private fun ImportReportRowItem(
         },
     ).takeIf { it.isNotEmpty() }?.let { lines ->
         {
-            Text(
+            SearchableText(
                 text = lines.joinIsolated(" · "),
+                searched = row.subtitle.orEmpty(),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

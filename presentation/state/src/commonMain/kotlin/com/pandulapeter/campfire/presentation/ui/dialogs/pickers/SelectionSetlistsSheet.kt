@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.pickers
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SetlistDetailsDialog
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
@@ -129,23 +130,25 @@ fun SelectionSetlistsSheet(
                 ) { setlist ->
                     val held = heldOf(heldWhenTapped, setlist, selectionSet)
                     val addedHere = added[setlist.fileName].orEmpty()
-                    CheckboxListItem(
-                        modifier = listItemAnimation(listState),
-                        title = setlist.title,
-                        state = boxStates[setlist.fileName] ?: stateOf(setlist),
-                        isEnabled = !setlist.isArchived && held.size < selection.size,
-                        onClick = {
-                            heldWhenTapped = withHeldRecorded(heldWhenTapped, setlist, selectionSet)
-                            val heldHere = heldWhenTapped.getValue(setlist.fileName)
-                            if (addedHere.isEmpty()) {
-                                setlistsController.addSongsToSetlist(songFileNames = selection, setlistFileName = setlist.fileName)
-                                added = added + (setlist.fileName to selection.filterNot { it in heldHere }.toSet())
-                            } else {
-                                setlistsController.takeSongsOutOfSetlist(songFileNames = addedHere, setlistFileName = setlist.fileName)
-                                added = added - setlist.fileName
-                            }
-                        },
-                    )
+                    SearchHighlightScope(query = query, normalizeForSearch = songRenderer::normalizeForSearch) {
+                        CheckboxListItem(
+                            modifier = listItemAnimation(listState),
+                            title = setlist.title,
+                            state = boxStates[setlist.fileName] ?: stateOf(setlist),
+                            isEnabled = !setlist.isArchived && held.size < selection.size,
+                            onClick = {
+                                heldWhenTapped = withHeldRecorded(heldWhenTapped, setlist, selectionSet)
+                                val heldHere = heldWhenTapped.getValue(setlist.fileName)
+                                if (addedHere.isEmpty()) {
+                                    setlistsController.addSongsToSetlist(songFileNames = selection, setlistFileName = setlist.fileName)
+                                    added = added + (setlist.fileName to selection.filterNot { it in heldHere }.toSet())
+                                } else {
+                                    setlistsController.takeSongsOutOfSetlist(songFileNames = addedHere, setlistFileName = setlist.fileName)
+                                    added = added - setlist.fileName
+                                }
+                            },
+                        )
+                    }
                 }
                 item(key = "new_setlist") {
                     ActionListItem(

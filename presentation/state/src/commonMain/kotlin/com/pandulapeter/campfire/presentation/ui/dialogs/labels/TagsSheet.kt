@@ -9,6 +9,9 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
+import com.pandulapeter.campfire.presentation.ui.components.labels.TagColor
+import androidx.compose.ui.state.ToggleableState
+import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import androidx.compose.material3.LocalTextStyle
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
@@ -207,18 +210,14 @@ internal fun TagsSheet(
                             listState = listState,
                             horizontalInset = DIALOG_CHECKLIST_ROW_INSET,
                         ) { tag ->
-                            CheckboxListItem(
+                            TagRow(
                                 modifier = listItemAnimation(listState),
-                                title = tag,
+                                tag = tag,
                                 state = draft.stateOf(tag.lowercase()),
-                                horizontalInset = DIALOG_CHECKLIST_ROW_INSET,
-                                trailingContent = {
-                                    TagColorButton(
-                                        tag = tag,
-                                        color = tagColorOf(tagColors, tag),
-                                        onColorSelected = { preferencesController.setTagColor(tag, it?.id) },
-                                    )
-                                },
+                                color = tagColorOf(tagColors, tag),
+                                query = query,
+                                normalizeForSearch = songRenderer::normalizeForSearch,
+                                onColorSelected = { preferencesController.setTagColor(tag, it?.id) },
                                 onClick = { tag.lowercase().let { key -> change(draft.toggled(key), key, spellings) } },
                             )
                         }
@@ -227,6 +226,28 @@ internal fun TagsSheet(
             }
         },
         confirmButton = {},
+    )
+}
+
+/** One tag of the sheet, with its color's button at its end. */
+@Composable
+private fun TagRow(
+    modifier: Modifier,
+    tag: String,
+    state: ToggleableState,
+    color: TagColor?,
+    query: String,
+    normalizeForSearch: (String) -> String,
+    onColorSelected: (TagColor?) -> Unit,
+    onClick: () -> Unit,
+) = SearchHighlightScope(query = query, normalizeForSearch = normalizeForSearch) {
+    CheckboxListItem(
+        modifier = modifier,
+        title = tag,
+        state = state,
+        horizontalInset = DIALOG_CHECKLIST_ROW_INSET,
+        trailingContent = { TagColorButton(tag = tag, color = color, onColorSelected = onColorSelected) },
+        onClick = onClick,
     )
 }
 

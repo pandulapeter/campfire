@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.controls.SelectableChip
 import com.pandulapeter.campfire.presentation.ui.components.labels.TAG_GAP
@@ -86,7 +87,7 @@ fun CountedFilterChip(
                 )
             }
         }
-        Text(
+        SearchableText(
             modifier = Modifier.widthIn(max = maxLabelWidth),
             text = label,
             style = nameStyle(label, MaterialTheme.typography.labelLarge),

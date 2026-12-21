@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.checklist
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.CampfireListItem
 import com.pandulapeter.campfire.presentation.ui.components.coverArt.CoverArtImage
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
  *   dimmed, showing what it holds.
  * @param coverArtUrl The song's cover, drawn as a small thumbnail at the end of the row, after the text rather than
  *   before it, where the checkbox already is.
+ * @param isDescriptionSearched Whether the search of the list looks at the [description] too, as it does at every title.
  */
 @Composable
 fun CheckboxListItem(
@@ -49,6 +50,7 @@ fun CheckboxListItem(
     isEnabled: Boolean = true,
     horizontalInset: Dp = 0.dp,
     coverArtUrl: String? = null,
+    isDescriptionSearched: Boolean = false,
     onCheckedChange: (Boolean) -> Unit,
 ) = CheckboxListItem(
     modifier = modifier,
@@ -58,6 +60,7 @@ fun CheckboxListItem(
     isEnabled = isEnabled,
     horizontalInset = horizontalInset,
     coverArtUrl = coverArtUrl,
+    isDescriptionSearched = isDescriptionSearched,
     onClick = { onCheckedChange(!isChecked) },
 )
 
@@ -81,6 +84,7 @@ fun CheckboxListItem(
     isEnabled: Boolean = true,
     horizontalInset: Dp = 0.dp,
     coverArtUrl: String? = null,
+    isDescriptionSearched: Boolean = false,
     trailingContent: (@Composable () -> Unit)? = null,
     supportingControl: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
@@ -92,11 +96,11 @@ fun CheckboxListItem(
             role = Role.Checkbox
         },
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    headlineContent = { Text(text = title, style = nameStyle(title)) },
+    headlineContent = { SearchableText(text = title, style = nameStyle(title)) },
     supportingContent = if (description != null || supportingControl != null) {
         {
             Column {
-                description?.let { CrossfadedText(text = it) }
+                description?.let { CrossfadedText(text = it, isSearched = isDescriptionSearched) }
                 supportingControl?.invoke()
             }
         }

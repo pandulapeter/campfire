@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.labels
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import androidx.compose.material3.LocalTextStyle
 import com.pandulapeter.campfire.presentation.ui.components.forSingleLineField
 import com.pandulapeter.campfire.presentation.ui.songInfo.label
@@ -184,18 +185,20 @@ internal fun LanguagesSheet(
                             listState = listState,
                             horizontalInset = DIALOG_CHECKLIST_ROW_INSET,
                         ) { language ->
-                            CheckboxListItem(
-                                modifier = listItemAnimation(listState),
-                                title = language.label,
-                                // The code is under the name, and is the name itself where there is none to put above it.
-                                description = language.name?.let { language.code.uppercase() },
-                                state = draft.stateOf(language.code),
-                                horizontalInset = DIALOG_CHECKLIST_ROW_INSET,
-                                onClick = {
-                                    draft = draft.toggled(language.code)
-                                    onChange(draft, language.code)
-                                },
-                            )
+                            SearchHighlightScope(query = query, normalizeForSearch = songRenderer::normalizeForSearch) {
+                                CheckboxListItem(
+                                    modifier = listItemAnimation(listState),
+                                    title = language.label,
+                                    // The code is under the name, and is the name itself where there is none to put above it.
+                                    description = language.name?.let { language.code.uppercase() },
+                                    state = draft.stateOf(language.code),
+                                    horizontalInset = DIALOG_CHECKLIST_ROW_INSET,
+                                    onClick = {
+                                        draft = draft.toggled(language.code)
+                                        onChange(draft, language.code)
+                                    },
+                                )
+                            }
                         }
                     }
                 }

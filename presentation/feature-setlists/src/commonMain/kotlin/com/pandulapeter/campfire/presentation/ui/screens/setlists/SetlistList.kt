@@ -9,6 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.components.list.ListTopFade
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import com.pandulapeter.campfire.presentation.ui.components.NoSearchHighlight
+import com.pandulapeter.campfire.presentation.ui.components.rememberSearchHighlight
+import com.pandulapeter.campfire.presentation.ui.components.LocalSearchHighlight
 import androidx.compose.runtime.CompositionLocalProvider
 import com.pandulapeter.campfire.presentation.ui.components.list.listItemTrailingKeylineAdjustment
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalListItemTrailingKeylineAdjustment
@@ -215,7 +220,7 @@ internal fun SetlistList(
         { scrollerColumn.width() + contentPadding.calculateEndPadding(layoutDirection) }
     }
     val trailingKeylineAdjustment = remember(scrollerColumn) { { listItemTrailingKeylineAdjustment(scrollerColumn.width()) } }
-    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade) {
+    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade, LocalSearchHighlight provides rememberSearchHighlight(setlistsController.setlistsSearch, songRenderer::normalizeForSearch)) {
         Box(modifier = modifier) {
             LazyVerticalGrid(
                 columns = ListColumns(columnCount),
@@ -324,18 +329,13 @@ internal fun SetlistList(
                     }
                 }
                 if (narrowedSetlistFileName == null && setlists.any { it.isArchived }) {
-                    item(
-                        key = "show_archived_setlists",
-                        span = { GridItemSpan(maxLineSpan) },
-                        contentType = "setlist_archive_toggle",
-                    ) {
-                        CheckboxListItem(
-                            modifier = listItemAnimation(listState, hasLoadedLibrary).fadingUnderListTop(topFade).fillMaxWidth(),
-                            title = stringResource(Res.string.setlists_show_archived),
-                            isChecked = userPreferences?.shouldShowArchivedSetlists == true,
-                            onCheckedChange = setlistsController::setShouldShowArchivedSetlists,
-                        )
-                    }
+                    archivedSetlistsToggle(
+                        isChecked = userPreferences?.shouldShowArchivedSetlists == true,
+                        onCheckedChange = setlistsController::setShouldShowArchivedSetlists,
+                        listState = listState,
+                        hasLoadedLibrary = hasLoadedLibrary,
+                        topFade = topFade,
+                    )
                 }
             }
             // The visual copy can pass above the grid's clipped viewport, under the transparent app bar, as it fades away.
@@ -366,6 +366,28 @@ internal fun SetlistList(
                 column = scrollerColumn,
             )
         }
+    }
+}
+
+/** The switch at the end of the list, which the search does not look at. */
+private fun LazyGridScope.archivedSetlistsToggle(
+    isChecked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    listState: LazyGridState,
+    hasLoadedLibrary: Boolean,
+    topFade: ListTopFade,
+) = item(
+    key = "show_archived_setlists",
+    span = { GridItemSpan(maxLineSpan) },
+    contentType = "setlist_archive_toggle",
+) {
+    CompositionLocalProvider(LocalSearchHighlight provides NoSearchHighlight) {
+        CheckboxListItem(
+            modifier = listItemAnimation(listState, hasLoadedLibrary).fadingUnderListTop(topFade).fillMaxWidth(),
+            title = stringResource(Res.string.setlists_show_archived),
+            isChecked = isChecked,
+            onCheckedChange = onCheckedChange,
+        )
     }
 }
 

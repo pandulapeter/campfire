@@ -13,22 +13,24 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
  * A line of a list item that a choice made on the screen rewrites, such as what a name already taken will become, so
  * that the new text crossfades in and the row grows or shrinks to it rather than jumping. Styled by the slot it is in.
+ *
+ * @param isSearched Whether the search of the list the item is in looks at the text ([SearchableText]).
  */
 @Composable
 fun CrossfadedText(
     modifier: Modifier = Modifier,
     text: String,
+    isSearched: Boolean = false,
 ) = AnimatedContent(
     modifier = modifier,
     targetState = text,
     transitionSpec = { fadeIn() togetherWith fadeOut() },
 ) {
-    Text(text = it, style = nameStyle(it))
+    SearchableText(text = it, searched = if (isSearched) it else "", style = nameStyle(it))
 }

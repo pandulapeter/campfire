@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import androidx.compose.animation.AnimatedVisibility
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -131,7 +131,7 @@ internal fun SetlistSummary(
             SummaryLabel(text = runningTime, mark = IconLabelMark.DURATION, hasDescription = hasDescription, onClick = null)
         }
         if (description.isNotBlank()) {
-            Text(
+            SearchableText(
                 // Capped where a wide window would otherwise run a line across every column of cards, too long to read.
                 modifier = Modifier
                     .graphicsLayer { alpha = descriptionAlpha() }

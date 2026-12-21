@@ -94,6 +94,7 @@ internal fun SongLabels(
                 onClick = onTagClicked?.let { { it(tag) } },
                 leadingIcon = tagPainter,
                 leadingIconFill = tagColor(tag)?.color() ?: Color.Unspecified,
+                isSearched = true,
             )
         }
         // Each kind of label carries the mark the song details card and the overflow menu give it: without them a pill

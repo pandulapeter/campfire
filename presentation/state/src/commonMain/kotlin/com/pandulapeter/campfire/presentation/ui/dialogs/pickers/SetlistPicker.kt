@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.pickers
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.songLabel
 import com.pandulapeter.campfire.presentation.ui.dialogs.forms.SetlistDetailsDialog
@@ -112,19 +113,21 @@ fun SetlistPicker(
                     key = { it.fileName },
                     listState = listState,
                 ) { setlist ->
-                    CheckboxListItem(
-                        modifier = listItemAnimation(listState),
-                        title = setlist.title,
-                        isChecked = setlist.entries.any { it.songFileName == dialog.song.fileName },
-                        isEnabled = !setlist.isArchived && setlist.fileName != dialog.setlistFileName,
-                        onCheckedChange = { isChecked ->
-                            if (isChecked) {
-                                setlistsController.addSongToSetlist(songFileName = dialog.song.fileName, setlistFileName = setlist.fileName)
-                            } else {
-                                setlistsController.removeSongFromSetlist(songFileName = dialog.song.fileName, setlistFileName = setlist.fileName)
-                            }
-                        },
-                    )
+                    SearchHighlightScope(query = query, normalizeForSearch = songRenderer::normalizeForSearch) {
+                        CheckboxListItem(
+                            modifier = listItemAnimation(listState),
+                            title = setlist.title,
+                            isChecked = setlist.entries.any { it.songFileName == dialog.song.fileName },
+                            isEnabled = !setlist.isArchived && setlist.fileName != dialog.setlistFileName,
+                            onCheckedChange = { isChecked ->
+                                if (isChecked) {
+                                    setlistsController.addSongToSetlist(songFileName = dialog.song.fileName, setlistFileName = setlist.fileName)
+                                } else {
+                                    setlistsController.removeSongFromSetlist(songFileName = dialog.song.fileName, setlistFileName = setlist.fileName)
+                                }
+                            },
+                        )
+                    }
                 }
                 item(key = "new_setlist") {
                     ActionListItem(

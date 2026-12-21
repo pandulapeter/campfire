@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.stylePicker
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -229,20 +230,22 @@ private fun BottomSheetContentScope.StylePickerContent(
             )
         },
     ) {
-        StylePickerList(
-            choices = choices,
-            tab = tab,
-            query = query,
-            normalizeForSearch = normalizeForSearch,
-            played = played,
-            origin = origin,
-            timeSignature = timeSignature,
-            songsStyle = songsStyle,
-            onFromScratch = onFromScratch,
-            libraryStyles = libraryStyles,
-            onPicked = onPicked,
-            close = sheet::close,
-        )
+        SearchHighlightScope(query = query, normalizeForSearch = normalizeForSearch) {
+            StylePickerList(
+                choices = choices,
+                tab = tab,
+                query = query,
+                normalizeForSearch = normalizeForSearch,
+                played = played,
+                origin = origin,
+                timeSignature = timeSignature,
+                songsStyle = songsStyle,
+                onFromScratch = onFromScratch,
+                libraryStyles = libraryStyles,
+                onPicked = onPicked,
+                close = sheet::close,
+            )
+        }
     }
 }
 

@@ -44,6 +44,10 @@ The shared building blocks of the screens; subpackages with something to say hav
   the header's `BottomSheetConfirmButton` (library deletion opts out), nothing while disabled or closing. Keys travel
   only along the focus path, so each surface takes focus with a bare focus target as it opens — a sheet a frame in and
   only if nothing has focus yet, so a form's first field keeps the caret. The key is always consumed.
+- **What a search looks at is a `SearchableText`** in every list it narrows, marked through `LocalSearchHighlight` by
+  the search's own folding; what it does not look at (a language pill, a count, a switch) is never marked. Only colors
+  change, never the weight, so no line moves as a letter is typed; the local holds state, so a letter never recomposes
+  the list. The Chords and Scales searches read music, not text, and mark nothing.
 - **`AddressTextField`**: an address is pasted over, not edited, so the field selects all of it on every focus, a tap
   included (the tap's caret arriving with the focus is dropped; later ones go through).
 - **`DelayedLoadingIndicator`** (song details, editor, export): fades in after 300 ms, since one local file is nearly

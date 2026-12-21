@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.importReport
 
+import androidx.compose.runtime.State
+import com.pandulapeter.campfire.presentation.ui.components.rememberSearchHighlight
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.finishedHeader
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.foldedOnce
 import com.pandulapeter.campfire.presentation.ui.screens.importReport.finished.importReportSections
@@ -122,10 +124,8 @@ fun ImportReportScreen(
     // Narrowed rather than taken apart, so that the keyboard of the search field lays the list out again as it slides
     // instead of recomposing the screen on every frame of it.
     val listPadding = contentPadding.only(bottom = true, extraBottom = FLOATING_BUTTON_CLEARANCE)
-    val ime = WindowInsets.ime
-    val density = LocalDensity.current
-    // Derived, so that the screen recomposes as the keyboard comes and goes rather than on every frame it slides.
-    val isKeyboardVisible by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    val isKeyboardVisible by rememberIsKeyboardVisible()
+    val searchHighlight = rememberSearchHighlight(searchState, normalizeForSearch)
     Column(Modifier.fillMaxSize()) {
         ImportReportTopAppBar(
             title = shown.title(progress),
@@ -169,6 +169,7 @@ fun ImportReportScreen(
                     is ImportReport.Review -> ReportList(
                         contentPadding = listPadding,
                         searchFieldIndex = REVIEW_HEADER_ITEM_COUNT.takeIf { reviewSections.isNotEmpty() },
+                        searchHighlight = searchHighlight,
                     ) { listState ->
                         reviewHeader(
                             plan = stage.plan,
@@ -201,6 +202,7 @@ fun ImportReportScreen(
                     is ImportReport.Finished -> ReportList(
                         contentPadding = listPadding,
                         searchFieldIndex = FINISHED_HEADER_ITEM_COUNT.takeIf { resultSections.isNotEmpty() },
+                        searchHighlight = searchHighlight,
                     ) { listState ->
                         finishedHeader(result = stage.result, warning = warning)
                         if (resultSections.isNotEmpty()) searchField(searchState = searchState, listState = listState, index = FINISHED_HEADER_ITEM_COUNT)
@@ -229,6 +231,14 @@ fun ImportReportScreen(
             )
         }
     }
+}
+
+/** Derived, so that the screen recomposes as the keyboard comes and goes rather than on every frame it slides. */
+@Composable
+private fun rememberIsKeyboardVisible(): State<Boolean> {
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    return remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
 }
 
 @Composable

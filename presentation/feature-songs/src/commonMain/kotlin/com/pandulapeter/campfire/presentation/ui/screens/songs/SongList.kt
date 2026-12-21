@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.presentation.ui.components.rememberSearchHighlight
+import com.pandulapeter.campfire.presentation.ui.components.LocalSearchHighlight
 import androidx.compose.runtime.CompositionLocalProvider
 import com.pandulapeter.campfire.presentation.ui.components.checklist.checklistHeading
 import com.pandulapeter.campfire.presentation.ui.components.checklist.hiddenCountOf
@@ -249,7 +251,7 @@ internal fun SongList(
             clipboardReader = clipboardReader,
         )
     }
-    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade) {
+    CompositionLocalProvider(LocalListItemTrailingKeylineAdjustment provides trailingKeylineAdjustment, LocalListTopFade provides topFade, LocalSearchHighlight provides rememberSearchHighlight(songListState.songsSearch, songRenderer::normalizeForSearch)) {
         Box(modifier = modifier) {
             LazyVerticalGrid(
                 columns = ListColumns(columnCount),

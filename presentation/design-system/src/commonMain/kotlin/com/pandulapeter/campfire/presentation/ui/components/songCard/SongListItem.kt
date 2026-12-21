@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songCard
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.labels.LabelsOnEverySong
 import com.pandulapeter.campfire.presentation.ui.components.actions.SongActions
@@ -34,7 +35,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -238,7 +238,7 @@ private fun SongCardArtist(
         exit = fadeOut(tween(durationMillis = 100)) +
             shrinkVertically(searchTravelSpec(visibilityThreshold = IntSize.VisibilityThreshold)),
     ) {
-        Text(
+        SearchableText(
             text = artist,
             style = nameStyle(artist),
             maxLines = 1,
@@ -269,7 +269,7 @@ private fun chordsNoteOf(song: Song, key: String?) = when {
 
 /** The line of the lyrics a search found the song by, in the style of the details it stands in place of. */
 @Composable
-private fun SongCardLyrics(excerpt: String) = Text(
+private fun SongCardLyrics(excerpt: String) = SearchableText(
     text = excerpt,
     style = nameStyle(excerpt, MaterialTheme.typography.labelMedium),
     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -9,6 +9,8 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.pickers
 
+import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.dialogs.sheet.CampfireBottomSheet
 import androidx.compose.foundation.layout.Arrangement
@@ -148,12 +150,10 @@ fun SongPicker(
             refreshKey = refreshKey,
             contents = matches,
             checklistLayout = remember(matches, songOrder) { songOrder.layout(matches) { it.song.fileName } },
-            noResultsText = when {
-                // Reached from an empty setlist's "Choose songs" in an empty library, which the setlists screen lists as well.
-                songs.isEmpty() -> stringResource(Res.string.songs_empty_title)
-                matches.isEmpty() && (query.isNotBlank() || isFiltered) && lyrics.isAnswered -> stringResource(Res.string.songs_no_search_results)
-                else -> null
-            },
+            noResultsText = noSongsTextOf(
+                isLibraryEmpty = songs.isEmpty(),
+                isNothingFound = matches.isEmpty() && (query.isNotBlank() || isFiltered) && lyrics.isAnswered,
+            ),
             revealRowsKey = query.takeIf { it.isNotBlank() },
             header = if (filters.tags.isEmpty() && filters.languages.isEmpty()) null else {
                 {
@@ -181,12 +181,14 @@ fun SongPicker(
                 listState = listState,
             ) { pickableSong ->
                 val fileName = pickableSong.song.fileName
-                CheckboxListItem(
+                SongPickerRow(
                     modifier = listItemAnimation(listState),
-                    title = pickableSong.song.title,
-                    description = lyrics.matches[fileName]?.excerpt ?: pickableSong.song.artist.ifBlank { null },
+                    song = pickableSong.song,
+                    lyricsExcerpt = lyrics.matches[fileName]?.excerpt,
+                    query = query,
+                    normalizeForSearch = songRenderer::normalizeForSearch,
                     isChecked = fileName in selectedSongFileNames,
-                    coverArtUrl = pickableSong.song.coverArtUrl?.takeIf { userPreferences?.isCoverArtEnabled == true },
+                    isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true,
                     onCheckedChange = { isChecked ->
                         selectedSongFileNames = if (isChecked) selectedSongFileNames + fileName else selectedSongFileNames - fileName
                         setSetlistSong(setlist.fileName, fileName, isChecked)
@@ -195,6 +197,38 @@ fun SongPicker(
             }
         }
     }
+}
+
+/** What the list says in place of its songs, null while it has any or is still being searched. */
+@Composable
+private fun noSongsTextOf(isLibraryEmpty: Boolean, isNothingFound: Boolean) = when {
+    // Reached from an empty setlist's "Choose songs" in an empty library, which the setlists screen lists as well.
+    isLibraryEmpty -> stringResource(Res.string.songs_empty_title)
+    isNothingFound -> stringResource(Res.string.songs_no_search_results)
+    else -> null
+}
+
+/** One song of the list: its title over its artist, or over the line a search found it by where its name is not. */
+@Composable
+private fun SongPickerRow(
+    modifier: Modifier,
+    song: Song,
+    lyricsExcerpt: String?,
+    query: String,
+    normalizeForSearch: (String) -> String,
+    isChecked: Boolean,
+    isCoverArtEnabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) = SearchHighlightScope(query = query, normalizeForSearch = normalizeForSearch) {
+    CheckboxListItem(
+        modifier = modifier,
+        title = song.title,
+        description = lyricsExcerpt ?: song.artist.ifBlank { null },
+        isDescriptionSearched = true,
+        isChecked = isChecked,
+        coverArtUrl = song.coverArtUrl?.takeIf { isCoverArtEnabled },
+        onCheckedChange = onCheckedChange,
+    )
 }
 
 /**

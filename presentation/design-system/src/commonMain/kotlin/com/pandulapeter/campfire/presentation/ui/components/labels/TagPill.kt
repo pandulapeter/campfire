@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.labels
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.scaled
 import com.pandulapeter.campfire.presentation.ui.components.list.SectionHeader
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
  *   for a language, which has no color.
  * @param fontScale The song details' zoom, which the pills of its info card follow along with the lyrics; the text, the
  *   mark and the widest a pill may grow scale together, so that a zoomed tag is not ellipsized sooner than at rest.
+ * @param isSearched Whether the search of the list the pill is in looks at it ([SearchableText]).
  */
 @Composable
 fun TagPill(
@@ -57,6 +58,7 @@ fun TagPill(
     leadingIcon: Painter? = null,
     leadingIconFill: Color = Color.Unspecified,
     fontScale: Float = 1f,
+    isSearched: Boolean = false,
 ) {
     val contentColor = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     val containerColor = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
@@ -81,9 +83,10 @@ fun TagPill(
                     fill = leadingIconFill,
                 )
             }
-            Text(
+            SearchableText(
                 modifier = Modifier.weight(1f, fill = false).padding(vertical = TAG_TEXT_PADDING),
                 text = text,
+                searched = if (isSearched) text else "",
                 style = nameStyle(text, textStyle),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

@@ -11,7 +11,6 @@ package com.pandulapeter.campfire.presentation.ui.components
 
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,8 +27,8 @@ fun RadioListItem(
 ) = CampfireListItem(
     modifier = modifier,
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    headlineContent = { Text(title) },
-    supportingContent = description?.let { { Text(it) } },
+    headlineContent = { SearchableText(text = title) },
+    supportingContent = description?.let { { SearchableText(text = it) } },
     leadingContent = { RadioButton(selected = isSelected, enabled = isEnabled, onClick = null) },
     trailingContent = trailingContent,
     isEnabled = isEnabled,

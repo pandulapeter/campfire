@@ -86,7 +86,7 @@ internal fun MissingSongListItem(
         numberDigits = indexDigits,
         actions = actions,
         headlineContent = {
-            ListItemHeadline(title = songFileName)
+            ListItemHeadline(title = songFileName, isSearched = false)
         },
         supportingContent = {
             Text(

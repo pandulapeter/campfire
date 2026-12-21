@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.list
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.appBar.LIST_APP_BAR_HEIGHT
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -162,7 +162,7 @@ fun SectionHeader(
                 Column(
                     modifier = Modifier.weight(1f, fill = false),
                 ) {
-                    Text(
+                    SearchableText(
                         modifier = Modifier.semantics { heading() },
                         text = text,
                         // The settings screen's tab labels, the other thing that stands at the top of a top level screen.

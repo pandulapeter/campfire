@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -33,5 +34,16 @@ internal class LyricsSearchTest {
         waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("discouraging word", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         onNode(hasText("Home on the Range", substring = true) and hasClickAction()).assertExists()
         onNode(hasText(RISING_SUN_TITLE) and hasClickAction()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `what a search looks for is marked in the titles it finds until the search closes`() = runAppTest {
+        fun marked() = onNode(hasText(RISING_SUN_TITLE) and hasClickAction()).fetchSemanticsNode().config[SemanticsProperties.Text]
+            .flatMap { text -> text.spanStyles.map { text.text.substring(it.start, it.end) } }
+        tap(hasContentDescription(string(Res.string.songs_search)) and hasClickAction())
+        onNode(hasSetTextAction()).performTextInput("rising s")
+        waitUntil(timeoutMillis = 10_000) { marked() == listOf("Rising S") }
+        pressBack()
+        waitUntil(timeoutMillis = 10_000) { marked().isEmpty() }
     }
 }

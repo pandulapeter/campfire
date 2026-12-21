@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.presentation.ui.components.labels.orderedBy
 import androidx.compose.runtime.Composable
@@ -112,11 +113,13 @@ internal fun TagFilters(
         isPinned = isPinned,
         onExpandedChanged = { isExpanded = it },
     ) { tag ->
-        TagFilterChip(
-            tag = tag,
-            isSelected = tagKey(tag.name) in selected,
-            onClick = { onTagClicked(tag.name) },
-        )
+        SearchHighlightScope(query = searchQuery, normalizeForSearch = normalizeForSearch) {
+            TagFilterChip(
+                tag = tag,
+                isSelected = tagKey(tag.name) in selected,
+                onClick = { onTagClicked(tag.name) },
+            )
+        }
     }
     FilterSearchEmptyState(
         isVisible = isVisible && shownTags.isEmpty(),

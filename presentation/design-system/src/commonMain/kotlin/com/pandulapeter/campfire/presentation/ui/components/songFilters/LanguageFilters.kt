@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songFilters
 
+import com.pandulapeter.campfire.presentation.ui.components.SearchHighlightScope
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.presentation.ui.components.labels.languageName
 import com.pandulapeter.campfire.presentation.ui.components.labels.orderedBy
@@ -113,11 +114,13 @@ internal fun LanguageFilters(
         isPinned = isPinned,
         onExpandedChanged = { isExpanded = it },
     ) { language ->
-        LanguageFilterChip(
-            language = language,
-            isSelected = language.code in selectedLanguages,
-            onClick = { onLanguageClicked(language.code) },
-        )
+        SearchHighlightScope(query = searchQuery, normalizeForSearch = normalizeForSearch) {
+            LanguageFilterChip(
+                language = language,
+                isSelected = language.code in selectedLanguages,
+                onClick = { onLanguageClicked(language.code) },
+            )
+        }
     }
     FilterSearchEmptyState(
         isVisible = isVisible && shownLanguages.isEmpty(),
