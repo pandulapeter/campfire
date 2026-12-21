@@ -152,9 +152,17 @@ class GridBarsTest {
     }
 
     @Test
-    fun `a two-beat bar is half as wide as a four-beat one`() {
+    fun `a bar written in two cells is as wide as one written in four`() {
         val placed = layout("| C . . . | D . |").placeLine(0, Float.POSITIVE_INFINITY)
-        assertEquals(placed.bars[0].width, placed.bars[1].width * 2, absoluteTolerance = 0.001f)
+        assertEquals(placed.bars[0].width, placed.bars[1].width, absoluteTolerance = 0.001f)
+    }
+
+    @Test
+    fun `every bar of a run is as wide as its widest on whichever line that stands`() {
+        val layout = layout("| C . . . | Cmaj7#11 . . . | D . . . |", "| Am . . . | E . . . |")
+        val widths = (0..1).flatMap { line -> layout.placeLine(line, Float.POSITIVE_INFINITY).bars.map { it.width } }
+        assertEquals(1, widths.distinct().size)
+        assertTrue(widths.first() >= "Cmaj7#11".length)
     }
 
     @Test

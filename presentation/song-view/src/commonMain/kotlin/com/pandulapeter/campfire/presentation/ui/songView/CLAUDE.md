@@ -40,7 +40,8 @@ it draws, `grid/` places it.
 - A staff's dashes and bar lines are strokes under its text (the PDF rules the same). Tablature is engraved at
   abc2svg's tab staff sizes, so it reads as one engraving with the sheet music. Preformatted runs stay monospaced.
 - **Grids are drawn as bars**, for the screen and the PDF alike, from the bars a backing plays: `%` and `%%` kept as
-  signs (a file writing one means it); a run too wide breaks every line after the same bar. Read aloud as chords and
+  signs (a file writing one means it); every bar of a run is as wide as its widest, whatever rows that costs (the
+  owner's: a wider bar reads as a longer one), and a run too wide breaks every line after the same bar. Read aloud as chords and
   beats, never bar characters. A drawn bar is the heard one with the same grid environment, line, and bar index.
 - **A hidden grid is never drawn** (screen and PDF), and a section of nothing else goes with its heading; the backing
   reads it from the song as built.

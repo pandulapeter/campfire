@@ -60,11 +60,13 @@ internal data class GridMetrics(
 
 /**
  * The measured columns of one run of grid lines, which every line of it is placed by ([placeLine]) at whatever width it
- * is given: a column is as wide as the widest bar standing in it on any line, so that bars line up across the lines,
- * and the run's margin labels stand in a column of their own before them.
+ * is given: every bar is as wide as the widest bar of the run, so that the bars are as long to the eye as they are in
+ * time and line up across the lines, whatever rows that costs; the run's margin labels stand in a column of their own
+ * before them.
  *
- * A bar is as wide as its segments, each as wide as its beats or, where its name is wider, the name and its padding; a bar
- * narrower than its column gives the extra to its segments by their beats, so that a beat keeps one width along a bar.
+ * A bar needs the width of its segments, each as wide as its beats or, where its name is wider, the name and its padding; a
+ * bar that needs less than the run's widest gives the extra to its segments by their beats, so that a beat keeps one width
+ * along a bar.
  * [labelWidth] measures what a segment's name or sign is drawn as ([gridSegmentLabel]), [textWidth] a margin label or a
  * trailing text.
  */
@@ -76,9 +78,7 @@ internal class GridBarLayout(
 ) {
     private val naturalWidths = lines.map { line -> line.bars.map { bar -> bar.naturalWidth() } }
 
-    val columnWidths: List<Float> = (0 until (lines.maxOfOrNull { it.bars.size } ?: 0)).map { index ->
-        naturalWidths.maxOf { it.getOrNull(index) ?: 0f }
-    }
+    val columnWidths: List<Float> = List(lines.maxOfOrNull { it.bars.size } ?: 0) { naturalWidths.maxOf { it.maxOrNull() ?: 0f } }
 
     /** Where the bars start: after the widest margin label of the run, or at the start where no line has one. */
     val barsStart = lines.mapNotNull { it.margin }.maxOfOrNull { textWidth(it) + metrics.marginGap } ?: 0f
