@@ -191,6 +191,12 @@ class SongPlaybackTest {
     }
 
     @Test
+    fun `the same capo is fingered above on a guitar and not on a keyboard`() {
+        assertEquals(2, testPreferences().copy(instrument = UserPreferences.Instrument.GUITAR).shapeCapoOf(2))
+        assertEquals(0, testPreferences().copy(instrument = UserPreferences.Instrument.KEYBOARD).shapeCapoOf(2))
+    }
+
+    @Test
     fun `only the keyboard plays without a capo`() {
         assertTrue(testPreferences().copy(instrument = UserPreferences.Instrument.KEYBOARD).playsWithoutCapo)
         UserPreferences.Instrument.entries.filter { it != UserPreferences.Instrument.KEYBOARD }.forEach {

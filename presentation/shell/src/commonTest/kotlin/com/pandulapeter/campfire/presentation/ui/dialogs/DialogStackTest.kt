@@ -88,6 +88,15 @@ class DialogStackTest {
     }
 
     @Test
+    fun `the instrument’s choices stack over a scale and take each other’s place there`() {
+        val scale = DialogType.Scale(scaleId = "mixolydian", rootName = "C", hasInstrumentPill = true)
+        listOf(DialogType.Instrument, DialogType.Tuning).forEach { choice ->
+            assertEquals(listOf(scale), nextUnderlyingDialogs(openDialogs = listOf(scale), next = choice))
+        }
+        assertEquals(listOf(scale), nextUnderlyingDialogs(openDialogs = listOf(scale, DialogType.Instrument), next = DialogType.Tuning))
+    }
+
+    @Test
     fun `an open-source license stacks over the list of them`() {
         val license = DialogType.OpenSourceLicense(componentName = openSourceComponents.first().name, texts = null)
 

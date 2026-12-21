@@ -24,5 +24,5 @@
   in the editor.
 - **The instrument is changed where its diagrams are**: the dock's instrument card, the Tuner, Chords, and Scales tabs,
   onboarding, and the Preferences' Chords page; never the Playing sheet, and the tuner
-  sheet only where the dock has no card.
+  and scale sheets only where the dock has no card.
 - The key chip, the dock, and the sheets are drawn at the interface's text size, never the song's.

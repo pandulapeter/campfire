@@ -14,8 +14,8 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 /**
  * Whether song details' dock has its instrument card under [preferences], which is where the instrument is changed over a
  * song: with the chords on, and either their diagrams or the tuner the card holds (never an import preview's, which has
- * none). Decided once for the dock and for the tuner sheet, which has the instrument pill exactly where the dock has no
- * card, so that a tuner over a song never listens for an instrument there is no way to change, nor offers two.
+ * none). Decided once for the dock and for the tuner and scale sheets opened over the song, which have the instrument pill
+ * exactly where the dock has no card, so that neither is ever about an instrument there is no way to change, nor offers two.
  */
 fun isDockInstrumentCardShown(preferences: UserPreferences?, isImportPreview: Boolean): Boolean {
     if (preferences == null || !preferences.areChordsEnabled) return false

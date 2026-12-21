@@ -19,8 +19,8 @@ import com.pandulapeter.campfire.chordpro.chords.ChordNotation
  * @param onScaleClicked Opens the sheet of a scale, by its id, the note it is played on in the standard notation, and
  *   [capo]. Offered in read only mode too: the sheet changes nothing.
  * @param notation What the scales' roots are named in.
- * @param capo The fret the song's shapes are played above, which the scale sheet dims the neck below (see
- *   `SongPlayback.shapeCapoFor`): the scales themselves are named in the key that sounds, whatever the capo.
+ * @param capo The fret the song is played above, which the scale sheet dims the neck below on an instrument that takes a
+ *   capo (`shapeCapoOf`): the scales themselves are named in the key that sounds, whatever the capo.
  */
 @Immutable
 data class ScaleSuggestions(

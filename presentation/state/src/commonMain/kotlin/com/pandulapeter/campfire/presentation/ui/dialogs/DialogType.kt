@@ -118,16 +118,22 @@ sealed interface DialogType {
      *   for the reason [ChordReference.showsScales] gives.
      * @param capo The fret the song it was opened from is played above, whose frets below it the neck dims and whose
      *   chords are drawn as the shapes fingered above it, or the Scales tab's own capo (`scaleLibraryCapo`); 0 for none.
+     *   Whatever the instrument: the sheet leaves it out for one without a capo (`shapeCapoOf`), as the instrument can be
+     *   changed over it.
+     * @param hasInstrumentPill Whether the instrument is changed in the sheet: only where nothing behind it does it, which
+     *   what opens it knows (song details without an instrument card in its dock, `isDockInstrumentCardShown`).
      */
     data class Scale(
         val scaleId: String,
         val rootName: String,
         val showsChords: Boolean = true,
         val capo: Int = 0,
+        val hasInstrumentPill: Boolean = false,
     ) : DialogType
+
     /**
      * The instrument in the player's hands and its tuning, opened from the instrument chip of every screen that depends on
-     * it (song details' dock, or its tuner sheet where the dock has no instrument card, the Tuner tab, the Chords tab, Settings, and the onboarding), so that
+     * it (song details' dock, or its tuner and scale sheets where the dock has no instrument card, the Tuner tab, the Chords tab, Settings, and the onboarding), so that
      * it is changed where its effect is seen.
      */
     data object Instrument : DialogType

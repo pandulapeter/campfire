@@ -60,6 +60,8 @@ import com.pandulapeter.campfire.presentation.resources.scales_mode_of
 import com.pandulapeter.campfire.presentation.resources.scales_play
 import com.pandulapeter.campfire.presentation.resources.scales_relative_minor
 import com.pandulapeter.campfire.presentation.resources.scales_sevenths
+import com.pandulapeter.campfire.presentation.ui.instrument.SheetInstrumentPill
+import com.pandulapeter.campfire.presentation.ui.playing.shapeCapoOf
 import com.pandulapeter.campfire.presentation.ui.components.CampfireIconButton
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -98,8 +100,8 @@ import org.jetbrains.compose.resources.painterResource
  * the frets below its capo and the chords are the shapes fingered above it ([DialogType.Scale.capo]).
  *
  * The instrument, the tuning and the notation are read from the preferences as it is drawn, never from the screen it was
- * opened over (see [DialogType.Scale]); nothing can change them under the sheet, whose chips are behind it, and if
- * something did it would only be drawn again. An id this version has no scale for closes it.
+ * opened over (see [DialogType.Scale]), since the instrument and its tuning are changed over the sheet, in the pill it
+ * starts with where nothing behind it changes them ([DialogType.Scale.hasInstrumentPill]). An id this version has no scale for closes it.
  */
 @Composable
 fun ScaleSheet(
@@ -115,7 +117,8 @@ fun ScaleSheet(
     val strings = userPreferences?.instrumentTuning?.strings
     val rootName = dialog.rootName
     val root = ChordProChords.parse(rootName)?.root ?: 0
-    val geometry = remember(scale, root, strings, instrument, dialog.capo) { scaleDiagramGeometryOf(scale, root, strings, instrument, dialog.capo) }
+    val capo = userPreferences.shapeCapoOf(dialog.capo)
+    val geometry = remember(scale, root, strings, instrument, capo) { scaleDiagramGeometryOf(scale, root, strings, instrument, capo) }
     val labels = userPreferences.scaleLabels
     val playingScaleNote by phrasePlayer.playingScaleNote.collectAsStateWithLifecycle()
     // A scale sounds only while its sheet can be seen, as the tuner's tones do (TunerListeningEffect): out of sight it
@@ -148,6 +151,9 @@ fun ScaleSheet(
                 .padding(contentPadding)
                 .padding(top = 8.dp, bottom = 16.dp),
         ) {
+            userPreferences?.takeIf { dialog.hasInstrumentPill }?.let {
+                SheetInstrumentPill(preferences = it, notation = notation, showDialog = dialogHost::showDialog)
+            }
             ScaleSheetDiagram(
                 scale = scale,
                 rootName = rootName,
@@ -171,7 +177,7 @@ fun ScaleSheet(
                 ScaleChordsRow(
                     modifier = Modifier.padding(top = 24.dp),
                     title = stringResource(Res.string.scales_chords),
-                    chords = remember(scale, rootName, notation, tuning, dialog.capo) { scaleSheetChords(ScaleChords.triads(scale, rootName), notation, tuning, dialog.capo) },
+                    chords = remember(scale, rootName, notation, tuning, capo) { scaleSheetChords(ScaleChords.triads(scale, rootName), notation, tuning, capo) },
                     tuning = tuning,
                     storedShapes = storedShapes,
                     showsDegrees = showsDegrees,
@@ -180,7 +186,7 @@ fun ScaleSheet(
                 ScaleChordsRow(
                     modifier = Modifier.padding(top = 16.dp),
                     title = stringResource(Res.string.scales_sevenths),
-                    chords = remember(scale, rootName, notation, tuning, dialog.capo) { scaleSheetChords(ScaleChords.sevenths(scale, rootName), notation, tuning, dialog.capo) },
+                    chords = remember(scale, rootName, notation, tuning, capo) { scaleSheetChords(ScaleChords.sevenths(scale, rootName), notation, tuning, capo) },
                     tuning = tuning,
                     storedShapes = storedShapes,
                     showsDegrees = showsDegrees,

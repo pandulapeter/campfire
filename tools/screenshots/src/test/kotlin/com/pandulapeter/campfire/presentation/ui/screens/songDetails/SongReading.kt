@@ -78,5 +78,6 @@ private fun List<ClosedFloatingPointRange<Float>>.reach() =
 private val isScrolled = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange) or
     SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
 
-private const val MAX_PRESSES = 500
+/** The longest song at the largest text takes about 600 on a phone. */
+private const val MAX_PRESSES = 1000
 private const val ROUNDING = 0.5f

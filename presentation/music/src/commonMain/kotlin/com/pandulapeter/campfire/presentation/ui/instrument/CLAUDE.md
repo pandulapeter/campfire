@@ -25,7 +25,7 @@ tuning's strings directly (every stringed instrument, not only the five with sha
   them). A pill stretched wider than its names gives the rest to its halves, never empty room. Its names shrink to
   `minFontSize` (the dock's 11 sp) before they are cut short, and keep `halfPadding` from the halves' sides (less in the
   dock), and no rounded end's room from a `control`. In song details' dock, Tuner, Chords, Scales, onboarding, and the
-  Preferences' Chords page; in song details' tuner sheet only where the dock has no card, never in its
+  Preferences' Chords page; in song details' tuner and scale sheets (`SheetInstrumentPill`) only where the dock has no card, never in its
   Playing sheet. A swap between two tools carries the
   pill (and between Chords and Scales the capo) over as one (`ui/chrome`).
 - The Chords and Scales tabs end the line with the Preferences button (`endAction`), outside the line's own layout, so

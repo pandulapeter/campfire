@@ -48,6 +48,7 @@ import com.pandulapeter.campfire.chordpro.model.TabPlayer
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.state.SongSections
+import com.pandulapeter.campfire.presentation.ui.state.isDockInstrumentCardShown
 import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.fontScale.FontScaleController
@@ -129,7 +130,7 @@ internal fun SongPages(
     val tabs = rememberTabReading(userPreferences)
     val modelBuild = rememberSongModelBuild(lyricsModels.takeIf { importPreview == null }, pagerState)
     val showsDegrees = SongSections.of(userPreferences).areDegreesShown
-    val scaleSuggestions = rememberScaleSuggestions(dialogHost = dialogHost, userPreferences = userPreferences)
+    val scaleSuggestions = rememberScaleSuggestions(dialogHost = dialogHost, userPreferences = userPreferences, isImportPreview = importPreview != null)
     val isContinuous = userPreferences?.songLayout == SongLayout.CONTINUOUS
     SettleFontScaleOnSwipe(pagerState, fontScaleController)
     HorizontalPager(
@@ -251,7 +252,7 @@ internal fun SongPages(
             turnsByColumn = !isContinuous && userPreferences?.pageTurn == PageTurn.COLUMN,
             backingOffer = rememberSongBackingOffer(song, userPreferences, isReadOnly = isReadOnly, isImportPreview = importPreview != null, onAdd = onBackingOffered, onClose = preferencesController::dismissBackingOffer),
             missingImageActions = rememberMissingImageActions(songTextStore, dialogHost, song, isWritable = !isReadOnly && importPreview == null),
-            scaleSuggestions = remember(scaleSuggestions, shapeCapo) { scaleSuggestions?.copy(capo = shapeCapo) },
+            scaleSuggestions = remember(scaleSuggestions, playback.capo.fret) { scaleSuggestions?.copy(capo = playback.capo.fret) },
             backing = text?.takeIf { importPreview == null }?.let { rememberPageBacking(song.fileName, it, playback, tabs?.player, userPreferences) },
             onDockContent = { content -> if (dock.contents[page] != content) dock.contents[page] = content },
         )
@@ -394,18 +395,23 @@ private fun rememberPageBacking(fileName: String, text: String, playback: SongPl
 /**
  * What the scale suggestions of every page are drawn with, null where they are off: with the chords, since the scales
  * are read from them, and with the Scale suggestions switch, which the Scales switch takes with it. One for the whole
- * pager, since nothing in it belongs to one song but the capo, which each page puts in.
+ * pager, since nothing in it belongs to one song but the capo, which each page puts in. The sheet they open changes the
+ * instrument where the dock has no card for it.
  */
 @Composable
 private fun rememberScaleSuggestions(
     dialogHost: DialogHost,
     userPreferences: UserPreferences?,
+    isImportPreview: Boolean,
 ): ScaleSuggestions? {
     if (!SongSections.of(userPreferences).areScaleSuggestionsShown) return null
     val notation = (userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default).notation.toChordNotation()
-    return remember(notation) {
+    val hasInstrumentPill = !isDockInstrumentCardShown(userPreferences, isImportPreview)
+    return remember(notation, hasInstrumentPill) {
         ScaleSuggestions(
-            onScaleClicked = { scaleId, rootName, capo -> dialogHost.showDialog(DialogType.Scale(scaleId = scaleId, rootName = rootName, capo = capo)) },
+            onScaleClicked = { scaleId, rootName, capo ->
+                dialogHost.showDialog(DialogType.Scale(scaleId = scaleId, rootName = rootName, capo = capo, hasInstrumentPill = hasInstrumentPill))
+            },
             notation = notation,
         )
     }

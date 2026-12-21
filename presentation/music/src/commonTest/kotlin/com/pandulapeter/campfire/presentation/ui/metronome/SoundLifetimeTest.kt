@@ -160,6 +160,14 @@ class SoundLifetimeTest {
     }
 
     @Test
+    fun `covering the scale sheet with its instrument’s choices stops the scale`() = runTest {
+        val (_, dialogHost) = soundLifetime(backgroundScope)
+        dialogHost.showDialog(DialogType.Scale(scaleId = "major", rootName = "C", hasInstrumentPill = true))
+        dialogHost.showDialog(DialogType.Instrument)
+        assertEquals(1, phraseStops)
+    }
+
+    @Test
     fun `closing a chord’s sheet stops its chord and covering it with a scale’s does too`() = runTest {
         val (_, dialogHost) = soundLifetime(backgroundScope)
         val chordSheet = DialogType.ChordReference(SongChord(name = "C", chord = Chord(root = 0, intervals = listOf(0, 4, 7))))

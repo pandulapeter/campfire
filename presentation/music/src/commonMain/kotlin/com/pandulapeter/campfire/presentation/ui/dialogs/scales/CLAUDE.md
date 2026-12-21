@@ -11,7 +11,9 @@
 
 - **The scale sheet is the one way a scale is shown, and it depends on no screen**: `DialogType.Scale` carries only a
   scale id and a root name (standard notation, spelled as its opener spells it); instrument, tuning, notation, and
-  labels are read when it composes. An unknown id closes it.
+  labels are read when it composes. An unknown id closes it. Its opener says whether it starts with the instrument pill
+  (`hasInstrumentPill`), only where nothing behind it changes the instrument, and passes the capo whatever the
+  instrument: the sheet drops it for a keyboard (`shapeCapoOf`), as the instrument changes over it.
 - **Opened from a capoed song** (`DialogType.Scale.capo`) the scale is the sounding one on the real neck: frets
   below the capo veiled, the notes the capo stops drawn as rings on a muted bar at its fret (as open notes at the
   nut), the chord rows fingered above the capo; the Scales tab passes the tabs' own capo. The bar crosses only the

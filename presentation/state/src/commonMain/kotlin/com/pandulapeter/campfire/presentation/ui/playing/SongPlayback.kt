@@ -96,7 +96,10 @@ fun SongPlayback.tabCapoFor(preferences: UserPreferences?) = soundingTranspositi
  * plays an A as a G shape): the effective capo, and none on an instrument without a capo ([playsWithoutCapo]), whose
  * shapes are the chords that sound.
  */
-fun SongPlayback.shapeCapoFor(preferences: UserPreferences?) = if (preferences.playsWithoutCapo) 0 else capo.fret
+fun SongPlayback.shapeCapoFor(preferences: UserPreferences?) = preferences.shapeCapoOf(capo.fret)
+
+/** The fret of a song's or a tool's [capo] that the player's shapes sit above: [capo], and none on an instrument without one ([playsWithoutCapo]). */
+fun UserPreferences?.shapeCapoOf(capo: Int) = if (playsWithoutCapo) 0 else capo
 
 /**
  * Whether the capo is shown at all, its stepper, its line, and its value in the PDF: always but on an instrument without

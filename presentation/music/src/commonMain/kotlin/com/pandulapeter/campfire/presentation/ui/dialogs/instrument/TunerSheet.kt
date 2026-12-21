@@ -43,14 +43,11 @@ import com.pandulapeter.campfire.presentation.mapper.toChordNotation
 import com.pandulapeter.campfire.presentation.ui.components.SHORT_WINDOW_HEIGHT
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.bounceVerticalScroll
-import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
-import com.pandulapeter.campfire.presentation.ui.instrument.InstrumentPill
+import com.pandulapeter.campfire.presentation.ui.instrument.SheetInstrumentPill
 import com.pandulapeter.campfire.presentation.ui.platform.rememberMicrophonePermission
 import com.pandulapeter.campfire.presentation.ui.state.isDockInstrumentCardShown
-import com.pandulapeter.campfire.data.model.preferences.TunerSettings
 import com.pandulapeter.campfire.presentation.ui.tuner.isInstrumentHeard
-import com.pandulapeter.campfire.chordpro.chords.ChordNotation
 import com.pandulapeter.campfire.presentation.ui.settingsPage.AnimatedSettingsRow
 import com.pandulapeter.campfire.presentation.ui.tuner.TunerAskOnOpenEffect
 import com.pandulapeter.campfire.presentation.ui.tuner.TunerDisplay
@@ -69,7 +66,7 @@ import com.pandulapeter.campfire.tuner.api.model.TunerListening
  * The tuner over the song being read, opened from the dock's tuner button, the overflow menu, or U, so that a string
  * that went flat between two songs is tuned without leaving the setlist, laid out as the Tuner tab is but for its
  * instrument pill, which it has only where the song's dock has no instrument card to change the instrument in
- * ([isDockInstrumentCardShown]); its choices are put over the sheet, which stops listening while one covers it
+ * ([isDockInstrumentCardShown]), dimmed while it reads every note as the tab's is; its choices are put over the sheet, which stops listening while one covers it
  * ([isCovered]). Then its display at full size (compact only in a short window, as on the tab), giving way to its
  * notice the same way, and under them the strings of the player's instrument, with whether it reads
  * them or every note ([TunerModeToggle]) in the header, all of it scrolling under the sheet's header; last, scrolling
@@ -146,7 +143,12 @@ fun TunerSheet(
                 .padding(bottom = 8.dp),
         ) {
             userPreferences?.takeIf { !isDockInstrumentCardShown(it, isImportPreview = false) }?.let {
-                TunerSheetInstrument(preferences = it, notation = notation, mode = mode, isModeEnabled = notice?.isMissingPermission != true, showDialog = showDialog)
+                SheetInstrumentPill(
+                    preferences = it,
+                    notation = notation,
+                    isEnabled = isInstrumentHeard(mode = mode, instrumentTuning = it.instrumentTuning, isModeEnabled = notice?.isMissingPermission != true),
+                    showDialog = showDialog,
+                )
             }
             AnimatedVisibility(
                 visible = notice == null,
@@ -192,21 +194,3 @@ fun TunerSheet(
         }
     }
 }
-
-/** The pill that changes the instrument the tuner listens for, dimmed while it reads every note as the Tuner tab's is. */
-@Composable
-private fun TunerSheetInstrument(
-    preferences: UserPreferences,
-    notation: ChordNotation,
-    mode: TunerSettings.Mode,
-    isModeEnabled: Boolean,
-    showDialog: (DialogType) -> Unit,
-) = InstrumentPill(
-    modifier = Modifier.padding(horizontal = LIST_ITEM_KEYLINE).padding(bottom = 8.dp),
-    instrument = preferences.instrument,
-    tuning = preferences.instrumentTuning,
-    notation = notation,
-    isEnabled = isInstrumentHeard(mode = mode, instrumentTuning = preferences.instrumentTuning, isModeEnabled = isModeEnabled),
-    onInstrumentClicked = { showDialog(DialogType.Instrument) },
-    onTuningClicked = { showDialog(DialogType.Tuning) },
-)
