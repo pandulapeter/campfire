@@ -74,9 +74,6 @@ internal class SongDockState(
     /** The parts drawn of [rowsUnder] laid out as [layout], those handed to the setlist's pager bar included. */
     val parts get() = staged.parts
 
-    /** Whether the dock draws its metronome panel (`DockMetronomePanel`) rather than a tempo chip. */
-    val hasMetronomePanel get() = DockPart.METRONOME_PANEL in visibleParts || DockPart.METRONOME_PANEL_WITH_CARD in visibleParts
-
     /** Whether the dock has a row under the song, rather than its controls on the setlist's pager bar or no dock. */
     val hasRowsUnder get() = (layout?.height ?: 0.dp) > 0.dp
     val height by animatedHeight

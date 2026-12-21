@@ -45,8 +45,8 @@ import org.jetbrains.compose.resources.painterResource
 /**
  * The song details screen's app bar: the way back, the title block that opens the sheet of what the song is, the key
  * chip with the chords on ([shouldShowChords]) for the page the pager is on or heading for ([targetPage]), and the
- * song's actions, whose menu holds the tuner and the Tempo sheet where the dock does not open them ([menuTools]),
- * never an import preview's, which has neither. A composable of its own because [SongDetailsScreen] recomposes on every
+ * song's actions, whose menu holds the tuner where the dock does not open it ([isTunerInMenu]), never an import
+ * preview's, which has none. A composable of its own because [SongDetailsScreen] recomposes on every
  * page change: what only the bar reads is collected and decided here, so that a change of it recomposes the bar rather
  * than the whole screen.
  */
@@ -66,7 +66,7 @@ internal fun SongDetailsAppBar(
     isReadOnly: Boolean,
     isPerformanceModeEnabled: Boolean,
     shouldShowChords: Boolean,
-    menuTools: SongMenuTools,
+    isTunerInMenu: Boolean,
     targetPage: () -> Int,
     isCoverArtEnabled: Boolean,
     chordSpelling: UserPreferences.ChordSpelling,
@@ -107,12 +107,7 @@ internal fun SongDetailsAppBar(
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val showsSetlistAssignmentsInBar = areSetlistsEnabled && appBarButtons.isSetlistAssignmentsShown
     val openPreferences = { page: PreferencesPage -> dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
-    val toolActions = songToolActions(
-        onTempoClicked = currentSong?.takeIf { menuTools.hasTempo }?.let { song ->
-            { dialogHost.showDialog(DialogType.Tempo(song = song, setlistFileName = destination.setlistFileName)) }
-        },
-        onTunerClicked = onTunerClicked.takeIf { menuTools.hasTuner },
-    )
+    val toolActions = songToolActions(onTunerClicked = onTunerClicked.takeIf { isTunerInMenu })
     CampfireTopAppBar(
         navigationIcon = {
             CampfireIconButton(

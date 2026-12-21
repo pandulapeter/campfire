@@ -25,7 +25,6 @@ import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
 import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_reset
-import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_reset
@@ -176,7 +175,6 @@ internal class SongDetailsCombinationsTest {
 
         tap(described(Res.string.songs_actions))
         expect("The tuner", count(preferences.isTunerEnabled) - tunersInDock, named(Res.string.tuner))
-        expect("The Tempo sheet", count(hasClick && !isReadOnly) - tempoChips, named(Res.string.song_details_dock_tempo))
         expect("Choose setlists", count(screen.source.areSetlistsEnabled && !isReadOnly) - setlistStars, named(Res.string.songs_choose_setlists))
         expect("Preferences", 1, named(Res.string.settings_preferences))
         expect("About the song", count(!isReadOnly || screen.song.hasInfo), named(Res.string.song_details_song_info))

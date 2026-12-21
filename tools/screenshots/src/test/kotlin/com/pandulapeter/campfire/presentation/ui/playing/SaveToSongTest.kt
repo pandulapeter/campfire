@@ -20,15 +20,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.back
 import com.pandulapeter.campfire.presentation.resources.song_details_capo_increase
-import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_overrides_move
 import com.pandulapeter.campfire.presentation.resources.song_details_song_file_not_written
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_increase
 import com.pandulapeter.campfire.presentation.resources.song_details_tempo_reset
 import com.pandulapeter.campfire.presentation.resources.song_details_transpose_up
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
-import com.pandulapeter.campfire.presentation.resources.songs_actions
-import com.pandulapeter.campfire.presentation.resources.songs_edit_song
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
 import com.pandulapeter.campfire.screenshots.openPlayingSheet
@@ -136,23 +133,17 @@ internal class SaveToSongTest {
     }
 
     @Test
-    fun `with the metronome alone in the dock its adjusted tempo is moved into the file from the menu’s Tempo`() = runAppTest(extraPreferences = METRONOME_ALONE) {
+    fun `with the metronome alone in the dock its adjusted tempo is moved into the file from the pill after the stepper`() = runAppTest(extraPreferences = METRONOME_ALONE) {
         openSong()
+        val pill = hasContentDescription(string(Res.string.song_details_overrides_move)) and hasClickAction()
         onNode(opensTempoSheet()).assertDoesNotExist()
+        onNode(pill).assertDoesNotExist()
         tap(hasContentDescription(string(Res.string.song_details_tempo_increase)))
-        tap(hasContentDescription(string(Res.string.songs_actions)))
-        tap(hasText(string(Res.string.song_details_dock_tempo)) and hasClickAction())
+        tap(pill)
         tap(saveToSong())
         waitForLibrary { "{tempo: 237}" in songText() }
-    }
-
-    @Test
-    fun `with a tempo chip in the dock the menu does not offer the Tempo sheet again`() = runAppTest {
-        openSong()
-        onNode(opensTempoSheet()).assertExists()
-        tap(hasContentDescription(string(Res.string.songs_actions)))
-        onNode(hasText(string(Res.string.songs_edit_song)) and hasClickAction()).assertExists()
-        onNode(hasText(string(Res.string.song_details_dock_tempo)) and hasClickAction()).assertDoesNotExist()
+        // The tempo is the file's again, so there is nothing left to move.
+        waitUntil { onAllNodes(pill).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun AppTestScope.saveToSong() = hasText(string(Res.string.song_details_overrides_move)) and hasClickAction()

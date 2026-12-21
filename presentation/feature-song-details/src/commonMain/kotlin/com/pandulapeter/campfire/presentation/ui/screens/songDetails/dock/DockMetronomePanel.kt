@@ -39,10 +39,11 @@ import com.pandulapeter.campfire.presentation.ui.metronome.tempoStepperWidth
 /**
  * The dock where the metronome is all it holds (neither diagrams nor scale suggestions): the metronome panel itself,
  * [height] tall, since there is room for it, padded in from the screen's edges by [horizontalPadding]: the tempo stepper
- * with Tap (read only mode's number alone, which sets nothing), the bar as a row of beats as wide as the rest leaves,
- * whose accents are tapped in place (not in read only mode, where they would be written), the way to the Tempo sheet
- * while the tempo is not the file's ([DockTempoFilePill]), and play and stop at the end ([DockMetronomeButton]); after [start] where it is given (the one-line instrument card, only where the panel's least
- * width fits beside it, `metronomePanelFitsBesideCard`).
+ * with Tap (read only mode's number alone, which sets nothing) and after it, while the tempo is not the file's, the way
+ * to the Tempo sheet ([DockTempoFilePill]), the bar as a row of beats as wide as the rest leaves, whose accents are tapped
+ * in place (not in read only mode, where they would be written), and play and stop at the end ([DockMetronomeButton]);
+ * after [start] where it is given (the one-line instrument card, only where the panel's least width fits beside it,
+ * `metronomePanelFitsBesideCard`).
  */
 @Composable
 internal fun DockMetronomePanel(
@@ -61,6 +62,37 @@ internal fun DockMetronomePanel(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     start?.invoke()
+    // One item of the panel's row, so that the pill brings its own gap along instead of the row's appearing at once.
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        DockTempoStepper(tempo = tempo, height = height)
+        DockTempoFilePill(
+            isShown = tempo.onClick != null && tempo.control?.tempo?.isDefault == false,
+            size = height,
+            gap = DOCK_ITEM_GAP,
+            onClick = { tempo.onClick?.invoke() },
+        )
+    }
+    val panel = metronome.panel
+    BeatRow(
+        modifier = Modifier.weight(1f),
+        beatLevels = panel.beatLevels,
+        beats = metronome.beats,
+        isPlaying = panel.isPlaying,
+        isFlashEnabled = panel.isFlashEnabled,
+        blockHeight = height - BEATS_INSET * 2,
+        blockGap = BEAT_GAP,
+        onBeatLevelsChanged = metronome.onBeatLevelsChanged.takeIf { tempo.control != null },
+    )
+    DockMetronomeButton(
+        // No pill around it here to round its hover and press, as the tempo chip's does.
+        modifier = Modifier.clip(CircleShape),
+        metronome = metronome,
+    )
+}
+
+/** The panel's tempo: the stepper with Tap, or read only mode's number alone, which sets nothing. */
+@Composable
+private fun DockTempoStepper(tempo: DockTempo, height: Dp) {
     // Read only mode's number, which sets nothing, and the stepper crossfade into each other as the mode is switched.
     AnimatedContent(
         targetState = tempo.control,
@@ -93,31 +125,6 @@ internal fun DockMetronomePanel(
                 maxLines = 1,
             )
         }
-    }
-    val panel = metronome.panel
-    BeatRow(
-        modifier = Modifier.weight(1f),
-        beatLevels = panel.beatLevels,
-        beats = metronome.beats,
-        isPlaying = panel.isPlaying,
-        isFlashEnabled = panel.isFlashEnabled,
-        blockHeight = height - BEATS_INSET * 2,
-        blockGap = BEAT_GAP,
-        onBeatLevelsChanged = metronome.onBeatLevelsChanged.takeIf { tempo.control != null },
-    )
-    // One item of the panel's row, so that the pill brings its own gap along instead of the row's appearing at once.
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        DockTempoFilePill(
-            isShown = tempo.onClick != null && tempo.control?.tempo?.isDefault == false,
-            size = height,
-            gap = DOCK_ITEM_GAP,
-            onClick = { tempo.onClick?.invoke() },
-        )
-        DockMetronomeButton(
-            // No pill around it here to round its hover and press, as the tempo chip's does.
-            modifier = Modifier.clip(CircleShape),
-            metronome = metronome,
-        )
     }
 }
 

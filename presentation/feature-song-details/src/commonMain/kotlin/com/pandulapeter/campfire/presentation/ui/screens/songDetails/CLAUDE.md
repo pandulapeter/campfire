@@ -71,8 +71,9 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   fades away. Its room is taken first and by a constant (`KEY_CHIP_ROOM`), since the bar decides for every page at once:
   as much as leaves a 360 dp bar the title's 132 dp beside the star (`AppBarKeyChipTest`).
 - **The text size stepper is always the menu's**, its last row. **The tuner is offered once**: the dock's instrument
-  card's, else a menu entry. **So is the Tempo sheet**: the dock's tempo chip's, else (the metronome panel, which has a
-  stepper and no chip) a menu entry, none with the Dock's Metronome off, whose switch takes the sheet too. As the bar narrows Choose setlists goes into the menu, then the cover, each while the title
+  card's, else a menu entry. **The Tempo sheet is the dock's alone**: its tempo chip's, else (the metronome panel,
+  which has a stepper and no chip) the panel's file pill's, there only while the tempo is not the file's; never a menu
+  entry. As the bar narrows Choose setlists goes into the menu, then the cover, each while the title
   keeps 132 dp. Performance mode's read only mark always stands before the overflow button, so a mode switched on by
   accident is noticed and undone here. An import preview never has the mark: only Import makes it editable. **The
   overflow button is always the bar's last.**

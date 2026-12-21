@@ -14,10 +14,8 @@ import androidx.compose.runtime.Composable
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.ic_info
-import com.pandulapeter.campfire.presentation.resources.ic_metronome
 import com.pandulapeter.campfire.presentation.resources.ic_tune
 import com.pandulapeter.campfire.presentation.resources.settings_preferences
-import com.pandulapeter.campfire.presentation.resources.song_details_dock_tempo
 import com.pandulapeter.campfire.presentation.resources.song_details_song_info
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenuItem
 import com.pandulapeter.campfire.presentation.ui.tuner.tunerAction
@@ -58,23 +56,11 @@ internal fun preferencesAction(onClick: () -> Unit) = ActionsMenuItem(
 )
 
 /**
- * The tools the menu holds because the dock does not open them, each left out where its callback is null: the Tempo sheet
- * ([onTempoClicked], `SongDetailsTools.isTempoInMenu`) and the tuner ([onTunerClicked], `SongDetailsTools.isTunerInMenu`).
- * Never let out of the menu.
+ * The tools the menu holds because the dock does not open them, each left out where its callback is null: the tuner
+ * ([onTunerClicked], `SongDetailsTools.isTunerInMenu`). Never let out of the menu.
  */
 @Composable
-internal fun songToolActions(onTempoClicked: (() -> Unit)?, onTunerClicked: (() -> Unit)?): List<ActionsMenuItem> = listOfNotNull(
-    onTempoClicked?.let { onClick ->
-        ActionsMenuItem(
-            title = stringResource(Res.string.song_details_dock_tempo),
-            icon = painterResource(Res.drawable.ic_metronome),
-            isAlwaysInMenu = true,
-            onClick = {
-                println("Menu: tempo")
-                onClick()
-            },
-        )
-    },
+internal fun songToolActions(onTunerClicked: (() -> Unit)?): List<ActionsMenuItem> = listOfNotNull(
     onTunerClicked?.let { onClick ->
         tunerAction(
             onClick = {
