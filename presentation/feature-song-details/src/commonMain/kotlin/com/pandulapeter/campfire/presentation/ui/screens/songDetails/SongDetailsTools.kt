@@ -31,9 +31,9 @@ internal data class SongDetailsTools(
 
     /**
      * Whether the song's menu holds the way to the Tempo sheet: only where the dock draws its metronome panel
-     * ([hasMetronomePanel]), whose stepper stands in the tempo chip's place, so that nothing there opens the sheet and its
-     * Move to song file would be out of reach. Never in read only mode ([isReadOnly]), where the sheet would write an
-     * override.
+     * ([hasMetronomePanel]), whose stepper stands in the tempo chip's place, so that nothing there opens the sheet but
+     * the panel's own pill, shown only while the tempo is not the file's (`DockTempoFilePill`). Never in read only mode
+     * ([isReadOnly]), where the sheet would write an override.
      */
     fun isTempoInMenu(hasMetronomePanel: Boolean, isReadOnly: Boolean) = isMetronomeEnabled && hasMetronomePanel && !isReadOnly
 

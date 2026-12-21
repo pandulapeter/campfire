@@ -40,8 +40,8 @@ import com.pandulapeter.campfire.presentation.ui.metronome.tempoStepperWidth
  * The dock where the metronome is all it holds (neither diagrams nor scale suggestions): the metronome panel itself,
  * [height] tall, since there is room for it, padded in from the screen's edges by [horizontalPadding]: the tempo stepper
  * with Tap (read only mode's number alone, which sets nothing), the bar as a row of beats as wide as the rest leaves,
- * whose accents are tapped in place (not in read only mode, where they would be written), and play and stop at the end
- * ([DockMetronomeButton]); after [start] where it is given (the one-line instrument card, only where the panel's least
+ * whose accents are tapped in place (not in read only mode, where they would be written), the way to the Tempo sheet
+ * while the tempo is not the file's ([DockTempoFilePill]), and play and stop at the end ([DockMetronomeButton]); after [start] where it is given (the one-line instrument card, only where the panel's least
  * width fits beside it, `metronomePanelFitsBesideCard`).
  */
 @Composable
@@ -105,22 +105,33 @@ internal fun DockMetronomePanel(
         blockGap = BEAT_GAP,
         onBeatLevelsChanged = metronome.onBeatLevelsChanged.takeIf { tempo.control != null },
     )
-    DockMetronomeButton(
-        // No pill around it here to round its hover and press, as the tempo chip's does.
-        modifier = Modifier.clip(CircleShape),
-        metronome = metronome,
-    )
+    // One item of the panel's row, so that the pill brings its own gap along instead of the row's appearing at once.
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        DockTempoFilePill(
+            isShown = tempo.onClick != null && tempo.control?.tempo?.isDefault == false,
+            size = height,
+            gap = DOCK_ITEM_GAP,
+            onClick = { tempo.onClick?.invoke() },
+        )
+        DockMetronomeButton(
+            // No pill around it here to round its hover and press, as the tempo chip's does.
+            modifier = Modifier.clip(CircleShape),
+            metronome = metronome,
+        )
+    }
 }
 
 /**
  * How narrow the metronome panel can be and still be one ([DockMetronomePanel]): the tempo stepper with Tap at the
- * interface's text size, a row of beats a finger can tap an accent in ([METRONOME_PANEL_MIN_BEATS_WIDTH]), and play and
- * stop, with their gaps. The stepper is counted in read only mode too, whose number alone is narrower, so that switching
- * the mode never moves the card.
+ * interface's text size, a row of beats a finger can tap an accent in ([METRONOME_PANEL_MIN_BEATS_WIDTH]), the way to
+ * the Tempo sheet ([DockTempoFilePill], as wide as the row is tall), and play and stop, with their gaps. The stepper is
+ * counted in read only mode too, whose number alone is narrower, so that switching the mode never moves the card, and the
+ * way to the sheet whether the tempo is the file's or not, so that stepping it never does.
  */
 @Composable
 internal fun dockMetronomePanelMinWidth(): Dp =
-    tempoStepperWidth() + DOCK_ITEM_GAP + METRONOME_PANEL_MIN_BEATS_WIDTH + DOCK_ITEM_GAP + DOCK_END_BUTTON_WIDTH
+    tempoStepperWidth() + DOCK_ITEM_GAP + METRONOME_PANEL_MIN_BEATS_WIDTH + DOCK_ITEM_GAP + dockRowHeight() + DOCK_ITEM_GAP +
+        DOCK_END_BUTTON_WIDTH
 
 /**
  * The beats' least room in the panel: a bar of four about 22 dp each with their gaps, a fingertip's; a 6/8 bar's six get
