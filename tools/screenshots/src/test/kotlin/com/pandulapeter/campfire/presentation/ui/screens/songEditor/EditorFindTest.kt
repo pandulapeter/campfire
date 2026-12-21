@@ -25,6 +25,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
@@ -100,6 +101,21 @@ internal class EditorFindTest {
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() == first % total + 1 to total }
         query.performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Enter) } }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() == first to total }
+    }
+
+    @Test
+    fun `a query typed on until nothing matches leaves nothing selected and taking the letter back finds the same match`() = runAppTest {
+        openEditorWithSelection()
+        val field = onNode(hasSetTextAction() and !hasAnyAncestor(isDialog()))
+        fun selection() = field.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange]
+        assertMenuEntryOpensSearch(Res.string.song_editor_find)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() != null }
+        val match = selection()
+        val query = onNode(hasSetTextAction() and hasText(string(Res.string.song_editor_find_query)) and hasAnyAncestor(isDialog()))
+        query.performTextReplacement(SELECTED + "x")
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { matchCount() == null && selection() == TextRange(match.min) }
+        query.performTextReplacement(SELECTED)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { selection() == match }
     }
 
     @Test

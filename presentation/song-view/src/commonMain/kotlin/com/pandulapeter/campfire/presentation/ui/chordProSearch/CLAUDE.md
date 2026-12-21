@@ -19,7 +19,8 @@ Find and replace in a ChordPro text field: the song editor's (`ui/screens/songEd
 - `EditorSearchSheet` is not a `DialogType`, so it counts itself into `OverlayState`: Escape and the browser's Back
   close it before leaving the editor. Its state is saved with the field.
 - A search over the Visual pane switches to Text. The current match is the first at or after the field's selection
-  (wrapping); reaching a match selects it, so typing searches on from it. A one-line selection opens as the query, also
+  (wrapping); reaching a match selects it, so typing searches on from it, and a query with no match left collapses that
+  selection to its start, so nothing looks found and a letter taken back finds the same match. A one-line selection opens as the query, also
   from a menu, whose popup takes the focus and so collapses the field's selection first (`keepsSelectionForSearch`, on
   the song editor's field). The query opens selected, and the replacement whenever the sheet turns to replacing, so the
   first key typed replaces what an earlier search left. Case-insensitive unless Match case, never overlapping. Replace

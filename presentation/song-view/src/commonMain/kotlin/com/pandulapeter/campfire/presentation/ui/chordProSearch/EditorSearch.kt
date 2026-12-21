@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.text.TextRange
 import com.pandulapeter.campfire.presentation.ui.components.MAX_SEARCH_QUERY_LENGTH
-import kotlinx.coroutines.flow.filterNotNull
 
 /** Which of the editor's two search sheets is open: Find, or Find and replace, which is Find with a second field. */
 enum class EditorSearchMode {
@@ -77,6 +76,9 @@ class EditorSearch(
      * focus, which a menu's popup takes before its Find is picked, so [open] would otherwise find nothing selected.
      */
     private var selectionLeft: TextRange? = null
+
+    /** The match the search last selected in the field, which [followCurrentMatch] takes back once nothing matches. */
+    private var selectedMatch: TextRange? = null
 
     // Nothing is searched for while neither sheet is open, so that typing in the field never scans the song for a
     // query nobody is looking at.
@@ -154,12 +156,27 @@ class EditorSearch(
     /** Writes the replacement over every match as one edit, so that a single undo takes all of them back. */
     fun replaceAll() = textFieldState.replaceMatches(matchStarts, query.text.length, replacement.text.toString())
 
-    /** The current match as the range it covers, for [select] to follow whenever it changes. */
+    /** The current match as the range it covers, for [followCurrentMatch] to follow whenever it changes. */
     val currentMatch get() = matchStarts.getOrNull(currentIndex)?.let { TextRange(it, it + query.text.length) }
+
+    /**
+     * Selects [match], the current one, or, where the open search no longer has any, collapses the selection it left on
+     * the last one, which would still look found. The caret stays where that match started, so that taking back the letter
+     * that lost it finds it again. A selection of the player's own is left alone.
+     */
+    internal fun followCurrentMatch(match: TextRange?) {
+        if (match != null) {
+            select(match)
+        } else if (mode != null) {
+            selectedMatch?.let { if (textFieldState.selection == it) textFieldState.edit { selection = TextRange(it.min) } }
+            selectedMatch = null
+        }
+    }
 
     private fun select(start: Int) = select(TextRange(start, start + query.text.length))
 
-    fun select(range: TextRange) {
+    private fun select(range: TextRange) {
+        selectedMatch = range
         if (textFieldState.selection != range) textFieldState.edit { selection = range }
     }
 
@@ -200,7 +217,7 @@ fun rememberEditorSearch(textFieldState: TextFieldState, text: State<String>): E
     // The match a query reaches as it is typed is selected as well, so that the next key typed searches on from it, and
     // so that the sheet closed over it leaves it selected.
     LaunchedEffect(search) {
-        snapshotFlow { search.currentMatch.takeIf { search.mode != null } }.filterNotNull().collect(search::select)
+        snapshotFlow { search.currentMatch }.collect(search::followCurrentMatch)
     }
     // Read after the field's selection changes, so by the time the field loses the focus and collapses it, this still
     // holds what was selected before.
