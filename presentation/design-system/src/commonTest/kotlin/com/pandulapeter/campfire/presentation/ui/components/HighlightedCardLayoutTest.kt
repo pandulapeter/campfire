@@ -22,8 +22,16 @@ class HighlightedCardLayoutTest {
     }
 
     @Test
+    fun `a dialog card on a phone gives the words a larger share than a card as wide as the phone`() {
+        val dialogCard = highlightedCardLayout(264.dp)
+        val phoneCard = highlightedCardLayout(344.dp)
+        assertTrue(dialogCard.textWidth / 264.dp > phoneCard.textWidth / 344.dp)
+        assertTrue(dialogCard.textWidth <= phoneCard.textWidth)
+    }
+
+    @Test
     fun `the painting is opaque only past the words and within the card`() {
-        listOf(280.dp, 344.dp, 599.dp, 600.dp, 800.dp, 2400.dp).forEach { width ->
+        listOf(232.dp, 264.dp, 280.dp, 344.dp, 599.dp, 600.dp, 800.dp, 2400.dp).forEach { width ->
             val layout = highlightedCardLayout(width)
             assertTrue(layout.paintingStart + layout.fade >= layout.textWidth, "At $width")
             assertTrue(layout.paintingStart + layout.fade <= width, "At $width")

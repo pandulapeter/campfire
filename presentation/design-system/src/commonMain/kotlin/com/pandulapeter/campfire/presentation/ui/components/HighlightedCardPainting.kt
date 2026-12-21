@@ -67,11 +67,16 @@ internal data class HighlightedCardLayout(
 
 /**
  * The words take most of a phone's card, which leaves the painting a corner, and a column as wide as the website's band
- * gives them on a wider one, which leaves it a strip. The painting starts a little under the words' end padding and
+ * gives them on a wider one, which leaves it a strip. A card narrower than a phone's, as in a dialog, gives them more of
+ * itself, or its button would wrap and the words stack up tall. The painting starts a little under the words' end padding and
  * fades in over half its width at most, so the words never stand on the painting itself.
  */
 internal fun highlightedCardLayout(width: Dp): HighlightedCardLayout {
-    val textWidth = if (width < NARROW_CARD_WIDTH) width * 0.62f else minOf(width * 0.45f, MAX_TEXT_WIDTH)
+    val textWidth = if (width < NARROW_CARD_WIDTH) {
+        maxOf(width * 0.62f, minOf(width * 0.74f, MIN_TEXT_WIDTH))
+    } else {
+        minOf(width * 0.45f, MAX_TEXT_WIDTH)
+    }
     val paintingStart = (textWidth - PAINTING_OVERLAP).coerceAtLeast(0.dp)
     return HighlightedCardLayout(
         textWidth = textWidth,
@@ -81,6 +86,7 @@ internal fun highlightedCardLayout(width: Dp): HighlightedCardLayout {
 }
 
 private val NARROW_CARD_WIDTH = 600.dp
+private val MIN_TEXT_WIDTH = 200.dp
 private val MAX_TEXT_WIDTH = 440.dp
 private val PAINTING_OVERLAP = 16.dp
 private val MAX_FADE = 160.dp
