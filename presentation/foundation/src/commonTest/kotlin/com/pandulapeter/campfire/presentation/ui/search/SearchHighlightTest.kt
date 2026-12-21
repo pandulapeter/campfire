@@ -38,6 +38,16 @@ class SearchHighlightTest {
     }
 
     @Test
+    fun `a letter with a form of its own at the end of a word is marked whichever form was typed`() {
+        // Lowercasing a whole word gives a capital sigma its final form, which a letter lowercased alone never takes.
+        val foldingSigma = { text: String -> normalize(text).replace('ς', 'σ') }
+        fun marked(query: String, text: String) = assertNotNull(SearchHighlight.of(query, foldingSigma)).rangesIn(text).map(text::substring)
+        assertEquals(listOf("ΟΔΟΣ"), marked("οδος", "ΟΔΟΣ ΟΝΕΙΡΩΝ"))
+        assertEquals(listOf("οδος"), marked("ΟΔΟΣ", "οδος ονειρων"))
+        assertEquals(listOf("ΟΝΕΙΡΩΝ", "ΟΔΟΣ"), marked("οδος ονειρων", "ΟΝΕΙΡΩΝ ΟΔΟΣ"))
+    }
+
+    @Test
     fun `places that overlap are marked once`() {
         assertEquals(listOf("ana"), marked("ana", "banana"))
     }
