@@ -40,11 +40,12 @@ internal val promoLibrary: File by lazy {
  */
 internal val promoLibraryChanges: Map<String, String> by lazy {
     listOf(
-        "library/songs/$PROMO_SONG" to { song: String -> song.replaceBetween(STYLE_START, STYLE_END, with = promoDraft) },
-        "library/setlists/$CHRISTMAS_SETLIST" to { setlist: String -> setlist.replace(CHRISTMAS_EVE, LocalDate.now().plusDays(DAYS_TO_CHRISTMAS_EVE).toString()) },
-    ).associate { (path, change) ->
+        Triple("library/songs/$PROMO_SONG", STYLE_START, { song: String -> song.replaceBetween(STYLE_START, STYLE_END, with = promoDraft) }),
+        Triple("library/setlists/$CHRISTMAS_SETLIST", CHRISTMAS_EVE, { setlist: String -> setlist.replace(CHRISTMAS_EVE, LocalDate.now().plusDays(DAYS_TO_CHRISTMAS_EVE).toString()) }),
+    ).associate { (path, replaced, change) ->
         val text = File(promoLibrary, path).readText()
-        path to change(text).also { check(it != text) { "The promo video's $path has nothing left to change." } }
+        check(replaced in text) { "The promo video's $path no longer holds \"$replaced\"." }
+        path to change(text)
     }
 }
 
@@ -53,8 +54,8 @@ private fun String.replaceBetween(start: String, end: String, with: String) =
     substringBefore(start) + start + with.substringAfter(start).substringBefore(end) + end + substringAfter(start).substringAfter(end)
 
 /** The day the video is published, which its screens show whatever day they are recorded on, and the days left then to its setlist. */
-internal const val PUBLISHED_DAY = "Fri Dec 18"
-private const val DAYS_TO_CHRISTMAS_EVE = 6L
+internal const val PUBLISHED_DAY = "Mon Dec 21"
+private const val DAYS_TO_CHRISTMAS_EVE = 3L
 private const val CHRISTMAS_EVE = "2026-12-24"
 
 private const val STYLE_START = "{x_campfire_start_of_style: label=\"$PROMO_STYLE\""
