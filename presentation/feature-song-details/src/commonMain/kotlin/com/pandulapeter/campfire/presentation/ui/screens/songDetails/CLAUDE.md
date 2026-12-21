@@ -77,8 +77,8 @@ pedal), at any text size on any screen. `LayoutBudget` is its only exception.
   keeps 132 dp. Performance mode's read only mark always stands before the overflow button, so a mode switched on by
   accident is noticed and undone here. An import preview never has the mark: only Import makes it editable. **The
   overflow button is always the bar's last.**
-- About the song and Preferences stay in the menu, never let out as buttons. Edit song file is the one way into the
-  editor; no entry of its own for the backing, which a song with none is offered at its head (below).
+- About the song and Preferences stay in the menu, never let out as buttons. Edit song file is the menu's one way into
+  the editor; no entry of its own for the backing, which a song with none is offered at its head (below).
 
 ## The questions asked once over a song
 
