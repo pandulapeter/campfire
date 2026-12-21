@@ -27,6 +27,9 @@ internal fun SongGroupHeader.displayText(selectionHeading: String): String = whe
     SongGroupHeader.RandomPicks -> stringResource(Res.string.songs_random_picks)
 }
 
+/** Whether the header is an artist's name, which the search looks at; every other one is the app's own words or a letter. */
+internal fun SongGroupHeader.isSearched() = this is SongGroupHeader.Section && (header as? SongSection.Header.Artist)?.name?.isNotBlank() == true
+
 @Composable
 private fun SongSection.Header.displayText(): String = when (this) {
     // A song can be created without an artist, so the section still needs a name.

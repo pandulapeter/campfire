@@ -74,6 +74,8 @@ import kotlin.math.roundToInt
  * Everything that follows the scroll position is handed over as a function and read only while the row is laid out
  * ([state]) or drawn ([opacity], [contentOpacity]), so that a scroll moving it recomposes nothing.
  *
+ * @param isSearched False for a name the list's search does not look at, the app's own words or a letter of the alphabet,
+ *   which it is then never marked in ([SearchableText]).
  * @param isExpanded Whether the section's content is shown under it, for a header whose click folds it away or opens it
  *   ([SectionHeaderChevron]); null for one whose content is always shown.
  * @param isChevronShown False while a click does something other than fold the section away or open it, as on a header
@@ -94,6 +96,7 @@ import kotlin.math.roundToInt
 fun SectionHeader(
     modifier: Modifier = Modifier,
     text: String,
+    isSearched: Boolean = true,
     state: () -> SectionHeaderState,
     endPadding: () -> Dp,
     icon: Painter? = null,
@@ -165,6 +168,7 @@ fun SectionHeader(
                     SearchableText(
                         modifier = Modifier.semantics { heading() },
                         text = text,
+                        searched = if (isSearched) text else "",
                         // The settings screen's tab labels, the other thing that stands at the top of a top level screen.
                         style = nameStyle(text, MaterialTheme.typography.titleSmall),
                         // The palette's second accent, as every section's title is: the headers the list is filed under

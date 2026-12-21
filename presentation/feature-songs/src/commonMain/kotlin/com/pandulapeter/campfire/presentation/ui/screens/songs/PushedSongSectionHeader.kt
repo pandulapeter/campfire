@@ -47,6 +47,7 @@ internal fun PushedSongSectionHeader(
     SectionHeader(
         modifier = Modifier.pushedSectionHeaderPlacement(pushed, contentPadding).fadingUpUnderStatusBar(pushed).clearAndSetSemantics {},
         text = header.displayText(selectionHeading = selectionHeading),
+        isSearched = header.isSearched(),
         // Pinned for as long as it is being pushed away: it keeps the width it had in the bar's place rather than
         // widening again as it leaves.
         state = { SectionHeaderState(visibleFraction = 1f, pinnedFraction = 1f) },
