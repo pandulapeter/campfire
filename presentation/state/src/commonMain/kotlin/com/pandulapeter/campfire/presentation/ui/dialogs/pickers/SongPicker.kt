@@ -145,55 +145,55 @@ fun SongPicker(
         onDismiss = onDismiss,
     ) { contentPadding ->
         SearchField(query = query, placeholder = stringResource(Res.string.songs_search), onQueryChange = { query = it })
-        PickerList(
-            contentPadding = contentPadding,
-            refreshKey = refreshKey,
-            contents = matches,
-            checklistLayout = remember(matches, songOrder) { songOrder.layout(matches) { it.song.fileName } },
-            noResultsText = noSongsTextOf(
-                isLibraryEmpty = songs.isEmpty(),
-                isNothingFound = matches.isEmpty() && (query.isNotBlank() || isFiltered) && lyrics.isAnswered,
-            ),
-            revealRowsKey = query.takeIf { it.isNotBlank() },
-            header = if (filters.tags.isEmpty() && filters.languages.isEmpty()) null else {
-                {
-                    PickerFilters(
-                        filters = filters,
-                        selectedTags = activeTags,
-                        selectedLanguages = activeLanguages,
-                        tagOrder = tagChipOrder,
-                        languageOrder = languageChipOrder,
-                        refreshKey = chipRefreshKey,
-                        tagSortingMode = userPreferences?.tagSortingMode ?: LabelSortingMode.BY_USAGE,
-                        languageSortingMode = userPreferences?.languageSortingMode ?: LabelSortingMode.BY_USAGE,
-                        onTagClicked = songPickerState::toggleSongPickerTag,
-                        onLanguageClicked = songPickerState::toggleSongPickerLanguage,
-                        onTagSortingModeSelected = preferencesController::setTagSortingMode,
-                        onLanguageSortingModeSelected = preferencesController::setLanguageSortingMode,
+        SearchHighlightScope(query = query, normalizeForSearch = songRenderer::normalizeForSearch) {
+            PickerList(
+                contentPadding = contentPadding,
+                refreshKey = refreshKey,
+                contents = matches,
+                checklistLayout = remember(matches, songOrder) { songOrder.layout(matches) { it.song.fileName } },
+                noResultsText = noSongsTextOf(
+                    isLibraryEmpty = songs.isEmpty(),
+                    isNothingFound = matches.isEmpty() && (query.isNotBlank() || isFiltered) && lyrics.isAnswered,
+                ),
+                revealRowsKey = query.takeIf { it.isNotBlank() },
+                header = if (filters.tags.isEmpty() && filters.languages.isEmpty()) null else {
+                    {
+                        PickerFilters(
+                            filters = filters,
+                            selectedTags = activeTags,
+                            selectedLanguages = activeLanguages,
+                            tagOrder = tagChipOrder,
+                            languageOrder = languageChipOrder,
+                            refreshKey = chipRefreshKey,
+                            tagSortingMode = userPreferences?.tagSortingMode ?: LabelSortingMode.BY_USAGE,
+                            languageSortingMode = userPreferences?.languageSortingMode ?: LabelSortingMode.BY_USAGE,
+                            onTagClicked = songPickerState::toggleSongPickerTag,
+                            onLanguageClicked = songPickerState::toggleSongPickerLanguage,
+                            onTagSortingModeSelected = preferencesController::setTagSortingMode,
+                            onLanguageSortingModeSelected = preferencesController::setLanguageSortingMode,
+                        )
+                    }
+                },
+            ) { listState ->
+                checklistItems(
+                    items = matches,
+                    order = songOrder,
+                    key = { it.song.fileName },
+                    listState = listState,
+                ) { pickableSong ->
+                    val fileName = pickableSong.song.fileName
+                    SongPickerRow(
+                        modifier = listItemAnimation(listState),
+                        song = pickableSong.song,
+                        lyricsExcerpt = lyrics.matches[fileName]?.excerpt,
+                        isChecked = fileName in selectedSongFileNames,
+                        isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true,
+                        onCheckedChange = { isChecked ->
+                            selectedSongFileNames = if (isChecked) selectedSongFileNames + fileName else selectedSongFileNames - fileName
+                            setSetlistSong(setlist.fileName, fileName, isChecked)
+                        },
                     )
                 }
-            },
-        ) { listState ->
-            checklistItems(
-                items = matches,
-                order = songOrder,
-                key = { it.song.fileName },
-                listState = listState,
-            ) { pickableSong ->
-                val fileName = pickableSong.song.fileName
-                SongPickerRow(
-                    modifier = listItemAnimation(listState),
-                    song = pickableSong.song,
-                    lyricsExcerpt = lyrics.matches[fileName]?.excerpt,
-                    query = query,
-                    normalizeForSearch = songRenderer::normalizeForSearch,
-                    isChecked = fileName in selectedSongFileNames,
-                    isCoverArtEnabled = userPreferences?.isCoverArtEnabled == true,
-                    onCheckedChange = { isChecked ->
-                        selectedSongFileNames = if (isChecked) selectedSongFileNames + fileName else selectedSongFileNames - fileName
-                        setSetlistSong(setlist.fileName, fileName, isChecked)
-                    },
-                )
             }
         }
     }
@@ -214,22 +214,18 @@ private fun SongPickerRow(
     modifier: Modifier,
     song: Song,
     lyricsExcerpt: String?,
-    query: String,
-    normalizeForSearch: (String) -> String,
     isChecked: Boolean,
     isCoverArtEnabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-) = SearchHighlightScope(query = query, normalizeForSearch = normalizeForSearch) {
-    CheckboxListItem(
-        modifier = modifier,
-        title = song.title,
-        description = lyricsExcerpt ?: song.artist.ifBlank { null },
-        isDescriptionSearched = true,
-        isChecked = isChecked,
-        coverArtUrl = song.coverArtUrl?.takeIf { isCoverArtEnabled },
-        onCheckedChange = onCheckedChange,
-    )
-}
+) = CheckboxListItem(
+    modifier = modifier,
+    title = song.title,
+    description = lyricsExcerpt ?: song.artist.ifBlank { null },
+    isDescriptionSearched = true,
+    isChecked = isChecked,
+    coverArtUrl = song.coverArtUrl?.takeIf { isCoverArtEnabled },
+    onCheckedChange = onCheckedChange,
+)
 
 /**
  * What the lyrics search finds for [query], the songs whose names it finds already left out ([matches]), and whether it
