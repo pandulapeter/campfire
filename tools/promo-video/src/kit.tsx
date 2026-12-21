@@ -17,7 +17,6 @@ export const BAR = 90;
 
 export const C = {
   bg: "#06182F",
-  ink: "#F4F0F4",
   // The accent of the app's orange theme, as its dark screens have it.
   orange: "#FFB77C",
   // Type: a warm white, against the cold of the painting.
@@ -26,9 +25,11 @@ export const C = {
   softWhite: "rgba(255,247,234,0.85)",
   // The painting's credit.
   credit: "rgba(255,247,234,0.6)",
-  // Chips and badges: the dark brown of the app's own surfaces in the footage, and their thin edge.
-  chip: "#261E19",
-  chipEdge: "rgba(255,183,124,0.28)",
+  // Chips and badges: the surface, text, and accent of the app's light theme, to stand out from its dark screens.
+  chip: "#FFF3E8",
+  chipEdge: "rgba(139,80,0,0.22)",
+  chipInk: "#261E19",
+  chipAccent: "#8B5000",
 };
 
 /** The devices' shadow, which parts one from another more than from the painting: wide and faint, since a tight one would encode as a halo. */
@@ -258,14 +259,14 @@ export const Chip: React.FC<{
         fontFamily: SANS,
         fontWeight: 500,
         fontSize: size,
-        color: C.ink,
+        color: C.chipInk,
         whiteSpace: "nowrap",
       }}
     >
       {icon ? (
-        <Icon name={icon} size={size * 1.05} color={C.orange} />
+        <Icon name={icon} size={size * 1.05} color={C.chipAccent} />
       ) : (
-        <span style={{ width: size * 0.5, height: size * 0.5, borderRadius: 999, background: C.orange }} />
+        <span style={{ width: size * 0.5, height: size * 0.5, borderRadius: 999, background: C.chipAccent }} />
       )}
       {text}
     </div>

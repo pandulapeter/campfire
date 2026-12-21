@@ -360,8 +360,8 @@ const Transpose: React.FC = () => {
             whiteSpace: "nowrap",
           }}
         >
-          <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 120, color: C.orange, letterSpacing: -4 }}>{chord}</span>
-          <span style={{ fontSize: 52, color: C.orange }}>{label}</span>
+          <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 120, color: C.chipAccent, letterSpacing: -4 }}>{chord}</span>
+          <span style={{ fontSize: 52, color: C.chipAccent }}>{label}</span>
         </div>
       </Stage>
       <Headline band={[590, 1830]} deviceTop={phoneTop(1215)} at={0} step={BEAT} lines={["Change the key.", "The band follows."]} size={84} exitAt={S.transpose.bars * BAR - HEADLINE_EXIT} />

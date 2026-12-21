@@ -94,8 +94,8 @@ so the app does not credit it.
 - Headlines look exactly like the store listings', only their size differs: Inter Regular, warm white, letter spacing −5%
   of the size, line height 0.9, centred, both lines alike. In portrait and square, a headline is centred vertically in
   the gap between the frame's edge and its scene's device.
-- Type over the backdrop is a warm white (the lines under the name at 85%). Dark brown chips carry the
-  theme's orange, their icons all in it. A chip stays at least 40 px inside the portrait frame.
+- Type over the backdrop is a warm white (the lines under the name at 85%). Chips are light, over the
+  dark screens (dark ones sank into them), their icons all in the light theme's brown. A chip stays at least 40 px inside the portrait frame.
 - Bold only for the name and the four promises; everything else is Regular or Medium, the badge's chord JetBrains Mono
   Bold.
 - Chips name what the clip does not already show (no "search" chip over a search), and no other app by name.
