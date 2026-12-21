@@ -29,4 +29,11 @@ class StagedRemovalTest {
         assertNull(indexAfterRemoval(departures = listOf("header", "song"), firstKey = "header", firstIndex = 5))
         assertNull(indexAfterRemoval(departures = listOf("header", "song"), firstKey = null, firstIndex = 0))
     }
+
+    @Test
+    fun `a row staying while another fades out is shown as it was last edited`() =
+        assertEquals(
+            listOf("a" to "typed", "b" to "leaving", "c" to "kept"),
+            latestRows(shown = listOf("a" to "old", "b" to "leaving", "c" to "kept"), latest = listOf("a" to "typed", "c" to "kept"), key = { it.first }),
+        )
 }

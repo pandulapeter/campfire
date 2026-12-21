@@ -113,7 +113,7 @@ fun SongAttachmentsDialog(
         retainHeight = true,
         text = { contentPadding ->
             HideKeyboardWhenScrolledDown(listState)
-            val currentRows = removal.shownFor(content = rows, itemKeys = { list -> list.map { it.source } }, isRemoval = { from, to -> to.size < from.size })
+            val currentRows = removal.shownRowsFor(rows = rows, key = { it.source })
             LazyColumn(
                 modifier = Modifier.bounceScrollableContent(listState).fillMaxWidth().fadingTopEdge(listState, sheetContainerColor()),
                 state = listState,

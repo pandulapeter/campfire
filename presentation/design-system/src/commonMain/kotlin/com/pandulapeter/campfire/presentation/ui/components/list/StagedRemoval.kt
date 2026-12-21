@@ -101,6 +101,14 @@ class StagedRemoval {
         return shown
     }
 
+    /**
+     * [shownFor] for a list of rows that are edited where they stand: the rows staying are the latest ones while another
+     * fades out, so that a field among them never shows, nor builds its next value from, what it held before the removal.
+     */
+    @Composable
+    fun <T> shownRowsFor(rows: List<T>, key: (T) -> Any): List<T> =
+        latestRows(shown = shownFor(content = rows, itemKeys = { list -> list.map(key) }, isRemoval = { from, to -> to.size < from.size }), latest = rows, key = key)
+
     private suspend fun run(from: List<Any>, to: List<Any>, listState: LazyGridState?, onFadedOut: () -> Unit) {
         try {
             val departures = departuresOf(from, to)
@@ -166,6 +174,13 @@ fun LazyGridItemScope.stickyItemAnimation(
 internal fun departuresOf(from: List<Any>, to: List<Any>): List<Any> {
     val kept = to.toSet()
     return from.filterNot { it in kept }
+}
+
+/** The rows of [shown] as [latest] has them, those it no longer has as they were. */
+internal fun <T> latestRows(shown: List<T>, latest: List<T>, key: (T) -> Any): List<T> {
+    if (shown === latest) return latest
+    val latestByKey = latest.associateBy(key)
+    return shown.map { latestByKey[key(it)] ?: it }
 }
 
 /**

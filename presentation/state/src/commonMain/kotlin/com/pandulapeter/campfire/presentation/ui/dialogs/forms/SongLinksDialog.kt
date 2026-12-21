@@ -132,7 +132,7 @@ fun SongLinksDialog(
             // The sheet is a composition of its own, so it can recompose with new rows before this function does: what
             // is derived from the rows is derived here, from the same read the list is built from, or an added row would
             // be looked up in a list of addresses that does not have it yet.
-            val currentRows = removal.shownFor(content = rows, itemKeys = { list -> list.map { it.id } }, isRemoval = { from, to -> to.size < from.size })
+            val currentRows = removal.shownRowsFor(rows = rows, key = { it.id })
             val urls = currentRows.map { ChordProLinks.usableUrl(it.link.url) }
             LazyColumn(
                 modifier = Modifier.bounceScrollableContent(listState).fillMaxWidth().fadingTopEdge(listState, sheetContainerColor()),
