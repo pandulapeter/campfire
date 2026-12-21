@@ -125,6 +125,12 @@ data class SongRows(
     private fun pieceAt(place: GridLinePlace) =
         pieces.firstOrNull { it.section == place.section && place.item in it.items } ?: pieces.firstOrNull { it.section == place.section }
 
+    /**
+     * How many of the [sections] stand before the song's own: the card offering it a backing, which comes and goes with
+     * what the reader switches, so a place in the song that is to outlive a new layout is counted without it.
+     */
+    val offeredSectionCount get() = if (sections.firstOrNull() is RenderSection.BackingOffer) 1 else 0
+
     /** Whether the three lists that describe the pieces of a single column describe the same pieces. */
     val hasLines get() = lineTops.isNotEmpty() && lineBottoms.size == lineTops.size && lineSections.size == lineTops.size
 }

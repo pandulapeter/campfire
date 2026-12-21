@@ -291,7 +291,8 @@ internal class RowSnapFlingBehavior(
 /**
  * Where the reader is in a song, in terms that outlive a new layout of it: the stop they are past - a row, or a section
  * where the song is not stepped through by rows - named by the section it starts with ([section], null above the first
- * one), and how far past it they are ([offset]).
+ * one), and how far past it they are ([offset]). Sections are counted from the song's own first one
+ * ([SongRows.offeredSectionCount]), so the card above them is before it, and its coming or going moves no reader.
  *
  * Inside a stop that is taller than the screen that offset is a number of pixels, which is a different line at every
  * text size, so there the reader is also anchored by the [line] they are reading, and the stop only stands in for it
@@ -318,8 +319,9 @@ internal fun readingAnchorOf(scroll: Int, rows: SongRows, readingTop: Int = 0): 
     val stop = stopAt(scroll, rows.stepOffsets)
     if (stop < 0) return ReadingAnchor(section = null, offset = scroll)
     val stopSection = rows.stepSections[stop]
+    val offered = rows.offeredSectionCount
     val offset = scroll - rows.stepOffsets[stop]
-    val anchor = ReadingAnchor(section = stopSection, offset = offset.coerceAtLeast(0))
+    val anchor = ReadingAnchor(section = stopSection - offered, offset = offset.coerceAtLeast(0))
     if (offset <= POSITION_TOLERANCE || !rows.hasLines) return anchor
     // The rows before the stop hold only earlier sections, so a stop with no line of its own - a row of several
     // columns - finds none here and is anchored as before.
@@ -332,7 +334,7 @@ internal fun readingAnchorOf(scroll: Int, rows: SongRows, readingTop: Int = 0): 
     val lineSection = rows.lineSections[line]
     return anchor.copy(
         line = LineAnchor(
-            section = lineSection,
+            section = lineSection - offered,
             index = (0 until line).count { rows.lineSections[it] == lineSection },
             offset = at - rows.lineTops[line],
             height = rows.lineBottoms[line] - rows.lineTops[line],
@@ -349,8 +351,14 @@ internal fun readingAnchorOf(scroll: Int, rows: SongRows, readingTop: Int = 0): 
  */
 internal fun anchoredScrollOffset(anchor: ReadingAnchor, rows: SongRows, viewportHeight: Int, maxValue: Int, readingTop: Int = 0): Int? {
     if (rows.stepOffsets.isEmpty() || rows.stepSections.size != rows.stepOffsets.size) return null
-    val section = anchor.section ?: return anchor.offset.coerceIn(0, rows.stepOffsets.min().coerceAtLeast(0)).coerceIn(0, maxValue)
-    val line = anchor.line
+    val offered = rows.offeredSectionCount
+    val line = anchor.line?.let { it.copy(section = it.section + offered) }
+    // A reader resting on the song's first section is at its top, where a card that arrives above it is shown.
+    val isAtSongTop = anchor.section == 0 && anchor.offset <= POSITION_TOLERANCE && line == null
+    val section = (anchor.section ?: return anchor.offset.coerceIn(0, rows.stepOffsets.min().coerceAtLeast(0)).coerceIn(0, maxValue)) +
+        if (isAtSongTop) 0 else offered
+    // The reader was on the card, which this layout has none of: the song's top is what took its place.
+    if (section < 0) return rows.stepOffsets[stopHolding(0, rows)].coerceIn(0, maxValue)
     val lineIndex = if (line != null && rows.hasLines) {
         // A section folded since lists one piece where it listed many, and one now in a row of several lists none.
         var seen = 0

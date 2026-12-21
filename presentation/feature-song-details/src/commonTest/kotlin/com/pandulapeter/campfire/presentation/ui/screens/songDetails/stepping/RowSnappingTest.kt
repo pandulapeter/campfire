@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping
 
 import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
 import com.pandulapeter.campfire.presentation.ui.songView.SongRows
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -435,6 +436,35 @@ class RowSnappingTest {
         assertEquals(1400, anchoredScrollOffset(anchor, shorter, viewportHeight = 1000, maxValue = 4000))
         val muchShorter = SongRows(restingOffsets = listOf(300, 1100), bottoms = listOf(900, 1800), stepOffsets = listOf(300, 1100), stepSections = listOf(0, 3), isSteppedByRow = true)
         assertEquals(1100, anchoredScrollOffset(anchor, muchShorter, viewportHeight = 1000, maxValue = 4000))
+    }
+
+    @Test
+    fun `the reader stays on their section as the card above the song comes and goes`() {
+        val offer = listOf(RenderSection.BackingOffer(isPartial = false))
+        // The card and three verses, a stop each, the reader on the second verse.
+        val offered = SongRows(stepOffsets = listOf(0, 200, 900, 1600), stepSections = listOf(0, 1, 2, 3), sections = offer)
+        val plain = SongRows(stepOffsets = listOf(0, 700, 1400), stepSections = listOf(0, 1, 2))
+        val anchor = readingAnchorOf(scroll = 950, rows = offered)!!
+        assertEquals(750, anchoredScrollOffset(anchor, plain, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(950, anchoredScrollOffset(readingAnchorOf(scroll = 750, rows = plain)!!, offered, viewportHeight = 1000, maxValue = 4000))
+        // On the card itself they are at the song’s top without it, and at the song’s top they are shown the card.
+        assertEquals(0, anchoredScrollOffset(readingAnchorOf(scroll = 100, rows = offered)!!, plain, viewportHeight = 1000, maxValue = 4000))
+        assertEquals(0, anchoredScrollOffset(readingAnchorOf(scroll = 0, rows = plain)!!, offered, viewportHeight = 1000, maxValue = 4000))
+    }
+
+    @Test
+    fun `the line being read is found again as the card above the song goes`() {
+        val offer = listOf(RenderSection.BackingOffer(isPartial = false))
+        val offered = SongRows(
+            stepOffsets = listOf(0, 200),
+            stepSections = listOf(0, 1),
+            lineTops = listOf(0, 200, 300, 400),
+            lineBottoms = listOf(180, 300, 400, 500),
+            lineSections = listOf(0, 1, 1, 1),
+            sections = offer,
+        )
+        val plain = SongRows(stepOffsets = listOf(0), stepSections = listOf(0), lineTops = listOf(0, 100, 200), lineBottoms = listOf(100, 200, 300), lineSections = listOf(0, 0, 0))
+        assertEquals(150, anchoredScrollOffset(readingAnchorOf(scroll = 350, rows = offered)!!, plain, viewportHeight = 100, maxValue = 4000))
     }
 
     @Test
