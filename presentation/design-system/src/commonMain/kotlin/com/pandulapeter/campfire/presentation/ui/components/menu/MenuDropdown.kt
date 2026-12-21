@@ -109,7 +109,9 @@ internal fun MenuDropdown(
                 modifier = Modifier
                     .layout { measurable, constraints ->
                         val contentHeight = measurable.maxIntrinsicHeight(constraints.maxWidth)
-                        val limit = bounds()?.let { menuHeightLimit(contentHeight, it) } ?: constraints.maxHeight
+                        // The window's room until the anchor is placed: the scrolling content needs a finite height, which
+                        // the iOS popup layer's constraints are not after a rotation.
+                        val limit = bounds()?.let { menuHeightLimit(contentHeight, it) } ?: popupRoom.bottomPx(this)
                         val height = cutMenuHeightPx(
                             limit = limit,
                             contentHeight = contentHeight,
