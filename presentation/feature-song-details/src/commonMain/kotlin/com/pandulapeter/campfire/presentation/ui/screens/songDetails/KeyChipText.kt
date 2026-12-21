@@ -56,7 +56,7 @@ internal fun keyChipTextOf(
             ?.takeIf { it.isNotBlank() }
         return if (key == null && capo == null) null else KeyChipText(key = key, capo = capo, opensSheet = false, namesShapes = key != null && shapesKey != null)
     }
-    if (!song.hasChords) return KeyChipText(key = null, capo = capo, opensSheet = true)
+    if (!song.isTransposable) return KeyChipText(key = null, capo = capo, opensSheet = true)
     val key = songRenderer.renderKey(song = song, transposition = playback.namingTransposition(preferences), spelling = spelling, inferredKey = inferredKey)
     val transposition = playback.transposition
     val isSemitones = key.isNullOrBlank()

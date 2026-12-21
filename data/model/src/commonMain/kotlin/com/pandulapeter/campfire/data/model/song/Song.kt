@@ -98,7 +98,8 @@ data class Song(
     val capoChartKey: String? = null,
     /**
      * Whether the file holds an `abc` block with a tune in it, which the app draws as staff notation. Read with the rest of the metadata,
-     * so that the app can start the notation engine before any song with a tune is opened.
+     * so that the app can start the notation engine before any song with a tune is opened, and knows a song of a tune alone
+     * as one with something to transpose ([isTransposable]).
      */
     val hasSheetMusic: Boolean = false,
     /**
@@ -150,6 +151,12 @@ data class Song(
 
     /** [key] read as the key the file's chords are written in, which is what every list names the sounding key from. */
     val chordsKey: String? get() = capoChartKey ?: key
+
+    /**
+     * Whether a transposition moves anything the song is read by: its chords (a tab's frets among them), or its tunes, whose
+     * notes and chord symbols move together. A song with neither is lyrics only.
+     */
+    val isTransposable: Boolean get() = hasChords || hasSheetMusic
 
     companion object {
         /** The frets a capo can be put on, and so the only values a stored override may hold; 0 is no capo. */

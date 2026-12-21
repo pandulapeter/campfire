@@ -63,6 +63,10 @@ class SongDetailsTitleTest {
     }
 
     @Test
+    fun `the header names the key a tune without chords sounds in`() =
+        assertEquals("A", keyOf(song.copy(hasChords = false, hasSheetMusic = true, capo = 2)))
+
+    @Test
     fun `a song whose file names no key is named by the key its chords were found in - moved as a written one`() {
         val unkeyed = song.copy(key = null)
         val capoed = PlayingOverridesSnapshot(capos = SongOverrides<Int>().with(SongPlace("song.cho", null), 2))

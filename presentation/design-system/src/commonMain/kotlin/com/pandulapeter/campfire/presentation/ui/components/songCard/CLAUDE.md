@@ -25,7 +25,7 @@
   by the file's `{transpose}`, the listing's transposition, and the capo played (`SongRenderer.renderKey`), so one song
   can read differently inside a setlist. The tempo follows in the muted color (120 where nothing names one), with the
   time signature unless 4/4. Both come from scanned metadata, never by parsing the file. "Lyrics only" replaces the key
-  for a chordless song, but with Chords off the place is empty. Changes crossfade. Values are set apart by a gap only,
+  for a song with neither chords nor a tune (`Song.isTransposable`), but with Chords off the place is empty. Changes crossfade. Values are set apart by a gap only,
   since each starts with its own mark.
 - **A value of the details line is whole or left out**, never cut: short of room, the tempo drops its time signature,
   then itself, then the duration goes (`SongCardDetails`). The line never wraps, which would make the card taller.

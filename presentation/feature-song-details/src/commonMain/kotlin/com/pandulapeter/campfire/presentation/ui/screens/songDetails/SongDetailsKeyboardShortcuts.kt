@@ -102,7 +102,7 @@ internal fun Modifier.songDetailsKeyboardShortcuts(
         } else {
             null
         },
-        onTranspose = playedSong?.takeIf { playingKeys?.areChordsShown == true && it.hasChords }?.let { song ->
+        onTranspose = playedSong?.takeIf { playingKeys?.areChordsShown == true && it.isTransposable }?.let { song ->
             { semitones -> playingKeys?.overrides?.stepTransposition(song.fileName, setlistFileName, semitones) }
         },
         onTapTempo = playedSong?.takeIf { playingKeys?.isTempoShown == true }?.let { song ->

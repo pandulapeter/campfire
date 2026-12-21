@@ -62,6 +62,16 @@ internal class KeyChipTextTest {
         assertEquals(KeyChipText(key = null, capo = 2, opensSheet = true), chip(song(key = "G", capo = 2, hasChords = false)))
 
     @Test
+    fun `a tune without chords is named by its key or else by its semitones`() {
+        val keyed = song(key = "G", hasChords = false).copy(hasSheetMusic = true)
+        val unkeyed = song(key = null, hasChords = false).copy(hasSheetMusic = true)
+        assertEquals(KeyChipText(key = "A", capo = null, opensSheet = true, transposition = "+2"), chip(keyed, transposition = 2))
+        assertEquals("+2", chip(unkeyed, transposition = 2)?.key)
+        assertEquals("?" to 2, chip(unkeyed.copy(capo = 2))?.let { it.key to it.capo })
+        assertNull(chip(unkeyed, isReadOnly = true))
+    }
+
+    @Test
     fun `a moved song names its semitones beside the key`() = assertEquals("+2", chip(song(key = "Am"), transposition = 2)?.transposition)
 
     @Test

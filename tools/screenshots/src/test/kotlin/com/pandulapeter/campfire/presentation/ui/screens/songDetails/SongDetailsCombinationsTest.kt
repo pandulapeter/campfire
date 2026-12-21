@@ -210,7 +210,7 @@ internal class SongDetailsCombinationsTest {
 
         if (preferences.areChordsEnabled && !isReadOnly) {
             tap(opensPlayingSheet())
-            expect("The way to undo the transposition", count(screen.overrides.transposition != 0 && screen.song.hasChords), undoes(Res.string.song_details_transpose_reset))
+            expect("The way to undo the transposition", count(screen.overrides.transposition != 0 && screen.song.canTranspose), undoes(Res.string.song_details_transpose_reset))
             expect("The way to undo the capo", count(screen.overrides.capo != null && isCapoShown), undoes(Res.string.song_details_capo_reset))
             pressBack()
         }

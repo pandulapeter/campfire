@@ -22,13 +22,14 @@ class ShownPlayingOverridesTest {
 
     private fun shown(
         hasChords: Boolean = true,
+        hasSheetMusic: Boolean = false,
         capo: EffectiveCapo = capoOverride,
         areChordsEnabled: Boolean = true,
         isCapoShown: Boolean = true,
         isMetronomeEnabled: Boolean = true,
     ) =
         shownPlayingOverrides(
-            song = song(hasChords),
+            song = song(hasChords).copy(hasSheetMusic = hasSheetMusic),
             transposition = 2,
             capo = capo,
             tempo = tempoOverride,
@@ -56,6 +57,10 @@ class ShownPlayingOverridesTest {
     @Test
     fun `a song without chords has no transposition to name but keeps its capo`() =
         assertEquals(ShownPlayingOverrides(transposition = 0, capo = capoOverride, tempo = tempoOverride), shown(hasChords = false))
+
+    @Test
+    fun `a tune without chords has its transposition named`() =
+        assertEquals(2, shown(hasChords = false, hasSheetMusic = true).transposition)
 
     @Test
     fun `a capo at the song’s own fret is no override`() =

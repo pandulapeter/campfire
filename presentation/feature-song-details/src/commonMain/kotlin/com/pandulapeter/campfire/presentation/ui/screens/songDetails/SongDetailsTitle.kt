@@ -143,7 +143,7 @@ internal fun headerKeyOf(
     songRenderer: SongRenderer,
     chordSpelling: UserPreferences.ChordSpelling,
     inferredKey: String?,
-) = song?.takeIf { shouldShowChords && it.hasChords }?.let {
+) = song?.takeIf { shouldShowChords && it.isTransposable }?.let {
     val playback = songPlaybackOf(song = it, setlistFileName = setlistFileName, overrides = overrides)
     songRenderer.renderKey(
         song = it,

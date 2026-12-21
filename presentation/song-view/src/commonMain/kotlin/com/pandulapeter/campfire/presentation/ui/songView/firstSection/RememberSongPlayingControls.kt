@@ -55,7 +55,7 @@ fun rememberSongPlayingControls(
 ): SongPlayingControls? {
     if (!shouldShowChords && !shouldShowTempo) return null
     val (transposition, capo, tempo) = playback
-    val canTranspose = shouldShowChords && song.hasChords
+    val canTranspose = shouldShowChords && song.isTransposable
     // The key the page's chords are in: the one they sound in, the capo played counted in unless it keeps the key, or
     // where they are named as the shapes fingered above it, the shapes' key. The stepper itself reads the reader's own
     // semitones, which it steps.

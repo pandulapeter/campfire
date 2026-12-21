@@ -38,14 +38,14 @@ internal data class SongScreen(
 )
 
 /**
- * The songs the combinations are read with, each of a kind the screen treats apart: with chords of its own to transpose
- * ([hasChords], which the chord names inside a tune are not), with a tab or styles that play a
- * backing ([hasBacking]), or with details of its own for its sheet, which read only mode offers for no other ([hasInfo]).
+ * The songs the combinations are read with, each of a kind the screen treats apart: with something to transpose
+ * ([canTranspose]: chords, or a tune), with a tab or styles that play a backing
+ * ([hasBacking]), or with details of its own for its sheet, which read only mode offers for no other ([hasInfo]).
  */
-internal enum class CombinedSong(val title: String, val fileName: String, val hasChords: Boolean = true, val hasBacking: Boolean = false, val hasInfo: Boolean = false) {
+internal enum class CombinedSong(val title: String, val fileName: String, val canTranspose: Boolean = true, val hasBacking: Boolean = false, val hasInfo: Boolean = false) {
     CHORDS_AND_TABS("The Long Road North", "campfire_tests-the_long_road_north.cho", hasBacking = true),
-    TUNE("A Tune", "campfire_tests-a_tune.cho", hasChords = false),
-    LYRICS_ONLY("Spoken Word Around the Fire", "campfire_tests-spoken_word_around_the_fire.cho", hasChords = false),
+    TUNE("A Tune", "campfire_tests-a_tune.cho"),
+    LYRICS_ONLY("Spoken Word Around the Fire", "campfire_tests-spoken_word_around_the_fire.cho", canTranspose = false),
     RIGHT_TO_LEFT("Shir Aroch", "campfire_tests-shir_aroch.cho"),
     OWN_BACKING("A Song with a Backing", "campfire_tests-a_song_with_a_backing.cho", hasBacking = true),
     VERY_LONG("A Very Long Song", "campfire_tests-a_very_long_song.cho", hasInfo = true),
@@ -91,6 +91,8 @@ internal fun songDetailsCombinations(): List<Map<Int, Int>> = with(songDetailsSe
         combination("overrides" to "TRANSPOSED", "opened from" to "LIBRARY", "window" to "phone", *playing),
         combination("overrides" to "CAPOED", "opened from" to "SETLIST", "instrument" to "GUITAR", "window" to "desktop", *playing),
         combination("overrides" to "CAPOED", "instrument" to "KEYBOARD", "chordNames" to "SOUNDING", "opened from" to "LIBRARY", *playing),
+        combination("song" to "TUNE", "overrides" to "TRANSPOSED", "opened from" to "LIBRARY", editable, chords),
+        combination("song" to "TUNE", "overrides" to "CAPOED", "opened from" to "SETLIST", editable, chords, "window" to "phone"),
         combination("areChordDiagramsEnabled" to "false", chords, *tuner, *metronome, "window" to "phone"),
         combination("areChordDiagramsEnabled" to "true", "instrument" to "VIOLIN", chords, *tuner, "text scale" to "2.0"),
         combination("song" to "CHORDS_AND_TABS", noChords, *scales, *metronome, "opened from" to "SETLIST", "window" to "phone"),

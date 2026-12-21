@@ -250,10 +250,10 @@ private fun SongCardArtist(
     }
 }
 
-/** What the details line says about the song's chords: the [key] they sound in, or that it has none; null where it names no key. */
+/** What the details line says about the song's chords: the [key] they sound in, or that it has neither chords nor a tune; null where it names no key. */
 @Composable
 private fun chordsNoteOf(song: Song, key: String?) = when {
-    !song.hasChords -> SongListItemNote(
+    !song.isTransposable -> SongListItemNote(
         text = stringResource(Res.string.songs_lyrics_only),
         isEmphasized = false,
     )
