@@ -39,6 +39,7 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLyricChords
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.presentation.ui.chart.laneChordNameOf
+import com.pandulapeter.campfire.presentation.ui.chordProField.rememberCoveredTextToolbar
 import com.pandulapeter.campfire.presentation.ui.components.menu.LocalOverlayState
 import com.pandulapeter.campfire.presentation.ui.songView.LyricLinePlacement
 import com.pandulapeter.campfire.presentation.ui.songView.SongLineWithChords

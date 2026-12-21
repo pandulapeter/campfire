@@ -7,7 +7,7 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at
  * https://mozilla.org/MPL/2.0/.
  */
-package com.pandulapeter.campfire.presentation.ui.visual
+package com.pandulapeter.campfire.presentation.ui.chordProField
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,7 +35,7 @@ internal fun rememberCoveredTextToolbar(): TextToolbar {
  * field last asked for is kept meanwhile, and counts as shown until the field hides it, so that the field neither asks
  * again nor leaves a menu the platform closed by itself to come back.
  *
- * Android's field asks for no such menu: its own is emptied instead ([rememberLyricLineField]).
+ * Android's field asks for no such menu: its own is emptied instead ([com.pandulapeter.campfire.presentation.ui.visual.rememberLyricLineField]).
  */
 internal class CoveredTextToolbar(private val toolbar: TextToolbar, private val isCovered: () -> Boolean) : TextToolbar {
 
