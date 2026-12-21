@@ -103,7 +103,8 @@ key leaves numbers nothing to count from.
 ## Playing the backing in every pane
 
 - **One play and stop over both panes**, so it stays put as they change places; each pane's song keeps room clear at
-  its bottom. M presses it on Visual, nothing on Text, whose field takes every key.
+  its bottom. M presses it on Visual, nothing on Text, whose field takes every key. It leaves while a touch keyboard is
+  up, which puts the line typed into right under it; never moved elsewhere instead (chrome stays at the edges).
 - **Whatever plays goes on as the panes change places** and stops only as the editor closes, the Backing tracks are
   switched off, or a style sheet opens. A step back stops it first and only a second one leaves. **Never carried into
   song details**, which plays the saved file at the reader's own pitch and tempo. Typing on Text reaches the loop once

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.presentation.ui.backing.BackingPlayState
 import com.pandulapeter.campfire.presentation.ui.backing.backingPlayStateOf
+import com.pandulapeter.campfire.presentation.ui.chordProField.rememberEditorKeyboard
 import com.pandulapeter.campfire.presentation.ui.components.panes.EditorPanes
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.workbench.BackingPlayFab
@@ -33,7 +34,9 @@ import com.pandulapeter.campfire.presentation.ui.workbench.songColumnEndRoom
  * beside the Visual pane's side panel, as the panes change places, rather than leaving and arriving with each: while
  * anything plays, wherever it was started, its stop; else the pane's loop over the draft, which follows what is typed
  * as typing rests ([EditorBacking.follow]). M presses it on the Visual pane (`MetronomeController.editorBackingSession`),
- * nothing on Text, whose field takes every key. Shown while the Backing tracks are on ([isBackingShown]).
+ * nothing on Text, whose field takes every key. Shown while the Backing tracks are on ([isBackingShown]), but for while a
+ * touch keyboard is up: a pane keeps the line typed into right above the keyboard, where the button would stand over the
+ * end of its words and the More of its row.
  */
 @Composable
 internal fun EditorPlayFab(
@@ -44,6 +47,7 @@ internal fun EditorPlayFab(
     contentPadding: PaddingValues,
 ) {
     val controls = backing.songControls
+    val isKeyboardUp by rememberEditorKeyboard().isKeyboardVisibleState
     val song by controls.playback.song.collectAsStateWithLifecycle()
     val isPlaying = controls.player.isPlaying.collectAsStateWithLifecycle()
     val heardBeat = controls.player.heardBeat.collectAsStateWithLifecycle()
@@ -78,6 +82,6 @@ internal fun EditorPlayFab(
             end = contentPadding.calculateEndPadding(layoutDirection) + endRoom,
             bottom = contentPadding.calculateBottomPadding(),
         ),
-        isVisible = isBackingShown,
+        isVisible = isBackingShown && !isKeyboardUp,
     )
 }

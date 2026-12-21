@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.StateFlow
  * [EditorBackingPage], once there is a [backing], adding parts for the players [writingFor] names and pictures through
  * [imagePick]), and over them all
  * the backing's one play and stop ([EditorPlayFab]), which stays put as they change places rather than leaving and
- * arriving with each.
+ * arriving with each, and leaves while a touch keyboard is up.
  */
 @Composable
 internal fun EditorPaneArea(

@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_view_visual
+import com.pandulapeter.campfire.presentation.resources.metronome_start
 import com.pandulapeter.campfire.presentation.resources.song_editor_insert_chord
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.resources.songs_edit_song
@@ -38,8 +39,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * On a phone, a line of the editor's Visual pane typed into rises above the touch keyboard as it comes up, and its actions
- * with it as its words wrap.
+ * On a phone, a line of the editor's Visual pane typed into rises above the touch keyboard as it comes up, its actions with
+ * it as its words wrap, and the play button leaves while the keyboard is up.
  */
 @OptIn(ExperimentalTestApi::class)
 internal class EditorVisualKeyboardTest {
@@ -66,6 +67,16 @@ internal class EditorVisualKeyboardTest {
         onNode(typedField).performTextInput(" drifting slowly down the river all the way to the open sea")
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onNode(typedField).fetchSemanticsNode().boundsInRoot.height > rowHeight }
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(chord).fetchSemanticsNodes().singleOrNull()?.boundsInRoot?.let { it.bottom <= keyboardTop } == true }
+    }
+
+    @Test
+    fun `the play button leaves while the keyboard is up and comes back once it is down`() = runKeyboardTest {
+        val play = hasContentDescription(string(Res.string.metronome_start)) and hasClickAction()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
+        startTypingLowLine()
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isEmpty() }
+        keyboardHeight = 0.dp
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Types into the lowest line drawn whole under where the keyboard will reach, then raises the keyboard. */
