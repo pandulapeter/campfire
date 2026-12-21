@@ -116,7 +116,9 @@ area). The `codebase-review` skill applies this to sweeps, whose plans land with
   the owner can stand behind). For Nextcloud, first check whether nextcloud/server#3131 (CORS on WebDAV and Login Flow
   v2) shipped: without it the web build can neither sync nor open its share links. It also lacks a change feed (only
   the admin-installed notify_push, else polling the root's ETag) and OAuth (Login Flow v2 needs a new connection
-  shape), and its share links would be on the sender's own host.
+  shape), and its share links would be on the sender's own host. For GitHub, first check whether its
+  token endpoint takes a browser's request (CORS) without a client secret: without that the web build cannot sign in.
+  Its private repositories also have no lasting public link for a shared copy, and their history keeps every deletion.
 - **The Dropbox app** keeps the name "Campfire Sync" (a rename moves every user's folder) and has production status: no
   user cap and no development-status warning.
 - **campfire-songbook.com stays behind Cloudflare's proxy** (GitHub Pages never issued its HTTPS certificate): never
