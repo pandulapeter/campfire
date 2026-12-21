@@ -26,10 +26,9 @@ import com.pandulapeter.campfire.presentation.resources.backing_add_section
  * opening its sheet, then its bars a row per written line as a chart prints them, wrapping where the width needs, the bar
  * being heard lit and filling as its beats are heard ([readBeat]; what the loop has played dimmed, [LaneSection]), and
  * Add bar after its last; before every section and after the last the chart's plus on a hairline ([AddHereLine]), adding
- * a section there named from the usual names ([SectionNameMenu], [onSectionAdded] given its place). Its head, the key, is the Backing screen's `BackingChartPart`. A bar
- * is as wide as its names need
- * ([laneBarLayoutOf]), so a name a transposition lengthens widens its bar rather than being cut, and draws the repeat
- * signs on its edges. A bar opens its sheet ([BackingBarSheet]). The bars run from the left in every language, as the
+ * a section there named from the usual names ([SectionNameMenu], [onSectionAdded] given its place). Its head, the key, is the Backing screen's `BackingChartPart`. A
+ * section's bars are as wide as its widest ([laneSectionLayoutOf]), so a name a transposition lengthens widens them all
+ * rather than being cut; a bar draws the repeat signs on its edges. A bar opens its sheet ([BackingBarSheet]). The bars run from the left in every language, as the
  * step grid's time does, the names, tooltips, and the title in the app's direction. Sections are dragged only where
  * [onSectionMoved] is given. A song's chart is drawn with its words instead (`ui/visual`'s `VisualSong`).
  */

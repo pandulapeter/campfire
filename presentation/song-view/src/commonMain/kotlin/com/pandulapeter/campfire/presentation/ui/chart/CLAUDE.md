@@ -44,8 +44,10 @@ screen's chart part and the song editor's Visual pane (`ui/visual`).
   chip plays the song from the first bar it is heard under a part; one heard nowhere has none. While a part played over
   it is heard, it shows that play as at a place of its own; a shown grid shows nothing then, the part showing it.
 - Removing a section's last bar removes the section (never the lane's last bar).
-- **A bar is as wide as its names**: only one wider than a row shrinks its text (to ¾), then wraps it. A name is never
-  ellipsized.
+- **A section's bars are as wide as its widest** (`laneSectionLayoutOf`), whatever rows that costs, in columns down
+  its rows and lines, a line on several rows sharing its bars out evenly (two and two). No bar is ever as wide as two
+  others (the owner's: it reads as twice as long, and leaves a gap or a stranded bar). Only a bar wider than a row
+  shrinks its text (to ¾), then wraps it. A name is never ellipsized.
 - **The bar lit is the one heard**, matched by grid, `line`, and `bar`, so a repeat lights its written bars on every
   pass.
 - **A bar's sheet** has nothing to save and offers only what a grid can say: a half held is written out. More parts

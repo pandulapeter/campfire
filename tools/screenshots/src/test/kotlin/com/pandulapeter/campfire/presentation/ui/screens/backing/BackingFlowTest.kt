@@ -356,7 +356,7 @@ internal class BackingFlowTest {
         assertEquals(listOf(3, 5, 1), names.map { it.size }, "A chord of the lane is gone: $names")
         assertTrue(names.flatten().none { "…" in it }, "A chord of the lane is ellipsized: $names")
         bars.forEach { bar -> assertTrue(bar.boundsInRoot.left >= window.left && bar.boundsInRoot.right <= window.right, "A bar overflows the row.") }
-        assertTrue(bars[1].boundsInRoot.width > bars[2].boundsInRoot.width, "A bar of four parts is no wider than a bar of one chord.")
+        assertEquals(1, bars.map { it.boundsInRoot.width }.distinct().size, "The bars of a section are not as wide as each other.")
     }
 
     @Test
