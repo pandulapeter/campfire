@@ -50,6 +50,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.Koin
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.stopKoin
+import org.koin.core.module.Module
 import kotlinx.coroutines.cancel
 import com.pandulapeter.campfire.presentation.ApplicationScope
 import java.io.File
@@ -105,15 +106,23 @@ internal inline fun <T> withCampfireHome(
     }
 }
 
-/** Starts the app's graph over [dataDirectory], which [withCampfireHome] has made, as a process starting does. */
+/**
+ * Starts the app's graph over [dataDirectory], which [withCampfireHome] has made, as a process starting does.
+ *
+ * @param extraFakes What else is replaced, over [fakes]. Given to the graph as it is made rather than loaded into it
+ *   afterwards: the graph starts reading the library at once, on another thread, and what that read builds first keeps the
+ *   real definitions, which reach the network.
+ */
 @OptIn(DelicateCoilApi::class)
-internal fun startCampfireHost(dataDirectory: File, chrome: SystemChrome, density: Float): CampfireAppHost {
+internal fun startCampfireHost(dataDirectory: File, chrome: SystemChrome, density: Float, extraFakes: List<Module> = emptyList()): CampfireAppHost {
     // Coil's image loader is one per process and is built once, with the cover use case of the Koin it was first
     // composed under: kept for the next start, it would read the covers from the first start's home, deleted by now,
     // and show only the ones its memory cache happened to hold. Each start builds its own instead.
     SingletonImageLoader.reset()
-    val koin = startCampfireDependencyGraph().koin
-    koin.loadModules(listOf(fakes), allowOverride = true)
+    val koin = startCampfireDependencyGraph {
+        allowOverride(true)
+        modules(listOf(fakes) + extraFakes)
+    }.koin
     return CampfireAppHost(koin = koin, dataDirectory = dataDirectory, chrome = chrome, density = density)
 }
 

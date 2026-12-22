@@ -200,10 +200,7 @@ private fun runApp(
     writeData: (File) -> Unit,
     test: suspend AppTestScope.() -> Unit,
 ) = withCampfireHome(platform = platform, writeData = writeData) { dataDirectory ->
-    fun start() = startCampfireHost(dataDirectory = dataDirectory, chrome = chrome, density = 1f).apply {
-        // A new graph has only Fakes.kt's, so the test's are loaded again at every start.
-        koin.loadModules(fakes, allowOverride = true)
-    }
+    fun start() = startCampfireHost(dataDirectory = dataDirectory, chrome = chrome, density = 1f, extraFakes = fakes)
     var host by mutableStateOf(start())
     val picks = TestPicks(files = pickedFiles)
     try {
