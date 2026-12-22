@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.foldedSectionsOf
 import com.pandulapeter.campfire.data.model.preferences.withAutoScrollSpeed
@@ -234,7 +235,7 @@ class PreferencesController(
 
     fun setLanguageSortingMode(value: LabelSortingMode) = changeUserPreferences { copy(languageSortingMode = value) }
 
-    fun setUiMode(value: UserPreferences.UiMode) = changeUserPreferences { copy(uiMode = value) }
+    fun setUiMode(value: UiMode) = changeUserPreferences { copy(uiMode = value) }
 
     fun setThemeColor(value: UserPreferences.ThemeColor) = changeUserPreferences { copy(themeColor = value) }
 
@@ -260,6 +261,8 @@ class PreferencesController(
     fun setUpdateCheckEnabled(value: Boolean) = changeUserPreferences { copy(isUpdateCheckEnabled = value) }
 
     fun setAttachmentsEnabled(value: Boolean) = changeUserPreferences { copy(isAttachmentsEnabled = value) }
+
+    fun setDrawingsEnabled(value: Boolean) = changeUserPreferences { copy(areDrawingsEnabled = value) }
 
     fun setSectionNumberingEnabled(value: Boolean) = changeUserPreferences { copy(shouldNumberSections = value) }
 

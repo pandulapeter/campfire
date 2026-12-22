@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.preferences.BackingCountIn
 import com.pandulapeter.campfire.data.model.preferences.BackingMixer
 import com.pandulapeter.campfire.data.model.preferences.LineSpacing
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.ofTuningId
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.preferences.PrintSettings
@@ -57,7 +58,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     lineSpacing = lineSpacing.coerceIn(LineSpacing.MIN, LineSpacing.MAX),
     sortingMode = SortingMode.entries.firstOrNull { it.id == sortingMode } ?: SortingMode.BY_ARTIST,
     setlistSortingMode = SetlistSortingMode.entries.firstOrNull { it.id == setlistSortingMode } ?: SetlistSortingMode.BY_DATE,
-    uiMode = UserPreferences.UiMode.entries.firstOrNull { it.id == uiMode } ?: UserPreferences.UiMode.SYSTEM_DEFAULT,
+    uiMode = UiMode.entries.firstOrNull { it.id == uiMode } ?: UiMode.SYSTEM_DEFAULT,
     themeColor = UserPreferences.ThemeColor.entries.firstOrNull { it.id == themeColor } ?: UserPreferences.ThemeColor.CAMPFIRE,
     accentColor = UserPreferences.ThemeColor.entries.firstOrNull { it.takesAccent && it.id == accentColor },
     backgroundWarmth = backgroundWarmth.coerceIn(0, UserPreferences.MAX_BACKGROUND_WARMTH),
@@ -69,6 +70,7 @@ internal fun UserPreferencesDocument.toModel() = UserPreferences(
     isPageLinkLoadingEnabled = isPageLinkLoadingEnabled,
     isUpdateCheckEnabled = isUpdateCheckEnabled,
     isAttachmentsEnabled = isAttachmentsEnabled,
+    areDrawingsEnabled = areDrawingsEnabled,
     shouldNumberSections = shouldNumberSections,
     areFoldButtonsShown = areFoldButtonsShown,
     areTitleLinksShown = areTitleLinksShown,
@@ -171,6 +173,7 @@ internal fun UserPreferences.toDocument() = UserPreferencesDocument(
     isPageLinkLoadingEnabled = isPageLinkLoadingEnabled,
     isUpdateCheckEnabled = isUpdateCheckEnabled,
     isAttachmentsEnabled = isAttachmentsEnabled,
+    areDrawingsEnabled = areDrawingsEnabled,
     shouldNumberSections = shouldNumberSections,
     areFoldButtonsShown = areFoldButtonsShown,
     areTitleLinksShown = areTitleLinksShown,

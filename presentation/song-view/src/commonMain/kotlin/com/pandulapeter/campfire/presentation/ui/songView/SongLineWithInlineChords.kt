@@ -26,6 +26,8 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.presentation.ui.drawing.WordPlaces
+import com.pandulapeter.campfire.presentation.ui.drawing.lyricMarks
 import com.pandulapeter.campfire.presentation.ui.songView.model.SungLine
 import com.pandulapeter.campfire.presentation.ui.theme.LocalSecondAccentColor
 
@@ -59,6 +61,7 @@ internal fun SongLineWithInlineChords(
         modifier = Modifier
             .fillMaxWidth()
             .semantics { contentDescription = description }
+            .lyricMarks(line = line, layout = { layout }, places = remember(line, inline) { WordPlaces(line.chords.map { it.position }, inline.chordRanges.map { it.last + 1 }) })
             .inlineChordsFaded(change = change, chordRanges = inline.chordRanges, layout = { layout })
             .sungWordsPlayed(played = played, layout = { layout }, positionOf = inline.sungText::positionOf)
             .sungWords(

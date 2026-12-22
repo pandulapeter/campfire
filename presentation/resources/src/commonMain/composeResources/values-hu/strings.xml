@@ -610,6 +610,8 @@
     <string name="settings_update_check_description">Naponta egyszer rákérdez a campfire-songbook.com-on, hogy megjelent-e újabb verzió, és csak a platformot és a verziót küldi el</string>
     <string name="settings_update_check_description_android">Naponta rákérdez a campfire-songbook.com-on az újabb verzióra, csak a platformot és a verziót küldve; a Google Play saját frissítései továbbra is megjelennek</string>
     <string name="settings_attachments_description">Fájlok csatolása a dalokhoz, például a kotta PDF-je vagy egy felvétel, és megnyitásuk a dalból</string>
+    <string name="settings_drawings">Rajzok</string>
+    <string name="settings_drawings_description">A dalok sorainak bekarikázása és kiemelése, és a rájuk rajzoltak megjelenítése. Kikapcsolva a rajzok csak rejtve vannak: a dalfájlokban megmaradnak.</string>
     <string name="settings_group_song_page">Olvasás</string>
     <string name="preferences_page_song">Dal</string>
     <string name="settings_group_diagrams">Ábrák</string>
@@ -1560,6 +1562,14 @@
     <string name="song_details_tag_color_black">Fekete</string>
     <string name="song_details_metadata_edit">Adatok szerkesztése</string>
     <string name="song_details_song_info">A dalról</string>
+    <string name="song_details_draw">Rajzolás a dalra</string>
+    <string name="drawing_pen">Toll</string>
+    <string name="drawing_highlighter">Szövegkiemelő</string>
+    <string name="drawing_eraser">Radír</string>
+    <string name="drawing_color_red">Szín: piros</string>
+    <string name="drawing_color_yellow">Szín: sárga</string>
+    <string name="drawing_color_green">Szín: zöld</string>
+    <string name="drawing_color_blue">Szín: kék</string>
     <string name="song_details_info_tags">Címkék</string>
     <string name="song_details_info_languages">Nyelvek</string>
     <string name="song_details_info_links">Hivatkozások</string>

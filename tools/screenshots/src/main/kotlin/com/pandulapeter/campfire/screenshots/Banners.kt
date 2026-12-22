@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.screenshots
 
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 
 /**
  * A set of the [shots] that one image shows at once, each on another device, which a [Composition] lays out: the
@@ -48,15 +48,15 @@ internal val banners: List<Banner> by lazy {
     listOf(
         Banner(
             folder = "GitHub - Banner 1",
-            slots = slots.map { (device, shot) -> device to shot.inTheme(UserPreferences.UiMode.DARK) },
+            slots = slots.map { (device, shot) -> device to shot.inTheme(UiMode.DARK) },
         ),
         Banner(
             folder = "GitHub - Banner 2",
-            slots = slots.reversed().map { (device, shot) -> device to shot.inTheme(UserPreferences.UiMode.LIGHT) },
+            slots = slots.reversed().map { (device, shot) -> device to shot.inTheme(UiMode.LIGHT) },
         ),
         Banner(
             folder = "Play Store - Banner",
-            slots = listOf(Device.ANDROID_PHONE to shot("songs").inTheme(UserPreferences.UiMode.DARK), Device.ANDROID_PHONE to shot("song")),
+            slots = listOf(Device.ANDROID_PHONE to shot("songs").inTheme(UiMode.DARK), Device.ANDROID_PHONE to shot("song")),
             isForStores = true,
         ),
         // Apple's product page header (21:9) and search results image (3:2): every Apple device at once on the first,
@@ -64,9 +64,9 @@ internal val banners: List<Banner> by lazy {
         Banner(
             folder = "App Store - Header",
             slots = listOf(
-                Device.IPAD to shot("setlists").inTheme(UserPreferences.UiMode.DARK),
+                Device.IPAD to shot("setlists").inTheme(UiMode.DARK),
                 Device.MAC to shot("song"),
-                Device.IPHONE to shot("songs").inTheme(UserPreferences.UiMode.DARK),
+                Device.IPHONE to shot("songs").inTheme(UiMode.DARK),
             ),
             isForStores = true,
         ),
@@ -74,13 +74,13 @@ internal val banners: List<Banner> by lazy {
             folder = "App Store - Search results",
             slots = listOf(
                 Device.IPAD to shot("song"),
-                Device.IPHONE to shot("tuner").inTheme(UserPreferences.UiMode.DARK),
+                Device.IPHONE to shot("tuner").inTheme(UiMode.DARK),
             ),
             isForStores = true,
         ),
         Banner(
             folder = "Website - Link preview",
-            slots = listOf(Device.MAC to shot("song"), Device.IPHONE to shot("songs").inTheme(UserPreferences.UiMode.DARK)),
+            slots = listOf(Device.MAC to shot("song"), Device.IPHONE to shot("songs").inTheme(UiMode.DARK)),
         ),
     )
 }

@@ -610,6 +610,8 @@
     <string name="settings_update_check_description">Ρωτά μία φορά την ημέρα το campfire-songbook.com αν κυκλοφόρησε νεότερη έκδοση, στέλνοντας μόνο την πλατφόρμα και την έκδοση</string>
     <string name="settings_update_check_description_android">Ρωτά καθημερινά το campfire-songbook.com για νεότερη έκδοση, στέλνοντας μόνο την πλατφόρμα και την έκδοση· το Google Play εξακολουθεί να προσφέρει τις δικές του ενημερώσεις</string>
     <string name="settings_attachments_description">Επισύναψε αρχεία σε τραγούδια, όπως ένα PDF της παρτιτούρας ή μια ηχογράφηση, και άνοιξέ τα από το τραγούδι</string>
+    <string name="settings_drawings">Σχέδια</string>
+    <string name="settings_drawings_description">Κυκλώστε και επισημάνετε τους στίχους ενός τραγουδιού και δείτε ό,τι έχει σχεδιαστεί πάνω τους. Όταν είναι ανενεργά, τα σχέδια απλώς κρύβονται: μένουν στα αρχεία των τραγουδιών.</string>
     <string name="settings_group_song_page">Ανάγνωση</string>
     <string name="preferences_page_song">Τραγούδι</string>
     <string name="settings_group_diagrams">Διαγράμματα</string>
@@ -1561,6 +1563,14 @@
     <string name="song_details_tag_color_black">Μαύρο</string>
     <string name="song_details_metadata_edit">Επεξεργασία</string>
     <string name="song_details_song_info">Σχετικά με το τραγούδι</string>
+    <string name="song_details_draw">Σχεδίαση στο τραγούδι</string>
+    <string name="drawing_pen">Στυλό</string>
+    <string name="drawing_highlighter">Μαρκαδόρος</string>
+    <string name="drawing_eraser">Γόμα</string>
+    <string name="drawing_color_red">Χρώμα: κόκκινο</string>
+    <string name="drawing_color_yellow">Χρώμα: κίτρινο</string>
+    <string name="drawing_color_green">Χρώμα: πράσινο</string>
+    <string name="drawing_color_blue">Χρώμα: μπλε</string>
     <string name="song_details_info_tags">Ετικέτες</string>
     <string name="song_details_info_languages">Γλώσσες</string>
     <string name="song_details_info_links">Σύνδεσμοι</string>

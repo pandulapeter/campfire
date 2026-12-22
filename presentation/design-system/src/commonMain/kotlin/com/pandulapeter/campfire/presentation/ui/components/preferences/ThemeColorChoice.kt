@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.preferences
 
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.presentation.ui.components.controls.ColorChoice
 import com.pandulapeter.campfire.presentation.ui.components.controls.ColorChoiceOption
 import com.pandulapeter.campfire.presentation.ui.components.controls.colorChoiceWidth
@@ -50,7 +51,7 @@ val THEME_COLOR_CHOICE_WIDTH = colorChoiceWidth(UserPreferences.ThemeColor.entri
 @Composable
 fun ThemeColorChoice(
     modifier: Modifier = Modifier,
-    uiMode: UserPreferences.UiMode?,
+    uiMode: UiMode?,
     shouldApplyPadding: Boolean = true,
     selected: UserPreferences.ThemeColor?,
     onSelected: (UserPreferences.ThemeColor) -> Unit,

@@ -66,6 +66,7 @@ internal fun SongDetailsAppBar(
     settledWidth: Dp,
     contentPadding: PaddingValues,
     onBack: () -> Unit,
+    onDrawClicked: (() -> Unit)?,
 ) {
     val isContentLocked = isContentLocked(currentSong, isReadOnly)
     val playingOverrides by holders.overrides.playingOverrides.collectAsStateWithLifecycle()
@@ -96,7 +97,7 @@ internal fun SongDetailsAppBar(
     )
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
     val openPreferences = { page: PreferencesPage -> holders.dialogHost.showDialog(DialogType.Preferences(PreferencesContext.SONG_DETAILS, page)) }
-    val toolActions = songToolActions(onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
+    val toolActions = songToolActions(onDrawClicked = onDrawClicked, onTunerClicked = holders.openTunerSheet.takeIf { isTunerInMenu })
     CampfireTopAppBar(
         navigationIcon = {
             CampfireIconButton(

@@ -19,7 +19,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.domain.api.library.SongSection
 import com.pandulapeter.campfire.presentation.localization.StringsCs
 import com.pandulapeter.campfire.presentation.localization.StringsDe
@@ -67,7 +67,7 @@ import java.io.File
  */
 internal class Shot(
     val id: String,
-    val uiMode: UserPreferences.UiMode,
+    val uiMode: UiMode,
     val language: AppLanguage = AppLanguage.ENGLISH,
     val preferences: (Device) -> Map<String, JsonElement> = { emptyMap() },
     val overlay: File? = null,
@@ -82,7 +82,7 @@ internal class Shot(
      * The same shot in [uiMode] and [language] instead, for a place that needs it in the other theme (the README's
      * banners) or in every language (the website).
      */
-    fun inTheme(uiMode: UserPreferences.UiMode, language: AppLanguage = this.language) = Shot(
+    fun inTheme(uiMode: UiMode, language: AppLanguage = this.language) = Shot(
         id = id,
         uiMode = uiMode,
         language = language,

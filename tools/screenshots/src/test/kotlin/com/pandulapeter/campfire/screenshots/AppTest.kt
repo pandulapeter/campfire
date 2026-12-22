@@ -41,6 +41,7 @@ import com.pandulapeter.campfire.data.model.library.ExportedFile
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.AppLocale
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -337,7 +338,7 @@ private fun writeLibrary(
     setlists.forEach { File(setlistsFolder, it).writeText(resourceText("setlists/$it")) }
     val preferences = buildJsonObject {
         put("language", appearance.language.id)
-        put("uiMode", if (appearance.isDark) UserPreferences.UiMode.DARK.id else UserPreferences.UiMode.LIGHT.id)
+        put("uiMode", if (appearance.isDark) UiMode.DARK.id else UiMode.LIGHT.id)
         put("isCoverArtEnabled", isCoverArtEnabled)
         put("isPictureLinkDownloadEnabled", false)
         put("fontScale", fontScale)

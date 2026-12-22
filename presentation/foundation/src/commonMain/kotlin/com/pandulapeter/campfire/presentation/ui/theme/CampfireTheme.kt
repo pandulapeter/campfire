@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.platform.isStartupScreenHeldUntilAppReady
 import kotlin.math.roundToInt
@@ -61,7 +62,7 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CampfireTheme(
-    uiMode: UserPreferences.UiMode?,
+    uiMode: UiMode?,
     themeColor: UserPreferences.ThemeColor?,
     accentColor: UserPreferences.ThemeColor?,
     backgroundWarmth: Int,
@@ -203,10 +204,10 @@ val LocalSecondAccentColor = staticCompositionLocalOf { Color.Unspecified }
  * Resolves whether the given user preference results in a dark theme, falling back to the system setting.
  */
 @Composable
-fun UserPreferences.UiMode?.isDarkTheme() = when (this) {
-    UserPreferences.UiMode.LIGHT -> false
-    UserPreferences.UiMode.DARK -> true
-    UserPreferences.UiMode.SYSTEM_DEFAULT, null -> isSystemInDarkThemeLive()
+fun UiMode?.isDarkTheme() = when (this) {
+    UiMode.LIGHT -> false
+    UiMode.DARK -> true
+    UiMode.SYSTEM_DEFAULT, null -> isSystemInDarkThemeLive()
 }
 
 /**

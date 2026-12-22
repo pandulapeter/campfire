@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.follow.FollowedItem
 import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
@@ -75,7 +76,7 @@ internal val TEST_PREFERENCES = UserPreferences(
     fontScale = 1f,
     sortingMode = SortingMode.BY_TITLE,
     setlistSortingMode = SetlistSortingMode.BY_DATE,
-    uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
+    uiMode = UiMode.SYSTEM_DEFAULT,
     themeColor = UserPreferences.ThemeColor.CAMPFIRE,
     isAppIconThemed = true,
     isCoverArtEnabled = true,

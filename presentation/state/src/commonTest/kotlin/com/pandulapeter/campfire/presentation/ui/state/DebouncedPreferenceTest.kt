@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.advanceTimeBy
@@ -121,7 +122,7 @@ class DebouncedPreferenceTest {
             fontScale = UserPreferences.DEFAULT_FONT_SCALE,
             sortingMode = SortingMode.BY_TITLE,
             setlistSortingMode = SetlistSortingMode.BY_DATE,
-            uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
+            uiMode = UiMode.SYSTEM_DEFAULT,
             themeColor = UserPreferences.ThemeColor.CAMPFIRE,
             isAppIconThemed = true,
             isCoverArtEnabled = true,

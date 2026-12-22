@@ -13,7 +13,7 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.Density
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.Rect
@@ -58,7 +58,7 @@ internal suspend fun frameCompositions(
             val image = draw(
                 composition = composition,
                 screens = sources.mapValues { (_, file) -> Image.makeFromEncoded(file.readBytes()).toComposeImageBitmap() },
-                lightSlots = slots.filter { banner?.slots?.get(it)?.second?.uiMode == UserPreferences.UiMode.LIGHT }.toSet(),
+                lightSlots = slots.filter { banner?.slots?.get(it)?.second?.uiMode == UiMode.LIGHT }.toSet(),
                 texts = byLanguage[language].orEmpty(),
                 isRightToLeft = isRightToLeft(language),
             )

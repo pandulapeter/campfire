@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.sync.implementation
 
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.source.local.api.LibraryFileLocalSource
 import com.pandulapeter.campfire.data.sync.implementation.preferences.SyncedPreferencesCodec
 import com.pandulapeter.campfire.data.sync.implementation.merge.MergedFolderDocument
@@ -355,7 +356,7 @@ internal fun defaultUserPreferences(
     fontScale = UserPreferences.DEFAULT_FONT_SCALE,
     sortingMode = SortingMode.BY_TITLE,
     setlistSortingMode = SetlistSortingMode.BY_DATE,
-    uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
+    uiMode = UiMode.SYSTEM_DEFAULT,
     themeColor = UserPreferences.ThemeColor.CAMPFIRE,
     isAppIconThemed = true,
     isCoverArtEnabled = true,

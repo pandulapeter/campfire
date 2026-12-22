@@ -9,7 +9,11 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import com.pandulapeter.campfire.presentation.ui.drawing.LocalAreDrawingsShown
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.SongDrawingMode
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.SongDrawingSurface
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.stepOnTap
 import com.pandulapeter.campfire.presentation.ui.songView.LocalBoldLyrics
 import com.pandulapeter.campfire.presentation.ui.songView.LocalChordChangeLines
@@ -85,6 +89,7 @@ internal fun SongDetailsPager(
     onBackingOffered: (Song) -> Unit,
     steps: SongDetailsSteps,
     invitation: SongBackingInvitation = rememberSongBackingInvitation(),
+    drawingMode: SongDrawingMode? = LocalSongDrawingMode.current,
 ) = if (songs.isEmpty()) {
     // The library has not been read yet (or the screen is on its way out, see SongDetailsScreen, or a preview's import
     // is being written under an activity created again), so there is nothing to page through; a pager with no pages
@@ -102,7 +107,10 @@ internal fun SongDetailsPager(
             isStepping = { steps.current.stepper?.isStepping == true },
             stepOrigin = { steps.current.stepper?.origin },
             stepsAcross = { steps.current.stepper?.takeIf { it.isAcross }?.readsLeftwards },
-            onStep = { direction, from -> if (direction < 0) steps.stepBack(from) else steps.stepForward(from) },
+            onStep = { direction, from ->
+                // A dot drawn while a step still moves the page would otherwise be taken for a tap.
+                if (drawingMode?.active == null) if (direction < 0) steps.stepBack(from) else steps.stepForward(from)
+            },
         ),
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -112,6 +120,7 @@ internal fun SongDetailsPager(
         LocalChordChangeLines provides (userPreferences?.areChordChangeLinesShown == true),
         LocalChordsInline provides (userPreferences?.areChordsShownInline == true),
         LocalBoldLyrics provides (userPreferences?.areLyricsBold == true),
+        LocalAreDrawingsShown provides (userPreferences?.areDrawingsEnabled != false),
     ) {
         SongPages(
             songTextStore = songTextStore,
@@ -143,6 +152,7 @@ internal fun SongDetailsPager(
             onCurrentPage = steps::onCurrentPage,
         )
     }
+    SongDrawingSurface(modifier = Modifier.matchParentSize(), fontScale = { fontScaleController.fontScale })
     val controlsPadding = stepControlsPadding(pagePadding, layoutDirection)
     SongControlsOverPages(
         songs = songs,

@@ -23,6 +23,7 @@ import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.share.ShareLinks
@@ -461,7 +462,7 @@ class FollowedRepositoryImplTest {
             fontScale = 1f,
             sortingMode = SortingMode.BY_TITLE,
             setlistSortingMode = SetlistSortingMode.BY_DATE,
-            uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
+            uiMode = UiMode.SYSTEM_DEFAULT,
             themeColor = UserPreferences.ThemeColor.CAMPFIRE,
             isAppIconThemed = true,
             isCoverArtEnabled = true,

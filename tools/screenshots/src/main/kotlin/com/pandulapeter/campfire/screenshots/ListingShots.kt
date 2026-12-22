@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
@@ -38,7 +39,7 @@ internal val shots = listOf(
     // folded everywhere, and a phone reads the song as one column with its intro folded too, so that two verses show.
     Shot(
         id = "song",
-        uiMode = UserPreferences.UiMode.DARK,
+        uiMode = UiMode.DARK,
         preferences = { device ->
             buildMap {
                 put("fontScale", JsonPrimitive(device.songFontScale))
@@ -60,7 +61,7 @@ internal val shots = listOf(
     // is narrow, a bar of sixteenths where there is room for one.
     Shot(
         id = "backing",
-        uiMode = UserPreferences.UiMode.DARK,
+        uiMode = UiMode.DARK,
         files = { device -> mapOf("preferences/backing-draft.cho" to if (device.isUpright) BACKING_EIGHTHS else BACKING_SIXTEENTHS) },
         drive = {
             viewModel.selectTopLevelDestination(CampfireDestination.Backing)
@@ -76,7 +77,7 @@ internal val shots = listOf(
     // each counting down under its header next to its running time, and the rest of the gigs below.
     Shot(
         id = "setlists",
-        uiMode = UserPreferences.UiMode.LIGHT,
+        uiMode = UiMode.LIGHT,
         preferences = { mapOf("setlistSortingMode" to JsonPrimitive(SetlistSortingMode.BY_DATE.id)) },
         drive = { viewModel.selectTopLevelDestination(CampfireDestination.Setlists) },
     ),
@@ -84,7 +85,7 @@ internal val shots = listOf(
     // more than the guitar the other shots play, with the chords of C in the shapes the songs would draw them with.
     Shot(
         id = "chords",
-        uiMode = UserPreferences.UiMode.LIGHT,
+        uiMode = UiMode.LIGHT,
         preferences = { mapOf("instrument" to JsonPrimitive(UserPreferences.Instrument.UKULELE.id)) },
         drive = { viewModel.selectTopLevelDestination(CampfireDestination.Chords) },
     ),
@@ -92,7 +93,7 @@ internal val shots = listOf(
     // pentatonic open over it, its shapes along the neck and the chords it stacks into.
     Shot(
         id = "scales",
-        uiMode = UserPreferences.UiMode.LIGHT,
+        uiMode = UiMode.LIGHT,
         preferences = { mapOf("instrument" to JsonPrimitive(UserPreferences.Instrument.GUITAR.id)) },
         prepare = { viewModel.chordTools.scales.keyIndex = KEY_A },
         drive = {
@@ -105,7 +106,7 @@ internal val shots = listOf(
     // a finger on its way to the next syllable.
     Shot(
         id = "editor",
-        uiMode = UserPreferences.UiMode.DARK,
+        uiMode = UiMode.DARK,
         preferences = { mapOf("fontScale" to JsonPrimitive(1f)) },
         drive = {
             val lines = librarySong(HOUSE_OF_THE_RISING_SUN).readLines()
@@ -117,7 +118,7 @@ internal val shots = listOf(
     // The metronome playing 4/4, its first beat lit.
     Shot(
         id = "metronome",
-        uiMode = UserPreferences.UiMode.DARK,
+        uiMode = UiMode.DARK,
         preferences = { mapOf("metronomeSettings" to buildJsonObject { put("bpm", 96) }) },
         drive = {
             viewModel.selectTopLevelDestination(CampfireDestination.Metronome)
@@ -131,7 +132,7 @@ internal val shots = listOf(
     // sheet music shows above it.
     Shot(
         id = "tuner",
-        uiMode = UserPreferences.UiMode.DARK,
+        uiMode = UiMode.DARK,
         preferences = { device ->
             buildMap {
                 put("fontScale", JsonPrimitive(1f))
@@ -159,7 +160,7 @@ internal val shots = listOf(
     // its heading to their list.
     Shot(
         id = "import",
-        uiMode = UserPreferences.UiMode.LIGHT,
+        uiMode = UiMode.LIGHT,
         files = { IMPORTED_SONGS.associate { "library/songs/$it" to null } },
         drive = {
             viewModel.importController.importFiles(IMPORTED_SONGS.map { ImportedFile(name = it, bytes = librarySong(it).readBytes()) })
@@ -172,7 +173,7 @@ internal val shots = listOf(
     // screen is moved on past the formats until the page shows whole.
     Shot(
         id = "export",
-        uiMode = UserPreferences.UiMode.LIGHT,
+        uiMode = UiMode.LIGHT,
         preferences = { mapOf("printSettings" to printSettings(isLandscape = false)) },
         drive = {
             viewModel.dialogHost.showDialog(DialogType.Export(song = song(AMAZING_GRACE)))
@@ -183,7 +184,7 @@ internal val shots = listOf(
     // The library: the songs in English only, sorted by artist, from the top of the list.
     Shot(
         id = "songs",
-        uiMode = UserPreferences.UiMode.LIGHT,
+        uiMode = UiMode.LIGHT,
         preferences = { mapOf("sortingMode" to JsonPrimitive(SortingMode.BY_ARTIST.id)) },
         prepare = {
             val unfiltered = awaitSongGroups { it.groups.isNotEmpty() }.filterKey
@@ -194,7 +195,7 @@ internal val shots = listOf(
     // A second song for a laptop standing in front of the library: Amazing Grace, its sheet music beside its verses.
     Shot(
         id = "amazing-grace",
-        uiMode = UserPreferences.UiMode.LIGHT,
+        uiMode = UiMode.LIGHT,
         preferences = { mapOf("fontScale" to JsonPrimitive(1f)) },
         drive = { openSong(AMAZING_GRACE) },
     ),

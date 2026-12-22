@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.preferences.takesAccent
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
@@ -45,7 +46,7 @@ import com.pandulapeter.campfire.presentation.ui.theme.isDarkTheme
 @Composable
 fun AccentColorSetting(
     modifier: Modifier = Modifier,
-    uiMode: UserPreferences.UiMode?,
+    uiMode: UiMode?,
     themeColor: UserPreferences.ThemeColor?,
     accentColor: UserPreferences.ThemeColor?,
     description: String? = null,

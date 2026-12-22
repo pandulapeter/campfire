@@ -99,5 +99,11 @@ class ChordProLyricMarksTest {
         assertEquals(setOf(listOf(1, 4), listOf(4), listOf(10)), lines.values.toSet())
     }
 
+    @Test
+    fun `strokes drawn on a text changed meanwhile land on their lines where those are now`() {
+        val moved = ChordProLyricMarks.withMarksMoved("One\nTwo\nThree", "{title: Song}\n\nOne\nTwo\nFour", mapOf(1 to listOf(circle), 2 to listOf(highlight)))
+        assertEquals(mapOf("One" to emptyList(), "Two" to listOf(circle), "Four" to emptyList()), marksOf(moved))
+    }
+
     private fun lineOf(mark: LyricMark) = ChordProLyricMarks.withMarks("x", mapOf(0 to listOf(mark))).lines().first()
 }

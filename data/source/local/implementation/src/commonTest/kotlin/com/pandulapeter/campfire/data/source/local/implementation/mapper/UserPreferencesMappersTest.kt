@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.model.preferences.RandomPicksSeed
 import com.pandulapeter.campfire.data.model.preferences.ChordNames
 import com.pandulapeter.campfire.data.model.preferences.PageTurn
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.source.local.implementation.model.BackingChannelDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.MetronomeSettingsDocument
 import com.pandulapeter.campfire.data.source.local.implementation.model.TunerSettingsDocument
@@ -48,7 +49,7 @@ internal class UserPreferencesMappersTest {
         val saved = legacy.copy(seenWhatsNewVersions = versions).copy(fontScale = 1.2f).toDocument()
         val reloaded = UserPreferencesDocumentFormat.decode(UserPreferencesDocumentFormat.encode(saved)).document.toModel()
         assertEquals(versions, reloaded.seenWhatsNewVersions)
-        assertEquals(UserPreferences.UiMode.DARK, reloaded.uiMode)
+        assertEquals(UiMode.DARK, reloaded.uiMode)
         assertEquals(1.2f, reloaded.fontScale)
     }
 
@@ -324,7 +325,7 @@ internal class UserPreferencesMappersTest {
     fun `an unknown enum ID falls back for that field only`() {
         val preferences = UserPreferencesDocument(
             sortingMode = "by_mood",
-            uiMode = UserPreferences.UiMode.DARK.id,
+            uiMode = UiMode.DARK.id,
             tagMatchMode = "sometimes",
             languageMatchMode = MatchMode.ALL.id,
             tagSortingMode = "by_color",
@@ -332,7 +333,7 @@ internal class UserPreferencesMappersTest {
         ).toModel()
 
         assertEquals(SortingMode.BY_ARTIST, preferences.sortingMode)
-        assertEquals(UserPreferences.UiMode.DARK, preferences.uiMode)
+        assertEquals(UiMode.DARK, preferences.uiMode)
         assertEquals(MatchMode.ANY, preferences.tagMatchMode)
         assertEquals(MatchMode.ALL, preferences.languageMatchMode)
         assertEquals(LabelSortingMode.BY_USAGE, preferences.tagSortingMode)
@@ -568,7 +569,7 @@ internal class UserPreferencesMappersTest {
     fun `a tempo of the wrong shape costs only itself`() {
         val preferences = UserPreferencesDocumentFormat.decode("""{"tempos":{"a.cho":96,"b.cho":"fast"},"uiMode":"dark"}""").document.toModel()
         assertEquals(mapOf("a.cho" to 96), preferences.tempos)
-        assertEquals(UserPreferences.UiMode.DARK, preferences.uiMode)
+        assertEquals(UiMode.DARK, preferences.uiMode)
     }
 
     @Test
@@ -585,7 +586,7 @@ internal class UserPreferencesMappersTest {
             """{"beatLevels":{"a.cho":{"3/4":["accent","normal","normal"],"4/4":"loud"},"b.cho":[1,2]},"uiMode":"dark"}""",
         ).document.toModel()
         assertEquals(mapOf("a.cho" to mapOf("3/4" to listOf("accent", "normal", "normal"))), preferences.beatLevels)
-        assertEquals(UserPreferences.UiMode.DARK, preferences.uiMode)
+        assertEquals(UiMode.DARK, preferences.uiMode)
     }
 
     @Test

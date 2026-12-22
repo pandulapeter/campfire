@@ -659,6 +659,8 @@
     <string name="settings_update_check_description">Раз на день питати campfire-songbook.com, чи вийшла новіша версія, надсилаючи лише платформу й версію</string>
     <string name="settings_update_check_description_android">Щодня питати campfire-songbook.com про новішу версію, надсилаючи лише платформу й версію; Google Play і далі пропонує власні оновлення</string>
     <string name="settings_attachments_description">Додавати до пісень файли, наприклад PDF з нотами чи запис, і відкривати їх з пісні</string>
+    <string name="settings_drawings">Малюнки</string>
+    <string name="settings_drawings_description">Обводьте й виділяйте рядки пісні та показуйте намальоване на них. Якщо вимкнено, малюнки лише приховані: вони залишаються у файлах пісень.</string>
     <string name="settings_group_song_page">Читання</string>
     <string name="preferences_page_song">Пісня</string>
     <string name="settings_group_diagrams">Діаграми</string>
@@ -1622,6 +1624,14 @@
     <string name="song_details_tag_color_black">Чорний</string>
     <string name="song_details_metadata_edit">Змінити відомості</string>
     <string name="song_details_song_info">Про пісню</string>
+    <string name="song_details_draw">Малювати на пісні</string>
+    <string name="drawing_pen">Ручка</string>
+    <string name="drawing_highlighter">Маркер</string>
+    <string name="drawing_eraser">Гумка</string>
+    <string name="drawing_color_red">Колір: червоний</string>
+    <string name="drawing_color_yellow">Колір: жовтий</string>
+    <string name="drawing_color_green">Колір: зелений</string>
+    <string name="drawing_color_blue">Колір: синій</string>
     <string name="song_details_info_tags">Теги</string>
     <string name="song_details_info_languages">Мови</string>
     <string name="song_details_info_links">Посилання</string>

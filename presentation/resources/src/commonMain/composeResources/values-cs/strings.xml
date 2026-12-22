@@ -655,6 +655,8 @@
     <string name="settings_update_check_description">Jednou denně se ptát campfire-songbook.com, zda vyšla novější verze, a posílat přitom jen platformu a verzi</string>
     <string name="settings_update_check_description_android">Denně se ptát campfire-songbook.com na novější verzi a posílat přitom jen platformu a verzi; Google Play dál nabízí vlastní aktualizace</string>
     <string name="settings_attachments_description">Přikládat k písním soubory, například PDF s notami nebo nahrávku, a otevírat je přímo z písně</string>
+    <string name="settings_drawings">Kresby</string>
+    <string name="settings_drawings_description">Kroužkování a zvýrazňování řádků písně a zobrazení toho, co je na nich nakresleno. Po vypnutí jsou kresby jen skryté: zůstávají v souborech písní.</string>
     <string name="settings_group_song_page">Čtení</string>
     <string name="preferences_page_song">Píseň</string>
     <string name="settings_group_diagrams">Diagramy</string>
@@ -1618,6 +1620,14 @@
     <string name="song_details_tag_color_black">Černá</string>
     <string name="song_details_metadata_edit">Upravit údaje o písni</string>
     <string name="song_details_song_info">O písni</string>
+    <string name="song_details_draw">Kreslit do písně</string>
+    <string name="drawing_pen">Pero</string>
+    <string name="drawing_highlighter">Zvýrazňovač</string>
+    <string name="drawing_eraser">Guma</string>
+    <string name="drawing_color_red">Barva: červená</string>
+    <string name="drawing_color_yellow">Barva: žlutá</string>
+    <string name="drawing_color_green">Barva: zelená</string>
+    <string name="drawing_color_blue">Barva: modrá</string>
     <string name="song_details_info_tags">Štítky</string>
     <string name="song_details_info_languages">Jazyky</string>
     <string name="song_details_info_links">Odkazy</string>

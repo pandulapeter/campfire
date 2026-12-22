@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.data.model.preferences.TunerSettings
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.LabelSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.model.song.EditorDraft
@@ -168,7 +169,7 @@ class UpgradeFrom520Test {
             fontScale = 1.4f,
             sortingMode = SortingMode.BY_TITLE,
             setlistSortingMode = SetlistSortingMode.BY_TITLE,
-            uiMode = UserPreferences.UiMode.DARK,
+            uiMode = UiMode.DARK,
             themeColor = UserPreferences.ThemeColor.TEAL,
             backgroundWarmth = 3,
             isAppIconThemed = false,

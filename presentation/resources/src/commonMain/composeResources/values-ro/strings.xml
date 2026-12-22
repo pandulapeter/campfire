@@ -659,6 +659,8 @@
     <string name="settings_update_check_description">Întreabă o dată pe zi campfire-songbook.com dacă a apărut o versiune mai nouă, trimițând doar platforma și versiunea</string>
     <string name="settings_update_check_description_android">Întreabă zilnic campfire-songbook.com dacă există o versiune mai nouă, trimițând doar platforma și versiunea; Google Play își oferă în continuare propriile actualizări</string>
     <string name="settings_attachments_description">Atașează fișiere la cântece, de exemplu un PDF cu partitura sau o înregistrare, și le deschide din cântec</string>
+    <string name="settings_drawings">Desene</string>
+    <string name="settings_drawings_description">Încercuiește și evidențiază versurile unui cântec și afișează ce este desenat pe ele. Dezactivate, desenele sunt doar ascunse: rămân în fișierele cântecelor.</string>
     <string name="settings_group_song_page">Citire</string>
     <string name="preferences_page_song">Cântec</string>
     <string name="settings_group_diagrams">Diagrame</string>
@@ -1622,6 +1624,14 @@
     <string name="song_details_tag_color_black">Negru</string>
     <string name="song_details_metadata_edit">Editează detaliile</string>
     <string name="song_details_song_info">Despre cântec</string>
+    <string name="song_details_draw">Desenează pe cântec</string>
+    <string name="drawing_pen">Stilou</string>
+    <string name="drawing_highlighter">Evidențiator</string>
+    <string name="drawing_eraser">Radieră</string>
+    <string name="drawing_color_red">Culoare: roșu</string>
+    <string name="drawing_color_yellow">Culoare: galben</string>
+    <string name="drawing_color_green">Culoare: verde</string>
+    <string name="drawing_color_blue">Culoare: albastru</string>
     <string name="song_details_info_tags">Etichete</string>
     <string name="song_details_info_languages">Limbi</string>
     <string name="song_details_info_links">Linkuri</string>

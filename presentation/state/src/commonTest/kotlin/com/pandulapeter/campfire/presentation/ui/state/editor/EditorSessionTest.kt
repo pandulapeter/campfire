@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.data.model.importing.ImportedFile
 import com.pandulapeter.campfire.data.model.importing.ImportedImage
 import com.pandulapeter.campfire.data.model.importing.IncomingContent
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.domain.api.images.DownloadPictureUseCase
 import com.pandulapeter.campfire.domain.api.images.AddDraftImageUseCase
 import com.pandulapeter.campfire.domain.api.images.ExamineImageUseCase
@@ -1306,7 +1307,7 @@ class EditorSessionTest {
         fontScale = UserPreferences.DEFAULT_FONT_SCALE,
         sortingMode = SortingMode.BY_TITLE,
         setlistSortingMode = SetlistSortingMode.BY_DATE,
-        uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT,
+        uiMode = UiMode.SYSTEM_DEFAULT,
         themeColor = UserPreferences.ThemeColor.CAMPFIRE,
         isAppIconThemed = true,
         isCoverArtEnabled = true,

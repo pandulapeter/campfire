@@ -610,6 +610,8 @@
     <string name="settings_update_check_description">پرسیدن از campfire-songbook.com روزی یک بار که آیا نسخهٔ جدیدتری آمده است، فقط با فرستادن سکو و نسخه</string>
     <string name="settings_update_check_description_android">پرسیدن روزانه از campfire-songbook.com برای نسخهٔ جدیدتر، فقط با فرستادن سکو و نسخه؛ Google Play همچنان به‌روزرسانی‌های خودش را پیشنهاد می‌دهد</string>
     <string name="settings_attachments_description">پیوست کردن فایل به آهنگ‌ها، مثل PDF نت یا یک ضبط، و باز کردنشان از آهنگ</string>
+    <string name="settings_drawings">نقاشی‌ها</string>
+    <string name="settings_drawings_description">دور سطرهای آهنگ خط بکشید و آن‌ها را برجسته کنید، و آنچه رویشان کشیده شده را ببینید. اگر خاموش باشد، نقاشی‌ها فقط پنهان می‌شوند و در فایل آهنگ‌ها می‌مانند.</string>
     <string name="settings_group_song_page">خواندن</string>
     <string name="preferences_page_song">آهنگ</string>
     <string name="settings_group_diagrams">نمودارها</string>
@@ -1571,6 +1573,14 @@
     <string name="song_details_tag_color_black">سیاه</string>
     <string name="song_details_metadata_edit">ویرایش جزئیات آهنگ</string>
     <string name="song_details_song_info">دربارهٔ آهنگ</string>
+    <string name="song_details_draw">کشیدن روی آهنگ</string>
+    <string name="drawing_pen">قلم</string>
+    <string name="drawing_highlighter">ماژیک هایلایت</string>
+    <string name="drawing_eraser">پاک‌کن</string>
+    <string name="drawing_color_red">رنگ: قرمز</string>
+    <string name="drawing_color_yellow">رنگ: زرد</string>
+    <string name="drawing_color_green">رنگ: سبز</string>
+    <string name="drawing_color_blue">رنگ: آبی</string>
     <string name="song_details_info_tags">برچسب‌ها</string>
     <string name="song_details_info_languages">زبان‌ها</string>
     <string name="song_details_info_links">پیوندها</string>

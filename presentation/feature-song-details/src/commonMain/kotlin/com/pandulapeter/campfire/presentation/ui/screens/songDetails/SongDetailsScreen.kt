@@ -28,6 +28,9 @@ import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDo
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.rememberDockMetronome
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.DockTuner
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.rememberSongDock
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.AppBarOrDrawingBar
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.LocalSongDrawingMode
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.drawing.rememberSongDrawingMode
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.grid.pageCount
 import androidx.compose.foundation.layout.Column
@@ -152,7 +155,6 @@ fun SongDetailsScreen(
         areAttachmentsEnabled = userPreferences?.isAttachmentsEnabled != false,
     )
     val chordSpelling = userPreferences?.chordSpelling ?: UserPreferences.ChordSpelling.Default
-    val layoutDirection = LocalLayoutDirection.current
     val dock = rememberSongDock(userPreferences, chordDiagrams, hasPagerBar = hasPagerControls, isImportPreview = isImportPreview, backing = backingControls, contentPadding = contentPadding, targetPage = pagerState.targetPage, songKeyOf = { page -> songs.getOrNull(page)?.fileName }, songText = songs.getOrNull(pagerState.targetPage)?.let { songTexts[it.fileName] }, dockFacts = holders.songTextStore.dockFacts, tuner = remember(holders.openTunerSheet) { DockTuner(onClick = holders.openTunerSheet, isOpen = { visibleDialog is DialogType.Tuner }) }.takeIf { tools.isTunerInCard })
     // The side panel covers the end inset for what stands beside it, which keeps only what of it is still its own.
     val songPadding = remember(contentPadding, dock) { PaddingBesidePanel(contentPadding) { dock.panelWidth } }
@@ -168,6 +170,7 @@ fun SongDetailsScreen(
         isBackingPlaying = backingControls?.playback?.song?.collectAsStateWithLifecycle()?.value != null,
         backStop = SongBackStop(playback = holders.navigator.playback, isSoundPlaying = isSoundPlaying(holders.metronomeController), stopSound = holders.metronomeController::stopSound),
     )
+    val drawingMode = rememberSongDrawingMode(holders.songMetadataEditing, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly), onStarted = steps.autoScrolling::pause)
     val songActions = rememberEditorRoundTrip(holders, steps.current, currentSong?.fileName, songTexts, userPreferences, shouldShowChords, steps.isContinuous)
     Column(
         modifier = modifier
@@ -185,14 +188,14 @@ fun SongDetailsScreen(
                 stepActions = steps.stepActions,
                 space = SongSpaceKey(steps = steps, backingControls = backingControls, currentSongFileName = currentSong?.fileName),
                 songActions = songActions,
-                librarySong = currentSong?.takeIf { !isPerformanceModeEnabled && !isImportPreview },
+                librarySong = currentSong?.takeIf { !isPerformanceModeEnabled && !isImportPreview && drawingMode.active == null },
                 setlistFileName = destination.setlistFileName,
                 importPreview = importPreview,
                 importController = holders.importController,
                 playingKeys = SongPlayingKeys(overrides = holders.overrides, isKeyShown = isKeyShown(shouldShowChords, destination.setlistFileName), isTempoShown = tools.isMetronomeEnabled).takeUnless { isReadOnly },
             ),
     ) {
-        SongDetailsAppBar(
+        AppBarOrDrawingBar(drawingMode) { SongDetailsAppBar(
             holders = holders,
             songActions = songActions,
             destination = destination,
@@ -212,7 +215,8 @@ fun SongDetailsScreen(
             settledWidth = settledWidth,
             contentPadding = contentPadding,
             onBack = onBack,
-        )
+            onDrawClicked = drawingMode.start,
+        ) }
         // The paging bar, or the dock without one, sits below the pager and covers the bottom inset for it, so the pages
         // only keep the padding that is still theirs to apply.
         val baseBottom = (contentPadding.calculateBottomPadding() - dock.height - if (hasPagerControls) contentPadding.calculateBottomPadding() else 0.dp).coerceAtLeast(0.dp)
@@ -225,7 +229,7 @@ fun SongDetailsScreen(
                     bar = { SongPreviewBar(holders, importPreview, pagerState.currentPage, songPadding, baseBottom) },
                 ) { bottomPadding ->
                     // A preview's pictures are the ones its review brings, which no shelf keeps before Import.
-                    CompositionLocalProvider(LocalSongImageLoader provides (importPreview?.images ?: LocalSongImageLoader.current), LocalSongBackingControls provides backingControls) {
+                    CompositionLocalProvider(LocalSongImageLoader provides (importPreview?.images ?: LocalSongImageLoader.current), LocalSongBackingControls provides backingControls, LocalSongDrawingMode provides drawingMode) {
                         SongDetailsPager(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = songPadding,
@@ -251,11 +255,7 @@ fun SongDetailsScreen(
                             onBackingOffered = { song -> holders.editorSession.openEditor(song.fileName, addsBacking = true) },
                             canPage = canPage,
                             settledWidth = settledWidth - dock.panelTarget,
-                            pageContentPadding = PaddingValues(
-                                start = contentPadding.calculateStartPadding(layoutDirection),
-                                end = songPadding.calculateEndPadding(layoutDirection),
-                                bottom = bottomPadding,
-                            ),
+                            pageContentPadding = pagesPadding(contentPadding, songPadding, bottomPadding),
                             chordDiagrams = chordDiagrams,
                             // The room the pages have changes on every frame the dock grows, shrinks, or slides its panel in, so
                             // the pages decide their grid only once it is at rest, see SongDetailsPage's isViewportSettled.
@@ -294,6 +294,13 @@ fun SongDetailsScreen(
 @Composable
 private fun rememberSetlistSlots(setlist: Setlist?, songs: List<Song>) =
     remember(setlist, songs) { setlist?.let { buildSetlistSlots(it.entries, songs.map { song -> song.fileName }) } }
+
+/** What the pages keep clear: the start of [contentPadding], the end of [songPadding], which is beside the side panel, and [bottom]. */
+@Composable
+private fun pagesPadding(contentPadding: PaddingValues, songPadding: PaddingValues, bottom: Dp): PaddingValues {
+    val layoutDirection = LocalLayoutDirection.current
+    return PaddingValues(start = contentPadding.calculateStartPadding(layoutDirection), end = songPadding.calculateEndPadding(layoutDirection), bottom = bottom)
+}
 
 /** [SongDetailsPreviewBar] for [importPreview] on the page the pager is on ([currentPage]), padded by [contentPadding]. */
 @Composable

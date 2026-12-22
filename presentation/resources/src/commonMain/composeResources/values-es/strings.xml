@@ -610,6 +610,8 @@
     <string name="settings_update_check_description">Pregunta una vez al día a campfire-songbook.com si hay una versión más nueva, enviando solo la plataforma y la versión</string>
     <string name="settings_update_check_description_android">Pregunta a diario a campfire-songbook.com por una versión más nueva, enviando solo la plataforma y la versión; Google Play sigue ofreciendo sus propias actualizaciones</string>
     <string name="settings_attachments_description">Adjunta archivos a las canciones, como un PDF de la partitura o una grabación, y los abre desde la canción</string>
+    <string name="settings_drawings">Dibujos</string>
+    <string name="settings_drawings_description">Rodea y resalta las líneas de una canción, y muestra lo que hay dibujado en ellas. Si se desactiva, los dibujos solo se ocultan: siguen en los archivos de las canciones.</string>
     <string name="settings_group_song_page">Lectura</string>
     <string name="preferences_page_song">Canción</string>
     <string name="settings_group_diagrams">Diagramas</string>
@@ -1561,6 +1563,14 @@
     <string name="song_details_tag_color_black">Negro</string>
     <string name="song_details_metadata_edit">Editar detalles</string>
     <string name="song_details_song_info">Sobre la canción</string>
+    <string name="song_details_draw">Dibujar en la canción</string>
+    <string name="drawing_pen">Bolígrafo</string>
+    <string name="drawing_highlighter">Subrayador</string>
+    <string name="drawing_eraser">Borrador</string>
+    <string name="drawing_color_red">Color: rojo</string>
+    <string name="drawing_color_yellow">Color: amarillo</string>
+    <string name="drawing_color_green">Color: verde</string>
+    <string name="drawing_color_blue">Color: azul</string>
     <string name="song_details_info_tags">Etiquetas</string>
     <string name="song_details_info_languages">Idiomas</string>
     <string name="song_details_info_links">Enlaces</string>

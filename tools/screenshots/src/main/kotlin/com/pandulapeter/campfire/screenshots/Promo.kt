@@ -14,6 +14,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
@@ -155,12 +156,12 @@ internal val promoShots: List<PromoShot> by lazy {
         ),
         // A carol whole on the laptop, its sheet music and its picture with it, in both themes for the video to turn one into
         // the other, the last page of another, which ends with its picture, on the iPad held upright, and the setlist on a phone.
-        still(name = "laptop-song-dark", device = Device.LAPTOP, uiMode = UserPreferences.UiMode.DARK, drive = { openSong(DECK_THE_HALLS) }),
-        still(name = "laptop-song-light", device = Device.LAPTOP, uiMode = UserPreferences.UiMode.LIGHT, drive = { openSong(DECK_THE_HALLS) }),
+        still(name = "laptop-song-dark", device = Device.LAPTOP, uiMode = UiMode.DARK, drive = { openSong(DECK_THE_HALLS) }),
+        still(name = "laptop-song-light", device = Device.LAPTOP, uiMode = UiMode.LIGHT, drive = { openSong(DECK_THE_HALLS) }),
         still(
             name = "ipad-portrait-song-light",
             device = Device.IPAD_PORTRAIT,
-            uiMode = UserPreferences.UiMode.LIGHT,
+            uiMode = UiMode.LIGHT,
             drive = {
                 openSong(O_HOLY_NIGHT)
                 tap(string("song_details_next_page"))
@@ -169,7 +170,7 @@ internal val promoShots: List<PromoShot> by lazy {
         still(
             name = "android-setlist-light",
             device = Device.ANDROID_PHONE,
-            uiMode = UserPreferences.UiMode.LIGHT,
+            uiMode = UiMode.LIGHT,
             preferences = mapOf("setlistSortingMode" to JsonPrimitive(SetlistSortingMode.BY_DATE.id)),
             drive = { viewModel.selectTopLevelDestination(CampfireDestination.Setlists) },
         ),
@@ -182,12 +183,12 @@ private fun clip(
     files: Map<String, String?> = emptyMap(),
     prepare: suspend PrepareScope.() -> Unit = {},
     drive: suspend ShotScope.() -> Unit,
-) = PromoShot(name = name, device = Device.IPHONE, shot = promoShot(name, UserPreferences.UiMode.DARK, preferences, files, prepare, drive), isClip = true)
+) = PromoShot(name = name, device = Device.IPHONE, shot = promoShot(name, UiMode.DARK, preferences, files, prepare, drive), isClip = true)
 
 private fun still(
     name: String,
     device: Device,
-    uiMode: UserPreferences.UiMode,
+    uiMode: UiMode,
     preferences: Map<String, JsonElement> = emptyMap(),
     drive: suspend ShotScope.() -> Unit,
 ) = PromoShot(name = name, device = device, shot = promoShot(name, uiMode, preferences, emptyMap(), {}, drive), isClip = false)
@@ -195,7 +196,7 @@ private fun still(
 /** A shot in the app's orange theme, with its songs and setlist ([promoLibrary]) among the library's own. */
 private fun promoShot(
     name: String,
-    uiMode: UserPreferences.UiMode,
+    uiMode: UiMode,
     preferences: Map<String, JsonElement>,
     files: Map<String, String?>,
     prepare: suspend PrepareScope.() -> Unit,

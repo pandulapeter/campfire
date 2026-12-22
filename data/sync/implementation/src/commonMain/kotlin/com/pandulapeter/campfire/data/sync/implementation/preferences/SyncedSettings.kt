@@ -40,7 +40,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Accident
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Instrument
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.Notation
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences.ThemeColor
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences.UiMode
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.takesAccent
 
 /** Every preference of every [PreferenceCategory], and the only place that says which is in which. */
@@ -72,6 +72,7 @@ internal object SyncedSettings {
         flag(FEATURES, "scales", { it.areScalesEnabled }) { copy(areScalesEnabled = it) },
         flag(FEATURES, "randomPicks", { it.isRandomPicksEnabled }) { copy(isRandomPicksEnabled = it) },
         flag(FEATURES, "attachments", { it.isAttachmentsEnabled }) { copy(isAttachmentsEnabled = it) },
+        flag(FEATURES, "drawings", { it.areDrawingsEnabled }) { copy(areDrawingsEnabled = it) },
         flag(FEATURES, "songDetailsLookup", { it.isSongDetailsLookupEnabled }) { copy(isSongDetailsLookupEnabled = it) },
         flag(FEATURES, "coverArt", { it.isCoverArtEnabled }) { copy(isCoverArtEnabled = it) },
         flag(FEATURES, "pictureLinks", { it.isPictureLinkDownloadEnabled }) { copy(isPictureLinkDownloadEnabled = it) },

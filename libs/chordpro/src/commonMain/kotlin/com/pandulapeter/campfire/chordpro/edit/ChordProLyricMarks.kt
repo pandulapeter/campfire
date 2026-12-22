@@ -19,6 +19,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
+import kotlin.math.abs
 
 /** The strokes drawn on a song's lines of lyrics ([LyricMark]), written into its text. */
 public object ChordProLyricMarks {
@@ -41,6 +42,17 @@ public object ChordProLyricMarks {
         }
         reading.recalledFrom.forEach { (recall, chorus) -> lines[chorus]?.let { lines[recall] = it } }
         return lines
+    }
+
+    /**
+     * [current], which was [text] when [marks] were drawn on it, with them on the lines written as the ones they were drawn
+     * on, each the one of those nearest where it stood. What was drawn on a line that is gone goes with it.
+     */
+    public fun withMarksMoved(text: String, current: String, marks: Map<Int, List<LyricMark>>): String {
+        val lines = ChordProLines.splitLines(text)
+        val places = ChordProLines.splitLines(current).withIndex().groupBy({ it.value }, { it.index })
+        val moved = marks.mapNotNull { (line, drawn) -> places[lines[line]]?.minByOrNull { abs(it - line) }?.let { it to drawn } }
+        return withMarks(current, moved.toMap())
     }
 
     /**

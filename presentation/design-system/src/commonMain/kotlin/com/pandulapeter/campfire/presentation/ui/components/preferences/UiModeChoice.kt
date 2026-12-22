@@ -9,10 +9,10 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.preferences
 
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.presentation.ui.components.controls.SegmentedChoice
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.settings_user_interface_theme_dark
@@ -23,15 +23,15 @@ import com.pandulapeter.campfire.presentation.resources.settings_user_interface_
 @Composable
 fun UiModeChoice(
     modifier: Modifier = Modifier,
-    selected: UserPreferences.UiMode?,
+    selected: UiMode?,
     shouldApplyPadding: Boolean = true,
-    onSelected: (UserPreferences.UiMode) -> Unit,
+    onSelected: (UiMode) -> Unit,
 ) = SegmentedChoice(
     modifier = modifier,
     options = listOf(
-        UserPreferences.UiMode.SYSTEM_DEFAULT to stringResource(Res.string.settings_user_interface_theme_system_default),
-        UserPreferences.UiMode.LIGHT to stringResource(Res.string.settings_user_interface_theme_light),
-        UserPreferences.UiMode.DARK to stringResource(Res.string.settings_user_interface_theme_dark),
+        UiMode.SYSTEM_DEFAULT to stringResource(Res.string.settings_user_interface_theme_system_default),
+        UiMode.LIGHT to stringResource(Res.string.settings_user_interface_theme_light),
+        UiMode.DARK to stringResource(Res.string.settings_user_interface_theme_dark),
     ),
     shouldApplyPadding = shouldApplyPadding,
     selected = selected,

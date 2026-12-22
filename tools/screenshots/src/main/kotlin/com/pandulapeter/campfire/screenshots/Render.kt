@@ -13,7 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.metronome.api.Metronome
 import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.ui.CampfireViewModel
@@ -72,7 +72,7 @@ internal suspend fun render(
     },
 ) { host ->
     val appearance = ChromeAppearance(
-        isDark = shot.uiMode == UserPreferences.UiMode.DARK,
+        isDark = shot.uiMode == UiMode.DARK,
         fontFamily = environment.fonts.chromeFamily(device.platform),
         appIcon = environment.appIcon,
         day = shot.day,

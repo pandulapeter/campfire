@@ -12,7 +12,7 @@ package com.pandulapeter.campfire.screenshots
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
 import com.pandulapeter.campfire.data.model.preferences.SetlistSortingMode
 import com.pandulapeter.campfire.data.model.preferences.SortingMode
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import kotlinx.serialization.json.JsonPrimitive
@@ -39,7 +39,7 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
             Device.IPHONE,
             Shot(
                 id = "phone-songs",
-                uiMode = UserPreferences.UiMode.DARK,
+                uiMode = UiMode.DARK,
                 preferences = { byArtist },
                 prepare = {
                     val unfiltered = awaitSongGroups { it.groups.isNotEmpty() }.filterKey
@@ -59,7 +59,7 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
             Device.IPAD,
             Shot(
                 id = PDF_PAGE,
-                uiMode = UserPreferences.UiMode.DARK,
+                uiMode = UiMode.DARK,
                 preferences = { mapOf("printSettings" to printSettings(isLandscape = false)) },
                 drive = { viewModel.dialogHost.showDialog(DialogType.Export(song = song(AMAZING_GRACE))) },
             ),
@@ -72,7 +72,7 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
             Device.IPAD,
             Shot(
                 id = "tablet-backing",
-                uiMode = UserPreferences.UiMode.DARK,
+                uiMode = UiMode.DARK,
                 drive = {
                     viewModel.selectTopLevelDestination(CampfireDestination.Backing)
                     settle()
@@ -86,9 +86,9 @@ internal val websiteShots: List<Triple<String, Device, Shot>> by lazy {
         AppLanguage.entries.filter { it != AppLanguage.SYSTEM_DEFAULT }.flatMap { language ->
             val folder = if (language == AppLanguage.ENGLISH) "" else "${language.id}/"
             if (name == PDF_PAGE) {
-                listOf(Triple("$folder$name", device, shot.inTheme(UserPreferences.UiMode.DARK, language)))
+                listOf(Triple("$folder$name", device, shot.inTheme(UiMode.DARK, language)))
             } else {
-                listOf(UserPreferences.UiMode.LIGHT, UserPreferences.UiMode.DARK).map { uiMode ->
+                listOf(UiMode.LIGHT, UiMode.DARK).map { uiMode ->
                     Triple("$folder$name-${uiMode.id}", device, shot.inTheme(uiMode, language))
                 }
             }
@@ -100,7 +100,7 @@ private val byArtist = mapOf("sortingMode" to JsonPrimitive(SortingMode.BY_ARTIS
 
 private val setlists = Shot(
     id = "setlists",
-    uiMode = UserPreferences.UiMode.DARK,
+    uiMode = UiMode.DARK,
     preferences = { mapOf("setlistSortingMode" to JsonPrimitive(SetlistSortingMode.BY_DATE.id)) },
     drive = { viewModel.selectTopLevelDestination(CampfireDestination.Setlists) },
 )
@@ -129,7 +129,7 @@ private const val AMAZING_GRACE_FONT_SCALE = 1.2f
  */
 private fun song(id: String, fileName: String, fontScale: Float = 1f) = Shot(
     id = id,
-    uiMode = UserPreferences.UiMode.DARK,
+    uiMode = UiMode.DARK,
     preferences = { mapOf("fontScale" to JsonPrimitive(fontScale)) },
     drive = { openSong(fileName) },
 )

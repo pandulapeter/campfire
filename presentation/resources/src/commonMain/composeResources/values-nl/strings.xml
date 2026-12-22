@@ -610,6 +610,8 @@
     <string name="settings_update_check_description">Vraag één keer per dag aan campfire-songbook.com of er een nieuwere versie is, en stuur daarbij alleen het platform en de versie mee</string>
     <string name="settings_update_check_description_android">Vraag dagelijks aan campfire-songbook.com of er een nieuwere versie is en stuur alleen het platform en de versie mee; Google Play biedt zijn eigen updates nog steeds aan</string>
     <string name="settings_attachments_description">Voeg bestanden toe aan nummers, zoals een PDF van de bladmuziek of een opname, en open ze vanuit het nummer</string>
+    <string name="settings_drawings">Tekeningen</string>
+    <string name="settings_drawings_description">Regels van een nummer omcirkelen en markeren, en tonen wat erop getekend is. Uitgeschakeld zijn tekeningen alleen verborgen: ze blijven in de nummerbestanden.</string>
     <string name="settings_group_song_page">Lezen</string>
     <string name="preferences_page_song">Nummer</string>
     <string name="settings_group_diagrams">Diagrammen</string>
@@ -1561,6 +1563,14 @@
     <string name="song_details_tag_color_black">Zwart</string>
     <string name="song_details_metadata_edit">Gegevens bewerken</string>
     <string name="song_details_song_info">Over het nummer</string>
+    <string name="song_details_draw">Op het nummer tekenen</string>
+    <string name="drawing_pen">Pen</string>
+    <string name="drawing_highlighter">Markeerstift</string>
+    <string name="drawing_eraser">Gum</string>
+    <string name="drawing_color_red">Kleur: rood</string>
+    <string name="drawing_color_yellow">Kleur: geel</string>
+    <string name="drawing_color_green">Kleur: groen</string>
+    <string name="drawing_color_blue">Kleur: blauw</string>
     <string name="song_details_info_tags">Tags</string>
     <string name="song_details_info_languages">Talen</string>
     <string name="song_details_info_links">Links</string>

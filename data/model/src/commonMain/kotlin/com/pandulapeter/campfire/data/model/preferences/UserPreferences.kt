@@ -120,10 +120,12 @@ data class UserPreferences(
     /** Whether the app asks the website once a day for the newest version of its platform. Off, nothing is asked. */
     val isUpdateCheckEnabled: Boolean = true,
     /**
-     * Whether songs show and take attachments: the About the song sheet's Attachments group and the editor's Attach
-     * button. Off only hides them; the files a song names are still kept, synced, exported, and imported.
+     * Whether songs show and take attachments (the About the song sheet's group, the editor's Attach button). Off only
+     * hides them; the files a song names are still kept, synced, exported, and imported.
      */
     val isAttachmentsEnabled: Boolean = true,
+    /** Whether the strokes drawn on songs are shown and can be drawn. Off, they only stay in the songs' files. */
+    val areDrawingsEnabled: Boolean = true,
     /** How the song details screen lays a song out. */
     val songLayout: SongLayout = SongLayout.PAGES,
     /** Whether a [songLayout] was picked in Preferences or confirmed in the question the first song opened asks. */
@@ -378,12 +380,6 @@ data class UserPreferences(
 
         /** The warmest [backgroundWarmth], full sepia; the steps below it are what the settings slider stops at. */
         const val MAX_BACKGROUND_WARMTH = 4
-    }
-
-    enum class UiMode(val id: String) {
-        LIGHT("light"),
-        DARK("dark"),
-        SYSTEM_DEFAULT("system_default"),
     }
 
     /**

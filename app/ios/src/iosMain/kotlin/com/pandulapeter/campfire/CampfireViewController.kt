@@ -11,6 +11,7 @@ package com.pandulapeter.campfire
 
 import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.di.startCampfireDependencyGraph
 import com.pandulapeter.campfire.domain.api.sync.CancelSynchronizationBySystemUseCase
@@ -133,11 +134,11 @@ fun CampfireViewController(
  * the root controller, which is SwiftUI's, and the hosted view is not in its window yet when the first preference can
  * arrive.
  */
-private fun applyInterfaceStyle(uiMode: UserPreferences.UiMode?) {
+private fun applyInterfaceStyle(uiMode: UiMode?) {
     val style = when (uiMode) {
-        UserPreferences.UiMode.LIGHT -> UIUserInterfaceStyle.UIUserInterfaceStyleLight
-        UserPreferences.UiMode.DARK -> UIUserInterfaceStyle.UIUserInterfaceStyleDark
-        UserPreferences.UiMode.SYSTEM_DEFAULT, null -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified
+        UiMode.LIGHT -> UIUserInterfaceStyle.UIUserInterfaceStyleLight
+        UiMode.DARK -> UIUserInterfaceStyle.UIUserInterfaceStyleDark
+        UiMode.SYSTEM_DEFAULT, null -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified
     }
     UIApplication.sharedApplication.connectedScenes
         .filterIsInstance<UIWindowScene>()

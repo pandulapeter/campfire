@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
@@ -39,14 +40,14 @@ import com.pandulapeter.campfire.presentation.ui.components.preferences.UiModeCh
 internal fun LookStep(
     modifier: Modifier = Modifier,
     markModifier: Modifier,
-    uiMode: UserPreferences.UiMode?,
+    uiMode: UiMode?,
     themeColor: UserPreferences.ThemeColor?,
     accentColor: UserPreferences.ThemeColor?,
     backgroundWarmth: Int,
     notation: UserPreferences.Notation?,
     accidentals: UserPreferences.Accidentals?,
     isCompact: Boolean,
-    onUiModeSelected: (UserPreferences.UiMode) -> Unit,
+    onUiModeSelected: (UiMode) -> Unit,
     onThemeColorSelected: (UserPreferences.ThemeColor) -> Unit,
     onAccentColorSelected: (UserPreferences.ThemeColor) -> Unit,
     onBackgroundWarmthChanged: (Int) -> Unit,

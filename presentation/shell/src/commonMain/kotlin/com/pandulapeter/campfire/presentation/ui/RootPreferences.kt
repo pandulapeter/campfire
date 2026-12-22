@@ -16,6 +16,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pandulapeter.campfire.data.model.preferences.AppLanguage
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import kotlinx.coroutines.flow.StateFlow
 
@@ -30,7 +31,7 @@ internal data class RootPreferences(
     val tagColors: Map<String, String> = emptyMap(),
     val areTooltipsEnabled: Boolean = true,
     val instrument: UserPreferences.Instrument? = null,
-    val uiMode: UserPreferences.UiMode? = null,
+    val uiMode: UiMode? = null,
     val themeColor: UserPreferences.ThemeColor? = null,
     val accentColor: UserPreferences.ThemeColor? = null,
     val backgroundWarmth: Int = 0,

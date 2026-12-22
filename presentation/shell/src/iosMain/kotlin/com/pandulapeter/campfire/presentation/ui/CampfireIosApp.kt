@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.pandulapeter.campfire.data.model.importing.ImportedFile
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.share.SharedLink
 import com.pandulapeter.campfire.presentation.ui.platform.FileOpener
@@ -99,7 +100,7 @@ fun CampfireIosApp(
     syncNotifier: SyncNotifier = SyncNotifier { },
     importNotifier: ImportNotifier = ImportNotifier { },
     metronomeNotifier: MetronomeNotifier = MetronomeNotifier { },
-    onUiModeChanged: (UserPreferences.UiMode?) -> Unit = {},
+    onUiModeChanged: (UiMode?) -> Unit = {},
     onAppIconChanged: (UserPreferences.ThemeColor) -> Unit = {},
     onKeyCommandsChanged: (List<IosKeyCommand>) -> Unit = {},
     onLauncherShortcutsChanged: (LauncherShortcuts) -> Unit = {},

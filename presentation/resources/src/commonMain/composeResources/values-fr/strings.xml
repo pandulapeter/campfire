@@ -613,6 +613,8 @@
     <string name="settings_update_check_description">Demande une fois par jour à campfire-songbook.com si une version plus récente est sortie, en n\'envoyant que la plateforme et la version</string>
     <string name="settings_update_check_description_android">Demande chaque jour à campfire-songbook.com si une version plus récente existe, en n\'envoyant que la plateforme et la version ; Google Play propose toujours ses propres mises à jour</string>
     <string name="settings_attachments_description">Joint des fichiers aux chansons, comme un PDF de la partition ou un enregistrement, et les ouvre depuis la chanson</string>
+    <string name="settings_drawings">Dessins</string>
+    <string name="settings_drawings_description">Entourer et surligner les lignes d\'une chanson, et afficher ce qui y est dessiné. Désactivés, les dessins sont seulement masqués : ils restent dans les fichiers des chansons.</string>
     <string name="settings_group_song_page">Lecture</string>
     <string name="preferences_page_song">Chanson</string>
     <string name="settings_group_diagrams">Diagrammes</string>
@@ -1565,6 +1567,14 @@
     <string name="song_details_tag_color_black">Noir</string>
     <string name="song_details_metadata_edit">Modifier les infos</string>
     <string name="song_details_song_info">À propos de la chanson</string>
+    <string name="song_details_draw">Dessiner sur la chanson</string>
+    <string name="drawing_pen">Stylo</string>
+    <string name="drawing_highlighter">Surligneur</string>
+    <string name="drawing_eraser">Gomme</string>
+    <string name="drawing_color_red">Couleur : rouge</string>
+    <string name="drawing_color_yellow">Couleur : jaune</string>
+    <string name="drawing_color_green">Couleur : vert</string>
+    <string name="drawing_color_blue">Couleur : bleu</string>
     <string name="song_details_info_tags">Étiquettes</string>
     <string name="song_details_info_languages">Langues</string>
     <string name="song_details_info_links">Liens</string>

@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.ui.theme.ColorSchemePair
 import com.pandulapeter.campfire.presentation.ui.theme.colorSchemePair
@@ -38,11 +39,11 @@ internal fun rememberWidgetTheme(preferences: UserPreferences): WidgetSnapshot.T
 }
 
 /** The widgets' theme in [uiMode]'s half, painted in [colors], or in the system's colors where there are none. */
-internal fun widgetTheme(uiMode: UserPreferences.UiMode?, colors: ColorSchemePair?) = WidgetSnapshot.Theme(
+internal fun widgetTheme(uiMode: UiMode?, colors: ColorSchemePair?) = WidgetSnapshot.Theme(
     isDark = when (uiMode) {
-        UserPreferences.UiMode.LIGHT -> false
-        UserPreferences.UiMode.DARK -> true
-        UserPreferences.UiMode.SYSTEM_DEFAULT, null -> null
+        UiMode.LIGHT -> false
+        UiMode.DARK -> true
+        UiMode.SYSTEM_DEFAULT, null -> null
     },
     light = colors?.light?.toWidgetPalette(),
     dark = colors?.dark?.toWidgetPalette(),

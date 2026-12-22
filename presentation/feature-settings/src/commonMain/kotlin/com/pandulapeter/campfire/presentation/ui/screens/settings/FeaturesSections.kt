@@ -26,6 +26,8 @@ import com.pandulapeter.campfire.presentation.resources.settings_cover_art
 import com.pandulapeter.campfire.presentation.resources.settings_cover_art_description
 import com.pandulapeter.campfire.presentation.resources.settings_attachments_description
 import com.pandulapeter.campfire.presentation.resources.settings_backing_tracks_description
+import com.pandulapeter.campfire.presentation.resources.settings_drawings
+import com.pandulapeter.campfire.presentation.resources.settings_drawings_description
 import com.pandulapeter.campfire.presentation.resources.settings_everything_off
 import com.pandulapeter.campfire.presentation.resources.song_details_info_attachments
 import com.pandulapeter.campfire.presentation.resources.settings_group_extras
@@ -166,6 +168,13 @@ private fun ExtrasSection(
         isChecked = userPreferences?.isAttachmentsEnabled != false,
         isEnabled = areSongsEnabled,
         onCheckedChange = preferencesController::setAttachmentsEnabled,
+    )
+    SwitchListItem(
+        title = stringResource(Res.string.settings_drawings),
+        description = stringResource(Res.string.settings_drawings_description),
+        isChecked = userPreferences?.areDrawingsEnabled != false,
+        isEnabled = areSongsEnabled,
+        onCheckedChange = preferencesController::setDrawingsEnabled,
     )
 }
 

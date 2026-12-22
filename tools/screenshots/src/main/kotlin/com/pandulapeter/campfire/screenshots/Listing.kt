@@ -9,7 +9,7 @@
  */
 package com.pandulapeter.campfire.screenshots
 
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 
 /** [shot] as [device] shows it, in a [ListingEntry]'s image. */
 internal data class ListingScreen(
@@ -26,7 +26,7 @@ internal class ListingEntry(
     val screens: (Device) -> List<ListingScreen>,
 ) {
     /** Whether the image's screens, which share one theme, are light. */
-    fun isLight(device: Device) = screens(device).first().shot.uiMode == UserPreferences.UiMode.LIGHT
+    fun isLight(device: Device) = screens(device).first().shot.uiMode == UiMode.LIGHT
 }
 
 /** The listing, in the order the stores show it: two dark images, two light ones, and again. */

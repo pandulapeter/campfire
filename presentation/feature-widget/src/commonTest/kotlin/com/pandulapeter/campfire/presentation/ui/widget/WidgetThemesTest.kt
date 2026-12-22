@@ -10,7 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.widget
 
 import androidx.compose.ui.graphics.toArgb
-import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.data.model.preferences.UiMode
 import com.pandulapeter.campfire.presentation.ui.theme.CampfireColorScheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,9 +21,9 @@ class WidgetThemesTest {
 
     @Test
     fun `the widgets take the app’s light or dark half and follow the system where the app does`() {
-        assertEquals(false, widgetTheme(uiMode = UserPreferences.UiMode.LIGHT, colors = null).isDark)
-        assertEquals(true, widgetTheme(uiMode = UserPreferences.UiMode.DARK, colors = null).isDark)
-        assertNull(widgetTheme(uiMode = UserPreferences.UiMode.SYSTEM_DEFAULT, colors = null).isDark)
+        assertEquals(false, widgetTheme(uiMode = UiMode.LIGHT, colors = null).isDark)
+        assertEquals(true, widgetTheme(uiMode = UiMode.DARK, colors = null).isDark)
+        assertNull(widgetTheme(uiMode = UiMode.SYSTEM_DEFAULT, colors = null).isDark)
     }
 
     @Test
@@ -35,7 +35,7 @@ class WidgetThemesTest {
 
     @Test
     fun `the system’s own colors leave the widgets to the system`() {
-        val theme = widgetTheme(uiMode = UserPreferences.UiMode.DARK, colors = null)
+        val theme = widgetTheme(uiMode = UiMode.DARK, colors = null)
         assertNull(theme.light)
         assertNull(theme.dark)
     }
@@ -54,7 +54,7 @@ class WidgetThemesTest {
         val withoutTheme = snapshot.encode()
         assertFalse("theme" in withoutTheme)
         assertEquals(snapshot, WidgetSnapshot.decode(withoutTheme))
-        val themed = snapshot.copy(theme = widgetTheme(uiMode = UserPreferences.UiMode.DARK, colors = CampfireColorScheme))
+        val themed = snapshot.copy(theme = widgetTheme(uiMode = UiMode.DARK, colors = CampfireColorScheme))
         assertEquals(themed, WidgetSnapshot.decode(themed.encode()))
     }
 }
