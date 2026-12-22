@@ -264,6 +264,8 @@ class PreferencesController(
 
     fun setDrawingsEnabled(value: Boolean) = changeUserPreferences { copy(areDrawingsEnabled = value) }
 
+    fun setAudienceScreenEnabled(value: Boolean) = changeUserPreferences { copy(isAudienceScreenEnabled = value) }
+
     fun setSectionNumberingEnabled(value: Boolean) = changeUserPreferences { copy(shouldNumberSections = value) }
 
     fun setFoldButtonsShown(value: Boolean) = changeUserPreferences { copy(areFoldButtonsShown = value) }

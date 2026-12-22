@@ -658,6 +658,7 @@
     <string name="settings_attachments_description">Umožňuje prikladať k piesňam súbory, napríklad PDF s notami alebo nahrávku, a otvárať ich priamo z piesne</string>
     <string name="settings_drawings">Kresby</string>
     <string name="settings_drawings_description">Krúžkovanie a zvýrazňovanie riadkov piesne a zobrazenie toho, čo je na nich nakreslené. Po vypnutí sú kresby iba skryté: zostávajú v súboroch piesní.</string>
+    <string name="settings_audience_screen_description">Zobrazenie textu piesne veľkým písmom na projektore, televízore alebo inej obrazovke, zatiaľ čo sa hrá z tejto</string>
     <string name="settings_group_song_page">Čítanie</string>
     <string name="preferences_page_song">Pieseň</string>
     <string name="settings_group_diagrams">Diagramy</string>
@@ -1630,6 +1631,20 @@
     <string name="drawing_color_yellow">Farba: žltá</string>
     <string name="drawing_color_green">Farba: zelená</string>
     <string name="drawing_color_blue">Farba: modrá</string>
+    <string name="audience_screen">Obrazovka pre publikum</string>
+    <string name="audience_screen_hint">Publikum vidí riadky z tvojej strany, také veľké, ako sa zmestia. Jeho strana sa otáča s tvojou.</string>
+    <string name="audience_screen_none">Nie je pripojená žiadna ďalšia obrazovka</string>
+    <string name="audience_screen_none_hint">Pripoj projektor, televízor alebo monitor, káblom alebo bezdrôtovo, a objaví sa tu.</string>
+    <string name="audience_screen_new_window">Nové okno</string>
+    <string name="audience_screen_new_window_description">Presuň ho na druhú obrazovku a vyplň ju ním</string>
+    <string name="audience_screen_unnamed">Pripojená obrazovka</string>
+    <string name="audience_lyrics">Text</string>
+    <string name="audience_lyrics_and_chords">Text a akordy</string>
+    <string name="audience_blackout">Zatemnenie</string>
+    <string name="audience_stop">Ukončiť</string>
+    <string name="audience_fill_screen">Vyplniť obrazovku</string>
+    <string name="audience_window_blocked">Prehliadač zablokoval nové okno. Povoľ pre túto stránku vyskakovacie okná a skús to znova.</string>
+    <string name="audience_screen_gone">Obrazovka pre publikum bola odpojená</string>
     <string name="song_details_info_tags">Štítky</string>
     <string name="song_details_info_languages">Jazyky</string>
     <string name="song_details_info_links">Odkazy</string>
@@ -2157,6 +2172,7 @@
     <string name="shortcut_backing_play">Spustiť alebo zastaviť sprievod</string>
     <string name="shortcut_tap_tempo">Vyťukať tempo</string>
     <string name="shortcut_tuner">Otvoriť ladičku</string>
+    <string name="shortcut_blackout">Zatemniť obrazovku pre publikum, alebo ju znova zobraziť</string>
     <string name="shortcut_find_step">Ďalšia alebo predchádzajúca zhoda</string>
     <string name="shortcut_find_step_from_query">Ďalšia alebo predchádzajúca zhoda, z poľa hľadania</string>
     <string name="shortcut_preview_turn">Predchádzajúca alebo ďalšia strana</string>

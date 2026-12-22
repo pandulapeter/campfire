@@ -661,6 +661,7 @@
     <string name="settings_attachments_description">Atașează fișiere la cântece, de exemplu un PDF cu partitura sau o înregistrare, și le deschide din cântec</string>
     <string name="settings_drawings">Desene</string>
     <string name="settings_drawings_description">Încercuiește și evidențiază versurile unui cântec și afișează ce este desenat pe ele. Dezactivate, desenele sunt doar ascunse: rămân în fișierele cântecelor.</string>
+    <string name="settings_audience_screen_description">Afișează versurile unui cântec cu litere mari pe un proiector, un televizor sau un alt ecran, în timp ce este cântat de pe acesta</string>
     <string name="settings_group_song_page">Citire</string>
     <string name="preferences_page_song">Cântec</string>
     <string name="settings_group_diagrams">Diagrame</string>
@@ -1633,6 +1634,20 @@
     <string name="drawing_color_yellow">Culoare: galben</string>
     <string name="drawing_color_green">Culoare: verde</string>
     <string name="drawing_color_blue">Culoare: albastru</string>
+    <string name="audience_screen">Ecranul publicului</string>
+    <string name="audience_screen_hint">Publicul vede versurile de pe pagina ta, atât de mari cât încap. Pagina lui se întoarce odată cu a ta.</string>
+    <string name="audience_screen_none">Niciun alt ecran nu este conectat</string>
+    <string name="audience_screen_none_hint">Conectează un proiector, un televizor sau un monitor, prin cablu sau fără fir, și va apărea aici.</string>
+    <string name="audience_screen_new_window">Fereastră nouă</string>
+    <string name="audience_screen_new_window_description">Mut-o pe celălalt ecran și umple cu ea acel ecran</string>
+    <string name="audience_screen_unnamed">Ecran conectat</string>
+    <string name="audience_lyrics">Versuri</string>
+    <string name="audience_lyrics_and_chords">Versuri și acorduri</string>
+    <string name="audience_blackout">Ecran negru</string>
+    <string name="audience_stop">Oprește</string>
+    <string name="audience_fill_screen">Umple ecranul</string>
+    <string name="audience_window_blocked">Browserul a blocat fereastra nouă. Permite ferestrele pop-up pentru acest site, apoi încearcă din nou.</string>
+    <string name="audience_screen_gone">Ecranul publicului a fost deconectat</string>
     <string name="song_details_info_tags">Etichete</string>
     <string name="song_details_info_languages">Limbi</string>
     <string name="song_details_info_links">Linkuri</string>
@@ -2160,6 +2175,7 @@
     <string name="shortcut_backing_play">Pornește sau oprește acompaniamentul</string>
     <string name="shortcut_tap_tempo">Bate tempoul</string>
     <string name="shortcut_tuner">Deschide acordorul</string>
+    <string name="shortcut_blackout">Înnegrește ecranul publicului sau afișează-l din nou</string>
     <string name="shortcut_find_step">Rezultatul următor sau anterior</string>
     <string name="shortcut_find_step_from_query">Rezultatul următor sau anterior, din textul căutat</string>
     <string name="shortcut_preview_turn">Pagina anterioară sau următoare</string>

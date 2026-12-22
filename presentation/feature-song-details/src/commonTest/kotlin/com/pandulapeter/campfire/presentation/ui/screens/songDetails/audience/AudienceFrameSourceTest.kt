@@ -1,0 +1,178 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
+
+import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
+import com.pandulapeter.campfire.presentation.ui.playing.ShapeNames
+import com.pandulapeter.campfire.presentation.ui.rendering.testSongRenderer
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.buildSongLyrics
+import com.pandulapeter.campfire.presentation.ui.songLayout.DefaultSectionLabels
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+internal class AudienceFrameSourceTest {
+
+    private val songRenderer = testSongRenderer()
+    private val frames = AudienceFrameSource(songRenderer)
+
+    @Test
+    fun `the words are shown without the chords however the performer reads them`() {
+        listOf(true, false).forEach { performerHasChords ->
+            assertEquals(
+                listOf(
+                    AudienceFrame.Section(heading = "Intro"),
+                    section("Verse", "First line", "Second line"),
+                    section("Chorus", "Sing along"),
+                    AudienceFrame.Section(heading = "Solo"),
+                    section("Verse", "Third line"),
+                ),
+                frameOf(SONG, performerHasChords, AudienceMode.LYRICS).sections,
+            )
+        }
+    }
+
+    @Test
+    fun `a band sees every chord line and grid whether or not the performer has the chords on`() {
+        val expected = listOf(
+            listOf("| Am · | F |"),
+            listOf("First line", "Am   G", "Second line"),
+            listOf("Sing along"),
+            listOf("C   D", "Softly"),
+            listOf("Third line"),
+            listOf("E   E7"),
+        )
+        listOf(true, false).forEach { performerHasChords ->
+            assertEquals(expected, frameOf(SONG, performerHasChords, AudienceMode.LYRICS_AND_CHORDS).sections.map { section -> section.lines.map { it.text } })
+        }
+    }
+
+    @Test
+    fun `a page that ends in the middle of a section has its lines there under its heading on both`() {
+        val first = frameOf(SONG, performerHasChords = false, mode = AudienceMode.LYRICS) { shownOf(it, "Verse", 0..0) }
+        val second = frameOf(SONG, performerHasChords = false, mode = AudienceMode.LYRICS) { shownOf(it, "Verse", 1..1) }
+        assertEquals(listOf(section("Verse", "First line")), first.sections)
+        assertEquals(listOf(section("Verse", "Second line")), second.sections)
+    }
+
+    @Test
+    fun `a line of chords is on the page of the line it leads into`() {
+        val first = frameOf(SONG, performerHasChords = false, mode = AudienceMode.LYRICS_AND_CHORDS) { shownOf(it, "Verse", 0..0) }
+        val second = frameOf(SONG, performerHasChords = false, mode = AudienceMode.LYRICS_AND_CHORDS) { shownOf(it, "Verse", 1..1) }
+        assertEquals(listOf("First line"), first.sections.last().lines.map { it.text })
+        assertEquals(listOf("Am   G", "Second line"), second.sections.single().lines.map { it.text })
+    }
+
+    @Test
+    fun `the band’s chords are transposed and named by what sounds above the performer’s capo`() {
+        val inputs = inputsOf("{key: G}\n{capo: 2}\n{start_of_verse}\n[G]Some [C]words\n{end_of_verse}", performerHasChords = true)
+            .copy(transposition = 2, shapeNames = ShapeNames(capo = 2, shapesKey = "G", soundingKey = "A", inferredChordsKey = null))
+        assertEquals(listOf(AudienceFrame.Chord(0, "A"), AudienceFrame.Chord(5, "D")), frameOf(inputs, AudienceMode.LYRICS_AND_CHORDS).sections.single().lines.single().chords)
+    }
+
+    @Test
+    fun `the blanks a file spaces its chords by are closed up under them`() {
+        val line = frameOf("{start_of_verse}\n  A[Am]maz    ing   [F]<b>grace   now</b>  [G]\n{end_of_verse}", true, AudienceMode.LYRICS_AND_CHORDS).sections.single().lines.single()
+        assertEquals("Amaz ing grace now", line.text)
+        assertEquals(listOf(1 to "Am", 9 to "F", 18 to "G"), line.chords.map { it.position to it.name })
+        assertEquals(listOf(AudienceFrame.Formatting(start = 9, end = 18, style = AudienceFrame.Formatting.Style.BOLD)), line.formatting)
+    }
+
+    @Test
+    fun `a section no heading names has none`() = assertNull(frameOf("Just words", true, AudienceMode.LYRICS).sections.single().heading)
+
+    @Test
+    fun `stanzas parted by a blank line in one section stay apart under one heading`() = assertEquals(
+        listOf(section("Verse", "One", "Two"), section(null, "Three")),
+        frameOf("{start_of_verse}\nOne\nTwo\n\nThree\n{end_of_verse}", true, AudienceMode.LYRICS).sections,
+    )
+
+    @Test
+    fun `tablature and sheet music are left to the player who reads them`() = assertEquals(
+        listOf(section("Verse", "Words")),
+        frameOf("{start_of_verse}\nWords\n{start_of_tab}\ne|--1--|\nB|--1--|\n{end_of_tab}\n{end_of_verse}", true, AudienceMode.LYRICS_AND_CHORDS).sections,
+    )
+
+    private fun section(heading: String?, vararg lines: String) = AudienceFrame.Section(heading = heading, lines = lines.map { AudienceFrame.Line(text = it) })
+
+    private fun inputsOf(text: String, performerHasChords: Boolean) = SongLyricsInputs(
+        text = text,
+        transposition = 0,
+        spelling = UserPreferences.ChordSpelling.Default,
+        shouldShowChords = performerHasChords,
+        labels = LABELS,
+    )
+
+    private fun frameOf(text: String, performerHasChords: Boolean, mode: AudienceMode, shownOf: (List<RenderSection>) -> List<ShownItems> = ::everything) =
+        frameOf(inputsOf(text, performerHasChords), mode, shownOf)
+
+    private fun frameOf(inputs: SongLyricsInputs, mode: AudienceMode, shownOf: (List<RenderSection>) -> List<ShownItems> = ::everything): AudienceFrame {
+        val sections = buildSongLyrics(songRenderer, inputs, searchesShapes = false).sections
+        return frames.frameOf(
+            source = AudienceSource(title = "", artist = "", inputs = inputs, sections = sections, shown = shownOf(sections), isRightToLeft = false, isFirstPage = false),
+            mode = mode,
+            accentColor = 0,
+        )
+    }
+
+    private companion object {
+
+        fun everything(sections: List<RenderSection>) = sections.mapIndexed { index, section -> ShownItems(index, 0 until ((section as? RenderSection.Lines)?.itemCount ?: 1)) }
+
+        fun shownOf(sections: List<RenderSection>, header: String, items: IntRange) =
+            listOf(ShownItems(sections.indexOfFirst { (it as? RenderSection.Lines)?.header == header }, items))
+
+        val SONG = """
+            {start_of_grid: Intro}
+            | Am . | F |
+            {end_of_grid}
+
+            {start_of_verse}
+            [Am]First line
+            [Am]   [G]
+            [F]Second line
+            {end_of_verse}
+
+            {start_of_chorus}
+            [C]Sing along
+            {end_of_chorus}
+
+            {start_of_verse: Solo}
+            [C] [D]
+            {comment: Softly}
+            {end_of_verse}
+
+            {start_of_verse}
+            Third [G]line
+            {end_of_verse}
+
+            [E]  [E7]
+        """.trimIndent()
+
+        val LABELS = DefaultSectionLabels(
+            chorus = "Chorus",
+            verse = "Verse",
+            bridge = "Bridge",
+            tab = "Tab",
+            grid = "Grid",
+            intro = "Intro",
+            preChorus = "Pre-chorus",
+            solo = "Solo",
+            outro = "Outro",
+            abc = "ABC notation",
+            lilyPond = "LilyPond",
+            svg = "SVG",
+        )
+    }
+}

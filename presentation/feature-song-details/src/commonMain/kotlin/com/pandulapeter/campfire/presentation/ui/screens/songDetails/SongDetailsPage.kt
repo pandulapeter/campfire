@@ -258,7 +258,7 @@ internal fun SongDetailsPage(
             change = songChange,
         )
         val model = frame.model
-        SideEffect { onDockContent(frame.dockContent(metronomeTool)) }
+        SideEffect { onDockContent(frame.dockContent(lyricsInputs, metronomeTool)) }
         if (model.song.blocks.isEmpty()) {
             SongEmpty(contentPadding, onShown = flingBehavior::onNothingPlaced)
             return@AnimatedContent
@@ -357,8 +357,9 @@ internal fun SongDetailsPage(
 }
 
 /** What the dock draws for the song this frame shows, with the tempo chip of [metronomeTool]. */
-private fun SongFrame.dockContent(metronomeTool: SongMetronomeTool?) = DockContent(
+private fun SongFrame.dockContent(inputs: SongLyricsInputs, metronomeTool: SongMetronomeTool?) = DockContent(
     model = model,
+    inputs = inputs,
     playingControls = playingControls,
     tempo = metronomeTool?.takeIf { shouldShowTempo }?.let { tool ->
         DockTempo(bpm = tool.bpm, control = playingControls?.tempo, onClick = tool.onTempoClicked)

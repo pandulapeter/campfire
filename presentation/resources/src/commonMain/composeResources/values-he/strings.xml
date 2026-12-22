@@ -660,6 +660,7 @@
     <string name="settings_attachments_description">צירוף קבצים לשירים, כמו PDF של התווים או הקלטה, ופתיחתם מתוך השיר</string>
     <string name="settings_drawings">ציורים</string>
     <string name="settings_drawings_description">הקפה והדגשה של שורות בשיר, והצגת מה שצויר עליהן. כשהאפשרות כבויה הציורים רק מוסתרים: הם נשארים בקובצי השירים.</string>
+    <string name="settings_audience_screen_description">הצגת מילות השיר באותיות גדולות על מקרן, טלוויזיה או מסך אחר, בזמן שמנגנים אותו מהמסך הזה</string>
     <string name="settings_group_song_page">קריאה</string>
     <string name="preferences_page_song">שיר</string>
     <string name="settings_group_diagrams">דיאגרמות</string>
@@ -1630,6 +1631,20 @@
     <string name="drawing_color_yellow">צבע: צהוב</string>
     <string name="drawing_color_green">צבע: ירוק</string>
     <string name="drawing_color_blue">צבע: כחול</string>
+    <string name="audience_screen">מסך לקהל</string>
+    <string name="audience_screen_hint">הקהל רואה את השורות שבעמוד שלך, גדולות ככל האפשר. העמוד שלו מתחלף יחד עם שלך.</string>
+    <string name="audience_screen_none">אין מסך נוסף מחובר</string>
+    <string name="audience_screen_none_hint">אפשר לחבר מקרן, טלוויזיה או צג, בכבל או באופן אלחוטי, והוא יופיע כאן.</string>
+    <string name="audience_screen_new_window">חלון חדש</string>
+    <string name="audience_screen_new_window_description">להעביר אותו אל המסך השני ולמלא בו את המסך</string>
+    <string name="audience_screen_unnamed">מסך מחובר</string>
+    <string name="audience_lyrics">מילים</string>
+    <string name="audience_lyrics_and_chords">מילים ואקורדים</string>
+    <string name="audience_blackout">החשכה</string>
+    <string name="audience_stop">עצירה</string>
+    <string name="audience_fill_screen">מילוי המסך</string>
+    <string name="audience_window_blocked">הדפדפן חסם את החלון החדש. יש לאפשר חלונות קופצים לאתר הזה ולנסות שוב.</string>
+    <string name="audience_screen_gone">המסך לקהל התנתק</string>
     <string name="song_details_info_tags">תגיות</string>
     <string name="song_details_info_languages">שפות</string>
     <string name="song_details_info_links">קישורים</string>
@@ -2157,6 +2172,7 @@
     <string name="shortcut_backing_play">הפעלה או עצירה של הליווי</string>
     <string name="shortcut_tap_tempo">הקשת הטמפו</string>
     <string name="shortcut_tuner">פתיחת הטיונר</string>
+    <string name="shortcut_blackout">החשכת המסך לקהל, או הצגתו מחדש</string>
     <string name="shortcut_find_step">ההתאמה הבאה או הקודמת</string>
     <string name="shortcut_find_step_from_query">ההתאמה הבאה או הקודמת, מתוך הטקסט לחיפוש</string>
     <string name="shortcut_preview_turn">העמוד הקודם או הבא</string>

@@ -612,6 +612,7 @@
     <string name="settings_attachments_description">Attach files to songs, such as a PDF of the sheet music or a recording, and open them from the song</string>
     <string name="settings_drawings">Drawings</string>
     <string name="settings_drawings_description">Circle and highlight a song\'s lines, and show what is drawn on them. Off, drawings are only hidden: they stay in the song files.</string>
+    <string name="settings_audience_screen_description">Show a song\'s words in big letters on a projector, a TV, or another screen, while it is played from this one</string>
     <string name="settings_group_song_page">Reading</string>
     <string name="preferences_page_song">Song</string>
     <string name="settings_group_diagrams">Diagrams</string>
@@ -1582,6 +1583,20 @@
     <string name="drawing_color_yellow">Color: yellow</string>
     <string name="drawing_color_green">Color: green</string>
     <string name="drawing_color_blue">Color: blue</string>
+    <string name="audience_screen">Audience screen</string>
+    <string name="audience_screen_hint">The audience sees the lines on your page, as large as they fit. Their page turns with yours.</string>
+    <string name="audience_screen_none">No other screen is connected</string>
+    <string name="audience_screen_none_hint">Connect a projector, a TV, or a monitor, by cable or wirelessly, and it appears here.</string>
+    <string name="audience_screen_new_window">New window</string>
+    <string name="audience_screen_new_window_description">Move it to the other screen and fill that screen with it</string>
+    <string name="audience_screen_unnamed">Connected screen</string>
+    <string name="audience_lyrics">Lyrics</string>
+    <string name="audience_lyrics_and_chords">Lyrics and chords</string>
+    <string name="audience_blackout">Blackout</string>
+    <string name="audience_stop">Stop</string>
+    <string name="audience_fill_screen">Fill the screen</string>
+    <string name="audience_window_blocked">The browser blocked the new window. Allow pop-ups for this site, then try again.</string>
+    <string name="audience_screen_gone">The audience screen was disconnected</string>
     <string name="song_details_info_tags">Tags</string>
     <string name="song_details_info_languages">Languages</string>
     <string name="song_details_info_links">Links</string>
@@ -2096,6 +2111,7 @@
     <string name="shortcut_backing_play">Start or stop the backing</string>
     <string name="shortcut_tap_tempo">Tap the tempo</string>
     <string name="shortcut_tuner">Open the tuner</string>
+    <string name="shortcut_blackout">Black out the audience screen, or show it again</string>
     <string name="shortcut_find_step">Next or previous match</string>
     <string name="shortcut_find_step_from_query">Next or previous match, from the text to find</string>
     <string name="shortcut_preview_turn">Previous or next page</string>

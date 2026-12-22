@@ -612,6 +612,7 @@
     <string name="settings_attachments_description">Fájlok csatolása a dalokhoz, például a kotta PDF-je vagy egy felvétel, és megnyitásuk a dalból</string>
     <string name="settings_drawings">Rajzok</string>
     <string name="settings_drawings_description">A dalok sorainak bekarikázása és kiemelése, és a rájuk rajzoltak megjelenítése. Kikapcsolva a rajzok csak rejtve vannak: a dalfájlokban megmaradnak.</string>
+    <string name="settings_audience_screen_description">Egy dal szövegének megjelenítése nagy betűkkel kivetítőn, tévén vagy másik képernyőn, miközben erről a képernyőről játszod</string>
     <string name="settings_group_song_page">Olvasás</string>
     <string name="preferences_page_song">Dal</string>
     <string name="settings_group_diagrams">Ábrák</string>
@@ -1571,6 +1572,20 @@
     <string name="drawing_color_yellow">Szín: sárga</string>
     <string name="drawing_color_green">Szín: zöld</string>
     <string name="drawing_color_blue">Szín: kék</string>
+    <string name="audience_screen">Közönségképernyő</string>
+    <string name="audience_screen_hint">A közönség a te oldalad sorait látja, akkora betűkkel, amekkorákkal kifér. Az oldaluk a tiéddel együtt lapozódik.</string>
+    <string name="audience_screen_none">Nincs másik képernyő csatlakoztatva</string>
+    <string name="audience_screen_none_hint">Csatlakoztass egy kivetítőt, tévét vagy monitort kábellel vagy vezeték nélkül, és itt megjelenik.</string>
+    <string name="audience_screen_new_window">Új ablak</string>
+    <string name="audience_screen_new_window_description">Vidd át a másik képernyőre, és töltsd ki vele azt a képernyőt</string>
+    <string name="audience_screen_unnamed">Csatlakoztatott képernyő</string>
+    <string name="audience_lyrics">Dalszöveg</string>
+    <string name="audience_lyrics_and_chords">Dalszöveg és akkordok</string>
+    <string name="audience_blackout">Elsötétítés</string>
+    <string name="audience_stop">Leállítás</string>
+    <string name="audience_fill_screen">Képernyő kitöltése</string>
+    <string name="audience_window_blocked">A böngésző letiltotta az új ablakot. Engedélyezd a felugró ablakokat ezen az oldalon, majd próbáld újra.</string>
+    <string name="audience_screen_gone">A közönségképernyő kapcsolata megszakadt</string>
     <string name="song_details_info_tags">Címkék</string>
     <string name="song_details_info_languages">Nyelvek</string>
     <string name="song_details_info_links">Hivatkozások</string>
@@ -2085,6 +2100,7 @@
     <string name="shortcut_backing_play">A kíséret indítása vagy leállítása</string>
     <string name="shortcut_tap_tempo">Tempó megadása koppintással</string>
     <string name="shortcut_tuner">A hangoló megnyitása</string>
+    <string name="shortcut_blackout">A közönségképernyő elsötétítése vagy újbóli megjelenítése</string>
     <string name="shortcut_find_step">Következő vagy előző találat</string>
     <string name="shortcut_find_step_from_query">Következő vagy előző találat a keresett szövegből</string>
     <string name="shortcut_preview_turn">Előző vagy következő oldal</string>

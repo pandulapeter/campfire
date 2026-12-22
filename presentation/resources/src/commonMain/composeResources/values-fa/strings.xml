@@ -612,6 +612,7 @@
     <string name="settings_attachments_description">پیوست کردن فایل به آهنگ‌ها، مثل PDF نت یا یک ضبط، و باز کردنشان از آهنگ</string>
     <string name="settings_drawings">نقاشی‌ها</string>
     <string name="settings_drawings_description">دور سطرهای آهنگ خط بکشید و آن‌ها را برجسته کنید، و آنچه رویشان کشیده شده را ببینید. اگر خاموش باشد، نقاشی‌ها فقط پنهان می‌شوند و در فایل آهنگ‌ها می‌مانند.</string>
+    <string name="settings_audience_screen_description">نمایش متن ترانه با حروف درشت روی پروژکتور، تلویزیون یا نمایشگری دیگر، در حالی که از روی این یکی نواخته می‌شود</string>
     <string name="settings_group_song_page">خواندن</string>
     <string name="preferences_page_song">آهنگ</string>
     <string name="settings_group_diagrams">نمودارها</string>
@@ -1582,6 +1583,20 @@
     <string name="drawing_color_yellow">رنگ: زرد</string>
     <string name="drawing_color_green">رنگ: سبز</string>
     <string name="drawing_color_blue">رنگ: آبی</string>
+    <string name="audience_screen">صفحهٔ تماشاگران</string>
+    <string name="audience_screen_hint">تماشاگران سطرهای صفحهٔ شما را تا جای ممکن بزرگ می‌بینند. صفحهٔ آن‌ها همراه صفحهٔ شما ورق می‌خورد.</string>
+    <string name="audience_screen_none">هیچ نمایشگر دیگری وصل نیست</string>
+    <string name="audience_screen_none_hint">یک پروژکتور، تلویزیون یا نمایشگر را با کابل یا بی‌سیم وصل کنید تا اینجا ظاهر شود.</string>
+    <string name="audience_screen_new_window">پنجرهٔ جدید</string>
+    <string name="audience_screen_new_window_description">آن را به نمایشگر دیگر ببرید و آن نمایشگر را با آن پر کنید</string>
+    <string name="audience_screen_unnamed">نمایشگر وصل‌شده</string>
+    <string name="audience_lyrics">متن ترانه</string>
+    <string name="audience_lyrics_and_chords">متن ترانه و آکوردها</string>
+    <string name="audience_blackout">سیاه کردن صفحه</string>
+    <string name="audience_stop">توقف</string>
+    <string name="audience_fill_screen">پر کردن نمایشگر</string>
+    <string name="audience_window_blocked">مرورگر پنجرهٔ جدید را مسدود کرد. به پنجره‌های بازشو برای این سایت اجازه دهید و دوباره امتحان کنید.</string>
+    <string name="audience_screen_gone">اتصال صفحهٔ تماشاگران قطع شد</string>
     <string name="song_details_info_tags">برچسب‌ها</string>
     <string name="song_details_info_languages">زبان‌ها</string>
     <string name="song_details_info_links">پیوندها</string>
@@ -2096,6 +2111,7 @@
     <string name="shortcut_backing_play">شروع یا توقف همراهی</string>
     <string name="shortcut_tap_tempo">ضربه زدن برای تعیین تمپو</string>
     <string name="shortcut_tuner">باز کردن تیونر</string>
+    <string name="shortcut_blackout">سیاه کردن صفحهٔ تماشاگران یا نمایش دوبارهٔ آن</string>
     <string name="shortcut_find_step">مورد بعدی یا قبلی</string>
     <string name="shortcut_find_step_from_query">مورد بعدی یا قبلی، از متن مورد جستجو</string>
     <string name="shortcut_preview_turn">صفحهٔ قبلی یا بعدی</string>

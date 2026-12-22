@@ -183,6 +183,7 @@ internal fun CampfireViewModel.onboardingHolders() = OnboardingHolders(
 
 /** The holders the song details screen takes. */
 internal fun CampfireViewModel.songDetailsHolders(openUrl: (String) -> Unit) = SongDetailsHolders(
+    audienceController = audienceController,
     dialogHost = dialogHost,
     editorSession = editorSession,
     followedLinksController = followedLinksController,

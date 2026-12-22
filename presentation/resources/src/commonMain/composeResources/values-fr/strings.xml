@@ -615,6 +615,7 @@
     <string name="settings_attachments_description">Joint des fichiers aux chansons, comme un PDF de la partition ou un enregistrement, et les ouvre depuis la chanson</string>
     <string name="settings_drawings">Dessins</string>
     <string name="settings_drawings_description">Entourer et surligner les lignes d\'une chanson, et afficher ce qui y est dessiné. Désactivés, les dessins sont seulement masqués : ils restent dans les fichiers des chansons.</string>
+    <string name="settings_audience_screen_description">Afficher les paroles d’une chanson en grandes lettres sur un projecteur, un téléviseur ou un autre écran, pendant qu’elle est jouée depuis celui-ci</string>
     <string name="settings_group_song_page">Lecture</string>
     <string name="preferences_page_song">Chanson</string>
     <string name="settings_group_diagrams">Diagrammes</string>
@@ -1576,6 +1577,20 @@
     <string name="drawing_color_yellow">Couleur : jaune</string>
     <string name="drawing_color_green">Couleur : vert</string>
     <string name="drawing_color_blue">Couleur : bleu</string>
+    <string name="audience_screen">Écran du public</string>
+    <string name="audience_screen_hint">Le public voit les lignes de ta page, aussi grandes que possible. Sa page tourne avec la tienne.</string>
+    <string name="audience_screen_none">Aucun autre écran connecté</string>
+    <string name="audience_screen_none_hint">Connecte un projecteur, un téléviseur ou un moniteur, par câble ou sans fil, et il apparaîtra ici.</string>
+    <string name="audience_screen_new_window">Nouvelle fenêtre</string>
+    <string name="audience_screen_new_window_description">Déplace-la sur l’autre écran et remplis-le avec elle</string>
+    <string name="audience_screen_unnamed">Écran connecté</string>
+    <string name="audience_lyrics">Paroles</string>
+    <string name="audience_lyrics_and_chords">Paroles et accords</string>
+    <string name="audience_blackout">Écran noir</string>
+    <string name="audience_stop">Arrêter</string>
+    <string name="audience_fill_screen">Remplir l’écran</string>
+    <string name="audience_window_blocked">Le navigateur a bloqué la nouvelle fenêtre. Autorise les fenêtres pop-up pour ce site, puis réessaie.</string>
+    <string name="audience_screen_gone">L’écran du public a été déconnecté</string>
     <string name="song_details_info_tags">Étiquettes</string>
     <string name="song_details_info_languages">Langues</string>
     <string name="song_details_info_links">Liens</string>
@@ -2092,6 +2107,7 @@
     <string name="shortcut_backing_play">Lancer ou arrêter l\'accompagnement</string>
     <string name="shortcut_tap_tempo">Taper le tempo</string>
     <string name="shortcut_tuner">Ouvrir l\'accordeur</string>
+    <string name="shortcut_blackout">Passer l’écran du public au noir, ou l’afficher à nouveau</string>
     <string name="shortcut_find_step">Résultat suivant ou précédent</string>
     <string name="shortcut_find_step_from_query">Résultat suivant ou précédent, depuis le texte à rechercher</string>
     <string name="shortcut_preview_turn">Page précédente ou suivante</string>

@@ -14,6 +14,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
+import com.pandulapeter.campfire.presentation.ui.audience.isAudienceScreenOffered
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogType
 import com.pandulapeter.campfire.presentation.ui.firstRun.FirstRunController
@@ -268,12 +270,7 @@ class CampfireViewModel(
 
     internal val chordTools = ChordToolStates()
 
-    internal val fontScaleController: FontScaleController = FontScaleController(
-        scope = viewModelScope,
-        backStack = navigator.backStack,
-        dialogHost = dialogHost,
-        pendingWrites = pendingWrites,
-    )
+    internal val fontScaleController: FontScaleController = FontScaleController(viewModelScope, navigator.backStack, dialogHost, pendingWrites)
 
     /** See [FontScaleController.magnifyByTouchpad]. */
     fun magnifyByTouchpad(factor: Float) = fontScaleController.magnifyByTouchpad(factor)
@@ -287,6 +284,9 @@ class CampfireViewModel(
 
     /** See [PreferencesController.userPreferences]. */
     val userPreferences: StateFlow<UserPreferences?> get() = preferencesController.userPreferences
+
+    /** What the audience screen shows and where, read by the platforms' shells, which draw it. */
+    val audienceController: AudienceController = AudienceController(viewModelScope, userPreferences.map { it.isAudienceScreenOffered }, messageSink)
 
     internal val shareLinkController: ShareLinkController = ShareLinkController(
         scope = viewModelScope,

@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.backing.BackingStyles
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.fontScale.FontScaleController
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 @Immutable
 data class SongDetailsHolders(
+    val audienceController: AudienceController,
     val dialogHost: DialogHost,
     val editorSession: EditorSession,
     val followedLinksController: FollowedLinksController,

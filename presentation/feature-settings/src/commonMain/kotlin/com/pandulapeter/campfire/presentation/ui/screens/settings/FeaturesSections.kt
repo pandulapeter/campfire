@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.backing_tracks
+import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.resources.chords
 import com.pandulapeter.campfire.presentation.resources.metronome
 import com.pandulapeter.campfire.presentation.resources.scales
@@ -25,6 +26,7 @@ import com.pandulapeter.campfire.presentation.resources.settings_chord_library_d
 import com.pandulapeter.campfire.presentation.resources.settings_cover_art
 import com.pandulapeter.campfire.presentation.resources.settings_cover_art_description
 import com.pandulapeter.campfire.presentation.resources.settings_attachments_description
+import com.pandulapeter.campfire.presentation.resources.settings_audience_screen_description
 import com.pandulapeter.campfire.presentation.resources.settings_backing_tracks_description
 import com.pandulapeter.campfire.presentation.resources.settings_drawings
 import com.pandulapeter.campfire.presentation.resources.settings_drawings_description
@@ -175,6 +177,13 @@ private fun ExtrasSection(
         isChecked = userPreferences?.areDrawingsEnabled != false,
         isEnabled = areSongsEnabled,
         onCheckedChange = preferencesController::setDrawingsEnabled,
+    )
+    SwitchListItem(
+        title = stringResource(Res.string.audience_screen),
+        description = stringResource(Res.string.settings_audience_screen_description),
+        isChecked = userPreferences?.isAudienceScreenEnabled != false,
+        isEnabled = areSongsEnabled,
+        onCheckedChange = preferencesController::setAudienceScreenEnabled,
     )
 }
 

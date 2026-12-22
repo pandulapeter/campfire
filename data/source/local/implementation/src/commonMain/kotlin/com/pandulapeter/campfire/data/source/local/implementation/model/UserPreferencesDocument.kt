@@ -54,6 +54,7 @@ internal data class UserPreferencesDocument(
     val isUpdateCheckEnabled: Boolean = true,
     val isAttachmentsEnabled: Boolean = true,
     val areDrawingsEnabled: Boolean = true,
+    val isAudienceScreenEnabled: Boolean = true,
     val shouldNumberSections: Boolean = true,
     val areFoldButtonsShown: Boolean = true,
     val areTitleLinksShown: Boolean = true,

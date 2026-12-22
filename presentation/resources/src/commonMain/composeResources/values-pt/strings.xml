@@ -613,6 +613,7 @@
     <string name="settings_attachments_description">Anexa arquivos às músicas, como um PDF da partitura ou uma gravação, e os abre a partir da música</string>
     <string name="settings_drawings">Desenhos</string>
     <string name="settings_drawings_description">Circule e destaque as linhas de uma música e mostre o que está desenhado nelas. Desativados, os desenhos só ficam ocultos: continuam nos arquivos das músicas.</string>
+    <string name="settings_audience_screen_description">Mostrar a letra de uma música em letras grandes em um projetor, uma TV ou outra tela, enquanto ela é tocada a partir desta</string>
     <string name="settings_group_song_page">Leitura</string>
     <string name="preferences_page_song">Música</string>
     <string name="settings_group_diagrams">Diagramas</string>
@@ -1573,6 +1574,20 @@
     <string name="drawing_color_yellow">Cor: amarelo</string>
     <string name="drawing_color_green">Cor: verde</string>
     <string name="drawing_color_blue">Cor: azul</string>
+    <string name="audience_screen">Tela do público</string>
+    <string name="audience_screen_hint">O público vê as linhas da sua página, tão grandes quanto couberem. A página dele vira junto com a sua.</string>
+    <string name="audience_screen_none">Nenhuma outra tela conectada</string>
+    <string name="audience_screen_none_hint">Conecte um projetor, uma TV ou um monitor, por cabo ou sem fio, e ele aparecerá aqui.</string>
+    <string name="audience_screen_new_window">Nova janela</string>
+    <string name="audience_screen_new_window_description">Mova-a para a outra tela e preencha essa tela com ela</string>
+    <string name="audience_screen_unnamed">Tela conectada</string>
+    <string name="audience_lyrics">Letra</string>
+    <string name="audience_lyrics_and_chords">Letra e acordes</string>
+    <string name="audience_blackout">Tela preta</string>
+    <string name="audience_stop">Parar</string>
+    <string name="audience_fill_screen">Preencher a tela</string>
+    <string name="audience_window_blocked">O navegador bloqueou a nova janela. Permita pop-ups para este site e tente novamente.</string>
+    <string name="audience_screen_gone">A tela do público foi desconectada</string>
     <string name="song_details_info_tags">Tags</string>
     <string name="song_details_info_languages">Idiomas</string>
     <string name="song_details_info_links">Links</string>
@@ -2087,6 +2102,7 @@
     <string name="shortcut_backing_play">Iniciar ou parar a base</string>
     <string name="shortcut_tap_tempo">Marcar o andamento com toques</string>
     <string name="shortcut_tuner">Abrir o afinador</string>
+    <string name="shortcut_blackout">Escurecer a tela do público, ou mostrá-la de novo</string>
     <string name="shortcut_find_step">Resultado seguinte ou anterior</string>
     <string name="shortcut_find_step_from_query">Resultado seguinte ou anterior, a partir do texto buscado</string>
     <string name="shortcut_preview_turn">Página anterior ou próxima</string>

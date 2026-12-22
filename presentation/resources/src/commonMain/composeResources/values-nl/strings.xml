@@ -612,6 +612,7 @@
     <string name="settings_attachments_description">Voeg bestanden toe aan nummers, zoals een PDF van de bladmuziek of een opname, en open ze vanuit het nummer</string>
     <string name="settings_drawings">Tekeningen</string>
     <string name="settings_drawings_description">Regels van een nummer omcirkelen en markeren, en tonen wat erop getekend is. Uitgeschakeld zijn tekeningen alleen verborgen: ze blijven in de nummerbestanden.</string>
+    <string name="settings_audience_screen_description">De tekst van een nummer in grote letters tonen op een beamer, een tv of een ander scherm, terwijl het vanaf dit scherm wordt gespeeld</string>
     <string name="settings_group_song_page">Lezen</string>
     <string name="preferences_page_song">Nummer</string>
     <string name="settings_group_diagrams">Diagrammen</string>
@@ -1572,6 +1573,20 @@
     <string name="drawing_color_yellow">Kleur: geel</string>
     <string name="drawing_color_green">Kleur: groen</string>
     <string name="drawing_color_blue">Kleur: blauw</string>
+    <string name="audience_screen">Publieksscherm</string>
+    <string name="audience_screen_hint">Het publiek ziet de regels van jouw pagina, zo groot als ze passen. Hun pagina slaat om met die van jou.</string>
+    <string name="audience_screen_none">Geen ander scherm aangesloten</string>
+    <string name="audience_screen_none_hint">Sluit een beamer, een tv of een monitor aan, met een kabel of draadloos, en hij verschijnt hier.</string>
+    <string name="audience_screen_new_window">Nieuw venster</string>
+    <string name="audience_screen_new_window_description">Verplaats het naar het andere scherm en vul dat scherm ermee</string>
+    <string name="audience_screen_unnamed">Aangesloten scherm</string>
+    <string name="audience_lyrics">Tekst</string>
+    <string name="audience_lyrics_and_chords">Tekst en akkoorden</string>
+    <string name="audience_blackout">Zwart scherm</string>
+    <string name="audience_stop">Stoppen</string>
+    <string name="audience_fill_screen">Scherm vullen</string>
+    <string name="audience_window_blocked">De browser heeft het nieuwe venster geblokkeerd. Sta pop-ups toe voor deze site en probeer het opnieuw.</string>
+    <string name="audience_screen_gone">Het publieksscherm is losgekoppeld</string>
     <string name="song_details_info_tags">Tags</string>
     <string name="song_details_info_languages">Talen</string>
     <string name="song_details_info_links">Links</string>
@@ -2086,6 +2101,7 @@
     <string name="shortcut_backing_play">De begeleiding starten of stoppen</string>
     <string name="shortcut_tap_tempo">Tempo tikken</string>
     <string name="shortcut_tuner">Tuner openen</string>
+    <string name="shortcut_blackout">Het publieksscherm zwart maken, of weer tonen</string>
     <string name="shortcut_find_step">Volgend of vorig resultaat</string>
     <string name="shortcut_find_step_from_query">Volgend of vorig resultaat, vanuit de zoektekst</string>
     <string name="shortcut_preview_turn">Vorige of volgende pagina</string>

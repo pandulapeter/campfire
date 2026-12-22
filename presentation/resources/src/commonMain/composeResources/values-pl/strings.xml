@@ -652,6 +652,7 @@
     <string name="settings_attachments_description">Załączaj pliki do piosenek, na przykład PDF z nutami lub nagranie, i otwieraj je z poziomu piosenki</string>
     <string name="settings_drawings">Rysunki</string>
     <string name="settings_drawings_description">Zakreślanie i wyróżnianie wersów piosenki oraz wyświetlanie tego, co na nich narysowano. Po wyłączeniu rysunki są tylko ukryte: pozostają w plikach piosenek.</string>
+    <string name="settings_audience_screen_description">Pokazywanie tekstu piosenki dużymi literami na projektorze, telewizorze lub innym ekranie, gdy jest grana z tego</string>
     <string name="settings_group_song_page">Czytanie</string>
     <string name="preferences_page_song">Piosenka</string>
     <string name="settings_group_diagrams">Diagramy</string>
@@ -1624,6 +1625,20 @@
     <string name="drawing_color_yellow">Kolor: żółty</string>
     <string name="drawing_color_green">Kolor: zielony</string>
     <string name="drawing_color_blue">Kolor: niebieski</string>
+    <string name="audience_screen">Ekran dla publiczności</string>
+    <string name="audience_screen_hint">Publiczność widzi wersy z twojej strony, tak duże, jak się zmieszczą. Jej strona zmienia się razem z twoją.</string>
+    <string name="audience_screen_none">Nie podłączono innego ekranu</string>
+    <string name="audience_screen_none_hint">Podłącz projektor, telewizor lub monitor, przewodowo albo bezprzewodowo, a pojawi się tutaj.</string>
+    <string name="audience_screen_new_window">Nowe okno</string>
+    <string name="audience_screen_new_window_description">Przenieś je na drugi ekran i wypełnij nim ten ekran</string>
+    <string name="audience_screen_unnamed">Podłączony ekran</string>
+    <string name="audience_lyrics">Tekst</string>
+    <string name="audience_lyrics_and_chords">Tekst i akordy</string>
+    <string name="audience_blackout">Zaciemnienie</string>
+    <string name="audience_stop">Zatrzymaj</string>
+    <string name="audience_fill_screen">Wypełnij ekran</string>
+    <string name="audience_window_blocked">Przeglądarka zablokowała nowe okno. Zezwól na wyskakujące okna w tej witrynie i spróbuj ponownie.</string>
+    <string name="audience_screen_gone">Ekran dla publiczności został odłączony</string>
     <string name="song_details_info_tags">Tagi</string>
     <string name="song_details_info_languages">Języki</string>
     <string name="song_details_info_links">Linki</string>
@@ -2147,6 +2162,7 @@
     <string name="shortcut_backing_play">Włącz lub wyłącz podkład</string>
     <string name="shortcut_tap_tempo">Wystukaj tempo</string>
     <string name="shortcut_tuner">Otwórz tuner</string>
+    <string name="shortcut_blackout">Zaciemnij ekran dla publiczności lub pokaż go ponownie</string>
     <string name="shortcut_find_step">Następny lub poprzedni wynik</string>
     <string name="shortcut_find_step_from_query">Następny lub poprzedni wynik, z pola wyszukiwania</string>
     <string name="shortcut_preview_turn">Poprzednia lub następna strona</string>

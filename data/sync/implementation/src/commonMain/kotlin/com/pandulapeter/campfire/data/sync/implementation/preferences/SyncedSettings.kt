@@ -73,6 +73,7 @@ internal object SyncedSettings {
         flag(FEATURES, "randomPicks", { it.isRandomPicksEnabled }) { copy(isRandomPicksEnabled = it) },
         flag(FEATURES, "attachments", { it.isAttachmentsEnabled }) { copy(isAttachmentsEnabled = it) },
         flag(FEATURES, "drawings", { it.areDrawingsEnabled }) { copy(areDrawingsEnabled = it) },
+        flag(FEATURES, "audienceScreen", { it.isAudienceScreenEnabled }) { copy(isAudienceScreenEnabled = it) },
         flag(FEATURES, "songDetailsLookup", { it.isSongDetailsLookupEnabled }) { copy(isSongDetailsLookupEnabled = it) },
         flag(FEATURES, "coverArt", { it.isCoverArtEnabled }) { copy(isCoverArtEnabled = it) },
         flag(FEATURES, "pictureLinks", { it.isPictureLinkDownloadEnabled }) { copy(isPictureLinkDownloadEnabled = it) },

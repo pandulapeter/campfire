@@ -88,6 +88,11 @@ internal class SongStepper(
         window = flingBehavior.readingWindow,
     )
 
+    /** Where the line being played is with the song in one column ([ReadingWindow.readingLine]). */
+    val readingLine get() = flingBehavior.readingWindow.readingLine(scrollState.value, scrollState.viewportSize)
+    val isAtStart get() = scrollState.value == 0
+    val isAtEnd get() = scrollState.value >= scrollState.maxValue
+
     /** Whether there is anything to step to in [direction] from [from], or from [origin] where it is null. */
     fun canStep(direction: Int, from: Int? = null) = when {
         from != null -> stepTargetFrom(from, direction) != null

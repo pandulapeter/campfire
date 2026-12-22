@@ -72,3 +72,11 @@ fun themeColorOptions(): List<Pair<UserPreferences.ThemeColor, ColorSchemePair>>
 @Composable
 fun colorSchemePair(themeColor: UserPreferences.ThemeColor?) =
     themeColorOptions().firstOrNull { (value, _) -> value == themeColor }?.second ?: CampfireColorScheme
+
+/**
+ * The second accent of the theme [preferences] ask for in its dark half, whichever half the app is shown in: for what is
+ * always drawn on black, the audience screen.
+ */
+@Composable
+fun darkAccentColor(preferences: UserPreferences?): Color =
+    colorSchemePair(preferences?.themeColor).withAccent(themeColor = preferences?.themeColor, accentColor = preferences?.accentColor).darkSecondAccent

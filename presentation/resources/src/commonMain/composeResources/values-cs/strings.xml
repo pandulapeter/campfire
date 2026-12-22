@@ -657,6 +657,7 @@
     <string name="settings_attachments_description">Přikládat k písním soubory, například PDF s notami nebo nahrávku, a otevírat je přímo z písně</string>
     <string name="settings_drawings">Kresby</string>
     <string name="settings_drawings_description">Kroužkování a zvýrazňování řádků písně a zobrazení toho, co je na nich nakresleno. Po vypnutí jsou kresby jen skryté: zůstávají v souborech písní.</string>
+    <string name="settings_audience_screen_description">Zobrazení textu písně velkým písmem na projektoru, televizi nebo jiné obrazovce, zatímco se hraje z této</string>
     <string name="settings_group_song_page">Čtení</string>
     <string name="preferences_page_song">Píseň</string>
     <string name="settings_group_diagrams">Diagramy</string>
@@ -1629,6 +1630,20 @@
     <string name="drawing_color_yellow">Barva: žlutá</string>
     <string name="drawing_color_green">Barva: zelená</string>
     <string name="drawing_color_blue">Barva: modrá</string>
+    <string name="audience_screen">Obrazovka pro publikum</string>
+    <string name="audience_screen_hint">Publikum vidí řádky z tvé stránky, tak velké, jak se vejdou. Jeho stránka se otáčí s tvou.</string>
+    <string name="audience_screen_none">Není připojena žádná další obrazovka</string>
+    <string name="audience_screen_none_hint">Připoj projektor, televizi nebo monitor, kabelem nebo bezdrátově, a objeví se tady.</string>
+    <string name="audience_screen_new_window">Nové okno</string>
+    <string name="audience_screen_new_window_description">Přesuň ho na druhou obrazovku a vyplň ji jím</string>
+    <string name="audience_screen_unnamed">Připojená obrazovka</string>
+    <string name="audience_lyrics">Text</string>
+    <string name="audience_lyrics_and_chords">Text a akordy</string>
+    <string name="audience_blackout">Zatemnění</string>
+    <string name="audience_stop">Ukončit</string>
+    <string name="audience_fill_screen">Vyplnit obrazovku</string>
+    <string name="audience_window_blocked">Prohlížeč zablokoval nové okno. Povol pro tento web vyskakovací okna a zkus to znovu.</string>
+    <string name="audience_screen_gone">Obrazovka pro publikum byla odpojena</string>
     <string name="song_details_info_tags">Štítky</string>
     <string name="song_details_info_languages">Jazyky</string>
     <string name="song_details_info_links">Odkazy</string>
@@ -2153,6 +2168,7 @@
     <string name="shortcut_backing_play">Spustit nebo zastavit doprovod</string>
     <string name="shortcut_tap_tempo">Vyťukat tempo</string>
     <string name="shortcut_tuner">Otevřít ladičku</string>
+    <string name="shortcut_blackout">Zatemnit obrazovku pro publikum, nebo ji znovu zobrazit</string>
     <string name="shortcut_find_step">Další nebo předchozí shoda</string>
     <string name="shortcut_find_step_from_query">Další nebo předchozí shoda, z pole hledání</string>
     <string name="shortcut_preview_turn">Předchozí nebo další stránka</string>

@@ -612,6 +612,7 @@
     <string name="settings_attachments_description">Επισύναψε αρχεία σε τραγούδια, όπως ένα PDF της παρτιτούρας ή μια ηχογράφηση, και άνοιξέ τα από το τραγούδι</string>
     <string name="settings_drawings">Σχέδια</string>
     <string name="settings_drawings_description">Κυκλώστε και επισημάνετε τους στίχους ενός τραγουδιού και δείτε ό,τι έχει σχεδιαστεί πάνω τους. Όταν είναι ανενεργά, τα σχέδια απλώς κρύβονται: μένουν στα αρχεία των τραγουδιών.</string>
+    <string name="settings_audience_screen_description">Εμφάνιση των στίχων ενός τραγουδιού με μεγάλα γράμματα σε προβολέα, τηλεόραση ή άλλη οθόνη, ενώ παίζεται από αυτήν</string>
     <string name="settings_group_song_page">Ανάγνωση</string>
     <string name="preferences_page_song">Τραγούδι</string>
     <string name="settings_group_diagrams">Διαγράμματα</string>
@@ -1572,6 +1573,20 @@
     <string name="drawing_color_yellow">Χρώμα: κίτρινο</string>
     <string name="drawing_color_green">Χρώμα: πράσινο</string>
     <string name="drawing_color_blue">Χρώμα: μπλε</string>
+    <string name="audience_screen">Οθόνη κοινού</string>
+    <string name="audience_screen_hint">Το κοινό βλέπει τους στίχους της σελίδας σου, όσο μεγάλους χωράει. Η σελίδα του αλλάζει μαζί με τη δική σου.</string>
+    <string name="audience_screen_none">Δεν έχει συνδεθεί άλλη οθόνη</string>
+    <string name="audience_screen_none_hint">Σύνδεσε έναν προβολέα, μια τηλεόραση ή μια οθόνη, με καλώδιο ή ασύρματα, και θα εμφανιστεί εδώ.</string>
+    <string name="audience_screen_new_window">Νέο παράθυρο</string>
+    <string name="audience_screen_new_window_description">Μετακίνησέ το στην άλλη οθόνη και γέμισέ την με αυτό</string>
+    <string name="audience_screen_unnamed">Συνδεδεμένη οθόνη</string>
+    <string name="audience_lyrics">Στίχοι</string>
+    <string name="audience_lyrics_and_chords">Στίχοι και συγχορδίες</string>
+    <string name="audience_blackout">Μαύρη οθόνη</string>
+    <string name="audience_stop">Διακοπή</string>
+    <string name="audience_fill_screen">Γέμισμα της οθόνης</string>
+    <string name="audience_window_blocked">Το πρόγραμμα περιήγησης απέκλεισε το νέο παράθυρο. Επίτρεψε τα αναδυόμενα παράθυρα για αυτόν τον ιστότοπο και δοκίμασε ξανά.</string>
+    <string name="audience_screen_gone">Η οθόνη κοινού αποσυνδέθηκε</string>
     <string name="song_details_info_tags">Ετικέτες</string>
     <string name="song_details_info_languages">Γλώσσες</string>
     <string name="song_details_info_links">Σύνδεσμοι</string>
@@ -2086,6 +2101,7 @@
     <string name="shortcut_backing_play">Έναρξη ή διακοπή της συνοδείας</string>
     <string name="shortcut_tap_tempo">Ορισμός του τέμπο με χτυπήματα</string>
     <string name="shortcut_tuner">Άνοιγμα του κουρδιστηριού</string>
+    <string name="shortcut_blackout">Μαύρισμα της οθόνης κοινού ή επανεμφάνισή της</string>
     <string name="shortcut_find_step">Επόμενο ή προηγούμενο αποτέλεσμα</string>
     <string name="shortcut_find_step_from_query">Επόμενο ή προηγούμενο αποτέλεσμα, από το πεδίο αναζήτησης</string>
     <string name="shortcut_preview_turn">Προηγούμενη ή επόμενη σελίδα</string>

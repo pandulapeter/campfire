@@ -661,6 +661,7 @@
     <string name="settings_attachments_description">Додавати до пісень файли, наприклад PDF з нотами чи запис, і відкривати їх з пісні</string>
     <string name="settings_drawings">Малюнки</string>
     <string name="settings_drawings_description">Обводьте й виділяйте рядки пісні та показуйте намальоване на них. Якщо вимкнено, малюнки лише приховані: вони залишаються у файлах пісень.</string>
+    <string name="settings_audience_screen_description">Показувати слова пісні великими літерами на проєкторі, телевізорі або іншому екрані, поки її грають із цього</string>
     <string name="settings_group_song_page">Читання</string>
     <string name="preferences_page_song">Пісня</string>
     <string name="settings_group_diagrams">Діаграми</string>
@@ -1633,6 +1634,20 @@
     <string name="drawing_color_yellow">Колір: жовтий</string>
     <string name="drawing_color_green">Колір: зелений</string>
     <string name="drawing_color_blue">Колір: синій</string>
+    <string name="audience_screen">Екран для глядачів</string>
+    <string name="audience_screen_hint">Глядачі бачать рядки з твоєї сторінки, настільки великі, наскільки вміщаються. Їхня сторінка гортається разом із твоєю.</string>
+    <string name="audience_screen_none">Інший екран не під’єднано</string>
+    <string name="audience_screen_none_hint">Під’єднай проєктор, телевізор або монітор, кабелем чи бездротово, і він з’явиться тут.</string>
+    <string name="audience_screen_new_window">Нове вікно</string>
+    <string name="audience_screen_new_window_description">Перемісти його на інший екран і заповни ним той екран</string>
+    <string name="audience_screen_unnamed">Під’єднаний екран</string>
+    <string name="audience_lyrics">Текст</string>
+    <string name="audience_lyrics_and_chords">Текст і акорди</string>
+    <string name="audience_blackout">Затемнення</string>
+    <string name="audience_stop">Зупинити</string>
+    <string name="audience_fill_screen">Заповнити екран</string>
+    <string name="audience_window_blocked">Браузер заблокував нове вікно. Дозволь спливні вікна для цього сайту й спробуй ще раз.</string>
+    <string name="audience_screen_gone">Екран для глядачів від’єднано</string>
     <string name="song_details_info_tags">Теги</string>
     <string name="song_details_info_languages">Мови</string>
     <string name="song_details_info_links">Посилання</string>
@@ -2160,6 +2175,7 @@
     <string name="shortcut_backing_play">Запустити або зупинити акомпанемент</string>
     <string name="shortcut_tap_tempo">Відстукати темп</string>
     <string name="shortcut_tuner">Відкрити тюнер</string>
+    <string name="shortcut_blackout">Затемнити екран для глядачів або показати його знову</string>
     <string name="shortcut_find_step">Наступний або попередній збіг</string>
     <string name="shortcut_find_step_from_query">Наступний або попередній збіг (з поля пошуку)</string>
     <string name="shortcut_preview_turn">Попередня або наступна сторінка</string>

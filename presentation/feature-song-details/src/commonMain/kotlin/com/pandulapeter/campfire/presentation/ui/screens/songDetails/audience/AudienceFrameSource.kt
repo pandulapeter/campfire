@@ -1,0 +1,69 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
+
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceFrame
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
+import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.buildSongLyrics
+import com.pandulapeter.campfire.presentation.ui.songView.model.RenderSection
+import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
+
+/** Makes [AudienceFrame]s of [AudienceSource]s, keeping the song with its chords for as long as its pages are asked for. */
+internal class AudienceFrameSource(private val songRenderer: SongRenderer) {
+
+    private var chorded: Pair<SongLyricsInputs, List<RenderSection>>? = null
+
+    fun frameOf(source: AudienceSource, mode: AudienceMode, accentColor: Int): AudienceFrame {
+        val sections = when (mode) {
+            AudienceMode.LYRICS -> audienceSectionsOf(source.sections, source.shown, mode)
+            AudienceMode.LYRICS_AND_CHORDS -> {
+                val withChords = chordedSectionsOf(source.inputs.forTheBand())
+                val shown = if (source.sections.isLaidOutAs(withChords)) source.shown else shownWithChords(source.sections, withChords, source.shown)
+                audienceSectionsOf(withChords, shown, mode)
+            }
+        }
+        return AudienceFrame(
+            mode = mode,
+            title = source.title,
+            artist = source.artist,
+            isFirstPage = source.isFirstPage,
+            isRightToLeft = source.isRightToLeft,
+            accentColor = accentColor,
+            sections = sections,
+        )
+    }
+
+    private fun chordedSectionsOf(inputs: SongLyricsInputs): List<RenderSection> {
+        chorded?.takeIf { it.first == inputs }?.let { return it.second }
+        return buildSongLyrics(songRenderer, inputs, searchesShapes = false).sections.also { chorded = inputs to it }
+    }
+}
+
+/**
+ * The song as a band reads it over a stage, whatever the performer has on their own page: with its chords, and those named
+ * by what sounds rather than by the shapes above the performer's capo, which nobody else plays. The dock's parts of it are
+ * left out, being the slow ones and the performer's alone.
+ */
+private fun SongLyricsInputs.forTheBand() = copy(
+    shouldShowChords = true,
+    shapeNames = null,
+    chordTuning = null,
+    suggestsScales = false,
+    showsDegrees = false,
+    tunes = emptyMap(),
+)
+
+/** Whether a place in these sections is the same place in [other]: the performer's page has the chords as well. */
+private fun List<RenderSection>.isLaidOutAs(other: List<RenderSection>) = size == other.size && indices.all { index ->
+    val section = this[index] as? RenderSection.Lines
+    val otherSection = other[index] as? RenderSection.Lines
+    section?.foldKey == otherSection?.foldKey && section?.itemKinds == otherSection?.itemKinds
+}

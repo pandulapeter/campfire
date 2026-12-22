@@ -13,12 +13,13 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.presentation.ui.songView.firstSection.SongPlayingControls
 import com.pandulapeter.campfire.presentation.ui.songView.model.ChordDiagrams
 import com.pandulapeter.campfire.presentation.ui.songView.model.ScaleSuggestions
+import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsInputs
 import com.pandulapeter.campfire.presentation.ui.songView.model.SongLyricsModel
 import com.pandulapeter.campfire.presentation.ui.songView.songChordCellsOf
 
 /**
  * What one page of the song details pager hands the dock to draw while it is the page the pager is on or heading for:
- * the song's [model] as the page drew it, and what the song's first, Chords, and Scales sections were drawn with before
+ * the song's [model] as the page drew it, the [inputs] it is built from, and what the song's first, Chords, and Scales sections were drawn with before
  * they left the song for the dock.
  *
  * @param playingControls What sets the key, the capo, the tempo, and the time signature, null in read only mode, whose
@@ -31,6 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.songView.songChordCellsOf
 @Immutable
 internal data class DockContent(
     val model: SongLyricsModel,
+    val inputs: SongLyricsInputs,
     val playingControls: SongPlayingControls?,
     val tempo: DockTempo?,
     val chordDiagrams: ChordDiagrams?,

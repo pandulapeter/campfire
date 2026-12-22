@@ -1,0 +1,73 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience
+
+import androidx.compose.foundation.pager.PagerState
+import com.pandulapeter.campfire.chordpro.language.WritingDirection
+import com.pandulapeter.campfire.data.model.song.Song
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.SongDetailsSteps
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.SongDockState
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.stepping.SongStepper
+import com.pandulapeter.campfire.presentation.ui.songView.SongPiece
+
+/**
+ * Reads the page the performer is on, for as long as the audience screen is shown. Everything it reads is snapshot state
+ * the song details screen keeps for itself, so the performer's page neither waits for it nor is told of it.
+ */
+internal class AudiencePageReader(
+    private val pagerState: PagerState,
+) {
+    /** The page a self-scrolling song's audience is on ([scrolledAudiencePage]), with the song it is of. */
+    private var held: Pair<String, List<SongPiece>>? = null
+
+    /**
+     * The page to show, or null while there is nothing to say yet and the one before stays: a finger is still moving the
+     * song or turning to another, which may yet be let go of, or a song is still being read or laid out. A step is
+     * followed as it starts, since it says at once where it ends.
+     */
+    fun read(dock: SongDockState, steps: SongDetailsSteps, songs: List<Song>): AudienceSource? {
+        if (pagerState.isScrollInProgress && !steps.pageStepper.isStepping) return null
+        val page = pagerState.targetPage
+        val song = songs.getOrNull(page) ?: return null
+        val content = dock.contents[page] ?: return null
+        val stepper = dock.steppers[page] ?: return null
+        val rows = stepper.flingBehavior.rows
+        val shown = when {
+            content.model.song.blocks.isEmpty() -> emptyList()
+            steps.isContinuous -> readScrolled(song.fileName, stepper, steps) ?: return null
+            stepper.headedOffset == null -> return null
+            else -> stepper.shownPieces?.takeIf { it.isNotEmpty() } ?: return null
+        }
+        return AudienceSource(
+            title = song.title,
+            artist = song.artist,
+            inputs = content.inputs,
+            sections = rows.sections,
+            shown = shown.toShownItems(),
+            isRightToLeft = content.model.textDirection == WritingDirection.RIGHT_TO_LEFT,
+            isFirstPage = shown.isEmpty() || shown.first() == rows.pieces.firstOrNull(),
+        )
+    }
+
+    private fun readScrolled(fileName: String, stepper: SongStepper, steps: SongDetailsSteps): List<SongPiece>? {
+        // Moved by itself, a song says where it is on every frame; moved by hand, once it is let go of.
+        if (stepper.headedOffset == null && !steps.autoScrolling.isPlaying) return null
+        val page = scrolledAudiencePage(
+            held = held?.takeIf { it.first == fileName }?.second,
+            pieces = stepper.flingBehavior.rows.pieces,
+            shown = stepper.shownPieces ?: return null,
+            readingLine = stepper.readingLine,
+            isAtStart = stepper.isAtStart,
+            isAtEnd = stepper.isAtEnd,
+        )
+        held = fileName to page
+        return page.takeIf { it.isNotEmpty() }
+    }
+}

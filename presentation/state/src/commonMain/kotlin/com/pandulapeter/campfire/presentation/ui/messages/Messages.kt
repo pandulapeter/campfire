@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.localization.stringResource
 import com.pandulapeter.campfire.presentation.localization.joinIsolated
 import com.pandulapeter.campfire.presentation.resources.Res
+import com.pandulapeter.campfire.presentation.resources.audience_screen_gone
 import com.pandulapeter.campfire.presentation.resources.both_versions_kept
 import com.pandulapeter.campfire.presentation.resources.error_link_not_opened
 import com.pandulapeter.campfire.presentation.resources.error_operation_failed
@@ -229,6 +230,7 @@ private fun messageText(current: Message?): String? =
         Message.StyleSaved -> stringResource(Res.string.backing_style_saved)
         Message.BackingNothingToPlay -> stringResource(Res.string.backing_nothing_to_play)
         Message.NoLyricsToDrawOn -> stringResource(Res.string.drawing_no_lyrics)
+        Message.AudienceScreenGone -> stringResource(Res.string.audience_screen_gone)
         Message.SongExported, Message.SongSaved -> stringResource(Res.string.export_song_saved)
         Message.SongsExported -> stringResource(Res.string.export_songs_saved)
         Message.SetlistExported -> stringResource(Res.string.export_setlist_saved)

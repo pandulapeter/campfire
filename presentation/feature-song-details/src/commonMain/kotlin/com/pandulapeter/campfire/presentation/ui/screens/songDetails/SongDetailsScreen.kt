@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
 import com.pandulapeter.campfire.data.model.follow.FollowedName
+import com.pandulapeter.campfire.presentation.ui.screens.songDetails.audience.AudiencePublisher
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.SongBackStop
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.autoScroll.autoScrollCoverOf
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.dock.readAfterDock
@@ -173,6 +174,7 @@ fun SongDetailsScreen(
     )
     val drawingMode = rememberSongDrawingMode(holders.songMetadataEditing, holders.messageSink, userPreferences, currentSong?.fileName, currentSong?.let { songTexts[it.fileName] }, isOffered = !isContentLocked(currentSong, isReadOnly), onStarted = steps.autoScrolling::pause)
     val songActions = rememberEditorRoundTrip(holders, steps.current, currentSong?.fileName, songTexts, userPreferences, shouldShowChords, steps.isContinuous)
+    AudiencePublisher(holders.audienceController, songs, pagerState, dock, steps, holders.songRenderer, userPreferences)
     Column(
         modifier = modifier
             .fillMaxSize().keepScreenOn()

@@ -126,6 +126,8 @@ data class UserPreferences(
     val isAttachmentsEnabled: Boolean = true,
     /** Whether the strokes drawn on songs are shown and can be drawn. Off, they only stay in the songs' files. */
     val areDrawingsEnabled: Boolean = true,
+    /** Whether a song can be shown on a second screen, large and for an audience, as the player pages through it. */
+    val isAudienceScreenEnabled: Boolean = true,
     /** How the song details screen lays a song out. */
     val songLayout: SongLayout = SongLayout.PAGES,
     /** Whether a [songLayout] was picked in Preferences or confirmed in the question the first song opened asks. */
