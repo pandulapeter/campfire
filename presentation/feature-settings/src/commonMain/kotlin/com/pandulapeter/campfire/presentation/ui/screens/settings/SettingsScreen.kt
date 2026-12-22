@@ -272,6 +272,7 @@ private fun SettingsTabContent(
             SettingsTab.FEATURES -> FeaturesSections(
                 preferencesController = holders.preferencesController,
                 userPreferences = userPreferences,
+                isAudienceScreenSupported = holders.audienceController.targets.collectAsStateWithLifecycle().value != null,
                 isPageLoadingSupported = holders.pastedSongController.isPageLoadingSupported,
             )
             SettingsTab.ABOUT -> AboutSections(

@@ -73,6 +73,7 @@ import com.pandulapeter.campfire.presentation.ui.update.hasUpdateCheckSwitch
  * the Song and the Chords tabs'. The switches that let the app reach the network are a group of their own, so that what can make a
  * request is found in one place rather than among the rest.
  *
+ * @param isAudienceScreenSupported Whether this platform can show the audience screen at all.
  * @param isPageLoadingSupported Whether this platform can read a page by its address at all; where it cannot, Pages from
  *   links would switch nothing, and is not offered.
  */
@@ -80,10 +81,11 @@ import com.pandulapeter.campfire.presentation.ui.update.hasUpdateCheckSwitch
 internal fun FeaturesSections(
     preferencesController: PreferencesController,
     userPreferences: UserPreferences?,
+    isAudienceScreenSupported: Boolean,
     isPageLoadingSupported: Boolean,
 ) {
     ScreensSection(preferencesController = preferencesController, userPreferences = userPreferences)
-    ExtrasSection(preferencesController = preferencesController, userPreferences = userPreferences)
+    ExtrasSection(preferencesController = preferencesController, userPreferences = userPreferences, isAudienceScreenSupported = isAudienceScreenSupported)
     OnlineSection(preferencesController = preferencesController, userPreferences = userPreferences, isPageLoadingSupported = isPageLoadingSupported)
 }
 
@@ -154,6 +156,7 @@ private fun ScreensSection(
 private fun ExtrasSection(
     preferencesController: PreferencesController,
     userPreferences: UserPreferences?,
+    isAudienceScreenSupported: Boolean,
 ) = SettingsSection(title = stringResource(Res.string.settings_group_extras)) {
     val areSongsEnabled = userPreferences?.areSongsEnabled != false
     SwitchListItem(
@@ -178,13 +181,15 @@ private fun ExtrasSection(
         isEnabled = areSongsEnabled,
         onCheckedChange = preferencesController::setDrawingsEnabled,
     )
-    SwitchListItem(
-        title = stringResource(Res.string.audience_screen),
-        description = stringResource(Res.string.settings_audience_screen_description),
-        isChecked = userPreferences?.isAudienceScreenEnabled != false,
-        isEnabled = areSongsEnabled,
-        onCheckedChange = preferencesController::setAudienceScreenEnabled,
-    )
+    if (isAudienceScreenSupported) {
+        SwitchListItem(
+            title = stringResource(Res.string.audience_screen),
+            description = stringResource(Res.string.settings_audience_screen_description),
+            isChecked = userPreferences?.isAudienceScreenEnabled != false,
+            isEnabled = areSongsEnabled,
+            onCheckedChange = preferencesController::setAudienceScreenEnabled,
+        )
+    }
 }
 
 /** What the app has become with every screen switched off, announced since it arrives with the switch just flipped. */

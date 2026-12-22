@@ -36,6 +36,7 @@ import com.pandulapeter.campfire.presentation.localization.textResource
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.keyboard_shortcuts
 import com.pandulapeter.campfire.presentation.resources.shortcut_find_on
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.navigation.label
 import com.pandulapeter.campfire.presentation.ui.components.fadingTopEdge
 import com.pandulapeter.campfire.presentation.ui.components.list.LIST_ITEM_KEYLINE
@@ -71,6 +72,7 @@ import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 @Composable
 fun KeyboardShortcutsSheet(
     preferencesController: PreferencesController,
+    audienceController: AudienceController,
     songSpaceBackings: SongSpaceBackings,
     onDismiss: () -> Unit,
 ) = CampfireBottomSheet(
@@ -78,7 +80,7 @@ fun KeyboardShortcutsSheet(
     onDismiss = onDismiss,
 ) { contentPadding ->
     val destinations by preferencesController.topLevelDestinations.collectAsStateWithLifecycle()
-    val features = shortcutFeatures(preferencesController, songSpaceBackings)
+    val features = shortcutFeatures(preferencesController, audienceController, songSpaceBackings)
     val groups = remember(features) {
         shortcutGroups(build = appBuild, features = features, isApple = isAppleKeyboard)
     }

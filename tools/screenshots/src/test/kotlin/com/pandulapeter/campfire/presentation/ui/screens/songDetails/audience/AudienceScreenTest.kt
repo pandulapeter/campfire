@@ -27,12 +27,14 @@ import com.pandulapeter.campfire.presentation.resources.audience_screen
 import com.pandulapeter.campfire.presentation.resources.audience_screen_new_window
 import com.pandulapeter.campfire.presentation.resources.audience_screen_none
 import com.pandulapeter.campfire.presentation.resources.audience_stop
+import com.pandulapeter.campfire.presentation.resources.settings_features
 import com.pandulapeter.campfire.presentation.resources.songs_actions
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceMode
 import com.pandulapeter.campfire.presentation.ui.audience.AudienceTarget
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.RISING_SUN_TITLE
 import com.pandulapeter.campfire.screenshots.TestWindow
+import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
@@ -151,6 +153,15 @@ internal class AudienceScreenTest {
             tap(hasContentDescription(string(Res.string.songs_actions)))
             onNode(hasText(string(Res.string.audience_screen)) and hasAnyAncestor(isPopup())).assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun `Settings has a switch for it only where the platform can show one`() = runAppTest {
+        openSettingsTab(string(Res.string.settings_features))
+        waitForIdle()
+        onNode(hasText(string(Res.string.audience_screen))).assertDoesNotExist()
+        offerScreens()
+        onNode(hasText(string(Res.string.audience_screen))).assertExists()
     }
 
     private val AppTestScope.audienceController get() = viewModel.audienceController

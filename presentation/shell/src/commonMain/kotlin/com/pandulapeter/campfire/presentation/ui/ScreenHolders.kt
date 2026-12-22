@@ -121,6 +121,7 @@ internal fun CampfireViewModel.scalesHolders() = ScalesHolders(
 
 /** The holders the Settings screen takes. */
 internal fun CampfireViewModel.settingsHolders() = SettingsHolders(
+    audienceController = audienceController,
     coverArtSearchController = coverArtSearchController,
     dialogHost = dialogHost,
     firstRunController = firstRunController,

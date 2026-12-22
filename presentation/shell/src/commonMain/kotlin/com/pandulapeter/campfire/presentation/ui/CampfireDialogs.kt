@@ -214,7 +214,7 @@ private fun CampfireDialog(
         DialogType.Tuner -> SongTunerSheet(viewModel = viewModel, onDismiss = dismissSheet)
         DialogType.AudienceScreen -> AudienceScreenSheet(controller = viewModel.audienceController, onDismiss = dismissSheet)
         DialogType.AppLanguage -> AppLanguageSheet(preferencesController = preferencesController, onDismiss = dismissSheet)
-        DialogType.KeyboardShortcuts -> KeyboardShortcutsSheet(preferencesController, viewModel.metronomeController.songSpaceBackings, dismissSheet)
+        DialogType.KeyboardShortcuts -> KeyboardShortcutsSheet(preferencesController, viewModel.audienceController, viewModel.metronomeController.songSpaceBackings, dismissSheet)
         DialogType.OpenSourceLicenses -> OpenSourceLicensesSheet(dialogHost = dialogHost)
         is DialogType.OpenSourceLicense -> OpenSourceLicenseSheet(onDismiss = dismissSheet, dialog = dialog, urlOpener = urlOpener)
 

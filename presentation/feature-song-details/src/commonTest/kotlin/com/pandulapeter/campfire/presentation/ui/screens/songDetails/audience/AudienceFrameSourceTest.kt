@@ -43,6 +43,15 @@ internal class AudienceFrameSourceTest {
     }
 
     @Test
+    fun `what the performer drew on a line is not shown to the audience`() {
+        val mark = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"3\" path=\"0 -40 12 3 -2 42\"}"
+        AudienceMode.entries.forEach { mode ->
+            val plain = frameOf("{start_of_verse}\n[G]Some words\n{end_of_verse}", performerHasChords = true, mode = mode)
+            assertEquals(plain, frameOf("{start_of_verse}\n$mark\n[G]Some words\n{end_of_verse}", performerHasChords = true, mode = mode))
+        }
+    }
+
+    @Test
     fun `a page without words names what is played on it`() {
         val sections = frameOf("{start_of_verse: Intro}\n[Am] [G]\n{end_of_verse}\n{start_of_verse: Solo}\n[C] [D]\n{end_of_verse}", true, AudienceMode.LYRICS).sections
         assertEquals(listOf(AudienceFrame.Section(heading = "Intro"), AudienceFrame.Section(heading = "Solo")), sections)

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Immutable
 import com.pandulapeter.campfire.data.model.preferences.UserPreferences
 import com.pandulapeter.campfire.data.model.sync.AuthorizationCompletionPage
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
+import com.pandulapeter.campfire.presentation.ui.audience.AudienceController
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
 import com.pandulapeter.campfire.presentation.ui.firstRun.FirstRunController
 import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 @Immutable
 data class SettingsHolders(
+    val audienceController: AudienceController,
     val coverArtSearchController: CoverArtSearchController,
     val dialogHost: DialogHost,
     val firstRunController: FirstRunController,
