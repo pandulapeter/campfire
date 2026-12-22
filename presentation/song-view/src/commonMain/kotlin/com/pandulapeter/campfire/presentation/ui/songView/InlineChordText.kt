@@ -91,8 +91,8 @@ private inline fun ChordProLine.Lyrics.forEachInlinePiece(onWords: (from: Int, u
     onWords(start, text.length)
 }
 
-/** What a row may be broken after inside a chord's name: the slash of a `D/F#`, the minus of a `C-7`. */
-private val BREAKABLE = Regex("[/-]")
+/** What a row may be broken after inside a chord's name: the slash of a `D/F#`, the minus of a `C-7` (a dash too), the mark of a `C!7`. */
+private val BREAKABLE = Regex("[/!?\u2013\u2014-]")
 
 /** Drawn as nothing, and never broken at. */
 private const val WORD_JOINER = '\u2060'

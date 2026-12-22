@@ -105,6 +105,9 @@ class StagedSongFrameTest {
             assertTrue(parts.chordPlaces)
             assertTrue(parts.copy(chordPlaces = false).isEmpty)
         }
+        assertTrue(bringsChords(everything, inline) && bringsChords(inline, everything))
+        assertTrue(bringsChords(everything.copy(shouldShowChords = false), everything))
+        assertFalse(bringsChords(everything, everything.copy(shouldNumberSections = true)))
     }
 
     @Test

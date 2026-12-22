@@ -49,7 +49,7 @@ internal fun SongLineWithInlineChords(
             if (chord.isAnnotation) annotationColor else chord.color?.let { writtenColorOn(background, it) } ?: chordColor
         }
     }
-    // Without the marks the drawn text keeps its chords whole and in order with, which a screen reader may read out.
+    // Said apart from the drawn text, whose chords hold marks that keep them whole and in order, which a screen reader may read out.
     val description = remember(line) { line.withChordsInline() }
     val light = rememberSungWordsLight(sung, inline.sungText)
     val played = rememberSungLinePlayed(sung)

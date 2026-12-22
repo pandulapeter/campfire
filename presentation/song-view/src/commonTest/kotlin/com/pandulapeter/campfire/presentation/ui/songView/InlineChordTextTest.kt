@@ -63,8 +63,9 @@ class InlineChordTextTest {
     }
 
     @Test
-    fun `a chord is never broken after its slash`() =
-        assertEquals("[D/\u2060F#]go", inlineTextOf("[D/F#]go").text.text)
+    fun `a chord is never broken after a sign in its name`() = listOf("D/" to "F#", "C-" to "7", "C\u2013" to "7", "C!" to "7").forEach { (start, end) ->
+        assertEquals("[$start\u2060$end]go", inlineTextOf("[$start$end]go").text.text)
+    }
 
     @Test
     fun `a screen reader hears the line as ChordPro writes it`() {

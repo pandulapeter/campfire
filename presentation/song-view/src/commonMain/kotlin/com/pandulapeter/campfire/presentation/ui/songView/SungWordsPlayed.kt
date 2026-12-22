@@ -64,7 +64,7 @@ private fun playedWordBoxesOf(played: SungLinePlayed, layout: TextLayoutResult, 
     }
 }
 
-/** Where the characters of [range] are drawn: a box on each row they reach, as tall as the row. */
+/** Where the characters of [range] are drawn, those past the text laid out left out: a box on each row they reach, as tall as the row. */
 internal fun TextLayoutResult.rowBoxesOf(range: IntRange) = (getLineForOffset(range.first)..getLineForOffset(range.last)).mapNotNull { row ->
     val start = maxOf(range.first, getLineStart(row))
     val end = minOf(range.last + 1, getLineEnd(row))

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.songView
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -176,6 +177,29 @@ internal class InlineChordDisplayTest {
         assertEquals(lastLineTop(), lastLine)
     }
 
+    @Test
+    fun `chords moved among the words fade in there once the song has moved`() = runAppTest(
+        libraryFiles = mapOf(SONG_PATH to SONG_TEXT.encodeToByteArray()),
+    ) {
+        tap(hasText(TITLE) and hasClickAction())
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(hasContentDescription(INLINE_LINE), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        mainClock.autoAdvance = false
+        viewModel.preferencesController.setChordsShownInline(true)
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) {
+            mainClock.advanceTimeByFrame()
+            onAllNodes(hasText(INLINE_LINE), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(1, firstChordColors().size, "The chord is drawn before the song has moved.")
+        mainClock.advanceTimeBy(SETTLING_MILLIS)
+        assertTrue(firstChordColors().size > 1, "The chord never faded in.")
+    }
+
+    /** The colors in the first line's left edge, which its first chord's bracket takes: the page's alone while the chord is not drawn. */
+    private fun AppTestScope.firstChordColors(): Set<Int> {
+        val pixels = onNode(hasText(INLINE_LINE), useUnmergedTree = true).captureToImage().toPixelMap()
+        return (0 until CHORD_EDGE).flatMap { x -> (0 until pixels.height).map { y -> pixels[x, y].toArgb() } }.toSet()
+    }
+
     /** The tops of the chorded lines, found by what a screen reader hears, which is the same wherever their chords are. */
     private fun AppTestScope.chordedLinePlaces() = onAllNodes(hasContentDescription(INLINE_LINE), useUnmergedTree = true)
         .fetchSemanticsNodes().map { it.boundsInRoot.top }.sorted()
@@ -242,5 +266,6 @@ private const val LONG_TITLE = "Inline layout test"
 private const val LONG_SONG_PATH = "songs/campfire_tests-inline_layout_test.cho"
 private const val LONG_LAST_LINE = "The last line"
 private const val LONG_SONG_TEXT = "{title: $LONG_TITLE}\n{start_of_verse}\n$INLINE_LINE\n$INLINE_LINE\n$INLINE_LINE\n{end_of_verse}\n\n{start_of_chorus}\n$LONG_LAST_LINE\n{end_of_chorus}\n"
+private const val CHORD_EDGE = 6
 private const val SETTLING_MILLIS = 3_000L
 private const val TIMEOUT_MILLIS = 10_000L

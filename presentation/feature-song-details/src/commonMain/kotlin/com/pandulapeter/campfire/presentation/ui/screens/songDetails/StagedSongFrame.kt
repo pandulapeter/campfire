@@ -107,6 +107,10 @@ internal fun leavingPartsOf(shown: SongLook, target: SongLook) = LeavingParts(
     chordPlaces = movesChords(shown, target),
 )
 
+/** Whether a change from the [shown] look to the [target] one brings the lyrics' chords, back or to their other place. */
+internal fun bringsChords(shown: SongLook, target: SongLook) =
+    !shown.shouldShowChords && target.shouldShowChords || movesChords(shown, target)
+
 /** Whether a change from the [shown] look to the [target] one keeps the chords but moves them among the words or back over them. */
 internal fun movesChords(shown: SongLook, target: SongLook) =
     shown.shouldShowChords && target.shouldShowChords && shown.areChordsInline != target.areChordsInline
@@ -151,7 +155,7 @@ internal fun rememberStagedSongFrame(
         // One snapshot: the frame drawn from here on is the new one, and what it brings is composed knowing that it
         // arrived with the change, so it waits to fade in.
         change.arrivingAlpha.snapTo(0f)
-        change.areChordsArriving = !stage.shownLook.shouldShowChords && look.shouldShowChords || movesChords(stage.shownLook, look)
+        change.areChordsArriving = bringsChords(stage.shownLook, look)
         change.areFoldChevronsArriving = !stage.shownLook.isFoldable && look.isFoldable
         change.leaving = null
         change.phase = SongChange.Phase.MOVING
