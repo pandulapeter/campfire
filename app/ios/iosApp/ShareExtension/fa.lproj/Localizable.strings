@@ -10,7 +10,7 @@
 /* The share extension's Persian strings. Keep in step with en.lproj. */
 "share_saving" = "در حال ذخیره در Campfire…";
 "share_waiting_named" = "«%@» در Campfire منتظر است";
-"share_waiting_unnamed" = "آنچه هم‌رسانی کردید در Campfire منتظر است";
+"share_waiting_unnamed" = "آنچه به اشتراک گذاشتید در Campfire منتظر است";
 "share_open_app" = "برای افزودن آن، Campfire را باز کنید.";
 "share_open_app_several" = "برای افزودن آن‌ها، Campfire را باز کنید.";
 "share_open_notification" = "برای افزودن آن، اعلان یا Campfire را باز کنید.";
@@ -19,9 +19,9 @@
 "share_unsupported_detail" = "Campfire آهنگ‌ها، متن ساده، سندهای PDF و Word و فایل‌های zip را وارد می‌کند.";
 "share_too_large" = "این برای وارد کردن بیش از حد بزرگ است.";
 "share_too_large_detail" = "Campfire هر بار یک فایل zip تا 16 گیگابایت و تا 40 مگابایت از فایل‌های دیگر را وارد می‌کند: 16 مگابایت برای یک سند و 8 مگابایت برای یک فایل متن یا آهنگ.";
-"share_inbox_full" = "چند هم‌رسانی هنوز منتظرند.";
+"share_inbox_full" = "چند مورد اشتراکی هنوز منتظرند.";
 "share_inbox_full_detail" = "اول Campfire را باز کنید تا کارشان تمام شود.";
 "share_no_space" = "این دستگاه فضای خالی کافی برای آن ندارد.";
-"share_no_space_detail" = "کمی فضا آزاد کنید و دوباره هم‌رسانی کنید.";
+"share_no_space_detail" = "کمی فضا آزاد کنید و دوباره به اشتراک بگذارید.";
 "share_failed" = "ذخیرهٔ این برای Campfire ممکن نشد.";
 "share_done" = "تمام";

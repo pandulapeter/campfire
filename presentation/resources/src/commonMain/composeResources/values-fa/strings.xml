@@ -155,12 +155,12 @@
         <item quantity="other">%1$d سند نت موسیقی هستند و Campfire نمی‌تواند نت‌ها را از PDF بخواند. آن‌ها را از برنامه‌ای که با آن ساخته شده‌اند به‌صورت MusicXML خروجی بگیرید و همان‌ها را وارد کنید.</item>
     </plurals>
     <plurals name="import_unopened_archives">
-        <item quantity="one">%1$d بایگانی باز نشد: آسیب دیده، ناقص یا با گذرواژه محافظت شده است.</item>
-        <item quantity="other">%1$d بایگانی باز نشد: آسیب دیده‌اند، ناقص‌اند یا با گذرواژه محافظت شده‌اند.</item>
+        <item quantity="one">%1$d بایگانی باز نشد: آسیب‌دیده یا ناقص است، یا با گذرواژه محافظت شده.</item>
+        <item quantity="other">%1$d بایگانی باز نشد: آسیب‌دیده یا ناقص‌اند، یا با گذرواژه محافظت شده‌اند.</item>
     </plurals>
     <plurals name="import_files_not_read">
-        <item quantity="one">%1$d فایل خوانده نشد: آسیب دیده، با گذرواژه محافظت شده یا اکنون در دسترس Campfire نیست.</item>
-        <item quantity="other">%1$d فایل خوانده نشد: آسیب دیده‌اند، با گذرواژه محافظت شده‌اند یا اکنون در دسترس Campfire نیستند.</item>
+        <item quantity="one">%1$d فایل خوانده نشد: آسیب‌دیده است، با گذرواژه محافظت شده یا اکنون در دسترس Campfire نیست.</item>
+        <item quantity="other">%1$d فایل خوانده نشد: آسیب‌دیده‌اند، با گذرواژه محافظت شده‌اند یا اکنون در دسترس Campfire نیستند.</item>
     </plurals>
     <string name="import_failed">وارد کردن ناموفق بود</string>
     <string name="import_interrupted">وارد کردن قطع شد. برای وارد کردن فایل‌ها دوباره آن‌ها را باز کنید.</string>
@@ -170,7 +170,7 @@
     <string name="export_setlist_saved">فهرست اجرا ذخیره شد</string>
     <string name="export_songs_saved">آهنگ‌ها ذخیره شدند</string>
     <string name="export_library_saved">از کتابخانه خروجی گرفته شد</string>
-    <string name="export_library_too_large">این کتابخانه بزرگ‌تر از آن است که در یک بایگانی خروجی گرفته شود.</string>
+    <string name="export_library_too_large">این کتابخانه بزرگ‌تر از آن است که بتوان در یک بایگانی از آن خروجی گرفت.</string>
     <string name="export_log_saved">گزارش ذخیره شد</string>
     <string name="export_too_large_to_import">این بایگانی بیش از آن چیزی دارد که Campfire بتواند یک‌جا وارد کند: 24 مگابایت آهنگ و 16 گیگابایت تصویر و پیوست، در بایگانی‌ای حداکثر 16 گیگابایتی و 200,000 فایلی. این یک رونوشت کامل از کتابخانهٔ شما است؛ برای بازگرداندنش، آن را از حالت فشرده خارج کنید و هر بار چند هزار آهنگ را، همراه تصویرها و پیوست‌هایشان در یک zip، وارد کنید.</string>
     <plurals name="export_skipped_files">
@@ -284,8 +284,8 @@
         <item quantity="other">%1$d پیوست کنار گذاشته شد</item>
     </plurals>
     <plurals name="import_review_parts_left_out">
-        <item quantity="one">%1$s بخش کنار گذاشته شد: پارتیتور بیش از آن بخش دارد که بتوان نشان داد</item>
-        <item quantity="other">%1$s بخش کنار گذاشته شد: پارتیتور بیش از آن بخش دارد که بتوان نشان داد</item>
+        <item quantity="one">%1$s پارت کنار گذاشته شد: پارتیتور بیش از آن پارت دارد که بتوان نشان داد</item>
+        <item quantity="other">%1$s پارت کنار گذاشته شد: پارتیتور بیش از آن پارت دارد که بتوان نشان داد</item>
     </plurals>
     <!-- The preview of songs an import has not written yet -->
     <string name="import_preview_title">پیش‌نمایش: هنوز در کتابخانهٔ شما نیست</string>
@@ -376,7 +376,7 @@
     <string name="widget_setlists_off">فهرست‌های اجرا در Campfire خاموش هستند</string>
     <string name="widget_next_gig">اجرای بعدی</string>
     <string name="widget_next_gig_description">فهرست اجرایی که تاریخش از امروز نزدیک‌تر است</string>
-    <string name="widget_no_upcoming_setlist">فهرست اجرای پیش رویی نیست</string>
+    <string name="widget_no_upcoming_setlist">فهرست اجرایی در پیش نیست</string>
     <string name="widget_setlist_missing">این فهرست اجرا دیگر در کتابخانه نیست</string>
     <string name="widget_choose_setlist">انتخاب فهرست اجرا</string>
     <string name="widget_set_up">تنظیم ابزارک</string>
@@ -454,7 +454,7 @@
     <string name="songs_languages_search">یافتن زبان</string>
     <string name="songs_languages_no_search_results">هیچ زبانی با این جستجو جور نیست.</string>
     <string name="songs_languages_clear">پاک کردن انتخاب</string>
-    <string name="songs_languages_match_mode">آهنگ باید باشد به</string>
+    <string name="songs_languages_match_mode">آهنگ باید داشته باشد</string>
     <string name="songs_languages_match_mode_any">یکی از زبان‌ها</string>
     <string name="songs_languages_match_mode_all">همهٔ زبان‌ها</string>
     <string name="songs_labels_sorted_by_usage">مرتب‌شده بر اساس کاربرد</string>
@@ -662,7 +662,7 @@
     <string name="settings_notation_roman">اعداد رومی</string>
     <string name="settings_notation_roman_description">I IV V vi، شمرده از گام آهنگ: حروف بزرگ برای آکوردهای ماژور و حروف کوچک برای مینور. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
     <string name="settings_notation_sargam">سرگم</string>
-    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni، شمرده از گام آهنگ که Sa تونیک آن است: سوارهای کومال (بمل) با حروف کوچک (re، ga، dha و ni)، و Ma تیورا به‌صورت &#x2066;Ma♯&#x2069;. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni، شمرده از گام آهنگ که Sa تونیک آن است: سواراهای کومال (بمل) با حروف کوچک (re، ga، dha و ni)، و Ma تیورا به‌صورت &#x2066;Ma♯&#x2069;. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
     <string name="settings_accidentals">علامت‌های عرضی</string>
     <string name="settings_accidentals_description">اینکه آکورد روی کلید سیاه با بمل (&#x2066;%1$s&#x2069;) نوشته شود یا با دیز (&#x2066;%2$s&#x2069;). با گزینهٔ «مانند متن»، Campfire هر کدام را که با گام آهنگ جور باشد انتخاب می‌کند.</string>
     <string name="settings_accidentals_original">مانند متن</string>
@@ -713,7 +713,7 @@
     <string name="settings_app_icon_window_description">نماد پنجره تا وقتی Campfire باز است رنگ بالا را می‌گیرد</string>
     <string name="settings_app_icon_browser_tab">رنگ کردن نماد زبانه</string>
     <string name="settings_app_icon_browser_tab_description">نماد زبانهٔ مرورگر رنگ بالا را می‌گیرد</string>
-    <string name="settings_tooltips">راهنمای ابزار</string>
+    <string name="settings_tooltips">توضیح دکمه‌ها</string>
     <string name="settings_tooltips_description">وقتی روی دکمه‌ای که فقط نماد دارد مکث کنید، نشان می‌دهد چه کاری انجام می‌دهد</string>
     <string name="settings_user_interface_theme_color_campfire">Campfire</string>
     <string name="settings_user_interface_theme_color_gray">خاکستری</string>
@@ -796,7 +796,7 @@
     <string name="metronome_group_rhythm">ریتم</string>
     <string name="metronome_group_click">کلیک</string>
     <string name="metronome_time_signature">میزان‌نما</string>
-    <string name="metronome_accent_hint">یک ضرب را در میزان بالا انتخاب کنید تا تأکیددار یا بی‌صدا شود.</string>
+    <string name="metronome_accent_hint">در میزانی که بالا می‌بینید یک ضرب را انتخاب کنید تا تأکیددار یا بی‌صدا شود.</string>
     <string name="metronome_beats_decrease">ضرب کمتر</string>
     <string name="metronome_beats_increase">ضرب بیشتر</string>
     <string name="metronome_beat_unit_decrease">نت کشیده‌تر</string>
@@ -907,7 +907,7 @@
     <string name="backing_steps_per_beat">قدم در هر ضرب</string>
     <string name="backing_steps_quarters">سیاه‌ها</string>
     <string name="backing_steps_eighths">چنگ‌ها</string>
-    <string name="backing_steps_triplets">سه‌تایی‌ها</string>
+    <string name="backing_steps_triplets">تریوله‌ها</string>
     <string name="backing_steps_sixteenths">دولاچنگ‌ها</string>
     <string name="backing_steps_drops">برخی قدم‌ها حذف می‌شوند</string>
     <!-- The chord lane under the step grid: a bar per cell, and the sheet a bar opens. "Previous chord" is a part of the
@@ -1013,10 +1013,10 @@
         <item quantity="other">%1$s خط دیگر</item>
     </plurals>
     <string name="visual_edit_source">ویرایش متن</string>
-    <string name="visual_note">توضیح</string>
+    <string name="visual_note">یادداشت</string>
     <string name="visual_note_plain">ساده</string>
     <string name="visual_note_boxed">در کادر</string>
-    <string name="visual_note_edit">ویرایش توضیح</string>
+    <string name="visual_note_edit">ویرایش یادداشت</string>
     <string name="visual_picture_replace">جایگزینی</string>
     <string name="visual_picture_size">اندازه</string>
     <string name="visual_picture_automatic">خودکار</string>
@@ -1297,7 +1297,7 @@
     <string name="scale_oriental">شرقی</string>
     <string name="scale_major_locrian">لوکرین ماژور</string>
     <string name="scale_lydian_minor">لیدین مینور</string>
-    <string name="scale_leading_whole_tone">تمام‌پردهٔ محسوس</string>
+    <string name="scale_leading_whole_tone">تمام‌پرده با محسوس</string>
     <string name="scale_flamenco">فلامنکو</string>
     <string name="scale_spanish_eight_tone">هشت‌نتی اسپانیایی</string>
     <!-- The other names a scale is known by, comma-separated, shown as "Also called …" and found by the search. -->
@@ -1373,9 +1373,9 @@
     <string name="picture_link_hint">نشانی یک تصویر در وب. Campfire آن را یک بار دانلود می‌کند و رونوشتی در آهنگ نگه می‌دارد تا آفلاین هم نمایش داده شود.</string>
     <string name="picture_link_invalid">نشانی‌ای وارد کنید که با &#x2066;https://&#x2069; شروع شود</string>
     <string name="song_editor_insert_chorus_recall">تکرار ترجیع‌بند</string>
-    <string name="song_editor_insert_comment">توضیح</string>
-    <string name="song_editor_insert_comment_italic">توضیح کج</string>
-    <string name="song_editor_insert_comment_box">توضیح در کادر</string>
+    <string name="song_editor_insert_comment">یادداشت</string>
+    <string name="song_editor_insert_comment_italic">یادداشت کج</string>
+    <string name="song_editor_insert_comment_box">یادداشت در کادر</string>
     <string name="song_editor_insert_key_change">تغییر گام</string>
     <string name="song_editor_insert_title">عنوان</string>
     <string name="song_editor_insert_subtitle">زیرعنوان</string>
@@ -1545,9 +1545,9 @@
     <string name="song_details_grid_stroke_arpeggio">آرپژ</string>
     <string name="song_details_grid_stroke_staccato">استاکاتو</string>
     <string name="song_details_grid_stroke_accented">تأکیددار</string>
-    <string name="song_details_sheet_music_parts">بخش‌ها</string>
+    <string name="song_details_sheet_music_parts">پارت‌ها</string>
     <string name="song_details_sheet_music_part_unnamed">صدای %1$s</string>
-    <string name="song_details_sheet_music_part_choose">انتخاب بخش نمایش‌داده‌شده</string>
+    <string name="song_details_sheet_music_part_choose">انتخاب پارت نمایش‌داده‌شده</string>
     <string name="song_details_section_lilypond">LilyPond</string>
     <string name="song_details_section_svg">SVG</string>
     <string name="song_details_tab_expand">نمایش تبلچر</string>
@@ -1601,7 +1601,7 @@
     <string name="song_details_link_move_down">انتقال پیوند به %1$s به پایین</string>
     <string name="song_details_link_address">نشانی وب</string>
     <string name="song_details_link_address_hint">یک ویدئو، یک ضبط، یک تبلچر یا هر صفحهٔ دیگری دربارهٔ آهنگ</string>
-    <string name="song_details_language_search">جستجوی زبان</string>
+    <string name="song_details_language_search">یافتن زبان</string>
     <string name="song_details_language_no_search_results">هیچ زبانی با این جستجو جور نیست. کد دو یا سه‌حرفی زبان آن را پیدا می‌کند، حتی جایی که نامی برایش نیست.</string>
     <string name="song_details_set_cover_art">تعیین تصویر جلد</string>
     <string name="song_details_change_cover_art">تغییر تصویر جلد</string>
@@ -1893,7 +1893,7 @@
     <string name="print_chords">آکوردها و جدول‌ها</string>
     <string name="print_tabs">تبلچر</string>
     <string name="print_sheet_music">نت‌نوشت</string>
-    <string name="print_comments">توضیحات</string>
+    <string name="print_comments">یادداشت‌ها</string>
     <string name="print_key">گام، تغییر گام و کاپو</string>
     <string name="print_tempo">تمپو و میزان‌نما</string>
     <string name="print_title">عنوان</string>
@@ -2018,7 +2018,7 @@
     <string name="preference_sync_colors_description">رنگ پوسته، رنگ تأکیدی، سپیا و نماد برنامه</string>
     <string name="preference_sync_light_or_dark">روشن یا تیره</string>
     <string name="preference_sync_light_or_dark_description">روشن، تیره یا هماهنگ با سیستم بودن برنامه</string>
-    <string name="preference_sync_features_description">صفحه‌ها، افزوده‌ها، قابلیت‌های آنلاین و راهنمای ابزار</string>
+    <string name="preference_sync_features_description">صفحه‌ها، افزوده‌ها، قابلیت‌های آنلاین و توضیح دکمه‌ها</string>
     <string name="preference_sync_sorting">مرتب‌سازی</string>
     <string name="preference_sync_sorting_description">ترتیب آهنگ‌ها، فهرست‌های اجرا، برچسب‌ها و زبان‌ها</string>
     <string name="preference_sync_song_layout">چیدمان آهنگ</string>
