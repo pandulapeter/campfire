@@ -21,3 +21,7 @@ What it shows and its state are `:presentation:state`'s `ui/audience`, written b
 - The page is laid out on the thread that draws the performer's on most platforms, so it is measured once, fitted by
   arithmetic, and set in pieces of a few milliseconds a frame. A text laid out inside the size search would be felt.
 - One text size per song and mode where it nearly fits (`KEPT_SIZE_RATING`), and no motion on a screen just connected.
+- **Strokes drawn on a song are not shown**, whatever the Drawings switch says: they are the player's notes to themselves,
+  placed on a page laid out otherwise.
+- A platform offers only a route proven on it, and one with none (iOS before 27, a browser on a touch-only device) leaves
+  the controller's targets null, which takes the menu entry, the key, and the switch in Settings away.

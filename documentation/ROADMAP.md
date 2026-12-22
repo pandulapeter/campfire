@@ -33,8 +33,8 @@ What's planned for Campfire, grouped by area.
 
 ## Long-term
 
-- **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
-  with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
+- **The audience screen on a Chromecast**: the song's page on a TV over Google Cast, beside the connected screens and
+  windows it is shown on already. Plan: [audience-screen.md](plans/audience-screen.md)
 - **Multi-cursor support in the editor**: multiple carets and column selection.
   Plan: [multi-caret-editor.md](plans/multi-caret-editor.md)
 - **The sync engine as a library**: sync, its providers, and the storage they need moved into

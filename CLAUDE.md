@@ -175,6 +175,9 @@ whichever `:presentation` module holds it). Every switch and preference only hid
 - Every capo keeps the shapes and raises the pitch, unless Capo keeps the key is on: `ui/playing`.
 - Strokes drawn on a song are in its file, each on a line of lyrics; the tools take the app bar's place, never the dock's,
   so the page does not move, and are not offered in read only mode, a preview, or a followed song: `ui/drawing`.
+- The audience screen (a second screen or window) follows the performer's page and never steers, slows, or interrupts it:
+  words fitted as large as they go on black, none of the performer's drawings, black outside a song:
+  `presentation/feature-audience`.
 - A chord's fingering is the song's `{define}`, then the player's library-wide pick, then the app's first: `ui/chords`.
 - One instrument and tuning for the whole app; tabs are moved to it, and only its own are shown: `ui/instrument`,
   `ui/tabs`.
