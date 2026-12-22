@@ -107,8 +107,12 @@ internal class MusicXmlPartReader(private val bars: MusicXmlBars) {
                     val onset = (position + (element.child("offset")?.let(::ticksOf) ?: 0)).coerceAtLeast(0)
                     val sounding = newKey ?: key ?: MusicXmlKey(0, "major")
                     MusicXmlChordNames.nameOf(element, sounding.fifthsShift(transposition ?: 0))?.let { name ->
-                        if (element.child("offset") == null) overNextNote += chords.size
-                        chords += MusicXmlScore.ChordSymbol(onset, element.child("staff")?.number() ?: 1, name)
+                        val chord = MusicXmlScore.ChordSymbol(onset, element.child("staff")?.number() ?: 1, name)
+                        val isOverNextNote = element.child("offset") == null
+                        // The same chord again over the same note is one written twice, not a change to it.
+                        if (isOverNextNote && overNextNote.lastOrNull()?.let { chords[it].name == name && chords[it].staff == chord.staff } == true) return@let
+                        if (isOverNextNote) overNextNote += chords.size
+                        chords += chord
                     }
                 }
                 "direction" -> marks += MusicXmlMarks.of(element, position)

@@ -68,6 +68,13 @@ class MusicXmlReaderTest {
     }
 
     @Test
+    fun `a chord written twice over one note is there once`() {
+        val harmony = "<harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>"
+
+        assertEquals(listOf("C"), measureOf(DIVISIONS + harmony + harmony + note("C").replace("<duration>1<", "<duration>4<")).chords.map { it.name })
+    }
+
+    @Test
     fun `a chord printed with a symbol is named by its kind`() {
         fun nameOf(kind: String) = measureOf("$DIVISIONS<harmony><root><root-step>C</root-step></root>$kind</harmony>${note("C")}").chords.single().name
 
