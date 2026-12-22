@@ -614,7 +614,7 @@
     <string name="settings_title_links">Hivatkozások a cím mellett</string>
     <string name="settings_title_links_description">A dal hivatkozásai és csatolmányai a címe mellett is megjelennek, ha van hely. „A dalról” lapon mindig megtalálod őket.</string>
     <string name="settings_song_layout">Elrendezés</string>
-    <string name="settings_song_layout_description">Az oldalak egyszerre a legtöbbet mutatják a dalból. A folyamatos nézet egy hasáb, amely magától is görgethető a dal tempójában.</string>
+    <string name="settings_song_layout_description">Az oldalak egyszerre a legtöbbet mutatják a dalból. A folyamatos nézet egy hasáb, amely magától is tud gördülni a dal tempójában.</string>
     <string name="settings_line_spacing">Sorköz</string>
     <string name="settings_line_spacing_description">Milyen távol vannak egymástól a dal sorai. Szorosabb sorközzel több fér el a dalból a képernyőn.</string>
     <string name="settings_bold_lyrics">Félkövér dalszöveg</string>
@@ -858,7 +858,7 @@
         <item quantity="one">%1$d ütem</item>
         <item quantity="other">%1$d ütem</item>
     </plurals>
-    <string name="backing_reference_pitch">Alaphang</string>
+    <string name="backing_reference_pitch">Kamarahang</string>
     <string name="backing_reference_pitch_description">%1$s hangmagassága a kíséretben, a hangolóval közös</string>
     <string name="backing_add_track">Sáv hozzáadása</string>
     <string name="backing_track_mute">Némítás</string>
@@ -900,7 +900,7 @@
     <string name="backing_chords_shorter">Fele olyan hosszú</string>
     <string name="backing_chords_longer">Kétszer olyan hosszú</string>
     <string name="backing_lengths_strum_row">Ezek alatt az ütemek alatt pengetésminta szól, így az akkordjaik hossza marad.</string>
-    <string name="backing_lengths_unpaired">A Fele olyan hosszú minden sorban páros számú ütemet kér, és két összevont ütem között nem állhat ismétlőjel vagy volta.</string>
+    <string name="backing_lengths_unpaired">A „Fele olyan hosszú” minden sorban páros számú ütemet kér, és két összevont ütem között nem állhat ismétlőjel vagy volta.</string>
     <string name="backing_lengths_split_cell">Itt egy ütemrészen három akkord osztozik, ami más hosszban nem írható le.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
@@ -1007,10 +1007,10 @@
     <string name="visual_chord_move_left">%1$s mozgatása balra</string>
     <string name="visual_chord_move_right">%1$s mozgatása jobbra</string>
     <plurals name="backing_sung_suggestion">
-        <item quantity="one">%1$d rész %2$s akkordjaira épül</item>
-        <item quantity="other">%1$d rész %2$s akkordjaira épül</item>
+        <item quantity="one">%1$d rész a(z) %2$s akkordjaira épül</item>
+        <item quantity="other">%1$d rész a(z) %2$s akkordjaira épül</item>
     </plurals>
-    <string name="backing_sung_suggestion_action">Kísérjék őket %1$s ütemei</string>
+    <string name="backing_sung_suggestion_action">Kíséret ezzel: %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
          head of the Visual pane's chart on a song with chords but no grid, whose button adds backing to every section. -->
     <string name="chart_from_chords">Rács az akkordokból</string>
@@ -1105,11 +1105,11 @@
     <string name="tuner_note_sharp_letter">%1$sisz</string>
     <string name="tuner_note_sharp_syllable">%1$s kereszt</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">Alaphang (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch">Kamarahang (%1$s), %2$d Hz</string>
     <string name="tuner_reference_pitch_value">%1$d Hz</string>
-    <string name="tuner_reference_pitch_decrease">Alaphang mélyítése</string>
-    <string name="tuner_reference_pitch_increase">Alaphang emelése</string>
-    <string name="tuner_reference_pitch_reset">Alaphang visszaállítása 440 Hz-re</string>
+    <string name="tuner_reference_pitch_decrease">Kamarahang mélyítése</string>
+    <string name="tuner_reference_pitch_increase">Kamarahang emelése</string>
+    <string name="tuner_reference_pitch_reset">Kamarahang visszaállítása 440 Hz-re</string>
     <string name="tuner_play_reference">A referencia %1$s lejátszása</string>
     <string name="tuner_notice_not_asked">A Campfire a mikrofonon keresztül hallja a hangszert. A hangot ez az eszköz elemzi, és soha nem rögzíti vagy küldi el sehová.</string>
     <string name="tuner_notice_refused">A mikrofon ki van kapcsolva a Campfire számára. Az alábbi hangok így is lejátszhatók.</string>
@@ -1453,7 +1453,7 @@
     <string name="page_turn_page">Oldalanként</string>
     <string name="page_turn_column">Hasábonként</string>
     <string name="chord_names_title">Hogyan olvasod az akkordokat capóval?</string>
-    <string name="chord_names_example">Ennél a dalnál %1$s. bundon van a capo: az akkordok a lefogott fogások vagy a hangzásuk szerint kaphatnak nevet, vagy a dal a hangnemében maradhat, és a capo csak a fogásokat változtatja meg.</string>
+    <string name="chord_names_example">Ennél a dalnál a(z) %1$s. bundon van a capo: az akkordok a lefogott fogások vagy a hangzásuk szerint kaphatnak nevet, vagy a dal a hangnemében maradhat, és a capo csak a fogásokat változtatja meg.</string>
     <string name="chord_names_shapes_description">A capo fölött lefogott akkordok, ahogy a capós kották írják</string>
     <string name="chord_names_sounding_description">A hallható akkordok, capo nélküli együttjátszáshoz</string>
     <string name="chord_names_keep_key">Hangnem megtartása</string>
@@ -1471,7 +1471,7 @@
     <string name="song_details_capo_decrease">Capo lejjebb</string>
     <string name="song_details_capo_increase">Capo feljebb</string>
     <string name="song_details_capo_reset">Capo visszaállítása</string>
-    <string name="song_details_playing_edit">A dal alapértékeinek szerkesztése</string>
+    <string name="song_details_playing_edit">Alapértékek módosítása</string>
     <string name="song_details_playing_description_setlist">A dal fájljába mentett értékek: a dal mindenhol ezekből indul. A dalnál lévő vezérlők csak ebben a listában módosítják őket.</string>
     <string name="song_details_playing_description_library">A dal fájljába mentett értékek: a dal mindenhol ezekből indul. A dalnál lévő vezérlők a könyvtárból megnyitva módosítják őket, a listákat nem változtatják meg.</string>
     <string name="song_details_playing_override_setlist">Ebben a listában módosítva</string>
@@ -1535,7 +1535,7 @@
     <string name="song_details_tag_color_indigo">Indigó</string>
     <string name="song_details_tag_color_brown">Barna</string>
     <string name="song_details_tag_color_black">Fekete</string>
-    <string name="song_details_metadata_edit">Daladatok szerkesztése</string>
+    <string name="song_details_metadata_edit">Adatok szerkesztése</string>
     <string name="song_details_song_info">A dalról</string>
     <string name="song_details_info_tags">Címkék</string>
     <string name="song_details_info_languages">Nyelvek</string>
@@ -1543,7 +1543,7 @@
     <string name="song_details_info_attachments">Csatolmányok</string>
     <string name="song_details_links_edit">Hivatkozások kezelése</string>
     <string name="song_details_links_add">Hivatkozások hozzáadása</string>
-    <string name="song_details_attachments_edit">Csatolmányok kezelése</string>
+    <string name="song_details_attachments_edit">Csatolmányok</string>
     <string name="song_details_attachments_add">Fájlok csatolása</string>
     <string name="song_details_link_name">Név (nem kötelező)</string>
     <string name="song_details_link_duplicate">Ez a webcím már szerepel a listában</string>
@@ -1968,7 +1968,7 @@
     <string name="settings_sync_move">Áthelyezés másik szolgáltatásba</string>
     <string name="settings_sync_disconnect_move_hint">Ha ezt a könyvtárat másik szolgáltatásba viszed át, válaszd az „Áthelyezés másik szolgáltatásba” lehetőséget: az itt szinkronizáló többi eszközöd is értesítést kap, hogy váltson.</string>
     <string name="settings_sync_library_moved">%1$s: egy másik eszköz áthelyezte ezt a könyvtárat egy másik szinkronizáló szolgáltatásba. Ha vele együtt szeretnél szinkronizálni, válaszd le itt, és csatlakoztasd azt a szolgáltatást.</string>
-    <string name="settings_sync_library_moved_keep">Szinkronizálás itt marad</string>
+    <string name="settings_sync_library_moved_keep">Szinkronizálás folytatása itt</string>
     <string name="preference_sync_title">Preferenciák szinkronizálása</string>
     <string name="preference_sync_off">Minden eszköz a sajátját használja</string>
     <string name="preference_sync_on">Közös a többi eszközöddel</string>
@@ -1994,8 +1994,8 @@
     <string name="preference_sync_song_contents_description">Akkordok, akkordváltások vonalai, számozott és összecsukható szakaszok, valamint linkek</string>
     <string name="preference_sync_dock_description">Akkordábrák, skálák, metronóm és hangoló</string>
     <string name="preference_sync_chord_names">Akkordnevek</string>
-    <string name="preference_sync_chord_names_description">Jelölés, módosítójelek, fokok és a kápó értelmezése</string>
-    <string name="preference_sync_instrument_description">Hangszer, hangolások és alaphang</string>
+    <string name="preference_sync_chord_names_description">Jelölés, módosítójelek, fokok és a capo értelmezése</string>
+    <string name="preference_sync_instrument_description">Hangszer, hangolások és kamarahang</string>
     <string name="preference_sync_metronome_and_backing">Metronóm és kíséret</string>
     <string name="preference_sync_metronome_and_backing_description">Kattogás hangja, felosztás, ütésjelzés és beszámolás</string>
     <string name="preference_sync_pdf">PDF-exportálás</string>
@@ -2075,7 +2075,7 @@
     <string name="backing_chart_progressions_none_for_meter">Egyik akkordmenet sem %1$s ütemben íródott. Változtasd meg az ütemmutatót, hogy használhasd valamelyiket.</string>
     <string name="backing_chart_search">Akkordok keresése</string>
     <string name="backing_chart_no_search_results">Semmi sem felel meg a keresésnek.</string>
-    <string name="backing_chart_songs_empty">A könyvtár egyik dalában sincs akkordtáblázat.</string>
+    <string name="backing_chart_songs_empty">A könyvtár egyik dalában sincs akkordrács.</string>
     <string name="backing_chart_songs_none_for_meter">Egyik dal akkordjai sem %1$s ütemben íródtak. Változtasd meg az ütemmutatót, hogy használhasd valamelyiket.</string>
     <string name="backing_chart_songs_none_for_meter_only">Egyik dal akkordjai sem %1$s ütemben íródtak.</string>
     <string name="backing_chart_song_other_meter">%1$s ütemben</string>
@@ -2134,9 +2134,9 @@
     <string name="style_default">Alapértelmezett stílus</string>
     <string name="style_default_for_song">A dal alapértelmezett stílusa</string>
     <string name="style_default_named">Alapértelmezett · %1$s</string>
-    <string name="style_default_other_meter">Ez a stílus %1$s-es, a dal pedig %2$s-es, ezért csak %1$s-es rész játszhatja.</string>
-    <string name="style_default_unfit">Ez a stílus %1$s-es, a dal pedig %2$s-es, ezért a saját stílus nélküli részek az automatikusat játsszák.</string>
-    <string name="style_default_automatic_instead">Automatikus, mert a(z) „%1$s” nem %2$s-es</string>
+    <string name="style_default_other_meter">Ez a stílus %1$s ütemű, a dal pedig %2$s ütemű, ezért csak %1$s ütemű rész játszhatja.</string>
+    <string name="style_default_unfit">Ez a stílus %1$s ütemű, a dal pedig %2$s ütemű, ezért a saját stílus nélküli részek az automatikusat játsszák.</string>
+    <string name="style_default_automatic_instead">Automatikus, mert a(z) „%1$s” nem %2$s ütemű</string>
     <string name="backing_songs_style_automatic_note">A dalnak nincs alapértelmezett stílusa, ezért a saját stílus nélküli részek az automatikusat játsszák.</string>
     <string name="song_details_backing_play">Kíséret lejátszása</string>
     <string name="song_details_backing_play_from_start">Kíséret lejátszása az elejétől</string>
