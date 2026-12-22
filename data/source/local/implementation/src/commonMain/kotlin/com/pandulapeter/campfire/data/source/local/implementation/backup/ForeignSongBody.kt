@@ -12,6 +12,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.backup
 import com.pandulapeter.campfire.chordpro.chords.ChordProChords
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetLyrics
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetSectionLabels
 import com.pandulapeter.campfire.chordpro.text.findAllInOnePass
 import com.pandulapeter.campfire.data.model.library.normalizedToNfc
 
@@ -64,28 +65,64 @@ internal object ForeignSongBody {
     /**
      * One run between directives, its paragraphs with chords in brackets kept as they are and every stretch of the
      * others converted together, so that a heading still opens the section under it: a song typed over years mixes the
-     * two ways of writing chords from one verse to the next.
+     * two ways of writing chords from one verse to the next. The headings of what the converter leaves alone are written
+     * as it writes them ([withSections]).
      */
     private fun chordProOfRun(text: String): String {
-        val paragraphs = text.split(PARAGRAPH_BREAK)
         val written = mutableListOf<String>()
-        val sheet = mutableListOf<String>()
-        fun endSheet() {
-            if (sheet.isEmpty()) return
-            val sheetText = sheet.joinToString("\n\n")
-            sheet.clear()
-            written += ChordSheetConverter.convertFragment(sheetText, String::normalizedToNfc)?.trimEnd() ?: ChordSheetLyrics.escaped(sheetText)
+        val stretch = mutableListOf<String>()
+        var isInline = false
+        fun endStretch() {
+            if (stretch.isEmpty()) return
+            val sheet = stretch.joinToString("\n\n")
+            val converted = if (isInline) null else ChordSheetConverter.convertFragment(sheet, String::normalizedToNfc)?.trimEnd()
+            written += converted ?: withSections(stretch, write = if (isInline) { line -> line } else ChordSheetLyrics::escaped)
+            stretch.clear()
         }
-        for (paragraph in paragraphs) {
-            if (INLINE_CHORD.findAllInOnePass(paragraph).any { it.groupValues[2].isNotEmpty() || ChordProChords.parse(it.groupValues[1]) != null }) {
-                endSheet()
-                written += paragraph
-            } else {
-                sheet += paragraph
+        for (paragraph in text.split(PARAGRAPH_BREAK)) {
+            val hasInlineChords = INLINE_CHORD.findAllInOnePass(paragraph)
+                .any { it.groupValues[2].isNotEmpty() || ChordProChords.parse(it.groupValues[1]) != null }
+            if (hasInlineChords != isInline) endStretch()
+            isInline = hasInlineChords
+            stretch += paragraph
+        }
+        endStretch()
+        return written.joinToString("\n\n")
+    }
+
+    /**
+     * [paragraphs] with every heading among their lines opening its section, which lasts until the next heading, or
+     * written as a comment where it names no kind of section ChordPro has or has nothing under it: the section played
+     * again. Every other line is written by [write].
+     */
+    private fun withSections(paragraphs: List<String>, write: (String) -> String): String {
+        val written = mutableListOf<String>()
+        var opened: ChordSheetSectionLabels.Heading? = null
+        var openedAt = 0
+        fun endSection() {
+            val section = opened ?: return
+            opened = null
+            val end = written.indexOfLast { it.isNotEmpty() } + 1
+            if (end == openedAt) written[openedAt - 1] = "{comment: ${section.label}}" else written.add(end, "{end_of_${section.type}}")
+        }
+        paragraphs.forEachIndexed { index, paragraph ->
+            if (index > 0) written += ""
+            paragraph.lines().forEachIndexed { lineIndex, line ->
+                val heading = ChordSheetSectionLabels.headingOf(line, startsParagraph = lineIndex == 0)
+                if (heading == null) {
+                    written += write(line)
+                } else {
+                    endSection()
+                    written += if (heading.type == null) "{comment: ${heading.label}}" else "{start_of_${heading.type}: ${heading.label}}"
+                    if (heading.type != null) {
+                        opened = heading
+                        openedAt = written.size
+                    }
+                }
             }
         }
-        endSheet()
-        return written.joinToString("\n\n")
+        endSection()
+        return written.joinToString("\n")
     }
 
     private val PARAGRAPH_BREAK = Regex("""\n(?:[ \t]*\n)+""")

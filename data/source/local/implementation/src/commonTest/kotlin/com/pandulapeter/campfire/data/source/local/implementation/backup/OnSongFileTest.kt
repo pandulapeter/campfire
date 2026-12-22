@@ -122,6 +122,78 @@ class OnSongFileTest {
         assertFalse('\r' in text, text)
     }
 
+    @Test
+    fun `the names of sections over inline chords open their sections`() {
+        val text = read(
+            "Riverlight\nThe Invented Band\n\nIntro:\n[G] [D]\n\nVerse 1:\n[G]Down by the [D]river\n\n[C]Over the [G]weir\n\n" +
+                "Chorus:\n[Em]Roll on\n\nVerse 2:\n[G]Back to the [D]sea\n\nChorus:",
+        )
+
+        assertTrue("{comment: Intro}\n[G] [D]" in text, text)
+        assertTrue("{start_of_verse: Verse 1}\n[G]Down by the [D]river\n\n[C]Over the [G]weir\n{end_of_verse}" in text, text)
+        assertTrue("{start_of_chorus: Chorus}\n[Em]Roll on\n{end_of_chorus}" in text, text)
+        assertTrue(text.trimEnd().endsWith("{comment: Chorus}"), text)
+    }
+
+    @Test
+    fun `any words with a colon starting a paragraph name a section`() {
+        val text = read("Riverlight\n\nBy the water:\nG  D\n\nAnd then she said:\n[G]Down by the river\nHe answered:\n[D]Yes")
+
+        assertTrue("{comment: By the water}\n[G]" in text, text)
+        assertTrue("{comment: And then she said}\n[G]Down by the river\nHe answered:\n[D]Yes" in text, text)
+    }
+
+    @Test
+    fun `instructions to the app and marks of style are left out`() {
+        val text = read(
+            "Riverlight\n\nVerse 1:\nat: 7,1\nMIDI: 1.2\n*[G]Down by the [D]river\n/or slowly\n!&red:louder\n" +
+                ">yellow:[C]softer <*and> [G]lower\n/ / / /",
+        )
+
+        assertTrue(
+            "{start_of_verse: Verse 1}\n[G]Down by the [D]river\nor slowly\nlouder\n[C]softer and [G]lower\n/ / / /\n{end_of_verse}" in text,
+            text,
+        )
+    }
+
+    @Test
+    fun `a song that is ChordPro throughout keeps its own header and sections`() {
+        val song = "{title: Riverlight}\n{artist: The Invented Band}\n{key: G}\n\n{start_of_verse}\n[G]Down by the [D]river\n{end_of_verse}\n"
+
+        assertEquals(song, read(song))
+    }
+
+    @Test
+    fun `labels a song has no place for do not become lyrics`() {
+        val text = read("Riverlight\nThe Invented Band\nKey: G\nTransposedKey: A\nBook: Blue\nPitch: A\nFooter: 2020 Nobody\n\n$SHEET")
+
+        assertFalse("Blue" in text || "Pitch" in text || "Transposed" in text, text)
+        assertEquals("2020 Nobody", ChordProParser.parseMetadata(text).copyright)
+    }
+
+    @Test
+    fun `what the library says fills in only what the text leaves out`() {
+        val details = details(title = "Riverlight", artist = "The Invented Band", key = "D", keywords = "Folk")
+
+        val declared = ChordProParser.parseMetadata(OnSongFile.read("Weir Song\nNobody\nKey: G\n\n$SHEET", "x", details).text)
+        assertEquals(listOf("Weir Song", "Nobody", "G"), listOf(declared.title, declared.artist, declared.key))
+
+        val undeclared = OnSongFile.read("Down in the valley\nWhere nobody goes\n\n$SHEET", "x", details).text
+        val metadata = ChordProParser.parseMetadata(undeclared)
+        assertEquals(listOf("Riverlight", "The Invented Band", "D"), listOf(metadata.title, metadata.artist, metadata.key))
+        assertEquals(listOf("Folk"), metadata.tags)
+        assertTrue("Down in the valley\nWhere nobody goes" in undeclared, undeclared)
+    }
+
+    private fun details(
+        title: String? = null,
+        artist: String? = null,
+        key: String? = null,
+        capo: Int? = null,
+        isCapoOff: Boolean = false,
+        keywords: String? = null,
+    ) = OnSongFile.Details(title = title, artist = artist, key = key, capo = capo, isCapoOff = isCapoOff, duration = null, keywords = keywords)
+
     private companion object {
         val SHEET = "G" + " ".repeat(11) + "D\nDown by the river"
     }

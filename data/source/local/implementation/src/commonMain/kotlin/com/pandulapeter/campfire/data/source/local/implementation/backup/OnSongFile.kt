@@ -10,28 +10,62 @@
 package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 import com.pandulapeter.campfire.chordpro.ChordProDuration
+import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
+import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.song.Song
+import kotlin.time.Duration
 
 /**
- * Reads one of OnSong's `.onsong` files: a header up to the first blank line, of `Label: value` lines or of a bare title
- * line and a bare artist line with labelled ones after them, then a body of sections (`Verse 1:`), chords in brackets
- * or on rows over the lyrics, and the ChordPro directives OnSong accepts as they are.
+ * Reads one song as OnSong writes it, an `.onsong` file or the text its library keeps: a header up to the first blank
+ * line, of `Label: value` lines or of a bare title line and a bare artist line with labelled ones after them, then a body
+ * of sections (see [OnSongBody]), chords in brackets or on rows over the lyrics, and the ChordPro directives OnSong accepts as
+ * they are, which may be the whole song.
  */
 internal object OnSongFile {
 
+    /**
+     * What OnSong's library says about a song beside its text, which only fills in what the text leaves out.
+     *
+     * @param isCapoOff Whether the song's capo is switched off, OnSong then showing its number over the chords as written.
+     */
+    class Details(
+        val title: String?,
+        val artist: String?,
+        val key: String?,
+        val capo: Int?,
+        val isCapoOff: Boolean,
+        val duration: Duration?,
+        val keywords: String?,
+    )
+
+    /**
+     * A song read.
+     *
+     * @param soundingKey The key it sounds in, where it names one.
+     * @param capo The capo in its file.
+     */
+    class Read(val text: String, val soundingKey: String?, val capo: Int)
+
     /** The song as ChordPro; [fallbackTitle], the file's name, titles one whose header names no title. */
-    fun read(text: String, fallbackTitle: String): String {
-        val lines = text.replace("\r\n", "\n").replace('\r', '\n').lines()
+    fun read(text: String, fallbackTitle: String): String = read(text, fallbackTitle, details = null).text
+
+    fun read(text: String, fallbackTitle: String, details: Details?): Read {
+        val lines = text.replace("\r\n", "\n").replace('\r', '\n').lines().dropWhile { it.isBlank() }
         val header = mutableMapOf<String, String>()
         val bare = mutableListOf<String>()
+        val directives = mutableListOf<String>()
         var bodyStart = lines.size
         for ((index, line) in lines.withIndex()) {
             if (line.isBlank()) {
                 bodyStart = index + 1
                 break
+            }
+            if (DIRECTIVE.matches(line.trim())) {
+                directives += line
+                continue
             }
             val label = LABELLED_LINE.matchEntire(line.trim())?.takeIf { it.groupValues[1].lowercase() in LABELS }
             if (label != null) {
@@ -43,28 +77,47 @@ internal object OnSongFile {
             // called by: a song called "Am" is exported as Am.onsong. Without a blank line after it, the header ends
             // where a third bare line would be, or a bare line after a labelled one, since the bare ones come first.
             val isChordRow = index == 0 && ChordSheetConverter.isChordLine(line) && !line.trim().equals(fallbackTitle, ignoreCase = true)
-            if (isChordRow || bare.size == 2 || header.isNotEmpty()) {
+            if (isChordRow || bare.size == 2 || header.isNotEmpty() || directives.isNotEmpty()) {
                 bodyStart = index
                 break
             }
             bare += line.trim()
         }
-        val body = ForeignSongBody.chordProOf(lines.drop(bodyStart))
-        return ForeignSongHeader.songText(body) {
-            directive("title", header["title"] ?: bare.getOrNull(0) ?: fallbackTitle, "t")
-            directive("artist", header["artist"] ?: bare.getOrNull(1))
-            directive("key", header["key"])
-            directive("capo", header["capo"]?.toIntOrNull()?.takeIf { it > 0 && it in Song.CAPO_RANGE }?.toString())
+        // The library names the song whatever its text starts with, so bare lines that are neither its title nor its
+        // artist, with no label to say they are a header, are the first lines of the song.
+        val isHeader = details == null || header.isNotEmpty() || bare.getOrNull(0).isSameAs(details.title) || bare.getOrNull(1).isSameAs(details.artist)
+        val bodyLines = if (isHeader) lines.drop(bodyStart) else bare + "" + lines.drop(bodyStart)
+        val body = ForeignSongBody.chordProOf(if (directives.isEmpty()) OnSongBody.cleaned(bodyLines) else directives + "" + OnSongBody.cleaned(bodyLines))
+        val metadata = ChordProParser.parseMetadata(body)
+        val capo = metadata.capo ?: (header["capo"]?.toIntOrNull() ?: details?.capo)?.takeIf { it > 0 && it in Song.CAPO_RANGE } ?: 0
+        val isCapoOff = metadata.capo == null && details?.isCapoOff == true
+        val written = ForeignSongHeader.songText(if (isCapoOff && capo > 0) "{comment: Capo $capo}\n$body" else body) {
+            directive("title", header["title"] ?: bare.getOrNull(0)?.takeIf { isHeader } ?: details?.title ?: fallbackTitle, "t")
+            directive("artist", header["artist"] ?: bare.getOrNull(1)?.takeIf { isHeader } ?: details?.artist)
+            directive("key", header["key"] ?: details?.key)
+            directive("capo", capo.takeIf { it > 0 && !isCapoOff }?.toString())
             directive("tempo", header["tempo"]?.toIntOrNull()?.takeIf { it in MetronomeSettings.TEMPO_RANGE }?.toString())
             directive("time", header["time"]?.takeIf { ChordProTime.parse(it) != null })
-            directive("duration", header["duration"]?.let(ChordProDuration::parse)?.let(ChordProDuration::format))
-            directive("copyright", header["copyright"])
-            tags(listOfNotNull(header["keywords"], header["topic"]).flatMap { it.split(',', ';') })
+            directive("duration", (header["duration"]?.let(ChordProDuration::parse) ?: details?.duration)?.let(ChordProDuration::format))
+            directive("copyright", header["copyright"] ?: header["footer"])
+            tags((listOfNotNull(header["keywords"], header["topic"]).ifEmpty { listOfNotNull(details?.keywords) }).flatMap { it.split(',', ';') })
         }
+        return Read(
+            text = written,
+            soundingKey = metadata.key ?: header["key"] ?: details?.key,
+            capo = if (isCapoOff) 0 else capo,
+        )
     }
 
-    /** The labels OnSong writes into a header, in lower case. */
-    private val LABELS = setOf("title", "artist", "key", "capo", "tempo", "time", "duration", "copyright", "ccli", "flow", "keywords", "topic")
+    private fun String?.isSameAs(other: String?) = this != null && other != null && LibraryFiles.identityKey(trim()) == LibraryFiles.identityKey(other.trim())
 
-    private val LABELLED_LINE = Regex("""([A-Za-z]+):\s*(.*)""")
+    /** The labels OnSong's header may hold, in lower case; what a song has no place for is left out. */
+    private val LABELS = setOf(
+        "title", "artist", "author", "key", "transposedkey", "in", "transpose", "capo", "tempo", "time", "duration", "book", "number", "flow",
+        "midi", "midi-index", "keywords", "topic", "copyright", "footer", "ccli", "restrictions", "pitch", "subdivision", "beat", "tuning", "scene",
+    )
+
+    private val LABELLED_LINE = Regex("""([A-Za-z-]+):\s*(.*)""")
+
+    private val DIRECTIVE = Regex("""\{[^{}]*\}""")
 }
