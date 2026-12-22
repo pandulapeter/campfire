@@ -989,10 +989,10 @@
         <item quantity="other">%1$s خط دیگر</item>
     </plurals>
     <string name="visual_edit_source">ویرایش متن</string>
-    <string name="visual_note">یادداشت</string>
+    <string name="visual_note">توضیح</string>
     <string name="visual_note_plain">ساده</string>
     <string name="visual_note_boxed">در کادر</string>
-    <string name="visual_note_edit">ویرایش یادداشت</string>
+    <string name="visual_note_edit">ویرایش توضیح</string>
     <string name="visual_picture_replace">جایگزینی</string>
     <string name="visual_picture_size">اندازه</string>
     <string name="visual_picture_automatic">خودکار</string>

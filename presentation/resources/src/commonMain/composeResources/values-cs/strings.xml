@@ -1028,10 +1028,10 @@
         <item quantity="other">ještě %1$s řádků</item>
     </plurals>
     <string name="visual_edit_source">Upravit text</string>
-    <string name="visual_note">Poznámka</string>
+    <string name="visual_note">Komentář</string>
     <string name="visual_note_plain">Obyčejná</string>
     <string name="visual_note_boxed">V rámečku</string>
-    <string name="visual_note_edit">Upravit poznámku</string>
+    <string name="visual_note_edit">Upravit komentář</string>
     <string name="visual_picture_replace">Nahradit</string>
     <string name="visual_picture_size">Velikost</string>
     <string name="visual_picture_automatic">Automatická</string>

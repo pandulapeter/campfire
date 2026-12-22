@@ -981,10 +981,10 @@
         <item quantity="other">mais %1$s linhas</item>
     </plurals>
     <string name="visual_edit_source">Editar o texto</string>
-    <string name="visual_note">Nota</string>
+    <string name="visual_note">Comentário</string>
     <string name="visual_note_plain">Normal</string>
     <string name="visual_note_boxed">Em caixa</string>
-    <string name="visual_note_edit">Editar a nota</string>
+    <string name="visual_note_edit">Editar o comentário</string>
     <string name="visual_picture_replace">Substituir</string>
     <string name="visual_picture_size">Tamanho</string>
     <string name="visual_picture_automatic">Automático</string>

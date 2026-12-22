@@ -980,10 +980,10 @@
         <item quantity="other">nog %1$s regels</item>
     </plurals>
     <string name="visual_edit_source">Tekst bewerken</string>
-    <string name="visual_note">Notitie</string>
+    <string name="visual_note">Opmerking</string>
     <string name="visual_note_plain">Normaal</string>
     <string name="visual_note_boxed">Omkaderd</string>
-    <string name="visual_note_edit">Notitie bewerken</string>
+    <string name="visual_note_edit">Opmerking bewerken</string>
     <string name="visual_picture_replace">Vervangen</string>
     <string name="visual_picture_size">Grootte</string>
     <string name="visual_picture_automatic">Automatisch</string>

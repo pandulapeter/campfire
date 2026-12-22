@@ -989,10 +989,10 @@
         <item quantity="other">%1$s more lines</item>
     </plurals>
     <string name="visual_edit_source">Edit the text</string>
-    <string name="visual_note">Note</string>
+    <string name="visual_note">Comment</string>
     <string name="visual_note_plain">Plain</string>
     <string name="visual_note_boxed">Boxed</string>
-    <string name="visual_note_edit">Edit the note</string>
+    <string name="visual_note_edit">Edit the comment</string>
     <string name="visual_picture_replace">Replace</string>
     <string name="visual_picture_size">Size</string>
     <string name="visual_picture_automatic">Automatic</string>

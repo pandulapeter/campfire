@@ -980,10 +980,10 @@
         <item quantity="other">%1$s weitere Zeilen</item>
     </plurals>
     <string name="visual_edit_source">Text bearbeiten</string>
-    <string name="visual_note">Notiz</string>
+    <string name="visual_note">Kommentar</string>
     <string name="visual_note_plain">Normal</string>
     <string name="visual_note_boxed">Umrahmt</string>
-    <string name="visual_note_edit">Notiz bearbeiten</string>
+    <string name="visual_note_edit">Kommentar bearbeiten</string>
     <string name="visual_picture_replace">Ersetzen</string>
     <string name="visual_picture_size">Größe</string>
     <string name="visual_picture_automatic">Automatisch</string>

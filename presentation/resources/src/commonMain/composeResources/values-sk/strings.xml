@@ -1029,10 +1029,10 @@
         <item quantity="other">ešte %1$s riadkov</item>
     </plurals>
     <string name="visual_edit_source">Upraviť text</string>
-    <string name="visual_note">Poznámka</string>
+    <string name="visual_note">Komentár</string>
     <string name="visual_note_plain">Obyčajná</string>
     <string name="visual_note_boxed">V rámčeku</string>
-    <string name="visual_note_edit">Upraviť poznámku</string>
+    <string name="visual_note_edit">Upraviť komentár</string>
     <string name="visual_picture_replace">Nahradiť</string>
     <string name="visual_picture_size">Veľkosť</string>
     <string name="visual_picture_automatic">Automatická</string>

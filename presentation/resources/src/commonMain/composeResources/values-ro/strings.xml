@@ -1032,10 +1032,10 @@
         <item quantity="other">încă %1$s de rânduri</item>
     </plurals>
     <string name="visual_edit_source">Editează textul</string>
-    <string name="visual_note">Notă</string>
+    <string name="visual_note">Comentariu</string>
     <string name="visual_note_plain">Simplă</string>
     <string name="visual_note_boxed">Încadrată</string>
-    <string name="visual_note_edit">Editează nota</string>
+    <string name="visual_note_edit">Editează comentariul</string>
     <string name="visual_picture_replace">Înlocuiește</string>
     <string name="visual_picture_size">Dimensiune</string>
     <string name="visual_picture_automatic">Automată</string>

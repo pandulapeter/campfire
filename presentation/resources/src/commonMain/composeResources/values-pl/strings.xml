@@ -1023,10 +1023,10 @@
         <item quantity="other">jeszcze %1$s wierszy</item>
     </plurals>
     <string name="visual_edit_source">Edytuj tekst</string>
-    <string name="visual_note">Uwaga</string>
+    <string name="visual_note">Komentarz</string>
     <string name="visual_note_plain">Zwykła</string>
     <string name="visual_note_boxed">W ramce</string>
-    <string name="visual_note_edit">Edytuj uwagę</string>
+    <string name="visual_note_edit">Edytuj komentarz</string>
     <string name="visual_picture_replace">Zastąp</string>
     <string name="visual_picture_size">Rozmiar</string>
     <string name="visual_picture_automatic">Automatyczny</string>

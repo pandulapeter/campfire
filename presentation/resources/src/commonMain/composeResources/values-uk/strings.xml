@@ -1032,10 +1032,10 @@
         <item quantity="other">ще %1$s рядків</item>
     </plurals>
     <string name="visual_edit_source">Редагувати текст</string>
-    <string name="visual_note">Примітка</string>
+    <string name="visual_note">Коментар</string>
     <string name="visual_note_plain">Звичайна</string>
     <string name="visual_note_boxed">У рамці</string>
-    <string name="visual_note_edit">Редагувати примітку</string>
+    <string name="visual_note_edit">Редагувати коментар</string>
     <string name="visual_picture_replace">Замінити</string>
     <string name="visual_picture_size">Розмір</string>
     <string name="visual_picture_automatic">Автоматичний</string>

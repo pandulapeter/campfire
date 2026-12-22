@@ -980,10 +980,10 @@
         <item quantity="other">ακόμη %1$s γραμμές</item>
     </plurals>
     <string name="visual_edit_source">Επεξεργασία κειμένου</string>
-    <string name="visual_note">Σημείωση</string>
+    <string name="visual_note">Σχόλιο</string>
     <string name="visual_note_plain">Απλή</string>
     <string name="visual_note_boxed">Σε πλαίσιο</string>
-    <string name="visual_note_edit">Επεξεργασία σημείωσης</string>
+    <string name="visual_note_edit">Επεξεργασία σχολίου</string>
     <string name="visual_picture_replace">Αντικατάσταση</string>
     <string name="visual_picture_size">Μέγεθος</string>
     <string name="visual_picture_automatic">Αυτόματο</string>

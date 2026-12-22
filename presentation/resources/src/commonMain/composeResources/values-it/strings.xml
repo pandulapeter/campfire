@@ -980,10 +980,10 @@
         <item quantity="other">ancora %1$s righe</item>
     </plurals>
     <string name="visual_edit_source">Modifica il testo</string>
-    <string name="visual_note">Nota</string>
+    <string name="visual_note">Commento</string>
     <string name="visual_note_plain">Normale</string>
     <string name="visual_note_boxed">Riquadrata</string>
-    <string name="visual_note_edit">Modifica la nota</string>
+    <string name="visual_note_edit">Modifica il commento</string>
     <string name="visual_picture_replace">Sostituisci</string>
     <string name="visual_picture_size">Dimensione</string>
     <string name="visual_picture_automatic">Automatica</string>
