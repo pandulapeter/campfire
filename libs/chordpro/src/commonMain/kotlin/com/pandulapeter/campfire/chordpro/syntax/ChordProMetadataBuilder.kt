@@ -15,6 +15,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_END
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_START
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB_PLAY
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TUNE
@@ -163,7 +164,7 @@ internal class MetadataBuilder {
             // the custom metadata, where a song's dozens of them would ride along in every summary of a library scan; the grid a
             // section is sung over is the section's (`SungOver`), and a grid's hiding, a tab's playing, and a tune's instrument are theirs. A style line is the song's only where no section holds it,
             // which only the parser's walk over the sections knows ([addSongStyle]).
-            STYLE, STYLE_START, STYLE_END, BACKING_TRACK, BACKING_FILL, OVER, HIDDEN, TAB_PLAY, TUNE -> Unit
+            STYLE, STYLE_START, STYLE_END, BACKING_TRACK, BACKING_FILL, OVER, HIDDEN, TAB_PLAY, TUNE, MARK -> Unit
             else -> if (directive.name.startsWith(CUSTOM_PREFIX) && directive.name.length > CUSTOM_PREFIX.length) {
                 custom.getOrPut(directive.name) { mutableListOf() } += value
             }

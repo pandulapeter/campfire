@@ -20,6 +20,7 @@ import com.pandulapeter.campfire.chordpro.model.CommentPlacement
 import com.pandulapeter.campfire.chordpro.model.CommentStyle
 import com.pandulapeter.campfire.chordpro.model.GridToken
 import com.pandulapeter.campfire.chordpro.model.SectionType
+import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMarkup
 import com.pandulapeter.campfire.chordpro.syntax.ChordProMetaItems
 
@@ -327,7 +328,7 @@ object ChordProSerializer {
     }
 
     private fun serializeLine(line: ChordProLine) = when (line) {
-        is ChordProLine.Lyrics -> serializeLyrics(line)
+        is ChordProLine.Lyrics -> line.marks.joinToString("") { LyricMarkDirectives.lineOf(it) + "\n" } + serializeLyrics(line)
         is ChordProLine.Tab -> line.text
         is ChordProLine.Verbatim -> line.text
         is ChordProLine.Grid -> line.tokens.joinToString(" ") { serializeGridToken(it) }

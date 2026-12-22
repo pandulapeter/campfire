@@ -17,6 +17,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.SectionGroup
 import kotlin.math.abs
 
@@ -145,8 +146,11 @@ public object ChordProSongBlocks {
         }
     }
 
-    /** Whether [line] is one of Campfire's own, a backing style's: an `{x_campfire_…}` directive or a line inside one. */
-    private fun isCampfireOwn(line: ChordProLineScanner.ScannedLine) = line.directive?.name?.startsWith(CAMPFIRE_PREFIX) == true ||
+    /**
+     * Whether [line] is one of Campfire's own, a backing style's: an `{x_campfire_…}` directive or a line inside one. A
+     * stroke drawn on a line is not: it goes where its line goes.
+     */
+    private fun isCampfireOwn(line: ChordProLineScanner.ScannedLine) = line.directive?.name?.let { it.startsWith(CAMPFIRE_PREFIX) && it != MARK } == true ||
         line.environment?.startsWith(CAMPFIRE_PREFIX) == true
 
     /** [text] with the block [block] moved [offset] places (-1 before the one before it, 2 after the two after it). */

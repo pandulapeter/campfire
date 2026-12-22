@@ -1,0 +1,103 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.edit
+
+import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
+import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
+import com.pandulapeter.campfire.chordpro.model.ChordProBlock
+import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.LyricMark
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Strokes drawn on a song's lines: read from its text, written into it, and kept on their lines by other edits. */
+class ChordProLyricMarksTest {
+
+    private val circle = LyricMark(LyricMark.Tool.PEN, LyricMark.Color.RED, position = 3, path = listOf(0, -40, 12, -37, 10, 5))
+    private val highlight = LyricMark(LyricMark.Tool.HIGHLIGHTER, LyricMark.Color.YELLOW, position = 0, path = listOf(0, -20, 300, -20))
+
+    private fun marksOf(text: String) = ChordProParser.parse(text).blocks.filterIsInstance<ChordProBlock.Section>()
+        .flatMap { it.lines }.filterIsInstance<ChordProLine.Lyrics>().associate { it.text to it.marks }
+
+    @Test
+    fun `strokes written on a line are read back from it alone`() {
+        val text = "{title: Song}\n\n{sov}\n[G]One two\nThree four\n{eov}\n"
+        val drawn = ChordProLyricMarks.withMarks(text, mapOf(4 to listOf(circle, highlight)))
+        assertEquals(mapOf("One two" to emptyList(), "Three four" to listOf(circle, highlight)), marksOf(drawn))
+        assertTrue("{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"3\" path=\"0 -40 12 3 -2 42\"}" in drawn)
+    }
+
+    @Test
+    fun `taking every stroke off gives the text back as it was - whatever its line breaks`() {
+        listOf("\n", "\r\n", "\r").forEach { lineBreak ->
+            val text = listOf("{title: Song}", "", "One", "Two", "", "Three").joinToString(lineBreak)
+            val drawn = ChordProLyricMarks.withMarks(text, mapOf(2 to listOf(circle), 5 to listOf(highlight)))
+            assertEquals(listOf(circle), marksOf(drawn)["One"])
+            assertEquals(listOf(highlight), marksOf(drawn)["Three"])
+            assertEquals(text, ChordProLyricMarks.withMarks(drawn, mapOf(3 to emptyList(), 7 to emptyList())))
+        }
+    }
+
+    @Test
+    fun `strokes given as they stand change no byte`() {
+        val text = "{x_campfire_mark:  path='0 -40 12 3 -2 42' at=3 color=RED tool=pen}\nOne"
+        assertEquals(text, ChordProLyricMarks.withMarks(text, mapOf(1 to listOf(circle))))
+    }
+
+    @Test
+    fun `a line that says no stroke draws nothing and is marked in the editor`() {
+        listOf("tool=\"pen\" at=\"0\" path=\"1\"", "tool=\"pen\" at=\"0\" path=\"a b\"", "tool=\"brush\" at=\"0\" path=\"0 0\"", "tool=\"pen\" path=\"0 0\"").forEach { value ->
+            val line = "{x_campfire_mark: $value}"
+            assertEquals(emptyList(), marksOf("$line\nOne")["One"])
+            assertTrue(ChordProHighlighter.tokenize("$line\nOne").any { it.type == ChordProHighlighter.TokenType.INVALID }, value)
+        }
+    }
+
+    @Test
+    fun `strokes whose line is gone are not drawn on the next section`() {
+        assertEquals(emptyList(), marksOf("{sov}\n${lineOf(circle)}\n{eov}\n{sov}\nOne\n{eov}")["One"])
+        assertEquals(emptyList(), marksOf("One\n${lineOf(circle)}\n\nTwo")["Two"])
+    }
+
+    @Test
+    fun `strokes keep to their line when the song is transposed - prettified - or given a tag`() {
+        val text = ChordProLyricMarks.withMarks("{title: Song}\n{key: G}\n[G]One\n[C]Two", mapOf(2 to listOf(circle), 3 to listOf(highlight)))
+        val expected = mapOf("One" to listOf(circle), "Two" to listOf(highlight))
+        listOf(
+            ChordProTransposer.transposeText(text, 2),
+            ChordProPrettifier.prettify(text),
+            ChordProTags.addTag(text, "Folk"),
+        ).forEach { assertEquals(expected, marksOf(it), it) }
+        assertEquals(ChordProPrettifier.prettify(text), ChordProPrettifier.prettify(ChordProPrettifier.prettify(text)))
+    }
+
+    @Test
+    fun `a part moved takes the strokes on its first line with it`() {
+        val text = ChordProLyricMarks.withMarks("One\n\nTwo\n\nThree", mapOf(0 to listOf(circle), 2 to listOf(highlight)))
+        val moved = ChordProSongBlocks.withBlockMoved(text, block = 0, offset = 1)
+        assertEquals(mapOf("Two" to listOf(highlight), "One" to listOf(circle), "Three" to emptyList()), marksOf(moved))
+    }
+
+    @Test
+    fun `every piece of a section names the lines of lyrics from it on - a recall those of the chorus it repeats`() {
+        val text = "{soc}\n[G]One\n{c: Softly}\n${lineOf(circle)}\nTwo\n{eoc}\n\n{sot}\ne|-0-|\n{eot}\nThree\n\n{chorus}"
+        val lines = ChordProLyricMarks.lyricLinesOf(text).mapValues { (_, lines) -> lines.map { it.line } }
+        val song = ChordProParser.parse(text)
+        val recall = song.blocks.indexOfFirst { it is ChordProBlock.ChorusRecall }
+        assertEquals(listOf(1, 4), lines[0])
+        assertEquals(listOf(1, 4), lines[recall])
+        assertEquals(listOf(4), lines[song.blocks.indexOfLast { it is ChordProBlock.Section && it.isContinuation }])
+        assertEquals(setOf(listOf(1, 4), listOf(4), listOf(10)), lines.values.toSet())
+    }
+
+    private fun lineOf(mark: LyricMark) = ChordProLyricMarks.withMarks("x", mapOf(0 to listOf(mark))).lines().first()
+}

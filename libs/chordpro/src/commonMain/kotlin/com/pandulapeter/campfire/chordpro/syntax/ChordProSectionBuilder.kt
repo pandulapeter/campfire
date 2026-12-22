@@ -289,6 +289,8 @@ internal class SectionBuilder(
         if (lineMode == LineMode.TAB) tabs.readPlay(value)
     }
 
+    val pendingMarks = PendingLyricMarks()
+
     /** The line just read, not blank, is the running section's last so far ([SectionGroup.endLine]). */
     fun noteLine() {
         if (type != null) group?.endLine = lineEnd - 1
@@ -302,6 +304,7 @@ internal class SectionBuilder(
         delegatedEnvironment = null
         isDelegatedInSection = false
         val type = type ?: return
+        pendingMarks.clear()
         trimmedBlankLineCount = 0
         while (lines.isNotEmpty() && lines.last() == ChordProLine.Blank) {
             lines.removeAt(lines.lastIndex)
@@ -466,8 +469,9 @@ internal class SectionBuilder(
                 isHidden = isGridHidden,
             )
             LineMode.VERBATIM -> verbatimLine(rawLine)
-            null -> ChordProParser.parseLyrics(rawLine).withChordColor(chordColor).copy(color = textColor)
+            null -> ChordProParser.parseLyrics(rawLine).withChordColor(chordColor).copy(color = textColor, marks = pendingMarks.take())
         }
+        pendingMarks.clear()
         if (lineMode != null) hasLineModeLine = true
         hasContentLine = true
     }
@@ -494,5 +498,3 @@ internal class SectionBuilder(
         const val ABC = "abc"
     }
 }
-
-internal enum class LineMode { TAB, GRID, VERBATIM }

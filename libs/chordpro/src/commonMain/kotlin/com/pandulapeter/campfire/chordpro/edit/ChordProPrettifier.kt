@@ -106,7 +106,7 @@ public object ChordProPrettifier {
                     output += rawLine
                     continue
                 }
-                if (directive != null && start == null && end == null && directive.name !in ChordProHeaderLayout.blockNames &&
+                if (directive != null && start == null && end == null && !ChordProHeaderLayout.startsBody(directive) &&
                     directive.name != "new_song" && directive.name != "ns") {
                     val kind = ChordProHeaderLayout.metadataKind(directive)
                     if (kind != null || directive.name == "meta") {

@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProImageDirectives
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 
 /** Everything a [SongBlock] holds, in order ([SongBlock.contents]), read from its written lines as [ChordProSongBlockLines] reads its lyrics. */
 internal object ChordProSongBlockContents {
@@ -36,6 +37,8 @@ internal object ChordProSongBlockContents {
                 continue
             }
             val directive = line.directive
+            // A stroke is part of the line it is drawn on, which it moves with.
+            if (directive?.name == MARK) continue
             // A comment for some players is theirs to read, so it is shown as one, named for them by its selector.
             val style = directive?.name?.let { COMMENT_STYLES[ChordProConditionals.conditionalBaseOf(it) ?: it] }
             val ownKind = kindOf(line)

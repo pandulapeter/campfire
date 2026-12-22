@@ -30,6 +30,8 @@ public sealed interface ChordProLine {
          * darken until it reads on their background; the chords keep theirs.
          */
         val color: Int? = null,
+        /** What the reader drew on the line, in the order drawn. */
+        val marks: List<LyricMark> = emptyList(),
     ) : ChordProLine {
 
         public data class Chord(

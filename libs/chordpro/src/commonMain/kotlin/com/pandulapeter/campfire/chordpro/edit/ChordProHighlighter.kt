@@ -37,6 +37,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.BACKING_TRAC
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.CHORD_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.GRID
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.KEY
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.META
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TAB_PLAY
@@ -45,6 +46,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TEXT_COLOUR
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.TRANSPOSE
 import com.pandulapeter.campfire.chordpro.syntax.GridShapes
 import com.pandulapeter.campfire.chordpro.syntax.ImageBlocks
+import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
 import com.pandulapeter.campfire.chordpro.syntax.MetadataKind
 import com.pandulapeter.campfire.chordpro.tabs.ChordProTabTransposer
 
@@ -237,7 +239,7 @@ public object ChordProHighlighter {
                 // is how a `{start_of_abc: …}` line is left alone like the notation after it.
                 val isInDelegate = scanned.isDelegatedAfter
                 // A tab's play line and a tune's instrument line say something only inside a tab and a tune.
-                val isUnreadable = !isInDelegate && (directive.isUnreadable() || (directive.name == TAB_PLAY && scanned.environment != TAB) || (directive.name == TUNE && scanned.environment != ABC))
+                val isUnreadable = !isInDelegate && (directive.isUnreadable() || (directive.name == TAB_PLAY && scanned.environment != TAB) || (directive.name == TUNE && scanned.environment != ABC) || (directive.name == MARK && LyricMarkDirectives.read(directive.value) == null))
                 // A key that names none is still the song's key to the parser, so it is said once like any other.
                 val onceOnlyKind = if (isInDelegate || conditionalBase != null) null else directive.onceOnlyKind()?.takeIf { !isUnreadable || it == KEY }
                 val isReadPast = onceOnlyKind != null &&

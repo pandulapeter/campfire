@@ -33,7 +33,8 @@ What's planned for Campfire, grouped by area.
 
 ## Long-term
 
-- **Notes and markups on music**: the ability to make notes and markups on a song's music.
+- **Drawing on songs**: circling, highlighting, and marking a song's lines with a finger, a pen, or a mouse.
+  Plan: [song-drawings.md](plans/song-drawings.md)
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
 - **Multi-cursor support in the editor**: multiple carets and column selection.

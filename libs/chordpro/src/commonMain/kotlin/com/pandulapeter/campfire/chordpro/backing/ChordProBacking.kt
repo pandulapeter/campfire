@@ -21,6 +21,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_END
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.STYLE_START
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.HIDDEN
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.OVER
 
 /**
@@ -436,7 +437,7 @@ public object ChordProBacking {
 
     /**
      * Whether [line], standing inside a block, is the block's beyond its tracks: a `#` line, or a directive of a later
-     * version's (its name, a selector suffix kept, starting with `x_campfire_`), but a style, over, or hidden line, which
+     * version's (its name, a selector suffix kept, starting with `x_campfire_`), but a style, over, hidden, or mark line, which
      * is the song's or a section's by where it stands, and never a line of an environment handed to another program, whose
      * text it is. Lyrics and standard directives are the song's wherever a hand edit puts them.
      */
@@ -444,7 +445,7 @@ public object ChordProBacking {
         if (line.isDelegated) return false
         if (line.isSourceComment) return true
         val name = line.directive?.name ?: return false
-        return name.startsWith(X_CAMPFIRE_PREFIX) && name != STYLE && name != OVER && name != HIDDEN
+        return name.startsWith(X_CAMPFIRE_PREFIX) && name != STYLE && name != OVER && name != HIDDEN && name != MARK
     }
 
     /** Whether [line] begins another song of the file, as `ChordProSplitter` splits it. */

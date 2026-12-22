@@ -116,8 +116,12 @@ internal object ChordProHeaderLayout {
 
     private val bodyNames = blockNames + setOf("new_song", "ns")
 
-    /** Whether [directive] begins the body of a song, see [bodyStartIndex]. */
-    fun startsBody(directive: Directive) = startOfEnvironment(directive.name) != null || directive.name in blockNames
+    /**
+     * Whether [directive] begins the body of a song, see [bodyStartIndex]. A stroke drawn on the song's first line does, or
+     * what is added to the header would come between the two.
+     */
+    fun startsBody(directive: Directive) =
+        startOfEnvironment(directive.name) != null || directive.name in blockNames || directive.name == ChordProVocabulary.MARK
 
     /**
      * Where the body of the song [lines] make up begins, the way [ChordProParser] reads it: at the first line that is
