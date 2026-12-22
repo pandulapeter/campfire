@@ -36,11 +36,8 @@ What's planned for Campfire, grouped by area.
 
 ## Long-term
 
-- **Undo after deleting a song**: the message after a deletion offers Undo, which brings back the file with its pictures
-  and attachments, its place in every setlist (with the key, capo, and tempo set there), and its saved overrides and
-  folds. To settle first: a setlist changed since the deletion, a sync run that already carried the deletion to other
-  devices, and a shared link, which ends with the deletion (its address cannot return). Until then the confirmation says
-  that it cannot be undone. Setlists could follow the same way.
+- **Undo after deleting a setlist**: as after deleting a song (`SongDeletionController`): the message offers Undo, which
+  brings back the file as it was. Its shared link ends with the deletion here too.
 - **Notes and markups on music**: the ability to make notes and markups on a song's music.
 - **External monitor support**: an audience screen (a projector, a TV, or a monitor) showing the song in big text,
   with the app as the controller. Plan: [audience-screen.md](plans/audience-screen.md)
