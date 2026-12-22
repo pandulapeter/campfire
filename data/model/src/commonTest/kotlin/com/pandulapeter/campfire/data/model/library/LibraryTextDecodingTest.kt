@@ -147,6 +147,9 @@ internal class LibraryTextDecodingTest {
             "Très¹ belle, ¾cup, «mère»",
             "Søster Dušan går på vej, så følg med",
             "Nº 1, 2ºandar, não, coração",
+            "Così Dušan cantò, perché di più non può",
+            "La virtù degli Indù, però «più»dolce e lì",
+            "Não vou [Bºm7]mais, [F#ºadd9]não, na nºum",
             "Þú ert mín, ást og ýmislegt, æ",
         ).forEach { text -> assertEquals(text, windows1252(text).decodeLibraryText()) }
     }

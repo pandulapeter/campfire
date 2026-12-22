@@ -24,10 +24,12 @@ internal fun ByteArray.codePage(): CodePage = czechOrSlovakCodePage() ?: CodePag
  * `è`, `ø`, `ì`, `ù`, `ò`, and `ï`, but no Western language writes those beside a `š`, `ž`, `ť`, or `ý`, one of which nearly
  * every song of the two has. A foreign name does bring one into a Western text ("Dušan"), so a letter the two languages never
  * write, or an `à`, `å`, or `è` where they have no `ŕ`, `ĺ`, or `č` (a word of its own, or an `à` or `å` ending one), settles
- * it against them.
+ * it against them. Italian ends its words in all but two of those letters and has them nowhere else, so one counts only before
+ * another letter.
  *
  * ISO-8859-2 has its `š`, `ž`, and `ť` on the bytes of `¹`, `¾`, and `»`, which count only inside a word, where Windows-1250's
- * `ľ` is on the `¾` too, or where words start with both of the first two.
+ * `ľ` is on the `¾` too, or where words start with both of the first two. The `»` counts only in a file without a `«`, whose
+ * closing quote may have lost the space after it.
  */
 private fun ByteArray.czechOrSlovakCodePage(): CodePage? {
     var hasSharedByte = false
@@ -36,12 +38,15 @@ private fun ByteArray.czechOrSlovakCodePage(): CodePage? {
     var hasWindowsTCaronInWord = false
     var hasLCaronInWord = false
     var hasIsoLetterInWord = false
+    var hasIsoTCaronInWord = false
+    var hasOpeningQuote = false
     var hasIsoSAtStart = false
     var hasIsoZAtStart = false
     for (index in indices) {
         val value = this[index].toInt() and 0xFF
         if (value < 0x80) continue
         val isAfterLetter = index > 0 && isLetterByte(index - 1)
+        val isBeforeLetter = index < lastIndex && isLetterByte(index + 1)
         val isBeforeSmallLetter = index < lastIndex && isSmallLetterByte(index + 1)
         val isInWord = isAfterLetter && isBeforeSmallLetter
         when (value) {
@@ -49,16 +54,18 @@ private fun ByteArray.czechOrSlovakCodePage(): CodePage? {
             0x8C, 0x8F, 0x9C, 0x9F,
             0xC2, 0xC3, 0xC6, 0xC7, 0xCA, 0xCB, 0xCE, 0xD0, 0xD1, 0xD5, 0xDB, 0xDE,
             0xE2, 0xE3, 0xE6, 0xE7, 0xEA, 0xEB, 0xEE, 0xF0, 0xF1, 0xF5, 0xFB, 0xFE, 0xFF -> return null
-            0xC0, 0xC5 -> if (isAfterLetter) hasSharedByte = true else return null
+            0xC0, 0xC5 -> if (isAfterLetter) hasSharedByte = hasSharedByte || isBeforeLetter else return null
             0xE0, 0xE5 -> if (isInWord) hasSharedByte = true else return null
-            0xE8 -> if (isAfterLetter || index < lastIndex && isLetterByte(index + 1)) hasSharedByte = true else return null
-            0xC8, 0xCC, 0xCF, 0xD2, 0xD8, 0xD9, 0xEC, 0xEF, 0xF2, 0xF8, 0xF9 -> hasSharedByte = true
+            0xE8 -> if (isAfterLetter || isBeforeLetter) hasSharedByte = hasSharedByte || isBeforeLetter else return null
+            0xC8, 0xCC, 0xCF, 0xD2, 0xD8, 0xD9, 0xEC, 0xEF, 0xF2, 0xF8, 0xF9 -> if (isBeforeLetter) hasSharedByte = true
             0xDD, 0xFD -> hasYAcute = true
             0x8A, 0x8D, 0x8E, 0x9A, 0x9D, 0x9E -> {
                 hasWindowsLetter = true
                 if (value == 0x9D && isInWord) hasWindowsTCaronInWord = true
             }
+            0xAB -> hasOpeningQuote = true
             0xB9, 0xBB, 0xBE -> when {
+                value == 0xBB && isInWord -> hasIsoTCaronInWord = true
                 isInWord -> {
                     hasIsoLetterInWord = true
                     if (value == 0xBE) hasLCaronInWord = true
@@ -69,7 +76,7 @@ private fun ByteArray.czechOrSlovakCodePage(): CodePage? {
         }
     }
     return when {
-        !hasWindowsLetter && (hasSharedByte || hasYAcute) && (hasIsoLetterInWord || hasIsoSAtStart && hasIsoZAtStart) -> CodePage.ISO_8859_2
+        !hasWindowsLetter && (hasSharedByte || hasYAcute) && (hasIsoLetterInWord || hasIsoTCaronInWord && !hasOpeningQuote || hasIsoSAtStart && hasIsoZAtStart) -> CodePage.ISO_8859_2
         hasSharedByte && (hasWindowsLetter || hasYAcute) || hasWindowsTCaronInWord || hasLCaronInWord && (hasWindowsLetter || hasYAcute) -> CodePage.WINDOWS_1250
         else -> null
     }
@@ -79,7 +86,8 @@ private fun ByteArray.czechOrSlovakCodePage(): CodePage? {
  * Whether the file is Romanian, in Windows-1250 or in ISO-8859-16, which have its letters on the same bytes (`ş` and `ţ`
  * with a cedilla in the one, with the comma the language writes now in the other). Two of its `ă`, `ţ`, `ş`, and `î` are
  * needed, on the bytes of `ã`, `þ`, `º`, and `î`, of which no Western language has two: a `º` counts only before a letter and
- * not after a digit, since Portuguese and Spanish have it at the end of a number ("1º").
+ * not after a digit, a chord's root, or a lone `n`, since Portuguese and Spanish have it at the end of a number ("1º", "nº")
+ * and in a diminished chord ("Bºm7").
  */
 private fun ByteArray.isRomanian(): Boolean {
     var hasABreve = false
@@ -94,7 +102,7 @@ private fun ByteArray.isRomanian(): Boolean {
             0xE3 -> hasABreve = true
             0xFE -> hasTCedilla = true
             0xCE, 0xEE -> hasICircumflex = true
-            0xBA -> if (index < lastIndex && isSmallLetterByte(index + 1) && !isDigitByte(index - 1)) hasSCedilla = true
+            0xBA -> if (index < lastIndex && isSmallLetterByte(index + 1) && !isDigitByte(index - 1) && !isAfterChordOrNumero(index)) hasSCedilla = true
         }
     }
     return listOf(hasABreve, hasTCedilla, hasSCedilla, hasICircumflex).count { it } >= 2
@@ -158,5 +166,9 @@ private fun ByteArray.isSmallLetterByte(index: Int): Boolean {
     val value = this[index].toInt() and 0xFF
     return value in 0x61..0x7A || (value >= 0xE0 && value != 0xF7)
 }
+
+/** Whether the byte at [index] stands right after a chord's root (`Bºm`, `F#ºadd9`) or the `n` of a number (`nºum`), alone before it. */
+private fun ByteArray.isAfterChordOrNumero(index: Int) = index > 0 &&
+    (this[index - 1] == '#'.code.toByte() || this[index - 1].toInt().toChar() in "ABCDEFGNn" && (index < 2 || !isLetterByte(index - 2)))
 
 private fun ByteArray.isDigitByte(index: Int) = index >= 0 && this[index] in '0'.code..'9'.code
