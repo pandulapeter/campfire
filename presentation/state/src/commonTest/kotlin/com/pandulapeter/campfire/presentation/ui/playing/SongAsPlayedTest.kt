@@ -75,6 +75,8 @@ class SongAsPlayedTest {
         assertEquals(2, withCapo.semitones)
         assertEquals(2, withCapo.transposition)
         assertNull(withCapo.capo)
+        // Nor does one that happens to cancel the transposition leave nothing to write.
+        assertEquals(-2, saved(playback(transposition = -2, capo = 4))?.semitones)
     }
 
     @Test

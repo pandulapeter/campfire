@@ -30,7 +30,7 @@ import com.pandulapeter.campfire.presentation.mapper.toPreferFlats
  * @param capo The `{capo}` to write, none for 0; null where the file's own is the one played.
  * @param tempo The `{tempo}` to write; null where the file's own is the one played.
  * @param transposition The reader's own transposition, which names the change alongside [capo] and [tempo] as the song's
- *   steppers do; it is not [semitones], which a capo moved too.
+ *   steppers do; it is not [semitones], which a capo moved too. 0 where the chords stay as the file has them.
  * @param preferFlats The reader's accidentals, as the PDF spells the chords with them; null to follow the song.
  */
 data class SongAsPlayed(
@@ -108,7 +108,12 @@ data class SongAsPlayed(
 fun songAsPlayedOf(playback: SongPlayback, preferences: UserPreferences?, isKeyShown: Boolean = false): SongAsPlayed? {
     val areChordsShown = preferences?.areChordsEnabled != false
     val capo = if (areChordsShown && playback.isCapoShownFor(preferences)) playback.capo.fret else playback.capo.songFret
-    val semitones = if (areChordsShown || isKeyShown) wrapTransposition(playback.soundingTransposition - capo) else 0
+    val areChordsMoved = areChordsShown || isKeyShown
+    return songAsPlayedOf(playback, preferences, capo = capo, semitones = if (areChordsMoved) wrapTransposition(playback.soundingTransposition - capo) else 0, areChordsMoved = areChordsMoved)
+}
+
+private fun songAsPlayedOf(playback: SongPlayback, preferences: UserPreferences?, capo: Int, semitones: Int, areChordsMoved: Boolean): SongAsPlayed? {
+    val areChordsShown = preferences?.areChordsEnabled != false
     val writtenCapo = capo.takeIf { areChordsShown && it != playback.capo.songFret }
     val tempo = playback.tempo.takeUnless { it.isDefault || preferences?.isMetronomeEnabled == false }?.bpm
     return if (semitones == 0 && writtenCapo == null && tempo == null) {
@@ -118,7 +123,7 @@ fun songAsPlayedOf(playback: SongPlayback, preferences: UserPreferences?, isKeyS
             semitones = semitones,
             capo = writtenCapo,
             tempo = tempo,
-            transposition = playback.transposition,
+            transposition = if (areChordsMoved) playback.transposition else 0,
             preferFlats = preferences?.chordSpelling?.accidentals?.toPreferFlats(),
         )
     }
@@ -146,12 +151,15 @@ enum class SongSavePart {
  * a capo override nobody is shown stays, and goes on raising the song as it did.
  */
 fun songSaveOf(playback: SongPlayback, preferences: UserPreferences?, part: SongSavePart, isKeyShown: Boolean): SongAsPlayed? {
-    val asPlayed = songAsPlayedOf(playback, preferences, isKeyShown) ?: return null
-    val written = if (preferences?.areChordsEnabled == false && isKeyShown) asPlayed.copy(semitones = wrapTransposition(playback.transposition)) else asPlayed
+    val written = if (preferences?.areChordsEnabled == false && isKeyShown) {
+        songAsPlayedOf(playback, preferences, capo = playback.capo.songFret, semitones = wrapTransposition(playback.transposition), areChordsMoved = true)
+    } else {
+        songAsPlayedOf(playback, preferences, isKeyShown)
+    }
     return when (part) {
-        SongSavePart.TEMPO -> written.tempoAlone()
-        SongSavePart.PLAYING -> written.withoutTempo()
-        SongSavePart.EVERYTHING -> written.takeIf { it.semitones != 0 || it.capo != null || it.tempo != null }
+        SongSavePart.TEMPO -> written?.tempoAlone()
+        SongSavePart.PLAYING -> written?.withoutTempo()
+        SongSavePart.EVERYTHING -> written?.takeIf { it.semitones != 0 || it.capo != null || it.tempo != null }
     }
 }
 

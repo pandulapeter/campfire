@@ -279,6 +279,21 @@ class PlayingOverridesTest {
     }
 
     @Test
+    fun `a tempo moved into the file with the chords switched off leaves the transposition`() = runTest {
+        val overrides = overrides()
+        overrides.stepTransposition(SONG, null, 2)
+        overrides.setTempo(SONG, null, 130)
+        settle()
+        preferences.value = preferences.value.copy(areChordsEnabled = false)
+        settle()
+        overrides.saveIntoSong(SONG, null, SongSavePart.EVERYTHING)
+        settle()
+        assertEquals("{title: Song}\n{tempo: 130}\n[G]One\n", songText)
+        assertEquals(mapOf(SONG to 2), preferences.value.transpositions)
+        assertEquals(emptyMap(), preferences.value.tempos)
+    }
+
+    @Test
     fun `pressed twice the chords move once`() = runTest {
         val overrides = overrides()
         overrides.stepTransposition(SONG, null, 2)
