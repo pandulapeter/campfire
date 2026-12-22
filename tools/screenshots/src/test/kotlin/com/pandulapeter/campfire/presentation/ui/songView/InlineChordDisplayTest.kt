@@ -9,28 +9,41 @@
  */
 package com.pandulapeter.campfire.presentation.ui.songView
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.font.FontWeight
+import com.pandulapeter.campfire.metronome.api.Metronome
+import com.pandulapeter.campfire.metronome.api.model.MetronomePlayback
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.preferences_page_song
+import com.pandulapeter.campfire.presentation.resources.song_details_backing_play_from_start
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords_inline
 import com.pandulapeter.campfire.presentation.resources.settings_show_chords
 import com.pandulapeter.campfire.presentation.resources.songs
 import com.pandulapeter.campfire.screenshots.AppTestScope
+import com.pandulapeter.campfire.screenshots.SilentMetronome
 import com.pandulapeter.campfire.screenshots.openSettingsTab
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
+import org.koin.mp.KoinPlatform
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -40,12 +53,51 @@ internal class InlineChordDisplayTest {
     fun `Show chords inline renders bracketed chords as visible lyric text when switched on`() = runAppTest(
         libraryFiles = mapOf(SONG_PATH to SONG_TEXT.encodeToByteArray()),
     ) {
-        openSettingsTab(string(Res.string.preferences_page_song))
-        tap(inlineSwitch())
-        tapSongsTab()
-        tap(hasText(TITLE) and hasClickAction())
+        openInlineSong(title = TITLE)
 
         waitForText(INLINE_LINE)
+    }
+
+    @Test
+    fun `inline chords are styled as chords and preserve lyric formatting`() = runAppTest(
+        libraryFiles = mapOf(FORMATTED_SONG_PATH to FORMATTED_SONG_TEXT.encodeToByteArray()),
+    ) {
+        openInlineSong(title = FORMATTED_TITLE)
+
+        val text = onNode(hasText(FORMATTED_INLINE_LINE), useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsProperties.Text]
+            .single()
+        val spansByText = text.spanStyles.groupBy { text.text.substring(it.start, it.end) }
+        val firstChord = spansByText.getValue("[G]").first().item
+        assertEquals(FontWeight.Bold, firstChord.fontWeight)
+        assertTrue(firstChord.color != Color.Unspecified, "The inline chord has no chord color.")
+        assertTrue(spansByText.getValue("Amazing").any { it.item.fontWeight == FontWeight.Bold }, "The bold lyric formatting was not kept.")
+    }
+
+    @Test
+    fun `inline chord lines keep sung-word highlighting while backing plays`() = runAppTest(
+        libraryFiles = mapOf(BACKING_SONG_PATH to BACKING_SONG_TEXT.encodeToByteArray()),
+    ) {
+        openInlineSong(title = BACKING_TITLE)
+        val unlit = inlineLinePixels()
+        tap(hasContentDescription(string(Res.string.song_details_backing_play_from_start)) and hasClickAction())
+        val metronome = KoinPlatform.getKoin().get<Metronome>() as SilentMetronome
+        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { metronome.playback.value is MetronomePlayback.Playing }
+        metronome.beat(beatIndex = 0, accompanimentBar = 0)
+        mainClock.advanceTimeBy(1_000)
+
+        assertNotEquals(unlit, inlineLinePixels(), "The inline chord line was not highlighted as the backing played it.")
+    }
+
+    @Test
+    fun `inline chord lines measure like lyric lines instead of above-lyrics chorded lines`() = runAppTest(
+        libraryFiles = mapOf(MEASUREMENT_SONG_PATH to MEASUREMENT_SONG_TEXT.encodeToByteArray()),
+    ) {
+        openInlineSong(title = MEASUREMENT_TITLE)
+
+        val inlineHeight = onNode(hasText(INLINE_LINE), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.height
+        val lyricHeight = onNode(hasText(PLAIN_LINE), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.height
+        assertTrue(inlineHeight <= lyricHeight * 1.2f, "The inline chord line is still measured taller than a plain lyric line.")
     }
 
     @Test
@@ -87,6 +139,20 @@ internal class InlineChordDisplayTest {
 
     private fun AppTestScope.inlineSwitch(): SemanticsMatcher = hasText(string(Res.string.settings_show_chords_inline)) and isToggleable()
 
+    private fun AppTestScope.openInlineSong(title: String) {
+        openSettingsTab(string(Res.string.preferences_page_song))
+        tap(inlineSwitch())
+        tapSongsTab()
+        tap(hasText(title) and hasClickAction())
+    }
+
+    private fun AppTestScope.inlineLinePixels(): List<Int> {
+        val line = onNode(hasText(INLINE_LINE), useUnmergedTree = true)
+        line.performScrollTo()
+        val pixels = line.captureToImage().toPixelMap()
+        return List(pixels.width * pixels.height) { pixels.buffer[it] }
+    }
+
     private fun AppTestScope.tapSongsTab() {
         onNode(hasText(string(Res.string.songs)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
             .performTouchInput { click() }
@@ -103,4 +169,28 @@ private const val FILE_NAME = "campfire_tests-inline_chord_test.cho"
 private const val SONG_PATH = "songs/$FILE_NAME"
 private const val INLINE_LINE = "[G]Amazing [D]grace"
 private const val SONG_TEXT = "{title: $TITLE}\n$INLINE_LINE\n"
+private const val FORMATTED_TITLE = "Formatted inline chord test"
+private const val FORMATTED_SONG_PATH = "songs/campfire_tests-formatted_inline_chord_test.cho"
+private const val FORMATTED_INLINE_LINE = "[G]Amazing [D]grace"
+private const val FORMATTED_SONG_TEXT = "{title: $FORMATTED_TITLE}\n[G]<b>Amazing</b> [D]grace\n"
+private const val BACKING_TITLE = "Inline backing test"
+private const val BACKING_SONG_PATH = "songs/campfire_tests-inline_backing_test.cho"
+private const val BACKING_SONG_TEXT = "{title: $BACKING_TITLE}\n" +
+    "{x_campfire_style: Test}\n" +
+    "{x_campfire_start_of_style: label=\"Test\" time=\"4/4\"}\n" +
+    "{x_campfire_track: kick: x . . .}\n" +
+    "{x_campfire_end_of_style}\n\n" +
+    "{start_of_grid: Verse}\n" +
+    "{x_campfire_style: Test}\n" +
+    "{x_campfire_hidden}\n" +
+    "| G . . . | D . . . |\n" +
+    "{end_of_grid}\n\n" +
+    "{start_of_verse}\n" +
+    "{x_campfire_over: Verse}\n" +
+    "$INLINE_LINE\n" +
+    "{end_of_verse}\n"
+private const val MEASUREMENT_TITLE = "Inline measurement test"
+private const val MEASUREMENT_SONG_PATH = "songs/campfire_tests-inline_measurement_test.cho"
+private const val PLAIN_LINE = "Amazing grace"
+private const val MEASUREMENT_SONG_TEXT = "{title: $MEASUREMENT_TITLE}\n$INLINE_LINE\n$PLAIN_LINE\n"
 private const val TIMEOUT_MILLIS = 10_000L
