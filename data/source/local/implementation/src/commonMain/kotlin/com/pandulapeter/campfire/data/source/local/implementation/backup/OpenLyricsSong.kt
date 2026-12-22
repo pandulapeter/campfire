@@ -139,7 +139,8 @@ internal object OpenLyricsSong {
     }
 
     /**
-     * Writes the mixed content of a `<lines>`: the whitespace of the file is its layout, so only a `<br/>` ends a line.
+     * Writes the mixed content of a `<lines>`: the whitespace of the file is its layout, so only a `<br/>` ends a line,
+     * or the end of the `<line>` each one had up to version 0.7.
      * A chord is set where its element starts, whether or not it wraps the words it is played over.
      */
     private class LineWriter {
@@ -154,6 +155,10 @@ internal object OpenLyricsSong {
                     if (!character.isWhitespace()) lyric.append(character) else if (lyric.isNotEmpty() && !lyric.endsWith(' ')) lyric.append(' ')
                 }
                 "br" -> endLine()
+                "line" -> {
+                    node.children.forEach(::write)
+                    endLine()
+                }
                 "comment" -> ForeignSongHeader.headerValue(node.text)?.let { comments += "{comment: $it}" }
                 "chord" -> {
                     // Several chords over one syllable are nested, the innermost played first.

@@ -37,6 +37,13 @@ class OpenLyricsSongTest {
     private fun verseOf(lines: String) = body(verse(lines)).removeSurrounding("{start_of_verse: Verse 1}\n", "\n{end_of_verse}")
 
     @Test
+    fun `the lines of an older document stay apart with or without space between them`() {
+        val expected = "[G]One line\nTwo [D]lines"
+        assertEquals(expected, verseOf("<line><chord name=\"G\"/>One line</line><line>Two <chord name=\"D\"/>lines</line>"))
+        assertEquals(expected, verseOf("\n  <line><chord name=\"G\"/>One line</line>\n  <line>Two <chord name=\"D\"/>lines</line>\n"))
+    }
+
+    @Test
     fun `the properties become the header`() {
         val properties = """
             <copyright>2026 Nobody</copyright><key>D</key><tempo type="bpm">96</tempo><timeSignature>3/4</timeSignature>
