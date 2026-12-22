@@ -148,15 +148,25 @@ internal object OnSongFile {
 
     /**
      * The songs of [text], which the export of a set into one file parts by a line of three dashes. A song may draw such a
-     * line itself, so the lines part songs only where one of them has a header right under it: a title with a label below.
+     * line itself, so the lines part songs only where one of them has a header right under it, a title with a label below,
+     * and even there not over a line that is no title: a section's name, or chords.
      */
     private fun songsOf(text: String): List<String> {
         val parts = mutableListOf(mutableListOf<String>())
         text.replace("\r\n", "\n").replace('\r', '\n').lineSequence().forEach { line -> if (line.trimEnd() == SONG_SEPARATOR) parts += mutableListOf<String>() else parts.last() += line }
-        val isSet = parts.drop(1).any { part ->
-            part.firstOrNull()?.isLabelled() == false && part.drop(1).takeWhile { it.isNotBlank() }.take(2).any { it.isLabelled() }
-        }
-        return if (isSet) parts.map { it.joinToString("\n") }.filter { it.isNotBlank() }.ifEmpty { listOf(text) } else listOf(text)
+        if (parts.drop(1).none(::hasHeader)) return listOf(text)
+        val songs = mutableListOf(parts.first())
+        parts.drop(1).forEach { part -> if (hasHeader(part) || !isInsideSong(part)) songs += part else songs.last() += listOf(SONG_SEPARATOR) + part }
+        return songs.map { it.joinToString("\n") }.filter { it.isNotBlank() }.ifEmpty { listOf(text) }
+    }
+
+    private fun hasHeader(part: List<String>) =
+        part.firstOrNull()?.isLabelled() == false && part.drop(1).takeWhile { it.isNotBlank() }.take(2).any { it.isLabelled() }
+
+    /** Whether [part] starts with what no title is; a single chord's name may be one ("Am"). */
+    private fun isInsideSong(part: List<String>): Boolean {
+        val first = part.firstOrNull { it.isNotBlank() }?.trim() ?: return false
+        return '[' in first || ChordSheetSectionLabels.headingOf(first, startsParagraph = false) != null || ' ' in first && ChordSheetConverter.isChordLine(first)
     }
 
     /** Whether this line may be the words under a chord row, or another row, and not the header's or a heading's. */

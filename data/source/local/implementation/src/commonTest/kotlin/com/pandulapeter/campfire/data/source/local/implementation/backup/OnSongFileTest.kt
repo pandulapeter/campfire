@@ -101,6 +101,16 @@ class OnSongFileTest {
     }
 
     @Test
+    fun `a line of dashes inside a song of a set does not part that song`() {
+        val songs = ChordProSplitter.split(
+            read("Riverlight\nKey: G\n\n$SHEET\n\n---\n\nChorus:\n$SHEET\n\n---\n[C]Carry me\n\n---\n$SHEET\n\n---\nWeir Song\nNobody\nKey: D\n\n$SHEET\n\n---\nLast Boat\n\n$SHEET"),
+        )
+
+        assertEquals(listOf("Riverlight", "Weir Song", "Last Boat"), songs.map { ChordProParser.parseMetadata(it).title })
+        assertTrue("[C]Carry me" in songs.first() && "{start_of_chorus: Chorus}" in songs.first(), songs.first())
+    }
+
+    @Test
     fun `a line of dashes inside a song does not part it`() {
         val text = read("Riverlight\nKey: G\n\n$SHEET\n\n---\nChorus:\n$SHEET\n\n---\nKey: A\n$SHEET")
 
