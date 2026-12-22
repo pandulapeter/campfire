@@ -48,7 +48,7 @@ Czytanie
 • Przewracaj stronę lub kolumnę dotknięciem, klawiszem albo pedałem Bluetooth i docieraj do każdej linijki samymi strzałkami
 • Albo jedna kolumna przewijana sama w tempie piosenki
 • Melodie ABC rysowane jako nuty
-• Obrazy na stronach piosenki, na przykład zdjęcie nut
+• Obrazy na stronach piosenki, np. zdjęcie nut
 • Regulowany rozmiar tekstu, zwijane sekcje, okładki i linki do nagrań
 • Widok „Tylko tekst” dla wokalistów
 • Tryb tylko do odczytu: przypadkowe dotknięcie nie zmieni piosenki na scenie
@@ -63,16 +63,16 @@ Akordy i skale
 Tuner
 • Strój gitarę, bas, ukulele, skrzypce, mandolinę lub banjo struna po strunie, w wielu strojach, albo dowolny instrument chromatycznie
 • Dźwięki wzorcowe do strojenia ze słuchu
-• Słucha tylko na ekranie i niczego nie zachowuje
+• Słucha tylko, gdy jest na ekranie, i niczego nie zachowuje
 
 Metronom i podkłady
-• Każda piosenka ma własne tempo, metrum i akcenty, razem ze zmianami tempa
+• Każda piosenka ma własne tempo, metrum i akcenty oraz zmiany tempa
 • Wystukiwanie tempa, podziały i pięć dźwięków
-• Błysk na każde uderzenie, a przy zablokowanym ekranie klika dalej
-• Zespół gra akordy i tabulatury piosenki lub przebieg, w edytowalnych stylach
+• Błysk na każdej mierze, a przy zablokowanym ekranie klika dalej
+• Zespół z syntezatora gra akordy i tabulatury piosenek albo progresję, w edytowalnych stylach
 
 Setlisty
-• Zagraj cały set bez przerw, a tempo zmieni się od następnego taktu lub uderzenia
+• Zagraj cały set bez przerw, a tempo zmieni się od następnego taktu lub miary
 • Każda setlista ma własną tonację, kapodaster i tempo każdej piosenki
 • Data koncertu z odliczaniem i łączny czas trwania setu
 • Po koncercie zarchiwizuj setlistę, zamiast ją usuwać
@@ -82,11 +82,11 @@ Porządkowanie i edycja
 • Zaznacz kilka piosenek, by dodać je do setlist, otagować lub wyeksportować
 • Tagi i języki zapisane w plikach piosenek, z 14 kolorami tagów
 • Okładki i szczegóły piosenek z internetu, tylko na życzenie
-• Edytuj piosenkę tak, jak wygląda, albo jako tekst ChordPro ze składnią i błędami
-• Załącz do piosenki PDF, nagranie lub wideo i otwieraj je z niej
+• Edytuj piosenkę tak, jak wygląda, albo jako tekst ChordPro z podświetloną składnią i błędami
+• Załącz PDF, nagranie lub wideo i otwieraj je z piosenki
 
 Import, eksport, udostępnianie i synchronizacja
-• Wklej, upuść lub udostępnij tekst z akordami, stronę internetową albo sam link do niej: reszta strony zostanie pominięta, a akordy da się transponować
+• Wklej, upuść lub udostępnij tekst z akordami, stronę internetową albo sam link do niej: reszta strony odpada, a akordy da się transponować
 • Importuj pliki ChordPro, tekstowe, PDF, Word i ABC, archiwa zip oraz kopie zapasowe innych aplikacji
 • Eksport do PDF gotowego do druku, z twoim formatem papieru i kolumnami
 • Udostępnij piosenkę lub setlistę jako link albo kod QR, który każdy otworzy w Campfire, zawsze aktualny
@@ -100,7 +100,7 @@ Po twojemu
 • Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski, słowacki, ukraiński, niderlandzki, grecki i perski, przełączane w aplikacji
 
 Twoje piosenki należą do ciebie
-Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera niczego osobistego: żadnych reklam ani śledzenia. Łączy się z siecią tylko na twoją prośbę, po obrazy piosenek i raz dziennie, by anonimowo sprawdzić aktualizacje. Możesz wszystko wyeksportować.
+Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera danych osobowych: bez reklam i śledzenia. Łączy się z siecią tylko na twoją prośbę, po obrazy piosenek i raz dziennie, by anonimowo sprawdzić aktualizacje. Możesz wszystko wyeksportować.
 
 Campfire jest open source na licencji Mozilla Public License 2.0.
 ```

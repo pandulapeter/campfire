@@ -63,14 +63,14 @@ Tuner
 Metronom
 • Każda piosenka ma własne tempo, metrum i akcenty, a metronom podąża za zapisanymi w niej zmianami tempa
 • Wystukiwanie tempa, akcenty, podziały i pięć dźwięków: klik, woodblock, bip, hi-hat i cowbell
-• Błysk na każde uderzenie, a gdy korzystasz z innych aplikacji, klika dalej
+• Błysk na każdej mierze, a gdy korzystasz z innych aplikacji, klika dalej
 
 Podkłady
-• Syntezowany zespół z perkusją, basem, klawiszami i nie tylko gra akordy, tabulatury i melodie ABC piosenki z jej strony, sekcja po sekcji
-• Ekran Podkład do grania nad przebiegiem, takim jak 12-taktowy blues, w stylach, które edytujesz krok po kroku i zapisujesz
+• Zespół z syntezatora (perkusja, bas, klawisze i nie tylko) gra akordy, tabulatury i melodie ABC piosenki z jej strony, sekcja po sekcji
+• Ekran Podkład do jamowania na progresji akordów, takiej jak 12-taktowy blues, w stylach, które edytujesz krok po kroku i zapisujesz
 
 Setlisty
-• Ułóż piosenki w kolejności i zagraj cały set bez przerw, a tempo zmieni się od następnego taktu lub uderzenia
+• Ułóż piosenki w kolejności i zagraj cały set bez przerw, a tempo zmieni się od następnego taktu lub miary
 • Każda setlista pamięta własną tonację, kapodaster i tempo każdej piosenki
 • Nadaj koncertowi datę, śledź odliczanie i łączny czas trwania setu
 • Po koncercie zarchiwizuj setlistę, zamiast ją usuwać
@@ -102,7 +102,7 @@ Po twojemu
 • Angielski, węgierski, rumuński, niemiecki, hiszpański, francuski, włoski, hebrajski, portugalski, polski, czeski, słowacki, ukraiński, niderlandzki, grecki i perski, do przełączenia w aplikacji
 
 Twoje piosenki należą do ciebie
-Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na twoim urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera niczego osobistego: żadnych reklam ani śledzenia. Łączy się z internetem tylko raz dziennie, by anonimowo sprawdzić aktualizacje, i wtedy, gdy o to prosisz: by synchronizować i udostępniać przez twojego Dropboxa albo twój Dysk Google, bez żadnego serwera pośrodku, by otworzyć udostępniony link, by pobrać okładki, szczegóły piosenek oraz obrazy, do których linkują piosenki, i by odczytać na twoim urządzeniu stronę internetową, której link wklejasz. W każdej chwili możesz wszystko wyeksportować.
+Twoja biblioteka to folder zwykłych plików tekstowych ChordPro na twoim urządzeniu. Campfire działa offline, nie wymaga konta i nie zbiera żadnych danych osobowych: bez reklam i bez śledzenia. Łączy się z internetem tylko raz dziennie, by anonimowo sprawdzić aktualizacje, i wtedy, gdy o to prosisz: by synchronizować i udostępniać przez twojego Dropboxa albo twój Dysk Google, bez żadnego serwera pośrodku, by otworzyć udostępniony link, by pobrać okładki, szczegóły piosenek oraz obrazy, do których linkują piosenki, i by odczytać na twoim urządzeniu stronę internetową, której link wklejasz. W każdej chwili możesz wszystko wyeksportować.
 
 Campfire jest open source na licencji Mozilla Public License 2.0.
 ```
@@ -140,7 +140,7 @@ Setlisty z własną tonacją, kapodastrem i tempem każdej piosenki, datą konce
 Zaznacz kilka piosenek naraz, by dodać je do setlist, otagować, ustawić ich języki lub wyeksportować
 ```
 ```
-Podkłady: syntezowany zespół gra akordy, tabulatury i melodie ABC piosenki, a ekran Podkład gra nad przebiegami, takimi jak 12-taktowy blues
+Podkłady: zespół z syntezatora gra akordy, tabulatury i melodie ABC piosenki, a na ekranie Podkład jamujesz na progresjach, takich jak 12-taktowy blues
 ```
 ```
 Obrazy na stronach piosenki, na przykład zdjęcie nut, oraz załączone do niej pliki PDF, nagrania lub wideo
