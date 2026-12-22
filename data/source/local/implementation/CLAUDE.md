@@ -151,8 +151,8 @@ each reader's KDoc.
   read only for a song the database holds no text of, and the rest go unreported. A database that cannot be read, or
   whose write-ahead log cannot, refuses the archive: an older or shorter library would pass for the whole one.
 - JSON is bounded in depth and tokens before parsing (deeper overflows the parser's stack, more builds a tree past the
-  heap) and when walked; its sets become no setlists. JustChords' `.justchords` is read as JSON by its name,
-  never sniffed.
+  heap) and when walked. The sets of an app read only by its JSON's shape (`JsonSongs`) become no setlists. JustChords'
+  `.justchords` is read as JSON by its name, never sniffed.
 - OpenSong's `.` chord rows are set over their lyric rows as marked, nothing re-guessed. An OpenSong set item the
   archive lacks points at its name within the set, with its title for the domain to find.
 - OpenLyrics: the first section's language is the song and every other version follows it whole, labelled, never verse by
