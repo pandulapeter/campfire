@@ -59,6 +59,19 @@ class JsonSongsTest {
     }
 
     @Test
+    fun `a text with bracketed headings keeps its other lines as they are`() {
+        val lines = "# A remark\\n[Coro]\\n[Do]Down by the [Fa]river\\n\\n[Sol]Carry me [La]over\\n\\n[*softly]Water [N.C.]"
+        val text = texts("""[{"title": "Riverlight", "content": "$lines"}]""").single()
+        assertEquals(
+            "{title: Riverlight}\n# A remark\n{start_of_chorus: Coro}\n[Do]Down by the [Fa]river\n\n[Sol]Carry me [La]over\n\n[*softly]Water [N.C.]\n{end_of_chorus}",
+            text.trim(),
+        )
+
+        val sectioned = "{start_of_chorus}\\n[Chorus]\\n[G]Down by the [D]river\\n{end_of_chorus}"
+        assertEquals(1, Regex("end_of_chorus").findAll(texts("""[{"title": "Riverlight", "content": "$sectioned"}]""").single()).count())
+    }
+
+    @Test
     fun `a content of prose with a title yields nothing`() {
         assertEquals(emptyList(), JsonSongs.read("""{"title": "Notes", "content": "Buy milk.\nCall the plumber about the sink."}"""))
     }

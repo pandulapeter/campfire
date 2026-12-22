@@ -105,12 +105,13 @@ internal object JsonSongs {
 
         /**
          * [content] with the bracketed headings of a text that sets its chords inline (`[Chorus]` over `[G]Down by`) made
-         * sections: the converter leaves such a text as it is, taking it for ChordPro, where a heading would be a chord.
+         * sections: the converter leaves such a text as it is, taking it for ChordPro, where a heading would be a chord. It is
+         * ChordPro but for them, so every other line of it stays as written, and so does a text that opens a section itself.
          */
         private fun withSections(content: String): String {
             val lines = content.lines()
             val hasHeading = lines.any { it.trimStart().startsWith('[') && ChordSheetSectionLabels.headingOf(it, startsParagraph = true) != null }
-            return if (hasHeading && ChordSheetConverter.isChordPro(content)) ForeignSongBody.chordProOf(lines) else content
+            return if (hasHeading && ChordSheetConverter.isChordPro(content) && lines.none(SECTION_DIRECTIVE::containsMatchIn)) ForeignSongBody.withSections(content) else content
         }
 
         /** The first multi-line text that is a chord sheet, under the keys a song's text is usually kept under first. */
@@ -145,6 +146,9 @@ internal object JsonSongs {
             else -> emptyList()
         }
     }
+
+    /** The start of a section or an environment, long or short (`{start_of_chorus}`, `{soc}`). */
+    private val SECTION_DIRECTIVE = Regex("""^\s*\{\s*(?:start_of_|so[a-z]\b)""", RegexOption.IGNORE_CASE)
 
     private val CONTENT_KEYS = listOf("content", "lyrics", "text", "body", "chordpro", "chords", "sheet")
     private val TITLE_KEYS = listOf("title", "name", "song", "songTitle", "songName")

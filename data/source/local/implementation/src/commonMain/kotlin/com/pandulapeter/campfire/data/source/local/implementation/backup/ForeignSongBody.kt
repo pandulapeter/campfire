@@ -90,6 +90,9 @@ internal object ForeignSongBody {
         return written.joinToString("\n\n")
     }
 
+    /** ChordPro [text] with every heading among its lines opening its section, and every other line as it is. */
+    fun withSections(text: String): String = withSections(text.lines().joinToString("\n").split(PARAGRAPH_BREAK), write = { it })
+
     /**
      * [paragraphs] with every heading among their lines opening its section, which lasts until the next heading, or
      * written as a comment where it names no kind of section ChordPro has or has nothing under it: the section played
