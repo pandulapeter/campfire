@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.data.source.local.implementation.backup
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProSplitter
+import com.pandulapeter.campfire.testing.assertTakesTimeInProportion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -300,6 +301,11 @@ class OnSongFileTest {
         assertEquals(null, ChordProParser.parseMetadata(song.text).capo)
         assertTrue("{key: G}\n{comment: Capo 2}" in song.text && "[G]Down by the [D]river" in song.text, song.text)
         assertEquals(0, song.capo)
+    }
+
+    @Test
+    fun `a header of nothing but labels of its own is read in time in proportion to it`() {
+        assertTakesTimeInProportion(wholeSize = 64_000, inputOf = { size -> "Riverlight\nKey: G\n" + "Mood: calm\n".repeat(size) + "\n[G]Down by the [D]river" }) { read(it) }
     }
 
     private fun details(

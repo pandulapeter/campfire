@@ -72,6 +72,7 @@ internal object OnSongFile {
         val bare = mutableListOf<String>()
         val directives = mutableListOf<String>()
         val remarks = mutableListOf<String>()
+        val lastUnlabelled = lines.asSequence().takeWhile { it.isNotBlank() }.indexOfLast { !it.isLabelled() && !OWN_LABEL.matches(it.trim()) }
         var bodyStart = lines.size
         for ((index, line) in lines.withIndex()) {
             if (line.isBlank()) {
@@ -89,7 +90,7 @@ internal object OnSongFile {
                 continue
             }
             // A label of the player's own is one of the header's while only labels follow it: a lyric or a heading may hold a colon too.
-            if (labelled.isNotEmpty() && lines.subList(index, lines.size).takeWhile { it.isNotBlank() }.all { it.isLabelled() || OWN_LABEL.matches(it.trim()) }) {
+            if (labelled.isNotEmpty() && index > lastUnlabelled) {
                 remarks += line
                 continue
             }
