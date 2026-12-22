@@ -171,9 +171,9 @@
         <item quantity="other">%1$d dokumentov neobsahuje text, ktorý Campfire dokáže prečítať (skeny, chránené PDF alebo starý formát Wordu).</item>
     </plurals>
     <plurals name="import_sheet_music_documents">
-        <item quantity="one">Jeden dokument obsahuje notový zápis, ktorý Campfire nedokáže z PDF prečítať. Exportuj ho ako MusicXML z aplikácie, v ktorej vznikol, a importuj ten.</item>
-        <item quantity="few">%1$d dokumenty obsahujú notový zápis, ktorý Campfire nedokáže z PDF prečítať. Exportuj ich ako MusicXML z aplikácie, v ktorej vznikli, a importuj tie.</item>
-        <item quantity="other">%1$d dokumentov obsahuje notový zápis, ktorý Campfire nedokáže z PDF prečítať. Exportuj ich ako MusicXML z aplikácie, v ktorej vznikli, a importuj tie.</item>
+        <item quantity="one">Jeden dokument obsahuje notový zápis, ktorý Campfire nedokáže z PDF prečítať. Exportuj ho ako MusicXML z aplikácie, v ktorej vznikol, a importuj ten súbor.</item>
+        <item quantity="few">%1$d dokumenty obsahujú notový zápis, ktorý Campfire nedokáže z PDF prečítať. Exportuj ich ako MusicXML z aplikácie, v ktorej vznikli, a importuj tie súbory.</item>
+        <item quantity="other">%1$d dokumentov obsahuje notový zápis, ktorý Campfire nedokáže z PDF prečítať. Exportuj ich ako MusicXML z aplikácie, v ktorej vznikli, a importuj tie súbory.</item>
     </plurals>
     <plurals name="import_unopened_archives">
         <item quantity="one">Jeden archív sa nepodarilo otvoriť: je poškodený, neúplný alebo chránený heslom.</item>
@@ -204,12 +204,12 @@
     <plurals name="import_review_skipped">
         <item quantity="one">Jeden súbor nie je pieseň ani setlist a nedá sa importovať.</item>
         <item quantity="few">%1$d súbory nie sú piesne ani setlisty a nedajú sa importovať.</item>
-        <item quantity="other">%1$d súborov nie je pieseň ani setlist a nedá sa ich importovať.</item>
+        <item quantity="other">Nedá sa importovať %1$d súborov, ktoré nie sú piesne ani setlisty.</item>
     </plurals>
     <plurals name="import_oversized">
         <item quantity="one">Jeden súbor je príliš veľký a nedá sa importovať.</item>
         <item quantity="few">%1$d súbory sú príliš veľké a nedajú sa importovať.</item>
-        <item quantity="other">%1$d súborov je príliš veľkých a nedá sa ich importovať.</item>
+        <item quantity="other">%1$d súborov je príliš veľkých a nedajú sa importovať.</item>
     </plurals>
     <string name="import_conflicts_keep_both">Ponechať oba</string>
     <string name="import_conflicts_keep_both_description">Importovať ich vedľa súborov, s ktorými kolidujú, s číslom „_2“</string>
@@ -506,7 +506,7 @@
     <string name="songs_labels_sorted_alphabetically">Abecedne</string>
     <string name="songs_labels_sort_by_usage">Zoradiť podľa použitia</string>
     <string name="songs_labels_sort_alphabetically">Zoradiť abecedne</string>
-    <string name="songs_filters_reset">Obnoviť</string>
+    <string name="songs_filters_reset">Resetovať</string>
 
     <!-- Setlists screen -->
     <string name="setlists">Setlisty</string>
@@ -601,9 +601,9 @@
     <string name="settings_library_delete_prompt">Na potvrdenie napíš %1$s</string>
     <string name="settings_library_storage">Úložisko</string>
     <string name="settings_library_storage_granted">Prehliadač súhlasil, že knižnicu uchová, kým nevymažeš údaje tohto webu.</string>
-    <string name="settings_library_storage_best_effort">Prehliadač knižnicu uchováva, ale zatiaľ nesľúbil, že ju nevymaže, keď v zariadení dôjde miesto. Pridanie tejto stránky medzi záložky alebo jej pravidelné používanie to sľúbenie zvyčajne zabezpečí; dovtedy uchová kópiu inde export alebo synchronizácia.</string>
+    <string name="settings_library_storage_best_effort">Prehliadač knižnicu uchováva, ale zatiaľ nesľúbil, že ju nevymaže, keď v zariadení dôjde miesto. Pridanie tejto stránky medzi záložky alebo jej pravidelné používanie tento sľub zvyčajne zabezpečí; dovtedy uchová kópiu inde export alebo synchronizácia.</string>
     <string name="settings_library_storage_offline_granted">Campfire sa v tomto prehliadači otvorí aj bez pripojenia na internet. Prehliadač súhlasil, že aplikáciu aj knižnicu uchová, kým nevymažeš údaje tohto webu.</string>
-    <string name="settings_library_storage_offline_best_effort">Campfire sa v tomto prehliadači otvorí aj bez pripojenia na internet. Prehliadač aplikáciu aj knižnicu uchováva, ale zatiaľ nesľúbil, že ich nevymaže, keď v zariadení dôjde miesto. Pridanie tejto stránky medzi záložky alebo jej pravidelné používanie to sľúbenie zvyčajne zabezpečí; dovtedy uchová kópiu knižnice inde export alebo synchronizácia.</string>
+    <string name="settings_library_storage_offline_best_effort">Campfire sa v tomto prehliadači otvorí aj bez pripojenia na internet. Prehliadač aplikáciu aj knižnicu uchováva, ale zatiaľ nesľúbil, že ich nevymaže, keď v zariadení dôjde miesto. Pridanie tejto stránky medzi záložky alebo jej pravidelné používanie tento sľub zvyčajne zabezpečí; dovtedy uchová kópiu knižnice inde export alebo synchronizácia.</string>
     <string name="settings_library_storage_online_only">Campfire sa nepodarilo uložiť v tomto prehliadači, takže na jeho otvorenie je potrebné pripojenie na internet.</string>
     <string name="settings_import">Importovať piesne, dokumenty alebo archívy zip…</string>
     <string name="settings_export_all">Exportovať knižnicu ako zip</string>
@@ -635,7 +635,7 @@
     <string name="settings_capo_keeps_key_description">Kapodaster nasadený na pieseň mení len hmaty a pieseň zostáva vo svojej tónine. Kapodaster zapísaný v súbore piesne jej tóninu naďalej určuje.</string>
     <string name="settings_metronome_description">Karta Metronóm a klikanie na obrazovke piesne spolu s tempom a taktom každej piesne</string>
     <string name="settings_tuner_description">Karta Ladička a mikrofón, cez ktorý počúva</string>
-    <string name="settings_scales_description">Karta Stupnice: všetky stupnice a módy, ktoré aplikácia pozná, zakreslené na tvojom nástroji</string>
+    <string name="settings_scales_description">Karta Stupnice: všetky stupnice a modusy, ktoré aplikácia pozná, zakreslené na tvojom nástroji</string>
     <string name="settings_chord_library_description">Karta Akordy: všetky akordy, ktoré aplikácia pozná, zakreslené na tvojom nástroji</string>
     <string name="settings_scale_suggestions">Návrhy stupníc</string>
     <string name="settings_scale_suggestions_description">Ukazuje stupnice, ktoré sa hodia ku každej časti piesne, a na karte akordu stupnice, ktoré sa hodia k nemu.</string>
@@ -708,9 +708,9 @@
     <string name="settings_notation_roman">Rímske číslice</string>
     <string name="settings_notation_roman_description">I IV V vi, počítané od tóniny piesne: veľké písmená pre durové akordy, malé pre molové. Pieseň bez uvedenej tóniny sa počíta od tóniny, ktorú naznačujú jej akordy, a editor vždy používa písmená.</string>
     <string name="settings_notation_sargam">Sargam</string>
-    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, počítané od tóniny piesne, ktorej základným tónom je Sa: komal (znížené) svary malými písmenami (re, ga, dha, ni), tivra Ma ako Ma♯. Pieseň bez uvedenej tóniny sa počíta od tóniny, ktorú naznačujú jej akordy, a editor vždy používa písmená.</string>
+    <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, počítané od tóniny piesne, ktorej základným tónom je Sa: komal (znížené) tóny malými písmenami (re, ga, dha, ni), tivra Ma ako Ma♯. Pieseň bez uvedenej tóniny sa počíta od tóniny, ktorú naznačujú jej akordy, a editor vždy používa písmená.</string>
     <string name="settings_accidentals">Posuvky</string>
-    <string name="settings_accidentals_description">Či sa akord na čiernej klávese zapisuje s bé (%1$s), alebo s krížikom (%2$s). Pri voľbe „Pôvodné“ vyberie Campfire to, čo zodpovedá tónine piesne.</string>
+    <string name="settings_accidentals_description">Či sa akord na čiernom klávese zapisuje s bé (%1$s), alebo s krížikom (%2$s). Pri voľbe „Pôvodné“ vyberie Campfire to, čo zodpovedá tónine piesne.</string>
     <string name="settings_accidentals_original">Pôvodné</string>
     <string name="settings_accidentals_flats">Bé (♭)</string>
     <string name="settings_accidentals_sharps">Krížiky (♯)</string>
@@ -828,7 +828,7 @@
     <string name="open_source_licenses_show">Zobraziť licenciu</string>
     <string name="open_source_licenses_project">Stránka projektu</string>
     <string name="open_source_licenses_license">Licencia</string>
-    <string name="settings_support">Kúp mi kávu</string>
+    <string name="settings_support">Pozvi ma na kávu</string>
     <string name="settings_support_description">Podpor vývoj aplikácie</string>
     <string name="settings_version">Verzia %1$s</string>
     <string name="settings_created_by">Vytvoril Péter Pandula</string>
@@ -855,7 +855,7 @@
     <string name="metronome_level_normal">bežná</string>
     <string name="metronome_level_muted">stlmená</string>
     <string name="metronome_subdivision">Delenie doby</string>
-    <string name="metronome_subdivision_description">Kliknutia na dobu</string>
+    <string name="metronome_subdivision_description">Počet klikov na dobu</string>
     <string name="metronome_change_timing">Zmena tempa</string>
     <string name="metronome_change_timing_description">Kedy nastúpi nové tempo: pri inej piesni alebo pri zmene tempa v rámci nej</string>
     <string name="metronome_change_next_bar">Ďalší takt</string>
@@ -865,14 +865,14 @@
     <string name="metronome_sound_woodblock">Woodblock</string>
     <string name="metronome_sound_beep">Pípnutie</string>
     <string name="metronome_sound_hi_hat">Hi-hat</string>
-    <string name="metronome_sound_cowbell">Kravský zvonec</string>
+    <string name="metronome_sound_cowbell">Cowbell</string>
     <string name="metronome_volume">Hlasitosť</string>
     <string name="metronome_animate">Animovať v rytme</string>
     <string name="metronome_vibrate">Vibrovať v rytme</string>
-    <string name="metronome_audio_unavailable">Nie je dostupný žiadny zvukový výstup, takže doba sa len zobrazuje.</string>
+    <string name="metronome_audio_unavailable">Nie je dostupný žiadny zvukový výstup, takže rytmus sa len zobrazuje.</string>
     <string name="metronome_audio_waiting">Vyber čokoľvek na stránke alebo stlač kláves, aby prehliadač mohol prehrať zvuk.</string>
-    <string name="metronome_stopped_refused">Metronóm teraz nemohol prehrať zvuk, možno kvôli hovoru.</string>
-    <string name="metronome_stopped_interrupted">Metronóm sa zastavil kvôli hovoru alebo inej aplikácii.</string>
+    <string name="metronome_stopped_refused">Metronóm teraz nemohol prehrať zvuk, možno pre prebiehajúci hovor.</string>
+    <string name="metronome_stopped_interrupted">Metronóm sa zastavil pre hovor alebo inú aplikáciu.</string>
     <string name="metronome_stopped_disconnected">Metronóm sa zastavil, pretože zvukové zariadenie sa odpojilo.</string>
     <string name="metronome_stopped_failed">Metronóm sa zastavil, pretože zlyhal zvukový výstup.</string>
     <string name="metronome_stopped_silent">Metronóm sa zastavil, keď Campfire zmizol z obrazovky, pretože pri nulovej hlasitosti alebo so všetkými dobami stlmenými nebolo nič počuť.</string>
@@ -882,7 +882,7 @@
 
     <!-- Backing tracks: the Backing screen, its Features switch, and the mixer -->
     <string name="backing_tracks">Sprievodné stopy</string>
-    <string name="settings_backing_tracks_description">Syntetizovaná kapela v slučke nad sledom akordov, na vlastnej obrazovke</string>
+    <string name="settings_backing_tracks_description">Kapela zo syntetizátora, ktorá hrá akordový postup dookola, na vlastnej obrazovke</string>
     <string name="backing_drums">Bicie</string>
     <string name="backing_melodic_instruments">Melodické nástroje</string>
     <string name="backing_bass">Basa</string>
@@ -929,7 +929,7 @@
         <item quantity="few">%1$d takty</item>
         <item quantity="other">%1$d taktov</item>
     </plurals>
-    <string name="backing_reference_pitch">Referenčná výška</string>
+    <string name="backing_reference_pitch">Referenčné ladenie</string>
     <string name="backing_reference_pitch_description">Výška tónu %1$s, na ktorú je sprievod naladený, spoločná s ladičkou</string>
     <string name="backing_add_track">Pridať stopu</string>
     <string name="backing_track_mute">Stlmiť</string>
@@ -1055,7 +1055,7 @@
     </plurals>
     <string name="visual_edit_source">Upraviť text</string>
     <string name="visual_note">Komentár</string>
-    <string name="visual_note_plain">Obyčajná</string>
+    <string name="visual_note_plain">Obyčajný</string>
     <string name="visual_note_boxed">V rámčeku</string>
     <string name="visual_note_edit">Upraviť komentár</string>
     <string name="visual_picture_replace">Nahradiť</string>
@@ -1156,10 +1156,10 @@
     </plurals>
     <string name="tuner_reading_in_tune">%1$s, naladené</string>
     <!-- What a screen reader announces once a reading has settled: the note, and roughly how far it is off. -->
-    <string name="tuner_reading_far_flat">%1$s, príliš nízko</string>
+    <string name="tuner_reading_far_flat">%1$s, veľmi nízko</string>
     <string name="tuner_reading_coarse_flat">%1$s, nízko</string>
     <string name="tuner_reading_coarse_sharp">%1$s, vysoko</string>
-    <string name="tuner_reading_far_sharp">%1$s, príliš vysoko</string>
+    <string name="tuner_reading_far_sharp">%1$s, veľmi vysoko</string>
     <string name="tuner_tuning_standard">Štandardné</string>
     <string name="tuner_tuning_half_step_down">O poltón nižšie</string>
     <string name="tuner_tuning_full_step_down">O celý tón nižšie</string>
@@ -1183,11 +1183,11 @@
     <string name="tuner_note_sharp_letter">%1$sis</string>
     <string name="tuner_note_sharp_syllable">%1$s s krížikom</string>
     <!-- How a screen reader reads the unlabeled reference pitch pill, e.g. "Reference pitch (A4), 440 Hz". -->
-    <string name="tuner_reference_pitch">Referenčná výška (%1$s), %2$d Hz</string>
+    <string name="tuner_reference_pitch">Referenčné ladenie (%1$s), %2$d Hz</string>
     <string name="tuner_reference_pitch_value">%1$d Hz</string>
-    <string name="tuner_reference_pitch_decrease">Znížiť referenčnú výšku</string>
-    <string name="tuner_reference_pitch_increase">Zvýšiť referenčnú výšku</string>
-    <string name="tuner_reference_pitch_reset">Obnoviť referenčnú výšku na 440 Hz</string>
+    <string name="tuner_reference_pitch_decrease">Znížiť referenčné ladenie</string>
+    <string name="tuner_reference_pitch_increase">Zvýšiť referenčné ladenie</string>
+    <string name="tuner_reference_pitch_reset">Obnoviť referenčné ladenie na 440 Hz</string>
     <string name="tuner_play_reference">Prehrať referenčný tón %1$s</string>
     <string name="tuner_notice_not_asked">Campfire počúva nástroj cez mikrofón. Zvuk sa analyzuje v tomto zariadení a nikdy sa nenahráva ani nikam neodosiela.</string>
     <string name="tuner_notice_refused">Mikrofón je pre Campfire vypnutý. Tóny nižšie sa dajú stále prehrať.</string>
@@ -1209,7 +1209,7 @@
     <!-- Chords screen, and the Tools item of a navigation bar with no room for every screen, which holds it with the
          Metronome and the Tuner -->
     <string name="chords">Akordy</string>
-    <string name="tools">Nástroje</string>
+    <string name="tools">Pomôcky</string>
     <!-- The two buttons of the pill beside the search stepping the key the chords and scales are listed in. -->
     <string name="library_key_down">Tónina o poltón nižšie</string>
     <string name="library_key_up">Tónina o poltón vyššie</string>
@@ -1544,13 +1544,13 @@
     <string name="song_details_transposition">Transpozícia</string>
     <string name="song_details_transpose_up">Transponovať nahor</string>
     <string name="song_details_transpose_down">Transponovať nadol</string>
-    <string name="song_details_transpose_reset">Obnoviť transpozíciu</string>
+    <string name="song_details_transpose_reset">Resetovať transpozíciu</string>
     <string name="song_details_tempo_decrease">Pomalšie</string>
     <string name="song_details_tempo_increase">Rýchlejšie</string>
-    <string name="song_details_tempo_reset">Obnoviť tempo</string>
+    <string name="song_details_tempo_reset">Resetovať tempo</string>
     <string name="song_details_capo_decrease">Kapodaster nižšie</string>
     <string name="song_details_capo_increase">Kapodaster vyššie</string>
-    <string name="song_details_capo_reset">Obnoviť kapodaster</string>
+    <string name="song_details_capo_reset">Resetovať kapodaster</string>
     <string name="song_details_playing_edit">Upraviť predvolené hodnoty</string>
     <string name="song_details_playing_description_setlist">Tieto hodnoty sú uložené v súbore piesne a určujú, ako pieseň všade začína. Ovládacie prvky pri piesni ich menia len pre tento setlist.</string>
     <string name="song_details_playing_description_library">Tieto hodnoty sú uložené v súbore piesne a určujú, ako pieseň všade začína. Ovládacie prvky pri piesni ich menia, keď ju otvoríš z knižnice, a žiadny setlist nemenia.</string>
@@ -1558,7 +1558,7 @@
     <string name="song_details_playing_override_library">Upravené v knižnici</string>
     <string name="song_details_overrides_none">Ako v súbore piesne</string>
     <string name="song_details_playing_override_transposition">Transpozícia %1$s</string>
-    <string name="song_details_playing_override_reset">Obnoviť</string>
+    <string name="song_details_playing_override_reset">Resetovať</string>
     <string name="song_details_playing_key_error">Toto nie je tónina</string>
     <plurals name="song_details_playing_key_transposed">
         <item quantity="one">Tónina, v ktorej sú akordy zapísané. Súbor ich pri zobrazení piesne posunie o %1$s poltón.</item>
@@ -1569,7 +1569,7 @@
     <string name="song_details_back_to_top">Späť na začiatok</string>
     <string name="song_details_text_size_increase">Zväčšiť text</string>
     <string name="song_details_text_size_decrease">Zmenšiť text</string>
-    <string name="song_details_text_size_reset">Obnoviť veľkosť textu</string>
+    <string name="song_details_text_size_reset">Resetovať veľkosť textu</string>
     <string name="song_details_text_size">Veľkosť textu</string>
     <string name="song_details_section_chorus">Refrén</string>
     <string name="song_details_section_bridge">Bridge</string>
@@ -1689,8 +1689,8 @@
     <string name="tab_notice_hidden_instrument">Tabulatúra (%1$s) skrytá</string>
     <string name="song_details_dock_playing">Hranie</string>
     <string name="song_details_dock_tempo">Tempo</string>
-    <string name="song_details_backing_offer">Campfire vie k tejto piesni hrať sprievod: syntetizované nástroje, ktoré sledujú jej akordy. Pridaj ho v editore.</string>
-    <string name="song_details_backing_offer_partial">Campfire vie hrať sprievod aj k zvyšku tejto piesne: syntetizované nástroje, ktoré sledujú jej akordy. Pridaj ho v editore.</string>
+    <string name="song_details_backing_offer">Campfire vie k tejto piesni hrať sprievod: nástroje zo syntetizátora, ktoré sledujú jej akordy. Pridaj ho v editore.</string>
+    <string name="song_details_backing_offer_partial">Campfire vie hrať sprievod aj k zvyšku tejto piesne: nástroje zo syntetizátora, ktoré sledujú jej akordy. Pridaj ho v editore.</string>
     <string name="song_details_backing_offer_dismiss">Rozumiem</string>
     <string name="song_details_overrides_move">Presunúť do súboru piesne</string>
     <string name="song_details_moved_to_file">Presunuté do súboru piesne</string>
@@ -1759,18 +1759,18 @@
     <string name="song_attachment_refused_too_large">Tento súbor má viac ako 50 MB, čo je najviac, koľko pieseň unesie. Pridaj naň radšej odkaz.</string>
     <string name="song_attachment_refused_format">Súbory tohto typu sa nedajú priložiť. Pieseň prijme dokumenty, nahrávky, videá, obrázky a súbory s notovým zápisom.</string>
     <string name="song_attachment_not_opened">Na tomto zariadení nie je nič, čím by sa dal tento druh súboru otvoriť.</string>
-    <string name="song_attachment_pick_lost">Campfire sa zavrel počas výberu súboru, takže sa nepriložil. Vyber ho znova.</string>
+    <string name="song_attachment_pick_lost">Campfire sa zavrel počas výberu súboru, takže sa súbor nepriložil. Vyber ho znova.</string>
     <string name="song_image_shrunk">Tento obrázok bol pre pieseň príliš veľký, preto sa pridala jeho menšia kópia.</string>
     <string name="song_image_converted">Tento druh obrázka sa nedá zobraziť na každom zariadení, preto sa pridala kópia, ktorá sa zobraziť dá.</string>
 
     <!-- Settings screen: sync -->
     <string name="settings_sync_unavailable">Táto verzia Campfire bola zostavená bez prihlasovacích údajov na synchronizáciu, takže sa nie je k čomu pripojiť.</string>
-    <string name="settings_sync_description">Udržuj knižnicu rovnakú na každom zariadení cez priečinok v cloude, ktorý patrí tebe, spolu s tým, ako je každá pieseň transponovaná, s akým kapodastrom a ako sa hrá. Campfire nemá žiadny server: súbory idú priamo medzi tvojimi zariadeniami a tvojím vlastným úložiskom. Pripojený priečinok ti tiež umožní zdieľať piesne a setlisty ako odkazy, ktoré môže otvoriť ktokoľvek.</string>
+    <string name="settings_sync_description">Maj rovnakú knižnicu na všetkých zariadeniach vďaka vlastnému priečinku v cloude, vrátane transpozície, kapodastra a tempa každej piesne. Campfire nemá žiadny server: súbory idú priamo medzi tvojimi zariadeniami a tvojím vlastným úložiskom. Pripojený priečinok ti tiež umožní zdieľať piesne a setlisty ako odkazy, ktoré môže otvoriť ktokoľvek.</string>
     <string name="settings_sync_connect_dropbox">Pripojiť Dropbox</string>
     <string name="settings_sync_connect_google_drive">Pripojiť Disk Google</string>
     <string name="settings_sync_connecting">Pripája sa…</string>
     <string name="settings_sync_disconnecting">Odpája sa…</string>
-    <string name="settings_sync_connection_failed_network">Služba je nedostupná. Skontroluj pripojenie k internetu a skús to znova.</string>
+    <string name="settings_sync_connection_failed_network">Služba je nedostupná. Skontroluj pripojenie na internet a skús to znova.</string>
     <string name="settings_sync_connection_failed_authorization">Dropbox pripojenie odmietol.</string>
     <string name="settings_sync_connection_failed_authorization_google_drive">Disk Google pripojenie odmietol.</string>
     <string name="settings_sync_connection_failed_unknown">Pripojenie sa nepodarilo.</string>
@@ -1848,7 +1848,7 @@
 
     <!-- What's new, shown once per version after the first installed version -->
     <string name="whats_new_title">Čo je nové v Campfire %1$s</string>
-    <string name="whats_new_message">• **Vyhľadávanie nájde aj slová piesní** Napíš pár slov z piesne a nájdeš ju podľa textu; zoznam ukáže zodpovedajúci riadok a zvýrazní, čo hľadáš.\n• **Čitateľnejšie piesne** Nový prepínač Tučný text pomôže pri čítaní z diaľky, dlhé riadky majú na širokých obrazovkách širšie stĺpce a takty mriežky sú rovnako široké.\n• **Vylepšenia sprievodu** Sprievod piesne sa dá pozastaviť a pokračuje od toho istého taktu, odohrané takty sú stlmené a Sprievod sa z Nástrojov presunul na vlastnú kartu.\n• **Vylepšenia editora piesní** Na paneli Vizuálne vložíš akord napísaním do hranatých zátvoriek a posunieš ho po písmenách; pri rýchlom písaní sa už nestrácajú písmená.\n• **Presun zmien do súboru piesne** Tempo, transpozíciu alebo kapodaster zmenené pri hraní teraz môžeš zapísať do súboru piesne a hneď to vrátiť späť.\n• **Vylepšenia importu** Načíta sa viac vložených tabulatúr, nadpis ako Refrén x2 si zachová počet a tabulatúry už nespôsobia, že sa pieseň číta v nemeckom zápise.</string>
+    <string name="whats_new_message">• **Vyhľadávanie nájde aj slová piesní** Napíš pár slov z piesne a nájdeš ju podľa textu; zoznam ukáže zodpovedajúci riadok a zvýrazní, čo hľadáš.\n• **Čitateľnejšie piesne** Nový prepínač Tučný text pomôže pri čítaní z diaľky, dlhé riadky majú na širokých obrazovkách širšie stĺpce a takty mriežky sú rovnako široké.\n• **Vylepšenia sprievodu** Sprievod piesne sa dá pozastaviť a pokračuje od toho istého taktu, odohrané takty sú stlmené a Sprievod sa z Pomôcok presunul na vlastnú kartu.\n• **Vylepšenia editora piesní** Na paneli Vizuálne vložíš akord napísaním do hranatých zátvoriek a posunieš ho po písmenách; pri rýchlom písaní sa už nestrácajú písmená.\n• **Presun zmien do súboru piesne** Tempo, transpozíciu alebo kapodaster zmenené pri hraní teraz môžeš zapísať do súboru piesne a hneď to vrátiť späť.\n• **Vylepšenia importu** Načíta sa viac vložených tabulatúr, nadpis ako Refrén x2 si zachová počet a tabulatúry už nespôsobia, že sa pieseň číta v nemeckom zápise.</string>
     <string name="whats_new_card_title">Christmas by the Campfire</string>
     <string name="whats_new_card_message">Osem klasických kolied v angličtine s textom, akordmi a sprievodom, zadarmo na stiahnutie.</string>
     <string name="whats_new_card_button">Získať setlist</string>
@@ -1868,20 +1868,20 @@
     <string name="onboarding_language">Jazyk: %1$s</string>
     <string name="onboarding_settings_note">Všetko, čo si v týchto krokoch zvolíš, môžeš neskôr zmeniť v Nastaveniach.</string>
     <string name="onboarding_look_title">Vyber si vzhľad</string>
-    <string name="onboarding_look_message">Tmavá téma ťa na šerom pódiu neoslepí a teplejšia strana je počas dlhého setu šetrnejšia k očiam.</string>
+    <string name="onboarding_look_message">Tmavý motív ťa na šerom pódiu neoslepí a teplejšia strana je počas dlhého setu šetrnejšia k očiam.</string>
     <string name="onboarding_features_title">Čo potrebuješ?</string>
     <string name="onboarding_features_message">Nechaj si len to, čo budeš používať, aby aplikácia zostala prehľadná a sedela k tomu, ako hráš.</string>
     <string name="onboarding_chord_diagram_description">Ako zahrať %1$s</string>
     <string name="onboarding_progress">Krok %1$d z %2$d</string>
     <string name="onboarding_instrument_title">Na čo hráš?</string>
     <string name="onboarding_instrument_message">Diagramy akordov a ladička sa riadia tým, čo vyberieš.</string>
-    <string name="onboarding_instrument_strings">Ladička bude počúvať %1$s</string>
+    <string name="onboarding_instrument_strings">Ladička bude počúvať struny: %1$s</string>
     <string name="onboarding_notation_title">Ako zapisuješ akordy?</string>
     <string name="onboarding_notation_message">Vyber, ako sa majú akordy zobrazovať. Piesne sa vždy ukladajú štandardne, takže sa čítajú rovnako v každej aplikácii.</string>
     <string name="onboarding_feature_chords_description">Akordy nad textom v ľubovoľnej tónine, s diagramami pre tvoj nástroj. Len spievaš? Zruš označenie a budeš mať iba text.</string>
     <string name="onboarding_feature_metronome_description">Drží rytmus v tempe každej piesne, v piesňach aj na vlastnej obrazovke</string>
     <string name="onboarding_feature_tuner_description">Ladí tvoj nástroj cez mikrofón, v piesňach aj na vlastnej obrazovke</string>
-    <string name="onboarding_feature_scales_description">Každá stupnica a modus nakreslené pre tvoj nástroj a tie, ktoré sedia ku každej piesni</string>
+    <string name="onboarding_feature_scales_description">Všetky stupnice a modusy nakreslené pre tvoj nástroj a tie, ktoré sedia ku každej piesni</string>
     <string name="onboarding_sync_title">Tvoje piesne všade</string>
     <string name="onboarding_sync_message">Pripoj Dropbox a maj rovnakú knižnicu na všetkých svojich zariadeniach. Nie je medzi tým žiadny server: tvoje súbory idú priamo do tvojho vlastného úložiska.</string>
     <string name="onboarding_sync_message_google_drive">Pripoj Disk Google a maj rovnakú knižnicu na všetkých svojich zariadeniach. Nie je medzi tým žiadny server: tvoje súbory idú priamo do tvojho vlastného úložiska.</string>
@@ -1903,7 +1903,7 @@
     <string name="app_update_downloaded_hint">Campfire sa musí reštartovať, aby dokončil inštaláciu.</string>
     <string name="app_update_restart">Reštartovať</string>
     <string name="app_update_required">Vyžaduje sa aktualizácia</string>
-    <string name="app_update_required_hint">Túto verziu Campfire už nie je možné používať. Tvoja knižnica zostáva presne tam, kde je. Aktualizácia vyžaduje pripojenie k internetu.</string>
+    <string name="app_update_required_hint">Túto verziu Campfire už nie je možné používať. Tvoja knižnica zostáva presne tam, kde je. Aktualizácia vyžaduje pripojenie na internet.</string>
 
     <!-- Export -->
     <string name="print_save">Uložiť</string>
@@ -2023,7 +2023,7 @@
     <string name="share_qr_code">QR kód odkazu</string>
     <string name="share_save_qr_code">Uložiť QR kód</string>
     <string name="share_stop">Zastaviť zdieľanie</string>
-    <string name="share_stop_confirmation">Zastaviť zdieľanie „%1$s“? Odkaz prestane fungovať pre všetkých. Kópie, ktoré si ľudia už importovali, im zostanú, a kto sleduje, tomu zostane posledná verzia.</string>
+    <string name="share_stop_confirmation">Zastaviť zdieľanie „%1$s“? Odkaz prestane fungovať pre všetkých. Kópie, ktoré si ľudia už importovali, im zostanú, a kto odkaz sleduje, tomu zostane posledná verzia.</string>
     <string name="share_link_copied">Odkaz skopírovaný</string>
     <string name="share_link_not_copied">Odkaz sa nepodarilo skopírovať. Skús to znova.</string>
     <string name="share_qr_code_saved">QR kód uložený</string>
@@ -2047,9 +2047,9 @@
     <string name="settings_sharing_show_qr_code">Zobraziť QR kód</string>
     <string name="settings_sharing_stop_all">Zastaviť zdieľanie všetkého</string>
     <plurals name="settings_sharing_stop_all_confirmation">
-        <item quantity="one">Zastaviť zdieľanie %1$d položky? Jej odkaz prestane fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto sleduje, tomu zostane posledná verzia.</item>
-        <item quantity="few">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto sleduje, tomu zostane posledná verzia.</item>
-        <item quantity="other">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto sleduje, tomu zostane posledná verzia.</item>
+        <item quantity="one">Zastaviť zdieľanie %1$d položky? Jej odkaz prestane fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto odkaz sleduje, tomu zostane posledná verzia.</item>
+        <item quantity="few">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto odkaz sleduje, tomu zostane posledná verzia.</item>
+        <item quantity="other">Zastaviť zdieľanie všetkých %1$d položiek? Ich odkazy prestanú fungovať pre všetkých, rovnako ako odkazy, ktoré zostali po neúspešných zdieľaniach. Kópie, ktoré si ľudia už importovali, im zostanú, a kto odkaz sleduje, tomu zostane posledná verzia.</item>
     </plurals>
     <string name="share_stop_all_failed">Zdieľanie všetkého sa nepodarilo zastaviť. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
     <string name="share_stop_all_failed_network">Na zastavenie zdieľania je potrebné pripojenie k Dropboxu. Odkazy, ktoré sú stále v zozname, stále fungujú.</string>
@@ -2063,7 +2063,7 @@
     <!-- Settings screen: sync, moving the library to another service, and another device's move -->
     <string name="settings_sync_move">Presunúť do inej služby</string>
     <string name="settings_sync_disconnect_move_hint">Ak túto knižnicu presúvaš do inej služby, zvoľ Presunúť do inej služby: ostatné zariadenia, ktoré sa tu ešte synchronizujú, dostanú správu, aby prešli tiež.</string>
-    <string name="settings_sync_library_moved">Iné zariadenie presunulo túto knižnicu do inej synchronizačnej služby dňa %1$s. Ak s ním chceš ďalej synchronizovať, odpoj sa tu a pripoj tú službu.</string>
+    <string name="settings_sync_library_moved">Iné zariadenie presunulo túto knižnicu do inej synchronizačnej služby dňa %1$s. Ak s ním chceš ďalej synchronizovať, odpoj sa tu a pripoj tamtú službu.</string>
     <string name="settings_sync_library_moved_keep">Synchronizovať ďalej tu</string>
     <string name="preference_sync_title">Synchronizovať predvoľby</string>
     <string name="preference_sync_off">Každé zariadenie má vlastné</string>
@@ -2091,9 +2091,9 @@
     <string name="preference_sync_dock_description">Diagramy akordov, stupnice, metronóm a ladička</string>
     <string name="preference_sync_chord_names">Názvy akordov</string>
     <string name="preference_sync_chord_names_description">Zápis, posuvky, stupne a čítanie kapodastra</string>
-    <string name="preference_sync_instrument_description">Nástroj, ladenia a referenčná výška</string>
+    <string name="preference_sync_instrument_description">Nástroj, ladenia a referenčné ladenie</string>
     <string name="preference_sync_metronome_and_backing">Metronóm a sprievod</string>
-    <string name="preference_sync_metronome_and_backing_description">Zvuk kliknutia, delenie, zobrazenie dôb a odpočítavanie</string>
+    <string name="preference_sync_metronome_and_backing_description">Zvuk kliku, delenie, zobrazenie dôb a odpočítavanie</string>
     <string name="preference_sync_pdf">Export do PDF</string>
     <string name="preference_sync_pdf_description">Papier, okraje a čo sa tlačí</string>
     <string name="settings_sync_move_note_failed">Ostatné zariadenia sa o presune nepodarilo informovať. Na každom z nich sa odpoj a pripoj novú službu.</string>
@@ -2118,10 +2118,10 @@
     <string name="shortcut_group_song">Čítanie piesne</string>
     <string name="shortcut_group_metronome">Metronóm</string>
     <string name="shortcut_group_editor">Editor piesní</string>
-    <string name="shortcut_group_print_preview">Ukážka tlače</string>
+    <string name="shortcut_group_print_preview">Náhľad tlače</string>
     <string name="shortcut_shortcuts">Zobraziť klávesové skratky</string>
     <string name="shortcut_back">Späť alebo zavrieť, čo je otvorené</string>
-    <string name="shortcut_context_menu">Otvoriť ponuku prvku s fokusom</string>
+    <string name="shortcut_context_menu">Otvoriť ponuku vybraného prvku</string>
     <string name="shortcut_find">Hľadať</string>
     <string name="shortcut_find_on">Hľadať v: %1$s</string>
     <string name="shortcut_save">Uložiť, Vytvoriť alebo Hotovo</string>
@@ -2189,8 +2189,8 @@
     <string name="backing_style_name_taken">Tvoja knižnica už má štýl s týmto názvom. Nahraď ho alebo zvoľ iný názov.</string>
     <string name="backing_style_another_name">Iný názov</string>
     <string name="backing_style_changed_title">Štýl sa zmenil</string>
-    <string name="backing_style_changed">Štýl „%1$s“ sa od tvojho výberu zmenil synchronizáciou z iného zariadenia. Ulož cez neho, alebo si nechaj oba a ulož ten svoj ako nový.</string>
-    <string name="backing_style_save_over">Uložiť cez neho</string>
+    <string name="backing_style_changed">Štýl „%1$s“ sa od tvojho výberu zmenil synchronizáciou z iného zariadenia. Prepíš ho, alebo si nechaj oba a ulož ten svoj ako nový.</string>
+    <string name="backing_style_save_over">Prepísať</string>
     <string name="backing_style_saved">Štýl uložený</string>
     <string name="edit_style">Upraviť štýl</string>
     <string name="style_starting_point">Východiskový bod</string>
@@ -2251,5 +2251,5 @@
     <string name="style_loop_end">Hrať celú pieseň</string>
     <string name="shortcut_backing_save">Uložiť štýl</string>
     <string name="shortcut_backing_save_as_new">Uložiť ako nový štýl</string>
-    <string name="backing_actions">Akcie štýlu</string>
+    <string name="backing_actions">Akcie so štýlom</string>
 </resources>
