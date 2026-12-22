@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSongBlocks
 import com.pandulapeter.campfire.chordpro.grid.SongBlockLine
 import com.pandulapeter.campfire.chordpro.model.ChordProBlock
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
+import com.pandulapeter.campfire.chordpro.model.ChordProSong
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.syntax.ChordProEnvironments
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
@@ -31,15 +32,9 @@ public object ChordProLyricMarks {
      * nothing, is left out.
      */
     public fun lyricLinesOf(text: String): Map<Int, List<SongBlockLine>> {
-        val reading = ChordProParser.readAsWritten(text)
         val lines = HashMap<Int, List<SongBlockLine>>()
-        ChordProSongBlocks.blocksOf(text).filter { it.section != null }.forEach { block ->
-            var remaining = block.lines.filter { it.lyricIndex != null }
-            block.pieces.forEach { piece ->
-                if (remaining.isNotEmpty()) lines[piece] = remaining
-                remaining = remaining.drop((reading.song.blocks[piece] as? ChordProBlock.Section)?.lines.orEmpty().count { it is ChordProLine.Lyrics })
-            }
-        }
+        val reading = ChordProParser.readAsWritten(text)
+        forEachPiece(text, reading.song) { piece, _, fromIt -> if (fromIt.isNotEmpty()) lines[piece] = fromIt }
         reading.recalledFrom.forEach { (recall, chorus) -> lines[chorus]?.let { lines[recall] = it } }
         return lines
     }
@@ -69,10 +64,32 @@ public object ChordProLyricMarks {
         return ChordProLines.splitLines(text).withIndex().filter { it.index !in strokes }
     }
 
-    /** The strokes standing above each written line of [text] (0-based) that has any. */
+    /**
+     * Calls [action] with each piece of every section of [text], which reads as [song], by its place among the song's blocks:
+     * the lines it reads as lyrics, each with its written line but for a text block's prose, and the written ones from the
+     * piece's first on.
+     */
+    private inline fun forEachPiece(
+        text: String,
+        song: ChordProSong,
+        action: (piece: Int, lyrics: List<Pair<SongBlockLine?, ChordProLine.Lyrics>>, fromIt: List<SongBlockLine>) -> Unit,
+    ) = ChordProSongBlocks.blocksOf(text).filter { it.section != null }.forEach { block ->
+        val written = block.lines.filter { it.lyricIndex != null }
+        val byIndex = written.associateBy { it.lyricIndex }
+        var read = 0
+        block.pieces.forEach { piece ->
+            val lyrics = (song.blocks[piece] as? ChordProBlock.Section)?.lines.orEmpty().filterIsInstance<ChordProLine.Lyrics>()
+            val first = read
+            action(piece, lyrics.map { byIndex[read++] to it }, written.filter { checkNotNull(it.lyricIndex) >= first })
+        }
+    }
+
+    /** The strokes on each written line of lyrics of [text] (0-based) that has any, as the page draws them. */
     public fun marksIn(text: String): Map<Int, List<LyricMark>> {
         val marks = HashMap<Int, List<LyricMark>>()
-        forEachMarkable(text) { line, strokes -> strokes.mapNotNull { LyricMarkDirectives.read(it.directive?.value) }.takeIf { it.isNotEmpty() }?.let { marks[line.index] = it } }
+        forEachPiece(text, ChordProParser.readAsWritten(text).song) { _, lyrics, _ ->
+            lyrics.forEach { (written, line) -> if (written != null && line.marks.isNotEmpty()) marks[written.line] = line.marks }
+        }
         return marks
     }
 

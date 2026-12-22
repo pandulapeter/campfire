@@ -168,5 +168,32 @@ class ChordProLyricMarksTest {
         )
     }
 
+    @Test
+    fun `strokes the page draws on no line are on none while it is drawn on either`() {
+        listOf(
+            "One\n${lineOf(circle)}\n\nTwo",
+            "{sov}\nOne\n${lineOf(circle)}\n{c: Softly}\nTwo\n{eov}",
+            "{sov}\nOne\n${lineOf(circle)}\n\nTwo\n{eov}",
+            "One\n${lineOf(circle)}\n{sov}\nTwo\n{eov}",
+            "${lineOf(circle)}\n{sov}\nTwo\n{eov}",
+            "${lineOf(circle)}\n\nTwo",
+            "One\n${lineOf(circle)}\n{chorus}\nTwo",
+            "One\n${lineOf(circle)}\n{new_page}\nTwo",
+            "One\n${lineOf(circle)}\n# a note\nTwo",
+            "One\n${lineOf(circle)}\n{image: a.png}\nTwo",
+        ).forEach { text -> assertEquals(marksOf(text).getValue("Two"), ChordProLyricMarks.marksIn(text)[text.lines().indexOf("Two")].orEmpty(), text) }
+    }
+
+    @Test
+    fun `lines after prose in a text block are still named by their own place`() {
+        val text = "{sov}\nOne\n{start_of_textblock}\nSome prose\nand more\n{end_of_textblock}\nTwo\n{c: Softly}\nThree\n{eov}"
+        val song = ChordProParser.parse(text)
+        val lines = ChordProLyricMarks.lyricLinesOf(text)
+        song.blocks.forEachIndexed { index, block ->
+            val shown = (block as? ChordProBlock.Section)?.lines.orEmpty().filterIsInstance<ChordProLine.Lyrics>().map { it.text }.filter { it in listOf("One", "Two", "Three") }
+            assertEquals(shown, lines[index].orEmpty().map { text.lines()[it.line] }.take(shown.size))
+        }
+    }
+
     private fun lineOf(mark: LyricMark) = ChordProLyricMarks.withMarks("x", mapOf(0 to listOf(mark))).lines().first()
 }
