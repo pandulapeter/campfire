@@ -10,8 +10,11 @@
 package com.pandulapeter.campfire.domain.implementation.songs
 
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
+import com.pandulapeter.campfire.data.model.preferences.SongOverrides
+import com.pandulapeter.campfire.data.model.preferences.songOverridesOf
 import com.pandulapeter.campfire.data.model.preferences.withSongRenamed
 import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.setlist.Setlist
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
 import kotlinx.coroutines.CancellationException
@@ -26,6 +29,9 @@ import kotlinx.coroutines.CancellationException
  * Which setlists name the song is asked of the files ([SetlistRepository.loadSetlistFileNamesNaming]) rather than of
  * the cache, which does not know a setlist sync or an import wrote since the last rescan; not being able to ask counts
  * as a reference that did not follow.
+ *
+ * What each changed setlist and the preferences held is answered as the very change that dropped it found it, for a
+ * deletion's Undo.
  */
 internal suspend fun followSongReferences(
     setlistRepository: SetlistRepository,
@@ -33,7 +39,9 @@ internal suspend fun followSongReferences(
     logger: Logger,
     fileName: String,
     newFileName: String?,
-): Boolean {
+): FollowedSongReferences {
+    val setlists = mutableMapOf<String, List<Setlist.Entry>>()
+    var overrides = SongOverrides()
     val failures = mutableListOf<Exception>()
     suspend fun <T> attempt(block: suspend () -> T): T? = try {
         block()
@@ -46,6 +54,7 @@ internal suspend fun followSongReferences(
     attempt { setlistRepository.loadSetlistFileNamesNaming(fileName) }.orEmpty().forEach { setlistFileName ->
         attempt {
             setlistRepository.updateSetlist(setlistFileName) { latest ->
+                setlists[setlistFileName] = latest.entries
                 latest.copy(
                     // An entry spelling the song in another case or Unicode form names the same file.
                     entries = if (newFileName == null) {
@@ -58,8 +67,18 @@ internal suspend fun followSongReferences(
         }
     }
     attempt {
-        userPreferencesRepository.updateUserPreferences { it.withSongRenamed(fileName, newFileName) }
+        userPreferencesRepository.updateUserPreferences {
+            overrides = it.songOverridesOf(fileName)
+            it.withSongRenamed(fileName, newFileName)
+        }
     }
     failures.forEach { logger.log("A reference to \"$fileName\" could not be updated: ${it.message}") }
-    return failures.isEmpty()
+    return FollowedSongReferences(haveAllFollowed = failures.isEmpty(), setlists = setlists, overrides = overrides)
 }
+
+/** What [followSongReferences] did: [setlists] are the entries each had before, [overrides] what the preferences kept. */
+internal class FollowedSongReferences(
+    val haveAllFollowed: Boolean,
+    val setlists: Map<String, List<Setlist.Entry>>,
+    val overrides: SongOverrides,
+)

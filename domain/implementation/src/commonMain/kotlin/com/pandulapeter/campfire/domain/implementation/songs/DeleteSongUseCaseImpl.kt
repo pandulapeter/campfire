@@ -9,13 +9,18 @@
  */
 package com.pandulapeter.campfire.domain.implementation.songs
 
+import com.pandulapeter.campfire.chordpro.edit.libraryFilesNamedBy
 import com.pandulapeter.campfire.data.model.Logger
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
+import com.pandulapeter.campfire.data.repository.api.ImageRepository
 import com.pandulapeter.campfire.data.repository.api.SetlistRepository
 import com.pandulapeter.campfire.data.repository.api.SharedLinksRepository
+import com.pandulapeter.campfire.data.repository.api.SongContentRepository
 import com.pandulapeter.campfire.data.repository.api.SongRepository
 import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
 import com.pandulapeter.campfire.domain.api.songs.DeleteSongUseCase
+import com.pandulapeter.campfire.domain.api.songs.DeletedSong
+import com.pandulapeter.campfire.domain.api.songs.SongDeletion
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Factory
@@ -23,6 +28,8 @@ import org.koin.core.annotation.Factory
 @Factory
 internal class DeleteSongUseCaseImpl(
     private val songRepository: SongRepository,
+    private val songContentRepository: SongContentRepository,
+    private val imageRepository: ImageRepository,
     private val setlistRepository: SetlistRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
     private val sharedLinksRepository: SharedLinksRepository,
@@ -37,12 +44,20 @@ internal class DeleteSongUseCaseImpl(
      *
      * A song shared as a link stops being shared: only here is the deletion known as one, since sync sees a rename the
      * same way.
+     *
+     * The text is read, and what it names held, before the file goes: afterwards nothing says what Undo brings back.
      */
-    override suspend operator fun invoke(fileName: String): Boolean {
+    override suspend operator fun invoke(fileName: String): SongDeletion {
+        val text = songContentRepository.loadSongContent(fileName, useCache = false)?.text
+        if (text != null) imageRepository.keepForUndo(libraryFilesNamedBy(text))
         songRepository.deleteSong(fileName)
         return withContext(NonCancellable) {
             sharedLinksRepository.stopSharingDeleted(SharedLinkKind.SONG, fileName)
-            followSongReferences(setlistRepository, userPreferencesRepository, logger, fileName = fileName, newFileName = null)
+            val references = followSongReferences(setlistRepository, userPreferencesRepository, logger, fileName = fileName, newFileName = null)
+            SongDeletion(
+                haveReferencesBeenRemoved = references.haveAllFollowed,
+                deleted = text?.let { DeletedSong(fileName = fileName, text = it, setlists = references.setlists, overrides = references.overrides) },
+            )
         }
     }
 }

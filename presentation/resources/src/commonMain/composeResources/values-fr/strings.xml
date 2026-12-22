@@ -392,10 +392,12 @@
     <string name="songs_duplicate_song">Dupliquer la chanson</string>
     <string name="songs_update_file_name_partly">Le fichier a été renommé, mais une setlist ou la transposition enregistrée renvoie encore à l\'ancien nom</string>
     <string name="songs_delete_song_partly">La chanson a été supprimée, mais une setlist ou la transposition enregistrée la mentionne encore</string>
+    <string name="songs_song_deleted">« %1$s » supprimée</string>
+    <string name="songs_restore_song_partly">La chanson est de retour, mais pas dans toutes les setlists ou pas avec tous ses réglages</string>
     <string name="songs_delete_song">Supprimer la chanson</string>
     <string name="songs_share_song">Partager la chanson</string>
-    <string name="songs_delete_song_confirmation">Supprimer « %1$s » ? Le fichier sera retiré de la bibliothèque et de toutes les setlists. Cette action est irréversible.</string>
-    <string name="songs_delete_song_confirmation_shared">Supprimer « %1$s » ? Le fichier sera retiré de la bibliothèque et de toutes les setlists, et son lien partagé cessera de fonctionner. Cette action est irréversible.</string>
+    <string name="songs_delete_song_confirmation">Supprimer « %1$s » ? Le fichier sera retiré de la bibliothèque et de toutes les setlists.</string>
+    <string name="songs_delete_song_confirmation_shared">Supprimer « %1$s » ? Le fichier sera retiré de la bibliothèque et de toutes les setlists, et son lien partagé cessera définitivement de fonctionner.</string>
     <string name="songs_select_multiple">Sélection multiple</string>
     <string name="songs_selection_actions">Actions sur la sélection</string>
     <string name="songs_share_songs">Partager les chansons</string>

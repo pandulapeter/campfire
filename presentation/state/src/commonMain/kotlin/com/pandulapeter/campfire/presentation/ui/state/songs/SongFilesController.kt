@@ -13,7 +13,6 @@ import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
 import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.songs.CreateSongUseCase
-import com.pandulapeter.campfire.domain.api.songs.DeleteSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.GetSongContentUseCase
 import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
@@ -23,13 +22,11 @@ import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Creating, duplicating, renaming and deleting a song file, and making everything that holds the file's name in memory
+ * Creating, duplicating, and renaming a song file, and making everything that holds the file's name in memory
  * follow: the texts read from it, the metronome and the overrides it is played with, the screens opened on it and the
  * import report. The holders it calls are
  * passed in as the narrow functions it uses of them.
  *
- * @param closeScreensShowing Lets go of the editor's draft of the file first, since nobody is asked to save a file that
- *   has just been deleted.
  * @param awaitInLibrary Returns once the lookup the screens resolve songs from holds the file.
  */
 class SongFilesController(
@@ -40,14 +37,12 @@ class SongFilesController(
     private val openEditor: (fileName: String, shouldStartInsideFirstSection: Boolean) -> Unit,
     private val followPlayingRename: (from: String, to: String) -> Unit,
     private val followScreensRename: (from: String, to: String) -> Unit,
-    private val closeScreensShowing: (fileName: String) -> Unit,
     private val awaitInLibrary: suspend (fileName: String) -> Unit,
     private val followReportedFileNames: ((String) -> String?) -> Unit,
     private val getSongContent: GetSongContentUseCase,
     private val createSongFile: CreateSongUseCase,
     private val duplicateSongFile: DuplicateSongUseCase,
     private val renameSongFile: RenameSongFileUseCase,
-    private val deleteSongFile: DeleteSongUseCase,
 ) {
 
     /**
@@ -126,16 +121,6 @@ class SongFilesController(
             // far: a rename that found nothing to do, one that threw, and a view model going away mid-rename.
             songTextStore.updateSongsBeingRenamed { it - song.fileName - renamedTo }
         }
-    }
-
-    fun deleteSong(fileName: String) = messageSink.launchLibraryChange("delete a song") {
-        val haveReferencesBeenRemoved = deleteSongFile(fileName)
-        // A screen showing the file that has just gone is closed first, or it would sit there on nothing.
-        closeScreensShowing(fileName)
-        songTextStore.updateSongTexts { it - fileName }
-        followReportedFileNames { it.takeUnless { it == fileName } }
-        // Said once the screens have let go of the file, which is gone whatever else could not be rewritten.
-        if (!haveReferencesBeenRemoved) messageSink.sendMessage(Message.SongDeletedPartly)
     }
 
     private companion object {

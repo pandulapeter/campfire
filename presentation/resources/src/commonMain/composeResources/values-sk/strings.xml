@@ -431,10 +431,12 @@
     <string name="songs_duplicate_song">Duplikovať pieseň</string>
     <string name="songs_update_file_name_partly">Súbor bol premenovaný, ale niektorý setlist alebo uložená transpozícia stále odkazuje na starý názov</string>
     <string name="songs_delete_song_partly">Pieseň bola odstránená, ale niektorý setlist alebo uložená transpozícia ju stále uvádza</string>
+    <string name="songs_song_deleted">Pieseň „%1$s“ odstránená</string>
+    <string name="songs_restore_song_partly">Pieseň je späť, ale nie vo všetkých setlistoch alebo nie so všetkými svojimi nastaveniami</string>
     <string name="songs_delete_song">Odstrániť pieseň</string>
     <string name="songs_share_song">Zdieľať pieseň</string>
-    <string name="songs_delete_song_confirmation">Odstrániť „%1$s“? Súbor sa odstráni z knižnice aj zo všetkých setlistov. Túto akciu nie je možné vrátiť späť.</string>
-    <string name="songs_delete_song_confirmation_shared">Odstrániť „%1$s“? Súbor sa odstráni z knižnice aj zo všetkých setlistov a jeho zdieľaný odkaz prestane fungovať. Túto akciu nie je možné vrátiť späť.</string>
+    <string name="songs_delete_song_confirmation">Odstrániť „%1$s“? Súbor sa odstráni z knižnice aj zo všetkých setlistov.</string>
+    <string name="songs_delete_song_confirmation_shared">Odstrániť „%1$s“? Súbor sa odstráni z knižnice aj zo všetkých setlistov a jeho zdieľaný odkaz natrvalo prestane fungovať.</string>
     <string name="songs_select_multiple">Vybrať viac</string>
     <string name="songs_selection_actions">Akcie s výberom</string>
     <string name="songs_share_songs">Zdieľať piesne</string>

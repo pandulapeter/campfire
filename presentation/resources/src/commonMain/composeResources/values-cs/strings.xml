@@ -430,10 +430,12 @@
     <string name="songs_duplicate_song">Duplikovat píseň</string>
     <string name="songs_update_file_name_partly">Soubor byl přejmenován, ale některý setlist nebo uložená transpozice stále odkazuje na starý název</string>
     <string name="songs_delete_song_partly">Píseň byla smazána, ale některý setlist nebo uložená transpozice ji stále uvádí</string>
+    <string name="songs_song_deleted">Píseň „%1$s“ smazána</string>
+    <string name="songs_restore_song_partly">Píseň je zpět, ale ne ve všech setlistech nebo ne se všemi svými nastaveními</string>
     <string name="songs_delete_song">Smazat píseň</string>
     <string name="songs_share_song">Sdílet píseň</string>
-    <string name="songs_delete_song_confirmation">Smazat „%1$s“? Soubor se odstraní z knihovny i ze všech setlistů. Tuto akci nelze vrátit zpět.</string>
-    <string name="songs_delete_song_confirmation_shared">Smazat „%1$s“? Soubor se odstraní z knihovny i ze všech setlistů a jeho sdílený odkaz přestane fungovat. Tuto akci nelze vrátit zpět.</string>
+    <string name="songs_delete_song_confirmation">Smazat „%1$s“? Soubor se odstraní z knihovny i ze všech setlistů.</string>
+    <string name="songs_delete_song_confirmation_shared">Smazat „%1$s“? Soubor se odstraní z knihovny i ze všech setlistů a jeho sdílený odkaz natrvalo přestane fungovat.</string>
     <string name="songs_select_multiple">Vybrat více</string>
     <string name="songs_selection_actions">Akce s výběrem</string>
     <string name="songs_share_songs">Sdílet písně</string>

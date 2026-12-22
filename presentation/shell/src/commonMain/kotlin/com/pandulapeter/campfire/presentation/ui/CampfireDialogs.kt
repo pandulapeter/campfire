@@ -265,7 +265,7 @@ private fun CampfireDialog(
 
         is DialogType.DeleteSong -> DeleteSongConfirmation(
             sharesFlow = viewModel.shareLinkController.shares,
-            deleteSong = viewModel.songFilesController::deleteSong,
+            deleteSong = viewModel.songDeletionController::deleteSong,
             onDismiss = dialogHost::dismissDialog,
             dialog = dialog,
         )

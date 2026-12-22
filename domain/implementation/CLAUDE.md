@@ -44,6 +44,8 @@ A failure a use case notes but does not throw goes to the injected `Logger`. `im
   it tells `SharedLinksRepository` once the new file is written or the file is gone, not cancellably: a song's rename, a
   setlist's new title, either deletion, and Delete library (before its run starts). A shared item's link then follows it
   or stops.
+- **A song's Undo is a new file to everything else** (`RestoreSongUseCaseImpl`), never a rollback: a deletion takes effect at
+  once, for sync and the shared link too, and what changed since stays. A stopped link is not brought back.
 
 ## Others with logic
 

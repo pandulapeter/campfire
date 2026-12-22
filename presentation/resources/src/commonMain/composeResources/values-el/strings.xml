@@ -390,10 +390,12 @@
     <string name="songs_duplicate_song">Δημιουργία αντιγράφου</string>
     <string name="songs_update_file_name_partly">Το αρχείο μετονομάστηκε, αλλά μια setlist ή η αποθηκευμένη αλλαγή τόνου αναφέρει ακόμα το παλιό όνομα</string>
     <string name="songs_delete_song_partly">Το τραγούδι διαγράφηκε, αλλά μια setlist ή η αποθηκευμένη αλλαγή τόνου το αναφέρει ακόμα</string>
+    <string name="songs_song_deleted">Το τραγούδι «%1$s» διαγράφηκε</string>
+    <string name="songs_restore_song_partly">Το τραγούδι επέστρεψε, αλλά όχι σε κάθε setlist ή όχι με όλες τις ρυθμίσεις που είχε</string>
     <string name="songs_delete_song">Διαγραφή τραγουδιού</string>
     <string name="songs_share_song">Κοινοποίηση τραγουδιού</string>
-    <string name="songs_delete_song_confirmation">Να διαγραφεί το τραγούδι «%1$s»; Το αρχείο αφαιρείται από τη βιβλιοθήκη και από κάθε setlist. Η ενέργεια δεν αναιρείται.</string>
-    <string name="songs_delete_song_confirmation_shared">Να διαγραφεί το τραγούδι «%1$s»; Το αρχείο αφαιρείται από τη βιβλιοθήκη και από κάθε setlist και ο κοινόχρηστος σύνδεσμός του παύει να λειτουργεί. Η ενέργεια δεν αναιρείται.</string>
+    <string name="songs_delete_song_confirmation">Να διαγραφεί το τραγούδι «%1$s»; Το αρχείο αφαιρείται από τη βιβλιοθήκη και από κάθε setlist.</string>
+    <string name="songs_delete_song_confirmation_shared">Να διαγραφεί το τραγούδι «%1$s»; Το αρχείο αφαιρείται από τη βιβλιοθήκη και από κάθε setlist και ο κοινόχρηστος σύνδεσμός του παύει οριστικά να λειτουργεί.</string>
     <string name="songs_select_multiple">Επιλογή πολλών</string>
     <string name="songs_selection_actions">Ενέργειες επιλογής</string>
     <string name="songs_share_songs">Κοινοποίηση τραγουδιών</string>

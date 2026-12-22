@@ -9,8 +9,11 @@
  */
 package com.pandulapeter.campfire.domain.implementation.songs
 
+import com.pandulapeter.campfire.data.repository.api.SongRepository
+import com.pandulapeter.campfire.domain.implementation.ImageRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.RecordingSharedLinksRepository
 import com.pandulapeter.campfire.domain.implementation.SetlistRepositoryStub
+import com.pandulapeter.campfire.domain.implementation.SongContentRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.SongRepositoryStub
 import com.pandulapeter.campfire.domain.implementation.TEST_PREFERENCES
 import com.pandulapeter.campfire.domain.implementation.UserPreferencesRepositoryStub
@@ -103,10 +106,10 @@ class SongReferencesTest {
     fun `the folded sections follow a rename and go with a deletion`() = runTest {
         val folded = FakeUserPreferencesRepository(transpositions = emptyMap(), foldedSections = mapOf("a.cho" to setOf("chorus#1"), "b.cho" to setOf("verse#2")))
 
-        assertTrue(followSongReferences(setlistRepository = setlists, userPreferencesRepository = folded, logger = Logger.Standard, fileName = "a.cho", newFileName = "c.cho"))
+        assertTrue(followSongReferences(setlistRepository = setlists, userPreferencesRepository = folded, logger = Logger.Standard, fileName = "a.cho", newFileName = "c.cho").haveAllFollowed)
         assertEquals(mapOf("b.cho" to setOf("verse#2"), "c.cho" to setOf("chorus#1")), folded.foldedSections)
 
-        assertTrue(followSongReferences(setlistRepository = setlists, userPreferencesRepository = folded, logger = Logger.Standard, fileName = "c.cho", newFileName = null))
+        assertTrue(followSongReferences(setlistRepository = setlists, userPreferencesRepository = folded, logger = Logger.Standard, fileName = "c.cho", newFileName = null).haveAllFollowed)
         assertEquals(mapOf("b.cho" to setOf("verse#2")), folded.foldedSections)
     }
 
@@ -123,16 +126,22 @@ class SongReferencesTest {
         setlists.unwritable = setOf("first.setlist.json")
         val songs = FakeSongRepository()
 
-        assertFalse(DeleteSongUseCaseImpl(songs, setlists, preferences, sharedLinks, Logger.Standard).invoke("a.cho"))
+        val deletion = deleteSong(songs).invoke("a.cho")
+        assertFalse(deletion.haveReferencesBeenRemoved)
         assertEquals(listOf("a.cho"), songs.deleted)
         assertEquals(listOf("stopSharingDeleted(song, a.cho)"), sharedLinks.noted)
+    }
+
+    @Test
+    fun `a song whose file cannot be read is deleted with nothing to bring back`() = runTest {
+        assertNull(deleteSong(FakeSongRepository()).invoke("a.cho").deleted)
     }
 
     @Test
     fun `a song that could not be deleted is not walked`() = runTest {
         val songs = FakeSongRepository(isBroken = true)
 
-        assertFailsWith<IllegalStateException> { DeleteSongUseCaseImpl(songs, setlists, preferences, sharedLinks, Logger.Standard).invoke("a.cho") }
+        assertFailsWith<IllegalStateException> { deleteSong(songs).invoke("a.cho") }
         assertEquals(listOf("a.cho", "b.cho"), setlists.entriesOf("first.setlist.json"))
         assertEquals(mapOf("a.cho" to 2, "b.cho" to 1), preferences.transpositions)
         assertEquals(emptyList(), sharedLinks.noted)
@@ -170,13 +179,19 @@ class SongReferencesTest {
         assertEquals(emptyList(), sharedLinks.noted)
     }
 
+    private fun deleteSong(songs: SongRepository) = DeleteSongUseCaseImpl(songs, UnreadableSongs, ImageRepositoryStub(), setlists, preferences, sharedLinks, Logger.Standard)
+
+    private object UnreadableSongs : SongContentRepositoryStub() {
+        override suspend fun loadSongContent(fileName: String, useCache: Boolean) = null
+    }
+
     private suspend fun follow(newFileName: String?, fileName: String = "a.cho") = followSongReferences(
         setlistRepository = setlists,
         logger = Logger.Standard,
         userPreferencesRepository = preferences,
         fileName = fileName,
         newFileName = newFileName,
-    )
+    ).haveAllFollowed
 
     private class FakeSetlistRepository(setlists: List<Setlist>) : SetlistRepositoryStub() {
         private val files = setlists.associateByTo(mutableMapOf()) { it.fileName }

@@ -58,7 +58,7 @@ internal class RenameSongFileUseCaseImpl(
                 logger,
                 fileName = song.fileName,
                 newFileName = renamed.fileName,
-            )
+            ).haveAllFollowed
             songRepository.finishSongRename(fileName = song.fileName, renamed = renamed, shouldKeepOldFile = !haveReferencesFollowed)
             SongFileRename(fileName = renamed.fileName, haveReferencesFollowed = haveReferencesFollowed)
         }

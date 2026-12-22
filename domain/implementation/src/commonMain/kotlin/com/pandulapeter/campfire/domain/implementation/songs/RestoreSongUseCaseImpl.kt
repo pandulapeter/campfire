@@ -1,0 +1,70 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.domain.implementation.songs
+
+import com.pandulapeter.campfire.data.model.Logger
+import com.pandulapeter.campfire.data.model.preferences.withSongOverrides
+import com.pandulapeter.campfire.data.repository.api.SetlistRepository
+import com.pandulapeter.campfire.data.repository.api.SongContentRepository
+import com.pandulapeter.campfire.data.repository.api.SongRepository
+import com.pandulapeter.campfire.data.repository.api.UserPreferencesRepository
+import com.pandulapeter.campfire.domain.api.images.SaveWithDraftImagesUseCase
+import com.pandulapeter.campfire.domain.api.songs.DeletedSong
+import com.pandulapeter.campfire.domain.api.songs.RestoreSongUseCase
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import org.koin.core.annotation.Factory
+
+@Factory
+internal class RestoreSongUseCaseImpl(
+    private val songRepository: SongRepository,
+    private val songContentRepository: SongContentRepository,
+    private val setlistRepository: SetlistRepository,
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val saveWithDraftImages: SaveWithDraftImagesUseCase,
+    private val logger: Logger,
+) : RestoreSongUseCase {
+
+    /** Not cancellable, as the deletion's walk is not; the setlists only once the song they name is there. */
+    override suspend operator fun invoke(song: DeletedSong): Boolean = withContext(NonCancellable) {
+        val fileName = saveWithDraftImages(song.text) { write(song, it) }
+        // Every setlist is attempted, even after one fails.
+        val setlistsRestored = song.setlists.map { (setlistFileName, entries) ->
+            attempt {
+                setlistRepository.updateSetlist(setlistFileName) { latest ->
+                    latest.copy(entries = latest.entries.withSongRestored(before = entries, fileName = song.fileName, restoredFileName = fileName))
+                } != null
+            }
+        }
+        val haveOverridesReturned = attempt {
+            userPreferencesRepository.updateUserPreferences { it.withSongOverrides(fileName, song.overrides) }
+            true
+        }
+        haveOverridesReturned && setlistsRestored.all { it }
+    }
+
+    /** The name the song is filed under: its own, also where another device's edit or a sync run put the same text back meanwhile. */
+    private suspend fun write(song: DeletedSong, text: String): String {
+        if (songContentRepository.loadSongContent(song.fileName, useCache = false)?.text == text) return song.fileName
+        val restored = songRepository.importSong(fileName = song.fileName, text = text, shouldReplace = false, takenNames = null)
+        songRepository.adoptImported(listOf(restored))
+        return restored.fileName
+    }
+
+    private suspend fun attempt(block: suspend () -> Boolean) = try {
+        block()
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: Exception) {
+        logger.log("A reference to a restored song could not be put back: ${exception.message}")
+        false
+    }
+}

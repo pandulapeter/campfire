@@ -26,12 +26,12 @@ import com.pandulapeter.campfire.presentation.ui.sync.isShared
 
 /**
  * Deleting a song shared as a link stops sharing it (`DeleteSongUseCase`), so the question says so while it can still
- * be answered no. A song that is only inside a shared setlist needs no word: the setlist's copy simply loses it.
+ * be answered no: the message's Undo brings the song back, never its link. A song that is only inside a shared setlist needs no word: the setlist's copy simply loses it.
  */
 @Composable
 fun DeleteSongConfirmation(
     sharesFlow: StateFlow<List<Share>>,
-    deleteSong: (fileName: String) -> Unit,
+    deleteSong: (fileName: String, title: String) -> Unit,
     onDismiss: () -> Unit,
     dialog: DialogType.DeleteSong,
 ) {
@@ -49,7 +49,7 @@ fun DeleteSongConfirmation(
         confirmLabel = stringResource(Res.string.delete),
         onDismiss = onDismiss,
         onConfirm = {
-            deleteSong(dialog.song.fileName)
+            deleteSong(dialog.song.fileName, dialog.song.title)
             onDismiss()
         },
     )

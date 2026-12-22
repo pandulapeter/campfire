@@ -427,10 +427,12 @@
     <string name="songs_duplicate_song">Duplikuj piosenkę</string>
     <string name="songs_update_file_name_partly">Zmieniono nazwę pliku, ale setlista lub zapisana transpozycja nadal wskazuje starą nazwę</string>
     <string name="songs_delete_song_partly">Piosenka została usunięta, ale setlista lub zapisana transpozycja nadal ją wymienia</string>
+    <string name="songs_song_deleted">Usunięto „%1$s”</string>
+    <string name="songs_restore_song_partly">Piosenka wróciła, ale nie do wszystkich setlist lub nie ze wszystkimi ustawieniami</string>
     <string name="songs_delete_song">Usuń piosenkę</string>
     <string name="songs_share_song">Udostępnij piosenkę</string>
-    <string name="songs_delete_song_confirmation">Usunąć „%1$s”? Plik zostanie usunięty z biblioteki i ze wszystkich setlist. Tego nie da się cofnąć.</string>
-    <string name="songs_delete_song_confirmation_shared">Usunąć „%1$s”? Plik zostanie usunięty z biblioteki i ze wszystkich setlist, a jego udostępniony link przestanie działać. Tego nie da się cofnąć.</string>
+    <string name="songs_delete_song_confirmation">Usunąć „%1$s”? Plik zostanie usunięty z biblioteki i ze wszystkich setlist.</string>
+    <string name="songs_delete_song_confirmation_shared">Usunąć „%1$s”? Plik zostanie usunięty z biblioteki i ze wszystkich setlist, a jego udostępniony link na zawsze przestanie działać.</string>
     <string name="songs_select_multiple">Zaznacz wiele</string>
     <string name="songs_selection_actions">Działania na zaznaczonych</string>
     <string name="songs_share_songs">Udostępnij piosenki</string>

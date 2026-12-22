@@ -1,0 +1,53 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.domain.implementation.songs
+
+import com.pandulapeter.campfire.data.model.setlist.Setlist
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/** Where an undone deletion puts the song in a setlist that may have changed since. */
+class RestoredSetlistEntriesTest {
+
+    private val before = listOf(Setlist.Entry("a.cho"), Setlist.Entry("x.cho", transposition = 2, tempo = 90, capo = 0, unknownFields = "{}"), Setlist.Entry("b.cho"))
+
+    @Test
+    fun `an unchanged setlist is as it was with the song’s own key and tempo and capo`() {
+        assertEquals(before, entries("a", "b").restored())
+    }
+
+    @Test
+    fun `a setlist put in another order has the song after the one it followed`() {
+        assertEquals(listOf("c", "b", "a", "x"), names(entries("c", "b", "a").restored()))
+    }
+
+    @Test
+    fun `a song whose predecessor is gone stands before the one that followed it and at the end where neither is left`() {
+        assertEquals(listOf("c", "x", "b"), names(entries("c", "b").restored()))
+        assertEquals(listOf("c", "x"), names(entries("c").restored()))
+        assertEquals(listOf("x"), names(entries().restored()))
+    }
+
+    @Test
+    fun `a setlist that holds the song again is left alone`() {
+        assertEquals(entries("X", "a"), entries("X", "a").restored())
+    }
+
+    @Test
+    fun `a song that came back under another name is named by it`() {
+        assertEquals(listOf("a", "x_(2)", "b"), names(entries("a", "b").withSongRestored(before, fileName = "x.cho", restoredFileName = "x_(2).cho")))
+    }
+
+    private fun entries(vararg names: String) = names.map { Setlist.Entry("$it.cho") }
+
+    private fun names(entries: List<Setlist.Entry>) = entries.map { it.songFileName.removeSuffix(".cho") }
+
+    private fun List<Setlist.Entry>.restored() = withSongRestored(before, fileName = "x.cho", restoredFileName = "x.cho")
+}

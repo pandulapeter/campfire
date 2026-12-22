@@ -390,10 +390,12 @@
     <string name="songs_duplicate_song">Nummer dupliceren</string>
     <string name="songs_update_file_name_partly">Het bestand is hernoemd, maar een setlist of de opgeslagen transpositie verwijst nog naar de oude naam</string>
     <string name="songs_delete_song_partly">Het nummer is verwijderd, maar een setlist of de opgeslagen transpositie noemt het nog</string>
+    <string name="songs_song_deleted">‘%1$s’ verwijderd</string>
+    <string name="songs_restore_song_partly">Het nummer is terug, maar niet in elke setlist of niet met alle eerdere instellingen</string>
     <string name="songs_delete_song">Nummer verwijderen</string>
     <string name="songs_share_song">Nummer delen</string>
-    <string name="songs_delete_song_confirmation">‘%1$s’ verwijderen? Het bestand wordt uit de bibliotheek en uit elke setlist verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
-    <string name="songs_delete_song_confirmation_shared">‘%1$s’ verwijderen? Het bestand wordt uit de bibliotheek en uit elke setlist verwijderd, en de gedeelde link ervan werkt dan niet meer. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="songs_delete_song_confirmation">‘%1$s’ verwijderen? Het bestand wordt uit de bibliotheek en uit elke setlist verwijderd.</string>
+    <string name="songs_delete_song_confirmation_shared">‘%1$s’ verwijderen? Het bestand wordt uit de bibliotheek en uit elke setlist verwijderd, en de gedeelde link ervan werkt dan voorgoed niet meer.</string>
     <string name="songs_select_multiple">Meerdere selecteren</string>
     <string name="songs_selection_actions">Acties voor selectie</string>
     <string name="songs_share_songs">Nummers delen</string>

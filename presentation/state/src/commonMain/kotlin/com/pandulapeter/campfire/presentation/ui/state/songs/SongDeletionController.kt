@@ -1,0 +1,66 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.presentation.ui.state.songs
+
+import com.pandulapeter.campfire.domain.api.songs.DeletedSong
+import com.pandulapeter.campfire.presentation.ui.messages.Message
+import com.pandulapeter.campfire.presentation.ui.messages.MessageSink
+import com.pandulapeter.campfire.presentation.ui.state.songText.SongTextStore
+import kotlinx.coroutines.CancellationException
+
+/**
+ * Deleting a song of the library, and the Undo the message about it offers for as long as it is up.
+ *
+ * @param closeScreensShowing Lets go of the editor's draft of the file first, since nobody is asked to save a file that
+ *   has just been deleted.
+ */
+class SongDeletionController(
+    private val messageSink: MessageSink,
+    private val songTextStore: SongTextStore,
+    private val closeScreensShowing: (fileName: String) -> Unit,
+    private val followReportedFileNames: ((String) -> String?) -> Unit,
+    private val useCases: SongDeletionUseCases,
+) {
+
+    /** @param title What the message calls the song, several of which may be waiting to be read. */
+    fun deleteSong(fileName: String, title: String) = messageSink.launchLibraryChange("delete a song") {
+        val deletion = useCases.delete(fileName)
+        // A screen showing the file that has just gone is closed first, or it would sit there on nothing.
+        closeScreensShowing(fileName)
+        songTextStore.updateSongTexts { it - fileName }
+        followReportedFileNames { it.takeUnless { it == fileName } }
+        // Said once the screens have let go of the file, which is gone whatever else could not be rewritten.
+        messageSink.sendMessage(
+            Message.SongDeleted(
+                title = title,
+                haveReferencesBeenRemoved = deletion.haveReferencesBeenRemoved,
+                undo = deletion.deleted?.let { { restore(it, title) } },
+            ),
+        )
+    }
+
+    private fun restore(song: DeletedSong, title: String) {
+        messageSink.launchLibraryChange("undo the deletion of a song") {
+            val isWhole = try {
+                useCases.restore(song)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                println("The deleted song could not be written back: ${exception.message}")
+                messageSink.sendFailure(exception, Message.OperationFailed)
+                // Pressing Undo took the message that offered it, and with it the only way back to the song.
+                messageSink.sendMessage(Message.SongDeleted(title = title, haveReferencesBeenRemoved = true, undo = { restore(song, title) }))
+                return@launchLibraryChange
+            }
+            println("Library: the deleted song is back" + if (isWhole) "" else ", but not everything that named it")
+            if (!isWhole) messageSink.sendMessage(Message.SongRestoredPartly)
+        }
+    }
+}

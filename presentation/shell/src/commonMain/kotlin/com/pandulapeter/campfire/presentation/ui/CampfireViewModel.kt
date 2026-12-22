@@ -33,7 +33,8 @@ import com.pandulapeter.campfire.domain.api.setlists.CreateSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.CreateSongUseCase
 import com.pandulapeter.campfire.domain.api.library.DeleteLibraryUseCase
 import com.pandulapeter.campfire.domain.api.setlists.DeleteSetlistUseCase
-import com.pandulapeter.campfire.domain.api.songs.DeleteSongUseCase
+import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionController
+import com.pandulapeter.campfire.presentation.ui.state.songs.SongDeletionUseCases
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
 import com.pandulapeter.campfire.domain.api.setlists.EditSetlistUseCase
 import com.pandulapeter.campfire.domain.api.songs.EditSongsUseCase
@@ -68,7 +69,6 @@ import com.pandulapeter.campfire.presentation.ui.rendering.SongRenderer
 import com.pandulapeter.campfire.presentation.ui.metronome.soundLifetimeOf
 import com.pandulapeter.campfire.presentation.ui.dialogs.SavedDialogRestorer
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
-import com.pandulapeter.campfire.presentation.ui.navigation.closeScreensShowing
 import com.pandulapeter.campfire.presentation.ui.navigation.FeatureSwitches
 import com.pandulapeter.campfire.presentation.ui.platform.requestLibraryPersistence
 import com.pandulapeter.campfire.presentation.ui.share.ShareLinkController
@@ -139,7 +139,7 @@ class CampfireViewModel(
     createSong: CreateSongUseCase,
     duplicateSong: DuplicateSongUseCase,
     editSongs: EditSongsUseCase,
-    deleteSong: DeleteSongUseCase,
+    songDeletionUseCases: SongDeletionUseCases,
     private val deleteLibrary: DeleteLibraryUseCase,
     importWork: ImportWork,
     exportUseCases: ExportUseCases,
@@ -482,15 +482,14 @@ class CampfireViewModel(
         openEditor = { fileName, shouldStartInsideFirstSection -> editorSession.openEditor(fileName, shouldStartInsideFirstSection) },
         followPlayingRename = { from, to -> metronomeController.followSongRename(from, to); overrides.followSongRename(from, to) },
         followScreensRename = navigator::followSongRename,
-        closeScreensShowing = { editorSession.clearEditorDraft(it); navigator.closeScreensShowing(it) },
         awaitInLibrary = { fileName -> libraryState.songsByFileName.first { fileName in it } },
         followReportedFileNames = importReportState::followReportedFileNames,
         getSongContent = getSongContent,
         createSongFile = createSong,
         duplicateSongFile = duplicateSong,
         renameSongFile = renameSongFile,
-        deleteSongFile = deleteSong,
     )
+    internal val songDeletionController: SongDeletionController = songDeletionController(songDeletionUseCases)
 
     internal val savedDialogRestorer: SavedDialogRestorer = SavedDialogRestorer(
         scope = viewModelScope,

@@ -97,11 +97,14 @@ internal class ImageRepositoryImpl(
 
     /**
      * What a prune moved from the library to the draft shelf for an editor, kept there for the rest of the process rather
-     * than only while that editor is open: a line cut from one song is pasted into another in the next editor, whose Save
-     * takes the file from the shelf. The next launch's tidying deletes it, and a picture nothing named in an editor (a
-     * deleted song's) is never shelved. Guarded by [keeping].
+     * than only while that editor is open, and for a deleted song's Undo: a line cut from one song is pasted into another in the next editor, whose Save
+     * takes the file from the shelf. The next launch's tidying deletes it, and a picture nothing named in either is
+     * never shelved. Guarded by [keeping].
      */
     private val prunedToDraft = mutableSetOf<String>()
+
+    /** What the songs deleted by this process named, which their Undo needs back ([keepForUndo]). */
+    private val deletedSongFiles = MutableStateFlow(emptySet<String>())
 
     /**
      * The names the songs held at the last prune, null before the first. A prune with the same set is skipped unless a
@@ -250,6 +253,8 @@ internal class ImageRepositoryImpl(
         keeping.withLock { pickedAttachments = names }
         havePicksBeenReported.value = true
     }
+
+    override fun keepForUndo(names: Set<String>) = deletedSongFiles.update { it + names }
 
     override suspend fun clearDraftImages() = withContext(NonCancellable) {
         keeping.withLock {
@@ -464,7 +469,7 @@ internal class ImageRepositoryImpl(
                 unnamed.forEach { name ->
                     // The library holds only what a saved song names, so what an Undo or a paste into another song may bring
                     // back waits on the draft shelf, which the next Save takes it from, until the process ends.
-                    if (name in editorSessionImages) {
+                    if (name in editorSessionImages || name in deletedSongFiles.value) {
                         if (imageLocalSource.imageSize(ImageShelf.DRAFT, name) == null) {
                             imageLocalSource.copyImage(from = ImageShelf.LIBRARY, name = name, to = ImageShelf.DRAFT, toName = name)
                         }

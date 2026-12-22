@@ -45,6 +45,8 @@ import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.share.SharingFailure
 import com.pandulapeter.campfire.data.model.sync.SyncProviderId
 import com.pandulapeter.campfire.presentation.resources.followed_follow_failed
+import com.pandulapeter.campfire.presentation.resources.songs_restore_song_partly
+import com.pandulapeter.campfire.presentation.resources.songs_song_deleted
 import com.pandulapeter.campfire.presentation.ui.state.following.SharedLinkFollowing
 import com.pandulapeter.campfire.presentation.ui.sync.providerString
 import com.pandulapeter.campfire.presentation.resources.metronome_stopped_disconnected
@@ -156,13 +158,13 @@ fun Messages(
     val text = messageText(head?.value)
     val importFinished = head?.value as? Message.ImportFinished
     val isClipboardLinkOffer = head?.value == Message.ClipboardLinkOffered
-    val movedToSongFile = head?.value as? Message.MovedToSongFile
+    val undo = (head?.value as? Message.MovedToSongFile)?.undo ?: (head?.value as? Message.SongDeleted)?.undo
     val unfollowableKeys by sharedLinkFollowing.unfollowableKeys.collectAsStateWithLifecycle()
     val linkToFollow = (head?.value as? Message.AlreadyInLibrary)?.followableLink?.takeIf { FollowedName.keyOf(it) !in unfollowableKeys }
     val actionLabel = when {
         importFinished?.hasDetails == true -> stringResource(Res.string.import_details)
         isClipboardLinkOffer -> stringResource(Res.string.onboarding_clipboard_link_open)
-        movedToSongFile != null -> stringResource(Res.string.song_editor_undo)
+        undo != null -> stringResource(Res.string.song_editor_undo)
         else -> null
     }
     LaunchedEffect(head?.index) {
@@ -180,7 +182,7 @@ fun Messages(
                 when {
                     importFinished != null -> importController.openImportReport(importFinished.result)
                     isClipboardLinkOffer -> firstRunController.openClipboardLink()
-                    movedToSongFile != null -> movedToSongFile.undo()
+                    undo != null -> undo()
                 }
             } else if (isClipboardLinkOffer) {
                 // Let go, the offer is not kept for anything to read the clipboard later.
@@ -266,7 +268,9 @@ private fun messageText(current: Message?): String? =
         Message.PictureLinkUnreachable -> stringResource(Res.string.picture_link_unreachable)
         is Message.SongsNotUpdated -> pluralTextResource(Res.plurals.songs_selection_failed, current.count, current.count.grouped())
         Message.SongFileRenamedPartly -> stringResource(Res.string.songs_update_file_name_partly)
-        Message.SongDeletedPartly -> stringResource(Res.string.songs_delete_song_partly)
+        is Message.SongDeleted ->
+            if (current.haveReferencesBeenRemoved) textResource(Res.string.songs_song_deleted, current.title) else stringResource(Res.string.songs_delete_song_partly)
+        Message.SongRestoredPartly -> stringResource(Res.string.songs_restore_song_partly)
         is Message.LinkNotOpened -> textResource(Res.string.error_link_not_opened, current.url)
         is Message.MetronomeStopped -> stringResource(
             when (current.reason) {

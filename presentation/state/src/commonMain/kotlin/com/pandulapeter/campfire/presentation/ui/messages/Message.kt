@@ -208,8 +208,16 @@ sealed interface Message {
     /** The song's file was renamed, but a setlist or its saved transposition still names the old file. */
     data object SongFileRenamedPartly : Message
 
-    /** The song's file was deleted, but a setlist or its saved transposition still names it. */
-    data object SongDeletedPartly : Message
+    /**
+     * The file of the song called [title] was deleted.
+     *
+     * @param haveReferencesBeenRemoved False where a setlist or its saved transposition still names it, which is said instead.
+     * @param undo Brings the song back, the snackbar's Undo; null where the file could not be read before it went.
+     */
+    class SongDeleted(val title: String, val haveReferencesBeenRemoved: Boolean, val undo: (() -> Unit)?) : Message
+
+    /** The Undo of a deletion brought the song back, but not into every setlist, or not everything kept for it. */
+    data object SongRestoredPartly : Message
 
     /** A link nothing on this machine would open. The address is shown, since reading it is all that is left. */
     data class LinkNotOpened(val url: String) : Message

@@ -23,6 +23,26 @@ fun UserPreferences.withSongRenamed(fileName: String, newFileName: String?): Use
     foldedSections = foldedSections.movedTo(fileName, newFileName),
 )
 
+/** What is kept for the song filed as [fileName], in every map [withSongRenamed] moves. */
+fun UserPreferences.songOverridesOf(fileName: String) = SongOverrides(
+    transposition = transpositions[fileName],
+    tempo = tempos[fileName],
+    capo = capos[fileName],
+    autoScrollSpeed = autoScrollSpeeds[fileName],
+    beatLevels = beatLevels[fileName],
+    foldedSections = foldedSections[fileName],
+)
+
+/** These preferences with [overrides] kept for the song filed as [fileName], but for what is kept for that name already. */
+fun UserPreferences.withSongOverrides(fileName: String, overrides: SongOverrides): UserPreferences = copy(
+    transpositions = transpositions.withMissing(fileName, overrides.transposition),
+    tempos = tempos.withMissing(fileName, overrides.tempo),
+    capos = capos.withMissing(fileName, overrides.capo),
+    autoScrollSpeeds = autoScrollSpeeds.withMissing(fileName, overrides.autoScrollSpeed),
+    beatLevels = beatLevels.withMissing(fileName, overrides.beatLevels),
+    foldedSections = foldedSections.withMissing(fileName, overrides.foldedSections),
+)
+
 /** These preferences with nothing kept for any song, for a library that has been emptied. */
 fun UserPreferences.withoutSongOverrides(): UserPreferences = copy(
     transpositions = emptyMap(),
@@ -32,6 +52,9 @@ fun UserPreferences.withoutSongOverrides(): UserPreferences = copy(
     beatLevels = emptyMap(),
     foldedSections = emptyMap(),
 )
+
+private fun <T : Any> Map<String, T>.withMissing(fileName: String, value: T?): Map<String, T> =
+    if (value == null || fileName in this) this else this + (fileName to value)
 
 /** The map with the entry of [fileName] put under [newFileName], or dropped where that is null. */
 private fun <T> Map<String, T>.movedTo(fileName: String, newFileName: String?): Map<String, T> {

@@ -15,7 +15,6 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProMetadataFields
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.songs.SongFileRename
 import com.pandulapeter.campfire.domain.api.songs.CreateSongUseCase
-import com.pandulapeter.campfire.domain.api.songs.DeleteSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.DuplicateSongUseCase
 import com.pandulapeter.campfire.domain.api.songs.RenameSongFileUseCase
 import com.pandulapeter.campfire.presentation.ui.messages.Message
@@ -35,7 +34,6 @@ class SongFilesControllerTest {
     private var songTextKeysWhenScreensFollowed: Set<String>? = null
     private var songsBeingRenamedWhenRenamed: Map<String, Song>? = null
     private var rename: suspend (Song) -> SongFileRename? = { null }
-    private var haveReferencesBeenRemoved = true
     private val libraryFileNames = MutableStateFlow(setOf("new.cho"))
     private lateinit var songTextStore: SongTextStore
     private lateinit var messageSink: MessageSink
@@ -55,7 +53,6 @@ class SongFilesControllerTest {
                 songTextKeysWhenScreensFollowed = songTextStore.songTexts.value.keys
                 calls += "screens"
             },
-            closeScreensShowing = { calls += "close" },
             awaitInLibrary = { fileName -> libraryFileNames.first { fileName in it } },
             followReportedFileNames = { calls += "reported" },
             getSongContent = files,
@@ -74,9 +71,6 @@ class SongFilesControllerTest {
                     songsBeingRenamedWhenRenamed = songTextStore.songsBeingRenamed.value
                     return rename(song)
                 }
-            },
-            deleteSongFile = object : DeleteSongUseCase {
-                override suspend fun invoke(fileName: String) = haveReferencesBeenRemoved
             },
         )
     }
@@ -138,16 +132,6 @@ class SongFilesControllerTest {
         controller.updateSongFileName(song("old.cho"))
         runCurrent()
         assertEquals(Message.SongFileRenamedPartly, messageSink.messageQueue.value.last().value)
-    }
-
-    @Test
-    fun `a deleted song closes its screens before its text is let go of`() = runTest {
-        val controller = controller()
-        songTextStore.updateSongTexts { mapOf("gone.cho" to "{title: Gone}") }
-        controller.deleteSong("gone.cho")
-        runCurrent()
-        assertEquals(listOf("close", "reported"), calls)
-        assertTrue("gone.cho" !in songTextStore.songTexts.value)
     }
 
     private fun song(fileName: String) = Song(

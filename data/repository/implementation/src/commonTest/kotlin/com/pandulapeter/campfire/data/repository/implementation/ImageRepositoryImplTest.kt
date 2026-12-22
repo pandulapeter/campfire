@@ -493,6 +493,30 @@ class ImageRepositoryImplTest {
     }
 
     @Test
+    fun `a picture of a deleted song is saved again by its Undo and gone at the next launch otherwise`() = runTest {
+        val repository = repository()
+        local.shelves.getValue(ImageShelf.LIBRARY)[NAME] = PHOTO
+        publish(song("a.cho", NAME))
+        runCurrent()
+
+        repository.keepForUndo(setOf(NAME))
+        repository.withImagesKept { publish() }
+        runCurrent()
+        assertTrue(local.shelves.getValue(ImageShelf.LIBRARY).isEmpty())
+        // An editor closing meanwhile empties the shelf of its own pictures alone.
+        repository.clearDraftImages()
+
+        val renamed = repository.withImagesKept { writer -> writer.moveDraftImages(setOf(NAME)).also { publish(song("a.cho", NAME)) } }
+        runCurrent()
+        assertEquals(emptyMap(), renamed)
+        assertContentEquals(PHOTO, local.shelves.getValue(ImageShelf.LIBRARY)[NAME])
+
+        repository().holdPickedAttachments(emptySet())
+        runCurrent()
+        assertTrue(NAME !in local.shelves.getValue(ImageShelf.DRAFT))
+    }
+
+    @Test
     fun `a draft file the library holds under its name with other bytes of the same size takes the next name`() = runTest {
         val repository = repository()
         val name = assertAccepted(repository.addDraftAttachment(DOCUMENT, "pdf"))

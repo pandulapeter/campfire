@@ -165,6 +165,21 @@ abstract class TwoDeviceSyncTest {
     }
 
     @Test
+    fun `a song put back after its deletion reached the other device reaches it again`() = cloudTest {
+        val (a, b) = devicesInStep()
+        val content = a.library.files.getValue(song(1))
+        a.library.files -= song(1)
+        a.sync(cloud)
+        b.sync(cloud)
+        a.library.files[song(1)] = content
+        a.sync(cloud)
+        b.sync(cloud)
+
+        assertEverywhere(sharedContents(), a, b)
+        assertConverges(a, b)
+    }
+
+    @Test
     fun `an edit on one device beats a deletion of the same song on the other`() = cloudTest {
         val (a, b) = devicesInStep()
         // Both ways round at once: the edit of the first song reaches the folder before its deletion does, and the

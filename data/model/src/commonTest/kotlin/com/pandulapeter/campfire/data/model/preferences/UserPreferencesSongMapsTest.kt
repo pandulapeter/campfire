@@ -40,6 +40,17 @@ class UserPreferencesSongMapsTest {
     }
 
     @Test
+    fun `what a deletion took away is put back whole but never over what is kept since`() {
+        val preferences = preferences(SONG)
+        val overrides = preferences.songOverridesOf(SONG)
+        val deleted = preferences.withSongRenamed(SONG, null)
+
+        assertEquals(preferences, deleted.withSongOverrides(SONG, overrides))
+        assertEquals(mapOf(SONG to 5), deleted.copy(transpositions = mapOf(SONG to 5)).withSongOverrides(SONG, overrides).transpositions)
+        assertEquals(deleted, deleted.withSongOverrides(SONG, SongOverrides()))
+    }
+
+    @Test
     fun `a song with nothing kept changes nothing`() {
         val preferences = preferences(SONG)
 
