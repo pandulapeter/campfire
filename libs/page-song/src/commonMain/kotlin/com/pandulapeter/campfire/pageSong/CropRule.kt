@@ -17,6 +17,13 @@ package com.pandulapeter.campfire.pageSong
  */
 internal const val UNSURE = 0.02
 
+/**
+ * The chance of being clutter from which a line is certainly so. Of the labelled pages' songs set under their title alone,
+ * the model gave no title it left out more than 0.9966, and two in five of the menu lines set there in its place more
+ * than this.
+ */
+internal const val CERTAIN = 0.998f
+
 /** Fewer lines the model calls the song than this, and it does not see one: the gate's `MIN_SONG_LINES`. */
 internal const val MIN_SONG_LINES = 4
 

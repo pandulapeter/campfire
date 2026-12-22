@@ -33,6 +33,10 @@ public class PageLineScores(
     public fun isUnsure(vararg labels: PageLineLabel): Boolean =
         round(labels.fold(0f) { sum, label -> sum + this[label] }.toDouble() * 10_000) / 10_000 >= UNSURE
 
+    /** Whether the model takes the line for clutter surely enough that what a reader of the text alone makes of it is no doubt. */
+    public val isCertainlyClutter: Boolean
+        get() = this[PageLineLabel.JUNK] >= CERTAIN
+
     override fun equals(other: Any?): Boolean = other is PageLineScores && probabilities.contentEquals(other.probabilities)
 
     override fun hashCode(): Int = probabilities.contentHashCode()

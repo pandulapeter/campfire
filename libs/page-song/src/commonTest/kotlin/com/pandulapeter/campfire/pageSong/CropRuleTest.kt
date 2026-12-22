@@ -49,6 +49,12 @@ class CropRuleTest {
     }
 
     @Test
+    fun `a line is certainly clutter only where the model leaves next to no other chance`() {
+        assertTrue(scores(junk = 0.999f, title = 0.001f).isCertainlyClutter)
+        assertFalse(scores(junk = 0.9966f, title = 0.0034f).isCertainlyClutter)
+    }
+
+    @Test
     fun `fewer than four song lines hold no song and every line is kept`() {
         val crop = cropOf(listOf(junk, song, song, song, metadata), lineCount = 7, blankLines = emptySet())
 

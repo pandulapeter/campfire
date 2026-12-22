@@ -410,6 +410,20 @@ class PrepareImportUseCaseImplTest {
     }
 
     @Test
+    fun `a menu row over a song without a title does not title it`() = runTest {
+        suspend fun songUnder(head: String, clutterLines: Set<Int>) = prepare(pageCropper = FakePageCropper { songLines(2, 3, 4, 5, clutterLines = clutterLines) })(
+            listOf(page("$head\n\n[Verse 1]\nG   C\nSome lyric\nmore lyric")),
+        ).songs.single()
+
+        val certain = songUnder("Home Songs Artists Search", clutterLines = setOf(0))
+        val barred = songUnder("Home | Chords | Tabs", clutterLines = emptySet())
+
+        assertTrue("Artists" !in certain.title && "Artists" !in certain.text, certain.text)
+        assertTrue("Chords" !in barred.title && "Tabs" !in barred.text, barred.text)
+        assertTrue("Artists" in certain.wholePageText.orEmpty())
+    }
+
+    @Test
     fun `every song of a page cut at the cap says so`() = runTest {
         val cut = prepare(pageCropper = FakePageCropper { songLines(3, 4, 6, 7, isCut = true) })(listOf(page(PAGE)))
         val whole = prepare(pageCropper = FakePageCropper { songLines(3, 4, 6, 7) })(listOf(page(PAGE)))

@@ -30,7 +30,8 @@ internal object PageTextCrop {
      * A page's song as the crop found it: [text], the kept lines with the lines naming the title and artist, and [body],
      * the same without the ones heading the song, which name its [title] and [artist]. Null [body] where no line heads it.
      * [droppedHead] is what the crop leaves out where that is no more than the page's first one or two printed lines, the
-     * ones straight over its first kept line (trimmed); null where it leaves out anything else. [cutAfterLines] is the
+     * ones straight over its first kept line (trimmed); null where it leaves out anything else, a line that can only be the
+     * page's own among them ([PageSongLines.clutterLines], [isMenuRow]). [cutAfterLines] is the
      * lines read, [PageSong.MAX_LINES], where lines past them were left out unread ([PageSongLines.isCut]); null where
      * nothing was cut.
      */
@@ -97,17 +98,24 @@ internal object PageTextCrop {
             body = cropped.body?.joinToString("\n") { lines[it] },
             title = title?.title,
             artist = title?.artist ?: found.artistLine?.takeIf { it in cropped.heading }?.let { PageTitle.artistOf(lines[it]) },
-            droppedHead = droppedHeadOf(lines, cropped.withHeader),
+            droppedHead = droppedHeadOf(lines, cropped.withHeader, found.clutterLines),
             cutAfterLines = PageSong.MAX_LINES.takeIf { found.isCut },
         )
     }
 
-    /** The trimmed printed lines of [lines] that [kept] leaves out, where they are at most two and all before its first. */
-    private fun droppedHeadOf(lines: List<String>, kept: List<Int>): List<String>? {
+    /**
+     * The trimmed printed lines of [lines] that [kept] leaves out, where they are at most two, all before its first, and
+     * none of them [clutter] or a menu.
+     */
+    private fun droppedHeadOf(lines: List<String>, kept: List<Int>, clutter: Set<Int>): List<String>? {
         val first = kept.firstOrNull() ?: return null
         val dropped = lines.indices.filter { it !in kept && lines[it].isNotBlank() }
-        return dropped.takeIf { it.size in 1..MAX_DROPPED_HEAD && it.all { index -> index < first } }?.map { lines[it].trim() }
+        return dropped.takeIf { it.size in 1..MAX_DROPPED_HEAD && it.all { index -> index < first && index !in clutter && !isMenuRow(lines[index]) } }
+            ?.map { lines[it].trim() }
     }
+
+    /** A page's links in a row (`Home | Chords | Tabs`): three or more between bars, where a title sets off one part at most. */
+    private fun isMenuRow(line: String) = line.split('|').count(String::isNotBlank) >= MIN_MENU_LINKS
 
     /**
      * Whether [whole], the page converted uncropped, is to stand rather than the crop [page] converted to [converted]: the
@@ -170,6 +178,8 @@ internal object PageTextCrop {
         val last = kept.max()
         return lines.indices.filter { index -> index in kept || (lines[index].isBlank() && index in first..last) }
     }
+
+    private const val MIN_MENU_LINKS = 3
 
     /** The most lines over a song a crop may leave out and still be found to leave out only the header ([CroppedPage.droppedHead]). */
     private const val MAX_DROPPED_HEAD = 2
