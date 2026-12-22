@@ -121,6 +121,43 @@ internal class LibraryTextDecodingTest {
     }
 
     @Test
+    fun `reads Czech and Slovak files in Windows-1250 and in ISO-8859-2`() {
+        listOf(
+            "Příliš žluťoučký kůň úpěl ďábelské ódy",
+            "Řeka teče, ještě svítá, Čáp letí domů",
+            "Vŕba pri ceste, ľúbim ťa, moja, kôň sa pasie, šíp, žiaľ",
+        ).forEach { text ->
+            assertEquals(text, windows1250(text).decodeLibraryText())
+            assertEquals(text, iso88592(text).decodeLibraryText())
+        }
+    }
+
+    @Test
+    fun `reads a Romanian file with its cedillas or its commas on the same bytes`() {
+        assertEquals("Şi în noapte, fără tine, aşa-ţi cânt", windows1250("Şi în noapte, fără tine, aşa-ţi cânt").decodeLibraryText())
+        assertEquals("şi luna, şi stelele, îmi", windows1250("şi luna, şi stelele, îmi").decodeLibraryText())
+    }
+
+    @Test
+    fun `keeps a Western file that holds a Slavic name or a sign inside its words on Windows-1252`() {
+        listOf(
+            "Voilà, Dušan est là, très loin, naïf",
+            "Dušan chante à la fenêtre, père et mère",
+            "Dušan è qui, perciò canta più forte",
+            "Très¹ belle, ¾cup, «mère»",
+            "Søster Dušan går på vej, så følg med",
+            "Nº 1, 2ºandar, não, coração",
+            "Þú ert mín, ást og ýmislegt, æ",
+        ).forEach { text -> assertEquals(text, windows1252(text).decodeLibraryText()) }
+    }
+
+    @Test
+    fun `leaves a few lines with nothing but letters Western texts hold too on Windows-1252`() {
+        // "Čekám" alone could as well be a Western word with an È.
+        assertEquals("Èekám", windows1250("Čekám").decodeLibraryText())
+    }
+
+    @Test
     fun `reads a stray Windows-1252 byte inside UTF-8 as the letter it stands for`() {
         assertEquals("éé", ("é".encodeToByteArray() + bytes(0xE9)).decodeLibraryText())
     }
@@ -219,5 +256,20 @@ internal class LibraryTextDecodingTest {
         }
     }
 
+    private fun windows1250(text: String) = encoded(text, "ŠšŤťŽžĽľŔŕŘřČčĚěĎďŇňŮůĂăŢţŞş", 0x8A, 0x9A, 0x8D, 0x9D, 0x8E, 0x9E, 0xBC, 0xBE, *LETTERS_OF_BOTH, 0xC3, 0xE3, 0xDE, 0xFE, 0xAA, 0xBA)
+
+    private fun iso88592(text: String) = encoded(text, "ŠšŤťŽžĽľŔŕŘřČčĚěĎďŇňŮů", 0xA9, 0xB9, 0xAB, 0xBB, 0xAE, 0xBE, 0xA5, 0xB5, *LETTERS_OF_BOTH)
+
+    private fun windows1252(text: String) = encoded(text, "Šš", 0x8A, 0x9A)
+
+    /** [text] in a code page that has [letters] on [values], and every other character on the byte Latin-1 has it on. */
+    private fun encoded(text: String, letters: String, vararg values: Int) =
+        bytes(*text.map { letters.indexOf(it).let { at -> if (at < 0) it.code.also { code -> check(code < 0x100) } else values[at] } }.toIntArray())
+
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
+
+    private companion object {
+        /** `ŔŕŘřČčĚěĎďŇňŮů`, which Windows-1250 and ISO-8859-2 have on the same bytes. */
+        val LETTERS_OF_BOTH = intArrayOf(0xC0, 0xE0, 0xD8, 0xF8, 0xC8, 0xE8, 0xCC, 0xEC, 0xCF, 0xEF, 0xD2, 0xF2, 0xD9, 0xF9)
+    }
 }
