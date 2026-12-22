@@ -24,9 +24,11 @@ is the `com.pandulapeter.campfire.presentation.ui` package, in whichever `:prese
     versions would make ` (2)` conflict copies, songs the sender removes would count against the deletion guard, a song
     the recipient already owns could be overwritten, and older versions would edit the files.
 - **One repository, one collection.** `FollowedRepository` reads the bundles; `ScreenData` gets a `followed` collection
-  beside its songs and setlists. Nothing followed enters `SongRepository` or `SetlistRepository`. On screen a song is
-  keyed `followed:<key>/<file name>`, as the import preview's songs are keyed `import-preview:…`; storage refuses a `/`
-  in a name (`isValidFileName`), so a key that leaks into a library write throws, never writes.
+  beside its songs and setlists, which only the songs list, the setlists screen, and song details read, so the library's
+  own counts, tag sheet, and exports stay the library's. Nothing followed enters `SongRepository` or
+  `SetlistRepository`. On screen a song is keyed `followed:<key>/<file name>`, as the import preview's songs are keyed
+  `import-preview:…`; storage refuses a `/` in a name (`isValidFileName`), so a key that leaks into a library write
+  throws, never writes.
 - **Read only means the content.** The key, tempo, and capo stay the reader's to change, kept in the link's own record
   on the device: not in the per-song preference maps, which sync empties of names the library does not hold
   (`MergedFolderDocument`), and which a song opened from a setlist never reads. Each remembers the sender's value it was
@@ -35,8 +37,13 @@ is the `com.pandulapeter.campfire.presentation.ui` package, in whichever `:prese
   takes the whole link, with no ticks and no name conflicts. It is still pressed on the review, so nothing unseen is
   taken.
 - **No account, no server, no switch in Settings.** Following is chosen per link, and Unfollow ends its requests.
-- **A dead link removes nothing.** The last version stays, marked "No longer updated". Only Unfollow, which asks first,
-  removes it.
+- **"Followed" and "No longer updated" are marks the app works out, shown as tags, never written as one.** A `{tag}` in
+  the file would travel with every export and copy, and could be typed by hand or clash with a tag of that name. They
+  are values of the tag filter's group, as "No tags" is (`Tag.NONE`), but first in it, with an icon of their own.
+- **What the sender removes goes; what the sender can no longer send stays.** A song taken out of a followed setlist
+  leaves the recipient's songs with it, silently: it was there only as part of that setlist, and keeping it would fill
+  the list with leftovers nobody chose. A link that no longer works removes nothing: its setlist and songs keep their
+  last version and change their mark to "No longer updated". Only Unfollow, which asks first, removes those.
 - **A followed bundle makes no other request**: a picture named by its web address is not downloaded, and a cover only
   as covers are for any song on screen. The copy already carries the sender's own pictures.
 
@@ -62,13 +69,24 @@ is the `com.pandulapeter.campfire.presentation.ui` package, in whichever `:prese
 - **Setlists screen**: a followed setlist is listed among the others, with a "Followed" icon where the archive icon
   goes. Its menu holds Save a copy, Share, and Unfollow. Share offers the sender's own link, PDF, and files, never a new
   link.
+- **Songs screen**: every followed song is listed among the others, whether it came by itself or in a setlist, with the
+  mark first among its tags. The filter offers "Followed" and "No longer updated" first, each only while a song has it;
+  they combine with other tags as tags do. A song has one of the two, never both.
+  - A song in two followed links in the same version is listed once, and stays until neither holds it; it is "Followed"
+    while either link works. One the library itself holds in the same version is listed as the library's own, unmarked.
+    Different versions are all listed.
+  - Followed songs take part in the search and the random picks, not in selection mode, the song picker, or the tag
+    sheet, which all write.
 - **Song details** reuses read only mode's hiding of every edit action, for that song alone.
 - **Save a copy** goes through the ordinary import of the same zip, so names, conflicts, and pictures follow its rules.
-- **A song on screen is never swapped under the reader**: the new version is shown once they leave it. A setlist on
-  screen changes in place.
+- **Nothing changes under the reader**: while a song of a followed link is open, a new version of that link is
+  downloaded but put in place only once song details is left, so a song changed, moved, or taken out by the sender stays
+  readable to the end, and so does the setlist being paged through. An app ended meanwhile puts it in place at its next
+  start. A setlist on screen changes in place.
 - **The states said**, in one line under the title: when it was last updated; "No longer updated" (403 or 404, which
-  goes on being checked once a day, since it may be a service's traffic limit); "Update Campfire" for a copy only a
-  newer version reads. The last good version is shown in each.
+  goes on being checked once a day, since it may be a service's traffic limit, and is said only once a second check at
+  least a day later fails too; a link that answers again is "Followed" again); "Update Campfire" for a copy only a newer
+  version reads. The last good version is shown in each.
 - The sender's archiving does not hide a followed setlist.
 
 ## The sender's side
@@ -101,11 +119,10 @@ is offered only from step 4.
    `followed/` storage on every platform, and `FollowedRepository` over the zip reader of `:data:formats`, bounded by
    `ImportLimits`. The list of links (payload, title, validator, last update, own keys) is in `preferences.json` on the
    device. The system backup copies that list and not the zips, which are downloaded again.
-4. **Followed setlists**: the Follow button, the setlists screen, song details, pictures and attachments out of the zip,
-   Save a copy, Unfollow, the states, and the checks.
+4. **Followed setlists**: the Follow button, the setlists screen, their songs in the songs list with the marks and
+   filters, song details, pictures and attachments out of the zip, Save a copy, Unfollow, the states, and the checks.
 5. **The reader's own key, tempo, and capo.**
-6. **Followed songs**: a song's link followed, listed in a "Followed" section of the songs screen, which the search
-   reads.
+6. **Followed songs**: the Follow button for a link to one song, everything else being there from step 4.
 7. **The list on all of the user's devices**: a document of its own in the cloud folder, holding only links; every
    device downloads the bundles itself. Until then each device follows for itself.
 
@@ -118,6 +135,8 @@ Step 4 also rewrites what the root `CLAUDE.md` says of shared links (Privacy's "
   leaves the last good one.
 - The check rule on a test clock: never twice a minute, nothing in the background, a dead link once a day.
 - `SyncSimulationTest`'s shared links gain a follower who, once everything has settled, holds what the sender has.
+- A song taken out by the sender: gone from the songs list, kept while open and while another followed link holds it. A
+  dead link: marked after the second day, unmarked once it answers.
 - UI tests: follow, an update arriving with the setlist on screen and with a song on screen, save a copy, unfollow, and
   that no edit action is offered.
 
