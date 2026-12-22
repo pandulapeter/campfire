@@ -267,14 +267,7 @@ class EditorSession(
      * draft is all there is, and saving puts the file back, which is what an editor whose file goes while it is open does too.
      */
     private suspend fun recoverEditorDraft(): Boolean {
-        val draft = try {
-            useCases.getEditorDraft()
-        } catch (exception: CancellationException) {
-            throw exception
-        } catch (exception: Exception) {
-            println("Could not read the editor's draft: ${exception::class.simpleName}")
-            null
-        }
+        val draft = useCases.readableEditorDraft()
         draftStore.adopt(draft)
         if (draft == null) return false
         val isNewSong = draft.fileName == NEW_SONG_FILE_NAME
@@ -368,7 +361,13 @@ class EditorSession(
         val fileName = fileNameOf(editorKey) ?: return
         println("Library: save the editor's text")
         val firstSave = currentSaveJob?.takeIf { fileName == NEW_SONG_FILE_NAME && it.isActive }
-        currentSaveJob = scope.launch { if (firstSave?.let { writeUnsavedAfter(it) } ?: writeEditorText(fileName, text)) messageSink.sendMessageOnce(Message.SongSaved) }
+        currentSaveJob = scope.launch {
+            if (!(firstSave?.let { writeUnsavedAfter(it) } ?: writeEditorText(fileName, text))) return@launch
+            messageSink.sendMessageOnce(Message.SongSaved)
+            // A back during the write asked about the text just written (which the file may spell another way), so it leaves now.
+            val isAllSaved = _editorDraft.value?.text == text || !hasUnsavedEditorText()
+            if (isAllSaved && dialogHost.visibleDialog.value == DialogType.UnsavedChanges) leaveEditor()
+        }
     }
 
     /** Writes what is still unsaved once [runningSave] is over, since only that names a new song's file: saved twice as new, it is two files. */

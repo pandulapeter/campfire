@@ -269,7 +269,7 @@ internal class EditorBackingSungTest {
         val before = songFile().readText()
         tap(saveButton())
         waitForLibrary { songFile().readText() != before }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isEmpty() }
+        waitForEditorSaved()
     }
 
     /** How many times the chorus's name is drawn: its heading, and a grid of that name the song shows. */

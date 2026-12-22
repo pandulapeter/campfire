@@ -22,7 +22,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performKeyInput
@@ -265,7 +264,7 @@ internal class EditorVisualTest {
         val saveButton = hasContentDescription(string(Res.string.save)) and hasClickAction() and !inSheet
         tap(saveButton)
         waitForLibrary { songFile().readText() != before }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton and isEnabled()).fetchSemanticsNodes().isEmpty() }
+        waitForEditorSaved()
     }
 
     private fun AppTestScope.songFile() = File(library, SONG_PATH)

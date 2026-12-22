@@ -32,6 +32,7 @@ import com.pandulapeter.campfire.presentation.ui.pictures.PictureFitter
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureLinkDownloader
 import com.pandulapeter.campfire.presentation.ui.pictures.PictureWork
 import com.pandulapeter.campfire.presentation.ui.platform.reencodePicture
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -56,6 +57,16 @@ class EditorUseCases(
     internal val downloadPicture: DownloadPictureUseCase,
     internal val addDraftAttachment: AddDraftAttachmentUseCase,
 ) {
+
+    /** The draft a previous run left, null where there is none or it cannot be read. */
+    internal suspend fun readableEditorDraft() = try {
+        getEditorDraft()
+    } catch (exception: CancellationException) {
+        throw exception
+    } catch (exception: Exception) {
+        println("Could not read the editor's draft: ${exception::class.simpleName}")
+        null
+    }
 
     /**
      * [text] shaped like a new song ([draftSongFromText]), with the [suggestion]'s title and artist, else the localized

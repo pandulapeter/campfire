@@ -248,7 +248,7 @@ class CampfireViewModel(
         topLevelDestinations = { preferencesController.topLevelDestinations.value },
         userPreferences = { preferencesController.userPreferencesState.value.data },
         hasUnsavedEditorText = { editorSession.hasUnsavedEditorText() },
-        unsavedChangesQuestion = { top -> DialogType.UnsavedChanges.takeIf { top is CampfireDestination.SongEditor && editorSession.hasUnsavedEditorChanges.value } },
+        unsavedChangesQuestion = { top -> DialogType.UnsavedChanges.takeIf { top is CampfireDestination.SongEditor && editorSession.hasUnsavedEditorText() } },
         isSetlistReordering = { setlistsController.isSetlistReordering },
         endSetlistReordering = { setlistsController.reorderingSetlistFileName = null },
         isSongSelecting = { songSelection.isSongSelecting },

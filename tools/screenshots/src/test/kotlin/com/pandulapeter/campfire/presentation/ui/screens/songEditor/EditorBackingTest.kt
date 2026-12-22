@@ -106,7 +106,7 @@ internal class EditorBackingTest {
         addBridge()
         tap(hasContentDescription(string(Res.string.song_editor_undo)) and hasClickAction())
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(sectionOf(bridge)).fetchSemanticsNodes().size == 1 }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton() and isEnabled()).fetchSemanticsNodes().isEmpty() }
+        waitForEditorSaved()
         assertTrue(ChordProGridSections.sectionsOf(songFile().readText()).none { it.label == bridge })
     }
 

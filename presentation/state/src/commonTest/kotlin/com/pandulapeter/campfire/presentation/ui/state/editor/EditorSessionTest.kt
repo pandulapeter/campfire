@@ -389,6 +389,44 @@ class EditorSessionTest {
     }
 
     @Test
+    fun `a way back asked about while a save is being written leaves once it is written`() = runTest {
+        files["a.cho"] = "[C]One"
+        backStack += CampfireDestination.SongEditor(fileName = "a.cho")
+        writeDuration = 1.seconds
+        val fixture = fixture()
+        fixture.session.onEditorTextChanged(editorKey = editorKey, text = "[C]Two")
+        fixture.session.saveSongContent(editorKey, "[C]Two")
+        runCurrent()
+        fixture.dialogHost.showDialog(DialogType.UnsavedChanges)
+        advanceTimeBy(2.seconds)
+        assertEquals("[C]Two", files["a.cho"])
+        assertNull(fixture.dialogHost.visibleDialog.value)
+        assertEquals(listOf<CampfireDestination>(CampfireDestination.Songs), backStack.toList())
+    }
+
+    @Test
+    fun `a way back asked about while a save is being written still asks about what was typed since or could not be written`() = runTest {
+        files["a.cho"] = "[C]One"
+        backStack += CampfireDestination.SongEditor(fileName = "a.cho")
+        writeDuration = 1.seconds
+        val fixture = fixture()
+        fixture.session.onEditorTextChanged(editorKey = editorKey, text = "[C]Two")
+        fixture.session.saveSongContent(editorKey, "[C]Two")
+        runCurrent()
+        fixture.session.onEditorTextChanged(editorKey = editorKey, text = "[C]Three")
+        fixture.dialogHost.showDialog(DialogType.UnsavedChanges)
+        advanceTimeBy(2.seconds)
+        assertEquals("[C]Two", files["a.cho"])
+        assertEquals(DialogType.UnsavedChanges, fixture.dialogHost.visibleDialog.value)
+        isWriteFailing = true
+        fixture.session.saveSongContent(editorKey, "[C]Three")
+        advanceTimeBy(2.seconds)
+        assertEquals(DialogType.UnsavedChanges, fixture.dialogHost.visibleDialog.value)
+        assertEquals("[C]Three", fixture.session.editorDraft.value?.text)
+        assertEquals(CampfireDestination.SongEditor(fileName = "a.cho"), backStack.last())
+    }
+
+    @Test
     fun `a song with Windows line breaks is edited with plain ones and saved with its own`() = runTest {
         files["a.cho"] = "{title: A}\r\n[Bb]One\r\n"
         backStack += CampfireDestination.SongEditor(fileName = "a.cho")

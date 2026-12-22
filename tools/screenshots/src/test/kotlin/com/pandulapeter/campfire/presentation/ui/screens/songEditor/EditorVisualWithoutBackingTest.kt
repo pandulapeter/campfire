@@ -18,7 +18,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onLast
@@ -110,7 +109,7 @@ internal class EditorVisualWithoutBackingTest {
         tap(saveButton)
         val file = File(library, SONG_PATH)
         waitForLibrary { "[A]$VERSE_WORDS" in file.readText() }
-        waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(saveButton and isEnabled()).fetchSemanticsNodes().isEmpty() }
+        waitForEditorSaved()
         val saved = file.readText()
         assertTrue(saved.indexOf("{start_of_chorus") < saved.indexOf("{start_of_verse"), saved)
         assertTrue(saved.indexOf("{start_of_verse") < saved.indexOf("{start_of_grid"), saved)
