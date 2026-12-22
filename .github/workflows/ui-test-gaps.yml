@@ -11,7 +11,8 @@
 # ui_test_gaps.py lists what no test ran: first what changed since the last run (the changed lines and the callers of
 # the changed declarations), then a slice of the older gaps, a different one each run, so that the whole app comes up in
 # turn. Claude Code writes flows reaching them, as a user would. A test that shows the app wrong comes with its fix, or
-# is reported, and the run then fails, which is what notifies the owner. The changes are counted from the ref
+# is reported, and the run then fails, which is what notifies the owner. The API's credit running out is no failure: the
+# run ends green with what it has written, and the next one counts the same changes again. The changes are counted from the ref
 # `refs/ci/ui-tests-covered` (not a tag, so that it is not listed among the releases), moved to the commit each run
 # measured (from the last release before the first run). Once a day, not on every push, since it adds tests rather than
 # checking one (the one scheduled job of the tests), and by hand.
@@ -91,6 +92,7 @@ jobs:
         if: ${{ steps.coverage.outputs.uncovered == 'true' }}
         run: npm install --global @anthropic-ai/claude-code
       - name: Write the missing tests
+        id: write
         if: ${{ steps.coverage.outputs.uncovered == 'true' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -154,9 +156,19 @@ jobs:
             --verbose \
             | tee "$RUNNER_TEMP/gaps.jsonl" \
             | jq -r --unbuffered 'select(.type == "assistant") | .message.content[]? | select(.type == "text") | .text' || true
-          jq -Rne '[inputs | fromjson? | select(.type == "result")] | last | . != null and .is_error != true' \
-            "$RUNNER_TEMP/gaps.jsonl" > /dev/null \
-            || { echo "::error::Claude Code ended without a successful result; see the transcript."; exit 1; }
+          if jq -Rne '[inputs | fromjson? | select(.type == "result")] | last | . != null and .is_error != true' \
+            "$RUNNER_TEMP/gaps.jsonl" > /dev/null; then
+            exit 0
+          fi
+          # Told by the error's type on the message that ended the run, never by its wording.
+          if jq -Rne '[inputs | fromjson? | select(.type == "assistant")] | last | .error == "billing_error"' \
+            "$RUNNER_TEMP/gaps.jsonl" > /dev/null; then
+            echo "out_of_credit=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::The Anthropic API credit ran out; the next run counts the same changes again."
+            exit 0
+          fi
+          echo "::error::Claude Code ended without a successful result; see the transcript."
+          exit 1
       # The repository is public and so are its artifacts, which GitHub's masking of secrets does not reach: a command the
       # agent ran that printed its environment would otherwise publish the key.
       - name: Take the API key out of the transcript
@@ -186,6 +198,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MEASURED: ${{ steps.coverage.outcome }}
+          OUT_OF_CREDIT: ${{ steps.write.outputs.out_of_credit }}
         run: |
           for report in summary bugs; do
             if [ -s "$RUNNER_TEMP/$report.md" ]; then
@@ -196,7 +209,8 @@ jobs:
           if [ "$(git rev-list --count "$START..HEAD")" != "0" ]; then
             # The run's commits add tests and rarely touch what was pushed meanwhile; tests.yml checks them on top of it.
             git fetch origin main
-            if git rebase origin/main && git push origin HEAD:main; then
+            # A run cut short may leave a half-made edit behind, which a rebase would otherwise refuse to start over.
+            if git rebase --autostash origin/main && git push origin HEAD:main; then
               gh workflow run tests.yml --ref main
             else
               git rebase --abort || true
@@ -206,9 +220,9 @@ jobs:
               gh workflow run tests.yml --ref "$branch"
             fi
           fi
-          # Moved only once the range was measured: a run whose tests left no report counts the same changes next time.
-          # A change a run cut short left behind comes up again with the older gaps.
-          if [ "$MEASURED" != "success" ]; then
+          # Moved only once the range was measured and the credit lasted: the next run counts the same changes otherwise.
+          # A change a run cut short by its budget left behind comes up again with the older gaps.
+          if [ "$MEASURED" != "success" ] || [ "$OUT_OF_CREDIT" = "true" ]; then
             exit 0
           fi
           git push --force origin "$START:$MARK"

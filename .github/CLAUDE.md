@@ -111,8 +111,8 @@ The workflows that test and publish Campfire. The `campfire.*` properties and `l
   that drive the app more tightly, so a hang fails the step and its screen is still uploaded (a job that times out is
   cancelled, its `if: failure()` steps skipped); raise a bound when a job's usual time grows, never remove it.
 - Claude Code, on the Anthropic credits: `fix-issues.yml` and `roadmap-item.yml` by hand, skipping work needing iOS or
-  `.github/workflows/`; `ui-test-gaps.yml` daily, failing only on a bug it leaves unfixed. Each rebases onto main and
-  pushes it (a branch on a conflict) and dispatches `tests.yml`.
+  `.github/workflows/`; `ui-test-gaps.yml` daily, failing on a bug it leaves unfixed but never on the API
+  credit running out. Each rebases onto main and pushes it (a branch on a conflict) and dispatches `tests.yml`.
 - The desktop's web view helper compiles only for the machine Gradle runs on, so `tests.yml` compiles each operating
   system's on its own runner; `CI` makes a missing toolchain fail it (`app/desktop/CLAUDE.md`).
 - `android-release` is the only run of shrunk Android code before a release. It cannot press a widget's button, so
