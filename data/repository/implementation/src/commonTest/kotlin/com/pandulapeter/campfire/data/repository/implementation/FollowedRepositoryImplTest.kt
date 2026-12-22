@@ -37,8 +37,10 @@ import com.pandulapeter.campfire.data.repository.implementation.base.testEnviron
 import com.pandulapeter.campfire.data.source.local.api.FollowedCopyEnd
 import com.pandulapeter.campfire.data.source.local.api.FollowedLocalSource
 import com.pandulapeter.campfire.data.source.local.api.FollowedTake
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
@@ -143,6 +145,25 @@ class FollowedRepositoryImplTest {
         assertEquals(1, web.checks)
         repository.check(setOf(KEY))
         assertEquals(2, web.checks)
+    }
+
+    @Test
+    fun `a link still being downloaded is not downloaded beside itself`() = runTest {
+        val repository = repository()
+        repository.follow(LINK, web.stagedFile())
+        web.served = "two"
+        web.downloadMillis = 2 * MINUTE
+
+        val first = launch { repository.check() }
+        advanceTimeBy(MINUTE + 1)
+        repository.check()
+        first.join()
+        assertEquals(1, web.downloads)
+
+        web.served = "three"
+        advanceTimeBy(MINUTE)
+        repository.check()
+        assertEquals("three", repository.shownTitle())
     }
 
     @Test
@@ -379,6 +400,7 @@ class FollowedRepositoryImplTest {
         var answer: SharedCopyCheck? = null
         var checks = 0
         var downloads = 0
+        var downloadMillis = 0L
 
         fun stagedFile() = StagedFile(name = served, size = 1, sha256Hex = null)
 
@@ -389,6 +411,7 @@ class FollowedRepositoryImplTest {
 
         override suspend fun downloadSharedLink(link: SharedLink.Readable, maxSizeBytes: Long, onProgress: (receivedBytes: Long, totalBytes: Long?) -> Unit): ImportDownload {
             downloads++
+            delay(downloadMillis)
             return ImportDownload.File(name = "copy.zip", bytes = ByteArray(0), staged = stagedFile())
         }
 

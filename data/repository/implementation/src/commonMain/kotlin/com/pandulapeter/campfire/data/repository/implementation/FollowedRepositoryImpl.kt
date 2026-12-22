@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
@@ -75,6 +76,7 @@ internal class FollowedRepositoryImpl(
     /** When each link was last asked about, and which were downloaded again for a version this Campfire once could not read: this process's only. */
     private val checkedAt = MutableStateFlow(emptyMap<String, Long>())
     private val retriedKeys = MutableStateFlow(emptySet<String>())
+    private val runningKeys = MutableStateFlow(emptySet<String>())
 
     /** The version last refused of each link: where no copy is kept, only this tells it from content that went missing. */
     private val refusedVersions = MutableStateFlow(emptyMap<String, String>())
@@ -160,7 +162,7 @@ internal class FollowedRepositoryImpl(
     override suspend fun check(keys: Set<String>?) {
         val due = loadIfNeeded().map { it.link }.filter { (keys == null || it.key in keys) && isDue(it) }
         val requests = Semaphore(MAX_REQUESTS)
-        coroutineScope { due.map { link -> async { requests.withPermit { quietly("check a followed link") { check(link) } } } }.awaitAll() }
+        coroutineScope { due.map { link -> async { requests.withPermit { checkUnlessRunning(link) } } }.awaitAll() }
     }
 
     private fun isDue(link: FollowedLink): Boolean {
@@ -172,6 +174,16 @@ internal class FollowedRepositoryImpl(
             if (isTaken) checks + (link.key to now) else checks
         }
         return isTaken
+    }
+
+    /** A download may take longer than the minute between two checks: the next one then leaves the link to it. */
+    private suspend fun checkUnlessRunning(link: FollowedLink) {
+        if (link.key in runningKeys.getAndUpdate { it + link.key }) return
+        try {
+            quietly("check a followed link") { check(link) }
+        } finally {
+            runningKeys.update { it - link.key }
+        }
     }
 
     private suspend fun check(link: FollowedLink) {
