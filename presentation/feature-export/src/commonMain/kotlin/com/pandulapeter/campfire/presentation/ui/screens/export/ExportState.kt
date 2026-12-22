@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.screens.export
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -70,13 +71,20 @@ internal class ExportState(
     var layoutFailed by layoutFailed
 }
 
+/**
+ * The state of the export screen of [dialog]. The [stored] options may change under it, another device's arriving through
+ * sync, and an option set on the screen writes them all: what is stored is taken in, all but the format this opening is on,
+ * unless something set here is still on its way there ([pendingSettings]).
+ */
 @Composable
 internal fun rememberExportState(
     dialog: DialogType.Export,
+    stored: PrintSettings,
+    pendingSettings: () -> PrintSettings?,
     initialSettings: (pickedFormat: PrintSettings.Format?) -> PrintSettings,
 ): ExportState {
     val pickedFormat = rememberSaveable(dialog, stateSaver = FORMAT_SAVER) { mutableStateOf<PrintSettings.Format?>(null) }
-    return ExportState(
+    val state = ExportState(
         settings = remember(dialog) { mutableStateOf(initialSettings(pickedFormat.value)) },
         pickedFormat = pickedFormat,
         source = remember(dialog) { mutableStateOf<PrintSource?>(null) },
@@ -86,6 +94,10 @@ internal fun rememberExportState(
         pageView = rememberSaveable(dialog, stateSaver = PAGE_VIEW_SAVER) { mutableStateOf(PageView()) },
         layoutFailed = remember { mutableStateOf(false) },
     )
+    LaunchedEffect(stored) {
+        if (pendingSettings() == null) state.settings = stored.copy(format = state.settings.format)
+    }
+    return state
 }
 
 /**

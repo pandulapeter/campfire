@@ -107,7 +107,7 @@ internal fun ExportScreen(
     val initialSettings = preferences?.printSettings ?: return
     val followedLink = followedLinkOf(dialog, preferences?.followedLinks.orEmpty())
     val formats = exportFormatsOf(dialog, isSyncAvailable = holders.syncController.syncProviders.isNotEmpty(), followedLink = followedLink)
-    val state = rememberExportState(dialog) { pickedFormat ->
+    val state = rememberExportState(dialog, stored = initialSettings, pendingSettings = { holders.exportController.pendingPrintSettings.value }) { pickedFormat ->
         openingSettingsOf(
             stored = holders.exportController.pendingPrintSettings.value ?: initialSettings,
             dialog = dialog,
