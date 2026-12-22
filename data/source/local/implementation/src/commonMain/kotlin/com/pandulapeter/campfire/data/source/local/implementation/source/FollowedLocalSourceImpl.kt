@@ -41,6 +41,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.core.annotation.Single
+import kotlin.time.Clock
 
 /**
  * One zip a link in [StorageDirectory.FOLLOWED], `<key>.zip`, and the one waiting beside it, `<key>.next.zip`. Everything
@@ -81,7 +82,7 @@ internal class FollowedLocalSourceImpl(
             val isSame = open(newestNameOf(key))?.use { it.holdsSameBytesAs(staged) } == true
             if (isSame) return@locked FollowedTake.Same
             try {
-                FollowedCopyReader.read(staged, key = key, modifiedAt = 0, readsEverything = true)
+                FollowedCopyReader.read(staged, key = key, modifiedAt = Clock.System.now().toEpochMilliseconds(), readsEverything = true)
             } catch (_: NewerSetlistException) {
                 return@locked FollowedTake.FromNewerVersion
             } catch (exception: ZipException) {

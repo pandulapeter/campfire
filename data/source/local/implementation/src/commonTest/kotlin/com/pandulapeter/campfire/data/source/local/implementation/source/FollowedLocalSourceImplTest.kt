@@ -124,6 +124,15 @@ class FollowedLocalSourceImplTest {
     }
 
     @Test
+    fun `a song changed to a text of the same length is another song`() = runTest {
+        val before = assertIs<FollowedTake.Taken>(take(gig("[D]One"))).bundle.songs.single()
+        val after = assertIs<FollowedTake.Taken>(take(gig("[G]One"))).bundle.songs.single()
+
+        assertTrue(before.lastModified > 0)
+        assertTrue(after.lastModified >= before.lastModified)
+    }
+
+    @Test
     fun `the end of a copy is its whole directory so that any change of a file changes it`() = runTest {
         take(gig("[G]One"))
         val end = assertNotNull(source.endOf(KEY))
