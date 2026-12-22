@@ -9,36 +9,62 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songDetails
 
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.scene.ComposeScenePointer
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.MouseButton
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.preferences.SongLayout
 import com.pandulapeter.campfire.presentation.resources.Res
 import com.pandulapeter.campfire.presentation.resources.done
 import com.pandulapeter.campfire.presentation.resources.drawing_eraser
+import com.pandulapeter.campfire.presentation.resources.drawing_no_lyrics
+import com.pandulapeter.campfire.presentation.resources.setlists
 import com.pandulapeter.campfire.presentation.resources.song_details_draw
+import com.pandulapeter.campfire.presentation.resources.song_details_next_page
+import com.pandulapeter.campfire.presentation.resources.song_details_next_song
 import com.pandulapeter.campfire.presentation.resources.song_editor_undo
 import com.pandulapeter.campfire.presentation.resources.songs_actions
+import com.pandulapeter.campfire.presentation.ui.platform.ImpersonatedPlatform
 import com.pandulapeter.campfire.screenshots.AppTestScope
 import com.pandulapeter.campfire.screenshots.HOUSE_OF_THE_RISING_SUN
+import com.pandulapeter.campfire.screenshots.TestWindow
 import com.pandulapeter.campfire.screenshots.openSong
 import com.pandulapeter.campfire.screenshots.runAppTest
 import com.pandulapeter.campfire.screenshots.tap
-import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.JsonPrimitive
 
 /** Drawing on a song: written into its file above the line drawn on as the drawing ends, and shown on the page from then on. */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, InternalComposeUiApi::class)
 internal class SongDrawingTest {
 
     @Test
@@ -79,6 +105,139 @@ internal class SongDrawingTest {
         waitForIdle()
         onNode(hasContentDescription(string(Res.string.songs_actions))).assertExists()
         assertEquals(before, songFile().readText())
+    }
+
+    @Test
+    fun `strokes the file already has are shown while drawing and can be erased`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray())) {
+        openSong()
+        val before = songFile().readText()
+        val line = firstLine()
+        startDrawing()
+        drawOver(line)
+        tap(hasContentDescription(string(Res.string.done)))
+        waitForLibrary { MARK in songFile().readText() }
+        startDrawing()
+        assertTrue(redIn(line) > 0, "The strokes went as drawing started again.")
+        tap(hasContentDescription(string(Res.string.drawing_eraser)))
+        drawOver(line)
+        tap(hasContentDescription(string(Res.string.done)))
+        waitForLibrary { songFile().readText() == before }
+    }
+
+    @Test
+    fun `a pen draws beside the hand resting on the page - which draws nothing itself from then on`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray())) {
+        openSong()
+        val line = firstLine()
+        startDrawing()
+        val palm = Offset(300f, 460f)
+        fun pen(x: Float, isPressed: Boolean = true) = ComposeScenePointer(PointerId(2), Offset(line.left + x, line.bottom - 8f), pressed = isPressed, type = PointerType.Stylus)
+        fun hand(x: Float, isPressed: Boolean = true) = ComposeScenePointer(PointerId(1), palm + Offset(x, 0f), pressed = isPressed, type = PointerType.Touch)
+        sendPointers(PointerEventType.Press, hand(0f))
+        sendPointers(PointerEventType.Press, hand(3f), pen(10f))
+        (2..11).forEach { sendPointers(PointerEventType.Move, hand(3f * it), pen(10f * it)) }
+        sendPointers(PointerEventType.Release, hand(36f), pen(110f, isPressed = false))
+        sendPointers(PointerEventType.Release, hand(36f, isPressed = false))
+        assertTrue(redIn(line) > 0, "The pen drew nothing.")
+        // The hand set down again before the pen is.
+        sendPointers(PointerEventType.Press, hand(0f))
+        sendPointers(PointerEventType.Move, hand(-60f))
+        sendPointers(PointerEventType.Release, hand(-60f, isPressed = false))
+        tap(hasContentDescription(string(Res.string.done)))
+        waitForLibrary { MARK in songFile().readText() }
+        assertEquals(1, songFile().readLines().count { MARK in it })
+    }
+
+    @Test
+    fun `a second finger gives the stroke up`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray())) {
+        openSong()
+        val line = firstLine()
+        startDrawing()
+        onRoot().performTouchInput {
+            down(0, Offset(line.left + 10f, line.bottom - 8f))
+            moveTo(0, Offset(line.left + 60f, line.bottom - 8f))
+            down(1, Offset(line.left + 10f, line.bottom + 90f))
+            moveTo(0, Offset(line.left + 110f, line.bottom - 8f))
+            up(0)
+            up(1)
+        }
+        assertEquals(0, redIn(line))
+        onNode(hasContentDescription(string(Res.string.song_editor_undo))).assertIsNotEnabled()
+    }
+
+    @Test
+    fun `with a mouse and a keyboard the wheel still moves the page - Ctrl and Z take a stroke back and the other buttons draw nothing`() = runAppTest(
+        window = TestWindow(width = 520.dp, height = 480.dp),
+        songLayout = SongLayout.CONTINUOUS,
+        platform = ImpersonatedPlatform.WINDOWS,
+        libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to LONG_SONG.encodeToByteArray()),
+    ) {
+        openSong()
+        startDrawing()
+        val line = firstLine()
+        fun drag(button: MouseButton) = onRoot().performMouseInput {
+            moveTo(Offset(line.left + 10f, line.bottom - 8f))
+            press(button)
+            moveTo(Offset(line.left + 60f, line.bottom - 8f))
+            moveTo(Offset(line.left + 110f, line.bottom - 8f))
+            release(button)
+        }
+        drag(MouseButton.Secondary)
+        assertEquals(0, redIn(line))
+        drag(MouseButton.Primary)
+        assertTrue(redIn(line) > 0)
+        onRoot().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        assertEquals(0, redIn(line))
+        onRoot().performMouseInput { scroll(300f) }
+        waitForIdle()
+        assertTrue(firstLine().top < line.top, "The page did not scroll while drawing.")
+    }
+
+    @Test
+    fun `a song or a page without lyrics says so instead of drawing`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to TABS.encodeToByteArray())) {
+        openSong()
+        startDrawing()
+        onNode(hasContentDescription(string(Res.string.done))).assertExists()
+        onRoot().performTouchInput { swipe(start = Offset(60f, 200f), end = Offset(200f, 220f), durationMillis = 200) }
+        waitForIdle()
+        onNode(hasText(string(Res.string.drawing_no_lyrics))).assertExists()
+        assertFalse(MARK in songFile().readText())
+        pressBack()
+        assertEquals(TABS, songFile().readText())
+    }
+
+    @Test
+    fun `a stroke on the second page is written on a line of that page`() = runAppTest(libraryFiles = mapOf("songs/$HOUSE_OF_THE_RISING_SUN" to LONG_SONG.encodeToByteArray())) {
+        openSong()
+        startDrawing()
+        tap(hasContentDescription(string(Res.string.song_details_next_page)) and hasClickAction())
+        onRoot().performTouchInput { swipe(start = Offset(20f, 110f), end = Offset(150f, 110f), durationMillis = 200) }
+        waitForIdle()
+        val shown = onAllNodes(hasContentDescription("Line ", substring = true)).fetchSemanticsNodes().filter { it.boundsInRoot.width > 0 && it.boundsInRoot.left >= 0 }.flatMap { node -> node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+        tap(hasContentDescription(string(Res.string.done)))
+        waitForLibrary { MARK in songFile().readText() }
+        val lines = songFile().readLines()
+        val drawnOn = lines[lines.indexOfFirst { MARK in it } + 1]
+        assertTrue(shown.any { drawnOn.replace(CHORD, "") in it }, "$drawnOn is not among $shown")
+    }
+
+    @Test
+    fun `turning to the next song of a setlist writes what was drawn and ends the drawing`() = runAppTest(
+        libraryFiles = mapOf(
+            "songs/$HOUSE_OF_THE_RISING_SUN" to SONG.encodeToByteArray(),
+            "songs/other.cho" to "{title: Another song}\n\n[C]Other words\n".encodeToByteArray(),
+            "setlists/both.setlist.json" to """{"title": "Both", "songs": [{"file": "$HOUSE_OF_THE_RISING_SUN", "transposition": 0}, {"file": "other.cho", "transposition": 0}]}""".encodeToByteArray(),
+        ),
+    ) {
+        tap(hasText(string(Res.string.setlists)) and hasClickAction())
+        openSong()
+        val line = firstLine()
+        startDrawing()
+        drawOver(line)
+        onAllNodes(hasContentDescription(string(Res.string.song_details_next_song)) and hasClickAction()).onLast().performTouchInput { click() }
+        waitForLibrary { MARK in songFile().readText() }
+        waitForIdle()
+        onNode(hasContentDescription(string(Res.string.done))).assertDoesNotExist()
+        assertFalse(MARK in File(songsFolder, "other.cho").readText())
     }
 
     @Test
@@ -125,6 +284,8 @@ internal class SongDrawingTest {
 }
 
 private const val SONG = "{title: House of the Rising Sun}\n{artist: Traditional American}\n\n{start_of_verse}\n[Am]There is a [C]house\nIn New Orleans\n{end_of_verse}\n"
+private val LONG_SONG = "{title: House of the Rising Sun}\n\n" + List(12) { verse -> "{sov}\n" + (if (verse == 0) "[Am]There is a house\n" else "") + List(4) { "[C]Line ${verse * 4 + it + 100}\n" }.joinToString("") + "{eov}\n" }.joinToString("\n")
+private val TABS = "{title: House of the Rising Sun}\n\n" + List(6) { "{sot}\ne|---0---|\nB|---1---|\nG|---1---|\nD|---1---|\nA|---1---|\nE|---1---|\n{eot}\n\n{sog}\n| C | G |\n{eog}\n" }.joinToString("\n") + "\n[C]Some words\n"
 private const val MARK = "{x_campfire_mark:"
 private const val FIRST_WORDS = "There is a house"
 private val CHORD = Regex("\\[[^]]*]")

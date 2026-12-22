@@ -42,7 +42,8 @@ internal fun DrawScope.drawStroke(points: List<Offset>, tool: LyricMark.Tool, co
     if (points.isEmpty()) return
     val width = fontSize * tool.widthInEm
     if (points.size == 1) {
-        drawCircle(color = color, radius = width / 2, center = points.first())
+        // A pen's dot is wider than its line: a press meant as one, or made by accident, has to be seen.
+        drawCircle(color = color, radius = if (tool == LyricMark.Tool.PEN) width else width / 2, center = points.first())
         return
     }
     drawPath(path = smoothPathOf(points), color = color, style = Stroke(width = width, cap = tool.cap, join = StrokeJoin.Round))

@@ -29,7 +29,8 @@ import kotlinx.coroutines.launch
 /**
  * Lets the user change the text size of the song details screen with a pinch (touch) or with Ctrl / Cmd + scroll
  * wheel (pointer). Both are handled in the initial pass and consumed, so that the scrolling content and the pager
- * underneath never react to them; single finger gestures and plain scrolling are left alone.
+ * underneath never react to them; single finger gestures and plain scrolling are left alone. Fingers consumed before they get
+ * here, by what holds the page (a pen drawing on it beside the hand resting there), are no pinch.
  *
  * The pinch is deliberately damped ([PINCH_SENSITIVITY]): the text has to be readable while it is being resized,
  * so precision matters more than speed.
@@ -82,7 +83,7 @@ fun Modifier.fontScaleGestures(
                 var isPinching = false
                 do {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
-                    val pressedPointerCount = event.changes.count { it.pressed }
+                    val pressedPointerCount = event.changes.count { it.pressed && !it.isConsumed }
                     if (pressedPointerCount != pointerCount) {
                         // A finger was added or lifted: the distances are no longer comparable, start a new baseline.
                         pointerCount = pressedPointerCount

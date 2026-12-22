@@ -17,26 +17,26 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.node.ModifierNodeElement
-import androidx.compose.ui.node.PointerInputModifierNode
-import androidx.compose.ui.unit.IntSize
 
 /**
  * Draws on [drawing] what is drawn over the page at [surface]: a stroke follows one finger, pen, or mouse until it is lifted.
- * A second finger gives a finger's stroke up, since two are never a drawing. A pen draws whatever hand rests on the page,
- * before it and under it alike, and once one has drawn the fingers no longer do, since what touches the page then is a palm.
+ * A second finger gives a finger's stroke up, since two are a pinch. A pen draws whatever hand rests on the page, before it
+ * and under it alike, and once one has drawn the fingers no longer do, since what touches the page then is a palm.
+ *
+ * It is a modifier of what holds the page, and takes what is pressed in the initial pass, before anything on the page sees it:
+ * a sibling over the page would have to share its events for a wheel to still scroll it, and the page would then take a hand
+ * and a pen for a pinch. A wheel and two fingers are left to the page.
  */
 internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordinates?, onNoLineShown: () -> Unit) = this
-    .then(WheelPassingElement)
     .pointerInput(drawing) {
         awaitPointerEventScope {
             var followed: PointerId? = null
             while (true) {
-                val event = awaitPointerEvent()
+                val event = awaitPointerEvent(PointerEventPass.Initial)
                 if (event.type == PointerEventType.Scroll) continue
                 val coordinates = surface() ?: continue
                 val change = event.changes.firstOrNull { it.id == followed }
@@ -63,7 +63,8 @@ internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordin
                         }
                     }
                 }
-                event.changes.forEach { if (it.pressed || it.previousPressed) it.consume() }
+                val isPinch = event.changes.count { it.pressed } > 1 && event.changes.all { it.type == PointerType.Touch } && !drawing.isDrawnByPen
+                if (!isPinch) event.changes.forEach { if (it.pressed || it.previousPressed) it.consume() }
             }
         }
     }
@@ -71,22 +72,10 @@ internal fun Modifier.drawnOn(drawing: SongDrawing, surface: () -> LayoutCoordin
 private val PointerInputChange.isPen get() = type == PointerType.Stylus || type == PointerType.Eraser
 
 /** Whether this is a press to draw with: a pen's, a mouse's own button, or a finger's alone where no pen draws. */
-private fun PointerInputChange.startsStroke(event: PointerEvent, drawing: SongDrawing) = changedToDownIgnoreConsumed() && when (type) {
+private fun PointerInputChange.startsStroke(event: PointerEvent, drawing: SongDrawing) = changedToDown() && when (type) {
     PointerType.Stylus, PointerType.Eraser -> true
     PointerType.Mouse -> event.buttons.isPrimaryPressed
     else -> !drawing.isDrawnByPen && event.changes.count { it.pressed } == 1
 }
 
 private fun SongDrawing.follow(point: Offset, surface: LayoutCoordinates) = if (isErasing) eraseTo(point, surface) else stroke += point
-
-/** Lets the page under the surface have what the surface takes nothing of: a wheel's or a trackpad's scroll. */
-private data object WheelPassingElement : ModifierNodeElement<WheelPassingNode>() {
-    override fun create() = WheelPassingNode()
-    override fun update(node: WheelPassingNode) = Unit
-}
-
-private class WheelPassingNode : Modifier.Node(), PointerInputModifierNode {
-    override fun onPointerEvent(pointerEvent: PointerEvent, pass: PointerEventPass, bounds: IntSize) = Unit
-    override fun onCancelPointerInput() = Unit
-    override fun sharePointerInputWithSiblings() = true
-}

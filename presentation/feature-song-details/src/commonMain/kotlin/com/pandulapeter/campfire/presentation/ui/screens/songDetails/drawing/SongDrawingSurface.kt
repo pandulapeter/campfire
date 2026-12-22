@@ -15,15 +15,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import com.pandulapeter.campfire.presentation.ui.drawing.DrawingSurface
 
-/** Takes what is pressed on the pages while their song is drawn on, in lyrics [fontScale] times their size. */
+/** Holds the pages of the songs and takes what is pressed on them while one is drawn on, in lyrics [fontScale] times their size. */
 @Composable
-internal fun SongDrawingSurface(modifier: Modifier = Modifier, fontScale: () -> Float) {
-    val mode = LocalSongDrawingMode.current ?: return
-    val drawing = mode.active ?: return
+internal fun SongDrawingSurface(modifier: Modifier = Modifier, fontScale: () -> Float, content: @Composable () -> Unit) {
+    val mode = LocalSongDrawingMode.current
+    val lyricsSize = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.fontSize.toPx() }
     DrawingSurface(
         modifier = modifier,
-        drawing = drawing,
-        fontSize = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.fontSize.toPx() } * fontScale(),
-        onNoLineShown = mode::refuse,
+        drawing = mode?.active,
+        fontSize = { lyricsSize * fontScale() },
+        onNoLineShown = { mode?.refuse() },
+        content = content,
     )
 }

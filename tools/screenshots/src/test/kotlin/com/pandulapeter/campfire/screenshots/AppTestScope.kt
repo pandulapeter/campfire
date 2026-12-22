@@ -16,6 +16,8 @@ import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.scene.ComposeScenePointer
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -195,6 +197,16 @@ internal class AppTestScope(
                 )
             }
         }
+        waitForIdle()
+    }
+
+    /**
+     * What each of [pointers] does at once, for what no gesture of the finders says: a pen drawing beside a resting palm. A
+     * pointer up is given with `pressed` false.
+     */
+    @OptIn(InternalTestApi::class, InternalComposeUiApi::class)
+    fun sendPointers(type: PointerEventType, vararg pointers: ComposeScenePointer) {
+        runOnIdle { test.scene.sendPointerEvent(eventType = type, pointers = pointers.toList()) }
         waitForIdle()
     }
 

@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.presentation.ui.drawing
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,25 +24,35 @@ import androidx.compose.ui.layout.onPlaced
 import com.pandulapeter.campfire.chordpro.model.LyricMark
 
 /**
- * Lies over the page being drawn on ([drawing]) and takes everything pressed on it ([drawnOn]), in lyrics of [fontSize]
- * pixels. The page is turned by buttons and scrolled by a wheel meanwhile, a drag being a stroke. [onNoLineShown] answers a
- * stroke drawn where the page shows no line of lyrics to hang it from.
+ * Holds the page ([content]) and, while it is drawn on ([drawing], null while it is only read), takes everything pressed on it
+ * ([drawnOn]) and draws the stroke under the finger over it, in lyrics of [fontSize] pixels. The page is turned by buttons and
+ * scrolled by a wheel meanwhile, a drag being a stroke. [onNoLineShown] answers a stroke drawn where the page shows no line of
+ * lyrics to hang it from.
  */
 @Composable
-fun DrawingSurface(modifier: Modifier = Modifier, drawing: SongDrawing, fontSize: Float, onNoLineShown: () -> Unit) {
+fun DrawingSurface(modifier: Modifier = Modifier, drawing: SongDrawing?, fontSize: () -> Float, onNoLineShown: () -> Unit, content: @Composable () -> Unit) {
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val background = MaterialTheme.colorScheme.surface
     val latestOnNoLineShown by rememberUpdatedState(onNoLineShown)
-    Canvas(
+    Box(
         modifier = modifier
             .onPlaced { coordinates = it }
-            .drawnOn(drawing = drawing, surface = { coordinates }, onNoLineShown = { latestOnNoLineShown() }),
+            .then(if (drawing == null) Modifier else Modifier.drawnOn(drawing = drawing, surface = { coordinates }, onNoLineShown = { latestOnNoLineShown() })),
+        propagateMinConstraints = true,
     ) {
+        content()
+        if (drawing != null) StrokeUnderFinger(modifier = Modifier.matchParentSize(), drawing = drawing, fontSize = fontSize)
+    }
+}
+
+@Composable
+private fun StrokeUnderFinger(modifier: Modifier, drawing: SongDrawing, fontSize: () -> Float) {
+    val background = MaterialTheme.colorScheme.surface
+    Canvas(modifier = modifier) {
         val tool = when (drawing.tool) {
             SongDrawing.Tool.PEN -> LyricMark.Tool.PEN
             SongDrawing.Tool.HIGHLIGHTER -> LyricMark.Tool.HIGHLIGHTER
             SongDrawing.Tool.ERASER -> return@Canvas
         }
-        drawStroke(drawing.stroke, tool, drawing.color.on(background, tool), fontSize)
+        drawStroke(drawing.stroke, tool, drawing.color.on(background, tool), fontSize())
     }
 }
