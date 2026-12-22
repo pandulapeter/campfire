@@ -45,12 +45,13 @@ class SetlistRemovalTest {
 
     @Test
     fun `the keys stand where the grid counts the headers`() {
-        val setlists = listOf(second, first)
+        val followed = setlistWithSongs("followed:key/band", description = "", "d", "e")
+        val setlists = listOf(second, followed, first)
         listOf(false, true).forEach { isPerformanceModeEnabled ->
-            listOf("first.setlist.json", "second.setlist.json", null).forEach { open ->
+            listOf("first.setlist.json", "second.setlist.json", "followed:key/band.setlist.json", null).forEach { open ->
                 assertEquals(
                     setlists.headerIndexOf("first.setlist.json", openFileName = open, isPerformanceModeEnabled = isPerformanceModeEnabled),
-                    listed(second, first).itemKeys(open, isPerformanceModeEnabled).indexOf(SetlistItemKey.header("first.setlist.json")),
+                    listed(second, followed, first).itemKeys(open, isPerformanceModeEnabled).indexOf(SetlistItemKey.header("first.setlist.json")),
                 )
             }
         }

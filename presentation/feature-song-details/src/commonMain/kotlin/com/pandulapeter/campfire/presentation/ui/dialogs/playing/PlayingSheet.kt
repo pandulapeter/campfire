@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.dialogs.playing
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.screens.songDetails.isKeyShown
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -65,7 +66,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 @Composable
 fun PlayingSheet(
-    allSongs: StateFlow<List<Song>>,
+    songsByFileName: StateFlow<Map<String, Song>>,
     songTextStore: SongTextStore,
     preferencesController: PreferencesController,
     overrides: PlayingOverrides,
@@ -74,8 +75,8 @@ fun PlayingSheet(
     onTunerClicked: () -> Unit,
     dialog: DialogType.Playing,
 ) {
-    val songs by allSongs.collectAsStateWithLifecycle()
-    val song = songs.firstOrNull { it.fileName == dialog.song.fileName } ?: dialog.song
+    val songs by songsByFileName.collectAsStateWithLifecycle()
+    val song = songs[dialog.song.fileName] ?: dialog.song
     val userPreferences by preferencesController.userPreferences.collectAsStateWithLifecycle()
     val playingOverrides by overrides.playingOverrides.collectAsStateWithLifecycle()
     val inferredKeys by songTextStore.inferredKeys.keys.collectAsStateWithLifecycle()
@@ -98,7 +99,7 @@ fun PlayingSheet(
         songTextStore = songTextStore,
         preferencesController = preferencesController,
         song = song,
-        isInLibrary = songs.any { it.fileName == song.fileName },
+        isInLibrary = song.fileName in songs && !FollowedName.isFollowed(song.fileName),
         setlistFileName = dialog.setlistFileName,
         playback = playback,
         part = SongSavePart.PLAYING,

@@ -40,7 +40,8 @@ import org.jetbrains.compose.resources.painterResource
  * and attachments of [currentSongText] beside it where there is room ([AppBarLinks]), the key
  * chip where the key is shown ([isKeyShown]) for the page the pager is on or heading for ([targetPage]), and the
  * song's actions, whose menu holds the tuner where the dock does not open it ([isTunerInMenu]), never an import
- * preview's, which has none. A composable of its own because [SongDetailsScreen] recomposes on every
+ * preview's, which has none. A song whose content alone is locked ([isContentLocked]) keeps the key
+ * chip opening its sheet. A composable of its own because [SongDetailsScreen] recomposes on every
  * page change: what only the bar reads is collected and decided here, so that a change of it recomposes the bar rather
  * than the whole screen.
  */
@@ -66,6 +67,7 @@ internal fun SongDetailsAppBar(
     contentPadding: PaddingValues,
     onBack: () -> Unit,
 ) {
+    val isContentLocked = isContentLocked(currentSong, isReadOnly)
     val playingOverrides by holders.overrides.playingOverrides.collectAsStateWithLifecycle()
     val inferredKeys by holders.songTextStore.inferredKeys.keys.collectAsStateWithLifecycle()
     val isKeyShown = isKeyShown(shouldShowChords, destination.setlistFileName)
@@ -82,16 +84,14 @@ internal fun SongDetailsAppBar(
             isReadOnly = isReadOnly,
         )
     }
-    val layoutDirection = LocalLayoutDirection.current
-    val appBarWidth = settledWidth - contentPadding.calculateStartPadding(layoutDirection) - contentPadding.calculateEndPadding(layoutDirection)
     // Decided from the settled width and for every song of the pager at once, like the song actions, so that the
     // cover and the star do not come and go during a navigation transition or a page change. The cover's room is
     // reserved for every song of the pager, so that paging to a song without one does not move the star in and out of
     // the menu.
     val appBarButtons = appBarButtons(
-        appBarWidth = appBarWidth,
+        appBarWidth = widthInside(contentPadding, settledWidth),
         hasCover = isCoverArtEnabled && songs.any { it.coverArtUrl != null },
-        isReadOnly = isReadOnly,
+        isReadOnly = isContentLocked,
         hasKeyChip = isKeyShown,
     )
     val areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false
@@ -128,7 +128,7 @@ internal fun SongDetailsAppBar(
                         song = currentSong,
                         songText = currentSongText,
                         isOffered = appBarButtons.areLinksShown && destination.importPreview == null,
-                        isReadOnly = isReadOnly,
+                        isReadOnly = isContentLocked,
                         userPreferences = userPreferences,
                     )
                 },
@@ -153,7 +153,7 @@ internal fun SongDetailsAppBar(
                 songActions = songActions,
                 currentSong = currentSong,
                 setlistFileName = destination.setlistFileName,
-                isReadOnly = isReadOnly,
+                isReadOnly = isContentLocked,
                 isPerformanceModeEnabled = isPerformanceModeEnabled,
                 isImportPreview = destination.importPreview != null,
                 areSetlistsEnabled = areSetlistsEnabled,
@@ -165,4 +165,11 @@ internal fun SongDetailsAppBar(
             )
         },
     )
+}
+
+/** What of [settledWidth] is left between the start and end of [contentPadding]. */
+@Composable
+private fun widthInside(contentPadding: PaddingValues, settledWidth: Dp): Dp {
+    val layoutDirection = LocalLayoutDirection.current
+    return settledWidth - contentPadding.calculateStartPadding(layoutDirection) - contentPadding.calculateEndPadding(layoutDirection)
 }

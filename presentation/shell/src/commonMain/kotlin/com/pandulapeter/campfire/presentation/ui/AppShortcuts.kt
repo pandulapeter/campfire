@@ -248,7 +248,7 @@ private fun CampfireViewModel.newItemByKey(): Boolean {
  */
 internal fun CampfireViewModel.selectAllSongsByKey(): Boolean {
     if (!isUncovered || !songSelection.isSongSelecting || dialogHost.overlayState.isTextBeingTyped) return false
-    val listed = songListState.songGroups.value.listedFileNames
+    val listed = songListState.songGroups.value.selectableFileNames
     if (listed.any { it !in songSelection.selectedSongFileNames.orEmpty() }) songSelection.select(listed)
     return true
 }

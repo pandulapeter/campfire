@@ -62,6 +62,7 @@ import com.pandulapeter.campfire.presentation.ui.state.LibraryState
 import com.pandulapeter.campfire.presentation.ui.state.PreferencesController
 import com.pandulapeter.campfire.presentation.ui.state.editor.EditorSession
 import com.pandulapeter.campfire.presentation.ui.state.importing.ImportController
+import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistsController
 import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
 import kotlinx.coroutines.flow.StateFlow
@@ -172,6 +173,7 @@ internal fun SetlistList(
         if (!isSetlistAtTop) listState.requestScrollToItem(0)
     }
     val sharedSetlistKeys by sharedSetlistKeysFlow.collectAsStateWithLifecycle()
+    val followedLinks by libraryState.followedLinks.collectAsStateWithLifecycle()
     val setlists by libraryState.setlists.collectAsStateWithLifecycle()
     val userPreferences by userPreferencesFlow.collectAsStateWithLifecycle()
     val playingOverrides by playingOverridesFlow.collectAsStateWithLifecycle()
@@ -182,13 +184,7 @@ internal fun SetlistList(
     val today by rememberToday()
     // Read once each, so that the branches below and the placeholders they render can never disagree about them.
     val setlistsPlaceholder = setlistsController.setlistsPlaceholder.collectAsStateWithLifecycle().value
-    LaunchedEffect(isScreenActive, isPerformanceModeEnabled, setlistsWithSongs) {
-        if (!isScreenActive || isPerformanceModeEnabled ||
-            setlistsWithSongs.none { it.setlist.fileName == reorderingSetlistFileName && it.canReorder }
-        ) {
-            onReorderingSetlistChanged(null)
-        }
-    }
+    EndReorderingEffect(isScreenActive, isPerformanceModeEnabled, setlistsWithSongs, reorderingSetlistFileName, onReorderingSetlistChanged)
     val cardOptions = SongCardOptions.forSetlists(userPreferences = userPreferences)
     val reorder = rememberSetlistReorder(listState = listState, setlistsWithSongs = setlistsWithSongs, onReorder = setlistsController::reorderSetlist, onStart = onReorderingSetlistChanged)
     val filePicker = LocalFilePicker.current
@@ -261,6 +257,7 @@ internal fun SetlistList(
                         setlistHeading(
                             setlistWithSongs = setlistWithSongs,
                             isShared = LibraryFiles.identityKey(setlistWithSongs.setlist.fileName) in sharedSetlistKeys,
+                            followedLink = followedLinks.linkOf(setlistWithSongs.setlist),
                             isOpen = isOpen,
                             isExpanded = (setlistWithSongs.setlist.fileName == shownOpenFileName).takeIf { shownSetlists.size > 1 && !isReordering && !isPerformanceModeEnabled },
                             onToggle = {
@@ -327,7 +324,7 @@ internal fun SetlistList(
                                 contentAlpha = { folding.contentAlpha(setlistWithSongs.setlist.fileName) },
                             )
                         }
-                        if (!isPerformanceModeEnabled) chooseSongsItem(setlistWithSongs, listState, hasLoadedLibrary, topFade, dialogHost, folding)
+                        if (setlistWithSongs.hasChooseSongs(isPerformanceModeEnabled)) chooseSongsItem(setlistWithSongs, listState, hasLoadedLibrary, topFade, dialogHost, folding)
                     }
                 }
                 if (narrowedSetlistFileName == null && setlists.any { it.isArchived }) {
@@ -347,6 +344,7 @@ internal fun SetlistList(
                 setlistsWithSongs = shownSetlists,
                 shownOpenFileName = shownOpenFileName,
                 sharedSetlistKeys = sharedSetlistKeys,
+                followedLinks = followedLinks,
                 contentPadding = contentPadding,
                 endPadding = headerEndPadding,
                 isPerformanceModeEnabled = isPerformanceModeEnabled,
@@ -365,6 +363,22 @@ internal fun SetlistList(
                 column = scrollerColumn,
             )
         }
+    }
+}
+
+/** Ends the reorder mode once the screen is left, read only mode is on, or the setlist cannot be reordered anymore. */
+@Composable
+private fun EndReorderingEffect(
+    isScreenActive: Boolean,
+    isPerformanceModeEnabled: Boolean,
+    setlistsWithSongs: List<SetlistWithSongs>,
+    reorderingSetlistFileName: String?,
+    onReorderingSetlistChanged: (String?) -> Unit,
+) = LaunchedEffect(isScreenActive, isPerformanceModeEnabled, setlistsWithSongs) {
+    if (!isScreenActive || isPerformanceModeEnabled ||
+        setlistsWithSongs.none { it.setlist.fileName == reorderingSetlistFileName && it.canReorder }
+    ) {
+        onReorderingSetlistChanged(null)
     }
 }
 

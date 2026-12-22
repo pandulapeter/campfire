@@ -13,6 +13,7 @@ package com.pandulapeter.campfire.presentation.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.components.shortcuts.KeyShortcut
 import com.pandulapeter.campfire.presentation.ui.navigation.CampfireDestination
 import kotlinx.browser.window
@@ -33,7 +34,7 @@ internal fun EditShortcutEffect(viewModel: CampfireViewModel) = DisposableEffect
         val keyEvent = event.unsafeCast<KeyboardEvent>()
         val isEdit = keyEvent.isShortcut(KeyShortcut.EDIT)
         val top = viewModel.navigator.backStack.lastOrNull()
-        if (isEdit && top is CampfireDestination.SongDetails && top.importPreview == null &&
+        if (isEdit && top is CampfireDestination.SongDetails && top.importPreview == null && top.songFileNames.none(FollowedName::isFollowed) &&
             !viewModel.preferencesController.isPerformanceModeEnabled.value
         ) {
             keyEvent.preventDefault()

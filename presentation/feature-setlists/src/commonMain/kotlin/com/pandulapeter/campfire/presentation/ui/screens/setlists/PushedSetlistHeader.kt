@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -40,6 +41,7 @@ internal fun PushedSetlistHeader(
     setlistsWithSongs: List<SetlistWithSongs>,
     shownOpenFileName: String?,
     sharedSetlistKeys: Set<String>,
+    followedLinks: Map<String, FollowedLink>,
     contentPadding: PaddingValues,
     endPadding: () -> Dp,
     isPerformanceModeEnabled: Boolean,
@@ -58,7 +60,7 @@ internal fun PushedSetlistHeader(
         // widening again as it leaves.
         state = { SectionHeaderState(visibleFraction = 1f, pinnedFraction = 1f) },
         endPadding = endPadding,
-        marks = { SetlistMarks(isArchived = setlist.isArchived, isShared = LibraryFiles.identityKey(setlist.fileName) in sharedSetlistKeys) },
+        marks = { SetlistMarks(isArchived = setlist.isArchived, isShared = LibraryFiles.identityKey(setlist.fileName) in sharedSetlistKeys, followedMark = followedLinks.linkOf(setlist)?.mark) },
         onClick = null,
         // The header it copies, chevron included, as [setlistHeader] decides it: the open one pushed away is scrolled
         // past, and shows none.
@@ -72,7 +74,7 @@ internal fun PushedSetlistHeader(
                     setlist = setlist,
                     isDecorative = true,
                     isReordering = reorderingSetlistFileName == setlist.fileName,
-                    onReorder = if (setlistWithSongs.entries.size > 1) ({}) else null,
+                    onReorder = if (setlistWithSongs.canReorder) ({}) else null,
                 )
             }
         },

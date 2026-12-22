@@ -99,7 +99,7 @@ fun SongDetailsScreen(
     contentPadding: PaddingValues,
     onBack: () -> Unit,
 ) {
-    val setlists by holders.libraryState.setlists.collectAsStateWithLifecycle()
+    val setlists by holders.libraryState.knownSetlists.collectAsStateWithLifecycle()
     val songTexts by holders.songTextStore.songTexts.collectAsStateWithLifecycle()
     val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
     // Only what is drawn over the screen, which the keys are then meant for instead.
@@ -436,14 +436,15 @@ private fun rememberOpenSongInfo(
     isReadOnly: Boolean,
     areAttachmentsEnabled: Boolean,
 ): SongInfoOpener? {
+    val isContentLocked = isContentLocked(song, isReadOnly)
     val fileSizes by holders.songAttachmentEditing.fileSizes.collectAsStateWithLifecycle()
-    val isAttachmentMissing = remember(songText, fileSizes, isReadOnly, areAttachmentsEnabled) {
-        !isReadOnly && areAttachmentsEnabled && songText != null && hasMissingAttachments(songText, fileSizes)
+    val isAttachmentMissing = remember(songText, fileSizes, isContentLocked, areAttachmentsEnabled) {
+        !isContentLocked && areAttachmentsEnabled && songText != null && hasMissingAttachments(songText, fileSizes)
     }
-    val hasSongInfo = remember(songText, isReadOnly, areAttachmentsEnabled) {
-        isReadOnly && songText?.let { holders.songMetadataEditing.hasSongInfo(it, areAttachmentsEnabled) } == true
+    val hasSongInfo = remember(songText, isContentLocked, areAttachmentsEnabled) {
+        isContentLocked && songText?.let { holders.songMetadataEditing.hasSongInfo(it, areAttachmentsEnabled) } == true
     }
-    if (song == null || songText == null || (isReadOnly && !hasSongInfo)) return null
+    if (song == null || songText == null || (isContentLocked && !hasSongInfo)) return null
     return SongInfoOpener(isAttachmentMissing = isAttachmentMissing) {
         holders.dialogHost.showDialog(DialogType.SongInfo(song = song, target = SongEditTarget.File(song.fileName)))
     }

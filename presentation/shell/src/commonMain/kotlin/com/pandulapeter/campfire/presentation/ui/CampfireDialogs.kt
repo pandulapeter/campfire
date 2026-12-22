@@ -399,7 +399,7 @@ private fun SongPlayingSheets(
             dialog = dialog,
         )
         is DialogType.Playing -> PlayingSheet(
-            allSongs = viewModel.libraryState.allSongs,
+            songsByFileName = viewModel.libraryState.songsByFileName,
             songTextStore = viewModel.songTextStore,
             preferencesController = viewModel.preferencesController,
             overrides = viewModel.overrides,

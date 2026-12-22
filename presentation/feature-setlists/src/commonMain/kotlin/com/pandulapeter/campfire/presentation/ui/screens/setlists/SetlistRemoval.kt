@@ -44,7 +44,7 @@ internal fun ListedSetlists.itemKeys(openFileName: String?, isPerformanceModeEna
         if (setlistWithSongs.hasSummary(isOpen)) add(SetlistItemKey.summary(fileName))
         if (isOpen) {
             setlistWithSongs.entries.forEach { add(SetlistItemKey(setlistFileName = fileName, songFileName = it.songFileName).string.orEmpty()) }
-            if (!isPerformanceModeEnabled) add(SetlistItemKey.chooseSongs(fileName))
+            if (setlistWithSongs.hasChooseSongs(isPerformanceModeEnabled)) add(SetlistItemKey.chooseSongs(fileName))
         }
     }
 }

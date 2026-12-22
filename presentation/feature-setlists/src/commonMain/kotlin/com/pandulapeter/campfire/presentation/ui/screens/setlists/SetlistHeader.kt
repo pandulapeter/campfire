@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.presentation.ui.components.list.stickyItemAnimation
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
@@ -41,12 +42,14 @@ import kotlinx.coroutines.launch
  * The pinned header of a setlist in [SetlistList], with the setlist's menu outside performance mode.
  *
  * @param isShared Whether the setlist is shared as a link.
+ * @param followedLink The link the setlist comes from, null for the library's own.
  * @param isExpanded Whether the setlist is the open one, where a click opens or folds it ([onToggle]); null where it is
  *   always open (listed alone, reordered, or in read only mode) and a click scrolls to it.
  */
 internal fun LazyGridScope.setlistHeader(
     setlistWithSongs: SetlistWithSongs,
     isShared: Boolean,
+    followedLink: FollowedLink?,
     listState: LazyGridState,
     hasLoadedLibrary: Boolean,
     isReordering: Boolean,
@@ -81,7 +84,7 @@ internal fun LazyGridScope.setlistHeader(
         backgroundColor = if (isReordering) MaterialTheme.colorScheme.background else Color.Transparent,
         endPadding = headerEndPadding,
         text = setlistWithSongs.setlist.title,
-        marks = { SetlistMarks(isArchived = setlistWithSongs.setlist.isArchived, isShared = isShared) },
+        marks = { SetlistMarks(isArchived = setlistWithSongs.setlist.isArchived, isShared = isShared, followedMark = followedLink?.mark) },
         onClick = if (isExpanded == null) scrollToHeader else onToggle,
         isExpanded = isExpanded,
         isChevronShown = !(isExpanded == true && isScrolledPast),
@@ -96,7 +99,7 @@ internal fun LazyGridScope.setlistHeader(
                     state = menuState,
                     isReordering = isReordering && reorderingSetlistFileName == setlistWithSongs.setlist.fileName,
                     isExportShortcut = exportShortcutFileName == setlistWithSongs.setlist.fileName,
-                    onReorder = if (setlistWithSongs.entries.size > 1) {
+                    onReorder = if (setlistWithSongs.canReorder) {
                         {
                             onReorderingSetlistChanged(
                                 if (reorderingSetlistFileName == setlistWithSongs.setlist.fileName) null

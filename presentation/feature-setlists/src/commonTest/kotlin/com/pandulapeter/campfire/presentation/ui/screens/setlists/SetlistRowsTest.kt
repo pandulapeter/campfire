@@ -61,6 +61,14 @@ class SetlistRowsTest {
         assertEquals(3, listOf(second, first).headerIndexOf("first.setlist.json", openFileName = null, isPerformanceModeEnabled = true))
 
     @Test
+    fun `an open followed setlist counts its state but no button for adding songs`() {
+        val followed = setlistWithSongs("followed:key/band", description = "", "a", "b")
+        assertEquals(4, listOf(followed, second).headerIndexOf("second.setlist.json", openFileName = "followed:key/band.setlist.json"))
+        assertEquals(1, listOf(followed, second).headerIndexOf("second.setlist.json", openFileName = null))
+        assertFalse(followed.canReorder)
+    }
+
+    @Test
     fun `a countdown counts as a summary before a header even without a description or folded`() {
         val counted = setlistWithSongs("counted", description = "", "a", "b", "c", isCountdownShown = true)
         assertEquals(6, listOf(counted, second).headerIndexOf("second.setlist.json", openFileName = "counted.setlist.json"))

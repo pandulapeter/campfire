@@ -22,9 +22,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
+import com.pandulapeter.campfire.data.model.follow.FollowedMark
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.domain.api.library.SongFilter
 import com.pandulapeter.campfire.presentation.ui.components.menu.ACTION_BUTTON_OVERLAP
@@ -57,6 +60,8 @@ import com.pandulapeter.campfire.presentation.ui.search.LyricsMatch
  * One song of the song list: its card, which opens it, or ticks it in the selection mode, and the menu hanging from it.
  *
  * @param itemKey The row's key in the grid, which a tag or a language tapped on it keeps in place by.
+ * A followed song is not part of a selection, whose every action writes to the library: its card is faded and does nothing there.
+ *
  * @param isArtistShown False under a header that names the song's artist already ([SongListItem]).
  */
 @Composable
@@ -78,6 +83,7 @@ internal fun SongListRow(
     songFilter: SongFilter,
     isInSetlist: Boolean,
     isShared: Boolean,
+    followedMark: FollowedMark?,
     isTicked: Boolean,
     isSelecting: Boolean,
     isPerformanceModeEnabled: Boolean,
@@ -87,6 +93,7 @@ internal fun SongListRow(
     onTagClicked: (itemKey: String, String) -> Unit,
     onLanguageClicked: (itemKey: String, String) -> Unit,
 ) {
+    val isSelectable = !FollowedName.isFollowed(song.fileName)
     val keyboardController = LocalSoftwareKeyboardController.current
     val actionsMenuState = rememberOverflowMenuState()
     // A song opened from the library is transposed, capoed and timed in the preferences, so those are
@@ -102,7 +109,7 @@ internal fun SongListRow(
         chordSpelling = cardOptions.chordSpelling,
     )
     SongListItem(
-        modifier = Modifier.fadingUnderListTop(fade = topFade, cardShape = MaterialTheme.shapes.medium, cardPadding = cardPadding),
+        modifier = Modifier.alpha(if (isSelecting && !isSelectable) UNSELECTABLE_ALPHA else 1f).fadingUnderListTop(fade = topFade, cardShape = MaterialTheme.shapes.medium, cardPadding = cardPadding),
         song = song,
         cardPadding = cardPadding,
         key = key,
@@ -111,6 +118,7 @@ internal fun SongListRow(
         shouldShowChords = cardOptions.shouldShowChords,
         duration = song.shownDuration?.takeIf { cardOptions.isDurationShown },
         isShared = isShared,
+        followedMark = followedMark,
         coverArtUrl = song.coverArtUrl?.takeIf { cardOptions.isCoverArtEnabled },
         labelsOnEverySong = labelsOnEverySong,
         isArtistShown = isArtistShown,
@@ -119,7 +127,7 @@ internal fun SongListRow(
         onTagClicked = { onTagClicked(itemKey, it) },
         onLanguageClicked = { onLanguageClicked(itemKey, it) },
         onClick = if (isSelecting) {
-            { songSelection.toggle(song.fileName) }
+            { if (isSelectable) songSelection.toggle(song.fileName) }
         } else {
             {
                 keyboardController?.hide()
@@ -130,7 +138,7 @@ internal fun SongListRow(
         // natural way to ask for it, a long press: the same menu, hanging from the same button, since
         // the same entries shown two different ways would read as two different things. In
         // performance mode there is nothing to open either way, so a row does nothing but open a song.
-        toggleableState = if (isSelecting) ToggleableState(isTicked) else null,
+        toggleableState = if (isSelecting && isSelectable) ToggleableState(isTicked) else null,
         onContextClick = if (isPerformanceModeEnabled || isSelecting) {
             null
         } else {
@@ -187,14 +195,16 @@ private fun SongRowActions(
             modifier = Modifier.size(SELECTION_BOX_SIZE),
             contentAlignment = Alignment.Center,
         ) {
-            Checkbox(checked = isTicked, onCheckedChange = null)
+            if (!FollowedName.isFollowed(song.fileName)) Checkbox(checked = isTicked, onCheckedChange = null)
         }
     } else {
         Row(
             horizontalArrangement = Arrangement.spacedBy(-ACTION_BUTTON_OVERLAP),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (areSetlistsEnabled) {
+            // A followed song is in its sender's setlist, and in none of the library's.
+            val hasSetlistsButton = areSetlistsEnabled && !FollowedName.isFollowed(song.fileName)
+            if (hasSetlistsButton) {
                 SetlistAssignmentsButton(
                     actions = songActions,
                     song = song,
@@ -208,7 +218,7 @@ private fun SongRowActions(
                 song = song,
                 isDeletable = true,
                 isDuplicable = true,
-                isAfterButton = areSetlistsEnabled,
+                isAfterButton = hasSetlistsButton,
                 // After the song's own metadata editors, the row's way into the
                 // mode, which starts with this song ticked.
                 fileEditItems = {
@@ -227,6 +237,9 @@ private fun SongRowActions(
         }
     }
 }
+
+/** How far the card of a song the selection mode cannot tick is faded: still read, and seen to be out of it. */
+private const val UNSELECTABLE_ALPHA = 0.5f
 
 /** The room a card's box stands in, which is a touch target's, where the menu button stood. */
 private val SELECTION_BOX_SIZE = 48.dp

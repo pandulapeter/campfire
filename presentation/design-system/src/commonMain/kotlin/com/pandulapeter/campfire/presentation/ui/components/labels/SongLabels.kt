@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.labels
 
+import com.pandulapeter.campfire.data.model.follow.FollowedMark
 import com.pandulapeter.campfire.data.model.song.tagKey
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +49,7 @@ import org.jetbrains.compose.resources.painterResource
  * details header and the filters list them too, so a label is found in the same place wherever a song is shown, and
  * each kind is in alphabetical order rather than the file's, as it is in the song details card.
  *
+ * @param followedMark The mark of a followed song, before everything else: it says whose song it is.
  * @param onTagClicked Null where the tags are only read. Otherwise a tag is a shortcut to its own chip in the song
  *   filters, and [selectedTags] (compared without regard to case, as the filter compares them) are drawn selected so
  *   that a second tap reads as what it is, taking the filter off again.
@@ -59,6 +61,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 internal fun SongLabels(
     modifier: Modifier = Modifier,
+    followedMark: FollowedMark? = null,
     tags: List<String>,
     languages: List<String>,
     fadeColor: Color,
@@ -87,6 +90,14 @@ internal fun SongLabels(
             .bounceHorizontalScroll(scrollState),
         horizontalArrangement = Arrangement.spacedBy(TAG_GAP),
     ) {
+        followedMark?.let { mark ->
+            TagPill(
+                text = stringResource(mark.label),
+                isSelected = onTagClicked != null && mark.tagName in selectedTags,
+                onClick = onTagClicked?.let { { it(mark.tagName) } },
+                leadingIcon = painterResource(mark.icon),
+            )
+        }
         sortedTags.forEach { tag ->
             TagPill(
                 text = tag,

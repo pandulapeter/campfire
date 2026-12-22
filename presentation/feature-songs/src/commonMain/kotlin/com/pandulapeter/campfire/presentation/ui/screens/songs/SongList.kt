@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.songs
 
+import com.pandulapeter.campfire.data.model.follow.FollowedMark
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.presentation.ui.components.list.rememberHeaderEndPadding
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
@@ -146,6 +147,7 @@ internal fun SongList(
     val isPerformanceModeEnabled by preferencesController.isPerformanceModeEnabled.collectAsStateWithLifecycle()
     val songFileNamesInSetlists by libraryState.songFileNamesInSetlists.collectAsStateWithLifecycle()
     val sharedSongKeys by sharedSongKeysFlow.collectAsStateWithLifecycle()
+    val followedLinks by libraryState.followedLinks.collectAsStateWithLifecycle()
     val librarySummary by libraryState.librarySummary.collectAsStateWithLifecycle()
     val isImporting by importController.isImporting.collectAsStateWithLifecycle()
     val today by rememberToday()
@@ -170,18 +172,8 @@ internal fun SongList(
 
     // A tag or a language tapped on a row is one the song carries, so the list it filters to still holds that song,
     // and the song stays where the tap left it rather than the list keeping whichever row happened to be first.
-    val onTagClicked: (itemKey: String, String) -> Unit = remember(songListState, listState) {
-        { itemKey, tag ->
-            filterAnchor.set(listState, itemKey)
-            songListState.toggleTagFilter(tag)
-        }
-    }
-    val onLanguageClicked: (itemKey: String, String) -> Unit = remember(songListState, listState) {
-        { itemKey, language ->
-            filterAnchor.set(listState, itemKey)
-            songListState.toggleLanguageFilter(language)
-        }
-    }
+    val onTagClicked = rememberLabelToggle(listState, filterAnchor, songListState::toggleTagFilter)
+    val onLanguageClicked = rememberLabelToggle(listState, filterAnchor, songListState::toggleLanguageFilter)
     ScrollToTopWhenChanged(
         listState = listState,
         // The key the list was built for rather than one read off the filter and the preferences, which change before
@@ -309,6 +301,7 @@ internal fun SongList(
                                 songFilter = songFilter,
                                 isInSetlist = song.fileName in songFileNamesInSetlists,
                                 isShared = remember(sharedSongKeys, song.fileName) { sharedSongKeys.isNotEmpty() && LibraryFiles.identityKey(song.fileName) in sharedSongKeys },
+                                followedMark = FollowedMark.of(song.fileName, followedLinks),
                                 isTicked = song.fileName in selection,
                                 isSelecting = isSelecting,
                                 isPerformanceModeEnabled = isPerformanceModeEnabled,
@@ -427,3 +420,13 @@ private val DONE_BUTTON_MARGIN = 16.dp
 
 /** What the Done button takes of the end of the list: an extended button's height and its margin. */
 private val DONE_BUTTON_ROOM = 56.dp + DONE_BUTTON_MARGIN
+
+/** What a tap on a row's tag or language does: [toggle]s it in the filter, the row it was tapped on staying in place. */
+@Composable
+private fun rememberLabelToggle(listState: LazyGridState, filterAnchor: ListAnchor, toggle: (String) -> Unit): (itemKey: String, String) -> Unit =
+    remember(toggle, listState, filterAnchor) {
+        { itemKey, label ->
+            filterAnchor.set(listState, itemKey)
+            toggle(label)
+        }
+    }

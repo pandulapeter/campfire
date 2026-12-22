@@ -43,5 +43,8 @@ data class FollowedName(
 
         /** Whether [name] is one of a followed link, whose content is only the sender's to change. */
         fun isFollowed(name: String) = parse(name) != null
+
+        /** [name] as it may be shown: the file's own inside the shared copy, or the library's as it is. */
+        fun shownFileName(name: String) = parse(name)?.fileName ?: name
     }
 }

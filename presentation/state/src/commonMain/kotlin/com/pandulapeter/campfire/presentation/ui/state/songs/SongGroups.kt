@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.state.songs
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.search.LyricsMatch
 
 /**
@@ -45,4 +46,7 @@ data class SongGroups(
 
     /** The songs listed, by file name, in the list's order and each once: what Select all ticks. */
     val listedFileNames get() = groups.filterNot { it.isRandomPicks }.flatMap { group -> group.songs.map { it.fileName } }
+
+    /** What Select all ticks: the library's songs among the listed, since a followed one is only its sender's to change. */
+    val selectableFileNames get() = listedFileNames.filterNot(FollowedName::isFollowed)
 }

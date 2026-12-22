@@ -41,6 +41,9 @@ data class FollowedLink(
         get() = failingSinceEpochMillis != null && lastFailedAtEpochMillis != null &&
             lastFailedAtEpochMillis - failingSinceEpochMillis >= RETRY_AFTER_FAILURE_MILLIS
 
+    /** What the songs and the setlist of the link are marked with. */
+    val mark get() = if (isNoLongerUpdated) FollowedMark.NO_LONGER_UPDATED else FollowedMark.FOLLOWED
+
     /** Whether a link that failed may be asked again at [nowEpochMillis]; a clock set back never stops it. */
     fun mayBeCheckedAt(nowEpochMillis: Long) = lastFailedAtEpochMillis == null ||
         nowEpochMillis - lastFailedAtEpochMillis !in 0 until RETRY_AFTER_FAILURE_MILLIS

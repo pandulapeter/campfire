@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.components.songCard.CenteredSongCardContent
 import com.pandulapeter.campfire.presentation.ui.components.songCard.ListItemHeadline
@@ -86,7 +87,7 @@ internal fun MissingSongListItem(
         numberDigits = indexDigits,
         actions = actions,
         headlineContent = {
-            ListItemHeadline(title = songFileName, isSearched = false)
+            ListItemHeadline(title = FollowedName.shownFileName(songFileName), isSearched = false)
         },
         supportingContent = {
             Text(

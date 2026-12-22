@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import androidx.compose.material3.Text
 import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.list.onContextClick
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
@@ -60,6 +61,7 @@ import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_T
  * What there is to read about a setlist under the row naming it: its countdown and running time, then its description. Not a
  * second line of the header, so that every header's name stands at one height whatever the setlist says about itself.
  *
+ * @param status How a followed setlist's link is doing ([followedStatusText]), above everything else; null for the library's.
  * @param countdown How far the setlist's day is, where the user asked for it ([countdownText]).
  * @param onCountdownClick Opens the calendar of the setlist's date; null where it cannot be changed (read only mode, an
  *   archived setlist).
@@ -76,6 +78,7 @@ import com.pandulapeter.campfire.presentation.ui.components.songCard.SONG_CARD_T
 @Composable
 internal fun SetlistSummary(
     modifier: Modifier = Modifier,
+    status: String?,
     countdown: String?,
     onCountdownClick: (() -> Unit)?,
     runningTime: String?,
@@ -125,6 +128,14 @@ internal fun SetlistSummary(
                 bottom = SONG_CARD_VERTICAL_PADDING * 3 + LABEL_TOUCH_VERTICAL_PADDING,
             ),
     ) {
+        if (status != null) {
+            Text(
+                modifier = Modifier.graphicsLayer { alpha = descriptionAlpha() }.padding(bottom = SUMMARY_LINE_GAP),
+                text = status,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Row {
             val hasDescription = description.isNotBlank()
             SummaryLabel(text = countdown, mark = IconLabelMark.DATE, hasDescription = hasDescription, onClick = onCountdownClick)

@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
+import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.presentation.ui.components.list.LocalStagedRemoval
 import com.pandulapeter.campfire.presentation.ui.components.list.fadingWithRemoval
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
@@ -47,10 +48,12 @@ import org.jetbrains.compose.resources.painterResource
  * @param isExpanded As the header takes it ([setlistHeader]): where it is not null, a click on the summary folds the
  *   setlist away or opens it ([onToggle]), as one on the header does, pressing the header's [interactionSource] with it.
  * @param folding Fades the description as the setlist folds away or opens.
+ * @param followedLink The link the setlist comes from, whose state the open setlist's summary starts with; null for the library's.
  * @param today Read in the item alone, so that midnight recomposes the summaries counting down and not the list.
  */
 internal fun LazyGridScope.setlistSummary(
     setlistWithSongs: SetlistWithSongs,
+    followedLink: FollowedLink?,
     isOpen: Boolean,
     isExpanded: Boolean?,
     onToggle: () -> Unit,
@@ -74,9 +77,10 @@ internal fun LazyGridScope.setlistSummary(
     ) {
         SetlistSummary(
             modifier = listItemAnimation(listState, hasLoadedLibrary).fadingWithRemoval(SetlistItemKey.summary(setlistWithSongs.setlist.fileName), LocalStagedRemoval.current).fadingUnderListTop(topFade),
+            status = followedLink?.takeIf { isOpen }?.let { followedStatusText(it) },
             countdown = setlistWithSongs.setlist.countdownText(today()),
-            // An archived setlist is not edited, as its menu offers no Edit either.
-            onCountdownClick = if (isPerformanceModeEnabled || setlistWithSongs.setlist.isArchived) null else {
+            // A locked setlist is not edited, as its menu offers no Edit either.
+            onCountdownClick = if (isPerformanceModeEnabled || setlistWithSongs.isContentLocked) null else {
                 { dialogHost.showDialog(DialogType.SetlistDate(setlistWithSongs.setlist)) }
             },
             runningTime = setlistWithSongs.runningTimeText(),

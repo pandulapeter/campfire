@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.data.model.song.Song
 import com.pandulapeter.campfire.presentation.ui.components.actions.SongActionHandler
 import com.pandulapeter.campfire.presentation.ui.dialogs.DialogHost
@@ -22,7 +23,8 @@ import com.pandulapeter.campfire.presentation.ui.state.songs.SongFilesController
 
 /**
  * The [SongActionHandler] of a screen, which hands every song menu on it to the holders that answer it. Edit opens the
- * editor with its caret on the line [startLineOf] names, asked as it is pressed: song details' line being read.
+ * editor with its caret on the line [startLineOf] names, asked as it is pressed: song details' line being read. Its
+ * keys reach a followed song as they do any other, and neither edit it nor put it into a setlist of the library's.
  */
 @Composable
 fun rememberSongActionHandler(
@@ -42,7 +44,7 @@ private fun songActionHandler(
     startLineOf: (Song) -> Int?,
 ) = object : SongActionHandler {
     override fun edit(song: Song) {
-        editorSession.openEditor(song.fileName, startLine = startLineOf(song))
+        if (!FollowedName.isFollowed(song.fileName)) editorSession.openEditor(song.fileName, startLine = startLineOf(song))
     }
 
     override fun updateFileName(song: Song) {
@@ -62,6 +64,6 @@ private fun songActionHandler(
     }
 
     override fun chooseSetlists(song: Song, setlistFileName: String?) {
-        dialogHost.showDialog(DialogType.SetlistPicker(song = song, setlistFileName = setlistFileName))
+        if (!FollowedName.isFollowed(song.fileName)) dialogHost.showDialog(DialogType.SetlistPicker(song = song, setlistFileName = setlistFileName))
     }
 }

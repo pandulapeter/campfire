@@ -27,7 +27,7 @@ enum class FollowedMark(val tagName: String) {
         fun of(fileName: String, links: Map<String, FollowedLink>): FollowedMark? = if (links.isEmpty()) {
             null
         } else {
-            FollowedName.parse(fileName)?.let { links[it.key] }?.let { if (it.isNoLongerUpdated) NO_LONGER_UPDATED else FOLLOWED }
+            FollowedName.parse(fileName)?.let { links[it.key] }?.mark
         }
     }
 }

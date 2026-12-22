@@ -421,6 +421,8 @@
     <string name="songs_tags_none">Keine Tags</string>
     <string name="songs_tags_followed">Gefolgt</string>
     <string name="songs_tags_no_longer_updated">Wird nicht mehr aktualisiert</string>
+    <string name="followed_updated_on">Aktualisiert am %1$s</string>
+    <string name="followed_needs_newer_campfire">Aktualisiere Campfire, um die neueste Version zu erhalten</string>
     <string name="songs_filters_show_all">Alle %1$d anzeigen</string>
     <string name="songs_filters_show_less">Weniger anzeigen</string>
     <string name="songs_tags_search">Tag suchen</string>

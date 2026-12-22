@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.ui.unit.Dp
+import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.presentation.ui.components.actions.SetlistActionHandler
 import com.pandulapeter.campfire.presentation.ui.components.appBar.AppBarOverlap
 import com.pandulapeter.campfire.presentation.ui.components.list.FastScrollerColumn
@@ -32,6 +33,7 @@ import kotlinx.datetime.LocalDate
 internal fun LazyGridScope.setlistHeading(
     setlistWithSongs: SetlistWithSongs,
     isShared: Boolean,
+    followedLink: FollowedLink?,
     isOpen: Boolean,
     isExpanded: Boolean?,
     onToggle: () -> Unit,
@@ -57,6 +59,7 @@ internal fun LazyGridScope.setlistHeading(
     setlistHeader(
         setlistWithSongs = setlistWithSongs,
         isShared = isShared,
+        followedLink = followedLink,
         listState = listState,
         hasLoadedLibrary = hasLoadedLibrary,
         isReordering = isReordering,
@@ -76,6 +79,7 @@ internal fun LazyGridScope.setlistHeading(
     )
     setlistSummary(
         setlistWithSongs = setlistWithSongs,
+        followedLink = followedLink,
         isOpen = isOpen,
         isExpanded = isExpanded,
         onToggle = onToggle,

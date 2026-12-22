@@ -284,15 +284,15 @@ private fun ClosedSearchActions(
 ) { isShowingSelectionMenu ->
     if (isShowingSelectionMenu) {
         val userPreferences by holders.userPreferences.collectAsStateWithLifecycle()
-        val listedFileNames = remember(songGroups) { songGroups.listedFileNames }
+        val selectableFileNames = remember(songGroups) { songGroups.selectableFileNames }
         val ticked = selection.orEmpty()
         SongSelectionMenu(
             isRoomy = layout.columnCount > 1,
-            canSelectAll = listedFileNames.any { it !in ticked },
+            canSelectAll = selectableFileNames.any { it !in ticked },
             hasSelection = ticked.isNotEmpty(),
             areActionsEnabled = ticked.isNotEmpty() && !isEditingSongs,
             areSetlistsEnabled = userPreferences?.areSetlistsEnabled != false,
-            onSelectAll = { holders.songSelection.select(listedFileNames) },
+            onSelectAll = { holders.songSelection.select(selectableFileNames) },
             onDeselectAll = holders.songSelection::deselectAll,
             onChooseSetlists = holders.showSelectionSetlists,
             onManageTags = holders.showSelectionTags,

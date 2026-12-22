@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.presentation.ui.screens.setlists
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.state.setlists.SetlistWithSongs
 
 /**
@@ -81,7 +82,7 @@ internal data class DraggedSetlist(
  * The index the grid holds a setlist's header at, counted the way [SetlistList] emits the items of the setlists before
  * it: each one's header and summary, and only for the open one ([openFileName]) its rows and the button that adds songs
  * to it. Read only mode ([isPerformanceModeEnabled], off whenever a setlist is being reordered) folds nothing, and
- * offers no such button.
+ * offers no such button ([hasChooseSongs]).
  */
 internal fun List<SetlistWithSongs>.headerIndexOf(setlistFileName: String?, openFileName: String?, isPerformanceModeEnabled: Boolean = false): Int? {
     var index = 0
@@ -89,10 +90,16 @@ internal fun List<SetlistWithSongs>.headerIndexOf(setlistFileName: String?, open
         if (setlistWithSongs.setlist.fileName == setlistFileName) return index
         val isOpen = isPerformanceModeEnabled || setlistWithSongs.setlist.fileName == openFileName
         index += 1 + (if (setlistWithSongs.hasSummary(isOpen)) 1 else 0) +
-            if (isOpen) setlistWithSongs.entries.size + (if (isPerformanceModeEnabled) 0 else 1) else 0
+            if (isOpen) setlistWithSongs.entries.size + (if (setlistWithSongs.hasChooseSongs(isPerformanceModeEnabled)) 1 else 0) else 0
     }
     return null
 }
+
+/**
+ * Whether the open setlist's rows end in an item for the way to more songs: not in read only mode, nor in a followed one,
+ * whose songs are its sender's to choose.
+ */
+internal fun SetlistWithSongs.hasChooseSongs(isPerformanceModeEnabled: Boolean) = !isPerformanceModeEnabled && !isFollowed
 
 /** Swap the row at [from] with its neighbor in the already checked direction. */
 internal fun List<String>.movedOnePlace(from: Int, by: Int): List<String> {
@@ -104,8 +111,14 @@ internal fun List<String>.movedOnePlace(from: Int, by: Int): List<String> {
     return result
 }
 
-/** Whether a setlist's songs can be put in another order: an archived setlist is read only, and one song has none. */
-internal val SetlistWithSongs.canReorder get() = !setlist.isArchived && entries.size > 1
+/** Whether the setlist is of a followed link, and so its sender's to change. */
+internal val SetlistWithSongs.isFollowed get() = FollowedName.isFollowed(setlist.fileName)
+
+/** Whether what the setlist holds cannot be changed here: an archived one until it is taken out again, a followed one at all. */
+internal val SetlistWithSongs.isContentLocked get() = setlist.isArchived || isFollowed
+
+/** Whether a setlist's songs can be put in another order: one that is locked cannot, and one song has none. */
+internal val SetlistWithSongs.canReorder get() = !isContentLocked && entries.size > 1
 
 /**
  * The order a drag's move from [from] to [to] leaves the rows in, taken from the order the drag has put this setlist in

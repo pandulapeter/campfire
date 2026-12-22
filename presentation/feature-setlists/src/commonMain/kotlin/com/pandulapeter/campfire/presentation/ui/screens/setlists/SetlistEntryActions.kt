@@ -46,7 +46,7 @@ internal fun SetlistEntryActions(
     songActions: SongActionHandler,
     entry: SetlistWithSongs.Entry,
     setlistFileName: String,
-    isArchived: Boolean,
+    isContentLocked: Boolean,
     moves: SetlistRowMoves,
 ) {
     val onRemove: () -> Unit = {
@@ -64,10 +64,10 @@ internal fun SetlistEntryActions(
             actions = songActions,
             song = entry.song,
             isDeletable = false,
-            isEditAndExportOnly = isArchived,
+            isEditAndExportOnly = isContentLocked,
             setlistFileName = setlistFileName,
             leadingItems = {
-                if (isArchived) {
+                if (isContentLocked) {
                     emptyList()
                 } else {
                     // The song is in this setlist by definition, so the star is always filled. This setlist's box is not

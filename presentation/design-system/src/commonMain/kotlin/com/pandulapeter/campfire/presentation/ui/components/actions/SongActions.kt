@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.actions
 
+import com.pandulapeter.campfire.data.model.follow.FollowedName
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenu
 import com.pandulapeter.campfire.presentation.ui.components.menu.ActionsMenuItem
 import com.pandulapeter.campfire.presentation.ui.components.menu.OverflowMenuState
@@ -46,6 +47,8 @@ import org.jetbrains.compose.resources.painterResource
  * library it has a [SetlistAssignmentsButton] in front of these, which the song details screen moves into the menu as
  * [setlistAssignmentsAction] where its bar runs out of room, and a setlist row puts the same entry among its
  * [leadingItems], after the row's own "Remove from setlist".
+ *
+ * A song of a followed link ([FollowedName]) offers Share or export alone, whatever else is asked for: it is its sender's.
  *
  * @param state Whether the menu is open, hoisted by the song rows of the songs and setlists screens, which also open it from a long press.
  * @param isDeletable Whether the song can be deleted from here, which it only can where the song is read as part of
@@ -88,6 +91,7 @@ fun SongActions(
     isAfterButton = isAfterButton,
     menuFooter = menuFooter,
 ) {
+    if (FollowedName.isFollowed(song.fileName)) return@ActionsMenu leadingItems() + exportSongAction(actions, song, setlistFileName, exportShortcut)
     val editItems = listOf(editSongAction(actions = actions, song = song, shortcut = editShortcut)) + if (isEditAndExportOnly) emptyList() else fileEditItems()
     leadingItems() + editItems + listOfNotNull(
         // Only where it would do something: a file already named after its own metadata, or one with no title to
@@ -112,13 +116,7 @@ fun SongActions(
         } else {
             null
         },
-        ActionsMenuItem(
-            title = stringResource(Res.string.share_or_export),
-            icon = painterResource(Res.drawable.ic_export),
-            isAlwaysInMenu = true,
-            shortcut = exportShortcut,
-            onClick = { actions.export(song, setlistFileName) },
-        ),
+        exportSongAction(actions, song, setlistFileName, exportShortcut),
         if (isDeletable && !isEditAndExportOnly) {
             ActionsMenuItem(
                 title = stringResource(Res.string.songs_delete_song),
@@ -131,6 +129,20 @@ fun SongActions(
         },
     )
 }
+
+@Composable
+private fun exportSongAction(
+    actions: SongActionHandler,
+    song: Song,
+    setlistFileName: String?,
+    shortcut: KeyShortcut?,
+) = ActionsMenuItem(
+    title = stringResource(Res.string.share_or_export),
+    icon = painterResource(Res.drawable.ic_export),
+    isAlwaysInMenu = true,
+    shortcut = shortcut,
+    onClick = { actions.export(song, setlistFileName) },
+)
 
 @Composable
 private fun editSongAction(

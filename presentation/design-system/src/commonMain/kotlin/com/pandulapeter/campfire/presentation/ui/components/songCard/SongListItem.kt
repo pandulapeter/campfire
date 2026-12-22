@@ -9,6 +9,7 @@
  */
 package com.pandulapeter.campfire.presentation.ui.components.songCard
 
+import com.pandulapeter.campfire.data.model.follow.FollowedMark
 import com.pandulapeter.campfire.presentation.ui.components.SearchableText
 import com.pandulapeter.campfire.presentation.ui.components.nameStyle
 import com.pandulapeter.campfire.presentation.ui.components.labels.LabelsOnEverySong
@@ -85,6 +86,8 @@ import com.pandulapeter.campfire.presentation.ui.components.AnimatedContentOnCha
  * @param duration The song's duration, where the list's cards show it (`SongCardOptions`), even with the
  *   chords switched off.
  * @param isShared Whether the song is shared as a link of its own, which a mark at the end of the details line says.
+ * @param followedMark What a song of a followed link is marked with, first among its labels and toggled in the filter as a tag
+ *   is; not where [shouldShowLabels] is off, as a setlist's header carries the mark for its songs.
  * @param labelsOnEverySong The tags and languages the row leaves off, because every song in the library carries
  *   them and a label that is on every row tells the reader nothing about this one.
  * @param isArtistShown False on a card filed under a header that names its artist already, the songs list sorted by artist,
@@ -124,6 +127,7 @@ fun SongListItem(
     shouldShowChords: Boolean = true,
     duration: Duration? = null,
     isShared: Boolean = false,
+    followedMark: FollowedMark? = null,
     labelsOnEverySong: LabelsOnEverySong,
     isArtistShown: Boolean = true,
     shouldShowLabels: Boolean = true,
@@ -196,11 +200,12 @@ fun SongListItem(
                 }
             },
             isThreeLine = isArtistDrawn && hasDetails,
-            labelsContent = if (languages.isEmpty() && tags.isEmpty()) {
+            labelsContent = if (languages.isEmpty() && tags.isEmpty() && followedMark == null) {
                 null
             } else {
                 {
                     SongLabels(
+                        followedMark = followedMark,
                         tags = tags,
                         languages = languages,
                         fadeColor = containerColor,

@@ -421,6 +421,8 @@
     <string name="songs_tags_none">Nincs címke</string>
     <string name="songs_tags_followed">Követett</string>
     <string name="songs_tags_no_longer_updated">Már nem frissül</string>
+    <string name="followed_updated_on">Frissítve: %1$s</string>
+    <string name="followed_needs_newer_campfire">Frissítsd a Campfire-t a legújabb változathoz</string>
     <string name="songs_filters_show_all">Mind a(z) %1$d megjelenítése</string>
     <string name="songs_filters_show_less">Kevesebb</string>
     <string name="songs_tags_search">Címke keresése</string>

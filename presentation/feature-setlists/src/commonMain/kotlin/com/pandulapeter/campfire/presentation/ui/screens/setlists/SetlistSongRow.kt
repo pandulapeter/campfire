@@ -115,7 +115,7 @@ internal fun LazyGridItemScope.SetlistSongRow(
     // Above the branch too, so that a menu opened by a long press or a right click is the one the
     // row's button still holds after the row is composed anew.
     val actionsMenuState = rememberOverflowMenuState()
-    val hasActions = !isPerformanceModeEnabled && (!setlistWithSongs.setlist.isArchived || entry is SetlistWithSongs.Entry.Present)
+    val hasActions = !isPerformanceModeEnabled && (!setlistWithSongs.isContentLocked || entry is SetlistWithSongs.Entry.Present)
     // The songs screen's shortcut to the row's own overflow menu. In reorder mode a long press lifts
     // the row instead, which is what a long press on a row of the setlist being reordered has to do.
     val onContextClick: (() -> Unit)? = if (!hasActions || isReorderable) {
@@ -320,7 +320,7 @@ private fun SetlistRowActions(
             songActions = songActions,
             entry = entry,
             setlistFileName = setlistWithSongs.setlist.fileName,
-            isArchived = setlistWithSongs.setlist.isArchived,
+            isContentLocked = setlistWithSongs.isContentLocked,
             moves = moves,
         )
     }
