@@ -32,15 +32,10 @@ What's planned for Campfire, grouped by area.
 
 - **A first-time-user study of a shared link**: the app met as a bandmate meets it, who opens a link to a setlist or a
   song without having seen Campfire before: from the link through installing or the web app to the review, the first song
-  read, and the setlist found again. What confuses them is fixed, or gets an entry here. Best done once shared links can
-  be followed (below), as that changes the same path.
+  read, and the setlist found again, followed or imported. What confuses them is fixed, or gets an entry here.
 
 ## Long-term
 
-- **Following a shared link**: a setlist or song received by link can be followed instead of imported: the sender's
-  changes arrive by themselves, it is marked and read only, and a copy can be saved to the library. The sender sees what
-  is shared and that it stays current. One way only: setlists edited together by several people stay out (a second sync
-  path). Plan: [followed-links.md](plans/followed-links.md)
 - **Undo after deleting a song**: the message after a deletion offers Undo, which brings back the file with its pictures
   and attachments, its place in every setlist (with the key, capo, and tempo set there), and its saved overrides and
   folds. To settle first: a setlist changed since the deletion, a sync run that already carried the deletion to other
