@@ -95,7 +95,7 @@ internal class EditorBackingSungTest {
     ) {
         openSong()
         openEditBacking()
-        val suggestion = hasText("parts have", substring = true) and !inSheet
+        val suggestion = hasText("sections have", substring = true) and !inSheet
         waitUntil(timeoutMillis = TIMEOUT_MILLIS) { onAllNodes(suggestion).fetchSemanticsNodes().isNotEmpty() }
         val text = onNode(suggestion).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
         assertTrue(OPENING in text, "The suggestion names the grid otherwise than its section: $text")

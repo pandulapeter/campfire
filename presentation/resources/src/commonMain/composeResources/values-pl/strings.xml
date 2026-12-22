@@ -963,14 +963,14 @@
     <string name="backing_sung_over_bars">Grana na taktach „%1$s”</string>
     <string name="backing_no_backing">Bez podkładu</string>
     <string name="backing_sung_over_title">Grana na</string>
-    <string name="backing_sung_matching">Ma akordy tej części</string>
+    <string name="backing_sung_matching">Ma akordy tej sekcji</string>
     <string name="backing_grids_style">Styl siatki</string>
     <string name="backing_bars_style">Taki sam jak jej takty</string>
     <string name="backing_add">Dodaj podkład</string>
     <string name="backing_add_to">Dodaj podkład: %1$s</string>
-    <string name="backing_offer_matching">Takty z akordami tej części</string>
+    <string name="backing_offer_matching">Takty z akordami tej sekcji</string>
     <string name="backing_offer_similar">Takty z podobnymi akordami</string>
-    <string name="backing_new_bars">Nowe takty z akordów tej części</string>
+    <string name="backing_new_bars">Nowe takty z akordów tej sekcji</string>
     <string name="backing_new_bars_name">Nazwa nowych taktów</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">Różni się %1$s akord</item>
@@ -981,13 +981,13 @@
     <string name="backing_hidden">Ukryj w piosence</string>
     <string name="backing_toggle_hidden">Pokaż lub ukryj w piosence</string>
     <string name="backing_hidden_note">Ukryte w piosence</string>
-    <string name="backing_hidden_unsung">Na razie nie słychać ich pod żadną częścią</string>
+    <string name="backing_hidden_unsung">Na razie nie słychać ich pod żadną sekcją</string>
     <string name="backing_played_under">Słychać je pod: %1$s</string>
     <string name="backing_go_to_part">Przejdź do: %1$s</string>
-    <string name="style_plays_in">Grany w częściach: %1$s</string>
-    <string name="style_plays_nowhere">Żadna część go nie gra</string>
+    <string name="style_plays_in">Grany w sekcjach: %1$s</string>
+    <string name="style_plays_nowhere">Żadna sekcja go nie gra</string>
     <string name="backing_show_in_song">Pokaż w piosence</string>
-    <string name="backing_show_in_song_off">Ukryta: słychać ją tylko pod częściami granymi na niej.</string>
+    <string name="backing_show_in_song_off">Ukryta: słychać ją tylko pod sekcjami granymi na niej.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Powtórz</string>
@@ -1050,9 +1050,9 @@
     <string name="visual_chord_move_left">Przesuń %1$s w lewo</string>
     <string name="visual_chord_move_right">Przesuń %1$s w prawo</string>
     <plurals name="backing_sung_suggestion">
-        <item quantity="one">%1$d część ma te same akordy co %2$s</item>
-        <item quantity="few">%1$d części mają te same akordy co %2$s</item>
-        <item quantity="other">%1$d części ma te same akordy co %2$s</item>
+        <item quantity="one">%1$d sekcja ma te same akordy co %2$s</item>
+        <item quantity="few">%1$d sekcje mają te same akordy co %2$s</item>
+        <item quantity="other">%1$d sekcji ma te same akordy co %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Zagraj je na: %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
@@ -1239,9 +1239,9 @@
     <!-- Over the scales of the parts of a song without a heading, where several such groups are told apart by the first words they sing. -->
     <string name="song_details_scales_from">Od „%1$s”</string>
     <!-- Over the scales of one named part of a song that also hold its parts without a heading, e.g. "Chorus and the parts without a heading". -->
-    <string name="song_details_scales_and_unnamed">%1$s i części bez nagłówka</string>
+    <string name="song_details_scales_and_unnamed">%1$s i sekcje bez nagłówka</string>
     <!-- The same over a list of several named parts, e.g. "Verse, Chorus, and the parts without a heading". -->
-    <string name="song_details_scales_and_unnamed_several">%1$s i części bez nagłówka</string>
+    <string name="song_details_scales_and_unnamed_several">%1$s i sekcje bez nagłówka</string>
     <!-- Over the scales for one chord the scales above it leave out, e.g. "Over E7". -->
     <string name="song_details_scales_over">Na %1$s</string>
     <!-- The same for two chords one scale serves, e.g. "Over F♯7 and F♯". -->
@@ -1459,11 +1459,11 @@
     <string name="field_problem_unclosed_quote">Ten cudzysłów nigdy nie jest zamknięty, więc inne aplikacje ChordPro pomijają cały wiersz. Dodaj cudzysłów zamykający.</string>
     <string name="field_problem_grid_shape_without_cells">Siatka nie może mieć 0 pól, więc inne aplikacje ChordPro pomijają ten wiersz i jego nazwę. Usuń kształt.</string>
     <string name="field_problem_uneven_bar">Pola tego taktu nie dzielą jego miar równo, w przeciwieństwie do reszty siatki, więc jego akordy nie wypadają na miarach.</string>
-    <string name="field_problem_sung_chords_unmatched">Akordy tej części nie są akordami taktów, na których jest grana, więc żaden z nich nie podświetla się podczas grania.</string>
-    <string name="field_problem_reserved_grid_label">„none” oznacza brak podkładu, więc żadna część nie może być grana na siatce o tej nazwie. Zmień jej nazwę.</string>
+    <string name="field_problem_sung_chords_unmatched">Akordy tej sekcji nie są akordami taktów, na których jest grana, więc żaden z nich nie podświetla się podczas grania.</string>
+    <string name="field_problem_reserved_grid_label">„none” oznacza brak podkładu, więc żadna sekcja nie może być grana na siatce o tej nazwie. Zmień jej nazwę.</string>
     <string name="field_problem_reserved_style_label">„none” oznacza brak stylu, więc żaden styl nie gra pod tą nazwą. Zmień jego nazwę.</string>
-    <string name="field_problem_unknown_grid">Żadna siatka nie ma tej nazwy, więc podkład pomija tę część.</string>
-    <string name="field_problem_shadowed_grid">Siatka powyżej ma już tę nazwę, więc części grane na niej dostają tamtą. Zmień nazwę jednej z nich.</string>
+    <string name="field_problem_unknown_grid">Żadna siatka nie ma tej nazwy, więc podkład pomija tę sekcję.</string>
+    <string name="field_problem_shadowed_grid">Siatka powyżej ma już tę nazwę, więc sekcje grane na niej dostają tamtą. Zmień nazwę jednej z nich.</string>
     <string name="field_problem_unknown_style">Żaden styl nie ma tej nazwy, więc zamiast niego gra automatyczny.</string>
     <string name="field_problem_shadowed_style">Styl powyżej ma już tę nazwę, więc ten nigdy nie gra. Zmień jego nazwę.</string>
     <string name="field_problem_unreadable_tab_bar">Nuty nie są tu rozmieszczone równo, więc nic nie mówi, kiedy je zagrać. Daj każdej mierze taktu tyle samo myślników.</string>
@@ -2200,7 +2200,7 @@
     <string name="style_default_other_meter">Ten styl jest w metrum %1$s, a piosenka w %2$s, więc może go grać tylko sekcja w metrum %1$s.</string>
     <string name="style_default_unfit">Ten styl jest w metrum %1$s, a piosenka w %2$s, więc sekcje bez własnego stylu grają automatyczny.</string>
     <string name="style_default_automatic_instead">Automatyczny, bo „%1$s” nie jest w metrum %2$s</string>
-    <string name="backing_songs_style_automatic_note">Piosenka nie ma stylu domyślnego, więc części bez własnego stylu grają automatyczny.</string>
+    <string name="backing_songs_style_automatic_note">Piosenka nie ma stylu domyślnego, więc sekcje bez własnego stylu grają automatyczny.</string>
     <string name="song_details_backing_play">Odtwórz podkład</string>
     <string name="song_details_backing_play_from_start">Odtwórz podkład od początku</string>
     <string name="song_details_backing_stop">Zatrzymaj podkład</string>

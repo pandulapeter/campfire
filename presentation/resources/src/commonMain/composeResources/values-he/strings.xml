@@ -971,14 +971,14 @@
     <string name="backing_sung_over_bars">מנוגן על התיבות “%1$s”</string>
     <string name="backing_no_backing">ללא ליווי</string>
     <string name="backing_sung_over_title">מנוגן על</string>
-    <string name="backing_sung_matching">יש בו את האקורדים של חלק זה</string>
+    <string name="backing_sung_matching">יש בו את האקורדים של קטע זה</string>
     <string name="backing_grids_style">סגנון הגריד</string>
     <string name="backing_bars_style">כמו התיבות שלו</string>
     <string name="backing_add">הוספת ליווי</string>
     <string name="backing_add_to">הוספת ליווי ל־%1$s</string>
-    <string name="backing_offer_matching">תיבות עם האקורדים של החלק הזה</string>
+    <string name="backing_offer_matching">תיבות עם האקורדים של הקטע הזה</string>
     <string name="backing_offer_similar">תיבות עם אקורדים דומים</string>
-    <string name="backing_new_bars">תיבות חדשות מהאקורדים של חלק זה</string>
+    <string name="backing_new_bars">תיבות חדשות מהאקורדים של קטע זה</string>
     <string name="backing_new_bars_name">שם התיבות החדשות</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">הבדל באקורד אחד</item>
@@ -989,13 +989,13 @@
     <string name="backing_hidden">הסתרה בשיר</string>
     <string name="backing_toggle_hidden">הצגה או הסתרה בשיר</string>
     <string name="backing_hidden_note">מוסתרות בשיר</string>
-    <string name="backing_hidden_unsung">עדיין לא נשמעות מתחת לאף חלק</string>
-    <string name="backing_played_under">נשמעות מתחת לחלקים: %1$s</string>
+    <string name="backing_hidden_unsung">עדיין לא נשמעות מתחת לאף קטע</string>
+    <string name="backing_played_under">נשמעות מתחת לקטעים: %1$s</string>
     <string name="backing_go_to_part">מעבר אל %1$s</string>
     <string name="style_plays_in">נשמע בקטעים: %1$s</string>
     <string name="style_plays_nowhere">אף קטע לא מנגן אותו</string>
     <string name="backing_show_in_song">הצגה בשיר</string>
-    <string name="backing_show_in_song_off">מוסתרת: נשמעת רק מתחת לחלקים המנוגנים עליה.</string>
+    <string name="backing_show_in_song_off">מוסתרת: נשמעת רק מתחת לקטעים המנוגנים עליה.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">חזרה</string>
@@ -1058,9 +1058,9 @@
     <string name="visual_chord_move_left">הזזת %1$s שמאלה</string>
     <string name="visual_chord_move_right">הזזת %1$s ימינה</string>
     <plurals name="backing_sung_suggestion">
-        <item quantity="one">לחלק אחד יש את האקורדים של %2$s</item>
-        <item quantity="two">לשני חלקים יש את האקורדים של %2$s</item>
-        <item quantity="other">ל־%1$d חלקים יש את האקורדים של %2$s</item>
+        <item quantity="one">לקטע אחד יש את האקורדים של %2$s</item>
+        <item quantity="two">לשני קטעים יש את האקורדים של %2$s</item>
+        <item quantity="other">ל־%1$d קטעים יש את האקורדים של %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">לנגן אותם על %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
@@ -1466,11 +1466,11 @@
     <string name="field_problem_unclosed_quote">המירכאות האלה לא נסגרות, ולכן אפליקציות ChordPro אחרות מתעלמות מכל השורה. הוסיפו מירכאות סוגרות.</string>
     <string name="field_problem_grid_shape_without_cells">לגריד לא יכולים להיות 0 תאים, ולכן אפליקציות ChordPro אחרות מתעלמות מהשורה הזו ומהשם שלה. הסירו את הצורה.</string>
     <string name="field_problem_uneven_bar">התאים של התיבה הזו לא מחלקים את הפעמות שלה באופן שווה, בשונה משאר הגריד, ולכן האקורדים שלה נופלים מחוץ לפעמה.</string>
-    <string name="field_problem_sung_chords_unmatched">האקורדים של חלק זה אינם אלה של התיבות שעליהן הוא מנוגן, ולכן אף אחד מהם לא מואר בזמן שהוא מתנגן.</string>
-    <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף חלק לא יכול להתנגן על גריד בשם הזה. שנו את שמו.</string>
+    <string name="field_problem_sung_chords_unmatched">האקורדים של קטע זה אינם אלה של התיבות שעליהן הוא מנוגן, ולכן אף אחד מהם לא מואר בזמן שהוא מתנגן.</string>
+    <string name="field_problem_reserved_grid_label">המילה “none” פירושה ללא ליווי, ולכן אף קטע לא יכול להתנגן על גריד בשם הזה. שנו את שמו.</string>
     <string name="field_problem_reserved_style_label">המילה “none” פירושה ללא סגנון, ולכן אף סגנון לא מתנגן בשם הזה. שנו את שמו.</string>
-    <string name="field_problem_unknown_grid">אין גריד בשם הזה, ולכן הליווי מדלג על החלק הזה.</string>
-    <string name="field_problem_shadowed_grid">לגריד שמופיע מעל כבר יש את השם הזה, ולכן חלקים שמנוגנים עליו מקבלים את הגריד ההוא. שנו את השם של אחד מהם.</string>
+    <string name="field_problem_unknown_grid">אין גריד בשם הזה, ולכן הליווי מדלג על הקטע הזה.</string>
+    <string name="field_problem_shadowed_grid">לגריד שמופיע מעל כבר יש את השם הזה, ולכן קטעים שמנוגנים עליו מקבלים את הגריד ההוא. שנו את השם של אחד מהם.</string>
     <string name="field_problem_unknown_style">אין סגנון בשם הזה, ולכן במקומו מתנגן הסגנון האוטומטי.</string>
     <string name="field_problem_shadowed_style">לסגנון שמופיע מעל כבר יש את השם הזה, ולכן הסגנון הזה לעולם לא מתנגן. שנו את שמו.</string>
     <string name="field_problem_unreadable_tab_bar">הרווחים בין התווים כאן לא שווים, ולכן שום דבר לא אומר מתי לנגן אותם. כתבו בכל פעמה של התיבה אותו מספר מקפים.</string>

@@ -925,14 +925,14 @@
     <string name="backing_sung_over_bars">Jouée sur les mesures « %1$s »</string>
     <string name="backing_no_backing">Sans accompagnement</string>
     <string name="backing_sung_over_title">Jouée sur</string>
-    <string name="backing_sung_matching">A les accords de cette partie</string>
+    <string name="backing_sung_matching">A les accords de cette section</string>
     <string name="backing_grids_style">Style de la grille</string>
     <string name="backing_bars_style">Le même que ses mesures</string>
     <string name="backing_add">Ajouter un accompagnement</string>
     <string name="backing_add_to">Ajouter un accompagnement à %1$s</string>
-    <string name="backing_offer_matching">Mesures avec les accords de cette partie</string>
+    <string name="backing_offer_matching">Mesures avec les accords de cette section</string>
     <string name="backing_offer_similar">Mesures aux accords proches</string>
-    <string name="backing_new_bars">Nouvelles mesures avec les accords de cette partie</string>
+    <string name="backing_new_bars">Nouvelles mesures avec les accords de cette section</string>
     <string name="backing_new_bars_name">Nom des nouvelles mesures</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s accord diffère</item>
@@ -942,13 +942,13 @@
     <string name="backing_hidden">Masquer dans la chanson</string>
     <string name="backing_toggle_hidden">Afficher ou masquer dans la chanson</string>
     <string name="backing_hidden_note">Masquées dans la chanson</string>
-    <string name="backing_hidden_unsung">Pas encore entendues sous une partie</string>
+    <string name="backing_hidden_unsung">Pas encore entendues sous une section</string>
     <string name="backing_played_under">Entendues sous %1$s</string>
     <string name="backing_go_to_part">Aller à %1$s</string>
     <string name="style_plays_in">Joué dans %1$s</string>
     <string name="style_plays_nowhere">Aucune section ne le joue</string>
     <string name="backing_show_in_song">Afficher dans la chanson</string>
-    <string name="backing_show_in_song_off">Masquée : ne s’entend que sous les parties jouées dessus.</string>
+    <string name="backing_show_in_song_off">Masquée : ne s’entend que sous les sections jouées dessus.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Répéter</string>
@@ -1010,8 +1010,8 @@
     <string name="visual_chord_move_left">Déplacer %1$s vers la gauche</string>
     <string name="visual_chord_move_right">Déplacer %1$s vers la droite</string>
     <plurals name="backing_sung_suggestion">
-        <item quantity="one">%1$d partie a les accords de %2$s</item>
-        <item quantity="other">%1$d parties ont les accords de %2$s</item>
+        <item quantity="one">%1$d section a les accords de %2$s</item>
+        <item quantity="other">%1$d sections ont les accords de %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Les jouer sur %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
@@ -1196,9 +1196,9 @@
     <!-- Over the scales of the parts of a song without a heading, where several such groups are told apart by the first words they sing. -->
     <string name="song_details_scales_from">À partir de « %1$s »</string>
     <!-- Over the scales of one named part of a song that also hold its parts without a heading, e.g. "Chorus and the parts without a heading". -->
-    <string name="song_details_scales_and_unnamed">%1$s et les parties sans titre</string>
+    <string name="song_details_scales_and_unnamed">%1$s et les sections sans titre</string>
     <!-- The same over a list of several named parts, e.g. "Verse, Chorus, and the parts without a heading". -->
-    <string name="song_details_scales_and_unnamed_several">%1$s et les parties sans titre</string>
+    <string name="song_details_scales_and_unnamed_several">%1$s et les sections sans titre</string>
     <!-- Over the scales for one chord the scales above it leave out, e.g. "Over E7". -->
     <string name="song_details_scales_over">Sur %1$s</string>
     <!-- The same for two chords one scale serves, e.g. "Over F♯7 and F♯". -->
@@ -1415,11 +1415,11 @@
     <string name="field_problem_unclosed_quote">Ce guillemet n’est jamais fermé, d’autres apps ChordPro ignorent donc toute la ligne. Ajoute le guillemet fermant.</string>
     <string name="field_problem_grid_shape_without_cells">Une grille ne peut pas avoir 0 case, d’autres apps ChordPro ignorent donc cette ligne et son nom. Retire la forme.</string>
     <string name="field_problem_uneven_bar">Les cases de cette mesure ne divisent pas ses temps de façon égale, contrairement au reste de la grille, ses accords tombent donc à côté du temps.</string>
-    <string name="field_problem_sung_chords_unmatched">Les accords de cette partie ne sont pas ceux des mesures sur lesquelles elle est jouée, aucun ne s’allume donc pendant qu’elle joue.</string>
-    <string name="field_problem_reserved_grid_label">« none » signifie sans accompagnement, aucune partie ne peut donc être jouée sur une grille portant ce nom. Renomme-la.</string>
+    <string name="field_problem_sung_chords_unmatched">Les accords de cette section ne sont pas ceux des mesures sur lesquelles elle est jouée, aucun ne s’allume donc pendant qu’elle joue.</string>
+    <string name="field_problem_reserved_grid_label">« none » signifie sans accompagnement, aucune section ne peut donc être jouée sur une grille portant ce nom. Renomme-la.</string>
     <string name="field_problem_reserved_style_label">« none » signifie aucun style, aucun style n’est donc jamais joué sous ce nom. Renomme-le.</string>
-    <string name="field_problem_unknown_grid">Aucune grille ne porte ce nom, l’accompagnement saute donc cette partie.</string>
-    <string name="field_problem_shadowed_grid">Une grille plus haut porte déjà ce nom, les parties jouées dessus prennent donc celle-là. Renomme l’une des deux.</string>
+    <string name="field_problem_unknown_grid">Aucune grille ne porte ce nom, l’accompagnement saute donc cette section.</string>
+    <string name="field_problem_shadowed_grid">Une grille plus haut porte déjà ce nom, les sections jouées dessus prennent donc celle-là. Renomme l’une des deux.</string>
     <string name="field_problem_unknown_style">Aucun style ne porte ce nom, c’est donc le style automatique qui joue à sa place.</string>
     <string name="field_problem_shadowed_style">Un style plus haut porte déjà ce nom, celui-ci ne joue donc jamais. Renomme-le.</string>
     <string name="field_problem_unreadable_tab_bar">Les notes ne sont pas espacées régulièrement, rien n’indique donc quand les jouer. Donne à chaque temps de la mesure le même nombre de tirets.</string>
@@ -2144,7 +2144,7 @@
     <string name="style_default_other_meter">Ce style est en %1$s et la chanson en %2$s, donc seule une section en %1$s peut le jouer.</string>
     <string name="style_default_unfit">Ce style est en %1$s et la chanson en %2$s, donc les sections sans style à elles jouent le style automatique.</string>
     <string name="style_default_automatic_instead">Automatique, car « %1$s » n’est pas en %2$s</string>
-    <string name="backing_songs_style_automatic_note">La chanson n’a pas de style par défaut, donc les parties sans style à elles jouent le style automatique.</string>
+    <string name="backing_songs_style_automatic_note">La chanson n’a pas de style par défaut, donc les sections sans style à elles jouent le style automatique.</string>
     <string name="song_details_backing_play">Lire l’accompagnement</string>
     <string name="song_details_backing_play_from_start">Lire l’accompagnement depuis le début</string>
     <string name="song_details_backing_stop">Arrêter l’accompagnement</string>

@@ -922,14 +922,14 @@
     <string name="backing_sung_over_bars">Gespeeld over de maten ‘%1$s’</string>
     <string name="backing_no_backing">Geen begeleiding</string>
     <string name="backing_sung_over_title">Gespeeld over</string>
-    <string name="backing_sung_matching">Heeft de akkoorden van dit deel</string>
+    <string name="backing_sung_matching">Heeft de akkoorden van deze sectie</string>
     <string name="backing_grids_style">Stijl van het raster</string>
     <string name="backing_bars_style">Zelfde als zijn maten</string>
     <string name="backing_add">Begeleiding toevoegen</string>
     <string name="backing_add_to">Begeleiding toevoegen aan %1$s</string>
-    <string name="backing_offer_matching">Maten met de akkoorden van dit deel</string>
+    <string name="backing_offer_matching">Maten met de akkoorden van deze sectie</string>
     <string name="backing_offer_similar">Maten met vergelijkbare akkoorden</string>
-    <string name="backing_new_bars">Nieuwe maten van de akkoorden van dit deel</string>
+    <string name="backing_new_bars">Nieuwe maten van de akkoorden van deze sectie</string>
     <string name="backing_new_bars_name">Naam van de nieuwe maten</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s akkoord wijkt af</item>
@@ -939,13 +939,13 @@
     <string name="backing_hidden">Verbergen in het nummer</string>
     <string name="backing_toggle_hidden">Tonen of verbergen in het nummer</string>
     <string name="backing_hidden_note">Verborgen in het nummer</string>
-    <string name="backing_hidden_unsung">Nog onder geen enkel deel te horen</string>
+    <string name="backing_hidden_unsung">Nog onder geen enkele sectie te horen</string>
     <string name="backing_played_under">Te horen onder %1$s</string>
     <string name="backing_go_to_part">Ga naar %1$s</string>
     <string name="style_plays_in">Speelt in %1$s</string>
     <string name="style_plays_nowhere">Geen sectie speelt hem</string>
     <string name="backing_show_in_song">Tonen in het nummer</string>
-    <string name="backing_show_in_song_off">Verborgen: klinkt alleen onder de delen die erover worden gespeeld.</string>
+    <string name="backing_show_in_song_off">Verborgen: klinkt alleen onder de secties die erover worden gespeeld.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines and the field of its sheet, and the sheet a place between letters opens to add a chord. -->
     <string name="visual_section_repeat">Herhalen</string>
@@ -1007,8 +1007,8 @@
     <string name="visual_chord_move_left">%1$s naar links verplaatsen</string>
     <string name="visual_chord_move_right">%1$s naar rechts verplaatsen</string>
     <plurals name="backing_sung_suggestion">
-        <item quantity="one">%1$d deel heeft de akkoorden van %2$s</item>
-        <item quantity="other">%1$d delen hebben de akkoorden van %2$s</item>
+        <item quantity="one">%1$d sectie heeft de akkoorden van %2$s</item>
+        <item quantity="other">%1$d secties hebben de akkoorden van %2$s</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Speel ze over %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
@@ -1192,9 +1192,9 @@
     <!-- Over the scales of the parts of a song without a heading, where several such groups are told apart by the first words they sing. -->
     <string name="song_details_scales_from">Vanaf ‘%1$s’</string>
     <!-- Over the scales of one named part of a song that also hold its parts without a heading, e.g. "Chorus and the parts without a heading". -->
-    <string name="song_details_scales_and_unnamed">%1$s en de delen zonder kop</string>
+    <string name="song_details_scales_and_unnamed">%1$s en de secties zonder kop</string>
     <!-- The same over a list of several named parts, e.g. "Verse, Chorus, and the parts without a heading". -->
-    <string name="song_details_scales_and_unnamed_several">%1$s en de delen zonder kop</string>
+    <string name="song_details_scales_and_unnamed_several">%1$s en de secties zonder kop</string>
     <!-- Over the scales for one chord the scales above it leave out, e.g. "Over E7". -->
     <string name="song_details_scales_over">Over %1$s</string>
     <!-- The same for two chords one scale serves, e.g. "Over F♯7 and F♯". -->
@@ -1411,11 +1411,11 @@
     <string name="field_problem_unclosed_quote">Dit aanhalingsteken wordt nooit gesloten, dus andere ChordPro-apps negeren de hele regel. Voeg het sluitende toe.</string>
     <string name="field_problem_grid_shape_without_cells">Een raster kan geen 0 vakken hebben, dus andere ChordPro-apps negeren deze regel en de naam ervan. Verwijder de vorm.</string>
     <string name="field_problem_uneven_bar">De vakken van deze maat verdelen de tellen niet gelijkmatig, anders dan de rest van het raster, dus de akkoorden vallen naast de tel.</string>
-    <string name="field_problem_sung_chords_unmatched">De akkoorden van dit deel zijn niet die van de maten waarover het gespeeld wordt, dus geen ervan licht op terwijl het speelt.</string>
-    <string name="field_problem_reserved_grid_label">‘none’ betekent geen begeleiding, dus geen enkel deel kan worden gespeeld over een raster met die naam. Geef het een andere naam.</string>
+    <string name="field_problem_sung_chords_unmatched">De akkoorden van deze sectie zijn niet die van de maten waarover hij gespeeld wordt, dus geen ervan licht op terwijl hij speelt.</string>
+    <string name="field_problem_reserved_grid_label">‘none’ betekent geen begeleiding, dus geen enkele sectie kan worden gespeeld over een raster met die naam. Geef het een andere naam.</string>
     <string name="field_problem_reserved_style_label">‘none’ betekent geen stijl, dus er speelt nooit een stijl met die naam. Geef hem een andere naam.</string>
-    <string name="field_problem_unknown_grid">Geen enkel raster heeft deze naam, dus de begeleiding slaat dit deel over.</string>
-    <string name="field_problem_shadowed_grid">Een raster hierboven heeft al deze naam, dus delen die erover gespeeld worden krijgen dat raster. Geef een van beide een andere naam.</string>
+    <string name="field_problem_unknown_grid">Geen enkel raster heeft deze naam, dus de begeleiding slaat deze sectie over.</string>
+    <string name="field_problem_shadowed_grid">Een raster hierboven heeft al deze naam, dus secties die erover gespeeld worden krijgen dat raster. Geef een van beide een andere naam.</string>
     <string name="field_problem_unknown_style">Geen enkele stijl heeft deze naam, dus in plaats daarvan speelt de automatische.</string>
     <string name="field_problem_shadowed_style">Een stijl hierboven heeft deze naam al, dus deze stijl speelt nooit. Geef hem een andere naam.</string>
     <string name="field_problem_unreadable_tab_bar">De noten staan hier niet op gelijke afstand, dus het is niet duidelijk wanneer ze gespeeld worden. Geef elke tel van de maat evenveel streepjes.</string>
@@ -2138,7 +2138,7 @@
     <string name="style_default_other_meter">Deze stijl staat in %1$s en het nummer in %2$s, dus alleen een sectie in %1$s kan hem spelen.</string>
     <string name="style_default_unfit">Deze stijl staat in %1$s en het nummer in %2$s, dus secties zonder eigen stijl spelen de automatische.</string>
     <string name="style_default_automatic_instead">Automatisch, omdat ‘%1$s’ niet in %2$s staat</string>
-    <string name="backing_songs_style_automatic_note">Het nummer heeft geen standaardstijl, dus delen zonder eigen stijl spelen de automatische.</string>
+    <string name="backing_songs_style_automatic_note">Het nummer heeft geen standaardstijl, dus secties zonder eigen stijl spelen de automatische.</string>
     <string name="song_details_backing_play">Begeleiding afspelen</string>
     <string name="song_details_backing_play_from_start">Begeleiding vanaf het begin afspelen</string>
     <string name="song_details_backing_stop">Begeleiding stoppen</string>

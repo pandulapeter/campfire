@@ -927,14 +927,14 @@
     <string name="backing_sung_over_bars">Played over the bars of %1$s</string>
     <string name="backing_no_backing">No backing</string>
     <string name="backing_sung_over_title">Played over</string>
-    <string name="backing_sung_matching">Has this part’s chords</string>
+    <string name="backing_sung_matching">Has this section’s chords</string>
     <string name="backing_grids_style">Grid’s style</string>
     <string name="backing_bars_style">Same as its bars</string>
     <string name="backing_add">Add backing</string>
     <string name="backing_add_to">Add backing to %1$s</string>
-    <string name="backing_offer_matching">Bars with this part’s chords</string>
+    <string name="backing_offer_matching">Bars with this section’s chords</string>
     <string name="backing_offer_similar">Bars with similar chords</string>
-    <string name="backing_new_bars">New bars from this part’s chords</string>
+    <string name="backing_new_bars">New bars from this section’s chords</string>
     <string name="backing_new_bars_name">Name of the new bars</string>
     <plurals name="backing_sung_similar">
         <item quantity="one">%1$s chord differs</item>
@@ -944,13 +944,13 @@
     <string name="backing_hidden">Hide in the song</string>
     <string name="backing_toggle_hidden">Show or hide in the song</string>
     <string name="backing_hidden_note">Hidden in the song</string>
-    <string name="backing_hidden_unsung">Not heard under any part yet</string>
+    <string name="backing_hidden_unsung">Not heard under any section yet</string>
     <string name="backing_played_under">Heard under %1$s</string>
     <string name="backing_go_to_part">Go to %1$s</string>
     <string name="style_plays_in">Plays in %1$s</string>
     <string name="style_plays_nowhere">No section plays it</string>
     <string name="backing_show_in_song">Show in the song</string>
-    <string name="backing_show_in_song_off">Hidden: heard only under the parts played over them.</string>
+    <string name="backing_show_in_song_off">Hidden: heard only under the sections played over them.</string>
     <!-- The editor's Visual pane: a chorus section's Repeat (a recall of it after it), Add line under a section's
          lines, the hint of a section with no line yet, the title of naming bars added (a grid section) and Add's entry
          for them, a section sheet's
@@ -1016,8 +1016,8 @@
     <string name="visual_chord_move_left">Move %1$s left</string>
     <string name="visual_chord_move_right">Move %1$s right</string>
     <plurals name="backing_sung_suggestion">
-        <item quantity="one">%1$d part has %2$s’s chords</item>
-        <item quantity="other">%1$d parts have %2$s’s chords</item>
+        <item quantity="one">%1$d section has %2$s’s chords</item>
+        <item quantity="other">%1$d sections have %2$s’s chords</item>
     </plurals>
     <string name="backing_sung_suggestion_action">Play them over %1$s</string>
     <!-- The editor's Grid menu entry that writes a grid of the chords of the section the caret is in; the line at the
@@ -1202,9 +1202,9 @@
     <!-- Over the scales of the parts of a song without a heading, where several such groups are told apart by the first words they sing. -->
     <string name="song_details_scales_from">From “%1$s”</string>
     <!-- Over the scales of one named part of a song that also hold its parts without a heading, e.g. "Chorus and the parts without a heading". -->
-    <string name="song_details_scales_and_unnamed">%1$s and the parts without a heading</string>
+    <string name="song_details_scales_and_unnamed">%1$s and the sections without a heading</string>
     <!-- The same over a list of several named parts, e.g. "Verse, Chorus, and the parts without a heading". -->
-    <string name="song_details_scales_and_unnamed_several">%1$s, and the parts without a heading</string>
+    <string name="song_details_scales_and_unnamed_several">%1$s, and the sections without a heading</string>
     <!-- Over the scales for one chord the scales above it leave out, e.g. "Over E7". -->
     <string name="song_details_scales_over">Over %1$s</string>
     <!-- The same for two chords one scale serves, e.g. "Over F♯7 and F♯". -->
@@ -1421,11 +1421,11 @@
     <string name="field_problem_unclosed_quote">This quote is never closed, so other ChordPro apps ignore the whole line. Add the closing quote.</string>
     <string name="field_problem_grid_shape_without_cells">A grid can’t have 0 cells, so other ChordPro apps ignore this line and its name. Remove the shape.</string>
     <string name="field_problem_uneven_bar">This bar’s cells don’t divide its beats evenly, unlike the rest of its grid, so its chords fall off the beat.</string>
-    <string name="field_problem_sung_chords_unmatched">This part’s chords aren’t those of the bars it’s played over, so none of them is lit while it plays.</string>
-    <string name="field_problem_reserved_grid_label">“none” means no backing, so no part can be played over a grid with that name. Rename it.</string>
+    <string name="field_problem_sung_chords_unmatched">This section’s chords aren’t those of the bars it’s played over, so none of them is lit while it plays.</string>
+    <string name="field_problem_reserved_grid_label">“none” means no backing, so no section can be played over a grid with that name. Rename it.</string>
     <string name="field_problem_reserved_style_label">“none” means no style, so no style is ever played by that name. Rename it.</string>
-    <string name="field_problem_unknown_grid">No grid has this name, so the backing skips this part.</string>
-    <string name="field_problem_shadowed_grid">A grid above already has this name, so parts played over it get that one. Rename one of them.</string>
+    <string name="field_problem_unknown_grid">No grid has this name, so the backing skips this section.</string>
+    <string name="field_problem_shadowed_grid">A grid above already has this name, so sections played over it get that one. Rename one of them.</string>
     <string name="field_problem_unknown_style">No style has this name, so the automatic one plays in its place.</string>
     <string name="field_problem_shadowed_style">A style above already has this name, so this one never plays. Rename it.</string>
     <string name="field_problem_unreadable_tab_bar">The notes here aren’t evenly spaced, so nothing says when to play them. Give every beat of the bar the same number of dashes.</string>
@@ -2149,7 +2149,7 @@
     <string name="style_default_other_meter">This style is in %1$s and the song is in %2$s, so only a section in %1$s can play it.</string>
     <string name="style_default_unfit">This style is in %1$s and the song is in %2$s, so sections without a style of their own play the automatic one.</string>
     <string name="style_default_automatic_instead">Automatic, since “%1$s” is not in %2$s</string>
-    <string name="backing_songs_style_automatic_note">The song has no default style, so parts without a style of their own play the automatic one.</string>
+    <string name="backing_songs_style_automatic_note">The song has no default style, so sections without a style of their own play the automatic one.</string>
     <string name="song_details_backing_play">Play the backing</string>
     <string name="song_details_backing_play_from_start">Play the backing from the start</string>
     <string name="song_details_backing_stop">Stop the backing</string>
