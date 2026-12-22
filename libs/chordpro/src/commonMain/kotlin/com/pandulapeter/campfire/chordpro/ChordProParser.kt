@@ -356,7 +356,7 @@ public object ChordProParser {
             OVER -> if (!section.isDelegated) section.readSungOver(SungOverDirectives.read(directive.value))
             TAB_PLAY -> section.readTabPlay(directive.value)
             // One inside a tab, a grid, or a delegated environment is drawn on no line of lyrics.
-            MARK -> if (!section.isInLineMode) LyricMarkDirectives.read(directive.value)?.let(section.pendingMarks::add)
+            MARK -> if (!section.isInLineMode) section.pendingMarks.add(LyricMarkDirectives.read(directive.value), section.line, section.lineEnd)
             // The song's own only where no section holds it, which the section builder decides as the line is read.
             STYLE -> if (!section.readStyle(directive.value)) metadata.addSongStyle(directive.value)
             // Not the section's: each colour holds from here on, across sections, until another one changes it.

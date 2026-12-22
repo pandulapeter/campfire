@@ -22,7 +22,7 @@ import com.pandulapeter.campfire.chordpro.model.SungOver
  * it). What a text edit of a section's directive finds the section by; never part of the model.
  *
  * @param insertAt The written line a directive of its own goes before: the one after its start line (`{start_of_verse}`,
- *   a Campfire 3 heading), or a paragraph's first line, which a directive heads.
+ *   a Campfire 3 heading), or a paragraph's first line, which a directive heads, or the strokes drawn on that.
  * @param isParagraph Whether nothing but its lines opened it: an unnamed paragraph, which a directive heads.
  * @param startLine The written line that opened it: its start line, its heading, or a paragraph's first line.
  * @param isExplicit Whether a `{start_of_…}` opened it, rather than a paragraph's lines or a Campfire 3 heading.
@@ -35,8 +35,11 @@ internal class SectionGroup(val insertAt: Int, val isParagraph: Boolean, val sta
      */
     var endLine: Int = startLine
 
-    /** Its first written line, a directive heading it included: where something written directly before it goes. */
-    val firstLine get() = (directiveLines + styleLines + startLine).min()
+    /**
+     * Its first written line, a directive heading it and the strokes drawn on a paragraph's first line included: where
+     * something written directly before it goes.
+     */
+    val firstLine get() = (directiveLines + styleLines + startLine + insertAt).min()
 
     /** The first readable directive read in it or heading it, which is the one that counts. */
     var directive: SungOverDirectives.Value? = null

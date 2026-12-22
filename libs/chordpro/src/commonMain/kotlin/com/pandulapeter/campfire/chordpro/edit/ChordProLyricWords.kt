@@ -10,6 +10,7 @@
 package com.pandulapeter.campfire.chordpro.edit
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
+import com.pandulapeter.campfire.chordpro.grid.SongBlockEdit
 import com.pandulapeter.campfire.chordpro.model.ChordProLine
 import com.pandulapeter.campfire.chordpro.syntax.ChordProContinuations
 import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
@@ -22,7 +23,7 @@ import com.pandulapeter.campfire.chordpro.syntax.MarkupSymbols
 /**
  * The words of a lyric line typed where the line is written, as the editor's Visual pane types them: a range of the
  * line's words ([ChordProLine.Lyrics.text], markup taken out) replaced ([ChordProLyricEdit]), a line split where a line break is typed, and a
- * line joined to the one above it. Lines are named as [ChordProLyricChords] names them.
+ * line joined to the one above it. The strokes drawn on a line stay on their letters with its chords. Lines are named as [ChordProLyricChords] names them.
  *
  * Every chord stays over its letters ([positionAfterEdit]): one after the edit moves with the text, one whose letters
  * are taken stays where they were, and words typed where a chord stands go before it, so a word typed up to a chord's
@@ -63,12 +64,30 @@ public object ChordProLyricWords {
      * going to the new line with their letters. The words are written so that every line reads them back as typed and
      * stays a lyric line ([ChordProTypedWords]).
      */
-    public fun withWordsEdited(text: String, line: Int, edit: ChordProLyricEdit): String {
+    public fun withWordsEdited(text: String, line: Int, edit: ChordProLyricEdit): String = wordsEdited(text, line, edit).text
+
+    /** [withWordsEdited], naming in [SongBlockEdit.lines] the line [line] and those split from it: each stands under its own strokes. */
+    public fun wordsEdited(text: String, line: Int, edit: ChordProLyricEdit): SongBlockEdit {
         val lines = ChordProLines.splitLines(text)
-        val raw = lines.getOrNull(line) ?: return text
+        val raw = lines.getOrNull(line) ?: return SongBlockEdit(text)
         val edited = editedRaw(raw, edit)
-        if (edited == raw) return text
-        return ChordProLines.joinLines(lines.subList(0, line) + edited.split('\n').map(ChordProTypedWords::keptLyric) + lines.subList(line + 1, lines.size), text)
+        if (edited == raw) return SongBlockEdit(text, lines = listOf(line))
+        val first = LyricMarkLines.startOf(lines, line)
+        val words = edited.split('\n').map(ChordProTypedWords::keptLyric)
+        val strokes = if (first == line) {
+            emptyList()
+        } else {
+            val length = ChordProParser.parseLyrics(raw).text.length
+            val from = edit.start.coerceIn(0, length)
+            LyricMarkLines.edited(lines.subList(first, line), start = from, end = edit.end.coerceIn(from, length), words = edit.words)
+        }
+        val written = mutableListOf<String>()
+        val places = words.mapIndexed { index, line ->
+            written += strokes.getOrNull(index).orEmpty()
+            written += line
+            first + written.lastIndex
+        }
+        return SongBlockEdit(ChordProLines.joinLines(lines.subList(0, first) + written + lines.subList(line + 1, lines.size), text), lines = places)
     }
 
     /** [words] with [chords] among them as a line of its own is written, each line of them where they hold line breaks. */
@@ -82,13 +101,24 @@ public object ChordProLyricWords {
      * in the next), and for a line of no words, whose chords would land at the end of the line above: it is removed
      * whole instead (`ChordProBlockLines.withLineRemoved`).
      */
-    public fun withLineJoined(text: String, line: Int): String {
+    public fun withLineJoined(text: String, line: Int): String = lineJoined(text, line).text
+
+    /** [withLineJoined], naming the line joined in [SongBlockEdit.lines], none where it is refused. */
+    public fun lineJoined(text: String, line: Int): SongBlockEdit {
+        val refused = SongBlockEdit(text)
         val lines = ChordProLines.splitLines(text)
-        if (line !in 1..lines.lastIndex) return text
-        val scanned = ChordProLineScanner.scan(lines).drop(line - 1).take(2).toList()
-        if (scanned.any { !isLyricLine(it) } || ChordProParser.parseLyrics(lines[line]).text.isBlank()) return text
-        if (lines[line - 1].isBlank()) return ChordProLines.joinLines(lines.subList(0, line - 1) + lines.subList(line, lines.size), text)
-        return ChordProLines.joinLines(lines.subList(0, line - 1) + (lines[line - 1] + lines[line]) + lines.subList(line + 1, lines.size), text)
+        if (line !in lines.indices) return refused
+        val first = LyricMarkLines.startOf(lines, line)
+        val above = first - 1
+        if (above < 0) return refused
+        val scanned = ChordProLineScanner.scan(lines).filterIndexed { index, _ -> index == above || index == line }.toList()
+        if (scanned.any { !isLyricLine(it) } || ChordProParser.parseLyrics(lines[line]).text.isBlank()) return refused
+        if (lines[above].isBlank()) return SongBlockEdit(ChordProLines.joinLines(lines.subList(0, above) + lines.subList(first, lines.size), text), lines = listOf(line - 1))
+        val strokes = LyricMarkLines.edited(lines.subList(first, line), start = 0, end = 0, words = " ".repeat(ChordProParser.parseLyrics(lines[above]).text.length)).single()
+        return SongBlockEdit(
+            text = ChordProLines.joinLines(lines.subList(0, above) + strokes + (lines[above] + lines[line]) + lines.subList(line + 1, lines.size), text),
+            lines = listOf(above + strokes.size),
+        )
     }
 
     /**

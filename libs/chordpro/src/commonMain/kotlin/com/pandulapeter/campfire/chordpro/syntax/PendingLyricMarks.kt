@@ -19,9 +19,19 @@ internal class PendingLyricMarks {
 
     private var marks = emptyList<LyricMark>()
 
-    fun add(mark: LyricMark) {
-        marks = marks + mark
+    /** The first of the run of stroke lines read last, and the line right after it. */
+    private var start = -1
+    private var end = -1
+
+    /** The stroke written from the line [line] until [lineEnd], null for one that cannot be read. */
+    fun add(mark: LyricMark?, line: Int, lineEnd: Int) {
+        if (end != line) start = line
+        end = lineEnd
+        if (mark != null) marks = marks + mark
     }
+
+    /** Where the strokes standing right above the written line [line] start, [line] itself where there are none. */
+    fun startAbove(line: Int) = if (end == line) start else line
 
     /** The strokes of the line being read, which no later line gets. */
     fun take() = marks.also { clear() }

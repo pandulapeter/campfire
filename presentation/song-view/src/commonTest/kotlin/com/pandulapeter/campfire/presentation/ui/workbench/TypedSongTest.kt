@@ -106,6 +106,25 @@ class TypedSongTest {
     }
 
     @Test
+    fun `a line drawn on is broken and joined again with the caret and its strokes on the same words`() {
+        fun stroke(at: Int) = "{x_campfire_mark: tool=\"pen\" color=\"red\" at=\"$at\" path=\"0 0\"}\n"
+        val drawn = stroke(at = 0) + stroke(at = 6) + "Paper boat\n"
+        val song = TypedSong(drawn, line = 2, caret = 6)
+        song.type("\nBig ")
+        assertEquals(stroke(at = 0) + "Paper \n" + stroke(at = 4) + "Big boat\n", song.text)
+        assertMatches(song)
+        repeat(4) {
+            song.backspace()
+            song.draw()
+        }
+        song.backspace()
+        song.draw()
+        assertEquals(drawn, song.text)
+        song.type("my ")
+        assertEquals(stroke(at = 0) + stroke(at = 9) + "Paper my boat\n", song.text)
+    }
+
+    @Test
     fun `chords pasted are read in the player’s notation however many lines hold them`() {
         val line = TypedSong("One\n", line = 0, caret = 0, notation = ChordNotation.GERMAN)
         line.insert("[B]Paper [H]boat ")

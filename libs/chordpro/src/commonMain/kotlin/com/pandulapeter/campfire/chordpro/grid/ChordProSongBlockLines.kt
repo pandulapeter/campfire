@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.syntax.ChordProLineScanner
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
 
 /**
  * The lyric lines of a [SongBlock], each where the text writes it: a line that is no directive, `#` line, or line of a
@@ -27,9 +28,11 @@ internal object ChordProSongBlockLines {
         val lines = mutableListOf<SongBlockLine>()
         var blank: Int? = null
         var read = 0
+        var strokes: IntRange? = null
         for (at in from until scanned.size) {
             val line = scanned[at]
             if (line.index > lastLine) break
+            if (line.directive?.name == MARK) strokes = (strokes?.takeIf { it.last + 1 == line.index }?.first ?: line.index)..<line.index + line.writtenLines.size
             if (line.isSourceComment || line.directive != null) continue
             // A text block's prose is read as lyrics, though it is no line of the block's to edit.
             if (line.environment == TEXTBLOCK && line.trimmed.isNotEmpty()) read++
@@ -46,6 +49,7 @@ internal object ChordProSongBlockLines {
                 isContinued = line.writtenLines.size > 1,
                 lastLine = line.index + line.writtenLines.size - 1,
                 lyricIndex = read++,
+                firstLine = strokes?.takeIf { it.last + 1 == line.index }?.first ?: line.index,
             )
         }
         return lines

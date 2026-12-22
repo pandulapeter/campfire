@@ -16,6 +16,7 @@ import com.pandulapeter.campfire.chordpro.syntax.ChordProLines
 /**
  * Lyric lines added to and removed from a song's blocks ([ChordProSongBlocks.blocksOf]), as the editor's Visual pane adds
  * and removes them: a block named by its place among the blocks, a line by its place among the block's [SongBlock.lines].
+ * The strokes drawn on a line ([SongBlockLine.firstLine]) move and go with it, and no line comes between the two.
  * Every other line is kept; an edit naming no such block or line, or one that is no lyric section
  * ([SongBlock.isLyricSection]), gives null. A block holding a grid is a lyric section like any other, its lines drawn
  * under its bars: a line never goes inside a grid, and no edit of its lines takes the grid with it.
@@ -37,7 +38,7 @@ public object ChordProBlockLines {
         val target = blocks.getOrNull(block)?.takeIf { it.isLyricSection && it.recall == null } ?: return null
         val added = writtenLinesOf(lines, isChordPro, keepsGaps = target.environment != null).ifEmpty { return null }
         val written = ChordProLines.splitLines(text).let { if (text.isEmpty()) emptyList() else it }
-        val place = before ?: firstLineOf(text, target)
+        val place = (before ?: firstLineOf(text, target)).let { place -> target.lines.firstOrNull { it.line == place }?.firstLine ?: place }
         if (place !in placesOf(text, blocks, block, written)) return null
         var after = place
         if (target.lines.isEmpty() && target.environment != null) {
@@ -66,7 +67,7 @@ public object ChordProBlockLines {
             ChordProSongBlocks.withBlockRemoved(text, block).takeIf { it != text }?.let { return SongBlockEdit(it) }
         }
         val written = ChordProLines.splitLines(text)
-        var from = removed.line
+        var from = removed.firstLine
         var to = removed.lastLine
         if (removed.lyrics == null) {
             while (from > target.firstLine && written[from - 1].isBlank()) from--
@@ -100,25 +101,25 @@ public object ChordProBlockLines {
         if (neighbour?.lyrics != null) {
             // The lines swap places and whatever stands between them stays, so that a note or a change keeps its place in the stanza.
             val (upper, lower) = if (isUp) neighbour to moved else moved to neighbour
-            val swapped = written.subList(0, upper.line) + written.subList(lower.line, lower.lastLine + 1) +
-                written.subList(upper.lastLine + 1, lower.line) + written.subList(upper.line, upper.lastLine + 1) +
+            val swapped = written.subList(0, upper.firstLine) + written.subList(lower.firstLine, lower.lastLine + 1) +
+                written.subList(upper.lastLine + 1, lower.firstLine) + written.subList(upper.firstLine, upper.lastLine + 1) +
                 written.subList(lower.lastLine + 1, written.size)
-            val first = if (isUp) upper.line else lower.lastLine + 1 - (upper.lastLine - upper.line + 1)
+            val first = if (isUp) upper.firstLine + lower.line - lower.firstLine else lower.lastLine + 1 - (upper.lastLine - upper.line + 1)
             return SongBlockEdit(ChordProLines.joinLines(swapped, text), lines = listOf(first))
         }
-        val removed = (moved.line..moved.lastLine).toMutableSet()
+        val removed = (moved.firstLine..moved.lastLine).toMutableSet()
         val isAlone = source.lines.getOrNull(line - step)?.lyrics == null && source.lines.getOrNull(line + step)?.lyrics == null
         val gapBeside = { direction: Int -> source.lines.gapFrom(line + direction, direction) }
         val insertAt = when {
             neighbour != null -> {
                 if (isAlone) removed += gapBeside(step)
                 val beyond = source.lines[line + step * (source.lines.gapCount(line + step, step) + 1)]
-                if (isUp) beyond.lastLine + 1 else beyond.line
+                if (isUp) beyond.lastLine + 1 else beyond.firstLine
             }
             else -> {
                 if (isAlone) removed += gapBeside(-step)
                 if (source.environment == null && source.lines.size == 1 && source.contents.count { it.line in source.firstLine..source.lastLine } <= 1) {
-                    listOf(moved.lastLine + 1, moved.line - 1).firstOrNull { it in written.indices && written[it].isBlank() }?.let { removed += it }
+                    listOf(moved.lastLine + 1, moved.firstLine - 1).firstOrNull { it in written.indices && written[it].isBlank() }?.let { removed += it }
                 }
                 val target = (if (isUp) (block - 1 downTo 0) else (block + 1 until blocks.size)).map { blocks[it] }
                     .firstOrNull { it.isTypedInto && (it.grids.isEmpty() || it.lines.isNotEmpty()) } ?: return null
@@ -134,8 +135,8 @@ public object ChordProBlockLines {
         var first = -1
         for (index in 0..written.size) {
             if (index == insertAt) {
-                first = result.size
-                result += written.subList(moved.line, moved.lastLine + 1)
+                first = result.size + moved.line - moved.firstLine
+                result += written.subList(moved.firstLine, moved.lastLine + 1)
             }
             if (index < written.size && index !in removed) result += written[index]
         }
@@ -167,7 +168,7 @@ public object ChordProBlockLines {
      */
     private fun firstLineOf(text: String, block: SongBlock): Int = when {
         block.grids.isEmpty() -> ChordProSongBlocks.openingLineOf(text, block)
-        block.lines.isNotEmpty() -> block.lines.first().line
+        block.lines.isNotEmpty() -> block.lines.first().firstLine
         else -> block.contents.lastOrNull { it is SongBlockContent.Other && it.kind == SongBlockContent.Kind.GRID }?.let { it.lastLine + 1 }
             ?: ChordProSongBlocks.openingLineOf(text, block)
     }

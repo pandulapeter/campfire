@@ -479,9 +479,12 @@ internal fun LaneEdits.lineEmptied(place: LinePlace, merge: Any?): PendingLine? 
     return pending
 }
 
-private fun LaneEdits.lineJoined(line: Int) {
-    println("Visual lines joined")
-    changeLine { current -> ChordProLyricWords.withLineJoined(ChordProLyricWords.withLineUnbroken(current, line), line) }
+/** The line [line] joined to the one above it: the index of the line joined, null where it could not be. */
+internal fun LaneEdits.lineJoined(line: Int): Int? {
+    var joined: Int? = null
+    changeLine { current -> ChordProLyricWords.lineJoined(ChordProLyricWords.withLineUnbroken(current, line), line).also { joined = it.lines.firstOrNull() }.text }
+    println(if (joined == null) "Visual lines not joined" else "Visual lines joined")
+    return joined
 }
 
 private fun LaneEdits.barAdded(section: Int) {

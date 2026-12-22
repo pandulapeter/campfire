@@ -11,6 +11,7 @@ package com.pandulapeter.campfire.chordpro.grid
 
 import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTempo
+import com.pandulapeter.campfire.chordpro.edit.LyricMarkLines
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent.Change.Setting
@@ -119,17 +120,19 @@ public object ChordProBlockChanges {
         }
         val written = ChordProLines.splitLines(text)
         if (lines.isEmpty() || lines.first < 0 || lines.last > written.lastIndex) return null
-        val before = written.getOrNull(lines.first - 1)
+        // The strokes drawn on the first line stay right above it, inside the colour with it.
+        val first = LyricMarkLines.startOf(written, lines.first)
+        val before = written.getOrNull(first - 1)
         val after = written.getOrNull(lines.last + 1)
         val isWrapped = before != null && after != null && setting == nameOf(before)?.let(::settingOfWritten) &&
             setting == nameOf(after)?.let(::settingOfWritten)
         if (isWrapped) {
-            val change = SongBlockContent.Change(setting, "", lines.first - 1, lines.first - 1)
+            val change = SongBlockContent.Change(setting, "", first - 1, first - 1)
             return withChangeWritten(text, change, color)?.let { SongBlockEdit(it, lines = listOf(lines.first)) }
         }
         val end = valueInForce(text, before = lines.first, setting).let { if (it.isNullOrEmpty()) "{$name}" else "{$name: $it}" }
         val closed = ChordProLines.inserted(written, lines.last + 1, listOf(end))
-        val colored = closed.subList(0, lines.first) + "{$name: $color}" + closed.subList(lines.first, closed.size)
+        val colored = closed.subList(0, first) + "{$name: $color}" + closed.subList(first, closed.size)
         return SongBlockEdit(ChordProLines.joinLines(colored, text), lines = listOf(lines.first + 1))
     }
 

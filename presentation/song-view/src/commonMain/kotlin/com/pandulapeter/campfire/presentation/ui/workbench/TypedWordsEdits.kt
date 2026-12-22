@@ -14,11 +14,18 @@ import com.pandulapeter.campfire.chordpro.edit.ChordProLyricWords
 import com.pandulapeter.campfire.chordpro.grid.ChordProBlockLines
 import com.pandulapeter.campfire.presentation.ui.visual.PendingLine
 
-/** [edit] of the line [line] written, one undo step with the edit before it naming the same [merge]. */
-internal fun LaneEdits.wordsEdited(line: Int, edit: ChordProLyricEdit, merge: Any?) {
+/**
+ * [edit] of the line [line] written, one undo step with the edit before it naming the same [merge]: the index of the last line
+ * it is then written on, null where nothing was written.
+ */
+internal fun LaneEdits.wordsEdited(line: Int, edit: ChordProLyricEdit, merge: Any?): Int? {
+    var last: Int? = null
     if ('\n' in edit.words) println("Visual line split")
     if (edit.chords.isNotEmpty()) println("Visual chord added: typed into its line")
-    changeLineMerged(merge) { current -> ChordProLyricWords.withWordsEdited(ChordProLyricWords.withLineUnbroken(current, line), line, edit) }
+    changeLineMerged(merge) { current ->
+        ChordProLyricWords.wordsEdited(ChordProLyricWords.withLineUnbroken(current, line), line, edit).also { last = it.lines.lastOrNull() }.text
+    }
+    return last
 }
 
 /** What was first typed into the pending line at [place] written as its [lines], each as ChordPro: the index of the last one written, if any. */

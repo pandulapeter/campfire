@@ -112,7 +112,7 @@ public object ChordProBlockSections {
         // Only an environment left open has its last line stay the last.
         val lines = if (split.environment == null) ChordProContinuations.endedAt(written, split.lastLine) else written
         // A stanza gap named is cut at the line after it, so that the blank lines stay between the two parts.
-        val cut = split.lines[line].let { if (it.lyrics == null) split.lines[line + 1] else it }.line
+        val cut = split.lines[line].let { if (it.lyrics == null) split.lines[line + 1] else it }.firstLine
         var firstEnd = cut
         while (firstEnd > split.firstLine && lines[firstEnd - 1].isBlank()) firstEnd--
         val gap = lines.subList(firstEnd, cut).ifEmpty { listOf("") }

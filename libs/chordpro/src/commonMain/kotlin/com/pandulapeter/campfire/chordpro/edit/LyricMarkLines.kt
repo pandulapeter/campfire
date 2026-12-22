@@ -1,0 +1,50 @@
+/*
+ * This file is part of Campfire.
+ * Copyright (c) Pandula Péter 2017-2026.
+ * https://github.com/pandulapeter/campfire
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file, You can obtain one at
+ * https://mozilla.org/MPL/2.0/.
+ */
+package com.pandulapeter.campfire.chordpro.edit
+
+import com.pandulapeter.campfire.chordpro.model.LyricMark
+import com.pandulapeter.campfire.chordpro.syntax.ChordProDirectives
+import com.pandulapeter.campfire.chordpro.syntax.ChordProVocabulary.MARK
+import com.pandulapeter.campfire.chordpro.syntax.LyricMarkDirectives
+
+/** The written lines of the strokes drawn on a line of lyrics as an edit of its words changes them, each staying on its letters as a chord does. */
+internal object LyricMarkLines {
+
+    /** The first of the strokes standing right above the line [line] of [lines], [line] itself where there are none. */
+    fun startOf(lines: List<String>, line: Int): Int {
+        var start = line
+        while (start > 0 && markOf(lines[start - 1]) != null) start--
+        return start
+    }
+
+    /**
+     * The stroke lines [strokes] once the words from [start] until [end] of their line are replaced by [words], for each of
+     * the lines the breaks in [words] split it into: a stroke goes where its letter goes, and one along words that are cut
+     * in two ends where its own line does.
+     */
+    fun edited(strokes: List<String>, start: Int, end: Int, words: String): List<List<String>> {
+        val lineStarts = listOf(0) + words.indices.filter { words[it] == '\n' }.map { start + it + 1 }
+        val split = List(lineStarts.size) { mutableListOf<String>() }
+        strokes.forEach { stroke ->
+            val mark = markOf(stroke) ?: return@forEach
+            val moved = { position: Int -> ChordProLyricWords.positionAfterEdit(position, start, end, words.length) }
+            val position = moved(mark.position)
+            val line = lineStarts.indexOfLast { it <= position }
+            val lineEnd = lineStarts.getOrNull(line + 1)?.let { it - 1 } ?: Int.MAX_VALUE
+            val reach = mark.reach?.let { it.copy(position = moved(it.position).coerceIn(lineStarts[line], lineEnd) - lineStarts[line]) }
+            val edited = mark.copy(position = position - lineStarts[line], reach = reach?.takeIf { it.position != position - lineStarts[line] })
+            split[line] += if (edited == mark) stroke else LyricMarkDirectives.lineOf(edited)
+        }
+        return split
+    }
+
+    private fun markOf(line: String): LyricMark? = line.trim().takeIf { it.startsWith('{') }
+        ?.let(ChordProDirectives::matchDirective)?.takeIf { it.name == MARK }?.let { LyricMarkDirectives.read(it.value) }
+}

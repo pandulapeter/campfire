@@ -162,7 +162,7 @@ internal class SectionBuilder(
         if (!isContinuation && recordsGroups) {
             val isParagraph = type == SectionType.Paragraph && !isExplicit && headingText == null
             group = SectionGroup(
-                insertAt = if (isParagraph) line else lineEnd,
+                insertAt = if (isParagraph) pendingMarks.startAbove(line) else lineEnd,
                 isParagraph = isParagraph,
                 startLine = line,
                 isExplicit = isExplicit,

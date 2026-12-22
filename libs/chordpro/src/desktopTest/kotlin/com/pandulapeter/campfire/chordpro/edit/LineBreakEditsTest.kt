@@ -29,6 +29,7 @@ import com.pandulapeter.campfire.chordpro.grid.ChordProSungSections
 import com.pandulapeter.campfire.chordpro.grid.ChordProTunes
 import com.pandulapeter.campfire.chordpro.grid.NewGridSection
 import com.pandulapeter.campfire.chordpro.grid.SongBlockContent
+import com.pandulapeter.campfire.chordpro.model.LyricMark
 import com.pandulapeter.campfire.chordpro.syntax.ChordProConditionals
 import java.io.File
 import kotlin.test.Test
@@ -44,7 +45,8 @@ class LineBreakEditsTest {
     private val songs = run {
         val demo = File("../../presentation/resources/src/commonMain/composeResources/files/demo").listFiles { file -> file.extension == "cho" }.orEmpty()
         assertTrue(demo.isNotEmpty(), "The demo library was not found.")
-        (Corpus.chordPro + demo.associate { it.name to it.readText() }).flatMap { (name, text) ->
+        val drawn = demo.minBy { it.name }.readText().let { text -> ChordProLyricMarks.withMarks(text, text.lines().indices.associateWith { listOf(STROKE) }) }
+        (Corpus.chordPro + demo.associate { it.name to it.readText() } + ("A song drawn on" to drawn)).flatMap { (name, text) ->
             val unix = text.replace("\r\n", "\n").replace('\r', '\n').trimEnd('\n')
             listOf("$name without a last line break" to unix, name to unix + "\n")
         }
@@ -79,6 +81,8 @@ class LineBreakEditsTest {
         "withWordsEdited" to { text, line -> ChordProLyricWords.withWordsEdited(text, line, ChordProLyricEdit(0, 0, "Typed")) },
         "withLineBroken" to { text, line -> ChordProLyricWords.withWordsEdited(text, line, ChordProLyricEdit(1, 1, "\n")) },
         "withLineJoined" to { text, line -> ChordProLyricWords.withLineJoined(text, line) },
+        "withMarks" to { text, line -> ChordProLyricMarks.withMarks(text, mapOf(line to listOf(STROKE))) },
+        "withMarksMoved" to { text, line -> ChordProLyricMarks.withMarksMoved(text, text, setOf(line)) { _, marks -> marks + STROKE } },
         "withLineUnbroken" to { text, line -> ChordProLyricWords.withLineUnbroken(text, line) },
         "withSelectorOnLine" to { text, line -> ChordProConditionals.withSelectorOnLine(text, line, "guitar") },
         "withItemMoved" to { text, line -> ChordProBlockItems.withItemMoved(text, line..line, isUp = true)?.text },
@@ -196,6 +200,8 @@ class LineBreakEditsTest {
     private fun String.windowsOffset(offset: Int) = offset + substring(0, offset).count { it == '\n' }
 
     private companion object {
+
+        val STROKE = LyricMark(LyricMark.Tool.PEN, LyricMark.Color.RED, position = 1, path = listOf(0, 0, 10, 10))
 
         val TYPED = setOf("withWordsEdited", "withLineBroken", "withLineJoined")
 

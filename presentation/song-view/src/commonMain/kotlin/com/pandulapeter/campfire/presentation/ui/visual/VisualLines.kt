@@ -76,7 +76,7 @@ internal fun sungLineIndicesOf(block: SongBlock, song: ChordProSong): List<Int?>
  * stanza gap (a blank line, which the join takes out alone, `ChordProLyricWords.withLineJoined`), else null.
  */
 internal fun joinedLineOf(lines: List<SongBlockLine>, index: Int): SongBlockLine? {
-    val above = lines.getOrNull(index - 1)?.takeIf { it.lastLine == lines[index].line - 1 } ?: return null
+    val above = lines.getOrNull(index - 1)?.takeIf { it.lastLine == lines[index].firstLine - 1 } ?: return null
     val lyrics = above.lyrics ?: return above
     return above.takeIf { lyrics.chords.none { chord -> chord.isMark } }
 }
@@ -109,7 +109,7 @@ internal fun typedAfterDeletionOf(lines: List<SongBlockLine>, index: Int): Pair<
     lineAboveOf(lines, index)?.let { above -> return above.line to (above.lyrics?.text?.length ?: 0) }
     val deleted = lines.getOrNull(index) ?: return null
     val below = lines.drop(index + 1).firstOrNull { it.lyrics != null }
-    return below?.let { it.line - (deleted.lastLine - deleted.line + 1) to 0 }
+    return below?.let { it.line - (deleted.lastLine - deleted.firstLine + 1) to 0 }
 }
 
 /**

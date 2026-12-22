@@ -36,7 +36,7 @@ public object ChordProBlockItems {
         val bodyStart = ChordProHeaderLayout.bodyStartIndex(written)
         val blocks = ChordProSongBlocks.blocksOf(text)
         val units = blocks.flatMap { block ->
-            block.lines.filter { it.lyrics != null }.map { it.line..it.lastLine } + block.contents.map { it.line..it.lastLine }
+            block.lines.filter { it.lyrics != null }.map { it.firstLine..it.lastLine } + block.contents.map { it.line..it.lastLine }
         }
         val isEnvironment = ChordProSongBlocks.isStartLine(written[lines.first])
         val unitOf = { line: Int ->

@@ -74,7 +74,9 @@ internal class WrittenLineTyping(
     private val lyrics: () -> ChordProLine.Lyrics,
 ) : LineTyping {
 
-    override fun edited(edit: ChordProLyricEdit, run: TypingRun?) = actions.onWordsEdited(line.line, edit, run)
+    override fun edited(edit: ChordProLyricEdit, run: TypingRun?) {
+        val _ = actions.onWordsEdited(line.line, edit, run)
+    }
 
     override fun emptied(run: TypingRun?) {
         if (!editing.lineEmptied { actions.onLineRemoved(place, run) }) endTyping()
@@ -91,7 +93,7 @@ internal class WrittenLineTyping(
                     unbroken.isEmpty -> editing.startPending(PendingLine(place.block, before = line.lastLine + 1))
                     left.text.isBlank() && left.chords.isEmpty() -> emptied(run = null)
                     else -> {
-                        actions.onWordsEdited(line.line, unbroken, null)
+                        val _ = actions.onWordsEdited(line.line, unbroken, null)
                         // The edit has written a continued line on one.
                         editing.startPending(PendingLine(place.block, before = line.line + 1))
                     }
@@ -99,8 +101,8 @@ internal class WrittenLineTyping(
             }
             isBreakLast && edit.words.length == 1 && edit.end == 0 -> editing.startPending(PendingLine(place.block, before = line.line))
             else -> {
-                actions.onWordsEdited(line.line, edit, null)
-                editing.start(line.line + edit.words.count { it == '\n' }, edit.words.substringAfterLast('\n').length)
+                val last = actions.onWordsEdited(line.line, edit, null) ?: return
+                editing.start(last, edit.words.substringAfterLast('\n').length)
             }
         }
     }
@@ -112,8 +114,8 @@ internal class WrittenLineTyping(
 
     override fun joined() {
         val above = joinedTo ?: return
-        actions.onLineJoined(line.line)
-        editing.start(above.line, above.lyrics?.text?.length ?: 0)
+        val joined = actions.onLineJoined(line.line) ?: return
+        editing.start(joined, above.lyrics?.text?.length ?: 0)
     }
 }
 
@@ -159,7 +161,7 @@ internal class PendingLineTyping(
                 val line = lines.singleOrNull() ?: return@also
                 val end = typed.text.length - (line.length - line.trimEnd().length)
                 if (end < typed.text.length) {
-                    actions.onWordsEdited(written, ChordProLyricEdit(end, end, typed.text.substring(end), chordsBefore = chords.size), run)
+                    val _ = actions.onWordsEdited(written, ChordProLyricEdit(end, end, typed.text.substring(end), chordsBefore = chords.size), run)
                 }
             }
         }
