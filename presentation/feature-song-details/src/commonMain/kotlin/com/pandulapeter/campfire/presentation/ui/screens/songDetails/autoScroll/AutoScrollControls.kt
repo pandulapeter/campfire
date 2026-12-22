@@ -129,6 +129,7 @@ internal fun BoxScope.AutoScrollControls(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 LeadInCountdown(seconds = { leadInSeconds.value })
+                SpeedLabel(speed = autoScrolling.speed)
                 SpeedSlider(
                     modifier = Modifier
                         .weight(1f, fill = false)
@@ -208,6 +209,18 @@ private fun PlayButtonContent(
         }
     }
 }
+
+/** The slider's speed as a share of the song's own pace, which says what the slider sets and which way is faster. */
+@Composable
+private fun SpeedLabel(speed: Int) = Text(
+    // The slider under it is what a screen reader reads.
+    modifier = Modifier.clearAndSetSemantics {},
+    text = "$speed%",
+    style = MaterialTheme.typography.labelSmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    textAlign = TextAlign.Center,
+    maxLines = 1,
+)
 
 /** How long the song has left to play, read here alone, so that a new second recomposes nothing else. */
 @Composable
