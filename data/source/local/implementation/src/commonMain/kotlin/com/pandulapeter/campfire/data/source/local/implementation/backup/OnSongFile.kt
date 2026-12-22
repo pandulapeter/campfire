@@ -14,6 +14,7 @@ import com.pandulapeter.campfire.chordpro.ChordProParser
 import com.pandulapeter.campfire.chordpro.ChordProTime
 import com.pandulapeter.campfire.chordpro.chords.ChordProTransposer
 import com.pandulapeter.campfire.chordpro.convert.ChordSheetConverter
+import com.pandulapeter.campfire.chordpro.convert.ChordSheetSectionLabels
 import com.pandulapeter.campfire.data.model.library.LibraryFiles
 import com.pandulapeter.campfire.data.model.preferences.MetronomeSettings
 import com.pandulapeter.campfire.data.model.song.Song
@@ -72,6 +73,7 @@ internal object OnSongFile {
         val bare = mutableListOf<String>()
         val directives = mutableListOf<String>()
         val remarks = mutableListOf<String>()
+        val sectionLines = mutableListOf<String>()
         val lastUnlabelled = lines.asSequence().takeWhile { it.isNotBlank() }.indexOfLast { !it.isLabelled() && !OWN_LABEL.matches(it.trim()) }
         var bodyStart = lines.size
         for ((index, line) in lines.withIndex()) {
@@ -90,8 +92,9 @@ internal object OnSongFile {
                 continue
             }
             // A label of the player's own is one of the header's while only labels follow it: a lyric or a heading may hold a colon too.
+            // A section's name among them (`Intro: G D`) says how the song goes, and its chords are the song's to move.
             if (labelled.isNotEmpty() && index > lastUnlabelled) {
-                remarks += line
+                if (line.isSection()) sectionLines += line else remarks += line
                 continue
             }
             // A file with no header starts with its first chord row, unless that row is the one word the song is
@@ -114,7 +117,7 @@ internal object OnSongFile {
         val isHeader = details == null || labelled.isNotEmpty() || bare.getOrNull(0).isSameAs(details.title) || bare.getOrNull(1).isSameAs(details.artist)
         // A label left empty says nothing, so the library may, and a key may be written as the chord it is.
         val header = labelled.filterValues { it.isNotEmpty() }.mapValues { (name, value) -> if (name == "key") value.removeSurrounding("[", "]").trim() else value }
-        val bodyLines = if (isHeader) lines.drop(bodyStart) else lines.filterIndexed { index, line -> index >= bodyStart || !DIRECTIVE.matches(line.trim()) }
+        val bodyLines = if (isHeader) sectionLines + listOfNotNull("".takeIf { sectionLines.isNotEmpty() }) + lines.drop(bodyStart) else lines.filterIndexed { index, line -> index >= bodyStart || !DIRECTIVE.matches(line.trim()) }
         val body = ForeignSongBody.chordProOf(if (directives.isEmpty()) OnSongBody.cleaned(bodyLines) else directives + "" + OnSongBody.cleaned(bodyLines))
         val metadata = ChordProParser.parseMetadata(body)
         val capo = metadata.capo ?: (header["capo"]?.toIntOrNull() ?: details?.capo)?.takeIf { it > 0 && it in Song.CAPO_RANGE } ?: 0
@@ -161,6 +164,9 @@ internal object OnSongFile {
         val line = trim()
         return line.isNotEmpty() && !line.endsWith(':') && !DIRECTIVE.matches(line) && !line.isLabelled()
     }
+
+    /** Whether this line is a section's name with something after its colon. */
+    private fun String.isSection() = ChordSheetSectionLabels.headingOf(substringBefore(':') + ":", startsParagraph = true) != null
 
     private fun String.isLabelled() = LABELLED_LINE.matchEntire(trim())?.let { it.groupValues[1].lowercase() in LABELS } == true
 

@@ -69,6 +69,16 @@ class OnSongFileTest {
     }
 
     @Test
+    fun `a section written on the last lines of the header is the song’s and moves with its capo`() {
+        val text = read("Riverlight\nKey: G\nCapo: 2\nMood: calm\nIntro: G D Em C\nTempo: 90\nOutro: G\n\n[G]Down by the [D]river")
+
+        assertTrue("{comment: Intro}\n[F] [C] [Dm] [Bb]" in text, text)
+        assertTrue("{comment: Outro}\n[F]" in text, text)
+        assertTrue("{comment: Mood: calm}" in text && "{tempo: 90}" in text, text)
+        assertTrue("\nChorus: Oh happy day\n" in read("Riverlight\nKey: G\nChorus: Oh happy day\n\n[G]Down by the [D]river"))
+    }
+
+    @Test
     fun `words with a colon right under the labels are the song’s`() {
         val text = read("Riverlight\nKey: G\nAnd then she said: come down\n$SHEET")
 
