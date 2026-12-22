@@ -24,7 +24,7 @@ Campfire: Zpěvník s akordy
 ## Short description (80 characters max)
 
 ```
-Texty, akordy, stupnice a setlisty, k tomu metronom a ladička. Funguje offline.
+Texty písní, akordy, stupnice, setlisty, metronom a ladička. Funguje offline.
 ```
 
 ## Full description (4,000 characters max)
@@ -32,16 +32,16 @@ Texty, akordy, stupnice a setlisty, k tomu metronom a ladička. Funguje offline.
 ```
 Campfire je zpěvník pro písně, které hraješ: texty a akordy ke čtení při hraní, metronom, který zná tempo každé písně, ladička a kapela, která hraje s tebou.
 
-Akordy stojí přesně nad svými slabikami, a píseň se rozloží do tolika sloupců, kolik se jich vejde na obrazovku, takže otáčíš co nejméně stránek.
+Akordy stojí přesně nad svými slabikami a píseň se rozloží do tolika sloupců, kolik se jich vejde na obrazovku, takže otáčíš co nejméně stránek.
 
 Campfire nemá vlastní písně: je domovem pro ty tvoje.
 
 Čtení
-• Otáčej stránku nebo sloupec klepnutím, klávesou nebo pedálem Bluetooth a ke každému řádku se dostaneš jen šipkami nahoru a dolů
-• Nebo jeden sloupec, který se posouvá sám, rychlostí každé písně
+• Listuj po stránkách nebo sloupcích klepnutím, klávesou nebo pedálem Bluetooth a ke každému řádku se dostaneš jen šipkami nahoru a dolů
+• Nebo jeden sloupec, který se posouvá sám, u každé písně vlastní rychlostí
 • Melodie ABC vykreslené jako noty
 • Obrázky na stránkách písně, například fotka not
-• Nastavitelná velikost písma, sbalitelné sekce, obaly a odkazy na nahrávky
+• Nastavitelná velikost písma, sbalitelné části, obaly a odkazy na nahrávky
 • Zobrazení „Jen text“ pro zpěváky
 • Režim jen pro čtení: náhodné klepnutí nezmění píseň při vystoupení
 
@@ -50,10 +50,10 @@ Akordy a stupnice
 • Karta Akordy s běžnými akordy každé tóniny a karta Stupnice, která nakreslí a zahraje každou stupnici na tvém nástroji
 • Každá píseň navrhne stupnice, které k ní sedí, a její tabulatury se přenesou na tvůj nástroj
 • Transponuj a nasaď kapodastr a Campfire ti řekne, jakou tóninu slyší kapela
-• Akordy ve standardním, německém (H), latinském (Do Re Mi), nashvillském či římském zápisu nebo v Sargam
+• Akordy ve standardním, německém (H), latinském (Do Re Mi), nashvillském či římském zápisu nebo jako Sargam
 
 Ladička
-• Laď kytaru, baskytaru, ukulele, housle, mandolínu nebo banjo struna po struně, v mnoha laděních, nebo jakýkoli nástroj chromaticky
+• Laď kytaru, baskytaru, ukulele, housle, mandolínu nebo banjo strunu po struně, v mnoha laděních, nebo jakýkoli nástroj chromaticky
 • Referenční tóny pro ladění podle sluchu
 • Poslouchá, jen když je na obrazovce, a nic si neuchovává
 
@@ -61,7 +61,7 @@ Metronom a doprovodné stopy
 • Každá píseň má vlastní tempo, takt a přízvuky, včetně změn tempa
 • Vyťukání tempa, dělení doby a pět zvuků
 • Bliknutí na každou dobu, klikání pokračuje i při zamčené obrazovce
-• Kapela hraje akordy a tabulatury písně či jiný postup v upravitelných stylech
+• Syntetizovaná kapela hraje akordy a tabulatury písní či akordový postup ve stylech, které upravíš
 
 Setlisty
 • Odehraj celý set bez zastavení, tempo se změní od dalšího taktu či doby
@@ -72,25 +72,25 @@ Organizace a úpravy
 • Hledej podle názvu, interpreta, štítku nebo textu
 • Vyber několik písní najednou a přidej je do setlistů, označ štítky nebo exportuj
 • Štítky a jazyky v souborech písní, se 14 barvami štítků
-• Obaly a podrobnosti písní online, jen na požádání
+• Obaly a údaje o písních online, jen na požádání
 • Uprav píseň tak, jak je vykreslená, nebo jako text ChordPro se zvýrazněním syntaxe a označením chyb
 • Přilož k písni PDF, nahrávku či video a otevři je z ní
 
 Import, export, sdílení a synchronizace
 • Vlož, přetáhni nebo nasdílej text s akordy, webovou stránku či jen odkaz: zbytek stránky se vynechá a akordy půjdou transponovat
 • Importuj soubory ChordPro, textové soubory, PDF, Word a ABC, archivy zip i zálohy jiných zpěvníkových aplikací
-• Export do PDF připraveného k tisku, s tvým formátem papíru a sloupci
+• Export do PDF k tisku, s tvým formátem papíru a sloupci
 • Sdílej píseň nebo setlist jako odkaz nebo QR kód, který kdokoli otevře v Campfire, vždy aktuální
 • Volitelná automatická synchronizace přes tvůj Dropbox nebo Disk Google
 
 Po tvém
 • Světlý a tmavý motiv, posuvník sépie a deset barevných schémat, nebo barvy tvé tapety
 • Vypni každou funkci, kterou nepoužíváš
-• Widgety na ploše a zkratky ikony aplikace
+• Widgety na ploše a zkratky na ikoně aplikace
 • Angličtina, maďarština, rumunština, němčina, španělština, francouzština, italština, hebrejština, portugalština, polština, čeština, slovenština, ukrajinština, nizozemština, řečtina a perština, přepínatelné v aplikaci
 
 Tvoje písně patří tobě
-Tvoje knihovna je složka obyčejných textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá nic osobního: žádné reklamy ani sledování. Online jde jen na žádost, pro obrázky písní a k anonymní denní kontrole aktualizací. Všechno můžeš kdykoli exportovat.
+Tvoje knihovna je složka textových souborů ChordPro ve tvém zařízení. Campfire funguje offline, nepotřebuje účet a nesbírá nic osobního: žádné reklamy ani sledování. K internetu se připojí jen na žádost, kvůli obrázkům písní a k anonymní denní kontrole aktualizací. Všechno můžeš kdykoli exportovat.
 
 Také pro iPhone, iPad, Mac, Windows, Linux a na webu: https://campfire-songbook.com
 
