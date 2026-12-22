@@ -82,9 +82,11 @@ internal object OnSongFile {
                 continue
             }
             // A file with no header starts with its first chord row, unless that row is the one word the song is
-            // called by: a song called "Am" is exported as Am.onsong. Without a blank line after it, the header ends
-            // where a third bare line would be, or a bare line after a labelled one, since the bare ones come first.
-            val isChordRow = index == 0 && ChordSheetConverter.isChordLine(line) && !line.trim().equals(fallbackTitle, ignoreCase = true)
+            // called by: a song called "Am" is exported as Am.onsong. One right under the title is the song's too, but
+            // for an artist the library names so. Without a blank line after it, the header ends where a third bare line
+            // would be, or a bare line after a labelled one, since the bare ones come first.
+            val isNamed = if (bare.isEmpty()) index > 0 || line.trim().equals(fallbackTitle, ignoreCase = true) else line.isSameAs(details?.artist)
+            val isChordRow = !isNamed && ChordSheetConverter.isChordLine(line)
             if (isChordRow || bare.size == 2 || header.isNotEmpty() || directives.isNotEmpty()) {
                 bodyStart = index
                 break

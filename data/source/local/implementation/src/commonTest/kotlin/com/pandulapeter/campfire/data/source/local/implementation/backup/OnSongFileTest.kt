@@ -202,6 +202,18 @@ class OnSongFileTest {
     }
 
     @Test
+    fun `a chord row right under the title is no artist but where the library names it so`() {
+        val text = "Riverlight\nG           D\nDown by the river"
+        val read = OnSongFile.read(text, "x", details(title = "Riverlight", artist = "The Invented Band", key = "G", keywords = null)).text
+        assertEquals("The Invented Band", ChordProParser.parseMetadata(read).artist)
+        assertTrue("[G]Down by the [D]river" in read, read)
+        assertTrue("[G]Down by the [D]river" in read(text))
+
+        val named = OnSongFile.read("Riverlight\nAm\n\n$SHEET", "x", details(title = "Riverlight", artist = "Am", key = "G", keywords = null)).text
+        assertEquals("Am", ChordProParser.parseMetadata(named).artist)
+    }
+
+    @Test
     fun `a capo keeps what the song sounds by moving its chords down to the shapes it raises`() {
         val text = read("Riverlight\nKey: A\nCapo: 2\n\n[A]Down by the [E7]river\n\nA          E\nDown by the river")
 
