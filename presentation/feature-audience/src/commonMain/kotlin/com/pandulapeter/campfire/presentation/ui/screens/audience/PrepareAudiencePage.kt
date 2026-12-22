@@ -29,6 +29,7 @@ internal suspend fun AudienceTypesetter.prepare(frame: AudienceFrame, screen: Si
         height = screen.height - if (hasTitle) titleRoomOf(screen) + margins.height else 2 * margins.height,
         largest = screen.height * if (text.isTitleCard) LARGEST_TITLE else LARGEST_TEXT,
         previousSize = previousSize.takeUnless { text.isTitleCard },
+        breathe = { breathe() },
     ) ?: return null
     val page = set(text, measured, layout, breathe)
     return if (hasTitle) page.withTitle(setTitle(frame.title, frame.artist, titleSizeOf(screen), screen.width - 2 * margins.width)) else page

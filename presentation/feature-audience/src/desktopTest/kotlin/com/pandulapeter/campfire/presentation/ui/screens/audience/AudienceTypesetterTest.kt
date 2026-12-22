@@ -58,6 +58,15 @@ internal class AudienceTypesetterTest {
         }
     }
 
+    @Test
+    fun `the search for the size of a full page lets go of the thread between the sizes it tries`() = runBlocking {
+        val lines = Array(60) { line("One of the sixty lines of this song") }
+        // Every line is measured once and set once, and lets go once for each.
+        var pauses = 0
+        typesetter().prepare(frame(*lines), screen = Size(1920f, 1080f), previousSize = null, breathe = { pauses++ })
+        assertTrue(pauses > 2 * lines.size + 10, "Only $pauses pauses")
+    }
+
     private fun typesetter() = AudienceTypesetter(TextMeasurer(createFontFamilyResolver(), LocaleList("en"), Density(1f), LayoutDirection.Ltr, cacheSize = 0), fontFamily = null, accentColor = Color.Yellow)
 
     private fun frame(vararg lines: AudienceFrame.Line) =

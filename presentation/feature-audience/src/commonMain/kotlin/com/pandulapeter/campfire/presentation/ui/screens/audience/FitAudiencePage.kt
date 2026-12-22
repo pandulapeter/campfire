@@ -25,13 +25,22 @@ import kotlin.math.min
  * @param largest The text size no page is set larger than, however little it holds.
  * @param previousSize The size the song's page before this one was set in, which is kept where it serves nearly as well:
  *   text that changes its size a little at each turn looks like a mistake.
+ * @param breathe Called between the sizes tried, for whatever else the thread has to do. Inlined, so that it can suspend.
  */
-internal fun fitAudiencePage(page: MeasuredPage, width: Float, height: Float, largest: Float, previousSize: Float? = null): AudienceLayout? {
+internal inline fun fitAudiencePage(
+    page: MeasuredPage,
+    width: Float,
+    height: Float,
+    largest: Float,
+    previousSize: Float? = null,
+    breathe: () -> Unit = {},
+): AudienceLayout? {
     var best: Arrangement? = null
     var size = largest
     while (size >= SMALLEST_SIZE && size > (best?.rating ?: 0f)) {
         arrange(page, size, width, height)?.let { arrangement -> if (arrangement.rating > (best?.rating ?: 0f)) best = arrangement }
         size *= SIZE_STEP
+        breathe()
     }
     val found = best ?: return null
     val kept = previousSize?.takeIf { it in SMALLEST_SIZE..largest }?.let { arrange(page, it, width, height) }?.takeIf { it.rating >= found.rating * KEPT_SIZE_RATING }
@@ -39,7 +48,7 @@ internal fun fitAudiencePage(page: MeasuredPage, width: Float, height: Float, la
 }
 
 /** One way to lay a page out: the units of it in each column, whose lines are broken at [lineLimit]. */
-private class Arrangement(
+internal class Arrangement(
     val size: Float,
     val rating: Float,
     val lineLimit: Float,
@@ -50,10 +59,10 @@ private class Arrangement(
  * Lines of one section that are never parted by the end of a column, [first] to [last] of them, with its heading where
  * [startsSection]: the whole section, or where it is cut a line, or two at either end of it.
  */
-private class PageUnit(val section: Int, val first: Int, val last: Int, val startsSection: Boolean, val height: Float)
+internal class PageUnit(val section: Int, val first: Int, val last: Int, val startsSection: Boolean, val height: Float)
 
 /** The best arrangement of [page] at [size], over every number of columns, or null where it does not fit. */
-private fun arrange(page: MeasuredPage, size: Float, width: Float, height: Float): Arrangement? {
+internal fun arrange(page: MeasuredPage, size: Float, width: Float, height: Float): Arrangement? {
     var best: Arrangement? = null
     val room = width / size
     val limit = height / size
@@ -158,7 +167,7 @@ private fun List<PageUnit>.filledTo(limit: Float): List<List<PageUnit>>? {
     return columns
 }
 
-private fun layoutOf(page: MeasuredPage, arrangement: Arrangement): AudienceLayout {
+internal fun layoutOf(page: MeasuredPage, arrangement: Arrangement): AudienceLayout {
     var left = 0f
     var tallest = 0f
     val placed = arrangement.columns.map { units ->
@@ -214,7 +223,7 @@ private const val CUT_RATING = 0.92f
 private const val COLUMN_RATING = 0.96f
 
 /** The part of the best rating that is good enough to keep the size of the page before. */
-private const val KEPT_SIZE_RATING = 0.88f
-private const val SIZE_STEP = 0.97f
-private const val SMALLEST_SIZE = 4f
+internal const val KEPT_SIZE_RATING = 0.88f
+internal const val SIZE_STEP = 0.97f
+internal const val SMALLEST_SIZE = 4f
 private const val HEIGHT_SEARCH_STEPS = 10
