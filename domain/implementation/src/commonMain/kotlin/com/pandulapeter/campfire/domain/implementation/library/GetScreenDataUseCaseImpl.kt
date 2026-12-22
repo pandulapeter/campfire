@@ -93,8 +93,12 @@ internal class GetScreenDataUseCaseImpl(
             }
         }
         val versions = FollowedSongVersions(normalize = normalizeText::invoke, readText = ::readText, comparable = ImportPlanner::formattedComparable)
+        // How a followed song is played is on its link's record, and a step of it changes nothing the lists are built from.
+        val followedItems = followedRepository.followed
+            .map { state -> state.mapData { items -> items.map { it.copy(link = it.link.copy(songSettings = emptyMap())) } } }
+            .distinctUntilChanged()
         // The list is one instance for as long as neither side of it changes, since its sorting is remembered by that.
-        val listedSongs = combine(songs, followedRepository.followed, instrument) { songsDataState, followedDataState, instrument ->
+        val listedSongs = combine(songs, followedItems, instrument) { songsDataState, followedDataState, instrument ->
             listOf(songsDataState, followedDataState).combinedState(
                 songsDataState.data?.let { library ->
                     val followed = versions.contentOf(items = followedDataState.data.orEmpty(), library = library, instrument = instrument)
@@ -119,7 +123,7 @@ internal class GetScreenDataUseCaseImpl(
         }
         val setlistPart = combine(
             setlistRepository.setlists,
-            followedRepository.followed,
+            followedItems,
             preferences.map { state -> state.mapData { it.setlistSortingMode }.orWhenUnreadable(DEFAULT_SETLIST_SORTING_MODE) }
                 .distinctUntilChanged(),
         ) { setlistsDataState, followedDataState, sortingModeDataState ->

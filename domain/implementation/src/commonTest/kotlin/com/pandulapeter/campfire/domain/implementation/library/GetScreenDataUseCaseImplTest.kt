@@ -13,6 +13,7 @@ import com.pandulapeter.campfire.data.model.follow.FollowedBundle
 import com.pandulapeter.campfire.data.model.follow.FollowedItem
 import com.pandulapeter.campfire.data.model.follow.FollowedLink
 import com.pandulapeter.campfire.data.model.follow.FollowedName
+import com.pandulapeter.campfire.data.model.follow.FollowedSongSettings
 import com.pandulapeter.campfire.data.model.preferences.MatchMode
 import com.pandulapeter.campfire.data.model.share.ShareLinks
 import com.pandulapeter.campfire.data.model.share.SharedLinkKind
@@ -203,6 +204,21 @@ class GetScreenDataUseCaseImplTest {
 
         follow(dead)
         assertEquals(listOf(Tag.NO_LONGER_UPDATED), latest.first { it?.data?.followedLinks?.size == 1 }?.data?.tags?.map { it.name })
+    }
+
+    @Test
+    fun `how a followed song is played does not rebuild the song list`() = runTest {
+        val item = item(1, "Imagine")
+        follow(item)
+        val latest = collectScreenData()
+        val first = latest.idle()
+
+        follow(item.copy(link = item.link.copy(songSettings = mapOf("Imagine.cho" to FollowedSongSettings()))))
+        setlists.value = DataState.Idle(setlists.value.data.orEmpty() + setlist("c", day = 3))
+        val second = latest.first { it?.data?.setlists?.size == 3 }?.data
+
+        assertEquals(3, first.songs.size)
+        assertSame(first.songSections, second?.songSections)
     }
 
     @Test

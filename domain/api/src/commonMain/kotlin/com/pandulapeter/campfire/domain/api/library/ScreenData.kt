@@ -79,7 +79,7 @@ data class ScreenData(
     val followedSongs: List<Song> = emptyList(),
     /** [setlists] and the followed ones in one order, as the setlists screen lists them. */
     val listedSetlists: List<Setlist> = setlists,
-    /** The links the followed items come from, by the key their names carry (`FollowedName.key`). */
+    /** The links the followed items come from, by the key their names carry (`FollowedName.key`), without how their songs are played. */
     val followedLinks: Map<String, FollowedLink> = emptyMap(),
     /**
      * False when the songs or the setlists could not be read at all and stand in here as empty, so that the part that
