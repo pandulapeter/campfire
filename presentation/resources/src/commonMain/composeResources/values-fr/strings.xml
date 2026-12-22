@@ -104,7 +104,7 @@
     <string name="import_files_empty">Aucun fichier correspondant</string>
     <string name="import_report_clean">Rien n\'a été écarté.</string>
     <string name="import_report_left_out">Certains fichiers n\'ont pas été importés. Chacun est listé ci-dessous, sous sa raison.</string>
-    <string name="import_report_converted">Convertis, à vérifier dans l\'éditeur</string>
+    <string name="import_report_converted">Converti, à vérifier dans l\'éditeur</string>
     <string name="import_report_edit">Ouvrir dans l\'éditeur</string>
     <string name="import_details">Détails</string>
     <plurals name="import_replace_title">
@@ -558,7 +558,7 @@
     <string name="settings_chord_diagrams">Diagrammes d\'accords</string>
     <string name="settings_chord_diagrams_description">Montre comment se joue chaque accord de la chanson, avec la chanson et dans son PDF.</string>
     <string name="settings_chord_degrees">Degrés des accords</string>
-    <string name="settings_chord_degrees_description">Indique le degré de la tonalité de la chanson sur lequel repose chaque diagramme d\'accord, comme V7 à côté de G7.</string>
+    <string name="settings_chord_degrees_description">Indique sur chaque diagramme le degré de l\'accord dans la tonalité de la chanson, comme V7 à côté de G7.</string>
     <string name="settings_chord_names">Noms des accords avec un capo</string>
     <string name="settings_chord_names_description">Les accords d\'une chanson sont nommés d\'après les doigtés joués au-dessus du capo ou d\'après leur son. La tonalité de la chanson dit toujours comment elle sonne, et au clavier les accords aussi.</string>
     <string name="settings_chord_names_shapes">Doigtés</string>
@@ -570,7 +570,7 @@
     <string name="settings_scales_description">L\'onglet Gammes : toutes les gammes et tous les modes que l\'app connaît, dessinés sur ton instrument</string>
     <string name="settings_chord_library_description">L\'onglet Accords : tous les accords que l\'app connaît, dessinés sur ton instrument</string>
     <string name="settings_scale_suggestions">Suggestions de gammes</string>
-    <string name="settings_scale_suggestions_description">Montre les gammes à jouer sur chaque partie d\'une chanson et, dans la fiche d\'un accord, les gammes pour cet accord.</string>
+    <string name="settings_scale_suggestions_description">Montre les gammes qui conviennent à chaque section d\'une chanson et, dans la fiche d\'un accord, celles qui conviennent à cet accord.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Montre le tempo de la chanson et joue son clic depuis la chanson. L\'onglet Métronome n\'est pas concerné.</string>
     <string name="settings_dock_tuner_description">Montre l\'accordeur à côté de l\'instrument dans le dock. Désactivé, l\'accordeur est dans le menu de la chanson.</string>
@@ -1978,7 +1978,7 @@
     <string name="preference_sync_on">Partagées avec tes autres appareils</string>
     <string name="preference_sync_waiting">En attente de ton choix</string>
     <string name="preference_sync_switch">Synchroniser sur cet appareil</string>
-    <string name="preference_sync_description">Partage les réglages de l’app avec tes autres appareils. Tu choisis lesquels.</string>
+    <string name="preference_sync_description">Partage les réglages de l’app avec tes autres appareils. Tu choisis quels réglages.</string>
     <string name="preference_sync_question">Ces réglages diffèrent entre cet appareil et les préférences partagées : %1$s. Lesquels utiliser ?</string>
     <string name="preference_sync_use_shared">Utiliser les préférences partagées</string>
     <string name="preference_sync_use_device">Utiliser celles de cet appareil partout</string>

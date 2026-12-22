@@ -602,7 +602,7 @@
     <string name="settings_chord_diagrams">דיאגרמות אקורדים</string>
     <string name="settings_chord_diagrams_description">מציג איך מנגנים כל אקורד של השיר, יחד עם השיר וב־PDF שלו.</string>
     <string name="settings_chord_degrees">דרגות האקורדים</string>
-    <string name="settings_chord_degrees_description">ציון הדרגה בטונליות של השיר שעליה עומד כל אקורד בדיאגרמה, למשל V7 ליד G7.</string>
+    <string name="settings_chord_degrees_description">הצגת הדרגה של כל אקורד בטונליות של השיר על הדיאגרמה שלו, למשל V7 ליד G7.</string>
     <string name="settings_chord_names">שמות האקורדים עם קאפו</string>
     <string name="settings_chord_names_description">האקורדים של שיר נקראים לפי הצורות שנלחצות מעל הקאפו או לפי איך שהם נשמעים. הטונליות של השיר תמיד אומרת איך הוא נשמע, ובקלידים גם האקורדים.</string>
     <string name="settings_chord_names_shapes">צורות</string>
@@ -614,7 +614,7 @@
     <string name="settings_scales_description">הלשונית “סולמות”: כל הסולמות והמודוסים שהאפליקציה מכירה, מוצגים על הכלי שלכם</string>
     <string name="settings_chord_library_description">הלשונית “אקורדים”: כל האקורדים שהאפליקציה מכירה, מוצגים על הכלי שלכם</string>
     <string name="settings_scale_suggestions">הצעות לסולמות</string>
-    <string name="settings_scale_suggestions_description">מציג את הסולמות שעליהם אפשר לנגן כל חלק של שיר, ובגיליון של אקורד, את הסולמות של אותו אקורד.</string>
+    <string name="settings_scale_suggestions_description">מציג את הסולמות שמתאימים לכל קטע של שיר, ובגיליון של אקורד, את הסולמות שמתאימים לו.</string>
     <string name="settings_group_dock">מעגן</string>
     <string name="settings_dock_metronome_description">מציג את הטמפו של השיר ומשמיע את הקליק שלו מתוך השיר. לשונית המטרונום לא מושפעת.</string>
     <string name="settings_dock_tuner_description">מציג את הטיונר ליד הכלי במעגן. כשכבוי, הטיונר נמצא בתפריט של השיר.</string>
@@ -686,7 +686,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, נספרים מהטונליות של השיר, ו־Sa הוא הטוניקה שלה: סוורות komal (מונמכות) באותיות קטנות (re, ga, dha, ni), ו־Ma tivra כ־&#x2066;Ma♯&#x2069;. שיר שלא מציין טונליות נספר מהטונליות שהאקורדים שלו מרמזים עליה, והעורך תמיד באותיות.</string>
     <string name="settings_accidentals">סימני היתק</string>
-    <string name="settings_accidentals_description">האם אקורד על קליד שחור נכתב כבמול (&#x2066;%1$s&#x2069;) או כדיאז (&#x2066;%2$s&#x2069;). כשהוא נשאר כפי שנכתב, Campfire בוחר את מה שמתאים לטונליות של השיר.</string>
+    <string name="settings_accidentals_description">האם אקורד על קליד שחור נכתב כבמול (&#x2066;%1$s&#x2069;) או כדיאז (&#x2066;%2$s&#x2069;). באפשרות “כפי שנכתב”, Campfire בוחר את מה שמתאים לטונליות של השיר.</string>
     <string name="settings_accidentals_original">כפי שנכתב</string>
     <string name="settings_accidentals_flats">במולים (♭)</string>
     <string name="settings_accidentals_sharps">דיאזים (♯)</string>
@@ -948,7 +948,7 @@
     <string name="backing_chords_shorter">חצי מהאורך</string>
     <string name="backing_chords_longer">פי שניים מהאורך</string>
     <string name="backing_lengths_strum_row">תבנית פריטה מתנגנת מתחת לתיבות האלה, ולכן האקורדים שלהן שומרים על אורכם.</string>
-    <string name="backing_lengths_unpaired">חצי מהאורך דורש מספר זוגי של תיבות בכל שורה, בלי סימן חזרה או סיום חלופי בין שתי תיבות שהוא מחבר.</string>
+    <string name="backing_lengths_unpaired">“חצי מהאורך” דורש מספר זוגי של תיבות בכל שורה, בלי סימן חזרה או סיום חלופי בין שתי תיבות שהוא מחבר.</string>
     <string name="backing_lengths_split_cell">כאן חלק של תיבה מחולק בין שלושה אקורדים, ואת זה אי אפשר לכתוב באורך אחר.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
@@ -2042,7 +2042,7 @@
     <string name="preference_sync_on">משותפות עם שאר המכשירים שלכם</string>
     <string name="preference_sync_waiting">בהמתנה לבחירה שלכם</string>
     <string name="preference_sync_switch">סנכרון במכשיר הזה</string>
-    <string name="preference_sync_description">שיתוף הגדרות האפליקציה עם שאר המכשירים שלכם. הבחירה אילו מהן בידיכם.</string>
+    <string name="preference_sync_description">שיתוף הגדרות האפליקציה עם שאר המכשירים שלכם. אתם בוחרים אילו הגדרות.</string>
     <string name="preference_sync_question">אלה שונות בין המכשיר הזה להעדפות המשותפות: %1$s. באילו להשתמש?</string>
     <string name="preference_sync_use_shared">שימוש בהעדפות המשותפות</string>
     <string name="preference_sync_use_device">שימוש בהעדפות המכשיר הזה בכל המכשירים</string>

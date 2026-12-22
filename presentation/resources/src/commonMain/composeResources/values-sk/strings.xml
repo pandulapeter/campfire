@@ -600,7 +600,7 @@
     <string name="settings_chord_diagrams">Diagramy akordov</string>
     <string name="settings_chord_diagrams_description">Ukazuje, ako sa hrá každý akord piesne, spolu s piesňou aj v jej PDF.</string>
     <string name="settings_chord_degrees">Stupne akordov</string>
-    <string name="settings_chord_degrees_description">Uvádza, na ktorom stupni tóniny piesne stojí každý diagram akordu, napríklad V7 vedľa G7.</string>
+    <string name="settings_chord_degrees_description">Ukazuje pri každom diagrame, na ktorom stupni tóniny piesne akord stojí, napríklad V7 vedľa G7.</string>
     <string name="settings_chord_names">Názvy akordov s kapodastrom</string>
     <string name="settings_chord_names_description">Akordy piesne s kapodastrom sa pomenujú podľa hmatov nad kapodastrom alebo podľa toho, ako znejú. Tónina vždy udáva, ako pieseň znie, a na klávesoch to platí aj pre akordy.</string>
     <string name="settings_chord_names_shapes">Hmaty</string>
@@ -612,7 +612,7 @@
     <string name="settings_scales_description">Karta Stupnice: všetky stupnice a módy, ktoré aplikácia pozná, zakreslené na tvojom nástroji</string>
     <string name="settings_chord_library_description">Karta Akordy: všetky akordy, ktoré aplikácia pozná, zakreslené na tvojom nástroji</string>
     <string name="settings_scale_suggestions">Návrhy stupníc</string>
-    <string name="settings_scale_suggestions_description">Ukazuje stupnice, ktoré sa dajú hrať ku každej časti piesne, a na karte akordu stupnice pre tento akord.</string>
+    <string name="settings_scale_suggestions_description">Ukazuje stupnice, ktoré sa hodia ku každej časti piesne, a na karte akordu stupnice, ktoré sa hodia k nemu.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Ukazuje tempo piesne a prehráva jej klikanie priamo pri piesni. Karty Metronóm sa to netýka.</string>
     <string name="settings_dock_tuner_description">Ukazuje ladičku vedľa nástroja v docku. Keď je vypnuté, ladička je v ponuke piesne.</string>
@@ -946,7 +946,7 @@
     <string name="backing_chords_shorter">Polovičná dĺžka</string>
     <string name="backing_chords_longer">Dvojnásobná dĺžka</string>
     <string name="backing_lengths_strum_row">Pod týmito taktmi hrá rytmus úderov, takže ich akordy si dĺžku ponechajú.</string>
-    <string name="backing_lengths_unpaired">Polovičná dĺžka potrebuje na každom riadku párny počet taktov, bez repetície alebo volty medzi dvoma taktmi, ktoré spája.</string>
+    <string name="backing_lengths_unpaired">„Polovičná dĺžka“ potrebuje na každom riadku párny počet taktov, bez repetície alebo volty medzi dvoma taktmi, ktoré spája.</string>
     <string name="backing_lengths_split_cell">Tu si časť taktu delia tri akordy, čo sa nedá zapísať v inej dĺžke.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
@@ -1709,7 +1709,7 @@
     <string name="song_details_empty">Tento súbor zatiaľ nemá žiadny obsah.</string>
     <string name="song_details_cut">Táto pieseň je príliš dlhá na to, aby sa tu zobrazila celá, preto na tomto mieste končí. Samotný súbor je úplný a editor ho zobrazuje celý.</string>
     <string name="visual_song_too_long">Táto pieseň je príliš dlhá na to, aby sa tu zobrazila</string>
-    <string name="visual_song_too_long_hint">Pieseň je úplná. Zobrazenie Text ju ukazuje celú a dá sa tam upraviť.</string>
+    <string name="visual_song_too_long_hint">Pieseň je úplná. Zobrazenie „Text“ ju ukazuje celú a dá sa tam upraviť.</string>
     <string name="song_details_no_data">Túto pieseň sa nepodarilo načítať</string>
     <string name="song_details_no_data_hint">Súbor sa nepodarilo prečítať.</string>
 

@@ -567,7 +567,7 @@
     <string name="settings_scales_description">A Skálák fül: minden skála és modus, amit az app ismer, a hangszereden ábrázolva</string>
     <string name="settings_chord_library_description">Az Akkordok fül: minden akkord, amit az app ismer, a hangszereden ábrázolva</string>
     <string name="settings_scale_suggestions">Skálajavaslatok</string>
-    <string name="settings_scale_suggestions_description">Megmutatja, milyen skálákon játszhatók a dal egyes részei, egy akkord lapján pedig az akkordhoz illő skálákat.</string>
+    <string name="settings_scale_suggestions_description">Megmutatja, milyen skálák illenek a dal egyes részeihez, egy akkord lapján pedig azt, milyen skálák illenek az akkordhoz.</string>
     <string name="settings_group_dock">Dokk</string>
     <string name="settings_dock_metronome_description">Megmutatja a dal tempóját, és a dalból indítható a kattogása. A Metronóm fület nem érinti.</string>
     <string name="settings_dock_tuner_description">A hangolót a hangszer mellett mutatja a dokkban. Kikapcsolva a hangoló a dal menüjében érhető el.</string>
@@ -639,7 +639,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, a dal hangnemétől számolva, a Sa az alaphang: a komal (leszállított) szvarák kisbetűvel (re, ga, dha, ni), a tivra Ma Ma♯ alakban. Ha a dal nem ad meg hangnemet, az akkordjai által sugallt hangnemtől számol, és a szerkesztő mindig betűket mutat.</string>
     <string name="settings_accidentals">Módosítójelek</string>
-    <string name="settings_accidentals_description">A fekete billentyűkre eső akkordok bével (%1$s) vagy kereszttel (%2$s) legyenek-e írva. Az eredeti beállítás mellett a Campfire a dal hangneméhez illőt választja.</string>
+    <string name="settings_accidentals_description">A fekete billentyűkre eső akkordok bével (%1$s) vagy kereszttel (%2$s) legyenek-e írva. Az „Eredeti” beállítással a Campfire a dal hangneméhez illőt választja.</string>
     <string name="settings_accidentals_original">Eredeti</string>
     <string name="settings_accidentals_flats">Bé (♭)</string>
     <string name="settings_accidentals_sharps">Kereszt (♯)</string>
@@ -1650,7 +1650,7 @@
     <string name="song_details_empty">Ez a fájl még üres.</string>
     <string name="song_details_cut">Ez a dal túl hosszú ahhoz, hogy itt egészében megjelenjen, ezért ezen a ponton véget ér. Maga a fájl teljes, és a szerkesztő az egészet mutatja.</string>
     <string name="visual_song_too_long">Ez a dal túl hosszú ahhoz, hogy itt megjelenjen</string>
-    <string name="visual_song_too_long_hint">A dal teljes. A Szöveg nézet az egészet mutatja, és ott szerkeszthető.</string>
+    <string name="visual_song_too_long_hint">A dal teljes. A „Szöveg” nézet az egészet mutatja, és ott szerkeszthető.</string>
     <string name="song_details_no_data">Ezt a dalt nem sikerült betölteni</string>
     <string name="song_details_no_data_hint">A fájlt nem sikerült beolvasni.</string>
 
@@ -1829,7 +1829,7 @@
     <string name="print_as_written">Ahogy le van írva</string>
     <string name="print_as_written_description">Minden fájl pontosan úgy, ahogy a könyvtáradban van, ahogy egy link is megosztja</string>
     <plurals name="print_files_setlist_description">
-        <item quantity="one">A lista %1$d dala ChordPro-fájlként bármely daloskönyv-alkalmazásnak, a sorrenddel együtt, amelyből a Campfire visszaállítja a listát.</item>
+        <item quantity="one">A lista egyetlen dala ChordPro-fájlként bármely daloskönyv-alkalmazásnak, a sorrenddel együtt, amelyből a Campfire visszaállítja a listát.</item>
         <item quantity="other">A lista %1$d dala ChordPro-fájlokként bármely daloskönyv-alkalmazásnak, a sorrenddel együtt, amelyből a Campfire visszaállítja a listát.</item>
     </plurals>
     <plurals name="print_files_songs_description">
@@ -1971,7 +1971,7 @@
     <string name="preference_sync_on">Közös a többi eszközöddel</string>
     <string name="preference_sync_waiting">A döntésedre vár</string>
     <string name="preference_sync_switch">Szinkronizálás ezen az eszközön</string>
-    <string name="preference_sync_description">Az alkalmazás beállításainak megosztása a többi eszközöddel. Te választod ki, melyeket.</string>
+    <string name="preference_sync_description">Az alkalmazás beállításainak megosztása a többi eszközöddel. Te választod ki, mely beállításokat.</string>
     <string name="preference_sync_question">Ezek eltérnek ezen az eszközön és a közös preferenciákban: %1$s. Melyik legyen érvényes?</string>
     <string name="preference_sync_use_shared">A közös preferenciák használata</string>
     <string name="preference_sync_use_device">Ennek az eszköznek a preferenciái mindenhol</string>

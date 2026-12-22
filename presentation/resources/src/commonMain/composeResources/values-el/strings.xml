@@ -555,7 +555,7 @@
     <string name="settings_chord_diagrams">Διαγράμματα συγχορδιών</string>
     <string name="settings_chord_diagrams_description">Δείχνει πώς παίζεται κάθε συγχορδία ενός τραγουδιού, μαζί με το τραγούδι και στο PDF του.</string>
     <string name="settings_chord_degrees">Βαθμίδες συγχορδιών</string>
-    <string name="settings_chord_degrees_description">Αναφέρει τη βαθμίδα του τόνου του τραγουδιού στην οποία βρίσκεται κάθε διάγραμμα συγχορδίας, όπως V7 δίπλα στη G7.</string>
+    <string name="settings_chord_degrees_description">Δείχνει σε κάθε διάγραμμα σε ποια βαθμίδα του τόνου του τραγουδιού βρίσκεται η συγχορδία, όπως V7 δίπλα στη G7.</string>
     <string name="settings_chord_names">Ονόματα συγχορδιών με καπό</string>
     <string name="settings_chord_names_description">Οι συγχορδίες ενός τραγουδιού με καπό ονομάζονται από τα σχήματα που πιάνεις πάνω από το καπό ή από το πώς ακούγονται. Ο τόνος δείχνει πάντα πώς ακούγεται το τραγούδι, όπως και οι συγχορδίες για πλήκτρα.</string>
     <string name="settings_chord_names_shapes">Σχήματα</string>
@@ -567,7 +567,7 @@
     <string name="settings_scales_description">Η καρτέλα «Κλίμακες»: κάθε κλίμακα και τρόπος που γνωρίζει η εφαρμογή, σχεδιασμένα για το όργανό σου</string>
     <string name="settings_chord_library_description">Η καρτέλα «Συγχορδίες»: κάθε συγχορδία που γνωρίζει η εφαρμογή, σχεδιασμένη για το όργανό σου</string>
     <string name="settings_scale_suggestions">Προτάσεις κλιμάκων</string>
-    <string name="settings_scale_suggestions_description">Δείχνει με ποιες κλίμακες μπορείς να παίξεις πάνω σε κάθε μέρος ενός τραγουδιού και, στις λεπτομέρειες μιας συγχορδίας, τις κλίμακες για αυτή τη συγχορδία.</string>
+    <string name="settings_scale_suggestions_description">Δείχνει τις κλίμακες που ταιριάζουν σε κάθε μέρος ενός τραγουδιού και, στις λεπτομέρειες μιας συγχορδίας, τις κλίμακες που ταιριάζουν σε αυτή.</string>
     <string name="settings_group_dock">Μπάρα</string>
     <string name="settings_dock_metronome_description">Δείχνει το τέμπο του τραγουδιού και παίζει τον μετρονόμο μέσα από το τραγούδι. Η καρτέλα «Μετρονόμος» δεν επηρεάζεται.</string>
     <string name="settings_dock_tuner_description">Δείχνει το κουρδιστήρι δίπλα στο όργανο στην μπάρα. Όταν είναι ανενεργό, το κουρδιστήρι βρίσκεται στο μενού του τραγουδιού.</string>
@@ -1972,7 +1972,7 @@
     <string name="preference_sync_on">Κοινές με τις άλλες συσκευές σου</string>
     <string name="preference_sync_waiting">Αναμονή για την επιλογή σου</string>
     <string name="preference_sync_switch">Συγχρονισμός σε αυτή τη συσκευή</string>
-    <string name="preference_sync_description">Μοιράσου τις ρυθμίσεις της εφαρμογής με τις άλλες συσκευές σου. Εσύ επιλέγεις ποιες.</string>
+    <string name="preference_sync_description">Μοιράσου τις ρυθμίσεις της εφαρμογής με τις άλλες συσκευές σου. Εσύ επιλέγεις ποιες ρυθμίσεις.</string>
     <string name="preference_sync_question">Αυτές διαφέρουν ανάμεσα σε αυτή τη συσκευή και τις κοινές προτιμήσεις: %1$s. Ποιες να χρησιμοποιηθούν;</string>
     <string name="preference_sync_use_shared">Χρήση των κοινών προτιμήσεων</string>
     <string name="preference_sync_use_device">Χρήση αυτών της συσκευής παντού</string>

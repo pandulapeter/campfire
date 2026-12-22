@@ -567,7 +567,7 @@
     <string name="settings_scales_description">Het tabblad Toonladders: elke toonladder en modus die de app kent, getekend op je instrument</string>
     <string name="settings_chord_library_description">Het tabblad Akkoorden: elk akkoord dat de app kent, getekend op je instrument</string>
     <string name="settings_scale_suggestions">Toonladdersuggesties</string>
-    <string name="settings_scale_suggestions_description">Toon de toonladders waarover elk deel van een nummer kan worden gespeeld, en in de details van een akkoord de toonladders voor dat akkoord.</string>
+    <string name="settings_scale_suggestions_description">Toon de toonladders die bij elke sectie van een nummer passen, en in de details van een akkoord de toonladders die bij dat akkoord passen.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Toon het tempo van het nummer en speel de klik af vanuit het nummer. Het tabblad Metronoom verandert niet.</string>
     <string name="settings_dock_tuner_description">Toon de tuner naast het instrument in het dock. Staat dit uit, dan vind je hem in het menu van het nummer.</string>
@@ -1972,7 +1972,7 @@
     <string name="preference_sync_on">Gedeeld met je andere apparaten</string>
     <string name="preference_sync_waiting">Wacht op je keuze</string>
     <string name="preference_sync_switch">Synchroniseren op dit apparaat</string>
-    <string name="preference_sync_description">Deel de instellingen van de app met je andere apparaten. Jij kiest welke.</string>
+    <string name="preference_sync_description">Deel de instellingen van de app met je andere apparaten. Jij kiest welke instellingen.</string>
     <string name="preference_sync_question">Deze verschillen tussen dit apparaat en de gedeelde voorkeuren: %1$s. Welke moeten worden gebruikt?</string>
     <string name="preference_sync_use_shared">De gedeelde voorkeuren gebruiken</string>
     <string name="preference_sync_use_device">Die van dit apparaat overal gebruiken</string>

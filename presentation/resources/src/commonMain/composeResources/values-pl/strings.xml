@@ -606,7 +606,7 @@
     <string name="settings_scales_description">Karta Skale: każda skala i modus znane aplikacji, rozrysowane na twoim instrumencie</string>
     <string name="settings_chord_library_description">Karta Akordy: każdy akord znany aplikacji, rozrysowany na twoim instrumencie</string>
     <string name="settings_scale_suggestions">Podpowiedzi skal</string>
-    <string name="settings_scale_suggestions_description">Pokazuj skale, na których można grać każdą część piosenki, a na karcie akordu skale dla tego akordu.</string>
+    <string name="settings_scale_suggestions_description">Pokazuj skale pasujące do każdej sekcji piosenki, a na karcie akordu skale pasujące do tego akordu.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Pokazuj tempo piosenki i odtwarzaj jego klik przy piosence. Karta Metronom pozostaje bez zmian.</string>
     <string name="settings_dock_tuner_description">Pokazuj tuner obok instrumentu w docku. Po wyłączeniu tuner jest w menu piosenki.</string>
@@ -2032,7 +2032,7 @@
     <string name="preference_sync_on">Wspólne z pozostałymi urządzeniami</string>
     <string name="preference_sync_waiting">Czeka na twój wybór</string>
     <string name="preference_sync_switch">Synchronizuj na tym urządzeniu</string>
-    <string name="preference_sync_description">Udostępnij ustawienia aplikacji pozostałym urządzeniom. Wybierasz, które.</string>
+    <string name="preference_sync_description">Udostępnij ustawienia aplikacji pozostałym urządzeniom. Wybierasz, które ustawienia.</string>
     <string name="preference_sync_question">Te ustawienia różnią się na tym urządzeniu i we wspólnych preferencjach: %1$s. Których użyć?</string>
     <string name="preference_sync_use_shared">Użyj wspólnych preferencji</string>
     <string name="preference_sync_use_device">Użyj wszędzie tych z tego urządzenia</string>

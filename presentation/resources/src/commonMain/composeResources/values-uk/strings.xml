@@ -615,7 +615,7 @@
     <string name="settings_scales_description">Вкладка «Гами»: усі гами й лади, які знає застосунок, на твоєму інструменті</string>
     <string name="settings_chord_library_description">Вкладка «Акорди»: усі акорди, які знає застосунок, на твоєму інструменті</string>
     <string name="settings_scale_suggestions">Пропозиції гам</string>
-    <string name="settings_scale_suggestions_description">Показувати гами, на яких можна грати кожну частину пісні, а на картці акорду – гами для цього акорду.</string>
+    <string name="settings_scale_suggestions_description">Показувати гами, які пасують до кожної частини пісні, а на картці акорду – гами, які пасують до цього акорду.</string>
     <string name="settings_group_dock">Панель</string>
     <string name="settings_dock_metronome_description">Показувати темп пісні та вмикати її клік з пісні. На вкладку «Метроном» це не впливає.</string>
     <string name="settings_dock_tuner_description">Показувати тюнер поруч з інструментом на панелі. Якщо вимкнено, тюнер у меню пісні.</string>
@@ -2045,7 +2045,7 @@
     <string name="preference_sync_on">Спільні з іншими твоїми пристроями</string>
     <string name="preference_sync_waiting">Очікує на твій вибір</string>
     <string name="preference_sync_switch">Синхронізувати на цьому пристрої</string>
-    <string name="preference_sync_description">Ділися налаштуваннями застосунку з іншими своїми пристроями. Ти вибираєш, якими саме.</string>
+    <string name="preference_sync_description">Ділися налаштуваннями застосунку з іншими своїми пристроями. Ти вибираєш, якими саме налаштуваннями.</string>
     <string name="preference_sync_question">Ці налаштування на цьому пристрої відрізняються від спільних: %1$s. Які використовувати?</string>
     <string name="preference_sync_use_shared">Використовувати спільні налаштування</string>
     <string name="preference_sync_use_device">Використовувати всюди налаштування цього пристрою</string>

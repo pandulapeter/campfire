@@ -555,7 +555,7 @@
     <string name="settings_chord_diagrams">Diagramas de acordes</string>
     <string name="settings_chord_diagrams_description">Muestra cómo se toca cada acorde de la canción, con la canción y en su PDF.</string>
     <string name="settings_chord_degrees">Grados de los acordes</string>
-    <string name="settings_chord_degrees_description">Indica el grado de la tonalidad de la canción sobre el que está cada diagrama de acorde, como V7 junto a G7.</string>
+    <string name="settings_chord_degrees_description">Muestra en cada diagrama el grado que ocupa el acorde en la tonalidad de la canción, como V7 junto a G7.</string>
     <string name="settings_chord_names">Nombres de los acordes con capo</string>
     <string name="settings_chord_names_description">Los acordes de una canción con capo se nombran por las formas que se pisan sobre el capo o por cómo suenan. La tonalidad de la canción siempre dice cómo suena, y en un teclado también los acordes.</string>
     <string name="settings_chord_names_shapes">Formas</string>
@@ -567,7 +567,7 @@
     <string name="settings_scales_description">La pestaña Escalas: todas las escalas y modos que conoce la app, dibujados en tu instrumento</string>
     <string name="settings_chord_library_description">La pestaña Acordes: todos los acordes que conoce la app, dibujados en tu instrumento</string>
     <string name="settings_scale_suggestions">Sugerencias de escalas</string>
-    <string name="settings_scale_suggestions_description">Muestra las escalas sobre las que se puede tocar cada parte de una canción y, en la hoja de un acorde, las escalas de ese acorde.</string>
+    <string name="settings_scale_suggestions_description">Muestra las escalas que encajan con cada sección de una canción y, en la hoja de un acorde, las que encajan con ese acorde.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Muestra el tempo de la canción y reproduce su clic desde la canción. La pestaña Metrónomo no se ve afectada.</string>
     <string name="settings_dock_tuner_description">Muestra el afinador junto al instrumento en el dock. Desactivado, el afinador está en el menú de la canción.</string>
@@ -1972,7 +1972,7 @@
     <string name="preference_sync_on">Compartidas con tus otros dispositivos</string>
     <string name="preference_sync_waiting">Esperando tu elección</string>
     <string name="preference_sync_switch">Sincronizar en este dispositivo</string>
-    <string name="preference_sync_description">Comparte los ajustes de la app con tus otros dispositivos. Tú eliges cuáles.</string>
+    <string name="preference_sync_description">Comparte los ajustes de la app con tus otros dispositivos. Tú eliges qué ajustes.</string>
     <string name="preference_sync_question">Estos ajustes difieren entre este dispositivo y las preferencias compartidas: %1$s. ¿Cuáles quieres usar?</string>
     <string name="preference_sync_use_shared">Usar las preferencias compartidas</string>
     <string name="preference_sync_use_device">Usar las de este dispositivo en todos</string>

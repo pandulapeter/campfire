@@ -116,7 +116,7 @@
     <string name="import_files_empty">Niciun fișier potrivit</string>
     <string name="import_report_clean">Nu a fost omis nimic.</string>
     <string name="import_report_left_out">Unele fișiere nu au fost importate. Fiecare apare mai jos, sub motivul său.</string>
-    <string name="import_report_converted">Convertite, merită o privire în editor</string>
+    <string name="import_report_converted">Convertit, merită o privire în editor</string>
     <string name="import_report_edit">Deschide în editor</string>
     <string name="import_details">Detalii</string>
     <plurals name="import_replace_title">
@@ -603,7 +603,7 @@
     <string name="settings_chord_diagrams">Diagrame de acorduri</string>
     <string name="settings_chord_diagrams_description">Arată cum se cântă fiecare acord al cântecului, împreună cu cântecul și în PDF-ul lui.</string>
     <string name="settings_chord_degrees">Treptele acordurilor</string>
-    <string name="settings_chord_degrees_description">Numește treapta din tonalitatea cântecului pe care stă fiecare diagramă de acord, de exemplu V7 lângă G7.</string>
+    <string name="settings_chord_degrees_description">Arată pe fiecare diagramă treapta acordului în tonalitatea cântecului, de exemplu V7 lângă G7.</string>
     <string name="settings_chord_names">Numele acordurilor cu capodastru</string>
     <string name="settings_chord_names_description">Acordurile unui cântec sunt numite după pozițiile luate deasupra capodastrului sau după cum sună. Tonalitatea cântecului spune mereu cum sună acesta, iar la claviatură și acordurile.</string>
     <string name="settings_chord_names_shapes">Poziții</string>
@@ -615,7 +615,7 @@
     <string name="settings_scales_description">Fila Game: toate gamele și modurile cunoscute de aplicație, desenate pe instrumentul tău</string>
     <string name="settings_chord_library_description">Fila Acorduri: toate acordurile cunoscute de aplicație, desenate pe instrumentul tău</string>
     <string name="settings_scale_suggestions">Sugestii de game</string>
-    <string name="settings_scale_suggestions_description">Arată gamele care se potrivesc fiecărei părți a cântecului, iar în fișa unui acord, gamele pentru acel acord.</string>
+    <string name="settings_scale_suggestions_description">Arată gamele care se potrivesc fiecărei secțiuni a cântecului, iar în fișa unui acord, gamele care i se potrivesc acestuia.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Arată tempoul cântecului și pornește metronomul lui din cântec. Fila Metronom nu este afectată.</string>
     <string name="settings_dock_tuner_description">Arată acordorul lângă instrument în dock. Oprit, acordorul este în meniul cântecului.</string>
@@ -2045,7 +2045,7 @@
     <string name="preference_sync_on">Comune cu celelalte dispozitive ale tale</string>
     <string name="preference_sync_waiting">Așteaptă alegerea ta</string>
     <string name="preference_sync_switch">Sincronizează pe acest dispozitiv</string>
-    <string name="preference_sync_description">Folosește aceleași setări ale aplicației pe celelalte dispozitive ale tale. Tu alegi care.</string>
+    <string name="preference_sync_description">Folosește aceleași setări ale aplicației pe celelalte dispozitive ale tale. Tu alegi care setări.</string>
     <string name="preference_sync_question">Acestea diferă între acest dispozitiv și preferințele comune: %1$s. Care să fie folosite?</string>
     <string name="preference_sync_use_shared">Folosește preferințele comune</string>
     <string name="preference_sync_use_device">Folosește-le peste tot pe ale acestui dispozitiv</string>

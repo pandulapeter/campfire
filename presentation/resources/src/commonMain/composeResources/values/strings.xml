@@ -555,7 +555,7 @@
     <string name="settings_chord_diagrams">Chord diagrams</string>
     <string name="settings_chord_diagrams_description">Show how every chord of a song is played, with the song and in its PDF.</string>
     <string name="settings_chord_degrees">Chord degrees</string>
-    <string name="settings_chord_degrees_description">Name the step of the song's key each chord diagram stands on, such as V7 beside G7.</string>
+    <string name="settings_chord_degrees_description">Show the degree of each chord in the song\'s key on its diagram, such as V7 beside G7.</string>
     <string name="settings_chord_names">Chord names with a capo</string>
     <string name="settings_chord_names_description">Name a capoed song\'s chords by the shapes you finger above the capo, or by how they sound. The key always says how the song sounds, and so do a keyboard\'s chords.</string>
     <string name="settings_chord_names_shapes">Shapes</string>
@@ -567,7 +567,7 @@
     <string name="settings_scales_description">The Scales tab: every scale and mode the app knows, drawn on your instrument</string>
     <string name="settings_chord_library_description">The Chords tab: every chord the app knows, drawn on your instrument</string>
     <string name="settings_scale_suggestions">Scale suggestions</string>
-    <string name="settings_scale_suggestions_description">Show the scales each part of a song can be played over, and in a chord\'s sheet, the scales for that chord.</string>
+    <string name="settings_scale_suggestions_description">Show the scales that fit each section of a song, and in a chord\'s sheet, the scales that fit that chord.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Show the song\'s tempo and play its click from the song. The Metronome tab is not affected.</string>
     <string name="settings_dock_tuner_description">Show the tuner beside the instrument in the dock. Off, the tuner is in the song\'s menu.</string>
@@ -639,7 +639,7 @@
     <string name="settings_notation_sargam">Sargam</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni, counted from the song\'s key, Sa being its tonic: komal (flat) swaras in small letters (re, ga, dha, and ni), tivra Ma as Ma♯. A song that names no key is counted from the key its chords suggest, and the editor is always in letters.</string>
     <string name="settings_accidentals">Accidentals</string>
-    <string name="settings_accidentals_description">Whether a chord on a black key is written as a flat (%1$s) or as a sharp (%2$s). Left as written, Campfire picks whichever fits the key of the song.</string>
+    <string name="settings_accidentals_description">Chords on the black keys are written as flats (%1$s) or as sharps (%2$s). With “As written”, Campfire picks whichever fits the key of the song.</string>
     <string name="settings_accidentals_original">As written</string>
     <string name="settings_accidentals_flats">Flats (♭)</string>
     <string name="settings_accidentals_sharps">Sharps (♯)</string>
@@ -903,7 +903,7 @@
     <string name="backing_chords_shorter">Half as long</string>
     <string name="backing_chords_longer">Twice as long</string>
     <string name="backing_lengths_strum_row">A strum pattern plays under these bars, so their chords keep their lengths.</string>
-    <string name="backing_lengths_unpaired">Half as long needs an even number of bars on every line, with no repeat sign or ending between two bars it joins.</string>
+    <string name="backing_lengths_unpaired">“Half as long” needs an even number of bars on every line, with no repeat sign or ending between two bars it joins.</string>
     <string name="backing_lengths_split_cell">A part of a bar here is split among three chords, which can’t be written at another length.</string>
     <string name="backing_section_passes">×%1$d</string>
     <string name="backing_section_pass">%1$d / %2$d</string>
@@ -1661,7 +1661,7 @@
     <string name="song_details_empty">This file has no content yet.</string>
     <string name="song_details_cut">This song is too long to be shown whole here, so it stops at this point. The file itself is complete, and the editor shows all of it.</string>
     <string name="visual_song_too_long">This song is too long to be drawn here</string>
-    <string name="visual_song_too_long_hint">The song is complete. Text shows all of it, and it can be edited there.</string>
+    <string name="visual_song_too_long_hint">The song is complete. “Text” shows all of it, and it can be edited there.</string>
     <string name="song_details_no_data">This song could not be loaded</string>
     <string name="song_details_no_data_hint">The file could not be read.</string>
 
@@ -1840,7 +1840,7 @@
     <string name="print_as_written">As written</string>
     <string name="print_as_written_description">Each file exactly as your library keeps it, as a link shares it</string>
     <plurals name="print_files_setlist_description">
-        <item quantity="one">The setlist's %1$d song as a ChordPro file for any songbook app, with the running order Campfire reads back as the setlist.</item>
+        <item quantity="one">The setlist's only song as a ChordPro file for any songbook app, with the running order Campfire reads back as the setlist.</item>
         <item quantity="other">The setlist's %1$d songs as ChordPro files for any songbook app, with the running order Campfire reads back as the setlist.</item>
     </plurals>
     <plurals name="print_files_songs_description">
@@ -1982,7 +1982,7 @@
     <string name="preference_sync_on">Shared with your other devices</string>
     <string name="preference_sync_waiting">Waiting for your choice</string>
     <string name="preference_sync_switch">Sync on this device</string>
-    <string name="preference_sync_description">Share the app\'s settings with your other devices. You choose which ones.</string>
+    <string name="preference_sync_description">Share the app\'s settings with your other devices. You choose which settings.</string>
     <string name="preference_sync_question">These differ between this device and the shared preferences: %1$s. Which should be used?</string>
     <string name="preference_sync_use_shared">Use the shared preferences</string>
     <string name="preference_sync_use_device">Use this device\'s everywhere</string>

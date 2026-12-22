@@ -555,7 +555,7 @@
     <string name="settings_chord_diagrams">نمودارهای آکورد</string>
     <string name="settings_chord_diagrams_description">نشان دادن روش نواختن هر آکورد آهنگ، کنار آهنگ و در PDF آن.</string>
     <string name="settings_chord_degrees">درجه‌های آکورد</string>
-    <string name="settings_chord_degrees_description">نمایش درجه‌ای از گام آهنگ که هر نمودار آکورد روی آن است، مثلاً V7 کنار G7.</string>
+    <string name="settings_chord_degrees_description">نمایش درجهٔ هر آکورد در گام آهنگ روی نمودار آن، مثلاً V7 کنار G7.</string>
     <string name="settings_chord_names">نام آکوردها با کاپو</string>
     <string name="settings_chord_names_description">آکوردهای آهنگی که کاپو دارد بر اساس شکل‌هایی که بالای کاپو می‌گیرید نامیده شوند، یا بر اساس صدایی که می‌دهند. گام همیشه نشان می‌دهد آهنگ چه صدایی دارد، و آکوردهای کیبورد هم همین‌طور.</string>
     <string name="settings_chord_names_shapes">شکل‌ها</string>
@@ -567,7 +567,7 @@
     <string name="settings_scales_description">زبانهٔ گام‌ها: هر گام و مُدی که برنامه می‌شناسد، روی ساز شما</string>
     <string name="settings_chord_library_description">زبانهٔ آکوردها: هر آکوردی که برنامه می‌شناسد، روی ساز شما</string>
     <string name="settings_scale_suggestions">پیشنهاد گام</string>
-    <string name="settings_scale_suggestions_description">نمایش گام‌هایی که روی هر بخش آهنگ می‌شود نواخت، و در برگهٔ یک آکورد، گام‌های آن آکورد.</string>
+    <string name="settings_scale_suggestions_description">نمایش گام‌هایی که به هر بخش آهنگ می‌خورند، و در برگهٔ یک آکورد، گام‌هایی که به آن آکورد می‌خورند.</string>
     <string name="settings_group_dock">داک</string>
     <string name="settings_dock_metronome_description">نمایش تمپوی آهنگ و پخش کلیکش از صفحهٔ آهنگ. روی زبانهٔ مترونوم اثری ندارد.</string>
     <string name="settings_dock_tuner_description">نمایش تیونر کنار ساز در داک. خاموش که باشد، تیونر در منوی آهنگ است.</string>
@@ -639,7 +639,7 @@
     <string name="settings_notation_sargam">سرگم</string>
     <string name="settings_notation_sargam_description">Sa Re Ga Ma Pa Dha Ni، شمرده از گام آهنگ که Sa تونیک آن است: سوارهای کومال (بمل) با حروف کوچک (re، ga، dha و ni)، و Ma تیورا به‌صورت &#x2066;Ma♯&#x2069;. آهنگی که گامش نوشته نشده، از گامی شمرده می‌شود که آکوردهایش نشان می‌دهند، و ویرایشگر همیشه با حروف است.</string>
     <string name="settings_accidentals">علامت‌های عرضی</string>
-    <string name="settings_accidentals_description">اینکه آکورد روی کلید سیاه با بمل (&#x2066;%1$s&#x2069;) نوشته شود یا با دیز (&#x2066;%2$s&#x2069;). اگر همان‌طور که نوشته شده بماند، Campfire هر کدام را که با گام آهنگ جور باشد انتخاب می‌کند.</string>
+    <string name="settings_accidentals_description">اینکه آکورد روی کلید سیاه با بمل (&#x2066;%1$s&#x2069;) نوشته شود یا با دیز (&#x2066;%2$s&#x2069;). با گزینهٔ «مانند متن»، Campfire هر کدام را که با گام آهنگ جور باشد انتخاب می‌کند.</string>
     <string name="settings_accidentals_original">مانند متن</string>
     <string name="settings_accidentals_flats">بمل‌ها (♭)</string>
     <string name="settings_accidentals_sharps">دیزها (♯)</string>
@@ -1982,7 +1982,7 @@
     <string name="preference_sync_on">مشترک با دستگاه‌های دیگر شما</string>
     <string name="preference_sync_waiting">در انتظار انتخاب شما</string>
     <string name="preference_sync_switch">همگام‌سازی در این دستگاه</string>
-    <string name="preference_sync_description">تنظیمات برنامه را با دستگاه‌های دیگرتان به اشتراک بگذارید. شما انتخاب می‌کنید کدام‌ها.</string>
+    <string name="preference_sync_description">تنظیمات برنامه را با دستگاه‌های دیگرتان به اشتراک بگذارید. شما انتخاب می‌کنید کدام تنظیمات.</string>
     <string name="preference_sync_question">این موارد در این دستگاه با ترجیحات مشترک تفاوت دارند: %1$s. کدام استفاده شود؟</string>
     <string name="preference_sync_use_shared">استفاده از ترجیحات مشترک</string>
     <string name="preference_sync_use_device">استفاده از ترجیحات این دستگاه در همه‌جا</string>

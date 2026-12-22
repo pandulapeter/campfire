@@ -555,7 +555,7 @@
     <string name="settings_chord_diagrams">Diagrammi degli accordi</string>
     <string name="settings_chord_diagrams_description">Mostra come si suona ogni accordo della canzone, insieme alla canzone e nel suo PDF.</string>
     <string name="settings_chord_degrees">Gradi degli accordi</string>
-    <string name="settings_chord_degrees_description">Indica il grado della tonalità della canzone su cui poggia ogni diagramma, ad esempio V7 accanto a G7.</string>
+    <string name="settings_chord_degrees_description">Mostra su ogni diagramma il grado dell\'accordo nella tonalità della canzone, ad esempio V7 accanto a G7.</string>
     <string name="settings_chord_names">Nomi degli accordi con il capotasto</string>
     <string name="settings_chord_names_description">Gli accordi di una canzone con il capotasto prendono il nome dalle diteggiature suonate sopra il capotasto o da come suonano. La tonalità della canzone dice sempre come suona, e alla tastiera anche gli accordi.</string>
     <string name="settings_chord_names_shapes">Diteggiature</string>
@@ -567,7 +567,7 @@
     <string name="settings_scales_description">La scheda Scale: tutte le scale e i modi che l\'app conosce, disegnati sul tuo strumento</string>
     <string name="settings_chord_library_description">La scheda Accordi: tutti gli accordi che l\'app conosce, disegnati sul tuo strumento</string>
     <string name="settings_scale_suggestions">Scale suggerite</string>
-    <string name="settings_scale_suggestions_description">Mostra le scale su cui si può suonare ogni parte di una canzone e, nella scheda di un accordo, le scale per quell\'accordo.</string>
+    <string name="settings_scale_suggestions_description">Mostra le scale adatte a ogni sezione di una canzone e, nella scheda di un accordo, quelle adatte a quell\'accordo.</string>
     <string name="settings_group_dock">Dock</string>
     <string name="settings_dock_metronome_description">Mostra il tempo della canzone e ne suona il clic dalla sua schermata. La scheda Metronomo non cambia.</string>
     <string name="settings_dock_tuner_description">Mostra l\'accordatore accanto allo strumento nel dock. Disattivato, l\'accordatore è nel menu della canzone.</string>
@@ -1972,7 +1972,7 @@
     <string name="preference_sync_on">Condivise con gli altri tuoi dispositivi</string>
     <string name="preference_sync_waiting">In attesa della tua scelta</string>
     <string name="preference_sync_switch">Sincronizza su questo dispositivo</string>
-    <string name="preference_sync_description">Condividi le impostazioni dell’app con gli altri tuoi dispositivi. Scegli tu quali.</string>
+    <string name="preference_sync_description">Condividi le impostazioni dell’app con gli altri tuoi dispositivi. Scegli tu quali impostazioni.</string>
     <string name="preference_sync_question">Queste impostazioni sono diverse tra questo dispositivo e le preferenze condivise: %1$s. Quali vuoi usare?</string>
     <string name="preference_sync_use_shared">Usa le preferenze condivise</string>
     <string name="preference_sync_use_device">Usa quelle di questo dispositivo ovunque</string>
