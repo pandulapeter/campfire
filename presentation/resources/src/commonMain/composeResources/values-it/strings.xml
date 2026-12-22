@@ -433,7 +433,7 @@
     <string name="followed_follow">Segui</string>
     <string name="followed_follow_explanation">Segui mostra le modifiche di chi condivide man mano che le fa, in sola lettura. Importa aggiunge una copia tua, che resta com\'è.</string>
     <string name="followed_follow_held_title">Seguire questo link?</string>
-    <string name="followed_follow_held">Tutto ciò che contiene è già nella tua libreria, e la tua copia resta com\\'è. Se segui anche il link, la versione di chi condivide appare accanto alla tua, in sola lettura, e mostra le modifiche man mano che le fa.</string>
+    <string name="followed_follow_held">Tutto ciò che contiene è già nella tua libreria, e la tua copia resta com\'è. Se segui anche il link, la versione di chi condivide appare accanto alla tua, in sola lettura, e mostra le modifiche man mano che le fa.</string>
     <string name="followed_keep_copy_only">Solo la mia copia</string>
     <string name="followed_follow_failed">Impossibile seguire il link.</string>
     <string name="songs_filters_show_all">Mostra tutto (%1$d)</string>

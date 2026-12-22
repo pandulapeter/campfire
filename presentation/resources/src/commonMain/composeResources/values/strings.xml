@@ -433,7 +433,7 @@
     <string name="followed_follow">Follow</string>
     <string name="followed_follow_explanation">Follow shows the sender\'s changes as they make them, read only. Import adds a copy of your own, which stays as it is.</string>
     <string name="followed_follow_held_title">Follow this link?</string>
-    <string name="followed_follow_held">Everything it brings is already in your library, and your copy stays as it is. If you follow the link too, the sender\\'s version appears beside yours, read only, and shows their changes as they make them.</string>
+    <string name="followed_follow_held">Everything it brings is already in your library, and your copy stays as it is. If you follow the link too, the sender\'s version appears beside yours, read only, and shows their changes as they make them.</string>
     <string name="followed_keep_copy_only">Keep my copy only</string>
     <string name="followed_follow_failed">Couldn\'t follow the link.</string>
     <string name="songs_filters_show_all">Show all %1$d</string>
