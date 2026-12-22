@@ -76,6 +76,9 @@ internal class FollowedRepositoryImpl(
     private val checkedAt = MutableStateFlow(emptyMap<String, Long>())
     private val retriedKeys = MutableStateFlow(emptySet<String>())
 
+    /** The version last refused of each link: where no copy is kept, only this tells it from content that went missing. */
+    private val refusedVersions = MutableStateFlow(emptyMap<String, String>())
+
     override val followed: Flow<DataState<List<FollowedItem>>> = combine(userPreferencesRepository.userPreferences, bundles) { preferences, bundles ->
         if (bundles == null) {
             DataState.Loading<List<FollowedItem>>(null)
@@ -151,6 +154,7 @@ internal class FollowedRepositoryImpl(
         bundles.update { it?.minus(key) }
         quietly("delete a followed link") { followedLocalSource.delete(key) }
         checkedAt.update { it - key }
+        refusedVersions.update { it - key }
     }
 
     override suspend fun check(keys: Set<String>?) {
@@ -177,7 +181,8 @@ internal class FollowedRepositoryImpl(
             SharedCopyCheck.Gone -> updateLink(link.key) { it.failedAt(now()) }
             is SharedCopyCheck.Version -> {
                 val isRetried = link.needsNewerCampfire && link.key !in retriedKeys.value
-                if (end != null && answer.value == link.version && !isRetried) {
+                val isSettled = end != null || refusedVersions.value[link.key] == answer.value
+                if (isSettled && answer.value == link.version && !isRetried) {
                     if (link.failingSinceEpochMillis != null) updateLink(link.key) { it.answered() }
                 } else {
                     retriedKeys.update { it + link.key }
@@ -208,6 +213,7 @@ internal class FollowedRepositoryImpl(
                 logger.log("A followed link’s new version: ${taken::class.simpleName}.")
                 val isKept = taken is FollowedTake.Taken || taken == FollowedTake.Same
                 val version = if (isKept) keptVersionOf(link.link, link.key, answered = answer) else answer.value
+                if (!isKept) refusedVersions.update { it + (link.key to answer.value) }
                 if (taken is FollowedTake.Taken && !isWaiting) putInPlace(link.key, taken.bundle)
                 updateLink(link.key) {
                     it.answered().copy(

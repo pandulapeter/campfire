@@ -227,6 +227,22 @@ class FollowedRepositoryImplTest {
     }
 
     @Test
+    fun `a version that cannot be read is not downloaded twice where no copy is kept either`() = runTest {
+        val repository = repository()
+        repository.settle(added = listOf(LINK), removedKeys = emptySet(), settledKeys = setOf(KEY))
+        web.served = "damaged"
+        repeat(3) {
+            repository.check()
+            advanceTimeBy(MINUTE)
+        }
+        assertEquals(1, web.downloads)
+
+        web.served = "two"
+        repository.check()
+        assertEquals("two", repository.shownTitle())
+    }
+
+    @Test
     fun `a version of a newer Campfire is said and tried again once at the next start`() = runTest {
         val repository = repository()
         repository.follow(LINK, web.stagedFile())
