@@ -1579,7 +1579,7 @@
     <string name="song_details_link_address">Web address</string>
     <string name="song_details_link_address_hint">A video, a recording, a tab, or any other page about the song</string>
     <string name="song_details_language_search">Search for a language</string>
-    <string name="song_details_language_no_search_results">No language matches this search. Its two or three letter code will find it even where there is no name for it.</string>
+    <string name="song_details_language_no_search_results">No language matches this search. Its two- or three-letter code will find it even where there is no name for it.</string>
     <string name="song_details_set_cover_art">Set cover art</string>
     <string name="song_details_change_cover_art">Change cover art</string>
     <string name="cover_art_search">Search</string>
